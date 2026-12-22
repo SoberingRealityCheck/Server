@@ -92,9 +92,10 @@
   name: Western European Beech Forest
   resolve: "Western European broadleaf forests"
   tree_cover: 0.74
+  tree_density: 1.3   # closed canopy inside the woods
   trees: {european_beech: 6, sessile_oak: 2, silver_fir: 2, hornbeam: 1, norway_spruce: 1}
   shrubs: {hazel: 1}
-  ground: {leaf_litter: 3, male_fern: 1, wood_sedge: 0.5, false_oat_grass: 0.5}
+  ground: {leaf_litter: 1, male_fern: 1, wood_sedge: 0.5, false_oat_grass: 1.5}   # meadow grass over litter outside the woods (photo check 2026-12-22)
   flowers: {wood_anemone: 2, bluebell: 1, oxeye_daisy: 0.43, meadow_buttercup: 0.29, maiden_pink: 0.14, ragged_robin: 0.14}
   flower_density: 1
   niches:
@@ -105,13 +106,12 @@
     sessile_oak: {elevation: [0, 800]}
   ground_surface:
     geology: "Jura limestone, bedded crests; Vosges and Black Forest sandstone and granite."
-    rock: [diorite, calcite]
+    rock: [stone, andesite]   # Plateau molasse and grey Jura limestone; calcite and diorite read as snow from above (photo check 2026-12-22)
     outcrops: few
     strata: [diorite, calcite, stone, diorite]
     banks: {blocks: [gravel], distance: 1}
-    soil: {coarse_dirt: few}
   patches:
-    trees: {size: 40, share: 0.78}
+    trees: {size: 96, share: 0.4, outside: 0.0}   # solid woods and open hay meadow, few lone trees (photo check 2026-12-22)
   why: "Jura, Vosges, Black Forest and the Swiss Plateau: beech and fir over deep leaf litter, hay meadows in the clearings."
 
 654:
