@@ -32,7 +32,7 @@
 
 689:  # Alps
   regime: temperate
-  grass:        {mid_spring: "#86b050", mid_summer: "#78a05a", mid_autumn: "#a09a5a", mid_winter: "#9a9a80"}
+  grass:        {mid_spring: "#8aba4e", mid_summer: "#7aaa46", mid_autumn: "#a09a5a", mid_winter: "#9a9a80"}
   minecraft:spruce_leaves:   {all: "#2c4c34"}
   biomesoplenty:fir_leaves:  {all: "#305a42"}
   biomesoplenty:pine_leaves: {all: "#3e6650"}

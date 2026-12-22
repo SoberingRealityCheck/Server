@@ -226,6 +226,7 @@
   name: Alpine Forest
   resolve: "Alps conifer and mixed forests"
   tree_cover: 0.8
+  tree_density: 1.5
   trees: {norway_spruce: 4, silver_fir: 2, european_larch: 2, arolla_pine: 1, european_beech: 0.3, sessile_oak: 0.3}
   shrubs: {mountain_pine: 2, green_alder: 1}
   ground: {bilberry: 1, blue_moor_grass: 1.5, mat_grass: 1.5}
@@ -249,11 +250,11 @@
     ragged_robin: {elevation: [0, 1500]}
   ground_surface:
     geology: "Crystalline core and limestone ranges; scree below cliffs."
-    rock: [stone, andesite]
+    rock: [stone, diorite]
     outcrops: some
     soil: {gravel: few}
   patches:
-    trees: {size: 48, share: 0.65, outside: 0.15}
+    trees: {size: 48, share: 0.65, outside: 0.05}
   why: "Beech-fir on the outer slopes, spruce higher up, larch and stone pine at the treeline, then krummholz and flowered turf."
 
 644:
