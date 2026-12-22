@@ -75,11 +75,11 @@
   rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains}
   ground_surface:
     geology: "Edwards limestone, thin rocky soils; bedded ledges, stepped scarps, white gravel bars in the creeks."
-    rock: [diorite, calcite]
+    rock: [smooth_stone, diorite]
     outcrops: few
     outcrop_size: small
-    ledges: {every: 3, keep: 0.5}
-    strata: [smooth_stone, diorite, stone, smooth_stone, diorite, calcite]
+    ledges: {every: 3, keep: 0.3}
+    strata: [smooth_stone, stone, diorite, smooth_stone, andesite, stone]
     subsoil: diorite
     banks: {blocks: [calcite, gravel], distance: 2}
     soil: {coarse_dirt: some, gravel: few}
