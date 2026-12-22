@@ -1,0 +1,823 @@
+{
+ "name": "new_york",
+ "patch": "new_york",
+ "notes": "Layout data for the New York ruin: real positions of major avenues and streets, Broadway, parks, districts and subway lines. Positions are approximate (street-map reading, within ~50 m); the footprint is interpretive. Grid units: avenues by offset from Fifth Avenue in feet along a crosstown street (Manhattan block lengths), streets by number (20 per mile north of Houston).",
+ "grid": {
+  "fifth_at_59th": [
+   -73.973,
+   40.7644
+  ],
+  "street_pitch_ft": 264.0,
+  "avenues_ft": {
+   "York": 3520,
+   "1st": 2910,
+   "2nd": 2260,
+   "3rd": 1650,
+   "Lexington": 1230,
+   "Park": 825,
+   "Madison": 420,
+   "5th": 0,
+   "6th": -920,
+   "7th": -1840,
+   "8th": -2640,
+   "9th": -3440,
+   "10th": -4240,
+   "11th": -5040,
+   "12th": -5640
+  },
+  "kept_avenues": [
+   "York",
+   "1st",
+   "2nd",
+   "3rd",
+   "Park",
+   "5th",
+   "6th",
+   "7th",
+   "8th",
+   "9th",
+   "10th",
+   "11th",
+   "12th"
+  ],
+  "wide_avenues": [
+   "Park",
+   "5th",
+   "8th",
+   "10th",
+   "1st",
+   "12th"
+  ],
+  "kept_streets": [
+   1,
+   4,
+   8,
+   14,
+   18,
+   23,
+   28,
+   34,
+   38,
+   42,
+   47,
+   50,
+   53,
+   57,
+   59,
+   63,
+   68,
+   72,
+   76,
+   79,
+   83,
+   86,
+   90,
+   93,
+   96,
+   100,
+   103,
+   106,
+   110,
+   113,
+   116,
+   120,
+   125,
+   130,
+   135,
+   140,
+   145,
+   150,
+   155,
+   160,
+   165,
+   170,
+   175,
+   181,
+   187,
+   193,
+   200,
+   207,
+   214,
+   220
+  ],
+  "wide_streets": [
+   14,
+   23,
+   34,
+   42,
+   57,
+   59,
+   72,
+   86,
+   96,
+   110,
+   125,
+   135,
+   145,
+   155,
+   165,
+   181,
+   207
+  ],
+  "grid_south_street": 1,
+  "grid_north_street": 220,
+  "widths_blocks": {
+   "avenue": 4,
+   "wide_avenue": 6,
+   "street": 3,
+   "wide_street": 5,
+   "broadway": 5
+  },
+  "mergeable_avenues": [
+   "6th",
+   "7th",
+   "9th",
+   "11th",
+   "2nd",
+   "3rd"
+  ]
+ },
+ "broadway": [
+  [
+   -74.0137,
+   40.7049
+  ],
+  [
+   -74.0105,
+   40.709
+  ],
+  [
+   -74.0066,
+   40.7138
+  ],
+  [
+   -74.0016,
+   40.7196
+  ],
+  [
+   -73.9967,
+   40.7253
+  ],
+  [
+   -73.9906,
+   40.7354
+  ],
+  [
+   -73.9897,
+   40.7411
+  ],
+  [
+   -73.988,
+   40.7497
+  ],
+  [
+   -73.9866,
+   40.7563
+  ],
+  [
+   -73.9845,
+   40.759
+  ],
+  [
+   -73.9819,
+   40.7681
+  ],
+  [
+   -73.9819,
+   40.7789
+  ],
+  [
+   -73.9761,
+   40.787
+  ],
+  [
+   -73.9722,
+   40.7937
+  ],
+  [
+   -73.9671,
+   40.802
+  ],
+  [
+   -73.9582,
+   40.8152
+  ],
+  [
+   -73.948,
+   40.829
+  ],
+  [
+   -73.9397,
+   40.8405
+  ],
+  [
+   -73.933,
+   40.853
+  ],
+  [
+   -73.9275,
+   40.865
+  ],
+  [
+   -73.917,
+   40.876
+  ]
+ ],
+ "old_city": {
+  "notes": "South of Houston and the West Village the streets do not follow the grid. Generated as smaller, irregular blocks.",
+  "polygon": [
+   [
+    -74.02,
+    40.7
+   ],
+   [
+    -74.014,
+    40.739
+   ],
+   [
+    -74.0,
+    40.7395
+   ],
+   [
+    -73.995,
+    40.728
+   ],
+   [
+    -73.975,
+    40.721
+   ],
+   [
+    -73.97,
+    40.71
+   ],
+   [
+    -74.0,
+    40.7
+   ]
+  ]
+ },
+ "parks": [
+  {
+   "name": "Central Park",
+   "corners": [
+    [
+     -73.973,
+     40.7644
+    ],
+    [
+     -73.9819,
+     40.7681
+    ],
+    [
+     -73.9581,
+     40.8006
+    ],
+    [
+     -73.9493,
+     40.7968
+    ]
+   ]
+  },
+  {
+   "name": "Riverside Park",
+   "line": [
+    [
+     -73.989,
+     40.778
+    ],
+    [
+     -73.972,
+     40.8
+    ],
+    [
+     -73.962,
+     40.815
+    ]
+   ],
+   "width_m": 120
+  },
+  {
+   "name": "Morningside Park",
+   "centre": [
+    -73.9585,
+    40.805
+   ],
+   "size_m": [
+    180,
+    650
+   ]
+  },
+  {
+   "name": "Fort Tryon and Inwood Hill",
+   "centre": [
+    -73.929,
+    40.864
+   ],
+   "size_m": [
+    500,
+    1300
+   ]
+  },
+  {
+   "name": "Bryant Park",
+   "centre": [
+    -73.9832,
+    40.7536
+   ],
+   "size_m": [
+    180,
+    140
+   ]
+  },
+  {
+   "name": "Madison Square",
+   "centre": [
+    -73.9879,
+    40.742
+   ],
+   "size_m": [
+    180,
+    140
+   ]
+  },
+  {
+   "name": "Union Square",
+   "centre": [
+    -73.9903,
+    40.7359
+   ],
+   "size_m": [
+    150,
+    180
+   ]
+  },
+  {
+   "name": "Washington Square",
+   "centre": [
+    -73.9973,
+    40.7308
+   ],
+   "size_m": [
+    270,
+    200
+   ]
+  },
+  {
+   "name": "Tompkins Square",
+   "centre": [
+    -73.9817,
+    40.7265
+   ],
+   "size_m": [
+    270,
+    160
+   ]
+  },
+  {
+   "name": "City Hall Park",
+   "centre": [
+    -74.0068,
+    40.7127
+   ],
+   "size_m": [
+    150,
+    260
+   ]
+  },
+  {
+   "name": "Battery Park",
+   "centre": [
+    -74.0165,
+    40.7033
+   ],
+   "size_m": [
+    350,
+    300
+   ]
+  },
+  {
+   "name": "Prospect Park",
+   "centre": [
+    -73.969,
+    40.6602
+   ],
+   "size_m": [
+    1500,
+    2100
+   ]
+  },
+  {
+   "name": "Marcus Garvey Park",
+   "centre": [
+    -73.944,
+    40.804
+   ],
+   "size_m": [
+    180,
+    300
+   ]
+  },
+  {
+   "name": "Liberty State Park",
+   "centre": [
+    -74.055,
+    40.703
+   ],
+   "size_m": [
+    1200,
+    1500
+   ]
+  }
+ ],
+ "districts": [
+  {
+   "name": "Financial District",
+   "centre": [
+    -74.009,
+    40.7075
+   ],
+   "radius_m": 700,
+   "floors": [
+    14,
+    40
+   ],
+   "towers": 0.7
+  },
+  {
+   "name": "Midtown",
+   "box_streets": [
+    31,
+    59
+   ],
+   "box_avenues": [
+    "3rd",
+    "8th"
+   ],
+   "floors": [
+    12,
+    40
+   ],
+   "towers": 0.65
+  },
+  {
+   "name": "Midtown edges",
+   "box_streets": [
+    28,
+    62
+   ],
+   "box_avenues": [
+    "1st",
+    "10th"
+   ],
+   "floors": [
+    8,
+    24
+   ],
+   "towers": 0.3
+  },
+  {
+   "name": "Chelsea and Flatiron",
+   "box_streets": [
+    14,
+    31
+   ],
+   "box_avenues": [
+    "3rd",
+    "10th"
+   ],
+   "floors": [
+    5,
+    16
+   ],
+   "towers": 0.12
+  },
+  {
+   "name": "Upper East and West Sides",
+   "box_streets": [
+    59,
+    110
+   ],
+   "box_avenues": [
+    "York",
+    "12th"
+   ],
+   "floors": [
+    6,
+    18
+   ],
+   "towers": 0.08
+  },
+  {
+   "name": "Harlem",
+   "box_streets": [
+    110,
+    160
+   ],
+   "box_avenues": [
+    "York",
+    "12th"
+   ],
+   "floors": [
+    3,
+    10
+   ],
+   "towers": 0.03
+  },
+  {
+   "name": "Washington Heights and Inwood",
+   "box_streets": [
+    160,
+    220
+   ],
+   "box_avenues": [
+    "York",
+    "12th"
+   ],
+   "floors": [
+    4,
+    9
+   ],
+   "towers": 0.0
+  },
+  {
+   "name": "Old city",
+   "old_city": true,
+   "floors": [
+    3,
+    8
+   ],
+   "towers": 0.02
+  },
+  {
+   "name": "Downtown Brooklyn",
+   "centre": [
+    -73.987,
+    40.693
+   ],
+   "radius_m": 900,
+   "floors": [
+    6,
+    24
+   ],
+   "towers": 0.25
+  },
+  {
+   "name": "Long Island City",
+   "centre": [
+    -73.945,
+    40.746
+   ],
+   "radius_m": 700,
+   "floors": [
+    6,
+    30
+   ],
+   "towers": 0.3
+  },
+  {
+   "name": "Jersey City",
+   "centre": [
+    -74.034,
+    40.719
+   ],
+   "radius_m": 900,
+   "floors": [
+    6,
+    30
+   ],
+   "towers": 0.3
+  }
+ ],
+ "outer": {
+  "notes": "Land in the patch's inner disc outside Manhattan: low-rise, thinning with distance from Midtown.",
+  "floors": [
+   2,
+   5
+  ],
+  "towers": 0.0,
+  "density_full_m": 4000,
+  "density_zero_m": 12000,
+  "block_m": [
+   240,
+   190
+  ]
+ },
+ "subway": {
+  "depth_blocks": 14,
+  "station_streets": [
+   1,
+   14,
+   23,
+   34,
+   42,
+   50,
+   59,
+   68,
+   72,
+   79,
+   86,
+   96,
+   103,
+   110,
+   116,
+   125,
+   135,
+   145,
+   155,
+   168,
+   181,
+   191,
+   207
+  ],
+  "lines": [
+   {
+    "name": "Lexington Avenue",
+    "avenue": "Lexington",
+    "streets": [
+     1,
+     125
+    ]
+   },
+   {
+    "name": "Broadway - Seventh Avenue",
+    "broadway_from_street": 59,
+    "avenue": "7th",
+    "streets": [
+     14,
+     220
+    ]
+   },
+   {
+    "name": "Eighth Avenue",
+    "avenue": "8th",
+    "streets": [
+     14,
+     207
+    ]
+   },
+   {
+    "name": "Sixth Avenue",
+    "avenue": "6th",
+    "streets": [
+     1,
+     59
+    ]
+   },
+   {
+    "name": "Fourteenth Street",
+    "street": 14,
+    "avenues": [
+     "1st",
+     "8th"
+    ]
+   },
+   {
+    "name": "Forty-second Street",
+    "street": 42,
+    "avenues": [
+     "Lexington",
+     "8th"
+    ]
+   }
+  ]
+ },
+ "manhattan_polygon": [
+  [
+   -74.018,
+   40.6965
+  ],
+  [
+   -74.026,
+   40.705
+  ],
+  [
+   -74.025,
+   40.72
+  ],
+  [
+   -74.018,
+   40.74
+  ],
+  [
+   -74.01,
+   40.76
+  ],
+  [
+   -73.996,
+   40.78
+  ],
+  [
+   -73.98,
+   40.8
+  ],
+  [
+   -73.969,
+   40.82
+  ],
+  [
+   -73.958,
+   40.84
+  ],
+  [
+   -73.954,
+   40.851
+  ],
+  [
+   -73.938,
+   40.87
+  ],
+  [
+   -73.931,
+   40.878
+  ],
+  [
+   -73.925,
+   40.879
+  ],
+  [
+   -73.917,
+   40.876
+  ],
+  [
+   -73.912,
+   40.874
+  ],
+  [
+   -73.914,
+   40.866
+  ],
+  [
+   -73.927,
+   40.846
+  ],
+  [
+   -73.934,
+   40.828
+  ],
+  [
+   -73.934,
+   40.818
+  ],
+  [
+   -73.932,
+   40.813
+  ],
+  [
+   -73.933,
+   40.802
+  ],
+  [
+   -73.933,
+   40.795
+  ],
+  [
+   -73.938,
+   40.784
+  ],
+  [
+   -73.937,
+   40.776
+  ],
+  [
+   -73.951,
+   40.765
+  ],
+  [
+   -73.956,
+   40.758
+  ],
+  [
+   -73.961,
+   40.752
+  ],
+  [
+   -73.965,
+   40.745
+  ],
+  [
+   -73.968,
+   40.735
+  ],
+  [
+   -73.968,
+   40.72
+  ],
+  [
+   -73.971,
+   40.713
+  ],
+  [
+   -73.988,
+   40.706
+  ],
+  [
+   -73.996,
+   40.7055
+  ],
+  [
+   -74.006,
+   40.6985
+  ]
+ ],
+ "notes_manhattan_polygon": "Rough outline along the river midlines (Hudson, Spuyten Duyvil, Harlem River, East River west of Roosevelt Island). It only separates Manhattan from the land it touches (Marble Hill) or nearly touches; the shore itself comes from the elevation data."
+}
