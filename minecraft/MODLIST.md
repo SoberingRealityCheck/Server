@@ -21,6 +21,11 @@ Pack version 1.7.12
 | CreativeCore | client only | Required by AmbientSounds |
 | YetAnotherConfigLib (YACL) | client only | Config library. Required client-side by Better Clouds. It was `both` only because Xaero's Maps: Multiplayer+ hard-depended on it on the server, and that mod is gone. |
 | Terralith | client + server | ~95 realistic biomes, vanilla blocks/mobs only |
+| Biomes O' Plenty | client + server | Plant and tree library for regional variants (goldenrod, sea oats; pines, firs, palms later). All BOP biomes off in overrides/config/biomesoplenty/biome_toggles.json, which also keeps them out of the Nether and End. Beta. |
+| TerraBlender | client + server | Required by Biomes O' Plenty (>=26.2.0.0.1). Beta. |
+| Wilder Wild | client + server | Plant and tree library for regional variants (juniper, swamp cypress, windmill palm, prickly pear, tumbleweed, phlox, lantana, milkweed, datura, marigold). Every worldgen switch is off in overrides/config/wilderwild/worldgen.json5: by default it rewrites vanilla biomes, which the variants copy. |
+| FrozenLib | client + server | Required by Wilder Wild (>=3.0). |
+| Terrestria | client + server | Plant and tree library for regional variants (agave, Indian paintbrush, yucca palm). Embeds Biolith and the Terraform APIs. Biomes and ocean volcanoes off in overrides/config/terrestria. Beta. |
 | Tectonic | client + server | Continent-scale landform shaping, compatible with Terralith |
 | RoadWeaver (26.2 port) | server only | Roads between villages. Unofficial server-only port of RoadWeaver 2.3.1 (MIT) from the rw-26-port repo, because upstream has no 26.x build. Plans roads at world creation, then adds them as chunks generate. Pregenerate with Chunky so the cost is paid up front. Config is in server-overrides/config/roadweaver. Swap to the official jar when upstream ships one for 26.x. |
 | Streams Reflowing | client + server | Flowing streams in the terrain. Modrinth marks it required on both sides. Needs Fabric API, which is above. |
@@ -119,4 +124,4 @@ Small mods made for this pack. Source is in `local-mods/`.
 |---|---|---|
 | Elysium Ambience | client only | Data only. Adds leaf-rustle wind and river rules to AmbientSounds and silences its rain loop (Cool Rain does rain). No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0). |
 
-84 files, 271.7 MiB total download.
+86 files, 346.2 MiB total download.
