@@ -159,3 +159,9 @@ boreal_larch:
   regime: temperate
   grass:        {mid_spring: "#8a9a5a", mid_summer: "#8a9a5a", mid_autumn: "#a8904a", mid_winter: "#9a9a88"}
   minecraft:birch_leaves:    {mid_spring: "#a8d070", mid_summer: "#8ab050", early_autumn: "#d0b040", mid_autumn: "#d89a30", late_autumn: bare, mid_winter: bare}
+
+367:
+  # Middle Rockies (Yellowstone): hand-chosen from photo vs render
+  regime: temperate
+  grass:        {mid_spring: "#8ca250", mid_summer: "#94a456", late_summer: "#aaa462", mid_autumn: "#a89666", mid_winter: "#9c967a"}
+  minecraft:spruce_leaves:   {all: "#4e6e38"}   # lodgepole stands read yellow-green; also tints the spruce and Douglas fir here
