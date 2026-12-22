@@ -243,10 +243,11 @@ Files here are copied verbatim into the instance, at the same relative
 path, on both sides. Use it for mod configs you want consistent across
 players. Currently empty.
 
-`client-overrides/` works the same way but only players get it. Currently
-empty on purpose. A launcher can re-apply override files on a pack
-update and wipe a player's own tweaks. So the shader settings below live
-in this README and are not shipped.
+`client-overrides/` works the same way but only players get it. It holds
+only `resourcepacks/Better_Night_v1.8_elysium.zip` (see Resource packs).
+Configs stay out of it on purpose. A launcher can re-apply override files
+on a pack update and wipe a player's own tweaks. So the shader settings
+below live in this README and are not shipped.
 
 ### local-mods/
 
@@ -394,6 +395,24 @@ The pack is GPL-3.0. Its project page credits Dynamic Surroundings,
 Presence Footsteps and AmbientSounds 6 and describes asset licensing;
 see the [project page](https://modrinth.com/resourcepack/dynamic-surroundings-sounds-pack)
 for those credits and asset notes.
+
+**Better Night** (v1.8, by SumYuzuGirl) replaces the vanilla sky, star
+and cloud core shaders: pixel-art stars, constellations, aurora,
+shooting stars and a reworked moon. Look at a named star through a
+spyglass and its name appears. It is a vanilla resource pack, so it
+needs no mod, but any Iris shaderpack replaces the sky and hides it:
+it only shows with shaders off. It ships from
+`client-overrides/resourcepacks/` because its Modrinth page
+(`better-night-sumyuzugirl`) was still in review on 2026-12-22. Move it
+to a pinned `resourcepacks:` entry in `pack.yaml` once that page is live.
+
+Our copy changes one line from the author's zip: `TERRAIN_ENABLED =
+false` in `assets/better_night/shaders/include/config.glsl`. That
+setting draws procedural fake hills in the sky to replace fog. In this
+pack the horizon is real terrain from Distant Horizons and the atlas,
+so the fake hills would not match it. Custom stars and constellations
+go in `custom.glsl`; the author's `star_maker.html` in the same folder
+is an editor for them. `STAR_SEED` in `config.glsl` sets everyone's sky.
 
 `server-overrides/` works the same way but only the server gets it.
 
