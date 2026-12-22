@@ -232,9 +232,9 @@ mods:
       both sides. Needs Fabric API, which is above.
 
   - name: "Distant Horizons"
-    file: "DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
-    url: "https://cdn.modrinth.com/data/uCdwusMi/versions/9NoftEde/DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
-    sha512: "67206b0919c7632752c916fbc0e58a7ea066e8a2e1a21e5a718c286e8f5b323e255730d9b89d94f1d1e147bee1a8f5dd7092c5bf378f018a31806d3cb292241e"
+    file: "DistantHorizons-3.4.1-26.2-fabric-neoforge.jar"
+    url: "https://cdn.modrinth.com/data/uCdwusMi/versions/P7LAZZ88/DistantHorizons-3.4.1-26.2-fabric-neoforge.jar"
+    sha512: "fc35067a742499357b4f2d50cc7888a9c2b64e8f9f3f8198ab4ae7e5f471fd1f5735e2fcfbe46c37571d458483ccde5dfdb2960e3a81e2c6cf8cb35a47293e53"
     env: both
     reason: >-
       Long-distance LOD terrain. Server copy generates and syncs LODs;
@@ -248,13 +248,16 @@ mods:
       server hangs forever on "Preparing level" (the Server thread
       waits on the spawn chunk and nothing generates it). Reproduced
       three times, with and without Streams Reflowing. 3.3.2 and
-      3.2.0-b boot fine on the same pack. Retest on the next release.
+      3.2.0-b boot fine on the same pack.
+      3.4.1 (TRIAL, 2026-12-22): faster LOD loading, less memory, and it
+      only disables its distant generator while Chunky is actively
+      generating. See the trial PR for first-boot results.
 
   # Elysium DH Emissive Falloff is NOT listed here. It is our own mixin
-  # patch for Distant Horizons 3.3.2, built from dh-patches/emissive-lod/
+  # patch for Distant Horizons 3.4.1, built from dh-patches/emissive-lod/
   # and shipped as overrides/mods/elysium-dh-emissive.jar (both sides).
   # Hack: --check-deps and MODLIST.md don't see it. It hard-depends on
-  # distanthorizons 3.3.2 exactly, so a DH bump fails loudly at launch
+  # distanthorizons 3.4.1 exactly, so a DH bump fails loudly at launch
   # instead of silently breaking. Re-check the mixin targets, rebuild,
   # and change the version in its fabric.mod.json when bumping DH.
 
@@ -282,6 +285,18 @@ mods:
   # Krypton stays server-only: it optimizes the network stack, and
   # singleplayer talks to its server over an in-memory channel. Chunky
   # stays server-only too, see its entry.
+  - name: "ModernFix-mVUS"
+    file: "modernfix-5.27.21-build.1.jar"
+    url: "https://cdn.modrinth.com/data/TjSm1wrD/versions/L57PZeYe/modernfix-5.27.21-build.1.jar"
+    sha512: "29748d1008fc6d5483cf66b3180bcce761207b3978a8ee76cbf85a0cc96c2ae149da14b107a5d897dafbcb2ebff831894fcad27c9648f1f979e3ee4f5bd0e7fd"
+    env: both
+    reason: >-
+      TRIAL (2026-12-22). Community fork of ModernFix with 26.2 builds:
+      lower memory use and faster launch. Both sides, because memory on
+      the client Mac is the limit and singleplayer runs an integrated
+      server. If anything misbehaves, disable options in
+      config/modernfix-mixins.properties before removing it.
+
   - name: "Lithium"
     file: "lithium-fabric-0.25.3+mc26.2.jar"
     url: "https://cdn.modrinth.com/data/gvQqBUqZ/versions/f7vZ0VWU/lithium-fabric-0.25.3%2Bmc26.2.jar"
@@ -627,9 +642,9 @@ mods:
       resource pack we do not ship.
 
   - name: "Seasonal LODs"
-    file: "ssdh26-1.0.2.jar"
-    url: "https://github.com/SoberingRealityCheck/ssdh/releases/download/v1.0.2/ssdh26-1.0.2.jar"
-    sha512: "d44a894587740936d61325b951c8852c6ea47620f46050db55b7172a98b48b90f6f9c7e4b76b9747d44933b7ac1a2a749bd9ad6a4d43f924be09937672a30f39"
+    file: "ssdh26-1.0.3.jar"
+    url: "https://github.com/SoberingRealityCheck/ssdh/releases/download/v1.0.3/ssdh26-1.0.3.jar"
+    sha512: "1437e254391bd689498785d1d21f385750b78228bb1cf4c31a2f7a9dd2badfebf84443971ae5820493085243260f79d64a863cd3c1448543f275691bf42fca7e"
     env: client
     reason: >-
       Far Distant Horizons terrain follows Serene Seasons. Without it,
@@ -882,6 +897,14 @@ mods:
       --check-env.
 
   # --- Ambience -------------------------------------------------------
+  # Birds and Flocks! 0.1.7 is NOT listed here (TRIAL, 2026-12-22). It is
+  # CurseForge-only (file 10464021, MIT), and .mrpack downloads are
+  # limited to Modrinth/GitHub hosts, so the jar ships as
+  # overrides/mods/birdsandflocks-26.x-0.1.7.jar (both sides: it adds
+  # entities). sha512 8dee07e4...7fd39. Needs Fabric Loader >= 0.20.1.
+  # Twelve real bird species that flock, land, peck and scatter.
+  # Overlaps Cosy Critters' ambient birds: compare in game, drop one.
+
   - name: "Cosy Critters & Creepy Crawlies"
     file: "cosycritters-0.3.3+26.2-fabric.jar"
     url: "https://cdn.modrinth.com/data/61PI8Hzj/versions/BrSfHZnf/cosycritters-0.3.3%2B26.2-fabric.jar"
@@ -946,7 +969,6 @@ mods:
       Overlaps with Particle Rain, Falling Leaves Plus and Hear the
       Wind, so watch for too many particles at once.
 
-# ModernFix omitted: no Fabric 26.2 build yet.
 
 # Shader packs are GLSL for the player's GPU, so they are always
 # client-only -- the server has no renderer. Iris (in `mods` above)

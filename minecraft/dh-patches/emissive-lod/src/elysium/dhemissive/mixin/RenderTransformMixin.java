@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public class RenderTransformMixin
 {
 	/**
-	 * Tied to DH 3.3.2. The one createDataPoint call in setRenderColumnView.
+	 * Tied to DH 3.4.1 (targets unchanged from 3.3.2). The one createDataPoint call in setRenderColumnView.
 	 * Arg 5 is the material id. Drop the shader glow when the light is mostly gone.
 	 */
 	@ModifyArg(
