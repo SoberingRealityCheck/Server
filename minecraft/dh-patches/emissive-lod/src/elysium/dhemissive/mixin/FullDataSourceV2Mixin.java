@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class FullDataSourceV2Mixin
 {
 	/**
-	 * Tied to DH 3.4.1 (targets unchanged from 3.3.2). Hooks the store of the local `blockLight` in the 2x2
+	 * Tied to DH 3.3.2. Hooks the store of the local `blockLight` in the 2x2
 	 * merge. Names come from the jar's debug info. A DH update may rename them.
 	 */
 	@ModifyVariable(method = "mergeInputTwoByTwoDataColumn", at = @At("STORE"), name = "blockLight", remap = false)
