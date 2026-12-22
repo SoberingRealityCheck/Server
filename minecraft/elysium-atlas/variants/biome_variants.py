@@ -30,6 +30,13 @@ BARE = 0x7a6c5c     # leafless crowns read as grey-brown twigs until leaf blocks
 
 FOREST_ATTRS = "minecraft:forest"   # plain overworld sky, fog and music, for variants of stylized parents
 CLIMATE = ("temperature", "downfall", "has_precipitation", "temperature_modifier")
+# Snowy forest and plain parents freeze the ground at generation and Season Cache treats them as always cold, so in
+# regions whose snow is seasonal (region_climate winter: snow) they kept snow through mid-summer (region pass,
+# Middle Rockies, 2026-12-22). Their variants get a cool temperature (above taiga, to offset altitude cooling); Serene Seasons brings the winter snow.
+# Peaks, slopes, glaciers, ice and treeline biomes keep their own cold.
+SEASONAL_SNOW = re.compile(r"snowy_(coniferous_forest|fir_clearing|plains|taiga|maple_forest|maple_woods|hemlock_forest|"
+                           r"old_growth_pine_taiga|dying_forest|dying_mixed_forest|shield)$|wintry_(forest|lowlands)$|:grove$|:muskeg$")
+SEASONAL_TEMP = 0.4   # vanilla cools 0.00125 per block above y 80; 0.4 keeps summer snow-free to about y 280 (~4,000 m at 18.75 m/block)
 MIN_SHARE = 0.003                   # atlas biome share of a unit that gets a variant
 MIN_CELLS = 12
 TREES_PER_CHUNK_AT_FULL_COVER = 12.0
@@ -602,6 +609,8 @@ def generate(src, check=False):
             for k in CLIMATE:
                 if k in atlas: b[k] = atlas[k]
                 else: b.pop(k, None)
+            if SEASONAL_SNOW.search(a) and (seasons._load()["climate"].get(int(eid)) or {}).get("winter") == "snow":
+                b["temperature"] = max(b.get("temperature", 0.0), SEASONAL_TEMP); b.pop("temperature_modifier", None)
             eff = dict(base.get("effects", {}))
             eff["grass_color"] = hexc(shade(grass, 1.0 - 0.06 * (m - 1))); eff["foliage_color"] = hexc(foliage)
             if eff.get("grass_color_modifier") == "swamp" and a != base_id: eff.pop("grass_color_modifier")
