@@ -2,7 +2,8 @@
 
     python3 fetch_overture.py --bbox LON0 LAT0 LON1 LAT1 --out DIR [--release 2026-12-16.0]
 
-Writes DIR/roads.json.gz, DIR/parks.json.gz, DIR/piers.json.gz, DIR/buildings.npz. bake_city.py reads them with --overture DIR.
+Writes DIR/roads.json.gz, DIR/parks.json.gz, DIR/piers.json.gz, DIR/stations.json.gz,
+DIR/buildings.npz. bake_city.py reads them with --overture DIR.
 Needs pyarrow and shapely. Reads only the row groups whose bbox stats overlap the box (NYC: ~45 s, ~60 MB).
 
 Licences: Overture transportation and land use are ODbL (OpenStreetMap-derived); buildings are ODbL/CDLA mixed.
@@ -12,6 +13,7 @@ roads.json.gz  list of {"c": class, "n": name or null, "f": ["is_bridge"|"is_tun
                road classes motorway..residential (no service roads or footways), plus rail class "subway"
 parks.json.gz  list of {"c": class, "n": name, "p": [[[lon, lat], ...], ...]} (outer rings), area >= 4000 m2
 piers.json.gz  list of {"t": "poly"|"line", "p": [[lon, lat], ...]}
+stations.json.gz  list of {"n": name, "p": [lon, lat]} (subway stations)
 buildings.npz  lon, lat (centroid), area_m2, height_m (NaN if unknown; num_floors * 3.5 where only floors known)
 """
 import argparse, gzip, json, os, time
@@ -70,9 +72,13 @@ def main():
         if rings: parks.append({"c": r["class"], "n": (r["names"] or {}).get("primary"), "p": rings})
     with gzip.open(os.path.join(a.out, "parks.json.gz"), "wt") as f: json.dump(parks, f)
     # piers (polygons or lines)
-    t = table("base", "infrastructure", ["geometry", "subtype", "class"]).to_pylist()
-    piers = []
+    t = table("base", "infrastructure", ["geometry", "subtype", "class", "names"]).to_pylist()
+    piers, stations = [], []
     for r in t:
+        if r["class"] == "subway_station":
+            c = shapely.get_coordinates(shapely.centroid(shapely.from_wkb(r["geometry"])))[0]
+            stations.append({"n": (r["names"] or {}).get("primary"), "p": [round(float(c[0]), 6), round(float(c[1]), 6)]})
+            continue
         if r["class"] != "pier": continue
         g = shapely.from_wkb(r["geometry"])
         geoms = list(g.geoms) if g.geom_type.startswith("Multi") else [g]
@@ -80,6 +86,7 @@ def main():
             if q.geom_type == "Polygon": piers.append({"t": "poly", "p": np.round(np.asarray(q.exterior.coords), 6).tolist()})
             elif q.geom_type == "LineString": piers.append({"t": "line", "p": np.round(np.asarray(q.coords), 6).tolist()})
     with gzip.open(os.path.join(a.out, "piers.json.gz"), "wt") as f: json.dump(piers, f)
+    with gzip.open(os.path.join(a.out, "stations.json.gz"), "wt") as f: json.dump(stations, f)
     # buildings
     t = table("buildings", "building", ["geometry", "height", "num_floors"])
     g = shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False))

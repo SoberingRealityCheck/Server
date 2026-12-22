@@ -110,6 +110,15 @@ class Overture:
                 ring = np.asarray(ring, np.float64)
                 x, z = F.blk(ring[:, 0], ring[:, 1])
                 self.park_rings.append(np.c_[x - X0, z - Z0])
+        self.subway = [l["pts"] for l in self.lines if l["c"] == "subway" and l["tunnel"]]
+        self.stations = []
+        sp = os.path.join(d, "stations.json.gz")
+        if os.path.exists(sp):
+            st = json.load(gzip.open(sp, "rt"))
+            if st:
+                q = np.array([s_["p"] for s_ in st], np.float64)
+                x, z = F.blk(q[:, 0], q[:, 1])
+                self.stations = [(n_["n"], float(a_ - X0), float(b_ - Z0)) for n_, a_, b_ in zip(st, x, z)]
         self.pier_items = []
         pp = os.path.join(d, "piers.json.gz")
         for q in (json.load(gzip.open(pp, "rt")) if os.path.exists(pp) else []):
@@ -412,43 +421,77 @@ def main():
             m[sl] |= np.hypot(XB[sl] - (ax_ + t * vx), ZB[sl] - (az_ + t * vz)) < width / 2
         return m
     stations = []
-    for ln in S["lines"]:
-        if "avenue" in ln:
-            s0, s1 = ln["streets"]; xa = ave_x[ln["avenue"]]
-            if "broadway_from_street" in ln:
-                sb = ln["broadway_from_street"]
-                pts = [(xa, st_z(s0)), (xa, st_z(sb))]
-                bwz = bw[bw[:, 1] < st_z(sb)]
-                pts += [tuple(p) for p in bwz if p[1] > st_z(s1)]
+    if OV and OV.subway and S.get("source", "overture") == "overture":
+        # real tunnels (Overture rail class subway, is_tunnel) under city land; a station box where a real station
+        # sits on a tunnel; stairwells 2 wide, one block rise per block, toward the first street they reach
+        from PIL import Image, ImageDraw
+        im = Image.new("L", (W, H), 0); dr = ImageDraw.Draw(im)
+        for pts in OV.subway: dr.line([tuple(q) for q in pts], fill=255, width=5)
+        sub[(np.asarray(im) > 0) & citymask & inner] = 1
+        for name_, sx, sz in OV.stations:
+            xi, zi = int(sx), int(sz)
+            if not (16 <= xi < W - 16 and 16 <= zi < H - 16): continue
+            win = (slice(zi - 14, zi + 14), slice(xi - 14, xi + 14))
+            near = sub[win] == 1
+            if near.sum() < 20: continue
+            stm = ndi.binary_dilation(near, iterations=2) & citymask[win] & (sub[win] != 3)
+            sub[win][stm] = 2
+            stations.append(("real", sx + X0, sz + Z0))
+            zz_, xx_ = np.nonzero(stm); cx, cz = xx_.mean() + win[1].start, zz_.mean() + win[0].start
+            dirs = sorted([(1, 0, 1), (-1, 0, 3), (0, 1, 2), (0, -1, 0)], key=lambda d_: h01(a.seed, xi, zi, *d_))
+            for dx, dz, face in dirs:
+                ext = ((xx_ + win[1].start - cx) * dx + (zz_ + win[0].start - cz) * dz).max()
+                cells, ok = [], True
+                for i in range(depth_b + 1):
+                    for w_ in (0, 1):
+                        px = int(round(cx + dx * (ext + 1 + i) + (dz != 0) * w_)); pz = int(round(cz + dz * (ext + 1 + i) + (dx != 0) * w_))
+                        if not (0 <= px < W and 0 <= pz < H) or not citymask[pz, px] or sub[pz, px] != 0 or kind[pz, px] not in (1, 3, 5):
+                            ok = False; break
+                        cells.append((pz, px, i))
+                    if not ok: break
+                if not ok or kind[cells[-1][0], cells[-1][1]] not in (1, 5): continue
+                for pz, px, i in cells:
+                    sub[pz, px] = 3 | (face << 4); subf[pz, px] = i + 1
+                break
+        print(f"subway: {len(OV.subway)} real tunnel lines, {len(stations)} stations", flush=True)
+    else:
+        for ln in S["lines"]:
+            if "avenue" in ln:
+                s0, s1 = ln["streets"]; xa = ave_x[ln["avenue"]]
+                if "broadway_from_street" in ln:
+                    sb = ln["broadway_from_street"]
+                    pts = [(xa, st_z(s0)), (xa, st_z(sb))]
+                    bwz = bw[bw[:, 1] < st_z(sb)]
+                    pts += [tuple(p) for p in bwz if p[1] > st_z(s1)]
+                else:
+                    pts = [(xa, st_z(s0)), (xa, st_z(s1))]
+                for n in S["station_streets"]:
+                    if s0 <= n <= s1:
+                        zst = st_z(n)
+                        # x of the line at this street
+                        xl = xa
+                        for (ax_, az_), (bx_, bz_) in zip(pts[:-1], pts[1:]):
+                            if min(az_, bz_) <= zst <= max(az_, bz_) and az_ != bz_:
+                                xl = ax_ + (zst - az_) / (bz_ - az_) * (bx_ - ax_)
+                        stations.append(("ns", xl, zst))
             else:
-                pts = [(xa, st_z(s0)), (xa, st_z(s1))]
-            for n in S["station_streets"]:
-                if s0 <= n <= s1:
-                    zst = st_z(n)
-                    # x of the line at this street
-                    xl = xa
-                    for (ax_, az_), (bx_, bz_) in zip(pts[:-1], pts[1:]):
-                        if min(az_, bz_) <= zst <= max(az_, bz_) and az_ != bz_:
-                            xl = ax_ + (zst - az_) / (bz_ - az_) * (bx_ - ax_)
-                    stations.append(("ns", xl, zst))
-        else:
-            n = ln["street"]; zl = st_z(n); a0, a1 = ln["avenues"]
-            pts = [(ave_x[a0], zl), (ave_x[a1], zl)]
-        tun = line_cells(np.array(pts), 5) & man
-        sub[tun & (sub == 0)] = 1
-    for orient, xl, zl in stations:
-        st_m = (np.abs(XB - xl) < 4.5) & (np.abs(ZB - zl) < 14) & man
-        sub[st_m] = 2
-        # two stairwells off the station's ends along the cross street, 2 wide, one block rise per block
-        for sgn in (-1, 1):
-            zc = zl
-            for i in range(depth_b + 1):
-                xcol = xl + sgn * (5 + i)
-                for dz in (0, 1):
-                    zi, xi = int(zc - Z0 + dz - 1), int(xcol - X0)
-                    if 0 <= zi < H and 0 <= xi < W and man[zi, xi] and sub[zi, xi] == 0:
-                        sub[zi, xi] = 3 | ((1 if sgn > 0 else 3) << 4)
-                        subf[zi, xi] = i + 1   # rise above the station floor; replaced below
+                n = ln["street"]; zl = st_z(n); a0, a1 = ln["avenues"]
+                pts = [(ave_x[a0], zl), (ave_x[a1], zl)]
+            tun = line_cells(np.array(pts), 5) & man
+            sub[tun & (sub == 0)] = 1
+        for orient, xl, zl in stations:
+            st_m = (np.abs(XB - xl) < 4.5) & (np.abs(ZB - zl) < 14) & man
+            sub[st_m] = 2
+            # two stairwells off the station's ends along the cross street, 2 wide, one block rise per block
+            for sgn in (-1, 1):
+                zc = zl
+                for i in range(depth_b + 1):
+                    xcol = xl + sgn * (5 + i)
+                    for dz in (0, 1):
+                        zi, xi = int(zc - Z0 + dz - 1), int(xcol - X0)
+                        if 0 <= zi < H and 0 <= xi < W and man[zi, xi] and sub[zi, xi] == 0:
+                            sub[zi, xi] = 3 | ((1 if sgn > 0 else 3) << 4)
+                            subf[zi, xi] = i + 1   # rise above the station floor; replaced below
     floor_line = np.round(street_ground - depth_b).astype(np.int32)
     has = sub > 0
     rise = subf.copy()
