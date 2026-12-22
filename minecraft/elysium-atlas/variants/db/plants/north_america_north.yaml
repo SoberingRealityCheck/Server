@@ -97,7 +97,7 @@ lodgepole_pine:
   leaf_note: Yellow-green to dark green needles in twos.
   range: Rockies, Cascades and the interior plateaus, after fire.
   look: Dense stands of thin straight trunks.
-  render: 'tree("spruce_log", "spruce_leaves", straight(9, 3, 1), pinef(1, U(3, 4)))'
+  render: 'tree("spruce_log", "spruce_leaves", straight(10, 4, 1), sprucef(1, U(0, 1), U(5, 7)))'   # region pass 2026-12-22: slim pole, narrow crown on the top half (was a top-only pine tuft that read as a lollipop)
   sapling: spruce_sapling
 
 western_larch:

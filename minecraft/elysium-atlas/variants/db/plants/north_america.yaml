@@ -142,9 +142,9 @@ subalpine_fir:
   leaf_note: Dark blue-green flat needles with white stomatal lines.
   range: Treeline of the Rockies.
   look: Narrow spire.
-  render: 'ref("pine")'
+  render: 'tree("spruce_log", "spruce_leaves", straight(7, 3, 1), sprucef(U(1, 2), 0, U(1, 2)))'   # region pass 2026-12-22: narrow spire with branches almost to the ground
   sapling: spruce_sapling
-  stand_in: Vanilla pine.
+  stand_in: Spruce blocks.
 
 # ---------------------------------------------------------------- oaks and broadleaves
 live_oak:
