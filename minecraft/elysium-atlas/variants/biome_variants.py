@@ -441,6 +441,63 @@ def base_state(name):
     return feat["config"]["to_place"]["entries"][0]["data"]
 
 
+# ---------------------------------------------------------------- fallbacks
+# A region gets variants only for the atlas biomes that cover a share of it in the globe bake (MIN_SHARE). Other bakes
+# (the 15 m windows, finer detail levels) place biomes there that the globe bake rarely does, and those came out as the
+# bare mod biome with its own colours and trees (Lausanne showed Terralith shrubland, tan and brown, in a beech region).
+# So every placeable biome without a variant in a region is mapped to the region's variant whose atlas biome has the
+# nearest niche, if one is near enough and of the same kind of ground.
+TRAITS = os.path.join(HERE, "..", "bake", "data", "biome_traits.json")
+TAG_THETA = {"c:is_snowy": 0.10, "c:is_icy": 0.08, "c:is_cold": 0.30, "c:is_temperate": 0.60, "c:is_hot": 0.92}   # as bake/placement.py
+LANDFORM_KIND = {"flat": 0, "hill": 0, "highland": 0, "mesa": 1, "mountain": 2, "peak": 3, "cliff": 3}
+NO_FALLBACK = re.compile(r"ocean|river|beach|shore|coast|frozen|ice|snow|badlands|desert|dunes|mushroom|cave|deep_dark|void")
+FALLBACK_MAX = 25.0                  # niche distance in squared placement widths (S_T, S_M, S_C): 5 widths
+
+
+def _interp(x, xs, ys):
+    if x <= xs[0]: return ys[0]
+    for i in range(1, len(xs)):
+        if x <= xs[i]: return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+    return ys[-1]
+
+
+def niche(tr):
+    """(theta, mu, cover, landform kind, snow, wet) of a biome, as bake/placement.py Niche computes them."""
+    tags = set(tr["tags"]); has = lambda t: t in tags or t + "/overworld" in tags
+    th = _interp(tr["temperature"], [-0.7, 0.0, 0.25, 0.7, 0.95, 1.2, 2.0], [0.02, 0.12, 0.30, 0.55, 0.75, 0.85, 0.95])
+    anchors = [v for k, v in TAG_THETA.items() if has(k)]
+    if anchors:
+        a = sum(anchors) / len(anchors); th = a + max(-0.08, min(0.08, 0.25 * (th - a)))
+    a = 0.9 if has("c:is_wet") else 0.2 if has("c:is_dry") else 0.55
+    if tags & {"c:is_desert", "c:is_sandy", "c:is_badlands"}: a = 0.05
+    mu = a + 0.3 * (min(max(tr["downfall"], 0.0), 1.0) - a) + (0.1 if "c:is_lush" in tags else 0)
+    cv = min(math.log1p(tr["trees"]) / math.log1p(20.0), 1.0) - 0.1 * has("c:is_sparse_vegetation") + 0.1 * has("c:is_dense_vegetation")
+    return th, min(max(mu, 0.0), 1.0), min(max(cv, 0.0), 1.0), LANDFORM_KIND[tr["terrain"]], tr["temperature"] < 0.15 or tr["frozen"], tr["wet"]
+
+
+def fallbacks(claims, units):
+    """{unit: {atlas biome: variant}} for placeable biomes with no variant in a region that has variants."""
+    traits = json.load(open(TRAITS)); N = {b: niche(t) for b, t in traits.items() if not t.get("profile_only")}
+    by_unit = {}
+    for (u, a), vid in claims.items(): by_unit.setdefault(u, {})[a] = vid
+    out = {}
+    for u in units:
+        have = by_unit.get(u)
+        if not have: continue
+        m = {}
+        for b, nb in N.items():
+            if b in have or NO_FALLBACK.search(b): continue
+            best = None
+            for a, vid in have.items():
+                na = N.get(a)
+                if na is None or na[3:] != nb[3:]: continue          # same kind of ground, snow and wetness
+                d = ((na[0] - nb[0]) / 0.10) ** 2 + ((na[1] - nb[1]) / 0.16) ** 2 + ((na[2] - nb[2]) / 0.22) ** 2
+                if d <= FALLBACK_MAX and (best is None or d < best[0]): best = (d, vid)
+            if best: m[b] = best[1]
+        if m: out[u] = dict(sorted(m.items()))
+    return out
+
+
 # ---------------------------------------------------------------- generation
 def title(ident):
     return " ".join(w.capitalize() for w in ident.split(":")[1].replace("/", " ").split("_"))
@@ -574,7 +631,8 @@ def generate(src, check=False):
         "surface_rule": nest(rules)}
     files = {**out, **placed, **flora.files, **surface_files,
              "assets/elysium/lang/en_us.json": lang,
-             "elysium_atlas/variants.json": {"format": 2, "generated_by": "variants/biome_variants.py", "variants": table},
+             "elysium_atlas/variants.json": {"format": 2, "generated_by": "variants/biome_variants.py", "variants": table,
+                                             "fallbacks": fallbacks(claims, unit_biomes)},
              "elysium_atlas/leaf_palettes.json": {"generated_by": "variants/biome_variants.py (leaf colours of each ecoregion's species)", "palettes": palettes},
              "elysium_atlas/season_palettes.json": {"generated_by": "variants/seasons.py via biome_variants.py (art direction ask 20)",
                  "bare": BARE, "temperate": seasons.SUB, "tropical": seasons.TROP, "regions": season_out},
