@@ -918,5 +918,174 @@
    ]
   }
  ],
- "notes_bridges": "Tower positions are approximate (from memory, about 50 m); the bake snaps them to the real bridge deck from Overture. Every other bridge that crosses water gets piers only."
+ "notes_bridges": "Tower positions are approximate (from memory, about 50 m); the bake snaps them to the real bridge deck from Overture. Every other bridge that crosses water gets piers only.",
+ "landmarks": [
+  {
+   "name": "Empire State Building",
+   "scale": 0.35,
+   "bands": [
+    [
+     0,
+     999,
+     [
+      "smooth_stone",
+      "polished_andesite",
+      "andesite",
+      "smooth_stone"
+     ]
+    ],
+    [
+     330,
+     999,
+     [
+      "iron_block",
+      "polished_andesite"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Chrysler Building",
+   "scale": 0.35,
+   "bands": [
+    [
+     0,
+     199,
+     [
+      "stone_bricks",
+      "light_gray_concrete",
+      "stone_bricks"
+     ]
+    ],
+    [
+     199,
+     999,
+     [
+      "iron_block",
+      "weathered_cut_copper",
+      "iron_block"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "One World Trade Center",
+   "scale": 0.35,
+   "bands": [
+    [
+     0,
+     999,
+     [
+      "polished_deepslate",
+      "light_gray_concrete",
+      "deepslate_tiles",
+      "polished_deepslate"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Flatiron Building",
+   "scale": 0.45,
+   "bands": [
+    [
+     0,
+     999,
+     [
+      "smooth_sandstone",
+      "white_terracotta",
+      "calcite"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Woolworth Building",
+   "scale": 0.35,
+   "bands": [
+    [
+     0,
+     999,
+     [
+      "white_terracotta",
+      "calcite",
+      "diorite"
+     ]
+    ],
+    [
+     194,
+     999,
+     [
+      "weathered_cut_copper",
+      "white_terracotta"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "30 Rockefeller Plaza",
+   "scale": 0.35,
+   "bands": [
+    [
+     0,
+     999,
+     [
+      "smooth_stone",
+      "andesite",
+      "polished_andesite"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "David N. Dinkins Manhattan Municipal Building",
+   "scale": 0.35,
+   "bands": [
+    [
+     0,
+     999,
+     [
+      "smooth_stone",
+      "calcite",
+      "andesite"
+     ]
+    ],
+    [
+     164,
+     999,
+     [
+      "oxidized_cut_copper",
+      "weathered_copper"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Statue of Liberty",
+   "scale": 0.6,
+   "decay": false,
+   "solid": true,
+   "bands": [
+    [
+     0,
+     47,
+     [
+      "stone_bricks",
+      "granite",
+      "polished_granite"
+     ]
+    ],
+    [
+     47,
+     999,
+     [
+      "oxidized_copper",
+      "oxidized_cut_copper",
+      "oxidized_copper"
+     ]
+    ]
+   ]
+  }
+ ],
+ "notes_landmarks": "Generated from Overture 3D building parts (OSM-derived): each part's footprint, min/max height and roof shape, extruded at scale blocks per metre across and 1 block per metre up. bands: block palettes by height in metres. Not hand-built."
 }

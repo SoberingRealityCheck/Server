@@ -1,6 +1,6 @@
 """Build the ruin library a city plan draws from: decayed .nbt buildings plus library.json.
 
-    python3 city_assets.py OUT_DIR --lc LC_ASSETS [--ruins RUINS_DIR] [--seeds 2] [--only lc|towers|narrow]
+    python3 city_assets.py OUT_DIR --lc LC_ASSETS [--ruins RUINS_DIR] [--seeds 2] [--only lc|towers|narrow|landmarks]
 
 OUT_DIR/structures/<id>.nbt   decayed building, ground floor at local y = ground_y, cellars below it
 OUT_DIR/library.json          one entry per building: id, size [x, y, z], ground_y, floors, kind, source
@@ -10,6 +10,8 @@ Sources (all procedural; nothing hand-built):
           floor counts, and the 2x2 multibuildings (32x32). Assembled with the ruins pipeline's lc_import logic.
   towers  Big Lost City skyscrapers and halls (CC0 per its jar) and VISTA01 towers (Clay's world save, credit
           milkshake_mp3 pending confirmation), already extracted in RUINS_DIR/sources.
+  landmarks  real NYC landmarks extruded from Overture 3D building parts (landmarks.py), anchored at their real
+          position; needs --overture, --city, --profile.
 Every building goes through decay.py (temperate profile, no sea: the mod floods drowned lots at placement).
 The ruins pipeline code is imported from RUINS_DIR/code (default /mnt/project-files/ruins).
 """
@@ -121,7 +123,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out"); ap.add_argument("--lc", required=True, help="LostCities data/lostcities/lostcities")
     ap.add_argument("--ruins", default=RUINS); ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--only", choices=["lc", "towers", "narrow"])
+    ap.add_argument("--only", choices=["lc", "towers", "narrow", "landmarks"])
+    ap.add_argument("--overture", help="landmarks: fetch_overture.py output dir (landmarks.json.gz)")
+    ap.add_argument("--city", help="landmarks: city file (\"landmarks\" entries: scale, bands, solid, decay)")
+    ap.add_argument("--profile", help="landmarks: bake profile (projection and city patch)")
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(a.ruins, "code"))
     from volume import Volume
@@ -166,6 +171,29 @@ def main():
                 narrow(v)
                 st = decay(v, gy, seed); trim_top(v)
                 save(f"lc_{name}_f{floors}_n", v, gy, floors, "narrow", "Lost Cities (MIT)", st, t0)
+    if a.only == "landmarks":
+        import gzip
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import bake_atlas as BA   # reads --profile from argv
+        import landmarks as LM
+        from volume import VOID
+        cfgs = {c["name"]: c for c in json.load(open(a.city)).get("landmarks", [])}
+        def blk(lon, lat):
+            x, y = BA.ee_fwd(np.asarray(lon, np.float64), np.asarray(lat, np.float64)); return x / BA.MPB, -y / BA.MPB
+        mpb = next(p["inner_mpb"] for p in BA.P["city_patches"])
+        for L in json.load(gzip.open(os.path.join(a.overture, "landmarks.json.gz"), "rt")):
+            cfg = cfgs[L["name"]]; t0 = time.time()
+            lab, names, anchor, gy, anchor_local = LM.build(L, cfg, blk, mpb)
+            v = Volume(lab.shape, 4903)
+            air = v.pid("minecraft:air")
+            lut = np.array([VOID, air] + [v.pid("minecraft:" + n) for n in names], np.uint16)
+            v.idx = lut[lab]
+            seed = zlib.crc32(L["name"].encode()) & 0xffff
+            st = decay(v, gy, seed, preweathered=cfg.get("light_decay", True)) if cfg.get("decay", True) else {}
+            trim_top(v)
+            bid = "lm_" + "".join(ch if ch.isalnum() else "_" for ch in L["name"].lower()).strip("_")
+            save(bid, v, gy, None, "landmark_real", "Overture Maps 3D buildings (OSM contributors, ODbL)", st, t0)
+            lib[bid].update({"name": L["name"], "anchor": anchor, "anchor_local": anchor_local})
     if a.only in (None, "towers"):
         import decay as D
         src = os.path.join(a.ruins, "sources")

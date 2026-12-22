@@ -13,6 +13,7 @@ roads.json.gz  list of {"c": class, "n": name or null, "f": ["is_bridge"|"is_tun
                road classes motorway..residential (no service roads or footways), plus rail class "subway"
 parks.json.gz  list of {"c": class, "n": name, "p": [[[lon, lat], ...], ...]} (outer rings), area >= 4000 m2
 piers.json.gz  list of {"t": "poly"|"line", "p": [[lon, lat], ...]}
+landmarks.json.gz (with --city) list of {"name", "building", "parts": [{"rings", "min_h", "h", "roof", "roof_h", "material", "colour"}]}
 stations.json.gz  list of {"n": name, "p": [lon, lat]} (subway stations)
 buildings.npz  lon, lat (centroid), area_m2, height_m (NaN if unknown; num_floors * 3.5 where only floors known)
 """
@@ -28,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bbox", nargs=4, type=float, required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--release", default="2026-12-16.0")
+    ap.add_argument("--city", help="city file whose \"landmarks\" names get their 3D building parts in landmarks.json.gz")
     a = ap.parse_args()
     import pyarrow.fs as pfs, pyarrow.dataset as ds, pyarrow.compute as pc
     import shapely
@@ -96,6 +98,28 @@ def main():
     h = np.where(np.isnan(h), nf * 3.5, h)
     np.savez_compressed(os.path.join(a.out, "buildings.npz"), lon=c[:, 0], lat=c[:, 1],
                         area_m2=(shapely.area(g) * m_per_deg2).astype(np.float32), height_m=h)
+    # landmarks: named buildings and their 3D parts (footprint, min/max height, roof shape, materials)
+    if a.city:
+        names = {l["name"] for l in json.load(open(a.city)).get("landmarks", [])}
+        bt = table("buildings", "building", ["id", "geometry", "height", "min_height", "names", "roof_shape", "roof_height", "facade_material", "facade_color"]).to_pylist()
+        hits = {}
+        for r in bt:
+            n = (r["names"] or {}).get("primary")
+            if n in names and (n not in hits or (r["height"] or 0) > (hits[n]["height"] or 0)): hits[n] = r
+        pt = table("buildings", "building_part", ["geometry", "height", "min_height", "building_id", "roof_shape", "roof_height", "facade_material", "facade_color"]).to_pylist()
+        parts = {}
+        ids = {r["id"] for r in hits.values()}
+        for p in pt:
+            if p["building_id"] in ids: parts.setdefault(p["building_id"], []).append(p)
+        def rings(wkb):
+            g = shapely.from_wkb(wkb)
+            return [np.round(np.asarray(q.exterior.coords), 7).tolist() for q in (g.geoms if g.geom_type == "MultiPolygon" else [g])]
+        def item(r):
+            return {"rings": rings(r["geometry"]), "min_h": r["min_height"] or 0.0, "h": r["height"], "roof": r["roof_shape"], "roof_h": r["roof_height"],
+                    "material": r["facade_material"], "colour": r["facade_color"]}
+        out = [{"name": n, "building": item(r), "parts": [item(p) for p in parts.get(r["id"], []) if p["height"]]} for n, r in hits.items()]
+        with gzip.open(os.path.join(a.out, "landmarks.json.gz"), "wt") as f: json.dump(out, f)
+        print(f"landmarks: {sorted(hits)} missing {sorted(names - set(hits))}", flush=True)
     print(f"wrote {a.out}: {len(roads)} roads, {len(parks)} parks, {len(h)} buildings ({np.isfinite(h).mean():.0%} with height)")
 
 

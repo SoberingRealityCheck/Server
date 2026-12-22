@@ -405,7 +405,25 @@ def main():
                     cand = sorted(narrows, key=lambda e: abs(e["floors"] - f) + 2 * h01(seed, e["id"]))
                     if place(cand[0], z0, x0, int(h01(seed, "rot") * 4), 10, 10, seed): continue
                 mm[z0, x0] = False
-    print(f"{len(lots)} lots, {len(used)} templates", flush=True)
+    # ---- landmarks: library ruins built from real 3D buildings (city_assets --only landmarks), at their real place.
+    # Lots they overlap are dropped (their ground goes back to yard).
+    nland = 0
+    for e in lib:
+        if e.get("kind") != "landmark_real" or "anchor" not in e: continue
+        ax_, az_ = F.b1(*e["anchor"]); sx, _, sz = e["size"]; ox, oz = e["anchor_local"]
+        lx0, lz0 = int(round(ax_ - ox)), int(round(az_ - oz)); lx1, lz1 = lx0 + sx - 1, lz0 + sz - 1
+        if not (X0 <= lx0 and lx1 < X1 and Z0 <= lz0 and lz1 < Z1): continue
+        keep = []
+        for l in lots:
+            if l[2] < lx0 or l[0] > lx1 or l[3] < lz0 or l[1] > lz1: keep.append(l)
+            else:
+                sl = (slice(l[1] - Z0, l[3] - Z0 + 1), slice(l[0] - X0, l[2] - X0 + 1)); kind[sl][kind[sl] == 2] = 3
+        lots[:] = keep
+        sl = (slice(lz0 - Z0, lz1 - Z0 + 1), slice(lx0 - X0, lx1 - X0 + 1))
+        base = int(round(float(np.median(Gs[sl]))))
+        lots.append((lx0, lz0, lx1, lz1, tidx(e), 0, 1 if base < SEA else 0, base, h32(a.seed, e["id"])))
+        nland += 1
+    print(f"{len(lots)} lots, {len(used)} templates, {nland} landmarks", flush=True)
     # ---- subway
     sub = np.zeros((H, W), np.uint8); subf = np.zeros((H, W), np.int32)
     S = C["subway"]; depth_b = S["depth_blocks"]
@@ -583,7 +601,7 @@ def main():
         shutil.copy(os.path.join(a.library, "structures", bid + ".nbt"), os.path.join(sdir, bid + ".nbt"))
     credits = sorted({e["source"] for e in templates})
     stats = {"lots": len(lots), "templates": len(templates), "tiles": ntiles, "stations": len(stations),
-             "drowned_lots": int(sum(1 for l in lots if l[6] & 1)), "manhattan_blocks": int(man.sum()), "bridges": nbridge, "piers": npier, "seawall_columns": int(wall.sum())}
+             "drowned_lots": int(sum(1 for l in lots if l[6] & 1)), "manhattan_blocks": int(man.sum()), "bridges": nbridge, "piers": npier, "seawall_columns": int(wall.sum()), "landmarks": nland}
     json.dump({"format": 1, "name": C["name"], "tile_size": TILE, "bounds": [X0, Z0, X1, Z1], "sea_level_y": SEA,
                "templates": templates, "credits": credits, "stats": stats,
                "spawn_hint": {"x": int(round(tx_)), "z": int(round(tz_))}}, open(os.path.join(out, "city.json"), "w"), indent=1)
