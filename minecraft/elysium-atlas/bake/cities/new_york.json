@@ -600,7 +600,9 @@
   "block_m": [
    240,
    190
-  ]
+  ],
+  "keep_minor": 0.45,
+  "keep_minor_old_city": 0.3
  },
  "subway": {
   "depth_blocks": 14,
@@ -819,5 +821,102 @@
    40.6985
   ]
  ],
- "notes_manhattan_polygon": "Rough outline along the river midlines (Hudson, Spuyten Duyvil, Harlem River, East River west of Roosevelt Island). It only separates Manhattan from the land it touches (Marble Hill) or nearly touches; the shore itself comes from the elevation data."
+ "notes_manhattan_polygon": "Rough outline along the river midlines (Hudson, Spuyten Duyvil, Harlem River, East River west of Roosevelt Island). It only separates Manhattan from the land it touches (Marble Hill) or nearly touches; the shore itself comes from the elevation data.",
+ "bridges": [
+  {
+   "name": "Brooklyn Bridge",
+   "style": "stone",
+   "tower_h": 40,
+   "towers": [
+    [
+     -73.9977,
+     40.7072
+    ],
+    [
+     -73.9932,
+     40.7041
+    ]
+   ]
+  },
+  {
+   "name": "Manhattan Bridge",
+   "style": "steel",
+   "tower_h": 45,
+   "towers": [
+    [
+     -73.9922,
+     40.7096
+    ],
+    [
+     -73.9889,
+     40.7063
+    ]
+   ]
+  },
+  {
+   "name": "Williamsburg Bridge",
+   "style": "steel",
+   "tower_h": 45,
+   "towers": [
+    [
+     -73.9757,
+     40.715
+    ],
+    [
+     -73.968,
+     40.7123
+    ]
+   ]
+  },
+  {
+   "name": "Queensboro Bridge",
+   "style": "steel",
+   "tower_h": 22,
+   "towers": [
+    [
+     -73.9589,
+     40.759
+    ],
+    [
+     -73.9542,
+     40.757
+    ],
+    [
+     -73.9499,
+     40.7552
+    ]
+   ]
+  },
+  {
+   "name": "George Washington Bridge",
+   "style": "steel",
+   "tower_h": 60,
+   "towers": [
+    [
+     -73.95,
+     40.851
+    ],
+    [
+     -73.9626,
+     40.848
+    ]
+   ]
+  },
+  {
+   "name": "Robert F. Kennedy Bridge",
+   "style": "steel",
+   "tower_h": 35,
+   "towers": [
+    [
+     -73.9285,
+     40.779
+    ],
+    [
+     -73.9245,
+     40.78
+    ]
+   ]
+  }
+ ],
+ "notes_bridges": "Tower positions are approximate (from memory, about 50 m); the bake snaps them to the real bridge deck from Overture. Every other bridge that crosses water gets piers only."
 }

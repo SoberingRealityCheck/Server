@@ -1,6 +1,6 @@
 """Build the ruin library a city plan draws from: decayed .nbt buildings plus library.json.
 
-    python3 city_assets.py OUT_DIR --lc LC_ASSETS [--ruins RUINS_DIR] [--seeds 2] [--only lc|towers]
+    python3 city_assets.py OUT_DIR --lc LC_ASSETS [--ruins RUINS_DIR] [--seeds 2] [--only lc|towers|narrow]
 
 OUT_DIR/structures/<id>.nbt   decayed building, ground floor at local y = ground_y, cellars below it
 OUT_DIR/library.json          one entry per building: id, size [x, y, z], ground_y, floors, kind, source
@@ -91,6 +91,17 @@ def trim_top(v):
     return v
 
 
+def narrow(v, cut=(5, 11)):
+    """10x10 version of a 16x16 Lost Cities building: drop the middle 6 columns both ways (rooms shrink, walls and
+    stair cores at the edges stay), for small real blocks (Lower Manhattan, rotated grids) where 16 does not fit."""
+    nx, _, nz = v.idx.shape
+    keep_x = [i for i in range(nx) if not cut[0] <= i < cut[1]]; keep_z = [i for i in range(nz) if not cut[0] <= i < cut[1]]
+    mx = {o: n for n, o in enumerate(keep_x)}; mz = {o: n for n, o in enumerate(keep_z)}
+    v.idx = v.idx[keep_x][:, :, keep_z]
+    v.block_nbt = {(mx[x], y, mz[z]): t for (x, y, z), t in v.block_nbt.items() if x in mx and z in mz}
+    return v
+
+
 TOWERS = [
     # id, file under RUINS/sources, ground_y (local), preweathered, kind
     ("blc_tall_skyscraper", "big-lost-city/jar/data/big_lost_city/structure/tall_skyscraper.nbt", None, True, "tower"),
@@ -110,7 +121,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out"); ap.add_argument("--lc", required=True, help="LostCities data/lostcities/lostcities")
     ap.add_argument("--ruins", default=RUINS); ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--only", choices=["lc", "towers"])
+    ap.add_argument("--only", choices=["lc", "towers", "narrow"])
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(a.ruins, "code"))
     from volume import Volume
@@ -145,6 +156,16 @@ def main():
                     v, gy = lc_building(A, name, floors, 1, seed)
                     st = decay(v, gy, seed); trim_top(v)
                     save(f"lc_{name}_f{floors}_s{s}", v, gy, floors, "multi", "Lost Cities (MIT)", st, t0)
+    if a.only in (None, "narrow"):
+        A = Assets(a.lc)
+        for name in [f"building{i}" for i in range(1, 9) if f"building{i}" in A.buildings]:
+            b = A.buildings[name]; lo, hi = b.get("minfloors", 2), b.get("maxfloors", 20)
+            for floors in sorted({max(lo, min(hi, f)) for f in (3, 5, 8, 12)}):
+                t0 = time.time(); seed = zlib.crc32(f"{name}|{floors}|narrow".encode()) & 0xffff
+                v, gy = lc_building(A, name, floors, 1, seed)
+                narrow(v)
+                st = decay(v, gy, seed); trim_top(v)
+                save(f"lc_{name}_f{floors}_n", v, gy, floors, "narrow", "Lost Cities (MIT)", st, t0)
     if a.only in (None, "towers"):
         import decay as D
         src = os.path.join(a.ruins, "sources")

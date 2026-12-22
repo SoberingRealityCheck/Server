@@ -30,7 +30,9 @@ import java.util.zip.GZIPInputStream;
  * ruins each lot holds, and the subway. Tiles load on first use and stay loaded (a city is a few dozen tiles).
  */
 public final class City {
-    public static final int NONE = 0, ROAD = 1, LOT = 2, YARD = 3, PARK = 4, BROADWAY = 5;
+    public static final int NONE = 0, ROAD = 1, LOT = 2, YARD = 3, PARK = 4, BROADWAY = 5, BRIDGE = 6, PIER = 7, SEAWALL = 8;
+    /** Bridge column flags (in the sub byte of a BRIDGE cell). */
+    public static final int BR_EDGE = 1, BR_PIER = 2, BR_GAP = 4, BR_TOWER = 8, BR_STONE = 16;
     public static final int SUB_TUNNEL = 1, SUB_STATION = 2, SUB_STAIR = 3;
 
     public record Lot(int x0, int z0, int x1, int z1, int template, int rotation, boolean drowned, int baseY, int seed) {

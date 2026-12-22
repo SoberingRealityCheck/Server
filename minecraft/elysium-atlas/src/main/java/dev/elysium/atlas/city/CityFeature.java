@@ -61,7 +61,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = bz0; z <= bz1; z++) {
             for (int x = bx0; x <= bx1; x++) {
                 int k = c.kind(x, z), g = c.ground(x, z);
-                if (g == Integer.MIN_VALUE || k == City.NONE || k == City.PARK) continue;
+                if (g == Integer.MIN_VALUE || k == City.NONE || k == City.PARK || k >= City.BRIDGE) continue;
                 any = true;
                 int lb = lotBase[(z - bz0) * 16 + (x - bx0)];
                 int top = lb != Integer.MIN_VALUE ? lb - 1 : g;          // last solid block
@@ -103,7 +103,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = bz0; z <= bz1; z++) {
             for (int x = bx0; x <= bx1; x++) {
                 int s = c.sub(x, z);
-                if (s == 0) continue;
+                if (s == 0 || c.kind(x, z) == City.BRIDGE) continue;
                 any = true;
                 int type = s & 15, f = c.subFloor(x, z), g = c.ground(x, z);
                 boolean wet = g != Integer.MIN_VALUE && g < sea;
@@ -125,7 +125,103 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
                     chest(level, p.set(x, f, z), x, f, z);
             }
         }
+        // 5. bridges
+        for (int z = bz0; z <= bz1; z++)
+            for (int x = bx0; x <= bx1; x++)
+                switch (c.kind(x, z)) {
+                    case City.BRIDGE -> { bridge(level, p, x, z, c.ground(x, z), c.sub(x, z)); any = true; }
+                    case City.PIER -> { pier(level, p, x, z, sea); any = true; }
+                    case City.SEAWALL -> { seawall(level, p, x, z, c.ground(x, z), sea); any = true; }
+                    default -> { }
+                }
         return any;
+    }
+
+    /**
+     * One column of a ruined bridge: deck at d (surface) over a girder layer, railings on the edges, piers down to
+     * the river bed, towers (stone: solid with a gateway arch over the roadway; steel: two legs with cross beams),
+     * and collapsed spans where only a few bent bars hang.
+     */
+    private static void bridge(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int d, int f) {
+        boolean stone = (f & City.BR_STONE) != 0, edge = (f & City.BR_EDGE) != 0;
+        if ((f & City.BR_GAP) != 0 && (f & (City.BR_PIER | City.BR_TOWER)) == 0) {
+            if (hash(x, d, z, 20) < 0.06) level.setBlock(p.set(x, d - 1, z), Blocks.IRON_BARS.defaultBlockState(), 2);
+            return;
+        }
+        int bed = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        if ((f & City.BR_TOWER) != 0) {
+            int h = stone ? 38 : 48, top = d + h - (int) (patch(x, z, 3, 21) * 8);
+            for (int y = bed; y <= top; y++) {
+                boolean open = stone ? (!edge && y > d && y <= d + 14 + (int) (3 * Math.sin(Math.PI * patch(x, z, 4, 22))))
+                                     : (!edge && y > d && !(y >= d + 16 && y <= d + 17) && y < top - 2);
+                if (y == d) { level.setBlock(p.set(x, y, z), deck(x, z, stone), 2); continue; }
+                level.setBlock(p.set(x, y, z), open ? AIR : structure(x, y, z, stone), 2);
+            }
+            return;
+        }
+        if ((f & City.BR_PIER) != 0)
+            for (int y = bed; y < d - 1; y++) level.setBlock(p.set(x, y, z), structure(x, y, z, stone), 2);
+        level.setBlock(p.set(x, d - 1, z), stone ? structure(x, d - 1, z, true)
+                : hash(x, 1, z, 23) < 0.8 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
+        level.setBlock(p.set(x, d, z), deck(x, z, stone), 2);
+        for (int y = d + 1; y <= d + 4; y++) level.setBlock(p.set(x, y, z), AIR, 2);
+        if (edge && hash(x, d, z, 24) < 0.75)
+            level.setBlock(p.set(x, d + 1, z), stone ? Blocks.STONE_BRICK_WALL.defaultBlockState() : Blocks.IRON_BARS.defaultBlockState(), 2);
+        else if (!edge) plant(level, p, City.ROAD, x, d + 1, z);
+    }
+
+    private static final BlockState WEATHERED_COPPER = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+            .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("weathered_copper")).defaultBlockState();
+
+    /** Old pier at the pre-rise waterline, now half sunk: planks awash or just above the surface, gaps, pilings. */
+    private static void pier(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int sea) {
+        int bed = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        boolean piling = Math.floorMod(x, 5) == 0 && Math.floorMod(z, 5) == 0;
+        if (piling) {
+            int top = sea + (hash(x, 0, z, 30) < 0.4 ? 2 : 0);
+            for (int y = bed; y <= top; y++)
+                level.setBlock(p.set(x, y, z), hash(x, y, z, 31) < 0.7 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState() : Blocks.SPRUCE_LOG.defaultBlockState(), 2);
+            return;
+        }
+        double w = patch(x, z, 7, 32), r = hash(x, 1, z, 33);
+        if (r < 0.15 || w < 0.25) return;                      // missing planks, collapsed bays
+        int y = w > 0.55 ? sea : sea - 1;                      // dry above the surface, or awash under it
+        BlockState b = r < 0.5 ? Blocks.SPRUCE_PLANKS.defaultBlockState() : r < 0.75 ? Blocks.DARK_OAK_PLANKS.defaultBlockState()
+                : r < 0.9 ? Blocks.SPRUCE_SLAB.defaultBlockState() : Blocks.MOSS_BLOCK.defaultBlockState();
+        if (y < sea && b.hasProperty(BlockStateProperties.WATERLOGGED)) b = b.setValue(BlockStateProperties.WATERLOGGED, true);
+        level.setBlock(p.set(x, y, z), b, 2);
+        if (y >= sea && r > 0.97) level.setBlock(p.set(x, y + 1, z), Blocks.BARREL.defaultBlockState(), 2);
+    }
+
+    /** Stone quay wall from the river bed to the quay, a broken parapet on top. */
+    private static void seawall(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int g, int sea) {
+        int bed = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        for (int y = Math.min(bed, g); y <= g; y++) {
+            double r = hash(x, y, z, 34), w = patch(x + y * 5, z, 4, 35);
+            BlockState b = y < sea && w > 0.5 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState()
+                    : r < 0.55 ? Blocks.STONE_BRICKS.defaultBlockState() : r < 0.8 ? Blocks.ANDESITE.defaultBlockState()
+                    : Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+            level.setBlock(p.set(x, y, z), b, 2);
+        }
+        if (hash(x, g, z, 36) < 0.55) level.setBlock(p.set(x, g + 1, z), Blocks.STONE_BRICK_WALL.defaultBlockState(), 2);
+        for (int y = g + 2; y <= g + 4; y++) level.setBlock(p.set(x, y, z), AIR, 2);
+    }
+
+    private static BlockState deck(int x, int z, boolean stone) {
+        double r = hash(x, 2, z, 25), w = patch(x, z, 5, 26);
+        if (w > 0.7) return r < 0.6 ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+        if (stone) return r < 0.5 ? Blocks.STONE_BRICKS.defaultBlockState() : r < 0.8 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+        return r < 0.45 ? Blocks.ANDESITE.defaultBlockState() : r < 0.75 ? Blocks.TUFF.defaultBlockState()
+                : r < 0.9 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
+    }
+
+    private static BlockState structure(int x, int y, int z, boolean stone) {
+        double r = hash(x, y, z, 27), w = patch(x + y * 3, z - y * 2, 4, 28);
+        if (stone) return w > 0.65 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState()
+                : r < 0.7 ? Blocks.STONE_BRICKS.defaultBlockState() : Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+        return w > 0.7 ? WEATHERED_COPPER
+                : r < 0.6 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : r < 0.85 ? Blocks.DEEPSLATE_TILES.defaultBlockState()
+                : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
     }
 
     /** Line the sides of a carved subway column where the neighbour is not carved. */

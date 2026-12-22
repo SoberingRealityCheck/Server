@@ -133,6 +133,7 @@ public final class AtlasBiomeSource extends BiomeSource {
         }
         if (a.city != null) {   // streets, lots and yards of a baked city; parks keep the atlas biome
             int ix = (qx << 2) + 2, iz = (qz << 2) + 2, k = a.city.kind(ix, iz);
+            if (k >= dev.elysium.atlas.city.City.BRIDGE) return drownedCity;   // bridges, piers, seawalls stand in water
             if (k != dev.elysium.atlas.city.City.NONE && k != dev.elysium.atlas.city.City.PARK)
                 return a.city.ground(ix, iz) < a.seaLevelY ? drownedCity : ruinedCity;
         }
