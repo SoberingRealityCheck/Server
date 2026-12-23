@@ -8,6 +8,9 @@ beyond outer_m.
 
 Profile key "city_patches": list of
   {"name", "lonlat": [lon, lat], "grid_bearing_deg", "inner_m", "outer_m", "inner_mpb"}
+  optional "ring": "lens" (with "anisotropy" A, "ramp"): instead of the Hermite zoom, a log-log lens whose ring
+  squashes radially at most A times the tangential scale; outer_m is then derived (inner_m * (k^(A/(A-1))) and a
+  little more for the ramps). Needed for strong zooms (k = 6 for 2.5 m per block in a 15 m world).
 inner_mpb may be finer than the profile scale: the city footprint is interpretive (Clay, 2026-10-28), and 1:1
 buildings need room between streets.
 
@@ -53,6 +56,31 @@ def _zoom(r, r0, r1, k):
     return np.where(r <= r0, k * r, np.where(r >= r1, r, mid))
 
 
+def lens_table(k, A=3.0, ramp=0.25, n=4000):
+    """Log-log lens profile: v = ln(rho / r0) against u = ln(r / r0). Slope dv/du is 1 in the core (scale k), drops
+    to 1/A across the ring (radial squash at most A times the tangential one: the least ring for that bound) and
+    returns to 1 at the outer edge, with cosine ramps of `ramp` in u so the scale has no kinks. Returns (u, v, U)
+    with U the u where rho meets r again (outer edge)."""
+    s_min = 1.0 / A
+    span = math.log(k) / (1 - s_min) + ramp           # the ramps give back half their dip each
+    u = np.linspace(0, span, n)
+    g = np.full(n, s_min)
+    r0 = u < ramp; r1 = u > span - ramp
+    g[r0] = 1 - (1 - s_min) * (1 - np.cos(np.pi * u[r0] / ramp)) / 2
+    g[r1] = 1 - (1 - s_min) * (1 - np.cos(np.pi * (span - u[r1]) / ramp)) / 2
+    v = math.log(k) + np.concatenate([[0], np.cumsum((g[1:] + g[:-1]) / 2 * np.diff(u))])
+    # rescale the plateau so v(span) = span exactly (rho = r at the outer edge)
+    v = math.log(k) + (v - math.log(k)) * (span - math.log(k)) / (v[-1] - math.log(k))
+    return u, v, span
+
+
+def _lens(r, r0, tab):
+    u, v, U = tab
+    uu = np.log(np.maximum(r, 1e-9) / r0)
+    vv = np.interp(uu, u, v)
+    return np.where(uu <= 0, r * math.exp(v[0]), np.where(uu >= U, r, r0 * np.exp(vv)))
+
+
 class Patches:
     def __init__(self, specs, ee_fwd, ee_inv, mpb):
         self.specs = list(specs or []); self.ee_fwd0 = ee_fwd; self.ee_inv0 = ee_inv; self.mpb = mpb
@@ -60,7 +88,13 @@ class Patches:
             cx, cy = ee_fwd(np.array(s["lonlat"][0], np.float64), np.array(s["lonlat"][1], np.float64))
             s["_c"] = (float(cx), float(cy))
             # projection-metre radius beyond which a point is certainly unaffected (generous)
-            k = mpb / s["inner_mpb"]; L = s["outer_m"] - s["inner_m"]; D = s["outer_m"] - k * s["inner_m"]
+            k = mpb / s["inner_mpb"]
+            if s.get("ring") == "lens":
+                s["_lens"] = lens_table(k, s.get("anisotropy", 3.0), s.get("ramp", 0.25))
+                s["outer_m"] = s["inner_m"] * math.exp(s["_lens"][2])
+                s["_reach"] = 1.2 * s["outer_m"]
+                continue
+            L = s["outer_m"] - s["inner_m"]; D = s["outer_m"] - k * s["inner_m"]
             if D <= 0 or (k * L / D) ** 2 + (L / D) ** 2 > 9:
                 raise SystemExit(f"city patch {s['name']}: zoom not monotone; widen outer_m or reduce the zoom")
             s["_reach"] = 2.5 * s["outer_m"] * max(1.0, mpb / s["inner_mpb"])
@@ -83,7 +117,8 @@ class Patches:
             m = S > 0
             if not np.any(m): continue
             k = self.mpb / s["inner_mpb"]
-            q = _zoom(r[m], s["inner_m"], s["outer_m"], k) / np.maximum(r[m], 1e-9)
+            zr = _lens(r[m], s["inner_m"], s["_lens"]) if "_lens" in s else _zoom(r[m], s["inner_m"], s["outer_m"], k)
+            q = zr / np.maximum(r[m], 1e-9)
             e2, n2 = e[m] * q, n[m] * q
             lo2, la2 = _enu_inv(e2, n2, *s["lonlat"])
             ox, oy = self.ee_fwd0(lo2, la2)

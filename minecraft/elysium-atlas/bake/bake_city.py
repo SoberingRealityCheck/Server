@@ -115,6 +115,7 @@ def load_level(atlas, name, cell):
     return g.astype(np.float64) / 8, min(txs) * n, min(tzs) * n
 
 
+SF = 1.0   # widths below are tuned at 7.5 m per block; main() sets SF = 7.5 / inner_mpb so they keep their metres
 ROAD_W = {"motorway": 6, "trunk": 6, "primary": 5, "secondary": 5, "tertiary": 4,
           "residential": 3, "unclassified": 3, "living_street": 3, "pedestrian": 3}
 MINOR = {"residential", "unclassified", "living_street", "pedestrian"}
@@ -193,11 +194,11 @@ class Overture:
             if l["c"] not in ROAD_W or l["tunnel"]: continue
             if classes and l["c"] not in classes: continue
             if l["c"] in minor and l["keep"] >= keep_minor: continue
-            items.append((l["pts"], ROAD_W[l["c"]]))
+            items.append((l["pts"], max(1, int(round(ROAD_W[l["c"]] * SF)))))
         return self._draw(items)
 
     def bridges(self):
-        items = [(l["pts"], ROAD_W[l["c"]] + 2) for l in self.lines
+        items = [(l["pts"], int(round((ROAD_W[l["c"]] + 2) * SF))) for l in self.lines
                  if l["bridge"] and l["c"] in ("motorway", "trunk", "primary", "secondary", "tertiary")]
         return self._draw(items)
 
@@ -207,7 +208,7 @@ class Overture:
         for t, r in self.pier_items:
             p = [tuple(q) for q in r]
             if t == "poly" and len(p) >= 3: dr.polygon(p, fill=255)
-            elif len(p) > 1: dr.line(p, fill=255, width=3)
+            elif len(p) > 1: dr.line(p, fill=255, width=int(round(3 * SF)))
         return np.asarray(im) > 0
 
     def parks(self):
@@ -230,6 +231,9 @@ def main():
     C = json.load(open(a.city))
     patch = next(s for s in BA.P["city_patches"] if s["name"] == C["patch"])
     F = Frame(patch); k = patch["inner_mpb"]
+    global SF
+    SF = 7.5 / k
+    lens = patch.get("ring") == "lens"     # true-scale city: real building heights, landmarks 1:1
     # ---- city box: the patch's inner disc (blocks)
     cx, cz = F.b1(*patch["lonlat"]); R = patch["inner_m"] / k
     X0, Z0 = int(math.floor((cx - R) / TILE)) * TILE, int(math.floor((cz - R) / TILE)) * TILE
@@ -253,7 +257,7 @@ def main():
     mp = np.array([F.b1(*q) for q in C["manhattan_polygon"]])
     man = Path(mp).contains_points(np.c_[XB.ravel(), ZB.ravel()]).reshape(H, W) & old_land & inner
     print("Manhattan area", int(man.sum()), "blocks", flush=True)
-    G = C["grid"]; wd = G["widths_blocks"]
+    G = C["grid"]; wd = {n_: v_ * SF for n_, v_ in G["widths_blocks"].items()}
     x5, z59 = F.b1(*G["fifth_at_59th"])
     ft = 0.3048 / k
     ave_x = {n: x5 + v * ft for n, v in G["avenues_ft"].items()}
@@ -290,7 +294,7 @@ def main():
         road |= OV.roads(C["outer"].get("keep_minor_old_city", 0.3), minor=MINOR | {"secondary", "tertiary"}) & old_city
         road |= OV.roads(0.0, classes=("motorway", "trunk")) & grid_area
     else:
-        road |= jitter_grid(old_city, 27, 22, wd["street"], "old")
+        road |= jitter_grid(old_city, int(27 * SF), int(22 * SF), wd["street"], "old")
     # Broadway
     bw = np.array([F.b1(*p) for p in C["broadway"]])
     broadway = np.zeros((H, W), bool)
@@ -431,7 +435,7 @@ def main():
                 if os.path.exists(metap):
                     meta = json.load(open(metap))
                 else:
-                    lab, names, gy = RB.build(hmz.T, FP.info(dom), seed, front)     # build() takes [x, z]
+                    lab, names, gy = RB.build(hmz.T, FP.info(dom), seed, front, true_scale=lens)     # build() takes [x, z]
                     v = Volume(lab.shape, 4903)
                     lut = np.array([VOID, v.pid("minecraft:air")] + [v.pid(*parse_state(s_)) for s_ in names], np.uint16)
                     v.idx = lut[lab]

@@ -62,13 +62,13 @@ def trim_height(m):
     return m if m <= 20 else min(20 + 0.35 * (m - 20), 110)
 
 
-def massing(hm):
+def massing(hm, true_scale=False):
     """Real per-cell heights -> at most a base, a tower and a setback. Per-cell heights at 7.5 m per block make
     a field of needles; real massing is a street wall with a few towers on it."""
     lot = hm > 0
     cover = ndi.binary_fill_holes(ndi.binary_closing(lot, iterations=1)) | lot
     if not cover.any(): return np.zeros_like(hm)
-    hh = np.array([[trim_height(v) for v in row] for row in hm])
+    hh = hm.copy() if true_scale else np.array([[trim_height(v) for v in row] for row in hm])
     filled = np.where(lot, hh, ndi.grey_dilation(hh, size=3))
     base = float(np.percentile(hh[lot], 50))
     out = np.where(cover, base, 0.0)
@@ -76,7 +76,8 @@ def massing(hm):
     tall = ndi.binary_dilation(ndi.binary_erosion(tall, iterations=2), iterations=2) & cover   # >= 5 wide
     if tall.sum() >= 25:
         w = 2 * float(ndi.distance_transform_edt(tall).max())          # tower's narrow width
-        th = min(float(np.percentile(filled[tall], 75)), base + 5 * w)  # no needles: height <= 5x width over the base
+        th = float(np.percentile(filled[tall], 75))
+        if not true_scale: th = min(th, base + 5 * w)               # coarse scale only: no needles
         out[tall] = th
         if tall.sum() >= 20 and th > 60:        # one setback: the tower's outer ring stops at 70 %
             ring = tall & ~ndi.binary_erosion(tall, iterations=1, border_value=0)
@@ -106,17 +107,17 @@ def palette(info, seed, top_m):
     return table[-1][1], table[-1][2]
 
 
-def build(hm, info, seed, front=None):
+def build(hm, info, seed, front=None, true_scale=False):
     """hm: [x, z] real height in metres per lot cell (0 = no building). info: material, colour, cls of the
     lot's dominant building. front: side facing the street ('x0', 'x1', 'z0', 'z1') or None.
     Returns (labels uint8 [x, y, z] 0 void / 1 air / 2+ palette index, block state names, ground_y)."""
     nx, nz = hm.shape
     cover = hm > 0
     # storeys per column, light smoothing so single cells don't spike
-    hm = massing(hm); cover = hm > 0
+    hm = massing(hm, true_scale); cover = hm > 0
     st = np.where(cover, np.maximum(1, np.round(hm / STOREY)), 0).astype(int)
     top_s = int(st.max())
-    top_m = 20 + (float(hm.max()) - 20) / 0.35 if hm.max() > 20 else float(hm.max())   # real metres, for the period guess
+    top_m = float(hm.max()) if true_scale else (20 + (float(hm.max()) - 20) / 0.35 if hm.max() > 20 else float(hm.max()))  # real metres
     walls, trim = palette(info, seed, top_m)
     glass = walls == "glass"
     brickish = not glass and any(b in ("bricks", "granite", "mud_bricks", "packed_mud", "red_terracotta", "dripstone_block", "terracotta") for b in walls)

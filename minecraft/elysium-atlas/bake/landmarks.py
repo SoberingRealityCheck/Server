@@ -29,7 +29,8 @@ def build(L, cfg, blk, mpb):
     """L: landmark record from landmarks.json.gz; cfg: city-file entry; blk(lon, lat) -> block x, z arrays at mpb
     metres per block. Returns (labels uint8 [x, y, z] 0 void / 1 air / 2+ palette index, palette names, anchor
     [lon, lat], ground_y)."""
-    s = cfg.get("scale", 0.35) * mpb                        # template blocks per map block
+    # template blocks per map block: 1 at true scale (lens cities, <= 3 m per block), else the city file's scale
+    s = 1.0 if mpb <= 3 else cfg.get("scale", 0.35) * mpb
     parts = L["parts"] or [L["building"]]
     allp = np.array([q for p in parts for r in p["rings"] for q in r])
     bx, bz = blk(allp[:, 0], allp[:, 1])
