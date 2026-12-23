@@ -87,7 +87,9 @@ def blockstate(name):
 
 def thin_log(log, planks, lang):
     name = f"thin_{log}"
-    tex = {"side": f"minecraft:block/{log}", "end": f"minecraft:block/{log}_top"}
+    # Acacia is the grey twig on beeches; its orange end grain shows as bright dots in a crown, so it ends in bark.
+    end = log if log == "acacia_log" else f"{log}_top"
+    tex = {"side": f"minecraft:block/{log}", "end": f"minecraft:block/{end}"}
     for d in DIRS:
         write(f"assets/{NS}/models/block/{name}_arm_{d}.json",
               {"parent": f"{NS}:block/template_thin_log_arm_{d}", "textures": tex})
@@ -241,9 +243,31 @@ TREES = {
 }
 
 
+# --- signature trees: models from build_trees.py -------------------------------------------------
+FORM_WEIGHTS = {"young": 3, "mature": 5, "old": 1}     # a mixed-age stand
+
+
+def signature_trees():
+    """<species> mixes the forms by FORM_WEIGHTS; <species>_<form> is one form alone. Returns the mean crown areas."""
+    models = json.loads((Path(__file__).resolve().parent / "tree_models.json").read_text())
+    areas = {}
+    for species, table in models.items():
+        entries = [(m, FORM_WEIGHTS[m.rsplit("_", 1)[0]]) for m in table]
+        groups = {species: entries}
+        for form in FORM_WEIGHTS:
+            groups[f"{species}_{form}"] = [(m, 1) for m, _ in entries if m.startswith(form)]
+        for name, group in groups.items():
+            write(f"data/{NS}/worldgen/configured_feature/{name}.json", {"type": f"{NS}:template_tree", "config": {
+                "templates": [{"data": f"{NS}:tree/{species}/{m}", "weight": w} for m, w in group]}})
+            areas[name] = round(sum(table[m]["crown_area"] * w for m, w in group) / sum(w for _, w in group))
+    return areas
+
+
 def main():
-    for sub in ("assets", "data"):
-        shutil.rmtree(RES / sub, ignore_errors=True)
+    shutil.rmtree(RES / "assets", ignore_errors=True)
+    for d in list((RES / "data").glob("*/*")):          # structure/ holds the tree models, written by build_trees.py
+        if d.name != "structure":
+            shutil.rmtree(d)
     templates()
     lang, ids = {}, []
     for wood, planks in WOODS:
@@ -253,6 +277,7 @@ def main():
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)
+    print("signature trees, mean crown area in blocks (crown_area in the atlas plant database):", signature_trees())
     print(f"{len(ids)} thin logs, {len(TREES)} test trees -> {RES}")
 
 

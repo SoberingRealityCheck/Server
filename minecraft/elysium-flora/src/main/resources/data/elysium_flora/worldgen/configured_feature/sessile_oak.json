@@ -1,0 +1,43 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/sessile_oak/young_0",
+        "weight": 3
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/young_1",
+        "weight": 3
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/young_2",
+        "weight": 3
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/mature_0",
+        "weight": 5
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/mature_1",
+        "weight": 5
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/mature_2",
+        "weight": 5
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sessile_oak/old_2",
+        "weight": 1
+      }
+    ]
+  }
+}

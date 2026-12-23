@@ -1,0 +1,43 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/european_beech/young_0",
+        "weight": 3
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/young_1",
+        "weight": 3
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/young_2",
+        "weight": 3
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/mature_0",
+        "weight": 5
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/mature_1",
+        "weight": 5
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/mature_2",
+        "weight": 5
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/old_2",
+        "weight": 1
+      }
+    ]
+  }
+}
