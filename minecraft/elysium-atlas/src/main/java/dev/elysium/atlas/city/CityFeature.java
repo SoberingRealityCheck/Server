@@ -61,7 +61,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = bz0; z <= bz1; z++) {
             for (int x = bx0; x <= bx1; x++) {
                 int k = c.kind(x, z), g = c.ground(x, z);
-                if (g == Integer.MIN_VALUE || k == City.NONE || k == City.PARK || k >= City.BRIDGE) continue;
+                if (g == Integer.MIN_VALUE || k == City.NONE || k >= City.BRIDGE) continue;
                 any = true;
                 int lb = lotBase[(z - bz0) * 16 + (x - bx0)];
                 int top = lb != Integer.MIN_VALUE ? lb - 1 : g;          // last solid block
@@ -71,7 +71,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
                     level.setBlock(p.set(x, y, z), y < sea ? WATER : AIR, 2);
                 for (int y = Math.min(solid + 1, top - 6); y < top; y++)
                     level.setBlock(p.set(x, y, z), y < top - 3 ? STONE : DIRT, 2);
-                level.setBlock(p.set(x, top, z), surface(k, x, z, top < sea - 1, lb != Integer.MIN_VALUE), 2);
+                level.setBlock(p.set(x, top, z), surface(c, k, x, z, top < sea - 1, lb != Integer.MIN_VALUE), 2);
                 if (lb == Integer.MIN_VALUE && top >= sea) plant(level, p, k, x, top + 1, z);
             }
         }
@@ -253,17 +253,70 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz;
     }
 
-    private static BlockState surface(int kind, int x, int z, boolean underwater, boolean lot) {
+    private static final BlockState[] ASPHALT = {Blocks.TUFF.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
+            Blocks.COBBLED_DEEPSLATE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(), Blocks.SMOOTH_BASALT.defaultBlockState(),
+            Blocks.ANDESITE.defaultBlockState()};
+    private static final BlockState[] SIDEWALK = {Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(),
+            Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState()};
+
+    /** Cells of the same street kind from (x, z) to the first other kind along +-axis, up to max (both ways summed). */
+    private static int run(City c, int x, int z, int dx, int dz, int max) {
+        int k = c.kind(x, z), n = 1;
+        for (int i = 1; i <= max && c.kind(x + dx * i, z + dz * i) == k; i++) n++;
+        for (int i = 1; i <= max && c.kind(x - dx * i, z - dz * i) == k; i++) n++;
+        return n;
+    }
+
+    /** Distance (1 = touching) from a street cell to the nearest non-street cell, up to max + 1. */
+    private static int edgeDist(City c, int x, int z, int max) {
+        for (int d = 1; d <= max; d++)
+            for (int[] v : new int[][]{{d, 0}, {-d, 0}, {0, d}, {0, -d}}) {
+                int k = c.kind(x + v[0], z + v[1]);
+                if (k != City.ROAD && k != City.BROADWAY) return d;
+            }
+        return max + 1;
+    }
+
+    /**
+     * Street and yard surfaces. Streets: sidewalks (2 cells) and a kerb on streets 8+ wide, asphalt between. Wear is
+     * neglect (a neighbourhood-scale field, so whole districts are greener or barer, never untouched), plus the places
+     * soil collects first: gutters along the kerb, sidewalk joints and a crack network across the asphalt.
+     */
+    private static BlockState surface(City c, int kind, int x, int z, boolean underwater, boolean lot) {
         double r = hash(x, 0, z, 1), w = patch(x, z, 6, 2);
         if (underwater) return r < 0.35 ? Blocks.MUD.defaultBlockState() : r < 0.6 ? Blocks.GRAVEL.defaultBlockState()
                 : r < 0.8 ? Blocks.CLAY.defaultBlockState() : Blocks.ANDESITE.defaultBlockState();
         if (lot) return Blocks.STONE.defaultBlockState();
+        if (kind == City.PARK) {
+            // overgrown park: grass and leaf-litter ground, old paths as gravel lines that the grass is closing over
+            boolean path = (Math.floorMod(x + (int) (patch(z, x, 23, 31) * 9), 29) < 2 || Math.floorMod(z + (int) (patch(x, z, 23, 32) * 9), 37) < 2)
+                    && patch(x, z, 9, 33) < 0.6;
+            if (path) return r < 0.55 ? Blocks.GRAVEL.defaultBlockState() : r < 0.8 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+            return r < 0.82 ? Blocks.GRASS_BLOCK.defaultBlockState() : r < 0.92 ? Blocks.PODZOL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
+        }
         if (kind == City.ROAD || kind == City.BROADWAY) {
-            if (w > 0.62) return r < 0.6 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.MOSS_BLOCK.defaultBlockState();
-            if (w > 0.5) return r < 0.5 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
-            return r < 0.35 ? Blocks.TUFF.defaultBlockState() : r < 0.6 ? Blocks.ANDESITE.defaultBlockState()
-                    : r < 0.75 ? Blocks.COBBLESTONE.defaultBlockState() : r < 0.88 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState()
-                    : Blocks.GRAVEL.defaultBlockState();
+            double neglect = 0.65 * patch(x, z, 48, 11) + 0.35 * patch(x, z, 13, 12);      // 0..1, districts and stretches
+            int width = Math.min(run(c, x, z, 1, 0, 10), run(c, x, z, 0, 1, 10));
+            int d = edgeDist(c, x, z, 4);
+            boolean walks = width >= 8;
+            boolean sidewalk = walks && d <= 2, kerb = walks && d == 3, gutter = walks ? d == 3 || d == 4 : d == 1;
+            // crack network: wandering lines across the paving, more of them where neglect is high
+            boolean crack = (Math.floorMod(x + (int) (patch(z, x, 17, 13) * 6), 9) == 0 || Math.floorMod(z + (int) (patch(x, z, 17, 14) * 6), 11) == 0)
+                    && patch(x, z, 5, 15) < 0.35 + 0.5 * neglect;
+            double green = 0.04 + 0.7 * Math.max(0, neglect - 0.3) + (gutter ? 0.25 : 0) + (crack ? 0.35 : 0) + (sidewalk && (x + z) % 3 == 0 ? 0.08 : 0);
+            // clumps, not speckle: a fine patch field against the green share, with a little per-block edge noise
+            if (patch(x, z, 3, 18) * 0.85 + r * 0.15 < green * (0.6 + 0.8 * w)) {
+                double q = hash(x, 0, z, 16);
+                return q < 0.55 ? Blocks.GRASS_BLOCK.defaultBlockState() : q < 0.75 ? Blocks.MOSS_BLOCK.defaultBlockState()
+                        : q < 0.9 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.ROOTED_DIRT.defaultBlockState();
+            }
+            double q = hash(x, 0, z, 17);
+            if ((crack && q < 0.6) || patch(x, z, 3, 21) < 0.12 * neglect) return q < 0.5 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
+            if (sidewalk) return SIDEWALK[Math.min(SIDEWALK.length - 1, (int) ((patch(x, z, 3, 20) * 0.7 + q * 0.3) * SIDEWALK.length))];
+            if (kerb) return q < 0.7 ? Blocks.STONE.defaultBlockState() : Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            // asphalt in worn slabs: one material per few blocks, darker where it is still intact
+            double slab = patch(x, z, 4, 19) * 0.8 + q * 0.2;
+            return ASPHALT[Math.min(ASPHALT.length - 1, (int) (slab * ASPHALT.length))];
         }
         // yard: rubble ground going back to green
         if (w > 0.45) return r < 0.8 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.ROOTED_DIRT.defaultBlockState();
@@ -279,7 +332,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
             BlockState b = r < 0.35 ? Blocks.SHORT_GRASS.defaultBlockState() : r < 0.45 ? Blocks.FERN.defaultBlockState()
                     : r < 0.5 ? Blocks.MOSS_CARPET.defaultBlockState() : r < 0.52 ? Blocks.BUSH.defaultBlockState() : null;
             if (b != null) level.setBlock(p.set(x, y, z), b, 2);
-        } else if (kind == City.YARD && r < 0.06) {
+        } else if (kind == City.YARD && r < 0.06) {   // (parks: their biome adds trees and flowers)
             // rubble mound stub
             level.setBlock(p.set(x, y, z), r < 0.03 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState(), 2);
         }
