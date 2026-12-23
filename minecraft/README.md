@@ -380,6 +380,13 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-advancements/
+
+The "Elysium" advancement tab (gliding, birdwatching, ruins, regions). Data only, no code. Client + server.
+
+- Source and docs: `elysium-advancements/`. Start with its `README.md`.
+- Rebuild with `python3 elysium-advancements/build.py`. Writes `overrides/mods/elysium_advancements.jar`.
+
 ### Resource packs
 
 Resource packs declared in `pack.yaml` are installed for clients under
