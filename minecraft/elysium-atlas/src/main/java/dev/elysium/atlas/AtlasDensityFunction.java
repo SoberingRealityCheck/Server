@@ -20,10 +20,11 @@ import net.minecraft.world.level.levelgen.DensityFunction;
  *   calm         0 on rivers and lakes, rising to 1 away from them: scales Tectonic's own noise so it cannot fill a channel
  *   hills        per-biome local relief (Detail) in offset units (blocks / 128), added to the offset
  *   roughness    per-region factor (Terrain, profile key terrain.roughness), 1 by default; also scales hills
+ *   cliffs       per-region factor on Tectonic's jaggedness (Terrain, profile key terrain.cliffs), 1 by default
  */
 public record AtlasDensityFunction(Channel channel, DensityFunction fallback) implements DensityFunction {
     public enum Channel implements StringRepresentable {
-        OFFSET("offset", -1.5, 4.0), HEIGHT("height", -64, 832), CONTINENTS("continents", -0.45, 0.35), RELIEF("relief", 0, 5.1), CALM("calm", 0, 1), HILLS("hills", -0.25, 0.25), ROUGHNESS("roughness", 0.2, 3.0);
+        OFFSET("offset", -1.5, 4.0), HEIGHT("height", -64, 832), CONTINENTS("continents", -0.45, 0.35), RELIEF("relief", 0, 5.1), CALM("calm", 0, 1), HILLS("hills", -0.25, 0.25), ROUGHNESS("roughness", 0.2, 3.0), CLIFFS("cliffs", 0.2, 3.0);
 
         public static final Codec<Channel> CODEC = StringRepresentable.fromEnum(Channel::values);
         final String id; final double min, max;
@@ -50,6 +51,7 @@ public record AtlasDensityFunction(Channel channel, DensityFunction fallback) im
             case CALM -> a.column(x, z).calm();
             case HILLS -> a.hills(x, z) / 128.0 * Terrain.roughness(a, x, z);
             case ROUGHNESS -> Terrain.roughness(a, x, z);
+            case CLIFFS -> Terrain.cliffs(a, x, z);
         };
     }
 
