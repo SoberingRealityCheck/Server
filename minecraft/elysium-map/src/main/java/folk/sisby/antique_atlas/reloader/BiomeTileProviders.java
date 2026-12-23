@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import dev.elysium.map.BiomeLooks;
 import folk.sisby.antique_atlas.AntiqueAtlas;
 import folk.sisby.antique_atlas.AntiqueAtlasConfig;
 import folk.sisby.antique_atlas.TerrainTileProvider;
@@ -59,6 +60,7 @@ public class BiomeTileProviders extends SimpleJsonResourceReloadListener<JsonEle
 		for (Biome biome : biomeRegistry) {
 			Identifier biomeId = biomeRegistry.getKey(biome);
 			if (tileProviders.containsKey(biomeId)) continue;
+			if (BiomeLooks.lookOf(biomeId) != null) continue;
 			Identifier fallbackBiome = getFallbackBiome(biomeRegistry.wrapAsHolder(biome));
 			if (fallbackBiome != null && tileProviders.containsKey(fallbackBiome)) {
 				biomeFallbacks.put(biomeId, fallbackBiome);
@@ -185,6 +187,7 @@ public class BiomeTileProviders extends SimpleJsonResourceReloadListener<JsonEle
 	@Override
 	protected void apply(Map<Identifier, JsonElement> prepared, ResourceManager manager, ProfilerFiller profiler) {
 		AntiqueAtlas.LOGGER.info("[Antique Atlas] Reloading Biome Tile Providers...");
+		BiomeLooks.reload(manager);
 		Map<Identifier, TileTexture> textures = TileTextures.getInstance().getTextures();
 		Set<TileTexture> unusedTextures = new HashSet<>(textures.values().stream().filter(t -> t.id().getPath().startsWith("biome")).toList());
 		Map<Identifier, Identifier> providerParents = new HashMap<>();

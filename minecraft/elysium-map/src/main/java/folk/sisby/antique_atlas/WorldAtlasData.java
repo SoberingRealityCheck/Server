@@ -1,6 +1,7 @@
 package folk.sisby.antique_atlas;
 
 import com.google.common.collect.Multimap;
+import dev.elysium.map.SurfaceTiling;
 import folk.sisby.antique_atlas.gui.AtlasScreen;
 import folk.sisby.antique_atlas.reloader.BiomeTileProviders;
 import folk.sisby.antique_atlas.reloader.MarkerTextures;
@@ -54,6 +55,7 @@ public class WorldAtlasData {
 	protected final Map<UUID, Map<Identifier, Pair<Landmark, MarkerTexture>>> landmarkMarkers = new ConcurrentHashMap<>();
 	protected final Map<Landmark, MarkerTexture> structureMarkers = new ConcurrentHashMap<>();
 
+	protected final SurfaceTiling surface = new SurfaceTiling(); // Overworld only
 	protected final Rect tileScope = new Rect(0, 0, 0, 0);
 	protected final Set<ChunkPos> terrainDequeHash = new HashSet<>();
 	protected final Deque<ChunkPos> terrainDeque = new ConcurrentLinkedDeque<>();
@@ -90,18 +92,29 @@ public class WorldAtlasData {
 			ChunkPos pos = terrainDeque.pollFirst();
 			terrainDequeHash.remove(pos);
 			if (pos == null) break;
-			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == Level.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
-			if (tile != null) {
-				tileScope.extendTo(pos.x(), pos.z());
-				biomeTiles.put(pos, tile.left().getTexture(pos, tile.right()));
-				debugBiomes.put(pos, tile.left());
-				debugBiomePredicates.put(pos, tile.right() == null ? null : tile.right().getName());
+			if (summary.dimension() == Level.OVERWORLD) {
+				surface.add(summary, pos);
+				continue;
 			}
+			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == Level.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
+			if (tile != null) setTile(pos, tile);
 		}
-		if (!isFinished && terrainDeque.isEmpty()) {
+		surface.update(AntiqueAtlas.CONFIG.chunkTickLimit, this::setTile);
+		if (!isFinished && terrainDeque.isEmpty() && surface.isSettled()) {
 			isFinished = true;
 			AntiqueAtlas.LOGGER.info("[Antique Atlas] Finished loading terrain for {} - {} tiles.", summary.dimension(), biomeTiles.size());
 		}
+	}
+
+	private void setTile(ChunkPos pos, Pair<TerrainTileProvider, TileElevation> tile) {
+		tileScope.extendTo(pos.x(), pos.z());
+		biomeTiles.put(pos, tile.left().getTexture(pos, tile.right()));
+		debugBiomes.put(pos, tile.left());
+		debugBiomePredicates.put(pos, tile.right() == null ? null : tile.right().getName());
+	}
+
+	public SurfaceTiling surface() {
+		return surface;
 	}
 
 	public Rect getScope() {

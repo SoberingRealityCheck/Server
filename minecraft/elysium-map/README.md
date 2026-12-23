@@ -9,20 +9,30 @@ One jar for both sides. Both keep their package names, so their history can be c
 
 ## State
 
-Stages 1 and 2 of the plan are done: recorder and screen, unchanged in behaviour. **Not in the pack yet.** Ultimate Map
-Atlases stays until this passes a play test.
+Stages 1 to 3 of the plan are done: recorder and screen ported, then fitted to our world. **Not in the pack yet.** Ultimate
+Map Atlases stays until this passes a play test.
 
-Known gaps, for stage 3 and later:
+What `dev/elysium/map` adds (overworld only):
 
-- Height steps are 10/20/35/50 blocks above sea, so nearly all Alpine land draws as hills. Needs local relief.
-- Regional biomes (`elysium:eco/...`) get tiles by biome tag. Some base biomes have no tag and no fallback. Needs a lookup by
-  parent biome.
-- Streams keep the land biome, so they are not drawn.
-- Recording scans the whole column. It used 17% of the server thread's samples while new land was loading.
+- `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
+  `elysium_atlas`; the map works without it.
+- `SurfaceTiling`: hills and mountains from local relief (192 x 192 block window), not height above the sea. The highest steep
+  land draws as rock or snow peaks.
+- `RiverRenderer`: rivers and streams narrower than a water tile are drawn as lines, up to 4 chunks per tile.
+- The recorder stops each column at its first floor, so caves are no longer scanned or stored. This cut recording from 17%
+  to 3% of the server thread's samples while loading new land.
+
+Known gaps:
+
+- Streams break where trees hang over them, most likely because the recorder keeps the top surface only.
+- Large mountain areas repeat one tile. They need more variants.
+- Marsh and lake shores leave some small water scraps.
+- Zoomed out, there is no region or world sheet yet (stage 4).
 - The atlas opens by key only. There is no item yet.
 
 ## Differences from upstream
 
+- `surveyor/terrain/ChunkSummary` reads chunk sections only when a column reaches them.
 - `surveyor/` was ported from the decompiled jar (Mojang names), so upstream comments are missing. Read them at
   <https://github.com/sisby-folk/surveyor>.
 - `gui/core/Component` is `GuiComponent`, to avoid a clash with the game's `Component`.

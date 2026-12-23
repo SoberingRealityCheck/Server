@@ -29,6 +29,7 @@ public class ChunkSummary {
 	public static final int MINIMUM_AIR_DEPTH = 2;
 	public static final String KEY_AIR_COUNT = "air";
 	public static final String KEY_LAYERS = "layers";
+	private static final SectionSummary UNREAD = new SectionSummary(null, null, null, null);
 	protected final Integer airCount;
 	protected final TreeMap<Integer, LayerSummary> layers = new TreeMap<>();
 
@@ -42,8 +43,11 @@ public class ChunkSummary {
 		PalettedContainerFactory palettesFactory = world.palettedContainerFactory();
 
 		for (int i = 0; i < rawSections.length; i++) {
-			sections[i] = SectionSummary.ofSection(palettesFactory, rawSections[i]);
+			sections[i] = rawSections[i].hasOnlyAir() ? null : UNREAD;
 		}
+
+		// The map shows the surface only, so with a sky each column stops at its first floor. This skips the caves.
+		boolean surfaceOnly = world.dimension() == Level.OVERWORLD;
 
 		int chunkX = chunk.getPos().getMinBlockX();
 		int chunkZ = chunk.getPos().getMinBlockZ();
@@ -55,12 +59,18 @@ public class ChunkSummary {
 				Block carpetBlock = null;
 				BlockPos carpetPos = new BlockPos(chunkX + x, Integer.MAX_VALUE, chunkZ + z);
 
-				for (int layerIndex = 0; layerIndex < layerHeights.length - 1; layerIndex++) {
+				boolean done = false;
+
+				for (int layerIndex = 0; layerIndex < layerHeights.length - 1 && !done; layerIndex++) {
 					LayerSummary.FloorSummary foundFloor = null;
 
-					for (int y = layerHeights[layerIndex]; y > layerHeights[layerIndex + 1]; y--) {
+					for (int y = layerHeights[layerIndex]; y > layerHeights[layerIndex + 1] && !done; y--) {
 						int sectionIndex = chunk.getSectionIndex(y);
 						SectionSummary section = sections[sectionIndex];
+						if (section == UNREAD) {
+							section = sections[sectionIndex] = SectionSummary.ofSection(palettesFactory, rawSections[sectionIndex]);
+						}
+
 						if (section == null) {
 							int sectionBottom = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(sectionIndex));
 							walkspaceHeight += y - sectionBottom + 1;
@@ -94,6 +104,7 @@ public class ChunkSummary {
 											}
 
 											foundFloor = null;
+											done = surfaceOnly;
 										}
 
 										walkspaceHeight = 0;
@@ -112,6 +123,7 @@ public class ChunkSummary {
 									}
 								}
 
+								done |= surfaceOnly && foundFloor != null;
 								if (state.getMapColor(world, pos) != MapColor.NONE) {
 									walkspaceHeight = 0;
 									waterDepth = 0;

@@ -1,6 +1,7 @@
 package folk.sisby.antique_atlas.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import dev.elysium.map.RiverRenderer;
 import folk.sisby.antique_atlas.AntiqueAtlas;
 import folk.sisby.antique_atlas.MarkerTexture;
 import folk.sisby.antique_atlas.TileTexture;
@@ -270,5 +271,6 @@ public interface AtlasRenderer {
 		});
 
 		context.pose().popMatrix();
+		if (tileChunks() <= RiverRenderer.MAX_TILE_CHUNKS) RiverRenderer.render(this, context, alpha);
 	}
 }
