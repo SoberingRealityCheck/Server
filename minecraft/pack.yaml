@@ -285,6 +285,7 @@ mods:
     url: "https://cdn.modrinth.com/data/uN4h5cwU/versions/YR7n4Ttw/lonely_grave_mod_26.2.jar"
     sha512: "33cee1403f90713b6b02ab6a264bd818b9c35862d65816aee1c948e40579208167f78b6bbacfbb884fb0a785255eba146f2ea0e198c24c2361a66fb59e2161c2"
     env: both
+    env_override: "Upstream marks client unsupported. Singleplayer runs the world generator on the client, so the client copy is what places it there."
     reason: >-
       One small grave structure in forest and taiga biomes. Worldgen
       only, but `both` so singleplayer worlds get it too (the integrated
