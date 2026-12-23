@@ -2256,7 +2256,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_11",
-     "elysium:flora/332/shrubs_8",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8"
     ]
@@ -2279,7 +2279,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_11",
-     "elysium:flora/332/shrubs_8",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8"
     ]
@@ -2305,7 +2305,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_7",
-     "elysium:flora/332/shrubs_6",
+     "elysium:flora/332/shrubs_4",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8"
     ]
@@ -2329,7 +2329,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_12",
-     "elysium:flora/332/shrubs_8",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8"
     ]
@@ -2354,7 +2354,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_9",
+     "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_10",
      "elysium:flora/332/flowers_8"
     ]
@@ -2376,7 +2376,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_8",
-     "elysium:flora/332/shrubs_6",
+     "elysium:flora/332/shrubs_4",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8"
     ]
@@ -2398,7 +2398,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_8",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8"
     ]
@@ -2421,7 +2421,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_10",
-     "elysium:flora/332/shrubs_8",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8"
     ]
@@ -2444,7 +2444,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_9",
-     "elysium:flora/332/shrubs_7",
+     "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8"
     ]
@@ -2465,7 +2465,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_8",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8"
     ]
@@ -2490,7 +2490,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/332/trees_9",
-     "elysium:flora/332/shrubs_7",
+     "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8"
     ]
@@ -9937,8 +9937,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_13",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_12",
+     "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -9952,7 +9952,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -9961,8 +9961,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -9973,7 +9973,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/forest": {
    "parent": "minecraft:forest",
@@ -9982,8 +9982,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_11",
+     "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -9997,7 +9997,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/jungle": {
    "parent": "minecraft:jungle",
@@ -10006,8 +10006,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10019,7 +10019,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/terralith_rocky_jungle": {
    "parent": "terralith:rocky_jungle",
@@ -10028,8 +10028,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10040,7 +10040,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/terralith_jungle_mountains": {
    "parent": "terralith:jungle_mountains",
@@ -10049,8 +10049,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10061,7 +10061,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/forest_from_swamp": {
    "parent": "minecraft:forest",
@@ -10070,8 +10070,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_9",
+     "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10085,7 +10085,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest.",
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest.",
    "replaces": [
     "minecraft:swamp"
    ]
@@ -10097,8 +10097,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_13",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/trees_12",
+     "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10110,7 +10110,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -10119,8 +10119,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_10",
+     "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10132,7 +10132,7 @@
     "biomesoplenty:patch_tall_grass_6",
     "biomesoplenty:trees_woodland"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/sparse_jungle": {
    "parent": "minecraft:sparse_jungle",
@@ -10141,8 +10141,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_9",
+     "elysium:flora/363/ground_13",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10152,7 +10152,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/biomesoplenty_lush_savanna": {
    "parent": "biomesoplenty:lush_savanna",
@@ -10161,8 +10161,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_9",
-     "elysium:flora/363/ground_12",
+     "elysium:flora/363/trees_8",
+     "elysium:flora/363/ground_13",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10175,7 +10175,7 @@
     "biomesoplenty:patch_grass_24",
     "biomesoplenty:patch_tall_grass_24"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/biomesoplenty_bayou": {
    "parent": "biomesoplenty:bayou",
@@ -10184,8 +10184,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_9",
+     "elysium:flora/363/ground_13",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10196,7 +10196,7 @@
     "biomesoplenty:patch_large_fern_normal",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/363/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -10205,8 +10205,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/trees_11",
+     "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10221,7 +10221,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
   },
   "elysium:eco/364/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -16174,9 +16174,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_10",
-     "elysium:flora/390/shrubs_8",
-     "elysium:flora/390/ground_12",
+     "elysium:flora/390/trees_11",
+     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/ground_11",
      "elysium:flora/390/flowers_6"
     ]
    },
@@ -16196,8 +16196,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/trees_15",
+     "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_10",
      "elysium:flora/390/flowers_6"
     ]
@@ -16221,9 +16221,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_9",
-     "elysium:flora/390/ground_10",
+     "elysium:flora/390/trees_16",
+     "elysium:flora/390/shrubs_11",
+     "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
     ]
    },
@@ -16244,8 +16244,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_15",
-     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/trees_16",
+     "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
     ]
@@ -16270,8 +16270,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_10",
-     "elysium:flora/390/shrubs_7",
+     "elysium:flora/390/trees_11",
+     "elysium:flora/390/shrubs_9",
      "elysium:flora/390/ground_12",
      "elysium:flora/390/flowers_6"
     ]
@@ -16294,8 +16294,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_15",
-     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/trees_16",
+     "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
     ]
@@ -16319,8 +16319,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_15",
-     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/trees_16",
+     "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
     ]
@@ -16341,8 +16341,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_15",
-     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/trees_16",
+     "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
     ]
@@ -16366,9 +16366,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_11",
-     "elysium:flora/390/shrubs_8",
-     "elysium:flora/390/ground_12",
+     "elysium:flora/390/trees_12",
+     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/ground_11",
      "elysium:flora/390/flowers_6"
     ]
    },
@@ -18244,6 +18244,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/401/trees_4",
+     "elysium:flora/401/shrubs_6",
      "elysium:flora/401/ground_14",
      "elysium:flora/401/flowers_11"
     ]
@@ -18267,6 +18268,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/401/trees_8",
+     "elysium:flora/401/shrubs_8",
      "elysium:flora/401/ground_11",
      "elysium:flora/401/flowers_11"
     ]
@@ -18292,6 +18294,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/401/trees_5",
+     "elysium:flora/401/shrubs_6",
      "elysium:flora/401/ground_14",
      "elysium:flora/401/flowers_11"
     ]
@@ -18312,7 +18315,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/401/trees_7",
+     "elysium:flora/401/trees_8",
+     "elysium:flora/401/shrubs_7",
      "elysium:flora/401/ground_12",
      "elysium:flora/401/flowers_11"
     ]
