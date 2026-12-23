@@ -148,12 +148,13 @@
   tree_cover: 0.75
   trees: {balsam_fir: 3, black_spruce: 2, white_spruce: 1.5, paper_birch: 1.5, red_maple: 1.5, tamarack: 1, northern_white_cedar: 0.5}
   ground: {forest_mosses: 1, bluejoint: 1, lowbush_blueberry: 2, labrador_tea: 1.5, sphagnum: 1}
-  ground_density: 1.8   # region pass r0: knee-high heath, not lawn
+  ground_density: 3   # region pass r1: still read as lawn; knee-high heath
   flowers: {fireweed: 0.3}
   niches:
     black_spruce: {water: any}   # upland and bog alike here
-  patches:   # region pass r0: forest stands with open heath and bog barrens between
-    trees: {size: 40, share: 0.65, outside: 0.15}
+  tree_density: 1.15   # region pass r1
+  patches:   # region pass r0-r1: mostly forest, with open heath and bog barrens between
+    trees: {size: 40, share: 0.85, outside: 0.1}
   ground_surface:
     geology: "Carboniferous sandstone."
     rock: [sandstone, stone]
@@ -279,8 +280,9 @@
   # more tall straight trunks (tulip tree, hickory), fewer low-crowned oaks, so there is room to see under the canopy
   trees: {white_oak: 2.5, red_oak: 1.5, mockernut_hickory: 2.5, sugar_maple: 1, tulip_tree: 2, eastern_red_cedar: 0.7}
   shrubs: {witch_hazel: 1}
-  ground: {leaf_litter: 2, christmas_fern: 1.5, eastern_woodland_sedge: 2}
-  ground_density: 2   # knee-high herb layer of the summer forest, not a lawn
+  shrub_density: 2   # leafy midstorey under the canopy
+  ground: {leaf_litter: 1.5, christmas_fern: 1.5, eastern_woodland_sedge: 2.5, hay_scented_fern: 1}   # hay-scented fern has the taller fronds
+  ground_density: 4   # knee-high herb layer of the summer forest, not a lawn
   flowers: {flowering_dogwood: 1}
   clumps: {eastern_red_cedar: {size: 24, share: 0.2}}   # cedar glades on thin limestone soil
   ground_surface:
