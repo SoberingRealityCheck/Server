@@ -455,8 +455,8 @@
 327:
   name: Sierra Madre Oriental
   resolve: "Sierra Madre Oriental pine-oak forests"
-  tree_cover: 0.65
-  trees: {ponderosa_pine: 2, mexican_pinyon: 2, loquat_leaf_oak: 2.5, live_oak: 1, alligator_juniper: 1.5, xalapa_madrone: 0.7}
+  tree_cover: 0.8
+  trees: {ponderosa_pine: 0.8, ocote_pine: 1.5, mexican_pinyon: 2, loquat_leaf_oak: 2.5, live_oak: 1, alligator_juniper: 1.5, xalapa_madrone: 0.7}
   shrubs: {shin_oak: 1, pointleaf_manzanita: 1, agarita: 0.5, texas_ebony: 0.5}
   shrub_density: 1.6
   ground: {mountain_muhly: 1.5, sideoats_grama: 1.5}
@@ -470,6 +470,7 @@
     alligator_juniper: {elevation: [1300, 2900]}
     mexican_pinyon: {elevation: [1500, 2800]}
     xalapa_madrone: {elevation: [1200, 2800]}
+    ocote_pine: {elevation: [1500, 3000]}
     ponderosa_pine: {elevation: [1700, 3200]}
     texas_ebony: {elevation: [0, 900]}
   ground_surface:

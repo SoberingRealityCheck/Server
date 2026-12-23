@@ -347,3 +347,37 @@ hay_scented_fern:
   range: Allegheny plateau and Appalachians; dense carpets under open and deer-browsed hardwoods.
   render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[3, 1])'
   stand_in: Fern and large fern.
+
+ocote_pine:
+  name: Ocote pine
+  latin: Pinus teocote
+  evergreen: true
+  form: tree
+  leaf: "#587640"
+  leaf_note: Stiff mid to dark green needles, mostly in threes.
+  range: Pine-oak forests of the Sierra Madre Oriental and the other Mexican highlands.
+  look: Medium pine with a rounded crown on a shorter trunk.
+  render: 'tree("spruce_log", "spruce_leaves", straight(6, 2, 0), blob(3, 3, 0))'
+  sapling: spruce_sapling
+
+witch_hazel:
+  name: American witch hazel
+  latin: Hamamelis virginiana
+  form: shrub
+  leaf: "#5a7a38"
+  leaf_note: Broad wavy-edged mid-green leaves, clear yellow in autumn.
+  range: Eastern North American hardwood forests; common in the understory of the Allegheny plateau.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  sapling: oak_sapling
+
+american_holly:
+  name: American holly
+  latin: Ilex opaca
+  form: shrub
+  leaf: "#3f6a30"
+  leaf_note: Stiff, spiny, dull to glossy deep green evergreen leaves.
+  range: Understory of Piedmont and coastal plain hardwood forests.
+  look: Dense evergreen small tree or shrub under the hardwoods.
+  render: 'tree("oak_log", "dark_oak_leaves", straight(2, 0, 0), bushf(2, 2, 1))'
+  sapling: dark_oak_sapling
+  evergreen: true

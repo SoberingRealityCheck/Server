@@ -213,3 +213,17 @@ boreal_larch:
 232:  # Hainan monsoon rainforest: evergreen, so no bare season; fresh flush in the wet, a little duller in the dry
   regime: tropical
   minecraft:jungle_leaves:   {early_wet: "#62a03a", mid_wet: "#4c8a34", late_wet: "#467e34", early_dry: "#4a7a34", mid_dry: "#547c34", late_dry: "#608636"}   # hopea, lychee, banyan canopy; reads much darker in game
+
+329:  # Appalachian Cove Forest: thin sunlit broadleaf, brighter yellow-green than the derived summer (Joyce Kilmer photos)
+  regime: temperate
+  minecraft:oak_leaves:    {mid_spring: "#add167", mid_summer: "#7cb03c", late_summer: "#76a83a", early_autumn: "#909c38", mid_autumn: "#c49134", late_autumn: "#b58d3b", mid_winter: "#ae9369"}   # tulip tree, beech, oaks
+  minecraft:jungle_leaves: {mid_spring: "#a8d060", mid_summer: "#72a836", late_summer: "#6ca034", early_autumn: "#c39f34", mid_autumn: "#d87b2b", late_autumn: "#c3652b", mid_winter: bare}   # sugar maple, basswood
+  minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#80ac40", late_summer: "#7ca640", early_autumn: "#96a640", mid_autumn: "#d8c040", late_autumn: "#d8c040", mid_winter: bare}   # yellow birch
+
+330:  # Appalachian Piedmont
+  regime: temperate
+  grass:        {mid_spring: "#94bc4c", mid_summer: "#8ab046", mid_autumn: "#a89a54", mid_winter: "#a89468"}
+  minecraft:spruce_leaves:   {all: "#5c8a3c"}                                                                                # loblolly and shortleaf pine
+  minecraft:oak_leaves:      {mid_spring: "#86c244", mid_summer: "#66a23c", mid_autumn: "#b0762e", late_autumn: "#8a4e2c", mid_winter: bare}   # tulip tree, oaks, hickory
+  minecraft:jungle_leaves:   {mid_spring: "#80b848", mid_summer: "#62a040", mid_autumn: "#c23a28", mid_winter: bare}          # red maple
+  minecraft:dark_oak_leaves: {all: "#3f6a30"}                                                                                # American holly, evergreen
