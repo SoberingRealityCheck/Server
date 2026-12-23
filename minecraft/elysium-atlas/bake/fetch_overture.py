@@ -15,6 +15,7 @@ parks.json.gz  list of {"c": class, "n": name, "p": [[[lon, lat], ...], ...]} (o
 piers.json.gz  list of {"t": "poly"|"line", "p": [[lon, lat], ...]}
 landmarks.json.gz (with --city) list of {"name", "building", "parts": [{"rings", "min_h", "h", "roof", "roof_h", "material", "colour"}]}
 stations.json.gz  list of {"n": name, "p": [lon, lat]} (subway stations)
+water.json.gz  list of {"c": subtype, "p": [outer ring, hole, ...]}, area >= 600 m2
 buildings.npz  lon, lat (centroid), area_m2, height_m (NaN if unknown; num_floors * 3.5 where only floors known)
 footprints.parquet, parts.parquet   Overture buildings and building parts (geometry WKB, heights, facade), for realbuild
 """
@@ -26,13 +27,21 @@ PARKS = {("park", "park"), ("park", "village_green"), ("cemetery", "cemetery"), 
          ("recreation", "recreation_ground"), ("agriculture", "meadow"), ("managed", "grass")}
 
 
+def newest_release(fs=None):
+    """Overture deletes releases after about 60 days, so an unattended bake asks which ones exist."""
+    import pyarrow.fs as pfs
+    fs = fs or pfs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=os.environ.get("HTTPS_PROXY") or None)
+    return sorted(os.path.basename(f.path) for f in fs.get_file_info(pfs.FileSelector("overturemaps-us-west-2/release")))[-1]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bbox", nargs=4, type=float, required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--release", default="2026-12-16.0")
+    ap.add_argument("--release", default="2026-12-16.0", help="a release id, or \"newest\"")
     ap.add_argument("--city", help="city file whose \"landmarks\" names get their 3D building parts in landmarks.json.gz")
     a = ap.parse_args()
-    import pyarrow.fs as pfs, pyarrow.dataset as ds, pyarrow.compute as pc
+    if a.release == "newest": a.release = newest_release()
+    import pyarrow as pa, pyarrow.fs as pfs, pyarrow.dataset as ds, pyarrow.compute as pc
     import shapely
     os.makedirs(a.out, exist_ok=True)
     fs = pfs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=os.environ.get("HTTPS_PROXY") or None)
@@ -90,8 +99,26 @@ def main():
             elif q.geom_type == "LineString": piers.append({"t": "line", "p": np.round(np.asarray(q.coords), 6).tolist()})
     with gzip.open(os.path.join(a.out, "piers.json.gz"), "wt") as f: json.dump(piers, f)
     with gzip.open(os.path.join(a.out, "stations.json.gz"), "wt") as f: json.dump(stations, f)
+    # water polygons (rivers, lakes, docks, sea), clipped to the box
+    t = table("base", "water", ["geometry", "subtype", "class", "is_intermittent"]).to_pylist()
+    water = []
+    for r in t:
+        if r["is_intermittent"] or r["subtype"] in ("spring", "wastewater", "physical") or r["class"] in ("swimming_pool", "fountain", "basin"): continue
+        g = shapely.from_wkb(r["geometry"])
+        if g.geom_type not in ("Polygon", "MultiPolygon"): continue
+        g = shapely.clip_by_rect(shapely.make_valid(g), x0 - 0.01, y0 - 0.01, x1 + 0.01, y1 + 0.01)
+        for q in getattr(g, "geoms", [g]):
+            if q.geom_type != "Polygon" or q.area * m_per_deg2 < 600: continue
+            water.append({"c": r["subtype"], "p": [np.round(np.asarray(k.coords), 6).tolist() for k in (q.exterior, *q.interiors)]})
+    with gzip.open(os.path.join(a.out, "water.json.gz"), "wt") as f: json.dump(water, f)
     # buildings
-    t = table("buildings", "building", ["geometry", "height", "num_floors"])
+    t = table("buildings", "building", ["id", "geometry", "names", "height", "num_floors", "min_height", "roof_shape", "roof_height",
+                                         "roof_color", "facade_color", "facade_material", "class", "subtype", "has_parts", "is_underground"])
+    t = t.filter(pc.fill_null(pc.invert(t["is_underground"]), True))
+    # name_langs: how many languages the name is mapped in, a good stand-in for how famous a building is
+    nl = [((v or {}).get("primary"), len((v or {}).get("common") or ())) for v in t["names"].to_pylist()]
+    t = t.set_column(t.column_names.index("names"), "name", pa.array([v[0] for v in nl], pa.string()))
+    t = t.append_column("name_langs", pa.array([v[1] for v in nl], pa.int32()))
     g = shapely.from_wkb(t.column("geometry").to_numpy(zero_copy_only=False))
     c = shapely.get_coordinates(shapely.centroid(g))
     h = np.array([np.nan if v is None else v for v in t.column("height").to_pylist()], np.float32)
@@ -101,11 +128,9 @@ def main():
                         area_m2=(shapely.area(g) * m_per_deg2).astype(np.float32), height_m=h)
     # footprints for realbuild (bake_city --real-buildings): every building and building part, as parquet
     import pyarrow.parquet as pq
-    pq.write_table(table("buildings", "building", ["id", "geometry", "height", "num_floors", "min_height", "roof_shape",
-                                                    "roof_height", "facade_color", "facade_material", "class", "has_parts"]),
-                   os.path.join(a.out, "footprints.parquet"))
+    pq.write_table(t, os.path.join(a.out, "footprints.parquet"))
     pq.write_table(table("buildings", "building_part", ["id", "geometry", "height", "num_floors", "min_height", "roof_shape",
-                                                         "roof_height", "facade_color", "facade_material", "building_id"]),
+                                                         "roof_height", "roof_color", "facade_color", "facade_material", "building_id"]),
                    os.path.join(a.out, "parts.parquet"))
     # landmarks: named buildings and their 3D parts (footprint, min/max height, roof shape, materials)
     if a.city:
@@ -129,6 +154,7 @@ def main():
         out = [{"name": n, "building": item(r), "parts": [item(p) for p in parts.get(r["id"], []) if p["height"]]} for n, r in hits.items()]
         with gzip.open(os.path.join(a.out, "landmarks.json.gz"), "wt") as f: json.dump(out, f)
         print(f"landmarks: {sorted(hits)} missing {sorted(names - set(hits))}", flush=True)
+    json.dump({"release": a.release, "bbox": a.bbox}, open(os.path.join(a.out, "source.json"), "w"))
     print(f"wrote {a.out}: {len(roads)} roads, {len(parks)} parks, {len(h)} buildings ({np.isfinite(h).mean():.0%} with height)")
 
 

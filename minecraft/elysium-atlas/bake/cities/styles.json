@@ -1,0 +1,790 @@
+{
+ "notes": "Building looks by region, used only where the map data gives no colour, material or roof shape. walls: [weight, blocks, trim] for low (<= 25 m), mid (<= 110 m) and high buildings; pitched: chance that a building up to 25 m has a pitched roof; tiles: roof blocks. A country picks the first style that lists its ISO code. water_towers: chance on mid-rise flat roofs.",
+ "styles": {
+  "north_america": {
+   "countries": [
+    "US",
+    "CA",
+    "AU",
+    "NZ"
+   ],
+   "pitched": 0.25,
+   "tiles": [
+    "deepslate_tiles",
+    "stone_bricks",
+    "polished_blackstone_bricks"
+   ]
+  },
+  "northwest_europe": {
+   "countries": [
+    "GB",
+    "IE",
+    "NL",
+    "BE",
+    "DE",
+    "DK",
+    "NO",
+    "SE",
+    "FI",
+    "IS",
+    "LU",
+    "AT",
+    "CH",
+    "FR"
+   ],
+   "pitched": 0.8,
+   "tiles": [
+    "deepslate_tiles",
+    "bricks",
+    "polished_deepslate"
+   ],
+   "low": [
+    [
+     0.3,
+     [
+      "bricks",
+      "granite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.35,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "stone_bricks"
+    ],
+    [
+     0.2,
+     [
+      "smooth_sandstone",
+      "sandstone"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.15,
+     [
+      "stone_bricks",
+      "andesite"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "mid": [
+    [
+     0.4,
+     [
+      "smooth_sandstone",
+      "calcite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "light_gray_concrete",
+      "polished_andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.2,
+     [
+      "bricks",
+      "granite"
+     ],
+     "stone_bricks"
+    ],
+    [
+     0.15,
+     [
+      "stone_bricks",
+      "andesite"
+     ],
+     "polished_andesite"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "mediterranean": {
+   "countries": [
+    "IT",
+    "ES",
+    "PT",
+    "GR",
+    "HR",
+    "SI",
+    "AL",
+    "ME",
+    "MT",
+    "CY",
+    "MC",
+    "SM",
+    "VA",
+    "AD"
+   ],
+   "pitched": 0.7,
+   "tiles": [
+    "terracotta",
+    "granite",
+    "bricks"
+   ],
+   "low": [
+    [
+     0.35,
+     [
+      "smooth_sandstone",
+      "sandstone"
+     ],
+     "calcite"
+    ],
+    [
+     0.25,
+     [
+      "light_gray_terracotta",
+      "dripstone_block"
+     ],
+     "calcite"
+    ],
+    [
+     0.25,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "stone_bricks"
+    ],
+    [
+     0.15,
+     [
+      "orange_terracotta",
+      "terracotta"
+     ],
+     "calcite"
+    ]
+   ],
+   "mid": [
+    [
+     0.4,
+     [
+      "smooth_sandstone",
+      "sandstone"
+     ],
+     "calcite"
+    ],
+    [
+     0.3,
+     [
+      "dripstone_block",
+      "light_gray_terracotta"
+     ],
+     "calcite"
+    ],
+    [
+     0.3,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "eastern_europe": {
+   "countries": [
+    "RU",
+    "UA",
+    "BY",
+    "PL",
+    "CZ",
+    "SK",
+    "HU",
+    "RO",
+    "BG",
+    "RS",
+    "BA",
+    "MK",
+    "MD",
+    "LT",
+    "LV",
+    "EE",
+    "KZ",
+    "GE",
+    "AM",
+    "XK"
+   ],
+   "pitched": 0.55,
+   "tiles": [
+    "bricks",
+    "deepslate_tiles",
+    "oxidized_cut_copper"
+   ],
+   "low": [
+    [
+     0.35,
+     [
+      "smooth_sandstone",
+      "calcite"
+     ],
+     "calcite"
+    ],
+    [
+     0.3,
+     [
+      "bricks",
+      "granite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.35,
+     [
+      "light_gray_terracotta",
+      "diorite"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "mid": [
+    [
+     0.5,
+     [
+      "light_gray_concrete",
+      "andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "bricks",
+      "granite"
+     ],
+     "calcite"
+    ],
+    [
+     0.25,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "japan_korea": {
+   "countries": [
+    "JP",
+    "KR",
+    "TW",
+    "KP"
+   ],
+   "pitched": 0.35,
+   "tiles": [
+    "deepslate_tiles",
+    "polished_deepslate",
+    "deepslate_bricks"
+   ],
+   "low": [
+    [
+     0.4,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "light_gray_concrete"
+    ],
+    [
+     0.3,
+     [
+      "light_gray_concrete",
+      "polished_andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.15,
+     [
+      "spruce_planks",
+      "dark_oak_planks"
+     ],
+     "calcite"
+    ],
+    [
+     0.15,
+     [
+      "mud_bricks",
+      "light_gray_terracotta"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "mid": [
+    [
+     0.4,
+     [
+      "calcite",
+      "polished_diorite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.35,
+     [
+      "light_gray_concrete",
+      "polished_andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "light_gray_terracotta",
+      "mud_bricks"
+     ],
+     "calcite"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "china": {
+   "countries": [
+    "CN",
+    "HK",
+    "MO",
+    "MN"
+   ],
+   "pitched": 0.25,
+   "tiles": [
+    "deepslate_tiles",
+    "polished_deepslate"
+   ],
+   "low": [
+    [
+     0.4,
+     [
+      "stone_bricks",
+      "tuff_bricks"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.35,
+     [
+      "light_gray_concrete",
+      "andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "stone_bricks"
+    ]
+   ],
+   "mid": [
+    [
+     0.45,
+     [
+      "light_gray_concrete",
+      "polished_andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.3,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "light_gray_terracotta",
+      "mud_bricks"
+     ],
+     "calcite"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "tropical_asia": {
+   "countries": [
+    "TH",
+    "VN",
+    "ID",
+    "MY",
+    "PH",
+    "SG",
+    "MM",
+    "KH",
+    "LA",
+    "BN",
+    "LK",
+    "TL",
+    "PG",
+    "FJ"
+   ],
+   "pitched": 0.4,
+   "tiles": [
+    "terracotta",
+    "granite",
+    "weathered_cut_copper"
+   ],
+   "low": [
+    [
+     0.4,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.3,
+     [
+      "light_gray_concrete",
+      "andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.3,
+     [
+      "mud_bricks",
+      "terracotta"
+     ],
+     "calcite"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "south_asia": {
+   "countries": [
+    "IN",
+    "PK",
+    "BD",
+    "NP",
+    "BT",
+    "AF"
+   ],
+   "pitched": 0.08,
+   "tiles": [
+    "terracotta",
+    "bricks"
+   ],
+   "low": [
+    [
+     0.35,
+     [
+      "bricks",
+      "granite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.35,
+     [
+      "light_gray_concrete",
+      "andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.3,
+     [
+      "smooth_sandstone",
+      "light_gray_terracotta"
+     ],
+     "calcite"
+    ]
+   ],
+   "mid": [
+    [
+     0.5,
+     [
+      "light_gray_concrete",
+      "calcite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.3,
+     [
+      "light_gray_terracotta",
+      "mud_bricks"
+     ],
+     "calcite"
+    ],
+    [
+     0.2,
+     [
+      "bricks",
+      "granite"
+     ],
+     "stone_bricks"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "middle_east": {
+   "countries": [
+    "EG",
+    "SA",
+    "AE",
+    "QA",
+    "KW",
+    "BH",
+    "OM",
+    "YE",
+    "IQ",
+    "IR",
+    "SY",
+    "JO",
+    "LB",
+    "IL",
+    "PS",
+    "TR",
+    "MA",
+    "DZ",
+    "TN",
+    "LY",
+    "SD",
+    "MR",
+    "UZ",
+    "TM",
+    "TJ",
+    "KG",
+    "AZ",
+    "EH"
+   ],
+   "pitched": 0.05,
+   "tiles": [
+    "terracotta",
+    "sandstone"
+   ],
+   "low": [
+    [
+     0.5,
+     [
+      "sandstone",
+      "smooth_sandstone"
+     ],
+     "cut_sandstone"
+    ],
+    [
+     0.3,
+     [
+      "packed_mud",
+      "mud_bricks"
+     ],
+     "smooth_sandstone"
+    ],
+    [
+     0.2,
+     [
+      "calcite",
+      "diorite"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "mid": [
+    [
+     0.5,
+     [
+      "smooth_sandstone",
+      "sandstone"
+     ],
+     "calcite"
+    ],
+    [
+     0.3,
+     [
+      "light_gray_concrete",
+      "calcite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.2,
+     [
+      "light_gray_terracotta",
+      "dripstone_block"
+     ],
+     "calcite"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "africa": {
+   "countries": [
+    "NG",
+    "GH",
+    "CI",
+    "SN",
+    "ML",
+    "BF",
+    "NE",
+    "TD",
+    "CM",
+    "CF",
+    "GA",
+    "CG",
+    "CD",
+    "AO",
+    "ZM",
+    "ZW",
+    "MW",
+    "MZ",
+    "TZ",
+    "KE",
+    "UG",
+    "RW",
+    "BI",
+    "ET",
+    "ER",
+    "DJ",
+    "SO",
+    "SS",
+    "ZA",
+    "NA",
+    "BW",
+    "LS",
+    "SZ",
+    "MG",
+    "GN",
+    "SL",
+    "LR",
+    "GW",
+    "GM",
+    "TG",
+    "BJ",
+    "GQ"
+   ],
+   "pitched": 0.35,
+   "tiles": [
+    "weathered_cut_copper",
+    "light_gray_concrete",
+    "terracotta"
+   ],
+   "low": [
+    [
+     0.4,
+     [
+      "light_gray_concrete",
+      "andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.35,
+     [
+      "mud_bricks",
+      "packed_mud"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "calcite",
+      "light_gray_terracotta"
+     ],
+     "smooth_stone"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  },
+  "latin_america": {
+   "countries": [
+    "MX",
+    "GT",
+    "BZ",
+    "HN",
+    "SV",
+    "NI",
+    "CR",
+    "PA",
+    "CU",
+    "JM",
+    "HT",
+    "DO",
+    "PR",
+    "CO",
+    "VE",
+    "GY",
+    "SR",
+    "EC",
+    "PE",
+    "BO",
+    "BR",
+    "PY",
+    "UY",
+    "AR",
+    "CL",
+    "TT",
+    "BS"
+   ],
+   "pitched": 0.15,
+   "tiles": [
+    "terracotta",
+    "granite"
+   ],
+   "low": [
+    [
+     0.3,
+     [
+      "bricks",
+      "terracotta"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.3,
+     [
+      "light_gray_concrete",
+      "andesite"
+     ],
+     "smooth_stone"
+    ],
+    [
+     0.25,
+     [
+      "calcite",
+      "smooth_sandstone"
+     ],
+     "stone_bricks"
+    ],
+    [
+     0.15,
+     [
+      "orange_terracotta",
+      "red_terracotta"
+     ],
+     "calcite"
+    ]
+   ],
+   "water_towers": 0.05,
+   "fire_escapes": false
+  }
+ }
+}

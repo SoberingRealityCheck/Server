@@ -10,9 +10,11 @@ Terrarium tiles (pre-rise ground, to tell old land from river). Writes ATLAS_DIR
   tiles/<tx>_<tz>.bin.gz    512 x 512 blocks, row-major (z then x), little-endian:
       b"ECTY", u16 version (1), u16 size
       u8 kind[size*size]      0 none, 1 road, 2 lot, 3 yard (rubble ground inside a block), 4 park, 5 broadway,
-                              6 bridge (ground = deck Y, sub = flags 1 edge 2 pier 4 gap 8 tower 16 stone),
-                              7 pier (ground = sea level), 8 seawall (ground = quay Y)
-      u8 ground[size*size]    city ground Y + 64 (0 = not in the city)
+                              6 bridge (ground = deck Y, sub = flags 1 edge 2 pier 4 gap 8 tower 16 stone
+                              32 river below, its surface Y in subfloor),
+                              7 pier (ground = sea level), 8 seawall (ground = quay Y),
+                              9 inland water (ground = surface Y, sub = depth; 0 = stone sill at the disc's rim)
+      u8 ground[size*size]    city ground Y + y_offset (city.json; 64 unless the city is high) (0 = not in the city)
       u8 subway[size*size]    0 none, 1 tunnel, 2 station, 3 stair; bits 4-5 = stair facing (0 N, 1 E, 2 S, 3 W)
       u8 subfloor[size*size]  subway floor Y + 64 (stairs: this column's step Y + 64)
       u32 lot count, then per lot: i32 x0, i32 z0, i32 x1, i32 z1 (inclusive world box), u16 template, u8 rotation,
@@ -70,7 +72,7 @@ class Footprints:
         import pyarrow.parquet as pq, shapely
         from rasterio import features
         t = pq.read_table(os.path.join(d, "footprints.parquet"),
-                          columns=["geometry", "height", "num_floors", "facade_color", "facade_material", "class"])
+                          columns=["geometry", "height", "num_floors", "facade_color", "facade_material", "class"] + [c for c in ("roof_shape", "roof_color") if c in pq.read_schema(os.path.join(d, "footprints.parquet")).names])
         g = shapely.from_wkb(t["geometry"].to_numpy(zero_copy_only=False))
         h = np.array([np.nan if v is None else v for v in t["height"].to_pylist()], float)
         nf = np.array([np.nan if v is None else v for v in t["num_floors"].to_pylist()], float)
@@ -78,6 +80,7 @@ class Footprints:
         def proj(xy):
             x, z = F.blk(xy[:, 0], xy[:, 1]); return np.c_[x - X0, z - Z0]
         g = shapely.transform(g, proj)
+        self.hb = h
         order = np.argsort(h)                       # tallest drawn last wins
         ok = [i for i in order if g[i] is not None and not g[i].is_empty]
         self.idx = features.rasterize(((g[i], i + 1) for i in ok), out_shape=(H, W), fill=0, dtype="int32",
@@ -93,11 +96,31 @@ class Footprints:
                                     out_shape=(H, W), fill=0.0, dtype="float32")
             self.h = np.where(hp > 0, hp, self.h)       # a building's parts carry its setbacks
         self.colour = t["facade_color"].to_pylist(); self.material = t["facade_material"].to_pylist(); self.cls = t["class"].to_pylist()
+        self.roof = t["roof_shape"].to_pylist() if "roof_shape" in t.column_names else None
+        self.roof_colour = t["roof_color"].to_pylist() if "roof_color" in t.column_names else None
         print(f"footprints: {len(ok)} buildings, {int((self.idx > 0).sum())} pixels", flush=True)
 
     def info(self, i):
         return {"colour": self.colour[i], "material": self.material[i], "cls": self.cls[i]}
 
+    def info_auto(self, i, seed):
+        """info() plus the roof. A building with no mapped colour borrows one from the city's own mapped buildings of
+        its height band when there are enough of them, so a city keeps its real colours."""
+        self.pool(); q = self.info(i); q["roof"] = self.roof[i] if self.roof else None; q["roof_colour"] = self.roof_colour[i] if self.roof_colour else None
+        if not q["colour"] and not q["material"]:
+            pool = self.pool().get(self.band[i], [])
+            if len(pool) >= 60 and h01(seed, "hue") < 0.7: q["colour"] = pool[h32(seed, "pick") % len(pool)]
+        return q
+
+    def pool(self):
+        if not hasattr(self, "_pool"):
+            import re
+            self.band = np.digitize(self.hb, (25, 110)); self._pool = {}
+            for c, b in zip(self.colour, self.band):
+                if c and re.fullmatch(r"#[0-9A-Fa-f]{6}", c): self._pool.setdefault(int(b), []).append(c)
+            for i, c in enumerate(self.colour):
+                if c and not re.fullmatch(r"#[0-9A-Fa-f]{6}", c): self.colour[i] = None
+        return self._pool
 
 def load_level(atlas, name, cell):
     """Whole level as a float grid of Y (from the tiles), with its first cell index (i0, j0)."""
@@ -156,6 +179,14 @@ class Overture:
                 q = np.array([s_["p"] for s_ in st], np.float64)
                 x, z = F.blk(q[:, 0], q[:, 1])
                 self.stations = [(n_["n"], float(a_ - X0), float(b_ - Z0)) for n_, a_, b_ in zip(st, x, z)]
+        self.water_polys = None; wp = os.path.join(d, "water.json.gz")
+        if os.path.exists(wp):
+            self.water_polys = []
+            for q in json.load(gzip.open(wp, "rt")):
+                rr = []
+                for ring in q["p"]:
+                    ring = np.asarray(ring, np.float64); x, z = F.blk(ring[:, 0], ring[:, 1]); rr.append(np.c_[x - X0, z - Z0])
+                self.water_polys.append(rr)
         self.pier_items = []
         pp = os.path.join(d, "piers.json.gz")
         for q in (json.load(gzip.open(pp, "rt")) if os.path.exists(pp) else []):
@@ -186,7 +217,7 @@ class Overture:
                 for q in p: dr.ellipse([q[0] - w / 2, q[1] - w / 2, q[0] + w / 2, q[1] + w / 2], fill=255)
         return np.asarray(im) > 0
 
-    def roads(self, keep_minor, classes=None, minor=MINOR):
+    def roads(self, keep_minor, classes=None, minor=MINOR, width=None):
         """Road mask: every major road, minor streets kept whole by name with probability keep_minor (bigger blocks
         than the real ones, so 16-block ruins fit); tunnels left out."""
         items = []
@@ -194,13 +225,28 @@ class Overture:
             if l["c"] not in ROAD_W or l["tunnel"]: continue
             if classes and l["c"] not in classes: continue
             if l["c"] in minor and l["keep"] >= keep_minor: continue
-            items.append((l["pts"], max(1, int(round(ROAD_W[l["c"]] * SF)))))
+            items.append((l["pts"], width or max(1, int(round(ROAD_W[l["c"]] * SF)))))
         return self._draw(items)
 
     def bridges(self):
         items = [(l["pts"], int(round((ROAD_W[l["c"]] + 2) * SF))) for l in self.lines
                  if l["bridge"] and l["c"] in ("motorway", "trunk", "primary", "secondary", "tertiary")]
         return self._draw(items)
+
+    def water(self):
+        """Water polygons (rivers, lakes, docks, sea) minus their islands, or None if the download has none."""
+        from PIL import Image, ImageDraw
+        if self.water_polys is None: return None
+        out = np.zeros((self.H, self.W), bool)
+        for rings in self.water_polys:
+            lo, hi = rings[0].min(0), rings[0].max(0)
+            x0, z0 = np.maximum(np.floor(lo).astype(int), 0); x1, z1 = min(int(hi[0]) + 2, self.W), min(int(hi[1]) + 2, self.H)
+            if x1 <= x0 or z1 <= z0: continue
+            im = Image.new("L", (int(x1 - x0), int(z1 - z0)), 0); dr = ImageDraw.Draw(im)
+            for i, r in enumerate(rings):
+                if len(r) >= 3: dr.polygon([(q[0] - x0, q[1] - z0) for q in r], fill=0 if i else 255)
+            out[z0:z1, x0:x1] |= np.asarray(im) > 0
+        return out
 
     def piers(self):
         from PIL import Image, ImageDraw
@@ -219,6 +265,77 @@ class Overture:
         return np.asarray(im) > 0
 
 
+def jitter_grid(mask, px, pz, wroad, salt, X0, Z0, X1, Z1, H, XB, ZB):
+    """Old city without map data: irregular blocks (jittered grid, offsets per row and column)."""
+    r = np.zeros(mask.shape, bool)
+    xs0 = np.arange(X0 - px, X1 + px, px); zs0 = np.arange(Z0 - pz, Z1 + pz, pz)
+    for i, x in enumerate(xs0):
+        xj = x + (h01(salt, "x", i) - 0.5) * px * 0.5
+        # a street that runs only part of the way: irregular lengths
+        z_a = Z0 + h01(salt, "xa", i) * H * 0.3; z_b = Z1 - h01(salt, "xb", i) * H * 0.3
+        r |= mask & (np.abs(XB - xj) < wroad / 2) & (ZB > z_a) & (ZB < z_b)
+    for j, z in enumerate(zs0):
+        zj = z + (h01(salt, "z", j) - 0.5) * pz * 0.5
+        r |= mask & (np.abs(ZB - zj) < wroad / 2)
+    return r
+
+
+def manhattan(C, F, k, OV, XB, ZB, X0, Z0, X1, Z1, W, H, inner, old_land):
+    """New York's authored layout: the street grid by avenue offsets and street numbers, the old city and Broadway.
+    Returns (Manhattan mask, old-city mask, roads, Broadway mask, avenue x by name, street z by number, Broadway points)."""
+    from matplotlib.path import Path
+    # Manhattan: the old-land component holding Times Square (thin fills and bridges cut by the opening)
+    mp = np.array([F.b1(*q) for q in C["manhattan_polygon"]])
+    man = Path(mp).contains_points(np.c_[XB.ravel(), ZB.ravel()]).reshape(H, W) & old_land & inner
+    print("Manhattan area", int(man.sum()), "blocks", flush=True)
+    G = C["grid"]; wd = {n_: v_ * SF for n_, v_ in G["widths_blocks"].items()}
+    x5, z59 = F.b1(*G["fifth_at_59th"])
+    ft = 0.3048 / k
+    ave_x = {n: x5 + v * ft for n, v in G["avenues_ft"].items()}
+    st_z = lambda n: z59 - (n - 59) * G["street_pitch_ft"] * ft
+    road = np.zeros((H, W), bool)
+    # ---- Manhattan grid
+    zN, zS = st_z(G["grid_north_street"]) - 8, st_z(G["grid_south_street"]) + 3
+    oc = np.array([F.b1(*p) for p in C["old_city"]["polygon"]])
+    old_city = Path(oc).contains_points(np.c_[XB.ravel(), ZB.ravel()]).reshape(H, W) & man
+    grid_area = man & ~old_city & (ZB > zN)
+    for n in G["kept_avenues"]:
+        w = wd["wide_avenue"] if n in G["wide_avenues"] else wd["avenue"]
+        road |= grid_area & (np.abs(XB - ave_x[n]) < w / 2)
+    for n in G["kept_streets"]:
+        w = wd["wide_street"] if n in G["wide_streets"] else wd["street"]
+        road |= grid_area & (np.abs(ZB - st_z(n)) < w / 2)
+    if OV:
+        road |= OV.roads(C["outer"].get("keep_minor_old_city", 0.3), minor=MINOR | {"secondary", "tertiary"}) & old_city
+        road |= OV.roads(0.0, classes=("motorway", "trunk")) & grid_area
+    else:
+        road |= jitter_grid(old_city, int(27 * SF), int(22 * SF), wd["street"], "old", X0, Z0, X1, Z1, H, XB, ZB)
+    # Broadway
+    bw = np.array([F.b1(*p) for p in C["broadway"]])
+    broadway = np.zeros((H, W), bool)
+    for (ax_, az_), (bx_, bz_) in zip(bw[:-1], bw[1:]):
+        vx, vz = bx_ - ax_, bz_ - az_; L2 = vx * vx + vz * vz
+        x0, x1 = int(min(ax_, bx_) - 6 - X0), int(max(ax_, bx_) + 6 - X0); z0, z1 = int(min(az_, bz_) - 6 - Z0), int(max(az_, bz_) + 6 - Z0)
+        sl = (slice(max(z0, 0), min(z1, H)), slice(max(x0, 0), min(x1, W)))
+        t = np.clip(((XB[sl] - ax_) * vx + (ZB[sl] - az_) * vz) / L2, 0, 1)
+        d = np.hypot(XB[sl] - (ax_ + t * vx), ZB[sl] - (az_ + t * vz))
+        broadway[sl] |= d < wd["broadway"] / 2
+    broadway &= man
+    return man, old_city, road, broadway, ave_x, st_z, bw
+
+
+def weirs(level, m):
+    """Largest one-cell step in river level: more than 1 would stand as a wall of water."""
+    a = np.where(m, level, np.nan); q = [np.nanmax(np.abs(np.diff(a, axis=i))) if m.any() and np.isfinite(np.diff(a, axis=i)).any() else 0 for i in (0, 1)]
+    return int(max(q))
+
+
+def landmark_box(e, F):
+    ax, az = F.b1(*e["anchor"]); sx, _, sz = e["size"]; ox, oz = e["anchor_local"]
+    x0, z0 = int(round(ax - ox)), int(round(az - oz))
+    return x0, z0, x0 + sx - 1, z0 + sz - 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("atlas"); ap.add_argument("library"); ap.add_argument("cache")
@@ -227,11 +344,13 @@ def main():
     ap.add_argument("--real-buildings", nargs=4, type=float, metavar=("LON0", "LAT0", "LON1", "LAT1"),
                     help="city blocks inside this box get ruins shaped by their real buildings (realbuild.py; needs "
                          "--overture with footprints.parquet), instead of library ruins")
-    ap.add_argument("--rb-style", default="ruin", choices=["ruin", "standing"],
+    ap.add_argument("--rb-style", choices=["ruin", "standing"],
                     help="ruin: heavy collapse everywhere; standing: buildings over 50 blocks keep walls and corners "
-                         "(light decay) and lose upper floors instead")
+                         "(light decay) and lose upper floors instead. Default: ruin for authored cities, standing for city_setup.py ones")
     a = ap.parse_args()
     C = json.load(open(a.city))
+    auto = C.get("streets") == "overture"     # city_setup.py cities: real streets, water and buildings everywhere, nothing authored
+    if auto and not a.overture: ap.error("this city file needs --overture")
     patch = next(s for s in BA.P["city_patches"] if s["name"] == C["patch"])
     F = Frame(patch); k = patch["inner_mpb"]
     global SF
@@ -254,68 +373,25 @@ def main():
     lon, lat, _ = BA.ee_inv(XB * BA.MPB, -ZB * BA.MPB)
     zold = BA.terrarium(lon, lat, lv["L1"]["zoom"], a.cache).astype(np.float64)
     old_land = ndi.binary_opening(zold > 0.3, iterations=2)
-    # Manhattan: the old-land component holding Times Square (thin fills and bridges cut by the opening)
-    from matplotlib.path import Path
-    tx_, tz_ = F.b1(-73.9855, 40.758)
-    mp = np.array([F.b1(*q) for q in C["manhattan_polygon"]])
-    man = Path(mp).contains_points(np.c_[XB.ravel(), ZB.ravel()]).reshape(H, W) & old_land & inner
-    print("Manhattan area", int(man.sum()), "blocks", flush=True)
-    G = C["grid"]; wd = {n_: v_ * SF for n_, v_ in G["widths_blocks"].items()}
-    x5, z59 = F.b1(*G["fifth_at_59th"])
-    ft = 0.3048 / k
-    ave_x = {n: x5 + v * ft for n, v in G["avenues_ft"].items()}
-    st_z = lambda n: z59 - (n - 59) * G["street_pitch_ft"] * ft
-    kind = np.zeros((H, W), np.uint8)
-    road = np.zeros((H, W), bool)
-    # ---- Manhattan grid
-    zN, zS = st_z(G["grid_north_street"]) - 8, st_z(G["grid_south_street"]) + 3
-    oc = np.array([F.b1(*p) for p in C["old_city"]["polygon"]])
-    old_city = Path(oc).contains_points(np.c_[XB.ravel(), ZB.ravel()]).reshape(H, W) & man
-    grid_area = man & ~old_city & (ZB > zN)
-    for n in G["kept_avenues"]:
-        w = wd["wide_avenue"] if n in G["wide_avenues"] else wd["avenue"]
-        road |= grid_area & (np.abs(XB - ave_x[n]) < w / 2)
-    for n in G["kept_streets"]:
-        w = wd["wide_street"] if n in G["wide_streets"] else wd["street"]
-        road |= grid_area & (np.abs(ZB - st_z(n)) < w / 2)
-    # Old city: irregular blocks (jittered grid, offsets per row and column)
-    def jitter_grid(mask, px, pz, wroad, salt):
-        r = np.zeros(mask.shape, bool)
-        xs0 = np.arange(X0 - px, X1 + px, px); zs0 = np.arange(Z0 - pz, Z1 + pz, pz)
-        for i, x in enumerate(xs0):
-            xj = x + (h01(salt, "x", i) - 0.5) * px * 0.5
-            # a street that runs only part of the way: irregular lengths
-            z_a = Z0 + h01(salt, "xa", i) * H * 0.3; z_b = Z1 - h01(salt, "xb", i) * H * 0.3
-            r |= mask & (np.abs(XB - xj) < wroad / 2) & (ZB > z_a) & (ZB < z_b)
-        for j, z in enumerate(zs0):
-            zj = z + (h01(salt, "z", j) - 0.5) * pz * 0.5
-            r |= mask & (np.abs(ZB - zj) < wroad / 2)
-        return r
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
-    FP = Footprints(a.overture, F, X0, Z0, W, H) if a.real_buildings else None
-    if OV:
-        road |= OV.roads(C["outer"].get("keep_minor_old_city", 0.3), minor=MINOR | {"secondary", "tertiary"}) & old_city
-        road |= OV.roads(0.0, classes=("motorway", "trunk")) & grid_area
-    else:
-        road |= jitter_grid(old_city, int(27 * SF), int(22 * SF), wd["street"], "old")
-    # Broadway
-    bw = np.array([F.b1(*p) for p in C["broadway"]])
-    broadway = np.zeros((H, W), bool)
-    for (ax_, az_), (bx_, bz_) in zip(bw[:-1], bw[1:]):
-        vx, vz = bx_ - ax_, bz_ - az_; L2 = vx * vx + vz * vz
-        x0, x1 = int(min(ax_, bx_) - 6 - X0), int(max(ax_, bx_) + 6 - X0); z0, z1 = int(min(az_, bz_) - 6 - Z0), int(max(az_, bz_) + 6 - Z0)
-        sl = (slice(max(z0, 0), min(z1, H)), slice(max(x0, 0), min(x1, W)))
-        t = np.clip(((XB[sl] - ax_) * vx + (ZB[sl] - az_) * vz) / L2, 0, 1)
-        d = np.hypot(XB[sl] - (ax_ + t * vx), ZB[sl] - (az_ + t * vz))
-        broadway[sl] |= d < wd["broadway"] / 2
-    broadway &= man
-    # Outer land: generic grid, density falls with distance from Midtown
+    FP = Footprints(a.overture, F, X0, Z0, W, H) if a.real_buildings or auto else None
+    hiwater = np.zeros((H, W), bool); level = None
+    if auto:
+        wm = OV.water()
+        if wm is not None: old_land = ~wm      # mapped water, so cities below sea level (Amsterdam, New Orleans) stay land
+    from matplotlib.path import Path
+    tx_, tz_ = F.b1(*(C["centre"] if auto else (-73.9855, 40.758)))
+    man = np.zeros((H, W), bool); old_city = man; kind = np.zeros((H, W), np.uint8); road = np.zeros((H, W), bool); broadway = np.zeros((H, W), bool)
+    if not auto:
+        man, old_city, road, broadway, ave_x, st_z, bw = manhattan(C, F, k, OV, XB, ZB, X0, Z0, X1, Z1, W, H, inner, old_land)
     outer = inner & old_land & ~man
     ob = C["outer"]
-    if OV:
+    if auto:      # true street widths, but never through a real building: only the middle of a street may cut one
+        road |= outer & ((OV.roads(ob.get("keep_minor", 1.0)) & (FP.idx == 0)) | OV.roads(ob.get("keep_minor", 1.0), width=2))
+    elif OV:
         road |= OV.roads(ob.get("keep_minor", 0.45)) & outer
     else:
-        road |= jitter_grid(outer, int(ob["block_m"][0] / k), int(ob["block_m"][1] / k), wd["street"], "outer")
+        road |= jitter_grid(outer, int(ob["block_m"][0] / k), int(ob["block_m"][1] / k), C["grid"]["widths_blocks"]["street"] * SF, "outer", X0, Z0, X1, Z1, H, XB, ZB)
     # ---- parks
     park = np.zeros((H, W), bool)
     for p in C["parks"]:
@@ -337,11 +413,29 @@ def main():
     Gs = ndi.gaussian_filter(Y, 2.0)
     depth = SEA - Gs
     citymask = inner & (man | outer) & (Gs > SEA - 14)
+    if auto:
+        # inland water (rivers, lakes above the risen sea): kind 9. Its surface follows the ground in whole-block steps, so
+        # a river falls through the city as low weirs; banks are lifted to hold it, and the rim of the disc is a flush sill.
+        wt = inner & ~old_land & (Gs > SEA + 0.5); wl, nw = ndi.label(wt)
+        big = np.bincount(wl.ravel()) >= 150; big[0] = False; hiwater = big[wl]
+        level = np.zeros((H, W))
+        for li, sl in enumerate(ndi.find_objects(wl)):
+            if not big[li + 1]: continue
+            c_ = wl[sl] == li + 1; g_ = Gs[sl][c_]; lo_, hi_ = np.percentile(g_, (15, 85))
+            if hi_ - lo_ <= 3: level[sl][c_] = round(float(np.percentile(g_, 25)))
+            else:
+                num = ndi.gaussian_filter(np.where(c_, Gs[sl], 0), 24); den = ndi.gaussian_filter(c_.astype(float), 24)
+                level[sl][c_] = np.round((num / np.maximum(den, 1e-6))[c_] - 0.5)
+        near = ndi.binary_dilation(hiwater, iterations=4) & citymask & ~hiwater
+        Gs[near] = np.maximum(Gs[near], ndi.grey_dilation(np.where(hiwater, level, -1e9), size=9)[near] + 1)
+        outer &= ~hiwater
     road &= citymask; broadway &= citymask
     kind[citymask] = 3
     kind[park & citymask] = 4
     kind[road & ~park] = 1
     kind[broadway] = 5
+    if auto:
+        kind[hiwater] = 9; Gs[hiwater] = level[hiwater]
     # ---- districts
     def district(xb, zb):
         lon_, lat_ = BA.ee_inv(np.array([xb * BA.MPB]), np.array([-zb * BA.MPB]))[:2]
@@ -366,22 +460,28 @@ def main():
     singles = by_kind.get("single", []) + by_kind.get("single_tall", [])
     towers = by_kind.get("tower", [])
     multis = by_kind.get("multi", [])
-    lows = by_kind.get("low", [])
     narrows = by_kind.get("narrow", [])
     used = {}
     def tidx(e):
         if e["id"] not in used: used[e["id"]] = len(used)
         return used[e["id"]]
-    # ---- real buildings (realbuild.py): lots of 10-13 blocks frontage, each shaped by the real buildings on it
-    nreal = 0
+    # ---- real buildings (realbuild.py): ruins shaped by the real buildings on each lot, built together after planning
+    nreal = 0; jobs = None; placed = {}
     if FP is not None:
-        sys.path.insert(0, os.path.join(os.environ.get("ELYSIUM_RUINS") or "/mnt/project-files/ruins", "code"))
-        import realbuild as RB, city_assets as CA
-        from volume import Volume, VOID, parse_state
-        lo0, la0, lo1, la1 = a.real_buildings      # the box's four corners, through the (rotated) projection
-        cxz = np.array([F.b1(lo, la) for lo in (lo0, lo1) for la in (la0, la1)])
-        rbx0, rbz0 = cxz.min(0); rbx1, rbz1 = cxz.max(0)
-        rbdir = os.path.join(a.cache, f"realbuild_{BA.P['name']}_{a.rb_style}"); os.makedirs(rbdir, exist_ok=True)
+        import city_lots as CL
+        styles = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cities", "styles.json")))["styles"]
+        jobs = CL.Jobs(a.cache, BA.P["name"], C.get("climate", "temperate"), styles.get(C.get("style"), {}), C.get("style", ""),
+                       a.rb_style or ("standing" if auto else "ruin"), lens)
+        if a.real_buildings:
+            lo0, la0, lo1, la1 = a.real_buildings      # the box's four corners, through the (rotated) projection
+            cxz = np.array([F.b1(lo, la) for lo in (lo0, lo1) for la in (la0, la1)])
+            rbx0, rbz0 = cxz.min(0); rbx1, rbz1 = cxz.max(0)
+    def real_entry(bid):
+        """Library entry for a ruin that Jobs builds later (size and ground are filled in then)."""
+        if bid not in placed:
+            placed[bid] = {"id": bid, "kind": "real", "source": "Overture Maps buildings (OSM contributors, ODbL; Esri/Microsoft/Google footprints CDLA)"}
+            lib.append(placed[bid])
+        return placed[bid]
     def real_box(x, z):
         return min(rbx0, rbx1) <= x <= max(rbx0, rbx1) and min(rbz0, rbz1) <= z <= max(rbz0, rbz1)
     def real_block(m, zz, xx, bi):
@@ -434,36 +534,38 @@ def main():
                 front = max(sides, key=lambda k_: int(np.isin(sides[k_], (1, 5)).sum()))
                 seed = h32(a.seed, X0 + xx + x0, Z0 + zz + z0, "rb")
                 bid = f"rb_{X0 + xx + x0}_{Z0 + zz + z0}"
-                path = os.path.join(rbdir, bid + ".nbt"); metap = path + ".json"
-                if os.path.exists(metap):
-                    meta = json.load(open(metap))
-                else:
-                    standing = a.rb_style == "standing" and float(hmz.max()) > 50
-                    lab, names, gy = RB.build(hmz.T, FP.info(dom), seed, front, true_scale=lens, crown_loss=standing)     # build() takes [x, z]
-                    v = Volume(lab.shape, 4903)
-                    lut = np.array([VOID, v.pid("minecraft:air")] + [v.pid(*parse_state(s_)) for s_ in names], np.uint16)
-                    v.idx = lut[lab]
-                    import decay as D
-                    dcfg = dict(D.DEFAULTS)
-                    for k_ in D.COLLAPSE: dcfg[k_] = dcfg[k_] * (0.5 if standing else 1.0)   # standing towers keep more; decay.py skyline + load paths already take the ragged tops
-                    D.Decayer(v, seed & 0xffff, gy, None, "temperate", dcfg, False, False).run(); CA.trim_top(v)
-                    v.save_nbt(path)
-                    meta = {"size": [int(q) for q in v.idx.shape], "ground_y": gy}
-                    json.dump(meta, open(metap, "w"))
-                e = {"id": bid, "size": meta["size"], "ground_y": meta["ground_y"], "kind": "real",
-                     "source": "Overture Maps buildings (OSM contributors, ODbL; Esri/Microsoft/Google footprints CDLA)", "path": path}
-                lib.append(e)
+                e = real_entry(jobs.add(bid, hmz.T, FP.info(dom), seed, front))     # hm is [x, z]
                 lots.append((X0 + xx + x0, Z0 + zz + z0, X0 + xx + x1 - 1, Z0 + zz + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
                 kind[gz, gx][pm] = 2
                 n += 1
         return n
     # ---- lots
     free = (kind == 3)
+    lots = []; dropped = {"steep": 0}
+    if auto:
+        # landmarks first: their ground is taken
+        for e in lib:
+            if e.get("kind") == "landmark_real":
+                lx0, lz0, lx1, lz1 = landmark_box(e, F)
+                free[max(lz0 - Z0, 0):max(lz1 - Z0 + 1, 0), max(lx0 - X0, 0):max(lx1 - X0 + 1, 0)] &= FP.idx[max(lz0 - Z0, 0):max(lz1 - Z0 + 1, 0), max(lx0 - X0, 0):max(lx1 - X0 + 1, 0)] == 0
+        seg = CL.segment(FP.idx, FP.h, free)
+        for li, sl in enumerate(ndi.find_objects(seg)):
+            if sl is None: continue
+            pm = seg[sl] == li + 1; hmz = np.where(pm, FP.h[sl], 0.0); gr = Gs[sl][pm]
+            if gr.max() - gr.min() > 14: dropped["steep"] += 1; continue
+            z0, z1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+            base = int(round(float(np.median(gr))))
+            u, c = np.unique(FP.idx[sl][pm], return_counts=True); dom = int(u[np.argmax(c)]) - 1
+            sides = {"z0": kind[max(z0 - 2, 0), x0:x1], "z1": kind[min(z1 + 1, H - 1), x0:x1], "x0": kind[z0:z1, max(x0 - 2, 0)], "x1": kind[z0:z1, min(x1 + 1, W - 1)]}
+            front = max(sides, key=lambda k_: int((sides[k_] == 1).sum()))
+            seed = h32(a.seed, X0 + x0, Z0 + z0, "rb")
+            e = real_entry(jobs.add(f"rb_{X0 + x0}_{Z0 + z0}_{li}", hmz.T, FP.info_auto(dom, seed), seed, front))
+            lots.append((X0 + x0, Z0 + z0, X0 + x1 - 1, Z0 + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
+            kind[sl][pm] = 2; nreal += 1
+        free[:] = False
     blocks_lab, nb = ndi.label(free)
     objs = ndi.find_objects(blocks_lab)
-    lots = []
-    occ = np.zeros((H, W), bool)
-    cen = np.array(F.b1(-73.9855, 40.758))
+    cen = np.array((tx_, tz_))
     for bi, sl in enumerate(objs):
         if sl is None: continue
         m = (blocks_lab[sl] == bi + 1)
@@ -545,17 +647,19 @@ def main():
     nland = 0
     for e in lib:
         if e.get("kind") != "landmark_real" or "anchor" not in e: continue
-        ax_, az_ = F.b1(*e["anchor"]); sx, _, sz = e["size"]; ox, oz = e["anchor_local"]
-        lx0, lz0 = int(round(ax_ - ox)), int(round(az_ - oz)); lx1, lz1 = lx0 + sx - 1, lz0 + sz - 1
+        lx0, lz0, lx1, lz1 = landmark_box(e, F)
         if not (X0 <= lx0 and lx1 < X1 and Z0 <= lz0 and lz1 < Z1): continue
-        keep = []
-        for l in lots:
+        keep = lots if auto else []      # auto cities kept the landmark's own building free when cutting lots
+        for l in () if auto else lots:
             if l[2] < lx0 or l[0] > lx1 or l[3] < lz0 or l[1] > lz1: keep.append(l)
             else:
                 sl = (slice(l[1] - Z0, l[3] - Z0 + 1), slice(l[0] - X0, l[2] - X0 + 1)); kind[sl][kind[sl] == 2] = 3
         lots[:] = keep
         sl = (slice(lz0 - Z0, lz1 - Z0 + 1), slice(lx0 - X0, lx1 - X0 + 1))
         base = int(round(float(np.median(Gs[sl]))))
+        if auto:      # its real footprint becomes the lot; the streets and neighbours in its box keep theirs
+            fp = (FP.idx[sl] > 0) & (kind[sl] == 3); kind[sl][fp] = 2
+        else: kind[sl][kind[sl] > 0] = 2
         lots.append((lx0, lz0, lx1, lz1, tidx(e), 0, 1 if base < SEA else 0, base, h32(a.seed, e["id"])))
         nland += 1
     print(f"{len(lots)} lots ({nreal} real), {len(used)} templates, {nland} landmarks", flush=True)
@@ -656,7 +760,7 @@ def main():
     nbridge = 0
     if OV:
         bm = OV.bridges() & inner
-        water = Gs < SEA - 1
+        water = (Gs < SEA - 1) | hiwater
         river = ~old_land     # open water before the rise: a bridge must cross it, not just drowned streets
         lab, nl = ndi.label(bm)
         tw = []
@@ -674,7 +778,9 @@ def main():
             if not seeds.any(): seeds = landc
             if not seeds.any(): continue
             dist, idx = ndi.distance_transform_edt(~seeds, return_indices=True)
-            dk = np.minimum(SEA + (28 if wc > 1500 else 10), g[idx[0], idx[1]] + 1 + dist / 4.0)
+            hw = hiwater[sl]; hi = bool((comp & hw).any()); top_ = 28 if wc > 1500 else 10
+            dk = np.minimum((float(np.median(g[landc])) if hi and landc.any() else SEA) + (min(top_, 14) if hi else top_), g[idx[0], idx[1]] + 1 + dist / 4.0)
+            if hi: dk = np.maximum(dk, np.where(hw, g + 3, dk))      # clear of the river
             over = comp & ((dk >= g + 4) | wat) & (kind[sl] != 2)
             ein = ndi.distance_transform_edt(np.pad(comp, 1))[1:-1, 1:-1]
             fl = np.zeros(comp.shape, np.uint8)
@@ -690,6 +796,12 @@ def main():
                 fl[near] = (fl[near] | 8 | (16 if stone else 0)) & 0xFB
                 fl[over & (np.hypot(xx_ + 0.5 - tpx, zz_ + 0.5 - tpz) < 9)] &= 0xFB
                 if stone: fl[over] |= 16
+            if auto and wc > 1500 and dist[over].max() > 70:       # long crossings get a pair of towers near the thirds
+                near = over & (np.abs(dist - 0.6 * dist[over].max()) < 2.5); stone = C.get("style") in ("northwest_europe", "eastern_europe") and h01(a.seed, "bs", li) < 0.4
+                fl[near] = (fl[near] | 8 | (16 if stone else 0)) & 0xFB
+                fl[over & (np.abs(dist - 0.6 * dist[over].max()) < 9)] &= 0xFB
+                if stone: fl[over] |= 16
+            under = over & hw; fl[under] |= 32; subf[sl][over] = 0; subf[sl][under] = level[sl][under]     # 32: river below, surface Y in subfloor
             kind[sl][over] = 6
             Gs[sl][over] = dk[over]
             sub[sl][over] = fl[over]
@@ -697,6 +809,10 @@ def main():
             citymask[sl][over] = True
             nbridge += 1
         print(f"{nbridge} bridges", flush=True)
+    if auto:      # river depth in the sub byte (0 at the rim: a sill that holds the water in); no subway under it
+        riv = kind == 9; dep = np.clip(1 + ndi.distance_transform_edt(hiwater) / 3, 2, 7).astype(np.uint8)
+        rim = riv & ndi.binary_dilation(~(citymask | hiwater), iterations=2); dep[rim] = 0
+        sub[riv] = dep[riv]; has[riv] = False; citymask |= riv
     # ---- waterfront: a seawall ring where dry city meets open water; real piers (Overture) as half-sunk decks.
     # kind 7 pier (ground = sea level), kind 8 seawall (ground = the quay's Y)
     water_out = inner & ~citymask & (Gs < SEA)
@@ -712,8 +828,13 @@ def main():
     # ---- write
     out = os.path.join(a.atlas, "city"); td = os.path.join(out, "tiles"); sdir = os.path.join(out, "structures")
     shutil.rmtree(out, ignore_errors=True); os.makedirs(td); os.makedirs(sdir)
-    ground = np.where(citymask, np.clip(np.round(Gs) + 64, 1, 255), 0).astype(np.uint8)
-    subfl = np.where(has, np.clip(subf + 64, 1, 255), 0).astype(np.uint8)
+    # bytes hold Y + off: 64 near sea level; an inland city's own offset, so high ground (Mexico City) fits
+    off = 64; gv = np.round(Gs[citymask]) if citymask.any() else np.zeros(1)
+    if auto and gv.max() + 64 > 250: off = 40 - int(np.percentile(gv, 1))
+    clipped = int(((gv + off < 1) | (gv + off > 255)).sum())
+    ground = np.where(citymask, np.clip(np.round(Gs) + off, 1, 255), 0).astype(np.uint8)
+    low = (kind == 6) & (sub & 32 > 0)
+    subfl = np.where(has | low, np.clip(subf + off, 1, 255), 0).astype(np.uint8)
     L = np.array(lots, dtype=np.int64) if lots else np.zeros((0, 9), np.int64)
     ntiles = 0
     for tz in range(Z0 // TILE, Z1 // TILE):
@@ -730,14 +851,36 @@ def main():
             with gzip.open(os.path.join(td, f"{tx}_{tz}.bin.gz"), "wb", compresslevel=6) as f: f.write(bytes(buf))
             ntiles += 1
     templates = [None] * len(used)
-    byid = {e["id"]: e for e in lib}
-    for bid, i in used.items():
-        e = byid[bid]; templates[i] = {"id": bid, "size": e["size"], "ground_y": e["ground_y"], "source": e["source"]}
-        shutil.copy(e.get("path") or os.path.join(a.library, "structures", bid + ".nbt"), os.path.join(sdir, bid + ".nbt"))
+    byid = {e["id"]: e for e in lib}; meta, bad = jobs.run() if jobs else ({}, {})
+    if auto:
+        items = []
+        CL.paths(); from volume import Volume
+        for bid, i in used.items():
+            e = byid[bid]
+            if bid in placed:
+                if bid in bad: rec, e = None, {**e, "size": [1, 1, 1], "ground_y": 0}
+                else: rec = open(os.path.join(jobs.dir, bid + ".bin"), "rb").read(); e = {**e, **meta[bid]}
+            else: rec = CL.pack_volume(Volume.load(e.get("path") or os.path.join(a.library, "structures", bid + ".nbt")))
+            if rec is None: rec = CL.pack_volume(Volume((1, 1, 1), 4903))      # a failed ruin leaves its lot empty
+            templates[i] = {"id": bid, "size": e["size"], "ground_y": e["ground_y"], "source": e["source"]}; items.append((templates[i], rec))
+        pak = CL.write_pack(out, items)
+    else:
+        pak = 0
+        for bid, i in used.items():
+            e = byid[bid]
+            if bid in placed: e.update({q: meta[bid][q] for q in ("size", "ground_y")}); CL.unpack_nbt(os.path.join(jobs.dir, bid + ".bin"), os.path.join(sdir, bid + ".nbt"))
+            else: shutil.copy(os.path.join(a.library, "structures", bid + ".nbt"), os.path.join(sdir, bid + ".nbt"))
+            templates[i] = {"id": bid, "size": e["size"], "ground_y": e["ground_y"], "source": e["source"]}
     credits = sorted({e["source"] for e in templates})
     stats = {"lots": len(lots), "templates": len(templates), "tiles": ntiles, "stations": len(stations),
              "drowned_lots": int(sum(1 for l in lots if l[6] & 1)), "manhattan_blocks": int(man.sum()), "bridges": nbridge, "piers": npier, "seawall_columns": int(wall.sum()), "landmarks": nland, "real_lots": nreal}
-    json.dump({"format": 1, "name": C["name"], "tile_size": TILE, "bounds": [X0, Z0, X1, Z1], "sea_level_y": SEA,
+    if auto:
+        q = citymask & inner; bl = FP.idx > 0; ruins = [meta[b] for b in placed if b in meta]
+        stats.update({"city_blocks": int(q.sum()), "disc_blocks": int(inner.sum()), "drowned_share": round(float((Gs[q & (kind != 6)] < SEA).mean()), 3),
+                      "kind_share": {n_: round(float((kind[q] == v_).mean()), 3) for n_, v_ in (("road", 1), ("lot", 2), ("yard", 3), ("park", 4), ("bridge", 6), ("river", 9))},
+                      "building_cells": int((bl & outer).sum()), "building_cells_in_lots": int((bl & (kind == 2)).sum()), "steep_dropped": dropped["steep"], "failed_ruins": len(bad),
+                      "ruins_built": len(ruins), "empty_ruins": sum(1 for m_ in ruins if m_["blocks"] < 30), "pak_bytes": pak, "ground_clipped": clipped, "steps": weirs(level, hiwater)})
+    json.dump({"format": 1, "name": C["name"], "tile_size": TILE, "bounds": [X0, Z0, X1, Z1], "sea_level_y": SEA, "y_offset": off, **({"pack": "structures.pak"} if auto else {}),
                "templates": templates, "credits": credits, "stats": stats,
                "spawn_hint": {"x": int(round(tx_)), "z": int(round(tz_))}}, open(os.path.join(out, "city.json"), "w"), indent=1)
     print("wrote", out, stats, flush=True)
@@ -748,16 +891,17 @@ def main():
         land = Gs >= SEA
         img[land] = (120, 130, 100)
         img[(Gs < SEA) & (Gs > SEA - 14)] = (70, 100, 130)
-        img[kind == 3] = (150, 140, 120); img[kind == 4] = (60, 120, 60); img[kind == 1] = (210, 210, 200); img[kind == 5] = (250, 220, 120); img[kind == 6] = (230, 90, 60); img[kind == 7] = (150, 110, 70); img[kind == 8] = (90, 90, 90)
+        img[kind == 3] = (150, 140, 120); img[kind == 4] = (60, 120, 60); img[kind == 1] = (210, 210, 200); img[kind == 5] = (250, 220, 120); img[kind == 6] = (230, 90, 60); img[kind == 7] = (150, 110, 70); img[kind == 8] = (90, 90, 90); img[kind == 9] = (70, 130, 190)
         for r in lots:
             e = templates[r[4]]
             hgt = e["size"][1] - e["ground_y"]
             c = np.clip(np.array([200, 120, 90]) - min(hgt, 160) * 0.8, 20, 255)
             if r[6] & 1: c = np.array([60, 140, 170]) - min(hgt, 160) * 0.3
             sl = (slice(r[1] - Z0, r[3] - Z0 + 1), slice(r[0] - X0, r[2] - X0 + 1))
+            if auto: img[sl][kind[sl] == 2] = np.clip(c * (0.85 + 0.3 * h01(r[4])), 0, 255).astype(np.uint8); continue
             img[sl] = c.astype(np.uint8)
             img[r[1] - Z0, r[0] - X0:r[2] - X0 + 1] = (30, 30, 30); img[r[1] - Z0:r[3] - Z0 + 1, r[0] - X0] = (30, 30, 30)
-        nb = kind != 6
+        nb = (kind != 6) & (kind != 9)
         img[nb & ((sub & 15) == 1)] = (200, 40, 200); img[nb & ((sub & 15) == 2)] = (255, 0, 255); img[nb & ((sub & 15) == 3)] = (255, 120, 255)
         img[(kind == 6) & (sub & 8 > 0)] = (255, 255, 255); img[(kind == 6) & (sub & 4 > 0)] = (40, 60, 90)
         Image.fromarray(img).save(a.png)
