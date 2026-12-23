@@ -124,7 +124,7 @@ def limb(t, y, ang, length, rise, thin_from=.55):
 def european_beech(form, seed):
     """Fagus sylvatica. Smooth grey column, clear for nearly half its height, limbs rising steeply into a tall oval dome."""
     t = Tree("terrestria:cypress_log", "elysium_flora:thin_acacia_log", "minecraft:oak_leaves", seed); r = t.rng
-    H, base, R = {"young": (13, 3, 3.4), "mature": (25, 10, 5.4), "old": (30, 11, 7.6)}[form]
+    H, base, R = {"young": (14, 5, 3.4), "mature": (25, 10, 5.4), "old": (30, 11, 7.6)}[form]
     H += int(r.integers(-1, 2)); trunk(t, H - 4, thick=9 if form == "old" else 0, flare=form != "young")
     n = {"young": 7, "mature": 12, "old": 16}[form]; a0 = r.uniform(0, 6.28)
     for i in range(n):
@@ -138,7 +138,7 @@ def european_beech(form, seed):
 def silver_fir(form, seed):
     """Abies alba. Straight pole with level whorls. Young: a cone to the ground. Old: a flattened top, bare lower trunk."""
     t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "biomesoplenty:fir_leaves", seed); r = t.rng
-    H, base, R = {"young": (14, 1, 3.2), "mature": (28, 5, 4.4), "old": (32, 11, 5.0)}[form]
+    H, base, R = {"young": (14, 1, 3.2), "mature": (28, 8, 4.4), "old": (32, 11, 5.0)}[form]
     H += int(r.integers(-1, 2)); trunk(t, H - 1, thick=6 if form == "old" else 0, flare=form == "old")
     y = base
     while y < H - 2:
@@ -160,7 +160,7 @@ def silver_fir(form, seed):
 def sessile_oak(form, seed):
     """Quercus petraea. Short stout trunk, heavy crooked limbs, broad uneven crown of separate leaf masses with sky between."""
     t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:dark_oak_leaves", seed); r = t.rng
-    H, base, R = {"young": (11, 4, 3.4), "mature": (19, 6, 7.2), "old": (22, 6, 10.0)}[form]
+    H, base, R = {"young": (11, 4, 3.4), "mature": (19, 7, 7.2), "old": (22, 6, 10.0)}[form]
     H += int(r.integers(-1, 2)); trunk(t, H - 6 if form != "young" else H - 3, thick={"young": 0, "mature": 4, "old": 9}[form], flare=form != "young")
     n = {"young": 5, "mature": 8, "old": 10}[form]; a0 = r.uniform(0, 6.28); top = H - 7 if form != "young" else H - 4
     for i in range(n):

@@ -244,7 +244,25 @@ TREES = {
 
 
 # --- signature trees: models from build_trees.py -------------------------------------------------
-FORM_WEIGHTS = {"young": 3, "mature": 5, "old": 1}     # a mixed-age stand
+FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1}     # tall woods with a few saplings: young crowns hang at eye level
+
+
+def leaf_litter(chance):
+    states = [{"data": {"Name": "minecraft:leaf_litter", "Properties": {"facing": f, "segment_amount": str(n)}}, "weight": n}
+              for n in (3, 4) for f in ("north", "east", "south", "west")]
+    return {"block": {"type": "minecraft:weighted_state_provider", "entries": states}, "chance": chance}
+
+
+def podzol(chance):
+    return {"block": simple("minecraft:podzol", {"snowy": "false"}), "chance": chance}
+
+
+# ground under the crown: soil replaces the ground block, litter lies on it
+FLOORS = {
+    "european_beech": {"soil": podzol(0.7), "litter": leaf_litter(0.85)},                                # deep copper litter, almost nothing grows in it
+    "sessile_oak": {"soil": podzol(0.2), "litter": leaf_litter(0.4)},                                    # lighter shade, grass comes through
+    "silver_fir": {"soil": podzol(0.6)},   # needles
+}
 
 
 def signature_trees():
@@ -258,7 +276,7 @@ def signature_trees():
             groups[f"{species}_{form}"] = [(m, 1) for m, _ in entries if m.startswith(form)]
         for name, group in groups.items():
             write(f"data/{NS}/worldgen/configured_feature/{name}.json", {"type": f"{NS}:template_tree", "config": {
-                "templates": [{"data": f"{NS}:tree/{species}/{m}", "weight": w} for m, w in group]}})
+                "templates": [{"data": f"{NS}:tree/{species}/{m}", "weight": w} for m, w in group], **FLOORS.get(species, {})}})
             areas[name] = round(sum(table[m]["crown_area"] * w for m, w in group) / sum(w for _, w in group))
     return areas
 

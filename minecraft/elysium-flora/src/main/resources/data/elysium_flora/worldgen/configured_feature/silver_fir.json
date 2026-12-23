@@ -4,27 +4,27 @@
     "templates": [
       {
         "data": "elysium_flora:tree/silver_fir/young_0",
-        "weight": 3
+        "weight": 1
       },
       {
         "data": "elysium_flora:tree/silver_fir/young_1",
-        "weight": 3
+        "weight": 1
       },
       {
         "data": "elysium_flora:tree/silver_fir/young_2",
-        "weight": 3
+        "weight": 1
       },
       {
         "data": "elysium_flora:tree/silver_fir/mature_0",
-        "weight": 5
+        "weight": 4
       },
       {
         "data": "elysium_flora:tree/silver_fir/mature_1",
-        "weight": 5
+        "weight": 4
       },
       {
         "data": "elysium_flora:tree/silver_fir/mature_2",
-        "weight": 5
+        "weight": 4
       },
       {
         "data": "elysium_flora:tree/silver_fir/old_0",
@@ -38,6 +38,18 @@
         "data": "elysium_flora:tree/silver_fir/old_2",
         "weight": 1
       }
-    ]
+    ],
+    "soil": {
+      "block": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "minecraft:podzol",
+          "Properties": {
+            "snowy": "false"
+          }
+        }
+      },
+      "chance": 0.6
+    }
   }
 }

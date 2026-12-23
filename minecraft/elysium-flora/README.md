@@ -41,9 +41,9 @@ Regional species modelled offline and placed as structure templates, at about re
 
 | Id | Kind | What it does |
 |---|---|---|
-| `elysium_flora:template_tree` | feature | Picks one template from a weighted list and turns it at random. Needs a free trunk column. Wood and leaves replace only what trees may replace, leaves never overwrite other leaves, and root blocks run down to the ground on slopes. The trunk is the centre of the template, so footprints are odd. |
+| `elysium_flora:template_tree` | feature | Picks one template from a weighted list and turns it at random. Needs a free trunk column. Wood and leaves replace only what trees may replace, leaves never overwrite other leaves, and root blocks run down to the ground on slopes. The trunk is the centre of the template, so footprints are odd. Optional `soil` and `litter` (`{block, chance}`) dress the ground under the crown, so the forest floor stops at the wood's edge. |
 
-Species so far (Geneva): `european_beech`, `silver_fir`, `sessile_oak`. Each has young, mature and old forms, three models each. `<species>` mixes the forms 3 : 5 : 1 (per model), `<species>_<form>` is one form. In game: `/place feature elysium_flora:european_beech`.
+Species so far (Geneva): `european_beech`, `silver_fir`, `sessile_oak`. Each has young, mature and old forms, three models each. `<species>` mixes the forms 1 : 4 : 1 (per model), `<species>_<form>` is one form. In game: `/place feature elysium_flora:european_beech`.
 
 To add a species, write one function in `tools/build_trees.py`, run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
 
