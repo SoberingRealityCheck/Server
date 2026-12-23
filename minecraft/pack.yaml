@@ -280,6 +280,16 @@ mods:
       install. An End that already exists keeps its old terrain until
       it is reset. Does not mix with other End worldgen mods.
 
+  - name: "Lonely Grave"
+    file: "lonely_grave_mod_26.2.jar"
+    url: "https://cdn.modrinth.com/data/uN4h5cwU/versions/YR7n4Ttw/lonely_grave_mod_26.2.jar"
+    sha512: "33cee1403f90713b6b02ab6a264bd818b9c35862d65816aee1c948e40579208167f78b6bbacfbb884fb0a785255eba146f2ea0e198c24c2361a66fb59e2161c2"
+    env: server
+    reason: >-
+      One small grave structure in forest and taiga biomes. Worldgen
+      only, so server side is enough; only new chunks get it. Apache-2.0.
+      New (Oct 2026, ~20 downloads): trial.
+
   # --- Performance ----------------------------------------------------
   # Singleplayer runs a full server inside the client process, so a mod
   # that speeds up the server only helps singleplayer if it ships to
@@ -987,6 +997,40 @@ mods:
       Overlaps with Particle Rain, Falling Leaves Plus and Hear the
       Wind, so watch for too many particles at once.
 
+  - name: "Firelight"
+    file: "firelight-1.0.4+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/hv3yc7sd/versions/kA3VpCrd/firelight-1.0.4%2Bmc26.2.jar"
+    sha512: "422dfecf0c62c6effa59f7d5a3c7166a965868a4556161bcaf2bcce7d30f1985e90a6867927b8341ec8665320c45f7385fca5bb5f2f8b0461b923b657f442173"
+    env: client
+    reason: >-
+      Torches, lanterns, candles, campfires and fire flicker, and mobs
+      and items near a flame flicker with them. Done in the terrain
+      shader, so it never rebuilds chunks. Lists Iris support. Client
+      only, no dependencies. MIT. New (Dec 2026, ~700 downloads): trial.
+
+  - name: "Liminalia"
+    file: "Liminalia-1.3.2+26.2.jar"
+    url: "https://cdn.modrinth.com/data/DdUvB2hW/versions/7PjTPoc1/Liminalia-1.3.2%2B26.2.jar"
+    sha512: "6d2d0da057f977ae4dfb17fbdb15c5c26353a67c73f76ed30116d4a805cde581550b254ebb02005be26cc3412f2f9d9eeac1f30657957b9ddb5b79d3d0088295"
+    env: client
+    reason: >-
+      Title banner when entering a new biome or dimension, with a
+      discovery counter. Stands in for Traveler's Titles, which has no
+      26.2 build. Biome and dimension blacklists in its config; turn the
+      counter off if it says too much. Needs Fabric API. GPL-3.0. New
+      (Dec 2026): trial.
+
+  - name: "Dangle"
+    file: "dangle-1.0.3+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/7rM3bCms/versions/yKmdiquC/dangle-1.0.3%2Bmc26.2.jar"
+    sha512: "0edce202da161d44fdfec219d55c39231cb5d81c7614cf85fed14012c956c9a25bcb198f6b52068c08753620ca24039451708b1fdc5ac296b3db894c51b94343"
+    env: client
+    reason: >-
+      Blocks hanging from chains (lanterns, bells, barrels) swing with
+      wind, rain and bumps. Only simulates hanging blocks near the
+      player; blocks at rest cost almost nothing. Client only. All
+      rights reserved: linked, not bundled. New (Dec 2026): trial.
+
 
 # Shader packs are GLSL for the player's GPU, so they are always
 # client-only -- the server has no renderer. Iris (in `mods` above)
@@ -1051,6 +1095,16 @@ resourcepacks:
       play a footstep or ambient loop at once. GPL-3.0; see its project
       page for credits and asset notes.
 
+  - name: "Variatify: Tree Hollows"
+    file: "Variatify Tree Hollows.zip"
+    url: "https://cdn.modrinth.com/data/BIMJH5TK/versions/ro9v2joj/Variatify%20Tree%20Hollows.zip"
+    sha512: "eaf46865b3bb802e6db8df13afc5772e053a1413960275c74370bbfeb2a974298ad1f64ddf5b76daf65de558c95b233c90a6d86c68fb637f45957406cc90f274"
+    reason: >-
+      Random hollows on logs of every tree type, plus 35+ bark variants,
+      for an old-growth look. Textures only. Untested with the regional
+      leaf tints and elysium_flora thin logs. All rights reserved: linked,
+      not bundled. New (Dec 2026): trial.
+
 # Datapacks are ordinary pack files with a different destination path.
 # They land in world/datapacks/ and are picked up when the world
 # generates. Server-side only -- clients receive datapack content over
@@ -1088,3 +1142,12 @@ datapacks:
       file: "MF_RP_1_12_3_26_2.zip"
       url: "https://cdn.modrinth.com/data/QI0EmgZ1/versions/WRkL802v/MF_RP_1_12_3_26_2.zip"
       sha512: "1a5eff90f0f37d572847d8528074c4c6b7bb63089810d2afbae27ee9cc5a06e50fa8d91192a521830ae224af58b914b716b0880ef84057364bd611e49cee05e3"
+
+  - name: "Still Mossy"
+    file: "Still Mossy.zip"
+    url: "https://cdn.modrinth.com/data/PQBS0BWT/versions/v76GEHXr/Still%20Mossy.zip"
+    sha512: "9a9d0629e0691fdd1014f2bd4d933a21ac8f4399294f0f4054781223916b0bccc9f995675839c5020a3de44753034d8128fb0c7d8f9ccd3539df1bf8b70927ff"
+    # Lets flowers, grass, ferns, saplings, azalea and berry bushes sit on
+    # mossy stone bricks and mossy cobblestone, via the vanilla
+    # #supports_vegetation tag (26.1+). Ruins built from mossy brick can
+    # carry plants. Tag only, no runtime cost. MIT. New (Dec 2026).
