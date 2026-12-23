@@ -222,15 +222,6 @@ mods:
       server-overrides/config/roadweaver. Swap to the official jar when
       upstream ships one for 26.x.
 
-  - name: "Streams Reflowing"
-    file: "StreamsReflowing-26.2-fabric-2.14.4.jar"
-    url: "https://cdn.modrinth.com/data/oLS8HdJ1/versions/2AFr1CZW/StreamsReflowing-26.2-fabric-2.14.4.jar"
-    sha512: "c83ba9b3908914b9fd700c85a4e892957f340807eeba14d48667183190c8ab4e7a8e8b9055ad582c1844f7c010f627d7eb6787746c0f307c6356bd3cb6801d0f"
-    env: both
-    reason: >-
-      Flowing streams in the terrain. Modrinth marks it required on
-      both sides. Needs Fabric API, which is above.
-
   - name: "Distant Horizons"
     file: "DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
     url: "https://cdn.modrinth.com/data/uCdwusMi/versions/9NoftEde/DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
@@ -945,14 +936,17 @@ mods:
   # overrides/mods/birdsandflocks-26.x-0.1.7.jar (both sides: it adds
   # entities). sha512 8dee07e4...7fd39. Needs Fabric Loader >= 0.20.1.
   # Twelve real bird species that flock, land, peck and scatter.
-  # Overlaps Cosy Critters' ambient birds: compare in game, drop one.
+  # Overlaps World Alive's ambient birds: compare in game.
 
-  - name: "Cosy Critters & Creepy Crawlies"
-    file: "cosycritters-0.3.3+26.2-fabric.jar"
-    url: "https://cdn.modrinth.com/data/61PI8Hzj/versions/BrSfHZnf/cosycritters-0.3.3%2B26.2-fabric.jar"
-    sha512: "20d78f5f4acf60eea1cb5b16cb5f6fa828f19a51881d7a776578fd6270ea7e925e1e2d0c8b46ef06d52697b82afd5a1414cae8bac07f378d0d8b36d109fe95af"
+  - name: "World Alive"
+    file: "world_alive-1.2.2+26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/YFkuYUFq/versions/Aq0IiGv3/world_alive-1.2.2%2B26.2-fabric.jar"
+    sha512: "a56961474e6987b56748100a2c627681559397114b0b6605f1d6b9e71e6d2fb37a7d14bf2572560a5305c0798c59259688e69441b31836c075878ba8aa1d7791"
     env: client
-    reason: "Ambient critters -- birds, moths, spiders"
+    reason: >-
+      Regional ambient birds, butterflies and insects, drawn as
+      particles. Replaces Cosy Critters, which it is based on. Client
+      only. MIT.
 
   - name: "AmbientSounds"
     file: "AmbientSounds_FABRIC_v6.3.6_mc26.2.jar"
@@ -1001,15 +995,16 @@ mods:
       Replaces vanilla rain and snow with particles. Client-only.
       CAUTION: the only 26.2 build is a beta (v4-beta.11, 24 Aug 2026).
 
-  - name: "Windy"
-    file: "Windy-1.1.1+26.1.jar"
-    url: "https://cdn.modrinth.com/data/EwYg6C78/versions/qKwLQacO/Windy-1.1.1%2B26.1.jar"
-    sha512: "953d568f15c5d82dbb12d6dee12dd4947fa977f560dab155b1fd2201ad559c259ce4d93ca589fc30f80aa9332231483d2116742639eab9a9df01c962938fbcf6"
+  - name: "Living Wind: Client Edition"
+    file: "LivingWind-ClientEdition-Fabric-26.2.x-v1.5.1.jar"
+    url: "https://cdn.modrinth.com/data/sphlKNbh/versions/l78HkNRm/LivingWind-ClientEdition-Fabric-26.2.x-v1.5.1.jar"
+    sha512: "f466c4f4e4fd655e9bead37f834d121d272c28e62fef68f381b71df6113e20c6e18cc742d4a88609ab11dd36f3c121239b02d9a24456c4db6dc94eb2f58db725"
     env: client
     reason: >-
-      Wind particles. Client only. Needs YACL and Fabric API, above.
-      Overlaps with Particle Rain, Falling Leaves Plus and Hear the
-      Wind, so watch for too many particles at once.
+      Trial in place of Windy. One wind model drives particles, grass,
+      leaves and wind sound. Client only. All rights reserved, so it is
+      linked from Modrinth and never bundled. Watch for too many
+      particles alongside Particle Rain and Falling Leaves Plus.
 
   - name: "Firelight"
     file: "firelight-1.0.4+mc26.2.jar"
@@ -1101,17 +1096,6 @@ shaderpacks:
 # Installed client-side as an optional resource pack; launchers cannot
 # enable it automatically. Players turn it on under Options -> Resource Packs.
 resourcepacks:
-  - name: "Dynamic Surroundings Sounds Pack"
-    file: "DynamicSurroundings_R24.zip"
-    url: "https://cdn.modrinth.com/data/x1a4wWrm/versions/HTxBs1W4/DynamicSurroundings_R24.zip"
-    sha512: "7680349efd6fbcd6605252306609279a82d99068b1034cbd3f85da72f4d970636da028cadf4fc954672271c7781e4b9e3144d932a0fcf2cb83225795c8b8f08b"
-    reason: >-
-      Extra sample replacements for vanilla sounds (footsteps, blocks,
-      mobs, items). Used together with AmbientSounds and Presence
-      Footsteps, not instead of them. Overlap is untested: both can
-      play a footstep or ambient loop at once. GPL-3.0; see its project
-      page for credits and asset notes.
-
   - name: "Variatify: Tree Hollows"
     file: "Variatify Tree Hollows.zip"
     url: "https://cdn.modrinth.com/data/BIMJH5TK/versions/ro9v2joj/Variatify%20Tree%20Hollows.zip"

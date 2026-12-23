@@ -265,8 +265,7 @@ with no setting to turn on. A resource pack would be a toggle to find.
   Pack (GPL-3.0). That pack only plays its own river sound when a
   salmon makes noise, so this rule fills the gap. Hack: it keys on the
   river biome tags, not on flowing water, because AmbientSounds can't
-  tell flowing water from still. Streams Reflowing streams outside river
-  biomes stay silent.
+  tell flowing water from still. Streams outside river biomes stay silent.
 
 - `rain` (override): AmbientSounds' own rain loop, with no sounds. Cool
   Rain already plays rain that matches the surface, so two rain beds
@@ -383,18 +382,7 @@ tree decorators for thin-trunk trees. Client + server.
 ### Resource packs
 
 Resource packs declared in `pack.yaml` are installed for clients under
-`resourcepacks/`, but launchers cannot enable them automatically. Turn
-Dynamic Surroundings Sounds Pack on under Options -> Resource Packs. It
-runs alongside AmbientSounds and Presence Footsteps, not instead of them.
-Expect overlap. Footsteps may double up, and the pack's own ambient
-events can stack on AmbientSounds loops. If it sounds muddy, turn the
-resource pack off first. Also listen for conflicts with Cool Rain and
-Hear the Wind.
-
-The pack is GPL-3.0. Its project page credits Dynamic Surroundings,
-Presence Footsteps and AmbientSounds 6 and describes asset licensing;
-see the [project page](https://modrinth.com/resourcepack/dynamic-surroundings-sounds-pack)
-for those credits and asset notes.
+`resourcepacks/`, but launchers cannot enable them automatically.
 
 **Better Night** (v1.8, by SumYuzuGirl) replaces the vanilla sky, star
 and cloud core shaders: pixel-art stars, constellations, aurora,
