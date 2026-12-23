@@ -247,8 +247,18 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
     if crown_loss and top_s >= 12:
         top = gy + top_s * STOREY
         cut = gy + int(top_s * STOREY * (0.72 + 0.23 * _h(seed, 51)))
+        # the break line steps down in whole storeys across broad patches (bilinear over 7-cell knots),
+        # so the top reads as missing floors with clean slab edges rather than a comb of columns
+        K = 7
+        kx, kz = nx // K + 2, nz // K + 2
+        knot = np.array([[_h(i, j, seed, 52) ** 1.5 for j in range(kz)] for i in range(kx)])
         for x in range(nx):
+            fx = x / K; i = int(fx); tx = fx - i
             for z in range(nz):
-                c = cut - int(14 * _h(x // 3, z // 3, seed, 52) ** 2)
+                fz = z / K; j = int(fz); tz = fz - j
+                n = (knot[i, j] * (1 - tx) * (1 - tz) + knot[i + 1, j] * tx * (1 - tz) +
+                     knot[i, j + 1] * (1 - tx) * tz + knot[i + 1, j + 1] * tx * tz)
+                c = cut - STOREY * int(n * 5)
+                c = gy + ((c - gy) // STOREY) * STOREY + 1      # just above a floor slab
                 col = lab[x, c:, z]; col[col >= 2] = 1
     return lab, names, gy
