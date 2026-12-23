@@ -284,6 +284,23 @@ def fauna_json(fauna, eco):
     return out
 
 
+TERRAIN_KEYS = {"roughness": (0.2, 3.0)}
+
+
+def terrain_table(ecos):
+    """Per-region terrain controls (Terrain.java): profile terrain: {roughness: 1.4} scales Tectonic's roughness there,
+    blended over about 64 blocks at region borders. 1 = unchanged."""
+    out = {}
+    for eid, prof in ecos.items():
+        t = prof.get("terrain") or {}
+        for k, v in t.items():
+            if k not in TERRAIN_KEYS: raise ValueError(f"ecoregion {eid}: unknown terrain key {k}")
+            lo, hi = TERRAIN_KEYS[k]
+            if not lo <= float(v) <= hi: raise ValueError(f"ecoregion {eid}: terrain {k} {v} outside {lo}-{hi}")
+        if t: out[str(eid)] = {k: float(v) for k, v in t.items()}
+    return out
+
+
 def count_of(n):
     """A count distribution with mean n."""
     lo = int(math.floor(n)); f = n - lo
@@ -734,7 +751,8 @@ def generate(src, check=False):
              "elysium_atlas/leaf_palettes.json": {"generated_by": "variants/biome_variants.py (leaf colours of each ecoregion's species)", "palettes": palettes},
              "elysium_atlas/season_palettes.json": {"generated_by": "variants/seasons.py via biome_variants.py (art direction ask 20)",
                  "bare": BARE, "temperate": seasons.SUB, "tropical": seasons.TROP, "regions": season_out},
-             "elysium_atlas/ecoregions.json": {"generated_by": "variants/biome_variants.py from variants/db", "ecoregions": species_db}}
+             "elysium_atlas/ecoregions.json": {"generated_by": "variants/biome_variants.py from variants/db", "ecoregions": species_db},
+             "elysium_atlas/terrain.json": {"generated_by": "variants/biome_variants.py (profile key terrain)", "ecoregions": terrain_table(db.ecoregions())}}
     if check:
         stale = [p for p, d in files.items() if not os.path.exists(os.path.join(RES, p)) or json.load(open(os.path.join(RES, p))) != d]
         extra = [p for g in GENERATED_DIRS for p in glob.glob(os.path.join(RES, g, "**", "*.json"), recursive=True)
