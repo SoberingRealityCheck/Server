@@ -2255,9 +2255,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_11",
-     "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_12",
+     "elysium:flora/332/trees_13",
+     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2278,9 +2278,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_11",
-     "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_12",
+     "elysium:flora/332/trees_13",
+     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2304,8 +2304,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_7",
-     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/trees_8",
+     "elysium:flora/332/shrubs_3",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8"
     ]
@@ -2328,9 +2328,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_12",
-     "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_12",
+     "elysium:flora/332/trees_13",
+     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2353,8 +2353,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_7",
+     "elysium:flora/332/trees_15",
+     "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_10",
      "elysium:flora/332/flowers_8"
     ]
@@ -2375,8 +2375,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_8",
-     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/trees_9",
+     "elysium:flora/332/shrubs_3",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8"
     ]
@@ -2397,9 +2397,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_11",
+     "elysium:flora/332/trees_14",
+     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/ground_10",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2420,9 +2420,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_10",
-     "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_12",
+     "elysium:flora/332/trees_12",
+     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2443,9 +2443,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_9",
-     "elysium:flora/332/shrubs_5",
-     "elysium:flora/332/ground_13",
+     "elysium:flora/332/trees_10",
+     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2464,9 +2464,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_11",
+     "elysium:flora/332/trees_14",
+     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/ground_10",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -2489,9 +2489,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_9",
-     "elysium:flora/332/shrubs_5",
-     "elysium:flora/332/ground_13",
+     "elysium:flora/332/trees_10",
+     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8"
     ]
    },
@@ -9937,7 +9937,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
+     "elysium:flora/363/trees_11",
      "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
@@ -9952,7 +9952,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -9961,7 +9961,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_14",
+     "elysium:flora/363/trees_13",
      "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
@@ -9973,31 +9973,33 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
-  "elysium:eco/363/forest": {
-   "parent": "minecraft:forest",
+  "elysium:eco/363/plains_from_forest": {
+   "parent": "minecraft:plains",
    "regions": [
     "eco:363"
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_11",
+     "elysium:flora/363/trees_10",
      "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
    "remove_features": [
-    "minecraft:forest_flowers",
-    "terralith:forest/vanilla/trees",
-    "terralith:forest/vanilla/fallen_tree_oak",
-    "terralith:forest/vanilla/flowers",
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
     "minecraft:patch_bush",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_forest",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains.",
+   "replaces": [
+    "minecraft:forest"
+   ]
   },
   "elysium:eco/363/jungle": {
    "parent": "minecraft:jungle",
@@ -10006,7 +10008,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_14",
+     "elysium:flora/363/trees_13",
      "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
@@ -10019,7 +10021,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/terralith_rocky_jungle": {
    "parent": "terralith:rocky_jungle",
@@ -10028,7 +10030,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_14",
+     "elysium:flora/363/trees_13",
      "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
@@ -10040,7 +10042,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/terralith_jungle_mountains": {
    "parent": "terralith:jungle_mountains",
@@ -10049,7 +10051,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_14",
+     "elysium:flora/363/trees_13",
      "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5"
     ]
@@ -10061,31 +10063,30 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
-  "elysium:eco/363/forest_from_swamp": {
-   "parent": "minecraft:forest",
+  "elysium:eco/363/plains_from_swamp": {
+   "parent": "minecraft:plains",
    "regions": [
     "eco:363"
    ],
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/363/trees_9",
-     "elysium:flora/363/ground_12",
+     "elysium:flora/363/ground_13",
      "elysium:flora/363/flowers_5"
     ]
    },
    "remove_features": [
-    "minecraft:forest_flowers",
-    "terralith:forest/vanilla/trees",
-    "terralith:forest/vanilla/fallen_tree_oak",
-    "terralith:forest/vanilla/flowers",
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
     "minecraft:patch_bush",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_forest",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest.",
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains.",
    "replaces": [
     "minecraft:swamp"
    ]
@@ -10098,7 +10099,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
    },
@@ -10110,7 +10111,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -10132,7 +10133,7 @@
     "biomesoplenty:patch_tall_grass_6",
     "biomesoplenty:trees_woodland"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/sparse_jungle": {
    "parent": "minecraft:sparse_jungle",
@@ -10152,7 +10153,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/biomesoplenty_lush_savanna": {
    "parent": "biomesoplenty:lush_savanna",
@@ -10175,7 +10176,7 @@
     "biomesoplenty:patch_grass_24",
     "biomesoplenty:patch_tall_grass_24"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/biomesoplenty_bayou": {
    "parent": "biomesoplenty:bayou",
@@ -10196,7 +10197,7 @@
     "biomesoplenty:patch_large_fern_normal",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/363/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -10205,7 +10206,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_11",
+     "elysium:flora/363/trees_10",
      "elysium:flora/363/ground_12",
      "elysium:flora/363/flowers_5"
     ]
@@ -10221,7 +10222,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
   },
   "elysium:eco/364/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -18246,7 +18247,7 @@
      "elysium:flora/401/trees_4",
      "elysium:flora/401/shrubs_6",
      "elysium:flora/401/ground_14",
-     "elysium:flora/401/flowers_11"
+     "elysium:flora/401/flowers_9"
     ]
    },
    "remove_features": [
@@ -18258,7 +18259,7 @@
     "biomesoplenty:patch_grass_24",
     "biomesoplenty:patch_tall_grass_24"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Trees only along creeks."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
   },
   "elysium:eco/401/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -18270,7 +18271,7 @@
      "elysium:flora/401/trees_8",
      "elysium:flora/401/shrubs_8",
      "elysium:flora/401/ground_11",
-     "elysium:flora/401/flowers_11"
+     "elysium:flora/401/flowers_9"
     ]
    },
    "remove_features": [
@@ -18284,7 +18285,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Trees only along creeks."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
   },
   "elysium:eco/401/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -18296,7 +18297,7 @@
      "elysium:flora/401/trees_5",
      "elysium:flora/401/shrubs_6",
      "elysium:flora/401/ground_14",
-     "elysium:flora/401/flowers_11"
+     "elysium:flora/401/flowers_9"
     ]
    },
    "remove_features": [
@@ -18306,7 +18307,7 @@
     "minecraft:patch_bush",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Trees only along creeks."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
   },
   "elysium:eco/401/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -18318,7 +18319,7 @@
      "elysium:flora/401/trees_8",
      "elysium:flora/401/shrubs_7",
      "elysium:flora/401/ground_12",
-     "elysium:flora/401/flowers_11"
+     "elysium:flora/401/flowers_9"
     ]
    },
    "remove_features": [
@@ -18329,7 +18330,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:trees_sparse_forest"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Trees only along creeks."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
   },
   "elysium:eco/402/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -56303,16 +56304,16 @@
    "wilderwild:tundra": "elysium:eco/362/terrestria_hemlock_treeline"
   },
   "eco:363": {
-   "biomesoplenty:bog": "elysium:eco/363/forest_from_swamp",
-   "biomesoplenty:coniferous_forest": "elysium:eco/363/forest",
+   "biomesoplenty:bog": "elysium:eco/363/plains_from_swamp",
+   "biomesoplenty:coniferous_forest": "elysium:eco/363/plains_from_forest",
    "biomesoplenty:dryland": "elysium:eco/363/terralith_hot_shrubland",
-   "biomesoplenty:field": "elysium:eco/363/forest",
+   "biomesoplenty:field": "elysium:eco/363/plains_from_forest",
    "biomesoplenty:fir_clearing": "elysium:eco/363/biomesoplenty_woodland",
    "biomesoplenty:floodplain": "elysium:eco/363/biomesoplenty_bayou",
    "biomesoplenty:forested_field": "elysium:eco/363/wilderwild_dark_birch_forest",
-   "biomesoplenty:marsh": "elysium:eco/363/forest_from_swamp",
+   "biomesoplenty:marsh": "elysium:eco/363/plains_from_swamp",
    "biomesoplenty:mediterranean_forest": "elysium:eco/363/biomesoplenty_woodland",
-   "biomesoplenty:old_growth_woodland": "elysium:eco/363/forest",
+   "biomesoplenty:old_growth_woodland": "elysium:eco/363/plains_from_forest",
    "biomesoplenty:pasture": "elysium:eco/363/terralith_hot_shrubland",
    "biomesoplenty:prairie": "elysium:eco/363/terralith_hot_shrubland",
    "biomesoplenty:rainforest": "elysium:eco/363/jungle",
@@ -56320,67 +56321,67 @@
    "biomesoplenty:rocky_shrubland": "elysium:eco/363/biomesoplenty_woodland",
    "biomesoplenty:scrubland": "elysium:eco/363/terralith_hot_shrubland",
    "biomesoplenty:shrubland": "elysium:eco/363/biomesoplenty_woodland",
-   "biomesoplenty:subtropics": "elysium:eco/363/forest",
+   "biomesoplenty:subtropics": "elysium:eco/363/plains_from_forest",
    "biomesoplenty:tropics": "elysium:eco/363/jungle",
-   "biomesoplenty:tundra": "elysium:eco/363/forest",
-   "biomesoplenty:wetland": "elysium:eco/363/forest_from_swamp",
-   "minecraft:birch_forest": "elysium:eco/363/forest",
-   "minecraft:dark_forest": "elysium:eco/363/forest",
-   "minecraft:flower_forest": "elysium:eco/363/forest",
-   "minecraft:mangrove_swamp": "elysium:eco/363/forest_from_swamp",
-   "minecraft:old_growth_birch_forest": "elysium:eco/363/forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/363/forest",
-   "minecraft:old_growth_spruce_taiga": "elysium:eco/363/forest",
+   "biomesoplenty:tundra": "elysium:eco/363/plains_from_forest",
+   "biomesoplenty:wetland": "elysium:eco/363/plains_from_swamp",
+   "minecraft:birch_forest": "elysium:eco/363/plains_from_forest",
+   "minecraft:dark_forest": "elysium:eco/363/plains_from_forest",
+   "minecraft:flower_forest": "elysium:eco/363/plains_from_forest",
+   "minecraft:mangrove_swamp": "elysium:eco/363/plains_from_swamp",
+   "minecraft:old_growth_birch_forest": "elysium:eco/363/plains_from_forest",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/363/plains_from_forest",
+   "minecraft:old_growth_spruce_taiga": "elysium:eco/363/plains_from_forest",
    "minecraft:plains": "elysium:eco/363/terralith_hot_shrubland",
    "minecraft:savanna": "elysium:eco/363/terralith_hot_shrubland",
    "minecraft:savanna_plateau": "elysium:eco/363/terralith_hot_shrubland",
    "minecraft:sunflower_plains": "elysium:eco/363/terralith_hot_shrubland",
-   "minecraft:taiga": "elysium:eco/363/forest",
-   "minecraft:windswept_forest": "elysium:eco/363/forest",
+   "minecraft:taiga": "elysium:eco/363/plains_from_forest",
+   "minecraft:windswept_forest": "elysium:eco/363/plains_from_forest",
    "minecraft:windswept_gravelly_hills": "elysium:eco/363/biomesoplenty_woodland",
    "minecraft:windswept_hills": "elysium:eco/363/biomesoplenty_woodland",
    "minecraft:windswept_savanna": "elysium:eco/363/terralith_hot_shrubland",
    "terralith:alpine_highlands": "elysium:eco/363/biomesoplenty_woodland",
    "terralith:ancient_sands": "elysium:eco/363/terralith_hot_shrubland",
    "terralith:arid_highlands": "elysium:eco/363/terralith_hot_shrubland",
-   "terralith:birch_taiga": "elysium:eco/363/forest",
+   "terralith:birch_taiga": "elysium:eco/363/plains_from_forest",
    "terralith:blooming_plateau": "elysium:eco/363/biomesoplenty_woodland",
-   "terralith:blooming_valley": "elysium:eco/363/forest",
+   "terralith:blooming_valley": "elysium:eco/363/plains_from_forest",
    "terralith:brushland": "elysium:eco/363/terralith_hot_shrubland",
-   "terralith:cloud_forest": "elysium:eco/363/forest",
-   "terralith:forested_highlands": "elysium:eco/363/forest",
+   "terralith:cloud_forest": "elysium:eco/363/plains_from_forest",
+   "terralith:forested_highlands": "elysium:eco/363/plains_from_forest",
    "terralith:fractured_savanna": "elysium:eco/363/terralith_hot_shrubland",
    "terralith:highlands": "elysium:eco/363/biomesoplenty_woodland",
-   "terralith:lush_valley": "elysium:eco/363/forest",
-   "terralith:orchid_swamp": "elysium:eco/363/forest_from_swamp",
+   "terralith:lush_valley": "elysium:eco/363/plains_from_forest",
+   "terralith:orchid_swamp": "elysium:eco/363/plains_from_swamp",
    "terralith:sandstone_valley": "elysium:eco/363/terralith_hot_shrubland",
-   "terralith:shield": "elysium:eco/363/forest",
+   "terralith:shield": "elysium:eco/363/plains_from_forest",
    "terralith:shield_clearing": "elysium:eco/363/biomesoplenty_woodland",
    "terralith:shrubland": "elysium:eco/363/terralith_hot_shrubland",
    "terralith:steppe": "elysium:eco/363/biomesoplenty_woodland",
-   "terralith:temperate_highlands": "elysium:eco/363/forest",
+   "terralith:temperate_highlands": "elysium:eco/363/plains_from_forest",
    "terralith:valley_clearing": "elysium:eco/363/biomesoplenty_woodland",
-   "terrestria:cypress_forest": "elysium:eco/363/forest",
-   "terrestria:cypress_swamp": "elysium:eco/363/forest_from_swamp",
+   "terrestria:cypress_forest": "elysium:eco/363/plains_from_forest",
+   "terrestria:cypress_swamp": "elysium:eco/363/plains_from_swamp",
    "terrestria:dense_woodlands": "elysium:eco/363/biomesoplenty_woodland",
    "terrestria:hemlock_rainforest": "elysium:eco/363/wilderwild_dark_birch_forest",
-   "terrestria:hemlock_treeline": "elysium:eco/363/forest",
+   "terrestria:hemlock_treeline": "elysium:eco/363/plains_from_forest",
    "terrestria:outback": "elysium:eco/363/terralith_hot_shrubland",
    "wilderwild:arid_forest": "elysium:eco/363/terralith_hot_shrubland",
    "wilderwild:arid_savanna": "elysium:eco/363/terralith_hot_shrubland",
-   "wilderwild:birch_taiga": "elysium:eco/363/forest",
-   "wilderwild:cypress_wetlands": "elysium:eco/363/forest_from_swamp",
+   "wilderwild:birch_taiga": "elysium:eco/363/plains_from_forest",
+   "wilderwild:cypress_wetlands": "elysium:eco/363/plains_from_swamp",
    "wilderwild:dark_taiga": "elysium:eco/363/wilderwild_dark_birch_forest",
-   "wilderwild:dying_forest": "elysium:eco/363/forest",
-   "wilderwild:dying_mixed_forest": "elysium:eco/363/forest",
+   "wilderwild:dying_forest": "elysium:eco/363/plains_from_forest",
+   "wilderwild:dying_mixed_forest": "elysium:eco/363/plains_from_forest",
    "wilderwild:flower_field": "elysium:eco/363/biomesoplenty_woodland",
-   "wilderwild:mixed_forest": "elysium:eco/363/forest",
-   "wilderwild:old_growth_birch_taiga": "elysium:eco/363/forest",
+   "wilderwild:mixed_forest": "elysium:eco/363/plains_from_forest",
+   "wilderwild:old_growth_birch_taiga": "elysium:eco/363/plains_from_forest",
    "wilderwild:parched_forest": "elysium:eco/363/biomesoplenty_woodland",
-   "wilderwild:semi_birch_forest": "elysium:eco/363/forest",
+   "wilderwild:semi_birch_forest": "elysium:eco/363/plains_from_forest",
    "wilderwild:sparse_forest": "elysium:eco/363/biomesoplenty_woodland",
    "wilderwild:temperate_rainforest": "elysium:eco/363/wilderwild_rainforest",
-   "wilderwild:tundra": "elysium:eco/363/forest"
+   "wilderwild:tundra": "elysium:eco/363/plains_from_forest"
   },
   "eco:364": {
    "biomesoplenty:coniferous_forest": "elysium:eco/364/forest",

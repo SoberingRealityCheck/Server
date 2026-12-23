@@ -4,26 +4,27 @@
 363:
   name: Piney Woods
   resolve: "Piney Woods"
-  tree_cover: 0.45   # open, sunlit pine woods, not a closed canopy
+  tree_cover: 0.4    # open, sunlit pine woods, not a closed canopy
+  patches: {trees: {size: 40, share: 0.75, outside: 0.3}}   # stands and sunny openings, not an even grid
   trees: {loblolly_pine: 5, longleaf_pine: 3, shortleaf_pine: 2, sweetgum: 1.5, southern_red_oak: 1, post_oak: 0.5, bald_cypress: 0.5, fallen_log: 0.2, flowering_dogwood_tree: 0.4}
-  ground: {leaf_litter: 2, yaupon: 2, christmas_fern: 1, bracken: 1, eastern_woodland_sedge: 1.33, broomsedge: 1.33}
+  ground: {leaf_litter: 1, yaupon: 2, christmas_fern: 1, bracken: 1.5, eastern_woodland_sedge: 1.33, broomsedge: 2}
   flowers: {drummond_phlox: 1}
   flower_density: 0.5
-  rebase: {minecraft:swamp: minecraft:forest}
+  rebase: {minecraft:swamp: minecraft:plains, minecraft:forest: minecraft:plains}   # forest parent leaks birch trees past the removal
   ground_surface:
     geology: "Sandy loam over red clay."
     soil: {podzol: many, coarse_dirt: few}
     subsoil: terracotta
-  why: "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
+  why: "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
 
 332:
   name: Post Oak Savanna
   resolve: "East Central Texas forests"
-  tree_cover: 0.32
-  trees: {post_oak: 6, blackjack_oak: 0, eastern_red_cedar: 1, cedar_elm: 1, loblolly_pine: 0.3}
-  shrubs: {blackjack_oak: 3, shin_oak: 1}
-  shrub_density: 0.5
-  ground: {leaf_litter: 1, little_bluestem: 3, yaupon: 2}
+  tree_cover: 0.45
+  trees: {post_oak: 6, blackjack_oak: 2, eastern_red_cedar: 1, cedar_elm: 1, loblolly_pine: 0.3}
+  shrubs: {blackjack_oak: 1}   # blackjack now mostly in the mottes; shin oak dropped (limestone species, these are sands)
+  shrub_density: 0.3
+  ground: {leaf_litter: 1, little_bluestem: 5, big_bluestem: 2, yaupon: 1.5}
   flowers: {plains_coreopsis: 2, indian_blanket: 2, drummond_phlox: 2, winecup: 1, texas_bluebonnet: 1}
   flower_density: 1.5
   rebase: {minecraft:swamp: minecraft:plains}
@@ -45,22 +46,21 @@
   trees: {cedar_elm: 3, pecan: 2, cottonwood: 1}
   shrubs: {roughleaf_dogwood: 1}   # thickets in draws and swales
   ground: {little_bluestem: 2, big_bluestem: 2, indiangrass: 1.5, switchgrass: 1}
-  flowers: {texas_bluebonnet: 4, texas_paintbrush: 2, winecup: 1, plains_coreopsis: 1, antelope_horn_milkweed: 0.5, tall_goldenrod: 0.5}
-  flower_density: 4
+  flowers: {texas_bluebonnet: 4, texas_paintbrush: 2, winecup: 1, plains_coreopsis: 2, antelope_horn_milkweed: 0.5, tall_goldenrod: 0.5}
+  flower_density: 2   # midsummer prairie is mostly grass, not solid bloom
   rebase: {minecraft:forest: minecraft:plains, minecraft:birch_forest: minecraft:plains, terralith:valley_clearing: minecraft:plains, terralith:blooming_valley: minecraft:plains, terralith:snowy_maple_forest: minecraft:plains, terralith:birch_taiga: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:forested_highlands: terralith:highlands, minecraft:swamp: minecraft:plains}
   ground_surface:
     geology: "Austin Chalk under black vertisols."
     rock: [calcite]          # chalk shows only on steep cuts; the deep black clay covers everything else
     outcrops: none
   niches:
-    cedar_elm: {water: riparian}
     pecan: {water: riparian}
     cottonwood: {water: riparian}
   patches:
-    trees: {size: 28, share: 0.15, outside: 0.03}   # tight mottes and creek lines, open prairie between
-    shrubs: {size: 18, share: 0.12, outside: 0.03}
+    trees: {size: 28, share: 0.15, outside: 0.03}   # tight elm mottes, creek lines of pecan and cottonwood
+    shrubs: {size: 30, share: 0.12, outside: 0.01}   # fewer, larger thickets
     flowers: {size: 34, share: 0.45}
-  why: "Tallgrass prairie on black clay, the classic bluebonnet country. Trees only along creeks."
+  why: "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
 
 391:
   name: Hill Country
