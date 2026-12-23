@@ -45,7 +45,8 @@ TREE_COUNT_CAP = 30.0                # parent tree counts above this are attempt
 TREE_COVER = {1: 0.8, 2: 0.5, 3: 0.6, 4: 0.6, 5: 0.6, 6: 0.5, 7: 0.25, 8: 0.15, 9: 0.15, 10: 0.15, 11: 0.03, 12: 0.35, 13: 0.05, 14: 0.6}
 SHRUB_COVER = {7: 0.1, 8: 0.05, 10: 0.1, 12: 0.3, 13: 0.15}
 GENERATED_DIRS = ("data/elysium/worldgen/biome/eco", "data/elysium/worldgen/noise/surface", "data/elysium/worldgen/placed_feature/flora",
-                  "data/elysium/worldgen/configured_feature/flora", "data/elysium/worldgen/configured_feature/plant")
+                  "data/elysium/worldgen/configured_feature/flora", "data/elysium/worldgen/configured_feature/plant",
+                  "data/elysium/worldgen/placed_feature/micro", "data/elysium/worldgen/configured_feature/micro")
 
 VARIANTS = {}     # hand-written variants; none since the ecoregion database took over (slice-9)
 # plant id -> (kind, feature or feature id, sapling, look), from the database
@@ -481,6 +482,37 @@ class Flora:
                                                                                "placement": scatter(LEVELS[level(n)] * patch_gain(pt), tries, spread)}
         return f"elysium:{key}"
 
+    def micro(self, eco, prof, kind, share):
+        """Small terrain features at a coverage share of the ground (profile key micro: {boulders, fallen_logs, trails}).
+        Boulders: groups of 1-3 block blobs of the region's rock (micro_rock overrides; mossy cobblestone where wooded).
+        Fallen logs: vanilla fallen trees matched to the region's main tree. Trails: elysium_atlas:trail worn lines."""
+        key = f"micro/{eco}/{kind}"
+        if f"data/elysium/worldgen/placed_feature/{key}.json" in self.files: return f"elysium:{key}"
+        place = lambda n: ([{"type": "minecraft:count", "count": count_of(n)}] if n >= 1 else [{"type": "minecraft:rarity_filter", "chance": max(1, round(1 / max(n, 1e-6)))}])
+        tail = [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}]
+        if kind == "boulders":
+            rocks = (db.surface(prof) or {}).get("rock") or []
+            stone = prof.get("micro_rock") or ("minecraft:mossy_cobblestone" if prof.get("tree_cover", 0) >= 0.5 else (rocks[0] if rocks else "minecraft:stone"))
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:block_blob", "config": {
+                "state": {"Name": stone}, "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:forest_rock_can_place_on"}}}
+            groups = share * 256 / (2 * 9)        # about 2 blobs of ~9 blocks each per group
+            pl = place(groups) + tail[:1] + [{"type": "minecraft:count", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}},
+                  {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}, "y_spread": 0}] + tail[1:]
+            feat = f"elysium:{key}"
+        elif kind == "fallen_logs":
+            main = max(prof.get("trees", {"oak": 1}).items(), key=lambda kv: kv[1])[0]
+            txt = json.dumps(PLANTS.get(main, ("", ""))[1])
+            sort = next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
+            pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+        elif kind == "trails":
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
+                "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
+            pl = place(share * 256 / 20) + tail; feat = f"elysium:{key}"
+        else:
+            raise ValueError(f"ecoregion {eco}: unknown micro feature {kind}")
+        self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": feat, "placement": pl}
+        return f"elysium:{key}"
+
     def cactus(self, eco, plants, n):
         key = f"flora/{eco}/cactus_{level(n)}"
         if f"data/elysium/worldgen/placed_feature/{key}.json" not in self.files:
@@ -659,6 +691,8 @@ def generate(src, check=False):
                 add.append(flora.blocks(eid, "flowers", prof["flowers"], niches, clumps, patches, prof.get("flower_density", 1.0), 24, 6))
             if prof.get("cactus"):
                 add.append(flora.cactus(eid, prof["cactus"], prof.get("cactus_density", 0.5)))
+            local = [flora.micro(eid, prof, k, v) for k, v in (prof.get("micro") or {}).items() if k != "fallen_logs" and v > 0]
+            add += [flora.micro(eid, prof, "fallen_logs", prof["micro"]["fallen_logs"])] if (prof.get("micro") or {}).get("fallen_logs", 0) > 0 else []
             b = dict(base)
             for k in CLIMATE:
                 if k in atlas: b[k] = atlas[k]
@@ -671,7 +705,7 @@ def generate(src, check=False):
             b["effects"] = eff
             path = vid.split(":")[1]
             out[f"data/elysium/worldgen/biome/{path}.json"] = b
-            table[vid] = {"parent": base_id, "regions": [unit], "add_features": {"vegetal_decoration": add}, "remove_features": remove,
+            table[vid] = {"parent": base_id, "regions": [unit], "add_features": {"vegetal_decoration": add, **({"local_modifications": local} if local else {})}, "remove_features": remove,
                           "why": prof["why"]}
             if a != base_id: table[vid]["replaces"] = [a]
             if prof.get("fauna") and not WATER_PARENT.search(base_id): table[vid]["fauna"] = fauna_json(prof["fauna"], eid)
