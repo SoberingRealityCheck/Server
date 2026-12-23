@@ -445,7 +445,7 @@ def main():
                     v.idx = lut[lab]
                     import decay as D
                     dcfg = dict(D.DEFAULTS)
-                    for k_ in D.COLLAPSE: dcfg[k_] = dcfg[k_] * (0.5 if standing else 1.6)   # fresh walls need more damage; standing towers less
+                    for k_ in D.COLLAPSE: dcfg[k_] = dcfg[k_] * (0.5 if standing else 1.0)   # standing towers keep more; decay.py skyline + load paths already take the ragged tops
                     D.Decayer(v, seed & 0xffff, gy, None, "temperate", dcfg, False, False).run(); CA.trim_top(v)
                     v.save_nbt(path)
                     meta = {"size": [int(q) for q in v.idx.shape], "ground_y": gy}
