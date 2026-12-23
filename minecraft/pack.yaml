@@ -865,11 +865,16 @@ mods:
       If the server crashes at boot, remove this first.
 
   - name: "Reliable Gliders"
-    file: "reliable_gliders-fabric-26.2-1.3.3.jar"
-    url: "https://cdn.modrinth.com/data/pVIWsXir/versions/ApuzuPxT/reliable_gliders-fabric-26.2-1.3.3.jar"
-    sha512: "7d1ea607419ffafb410cf5dac5835ac356e3db5f672356a28732af6c955ffbed83288b06fe129caabf7096e6a264070c59f603ccc889dfd09469fecdfe75f448"
+    file: "reliable_gliders-2.2.3+26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/pVIWsXir/versions/mCz76C5v/reliable_gliders-2.2.3%2B26.2-fabric.jar"
+    sha512: "7c9d664179ac8f3c83bb1dd4877913b31d920bca936601781c5203e9c5ee034c81436b8ffc8f54c58cb0d1b1b5a4de120e4d4a2d15ecc2e5b2c0f2cdca38ee17"
     env: both
-    reason: "A simple, balanced glider item. Adds a real item, so both sides."
+    reason: >-
+      A simple, balanced glider item. Adds a real item, so both sides.
+      2.x (2026-12) fixes fall damage after landing on servers, steering
+      with horizontal speed above 1.0, and the glider opening in
+      Creative/Spectator. It is one-handed, and Nether updrafts are off
+      by default.
 
   - name: "slab back"
     file: "slab-back-1.10.1.jar"
