@@ -227,6 +227,9 @@ def main():
     ap.add_argument("--real-buildings", nargs=4, type=float, metavar=("LON0", "LAT0", "LON1", "LAT1"),
                     help="city blocks inside this box get ruins shaped by their real buildings (realbuild.py; needs "
                          "--overture with footprints.parquet), instead of library ruins")
+    ap.add_argument("--rb-style", default="ruin", choices=["ruin", "standing"],
+                    help="ruin: heavy collapse everywhere; standing: buildings over 50 blocks keep walls and corners "
+                         "(light decay) and lose upper floors instead")
     a = ap.parse_args()
     C = json.load(open(a.city))
     patch = next(s for s in BA.P["city_patches"] if s["name"] == C["patch"])
@@ -378,7 +381,7 @@ def main():
         lo0, la0, lo1, la1 = a.real_buildings      # the box's four corners, through the (rotated) projection
         cxz = np.array([F.b1(lo, la) for lo in (lo0, lo1) for la in (la0, la1)])
         rbx0, rbz0 = cxz.min(0); rbx1, rbz1 = cxz.max(0)
-        rbdir = os.path.join(a.cache, "realbuild"); os.makedirs(rbdir, exist_ok=True)
+        rbdir = os.path.join(a.cache, f"realbuild_{BA.P['name']}_{a.rb_style}"); os.makedirs(rbdir, exist_ok=True)
     def real_box(x, z):
         return min(rbx0, rbx1) <= x <= max(rbx0, rbx1) and min(rbz0, rbz1) <= z <= max(rbz0, rbz1)
     def real_block(m, zz, xx, bi):
@@ -435,13 +438,14 @@ def main():
                 if os.path.exists(metap):
                     meta = json.load(open(metap))
                 else:
-                    lab, names, gy = RB.build(hmz.T, FP.info(dom), seed, front, true_scale=lens)     # build() takes [x, z]
+                    standing = a.rb_style == "standing" and float(hmz.max()) > 50
+                    lab, names, gy = RB.build(hmz.T, FP.info(dom), seed, front, true_scale=lens, crown_loss=standing)     # build() takes [x, z]
                     v = Volume(lab.shape, 4903)
                     lut = np.array([VOID, v.pid("minecraft:air")] + [v.pid(*parse_state(s_)) for s_ in names], np.uint16)
                     v.idx = lut[lab]
                     import decay as D
                     dcfg = dict(D.DEFAULTS)
-                    for k_ in D.COLLAPSE: dcfg[k_] = dcfg[k_] * 1.6        # fresh-built walls need more damage than imported ruins
+                    for k_ in D.COLLAPSE: dcfg[k_] = dcfg[k_] * (0.5 if standing else 1.6)   # fresh walls need more damage; standing towers less
                     D.Decayer(v, seed & 0xffff, gy, None, "temperate", dcfg, False, False).run(); CA.trim_top(v)
                     v.save_nbt(path)
                     meta = {"size": [int(q) for q in v.idx.shape], "ground_y": gy}

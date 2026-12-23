@@ -107,7 +107,7 @@ def palette(info, seed, top_m):
     return table[-1][1], table[-1][2]
 
 
-def build(hm, info, seed, front=None, true_scale=False):
+def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
     """hm: [x, z] real height in metres per lot cell (0 = no building). info: material, colour, cls of the
     lot's dominant building. front: side facing the street ('x0', 'x1', 'z0', 'z1') or None.
     Returns (labels uint8 [x, y, z] 0 void / 1 air / 2+ palette index, block state names, ground_y)."""
@@ -243,4 +243,12 @@ def build(hm, info, seed, front=None, true_scale=False):
                     y = gy + s * STOREY + dy
                     lab[xi, y, zi] = wall(xi, y, zi) if dy not in rows else 1
                     lab[x, y, z] = IRON if dy == 0 else (BARS if dy == 1 else 1)
+    # crown loss: tall buildings lose their upper floors raggedly (shell stays below, so the footprint still reads)
+    if crown_loss and top_s >= 12:
+        top = gy + top_s * STOREY
+        cut = gy + int(top_s * STOREY * (0.72 + 0.23 * _h(seed, 51)))
+        for x in range(nx):
+            for z in range(nz):
+                c = cut - int(14 * _h(x // 3, z // 3, seed, 52) ** 2)
+                col = lab[x, c:, z]; col[col >= 2] = 1
     return lab, names, gy
