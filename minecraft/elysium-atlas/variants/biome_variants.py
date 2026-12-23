@@ -260,13 +260,15 @@ def crown_area(name):
     return math.pi * (r + 0.5) ** 2 if r is not None else DEFAULT_CROWN_AREA
 
 
-def trees_per_chunk(trees, cover):
+def trees_per_chunk(trees, cover, patch=None):
     """Poisson crowns: N trees of mean crown area A leave a share exp(-N*A/256) of a chunk open, so cover C needs
-    N = -ln(1-C) * 256 / A. Wide crowns need fewer trees than thin ones for the same cover."""
+    N = -ln(1-C) * 256 / A. Wide crowns need fewer trees than thin ones for the same cover. With tree patches the
+    woods hold the cover (C / share inside them), and the result is the mean count that patch_gain scales back up."""
     tot = sum(trees.values()) or 1.0
     a = sum(crown_area(p) * w for p, w in trees.items()) / tot
-    c = min(MAX_COVER, max(0.0, cover))
-    return -math.log(1 - c) * 256.0 / a
+    inside = cover / patch["share"] if patch else cover
+    c = min(MAX_COVER, max(0.0, inside))
+    return -math.log(1 - c) * 256.0 / a / patch_gain(patch)
 
 
 WATER_PARENT = re.compile(r"ocean|river|beach|shore")
@@ -513,7 +515,7 @@ class Flora:
             stone = prof.get("micro_rock") or ("minecraft:mossy_cobblestone" if prof.get("tree_cover", 0) >= 0.5 else (rocks[0] if rocks else "minecraft:stone"))
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:block_blob", "config": {
                 "state": {"Name": stone}, "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:forest_rock_can_place_on"}}}
-            groups = share * 256 / (2 * 9)        # about 2 blobs of ~9 blocks each per group
+            groups = share * 256 / 8              # measured ~8 ground columns covered per group (blobs overlap, some fail)
             pl = place(groups) + tail[:1] + [{"type": "minecraft:count", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}},
                   {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}, "y_spread": 0}] + tail[1:]
             feat = f"elysium:{key}"
@@ -700,7 +702,7 @@ def generate(src, check=False):
             remove, _ = plants.of_biome(base)
             add = []
             if prof.get("trees"):
-                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover) * m * prof.get("tree_density", 1.0), moves))
+                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover, patches.get("trees")) * m * prof.get("tree_density", 1.0), moves))
             if prof.get("shrubs"):
                 add.append(flora.trees(eid, "shrubs", prof["shrubs"], niches, clumps, patches, (1.0 + 12 * shrub_cover) * prof.get("shrub_density", 1.0) * min(1.5, m ** 0.5), moves))
             if prof.get("ground"):
