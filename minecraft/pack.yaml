@@ -284,11 +284,25 @@ mods:
     file: "lonely_grave_mod_26.2.jar"
     url: "https://cdn.modrinth.com/data/uN4h5cwU/versions/YR7n4Ttw/lonely_grave_mod_26.2.jar"
     sha512: "33cee1403f90713b6b02ab6a264bd818b9c35862d65816aee1c948e40579208167f78b6bbacfbb884fb0a785255eba146f2ea0e198c24c2361a66fb59e2161c2"
-    env: server
+    env: both
     reason: >-
       One small grave structure in forest and taiga biomes. Worldgen
-      only, so server side is enough; only new chunks get it. Apache-2.0.
-      New (Oct 2026, ~20 downloads): trial.
+      only, but `both` so singleplayer worlds get it too (the integrated
+      server runs on the client); it adds no client content. Only new
+      chunks get it. Apache-2.0. New (Oct 2026, ~20 downloads): trial.
+
+  - name: "Still Mossy"
+    file: "still-mossy-1.0.jar"
+    url: "https://cdn.modrinth.com/data/PQBS0BWT/versions/ploHCj24/still-mossy-1.0.jar"
+    sha512: "e17bf25cf3888520905a8da3f0b6e91c84d51b19dc040fca778201c83c879901fd64e3b03f0e5e4ffb7bdc1469e1c945fff3d4cd88a1fda4fdc9815008f75de2"
+    env: both
+    reason: >-
+      Lets flowers, grass, ferns, saplings, azalea and berry bushes sit
+      on mossy stone bricks and mossy cobblestone, via the vanilla
+      #supports_vegetation tag (26.1+), so ruins built from mossy brick
+      can carry plants. The mod-jar build of the datapack: as a mod it
+      also loads in singleplayer, where world/datapacks files never
+      arrive. Tag data only, no runtime cost. MIT. New (Dec 2026).
 
   # --- Performance ----------------------------------------------------
   # Singleplayer runs a full server inside the client process, so a mod
@@ -1005,8 +1019,11 @@ mods:
     reason: >-
       Torches, lanterns, candles, campfires and fire flicker, and mobs
       and items near a flame flicker with them. Done in the terrain
-      shader, so it never rebuilds chunks. Lists Iris support. Client
-      only, no dependencies. MIT. New (Dec 2026, ~700 downloads): trial.
+      shader, so it never rebuilds chunks. The flicker is added to
+      Sodium's terrain shader; an Iris shader pack (Illuminate, Nova)
+      replaces that shader, so expect it to show only with shaders off.
+      Its page says only "compatible with Iris". Client only, no
+      dependencies. MIT. New (Dec 2026, ~700 downloads): trial.
 
   - name: "Liminalia"
     file: "Liminalia-1.3.2+26.2.jar"
@@ -1142,12 +1159,3 @@ datapacks:
       file: "MF_RP_1_12_3_26_2.zip"
       url: "https://cdn.modrinth.com/data/QI0EmgZ1/versions/WRkL802v/MF_RP_1_12_3_26_2.zip"
       sha512: "1a5eff90f0f37d572847d8528074c4c6b7bb63089810d2afbae27ee9cc5a06e50fa8d91192a521830ae224af58b914b716b0880ef84057364bd611e49cee05e3"
-
-  - name: "Still Mossy"
-    file: "Still Mossy.zip"
-    url: "https://cdn.modrinth.com/data/PQBS0BWT/versions/v76GEHXr/Still%20Mossy.zip"
-    sha512: "9a9d0629e0691fdd1014f2bd4d933a21ac8f4399294f0f4054781223916b0bccc9f995675839c5020a3de44753034d8128fb0c7d8f9ccd3539df1bf8b70927ff"
-    # Lets flowers, grass, ferns, saplings, azalea and berry bushes sit on
-    # mossy stone bricks and mossy cobblestone, via the vanilla
-    # #supports_vegetation tag (26.1+). Ruins built from mossy brick can
-    # carry plants. Tag only, no runtime cost. MIT. New (Dec 2026).
