@@ -308,6 +308,50 @@ mods:
       Tick/simulation optimization. Both sides so the integrated server
       in singleplayer gets it; Modrinth marks the client optional.
 
+  - name: "ZConfig"
+    file: "zconfig-1.0.0+26.x.jar"
+    url: "https://cdn.modrinth.com/data/4qmvXRB9/versions/tsgt79sG/zconfig-1.0.0%2B26.x.jar"
+    sha512: "baf87ac023fd0297f531897f0dcdcac3b0b35960683090adb3350a2281a211c5134a5373730a10628300caf5711b912705f16b33a1d1a73a3a86f346bcd7c6f5"
+    env: both
+    reason: >-
+      Config library required by Fast Noise, Fast Surface and Material
+      Rule Compiler.
+
+  - name: "Fast Noise"
+    file: "zfastnoise-1.1.1+26.2.jar"
+    url: "https://cdn.modrinth.com/data/OnlVIpq5/versions/WWl1RXk0/zfastnoise-1.1.1%2B26.2.jar"
+    sha512: "7e0726688438cd69e9169ad47bbb5334d89fbf74f08d0c883fb2f023c03123db6d78f5181909b19fad034089e87dbb79155da784749709745593e19f79e29f23"
+    env: both
+    env_override: "Modrinth lists it server-only. Singleplayer generates chunks inside the client, so clients need it too."
+    reason: >-
+      Faster terrain noise, the largest cost of chunk generation (41% in
+      the October profile). Measured 2026-12-23 together with Fast Surface
+      and Material Rule Compiler: the same 841 atlas chunks took 53-59 s
+      instead of 61-74 s. The blocks match to 99.96%, the same as two runs
+      of the pack without them. Chosen over C2ME, which was no faster and
+      is still an alpha on 26.2. Not yet checked together with SeedGen's
+      distant terrain; if LODs look wrong, remove these three first.
+
+  - name: "Fast Surface"
+    file: "zfastsurface-1.0.0+26.2.jar"
+    url: "https://cdn.modrinth.com/data/FRSaEVFk/versions/j79zOW02/zfastsurface-1.0.0%2B26.2.jar"
+    sha512: "90c098dcc5b286694ab5ebb05643135f0307e60318d6fe84208f71dee42ae56a4689cd84d9a09693904660f48bf3adcd49a4574837c4efc6d3606475dd4cdfd5"
+    env: both
+    env_override: "Modrinth lists it server-only. Singleplayer generates chunks inside the client, so clients need it too."
+    reason: >-
+      Faster surface building. See Fast Noise, above.
+
+  - name: "Material Rule Compiler"
+    file: "zmatcomp-1.1.2+26.2.jar"
+    url: "https://cdn.modrinth.com/data/vnpqfrJN/versions/ePMO1aVX/zmatcomp-1.1.2%2B26.2.jar"
+    sha512: "067d3a9ad78ad04e2e8ddacf7808ebbc44ad652f262690a5e3923b11ae2756d17c2d5746b97391b906bbbe0b6caf567d155f13ad253a99200ef286eec4463799"
+    env: both
+    env_override: "Modrinth lists it server-only. Singleplayer generates chunks inside the client, so clients need it too."
+    reason: >-
+      Compiles the surface rules (25% of generation time in the October
+      profile) instead of interpreting them. 1.1.2 fixes crashes with
+      Lithostitched. See Fast Noise, above.
+
   - name: "Krypton"
     file: "krypton-0.3.1.jar"
     url: "https://cdn.modrinth.com/data/fQEb0iXm/versions/5WeL0Nkz/krypton-0.3.1.jar"

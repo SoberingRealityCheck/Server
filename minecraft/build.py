@@ -541,8 +541,9 @@ def satisfies_predicate(version: str, pred: str) -> bool | None:
     else:
         op, target_raw = "=", pred
 
-    # x-ranges: 1.2.x / 1.2.* match any patch within 1.2
-    if any(c in target_raw for c in "xX*"):
+    # x-ranges: 1.2.x / 1.2.* match any patch within 1.2. Only the core
+    # counts: in ZConfig's `1.0.0+26.x` the x is build metadata.
+    if any(c in target_raw.split("+", 1)[0] for c in "xX*"):
         prefix = target_raw.replace("*", "x").replace("X", "x").split(".x")[0]
         return version.split("+")[0].startswith(prefix)
 
