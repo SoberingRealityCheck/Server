@@ -487,6 +487,12 @@ mods:
       it replaces parts of the GL driver, so if Sodium, DH or Iris
       misbehave on the Mac, remove it first. All rights reserved;
       linked from Modrinth, not bundled.
+      Known gap (tested 2026-12-22, M4 Pro, macOS 15.6.1): DH 3.3.2's
+      SSAO shader uses dFdxFine, which GLA advertises but cannot
+      compile, so DH's renderer turns itself off ("this.shader is
+      null"). Mac players must set DH -> Advanced -> Graphics -> SSAO
+      off (enableSsao = false). Upstream Luster v1.1b also fails on
+      GLA's stricter compiler; our fork Illuminate fixes that.
 
   # --- HUD / QOL ------------------------------------------------------
   - name: "JEI"
@@ -1034,6 +1040,9 @@ shaderpacks:
       macOS: v1.x needs OpenGL 4.3 (compute shaders, #version 430
       passes that are always on) and Apple's driver stops at 4.1. The
       author says Apple users need GLA, which is in `mods` above.
+      Even with GLA, v1.1b does not compile on macOS (fragment-only
+      texture() bias in vertex shaders, undeclared uniforms). Mac
+      players should use Illuminate, our Luster fork, instead.
 
 # Installed client-side as an optional resource pack; launchers cannot
 # enable it automatically. Players turn it on under Options -> Resource Packs.
