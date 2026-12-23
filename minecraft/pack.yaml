@@ -490,6 +490,30 @@ mods:
       Fabric Loader 0.20.1+ and pins Sodium 0.9.2 exactly; 0.9.4 needs
       loader 0.19+ and Sodium 0.9.1+, which matches the Iris pair above.
 
+  - name: "GLA"
+    file: "gla-1.3.0.jar"
+    url: "https://cdn.modrinth.com/data/I8Eiesvj/versions/tCtad8jZ/gla-1.3.0.jar"
+    sha512: "f8b60f2467619a2ae1bd71ec0e2b0fa5bf633302a24ee03d67a6438050872af240afb20ea494f881079954dff6b63802c5bb7bb9b9d2edf40a53d3dbd5630634"
+    env: client
+    reason: >-
+      OpenGL 4.6 on macOS (compute shaders, SSBOs, its own shader
+      compiler) on top of Apple's GL 4.1 driver. Illuminate (our Luster
+      fork, the pack's main shader) requires it on Apple Silicon; tested
+      on Clay's M4 Mac with Illuminate 0.3.6 (about 45 fps with every
+      effect on, about 80 with path tracing, SSAO, volumetric fog and
+      contact shadows off). Needs an M-series Mac and macOS 15.4+. On any
+      other OS or CPU its preLaunch hook prints "gla is only supported
+      on macos" and returns, so it is safe to ship to everyone. Trial:
+      it replaces parts of the GL driver, so if Sodium, DH or Iris
+      misbehave on the Mac, remove it first. All rights reserved;
+      linked from Modrinth, not bundled.
+      Known gap (tested 2026-12-22, M4 Pro, macOS 15.6.1): DH 3.3.2's
+      SSAO shader uses dFdxFine, which GLA advertises but cannot
+      compile, so DH's renderer turns itself off ("this.shader is
+      null"). Mac players must set DH -> Advanced -> Graphics -> SSAO
+      off (enableSsao = false). Upstream Luster v1.1b fails on GLA's
+      stricter compiler; Illuminate fixes that.
+
   # --- HUD / QOL ------------------------------------------------------
   - name: "JEI"
     file: "jei-26.2-fabric-30.29.0.201.jar"
@@ -981,28 +1005,14 @@ mods:
 # default would mean a laptop GPU meets a 60->15 fps drop on first
 # launch and reads it as the pack being broken.
 #
-# Three shaders. Nova Reimagined is the experiment; Luster is the
-# Apple Silicon pick. Bliss never loaded
+# Illuminate (added by tools/play_pack.py, see the end of this list) is
+# the pack's shader. Nova Reimagined stays as the only shader with
+# seasonal snow until Illuminate gets the snow hooks. Bliss never loaded
 # on macOS (Iris ran out of texture units) and BSL and RedHat were
 # dropped to keep a tested look. Recommended settings are in the README, not shipped: a
 # launcher can re-apply override files on an update and wipe a player's
 # own tweaks.
 shaderpacks:
-  - name: "Complementary Shaders - Reimagined"
-    file: "ComplementaryReimagined_r5.9.3.zip"
-    url: "https://cdn.modrinth.com/data/HVnmMxH1/versions/Bqen1mJX/ComplementaryReimagined_r5.9.3.zip"
-    sha512: "45304b1d7862afdb2177b7e6226fc9c6737911d17a4ad46cc9c519ca4deb935f05072cd337cd8b19a15bb8062b57b54eceec7bdee4cd572d94858e2946d37d85"
-    reason: >-
-      Vanilla-preserving shader pack. r5.8 added Distant Horizons
-      support -- LOD terrain gets shadows and proper water reflections
-      -- which matters here since DH is the pack's headline feature.
-      Note that DH's new LOD textures (3.2.0 on) apply to base DH rendering
-      only; under Iris, distant LODs render untextured. Ships with
-      Potato through Ultra profiles for weaker hardware.
-      Recommended settings are in the README. Water reflections are best
-      set to sky-only, because the screen-space ones smear under tree
-      canopies.
-
   - name: "Nova Reimagined"
     file: "NovaReimagined_v1.0.3.zip"
     url: "https://cdn.modrinth.com/data/Uzkg6HgX/versions/FENoHvT5/NovaReimagined_v1.0.3.zip"
@@ -1023,21 +1033,17 @@ shaderpacks:
       lib/colors/lightAndAmbientColors.glsl crashes Apple's GL
       compiler. (3) Distant Horizons terrain needs 21 samplers and
       macOS allows 16. Settings fix 1 and 3, only a code change fixes
-      2. Windows and Linux are untested. If it fails, use the
-      Complementary entry above.
+      2. Windows and Linux are untested. If it fails, use Illuminate.
 
-  - name: "Luster Shaders"
-    file: "Luster_v5.0c.zip"
-    url: "https://cdn.modrinth.com/data/GWRThy8E/versions/1ltw0KKx/Luster_v5.0c.zip"
-    sha512: "8c280370abe66bdc9d98e6ec52b8a47189d3b50e43027ea898ae4112b3a3b5b67d5fd303ba9da09fca55f665e2fa4feaadb359000c33da3248a8cd40469d5861"
-    reason: >-
-      Photon-based realistic shader written with Apple Silicon in mind;
-      tested by Clay on the M4 Mac. Lists 26.2, Iris, Distant Horizons
-      and Voxy support, with Low to Ultra profiles. It does not read the
-      Season Cache / Nova Reimagined Snow snow map or the ssdh season
-      textures, so seasonal snow cover is Nova-only. All rights
-      reserved: the .mrpack links the Modrinth file and never bundles
-      it, which is the only way we may ship it.
+  # Illuminate, the pack's own shader, is not listed here. It is our fork
+  # of Luster v1.1b (Photon based) with Better Night's sky, per-ecoregion
+  # colour grades and the macOS (GLA) fixes; source in
+  # SoberingRealityCheck/illuminate (private). It is not committed to
+  # this public repo: the built zip contains Better Night code, which has
+  # no licence. tools/play_pack.py adds it to the play pack from a local
+  # Illuminate-<version>.zip and turns it on by default.
+  # Complementary and upstream Luster were dropped (Clay, 2026-12-22:
+  # "we are moving onto fully Illuminate").
 
 # Installed client-side as an optional resource pack; launchers cannot
 # enable it automatically. Players turn it on under Options -> Resource Packs.

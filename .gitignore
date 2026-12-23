@@ -18,3 +18,7 @@ minecraft/tools/__pycache__/
 
 # lag reports from minecraft/tools/profile.py
 profiling/
+
+# Illuminate zips carry unlicensed Better Night code: never commit them here.
+# tools/play_pack.py adds the zip at build time.
+minecraft/client-overrides/shaderpacks/Illuminate-*.zip

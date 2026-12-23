@@ -469,9 +469,37 @@ Nothing needs to be matched by hand against a server list.
 Each release also carries a generated `MODLIST.md` describing exactly
 what that version contains.
 
+### Illuminate (the pack's shader)
+
+Illuminate is the pack's own shader: a fork of Luster (built on Photon)
+with Better Night's night sky, a colour grade that changes with the
+ecoregion you stand in, and fixes so it runs on Apple Silicon Macs.
+Source: github.com/SoberingRealityCheck/illuminate (private).
+
+It is not in this repo. The built zip contains Better Night code, which
+has no licence, and this repo is public. `tools/play_pack.py` adds the
+zip to the play pack at build time and turns it on by default (see
+"Play pack" below). `build.py` alone ships no Illuminate.
+
+On a Mac it needs the GLA mod, which the pack installs (it does nothing
+on other systems). Two Mac settings:
+
+- Distant Horizons: Advanced, Graphics, SSAO off. DH's own SSAO shader
+  doesn't compile under GLA and switches DH's renderer off.
+- For frame rate, turn the heaviest effects off first. On an M4 Pro,
+  everything on gave about 45 fps. Path tracing (Lighting, Indirect
+  Light, SSPT), SSAO, volumetric fog and contact shadows off gave about
+  80.
+
+The shader menu has a Diagnostics screen at the bottom. Leave every
+option on; they exist to track down freezes.
+
+Illuminate has no seasonal snow yet. Snow that follows the season only
+shows under Nova Reimagined, below.
+
 ### Nova Reimagined (experimental)
 
-Nova Reimagined is a second shader. It is Complementary with snow that
+Nova Reimagined is a second shader. It is Complementary Reimagined with snow that
 follows the season. Pick it under Video Settings, Shaders, the same way.
 
 **It does not load on macOS as shipped.** Nova 1.0.3 has three problems
@@ -481,7 +509,7 @@ Distant Horizons material textures off. The third is a one line bug in
 the shader code that crashes Apple's GL compiler. We are not allowed to
 ship a patched copy (Complementary License), so it needs a fix from the
 author. On Windows and Linux it is untested. If it fails, switch back
-to Complementary.
+to Illuminate.
 
 Snow on the ground comes from two mods we ported to 26.2:
 
@@ -496,27 +524,7 @@ ItsThatNova. Complementary Reimagined is by EminGT. The ports are at
 github.com/SoberingRealityCheck/season-cache and
 github.com/SoberingRealityCheck/nova-reimagined-snow.
 
-### Settings that worked well for me
-
-Complementary Reimagined is the main shader in the pack. It is installed
-but not turned on. Turn it on under Video Settings, Shaders. These are
-the settings I use, under Shader Pack Settings. They are a starting
-point. Change whatever you like.
-
-| Setting | Value |
-|---|---|
-| Water Reflection Quality | Sky only |
-| Block Reflection Quality | Low |
-| Real-Time Shadows | Low |
-| Light Shaft Quality | Low |
-| Cloud Quality | Low |
-| Entity Shadows | OFF |
-| Anti-Aliasing (FXAA) | OFF |
-
-Why sky-only water reflections? The default (Medium) reflects only what
-is on screen. Under a tree canopy the reflection has nothing to show for
-the hidden parts, so it smears the nearest pixel into streaks. Sky only
-has no streaks, but the water no longer mirrors trees.
+### Clouds
 
 Clouds. Distant Horizons turns off vanilla clouds when it loads, and
 Better Clouds only draws when vanilla clouds are on. If you see no
