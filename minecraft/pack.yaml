@@ -18,7 +18,7 @@
 # rather than reaching the server.
 
 name: "Elysium"
-version: "1.7.12"
+version: "1.8.0"
 summary: >-
   Fabric realistic-terrain profile: Terralith/Tectonic worldgen, Distant
   Horizons LOD rendering, roads between villages, performance and QOL
@@ -37,7 +37,7 @@ java: "25"
 # Pin an exact Fabric Loader version for reproducible builds. Set to
 # "latest" to have build.py resolve the newest stable release from
 # meta.fabricmc.net -- it prints what it resolved so you can pin it here.
-loader_version: "latest"
+loader_version: "0.20.1"
 
 mods:
   # --- Core / libraries -----------------------------------------------
@@ -616,22 +616,14 @@ mods:
       server-overrides/world/datapacks/z-seasons-terralith -- see README.
       CAUTION: beta, built for 26.1.2 and flagged as working on 26.2.
 
-  - name: "Season Cache"
-    file: "seasoncache-1.3.1+26.2.2.jar"
-    url: "https://github.com/SoberingRealityCheck/season-cache/releases/download/v1.3.1-26.2.2/seasoncache-1.3.1%2B26.2.2.jar"
-    sha512: "49408a34e10d54573b0b5ca1ce5eeb9ef1dd0a0cc2192bcd070fd5e9938107360adb1d142328d5d53b71a449f876629aa2d2c07d369bb604fd55f3a2650487a5"
-    env: both
-    reason: >-
-      Keeps placed snow and ice in step with Serene Seasons. On a season
-      change it adds snow layers and ice in loaded chunks and melts them
-      in spring, nearest the players first. Serene Seasons alone only
-      changes snow as weather happens to fall. Also builds a per-chunk
-      snow map from the region files and streams it to clients, which
-      Nova Reimagined Snow reads. Our 26.2 port of ItsThatNova's mod
-      (MIT), source at github.com/SoberingRealityCheck/season-cache.
-      The first 26.2 build hung the server thread on chunk load. Fixed in 26.2.1. Still
-      lightly tested: watch snow placement and the server log after the
-      first season change.
+  # Season Cache is NOT listed here. 1.3.2 (never call Level.getHeight,
+  # which loads chunks in 26.x and hung atlas worlds) ships as
+  # overrides/mods/seasoncache-1.3.2+26.2.2.jar (both sides), the build
+  # the atlas test packs used. Cloud sessions can't publish GitHub
+  # releases. Move it back to a pinned release entry once one exists.
+  # Keeps placed snow and ice in step with Serene Seasons and streams a
+  # per-chunk snow map that Nova Reimagined Snow reads. Our 26.2 port of
+  # ItsThatNova's mod (MIT): github.com/SoberingRealityCheck/season-cache.
 
   - name: "Season Maps"
     file: "seasonmaps-0.1.0.jar"
