@@ -271,6 +271,11 @@ level to the atlas fluid level, so lakes, rivers and streams above sea level sho
 without SeedGen, and nothing on a client joining a server, where the atlas is not loaded. Checked: the
 hook weaves into `SeedWorldGenerator.buildColumn` (mixin export). Not yet checked in a rendered LOD.
 
+FrozenLib (a Wilder Wild library) looks up the structures around each player every tick, and that lookup
+stops the server while the player's own chunk is still loading. `mixin/compat/FrozenLibStructureStatusMixin`
+skips the lookup until the chunk is there. Measured 2026-12-23 on a 60 s winter flight over generated
+ground: 10.2 s frozen without it, 0 s with it (one run each).
+
 ## Not done
 
 - Streams follow a 5 km drainage grid, so there are none in catchments under 150 km2 and their courses are
