@@ -313,3 +313,37 @@ oobakuromoji:
   range: Beech forest understory on the Sea of Japan side of Japan.
   render: 'tree("oak_log", "birch_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
+
+loquat_leaf_oak:
+  name: Loquat-leaf oak
+  latin: Quercus rysophylla
+  evergreen: true
+  form: tree
+  leaf: "#4c7234"
+  leaf_note: Large stiff wrinkled leaves, glossy dark green above.
+  range: Endemic to the Sierra Madre Oriental around Monterrey.
+  look: Dense rounded evergreen oak.
+  render: 'tree("oak_log", "oak_leaves", forking(3, 2, 1), blob(3, 2, 0))'
+  sapling: oak_sapling
+
+xalapa_madrone:
+  name: Xalapa madrone
+  latin: Arbutus xalapensis
+  evergreen: true
+  form: tree
+  leaf: "#557a3c"
+  leaf_note: Leathery mid to dark green leaves.
+  range: Pine-oak woodland of the Sierra Madre Oriental, Trans-Pecos to Central America.
+  look: Small crooked tree with peeling red-orange bark.
+  render: 'tree("acacia_log", "jungle_leaves", forking(3, 1, 1), blob(2, 2, 0))'
+  sapling: oak_sapling
+  stand_in: Acacia log for the red bark.
+
+hay_scented_fern:
+  name: Hay-scented fern
+  latin: Dennstaedtia punctilobula
+  form: fern
+  clump: {size: 16, share: 0.45}
+  range: Allegheny plateau and Appalachians; dense carpets under open and deer-browsed hardwoods.
+  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[3, 1])'
+  stand_in: Fern and large fern.

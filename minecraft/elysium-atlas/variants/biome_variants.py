@@ -602,7 +602,7 @@ def generate(src, check=False):
             if prof.get("shrubs"):
                 add.append(flora.trees(eid, "shrubs", prof["shrubs"], niches, clumps, patches, (1.0 + 12 * shrub_cover) * prof.get("shrub_density", 1.0) * min(1.5, m ** 0.5), moves))
             if prof.get("ground"):
-                add.append(flora.blocks(eid, "ground", prof["ground"], niches, clumps, patches, (1 + 6 * open_cover) * max(0.5, min(1.5, 1.5 - 0.5 * m)), 32, 7))
+                add.append(flora.blocks(eid, "ground", prof["ground"], niches, clumps, patches, (1 + 6 * open_cover) * max(0.5, min(1.5, 1.5 - 0.5 * m)) * prof.get("ground_density", 1.0), 32, 7))
             if prof.get("flowers"):
                 add.append(flora.blocks(eid, "flowers", prof["flowers"], niches, clumps, patches, prof.get("flower_density", 1.0), 24, 6))
             if prof.get("cactus"):

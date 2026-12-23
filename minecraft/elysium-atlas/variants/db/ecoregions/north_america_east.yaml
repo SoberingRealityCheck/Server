@@ -182,16 +182,21 @@
 329:
   name: Appalachian Cove Forest
   resolve: "Appalachian mixed mesophytic forests"
-  tree_cover: 0.8
-  trees: {tulip_tree: 3, sugar_maple: 2, american_beech: 2, american_basswood: 1, white_oak: 1, red_oak: 1, eastern_hemlock: 1, yellow_birch: 0.5, fallen_log: 0.3}
+  tree_cover: 0.9
+  trees: {tulip_tree: 3, sugar_maple: 2, american_beech: 2, american_basswood: 1, white_oak: 1, red_oak: 1, eastern_hemlock: 0.7, yellow_birch: 0.5, fallen_log: 0.3}
   shrubs: {rosebay_rhododendron: 1}
+  shrub_density: 2
   ground: {leaf_litter: 2, christmas_fern: 1, pennsylvania_sedge: 0.5}
-  flowers: {trillium: 1, flowering_dogwood: 0.5}
+  # christmas_fern also here: the ground layer is very thin under closed canopy, flower_density is the knob for a fern floor
+  flowers: {christmas_fern: 2, trillium: 1, flowering_dogwood: 0.5}
+  flower_density: 2
+  niches:
+    rosebay_rhododendron: {slope: any}   # thickets fill the coves and stream sides, not only scarps
   ground_surface:
     geology: "Plateau sandstone and coal-bearing shale."
     rock: [stone, sandstone]
     outcrops: few
-    soil: {coarse_dirt: few}
+    soil: {podzol: some, coarse_dirt: few}   # dark leaf-mould floor between the ferns
   why: "The richest temperate hardwood forest on Earth: tulip tree, maple, beech and basswood in the coves."
 
 331:
@@ -234,9 +239,9 @@
 328:
   name: Allegheny Highlands
   resolve: "Allegheny Highlands forests"
-  tree_cover: 0.8
-  trees: {black_cherry: 2, sugar_maple: 2, american_beech: 2, red_maple: 1, eastern_hemlock: 1, yellow_birch: 1}
-  ground: {forest_mosses: 1, christmas_fern: 1, leaf_litter: 1, pennsylvania_sedge: 1}
+  tree_cover: 0.9
+  trees: {black_cherry: 2, sugar_maple: 2, american_beech: 2, red_maple: 1, eastern_hemlock: 0.5, yellow_birch: 1}
+  ground: {forest_mosses: 1, christmas_fern: 1, leaf_litter: 1, pennsylvania_sedge: 1, hay_scented_fern: 3}
   flowers: {trillium: 0.5}
   ground_surface:
     geology: "Pottsville sandstone."

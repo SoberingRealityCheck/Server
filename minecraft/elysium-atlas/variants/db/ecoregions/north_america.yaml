@@ -455,20 +455,26 @@
 327:
   name: Sierra Madre Oriental
   resolve: "Sierra Madre Oriental pine-oak forests"
-  tree_cover: 0.4
-  trees: {ponderosa_pine: 4, live_oak: 3, ashe_juniper: 2, post_oak: 1}
-  shrubs: {shin_oak: 1, texas_ebony: 1}
+  tree_cover: 0.65
+  trees: {ponderosa_pine: 2, mexican_pinyon: 2, loquat_leaf_oak: 2.5, live_oak: 1, alligator_juniper: 1.5, xalapa_madrone: 0.7}
+  shrubs: {shin_oak: 1, pointleaf_manzanita: 1, agarita: 0.5, texas_ebony: 0.5}
+  shrub_density: 1.6
   ground: {mountain_muhly: 1.5, sideoats_grama: 1.5}
   flowers: {indian_blanket: 1}
   flower_density: 0.5
+  patches:
+    trees: {size: 48, share: 0.75, outside: 0.2}   # closed woodland with rocky and grassy openings
   niches:
-    ashe_juniper: {elevation: [500, 2000]}
-    live_oak: {elevation: [600, 2300]}
-    post_oak: {elevation: [800, 2000]}
-    ponderosa_pine: {elevation: [1700, 3000]}
+    loquat_leaf_oak: {elevation: [500, 2300]}
+    live_oak: {elevation: [400, 1800]}
+    alligator_juniper: {elevation: [1300, 2900]}
+    mexican_pinyon: {elevation: [1500, 2800]}
+    xalapa_madrone: {elevation: [1200, 2800]}
+    ponderosa_pine: {elevation: [1700, 3200]}
+    texas_ebony: {elevation: [0, 900]}
   ground_surface:
-    geology: "Folded limestone."
-    rock: [calcite]
+    geology: "Folded grey limestone."
+    rock: [stone, calcite]
     outcrops: some
     soil: {coarse_dirt: few}
   why: "Pine-oak and juniper on the limestone ranges above Monterrey."
