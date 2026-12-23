@@ -165,3 +165,38 @@ boreal_larch:
   regime: temperate
   grass:        {mid_spring: "#8ca250", mid_summer: "#94a456", late_summer: "#aaa462", mid_autumn: "#a89666", mid_winter: "#9c967a"}
   minecraft:spruce_leaves:   {all: "#4e6e38"}   # lodgepole stands read yellow-green; also tints the spruce and Douglas fir here
+
+324:  # Sonoran-Sinaloan Thornforest: monsoon green July to September, grey-brown and leafless by spring
+  regime: tropical
+  grass:        {early_wet: "#a8a860", mid_wet: "#8cbc46", late_wet: "#94b048", early_dry: "#b0a460", mid_dry: "#b89c6c", late_dry: "#bca47c"}
+  minecraft:acacia_leaves:   {early_wet: "#8a9a50", mid_wet: "#72a83a", late_wet: "#78a03a", early_dry: "#9a9448", mid_dry: "#8e7c5a", late_dry: bare}   # mauto, vinorama
+  minecraft:birch_leaves:    {mid_wet: "#8ab840", early_dry: "#c0a840", mid_dry: bare}    # torote
+  minecraft:jungle_leaves:   {mid_wet: "#5e9e38", early_dry: "#a0a040", mid_dry: bare}    # tree morning glory
+  minecraft:oak_leaves:      {mid_wet: "#5c9038", mid_dry: "#86784e", late_dry: bare}     # palo brasil, mesquite
+
+326:  # Sierra Madre Occidental (monsoon = wet)
+  regime: tropical
+  grass:        {mid_wet: "#a4b858", mid_dry: "#c4ae72"}
+  minecraft:spruce_leaves:   {all: "#668a4a"}                                   # pinyon, alligator juniper, pines: olive to grey green
+  minecraft:oak_leaves:      {mid_wet: "#8ea254", late_dry: "#a89a5a"}          # Arizona white oak: grey-olive, thins and yellows before the rains
+  minecraft:dark_oak_leaves: {all: "#7a9240"}                                   # Emory oak and manzanita: yellow-olive
+
+353:  # Southern Rockies: short season, sage-to-straw mountain parks; aspen is the only birch-leaf tree
+  regime: temperate
+  grass:        {mid_spring: "#96aa64", mid_summer: "#a4b26c", late_summer: "#b2ac6c", early_autumn: "#b4a266", mid_autumn: "#aa9664", mid_winter: "#9c9678"}
+  minecraft:birch_leaves:    {early_spring: bare, mid_spring: "#b4d266", mid_summer: "#94c04c", early_autumn: "#d4c040", mid_autumn: "#dcac2c", late_autumn: bare, mid_winter: bare}   # quaking aspen: bright, gold in late September
+
+666:   # Hokkaido Deciduous Forest; mid/snow; hand-chosen summer greens over the derived year
+  regime: temperate
+  grass: {early_spring: "#7b9956", mid_spring: "#74a844", late_spring: "#78ac44", early_summer: "#76a844", mid_summer: "#72a442", late_summer: "#70a042", early_autumn: "#709c42", mid_autumn: "#789844", late_autumn: "#7e9958", early_winter: "#8b9769", mid_winter: "#8b9769", late_winter: "#8b9769"}
+  minecraft:oak_leaves: {early_spring: "#999550", mid_spring: "#a8c860", late_spring: "#86bc50", early_summer: "#6cae3e", mid_summer: "#66a63c", late_summer: "#62a03c", early_autumn: "#86983a", mid_autumn: "#b88d38", late_autumn: "#b28d3c", early_winter: "#8a6a40", mid_winter: "#8a6a40", late_winter: "#8a6a40"}
+  minecraft:jungle_leaves: {early_spring: bare, mid_spring: "#a4cc5c", late_spring: "#8cc04e", early_summer: "#74b242", mid_summer: "#6eaa40", late_summer: "#6aa440", early_autumn: "#92a63c", mid_autumn: "#d4b038", late_autumn: "#d4b038", early_winter: bare, mid_winter: bare, late_winter: bare}
+  biomesoplenty:fir_leaves: {all: "#3a684c"}
+  minecraft:birch_leaves: {early_spring: bare, mid_spring: "#a8d860", late_spring: "#98ca56", early_summer: "#8cbc4e", mid_summer: "#86b64c", late_summer: "#82b04a", early_autumn: "#a2b445", mid_autumn: "#e0c040", late_autumn: "#e0c040", early_winter: bare, mid_winter: bare, late_winter: bare}
+
+671:  # Nihonkai Beech Forest: snow-country Siebold's beech over bamboo grass
+  regime: temperate
+  grass:        {mid_spring: "#6c9a44", mid_summer: "#659440", mid_autumn: "#76944a", mid_winter: "#8a9a6a"}   # evergreen sasa
+  minecraft:oak_leaves:      {mid_spring: "#a8d868", mid_summer: "#7fbc45", mid_autumn: "#c89a38", late_autumn: "#a07a40", mid_winter: bare}   # beech (and mizunara): thin bright leaves, gold in autumn
+  minecraft:jungle_leaves:   {mid_spring: "#a8d060", mid_summer: "#68a840", mid_autumn: "#e0b030", mid_winter: bare}   # painted maple: yellow
+  terrestria:redwood_leaves: {all: "#3e6a3a", mid_winter: "#4a4a34"}   # sugi browns in winter

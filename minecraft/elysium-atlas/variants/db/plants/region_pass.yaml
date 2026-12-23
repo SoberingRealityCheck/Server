@@ -43,3 +43,194 @@ roughleaf_dogwood:
   render: 'tree("oak_log", "oak_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
   stand_in: Low oak bush; the white spring flower heads are not modelled.
+
+licuala_fan_palm:
+  name: Ford's fan palm
+  latin: Licuala fordiana
+  evergreen: true
+  form: tree
+  leaf: "#4a7a2e"
+  leaf_note: Round, deeply split fan leaves, mid to yellowish green.
+  range: Forest understorey of Hainan and Guangdong.
+  render: 'ref("wilderwild:small_windmill_palm")'
+  sapling: jungle_sapling
+  stand_in: Wilder Wild windmill palm.
+
+psychotria_hainan:
+  name: Red psychotria
+  latin: Psychotria asiatica
+  evergreen: true
+  form: shrub
+  leaf: "#3f7434"
+  leaf_note: Glossy opposite leaves, fresh dark green.
+  range: Evergreen forest understorey of Hainan and southern China.
+  render: 'tree("jungle_log", "jungle_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: jungle_sapling
+
+rose_myrtle:
+  name: Rose myrtle
+  latin: Rhodomyrtus tomentosa
+  form: shrub
+  evergreen: true
+  leaf: "#5c7c42"
+  leaf_note: Small leathery grey-green leaves, downy beneath; pink flowers in early summer.
+  range: Acid hill scrub and forest edges of Guangdong, Guangxi and northern Vietnam.
+  render: 'tree("oak_log", "jungle_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  sapling: oak_sapling
+
+mauto:
+  name: Mauto
+  latin: Lysiloma divaricatum
+  form: tree
+  evergreen: false
+  leaf: "#6c9c3c"
+  leaf_note: Fine bipinnate leaves, fresh mid green in the rains, shed in the dry season.
+  range: Foothill thornscrub and dry forest of southern Sonora and Sinaloa.
+  look: Low spreading crown, usually several stems.
+  render: 'tree("oak_log", "acacia_leaves", forking(3, 1, 1), acaciaf(2))'
+  sapling: acacia_sapling
+  stand_in: Oak log and acacia leaves.
+
+torote:
+  name: Torote (copal)
+  latin: Bursera fagaroides
+  form: tree
+  evergreen: false
+  leaf: "#86ac44"
+  leaf_note: Small bright leaflets, leafless most of the dry season.
+  range: Sonoran thornforest slopes.
+  look: Short swollen trunk with peeling yellowish bark, small open crown.
+  render: 'tree("stripped_oak_log", "birch_leaves", forking(2, 1, 0), blob(2, 2, 0))'
+  sapling: acacia_sapling
+  stand_in: Stripped oak log for the peeling bark, birch leaves.
+
+palo_santo:
+  name: Tree morning glory (palo santo)
+  latin: Ipomoea arborescens
+  form: tree
+  evergreen: false
+  leaf: "#5a9438"
+  leaf_note: Broad soft leaves in the rains; bare when it flowers white in winter.
+  range: Sonora to Sinaloa dry forest, rocky slopes.
+  look: Smooth pale grey trunk, sparse crown.
+  render: 'tree("stripped_birch_log", "jungle_leaves", straight(4, 2, 0), blob(2, 2, 0))'
+  sapling: acacia_sapling
+  stand_in: Stripped birch log for the pale bark, jungle leaves.
+
+etcho:
+  name: Etcho
+  latin: Pachycereus pecten-aboriginum
+  form: cactus
+  niche: {water: dry}
+  range: Sonora and Sinaloa thornforest; stands above the canopy.
+  look: Tall branched columnar cactus.
+  render: 'ref("terrestria:saguaro_cactus")'
+  sapling: acacia_sapling   # survival rule only: it must place on thornforest soil and turf
+  stand_in: Terrestria saguaro.
+
+palo_brasil:
+  name: Palo brasil
+  latin: Haematoxylum brasiletto
+  form: shrub
+  evergreen: false
+  leaf: "#547c34"
+  leaf_note: Small notched leaflets, darker green.
+  range: Sonoran and Sinaloan dry forest.
+  look: Small thorny tree with a fluted trunk.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 1, 0), bushf(2, 1, 0))'
+  sapling: acacia_sapling
+
+vinorama:
+  name: Vinorama
+  latin: Vachellia campechiana
+  form: shrub
+  evergreen: false
+  leaf: "#7a9a48"
+  leaf_note: Fine grey-green leaflets.
+  range: Southern Sonora and Sinaloa thornscrub.
+  look: Dense thorn shrub.
+  render: 'tree("acacia_log", "acacia_leaves", straight(1, 1, 0), bushf(2, 1, 0))'
+  sapling: acacia_sapling
+
+arizona_white_oak:
+  name: Arizona white oak
+  latin: Quercus arizonica
+  evergreen: true
+  form: tree
+  leaf: "#73864e"
+  leaf_note: Leathery dull grey-green leaves, nearly evergreen.
+  range: Sierra Madre Occidental and the Madrean sky islands.
+  look: Low spreading oak with pale bark.
+  render: 'tree("oak_log", "oak_leaves", forking(3, 1, 1), blob(2, 2, 0))'
+  sapling: oak_sapling
+
+emory_oak:
+  name: Emory oak
+  latin: Quercus emoryi
+  evergreen: true
+  form: tree
+  leaf: "#6a8234"
+  leaf_note: Glossy yellow-green holly-like leaves.
+  range: Sierra Madre Occidental foothills, sky islands, Trans-Pecos.
+  look: Short dark-barked oak.
+  render: 'tree("dark_oak_log", "dark_oak_leaves", straight(3, 2, 0), blob(2, 2, 0))'
+  sapling: oak_sapling
+
+alligator_juniper:
+  name: Alligator juniper
+  latin: Juniperus deppeana
+  evergreen: true
+  form: tree
+  niche: {water: dry}
+  leaf: "#6c8466"
+  leaf_note: Blue-grey to grey-green scale leaves.
+  range: Sierra Madre Occidental and Madrean woodlands.
+  look: Stout juniper with checkered bark.
+  render: 'tree("spruce_log", "spruce_leaves", forking(2, 1, 1), blob(2, 2, 0))'
+  sapling: spruce_sapling
+
+mexican_pinyon:
+  name: Mexican pinyon
+  latin: Pinus cembroides
+  evergreen: true
+  form: tree
+  niche: {water: dry}
+  leaf: "#5c7a46"
+  leaf_note: Short olive to dark green needles.
+  range: Mexican highlands and the sky islands.
+  look: Small round nut pine.
+  render: 'tree("spruce_log", "spruce_leaves", straight(3, 2, 0), blob(2, 3, 0))'
+  sapling: spruce_sapling
+
+arizona_cypress:
+  name: Arizona cypress
+  latin: Cupressus arizonica
+  evergreen: true
+  form: tree
+  leaf: "#6a8a6c"
+  leaf_note: Grey-green scale leaves.
+  range: Canyon bottoms of the Sierra Madre and sky islands.
+  look: Narrow conical canyon tree.
+  render: 'tree("spruce_log", "spruce_leaves", straight(8, 3, 0), sprucef(U(1, 2), U(1, 2), U(2, 3)))'
+  sapling: spruce_sapling
+
+pointleaf_manzanita:
+  name: Pointleaf manzanita
+  latin: Arctostaphylos pungens
+  evergreen: true
+  form: shrub
+  leaf: "#6c8a50"
+  leaf_note: Small stiff pointed bright to grey-green leaves.
+  range: Sierra Madre Occidental and Southwest oak-pine woodland.
+  look: Low shrub with smooth twisting red bark.
+  render: 'tree("acacia_log", "dark_oak_leaves", straight(1, 1, 0), bushf(2, 1, 0))'
+  sapling: oak_sapling
+  stand_in: Acacia log for the red bark.
+
+parrys_agave:
+  name: Parry's agave
+  latin: Agave parryi
+  form: succulent
+  range: Sierra Madre Occidental and sky island slopes and grassy woodland.
+  render: 'flowers("terrestria:agave")'
+  stand_in: Terrestria agave.

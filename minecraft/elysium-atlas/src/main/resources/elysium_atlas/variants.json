@@ -10,6 +10,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_15",
+     "elysium:flora/232/shrubs_10",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -31,6 +32,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_15",
+     "elysium:flora/232/shrubs_10",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -53,6 +55,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_14",
+     "elysium:flora/232/shrubs_9",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -74,6 +77,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_15",
+     "elysium:flora/232/shrubs_10",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -94,7 +98,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_14",
+     "elysium:flora/236/trees_15",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -118,7 +122,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_15",
+     "elysium:flora/236/trees_17",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -139,7 +143,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_15",
+     "elysium:flora/236/trees_17",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -160,7 +164,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_15",
+     "elysium:flora/236/trees_17",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -181,7 +185,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_15",
+     "elysium:flora/236/trees_17",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -203,7 +207,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_14",
+     "elysium:flora/236/trees_15",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -224,7 +228,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/236/trees_14",
+     "elysium:flora/236/trees_15",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -247,6 +251,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
+     "elysium:flora/268/shrubs_8",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -258,7 +263,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/terralith_rocky_jungle": {
    "parent": "terralith:rocky_jungle",
@@ -268,6 +273,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
+     "elysium:flora/268/shrubs_8",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -279,7 +285,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/jungle": {
    "parent": "minecraft:jungle",
@@ -289,6 +295,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
+     "elysium:flora/268/shrubs_8",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -301,7 +308,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/terralith_tropical_jungle": {
    "parent": "terralith:tropical_jungle",
@@ -311,6 +318,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_13",
+     "elysium:flora/268/shrubs_7",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -322,7 +330,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/mangrove_swamp": {
    "parent": "minecraft:mangrove_swamp",
@@ -332,6 +340,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_14",
+     "elysium:flora/268/shrubs_8",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -343,7 +352,7 @@
     "minecraft:patch_dead_bush",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/swamp": {
    "parent": "minecraft:swamp",
@@ -353,6 +362,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_10",
+     "elysium:flora/268/shrubs_6",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -366,7 +376,7 @@
     "minecraft:patch_firefly_bush_swamp",
     "minecraft:patch_firefly_bush_near_water_swamp"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -376,6 +386,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_13",
+     "elysium:flora/268/shrubs_7",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -390,7 +401,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/268/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -400,6 +411,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
+     "elysium:flora/268/shrubs_8",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -411,7 +423,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+   "why": "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
   },
   "elysium:eco/283/terralith_tropical_jungle": {
    "parent": "terralith:tropical_jungle",
@@ -700,9 +712,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_10",
-     "elysium:flora/324/ground_12",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_13",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_11"
     ]
    },
    "remove_features": [
@@ -716,7 +728,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:patch_arid_cactus"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/terralith_fractured_savanna": {
    "parent": "terralith:fractured_savanna",
@@ -725,9 +737,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_10",
-     "elysium:flora/324/ground_12",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_13",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_11"
     ]
    },
    "remove_features": [
@@ -741,7 +753,7 @@
     "minecraft:patch_grass_savanna",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -750,9 +762,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_12",
-     "elysium:flora/324/ground_11",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_14",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_10"
     ]
    },
    "remove_features": [
@@ -766,7 +778,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/biomesoplenty_lush_desert": {
    "parent": "biomesoplenty:lush_desert",
@@ -775,9 +787,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_10",
-     "elysium:flora/324/ground_13",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_12",
+     "elysium:flora/324/shrubs_7",
+     "elysium:flora/324/ground_11"
     ]
    },
    "remove_features": [
@@ -786,7 +798,7 @@
     "biomesoplenty:flower_lush_desert",
     "biomesoplenty:patch_dry_grass_extra"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -795,9 +807,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_12",
-     "elysium:flora/324/ground_12",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_14",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_10"
     ]
    },
    "remove_features": [
@@ -808,7 +820,7 @@
     "biomesoplenty:patch_tall_grass_6",
     "biomesoplenty:trees_woodland"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -817,9 +829,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_11",
-     "elysium:flora/324/ground_12",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_13",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_11"
     ]
    },
    "remove_features": [
@@ -830,7 +842,7 @@
     "minecraft:patch_bush",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/terralith_brushland": {
    "parent": "terralith:brushland",
@@ -839,9 +851,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_13",
-     "elysium:flora/324/ground_11",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_15",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_10"
     ]
    },
    "remove_features": [
@@ -852,7 +864,7 @@
     "terralith:brushland/grass_extra",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -861,9 +873,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_11",
-     "elysium:flora/324/ground_12",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_13",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_11"
     ]
    },
    "remove_features": [
@@ -876,7 +888,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/324/terralith_tropical_jungle": {
    "parent": "terralith:tropical_jungle",
@@ -885,9 +897,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/324/trees_13",
-     "elysium:flora/324/ground_11",
-     "elysium:flora/324/cactus_5"
+     "elysium:flora/324/trees_15",
+     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/ground_10"
     ]
    },
    "remove_features": [
@@ -897,7 +909,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+   "why": "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
   },
   "elysium:eco/326/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -909,7 +921,8 @@
      "elysium:flora/326/trees_12",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -920,7 +933,7 @@
     "biomesoplenty:patch_tall_grass_6",
     "biomesoplenty:trees_woodland"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/forest": {
    "parent": "minecraft:forest",
@@ -932,7 +945,8 @@
      "elysium:flora/326/trees_13",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -945,7 +959,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_tropical_jungle": {
    "parent": "terralith:tropical_jungle",
@@ -957,7 +971,8 @@
      "elysium:flora/326/trees_14",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_10",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -967,7 +982,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -979,7 +994,8 @@
      "elysium:flora/326/trees_11",
      "elysium:flora/326/shrubs_7",
      "elysium:flora/326/ground_12",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -990,7 +1006,7 @@
     "minecraft:patch_bush",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -1002,7 +1018,8 @@
      "elysium:flora/326/trees_13",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1017,7 +1034,7 @@
     "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -1029,7 +1046,8 @@
      "elysium:flora/326/trees_13",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1037,7 +1055,7 @@
     "terralith:spires/oak_tree",
     "terralith:spires/grass"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -1049,7 +1067,8 @@
      "elysium:flora/326/trees_12",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1063,7 +1082,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -1075,7 +1094,8 @@
      "elysium:flora/326/trees_14",
      "elysium:flora/326/shrubs_9",
      "elysium:flora/326/ground_10",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1085,7 +1105,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_granite_cliffs": {
    "parent": "terralith:granite_cliffs",
@@ -1097,7 +1117,8 @@
      "elysium:flora/326/trees_10",
      "elysium:flora/326/shrubs_7",
      "elysium:flora/326/ground_12",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1106,7 +1127,7 @@
     "minecraft:patch_grass_badlands",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -1118,7 +1139,8 @@
      "elysium:flora/326/trees_13",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1131,7 +1153,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_fractured_savanna": {
    "parent": "terralith:fractured_savanna",
@@ -1143,7 +1165,8 @@
      "elysium:flora/326/trees_11",
      "elysium:flora/326/shrubs_7",
      "elysium:flora/326/ground_12",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1157,7 +1180,7 @@
     "minecraft:patch_grass_savanna",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -1169,7 +1192,8 @@
      "elysium:flora/326/trees_11",
      "elysium:flora/326/shrubs_7",
      "elysium:flora/326/ground_12",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1182,7 +1206,7 @@
     "minecraft:patch_grass_plain",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -1194,7 +1218,8 @@
      "elysium:flora/326/trees_13",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1205,7 +1230,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:trees_semi_birch_and_oak"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -1217,7 +1242,8 @@
      "elysium:flora/326/trees_11",
      "elysium:flora/326/shrubs_7",
      "elysium:flora/326/ground_12",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1228,7 +1254,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:trees_sparse_forest"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/326/biomesoplenty_tropics": {
    "parent": "biomesoplenty:tropics",
@@ -1240,7 +1266,8 @@
      "elysium:flora/326/trees_13",
      "elysium:flora/326/shrubs_8",
      "elysium:flora/326/ground_11",
-     "elysium:flora/326/flowers_5"
+     "elysium:flora/326/flowers_5",
+     "elysium:flora/326/cactus_5"
     ]
    },
    "remove_features": [
@@ -1251,7 +1278,7 @@
     "biomesoplenty:patch_bush_1",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Madrean pine-oak forest over the barrancas."
+   "why": "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
   },
   "elysium:eco/327/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -6670,7 +6697,7 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_snowy_shield": {
    "parent": "terralith:snowy_shield",
@@ -6694,7 +6721,7 @@
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_forested_highlands": {
    "parent": "terralith:forested_highlands",
@@ -6723,7 +6750,7 @@
     "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/forest": {
    "parent": "minecraft:forest",
@@ -6748,7 +6775,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -6772,7 +6799,7 @@
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -6793,7 +6820,7 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_shield": {
    "parent": "terralith:shield",
@@ -6819,7 +6846,7 @@
     "terralith:yellowstone/patch_fern",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/biomesoplenty_snowy_coniferous_forest": {
    "parent": "biomesoplenty:snowy_coniferous_forest",
@@ -6840,7 +6867,7 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -6863,7 +6890,7 @@
     "terralith:highlands/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terrestria_snowy_hemlock_forest": {
    "parent": "terrestria:snowy_hemlock_forest",
@@ -6888,7 +6915,7 @@
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -6915,7 +6942,7 @@
     "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/grove": {
    "parent": "minecraft:grove",
@@ -6937,7 +6964,7 @@
     "terralith:grove/tiny/trees_tiny",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_lush_valley": {
    "parent": "terralith:lush_valley",
@@ -6961,7 +6988,7 @@
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/biomesoplenty_field": {
    "parent": "biomesoplenty:field",
@@ -6986,7 +7013,7 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_birch_taiga": {
    "parent": "terralith:birch_taiga",
@@ -7010,7 +7037,7 @@
     "minecraft:patch_grass_badlands",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -7033,7 +7060,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:trees_semi_birch_and_oak"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/biomesoplenty_highland": {
    "parent": "biomesoplenty:highland",
@@ -7053,7 +7080,7 @@
     "biomesoplenty:patch_grass_24",
     "biomesoplenty:patch_tall_grass_64"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/biomesoplenty_coniferous_forest": {
    "parent": "biomesoplenty:coniferous_forest",
@@ -7074,7 +7101,7 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_steppe": {
    "parent": "terralith:steppe",
@@ -7095,7 +7122,7 @@
     "terralith:highlands/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_haze_mountain": {
    "parent": "terralith:haze_mountain",
@@ -7123,7 +7150,7 @@
     "minecraft:patch_grass_badlands",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_blooming_plateau": {
    "parent": "terralith:blooming_plateau",
@@ -7145,7 +7172,7 @@
     "terralith:canyon/blooming/flowers",
     "terralith:canyon/blooming/flowers_white"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_alpine_highlands": {
    "parent": "terralith:alpine_highlands",
@@ -7167,7 +7194,7 @@
     "terralith:highlands/alpine/bushes",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_valley_clearing": {
    "parent": "terralith:valley_clearing",
@@ -7188,7 +7215,7 @@
     "terralith:highlands/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -7209,7 +7236,7 @@
     "biomesoplenty:patch_bush_4",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_white_cliffs": {
    "parent": "terralith:white_cliffs",
@@ -7231,7 +7258,7 @@
     "minecraft:patch_grass_badlands",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/353/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -7251,7 +7278,7 @@
     "terralith:spires/oak_tree",
     "terralith:spires/grass"
    ],
-   "why": "Spruce-fir and aspen above ponderosa and Gambel oak foothills."
+   "why": "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
   },
   "elysium:eco/354/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -31462,8 +31489,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/666/trees_14",
-     "elysium:flora/666/ground_10",
+     "elysium:flora/666/trees_15",
+     "elysium:flora/666/ground_9",
      "elysium:flora/666/flowers_7"
     ]
    },
@@ -31506,8 +31533,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/666/trees_16",
-     "elysium:flora/666/ground_9",
+     "elysium:flora/666/trees_17",
+     "elysium:flora/666/ground_8",
      "elysium:flora/666/flowers_7"
     ]
    },
@@ -31552,7 +31579,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/666/trees_15",
+     "elysium:flora/666/trees_16",
      "elysium:flora/666/ground_9",
      "elysium:flora/666/flowers_7"
     ]
@@ -32301,7 +32328,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_14",
+     "elysium:flora/671/trees_13",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32325,7 +32352,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_16",
+     "elysium:flora/671/trees_15",
      "elysium:flora/671/ground_8",
      "elysium:flora/671/flowers_7"
     ]
@@ -32346,7 +32373,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_15",
+     "elysium:flora/671/trees_13",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32368,7 +32395,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_14",
+     "elysium:flora/671/trees_12",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32391,7 +32418,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_14",
+     "elysium:flora/671/trees_13",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32412,7 +32439,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_16",
+     "elysium:flora/671/trees_15",
      "elysium:flora/671/ground_8",
      "elysium:flora/671/flowers_7"
     ]
@@ -32439,7 +32466,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_16",
+     "elysium:flora/671/trees_14",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32461,7 +32488,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/671/trees_14",
+     "elysium:flora/671/trees_13",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]

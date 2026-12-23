@@ -620,10 +620,11 @@
 666:
   name: Hokkaido Deciduous Forest
   resolve: "Hokkaido deciduous forests"
-  tree_cover: 0.75
-  trees: {mongolian_oak: 2, amur_linden: 2, manchurian_ash: 1, mono_maple: 1, sakhalin_fir: 2, asian_white_birch: 1}
+  tree_cover: 0.85
+  trees: {mongolian_oak: 2, amur_linden: 2, manchurian_ash: 1, mono_maple: 1, sakhalin_fir: 1, asian_white_birch: 1, japanese_alder: 1}
   ground: {sasa: 4, forest_sedge: 1}
   flowers: {lily_of_the_valley_keiske: 0.5, chinese_primrose: 0.3}
+  clumps: {sakhalin_fir: {size: 24, share: 0.25}}   # fir stands within broadleaf forest, not an even scatter of spires
   ground_surface:
     geology: "Volcanic ash and andesite."
     rock: [andesite, tuff]
@@ -653,7 +654,9 @@
   name: Nihonkai Beech Forest
   resolve: "Nihonkai montane deciduous forests"
   tree_cover: 0.85
-  trees: {japanese_beech: 6, mono_maple: 1, japanese_cedar: 0.4, konara_oak: 0.5, japanese_cherry: 0.5}
+  tree_density: 0.75   # a high beech canopy with room under it, not a wall of leaves
+  # mongolian_oak stands for mizunara (Q. mongolica var. crispula), the montane oak that grows with Siebold's beech.
+  trees: {japanese_beech: 6, mono_maple: 1, japanese_cedar: 0.15, mongolian_oak: 0.6, japanese_cherry: 0.1}
   ground: {sasa: 4, forest_sedge: 1}
   flowers: {lily_of_the_valley_keiske: 0.3}
   ground_surface:
@@ -782,14 +785,16 @@
   name: Jiangnan Evergreen Forest
   resolve: "Jian Nan subtropical evergreen forests"
   tree_cover: 0.8
+  tree_density: 1.3               # closed, unbroken canopy (Wuyishan and Sanqing photos)
   trees: {castanopsis: 3, schima: 2, chinese_fir: 2, masson_pine: 1, sweetgum_formosan: 1, camphor_tree: 1, moso_bamboo: 2}
   ground: {dicranopteris: 3, mondo_grass: 1, miscanthus: 1, cogon_grass: 0.5, chinese_azalea: 1}
   flowers: {autumn_bellflower: 0.5, cotton_rose: 0.3}
+  clumps: {moso_bamboo: {size: 24, share: 0.12, outside: 0.01}}   # moso grows as dense groves, not lone culms
   ground_surface:
     geology: "Granite and red Cretaceous sandstone."
     rock: [granite, red_sandstone]
-    outcrops: some
-    soil: {red_sand: few}
+    outcrops: few                 # red beds show on cliffs; the gentle slopes are forested
+    soil: {coarse_dirt: few}
   why: "Chinquapin and Schima forest, moso bamboo groves and Chinese fir; red Danxia cliffs."
 
 642:
@@ -827,28 +832,38 @@
   name: South China Monsoon Forest
   resolve: "South China-Vietnam subtropical evergreen forests"
   tree_cover: 0.75
-  trees: {castanopsis: 2, schima: 2, camphor_tree: 1, chinese_banyan: 1, masson_pine: 1, lychee: 0.5, moso_bamboo: 0.5}
+  trees: {castanopsis: 2, schima: 2, camphor_tree: 1, chinese_banyan: 1, masson_pine: 1, lychee: 0.5, moso_bamboo: 0.3}
+  shrubs: {rose_myrtle: 1}
   ground: {dicranopteris: 3, cogon_grass: 1, ginger_lily: 0.5, chinese_azalea: 0.5}
   flowers: {cotton_rose: 0.5}
+  clumps: {moso_bamboo: {size: 20, share: 0.12, outside: 0}}   # dense groves, no lone culms
   ground_surface:
     geology: "Granite and karst limestone."
-    rock: [granite, calcite]
-    outcrops: some
-    soil: {red_sand: few}
-  why: "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes."
+    rock: [stone, calcite]
+    outcrops: few
+    soil: {coarse_dirt: few}
+  why: "Evergreen laurels, Schima and banyan in the warm hills; pine and fern on burned slopes, rose myrtle scrub."
 
 232:
   name: Hainan Rainforest
   resolve: "Hainan Island monsoon rain forests"
   tree_cover: 0.85
-  trees: {hainan_hopea: 2, lychee: 2, chinese_banyan: 2, castanopsis: 1, coconut_palm: 1}
+  trees: {hainan_hopea: 2, lychee: 2, chinese_banyan: 2, castanopsis: 1, schima: 1, coconut_palm: 1}
+  shrubs: {licuala_fan_palm: 2, psychotria_hainan: 3}
+  shrub_density: 2   # monsoon forest floor is crowded with fan palms and shrubs, not lawn (r0)
   ground: {ginger_lily: 1, dicranopteris: 1, cogon_grass: 1}
   flowers: {cotton_rose: 0.5}
+  niches:   # lowland dipterocarp and lychee forest below; evergreen oak and schima forest on the Wuzhi and Yinggeling massifs
+    hainan_hopea: {elevation: [0, 700]}
+    lychee: {elevation: [0, 800]}
+    chinese_banyan: {elevation: [0, 600]}
+    castanopsis: {elevation: [500, 1900]}
+    schima: {elevation: [600, 1900]}
   ground_surface:
     geology: "Granite and basalt."
     rock: [granite, smooth_basalt]
     outcrops: few
-    soil: {red_sand: few}
+    soil: {coarse_dirt: few, rooted_dirt: few}   # shaded latosol and leaf litter; red_sand read as bright orange bare patches
   why: "Monsoon rainforest with tall dipterocarps; coconut palms on the coast."
 
 283:
