@@ -378,7 +378,8 @@ def nest(rules, group=16):
     return cond({"type": "minecraft:biome", "biome_is": ids(rules)}, seq(*(cond({"type": "minecraft:biome", "biome_is": ids(g)}, seq(*g)) for g in groups)))
 
 
-def scatter(count, tries, spread, heightmap="MOTION_BLOCKING", extra=None):
+# Ground plants: NO_LEAVES so they land on the forest floor, not on the canopy (MOTION_BLOCKING counts leaves).
+def scatter(count, tries, spread, heightmap="MOTION_BLOCKING_NO_LEAVES", extra=None):
     p = [{"type": "minecraft:count", "count": count_of(count)}] if count != 1 else []
     return p + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": heightmap}, {"type": "minecraft:biome"},
                 {"type": "minecraft:count", "count": tries},
@@ -414,7 +415,8 @@ class Flora:
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}", "placement": [
                 {"type": "minecraft:count", "count": count_of(LEVELS[level(n)])}, *scaled(patch_gain(pt)), {"type": "minecraft:in_square"},
                 {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
-                {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
+                # Shrubs go under the canopy (NO_LEAVES); trees stay on OCEAN_FLOOR so they don't sprout inside other crowns.
+                {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES" if layer == "shrubs" else "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
         return f"elysium:{key}"
 
     def blocks(self, eco, layer, plants, niches, clumps, patches, n, tries, spread):

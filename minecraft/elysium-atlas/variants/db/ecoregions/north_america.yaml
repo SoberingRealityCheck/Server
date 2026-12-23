@@ -378,10 +378,12 @@
   name: Southern Rockies
   resolve: "Colorado Rockies forests"
   tree_cover: 0.5
+  tree_density: 1.5
   trees: {engelmann_spruce: 3, subalpine_fir: 3, lodgepole_pine: 2.5, quaking_aspen: 1.5, douglas_fir: 1, ponderosa_pine: 1}
   patches:                           # closed conifer stands with sharp-edged grass parks between
     trees: {size: 56, share: 0.65, outside: 0.08}
   shrubs: {gambel_oak: 1, common_juniper: 1.5}
+  shrub_density: 2
   ground: {thurber_fescue: 1.33, mountain_muhly: 1, shrubby_cinquefoil: 0.3}
   flowers: {black_eyed_susan: 0.4, lupine: 0.4, indian_paintbrush_west: 0.3}
   flower_density: 0.6
@@ -396,7 +398,7 @@
     common_juniper: {elevation: [2200, 3500]}
   ground_surface:
     geology: "Granite and gneiss; talus above the treeline."
-    rock: [granite, stone]
+    rock: [stone, andesite]           # grey-tan talus; vanilla granite read as red clay
     outcrops: some
     soil: {gravel: few}
   why: "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
@@ -427,7 +429,7 @@
   name: Sierra Madre Occidental
   resolve: "Sierra Madre Occidental pine-oak forests"
   tree_cover: 0.45
-  trees: {ponderosa_pine: 3, arizona_white_oak: 2.5, emory_oak: 2, alligator_juniper: 2, mexican_pinyon: 2, arizona_cypress: 0.5, douglas_fir: 0.5}
+  trees: {ponderosa_pine: 2, arizona_white_oak: 2.5, emory_oak: 2, alligator_juniper: 2, mexican_pinyon: 2.5, arizona_cypress: 0.5, douglas_fir: 0.5}
   shrubs: {pointleaf_manzanita: 1}
   ground: {mountain_muhly: 2, sideoats_grama: 1}
   flowers: {plains_coreopsis: 1}
@@ -445,7 +447,7 @@
     parrys_agave: {elevation: [1200, 2600]}
   ground_surface:
     geology: "Rhyolite ignimbrite (tuff), weathering pinkish tan into columns and ledges."
-    rock: [tuff, granite]
+    rock: [dripstone_block, granite]
     outcrops: some
     soil: {coarse_dirt: few}
   why: "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."

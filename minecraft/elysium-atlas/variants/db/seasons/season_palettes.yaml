@@ -177,9 +177,9 @@ boreal_larch:
 326:  # Sierra Madre Occidental (monsoon = wet)
   regime: tropical
   grass:        {mid_wet: "#a4b858", mid_dry: "#c4ae72"}
-  minecraft:spruce_leaves:   {all: "#668a4a"}                                   # pinyon, alligator juniper, pines: olive to grey green
-  minecraft:oak_leaves:      {mid_wet: "#8ea254", late_dry: "#a89a5a"}          # Arizona white oak: grey-olive, thins and yellows before the rains
-  minecraft:dark_oak_leaves: {all: "#7a9240"}                                   # Emory oak and manzanita: yellow-olive
+  minecraft:spruce_leaves:   {all: "#7ca256"}                                   # pinyon, alligator juniper, pines: olive to grey green
+  minecraft:oak_leaves:      {mid_wet: "#a6b860", late_dry: "#a89a5a"}          # Arizona white oak: grey-olive, thins and yellows before the rains
+  minecraft:dark_oak_leaves: {all: "#96aa48"}                                   # Emory oak and manzanita: yellow-olive
 
 353:  # Southern Rockies: short season, sage-to-straw mountain parks; aspen is the only birch-leaf tree
   regime: temperate
@@ -196,7 +196,20 @@ boreal_larch:
 
 671:  # Nihonkai Beech Forest: snow-country Siebold's beech over bamboo grass
   regime: temperate
-  grass:        {mid_spring: "#6c9a44", mid_summer: "#659440", mid_autumn: "#76944a", mid_winter: "#8a9a6a"}   # evergreen sasa
-  minecraft:oak_leaves:      {mid_spring: "#a8d868", mid_summer: "#7fbc45", mid_autumn: "#c89a38", late_autumn: "#a07a40", mid_winter: bare}   # beech (and mizunara): thin bright leaves, gold in autumn
-  minecraft:jungle_leaves:   {mid_spring: "#a8d060", mid_summer: "#68a840", mid_autumn: "#e0b030", mid_winter: bare}   # painted maple: yellow
+  grass:        {mid_spring: "#76a848", mid_summer: "#6fa044", mid_autumn: "#7e9a4a", mid_winter: "#8a9a6a"}   # evergreen sasa
+  minecraft:oak_leaves:      {mid_spring: "#b4e070", mid_summer: "#90cc4e", mid_autumn: "#c89a38", late_autumn: "#a07a40", mid_winter: bare}   # beech (and mizunara): thin bright leaves, gold in autumn
+  minecraft:jungle_leaves:   {mid_spring: "#a8d060", mid_summer: "#74b446", mid_autumn: "#e0b030", mid_winter: bare}   # painted maple: yellow
+  minecraft:birch_leaves:    {mid_spring: "#a8d060", mid_summer: "#86b84c", mid_autumn: "#d8b840", mid_winter: bare}   # oobakuromoji: yellow
   terrestria:redwood_leaves: {all: "#3e6a3a", mid_winter: "#4a4a34"}   # sugi browns in winter
+
+236:  # Jiangnan evergreen forest: olive and yellow-green laurel canopy (Wuyishan), dark fir, sweetgum turning in late autumn
+  regime: temperate
+  grass:        {mid_spring: "#8aac4e", mid_summer: "#789c46", mid_autumn: "#98984e", mid_winter: "#8e8a5a"}
+  minecraft:dark_oak_leaves: {mid_spring: "#a0a848", mid_summer: "#62802e", mid_autumn: "#66782e", mid_winter: "#586a36"}   # chinquapin: creamy-yellow flowering crowns in spring, olive after
+  minecraft:jungle_leaves:   {mid_spring: "#a2c454", mid_summer: "#6c9e40", mid_autumn: "#8a9438", late_autumn: "#b06a2e", mid_winter: "#6a7436"}   # camphor and Formosan sweetgum
+  minecraft:spruce_leaves:   {all: "#38603e"}                                      # Chinese fir
+  biomesoplenty:pine_leaves: {all: "#748e48"}                                      # Masson's pine, light yellow-green
+
+232:  # Hainan monsoon rainforest: evergreen, so no bare season; fresh flush in the wet, a little duller in the dry
+  regime: tropical
+  minecraft:jungle_leaves:   {early_wet: "#62a03a", mid_wet: "#4c8a34", late_wet: "#467e34", early_dry: "#4a7a34", mid_dry: "#547c34", late_dry: "#608636"}   # hopea, lychee, banyan canopy; reads much darker in game

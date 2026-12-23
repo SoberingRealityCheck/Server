@@ -87,7 +87,7 @@ mauto:
   leaf_note: Fine bipinnate leaves, fresh mid green in the rains, shed in the dry season.
   range: Foothill thornscrub and dry forest of southern Sonora and Sinaloa.
   look: Low spreading crown, usually several stems.
-  render: 'tree("oak_log", "acacia_leaves", forking(3, 1, 1), acaciaf(2))'
+  render: 'tree("oak_log", "acacia_leaves", forking(3, 1, 1), bushf(2, 2, 1))'
   sapling: acacia_sapling
   stand_in: Oak log and acacia leaves.
 
@@ -234,3 +234,82 @@ parrys_agave:
   range: Sierra Madre Occidental and sky island slopes and grassy woodland.
   render: 'flowers("terrestria:agave")'
   stand_in: Terrestria agave.
+
+loropetalum:
+  name: Chinese fringe flower
+  latin: Loropetalum chinense
+  form: shrub
+  evergreen: true
+  leaf: "#56743a"
+  leaf_note: Small olive-green evergreen leaves; white fringed flowers in spring.
+  range: Hill thickets and open woods of central and southern China.
+  render: 'tree("oak_log", "dark_oak_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+
+taiwan_fir:
+  name: Taiwan fir
+  latin: Abies kawakamii
+  form: tree
+  leaf: fir_green
+  leaf_note: Dark needles, paler below; dead grey trunks stand among the living.
+  range: Subalpine forest of Taiwan's Central Range, about 2,800-3,700 m.
+  look: Narrow pointed crown.
+  render: 'ref("biomesoplenty:fir_tree")'
+  sapling: biomesoplenty:fir_sapling
+  stand_in: Biomes O' Plenty fir.
+
+taiwan_hemlock:
+  name: Taiwan hemlock
+  latin: Tsuga chinensis var. formosana
+  form: tree
+  leaf: "#3a6440"
+  leaf_note: Short flat dark green needles.
+  range: Ridges of Taiwan's mountains, about 2,000-3,000 m.
+  render: 'ref("terrestria:hemlock_tree")'
+  sapling: terrestria:hemlock_sapling
+  stand_in: Terrestria hemlock.
+
+yushan_cane:
+  name: Yushan cane
+  latin: Yushania niitakayamensis
+  form: grass
+  clump: {size: 32, share: 0.5}
+  colour: "#98a456"
+  colour_note: Low dwarf bamboo, olive to straw green, in open swards on high slopes and burns.
+  range: High mountains of Taiwan, mostly 2,500-3,700 m.
+  render: 'flowers("short_grass", ("tall_grass", {"half": "lower"}), weights=[3, 1])'
+  stand_in: Vanilla grass.
+
+yushan_rhododendron:
+  name: Yushan rhododendron
+  latin: Rhododendron pseudochrysanthum
+  form: shrub
+  evergreen: true
+  clump: {size: 20, share: 0.4}
+  leaf: "#3a6438"
+  leaf_note: Small leathery dark leaves; low dense domes.
+  range: Endemic to Taiwan's high mountains, about 2,500-3,900 m.
+  render: 'tree("oak_log", "azalea_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+
+snow_camellia:
+  name: Snow camellia
+  latin: Camellia rusticana
+  form: shrub
+  evergreen: true
+  leaf: "#3a6630"
+  leaf_note: Glossy dark evergreen leaves; red flowers after snowmelt. Low, spreading stems that lie flat under the snow.
+  range: Beech forests of the snowy Sea of Japan side of Honshu.
+  render: 'tree("oak_log", "dark_oak_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+
+oobakuromoji:
+  name: Large-leaved spicebush
+  latin: Lindera umbellata var. membranacea
+  form: shrub
+  leaf: "#7aaa48"
+  leaf_note: Thin soft light green leaves; yellow in autumn.
+  autumn: "#d8b840"
+  range: Beech forest understory on the Sea of Japan side of Japan.
+  render: 'tree("oak_log", "birch_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling

@@ -10,7 +10,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_15",
-     "elysium:flora/232/shrubs_10",
+     "elysium:flora/232/shrubs_13",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -32,7 +32,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_15",
-     "elysium:flora/232/shrubs_10",
+     "elysium:flora/232/shrubs_13",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -55,7 +55,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_14",
-     "elysium:flora/232/shrubs_9",
+     "elysium:flora/232/shrubs_12",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -77,7 +77,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/232/trees_15",
-     "elysium:flora/232/shrubs_10",
+     "elysium:flora/232/shrubs_13",
      "elysium:flora/232/ground_9",
      "elysium:flora/232/flowers_7"
     ]
@@ -99,6 +99,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_15",
+     "elysium:flora/236/shrubs_7",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -123,6 +124,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_17",
+     "elysium:flora/236/shrubs_8",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -144,6 +146,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_17",
+     "elysium:flora/236/shrubs_8",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -165,6 +168,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_17",
+     "elysium:flora/236/shrubs_8",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -186,6 +190,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_17",
+     "elysium:flora/236/shrubs_8",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -208,6 +213,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_15",
+     "elysium:flora/236/shrubs_7",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -229,6 +235,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/236/trees_15",
+     "elysium:flora/236/shrubs_7",
      "elysium:flora/236/ground_9",
      "elysium:flora/236/flowers_7"
     ]
@@ -251,7 +258,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
-     "elysium:flora/268/shrubs_8",
+     "elysium:flora/268/shrubs_10",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -273,7 +280,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
-     "elysium:flora/268/shrubs_8",
+     "elysium:flora/268/shrubs_10",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -295,7 +302,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
-     "elysium:flora/268/shrubs_8",
+     "elysium:flora/268/shrubs_10",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -318,7 +325,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_13",
-     "elysium:flora/268/shrubs_7",
+     "elysium:flora/268/shrubs_9",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -340,7 +347,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_14",
-     "elysium:flora/268/shrubs_8",
+     "elysium:flora/268/shrubs_10",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -362,7 +369,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_10",
-     "elysium:flora/268/shrubs_6",
+     "elysium:flora/268/shrubs_8",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -386,7 +393,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_13",
-     "elysium:flora/268/shrubs_7",
+     "elysium:flora/268/shrubs_9",
      "elysium:flora/268/ground_10",
      "elysium:flora/268/flowers_7"
     ]
@@ -411,7 +418,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/268/trees_15",
-     "elysium:flora/268/shrubs_8",
+     "elysium:flora/268/shrubs_10",
      "elysium:flora/268/ground_9",
      "elysium:flora/268/flowers_7"
     ]
@@ -432,9 +439,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/283/trees_14",
+     "elysium:flora/283/trees_15",
      "elysium:flora/283/shrubs_7",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -445,7 +452,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/terralith_rocky_jungle": {
    "parent": "terralith:rocky_jungle",
@@ -456,7 +463,7 @@
     "vegetal_decoration": [
      "elysium:flora/283/trees_16",
      "elysium:flora/283/shrubs_8",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -467,7 +474,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/terralith_jungle_mountains": {
    "parent": "terralith:jungle_mountains",
@@ -478,7 +485,7 @@
     "vegetal_decoration": [
      "elysium:flora/283/trees_16",
      "elysium:flora/283/shrubs_8",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -489,7 +496,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/terralith_haze_mountain": {
    "parent": "terralith:haze_mountain",
@@ -500,7 +507,7 @@
     "vegetal_decoration": [
      "elysium:flora/283/trees_16",
      "elysium:flora/283/shrubs_8",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -517,7 +524,7 @@
     "minecraft:patch_grass_badlands",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -528,7 +535,7 @@
     "vegetal_decoration": [
      "elysium:flora/283/trees_16",
      "elysium:flora/283/shrubs_8",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -539,7 +546,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/jungle": {
    "parent": "minecraft:jungle",
@@ -550,7 +557,7 @@
     "vegetal_decoration": [
      "elysium:flora/283/trees_16",
      "elysium:flora/283/shrubs_8",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -562,7 +569,7 @@
     "minecraft:patch_grass_jungle",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -587,7 +594,7 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/wilderwild_temperate_rainforest": {
    "parent": "wilderwild:temperate_rainforest",
@@ -609,7 +616,7 @@
     "minecraft:flower_default",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/biomesoplenty_rainforest": {
    "parent": "biomesoplenty:rainforest",
@@ -635,7 +642,7 @@
     "biomesoplenty:patch_tall_grass_12",
     "biomesoplenty:patch_watergrass_10"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/mangrove_swamp": {
    "parent": "minecraft:mangrove_swamp",
@@ -644,9 +651,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/283/trees_15",
+     "elysium:flora/283/trees_16",
      "elysium:flora/283/shrubs_8",
-     "elysium:flora/283/ground_9",
+     "elysium:flora/283/ground_8",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -657,7 +664,7 @@
     "minecraft:patch_dead_bush",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -680,7 +687,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/283/biomesoplenty_tropics": {
    "parent": "biomesoplenty:tropics",
@@ -689,9 +696,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/283/trees_13",
+     "elysium:flora/283/trees_14",
      "elysium:flora/283/shrubs_7",
-     "elysium:flora/283/ground_10",
+     "elysium:flora/283/ground_9",
      "elysium:flora/283/flowers_7"
     ]
    },
@@ -703,7 +710,7 @@
     "biomesoplenty:patch_bush_1",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Laurel forest below, red cypress cloud forest above, fir and Formosa lilies near the summits."
+   "why": "Laurel forest below, red cypress and hemlock cloud forest above, Taiwan fir and Yushan cane near the summits."
   },
   "elysium:eco/324/wilderwild_arid_forest": {
    "parent": "wilderwild:arid_forest",
@@ -713,7 +720,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_13",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_11"
     ]
    },
@@ -738,7 +745,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_13",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_11"
     ]
    },
@@ -763,7 +770,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_14",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_10"
     ]
    },
@@ -788,7 +795,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_12",
-     "elysium:flora/324/shrubs_7",
+     "elysium:flora/324/shrubs_9",
      "elysium:flora/324/ground_11"
     ]
    },
@@ -808,7 +815,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_14",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_10"
     ]
    },
@@ -830,7 +837,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_13",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_11"
     ]
    },
@@ -852,7 +859,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_15",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_10"
     ]
    },
@@ -874,7 +881,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_13",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_11"
     ]
    },
@@ -898,7 +905,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/324/trees_15",
-     "elysium:flora/324/shrubs_8",
+     "elysium:flora/324/shrubs_10",
      "elysium:flora/324/ground_10"
     ]
    },
@@ -6682,8 +6689,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6706,8 +6713,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6730,8 +6737,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_12",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_14",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6759,8 +6766,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6784,8 +6791,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_12",
-     "elysium:flora/353/shrubs_7",
+     "elysium:flora/353/trees_14",
+     "elysium:flora/353/shrubs_9",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6808,8 +6815,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_10",
-     "elysium:flora/353/shrubs_7",
+     "elysium:flora/353/trees_11",
+     "elysium:flora/353/shrubs_9",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -6829,8 +6836,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6855,8 +6862,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_14",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6876,8 +6883,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_8",
-     "elysium:flora/353/shrubs_6",
+     "elysium:flora/353/trees_10",
+     "elysium:flora/353/shrubs_8",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -6899,8 +6906,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_15",
-     "elysium:flora/353/shrubs_9",
+     "elysium:flora/353/trees_17",
+     "elysium:flora/353/shrubs_11",
      "elysium:flora/353/ground_10",
      "elysium:flora/353/flowers_5"
     ]
@@ -6924,8 +6931,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_14",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6951,8 +6958,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6973,8 +6980,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -6997,8 +7004,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_11",
-     "elysium:flora/353/shrubs_7",
+     "elysium:flora/353/trees_13",
+     "elysium:flora/353/shrubs_9",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -7022,8 +7029,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -7046,8 +7053,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -7069,8 +7076,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_8",
-     "elysium:flora/353/shrubs_6",
+     "elysium:flora/353/trees_9",
+     "elysium:flora/353/shrubs_8",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -7089,8 +7096,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_14",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -7110,8 +7117,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_8",
-     "elysium:flora/353/shrubs_6",
+     "elysium:flora/353/trees_10",
+     "elysium:flora/353/shrubs_8",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -7131,8 +7138,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_15",
-     "elysium:flora/353/shrubs_9",
+     "elysium:flora/353/trees_17",
+     "elysium:flora/353/shrubs_11",
      "elysium:flora/353/ground_10",
      "elysium:flora/353/flowers_5"
     ]
@@ -7159,8 +7166,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_8",
-     "elysium:flora/353/shrubs_6",
+     "elysium:flora/353/trees_9",
+     "elysium:flora/353/shrubs_8",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -7181,8 +7188,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_14",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -7203,8 +7210,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_8",
-     "elysium:flora/353/shrubs_6",
+     "elysium:flora/353/trees_10",
+     "elysium:flora/353/shrubs_8",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -7224,8 +7231,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_14",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -7245,8 +7252,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_11",
-     "elysium:flora/353/shrubs_7",
+     "elysium:flora/353/trees_12",
+     "elysium:flora/353/shrubs_9",
      "elysium:flora/353/ground_12",
      "elysium:flora/353/flowers_5"
     ]
@@ -7267,8 +7274,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/353/trees_13",
-     "elysium:flora/353/shrubs_8",
+     "elysium:flora/353/trees_15",
+     "elysium:flora/353/shrubs_10",
      "elysium:flora/353/ground_11",
      "elysium:flora/353/flowers_5"
     ]
@@ -32329,6 +32336,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_13",
+     "elysium:flora/671/shrubs_6",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32353,6 +32361,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_15",
+     "elysium:flora/671/shrubs_7",
      "elysium:flora/671/ground_8",
      "elysium:flora/671/flowers_7"
     ]
@@ -32374,6 +32383,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_13",
+     "elysium:flora/671/shrubs_6",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32396,6 +32406,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_12",
+     "elysium:flora/671/shrubs_6",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32419,6 +32430,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_13",
+     "elysium:flora/671/shrubs_6",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32440,6 +32452,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_15",
+     "elysium:flora/671/shrubs_7",
      "elysium:flora/671/ground_8",
      "elysium:flora/671/flowers_7"
     ]
@@ -32467,6 +32480,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_14",
+     "elysium:flora/671/shrubs_6",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]
@@ -32489,6 +32503,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/671/trees_13",
+     "elysium:flora/671/shrubs_6",
      "elysium:flora/671/ground_9",
      "elysium:flora/671/flowers_7"
     ]

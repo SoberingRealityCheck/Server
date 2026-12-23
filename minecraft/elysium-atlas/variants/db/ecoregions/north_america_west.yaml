@@ -386,6 +386,7 @@
   tree_cover: 0.55
   trees: {mauto: 4, torote: 2, palo_santo: 1.5, honey_mesquite: 1, palo_verde: 0.8, etcho: 1.2}
   shrubs: {palo_brasil: 1.5, vinorama: 1.5}
+  shrub_density: 2   # thicket after rain: fill the bare floor under the crowns
   ground: {brittlebush: 1, sideoats_grama: 1}
   ground_surface:
     geology: "Volcanic hills."
