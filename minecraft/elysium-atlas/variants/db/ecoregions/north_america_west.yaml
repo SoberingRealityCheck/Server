@@ -512,9 +512,11 @@
   name: Middle Rockies
   resolve: "South Central Rockies forests"
   tree_cover: 0.55
-  trees: {lodgepole_pine: 4, douglas_fir: 2, engelmann_spruce: 2, subalpine_fir: 2, quaking_aspen: 2, ponderosa_pine: 1}
+  trees: {lodgepole_pine: 7, douglas_fir: 2, engelmann_spruce: 2, subalpine_fir: 2, quaking_aspen: 2, ponderosa_pine: 1, fallen_log: 0.4}
   ground: {idaho_fescue: 1, bluebunch_wheatgrass: 1}
   flowers: {lupine: 1, indian_paintbrush_west: 0.5}
+  patches:
+    trees: {size: 64, share: 0.65, outside: 0.05}   # dense lodgepole stands broken by open meadows
   niches:
     ponderosa_pine: {elevation: [1500, 2300]}
     douglas_fir: {elevation: [1800, 2800]}
@@ -522,6 +524,7 @@
     quaking_aspen: {elevation: [2000, 3000]}
     engelmann_spruce: {elevation: [2600, 3300]}
     subalpine_fir: {elevation: [2700, 3350]}
+    fallen_log: {elevation: [1500, 3200]}   # keeps deadfall off ground above the treeline
   ground_surface:
     geology: "Granite and gneiss cores."
     rock: [granite, stone]

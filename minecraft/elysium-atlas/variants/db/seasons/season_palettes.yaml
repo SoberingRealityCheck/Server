@@ -24,7 +24,7 @@
 
 686:  # Swiss Plateau and Jura
   regime: temperate
-  grass:        {mid_spring: "#78b048", mid_summer: "#6a9e4c", mid_autumn: "#86984c", mid_winter: "#8a9070"}
+  grass:        {mid_spring: "#86b048", mid_summer: "#88a444", late_summer: "#90a042", mid_autumn: "#8e9a4c", mid_winter: "#8a9070"}   # summer from photo vs render (2026-12-22): hay meadow is yellow-green, hue ~75
   minecraft:oak_leaves:      {early_spring: "#9cd060", mid_spring: "#7cc04a", mid_summer: "#62a83c", early_autumn: "#a8a038", mid_autumn: "#b8642a", late_autumn: "#9a5a2e", mid_winter: "#8a5a34"}   # beech: lime flush, copper; young beech keeps brown leaves in winter
   minecraft:dark_oak_leaves: {mid_spring: "#5a9a3a", mid_summer: "#3f7a2e", mid_autumn: "#8a7034", mid_winter: bare}       # sessile oak
   biomesoplenty:fir_leaves:  {all: "#2f5a40"}
@@ -32,7 +32,7 @@
 
 689:  # Alps
   regime: temperate
-  grass:        {mid_spring: "#86b050", mid_summer: "#78a05a", mid_autumn: "#a09a5a", mid_winter: "#9a9a80"}
+  grass:        {mid_spring: "#8aba4e", mid_summer: "#7aaa46", mid_autumn: "#a09a5a", mid_winter: "#9a9a80"}
   minecraft:spruce_leaves:   {all: "#2c4c34"}
   biomesoplenty:fir_leaves:  {all: "#305a42"}
   biomesoplenty:pine_leaves: {all: "#3e6650"}
@@ -159,3 +159,9 @@ boreal_larch:
   regime: temperate
   grass:        {mid_spring: "#8a9a5a", mid_summer: "#8a9a5a", mid_autumn: "#a8904a", mid_winter: "#9a9a88"}
   minecraft:birch_leaves:    {mid_spring: "#a8d070", mid_summer: "#8ab050", early_autumn: "#d0b040", mid_autumn: "#d89a30", late_autumn: bare, mid_winter: bare}
+
+367:
+  # Middle Rockies (Yellowstone): hand-chosen from photo vs render
+  regime: temperate
+  grass:        {mid_spring: "#8ca250", mid_summer: "#94a456", late_summer: "#aaa462", mid_autumn: "#a89666", mid_winter: "#9c967a"}
+  minecraft:spruce_leaves:   {all: "#4e6e38"}   # lodgepole stands read yellow-green; also tints the spruce and Douglas fir here

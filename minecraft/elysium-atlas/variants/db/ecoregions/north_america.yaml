@@ -64,8 +64,9 @@
   name: Hill Country
   resolve: "Edwards Plateau savanna"
   tree_cover: 0.4
-  trees: {ashe_juniper: 6, live_oak: 4, post_oak: 1, cedar_elm: 1}
-  shrubs: {shin_oak: 2, one_seed_juniper: 1}
+  trees: {ashe_juniper: 8, live_oak: 3, post_oak: 1, cedar_elm: 1}
+  shrubs: {shin_oak: 2, ashe_juniper_shrub: 2, agarita: 1.5, texas_persimmon: 1}
+  shrub_density: 2
   ground: {sideoats_grama: 1.6, little_bluestem: 1.6, curly_mesquite: 0.8}
   flowers: {texas_bluebonnet: 3, texas_paintbrush: 1, indian_blanket: 1, texas_lantana: 1, winecup: 1}
   cactus: {texas_prickly_pear: 1}
@@ -74,14 +75,14 @@
   rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains}
   ground_surface:
     geology: "Edwards limestone, thin rocky soils; bedded ledges, stepped scarps, white gravel bars in the creeks."
-    rock: [diorite, calcite]
+    rock: [smooth_stone, diorite]
     outcrops: few
     outcrop_size: small
-    ledges: {every: 3, keep: 0.8}
-    strata: [smooth_stone, diorite, stone, smooth_stone, diorite, calcite]
+    ledges: {every: 3, keep: 0.3}
+    strata: [smooth_stone, stone, diorite, smooth_stone, andesite, stone]
     subsoil: diorite
     banks: {blocks: [calcite, gravel], distance: 2}
-    soil: {coarse_dirt: few, gravel: few}
+    soil: {coarse_dirt: some, gravel: few}
   patches:
     trees: {size: 28, share: 0.4, outside: 0.04}
     flowers: {size: 32, share: 0.4}

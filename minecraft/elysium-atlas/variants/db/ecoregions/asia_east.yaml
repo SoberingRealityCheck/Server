@@ -681,9 +681,9 @@
   name: Taiheiyo Laurel Forest
   resolve: "Taiheiyo evergreen forests"
   tree_cover: 0.8
-  trees: {castanopsis: 3, ring_cup_oak: 2, machilus: 1, camphor_tree: 1, japanese_cedar: 1, hinoki: 1, japanese_red_pine: 0.5, japanese_cherry: 1.5}
+  trees: {castanopsis: 3, ring_cup_oak: 2, machilus: 1, camphor_tree: 1, japanese_cedar: 1, hinoki: 1, japanese_red_pine: 0.5, japanese_cherry: 0.5}
   shrubs: {camellia: 1}
-  ground: {mondo_grass: 2, forest_sedge: 1, miscanthus: 0.5, kirishima_azalea: 1}
+  ground: {mondo_grass: 2, forest_sedge: 1, miscanthus: 0.5, kirishima_azalea: 1, dicranopteris: 1}
   flowers: {autumn_bellflower: 0.5, gentiana_scabra: 0.3}
   niches:
     japanese_cedar: {elevation: [200, 1200]}
@@ -692,7 +692,7 @@
     geology: "Granite, sandstone and volcanic rock."
     rock: [granite, andesite]
     outcrops: few
-    soil: {coarse_dirt: few}
+    soil: {coarse_dirt: few, podzol: some}
   why: "Evergreen chinquapin, ring-cup oak and camphor; cedar and cypress on the slopes."
 
 670:
