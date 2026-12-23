@@ -86,6 +86,11 @@ services:
       # avoid long pauses on heaps this size.
       USE_AIKAR_FLAGS: "true"
 
+      # Java 25 option: smaller object headers, about 9% less live heap
+      # in a client test on 2026-12-23. Needs Java 24 or newer, so remove
+      # it if the image tag above ever goes back.
+      JVM_XX_OPTS: "-XX:+UseCompactObjectHeaders"
+
       MOTD: ${MC_MOTD:-Elysium}
 
       # Server-list icon. The client rejects anything but exactly 64x64

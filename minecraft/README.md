@@ -469,6 +469,22 @@ Nothing needs to be matched by hand against a server list.
 Each release also carries a generated `MODLIST.md` describing exactly
 what that version contains.
 
+### Java setting that saves memory
+
+A `.mrpack` cannot carry Java settings, so add this one to the profile by hand:
+
+```
+-XX:+UseCompactObjectHeaders
+```
+
+- **Modrinth App**: profile → Options → Java and memory → custom Java arguments
+- **Prism Launcher**: Edit → Settings → Java → Java arguments
+
+It makes the header of every Java object smaller. On a test flight the game's
+live memory fell from 1,292 to 1,180 MB (9%, one run each, 2026-12-23). It
+needs Java 25, which Minecraft 26.2 already uses. The server sets it in
+`docker-compose.yml`.
+
 ### Illuminate (the pack's shader)
 
 Illuminate is the pack's own shader: a fork of Luster (built on Photon)
