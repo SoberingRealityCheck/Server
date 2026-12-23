@@ -1,0 +1,245 @@
+"""Ruin templates for ordinary city lots, shaped by the real buildings on them (Overture footprints and heights).
+
+bake_city.py --real-buildings calls this for each lot in the sample box. Input is the lot's height map: the
+height in metres of the real building over each lot cell (0 = open ground), already rasterised at map scale
+(7.5 m per block in the NYC patch). Output is a label volume the caller turns into a Volume and decays.
+
+  height      1 block per metre up to 40 m, 0.6 above (ordinary towers on 10-12 block lots would read as
+              needles at full height); landmarks are built separately at full height
+  shape       each column rises to its own cell height, rounded to whole storeys: adjacent real buildings of
+              different height, and Overture building parts (setbacks), give stepped massing
+  storeys     4 blocks: slab, 3 air. Ground storey of shops and offices has wide openings
+  facade      window rhythm (width, pitch, rows) from the building's hash; curtain wall for glass
+  palette     facade colour (nearest block pair) or material when Overture has them, else a period guess
+              from height: row houses (brick, brownstone), pre-war mid-rise (limestone, buff brick),
+              towers (glass, stone, dark)
+  roof        parapet with trim; water towers on brick/stone roofs of 6-30 storeys
+  interior    rooms from a per-building grid of partitions with doorways, a ladder shaft
+  extras      fire escapes on the street face of brick walk-ups
+"""
+import math
+import numpy as np
+from scipy import ndimage as ndi
+
+STOREY = 4
+
+# block: approximate average colour of its texture
+COLOURS = {
+    "bricks": "976253", "granite": "956755", "polished_granite": "9A6A59", "mud_bricks": "89684F",
+    "packed_mud": "8E6B50", "terracotta": "985E44", "brown_terracotta": "4D3324", "red_terracotta": "8F3D2F",
+    "light_gray_terracotta": "876B62", "polished_diorite": "C0C1C2", "orange_terracotta": "A15325",
+    "stone_bricks": "7A797A", "stone": "7E7E7E",
+    "andesite": "888889", "polished_andesite": "848685", "diorite": "BCBCBC", "calcite": "DFE0DD",
+    "deepslate_bricks": "464646", "polished_deepslate": "484849", "light_gray_concrete": "7D7D73",
+    "gray_concrete": "36393D", "white_concrete": "CFD5D6", "smooth_quartz": "ECE6DF", "dripstone_block": "86695A",
+    "tuff_bricks": "62675F",
+}
+_RGB = {k: np.array([int(v[i:i + 2], 16) for i in (0, 2, 4)], float) for k, v in COLOURS.items()}
+
+# period guesses: (weight, wall blocks, trim)
+LOW = [(0.40, ["bricks", "granite"], "smooth_stone"), (0.25, ["mud_bricks", "packed_mud", "dripstone_block"], "stone_bricks"),
+       (0.12, ["mud_bricks", "light_gray_terracotta"], "calcite"), (0.10, ["red_terracotta", "bricks"], "calcite"),
+       (0.13, ["light_gray_terracotta", "andesite"], "smooth_stone")]
+MID = [(0.35, ["calcite", "diorite", "polished_diorite"], "smooth_stone"), (0.20, ["mud_bricks", "packed_mud"], "calcite"),
+       (0.25, ["bricks", "granite"], "stone_bricks"), (0.20, ["stone_bricks", "andesite"], "polished_andesite")]
+HIGH = [(0.50, "glass", None), (0.30, ["polished_andesite", "diorite", "calcite"], "smooth_stone"),
+        (0.20, ["polished_deepslate", "gray_concrete"], "light_gray_concrete")]
+MATERIAL = {"brick": (["bricks", "granite"], "smooth_stone"), "stone": (["stone_bricks", "andesite"], "polished_andesite"),
+            "concrete": (["light_gray_concrete", "polished_andesite"], "smooth_stone"), "plaster": (["calcite", "diorite"], "smooth_stone"),
+            "metal": (["polished_deepslate", "gray_concrete"], "light_gray_concrete"), "glass": ("glass", None)}
+
+
+def _h(*a):
+    h = 0x9E3779B9
+    for v in a:
+        h = (h ^ (int(v) & 0xffffffff)) * 0x01000193 & 0xffffffff
+        h ^= h >> 15
+    return h / 2**32
+
+
+def trim_height(m):
+    # 7.5 m per block across but 1 m per block up stretches towers 7.5x; storeys above 20 m are thinned to 35 %
+    return m if m <= 20 else min(20 + 0.35 * (m - 20), 110)
+
+
+def massing(hm):
+    """Real per-cell heights -> at most a base, a tower and a setback. Per-cell heights at 7.5 m per block make
+    a field of needles; real massing is a street wall with a few towers on it."""
+    lot = hm > 0
+    cover = ndi.binary_fill_holes(ndi.binary_closing(lot, iterations=1)) | lot
+    if not cover.any(): return np.zeros_like(hm)
+    hh = np.array([[trim_height(v) for v in row] for row in hm])
+    filled = np.where(lot, hh, ndi.grey_dilation(hh, size=3))
+    base = float(np.percentile(hh[lot], 50))
+    out = np.where(cover, base, 0.0)
+    tall = cover & (filled > max(1.5 * base, base + 12))
+    tall = ndi.binary_dilation(ndi.binary_erosion(tall, iterations=2), iterations=2) & cover   # >= 5 wide
+    if tall.sum() >= 25:
+        w = 2 * float(ndi.distance_transform_edt(tall).max())          # tower's narrow width
+        th = min(float(np.percentile(filled[tall], 75)), base + 5 * w)  # no needles: height <= 5x width over the base
+        out[tall] = th
+        if tall.sum() >= 20 and th > 60:        # one setback: the tower's outer ring stops at 70 %
+            ring = tall & ~ndi.binary_erosion(tall, iterations=1, border_value=0)
+            if (tall & ~ring).sum() >= 9: out[ring] = max(base, 0.7 * th)
+    return out
+
+
+def nearest_pair(hexcol):
+    c = np.array([int(hexcol.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)], float)
+    d = sorted(_RGB, key=lambda k: float(((_RGB[k] - c) ** 2 * (0.3, 0.59, 0.11)).sum()))
+    return d[:2]
+
+
+def palette(info, seed, top_m):
+    """(walls list or 'glass', trim block)."""
+    mat = (info.get("material") or "").lower()
+    if info.get("colour") and mat != "glass":
+        walls = nearest_pair(info["colour"])
+        trim = "smooth_stone" if _RGB[walls[0]].mean() < 150 else "stone_bricks"
+        return walls, trim
+    if mat in MATERIAL: return MATERIAL[mat]
+    table = LOW if top_m <= 25 else MID if top_m <= 110 else HIGH
+    r = _h(seed, 11); acc = 0
+    for w, walls, trim in table:
+        acc += w
+        if r < acc: return walls, trim
+    return table[-1][1], table[-1][2]
+
+
+def build(hm, info, seed, front=None):
+    """hm: [x, z] real height in metres per lot cell (0 = no building). info: material, colour, cls of the
+    lot's dominant building. front: side facing the street ('x0', 'x1', 'z0', 'z1') or None.
+    Returns (labels uint8 [x, y, z] 0 void / 1 air / 2+ palette index, block state names, ground_y)."""
+    nx, nz = hm.shape
+    cover = hm > 0
+    # storeys per column, light smoothing so single cells don't spike
+    hm = massing(hm); cover = hm > 0
+    st = np.where(cover, np.maximum(1, np.round(hm / STOREY)), 0).astype(int)
+    top_s = int(st.max())
+    top_m = 20 + (float(hm.max()) - 20) / 0.35 if hm.max() > 20 else float(hm.max())   # real metres, for the period guess
+    walls, trim = palette(info, seed, top_m)
+    glass = walls == "glass"
+    brickish = not glass and any(b in ("bricks", "granite", "mud_bricks", "packed_mud", "red_terracotta", "dripstone_block", "terracotta") for b in walls)
+    cls = (info.get("cls") or "").lower()
+    shops = cls in ("commercial", "retail", "office", "hotel") or _h(seed, 3) < 0.45
+    # facade rhythm
+    win_w = 1 + int(_h(seed, 4) * 2)                     # 1 or 2 wide
+    pitch = win_w + 1 + int(_h(seed, 5) * 1.5)           # solid between windows: mostly 1
+    rows = (1, 2)
+    room = 4 + int(_h(seed, 7) * 3)
+    gy = 1
+    H = gy + top_s * STOREY + 7
+    lab = np.zeros((nx, H, nz), np.uint8)
+    names = []
+
+    def pid(n):
+        if n not in names: names.append(n)
+        return names.index(n) + 2
+    W = [pid(b) for b in walls] if not glass else None
+    TRIM = pid(trim) if trim else pid("light_gray_concrete")
+    FLOOR = pid("smooth_stone"); INNER = pid("polished_andesite" if not glass else "light_gray_concrete")
+    PANE = pid("light_gray_stained_glass") if glass else None
+    FRAME = pid("polished_andesite") if glass else None
+    LADDER = None
+
+    def wall(x, y, z):
+        return W[0] if len(W) == 1 or _h(x, y, z, seed) < 0.72 else W[1 + int(_h(x, y, z, 9) * (len(W) - 1))]
+    foot = cover
+    lab[np.broadcast_to(foot[:, None, :], lab.shape)] = 1     # air inside the footprint, void outside
+    lab[:, 0, :][foot] = FLOOR
+    # ladder shaft: an interior cell with a wall cell east of it
+    inner0 = ndi.binary_erosion(st >= max(2, top_s // 2), iterations=1, border_value=0)
+    shaft = None
+    if inner0.sum() >= 6:
+        xs, zs = np.nonzero(inner0)
+        i = int(np.argmin((xs - xs.mean()) ** 2 + (zs - zs.mean()) ** 2))
+        if xs[i] + 1 < nx and inner0[xs[i] + 1, zs[i]]: shaft = (int(xs[i]), int(zs[i]))
+        LADDER = pid("ladder[facing=west]")
+    # fire escape: brick walk-ups, on the street face, a 4-wide run in the middle
+    fe = None
+    if brickish and 3 <= top_s <= 10 and front:
+        fe = front
+    ox, oz = int(_h(seed, 21) * room), int(_h(seed, 22) * room)
+    for s in range(top_s):
+        m = st > s
+        if not m.any(): break
+        shell = m & ~ndi.binary_erosion(m, iterations=1, border_value=0)
+        nb = ndi.convolve(m.astype(int), np.ones((3, 3), int), mode="constant") - 1
+        corner = shell & (nb <= 4)
+        inner = m & ~shell
+        for dy in range(STOREY):
+            y = gy + s * STOREY + dy
+            xs, zs = np.nonzero(m)
+            for x, z in zip(xs, zs):
+                b = 0
+                if dy == 0:
+                    b = FLOOR if not shell[x, z] else (FRAME if glass else TRIM if s in (1,) or (s > 1 and s % 5 == 0) else wall(x, y, z))
+                elif shell[x, z]:
+                    if glass:
+                        mull = (x + z) % 3 == 0 or corner[x, z]
+                        b = FRAME if mull else (PANE if _h(x, y, z, seed, 2) < 0.55 else 1)
+                    elif corner[x, z]:
+                        b = wall(x, y, z)
+                    else:
+                        x_face = not (x > 0 and m[x - 1, z]) or not (x < nx - 1 and m[x + 1, z])
+                        along = z if x_face else x
+                        if s == 0 and shops:
+                            win = dy in (1, 2, 3) and along % 4 != 0
+                        else:
+                            win = dy in rows and (along % pitch) < win_w
+                        if win: b = 1
+                        elif dy == max(rows) + 1 and (along % pitch) < win_w and not (s == 0 and shops): b = TRIM   # lintel
+                        else: b = wall(x, y, z)
+                elif inner[x, z] and dy > 0:
+                    # partitions on a room grid, doorways where the hash says
+                    gx_, gz_ = (x + ox) % room == 0, (z + oz) % room == 0
+                    if (gx_ or gz_) and not (dy < 3 and _h(x // 2, z // 2, s, seed, 31) < 0.35):
+                        b = INNER
+                if shaft and (x, z) == shaft:
+                    b = LADDER
+                elif shaft and (x, z) == (shaft[0] + 1, shaft[1]) and inner[x, z]:
+                    b = INNER
+                if b: lab[x, y, z] = b
+        # roof of the columns that end at this storey: slab plus parapet with trim
+        rm = (st == s + 1)
+        if rm.any():
+            y = gy + (s + 1) * STOREY
+            edge = rm & shell
+            lab[:, y, :][rm] = FLOOR
+            lab[:, y, :][edge] = TRIM
+            lab[:, y + 1, :][edge] = TRIM if not glass else FRAME
+            if shaft and rm[shaft]: lab[shaft[0], y, shaft[1]] = LADDER
+    # water tower on a 3x3 interior roof patch of a brick/stone building of 6-30 storeys
+    if not glass and 6 <= top_s <= 30 and _h(seed, 41) < 0.55:
+        topm = st == top_s
+        ok = ndi.binary_erosion(topm, structure=np.ones((5, 5)), border_value=0)
+        if ok.any():
+            xs, zs = np.nonzero(ok); i = int(_h(seed, 42) * len(xs)); cx, cz = int(xs[i]), int(zs[i])
+            y0 = gy + top_s * STOREY + 1
+            LEG, BAR, CAP = pid("spruce_fence"), pid("spruce_planks"), pid("spruce_slab")
+            for dx in (-1, 1):
+                for dz in (-1, 1):
+                    for dy in range(2): lab[cx + dx, y0 + dy, cz + dz] = LEG
+            for dy in range(2, 5):
+                for dx in (-1, 0, 1):
+                    for dz in (-1, 0, 1): lab[cx + dx, y0 + dy, cz + dz] = BAR
+            lab[cx, y0 + 5, cz] = CAP
+    # fire escape: platforms of iron trapdoors at each floor and bars as railing, one cell out from the wall
+    if fe:
+        IRON, BARS = pid("iron_trapdoor[half=top]"), pid("iron_bars")
+        if fe in ("z0", "z1"):
+            zf = 0 if fe == "z0" else nz - 1; zi = 1 if fe == "z0" else nz - 2
+            run = [x for x in range(nx // 2 - 2, nx // 2 + 2) if 0 < x < nx - 1 and st[x, zf] > 1]
+            cells = [(x, zf, x, zi) for x in run]
+        else:
+            xf = 0 if fe == "x0" else nx - 1; xi = 1 if fe == "x0" else nx - 2
+            run = [z for z in range(nz // 2 - 2, nz // 2 + 2) if 0 < z < nz - 1 and st[xf, z] > 1]
+            cells = [(xf, z, xi, z) for z in run]
+        # the front row of the run steps back: the wall moves one cell in above the ground storey
+        for (x, z, xi, zi) in cells:
+            for s in range(1, int(st[x, z])):
+                for dy in range(STOREY):
+                    y = gy + s * STOREY + dy
+                    lab[xi, y, zi] = wall(xi, y, zi) if dy not in rows else 1
+                    lab[x, y, z] = IRON if dy == 0 else (BARS if dy == 1 else 1)
+    return lab, names, gy

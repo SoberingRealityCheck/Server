@@ -16,6 +16,7 @@ piers.json.gz  list of {"t": "poly"|"line", "p": [[lon, lat], ...]}
 landmarks.json.gz (with --city) list of {"name", "building", "parts": [{"rings", "min_h", "h", "roof", "roof_h", "material", "colour"}]}
 stations.json.gz  list of {"n": name, "p": [lon, lat]} (subway stations)
 buildings.npz  lon, lat (centroid), area_m2, height_m (NaN if unknown; num_floors * 3.5 where only floors known)
+footprints.parquet, parts.parquet   Overture buildings and building parts (geometry WKB, heights, facade), for realbuild
 """
 import argparse, gzip, json, os, time
 import numpy as np
@@ -98,6 +99,14 @@ def main():
     h = np.where(np.isnan(h), nf * 3.5, h)
     np.savez_compressed(os.path.join(a.out, "buildings.npz"), lon=c[:, 0], lat=c[:, 1],
                         area_m2=(shapely.area(g) * m_per_deg2).astype(np.float32), height_m=h)
+    # footprints for realbuild (bake_city --real-buildings): every building and building part, as parquet
+    import pyarrow.parquet as pq
+    pq.write_table(table("buildings", "building", ["id", "geometry", "height", "num_floors", "min_height", "roof_shape",
+                                                    "roof_height", "facade_color", "facade_material", "class", "has_parts"]),
+                   os.path.join(a.out, "footprints.parquet"))
+    pq.write_table(table("buildings", "building_part", ["id", "geometry", "height", "num_floors", "min_height", "roof_shape",
+                                                         "roof_height", "facade_color", "facade_material", "building_id"]),
+                   os.path.join(a.out, "parts.parquet"))
     # landmarks: named buildings and their 3D parts (footprint, min/max height, roof shape, materials)
     if a.city:
         names = {l["name"] for l in json.load(open(a.city)).get("landmarks", [])}
