@@ -4,59 +4,61 @@
 363:
   name: Piney Woods
   resolve: "Piney Woods"
-  tree_cover: 0.6
-  trees: {loblolly_pine: 6, shortleaf_pine: 2, sweetgum: 2, southern_red_oak: 1, post_oak: 1, bald_cypress: 0.5, fallen_log: 0.2, flowering_dogwood_tree: 0.4}
-  ground: {leaf_litter: 2, yaupon: 2, christmas_fern: 1, eastern_woodland_sedge: 1.33, broomsedge: 0.67}
+  tree_cover: 0.45   # open, sunlit pine woods, not a closed canopy
+  trees: {loblolly_pine: 5, longleaf_pine: 3, shortleaf_pine: 2, sweetgum: 1.5, southern_red_oak: 1, post_oak: 0.5, bald_cypress: 0.5, fallen_log: 0.2, flowering_dogwood_tree: 0.4}
+  ground: {leaf_litter: 2, yaupon: 2, christmas_fern: 1, bracken: 1, eastern_woodland_sedge: 1.33, broomsedge: 1.33}
   flowers: {drummond_phlox: 1}
   flower_density: 0.5
   rebase: {minecraft:swamp: minecraft:forest}
   ground_surface:
     geology: "Sandy loam over red clay."
-    soil: {podzol: some, coarse_dirt: few}
+    soil: {podzol: many, coarse_dirt: few}
     subsoil: terracotta
-  why: "Loblolly and shortleaf pine over sweetgum and oak, yaupon understory. The atlas maps most of it to swamp; it inherits forest."
+  why: "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits forest."
 
 332:
   name: Post Oak Savanna
   resolve: "East Central Texas forests"
   tree_cover: 0.32
-  trees: {post_oak: 6, blackjack_oak: 0, eastern_red_cedar: 1, cedar_elm: 1, loblolly_pine: 0.7}
+  trees: {post_oak: 6, blackjack_oak: 0, eastern_red_cedar: 1, cedar_elm: 1, loblolly_pine: 0.3}
   shrubs: {blackjack_oak: 3, shin_oak: 1}
+  shrub_density: 0.5
   ground: {leaf_litter: 1, little_bluestem: 3, yaupon: 2}
   flowers: {plains_coreopsis: 2, indian_blanket: 2, drummond_phlox: 2, winecup: 1, texas_bluebonnet: 1}
   flower_density: 1.5
   rebase: {minecraft:swamp: minecraft:plains}
+  clumps: {loblolly_pine: {size: 48, share: 0.1, outside: 0.02}}   # Lost Pines: an isolated stand (Bastrop), not a sprinkle
   ground_surface:
     geology: "Sandy soils of the Post Oak Belt (Carrizo sand)."
-    soil: {sand: few, coarse_dirt: few}
+    soil: {coarse_dirt: few}
     subsoil: sand
   patches:
-    trees: {size: 26, share: 0.45, outside: 0.1}
+    trees: {size: 48, share: 0.45, outside: 0.05}
   why: "Post oak and blackjack oak mottes in little bluestem grassland."
 
 401:
   name: Blackland Prairie
   resolve: "Texas blackland prairies"
   tree_cover: 0.10
-  tree_density: 0.6
+  tree_density: 0.7
+  shrub_density: 0.6
   trees: {cedar_elm: 3, pecan: 2, cottonwood: 1}
-  ground: {little_bluestem: 2, big_bluestem: 2}
+  shrubs: {roughleaf_dogwood: 1}   # thickets in draws and swales
+  ground: {little_bluestem: 2, big_bluestem: 2, indiangrass: 1.5, switchgrass: 1}
   flowers: {texas_bluebonnet: 4, texas_paintbrush: 2, winecup: 1, plains_coreopsis: 1, antelope_horn_milkweed: 0.5, tall_goldenrod: 0.5}
   flower_density: 4
   rebase: {minecraft:forest: minecraft:plains, minecraft:birch_forest: minecraft:plains, terralith:valley_clearing: minecraft:plains, terralith:blooming_valley: minecraft:plains, terralith:snowy_maple_forest: minecraft:plains, terralith:birch_taiga: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:forested_highlands: terralith:highlands, minecraft:swamp: minecraft:plains}
   ground_surface:
     geology: "Austin Chalk under black vertisols."
-    rock: [calcite, diorite]
-    outcrops: few
-    outcrop_size: small
-    ledges: {every: 4, keep: 0.5}
-    soil: {mud: few}
+    rock: [calcite]          # chalk shows only on steep cuts; the deep black clay covers everything else
+    outcrops: none
   niches:
     cedar_elm: {water: riparian}
     pecan: {water: riparian}
     cottonwood: {water: riparian}
   patches:
-    trees: {size: 40, share: 0.3, outside: 0.1}
+    trees: {size: 28, share: 0.15, outside: 0.03}   # tight mottes and creek lines, open prairie between
+    shrubs: {size: 18, share: 0.12, outside: 0.03}
     flowers: {size: 34, share: 0.45}
   why: "Tallgrass prairie on black clay, the classic bluebonnet country. Trees only along creeks."
 
@@ -91,10 +93,11 @@
 390:
   name: Cross Timbers
   resolve: "Cross-Timbers savanna-woodland"
-  tree_cover: 0.42
+  tree_cover: 0.55
+  shrub_density: 1.8
   trees: {post_oak: 7, eastern_red_cedar: 1, cedar_elm: 1, shumard_oak: 0.5}
   shrubs: {blackjack_oak: 3}
-  ground: {leaf_litter: 1, little_bluestem: 3}
+  ground: {leaf_litter: 0.5, little_bluestem: 3, indiangrass: 1}
   flowers: {black_eyed_susan: 0.4, purple_coneflower: 0.4, prairie_bluets: 0.2, indian_blanket: 1, tall_goldenrod: 1}
   flower_density: 0.8
   ground_surface:
@@ -105,7 +108,7 @@
     soil: {coarse_dirt: few, red_sand: few}
     subsoil: sand
   patches:
-    trees: {size: 44, share: 0.55, outside: 0.02}
+    trees: {size: 44, share: 0.5, outside: 0.02}
   why: "A belt of stunted post oak and blackjack oak woodland between the prairies."
 
 389:

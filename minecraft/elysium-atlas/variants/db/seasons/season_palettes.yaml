@@ -41,7 +41,7 @@
 
 332:  # Post Oak Savanna
   regime: temperate
-  grass:        {mid_spring: "#8fae5a", mid_summer: "#9aa860", mid_autumn: "#b09868", mid_winter: "#aa9a74"}
+  grass:        {mid_spring: "#86b452", mid_summer: "#92ac58", mid_autumn: "#b09868", mid_winter: "#aa9a74"}
   minecraft:oak_leaves:      {mid_spring: "#6a9a40", mid_summer: "#55873a", mid_autumn: "#8a5a30", mid_winter: "#7a5a3a"}   # post oak: rusty brown, holds dead leaves
   minecraft:dark_oak_leaves: {mid_summer: "#3f6a2e", mid_autumn: "#7a3a28", mid_winter: "#6a4a34"}                        # blackjack: dark red
   minecraft:azalea_leaves:   {all: "#3a5a30"}                                                                                # yaupon
@@ -55,7 +55,7 @@
 
 363:  # Piney Woods
   regime: temperate
-  grass:        {mid_spring: "#86a44e", mid_summer: "#7a9a48", mid_autumn: "#9a9458", mid_winter: "#9a8a60"}
+  grass:        {mid_spring: "#90b04a", mid_summer: "#86a446", mid_autumn: "#9a9458", mid_winter: "#9a8a60"}
   minecraft:spruce_leaves:   {all: "#5f8a3a"}
   minecraft:jungle_leaves:   {mid_spring: "#6aa840", mid_summer: "#4f9634", mid_autumn: "#8a2c40", late_autumn: "#a04a2a", mid_winter: bare}   # sweetgum: wine to orange
   minecraft:oak_leaves:      {mid_summer: "#4c8434", mid_autumn: "#8a4a2a", mid_winter: "#7a5a3a"}
@@ -71,7 +71,7 @@
 
 401:  # Blackland Prairie
   regime: temperate
-  grass:        {early_spring: "#8aa850", mid_spring: "#7fa24a", mid_summer: "#8a9a50", early_autumn: "#9a8a50", mid_autumn: "#a0603a", late_autumn: "#9a6a44", mid_winter: "#a08a68"}   # big bluestem copper in October
+  grass:        {early_spring: "#86b048", mid_spring: "#6aa23a", mid_summer: "#78a83c", early_autumn: "#9c9a4a", mid_autumn: "#a8663a", late_autumn: "#9a6a44", mid_winter: "#ae9868"}   # lush to midsummer on water-holding clay (June photos); big bluestem copper in October
   minecraft:jungle_leaves:   {mid_summer: "#5e9a3c", mid_autumn: "#b09030", mid_winter: bare}
   minecraft:oak_leaves:      {mid_summer: "#55803a", mid_autumn: "#a08a3a", mid_winter: bare}                               # cedar elm: yellow
   minecraft:birch_leaves:    {mid_summer: "#86b04a", mid_autumn: "#d0b040", mid_winter: bare}                               # cottonwood: bright gold

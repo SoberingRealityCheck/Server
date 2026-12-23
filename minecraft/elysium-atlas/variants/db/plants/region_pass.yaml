@@ -31,3 +31,15 @@ texas_persimmon:
   look: Small multi-trunked shrub with smooth pale bark.
   render: 'tree("oak_log", "oak_leaves", straight(2, 0, 0), bushf(2, 1, 0))'
   sapling: oak_sapling
+
+roughleaf_dogwood:
+  name: Roughleaf dogwood
+  latin: Cornus drummondii
+  form: shrub
+  leaf: "#557a38"
+  leaf_note: Rough, dull mid to dark green leaves.
+  range: Blackland Prairie draws, fencerows and prairie edges.
+  look: Dense, rounded thickets of many stems.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+  stand_in: Low oak bush; the white spring flower heads are not modelled.
