@@ -227,3 +227,12 @@ boreal_larch:
   minecraft:oak_leaves:      {mid_spring: "#86c244", mid_summer: "#66a23c", mid_autumn: "#b0762e", late_autumn: "#8a4e2c", mid_winter: bare}   # tulip tree, oaks, hickory
   minecraft:jungle_leaves:   {mid_spring: "#80b848", mid_summer: "#62a040", mid_autumn: "#c23a28", mid_winter: bare}          # red maple
   minecraft:dark_oak_leaves: {all: "#3f6a30"}                                                                                # American holly, evergreen
+
+335:  # St Lawrence Lowland: olive heath and bog, russet in autumn, sedge-straw in winter
+  regime: temperate
+  grass:        {mid_spring: "#8e9a50", mid_summer: "#939e44", late_summer: "#9c9a44", mid_autumn: "#a8843e", mid_winter: "#9a9070"}
+
+336:  # Interior Plateau: sunlit summer hardwoods, brighter than the derived colours (Mammoth Cave photo 0)
+  regime: temperate
+  minecraft:oak_leaves:    {mid_spring: "#8cc448", mid_summer: "#68a23a", late_summer: "#649a38", early_autumn: "#8a9438", mid_autumn: "#b0722e", late_autumn: "#8e522c", mid_winter: bare}   # oaks, hickory, tulip tree, witch hazel
+  minecraft:jungle_leaves: {mid_spring: "#88be48", mid_summer: "#64a03a", late_summer: "#609838", early_autumn: "#b89a34", mid_autumn: "#d8702a", late_autumn: "#b85a2a", mid_winter: bare}   # sugar maple

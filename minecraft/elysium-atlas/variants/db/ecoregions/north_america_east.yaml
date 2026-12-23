@@ -146,15 +146,20 @@
   name: St Lawrence Lowland
   resolve: "Gulf of St. Lawrence lowland forests"
   tree_cover: 0.75
-  trees: {balsam_fir: 3, white_spruce: 2, paper_birch: 2, red_maple: 1, northern_white_cedar: 1}
-  ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1}
+  trees: {balsam_fir: 3, black_spruce: 2, white_spruce: 1.5, paper_birch: 1.5, red_maple: 1.5, tamarack: 1, northern_white_cedar: 0.5}
+  ground: {forest_mosses: 1, bluejoint: 1, lowbush_blueberry: 2, labrador_tea: 1.5, sphagnum: 1}
+  ground_density: 1.8   # region pass r0: knee-high heath, not lawn
   flowers: {fireweed: 0.3}
+  niches:
+    black_spruce: {water: any}   # upland and bog alike here
+  patches:   # region pass r0: forest stands with open heath and bog barrens between
+    trees: {size: 40, share: 0.65, outside: 0.15}
   ground_surface:
     geology: "Carboniferous sandstone."
     rock: [sandstone, stone]
     outcrops: few
-    soil: {podzol: some}
-  why: "Fir, spruce and birch on the gulf coast lowlands."
+    soil: {podzol: few}
+  why: "Fir, spruce and birch stands with open bog and heath on the gulf coast lowlands."
 
 342:
   name: Beech-Maple Forest
@@ -271,9 +276,13 @@
   name: Interior Plateau
   resolve: "Interior Plateau US Hardwood Forests"
   tree_cover: 0.7
-  trees: {white_oak: 3, red_oak: 2, mockernut_hickory: 2, sugar_maple: 1, tulip_tree: 1, eastern_red_cedar: 0.5}
-  ground: {leaf_litter: 2, christmas_fern: 1, eastern_woodland_sedge: 1}
+  # more tall straight trunks (tulip tree, hickory), fewer low-crowned oaks, so there is room to see under the canopy
+  trees: {white_oak: 2.5, red_oak: 1.5, mockernut_hickory: 2.5, sugar_maple: 1, tulip_tree: 2, eastern_red_cedar: 0.7}
+  shrubs: {witch_hazel: 1}
+  ground: {leaf_litter: 2, christmas_fern: 1.5, eastern_woodland_sedge: 2}
+  ground_density: 2   # knee-high herb layer of the summer forest, not a lawn
   flowers: {flowering_dogwood: 1}
+  clumps: {eastern_red_cedar: {size: 24, share: 0.2}}   # cedar glades on thin limestone soil
   ground_surface:
     geology: "Mississippian limestone karst."
     rock: [calcite, stone]
