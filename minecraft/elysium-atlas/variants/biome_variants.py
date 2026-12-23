@@ -49,6 +49,7 @@ GENERATED_DIRS = ("data/elysium/worldgen/biome/eco", "data/elysium/worldgen/nois
 
 VARIANTS = {}     # hand-written variants; none since the ecoregion database took over (slice-9)
 # plant id -> (kind, feature or feature id, sapling, look), from the database
+PLANT_DB = db.plants()
 PLANTS = {k: (e["kind"], e["feature"], e.get("sapling"), e.get("look", e["name"])) for k, e in db.plants().items()}
 
 
@@ -225,10 +226,61 @@ def shade(c, f):
 
 
 # ---------------------------------------------------------------- flora features
-LEVELS = [0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15]
+LEVELS = [0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]
 
 
 def level(x): return min(range(len(LEVELS)), key=lambda i: abs(LEVELS[i] - x))
+
+
+DEFAULT_CROWN_AREA = 20.0   # blocks^2, for trees whose feature we can't read (other mods' features)
+MAX_COVER = 0.95
+
+
+def crown_area(name):
+    """Crown footprint of one tree in blocks^2: the plant's crown_area, else pi*(r+0.5)^2 from its foliage placer."""
+    e = PLANT_DB.get(name, {})
+    if e.get("crown_area"): return float(e["crown_area"])
+    def radius(o):
+        if isinstance(o, dict):
+            fp = o.get("foliage_placer")
+            if isinstance(fp, dict) and "radius" in fp:
+                r = fp["radius"]
+                if isinstance(r, dict): r = (r.get("min_inclusive", r.get("value", 2)) + r.get("max_inclusive", r.get("value", 2))) / 2
+                return float(r)
+            for v in o.values():
+                r = radius(v)
+                if r is not None: return r
+        elif isinstance(o, list):
+            for v in o:
+                r = radius(v)
+                if r is not None: return r
+        return None
+    r = radius(PLANTS[name][1]) if PLANTS.get(name) and PLANTS[name][0] != "ref" else None
+    return math.pi * (r + 0.5) ** 2 if r is not None else DEFAULT_CROWN_AREA
+
+
+def trees_per_chunk(trees, cover):
+    """Poisson crowns: N trees of mean crown area A leave a share exp(-N*A/256) of a chunk open, so cover C needs
+    N = -ln(1-C) * 256 / A. Wide crowns need fewer trees than thin ones for the same cover."""
+    tot = sum(trees.values()) or 1.0
+    a = sum(crown_area(p) * w for p, w in trees.items()) / tot
+    c = min(MAX_COVER, max(0.0, cover))
+    return -math.log(1 - c) * 256.0 / a
+
+
+WATER_PARENT = re.compile(r"ocean|river|beach|shore")
+
+
+def fauna_json(fauna, eco):
+    """A profile's land animals for the variant table: a list of {type, weight, min, max} (Fauna.java).
+    Profile form: fauna: [{type: minecraft:fox, weight: 8, group: [2, 4]}, ...]; type may omit 'minecraft:'."""
+    out = []
+    for f in fauna:
+        t = f["type"] if ":" in f["type"] else "minecraft:" + f["type"]
+        lo, hi = f.get("group", [1, 3])
+        if not (1 <= lo <= hi): raise ValueError(f"ecoregion {eco}: fauna {t} group {lo}-{hi}")
+        out.append({"type": t, "weight": int(f.get("weight", 10)), "min": int(lo), "max": int(hi)})
+    return out
 
 
 def count_of(n):
@@ -598,7 +650,7 @@ def generate(src, check=False):
             remove, _ = plants.of_biome(base)
             add = []
             if prof.get("trees"):
-                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, TREES_PER_CHUNK_AT_FULL_COVER * tree_cover * m * prof.get("tree_density", 1.0), moves))
+                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover) * m * prof.get("tree_density", 1.0), moves))
             if prof.get("shrubs"):
                 add.append(flora.trees(eid, "shrubs", prof["shrubs"], niches, clumps, patches, (1.0 + 12 * shrub_cover) * prof.get("shrub_density", 1.0) * min(1.5, m ** 0.5), moves))
             if prof.get("ground"):
@@ -622,6 +674,7 @@ def generate(src, check=False):
             table[vid] = {"parent": base_id, "regions": [unit], "add_features": {"vegetal_decoration": add}, "remove_features": remove,
                           "why": prof["why"]}
             if a != base_id: table[vid]["replaces"] = [a]
+            if prof.get("fauna") and not WATER_PARENT.search(base_id): table[vid]["fauna"] = fauna_json(prof["fauna"], eid)
             lang[f"biome.elysium.{path.replace('/', '.')}"] = prof["name"] if a == main else f"{prof['name']} ({title(a)})"
             palettes[vid] = palette(f_hex, leaf_hex, leaf_table, db.evergreen_blocks(prof, leaves_here))
             n_flora += 1
