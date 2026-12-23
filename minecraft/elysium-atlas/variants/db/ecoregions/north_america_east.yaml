@@ -128,16 +128,18 @@
 333:
   name: Boreal Transition
   resolve: "Eastern Canadian Forest-Boreal transition"
-  tree_cover: 0.75
-  trees: {balsam_fir: 3, white_spruce: 2, paper_birch: 2, quaking_aspen: 1, yellow_birch: 1, sugar_maple: 1, black_spruce: 1}
-  ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1}
-  flowers: {fireweed: 0.5}
+  tree_cover: 0.85
+  trees: {balsam_fir: 3, white_spruce: 2, eastern_white_pine: 1.5, paper_birch: 2, quaking_aspen: 1, yellow_birch: 0.7, sugar_maple: 0.7, black_spruce: 1}
+  shrubs: {green_alder: 1}
+  ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1, bracken: 0.7}
+  flowers: {fireweed: 0.25}
+  clumps: {balsam_fir: {size: 28, share: 0.45}, eastern_white_pine: {size: 24, share: 0.3}}
   ground_surface:
     geology: "Shield granite and Appalachian sediments."
     rock: [granite, stone]
     outcrops: few
     soil: {podzol: some}
-  why: "Balsam fir and spruce with birch, aspen and the last sugar maples."
+  why: "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
 
 335:
   name: St Lawrence Lowland
@@ -168,14 +170,15 @@
 334:
   name: Great Lakes Lowland
   resolve: "Eastern Great Lakes lowland forests"
-  tree_cover: 0.7
-  trees: {sugar_maple: 3, american_beech: 2, eastern_hemlock: 1, eastern_white_pine: 1, red_maple: 1, northern_white_cedar: 0.5}
-  ground: {leaf_litter: 2, pennsylvania_sedge: 1, christmas_fern: 1}
+  tree_cover: 0.85   # region pass r0: the wild lowland is closed hardwood forest, not parkland
+  ground_density: 2   # litter, sedge and ferns under the canopy, not a lawn
+  trees: {sugar_maple: 3, american_beech: 2, eastern_hemlock: 0.5, eastern_white_pine: 0.5, red_maple: 1, northern_white_cedar: 0.5}
+  ground: {leaf_litter: 3, pennsylvania_sedge: 1, christmas_fern: 1}
   flowers: {trillium: 1}
   ground_surface:
     geology: "Limestone plain under till."
-    rock: [calcite]
-    outcrops: few
+    rock: [stone]   # grey limestone; calcite read as snow sheets
+    outcrops: none
     soil: {gravel: few}
   why: "Maple and beech with hemlock and white pine around the lower lakes."
 
@@ -204,21 +207,25 @@
   name: Blue Ridge
   resolve: "Appalachian-Blue Ridge forests"
   tree_cover: 0.8
-  trees: {chestnut_oak: 3, red_oak: 2, tulip_tree: 2, red_maple: 1, eastern_hemlock: 1, pitch_pine: 0.5, eastern_white_pine: 1, yellow_birch: 0.5, balsam_fir: 0.5, white_spruce: 0.5}
+  tree_density: 1.4   # closed canopy: the ridges are unbroken forest, not scattered crowns on lawn
+  shrub_density: 1.5
+  ground_density: 1.6
+  trees: {chestnut_oak: 3, red_oak: 2, tulip_tree: 2, red_maple: 1, eastern_hemlock: 1, pitch_pine: 0.5, eastern_white_pine: 1, yellow_birch: 0.5, fraser_fir: 0.5, red_spruce: 0.5}
   shrubs: {rosebay_rhododendron: 1.5}
-  ground: {leaf_litter: 2, mountain_laurel: 1, pennsylvania_sedge: 1}
+  ground: {leaf_litter: 2, mountain_laurel: 1, pennsylvania_sedge: 1, christmas_fern: 1, hay_scented_fern: 1}
   flowers: {flowering_dogwood: 0.5, trillium: 0.5}
   niches:
-    balsam_fir: {elevation: [1500, 2100]}
-    white_spruce: {elevation: [1400, 2100]}
+    fraser_fir: {elevation: [1500, 2100]}
+    red_spruce: {elevation: [1400, 2100]}
     yellow_birch: {elevation: [900, 1800]}
     tulip_tree: {elevation: [0, 1200]}
     chestnut_oak: {elevation: [300, 1400]}
     pitch_pine: {elevation: [300, 1300]}
+    rosebay_rhododendron: {slope: any}   # thickets in coves and along streams, not only on scarps
   ground_surface:
     geology: "Granite and gneiss."
-    rock: [granite, stone]
-    outcrops: some
+    rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered gneiss is grey
+    outcrops: few
     soil: {coarse_dirt: few}
   why: "Oak on the ridges, cove hardwoods below, rhododendron thickets, spruce-fir on the highest peaks."
 

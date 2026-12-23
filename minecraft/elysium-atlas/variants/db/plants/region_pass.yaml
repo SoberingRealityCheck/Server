@@ -381,3 +381,25 @@ american_holly:
   render: 'tree("oak_log", "dark_oak_leaves", straight(2, 0, 0), bushf(2, 2, 1))'
   sapling: dark_oak_sapling
   evergreen: true
+
+red_spruce:
+  name: Red spruce
+  latin: Picea rubens
+  form: tree
+  leaf: "#3f5c36"
+  leaf_note: Short sharp yellowish-dark green needles.
+  range: Highest southern Appalachian peaks, north to Acadia.
+  render: 'ref("spruce")'
+  sapling: spruce_sapling
+  stand_in: Vanilla spruce.
+
+fraser_fir:
+  name: Fraser fir
+  latin: Abies fraseri
+  form: tree
+  leaf: "#2e5540"
+  leaf_note: Flat dark blue-green needles, silver below.
+  range: Endemic to the highest southern Appalachian summits.
+  render: 'ref("biomesoplenty:fir_tree_small")'
+  sapling: biomesoplenty:fir_sapling
+  stand_in: Biomes O' Plenty small fir.

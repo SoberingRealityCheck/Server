@@ -2181,9 +2181,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/331/trees_14",
-     "elysium:flora/331/shrubs_7",
-     "elysium:flora/331/ground_9",
+     "elysium:flora/331/trees_16",
+     "elysium:flora/331/shrubs_9",
+     "elysium:flora/331/ground_11",
      "elysium:flora/331/flowers_7"
     ]
    },
@@ -2206,9 +2206,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/331/trees_16",
-     "elysium:flora/331/shrubs_8",
-     "elysium:flora/331/ground_9",
+     "elysium:flora/331/trees_17",
+     "elysium:flora/331/shrubs_9",
+     "elysium:flora/331/ground_10",
      "elysium:flora/331/flowers_7"
     ]
    },
@@ -2228,9 +2228,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/331/trees_14",
-     "elysium:flora/331/shrubs_8",
-     "elysium:flora/331/ground_9",
+     "elysium:flora/331/trees_16",
+     "elysium:flora/331/shrubs_9",
+     "elysium:flora/331/ground_11",
      "elysium:flora/331/flowers_7"
     ]
    },
@@ -2251,9 +2251,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/331/trees_11",
-     "elysium:flora/331/shrubs_7",
-     "elysium:flora/331/ground_10",
+     "elysium:flora/331/trees_13",
+     "elysium:flora/331/shrubs_8",
+     "elysium:flora/331/ground_12",
      "elysium:flora/331/flowers_7"
     ]
    },
@@ -2275,9 +2275,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/331/trees_13",
-     "elysium:flora/331/shrubs_7",
-     "elysium:flora/331/ground_10",
+     "elysium:flora/331/trees_14",
+     "elysium:flora/331/shrubs_8",
+     "elysium:flora/331/ground_11",
      "elysium:flora/331/flowers_7"
     ]
    },
@@ -2558,8 +2558,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/333/trees_14",
-     "elysium:flora/333/ground_10",
+     "elysium:flora/333/trees_15",
+     "elysium:flora/333/shrubs_8",
+     "elysium:flora/333/ground_9",
      "elysium:flora/333/flowers_7"
     ]
    },
@@ -2572,7 +2573,7 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Balsam fir and spruce with birch, aspen and the last sugar maples."
+   "why": "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
   },
   "elysium:eco/333/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -2582,7 +2583,8 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/333/trees_17",
-     "elysium:flora/333/ground_9",
+     "elysium:flora/333/shrubs_8",
+     "elysium:flora/333/ground_8",
      "elysium:flora/333/flowers_7"
     ]
    },
@@ -2594,7 +2596,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_taiga_vegetation"
    ],
-   "why": "Balsam fir and spruce with birch, aspen and the last sugar maples."
+   "why": "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
   },
   "elysium:eco/333/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -2604,7 +2606,8 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/333/trees_16",
-     "elysium:flora/333/ground_9",
+     "elysium:flora/333/shrubs_8",
+     "elysium:flora/333/ground_8",
      "elysium:flora/333/flowers_7"
     ]
    },
@@ -2616,7 +2619,7 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Balsam fir and spruce with birch, aspen and the last sugar maples."
+   "why": "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
   },
   "elysium:eco/333/biomesoplenty_wetland": {
    "parent": "biomesoplenty:wetland",
@@ -2625,8 +2628,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/333/trees_14",
-     "elysium:flora/333/ground_10",
+     "elysium:flora/333/trees_15",
+     "elysium:flora/333/shrubs_8",
+     "elysium:flora/333/ground_9",
      "elysium:flora/333/flowers_7"
     ]
    },
@@ -2641,7 +2645,7 @@
     "biomesoplenty:patch_grass_12",
     "biomesoplenty:patch_watergrass_10"
    ],
-   "why": "Balsam fir and spruce with birch, aspen and the last sugar maples."
+   "why": "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
   },
   "elysium:eco/334/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -2650,8 +2654,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_13",
-     "elysium:flora/334/ground_10",
+     "elysium:flora/334/trees_14",
+     "elysium:flora/334/ground_11",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -2673,8 +2677,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_14",
-     "elysium:flora/334/ground_10",
+     "elysium:flora/334/trees_15",
+     "elysium:flora/334/ground_11",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -2695,8 +2699,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_16",
-     "elysium:flora/334/ground_9",
+     "elysium:flora/334/trees_17",
+     "elysium:flora/334/ground_10",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -2716,8 +2720,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_14",
-     "elysium:flora/334/ground_10",
+     "elysium:flora/334/trees_15",
+     "elysium:flora/334/ground_11",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -2740,8 +2744,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_15",
-     "elysium:flora/334/ground_9",
+     "elysium:flora/334/trees_16",
+     "elysium:flora/334/ground_10",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -2762,8 +2766,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_13",
-     "elysium:flora/334/ground_10",
+     "elysium:flora/334/trees_14",
+     "elysium:flora/334/ground_11",
      "elysium:flora/334/flowers_7"
     ]
    },
