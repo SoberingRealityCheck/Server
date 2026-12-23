@@ -480,8 +480,11 @@ mods:
     env: client
     reason: >-
       OpenGL 4.6 on macOS (compute shaders, SSBOs, its own shader
-      compiler) on top of Apple's GL 4.1 driver. Luster v1.x requires it
-      on Apple Silicon. Needs an M-series Mac and macOS 15.4+. On any
+      compiler) on top of Apple's GL 4.1 driver. Illuminate (our Luster
+      fork, the pack's main shader) requires it on Apple Silicon; tested
+      on Clay's M4 Mac with Illuminate 0.3.6 (about 45 fps with every
+      effect on, about 80 with path tracing, SSAO, volumetric fog and
+      contact shadows off). Needs an M-series Mac and macOS 15.4+. On any
       other OS or CPU its preLaunch hook prints "gla is only supported
       on macos" and returns, so it is safe to ship to everyone. Trial:
       it replaces parts of the GL driver, so if Sodium, DH or Iris
@@ -491,8 +494,8 @@ mods:
       SSAO shader uses dFdxFine, which GLA advertises but cannot
       compile, so DH's renderer turns itself off ("this.shader is
       null"). Mac players must set DH -> Advanced -> Graphics -> SSAO
-      off (enableSsao = false). Upstream Luster v1.1b also fails on
-      GLA's stricter compiler; our fork Illuminate fixes that.
+      off (enableSsao = false). Upstream Luster v1.1b fails on GLA's
+      stricter compiler; Illuminate fixes that.
 
   # --- HUD / QOL ------------------------------------------------------
   - name: "JEI"
@@ -978,8 +981,10 @@ mods:
 # default would mean a laptop GPU meets a 60->15 fps drop on first
 # launch and reads it as the pack being broken.
 #
-# Three shaders. Nova Reimagined is the experiment; Luster is the
-# Apple Silicon pick (needs GLA on macOS since v1.0). Bliss never loaded
+# Illuminate, the pack's own shader, is the main one (shipped from
+# client-overrides/shaderpacks/, see the note at the end of this list).
+# Complementary and Nova Reimagined stay as alternatives; Nova is the
+# only one with seasonal snow so far. Bliss never loaded
 # on macOS (Iris ran out of texture units) and BSL and RedHat were
 # dropped to keep a tested look. Recommended settings are in the README, not shipped: a
 # launcher can re-apply override files on an update and wipe a player's
@@ -1023,26 +1028,16 @@ shaderpacks:
       2. Windows and Linux are untested. If it fails, use the
       Complementary entry above.
 
-  - name: "Luster Shaders"
-    file: "Luster_v1.1b.zip"
-    url: "https://cdn.modrinth.com/data/GWRThy8E/versions/DascbwtS/Luster_v1.1b.zip"
-    sha512: "df9b0e3b14a30ba44f3b9ea4788edfcdd89dd4a81f5a47e62141670a4ccc1ed8536a385ae644fcfcb65b45d4bc47e472e4be51b27df845f55e1431e3dd6ac731"
-    reason: >-
-      Photon-based realistic shader. Lists 26.2, Iris, Distant Horizons
-      and Voxy support, with Low to Ultra profiles. It does not read the
-      Season Cache / Nova Reimagined Snow snow map or the ssdh season
-      textures, so seasonal snow cover is Nova-only. All rights
-      reserved: the .mrpack links the Modrinth file and never bundles
-      it, which is the only way we may ship it.
-      v5.0c (tested by Clay on the M4 Mac) was pulled from Modrinth;
-      the author restarted at v1.0 on 2026-11-28. v1.x reworks the
-      screen-space path tracing and AO (edge-shadow suspect in 5.0c).
-      macOS: v1.x needs OpenGL 4.3 (compute shaders, #version 430
-      passes that are always on) and Apple's driver stops at 4.1. The
-      author says Apple users need GLA, which is in `mods` above.
-      Even with GLA, v1.1b does not compile on macOS (fragment-only
-      texture() bias in vertex shaders, undeclared uniforms). Mac
-      players should use Illuminate, our Luster fork, instead.
+  # Illuminate, the pack's own shader, is not listed here: it isn't on
+  # Modrinth, so it ships as a file in client-overrides/shaderpacks/
+  # (Illuminate-<version>.zip). It is our fork of Luster v1.1b (Photon
+  # based) with Better Night's sky, per-ecoregion colour grades and the
+  # macOS (GLA) fixes; source in SoberingRealityCheck/illuminate.
+  # Luster's and Photon's licence allows a modified copy in a free pack,
+  # just not on Modrinth or CurseForge, and its LICENSE ships inside the
+  # zip. Upstream Luster is dropped: Illuminate replaces it (Clay,
+  # 2026-12-22). To update, copy a new dist/Illuminate-<version>.zip
+  # from the illuminate repo here and delete the old one.
 
 # Installed client-side as an optional resource pack; launchers cannot
 # enable it automatically. Players turn it on under Options -> Resource Packs.

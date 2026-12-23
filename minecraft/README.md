@@ -469,6 +469,27 @@ Nothing needs to be matched by hand against a server list.
 Each release also carries a generated `MODLIST.md` describing exactly
 what that version contains.
 
+### Illuminate (the pack's shader)
+
+Illuminate is the pack's own shader: a fork of Luster (built on Photon)
+with Better Night's night sky, a colour grade that changes with the
+ecoregion you stand in, and fixes so it runs on Apple Silicon Macs. It
+is installed but not turned on. Pick it under Video Settings, Shaders.
+Source: github.com/SoberingRealityCheck/illuminate.
+
+On a Mac it needs the GLA mod, which the pack installs (it does nothing
+on other systems). Two Mac settings:
+
+- Distant Horizons: Advanced, Graphics, SSAO off. DH's own SSAO shader
+  doesn't compile under GLA and switches DH's renderer off.
+- For frame rate, turn the heaviest effects off first. On an M4 Pro,
+  everything on gave about 45 fps. Path tracing (Lighting, Indirect
+  Light, SSPT), SSAO, volumetric fog and contact shadows off gave about
+  80.
+
+The shader menu has a Diagnostics screen at the bottom. Leave every
+option on; they exist to track down freezes.
+
 ### Nova Reimagined (experimental)
 
 Nova Reimagined is a second shader. It is Complementary with snow that
@@ -498,7 +519,7 @@ github.com/SoberingRealityCheck/nova-reimagined-snow.
 
 ### Settings that worked well for me
 
-Complementary Reimagined is the main shader in the pack. It is installed
+Complementary Reimagined is the alternative to Illuminate. It is installed
 but not turned on. Turn it on under Video Settings, Shaders. These are
 the settings I use, under Shader Pack Settings. They are a starting
 point. Change whatever you like.
