@@ -471,9 +471,9 @@ mods:
   # (M4 Pro, render thread GPU-bound, five mob mods, dense forests).
   # Each is independent: if one breaks shaders or DH, drop that entry.
   - name: "ImmediatelyFast"
-    file: "ImmediatelyFast-Fabric-1.16.5+26.2.jar"
-    url: "https://cdn.modrinth.com/data/5ZwdcRci/versions/pMWERcSu/ImmediatelyFast-Fabric-1.16.5%2B26.2.jar"
-    sha512: "5836b089072c0fd796613d42c3bd01c7e401b6ad53de80328bb9d74d585de9be0ff0cfc4d6ffa1ed41008750573b0525eff8c064162a2f724ad16817a8fdaf22"
+    file: "ImmediatelyFast-Fabric-1.16.6+26.2.jar"
+    url: "https://cdn.modrinth.com/data/5ZwdcRci/versions/PzdmDwx6/ImmediatelyFast-Fabric-1.16.6%2B26.2.jar"
+    sha512: "dc7950874ae3451af60e279292d60d87050744cfb730155dfa66e161b8fc3365351d99139d39f27606394f218616a6c3a26dd968725a00cc44f1b8ca3f54ea44"
     env: client
     reason: >-
       Batches immediate-mode drawing (HUD, text, item icons, map
@@ -481,9 +481,9 @@ mods:
       is the bottleneck, which is the case on macOS's OpenGL-on-Metal.
 
   - name: "EntityCulling"
-    file: "entityculling-fabric-1.11.3-mc26.2.jar"
-    url: "https://cdn.modrinth.com/data/NNAgCjsB/versions/uXe0pIaz/entityculling-fabric-1.11.3-mc26.2.jar"
-    sha512: "18ca7ea525144dac9474a1b178eb21baf3dcfc182618811dfca535833faece3b4c74eb8ee026c95b6dbabd084b8b3075a51d319de512caedd24595d5dd10cd30"
+    file: "entityculling-fabric-1.12.3-mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/NNAgCjsB/versions/Ninn8CgH/entityculling-fabric-1.12.3-mc26.2.jar"
+    sha512: "38c8648762062722f510ff7c61cba6e5c03dbaa601566d9752611eb699964a21637de6ffb910337cc173cf35cb28f8ecf6be34394e27b6722a00175b77335f44"
     env: client
     reason: >-
       Skips rendering entities and block entities hidden behind
@@ -500,9 +500,9 @@ mods:
     reason: "Config library, required by MoreCulling. Client only because MoreCulling is."
 
   - name: "MoreCulling"
-    file: "moreculling-fabric-26.2-1.8.1.jar"
-    url: "https://cdn.modrinth.com/data/51shyZVL/versions/D5oVCouK/moreculling-fabric-26.2-1.8.1.jar"
-    sha512: "9c331ba5f2ce9c322c41aa577f1029f3420d5507d0d942aadbb43fb9bd82e7da6f72e3a0b26c4ad96394669a99a7feb512b5119b3095fde2e0a437bf68c08b40"
+    file: "moreculling-fabric-26.2-1.8.2.jar"
+    url: "https://cdn.modrinth.com/data/51shyZVL/versions/Qc7V2eKG/moreculling-fabric-26.2-1.8.2.jar"
+    sha512: "7447bc7f269fdfee917ad99fa93d81db86f9b3379c7098e1172fda8a443e09aa4cfd68074a33f57cf40ea7d44135e74882b6b1a1ec9c8a9cd3e0e8d4ca64ca56"
     env: client
     reason: >-
       Culls block faces vanilla always draws: leaves next to leaves,
@@ -511,6 +511,8 @@ mods:
       mode can make canopies look more solid; set it in MoreCulling's
       config if the look matters more than the frames. Needs Cloth
       Config, above.
+      Held at 1.8.2: 1.8.3 and 1.8.4 are betas made for Sodium 0.9.4,
+      and Iris keeps the pack on Sodium 0.9.2.
 
   - name: "Dynamic FPS"
     file: "dynamic-fps-3.11.9+minecraft-26.2.0-fabric.jar"
