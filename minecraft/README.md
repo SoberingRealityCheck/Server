@@ -265,8 +265,7 @@ with no setting to turn on. A resource pack would be a toggle to find.
   Pack (GPL-3.0). That pack only plays its own river sound when a
   salmon makes noise, so this rule fills the gap. Hack: it keys on the
   river biome tags, not on flowing water, because AmbientSounds can't
-  tell flowing water from still. Streams Reflowing streams outside river
-  biomes stay silent.
+  tell flowing water from still. Streams outside river biomes stay silent.
 
 - `rain` (override): AmbientSounds' own rain loop, with no sounds. Cool
   Rain already plays rain that matches the surface, so two rain beds
@@ -383,18 +382,7 @@ tree decorators for thin-trunk trees. Client + server.
 ### Resource packs
 
 Resource packs declared in `pack.yaml` are installed for clients under
-`resourcepacks/`, but launchers cannot enable them automatically. Turn
-Dynamic Surroundings Sounds Pack on under Options -> Resource Packs. It
-runs alongside AmbientSounds and Presence Footsteps, not instead of them.
-Expect overlap. Footsteps may double up, and the pack's own ambient
-events can stack on AmbientSounds loops. If it sounds muddy, turn the
-resource pack off first. Also listen for conflicts with Cool Rain and
-Hear the Wind.
-
-The pack is GPL-3.0. Its project page credits Dynamic Surroundings,
-Presence Footsteps and AmbientSounds 6 and describes asset licensing;
-see the [project page](https://modrinth.com/resourcepack/dynamic-surroundings-sounds-pack)
-for those credits and asset notes.
+`resourcepacks/`, but launchers cannot enable them automatically.
 
 **Better Night** (v1.8, by SumYuzuGirl) replaces the vanilla sky, star
 and cloud core shaders: pixel-art stars, constellations, aurora,
@@ -510,35 +498,11 @@ on other systems). Two Mac settings:
 The shader menu has a Diagnostics screen at the bottom. Leave every
 option on; they exist to track down freezes.
 
-Illuminate has no seasonal snow yet. Snow that follows the season only
-shows under Nova Reimagined, below.
+Illuminate has no seasonal snow yet.
 
-### Nova Reimagined (experimental)
-
-Nova Reimagined is a second shader. It is Complementary Reimagined with snow that
-follows the season. Pick it under Video Settings, Shaders, the same way.
-
-**It does not load on macOS as shipped.** Nova 1.0.3 has three problems
-on a Mac (details in the `pack.yaml` entry). Two can be worked around
-in the shader settings. Turn World-Space Reflections off, and turn
-Distant Horizons material textures off. The third is a one line bug in
-the shader code that crashes Apple's GL compiler. We are not allowed to
-ship a patched copy (Complementary License), so it needs a fix from the
-author. On Windows and Linux it is untested. If it fails, switch back
-to Illuminate.
-
-Snow on the ground comes from two mods we ported to 26.2:
-
-- Season Cache puts snow and ice in loaded chunks as seasons change,
-  and works out a snow map from the region files. Server and client.
-- Nova Reimagined Snow sends that map to the shader. Client only. Its
-  Distant Horizons textures come out plain white, because they expect
-  a companion resource pack we do not ship.
-
-Credit: Nova Reimagined, Nova Reimagined Snow and Season Cache are by
-ItsThatNova. Complementary Reimagined is by EminGT. The ports are at
-github.com/SoberingRealityCheck/season-cache and
-github.com/SoberingRealityCheck/nova-reimagined-snow.
+Snow on the ground comes from Season Cache, a mod we ported to 26.2. It puts
+snow and ice in loaded chunks as seasons change. Server and client. It is by
+ItsThatNova, and the port is at github.com/SoberingRealityCheck/season-cache.
 
 ### Clouds
 
