@@ -389,6 +389,7 @@ Small flocks of pigeons on the rooftops of the atlas city biomes (`ruined_city`,
   Pigeons with no player within 128 blocks are removed.
 - Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_pigeons.jar`.
   Depends on Birds and Flocks 0.1.7 exactly; repaint the texture with `tools/gen_texture.py`.
+- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sound sources in `CREDITS.md`).
 
 ### elysium-advancements/
 

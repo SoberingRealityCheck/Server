@@ -32,5 +32,6 @@ public final class ElysiumPigeons implements ModInitializer {
                         .build(ResourceKey.create(Registries.ENTITY_TYPE, PIGEON_ID)));
         FabricDefaultAttributeRegistry.register(PIGEON, SmallBird.attributes());
         ServerTickEvents.END_LEVEL_TICK.register(CitySpawner::tick);
+        PigeonSounds.init();
     }
 }
