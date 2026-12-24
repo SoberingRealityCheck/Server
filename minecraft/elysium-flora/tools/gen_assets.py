@@ -265,6 +265,8 @@ FLOORS = {
     "live_oak": {"litter": leaf_litter(0.35)},                                                           # small leaves shed in spring, over thin grass
     "ashe_juniper": {"soil": podzol(0.45)},                                                              # brown needle duff, bare of grass
     "bald_cypress": {"litter": leaf_litter(0.2)},
+    "coast_live_oak": {"litter": leaf_litter(0.3)},                                                      # 384
+    "brush_mesquite": {"litter": leaf_litter(0.08)},                                                     # 437
 }
 
 

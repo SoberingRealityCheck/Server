@@ -804,3 +804,85 @@ flowering_dogwood:
   range: Understory of the Piney Woods and Ozarks.
   render: 'flowers("white_tulip", "lily_of_the_valley")'
   stand_in: White spring blooms on the ground; the dogwood itself is not modelled.
+
+# ---- South and West Texas (384, 437, 428) --------------------------------------------------------------------------
+gulf_live_oak:
+  name: Southern live oak
+  latin: Quercus virginiana
+  form: tree
+  evergreen: true
+  leaf: "#5f7a44"
+  leaf_note: Leathery evergreen leaves, mid to dark green, hung with grey Spanish moss.
+  range: Texas coast and the South.
+  look: Low, very wide crown on a short trunk, draped with moss.
+  render: 'ref("elysium_flora:coast_live_oak")'
+  crown_area: 245
+  sapling: oak_sapling
+
+brush_mesquite:   # the full-size model; honey_mesquite stays as it is elsewhere
+  name: Honey mesquite
+  latin: Prosopis glandulosa
+  form: tree
+  evergreen: true
+  leaf: "#9ab468"
+  leaf_note: Fine pinnate leaves, light yellow-green; the ground shows through the crown.
+  look: Several crooked dark stems under a low, wide, thin crown.
+  render: 'ref("elysium_flora:brush_mesquite")'
+  crown_area: 59
+  sapling: acacia_sapling
+
+brush_huisache:
+  name: Huisache
+  latin: Vachellia farnesiana
+  form: tree
+  evergreen: true
+  leaf: "#7f9e4a"
+  leaf_note: Feathery mid-green leaves.
+  look: A vase of thorny stems into a round crown.
+  render: 'ref("elysium_flora:huisache")'
+  crown_area: 43
+  sapling: acacia_sapling
+
+texas_sabal_palm:
+  name: Texas sabal palm
+  latin: Sabal mexicana
+  form: tree
+  evergreen: true
+  niche: {water: riparian}
+  clump: {size: 14, share: 0.3, outside: 0.05}
+  leaf: "#6a8a50"
+  leaf_note: Grey-green fan fronds.
+  look: Stout bare trunk under a round head of fans.
+  render: 'ref("elysium_flora:sabal_palm")'
+  crown_area: 63
+  sapling: jungle_sapling
+
+ocotillo:
+  name: Ocotillo
+  latin: Fouquieria splendens
+  form: shrub
+  evergreen: true
+  leaf: "#7a9a4a"
+  leaf_note: Tiny leaves that flush after rain.
+  look: A spray of long bare canes from one foot.
+  render: 'ref("elysium_flora:ocotillo")'
+  sapling: dead_bush
+
+bajada_creosote:   # creosote that also stands on sandy desert soil, where an oak sapling would not
+  name: Creosote bush
+  latin: Larrea tridentata
+  form: shrub
+  evergreen: true
+  leaf: "#77864a"
+  leaf_note: Small resinous olive leaves, held all year.
+  look: Evenly spaced waist-high shrubs on bare ground.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(1, 1, 0))'
+  sapling: dead_bush
+
+sotol:
+  name: Sotol
+  latin: Dasylirion leiophyllum
+  form: succulent
+  niche: {slope: any}
+  clump: {size: 12, share: 0.35, outside: 0.1}
+  render: 'flowers("terrestria:agave", "tall_dry_grass", weights=[2, 1])'
