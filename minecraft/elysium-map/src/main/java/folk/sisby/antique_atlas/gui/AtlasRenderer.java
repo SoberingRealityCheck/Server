@@ -272,5 +272,6 @@ public interface AtlasRenderer {
 
 		context.pose().popMatrix();
 		if (tileChunks() <= RiverRenderer.MAX_TILE_CHUNKS) RiverRenderer.render(this, context, alpha);
+		dev.elysium.map.CityRenderer.render(this, context, alpha);
 	}
 }

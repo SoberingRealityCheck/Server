@@ -65,6 +65,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 	public final int mapHeight;
 	public static double mapOffsetX;
 	public static double mapOffsetY;
+	private final dev.elysium.map.ScrollSteps scrollSteps = new dev.elysium.map.ScrollSteps();
 	public static int tilePixels = 16;
 	public static int tileChunks = 1;
 	private ResourceKey<Level> dim;
@@ -465,8 +466,9 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		updateMouse(mouseX, mouseY);
 		if (super.mouseScrolled(mouseX, mouseY, dx, dy)) return true;
 		if (markerModal.getParent() == null && dy != 0) {
-			int direction = dy > 0 ? 1 : -1;
-			if ((dy > 0 ? zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels)) : zoomOut(true, 1 << AntiqueAtlas.CONFIG.maxTileChunks)) && (isMouseOverMap || isDragging)) { // Keep mouse over the same block.
+			int direction = scrollSteps.step(dy, System.currentTimeMillis());
+			if (direction == 0) return true;
+			if ((direction > 0 ? zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels)) : zoomOut(true, 1 << AntiqueAtlas.CONFIG.maxTileChunks)) && (isMouseOverMap || isDragging)) { // Keep mouse over the same block.
 				double xOffset = (getGuiX() + MAP_BORDER_WIDTH + (double) mapWidth / 2 - mouseX) * direction;
 				double yOffset = (getGuiY() + MAP_BORDER_HEIGHT + (double) mapHeight / 2 - mouseY) * direction;
 				if (Math.abs(xOffset) > 5 || Math.abs(yOffset) > 5) { // Stay centered if mouse is roughly in the center (e.g. on a centered player pin)

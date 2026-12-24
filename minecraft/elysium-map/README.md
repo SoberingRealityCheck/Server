@@ -13,7 +13,9 @@ Stages 1 to 5 of the plan are done, minus names and ruin tiles. **Not in the pac
 this passes a play test. The map shows no seasons, by choice.
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
-- Zoom with the scroll wheel or +/-, out to 128 chunks per tile.
+- Zoom with the scroll wheel or +/-, out to 128 chunks per tile. A trackpad swipe is rate-limited (`ScrollSteps`).
+- Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 2 chunks per tile, building footprints as recorded
+  by visiting; further out, one city drawing (`CityRenderer`). Far-revealed city chunks have no footprints until visited.
 
 What `dev/elysium/map` adds (overworld only):
 

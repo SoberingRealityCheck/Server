@@ -14,6 +14,8 @@ import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -56,13 +58,21 @@ public final class SurfaceTiling {
 	private static final Set<String> DRY = Set.of("plains", "sunflower_plains", "meadow", "savanna", "desert", "badlands");
 
 	/** What one chunk holds. water has a bit per column (z * 16 + x) and is null without water. */
-	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water) {
+	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs) {
 	}
+
+	/** Blocks above the streets at which a column counts as a building. */
+	private static final int STOREY = 4;
+	private static final Identifier CITY_GROUND = Identifier.fromNamespaceAndPath("antique_atlas", "feature/city_ground");
+	private static final Set<String> CITY = Set.of("ruined_city", "drowned_city"); // city_park keeps its trees
 
 	private final Long2ObjectMap<Chunk> chunks = new Long2ObjectOpenHashMap<>();
 	private final Long2ObjectMap<int[]> cells = new Long2ObjectOpenHashMap<>(); // lowest and highest ground
 	private final LongLinkedOpenHashSet dirtyCells = new LongLinkedOpenHashSet();
 	private final Long2ObjectMap<long[]> channels = new Long2ObjectOpenHashMap<>();
+	private final LongOpenHashSet city = new LongOpenHashSet();
+	private final Long2ObjectMap<long[]> footprints = new Long2ObjectOpenHashMap<>();
+	private int cityVersion;
 
 	private static long key(int x, int z) {
 		return ChunkPos.pack(x, z);
@@ -75,6 +85,8 @@ public final class SurfaceTiling {
 		if (recorded == null) return false;
 		Chunk chunk = read(recorded.toSingleLayer(null, null, TOP_Y), terrain.getBiomePalette(pos), terrain.getBlockPalette(pos));
 		chunks.put(key(pos.x(), pos.z()), chunk);
+		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) cityVersion++;
+		footprints.clear();
 
 		int cellX = pos.x() >> CELL_SHIFT, cellZ = pos.z() >> CELL_SHIFT;
 		int[] range = {Integer.MAX_VALUE, Integer.MIN_VALUE};
@@ -108,6 +120,39 @@ public final class SurfaceTiling {
 				}
 			}
 		}
+	}
+
+	/** Chunks of baked cities, packed positions. */
+	public LongSet city() {
+		return city;
+	}
+
+	/** Changes whenever the set of city chunks does. */
+	public int cityVersion() {
+		return cityVersion;
+	}
+
+	/** Which columns of a city chunk stand a storey above the streets around it (z * 16 + x), or null outside cities. */
+	public long @Nullable [] footprint(int x, int z) {
+		long key = key(x, z);
+		long[] known = footprints.get(key);
+		if (known != null) return known;
+		if (!city.contains(key)) return null;
+		int street = Integer.MAX_VALUE; // the lowest ground close by, so hills don't count as buildings
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				Chunk near = chunks.get(key(x + dx, z + dz));
+				if (near != null && near.low != Short.MAX_VALUE) street = Math.min(street, near.low);
+			}
+		}
+		street = Math.max(street, SEA_LEVEL);
+		short[] roofs = chunks.get(key).roofs;
+		long[] mask = new long[4];
+		for (int i = 0; i < 256; i++) {
+			if (roofs[i] >= street + STOREY) mask[i >> 6] |= 1L << (i & 63);
+		}
+		footprints.put(key, mask);
+		return mask;
 	}
 
 	public boolean isSettled() {
@@ -147,6 +192,11 @@ public final class SurfaceTiling {
 	private Pair<TerrainTileProvider, TileElevation> choose(Chunk chunk, int x, int z, TileElevation relief, boolean crest) {
 		BiomeTileProviders providers = BiomeTileProviders.getInstance();
 		channels.remove(key(x, z));
+		if (chunk.roofs != null) {
+			// Streets are bare paper with the buildings drawn over it (CityRenderer). Flooded blocks stay water.
+			boolean flooded = chunk.waterCount >= OPEN_WATER || chunk.waterWins;
+			return Pair.of(providers.getTileProvider(flooded ? FeatureTiles.WATER : CITY_GROUND), flooded ? null : TileElevation.VALLEY);
+		}
 		if (chunk.waterCount >= MIN_CHANNEL) {
 			boolean open = chunk.waterCount >= OPEN_WATER;
 			// A shore chunk is part water, and so is a river chunk. Open water next to it tells them apart.
@@ -220,7 +270,7 @@ public final class SurfaceTiling {
 	}
 
 	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks) {
-		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null);
+		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null);
 		Registry<Biome> registry = biomes.registry();
 		int[] biomeWeight = new int[biomes.size()];
 		int empty = 0, ravine = 0, lava = 0, swampWater = 0, water = 0, ice = 0, groundCount = 0;
@@ -273,6 +323,19 @@ public final class SurfaceTiling {
 				land = false;
 			}
 		}
+		Identifier biomeId = registry.getKey(biomes.byId(best));
+		short[] roofs = null;
+		if (biomeId != null && biomeId.getNamespace().equals("elysium_atlas") && CITY.contains(biomeId.getPath())) {
+			roofs = new short[256]; // z * 16 + x
+			for (int i = 0; i < 256; i++) {
+				boolean dry = surface.exists().get(i) && surface.waterDepths()[i] == 0;
+				if (dry) {
+					BlockState block = blocks.byId(surface.blocks()[i]).defaultBlockState();
+					dry = !block.is(BlockTags.LEAVES) && !block.is(BlockTags.LOGS); // park trees are not buildings
+				}
+				roofs[(i & 15) * 16 + (i >> 4)] = dry ? (short) (TOP_Y - surface.depths()[i]) : Short.MIN_VALUE;
+			}
+		}
 		if (land) {
 			Identifier known = BiomeLooks.lookOf(look);
 			if (known != null) look = known;
@@ -282,6 +345,6 @@ public final class SurfaceTiling {
 		Arrays.sort(ground, 0, groundCount);
 		// The outer twentieths are left out, so one pit or boulder doesn't make a hill.
 		return new Chunk(look, land, (short) ground[groundCount / 20], (short) ground[groundCount - 1 - groundCount / 20], (short) ground[groundCount / 2],
-			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask);
+			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs);
 	}
 }
