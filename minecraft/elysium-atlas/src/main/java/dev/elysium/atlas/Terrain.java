@@ -1,0 +1,64 @@
+package dev.elysium.atlas;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Per-region terrain controls (elysium_atlas/terrain.json, from the profiles' "terrain" key).
+ * roughness: a factor on Tectonic's roughness and the atlas hills in that region (1 = unchanged).
+ * cliffs: a factor on Tectonic's jaggedness (sharp peaks and steep faces) in that region (1 = unchanged).
+ * Each is averaged over a 3x3 grid of region lookups 32 blocks apart, so it ramps over about 64 blocks at a
+ * region border instead of stepping.
+ */
+public final class Terrain {
+    private Terrain() {}
+
+    private static final int STEP = 32;
+    private static final Map<String, double[]> TABLES = new HashMap<>();   // key -> factor by Regions index (1-based; 0 = no region)
+
+    private static synchronized double[] table(Atlas a, String key) {
+        double[] cached = TABLES.get(key);
+        if (cached != null) return cached;
+        Map<String, Double> byEco = new HashMap<>();
+        try (InputStream in = Terrain.class.getResourceAsStream("/elysium_atlas/terrain.json")) {
+            if (in != null) {
+                JsonObject e = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("ecoregions");
+                for (var en : e.entrySet())
+                    if (en.getValue().getAsJsonObject().has(key)) byEco.put(en.getKey(), en.getValue().getAsJsonObject().get(key).getAsDouble());
+            }
+        } catch (Exception ex) {
+            Atlas.LOG.warn("cannot read terrain.json; regional terrain controls off", ex);
+        }
+        int n = a.regions == null ? 0 : a.regions.names.size();
+        double[] t = new double[n + 1];
+        java.util.Arrays.fill(t, 1.0);
+        for (int r = 1; r <= n; r++) {
+            String unit = a.regions.name(r);
+            if (unit != null && unit.startsWith("eco:")) t[r] = byEco.getOrDefault(unit.substring(4).split(":")[0], 1.0);
+        }
+        if (!byEco.isEmpty()) Atlas.LOG.info("Regional terrain: {} set for {} ecoregions", key, byEco.size());
+        TABLES.put(key, t);
+        return t;
+    }
+
+    public static double roughness(Atlas a, int x, int z) { return factor(a, "roughness", x, z); }
+    public static double cliffs(Atlas a, int x, int z) { return factor(a, "cliffs", x, z); }
+
+    private static double factor(Atlas a, String key, int x, int z) {
+        if (a.regions == null) return 1.0;
+        double[] t = table(a, key);
+        double sum = 0;
+        for (int dx = -STEP; dx <= STEP; dx += STEP)
+            for (int dz = -STEP; dz <= STEP; dz += STEP) {
+                int r = a.regions.at(x + dx, z + dz);
+                sum += r > 0 && r < t.length ? t[r] : 1.0;
+            }
+        return sum / 9.0;
+    }
+}

@@ -58,6 +58,13 @@ def ee_inv(x, y):
     t2 = th * th; t6 = t2 ** 3; d = 9 * A4 * t6 * t2 + 7 * A3 * t6 + 3 * A2 * t2 + A1
     lam = 3 * x * d / (2 * math.sqrt(3) * np.cos(th)); lon = np.degrees(lam)
     return (lon + LON0 + 180) % 360 - 180, np.degrees(np.arcsin(np.clip(np.sin(th) / M3, -1, 1))), np.abs(lon) <= 180
+# City patches (citypatch.py): conformal, grid-aligned local maps around cities; identity when the profile has none.
+import citypatch  # noqa: E402
+_PATCHES = citypatch.Patches(P.get("city_patches"), ee_fwd, ee_inv, MPB)
+if _PATCHES:
+    _ee_fwd_globe, _ee_inv_globe = ee_fwd, ee_inv
+    def ee_fwd(lon, lat): return _PATCHES.fwd(lon, lat)
+    def ee_inv(x, y): return _PATCHES.inv(x, y)
 XM = float(ee_fwd(LON0 + 179.999, 0.0)[0]); YM = float(ee_fwd(0.0, 90.0)[1])
 def box_blocks(ext):
     """Block bounds (xmin, xmax, zmin, zmax) of a lon/lat box, or of the globe."""
@@ -86,6 +93,7 @@ def fetch(z, x, y, cache):
 def load_tile(p):
     a = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
     return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+ACC_TILES = int(os.environ.get("ELYSIUM_TILE_RAM", "2048"))   # decoded tiles kept per call (256 KB each)
 def terrarium(lon, lat, z, cache):
     n = 2 ** z; latc = np.clip(lat, -85.05, 85.05)
     fx = (lon + 180) / 360 * n * 256 - 0.5
@@ -108,7 +116,7 @@ def terrarium(lon, lat, z, cache):
             idx = order[s0:e0]
             if k not in acc:
                 acc[k] = load_tile(paths[k]) if k in paths else np.zeros((256, 256), np.float32)
-                if len(acc) > 2048: acc.pop(next(iter(acc)))
+                if len(acc) > ACC_TILES: acc.pop(next(iter(acc)))
             v[idx] = acc[k][yy[idx] % 256, xx[idx] % 256]
         return v.reshape(lon.shape)
     out = (px(x0, y0) * (1 - wx) * (1 - wy) + px(x0 + 1, y0) * wx * (1 - wy) + px(x0, y0 + 1) * (1 - wx) * wy + px(x0 + 1, y0 + 1) * wx * wy)
@@ -212,6 +220,7 @@ def bake_level(lv, i0, i1, j0, j1, cache, biomes, l0=None, feather=0):
     zr = z - SEA_RISE
     low = ndi.gaussian_filter(zr.astype(np.float64), CUT_M / 2 / MPB / c, mode="nearest")
     y = to_y(zr, low)
+    if _PATCHES: y = _PATCHES.vertical(y, zr, lon, lat, SEA_Y)
     win = max(3, int(round(8000 / MPB / c)) | 1)
     relief = ndi.maximum_filter(zr, win) - ndi.minimum_filter(zr, win)
     sea = zr <= 0

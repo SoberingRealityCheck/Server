@@ -18,7 +18,7 @@
 # rather than reaching the server.
 
 name: "Elysium"
-version: "1.7.12"
+version: "1.8.0"
 summary: >-
   Fabric realistic-terrain profile: Terralith/Tectonic worldgen, Distant
   Horizons LOD rendering, roads between villages, performance and QOL
@@ -37,7 +37,7 @@ java: "25"
 # Pin an exact Fabric Loader version for reproducible builds. Set to
 # "latest" to have build.py resolve the newest stable release from
 # meta.fabricmc.net -- it prints what it resolved so you can pin it here.
-loader_version: "latest"
+loader_version: "0.20.1"
 
 mods:
   # --- Core / libraries -----------------------------------------------
@@ -56,7 +56,7 @@ mods:
     url: "https://cdn.modrinth.com/data/XaDC71GB/versions/sGGUpIGT/lithostitched-1.8.0-fabric-26.2.jar"
     sha512: "a1736f1fa4b94ee7eae38ee13f0625f1128523f330e9972ca2f1be3186cf7b8cc4d8003d1d5f4fee7cb186a97723b3bce8e4e3587f92e5ca64fc8b0b9830e4e2"
     env: both
-    env_override: "Client copy only feeds the World Preview screen. Terralith and Tectonic need it to load."
+    env_override: "The client copy serves singleplayer, where Terralith and Tectonic need it to load."
     reason: "Worldgen library required by Terralith and Tectonic"
 
   - name: "Forge Config API Port"
@@ -98,22 +98,15 @@ mods:
       the warp-requirement system (xp costs, cooldowns). Waystones pins
       `>=26.2.0.5`. Same author as Balm; bump the three together.
 
-  - name: "Resourceful Lib"
-    file: "ResourcefulLib-5.0.4.jar"
-    url: "https://cdn.modrinth.com/data/G1hIVOrD/versions/4BbCbnE6/ResourcefulLib-5.0.4.jar"
-    sha512: "6f72344ef44eb185ae76d4e5ca3fad685eb7af66f12b5dff0995c414157b5970e98b8b779799b4d8a07777dd900ce9dba86937a6d9c84a6f9ecbac0ddff4c4ef"
-    env: both
-    reason: "Library required by Friends & Foes, which runs on both sides, so this does too"
-
   - name: "GlitchCore"
     file: "GlitchCore-fabric-26.2-26.2.0.0.0.jar"
     url: "https://cdn.modrinth.com/data/s3dmwKy5/versions/SDUCBYRU/GlitchCore-fabric-26.2-26.2.0.0.0.jar"
     sha512: "b3c7a07bd6b2b636e125b0d6541d6cb9b3c6f94d8032a50b021a4e95d6d8d0147c57fb4a378e12d0d009b7ea854991710407703efe9207af91cd3d586e50f470"
     env: both
     reason: >-
-      Library required by Serene Seasons (>=26.2.0.0.0). Modrinth's
-      project metadata does not list this dependency; --check-deps found
-      it in the jar's fabric.mod.json. Beta (26.2.0.0.0).
+      Library required by Biomes O' Plenty. Modrinth's project metadata
+      does not list it; --check-deps found it in the jar's
+      fabric.mod.json. Beta (26.2.0.0.0).
 
   - name: "GeckoLib"
     file: "geckolib-fabric-26.2-5.5.3.jar"
@@ -222,15 +215,6 @@ mods:
       server-overrides/config/roadweaver. Swap to the official jar when
       upstream ships one for 26.x.
 
-  - name: "Streams Reflowing"
-    file: "StreamsReflowing-26.2-fabric-2.14.4.jar"
-    url: "https://cdn.modrinth.com/data/oLS8HdJ1/versions/2AFr1CZW/StreamsReflowing-26.2-fabric-2.14.4.jar"
-    sha512: "c83ba9b3908914b9fd700c85a4e892957f340807eeba14d48667183190c8ab4e7a8e8b9055ad582c1844f7c010f627d7eb6787746c0f307c6356bd3cb6801d0f"
-    env: both
-    reason: >-
-      Flowing streams in the terrain. Modrinth marks it required on
-      both sides. Needs Fabric API, which is above.
-
   - name: "Distant Horizons"
     file: "DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
     url: "https://cdn.modrinth.com/data/uCdwusMi/versions/9NoftEde/DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
@@ -248,7 +232,12 @@ mods:
       server hangs forever on "Preparing level" (the Server thread
       waits on the spawn chunk and nothing generates it). Reproduced
       three times, with and without Streams Reflowing. 3.3.2 and
-      3.2.0-b boot fine on the same pack. Retest on the next release.
+      3.2.0-b boot fine on the same pack.
+      Hold at 3.3.2 until DH SeedGen updates (2026-12-22): 3.4.1 boots
+      fine on a fresh world, but SeedGen 0.9.1's own compatibility check
+      drops three more of its DH hooks on 3.4.1 (StandInTerrain,
+      ExtendedLodStamp, ExtendedLodBlazeUniform). The emissive patch
+      targets are unchanged in 3.4.1; rebuild with DH_JAR when bumping.
 
   # Elysium DH Emissive Falloff is NOT listed here. It is our own mixin
   # patch for Distant Horizons 3.3.2, built from dh-patches/emissive-lod/
@@ -263,6 +252,12 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_flora.jar (both sides:
   # it adds blocks). Same hack: --check-deps and MODLIST.md don't see it.
 
+  # Elysium Advancements is NOT listed here either. It is our own data-only
+  # mod (the Elysium advancement tab), built by elysium-advancements/build.py
+  # and shipped as overrides/mods/elysium_advancements.jar (both sides, so
+  # singleplayer gets it). Advancements that need a mod below are skipped
+  # when that mod is missing.
+
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"
     url: "https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar"
@@ -275,6 +270,31 @@ mods:
       install. An End that already exists keeps its old terrain until
       it is reset. Does not mix with other End worldgen mods.
 
+  - name: "Lonely Grave"
+    file: "lonely_grave_mod_26.2.jar"
+    url: "https://cdn.modrinth.com/data/uN4h5cwU/versions/YR7n4Ttw/lonely_grave_mod_26.2.jar"
+    sha512: "33cee1403f90713b6b02ab6a264bd818b9c35862d65816aee1c948e40579208167f78b6bbacfbb884fb0a785255eba146f2ea0e198c24c2361a66fb59e2161c2"
+    env: both
+    env_override: "Upstream marks client unsupported. Singleplayer runs the world generator on the client, so the client copy is what places it there."
+    reason: >-
+      One small grave structure in forest and taiga biomes. Worldgen
+      only, but `both` so singleplayer worlds get it too (the integrated
+      server runs on the client); it adds no client content. Only new
+      chunks get it. Apache-2.0. New (Oct 2026, ~20 downloads): trial.
+
+  - name: "Still Mossy"
+    file: "still-mossy-1.0.jar"
+    url: "https://cdn.modrinth.com/data/PQBS0BWT/versions/ploHCj24/still-mossy-1.0.jar"
+    sha512: "e17bf25cf3888520905a8da3f0b6e91c84d51b19dc040fca778201c83c879901fd64e3b03f0e5e4ffb7bdc1469e1c945fff3d4cd88a1fda4fdc9815008f75de2"
+    env: both
+    reason: >-
+      Lets flowers, grass, ferns, saplings, azalea and berry bushes sit
+      on mossy stone bricks and mossy cobblestone, via the vanilla
+      #supports_vegetation tag (26.1+), so ruins built from mossy brick
+      can carry plants. The mod-jar build of the datapack: as a mod it
+      also loads in singleplayer, where world/datapacks files never
+      arrive. Tag data only, no runtime cost. MIT. New (Dec 2026).
+
   # --- Performance ----------------------------------------------------
   # Singleplayer runs a full server inside the client process, so a mod
   # that speeds up the server only helps singleplayer if it ships to
@@ -282,6 +302,18 @@ mods:
   # Krypton stays server-only: it optimizes the network stack, and
   # singleplayer talks to its server over an in-memory channel. Chunky
   # stays server-only too, see its entry.
+  - name: "ModernFix-mVUS"
+    file: "modernfix-5.27.21-build.1.jar"
+    url: "https://cdn.modrinth.com/data/TjSm1wrD/versions/L57PZeYe/modernfix-5.27.21-build.1.jar"
+    sha512: "29748d1008fc6d5483cf66b3180bcce761207b3978a8ee76cbf85a0cc96c2ae149da14b107a5d897dafbcb2ebff831894fcad27c9648f1f979e3ee4f5bd0e7fd"
+    env: both
+    reason: >-
+      TRIAL (2026-12-22). Community fork of ModernFix with 26.2 builds:
+      lower memory use and faster launch. Both sides, because memory on
+      the client Mac is the limit and singleplayer runs an integrated
+      server. If anything misbehaves, disable options in
+      config/modernfix-mixins.properties before removing it.
+
   - name: "Lithium"
     file: "lithium-fabric-0.25.3+mc26.2.jar"
     url: "https://cdn.modrinth.com/data/gvQqBUqZ/versions/f7vZ0VWU/lithium-fabric-0.25.3%2Bmc26.2.jar"
@@ -290,6 +322,50 @@ mods:
     reason: >-
       Tick/simulation optimization. Both sides so the integrated server
       in singleplayer gets it; Modrinth marks the client optional.
+
+  - name: "ZConfig"
+    file: "zconfig-1.0.0+26.x.jar"
+    url: "https://cdn.modrinth.com/data/4qmvXRB9/versions/tsgt79sG/zconfig-1.0.0%2B26.x.jar"
+    sha512: "baf87ac023fd0297f531897f0dcdcac3b0b35960683090adb3350a2281a211c5134a5373730a10628300caf5711b912705f16b33a1d1a73a3a86f346bcd7c6f5"
+    env: both
+    reason: >-
+      Config library required by Fast Noise, Fast Surface and Material
+      Rule Compiler.
+
+  - name: "Fast Noise"
+    file: "zfastnoise-1.1.1+26.2.jar"
+    url: "https://cdn.modrinth.com/data/OnlVIpq5/versions/WWl1RXk0/zfastnoise-1.1.1%2B26.2.jar"
+    sha512: "7e0726688438cd69e9169ad47bbb5334d89fbf74f08d0c883fb2f023c03123db6d78f5181909b19fad034089e87dbb79155da784749709745593e19f79e29f23"
+    env: both
+    env_override: "Modrinth lists it server-only. Singleplayer generates chunks inside the client, so clients need it too."
+    reason: >-
+      Faster terrain noise, the largest cost of chunk generation (41% in
+      the October profile). Measured 2026-12-23 together with Fast Surface
+      and Material Rule Compiler: the same 841 atlas chunks took 53-59 s
+      instead of 61-74 s. The blocks match to 99.96%, the same as two runs
+      of the pack without them. Chosen over C2ME, which was no faster and
+      is still an alpha on 26.2. Not yet checked together with SeedGen's
+      distant terrain; if LODs look wrong, remove these three first.
+
+  - name: "Fast Surface"
+    file: "zfastsurface-1.0.0+26.2.jar"
+    url: "https://cdn.modrinth.com/data/FRSaEVFk/versions/j79zOW02/zfastsurface-1.0.0%2B26.2.jar"
+    sha512: "90c098dcc5b286694ab5ebb05643135f0307e60318d6fe84208f71dee42ae56a4689cd84d9a09693904660f48bf3adcd49a4574837c4efc6d3606475dd4cdfd5"
+    env: both
+    env_override: "Modrinth lists it server-only. Singleplayer generates chunks inside the client, so clients need it too."
+    reason: >-
+      Faster surface building. See Fast Noise, above.
+
+  - name: "Material Rule Compiler"
+    file: "zmatcomp-1.1.2+26.2.jar"
+    url: "https://cdn.modrinth.com/data/vnpqfrJN/versions/ePMO1aVX/zmatcomp-1.1.2%2B26.2.jar"
+    sha512: "067d3a9ad78ad04e2e8ddacf7808ebbc44ad652f262690a5e3923b11ae2756d17c2d5746b97391b906bbbe0b6caf567d155f13ad253a99200ef286eec4463799"
+    env: both
+    env_override: "Modrinth lists it server-only. Singleplayer generates chunks inside the client, so clients need it too."
+    reason: >-
+      Compiles the surface rules (25% of generation time in the October
+      profile) instead of interpreting them. 1.1.2 fixes crashes with
+      Lithostitched. See Fast Noise, above.
 
   - name: "Krypton"
     file: "krypton-0.3.1.jar"
@@ -302,20 +378,24 @@ mods:
     file: "bettermaps+26.2-0.9.1.jar"
     url: "https://cdn.modrinth.com/data/JX1fvBwM/versions/q7SVubjm/bettermaps%2B26.2-0.9.1.jar"
     sha512: "7222bb4a32124a74ff2f72b0ed3fb0f07fcbc0c192592d3bda5574a7d3d50a86a0b47ea23372bf5a995ba20d675e5af24a515c34beeac3623712f779478983d7"
-    env: server
+    env: both
+    env_override: "Upstream marks client unsupported. Singleplayer runs the server logic inside the client, so the client copy is what fixes the freeze there."
     reason: >-
       Profile 2026-10-12 showed ~21s of 46s of slow ticks in villager
       restock -> explorer map -> findNearestMapStructure, which
       generates chunks on the Server thread. This defers the structure
-      search until a player opens the map. Do NOT add Async Locator's
+      search until a player opens the map. Both sides, because singleplayer
+      runs its own server and has the same freeze. Do NOT add Async Locator's
       trade/chest-map features next to it, they conflict.
 
   - name: "Unruled API"
     file: "unruled_api-unruled-api+26.2-2.3.3.jar"
     url: "https://cdn.modrinth.com/data/pZ0PWFaa/versions/XRwrYSiD/unruled_api-unruled-api%2B26.2-2.3.3.jar"
     sha512: "058c58e599f53b1a5be6cfe81df0ef2411a81fb35083464a3e0874412f3c95a3d0bf0b11a6eb1087a9ee8a9b2da7eed4411865de2155bf5056b0794ae8c8355e"
-    env: server
-    reason: "Gamerule library, required by Maps of the Unknown"
+    env: both
+    env_override: "Upstream marks client unsupported. Required by Maps of the Unknown, which singleplayer needs on the client."
+    reason: "Gamerule library, required by Maps of the Unknown.
+      Both sides, so singleplayer gets the fix too."
 
   - name: "FerriteCore"
     file: "ferritecore-9.0.0-fabric.jar"
@@ -327,30 +407,19 @@ mods:
       sides: the client holds its own copy of every block state and all
       baked models, and singleplayer holds the server's copy as well.
 
-  - name: "Chunky"
-    file: "Chunky-Fabric-1.5.3.jar"
-    url: "https://cdn.modrinth.com/data/fALzjamp/versions/4Eotm6ov/Chunky-Fabric-1.5.3.jar"
-    sha512: "b83bfe7b218d0aa6232af977ae741dc1f82b10e50cd12bb759f65cf416b8b62beccb543e587ef0b9670abe03815660f8e091bc6823624d65cf07300571573516"
-    env: server
+  - name: "Chunksmith"
+    file: "chunksmith-5.1.10+26.2.jar"
+    url: "https://cdn.modrinth.com/data/4BeAEBIb/versions/6oVSgvHQ/chunksmith-5.1.10%2B26.2.jar"
+    sha512: "e249aa2d32fee5d7dfe808b905592d122e8bfacde525c4f454262bc62edb987582c11704b1d37794841bc0a5a5240da87c23323d6d3ae27627747ad71c3fcc02"
+    env: both
     reason: >-
-      Pre-generates chunks on demand via console commands. Idle otherwise; it does nothing
-      until you run /chunky start. Do NOT ship it to clients: Distant
-      Horizons 3.3.2 detects Chunky and locks its Distant Generator Plan
-      to Disabled through its API, even while Chunky is idle, so
-      singleplayer LODs stop generating beyond visited chunks (seen
-      2026-10-28).
-
-  - name: "World Preview (Unofficial Port) 1.4.0"
-    file: "world_preview-1.4.0.jar"
-    url: "https://cdn.modrinth.com/data/UzHQGpqb/versions/jWHkg0cY/world_preview-1.4.0.jar"
-    sha512: "aca82cab2c62195cde2aea549d1ffee6adb4f14a223fc7c94a6d8ea4c120e228852d0c0f2b99b30898818a49e2f2b4b790f95596aaf811e6e4b1a5387203ac4a"
-    env: client
-    env_override: "Upstream metadata says server required. The preview screen is client-only and the server needs nothing from it."
-    reason: >-
-      Preview tab on the Create World screen. Shows biomes and terrain
-      from the loaded worldgen, so Terralith and Tectonic show up.
-      No chunks get generated. Unverified: whether Tectonic's terrain
-      shows or only the biomes.
+      Trial. Pregenerates chunks and Distant Horizons data in one pass,
+      slowing itself when the server is busy. Replaces Chunky, which it is
+      forked from: the two cannot be installed together. On clients too,
+      so they can download the terrain data it builds. Unlike Chunky, its
+      mod id does not make Distant Horizons switch off its generator. By default it
+      pregenerates 4096 blocks around you 30 seconds after entering a
+      singleplayer world; overrides/config/chunksmith turns that off.
 
   - name: "spark"
     file: "spark-1.10.187-fabric.jar"
@@ -401,8 +470,8 @@ mods:
     reason: >-
       Tree-specific falling leaf particles: acorns from oaks, cones from
       spruces, snowflakes from snow-covered leaves. Client-only. Chosen
-      over the older Falling Leaves, whose Serene Seasons support is an
-      empty stub and which needs Cloth Config. UNTESTED with Serene
+      over the older Falling Leaves, whose season-mod support is an
+      empty stub and which needs Cloth Config. UNTESTED with Ecliptic
       Seasons: check that the particles match the seasonal foliage
       colors in autumn.
 
@@ -410,9 +479,9 @@ mods:
   # (M4 Pro, render thread GPU-bound, five mob mods, dense forests).
   # Each is independent: if one breaks shaders or DH, drop that entry.
   - name: "ImmediatelyFast"
-    file: "ImmediatelyFast-Fabric-1.16.5+26.2.jar"
-    url: "https://cdn.modrinth.com/data/5ZwdcRci/versions/pMWERcSu/ImmediatelyFast-Fabric-1.16.5%2B26.2.jar"
-    sha512: "5836b089072c0fd796613d42c3bd01c7e401b6ad53de80328bb9d74d585de9be0ff0cfc4d6ffa1ed41008750573b0525eff8c064162a2f724ad16817a8fdaf22"
+    file: "ImmediatelyFast-Fabric-1.16.6+26.2.jar"
+    url: "https://cdn.modrinth.com/data/5ZwdcRci/versions/PzdmDwx6/ImmediatelyFast-Fabric-1.16.6%2B26.2.jar"
+    sha512: "dc7950874ae3451af60e279292d60d87050744cfb730155dfa66e161b8fc3365351d99139d39f27606394f218616a6c3a26dd968725a00cc44f1b8ca3f54ea44"
     env: client
     reason: >-
       Batches immediate-mode drawing (HUD, text, item icons, map
@@ -420,9 +489,9 @@ mods:
       is the bottleneck, which is the case on macOS's OpenGL-on-Metal.
 
   - name: "EntityCulling"
-    file: "entityculling-fabric-1.11.3-mc26.2.jar"
-    url: "https://cdn.modrinth.com/data/NNAgCjsB/versions/uXe0pIaz/entityculling-fabric-1.11.3-mc26.2.jar"
-    sha512: "18ca7ea525144dac9474a1b178eb21baf3dcfc182618811dfca535833faece3b4c74eb8ee026c95b6dbabd084b8b3075a51d319de512caedd24595d5dd10cd30"
+    file: "entityculling-fabric-1.12.3-mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/NNAgCjsB/versions/Ninn8CgH/entityculling-fabric-1.12.3-mc26.2.jar"
+    sha512: "38c8648762062722f510ff7c61cba6e5c03dbaa601566d9752611eb699964a21637de6ffb910337cc173cf35cb28f8ecf6be34394e27b6722a00175b77335f44"
     env: client
     reason: >-
       Skips rendering entities and block entities hidden behind
@@ -439,9 +508,9 @@ mods:
     reason: "Config library, required by MoreCulling. Client only because MoreCulling is."
 
   - name: "MoreCulling"
-    file: "moreculling-fabric-26.2-1.8.1.jar"
-    url: "https://cdn.modrinth.com/data/51shyZVL/versions/D5oVCouK/moreculling-fabric-26.2-1.8.1.jar"
-    sha512: "9c331ba5f2ce9c322c41aa577f1029f3420d5507d0d942aadbb43fb9bd82e7da6f72e3a0b26c4ad96394669a99a7feb512b5119b3095fde2e0a437bf68c08b40"
+    file: "moreculling-fabric-26.2-1.8.2.jar"
+    url: "https://cdn.modrinth.com/data/51shyZVL/versions/Qc7V2eKG/moreculling-fabric-26.2-1.8.2.jar"
+    sha512: "7447bc7f269fdfee917ad99fa93d81db86f9b3379c7098e1172fda8a443e09aa4cfd68074a33f57cf40ea7d44135e74882b6b1a1ec9c8a9cd3e0e8d4ca64ca56"
     env: client
     reason: >-
       Culls block faces vanilla always draws: leaves next to leaves,
@@ -450,6 +519,8 @@ mods:
       mode can make canopies look more solid; set it in MoreCulling's
       config if the look matters more than the frames. Needs Cloth
       Config, above.
+      Held at 1.8.2: 1.8.3 and 1.8.4 are betas made for Sodium 0.9.4,
+      and Iris keeps the pack on Sodium 0.9.2.
 
   - name: "Dynamic FPS"
     file: "dynamic-fps-3.11.9+minecraft-26.2.0-fabric.jar"
@@ -472,6 +543,41 @@ mods:
       things off without removing mods. Pinned to 0.9.4: 0.9.5 needs
       Fabric Loader 0.20.1+ and pins Sodium 0.9.2 exactly; 0.9.4 needs
       loader 0.19+ and Sodium 0.9.1+, which matches the Iris pair above.
+
+  - name: "GLA"
+    file: "gla-1.3.0.jar"
+    url: "https://cdn.modrinth.com/data/I8Eiesvj/versions/tCtad8jZ/gla-1.3.0.jar"
+    sha512: "f8b60f2467619a2ae1bd71ec0e2b0fa5bf633302a24ee03d67a6438050872af240afb20ea494f881079954dff6b63802c5bb7bb9b9d2edf40a53d3dbd5630634"
+    env: client
+    reason: >-
+      OpenGL 4.6 on macOS (compute shaders, SSBOs, its own shader
+      compiler) on top of Apple's GL 4.1 driver. Illuminate (our Luster
+      fork, the pack's main shader) requires it on Apple Silicon; tested
+      on Clay's M4 Mac with Illuminate 0.3.6 (about 45 fps with every
+      effect on, about 80 with path tracing, SSAO, volumetric fog and
+      contact shadows off). Needs an M-series Mac and macOS 15.4+. On any
+      other OS or CPU its preLaunch hook prints "gla is only supported
+      on macos" and returns, so it is safe to ship to everyone. Trial:
+      it replaces parts of the GL driver, so if Sodium, DH or Iris
+      misbehave on the Mac, remove it first. All rights reserved;
+      linked from Modrinth, not bundled.
+      Known gap (tested 2026-12-22, M4 Pro, macOS 15.6.1): DH 3.3.2's
+      SSAO shader uses dFdxFine, which GLA advertises but cannot
+      compile, so DH's renderer turns itself off ("this.shader is
+      null"). Mac players must set DH -> Advanced -> Graphics -> SSAO
+      off (enableSsao = false). Upstream Luster v1.1b fails on GLA's
+      stricter compiler; Illuminate fixes that.
+
+  - name: "Slipstream"
+    file: "slipstream-26.3-fabric-0.3.1.jar"
+    url: "https://cdn.modrinth.com/data/XDGYMuZ6/versions/b1sqU1ED/slipstream-26.3-fabric-0.3.1.jar"
+    sha512: "33bbd970e5b7b1c3993bc2383a977d6f0d1b47ed94c6602285551bec87c6b9e5784acf023605af5a5ddee03fe57fa76837b5b229f09671f8c8cb0f69a3560e36"
+    env: client
+    reason: >-
+      TRIAL (2026-12-23). Shortens the path a finished frame takes to the
+      screen on macOS. Its page says it works best with GLA, above. Does
+      nothing on other systems. Not yet tested on a Mac: compare the frame
+      rate with and without it, and remove it if there is no gain.
 
   # --- HUD / QOL ------------------------------------------------------
   - name: "JEI"
@@ -563,85 +669,35 @@ mods:
       Verified: the elder guardian fragment drop still works through
       Matcha's replacement of the guardian loot table.
 
-  - name: "Serene Seasons"
-    file: "SereneSeasons-fabric-26.2-26.1.2.0.6.jar"
-    url: "https://cdn.modrinth.com/data/e0bNACJD/versions/q5mzi8wy/SereneSeasons-fabric-26.2-26.1.2.0.6.jar"
-    sha512: "fe468f4268f00d86a1cafb75db9fbcd8e7e03ecd6de5ebf74a4c775dc45895fa9a597d569ef24d6f537b0cb1f5160808eb82912da05e47397ca7ce193d0e96de"
+  - name: "Ecliptic Seasons"
+    file: "EclipticSeasons-Fabricated-26.2-fabric-0.15.6.1.jar"
+    url: "https://cdn.modrinth.com/data/WXA03JUt/versions/sqHwkGHM/EclipticSeasons-Fabricated-26.2-fabric-0.15.6.1.jar"
+    sha512: "9ef7c2339fa1716c8b0e3896f90c3d10c76ebe70ef39e0a5dfcf573f629a619223f698b1e9f6ac1b0207e04c691065fa809238309e1949bf52547ab7ecf67d99"
     env: both
     reason: >-
-      Seasons: winter snow and ice, seasonal foliage color and crop
-      fertility. Required on both sides. Sorts biomes with four tags
-      that only list vanilla biomes, so Terralith is taught to it by
-      server-overrides/world/datapacks/z-seasons-terralith -- see README.
-      CAUTION: beta, built for 26.1.2 and flagged as working on 26.2.
+      Seasons: weather, seasonal colours, render-only snow and seasonal
+      Distant Horizons terrain. Replaces Serene Seasons, Season Cache and
+      Seasonal LODs. Needs Forge Config API Port, above, and the two compat
+      mixins in elysium_atlas: without them its biome weather sync fails with
+      this pack's biome count. Settings that matter are in
+      overrides/config/eclipticseasons-*.toml. Beta.
 
-  - name: "Season Cache"
-    file: "seasoncache-1.3.1+26.2.2.jar"
-    url: "https://github.com/SoberingRealityCheck/season-cache/releases/download/v1.3.1-26.2.2/seasoncache-1.3.1%2B26.2.2.jar"
-    sha512: "49408a34e10d54573b0b5ca1ce5eeb9ef1dd0a0cc2192bcd070fd5e9938107360adb1d142328d5d53b71a449f876629aa2d2c07d369bb604fd55f3a2650487a5"
+  - name: "The Roads More Travelled"
+    file: "trmt-0.6-26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/74oZhrEe/versions/gSxziOCL/trmt-0.6-26.2-fabric.jar"
+    sha512: "189e5b6c11d2a83c4853d37bbb6c9d15221462d649cc7633b0f6ab5616ffaa5e7795f792029095afca468ebb1db6fcf10f9c006e484eaaf60ae40522082eee66"
     env: both
     reason: >-
-      Keeps placed snow and ice in step with Serene Seasons. On a season
-      change it adds snow layers and ice in loaded chunks and melts them
-      in spring, nearest the players first. Serene Seasons alone only
-      changes snow as weather happens to fall. Also builds a per-chunk
-      snow map from the region files and streams it to clients, which
-      Nova Reimagined Snow reads. Our 26.2 port of ItsThatNova's mod
-      (MIT), source at github.com/SoberingRealityCheck/season-cache.
-      The first 26.2 build hung the server thread on chunk load. Fixed in 26.2.1. Still
-      lightly tested: watch snow placement and the server log after the
-      first season change.
+      Trial. Ground that players walk on often wears into paths.
 
-  - name: "Season Maps"
-    file: "seasonmaps-0.1.0.jar"
-    url: "https://github.com/SoberingRealityCheck/season-maps/releases/download/v0.1.0/seasonmaps-0.1.0.jar"
-    sha512: "4b0d68efe6be594782fea6a2dadaad62bdeeaa75bef3eba07b073ce28390147dbc482ca4f7445b6276fe927528d5e30bc367fc657c8cb0e00b81ec0f3e686b97"
-    env: both
-    reason: >-
-      Biome- and season-tinted colors for vanilla maps, which is what the
-      Xaero map mods used to do per pixel at a high render cost. The
-      server records each map pixel's biome (and surface block for
-      grass/plant pixels) as you map and sends it with map packets. The
-      client tints from the game's own BlockColors, so spruce/birch leaves
-      are fixed colors and flowers get none. Works with Ultimate Map
-      Atlases (draws through the same vanilla map texture). Needs Serene
-      Seasons, above. Our own mod, source at
-      github.com/SoberingRealityCheck/season-maps. Maps made before it
-      was installed stay vanilla until re-scanned. Lightly tested: server
-      self test and tint rules only, nobody has looked at the maps in
-      play yet.
-
-  - name: "Nova Reimagined Snow"
-    file: "compsnow-1.0.3+26.2.1.jar"
-    url: "https://github.com/SoberingRealityCheck/nova-reimagined-snow/releases/download/v1.0.3-26.2.1/compsnow-1.0.3%2B26.2.1.jar"
-    sha512: "3a1a1dc07320397969882e9d13900686eb2534391653a0c322fba2acfc2145d387c9745c47fe112c34ce026c5ebd562ba54a826e945196526ae907f92eb751ef"
+  - name: "Better Biome Blend"
+    file: "betterbiomeblend-fabric-26.2-1.4.2.jar"
+    url: "https://cdn.modrinth.com/data/Rs6c7WyL/versions/lTrpAFLK/betterbiomeblend-fabric-26.2-1.4.2.jar"
+    sha512: "af2f3ec88b7512cb3081a9b76949a5c5e9dbada7fe1cbe2c900d5ce5509670d417ecd423f7c0a9e55f7f918595b8c19fec5eff529e9123e3456871a257baa9a0"
     env: client
     reason: >-
-      Feeds the Nova Reimagined shader its snow map. Reads what Season
-      Cache streams from the server and turns it into textures the
-      shader samples. Does nothing unless Nova is the active shader.
-      Client only. Our 26.2 port of ItsThatNova's mod (MIT), source at
-      github.com/SoberingRealityCheck/nova-reimagined-snow. Loads and
-      uploads its textures on macOS. Its Distant Horizons texture slots
-      fall back to plain white, because they expect a companion
-      resource pack we do not ship.
-
-  - name: "Seasonal LODs"
-    file: "ssdh26-1.0.2.jar"
-    url: "https://github.com/SoberingRealityCheck/ssdh/releases/download/v1.0.2/ssdh26-1.0.2.jar"
-    sha512: "d44a894587740936d61325b951c8852c6ea47620f46050db55b7172a98b48b90f6f9c7e4b76b9747d44933b7ac1a2a749bd9ad6a4d43f924be09937672a30f39"
-    env: client
-    reason: >-
-      Far Distant Horizons terrain follows Serene Seasons. Without it,
-      near trees and grass change color with the season and far LODs
-      stay stuck on the old colors. Clears DH's color caches on a season
-      change, then rebuilds the visible LODs nearest first. Our own mod,
-      source at github.com/SoberingRealityCheck/ssdh. Client only: the
-      server stores block and biome, never colors. Also publishes the
-      ssdh:season_meta and ssdh:season_phase textures that Nova
-      Reimagined reads for seasonal Distant Horizons grass.
-      Runs a second sweep 20 seconds after each season change, because
-      the first one can leave far grass on the old season.
+      Trial. Wider, faster blending of grass, leaf and water colour
+      between biomes. Client only.
 
   - name: "Soft Leaves"
     file: "soft_leaves-fabric-26.2-1.2.0.jar"
@@ -698,7 +754,8 @@ mods:
     sha512: "684fdfeafa3b91e4fd5db0c7ace1a1c7ff8be07cb7ea95d46edb3d874c7ac75830b67d5728aed34944b26ff89307a025f8de4bf7ad9b06e9bdc89cf6206bfe54"
     env: both
     reason: >-
-      Adds penguins, capybaras and raccoons. Adds real entities, so it is
+      Adds capybaras and raccoons. Its penguin is switched off in the
+      Seasonal Spawns rules in favour of the Friends & Foes one. Adds real entities, so it is
       required on both sides -- unlike Cosy Critters, which only renders
       client-side decoration.
       CAUTION: 0.1.2-beta, ~1.5k downloads, and 0.1.0 crashed servers
@@ -727,13 +784,14 @@ mods:
       Creatures), crab (Friends & Foes).
 
   - name: "Friends & Foes"
-    file: "friendsandfoes-fabric-4.0.27+mc26.2.jar"
-    url: "https://cdn.modrinth.com/data/POQ2i9zu/versions/rJBCX3gG/friendsandfoes-fabric-4.0.27%2Bmc26.2.jar"
-    sha512: "d34fcf84e44588dee2d9d0836249298a3f3269042a4529ccb00cac42c44b6a7b41357d5284fb8a4904003dc7a0b71002440ba5f581b3d93ad8ca01ed6ab7cc6d"
+    file: "friendsandfoes-fabric-5.0.9+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/POQ2i9zu/versions/DdhWweHT/friendsandfoes-fabric-5.0.9%2Bmc26.2.jar"
+    sha512: "5f5f8641947e03f9d0971a74ce5553ef65724766a0bed7e7f673a24be0cff170c7514e7da5bed784a3342f3d0dec2bc52bca87331f1884ee19bbe43b312f5615"
     env: both
     reason: >-
       The mob-vote mobs: crab, glare, iceologer, illusioner, mauler,
-      moobloom, rascal, tuff golem, wildfire. Needs Resourceful Lib.
+      moobloom, rascal, tuff golem, wildfire. Version 5 adds barnacles and
+      penguins; its penguin replaces Ambient Creatures' one.
       The page still advertises a copper golem, but the 26.2 jar has
       none (vanilla has its own).
 
@@ -865,11 +923,16 @@ mods:
       If the server crashes at boot, remove this first.
 
   - name: "Reliable Gliders"
-    file: "reliable_gliders-fabric-26.2-1.3.3.jar"
-    url: "https://cdn.modrinth.com/data/pVIWsXir/versions/ApuzuPxT/reliable_gliders-fabric-26.2-1.3.3.jar"
-    sha512: "7d1ea607419ffafb410cf5dac5835ac356e3db5f672356a28732af6c955ffbed83288b06fe129caabf7096e6a264070c59f603ccc889dfd09469fecdfe75f448"
+    file: "reliable_gliders-2.2.3+26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/pVIWsXir/versions/mCz76C5v/reliable_gliders-2.2.3%2B26.2-fabric.jar"
+    sha512: "7c9d664179ac8f3c83bb1dd4877913b31d920bca936601781c5203e9c5ee034c81436b8ffc8f54c58cb0d1b1b5a4de120e4d4a2d15ecc2e5b2c0f2cdca38ee17"
     env: both
-    reason: "A simple, balanced glider item. Adds a real item, so both sides."
+    reason: >-
+      A simple, balanced glider item. Adds a real item, so both sides.
+      2.x (2026-12) fixes fall damage after landing on servers, steering
+      with horizontal speed above 1.0, and the glider opening in
+      Creative/Spectator. It is one-handed, and Nether updrafts are off
+      by default.
 
   - name: "slab back"
     file: "slab-back-1.10.1.jar"
@@ -882,12 +945,23 @@ mods:
       --check-env.
 
   # --- Ambience -------------------------------------------------------
-  - name: "Cosy Critters & Creepy Crawlies"
-    file: "cosycritters-0.3.3+26.2-fabric.jar"
-    url: "https://cdn.modrinth.com/data/61PI8Hzj/versions/BrSfHZnf/cosycritters-0.3.3%2B26.2-fabric.jar"
-    sha512: "20d78f5f4acf60eea1cb5b16cb5f6fa828f19a51881d7a776578fd6270ea7e925e1e2d0c8b46ef06d52697b82afd5a1414cae8bac07f378d0d8b36d109fe95af"
+  # Birds and Flocks! 0.1.7 is NOT listed here (TRIAL, 2026-12-22). It is
+  # CurseForge-only (file 10464021, MIT), and .mrpack downloads are
+  # limited to Modrinth/GitHub hosts, so the jar ships as
+  # overrides/mods/birdsandflocks-26.x-0.1.7.jar (both sides: it adds
+  # entities). sha512 8dee07e4...7fd39. Needs Fabric Loader >= 0.20.1.
+  # Twelve real bird species that flock, land, peck and scatter.
+  # Overlaps World Alive's ambient birds: compare in game.
+
+  - name: "World Alive"
+    file: "world_alive-1.2.2+26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/YFkuYUFq/versions/Aq0IiGv3/world_alive-1.2.2%2B26.2-fabric.jar"
+    sha512: "a56961474e6987b56748100a2c627681559397114b0b6605f1d6b9e71e6d2fb37a7d14bf2572560a5305c0798c59259688e69441b31836c075878ba8aa1d7791"
     env: client
-    reason: "Ambient critters -- birds, moths, spiders"
+    reason: >-
+      Regional ambient birds, butterflies and insects, drawn as
+      particles. Replaces Cosy Critters, which it is based on. Client
+      only. MIT.
 
   - name: "AmbientSounds"
     file: "AmbientSounds_FABRIC_v6.3.6_mc26.2.jar"
@@ -936,17 +1010,54 @@ mods:
       Replaces vanilla rain and snow with particles. Client-only.
       CAUTION: the only 26.2 build is a beta (v4-beta.11, 24 Aug 2026).
 
-  - name: "Windy"
-    file: "Windy-1.1.1+26.1.jar"
-    url: "https://cdn.modrinth.com/data/EwYg6C78/versions/qKwLQacO/Windy-1.1.1%2B26.1.jar"
-    sha512: "953d568f15c5d82dbb12d6dee12dd4947fa977f560dab155b1fd2201ad559c259ce4d93ca589fc30f80aa9332231483d2116742639eab9a9df01c962938fbcf6"
+  - name: "Living Wind: Client Edition"
+    file: "LivingWind-ClientEdition-Fabric-26.2.x-v1.5.1.jar"
+    url: "https://cdn.modrinth.com/data/sphlKNbh/versions/l78HkNRm/LivingWind-ClientEdition-Fabric-26.2.x-v1.5.1.jar"
+    sha512: "f466c4f4e4fd655e9bead37f834d121d272c28e62fef68f381b71df6113e20c6e18cc742d4a88609ab11dd36f3c121239b02d9a24456c4db6dc94eb2f58db725"
     env: client
     reason: >-
-      Wind particles. Client only. Needs YACL and Fabric API, above.
-      Overlaps with Particle Rain, Falling Leaves Plus and Hear the
-      Wind, so watch for too many particles at once.
+      Trial in place of Windy. One wind model drives particles, grass,
+      leaves and wind sound. Client only. All rights reserved, so it is
+      linked from Modrinth and never bundled. Watch for too many
+      particles alongside Particle Rain and Falling Leaves Plus.
 
-# ModernFix omitted: no Fabric 26.2 build yet.
+  - name: "Firelight"
+    file: "firelight-1.0.4+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/hv3yc7sd/versions/kA3VpCrd/firelight-1.0.4%2Bmc26.2.jar"
+    sha512: "422dfecf0c62c6effa59f7d5a3c7166a965868a4556161bcaf2bcce7d30f1985e90a6867927b8341ec8665320c45f7385fca5bb5f2f8b0461b923b657f442173"
+    env: client
+    reason: >-
+      Torches, lanterns, candles, campfires and fire flicker, and mobs
+      and items near a flame flicker with them. Done in the terrain
+      shader, so it never rebuilds chunks. The flicker is added to
+      Sodium's terrain shader; an Iris shader pack (Illuminate, Nova)
+      replaces that shader, so expect it to show only with shaders off.
+      Its page says only "compatible with Iris". Client only, no
+      dependencies. MIT. New (Dec 2026, ~700 downloads): trial.
+
+  - name: "Liminalia"
+    file: "Liminalia-1.3.2+26.2.jar"
+    url: "https://cdn.modrinth.com/data/DdUvB2hW/versions/7PjTPoc1/Liminalia-1.3.2%2B26.2.jar"
+    sha512: "6d2d0da057f977ae4dfb17fbdb15c5c26353a67c73f76ed30116d4a805cde581550b254ebb02005be26cc3412f2f9d9eeac1f30657957b9ddb5b79d3d0088295"
+    env: client
+    reason: >-
+      Title banner when entering a new biome or dimension, with a
+      discovery counter. Stands in for Traveler's Titles, which has no
+      26.2 build. Biome and dimension blacklists in its config; turn the
+      counter off if it says too much. Needs Fabric API. GPL-3.0. New
+      (Dec 2026): trial.
+
+  - name: "Dangle"
+    file: "dangle-1.0.3+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/7rM3bCms/versions/yKmdiquC/dangle-1.0.3%2Bmc26.2.jar"
+    sha512: "0edce202da161d44fdfec219d55c39231cb5d81c7614cf85fed14012c956c9a25bcb198f6b52068c08753620ca24039451708b1fdc5ac296b3db894c51b94343"
+    env: client
+    reason: >-
+      Blocks hanging from chains (lanterns, bells, barrels) swing with
+      wind, rain and bumps. Only simulates hanging blocks near the
+      player; blocks at rest cost almost nothing. Client only. All
+      rights reserved: linked, not bundled. New (Dec 2026): trial.
+
 
 # Shader packs are GLSL for the player's GPU, so they are always
 # client-only -- the server has no renderer. Iris (in `mods` above)
@@ -957,77 +1068,29 @@ mods:
 # default would mean a laptop GPU meets a 60->15 fps drop on first
 # launch and reads it as the pack being broken.
 #
-# Three shaders. Nova Reimagined is the experiment; Luster is the
-# Apple Silicon pick. Bliss never loaded
+# Illuminate (added by tools/play_pack.py, see the end of this list) is
+# the pack's shader. It has no seasonal snow until it gets the snow
+# hooks. Bliss never loaded
 # on macOS (Iris ran out of texture units) and BSL and RedHat were
 # dropped to keep a tested look. Recommended settings are in the README, not shipped: a
 # launcher can re-apply override files on an update and wipe a player's
 # own tweaks.
-shaderpacks:
-  - name: "Complementary Shaders - Reimagined"
-    file: "ComplementaryReimagined_r5.9.3.zip"
-    url: "https://cdn.modrinth.com/data/HVnmMxH1/versions/Bqen1mJX/ComplementaryReimagined_r5.9.3.zip"
-    sha512: "45304b1d7862afdb2177b7e6226fc9c6737911d17a4ad46cc9c519ca4deb935f05072cd337cd8b19a15bb8062b57b54eceec7bdee4cd572d94858e2946d37d85"
-    reason: >-
-      Vanilla-preserving shader pack. r5.8 added Distant Horizons
-      support -- LOD terrain gets shadows and proper water reflections
-      -- which matters here since DH is the pack's headline feature.
-      Note that DH's new LOD textures (3.2.0 on) apply to base DH rendering
-      only; under Iris, distant LODs render untextured. Ships with
-      Potato through Ultra profiles for weaker hardware.
-      Recommended settings are in the README. Water reflections are best
-      set to sky-only, because the screen-space ones smear under tree
-      canopies.
-
-  - name: "Nova Reimagined"
-    file: "NovaReimagined_v1.0.3.zip"
-    url: "https://cdn.modrinth.com/data/Uzkg6HgX/versions/FENoHvT5/NovaReimagined_v1.0.3.zip"
-    sha512: "4a7804e2c40358a478bf7cfc4fe26d314fca7f43bf88b9c903a7ae33d842577e5649855249d1aac9b04f813cede4ed1bb04948c719019f79b749ee89091049b1"
-    reason: >-
-      Complementary Reimagined with a snow system that follows the
-      season: snow builds on terrain, leaves and wood, and on Distant
-      Horizons terrain too. Reads the snow map from Season Cache and
-      Nova Reimagined Snow. Without those it falls back to a guess from
-      the player's position. Upstream lists support up to 1.21.11 but the
-      shader is plain GLSL, so we pin the upstream zip as is. We may not
-      modify it: the Complementary License allows a modpack to include
-      the pack only unmodified. macOS: 1.0.3 does NOT load as shipped.
-      Three upstream problems, found by testing on an M4 Mac. (1) It
-      asks for shader storage buffers when World-Space Reflections is
-      on, which is the default, and macOS has none. (2) The line
-      `float thunderFactor = GetThunderFactor();` in
-      lib/colors/lightAndAmbientColors.glsl crashes Apple's GL
-      compiler. (3) Distant Horizons terrain needs 21 samplers and
-      macOS allows 16. Settings fix 1 and 3, only a code change fixes
-      2. Windows and Linux are untested. If it fails, use the
-      Complementary entry above.
-
-  - name: "Luster Shaders"
-    file: "Luster_v5.0c.zip"
-    url: "https://cdn.modrinth.com/data/GWRThy8E/versions/1ltw0KKx/Luster_v5.0c.zip"
-    sha512: "8c280370abe66bdc9d98e6ec52b8a47189d3b50e43027ea898ae4112b3a3b5b67d5fd303ba9da09fca55f665e2fa4feaadb359000c33da3248a8cd40469d5861"
-    reason: >-
-      Photon-based realistic shader written with Apple Silicon in mind;
-      tested by Clay on the M4 Mac. Lists 26.2, Iris, Distant Horizons
-      and Voxy support, with Low to Ultra profiles. It does not read the
-      Season Cache / Nova Reimagined Snow snow map or the ssdh season
-      textures, so seasonal snow cover is Nova-only. All rights
-      reserved: the .mrpack links the Modrinth file and never bundles
-      it, which is the only way we may ship it.
+# Illuminate, the pack's shader, is added by tools/play_pack.py and is not
+# listed here.
+shaderpacks: []
 
 # Installed client-side as an optional resource pack; launchers cannot
 # enable it automatically. Players turn it on under Options -> Resource Packs.
 resourcepacks:
-  - name: "Dynamic Surroundings Sounds Pack"
-    file: "DynamicSurroundings_R24.zip"
-    url: "https://cdn.modrinth.com/data/x1a4wWrm/versions/HTxBs1W4/DynamicSurroundings_R24.zip"
-    sha512: "7680349efd6fbcd6605252306609279a82d99068b1034cbd3f85da72f4d970636da028cadf4fc954672271c7781e4b9e3144d932a0fcf2cb83225795c8b8f08b"
+  - name: "Variatify: Tree Hollows"
+    file: "Variatify Tree Hollows.zip"
+    url: "https://cdn.modrinth.com/data/BIMJH5TK/versions/ro9v2joj/Variatify%20Tree%20Hollows.zip"
+    sha512: "eaf46865b3bb802e6db8df13afc5772e053a1413960275c74370bbfeb2a974298ad1f64ddf5b76daf65de558c95b233c90a6d86c68fb637f45957406cc90f274"
     reason: >-
-      Extra sample replacements for vanilla sounds (footsteps, blocks,
-      mobs, items). Used together with AmbientSounds and Presence
-      Footsteps, not instead of them. Overlap is untested: both can
-      play a footstep or ambient loop at once. GPL-3.0; see its project
-      page for credits and asset notes.
+      Random hollows on logs of every tree type, plus 35+ bark variants,
+      for an old-growth look. Textures only. Untested with the regional
+      leaf tints and elysium_flora thin logs. All rights reserved: linked,
+      not bundled. New (Dec 2026): trial.
 
 # Datapacks are ordinary pack files with a different destination path.
 # They land in world/datapacks/ and are picked up when the world

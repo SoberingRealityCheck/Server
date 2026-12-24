@@ -1,0 +1,29 @@
+{
+ "name": "dev-window-nyc",
+ "notes": "Server scale (15 m per block) in a box around New York, for the first ruined city. A city patch makes the map conformal and aligns Manhattan's grid (bearing 29 deg) with block north; inside 13 km it is 7.5 m per block (interpretive footprint: room for 1:1 buildings between real major streets), blending back to the globe by 120 km. Inside the patch land rises 0.5 block per metre and water deepens 1 block per metre, so drowned districts hold real depth.",
+ "atlas_version": "window-nyc-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [-74.75, -73.15, 40.25, 41.25],
+ "city_patches": [
+  {"name": "new_york", "lonlat": [-73.968, 40.772], "grid_bearing_deg": 29.0, "inner_m": 13000.0, "outer_m": 120000.0,
+   "inner_mpb": 7.5, "vertical_land": 0.5, "vertical_sea": 1.0, "sea_cap_blocks": 24.0}
+ ],
+ "levels": [
+  {"name": "L0", "cell_m": 480.0, "zoom": 8, "extent": [-74.75, -73.15, 40.25, 41.25], "feather_cells": 24},
+  {"name": "L1", "cell_m": 60.0, "zoom": 13, "extent": [-74.55, -73.4, 40.42, 41.08], "feather_cells": 64}
+ ],
+ "spawn_lonlat": [-73.9855, 40.758]
+}

@@ -517,7 +517,9 @@ the continent. They crowd the waterholes.
 Jungle birds with no clean seasonal signal at this level of detail.
 Different parrots breed in different seasons. Left alone.
 
-### Penguin (`ambient_creatures:penguin`)
+### Penguin (`friendsandfoes:penguin`)
+
+The Ambient Creatures penguin (`ambient_creatures:penguin`) is switched off.
 
 - **In the pack.** Ice spikes, frozen ocean, deep frozen ocean, frozen
   river, stony shore.

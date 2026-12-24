@@ -1,0 +1,7 @@
+# Only the settings the pack changes. The mod fills in the rest.
+[Core]
+	# Weather and nature follow the seasons; no farming restrictions (never harder than vanilla).
+	SeasonalSimulationLevel = "ECOLOGY"
+[Crop]
+	EnableSeasonalCrop = false
+	EnableCropHumidityControl = false

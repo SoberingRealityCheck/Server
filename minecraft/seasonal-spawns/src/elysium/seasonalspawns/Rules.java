@@ -15,10 +15,10 @@ import java.util.Set;
  */
 public final class Rules {
 
-    /** Column order of a 4-number row. Matches Serene Seasons' Season enum order. */
+    /** Column order of a 4-number row. Matches Ecliptic Seasons' Season enum order. */
     public static final List<String> SEASONS = List.of("spring", "summer", "autumn", "winter");
 
-    /** Column order of a 2-number row. Used in biomes Serene Seasons treats as tropical. */
+    /** Column order of a 2-number row. Used in biomes are tagged elysium:tropical_biomes. */
     public static final List<String> TROPICAL_SEASONS = List.of("dry", "wet");
 
     /** Built-in group name that matches every biome. */
@@ -154,7 +154,7 @@ public final class Rules {
      * The chance for one animal at one spot.
      *
      * @param inGroups the groups the biome belongs to
-     * @param tropical true if Serene Seasons gives this biome wet and dry seasons
+     * @param tropical true if this biome has wet and dry seasons
      * @param phase    index into SEASONS, or into TROPICAL_SEASONS if tropical
      *
      * The first row that fits wins. A row fits when its group holds the

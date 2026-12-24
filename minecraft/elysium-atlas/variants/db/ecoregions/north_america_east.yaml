@@ -128,30 +128,39 @@
 333:
   name: Boreal Transition
   resolve: "Eastern Canadian Forest-Boreal transition"
-  tree_cover: 0.75
-  trees: {balsam_fir: 3, white_spruce: 2, paper_birch: 2, quaking_aspen: 1, yellow_birch: 1, sugar_maple: 1, black_spruce: 1}
-  ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1}
-  flowers: {fireweed: 0.5}
+  tree_cover: 0.85
+  trees: {balsam_fir: 3, white_spruce: 2, eastern_white_pine: 1.5, paper_birch: 2, quaking_aspen: 1, yellow_birch: 0.7, sugar_maple: 0.7, black_spruce: 1}
+  shrubs: {green_alder: 1}
+  ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1, bracken: 0.7}
+  flowers: {fireweed: 0.15}
+  ground_density: 2            # floor still read as bare grass block at eye level (r1)
+  clumps: {balsam_fir: {size: 28, share: 0.45}, eastern_white_pine: {size: 24, share: 0.3}}
   ground_surface:
     geology: "Shield granite and Appalachian sediments."
     rock: [granite, stone]
     outcrops: few
     soil: {podzol: some}
-  why: "Balsam fir and spruce with birch, aspen and the last sugar maples."
+  why: "Balsam fir, spruce and white pine with birch, aspen and the last sugar maples."
 
 335:
   name: St Lawrence Lowland
   resolve: "Gulf of St. Lawrence lowland forests"
   tree_cover: 0.75
-  trees: {balsam_fir: 3, white_spruce: 2, paper_birch: 2, red_maple: 1, northern_white_cedar: 1}
-  ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1}
+  trees: {balsam_fir: 3, black_spruce: 2, white_spruce: 1.5, paper_birch: 1.5, red_maple: 1.5, tamarack: 1, northern_white_cedar: 0.5}
+  ground: {forest_mosses: 1, bluejoint: 1, lowbush_blueberry: 2, labrador_tea: 1.5, sphagnum: 1}
+  ground_density: 3   # region pass r1: still read as lawn; knee-high heath
   flowers: {fireweed: 0.3}
+  niches:
+    black_spruce: {water: any}   # upland and bog alike here
+  tree_density: 1.15   # region pass r1
+  patches:   # region pass r0-r1: mostly forest, with open heath and bog barrens between
+    trees: {size: 40, share: 0.85, outside: 0.1}
   ground_surface:
     geology: "Carboniferous sandstone."
     rock: [sandstone, stone]
     outcrops: few
-    soil: {podzol: some}
-  why: "Fir, spruce and birch on the gulf coast lowlands."
+    soil: {podzol: few}
+  why: "Fir, spruce and birch stands with open bog and heath on the gulf coast lowlands."
 
 342:
   name: Beech-Maple Forest
@@ -168,64 +177,81 @@
 334:
   name: Great Lakes Lowland
   resolve: "Eastern Great Lakes lowland forests"
-  tree_cover: 0.7
-  trees: {sugar_maple: 3, american_beech: 2, eastern_hemlock: 1, eastern_white_pine: 1, red_maple: 1, northern_white_cedar: 0.5}
-  ground: {leaf_litter: 2, pennsylvania_sedge: 1, christmas_fern: 1}
+  tree_cover: 0.85   # region pass r0: the wild lowland is closed hardwood forest, not parkland
+  tree_density: 1.3   # region pass r1: lawn gaps still open between crowns
+  ground_density: 4   # region pass r1: litter and sedge still read as a lawn
+  trees: {sugar_maple: 3, american_beech: 2, eastern_hemlock: 0.3, eastern_white_pine: 0.5, red_maple: 1, northern_white_cedar: 0.5}
+  ground: {leaf_litter: 3, pennsylvania_sedge: 1, christmas_fern: 1}
   flowers: {trillium: 1}
   ground_surface:
     geology: "Limestone plain under till."
-    rock: [calcite]
-    outcrops: few
-    soil: {gravel: few}
+    rock: [coarse_dirt, stone]   # till banks on the slopes, a little grey limestone
+    outcrops: none
+    soil: {podzol: some, coarse_dirt: few}   # brown leaf-mould floor; gravel dropped
   why: "Maple and beech with hemlock and white pine around the lower lakes."
 
 329:
   name: Appalachian Cove Forest
   resolve: "Appalachian mixed mesophytic forests"
-  tree_cover: 0.8
-  trees: {tulip_tree: 3, sugar_maple: 2, american_beech: 2, american_basswood: 1, white_oak: 1, red_oak: 1, eastern_hemlock: 1, yellow_birch: 0.5, fallen_log: 0.3}
+  tree_cover: 0.9
+  trees: {tulip_tree: 3, sugar_maple: 2, american_beech: 2, american_basswood: 1, white_oak: 1, red_oak: 1, eastern_hemlock: 0.7, yellow_birch: 0.5, fallen_log: 0.3}
   shrubs: {rosebay_rhododendron: 1}
+  shrub_density: 2
   ground: {leaf_litter: 2, christmas_fern: 1, pennsylvania_sedge: 0.5}
-  flowers: {trillium: 1, flowering_dogwood: 0.5}
+  ground_density: 2   # litter and ferns under the closed canopy, not a lawn
+  # christmas_fern also here: the ground layer is very thin under closed canopy, flower_density is the knob for a fern floor
+  flowers: {christmas_fern: 2, trillium: 1, flowering_dogwood: 0.5}
+  flower_density: 2
+  niches:
+    rosebay_rhododendron: {slope: any}   # thickets fill the coves and stream sides, not only scarps
   ground_surface:
     geology: "Plateau sandstone and coal-bearing shale."
     rock: [stone, sandstone]
     outcrops: few
-    soil: {coarse_dirt: few}
+    soil: {podzol: many, coarse_dirt: few}   # dark leaf-mould floor between the ferns
   why: "The richest temperate hardwood forest on Earth: tulip tree, maple, beech and basswood in the coves."
 
 331:
   name: Blue Ridge
   resolve: "Appalachian-Blue Ridge forests"
   tree_cover: 0.8
-  trees: {chestnut_oak: 3, red_oak: 2, tulip_tree: 2, red_maple: 1, eastern_hemlock: 1, pitch_pine: 0.5, eastern_white_pine: 1, yellow_birch: 0.5, balsam_fir: 0.5, white_spruce: 0.5}
+  tree_density: 1.8   # closed canopy: the ridges are unbroken forest, not scattered crowns on lawn
+  shrub_density: 1.5
+  ground_density: 2.5   # litter and ferns under the canopy, not a lawn
+  trees: {chestnut_oak: 3, red_oak: 2, tulip_tree: 2, red_maple: 1, eastern_hemlock: 1, pitch_pine: 0.5, eastern_white_pine: 0.5, yellow_birch: 0.5, fraser_fir: 0.5, red_spruce: 0.5}
   shrubs: {rosebay_rhododendron: 1.5}
-  ground: {leaf_litter: 2, mountain_laurel: 1, pennsylvania_sedge: 1}
-  flowers: {flowering_dogwood: 0.5, trillium: 0.5}
+  ground: {leaf_litter: 3, mountain_laurel: 1, pennsylvania_sedge: 1, christmas_fern: 1, hay_scented_fern: 1}
+  flowers: {christmas_fern: 1.5, flowering_dogwood: 0.5, trillium: 0.5}   # fern also here: the ground layer is thin under canopy
+  flower_density: 1.5
   niches:
-    balsam_fir: {elevation: [1500, 2100]}
-    white_spruce: {elevation: [1400, 2100]}
+    fraser_fir: {elevation: [1500, 2100]}
+    red_spruce: {elevation: [1400, 2100]}
     yellow_birch: {elevation: [900, 1800]}
     tulip_tree: {elevation: [0, 1200]}
     chestnut_oak: {elevation: [300, 1400]}
     pitch_pine: {elevation: [300, 1300]}
+    rosebay_rhododendron: {slope: any}   # thickets in coves and along streams, not only on scarps
   ground_surface:
     geology: "Granite and gneiss."
-    rock: [granite, stone]
-    outcrops: some
-    soil: {coarse_dirt: few}
+    rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered gneiss is grey
+    outcrops: few
+    outcrop_size: small
+    soil: {podzol: many, coarse_dirt: few}   # brown leaf mould between the grass
   why: "Oak on the ridges, cove hardwoods below, rhododendron thickets, spruce-fir on the highest peaks."
 
 330:
   name: Piedmont
   resolve: "Appalachian Piedmont forests"
-  tree_cover: 0.7
-  trees: {tulip_tree: 2, white_oak: 2, southern_red_oak: 1, loblolly_pine: 2, shortleaf_pine: 1, red_maple: 1, mockernut_hickory: 1, sweetgum: 1}
-  ground: {leaf_litter: 2, broomsedge: 1, christmas_fern: 0.5}
+  tree_cover: 0.8
+  tree_density: 1.3
+  trees: {tulip_tree: 2, white_oak: 2, southern_red_oak: 1, loblolly_pine: 3, shortleaf_pine: 1, red_maple: 1, mockernut_hickory: 1, sweetgum: 1, flowering_dogwood_tree: 1}
+  shrubs: {american_holly: 1}
+  ground: {leaf_litter: 2, broomsedge: 1, christmas_fern: 0.5, mountain_laurel: 0.4}
   flowers: {flowering_dogwood: 1}
+  clumps: {loblolly_pine: {size: 32, share: 0.35, outside: 0.2}}   # old-field pine stands inside the hardwoods
   ground_surface:
     geology: "Weathered granite and schist; red clay."
-    rock: [granite]
+    rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered Piedmont granite is grey
     outcrops: few
     soil: {coarse_dirt: few}
     subsoil: terracotta
@@ -234,24 +260,31 @@
 328:
   name: Allegheny Highlands
   resolve: "Allegheny Highlands forests"
-  tree_cover: 0.8
-  trees: {black_cherry: 2, sugar_maple: 2, american_beech: 2, red_maple: 1, eastern_hemlock: 1, yellow_birch: 1}
-  ground: {forest_mosses: 1, christmas_fern: 1, leaf_litter: 1, pennsylvania_sedge: 1}
+  tree_cover: 0.9
+  ground_density: 2
+  trees: {black_cherry: 2, sugar_maple: 2, american_beech: 2, red_maple: 1, eastern_hemlock: 0.5, yellow_birch: 1}
+  shrubs: {witch_hazel: 1}
+  ground: {forest_mosses: 1, christmas_fern: 1, leaf_litter: 2, pennsylvania_sedge: 1, hay_scented_fern: 3}
   flowers: {trillium: 0.5}
   ground_surface:
     geology: "Pottsville sandstone."
     rock: [sandstone, stone]
     outcrops: few
-    soil: {podzol: few}
+    soil: {podzol: some}
   why: "Black cherry, maple and beech on the high plateau, hemlock in the hollows."
 
 336:
   name: Interior Plateau
   resolve: "Interior Plateau US Hardwood Forests"
   tree_cover: 0.7
-  trees: {white_oak: 3, red_oak: 2, mockernut_hickory: 2, sugar_maple: 1, tulip_tree: 1, eastern_red_cedar: 0.5}
-  ground: {leaf_litter: 2, christmas_fern: 1, eastern_woodland_sedge: 1}
+  # more tall straight trunks (tulip tree, hickory), fewer low-crowned oaks, so there is room to see under the canopy
+  trees: {white_oak: 2.5, red_oak: 1.5, mockernut_hickory: 2.5, sugar_maple: 1, tulip_tree: 2, eastern_red_cedar: 0.7}
+  shrubs: {witch_hazel: 1}
+  shrub_density: 2   # leafy midstorey under the canopy
+  ground: {leaf_litter: 1.5, christmas_fern: 1.5, eastern_woodland_sedge: 2.5, hay_scented_fern: 1}   # hay-scented fern has the taller fronds
+  ground_density: 4   # knee-high herb layer of the summer forest, not a lawn
   flowers: {flowering_dogwood: 1}
+  clumps: {eastern_red_cedar: {size: 24, share: 0.2}}   # cedar glades on thin limestone soil
   ground_surface:
     geology: "Mississippian limestone karst."
     rock: [calcite, stone]

@@ -1,4 +1,4 @@
-"""Explicit season palettes (art direction ask 20): leaf and grass colour per region and Serene Seasons subseason.
+"""Explicit season palettes (art direction ask 20): leaf and grass colour per region and season subseason (two Ecliptic solar terms).
 
 Inputs in db/seasons/ (from the art direction thread, /mnt/project-files/art-direction):
   species_phenology.yaml  leaf colour tracks (6 keys) of deciduous trees and shrubs, plus special cases
@@ -158,7 +158,9 @@ def expand(pal, subs):
 def palettes(eid, prof, leaves_of):
     """({block or "grass": [colour or "bare"] * 12 or 6}, tropical, moves) for one region."""
     P = db.plants(); ph, w, gw = classes(eid)
-    hand = _load()["hand"].get(eid) if eid not in HAND_WAITING else None
+    hand = _load()["hand"].get(eid)
+    if eid in HAND_WAITING and hand:  # leaf keys wait for the brief's trees; grass doesn't depend on them
+        hand = {k: v for k, v in hand.items() if k in ("regime", "grass")}
     tropical = ph == "tropical" or (hand or {}).get("regime") == "tropical"
     if tropical and ph != "tropical": ph = "tropical"
     subs = TROP if tropical else SUB; pmap = PHASE[ph]

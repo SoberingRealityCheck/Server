@@ -38,7 +38,7 @@ public final class AtlasBiomeSource extends BiomeSource {
     private final int caveMargin;
     /** Resolved on first use, so decoding the world preset does not need the atlas on non-atlas servers. */
     private volatile List<Holder<Biome>> palette;
-    private final Holder<Biome> fallback, river, frozenRiver;
+    private final Holder<Biome> fallback, river, frozenRiver, ruinedCity, drownedCity, cityPark;
     /** Per palette index: cold enough that its rivers freeze. Resolved with the palette. */
     private volatile boolean[] cold;
     /** Per palette index: an ocean biome (the bake gives a whole 32-block cell one biome, so its land edge can be ocean). */
@@ -66,6 +66,9 @@ public final class AtlasBiomeSource extends BiomeSource {
         fallback = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("minecraft:deep_ocean")));
         river = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("minecraft:river")));
         frozenRiver = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("minecraft:frozen_river")));
+        ruinedCity = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:ruined_city")));
+        drownedCity = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:drowned_city")));
+        cityPark = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:city_park")));
     }
 
     private List<Holder<Biome>> palette() {
@@ -118,7 +121,7 @@ public final class AtlasBiomeSource extends BiomeSource {
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
         Stream<Holder<Biome>> caves = underground.map(u -> u.possibleBiomes().stream().filter(AtlasBiomeSource::isCave)).orElseGet(Stream::empty);
-        return Stream.concat(Stream.concat(Stream.concat(palette().stream(), variantStream()), Stream.of(fallback, river, frozenRiver)), caves).distinct();
+        return Stream.concat(Stream.concat(Stream.concat(palette().stream(), variantStream()), Stream.of(fallback, river, frozenRiver, ruinedCity, drownedCity, cityPark)), caves).distinct();
     }
 
     @Override
@@ -128,6 +131,14 @@ public final class AtlasBiomeSource extends BiomeSource {
         if (underground.isPresent() && (qy << 2) < a.column(qx << 2 | 2, qz << 2 | 2).height() - caveMargin) {
             Holder<Biome> h = underground.get().getNoiseBiome(qx, qy, qz, sampler);
             if (isCave(h)) return h;
+        }
+        if (a.city != null) {   // streets, lots, yards and parks of a baked city
+            int ix = (qx << 2) + 2, iz = (qz << 2) + 2, k = a.city.kind(ix, iz);
+            if (k >= dev.elysium.atlas.city.City.BRIDGE) return drownedCity;   // bridges, piers, seawalls stand in water
+            if (k != dev.elysium.atlas.city.City.NONE) {
+                boolean wet = a.city.ground(ix, iz) < a.seaLevelY;
+                return wet ? drownedCity : k == dev.elysium.atlas.city.City.PARK ? cityPark : ruinedCity;
+            }
         }
         List<Holder<Biome>> p = palette();
         int b = a.biome(x, z);

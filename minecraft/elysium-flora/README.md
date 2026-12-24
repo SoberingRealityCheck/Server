@@ -35,9 +35,21 @@ Test trees in `data/elysium_flora/worldgen/configured_feature/`: `honey_mesquite
 
 Worldgen use: atlas profiles reference these configured features by id like any other tree. Placed features and per-region species come later, through the atlas profile yaml.
 
+## Signature trees
+
+Regional species modelled offline and placed as structure templates, at about real size (up to about 30 blocks tall).
+
+| Id | Kind | What it does |
+|---|---|---|
+| `elysium_flora:template_tree` | feature | Picks one template from a weighted list and turns it at random. Needs a free trunk column. Wood and leaves replace only what trees may replace, leaves never overwrite other leaves, and root blocks run down to the ground on slopes. The trunk is the centre of the template, so footprints are odd. Optional `soil` and `litter` (`{block, chance}`) dress the ground under the crown, so the forest floor stops at the wood's edge. |
+
+Species so far (Geneva): `european_beech`, `silver_fir`, `sessile_oak`. Each has young, mature and old forms, three models each. `<species>` mixes the forms 1 : 4 : 1 (per model), `<species>_<form>` is one form. In game: `/place feature elysium_flora:european_beech`.
+
+To add a species, write one function in `tools/build_trees.py`, run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
+
 ## Leaf tones
 
-Every leaf block, vanilla and modded, gets a `tone` property: `0` none, `1` sun, `2` shade, `3` pale (mixin on `LeavesBlock`; 28 -> 112 states per leaf block, default 0, so existing worlds and blockstate files are unchanged). The client shifts the leaf's tint, whatever set it (vanilla, the atlas's region palettes, Serene Seasons), so toned leaves follow seasons and regions. One leaf block with tones counts as one leaf type.
+Every leaf block, vanilla and modded, gets a `tone` property: `0` none, `1` sun, `2` shade, `3` pale (mixin on `LeavesBlock`; 28 -> 112 states per leaf block, default 0, so existing worlds and blockstate files are unchanged). The client shifts the leaf's tint, whatever set it (vanilla, the atlas's region palettes, the season mod), so toned leaves follow seasons and regions. One leaf block with tones counts as one leaf type.
 
 | Tone | Shift (CIE Lab) | Use |
 |---|---|---|
@@ -78,12 +90,14 @@ Demo trees: `toned_oak` (sun cap + shade interior), `toned_aspen` (sun patches),
 
 - `src/main/java/dev/elysium/flora/`: `ElysiumFlora` (registration), `ThinLogBlock`, `LeafTone`, `worldgen/`, `client/` (tone colours), `mixin/` (`LeavesBlockMixin`; `client/BlockColorsMixin`, a `@WrapMethod` on `getTintSources` so the tone lands on top of the atlas's leaf tints).
 - `tools/gen_assets.py`: writes every JSON under `src/main/resources/assets` and `data` (blockstates, models, items, lang, loot, recipes, tags, test trees). Edit it, not the JSON.
+- `tools/build_trees.py`: writes the signature tree templates (`data/elysium_flora/structure/tree/`) and `tools/tree_models.json`.
 - `build.sh`: plain javac like `elysium-atlas/build.sh`; writes `../overrides/mods/elysium_flora.jar`.
 
 ## To check in game
 
+- Signature trees: seen in a client on flat ground and on a 1:2 slope (2026-12-23). Not yet checked in natural worldgen, in Distant Horizons, for leaf decay over time, or for frame rate.
 - Models and textures in a client (bark grain on horizontal arms, end grain on tips).
 
-- Leaf tones: demo trees in a client, with the atlas tints and Serene Seasons on, with Sodium, and in Distant Horizons LODs.
+- Leaf tones: demo trees in a client, with the atlas tints and Ecliptic Seasons on, with Sodium, and in Distant Horizons LODs.
 - Distant Horizons SeedGen draws the test trees (it runs the same feature code).
 - F3 frame time in a dense stand of `alder_clump` versus vanilla oak.

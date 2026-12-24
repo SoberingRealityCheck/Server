@@ -265,8 +265,7 @@ with no setting to turn on. A resource pack would be a toggle to find.
   Pack (GPL-3.0). That pack only plays its own river sound when a
   salmon makes noise, so this rule fills the gap. Hack: it keys on the
   river biome tags, not on flowing water, because AmbientSounds can't
-  tell flowing water from still. Streams Reflowing streams outside river
-  biomes stay silent.
+  tell flowing water from still. Streams outside river biomes stay silent.
 
 - `rain` (override): AmbientSounds' own rain loop, with no sounds. Cool
   Rain already plays rain that matches the surface, so two rain beds
@@ -335,7 +334,7 @@ A small server-side mod. Animals (land, insects, bats, fish and other
 water animals, not monsters) spawn at different rates by season and by
 biome, from plain text rule files. A second setting gives each
 player a cap on how many land animals their area holds, by biome and
-season (`capacity.rules`). Needs Serene Seasons for the calendar and works
+season (`capacity.rules`). Needs Ecliptic Seasons for the calendar and works
 with Respawning Animals.
 
 - Source and docs: `seasonal-spawns/`. Start with its `README.md`.
@@ -380,21 +379,17 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-advancements/
+
+The "Elysium" advancement tab (gliding, birdwatching, ruins, regions). Data only, no code. Client + server.
+
+- Source and docs: `elysium-advancements/`. Start with its `README.md`.
+- Rebuild with `python3 elysium-advancements/build.py`. Writes `overrides/mods/elysium_advancements.jar`.
+
 ### Resource packs
 
 Resource packs declared in `pack.yaml` are installed for clients under
-`resourcepacks/`, but launchers cannot enable them automatically. Turn
-Dynamic Surroundings Sounds Pack on under Options -> Resource Packs. It
-runs alongside AmbientSounds and Presence Footsteps, not instead of them.
-Expect overlap. Footsteps may double up, and the pack's own ambient
-events can stack on AmbientSounds loops. If it sounds muddy, turn the
-resource pack off first. Also listen for conflicts with Cool Rain and
-Hear the Wind.
-
-The pack is GPL-3.0. Its project page credits Dynamic Surroundings,
-Presence Footsteps and AmbientSounds 6 and describes asset licensing;
-see the [project page](https://modrinth.com/resourcepack/dynamic-surroundings-sounds-pack)
-for those credits and asset notes.
+`resourcepacks/`, but launchers cannot enable them automatically.
 
 **Better Night** (v1.8, by SumYuzuGirl) replaces the vanilla sky, star
 and cloud core shaders: pixel-art stars, constellations, aurora,
@@ -430,7 +425,7 @@ What it does: at world creation it scans around spawn, finds villages,
 and plans roads. After that it plans more as chunks generate, and lays
 the roads down in those chunks. Roads appear **only in chunks generated
 after the mod is installed**. Terrain players already explored stays as it
-was. Run Chunky (see `CHUNKY.md`) on a new world so the cost is paid up
+was. Run Chunksmith (see `CHUNKY.md`) on a new world so the cost is paid up
 front.
 
 Config is `server-overrides/config/roadweaver/roadweaver.json`. The one
@@ -469,54 +464,53 @@ Nothing needs to be matched by hand against a server list.
 Each release also carries a generated `MODLIST.md` describing exactly
 what that version contains.
 
-### Nova Reimagined (experimental)
+### Java setting that saves memory
 
-Nova Reimagined is a second shader. It is Complementary with snow that
-follows the season. Pick it under Video Settings, Shaders, the same way.
+A `.mrpack` cannot carry Java settings, so add this one to the profile by hand:
 
-**It does not load on macOS as shipped.** Nova 1.0.3 has three problems
-on a Mac (details in the `pack.yaml` entry). Two can be worked around
-in the shader settings. Turn World-Space Reflections off, and turn
-Distant Horizons material textures off. The third is a one line bug in
-the shader code that crashes Apple's GL compiler. We are not allowed to
-ship a patched copy (Complementary License), so it needs a fix from the
-author. On Windows and Linux it is untested. If it fails, switch back
-to Complementary.
+```
+-XX:+UseCompactObjectHeaders
+```
 
-Snow on the ground comes from two mods we ported to 26.2:
+- **Modrinth App**: profile → Options → Java and memory → custom Java arguments
+- **Prism Launcher**: Edit → Settings → Java → Java arguments
 
-- Season Cache puts snow and ice in loaded chunks as seasons change,
-  and works out a snow map from the region files. Server and client.
-- Nova Reimagined Snow sends that map to the shader. Client only. Its
-  Distant Horizons textures come out plain white, because they expect
-  a companion resource pack we do not ship.
+It makes the header of every Java object smaller. On a test flight the game's
+live memory fell from 1,292 to 1,180 MB (9%, one run each, 2026-12-23). It
+needs Java 25, which Minecraft 26.2 already uses. The server sets it in
+`docker-compose.yml`.
 
-Credit: Nova Reimagined, Nova Reimagined Snow and Season Cache are by
-ItsThatNova. Complementary Reimagined is by EminGT. The ports are at
-github.com/SoberingRealityCheck/season-cache and
-github.com/SoberingRealityCheck/nova-reimagined-snow.
+### Illuminate (the pack's shader)
 
-### Settings that worked well for me
+Illuminate is the pack's own shader: a fork of Luster (built on Photon)
+with Better Night's night sky, a colour grade that changes with the
+ecoregion you stand in, and fixes so it runs on Apple Silicon Macs.
+Source: github.com/SoberingRealityCheck/illuminate (private).
 
-Complementary Reimagined is the main shader in the pack. It is installed
-but not turned on. Turn it on under Video Settings, Shaders. These are
-the settings I use, under Shader Pack Settings. They are a starting
-point. Change whatever you like.
+It is not in this repo. The built zip contains Better Night code, which
+has no licence, and this repo is public. `tools/play_pack.py` adds the
+zip to the play pack at build time and turns it on by default (see
+"Play pack" below). `build.py` alone ships no Illuminate.
 
-| Setting | Value |
-|---|---|
-| Water Reflection Quality | Sky only |
-| Block Reflection Quality | Low |
-| Real-Time Shadows | Low |
-| Light Shaft Quality | Low |
-| Cloud Quality | Low |
-| Entity Shadows | OFF |
-| Anti-Aliasing (FXAA) | OFF |
+On a Mac it needs the GLA mod, which the pack installs (it does nothing
+on other systems). Two Mac settings:
 
-Why sky-only water reflections? The default (Medium) reflects only what
-is on screen. Under a tree canopy the reflection has nothing to show for
-the hidden parts, so it smears the nearest pixel into streaks. Sky only
-has no streaks, but the water no longer mirrors trees.
+- Distant Horizons: Advanced, Graphics, SSAO off. DH's own SSAO shader
+  doesn't compile under GLA and switches DH's renderer off.
+- For frame rate, turn the heaviest effects off first. On an M4 Pro,
+  everything on gave about 45 fps. Path tracing (Lighting, Indirect
+  Light, SSPT), SSAO, volumetric fog and contact shadows off gave about
+  80.
+
+The shader menu has a Diagnostics screen at the bottom. Leave every
+option on; they exist to track down freezes.
+
+Seasons come from Ecliptic Seasons, which draws snow without placing
+blocks and also seasons distant terrain. Worlds made with Serene Seasons
+keep the snow and ice blocks that it and Season Cache placed, and start
+on a new calendar. Test in a new world.
+
+### Clouds
 
 Clouds. Distant Horizons turns off vanilla clouds when it loads, and
 Better Clouds only draws when vanilla clouds are on. If you see no
@@ -618,13 +612,12 @@ only; a NeoForge profile needs its dependency key added.
 
 ### Seasons and Terralith
 
-Serene Seasons sorts biomes with four tags that list only vanilla
-biomes. `server-overrides/world/datapacks/z-seasons-terralith/` adds
-Terralith's biomes to them. The tag files are generated from
-`tools/seasons_terralith.py`, which holds the reason for every biome.
-`SEASONS_TERRALITH.md` covers what each list does, what was left out
-and what is untested. Run `python3 tools/seasons_terralith.py --audit`
-after a Terralith update to see every biome and what it gets.
+`server-overrides/world/datapacks/z-seasons-terralith/` tells the pack
+which Terralith biomes are tropical (wet and dry seasons for animal
+spawns) and which keep or soften their colours under Ecliptic Seasons. The
+tag files are generated from `tools/seasons_terralith.py`, which holds the
+reason for every biome. Run it with `--audit` after a Terralith update.
+`SEASONS_TERRALITH.md` records the older Serene Seasons reasoning.
 
 ### Saplings and Terralith
 
