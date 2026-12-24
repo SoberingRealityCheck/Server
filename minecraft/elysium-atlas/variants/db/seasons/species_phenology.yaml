@@ -54,6 +54,8 @@ mockernut_hickory: {spring: "#a8d060", autumn: "#d8b030", winter: bare}
 pecan:            {spring: "#a0c858", autumn: "#b09030", winter: bare}
 cedar_elm:        {spring: "#90c058", autumn: "#c0a838", winter: bare}
 american_basswood: {spring: "#a8d060", autumn: "#c8b040", winter: bare}
+wolf_white_oak:   {spring: "#b0c870", autumn: "#8a3a30", late_autumn: "#7a4a30", winter: "#8a6a4a"}
+american_sycamore: {spring: "#b0cc70", autumn: "#b89a48", late_autumn: "#98783c", winter: bare}
 american_beech:   {spring: "#b0d870", autumn: "#c8a038", late_autumn: "#b08a50", winter: "#c0a878"}      # pale marcescent leaves glow in winter woods
 sugar_maple:      {spring: "#a8d060", early_autumn: "#e0a030", autumn: "#e06020", late_autumn: "#c04020", winter: bare}
 red_maple:        {spring: "#b06a50", summer: "#5a9a3a", early_autumn: "#d04a2a", autumn: "#c82a24", winter: bare}    # red flowers before leaves
@@ -68,6 +70,7 @@ black_cherry:     {spring: "#a0c858", autumn: "#d0a030", winter: bare}
 tulip_tree:       {spring: "#a8d860", autumn: "#e0c038", winter: bare}
 sweetgum:         {spring: "#90c858", early_autumn: "#b0a030", autumn: "#8a2c40", late_autumn: "#a04a2a", winter: bare}
 flowering_dogwood_tree: {spring: "#f2f0e8", summer: "#4a8a34", autumn: "#8a2a30", winter: bare}
+eastern_dogwood: {spring: "#98c860", summer: "#4a8a34", autumn: "#8a2a30", winter: bare}
 bald_cypress:     {spring: "#a8d070", summer: "#7aa048", autumn: "#a0522d", winter: bare}
 tamarack:         {spring: "#a8d070", summer: "#7a9a48", autumn: "#d0a838", winter: bare}
 western_larch:    {spring: "#b0d070", autumn: "#d8a030", winter: bare}

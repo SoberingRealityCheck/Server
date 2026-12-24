@@ -17,13 +17,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 /**
  * An animal trail: a 1-block worn line that wanders from the origin in a slowly turning direction, replacing grass
  * or dirt at the surface with the trail block and clearing short plants on it. It stays within 15 blocks of the
- * origin (a feature may only write to its 3x3 chunk neighbourhood), stops at water and at steps over 1 block.
+ * origin. With "raise" it instead stacks the block on the ground in a near-straight line: an old field wall (a feature may only write to its 3x3 chunk neighbourhood), stops at water and at steps over 1 block.
  */
 public class TrailFeature extends Feature<TrailFeature.Config> {
-    public record Config(BlockState state, int length) implements FeatureConfiguration {
+    public record Config(BlockState state, int length, boolean raise) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("state").forGetter(Config::state),
-                Codec.intRange(4, 30).fieldOf("length").forGetter(Config::length)).apply(i, Config::new));
+                Codec.intRange(4, 30).fieldOf("length").forGetter(Config::length),
+                Codec.BOOL.optionalFieldOf("raise", false).forGetter(Config::raise)).apply(i, Config::new));
     }
 
     public TrailFeature(Codec<Config> codec) { super(codec); }
@@ -51,10 +52,13 @@ public class TrailFeature extends Feature<TrailFeature.Config> {
                     if (above.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF))
                         level.setBlock(ground.above(2), Blocks.AIR.defaultBlockState(), 2);   // the upper half of a tall plant
                 }
-                level.setBlock(ground, c.state(), 2); laid++;
+                if (!c.raise()) { level.setBlock(ground, c.state(), 2); laid++; }
+                else if (rnd.nextFloat() < 0.82f && level.getBlockState(ground.above()).canBeReplaced()) {   // gaps: fallen stretches
+                    level.setBlock(ground.above(), c.state(), 2); laid++;
+                }
             }
             lastY = top;
-            heading += (rnd.nextDouble() - 0.5) * 0.7;
+            heading += (rnd.nextDouble() - 0.5) * (c.raise() ? 0.08 : 0.7);
             x += Math.cos(heading); z += Math.sin(heading);
         }
         return laid > 0;

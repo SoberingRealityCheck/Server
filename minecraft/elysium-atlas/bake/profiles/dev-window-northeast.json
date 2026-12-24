@@ -1,0 +1,103 @@
+{
+ "name": "dev-window-northeast",
+ "notes": "Server scale (15 m per block) over the forest corridor from Ohio to New York: ecoregions 342, 329, 331, 339, with fine boxes for tuning and a southern Blue Ridge box for the summit firs.",
+ "atlas_version": "window-ne-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -85.0,
+  -73.3,
+  35.2,
+  42.3
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -85.0,
+    -73.3,
+    35.2,
+    42.3
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -84.45,
+    -83.75,
+    40.65,
+    41.15
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -79.55,
+    -78.85,
+    40.15,
+    40.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -77.85,
+    -77.15,
+    40.3,
+    40.8
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L4",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -83.75,
+    -83.05,
+    35.4,
+    35.9
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L5",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -74.6,
+    -73.9,
+    40.8,
+    41.3
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -74.3,
+  41.05
+ ]
+}
