@@ -405,7 +405,7 @@ def main():
     xs = np.arange(X0, X1) + 0.5; zs = np.arange(Z0, Z1) + 0.5
     XB, ZB = np.meshgrid(xs, zs)
     edge = C.get("edge", {})          # {"depth": how far bays cut in, "band": width of the thinning rim}, in city radii
-    inner, inside = ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.24), a.seed)
+    inner, inside = ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.18), a.seed)
     disc = np.hypot(XB - cx, ZB - cz) < R * 0.985      # rivers and lakes keep the full disc, so they are not cut off
     # ---- ground: atlas Y at block resolution (L1 where it covers, as the mod samples it)
     lv = {l["name"]: l for l in BA.LEVELS}
@@ -418,7 +418,7 @@ def main():
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
     FP = Footprints(a.overture, F, X0, Z0, W, H) if a.real_buildings or auto else None
     if FP is not None:
-        print(f"ragged edge: {thin_buildings(FP, inside, edge.get('band', 0.22), a.seed, XB, ZB)} buildings dropped outside and along the rim", flush=True)
+        print(f"ragged edge: {thin_buildings(FP, inside, edge.get('band', 0.12), a.seed, XB, ZB)} buildings dropped outside and along the rim", flush=True)
     hiwater = np.zeros((H, W), bool); level = np.zeros((H, W))
     if auto:
         wm = OV.water()
@@ -480,7 +480,7 @@ def main():
         core = ndi.distance_transform_edt(hiwater) > 30       # lakes, not rivers: give their far side a ragged shore too
         if core.any():
             wide = hiwater & (ndi.distance_transform_edt(~core) <= 32)
-            hiwater &= ~(wide & ~ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.24), a.seed + 20)[0])
+            hiwater &= ~(wide & ~ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.18), a.seed + 20)[0])
         banks = ndi.binary_dilation(hiwater, iterations=5) & disc & ~citymask & ~hiwater       # hold the water past the frayed rim
         citymask |= banks; inner |= banks; kind[banks] = 3; Gs[banks] = np.maximum(Gs[banks], SEA)
         near = ndi.binary_dilation(hiwater, iterations=4) & citymask & ~hiwater
