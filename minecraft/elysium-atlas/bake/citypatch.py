@@ -197,7 +197,11 @@ class Patches:
             if not np.any(m): continue
             kl, ks, cap = s.get("vertical_land", 0.5), s.get("vertical_sea", 1.0), s.get("sea_cap_blocks", 24.0)
             z = zr[m]
-            yc = np.where(z > 0, sea_y + 0.5 + z * kl, sea_y - 0.5 - cap * np.tanh(np.maximum(-z, 0) * ks / cap))
+            # inland cities: "datum_m" (city level, metres after the rise) sits at "datum_y", the globe's own Y there, so
+            # only the relief around it is stretched. Without it Mexico City (2,240 m) would land at Y 1180.
+            d = s.get("datum_m", 0.0)
+            land = np.maximum(s["datum_y"] + (z - d) * kl, sea_y + 0.5) if d else sea_y + 0.5 + z * kl
+            yc = np.where(z > 0, land, sea_y - 0.5 - cap * np.tanh(np.maximum(-z, 0) * ks / cap))
             out[m] = w[m] * yc + (1 - w[m]) * y[m]
         return out
 

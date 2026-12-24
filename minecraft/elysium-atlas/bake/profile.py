@@ -7,7 +7,7 @@ metres and becomes blocks through metres_per_block, so a profile change rescales
   dev-window  15 m/block, a small box for in-game tuning at server scale
   server-*    15 m/block, baked by continent (later)
 
-The profile is picked with --profile NAME or ELYSIUM_PROFILE (default dev-globe). atlas.json carries its name and
+The profile is picked with --profile NAME (or the path of a .json) or ELYSIUM_PROFILE (default dev-globe). atlas.json carries its name and
 hash; the mod refuses a world generated with a different hash.
 """
 import hashlib, json, os
@@ -30,8 +30,9 @@ def name_from_argv(argv=None):
 
 def load(name=None):
     name = name or name_from_argv()
-    p = json.load(open(os.path.join(DIR, f"{name}.json")))
-    if p.get("name") != name: raise SystemExit(f"profile {name}: name field says {p.get('name')}")
+    path = name if name.endswith(".json") else os.path.join(DIR, f"{name}.json")   # a name, or a path (city_setup.py writes profiles outside the repo)
+    p = json.load(open(path))
+    if not name.endswith(".json") and p.get("name") != name: raise SystemExit(f"profile {name}: name field says {p.get('name')}")
     mpb = p["metres_per_block"]
     for lv in p["levels"]:
         c = lv["cell_m"] / mpb

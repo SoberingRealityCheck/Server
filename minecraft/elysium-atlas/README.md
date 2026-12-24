@@ -182,6 +182,36 @@ On a non-atlas world they reply that the world does not use the atlas.
 `./build.sh` (plain javac, Java 25) writes `../server-overrides/mods/elysium_atlas.jar`.
 `build.py` does not build it. Fabric API modules needed at compile time: base, command, lifecycle events.
 
+## Cities from a name
+
+```
+cd bake
+python3 city_batch.py --work DIR "Chicago" "Paris,FR" "Lagos"     # or --list cities.txt
+```
+
+Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_atlas`), `plan.png` (top-down map) and
+`check.json`. `DIR/report.md` lists what passed and what needs a person. Rerunning the same command resumes.
+
+| Script | Does |
+|---|---|
+| `city_setup.py` | name to centre, core size, street bearing, landmarks, regional style, climate, map data |
+| `heights.py` | a height for every building: mapped height, else floor count, else GlobalBuildingAtlas, else a guess from area |
+| `city_lots.py` | one lot per real building, built in parallel and packed into `city/structures.pak` |
+| `city_check.py` | checks a finished bake; remedies core size, flags the rest |
+| `city_batch.py` | runs the above for a list, retries, resumes, reports |
+
+To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
+
+Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.18, "band": 0.12}` in `override.json` sets how far
+bays cut in and how wide the thinning rim is, as shares of the city radius.
+
+Needs: Python with numpy, scipy, pillow, shapely, pyproj, pyarrow and rasterio; the worldgen-experiments data
+(`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, for decay.py); network access to S3 and source.coop.
+About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
+
+Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
+is not done. Pitched roofs are simple and churches have no dedicated shapes.
+
 ## Regional biome variants
 
 A variant is a child of an existing biome, used in some pack regions: `elysium:larch_slopes` is

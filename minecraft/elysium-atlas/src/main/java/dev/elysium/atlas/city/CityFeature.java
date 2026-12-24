@@ -41,8 +41,12 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
         if (!Atlas.active()) return false;
-        City c = Atlas.get().city;
-        if (c == null) return false;
+        boolean any = false;
+        for (City c : Atlas.get().cities) any |= place(ctx, c);
+        return any;
+    }
+
+    private boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx, City c) {
         WorldGenLevel level = ctx.level();
         int bx0 = ctx.origin().getX() & ~15, bz0 = ctx.origin().getZ() & ~15, bx1 = bx0 + 15, bz1 = bz0 + 15;
         City.Tile tile = c.tile(bx0, bz0);
@@ -103,7 +107,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = bz0; z <= bz1; z++) {
             for (int x = bx0; x <= bx1; x++) {
                 int s = c.sub(x, z);
-                if (s == 0 || c.kind(x, z) == City.BRIDGE) continue;
+                if (s == 0 || c.kind(x, z) == City.BRIDGE || c.kind(x, z) == City.RIVER) continue;
                 any = true;
                 int type = s & 15, f = c.subFloor(x, z), g = c.ground(x, z);
                 boolean wet = g != Integer.MIN_VALUE && g < sea;
@@ -129,12 +133,30 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         for (int z = bz0; z <= bz1; z++)
             for (int x = bx0; x <= bx1; x++)
                 switch (c.kind(x, z)) {
-                    case City.BRIDGE -> { bridge(level, p, x, z, c.ground(x, z), c.sub(x, z)); any = true; }
+                    case City.BRIDGE -> {
+                        if ((c.sub(x, z) & City.BR_RIVER) != 0) river(level, p, x, z, c.subFloor(x, z), 4);
+                        bridge(level, p, x, z, c.ground(x, z), c.sub(x, z));
+                        any = true;
+                    }
+                    case City.RIVER -> { river(level, p, x, z, c.ground(x, z), c.sub(x, z)); any = true; }
                     case City.PIER -> { pier(level, p, x, z, sea); any = true; }
                     case City.SEAWALL -> { seawall(level, p, x, z, c.ground(x, z), sea); any = true; }
                     default -> { }
                 }
         return any;
+    }
+
+    /** One column of city river or lake: water surface at y = surface over a mud or gravel bed; depth 0 is a stone sill. */
+    private static void river(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, int surface, int depth) {
+        int solid = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+        int bed = surface - depth;
+        for (int y = surface + 1; y <= Math.max(top, surface + 4); y++) level.setBlock(p.set(x, y, z), AIR, 2);
+        for (int y = Math.min(solid + 1, bed - 4); y < bed; y++) level.setBlock(p.set(x, y, z), STONE, 2);
+        double r = hash(x, 0, z, 40);
+        level.setBlock(p.set(x, bed, z), depth == 0 ? Blocks.STONE_BRICKS.defaultBlockState() : r < 0.45 ? Blocks.MUD.defaultBlockState()
+                : r < 0.75 ? Blocks.GRAVEL.defaultBlockState() : r < 0.9 ? Blocks.CLAY.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState(), 2);
+        for (int y = bed + 1; y <= surface; y++) level.setBlock(p.set(x, y, z), WATER, 2);
     }
 
     /**
@@ -228,7 +250,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
     private static void walls(WorldGenLevel level, City c, BlockPos.MutableBlockPos p, int x, int z, int y0, int y1, boolean wet, int sea) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             int nx = x + d.getStepX(), nz = z + d.getStepZ();
-            if (c.sub(nx, nz) != 0) continue;
+            if (c.sub(nx, nz) != 0 && c.kind(nx, nz) != City.BRIDGE && c.kind(nx, nz) != City.RIVER) continue;
             for (int y = y0; y <= y1; y++) {
                 p.set(nx, y, nz);
                 BlockState b = level.getBlockState(p);
