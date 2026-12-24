@@ -385,6 +385,18 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-pigeons/
+
+Small flocks of pigeons on the rooftops of the atlas city biomes (`ruined_city`, `drowned_city`). Client + server.
+
+- A pigeon is Birds and Flocks' cloud dove (model and behaviour) with its own entity id and texture.
+- Rarity is set by the constants at the top of `CitySpawner.java`: every 10 s a player has a 1 in 4 chance of a new
+  flock of 2-4, up to 6 birds within 96 blocks. 95% of flocks go on open roofs at least 12 blocks above the street.
+  Pigeons with no player within 128 blocks are removed.
+- Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_pigeons.jar`.
+  Depends on Birds and Flocks 0.1.7 exactly; repaint the texture with `tools/gen_texture.py`.
+- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sound sources in `CREDITS.md`).
+
 ### elysium-advancements/
 
 The "Elysium" advancement tab (gliding, birdwatching, ruins, regions). Data only, no code. Client + server.
