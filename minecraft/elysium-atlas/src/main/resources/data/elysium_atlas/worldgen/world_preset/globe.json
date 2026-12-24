@@ -16,7 +16,7 @@
       "generator": {
         "type": "minecraft:noise",
         "settings": "minecraft:nether",
-        "biome_source": { "type": "elysium_atlas:nether", "ice_line": "elysium_atlas:ice_line", "delegate": { "type": "minecraft:multi_noise", "preset": "minecraft:nether" } }
+        "biome_source": { "type": "elysium_atlas:nether", "ice_line": "elysium_atlas:ice_line", "hanging_city": "elysium_atlas:hanging_city", "delegate": { "type": "minecraft:multi_noise", "preset": "minecraft:nether" } }
       }
     },
     "minecraft:the_end": {

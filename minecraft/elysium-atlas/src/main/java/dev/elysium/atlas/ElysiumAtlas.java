@@ -60,6 +60,8 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.flora.TrailFeature(dev.elysium.atlas.flora.TrailFeature.Config.CODEC));
         dev.elysium.atlas.flora.ScaledCountPlacement.TYPE = Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath(MOD_ID, "scaled_count"), () -> dev.elysium.atlas.flora.ScaledCountPlacement.CODEC);
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "hanging_city"),
+                new dev.elysium.atlas.nether.HangingCityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             Variants.bind(server.registryAccess());
             boolean on = usesAtlas(server);

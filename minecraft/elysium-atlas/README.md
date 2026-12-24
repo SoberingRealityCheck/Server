@@ -363,3 +363,10 @@ naming the river. It is solid ice where it crosses lava.
 - `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 12 blocks of a line.
 - The `ice_line` feature builds the channel. It leaves fortresses, bastions and portals alone.
 - The biome source is set by the world preset, so only new worlds get it.
+
+## Hanging cities (0.18.0)
+
+`elysium_atlas:hanging_city`: under each big overworld city, ruined towers hang upside down from a plate of
+streets. A ladder mast runs down to a landing above the lava, where a sign names the city overhead, with a
+salvage chest at the top. `bake/bake_nether_cities.py` writes `nether/cities.tsv.gz` from the city gazetteer.
+Tower templates are decayed Big Lost City buildings (CC0).
