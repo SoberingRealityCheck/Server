@@ -129,7 +129,8 @@ def european_beech(form, seed):
     n = {"young": 7, "mature": 12, "old": 16}[form]; a0 = r.uniform(0, 6.28)
     for i in range(n):
         f = i / (n - 1); y = base + f * (H - 6 - base); prof = math.sin(math.pi * (.22 + .70 * f)) ** .7
-        L = R * prof * r.uniform(.8, 1.05); pts = limb(t, y, a0 + i * 2.4, L, 2.2 + L * .55)
+        L = R * prof * r.uniform(.8, 1.05); pts = limb(t, y, a0 + i * 2.4, L, 2.2 + L * .55,
+                                                                                         thin_from=.35 if form == "old" else 0)   # thick first steps read as lumps on the trunk
         t.leaves(pts[3], r.uniform(2.1, 2.7) if form != "young" else 1.9); t.leaves(pts[2], 2.0 if form != "young" else 1.6)
     t.path((0, H - 5, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 2, 0), 2.4); t.leaves((0, H - 4, 0), 2.6)
     return t.finish()
@@ -175,7 +176,69 @@ def sessile_oak(form, seed):
     return t.finish()
 
 
-SPECIES = {f.__name__: f for f in (european_beech, silver_fir, sessile_oak)}
+def live_oak(form, seed):
+    """Quercus fusiformis. Wider than tall: a short stout trunk that splits low into long, nearly level, crooked limbs under one
+    dense flat dome. The outer limbs sag."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:oak_leaves", seed); r = t.rng
+    H, fork, R = {"young": (6, 2, 3.0), "mature": (11, 3, 8.0), "old": (13, 3, 11.0)}[form]
+    trunk(t, fork + (1 if form == "young" else 2), thick={"young": 0, "mature": 3, "old": 4}[form], flare=form != "young")
+    n = {"young": 4, "mature": 7, "old": 9}[form]; a0 = r.uniform(0, 6.28); top = H - fork - 3
+    for i in range(n):
+        up = i % 3 == 2                                              # one limb in three climbs and fills the middle of the dome
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.25, .25); L = R * (.5 if up else 1) * r.uniform(.82, 1.05)
+        rise = top * (1.0 if up else .55) + r.uniform(-.5, .5)
+        pts = limb(t, fork + i % 2, a, L * .8, rise, thin_from=.7 if form == "old" else .4 if form == "mature" else 0)
+        big = {"young": 2.2, "mature": 3.0, "old": 3.4}[form]
+        t.leaves(pts[3], big, squash=1.7, hole=.06); t.leaves(pts[2], big * .85, squash=1.7, hole=.06)
+        tip = (math.cos(a) * L, pts[3][1] - (0 if up else 1), math.sin(a) * L); t.path(pts[3], tip, "thin"); t.leaves(tip, big * .75, squash=1.5, hole=.08)
+        if form != "young" and not up:
+            for s in (-1, 1):
+                b = a + s * r.uniform(.5, .8); m = pts[2]; e = (m[0] + math.cos(b) * L * .38, m[1] + r.uniform(1, 2), m[2] + math.sin(b) * L * .38)
+                t.path(m, e, "thin"); t.leaves(e, big * .85, squash=1.6, hole=.06)
+    t.path((0, fork + 1, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 2, 0), 2.2 if form == "young" else 3.4, squash=1.8, hole=.05)
+    return t.finish()
+
+
+def ashe_juniper(form, seed):
+    """Juniperus ashei. Several leaning stems from one base, no clear trunk, foliage almost to the ground: a dense dark mound,
+    broader and more broken with age."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "wilderwild:cypress_leaves", seed); r = t.rng
+    H, R, n = {"young": (5, 2.2, 1), "mature": (9, 2.6, 3), "old": (11, 3.6, 4)}[form]; H += int(r.integers(0, 2))
+    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    if form != "young": t.log((0, 1, 0)); t.bark.add((0, 1, 0))
+    a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n; lean = 0 if n == 1 else R * .55; h = H - 1 - (i * 1.2 if n > 1 else 0)
+        mid = (math.cos(a) * lean * .7, h * .45, math.sin(a) * lean * .7); tip = (math.cos(a) * lean, h, math.sin(a) * lean)
+        t.path((0, 0, 0), mid, "thin"); t.path(mid, (tip[0], h - 1.6, tip[2]), "thin")   # the wood stops inside the crown
+        lo = 1.2 if form != "old" else 2.5
+        for y in np.arange(lo, h + 1, 1.0):                          # each stem carries its own rounded cone
+            f = (y - lo) / max(1, h - lo); c = np.array(mid) * (y / mid[1]) if y < mid[1] else np.array(mid) + (np.array(tip) - np.array(mid)) * (y - mid[1]) / max(.1, tip[1] - mid[1])
+            t.leaves((c[0], y, c[2]), max(.9, R * (.78 + .3 * math.sin(math.pi * min(1, f * 1.4 + .1))) * (1 - .62 * f ** 2) * r.uniform(.9, 1.1)), squash=1.6, hole=.1)
+    return t.finish()
+
+
+def bald_cypress(form, seed):
+    """Taxodium distichum. A tall straight stem on a flared, fluted base. Young: a narrow spire. Old: short level limbs and a
+    flat, ragged top. Feathery, so the crown lets sky through."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "biomesoplenty:cypress_leaves", seed); r = t.rng
+    H, base, R = {"young": (15, 3, 2.8), "mature": (27, 8, 4.8), "old": (31, 10, 6.6)}[form]; H += int(r.integers(-1, 2))
+    trunk(t, H - 2, thick={"young": 2, "mature": 6, "old": 10}[form], flare=form != "young")
+    if form == "old":                                                # corner flutes make the butt read as round
+        for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            for y in range(int(r.integers(2, 5))): t.log((dx, y, dz)); t.bark.add((dx, y, dz))
+    y, i, a0 = base, 0, r.uniform(0, 6.28)
+    while y < H - 2:
+        f = (y - base) / (H - base); rad = R * ((1 - f) ** .8 if form == "young" else max(.5, (1 - f ** 2.2) * (.75 + .25 * math.sin(3 * f)))) * r.uniform(.8, 1.1)
+        for k in range(2 if form == "young" else 3):
+            a = a0 + i * 2.4; i += 1; L = max(1.2, rad * r.uniform(.8, 1.1)); e = (math.cos(a) * L, y + r.uniform(0, 1.2), math.sin(a) * L)
+            t.path((0, y, 0), e, "thin"); t.leaves(e, 1.7 if form == "young" else 2.2, squash=1.7, hole=.2); t.leaves((e[0] * .5, y + .5, e[2] * .5), 1.6, squash=1.8, hole=.2)
+        y += 1.6 if form == "young" else 2.2
+    t.leaves((0, H - 2, 0), 1.6 if form == "young" else 3.2, squash=1.2 if form == "young" else 2.2, hole=.15)
+    return t.finish()
+
+
+SPECIES = {f.__name__: f for f in (european_beech, silver_fir, sessile_oak, live_oak, ashe_juniper, bald_cypress)}
 FORMS = ("young", "mature", "old")
 
 

@@ -69,8 +69,9 @@ ashe_juniper:
   leaf_note: Dark green to grey-green scale leaves.
   range: Edwards Plateau (Hill Country), Ozark glades.
   look: Dense dark 'cedar' brakes of small, shrubby, cone-shaped trees (4-8 m).
-  render: 'tree("spruce_log", "wilderwild:cypress_leaves", straight(3, 2, 0), sprucef(U(1, 2), 0, U(1, 2)))'
-  stand_in: "Spruce trunk with Wilder Wild cypress leaves, tinted to juniper grey-green; replaces the bulky wilderwild:juniper (region pass 2026-12-22)."
+  render: 'ref("elysium_flora:ashe_juniper")'
+  crown_area: 40
+  stand_in: Elysium model, spruce wood under Wilder Wild cypress leaves.
   sapling: oak_sapling
 
 one_seed_juniper:
@@ -108,9 +109,10 @@ bald_cypress:
   autumn: "#a8662a"
   range: Swamps and rivers of the Gulf coast and the Mississippi valley, Hill Country rivers.
   look: Buttressed swamp conifer.
-  render: 'ref("wilderwild:swamp_cypress")'
+  render: 'ref("elysium_flora:bald_cypress")'
+  crown_area: 100
   sapling: wilderwild:cypress_sapling
-  stand_in: Wilder Wild swamp cypress.
+  stand_in: Elysium model, spruce wood under Biomes O' Plenty cypress leaves.
 
 douglas_fir:
   name: Rocky Mountain Douglas fir
@@ -160,6 +162,20 @@ live_oak:
   render: 'tree("oak_log", "oak_leaves", forking(3, 1, 1), acaciaf(3))'
   sapling: oak_sapling
 
+plateau_live_oak:   # its own entry so that live_oak elsewhere keeps its leaf-block moves
+  name: Plateau live oak
+  latin: Quercus fusiformis
+  form: tree
+  evergreen: true
+  clump: {size: 16, share: 0.4}
+  leaf: dark_glossy_green
+  leaf_note: Small leathery evergreen leaves, dull dark green; a short flush of new ones in March.
+  range: Edwards Plateau and the Cross Timbers edge.
+  look: Short stout trunk forking low, long crooked limbs under a dome much wider than it is tall.
+  render: 'ref("elysium_flora:live_oak")'
+  crown_area: 245   # mean over the forms, from elysium-flora/tools/build_trees.py
+  sapling: oak_sapling
+
 live_oak_mossy:
   name: Southern live oak with Spanish moss
   latin: Quercus virginiana, Tillandsia usneoides
@@ -205,7 +221,7 @@ shin_oak:
   leaf_note: Small blue-green to grey-green leaves.
   range: Limestone of the Hill Country and north-central Texas.
   look: Knee-high thickets.
-  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  render: 'tree("oak_log", "acacia_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
   sapling: oak_sapling
 
 cenizo:
@@ -324,7 +340,7 @@ pecan:
   leaf_note: Compound leaves of narrow yellow-green leaflets.
   range: River bottoms of central Texas and the Mississippi valley.
   look: Large riverbottom hickory with dark bark.
-  render: 'tree("dark_oak_log", "oak_leaves", fancy(7, 5, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  render: 'tree("dark_oak_log", "jungle_leaves", fancy(7, 5, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
   sapling: oak_sapling
 
 cedar_elm:

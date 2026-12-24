@@ -66,7 +66,9 @@
   name: Hill Country
   resolve: "Edwards Plateau savanna"
   tree_cover: 0.4
-  trees: {ashe_juniper: 8, live_oak: 3, post_oak: 1, cedar_elm: 1}
+  tree_density: 1.0
+  # juniper brakes and live oak mottes on the uplands, bald cypress and pecan along the water
+  trees: {ashe_juniper: 18, plateau_live_oak: 1, cedar_elm: 0.5, bald_cypress: 2.5, pecan: 1}
   shrubs: {shin_oak: 2, ashe_juniper_shrub: 2, agarita: 1.5, texas_persimmon: 1}
   shrub_density: 2
   ground: {sideoats_grama: 1.6, little_bluestem: 1.6, curly_mesquite: 0.8}
@@ -75,20 +77,29 @@
   flower_density: 2
   cactus_density: 0.4
   rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains}
+  niches:
+    plateau_live_oak: {slope: flat}                 # mottes on the level divides and valley floors
+    bald_cypress: {water: riparian}         # the line of big trees along every clear creek
   ground_surface:
     geology: "Edwards limestone, thin rocky soils; bedded ledges, stepped scarps, white gravel bars in the creeks."
-    rock: [smooth_stone, diorite]
+    rock: [smooth_stone, stone]   # diorite speckles read as snow from above
     outcrops: few
     outcrop_size: small
     ledges: {every: 3, keep: 0.3}
-    strata: [smooth_stone, stone, diorite, smooth_stone, andesite, stone]
-    subsoil: diorite
-    banks: {blocks: [calcite, gravel], distance: 2}
-    soil: {coarse_dirt: some, gravel: few}
+    strata: [smooth_stone, stone, andesite, smooth_stone, diorite, stone]
+    subsoil: stone
+    banks: {blocks: [diorite, andesite], distance: 1}   # pale gravel bars; calcite reads as snow, smooth stone as paving
+    soil: {coarse_dirt: some}
+  micro: {boulders: 0.006, fallen_logs: 0.003, trails: 0.008}   # loose limestone, dead cedar, deer trails
   patches:
-    trees: {size: 28, share: 0.4, outside: 0.04}
+    trees: {size: 30, share: 0.55, outside: 0.05}   # brakes and mottes with grassy openings
     flowers: {size: 32, share: 0.4}
-  why: "Edwards Plateau: Ashe juniper brakes and live oak mottes on limestone, bluebonnets in spring."
+  fauna:   # white-tailed deer is Naturalist's deer
+    - {type: naturalist:deer, weight: 10, group: [2, 5]}
+    - {type: armadillo, weight: 5, group: [1, 2]}
+    - {type: naturalist:turkey, weight: 5, group: [3, 6]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Edwards Plateau: Ashe juniper brakes and live oak mottes on limestone, clear creeks lined with bald cypress, bluebonnets in spring."
 
 390:
   name: Cross Timbers

@@ -9,7 +9,7 @@ ashe_juniper_shrub:
   leaf_note: Dark green to grey-green scale leaves.
   range: Edwards Plateau (Hill Country).
   look: Low multi-stemmed cedar brush.
-  render: 'tree("spruce_log", "spruce_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  render: 'tree("spruce_log", "wilderwild:cypress_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: spruce_sapling
 agarita:
   name: Agarita
@@ -19,7 +19,7 @@ agarita:
   leaf_note: Stiff, spiny, grey-blue-green three-part leaves; evergreen.
   range: Edwards Plateau, central and west Texas rocky slopes.
   look: Dense rounded thorny bush about a metre high.
-  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  render: 'tree("spruce_log", "wilderwild:cypress_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
 texas_persimmon:
   name: Texas persimmon
@@ -29,7 +29,7 @@ texas_persimmon:
   leaf_note: Small, leathery, dark green leaves.
   range: Limestone slopes and brush of central and south Texas.
   look: Small multi-trunked shrub with smooth pale bark.
-  render: 'tree("oak_log", "oak_leaves", straight(2, 0, 0), bushf(2, 1, 0))'
+  render: 'tree("spruce_log", "wilderwild:cypress_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
 
 roughleaf_dogwood:
