@@ -84,7 +84,7 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
         BlockState under = street
                 ? (r < 0.15 ? Blocks.BLACKSTONE : Blocks.POLISHED_BLACKSTONE).defaultBlockState()
                 : (r < 0.25 ? Blocks.CRACKED_DEEPSLATE_TILES : r < 0.3 ? Blocks.SMOOTH_BASALT : Blocks.DEEPSLATE_TILES).defaultBlockState();
-        boolean lamp = street && (u == 2 && v % 11 == 8 || v == 2 && u % 11 == 8);
+        boolean lamp = street && (u == 2 && v % 7 == 5 || v == 2 && u % 7 == 5);
         set(level, p.set(x, PLATE, z), lamp ? Blocks.SHROOMLIGHT.defaultBlockState() : under);
         for (int y = PLATE + 1; y <= PLATE_TOP; y++)
             set(level, p.set(x, y, z), Blocks.BLACKSTONE.defaultBlockState());
@@ -103,6 +103,16 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
      * every six, a few surviving wall panels and lit windows, each corner broken off at its own height. Taller
      * towards the middle of the city, so the skyline reads from far off.
      */
+    private enum Kind { FRAME, STEPPED, ROUND, MASONRY, SPIRE }
+
+    /** Ring beam, wall panel and column of each building material. */
+    private static final Block[][] MATERIALS = {
+            {Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS, Blocks.POLISHED_BASALT},
+            {Blocks.POLISHED_BLACKSTONE, Blocks.BLACKSTONE, Blocks.POLISHED_BASALT},
+            {Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.CHISELED_TUFF},
+            {Blocks.DARK_PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.POLISHED_DEEPSLATE},
+            {Blocks.NETHER_BRICKS, Blocks.RED_NETHER_BRICKS, Blocks.POLISHED_DEEPSLATE}};
+
     private void tower(WorldGenLevel level, BlockPos.MutableBlockPos p, HangingCities.City c, int x, int z) {
         int gx = x - c.x() + 2, gz = z - c.z() + 2;
         int lx = Math.floorDiv(gx, LOT), lz = Math.floorDiv(gz, LOT), u = Math.floorMod(gx, LOT) - STREET, v = Math.floorMod(gz, LOT) - STREET;
@@ -116,42 +126,82 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
         if (u < 0 || v < 0 || u >= w || v >= d) return;
         double centre = Math.hypot(lx * LOT + 13.5, lz * LOT + 13.5) / c.radius();
         double tall = Math.max(0.25, 1 - 0.65 * centre);
-        int height = (int) Math.min(PLATE - LANDING - 7, 14 + hash(sx, sz, 23) * 30 + tall * 32);
-        boolean edgeU = u == 0 || u == w - 1, edgeV = v == 0 || v == d - 1, post = u % 4 == 0 && v % 4 == 0;
+        int max = PLATE - LANDING - 7;
+        int height = (int) Math.min(max, 14 + hash(sx, sz, 23) * 30 + tall * 32);
+        // five kinds of building, so no two neighbours hang alike
+        double pick = hash(sx, sz, 34);
+        Kind kind = pick < 0.34 ? Kind.FRAME : pick < 0.52 ? Kind.STEPPED : pick < 0.70 ? Kind.ROUND : pick < 0.90 ? Kind.MASONRY : Kind.SPIRE;
+        if (kind == Kind.SPIRE) height = Math.min(max, height + 14);
         // where this side of the building has broken away: a slant across the lot plus jagged ends on each bay
         double slant = (u / (double) w - 0.5) * (hash(sx, sz, 24) - 0.5) + (v / (double) d - 0.5) * (hash(sx, sz, 25) - 0.5);
         int length = (int) (height * (1 + 0.9 * slant) - hash(sx * 17 + u / 4, sz * 17 + v / 4, 26) * 10);
-        length = Math.max(3, Math.min(length, PLATE - LANDING - 7));
-        BlockState frame = hash(sx, sz, 27) < 0.5 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+        length = Math.max(3, Math.min(length, max));
+        int material = (int) (hash(sx, sz, 27) * MATERIALS.length);
+        BlockState frame = MATERIALS[material][0].defaultBlockState(), wall = MATERIALS[material][1].defaultBlockState();
+        BlockState column = MATERIALS[material][2].defaultBlockState();
+        BlockState lamp = (hash(sx, sz, 35) < 0.3 ? Blocks.SEA_LANTERN : hash(sx, sz, 35) < 0.6 ? Blocks.OCHRE_FROGLIGHT : Blocks.SHROOMLIGHT).defaultBlockState();
+        double cu = u - (w - 1) / 2.0, cv = v - (d - 1) / 2.0;
+        int lowest = 0;
         for (int k = 1; k <= length; k++) {
             int y = PLATE - k, floor = k / STOREY;
+            boolean ledge = k % STOREY == 0;
+            // a floor in twelve still has its lights on
+            boolean lit = hash(sx + floor * 101, sz, 36) < 0.085;
+            boolean window = k % STOREY >= 2 && k % STOREY <= 4;
+            boolean edge, post;
+            int along, side;
+            if (kind == Kind.ROUND) {
+                double r = Math.hypot(cu, cv), outer = Math.min(w, d) / 2.0;
+                if (r > outer) continue;
+                edge = r > outer - 1.3;
+                along = (int) Math.round((Math.atan2(cv, cu) + Math.PI) * outer);
+                side = 0;
+                post = edge && along % 5 == 0;
+            } else {
+                // stepped towers narrow twice on the way down; spires are a needle with collars
+                int inset = kind == Kind.STEPPED ? (k > length * 2 / 3 ? 4 : k > length / 3 ? 2 : 0) : 0;
+                if (kind == Kind.SPIRE) inset = (k % 14 < 2 || k < 8) ? Math.min(w, d) / 2 - 4 : Math.min(w, d) / 2 - 2;
+                inset = Math.max(0, inset);
+                if (u < inset || v < inset || u >= w - inset || v >= d - inset) continue;
+                boolean eu = u == inset || u == w - 1 - inset, ev = v == inset || v == d - 1 - inset;
+                edge = eu || ev;
+                along = eu ? v : u;
+                side = eu ? (u == inset ? 0 : 1) : (v == inset ? 2 : 3);
+                post = kind == Kind.SPIRE ? eu && ev : (u - inset) % 4 == 0 && (v - inset) % 4 == 0 || eu && ev;
+            }
             BlockState s = null;
             if (post) {
-                s = Blocks.POLISHED_BASALT.defaultBlockState();
-            } else if (k % STOREY == 0) {
+                s = column;
+            } else if (ledge) {
                 // ring beams mostly survive; the slabs inside mostly do not
-                if (edgeU || edgeV) s = hash(sx * 7 + u / 4, sz * 7 + v / 4 + floor * 13, 28) < 0.82 ? frame : null;
-                else if (hash(sx * 7 + u / 4, sz * 7 + v / 4 + floor * 13, 29) < 0.28) s = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState();
-            } else if (edgeU != edgeV) {
-                int bay = (edgeU ? v : u) / 4, side = edgeU ? (u == 0 ? 0 : 1) : (v == 0 ? 2 : 3);
-                double panel = hash(sx * 11 + bay * 5 + side, sz * 11 + floor, 30);
-                boolean window = k % STOREY >= 2 && k % STOREY <= 4 && (edgeU ? v : u) % 4 == 2;
-                if (panel < 0.035) s = window ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.DEEPSLATE_BRICKS.defaultBlockState();
-                else if (panel < 0.3 && !window) s = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+                if (edge) s = hash(sx * 7 + along / 4 + side * 31, sz * 7 + floor * 13, 28) < 0.84 ? frame : null;
+                else if (hash(sx * 7 + u / 4, sz * 7 + v / 4 + floor * 13, 29) < 0.26) s = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState();
+            } else if (edge) {
+                double panel = hash(sx * 11 + along / 4 * 5 + side, sz * 11 + floor, 30);
+                boolean pane = window && (kind == Kind.MASONRY ? along % 3 == 1 : along % 4 == 2);
+                double solid = kind == Kind.MASONRY ? 0.82 : kind == Kind.SPIRE ? 0.9 : 0.26;
+                if (pane && (lit ? panel < 0.6 : panel < 0.012)) s = lamp;
+                else if (panel < solid && !pane) s = hash(x * 13 + k, z, 37) < 0.04 ? null : wall;
+            } else if (lit && kind != Kind.SPIRE && k % STOREY == STOREY - 1 && u % 5 == 2 && v % 5 == 2) {
+                s = lamp;
             }
-            if (s != null) set(level, p.set(x, y, z), s);
+            if (s != null) {
+                set(level, p.set(x, y, z), s);
+                lowest = k;
+            }
         }
         // strands of growth from the broken ends
-        if ((edgeU || edgeV) && hash(x, z, 31) < 0.05) {
-            int y = PLATE - length - 1;
+        if (lowest == 0) return;
+        if (hash(x, z, 31) < 0.02) {
+            int y = PLATE - lowest - 1;
             if (!level.getBlockState(p.set(x, y + 1, z)).isAir()) {
                 int strand = 2 + (int) (hash(x, z, 32) * 9);
                 for (int i = 0; i < strand && y - i > LANDING + 3; i++)
                     set(level, p.set(x, y - i, z), (i == strand - 1 || y - i == LANDING + 4 ? Blocks.WEEPING_VINES : Blocks.WEEPING_VINES_PLANT).defaultBlockState());
             }
         }
-        if (post && hash(x, z, 33) < 0.12 && !level.getBlockState(p.set(x, PLATE - length, z)).isAir())
-            set(level, p.set(x, PLATE - length - 1, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        else if (hash(x, z, 33) < 0.012)
+            set(level, p.set(x, PLATE - lowest - 1, z), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
     }
 
     /** A ladder up a basalt mast from a landing above the lava to a lookout under the plate. */
@@ -169,7 +219,8 @@ public final class HangingCityFeature extends Feature<NoneFeatureConfiguration> 
                 for (int y = LANDING - 4; y <= deck; y++) set(level, p.set(x, y, z), Blocks.BLACKSTONE.defaultBlockState());
                 for (int y = deck + 1; y < deck + 7; y++) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
                 if (ring == 3 && (x + z & 1) == 0) set(level, p.set(x, deck + 1, z), Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState());
-                if (ring >= 2) set(level, p.set(x, PLATE - 7, z), Blocks.DEEPSLATE_TILES.defaultBlockState());   // lookout
+                for (int y = PLATE - 6; y < PLATE - 3; y++) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
+                set(level, p.set(x, PLATE - 7, z), Blocks.DEEPSLATE_TILES.defaultBlockState());   // lookout; the ladder pierces it
             }
         for (int y = deck + 1; y < PLATE; y++) {
             at(level, p, x0, z0, mx, y, mz, Blocks.POLISHED_BASALT.defaultBlockState());
