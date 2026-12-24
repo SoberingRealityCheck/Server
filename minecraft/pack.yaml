@@ -252,6 +252,12 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_flora.jar (both sides:
   # it adds blocks). Same hack: --check-deps and MODLIST.md don't see it.
 
+  # Elysium Pigeons is NOT listed here either. It is our own mod (rare
+  # rooftop pigeons in the ruined cities), built from elysium-pigeons/ and
+  # shipped as overrides/mods/elysium_pigeons.jar (both sides: it adds an
+  # entity). It compiles against the Birds and Flocks jar, so rebuild and
+  # retest it when that mod is bumped.
+
   # Elysium Advancements is NOT listed here either. It is our own data-only
   # mod (the Elysium advancement tab), built by elysium-advancements/build.py
   # and shipped as overrides/mods/elysium_advancements.jar (both sides, so
