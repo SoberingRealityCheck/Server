@@ -182,6 +182,23 @@ On a non-atlas world they reply that the world does not use the atlas.
 `./build.sh` (plain javac, Java 25) writes `../server-overrides/mods/elysium_atlas.jar`.
 `build.py` does not build it. Fabric API modules needed at compile time: base, command, lifecycle events.
 
+## Superstructures at real places
+
+Large one-off structures placed at real coordinates. Anything inside the atlas generates; anything outside is skipped.
+`/atlas sites` lists where each one stands in the current world.
+
+| Site | Real place | Notes |
+|---|---|---|
+| `mansfield_dam` | Mansfield Dam, Austin | Breached, about 30 blocks high. Snaps to the nearest atlas river and brings its own rock shoulders. |
+| `fayette_tower_1`, `_2` | Fayette Power Project, La Grange | Invented towers: the real plant cools with a lake. |
+| `fort_davis_dish`, `_2`, `_3` | VLBA antenna, Fort Davis | The real site has one dish. |
+
+- `bake/sites_build.py` builds the templates and `sites.json` (both under `src/main/resources/data/elysium_atlas/sites/`)
+  from the ruin code's `megastructures.py` and `decay.py`. Edit `SITES` to move or add one, rerun, then `./build.sh`.
+- `site/SiteFeature.java` places them in the last generation step of every overworld biome, one chunk at a time.
+- Sizes are chosen to read well in game, not to scale: at 15 m per block the real dam would be 5 blocks high.
+- Only new chunks get them.
+
 ## Cities from a name
 
 ```
