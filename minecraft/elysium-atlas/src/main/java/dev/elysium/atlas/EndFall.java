@@ -1,5 +1,6 @@
 package dev.elysium.atlas;
 
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -17,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * The orbit numbers must match Illuminate's end_earth.glsl, which draws the same point straight down.
  */
-public final class EndFall {
+public final class EndFall implements ModInitializer {
     /** Ticks per orbit: 25 minutes. */
     static final long ORBIT = 30_000;
     /** The track slides one full turn west in this many ticks (13 orbits), so it covers every longitude. */
@@ -30,8 +31,6 @@ public final class EndFall {
     private static final double CATCH_Y = -32;
     private static final int DROP_HEIGHT = 200;
 
-    private EndFall() {}
-
     /** {longitude, latitude} in degrees of the point under the End at this time. */
     static double[] below(long clock) {
         double u = 2 * Math.PI * Math.floorMod(clock, ORBIT) / ORBIT;
@@ -41,7 +40,9 @@ public final class EndFall {
         return new double[]{((lon + 180) % 360 + 360) % 360 - 180, lat};
     }
 
-    static void register() {
+    /** Its own entrypoint in fabric.mod.json, so it can also be packed as a tiny add-on jar for testing. */
+    @Override
+    public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(EndFall::tick);
     }
 
