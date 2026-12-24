@@ -2,8 +2,16 @@ package dev.elysium.atlas.mixin;
 
 import com.google.common.base.Suppliers;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import dev.elysium.atlas.Atlas;
 import dev.elysium.atlas.AtlasFluidPicker;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -12,6 +20,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.Supplier;
 
@@ -41,5 +51,14 @@ abstract class NoiseBasedChunkGeneratorMixin {
             elysium_atlas$wrapped = w;
         }
         return w.to();
+    }
+
+    /** Small streams are cut after surface rules, block by block ({@link dev.elysium.atlas.Creeks}). */
+    @Inject(method = "applyCarvers", at = @At("TAIL"))
+    private void elysium_atlas$creeks(WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,
+                                      StructureManager structures, ChunkAccess chunk, CallbackInfo ci) {
+        if (!Atlas.active() || region.getLevel().dimension() != Level.OVERWORLD || Atlas.get().creeks == null) return;
+        NoiseBasedChunkGenerator self = (NoiseBasedChunkGenerator) (Object) this;
+        Atlas.get().creeks.carve(chunk, (x, z) -> self.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, chunk, random) - 1);
     }
 }
