@@ -274,6 +274,8 @@ FLOORS = {
     "eastern_red_cedar": {"soil": podzol(0.6)},
     "coast_live_oak": {"litter": leaf_litter(0.3)},                                                      # 384
     "brush_mesquite": {"litter": leaf_litter(0.08)},                                                     # 437
+    "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
+    "rocky_subalpine_fir": {"soil": podzol(0.4)},
 }
 
 

@@ -39,6 +39,7 @@ public final class AtlasBiomeSource extends BiomeSource {
     /** Resolved on first use, so decoding the world preset does not need the atlas on non-atlas servers. */
     private volatile List<Holder<Biome>> palette;
     private final Holder<Biome> fallback, river, frozenRiver, ruinedCity, drownedCity, cityPark;
+    private final Holder<Biome> thermal;
     /** Per palette index: cold enough that its rivers freeze. Resolved with the palette. */
     private volatile boolean[] cold;
     /** Per palette index: an ocean biome (the bake gives a whole 32-block cell one biome, so its land edge can be ocean). */
@@ -69,6 +70,7 @@ public final class AtlasBiomeSource extends BiomeSource {
         ruinedCity = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:ruined_city")));
         drownedCity = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:drowned_city")));
         cityPark = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:city_park")));
+        thermal = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse("elysium_atlas:thermal_basin")));
     }
 
     private List<Holder<Biome>> palette() {
@@ -121,7 +123,7 @@ public final class AtlasBiomeSource extends BiomeSource {
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
         Stream<Holder<Biome>> caves = underground.map(u -> u.possibleBiomes().stream().filter(AtlasBiomeSource::isCave)).orElseGet(Stream::empty);
-        return Stream.concat(Stream.concat(Stream.concat(palette().stream(), variantStream()), Stream.of(fallback, river, frozenRiver, ruinedCity, drownedCity, cityPark)), caves).distinct();
+        return Stream.concat(Stream.concat(Stream.concat(palette().stream(), variantStream()), Stream.of(fallback, river, frozenRiver, ruinedCity, drownedCity, cityPark, thermal)), caves).distinct();
     }
 
     @Override
@@ -140,6 +142,7 @@ public final class AtlasBiomeSource extends BiomeSource {
             boolean wet = city.ground(ix, iz) < a.seaLevelY;
             return wet ? drownedCity : k == dev.elysium.atlas.city.City.PARK ? cityPark : ruinedCity;
         }
+        if (dev.elysium.atlas.geo.Geo.barren(a, (qx << 2) + 2, (qz << 2) + 2)) return thermal;   // hot ground: no forest
         List<Holder<Biome>> p = palette();
         int b = a.biome(x, z);
         if (a.column(qx << 2 | 2, qz << 2 | 2).river()) return b >= 0 && b < p.size() && cold[b] ? frozenRiver : river;

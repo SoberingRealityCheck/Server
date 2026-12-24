@@ -11853,9 +11853,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -11865,9 +11871,36 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_forested_highlands": {
    "parent": "terralith:forested_highlands",
@@ -11876,9 +11909,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_18",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_17",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -11893,9 +11932,36 @@
     "terralith:highlands/forest/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_snowy_coniferous_forest": {
    "parent": "biomesoplenty:snowy_coniferous_forest",
@@ -11904,9 +11970,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_18",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_17",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -11915,7 +11987,33 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terrestria_snowy_hemlock_forest": {
    "parent": "terrestria:snowy_hemlock_forest",
@@ -11924,9 +12022,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_21",
-     "elysium:flora/367/ground_10",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_20",
+     "elysium:flora/367/shrubs_8",
+     "elysium:flora/367/ground_11",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -11937,9 +12041,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "minecraft:patch_grass_normal",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_snowy_shield": {
    "parent": "terralith:snowy_shield",
@@ -11948,9 +12079,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -11960,9 +12097,36 @@
     "minecraft:patch_large_fern",
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_shield": {
    "parent": "terralith:shield",
@@ -11971,9 +12135,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -11985,9 +12155,36 @@
     "terralith:forest/vanilla/fallen_tree_oak",
     "minecraft:flower_default",
     "terralith:yellowstone/patch_fern",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -11996,9 +12193,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12007,9 +12210,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -12018,9 +12248,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_18",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_17",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12030,9 +12266,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/grove": {
    "parent": "minecraft:grove",
@@ -12041,9 +12304,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12051,9 +12320,36 @@
     "terralith:grove/mid/trees_mid",
     "terralith:grove/small/trees_small",
     "terralith:grove/tiny/trees_tiny",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terrestria_snowy_hemlock_treeline": {
    "parent": "terrestria:snowy_hemlock_treeline",
@@ -12062,9 +12358,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_18",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_17",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12074,9 +12376,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "minecraft:patch_grass_normal",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -12085,9 +12414,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12100,33 +12435,96 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
-  "elysium:eco/367/forest": {
-   "parent": "minecraft:forest",
+  "elysium:eco/367/taiga_from_forest": {
+   "parent": "minecraft:taiga",
    "regions": [
     "eco:367"
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
-    "minecraft:forest_flowers",
-    "terralith:forest/vanilla/trees",
-    "terralith:forest/vanilla/fallen_tree_oak",
-    "terralith:forest/vanilla/flowers",
-    "minecraft:patch_bush",
+    "terralith:taiga/tall/trees_tall",
+    "terralith:taiga/mid/trees_mid",
+    "terralith:taiga/small/trees_small",
+    "terralith:taiga/tiny/trees_tiny",
+    "minecraft:patch_large_fern",
     "minecraft:flower_default",
-    "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_grass_taiga_2",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "replaces": [
+    "minecraft:forest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_coniferous_forest": {
    "parent": "biomesoplenty:coniferous_forest",
@@ -12135,9 +12533,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_10",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12146,7 +12550,33 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_lush_valley": {
    "parent": "terralith:lush_valley",
@@ -12155,9 +12585,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12167,9 +12603,36 @@
     "minecraft:patch_large_fern",
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_field": {
    "parent": "biomesoplenty:field",
@@ -12178,9 +12641,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_17",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_16",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12191,9 +12660,36 @@
     "biomesoplenty:patch_tall_white_lavender",
     "biomesoplenty:patch_sprouts_10",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -12202,9 +12698,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_15",
-     "elysium:flora/367/ground_12",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_14",
+     "elysium:flora/367/shrubs_6",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12213,7 +12715,33 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_haze_mountain": {
    "parent": "terralith:haze_mountain",
@@ -12222,9 +12750,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_21",
-     "elysium:flora/367/ground_9",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_20",
+     "elysium:flora/367/shrubs_8",
+     "elysium:flora/367/ground_10",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12238,9 +12772,36 @@
     "minecraft:trees_windswept_hills",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_snowy_fir_clearing": {
    "parent": "biomesoplenty:snowy_fir_clearing",
@@ -12249,9 +12810,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_15",
-     "elysium:flora/367/ground_12",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_14",
+     "elysium:flora/367/shrubs_6",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12259,7 +12826,33 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_1"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_birch_taiga": {
    "parent": "terralith:birch_taiga",
@@ -12268,9 +12861,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12280,9 +12879,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_snowy_badlands": {
    "parent": "terralith:snowy_badlands",
@@ -12291,17 +12917,50 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_13",
-     "elysium:flora/367/ground_12",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_12",
+     "elysium:flora/367/shrubs_5",
+     "elysium:flora/367/ground_14",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_grass_badlands",
     "minecraft:patch_dead_bush_badlands",
-    "minecraft:patch_cactus_decorated"
+    "minecraft:patch_cactus_decorated",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_alpine_highlands": {
    "parent": "terralith:alpine_highlands",
@@ -12310,9 +12969,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_10",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12320,9 +12985,36 @@
     "terralith:highlands/alpine/grass_extra",
     "terralith:brushland/patch_tall_grass",
     "terralith:highlands/alpine/bushes",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_highland": {
    "parent": "biomesoplenty:highland",
@@ -12331,17 +13023,50 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_13",
-     "elysium:flora/367/ground_12",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_12",
+     "elysium:flora/367/shrubs_5",
+     "elysium:flora/367/ground_14",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_bush_1",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/old_growth_pine_taiga": {
    "parent": "minecraft:old_growth_pine_taiga",
@@ -12350,9 +13075,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_10",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12362,9 +13093,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga",
     "minecraft:patch_dead_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/wilderwild_snowy_old_growth_pine_taiga": {
    "parent": "wilderwild:snowy_old_growth_pine_taiga",
@@ -12373,18 +13131,51 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_19",
-     "elysium:flora/367/ground_11",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_18",
+     "elysium:flora/367/shrubs_7",
+     "elysium:flora/367/ground_12",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga",
     "minecraft:patch_dead_bush",
-    "wilderwild:trees_old_growth_snowy_pine_taiga"
+    "wilderwild:trees_old_growth_snowy_pine_taiga",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/windswept_forest": {
    "parent": "minecraft:windswept_forest",
@@ -12393,9 +13184,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_16",
-     "elysium:flora/367/ground_12",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_15",
+     "elysium:flora/367/shrubs_6",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12404,9 +13201,36 @@
     "minecraft:patch_bush",
     "terralith:forest/vanilla/flowers_windswept",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/367/terralith_white_cliffs": {
    "parent": "terralith:white_cliffs",
@@ -12415,9 +13239,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/367/trees_16",
-     "elysium:flora/367/ground_12",
-     "elysium:flora/367/flowers_7"
+     "elysium:flora/367/trees_15",
+     "elysium:flora/367/shrubs_6",
+     "elysium:flora/367/ground_13",
+     "elysium:flora/367/flowers_8",
+     "elysium:micro/367/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/367/boulders",
+     "elysium:micro/367/trails"
     ]
    },
    "remove_features": [
@@ -12425,9 +13255,36 @@
     "terralith:cliffs/white/trees_small",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+   "why": "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 3,
+     "max": 7
+    },
+    {
+     "type": "minecraft:cow",
+     "weight": 8,
+     "min": 4,
+     "max": 9
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/368/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -59627,30 +60484,30 @@
   "eco:367": {
    "biomesoplenty:crag": "elysium:eco/367/terralith_white_cliffs",
    "biomesoplenty:dryland": "elysium:eco/367/terralith_temperate_highlands",
-   "biomesoplenty:lush_savanna": "elysium:eco/367/forest",
+   "biomesoplenty:lush_savanna": "elysium:eco/367/taiga_from_forest",
    "biomesoplenty:mediterranean_forest": "elysium:eco/367/terrestria_hemlock_treeline",
    "biomesoplenty:old_growth_woodland": "elysium:eco/367/terralith_temperate_highlands",
    "biomesoplenty:pasture": "elysium:eco/367/biomesoplenty_fir_clearing",
    "biomesoplenty:prairie": "elysium:eco/367/biomesoplenty_fir_clearing",
-   "biomesoplenty:rainforest": "elysium:eco/367/forest",
-   "biomesoplenty:rocky_rainforest": "elysium:eco/367/forest",
+   "biomesoplenty:rainforest": "elysium:eco/367/taiga_from_forest",
+   "biomesoplenty:rocky_rainforest": "elysium:eco/367/taiga_from_forest",
    "biomesoplenty:rocky_shrubland": "elysium:eco/367/biomesoplenty_fir_clearing",
-   "biomesoplenty:scrubland": "elysium:eco/367/forest",
+   "biomesoplenty:scrubland": "elysium:eco/367/taiga_from_forest",
    "biomesoplenty:shrubland": "elysium:eco/367/terralith_alpine_highlands",
    "biomesoplenty:subtropics": "elysium:eco/367/biomesoplenty_field",
-   "biomesoplenty:tropics": "elysium:eco/367/forest",
+   "biomesoplenty:tropics": "elysium:eco/367/taiga_from_forest",
    "biomesoplenty:tundra": "elysium:eco/367/windswept_forest",
-   "biomesoplenty:woodland": "elysium:eco/367/forest",
+   "biomesoplenty:woodland": "elysium:eco/367/taiga_from_forest",
    "minecraft:birch_forest": "elysium:eco/367/terralith_temperate_highlands",
    "minecraft:dark_forest": "elysium:eco/367/wilderwild_semi_birch_forest",
-   "minecraft:flower_forest": "elysium:eco/367/forest",
-   "minecraft:jungle": "elysium:eco/367/forest",
+   "minecraft:flower_forest": "elysium:eco/367/taiga_from_forest",
+   "minecraft:jungle": "elysium:eco/367/taiga_from_forest",
    "minecraft:meadow": "elysium:eco/367/biomesoplenty_highland",
    "minecraft:old_growth_birch_forest": "elysium:eco/367/wilderwild_semi_birch_forest",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/367/old_growth_pine_taiga",
    "minecraft:plains": "elysium:eco/367/biomesoplenty_fir_clearing",
    "minecraft:savanna_plateau": "elysium:eco/367/terralith_temperate_highlands",
-   "minecraft:sparse_jungle": "elysium:eco/367/forest",
+   "minecraft:sparse_jungle": "elysium:eco/367/taiga_from_forest",
    "minecraft:sunflower_plains": "elysium:eco/367/biomesoplenty_fir_clearing",
    "minecraft:taiga": "elysium:eco/367/old_growth_pine_taiga",
    "minecraft:windswept_gravelly_hills": "elysium:eco/367/terralith_alpine_highlands",
@@ -59660,15 +60517,15 @@
    "terralith:ashen_savanna": "elysium:eco/367/biomesoplenty_highland",
    "terralith:blooming_plateau": "elysium:eco/367/biomesoplenty_fir_clearing",
    "terralith:blooming_valley": "elysium:eco/367/wilderwild_semi_birch_forest",
-   "terralith:brushland": "elysium:eco/367/forest",
+   "terralith:brushland": "elysium:eco/367/taiga_from_forest",
    "terralith:cloud_forest": "elysium:eco/367/old_growth_pine_taiga",
    "terralith:cold_shrubland": "elysium:eco/367/biomesoplenty_snowy_fir_clearing",
    "terralith:fractured_savanna": "elysium:eco/367/terralith_temperate_highlands",
    "terralith:granite_cliffs": "elysium:eco/367/terralith_haze_mountain",
    "terralith:highlands": "elysium:eco/367/biomesoplenty_fir_clearing",
-   "terralith:hot_shrubland": "elysium:eco/367/forest",
-   "terralith:jungle_mountains": "elysium:eco/367/forest",
-   "terralith:rocky_jungle": "elysium:eco/367/forest",
+   "terralith:hot_shrubland": "elysium:eco/367/taiga_from_forest",
+   "terralith:jungle_mountains": "elysium:eco/367/taiga_from_forest",
+   "terralith:rocky_jungle": "elysium:eco/367/taiga_from_forest",
    "terralith:rocky_mountains": "elysium:eco/367/terralith_white_cliffs",
    "terralith:rocky_shrubland": "elysium:eco/367/biomesoplenty_snowy_fir_clearing",
    "terralith:sandstone_valley": "elysium:eco/367/terralith_temperate_highlands",
@@ -59686,21 +60543,21 @@
    "terrestria:cypress_forest": "elysium:eco/367/wilderwild_semi_birch_forest",
    "terrestria:dense_woodlands": "elysium:eco/367/wilderwild_semi_birch_forest",
    "terrestria:hemlock_rainforest": "elysium:eco/367/wilderwild_semi_birch_forest",
-   "terrestria:outback": "elysium:eco/367/forest",
+   "terrestria:outback": "elysium:eco/367/taiga_from_forest",
    "wilderwild:arid_forest": "elysium:eco/367/terralith_temperate_highlands",
    "wilderwild:birch_taiga": "elysium:eco/367/old_growth_pine_taiga",
-   "wilderwild:dark_birch_forest": "elysium:eco/367/forest",
+   "wilderwild:dark_birch_forest": "elysium:eco/367/taiga_from_forest",
    "wilderwild:dark_taiga": "elysium:eco/367/wilderwild_semi_birch_forest",
    "wilderwild:dying_forest": "elysium:eco/367/terralith_alpine_highlands",
    "wilderwild:dying_mixed_forest": "elysium:eco/367/terralith_forested_highlands",
    "wilderwild:flower_field": "elysium:eco/367/terrestria_hemlock_treeline",
    "wilderwild:mixed_forest": "elysium:eco/367/biomesoplenty_coniferous_forest",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/367/old_growth_pine_taiga",
-   "wilderwild:old_growth_dark_forest": "elysium:eco/367/forest",
+   "wilderwild:old_growth_dark_forest": "elysium:eco/367/taiga_from_forest",
    "wilderwild:parched_forest": "elysium:eco/367/terralith_temperate_highlands",
-   "wilderwild:rainforest": "elysium:eco/367/forest",
+   "wilderwild:rainforest": "elysium:eco/367/taiga_from_forest",
    "wilderwild:sparse_forest": "elysium:eco/367/terrestria_hemlock_treeline",
-   "wilderwild:temperate_rainforest": "elysium:eco/367/forest",
+   "wilderwild:temperate_rainforest": "elysium:eco/367/taiga_from_forest",
    "wilderwild:tundra": "elysium:eco/367/biomesoplenty_fir_clearing"
   },
   "eco:368": {

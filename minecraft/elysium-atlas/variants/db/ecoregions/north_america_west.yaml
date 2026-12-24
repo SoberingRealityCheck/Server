@@ -510,28 +510,51 @@
   why: "Cedar-hemlock in the wet valleys, larch and Douglas fir on the slopes, spruce-fir to the treeline."
 
 367:
-  name: Middle Rockies
+  name: Yellowstone
   resolve: "South Central Rockies forests"
   tree_cover: 0.55
-  trees: {lodgepole_pine: 7, douglas_fir: 2, engelmann_spruce: 2, subalpine_fir: 2, quaking_aspen: 2, ponderosa_pine: 1, fallen_log: 0.4}
-  ground: {idaho_fescue: 1, bluebunch_wheatgrass: 1}
-  flowers: {lupine: 1, indian_paintbrush_west: 0.5}
-  patches:
-    trees: {size: 64, share: 0.65, outside: 0.05}   # dense lodgepole stands broken by open meadows
+  tree_density: 1.0
+  # dense lodgepole stands against open sagebrush and sedge; grey burns; spruce-fir up high, fir and aspen on the north range
+  trees: {yellowstone_lodgepole: 12, yellowstone_burn: 3.5, douglas_fir: 1.5, engelmann_spruce: 1.5, rocky_subalpine_fir: 2, quaking_aspen: 1.5}
+  shrubs: {booth_willow: 2}
+  shrub_density: 0.8
+  ground: {idaho_fescue: 2, bluebunch_wheatgrass: 1.5, big_sagebrush: 2, water_sedge: 1.5}
+  flowers: {lupine: 1, indian_paintbrush_west: 0.6, arrowleaf_balsamroot: 0.8, fireweed: 0.8}
+  ground_density: 1.4
+  flower_density: 1.4
+  rebase:
+    minecraft:forest: minecraft:taiga
+    minecraft:birch_forest: minecraft:taiga
+    minecraft:meadow: minecraft:plains
   niches:
-    ponderosa_pine: {elevation: [1500, 2300]}
-    douglas_fir: {elevation: [1800, 2800]}
-    lodgepole_pine: {elevation: [2000, 3000]}
-    quaking_aspen: {elevation: [2000, 3000]}
-    engelmann_spruce: {elevation: [2600, 3300]}
-    subalpine_fir: {elevation: [2700, 3350]}
-    fallen_log: {elevation: [1500, 3200]}   # keeps deadfall off ground above the treeline
+    douglas_fir: {elevation: [1600, 2500]}
+    quaking_aspen: {elevation: [1600, 2600]}
+    yellowstone_lodgepole: {elevation: [1900, 2900]}
+    yellowstone_burn: {elevation: [1900, 2900]}
+    engelmann_spruce: {elevation: [2300, 3200]}
+    rocky_subalpine_fir: {elevation: [2400, 3300]}
+    water_sedge: {water: riparian}
+    big_sagebrush: {water: dry}
+  clumps:
+    yellowstone_burn: {size: 80, share: 0.2, outside: 0.02}     # fire leaves whole hillsides
+    quaking_aspen: {size: 24, share: 0.15, outside: 0.01}
+  patches:
+    trees: {size: 72, share: 0.62, outside: 0.03}               # hard forest edges, wide open valleys
+    flowers: {size: 32, share: 0.4}
   ground_surface:
-    geology: "Granite and gneiss cores."
-    rock: [granite, stone]
-    outcrops: some
-    soil: {gravel: few}
-  why: "Lodgepole pine and aspen, spruce-fir higher up, bare granite above the treeline."
+    geology: "Rhyolite plateau with granite and gneiss ranges; pale gravel bars."
+    rock: [stone, andesite]
+    outcrops: few
+    soil: {coarse_dirt: few}
+    banks: {blocks: [andesite, coarse_dirt], distance: 1}
+  micro: {boulders: 0.004, fallen_logs: 0.008, trails: 0.007}
+  fauna:
+    - {type: "naturalist:deer", weight: 10, group: [3, 7]}       # elk
+    - {type: "minecraft:cow", weight: 8, group: [4, 9]}          # bison (cow_variant elysium_atlas:bison)
+    - {type: "naturalist:black_bear", weight: 2, group: [1, 2]}
+    - {type: "wolf", weight: 2, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers."
 
 368:
   name: Wasatch and Uinta

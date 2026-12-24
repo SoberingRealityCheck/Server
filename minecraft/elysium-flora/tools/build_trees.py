@@ -97,7 +97,7 @@ class Tree:
         V = self.vox; crown = {(p[0], p[2]) for p, k in V.items() if k == "leaf"}
         xs, ys, zs = zip(*V)
         return {"height": max(ys) + 1, "width": max(max(xs) - min(xs), max(zs) - min(zs)) + 1, "leaves": sum(k == "leaf" for k in V.values()),
-                "wood": sum(k in ("log", "thin") for k in V.values()), "crown_area": len(crown), "clear_trunk": min(p[1] for p, k in V.items() if k == "leaf")}
+                "wood": sum(k in ("log", "thin") for k in V.values()), "crown_area": len(crown), "clear_trunk": min((p[1] for p, k in V.items() if k == "leaf"), default=0)}
 
 
 # ---- shared parts --------------------------------------------------------------------------------------------------
@@ -216,6 +216,46 @@ def ashe_juniper(form, seed):
         for y in np.arange(lo, h + 1, 1.0):                          # each stem carries its own rounded cone
             f = (y - lo) / max(1, h - lo); c = np.array(mid) * (y / mid[1]) if y < mid[1] else np.array(mid) + (np.array(tip) - np.array(mid)) * (y - mid[1]) / max(.1, tip[1] - mid[1])
             t.leaves((c[0], y, c[2]), max(.9, R * (.78 + .3 * math.sin(math.pi * min(1, f * 1.4 + .1))) * (1 - .62 * f ** 2) * r.uniform(.9, 1.1)), squash=1.6, hole=.1)
+    return t.finish()
+
+
+def yellowstone_lodgepole(form, seed):
+    """Pinus contorta var. latifolia. A thin straight pole, bare for half its height, under a short narrow crown."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base = {"young": (11, 3), "mature": (18, 8), "old": (23, 12)}[form]; H += int(r.integers(-1, 3))
+    for y in range(H - 3): t.path((0, max(0, y - 1), 0), (0, y, 0), "thin" if form == "young" or y > H * .55 else "log")
+    t.path((0, H - 4, 0), (0, H - 1, 0), "thin")
+    for y in range(base, H):
+        f = (y - base) / max(1, H - base)
+        rad = (1.9 if form != "young" else 1.7) * (1 - f) ** .55 + .55
+        t.leaves((0, y, 0), rad * r.uniform(.8, 1.15), squash=2.2, hole=.18)
+    t.leaves((0, H, 0), .6, hole=0)
+    return t.finish()
+
+
+def rocky_subalpine_fir(form, seed):
+    """Abies lasiocarpa. A dense narrow spire with branches to the ground."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, R = {"young": (8, 1.8), "mature": (15, 2.4), "old": (20, 2.8)}[form]; H += int(r.integers(-1, 2))
+    t.path((0, 0, 0), (0, H - 2, 0), "thin")
+    for y in range(1, H + 1):
+        t.leaves((0, y, 0), max(.6, R * (1 - y / (H + 1)) ** .8 + .3 + (.35 if y % 2 else 0)), squash=2.0, hole=.05)
+    return t.finish()
+
+
+def yellowstone_burn(form, seed):
+    """An old burn: grey standing snags over lodgepole regrowth. young and old forms are snags, mature is regrowth."""
+    t = Tree("minecraft:acacia_log", "elysium_flora:thin_acacia_log", "minecraft:spruce_leaves", seed); r = t.rng
+    if form == "mature":
+        t.blocks_of = {"log": "minecraft:spruce_log", "thin": "elysium_flora:thin_spruce_log", "leaf": "minecraft:spruce_leaves"}
+        H = int(r.integers(3, 8)); t.path((0, 0, 0), (0, H - 2, 0), "thin")
+        for y in range(1, H + 1): t.leaves((0, y, 0), max(.6, 1.7 * (1 - y / (H + 1)) + .45), squash=1.6, hole=.12)
+        return t.finish()
+    H = int(r.integers(8, 14) if form == "young" else r.integers(13, 21))
+    t.path((0, 0, 0), (0, H - 1, 0), "thin")
+    for i in range(int(r.integers(1, 4))):                      # short broken limbs
+        y, a = int(r.integers(H // 2, H - 1)), int(r.integers(0, 4))
+        t.path((0, y, 0), ((1, -1, 0, 0)[a], y, (0, 0, 1, -1)[a]), "thin")
     return t.finish()
 
 
@@ -429,6 +469,7 @@ def ocotillo(form, seed):
 
 
 SPECIES.update({f.__name__: f for f in (coast_live_oak, brush_mesquite, huisache, sabal_palm, ocotillo)})
+SPECIES.update({f.__name__: f for f in (yellowstone_lodgepole, rocky_subalpine_fir, yellowstone_burn)})
 
 
 # ---- structure NBT ---------------------------------------------------------------------------------------------------
