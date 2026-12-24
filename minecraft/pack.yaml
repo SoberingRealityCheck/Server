@@ -329,6 +329,7 @@ mods:
     url: "https://cdn.modrinth.com/data/JX1fvBwM/versions/q7SVubjm/bettermaps%2B26.2-0.9.1.jar"
     sha512: "7222bb4a32124a74ff2f72b0ed3fb0f07fcbc0c192592d3bda5574a7d3d50a86a0b47ea23372bf5a995ba20d675e5af24a515c34beeac3623712f779478983d7"
     env: both
+    env_override: "Upstream marks client unsupported. Singleplayer runs the server logic inside the client, so the client copy is what fixes the freeze there."
     reason: >-
       Profile 2026-10-12 showed ~21s of 46s of slow ticks in villager
       restock -> explorer map -> findNearestMapStructure, which
@@ -342,6 +343,7 @@ mods:
     url: "https://cdn.modrinth.com/data/pZ0PWFaa/versions/XRwrYSiD/unruled_api-unruled-api%2B26.2-2.3.3.jar"
     sha512: "058c58e599f53b1a5be6cfe81df0ef2411a81fb35083464a3e0874412f3c95a3d0bf0b11a6eb1087a9ee8a9b2da7eed4411865de2155bf5056b0794ae8c8355e"
     env: both
+    env_override: "Upstream marks client unsupported. Required by Maps of the Unknown, which singleplayer needs on the client."
     reason: "Gamerule library, required by Maps of the Unknown.
       Both sides, so singleplayer gets the fix too."
 
