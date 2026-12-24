@@ -280,7 +280,7 @@ Untested in game. The river volume and region are guesses. So is the empty
 
 ### dh-patches/emissive-lod/
 
-A mixin patch for Distant Horizons 3.3.2. Source is in `dh-patches/emissive-lod/`.
+A mixin patch for Distant Horizons 3.5.0. Source is in `dh-patches/emissive-lod/`.
 The built jar is checked in at `overrides/mods/elysium-dh-emissive.jar`, so
 both sides get it. `build.py` does not build it. Rebuild with
 `dh-patches/emissive-lod/build.sh` (plain javac, no gradle).
@@ -317,9 +317,9 @@ Hack: the sqrt curve is a guess. It leans dim on purpose. Tune it in
 **Limits.**
 
 - Untested in game. It compiles and the target methods and local names
-  match the 3.3.2 jar. Nothing has run it under Knot. Check the log for a
+  match the 3.5.0 jar. Nothing has run it under Knot. Check the log for a
   Mixin error on first launch.
-- Tied to DH 3.3.2. `fabric.mod.json` requires exactly that version, so a
+- Tied to DH 3.5.0. `fabric.mod.json` requires exactly that version, so a
   DH bump stops the game at launch. Re-check the targets, rebuild, then
   change the version.
 - DH keeps lower detail levels in its SQLite cache, on the server and on
