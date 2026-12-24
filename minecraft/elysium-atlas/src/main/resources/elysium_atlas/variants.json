@@ -7104,8 +7104,8 @@
     }
    ]
   },
-  "elysium:eco/353/terralith_snowy_shield": {
-   "parent": "terralith:snowy_shield",
+  "elysium:eco/353/grove_from_snowy_shield": {
+   "parent": "minecraft:grove",
    "regions": [
     "eco:353"
    ],
@@ -7119,15 +7119,16 @@
     ]
    },
    "remove_features": [
-    "terralith:shield/trees",
-    "terralith:shield/trees_birch",
-    "terralith:shield/trees_lark",
-    "minecraft:patch_large_fern",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_taiga_2",
+    "terralith:grove/tall/trees_tall",
+    "terralith:grove/mid/trees_mid",
+    "terralith:grove/small/trees_small",
+    "terralith:grove/tiny/trees_tiny",
     "minecraft:patch_firefly_bush_near_water"
    ],
    "why": "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills.",
+   "replaces": [
+    "terralith:snowy_shield"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -7362,8 +7363,8 @@
     }
    ]
   },
-  "elysium:eco/353/terralith_shield": {
-   "parent": "terralith:shield",
+  "elysium:eco/353/terralith_valley_clearing_from_shield": {
+   "parent": "terralith:valley_clearing",
    "regions": [
     "eco:353"
    ],
@@ -7377,17 +7378,15 @@
     ]
    },
    "remove_features": [
-    "terralith:shield/trees",
-    "terralith:shield/trees_birch",
-    "terralith:shield/trees_lark",
-    "minecraft:patch_large_fern",
-    "terralith:forest/vanilla/fallen_tree_spruce",
-    "terralith:forest/vanilla/fallen_tree_oak",
-    "minecraft:flower_default",
-    "terralith:yellowstone/patch_fern",
+    "minecraft:patch_tall_grass_2",
+    "terralith:highlands/steppe/bush",
+    "terralith:highlands/grass",
     "minecraft:patch_firefly_bush_near_water"
    ],
    "why": "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills.",
+   "replaces": [
+    "terralith:shield"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -7967,8 +7966,8 @@
     }
    ]
   },
-  "elysium:eco/353/terralith_steppe": {
-   "parent": "terralith:steppe",
+  "elysium:eco/353/terralith_valley_clearing_from_steppe": {
+   "parent": "terralith:valley_clearing",
    "regions": [
     "eco:353"
    ],
@@ -7988,6 +7987,9 @@
     "minecraft:patch_firefly_bush_near_water"
    ],
    "why": "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills.",
+   "replaces": [
+    "terralith:steppe"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -60565,16 +60567,16 @@
   },
   "eco:353": {
    "biomesoplenty:crag": "elysium:eco/353/terralith_white_cliffs",
-   "biomesoplenty:dryland": "elysium:eco/353/terralith_steppe",
+   "biomesoplenty:dryland": "elysium:eco/353/terralith_valley_clearing_from_steppe",
    "biomesoplenty:lush_savanna": "elysium:eco/353/terralith_blooming_plateau",
    "biomesoplenty:mediterranean_forest": "elysium:eco/353/biomesoplenty_rocky_shrubland",
    "biomesoplenty:old_growth_woodland": "elysium:eco/353/terralith_temperate_highlands",
-   "biomesoplenty:pasture": "elysium:eco/353/terralith_steppe",
-   "biomesoplenty:prairie": "elysium:eco/353/terralith_steppe",
+   "biomesoplenty:pasture": "elysium:eco/353/terralith_valley_clearing_from_steppe",
+   "biomesoplenty:prairie": "elysium:eco/353/terralith_valley_clearing_from_steppe",
    "biomesoplenty:rainforest": "elysium:eco/353/forest",
    "biomesoplenty:rocky_rainforest": "elysium:eco/353/forest",
    "biomesoplenty:scrubland": "elysium:eco/353/terralith_highlands",
-   "biomesoplenty:shrubland": "elysium:eco/353/terralith_steppe",
+   "biomesoplenty:shrubland": "elysium:eco/353/terralith_valley_clearing_from_steppe",
    "biomesoplenty:subtropics": "elysium:eco/353/biomesoplenty_field",
    "biomesoplenty:tropics": "elysium:eco/353/forest",
    "biomesoplenty:tundra": "elysium:eco/353/terralith_alpine_highlands",
@@ -60585,11 +60587,11 @@
    "minecraft:jungle": "elysium:eco/353/forest",
    "minecraft:meadow": "elysium:eco/353/biomesoplenty_highland",
    "minecraft:old_growth_birch_forest": "elysium:eco/353/wilderwild_semi_birch_forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/353/terralith_shield",
-   "minecraft:old_growth_spruce_taiga": "elysium:eco/353/terralith_shield",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/353/terralith_valley_clearing_from_shield",
+   "minecraft:old_growth_spruce_taiga": "elysium:eco/353/terralith_valley_clearing_from_shield",
    "minecraft:plains": "elysium:eco/353/terralith_highlands",
-   "minecraft:savanna": "elysium:eco/353/terralith_steppe",
-   "minecraft:savanna_plateau": "elysium:eco/353/terralith_steppe",
+   "minecraft:savanna": "elysium:eco/353/terralith_valley_clearing_from_steppe",
+   "minecraft:savanna_plateau": "elysium:eco/353/terralith_valley_clearing_from_steppe",
    "minecraft:sparse_jungle": "elysium:eco/353/terralith_blooming_plateau",
    "minecraft:stony_peaks": "elysium:eco/353/terralith_stony_spires",
    "minecraft:sunflower_plains": "elysium:eco/353/terralith_highlands",
@@ -60597,15 +60599,15 @@
    "minecraft:windswept_forest": "elysium:eco/353/terralith_alpine_highlands",
    "minecraft:windswept_gravelly_hills": "elysium:eco/353/terralith_alpine_highlands",
    "minecraft:windswept_hills": "elysium:eco/353/terralith_alpine_highlands",
-   "minecraft:windswept_savanna": "elysium:eco/353/terralith_steppe",
-   "terralith:alpine_grove": "elysium:eco/353/terralith_snowy_shield",
-   "terralith:ancient_sands": "elysium:eco/353/terralith_steppe",
-   "terralith:arid_highlands": "elysium:eco/353/terralith_steppe",
+   "minecraft:windswept_savanna": "elysium:eco/353/terralith_valley_clearing_from_steppe",
+   "terralith:alpine_grove": "elysium:eco/353/grove_from_snowy_shield",
+   "terralith:ancient_sands": "elysium:eco/353/terralith_valley_clearing_from_steppe",
+   "terralith:arid_highlands": "elysium:eco/353/terralith_valley_clearing_from_steppe",
    "terralith:ashen_savanna": "elysium:eco/353/biomesoplenty_highland",
    "terralith:basalt_cliffs": "elysium:eco/353/terralith_stony_spires",
    "terralith:blooming_valley": "elysium:eco/353/wilderwild_semi_birch_forest",
    "terralith:brushland": "elysium:eco/353/terralith_highlands",
-   "terralith:cloud_forest": "elysium:eco/353/terralith_shield",
+   "terralith:cloud_forest": "elysium:eco/353/terralith_valley_clearing_from_shield",
    "terralith:cold_shrubland": "elysium:eco/353/biomesoplenty_snowy_coniferous_forest",
    "terralith:fractured_savanna": "elysium:eco/353/terralith_temperate_highlands",
    "terralith:granite_cliffs": "elysium:eco/353/terralith_stony_spires",
@@ -60617,7 +60619,7 @@
    "terralith:sandstone_valley": "elysium:eco/353/terralith_temperate_highlands",
    "terralith:savanna_slopes": "elysium:eco/353/biomesoplenty_highland",
    "terralith:shield_clearing": "elysium:eco/353/terralith_alpine_highlands",
-   "terralith:shrubland": "elysium:eco/353/terralith_steppe",
+   "terralith:shrubland": "elysium:eco/353/terralith_valley_clearing_from_steppe",
    "terralith:siberian_grove": "elysium:eco/353/grove",
    "terralith:siberian_taiga": "elysium:eco/353/terrestria_snowy_hemlock_forest",
    "terralith:windswept_spires": "elysium:eco/353/terralith_white_cliffs",
@@ -60628,8 +60630,8 @@
    "terrestria:hemlock_rainforest": "elysium:eco/353/wilderwild_semi_birch_forest",
    "terrestria:outback": "elysium:eco/353/terralith_highlands",
    "wilderwild:arid_forest": "elysium:eco/353/terralith_temperate_highlands",
-   "wilderwild:arid_savanna": "elysium:eco/353/terralith_steppe",
-   "wilderwild:birch_taiga": "elysium:eco/353/terralith_shield",
+   "wilderwild:arid_savanna": "elysium:eco/353/terralith_valley_clearing_from_steppe",
+   "wilderwild:birch_taiga": "elysium:eco/353/terralith_valley_clearing_from_shield",
    "wilderwild:dark_birch_forest": "elysium:eco/353/forest",
    "wilderwild:dark_taiga": "elysium:eco/353/wilderwild_semi_birch_forest",
    "wilderwild:dying_forest": "elysium:eco/353/terralith_alpine_highlands",

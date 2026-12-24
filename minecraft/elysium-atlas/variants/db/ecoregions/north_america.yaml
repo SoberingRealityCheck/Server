@@ -566,8 +566,13 @@
   ground_surface:
     geology: "Granite and gneiss; talus above the treeline."
     rock: [stone, andesite]           # grey-tan talus; vanilla granite read as red clay
-    outcrops: some
+    outcrops: few
+    outcrop_size: small               # large stone patches on flats read as paving
     soil: {gravel: few}
+  rebase:   # these Terralith parents paint bare pink or grey sheets on the Front Range
+    terralith:steppe: terralith:valley_clearing
+    terralith:shield: terralith:valley_clearing
+    terralith:snowy_shield: minecraft:grove
   micro: {fallen_logs: 0.004}
   fauna:   # elk, bighorn and marmot: see the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
