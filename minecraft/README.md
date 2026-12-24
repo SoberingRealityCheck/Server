@@ -314,6 +314,14 @@ to see the curve. Light by detail level, emission 15:
 Hack: the sqrt curve is a guess. It leans dim on purpose. Tune it in
 `EmissiveFalloff.java`.
 
+**Mac crash workarounds.** The same jar carries two client mixins that act
+only on macOS and have nothing to do with emissive light:
+
+- `MacGenericRenderMixin`: DH 3.5.0 crashes its renderer when it draws generic
+  objects (beacons, clouds) on a Mac. They are skipped, as in 3.3.2.
+- `MacSsaoMixin`: DH's SSAO shader does not compile under GLA. The pass is
+  skipped, whatever `enableSsao` says.
+
 **Limits.**
 
 - Untested in game. It compiles and the target methods and local names
