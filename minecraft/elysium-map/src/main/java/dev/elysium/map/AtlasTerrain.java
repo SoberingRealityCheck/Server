@@ -35,7 +35,44 @@ final class AtlasTerrain {
 		FLUID = fluid;
 	}
 
+	private static final MethodHandle NETHER_GET, NETHER_GROUND;
+
+	static {
+		MethodHandle get = null, ground = null;
+		try {
+			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+			Class<?> nether = Class.forName("dev.elysium.atlas.nether.NetherMap");
+			get = lookup.unreflect(nether.getMethod("get"));
+			ground = lookup.unreflect(nether.getMethod("ground", int.class, int.class));
+		} catch (ClassNotFoundException e) {
+			// Not our pack
+		} catch (ReflectiveOperationException e) {
+			Surveyor.LOGGER.warn("[Elysium Map] elysium_atlas's Nether map has changed; the Nether is mapped from its blocks", e);
+		}
+		NETHER_GET = ground == null ? null : get;
+		NETHER_GROUND = ground;
+	}
+
 	private AtlasTerrain() {
+	}
+
+	/** Whether this world is generated from the atlas and the atlas has a Nether map. */
+	static boolean netherActive() {
+		if (NETHER_GET == null || ACTIVE == null) return false;
+		try {
+			return (boolean) ACTIVE.invoke();
+		} catch (Throwable e) {
+			throw new IllegalStateException("Reading the atlas failed", e);
+		}
+	}
+
+	/** Ground weight 0 to 1 at a Nether block (0.5 is the shore), or -1 off the map. Only if {@link #netherActive}. */
+	static double netherGround(int x, int z) {
+		try {
+			return (double) NETHER_GROUND.invoke(NETHER_GET.invoke(), x, z);
+		} catch (Throwable e) {
+			throw new IllegalStateException("Reading the Nether map failed", e);
+		}
 	}
 
 	/** Ground height and the top of any water over it, or null if this world isn't generated from the atlas. */

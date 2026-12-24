@@ -1,5 +1,6 @@
 package folk.sisby.antique_atlas;
 
+import dev.elysium.map.NetherSurvey;
 import folk.sisby.antique_atlas.reloader.BiomeTileProviders;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.terrain.ChunkSummary;
@@ -44,7 +45,9 @@ public class TerrainTiling {
 		FeatureTiles.TILE_RAVINE,
 		FeatureTiles.SWAMP_WATER,
 		FeatureTiles.TILE_LAVA,
-		FeatureTiles.TILE_LAVA_SHORE
+		FeatureTiles.TILE_LAVA_SHORE,
+		FeatureTiles.NETHER_LAVA,
+		FeatureTiles.NETHER_GROUND
 	);
 
 	public static final int NETHER_SCAN_HEIGHT = 50;
@@ -181,7 +184,9 @@ public class TerrainTiling {
 					possibleTiles[elevationSize][fullLithograph.biomes()[i]] += priorityForBiome(biomeRegistry, biome);
 				} else {
 					Block block = blockPalette.byId(lowLithograph.blocks()[i]);
-					if (block == Blocks.LAVA) { // Lava Sea
+					if (block == NetherSurvey.LAVA || block == NetherSurvey.GROUND) { // Elysium's inverted overworld
+						possibleTiles[elevationSize][biomeCount + CUSTOM_TILES.indexOf(block == NetherSurvey.LAVA ? FeatureTiles.NETHER_LAVA : FeatureTiles.NETHER_GROUND)]++;
+					} else if (block == Blocks.LAVA) { // Lava Sea
 						possibleTiles[elevationSize][biomeCount + CUSTOM_TILES.indexOf(FeatureTiles.TILE_LAVA)] += LAVA_PRIORITY;
 					} else { // Low Floor
 						possibleTiles[elevationSize][biomeCount + CUSTOM_TILES.indexOf(FeatureTiles.TILE_LAVA_SHORE)] += BEACH_PRIORITY;

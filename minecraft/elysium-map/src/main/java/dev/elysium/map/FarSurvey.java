@@ -20,6 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.levelgen.RandomState;
  * Puts land on the map as far as a player can see it, which with Distant Horizons is much further than the chunks the
  * server loads. No chunk is generated: the biome and ground height at four points of each chunk come from the atlas data
  * (or, in other worlds, from the world generator at one point), on one low-priority thread. A chunk that is later loaded is recorded properly and replaces this.
+ * In an atlas world's Nether the survey is {@link NetherSurvey}'s, over its own, shorter radius.
  */
 public final class FarSurvey {
 	private static final int BATCH = 256, PERIOD = 10;
@@ -75,8 +77,12 @@ public final class FarSurvey {
 	}
 
 	public static void onTick(ServerLevel level) {
-		int radius = Surveyor.CONFIG.revealRadius;
-		if (radius <= 0 || busy || level.dimension() != Level.OVERWORLD || level.getGameTime() % PERIOD != 0) return;
+		if (busy || level.getGameTime() % PERIOD != 0) return;
+		boolean nether = NetherSurvey.applies(level);
+		if (!nether && level.dimension() != Level.OVERWORLD) return;
+		int radius = nether ? Surveyor.CONFIG.netherRevealRadius : Surveyor.CONFIG.revealRadius;
+		if (radius <= 0) return;
+		ResourceKey<Level> dimension = level.dimension();
 		WorldSummary summary = WorldSummary.of(level);
 		WorldTerrain terrain = summary == null ? null : summary.terrain();
 		if (terrain == null) return;
@@ -87,11 +93,11 @@ public final class FarSurvey {
 			List<ChunkPos> known = new ArrayList<>(), unknown = new ArrayList<>();
 			for (int[] offset : offsets(radius)) {
 				ChunkPos pos = new ChunkPos(here.x() + offset[0], here.z() + offset[1]);
-				if (exploration.exploredChunk(Level.OVERWORLD, pos)) continue;
+				if (exploration.exploredChunk(dimension, pos)) continue;
 				(terrain.contains(pos) ? known : unknown).add(pos);
 				if (unknown.size() >= BATCH || known.size() >= 1024) break;
 			}
-			reveal(exploration, known); // Someone else's land, or a chunk surveyed before
+			reveal(exploration, dimension, known); // Someone else's land, or a chunk surveyed before
 			if (unknown.isEmpty()) continue;
 			busy = true;
 			ChunkGenerator generator = level.getChunkSource().getGenerator();
@@ -100,7 +106,7 @@ public final class FarSurvey {
 				try {
 					long start = System.nanoTime();
 					List<Surveyed> surveyed = new ArrayList<>(unknown.size());
-					for (ChunkPos pos : unknown) surveyed.add(survey(level, generator, random, pos));
+					for (ChunkPos pos : unknown) surveyed.add(nether ? netherSurvey(generator, random, pos) : survey(level, generator, random, pos));
 					Surveyor.LOGGER.debug("[Elysium Map] Surveyed {} chunks in {} ms", surveyed.size(), (System.nanoTime() - start) / 1_000_000);
 					level.getServer().execute(() -> store(level, player, surveyed));
 				} catch (Throwable e) {
@@ -131,6 +137,11 @@ public final class FarSurvey {
 		return new Surveyed(pos, points);
 	}
 
+	/** Only the biome is looked up here: {@link NetherSurvey} reads the ground itself when the chunk is stored. */
+	private static Surveyed netherSurvey(ChunkGenerator generator, RandomState random, ChunkPos pos) {
+		return new Surveyed(pos, new Point[]{point(generator, random, pos.getMiddleBlockX(), pos.getMiddleBlockZ(), new int[]{40, 40})});
+	}
+
 	private static int[] generatorColumn(ServerLevel level, ChunkGenerator generator, RandomState random, int x, int z) {
 		NoiseColumn column = generator.getBaseColumn(x, z, level, random);
 		int y = level.getMaxY(), surface = Integer.MIN_VALUE;
@@ -156,10 +167,12 @@ public final class FarSurvey {
 		List<ChunkPos> stored = new ArrayList<>(surveyed.size());
 		for (Surveyed chunk : surveyed) {
 			RegionSummary region = terrain.getRegion(RegionPos.of(chunk.pos));
-			region.putSurveyed(chunk.pos, new ChunkSummary(layers, floors(region, chunk.points)));
+			region.putSurveyed(chunk.pos, NetherSurvey.applies(level)
+				? NetherSurvey.record(layers, chunk.pos, chunk.points[0].biome.value(), region.surveyBiomes(), region.surveyBlocks())
+				: new ChunkSummary(layers, floors(region, chunk.points)));
 			stored.add(chunk.pos);
 		}
-		if (!player.hasDisconnected()) reveal(SurveyorExploration.of(player), stored);
+		if (!player.hasDisconnected()) reveal(SurveyorExploration.of(player), level.dimension(), stored);
 	}
 
 	/** Spreads each of the four points over its quarter of the chunk. Half a chunk of water makes a water chunk, so no stray channels. */
@@ -181,9 +194,9 @@ public final class FarSurvey {
 	}
 
 	/** Marks chunks as explored and sends them to the player and everyone sharing with them. */
-	private static void reveal(SurveyorExploration exploration, List<ChunkPos> chunks) {
+	private static void reveal(SurveyorExploration exploration, ResourceKey<Level> dimension, List<ChunkPos> chunks) {
 		Map<RegionPos, BitSet> regions = new HashMap<>();
 		for (ChunkPos pos : chunks) regions.computeIfAbsent(RegionPos.of(pos), k -> new BitSet(1024)).set(RegionPos.chunkToBit(pos));
-		regions.forEach((region, set) -> exploration.mergeRegion(Level.OVERWORLD, region, set, false));
+		regions.forEach((region, set) -> exploration.mergeRegion(dimension, region, set, false));
 	}
 }

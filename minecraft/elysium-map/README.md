@@ -16,11 +16,15 @@ Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `
 - Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of visited
   chunks (`CityRenderer`); from 32, a city skyline tile like any other drawing (`SurfaceTiling.isCity`).
 
-What `dev/elysium/map` adds (overworld only):
+What `dev/elysium/map` adds:
 
 - `FarSurvey`: puts land within `revealRadius` chunks (Surveyor config, default 50) on the map without generating it.
   Heights and water come from `elysium_atlas`'s data through `AtlasTerrain`; other worlds ask the generator, which is far
   slower. A chunk that loads later replaces its survey. About 190 KB of storage per full circle.
+- `NetherSurvey`: in an atlas world the Nether is the overworld inverted at 200:1. Each chunk is recorded as lava or
+  ground straight from elysium_atlas's Nether map, so the roof, caverns and biomes don't show. Lava is drawn with the
+  overworld's water linework over a rust wash, ground as bare stipple. `FarSurvey` reveals `netherRevealRadius` (default
+  16 chunks, about 770 km of overworld). Chunks are ground from 5 of 16 samples, so river causeways survive.
 - `AtlasItem`: the atlas.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.

@@ -21,6 +21,9 @@ public class SurveyorConfig extends WrappedConfig {
 	@Comment("Chunks around each player that are put on the map without being loaded (overworld only). 0 turns this off.")
 	public int revealRadius = 50;
 
+	@Comment("The same in an atlas world's Nether, where a chunk is 200 times as far in the overworld. 0 leaves loaded chunks only.")
+	public int netherRevealRadius = 16;
+
 	public SystemMode terrain = SystemMode.DYNAMIC;
 	@Comments({@Comment({"Structure system - records structure identifiers and piece data for specialized maps and utilities to render"}), @Comment({"DISABLED prevents loading, FROZEN loads but prevents updates, DYNAMIC loads with addons or on servers, ENABLED always loads"})})
 	public SystemMode structures = SystemMode.DYNAMIC;

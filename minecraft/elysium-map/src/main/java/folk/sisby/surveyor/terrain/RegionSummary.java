@@ -1,5 +1,6 @@
 package folk.sisby.surveyor.terrain;
 
+import dev.elysium.map.NetherSurvey;
 import folk.sisby.surveyor.Surveyor;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.config.SystemMode;
@@ -239,7 +240,9 @@ public class RegionSummary {
 				this.set(
 					RegionPos.regionRelative(chunk.getPos().x()),
 					RegionPos.regionRelative(chunk.getPos().z()),
-					new ChunkSummary(world, chunk, DimensionSupport.getSummaryLayers(world), this.biomePalette, this.blockPalette, !(world instanceof ServerLevel))
+					NetherSurvey.applies(world)
+						? NetherSurvey.record(DimensionSupport.getSummaryLayers(world), chunk.getPos(), world.getBiome(chunk.getPos().getMiddleBlockPosition(40)).value(), this.biomePalette, this.blockPalette)
+						: new ChunkSummary(world, chunk, DimensionSupport.getSummaryLayers(world), this.biomePalette, this.blockPalette, !(world instanceof ServerLevel))
 				);
 				this.dirty();
 			}
