@@ -22,7 +22,7 @@ import city_check
 def code_stamp():
     h = hashlib.sha1()
     for p in sorted(glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "cities", "*"))):
-        if os.path.basename(p) not in ("city_batch.py", "city_check.py"): h.update(open(p, "rb").read())
+        if os.path.isfile(p) and os.path.basename(p) not in ("city_batch.py", "city_check.py"): h.update(open(p, "rb").read())
     return h.hexdigest()
 
 
