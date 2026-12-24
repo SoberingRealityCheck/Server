@@ -2,6 +2,8 @@ package dev.elysium.atlas.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -12,6 +14,8 @@ import net.minecraft.resources.Identifier;
 public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ModelLayerRegistry.registerModelLayer(StarBirdRenderer.LAYER, StarBirdModel::layer);
+        EntityRendererRegistry.register(dev.elysium.atlas.nether.StarBirds.TYPE, StarBirdRenderer::new);
         FabricLoader.getInstance().getModContainer("elysium_atlas").ifPresent(c ->
                 ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("elysium_atlas", "regional_leaves"), c,
                         PackActivationType.ALWAYS_ENABLED));
