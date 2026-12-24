@@ -122,6 +122,7 @@ public class WorldAtlasData {
 		return tileScope;
 	}
 
+	private static final Identifier CITY_TILE = AntiqueAtlas.id("feature/city");
 	private final Map<Long, TileTexture> zoomCache = new HashMap<>();
 	private int zoomCacheStep;
 
@@ -134,6 +135,11 @@ public class WorldAtlasData {
 		}
 		long key = ChunkPos.pack(x, z);
 		if (zoomCache.containsKey(key)) return zoomCache.get(key);
+		if (surface().isCity(x, z, step)) {
+			TileTexture city = BiomeTileProviders.getInstance().getTileProvider(CITY_TILE).getTexture(new ChunkPos(x / step, z / step), null);
+			zoomCache.put(key, city);
+			return city;
+		}
 		int stride = Math.max(1, step / 4);
 		Map<Identifier, Integer> counts = new HashMap<>();
 		Map<Identifier, TileTexture> drawings = new HashMap<>();

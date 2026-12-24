@@ -11,6 +11,7 @@ import folk.sisby.surveyor.terrain.LayerSummary;
 import folk.sisby.surveyor.terrain.WorldTerrain;
 import folk.sisby.surveyor.util.RegistryPalette;
 import it.unimi.dsi.fastutil.Pair;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
@@ -63,6 +64,10 @@ public final class SurfaceTiling {
 
 	/** Blocks above the streets at which a column counts as a building. */
 	private static final int STOREY = 4;
+	/** From this many chunks per tile, a city is a tile drawing like any forest. */
+	public static final int CITY_TILE_CHUNKS = 32;
+	/** City chunks a tile needs, so a stray corner of a city does not claim it. */
+	private static final int CITY_TILE_MIN = 48, REGION_SHIFT = 5;
 	private static final Identifier CITY_GROUND = Identifier.fromNamespaceAndPath("antique_atlas", "feature/city_ground");
 	private static final Set<String> CITY = Set.of("ruined_city", "drowned_city"); // city_park keeps its trees
 
@@ -72,7 +77,7 @@ public final class SurfaceTiling {
 	private final Long2ObjectMap<long[]> channels = new Long2ObjectOpenHashMap<>();
 	private final LongOpenHashSet city = new LongOpenHashSet();
 	private final Long2ObjectMap<long[]> footprints = new Long2ObjectOpenHashMap<>();
-	private int cityVersion;
+	private final Long2IntOpenHashMap cityCounts = new Long2IntOpenHashMap(); // city chunks per 32 x 32 chunks
 
 	private static long key(int x, int z) {
 		return ChunkPos.pack(x, z);
@@ -85,8 +90,13 @@ public final class SurfaceTiling {
 		if (recorded == null) return false;
 		Chunk chunk = read(recorded.toSingleLayer(null, null, TOP_Y), terrain.getBiomePalette(pos), terrain.getBlockPalette(pos));
 		chunks.put(key(pos.x(), pos.z()), chunk);
-		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) cityVersion++;
-		footprints.clear();
+		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
+			cityCounts.addTo(key(pos.x() >> REGION_SHIFT, pos.z() >> REGION_SHIFT), chunk.roofs == null ? -1 : 1);
+		}
+		// A chunk's streets set the level for its neighbours too.
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) footprints.remove(key(pos.x() + dx, pos.z() + dz));
+		}
 
 		int cellX = pos.x() >> CELL_SHIFT, cellZ = pos.z() >> CELL_SHIFT;
 		int[] range = {Integer.MAX_VALUE, Integer.MIN_VALUE};
@@ -127,9 +137,16 @@ public final class SurfaceTiling {
 		return city;
 	}
 
-	/** Changes whenever the set of city chunks does. */
-	public int cityVersion() {
-		return cityVersion;
+	/** Whether the square of step x step chunks at (x, z), aligned to step, holds enough city to be drawn as one. */
+	public boolean isCity(int x, int z, int step) {
+		if (step < CITY_TILE_CHUNKS) return false;
+		int count = 0;
+		for (int dx = 0; dx < step; dx += 1 << REGION_SHIFT) {
+			for (int dz = 0; dz < step; dz += 1 << REGION_SHIFT) {
+				count += cityCounts.get(key((x + dx) >> REGION_SHIFT, (z + dz) >> REGION_SHIFT));
+			}
+		}
+		return count >= CITY_TILE_MIN;
 	}
 
 	/** Which columns of a city chunk stand a storey above the streets around it (z * 16 + x), or null outside cities. */
