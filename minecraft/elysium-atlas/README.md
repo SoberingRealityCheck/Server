@@ -163,10 +163,10 @@ feature block.
 Streams, slice-4: 84% of stream vertices at Limoges have water, and 93% in the Massif Central (within
 2 blocks); the rest are heads and steep steps. Generation is about 15 chunks/s on 4 cores.
 
-Streams Reflowing 2.14.4 planned almost no streams on atlas land, so it was dropped for a while. 3.0.0
-does plan them, and the pack runs it on Low on top of the atlas's own rivers. In one 768-block square of
-Hill Country (cloud, 4 cores), generation took 11 minutes against 3 without it and surface water rose from
-0.9% to 3.5%.
+Streams Reflowing 2.14.4 on an atlas world (LOW accuracy) runs without errors but plans no streams on most
+inland land (0 segments around Lausanne and most of Limoges, against about 7,000 per 768-block area in a
+normal world); its settings did not change that. At MAX accuracy spawn preparation took over an hour in
+either kind of world. The atlas draws its own streams instead.
 
 ## Commands (op level 2)
 
