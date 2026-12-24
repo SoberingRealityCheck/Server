@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compile the mod into .build/elysium_map.jar.
-# Plain javac. No gradle. Not run by build.py. The jar is not in the pack yet: see README.md.
+# Compile the mod into ../overrides/mods/elysium_map.jar (both sides: it adds an item).
+# Plain javac. No gradle. Not run by build.py. The built jar is checked in.
 # 26.x jars are unobfuscated, so nothing needs remapping.
 #
 # Needs: Java 25 and the 26.2 client classes, e.g. from a Loom cache:
@@ -12,7 +12,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
 version=0.1.0
-out="${OUT:-$work/elysium_map.jar}"
+out="${OUT:-$here/../overrides/mods/elysium_map.jar}"
 
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 major="$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')"

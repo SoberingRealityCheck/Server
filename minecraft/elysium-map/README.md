@@ -9,13 +9,12 @@ One jar for both sides. Both keep their package names, so their history can be c
 
 ## State
 
-Stages 1 to 5 of the plan are done, minus names and ruin tiles. **Not in the pack yet.** Ultimate Map Atlases stays until
-this passes a play test. The map shows no seasons, by choice.
+Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `overrides/mods/elysium_map.jar`; replaces Ultimate Map Atlases.
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
 - Zoom with the scroll wheel or +/-, out to 128 chunks per tile. A trackpad swipe is rate-limited (`ScrollSteps`).
-- Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 2 chunks per tile, building footprints as recorded
-  by visiting; further out, one city drawing (`CityRenderer`). Far-revealed city chunks have no footprints until visited.
+- Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of visited
+  chunks (`CityRenderer`); from 32, a city skyline tile like any other drawing (`SurfaceTiling.isCity`).
 
 What `dev/elysium/map` adds (overworld only):
 
@@ -52,7 +51,7 @@ Known gaps:
 
     JAVA_HOME=/path/to/jdk-25 MC_CLIENT_JAR=/path/to/26.2-client.jar ./build.sh
 
-Writes `.build/elysium_map.jar`. `widen.py` applies the access widener to the compile-time classes.
+Writes `../overrides/mods/elysium_map.jar`. `widen.py` applies the access widener to the compile-time classes.
 `lib/kaleido-config` (settings library) is bundled in the jar.
 
 ## Licence
