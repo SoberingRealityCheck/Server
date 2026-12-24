@@ -1,0 +1,14 @@
+{
+	"name": "elysium-jobs",
+	"private": true,
+	"scripts": {
+		"types": "wrangler types",
+		"check": "wrangler types && tsc --noEmit",
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy"
+	},
+	"devDependencies": {
+		"typescript": "^5.9.0",
+		"wrangler": "4.177.0"
+	}
+}
