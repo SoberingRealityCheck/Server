@@ -32,6 +32,18 @@ public abstract class BlockColorsMixin {
         return ToneSource.wrap(sources, state.getValue(LeafTone.TONE));
     }
 
+    /** Sodium reads only what was registered, so leaf registrations carry the tone too. */
+    @WrapMethod(method = "register")
+    private void elysiumFlora$registerTones(List<BlockTintSource> sources, Block[] blocks, Operation<Void> original) {
+        for (Block block : blocks) {
+            if (block instanceof LeavesBlock) {
+                original.call(ToneSource.dynamic(sources), blocks);
+                return;
+            }
+        }
+        original.call(sources, blocks);
+    }
+
     /** Tone changes the colour, so states that differ only in tone must not share a colour group. */
     @Inject(method = "getColoringProperties", at = @At("RETURN"), cancellable = true)
     private void elysiumFlora$toneProperty(Block block, CallbackInfoReturnable<Set<Property<?>>> cir) {

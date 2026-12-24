@@ -244,7 +244,8 @@ TREES = {
 
 
 # --- signature trees: models from build_trees.py -------------------------------------------------
-FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1}     # tall woods with a few saplings: young crowns hang at eye level
+FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1, "rare": 1}     # tall woods with a few saplings: young crowns hang at eye level
+# Three models per form and two "rare" ones, so about 1 tree in 10 is an accent (build_trees.ACCENTS).
 
 
 def leaf_litter(chance):
@@ -287,7 +288,8 @@ def signature_trees():
         entries = [(m, FORM_WEIGHTS[m.rsplit("_", 1)[0]]) for m in table]
         groups = {species: entries}
         for form in FORM_WEIGHTS:
-            groups[f"{species}_{form}"] = [(m, 1) for m, _ in entries if m.startswith(form)]
+            if any(m.startswith(form) for m, _ in entries):
+                groups[f"{species}_{form}"] = [(m, 1) for m, _ in entries if m.startswith(form)]
         for name, group in groups.items():
             write(f"data/{NS}/worldgen/configured_feature/{name}.json", {"type": f"{NS}:template_tree", "config": {
                 "templates": [{"data": f"{NS}:tree/{species}/{m}", "weight": w} for m, w in group], **FLOORS.get(species, {})}})

@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 MAX_REACH, MAX_HEIGHT = 15, 34
+WOOD, DEAD = ("log", "thin", "dead"), "elysium_flora:thin_acacia_log"   # dead wood: grey bark
 DIRS = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
 
 
@@ -31,6 +32,7 @@ class Tree:
         self.bark, self.wood = set(), log.replace("_log", "_wood")   # bark on all faces: limbs, roots and buttresses show no cut ends
         self.blocks_of = {"log": log, "thin": thin, "leaf": leaves}
         self.vox, self.axis, self.link = {}, {}, collections.defaultdict(set)
+        self.tone = {}                                               # leaf -> 1 sun, 2 shade, 3 pale (LeafTone)
         self.seed, self.rng = seed, np.random.default_rng(seed)
 
     def log(self, p, axis="y"):
@@ -71,7 +73,7 @@ class Tree:
         seen, todo = {(0, 0, 0)}, [(0, 0, 0)]                       # wood joined to the trunk base
         while todo:
             for q in near(todo.pop()):
-                if q not in seen and self.vox.get(q) in ("log", "thin"): seen.add(q); todo.append(q)
+                if q not in seen and self.vox.get(q) in WOOD: seen.add(q); todo.append(q)
         for p in [p for p, k in self.vox.items() if k != "leaf" and p not in seen]: del self.vox[p]
         self.dist = {}; todo = collections.deque((p, 0) for p in seen)
         while todo:                                                  # leaf distance to the nearest log
@@ -85,19 +87,21 @@ class Tree:
     def state(self, p):
         k = self.vox[p]
         if k == "log": return self.wood if p in self.bark else self.blocks_of["log"], {"axis": self.axis[p]}
-        if k == "leaf": return self.blocks_of["leaf"], {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false"}
+        if k == "leaf":
+            tone = {"tone": str(self.tone[p])} if p in self.tone else {}
+            return self.blocks_of["leaf"], {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false", **tone}
         if k == "moss": return "biomesoplenty:spanish_moss", {}
         joined = {}
         for name, d in DIRS.items():
             q = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
-            joined[name] = "true" if q in self.link[p] and self.vox.get(q) in ("log", "thin") else "false"
-        return self.blocks_of["thin"], {**joined, "waterlogged": "false"}
+            joined[name] = "true" if q in self.link[p] and self.vox.get(q) in WOOD else "false"
+        return DEAD if k == "dead" else self.blocks_of["thin"], {**joined, "waterlogged": "false"}
 
     def stats(self):
         V = self.vox; crown = {(p[0], p[2]) for p, k in V.items() if k == "leaf"}
         xs, ys, zs = zip(*V)
         return {"height": max(ys) + 1, "width": max(max(xs) - min(xs), max(zs) - min(zs)) + 1, "leaves": sum(k == "leaf" for k in V.values()),
-                "wood": sum(k in ("log", "thin") for k in V.values()), "crown_area": len(crown), "clear_trunk": min((p[1] for p, k in V.items() if k == "leaf"), default=0)}
+                "wood": sum(k in WOOD for k in V.values()), "crown_area": len(crown), "clear_trunk": min((p[1] for p, k in V.items() if k == "leaf"), default=0)}
 
 
 # ---- shared parts --------------------------------------------------------------------------------------------------
@@ -471,6 +475,79 @@ SPECIES.update({f.__name__: f for f in (coast_live_oak, brush_mesquite, huisache
 SPECIES.update({f.__name__: f for f in (yellowstone_lodgepole, rocky_subalpine_fir, yellowstone_burn)})
 
 
+# ---- accents: the occasional odd tree --------------------------------------------------------------------------------
+# A species in ACCENTS gets two extra "rare" models (about 1 tree in 10, gen_assets.FORM_WEIGHTS): a mature or old tree
+# from its own function with one or two of the edits below. The other models are untouched. See README "Accents".
+def leaf_list(t):
+    return sorted(p for p, k in t.vox.items() if k == "leaf")
+
+
+def heading(p, a):
+    """Angle between the block's compass bearing from the trunk and a, 0..pi."""
+    return abs((math.atan2(p[2], p[0]) - a + math.pi) % (2 * math.pi) - math.pi)
+
+
+def depth_tone(t):
+    """Sunlit top of every leaf column, shaded interior: the crown reads in layers."""
+    top = {}
+    for p in leaf_list(t):
+        if p[1] > top.get((p[0], p[2]), -1): top[(p[0], p[2])] = p[1]
+        if all(t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) for d in DIRS.values()): t.tone[p] = 2
+    for (x, z), y in top.items(): t.tone[(x, y, z)] = 1
+
+
+def limb_tone(t, tone=1, width=.8, chance=.9):
+    """One side of the upper crown in another tone: a limb that has turned early."""
+    a = t.rng.uniform(-math.pi, math.pi); ys = [p[1] for p in leaf_list(t)]; low = min(ys) + (max(ys) - min(ys)) * .3
+    for p in leaf_list(t):
+        if p[1] >= low and heading(p, a) < width and noise(p, t.seed + 11) < chance: t.tone[p] = tone
+
+
+def flower_clumps(t, tone=1, chance=.4, cell=2):
+    """Clumps of another tone (or blossom) over the outside of the crown."""
+    for p in leaf_list(t):
+        open_air = any(not t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) for d in DIRS.values())
+        if open_air and noise(tuple(v // cell for v in p), t.seed + 13) < chance: t.tone[p] = tone
+
+
+def hanging_moss(t, chance=.3, block="moss"):
+    """Single strands under the crown (Spanish moss)."""
+    for p in leaf_list(t):
+        q = (p[0], p[1] - 1, p[2])
+        if q[1] > 1 and q not in t.vox and noise(q, t.seed + 7) < chance: t.vox[q] = block
+
+
+def dead_limbs(t, n=3, above=4, strip=1.1):
+    """Stag-headed: the leaves go from one side of the upper crown, and bare grey limbs stick out past it."""
+    ys = [p[1] for p in leaf_list(t)]; lo, hi = min(ys), max(ys); mid = lo + (hi - lo) * .45
+    R = max(math.hypot(p[0], p[2]) for p in leaf_list(t)); a = t.rng.uniform(-math.pi, math.pi)
+    for p in leaf_list(t):
+        if p[1] > mid and heading(p, a) < strip and math.hypot(p[0], p[2]) > 1: del t.vox[p]
+    for i in range(n):
+        b = a + (i - (n - 1) / 2) * .75; L = R * t.rng.uniform(.55, .9)
+        base = max((p for p, k in t.vox.items() if k in ("log", "thin") and abs(p[0]) <= 1 and abs(p[2]) <= 1 and p[1] <= mid + i), key=lambda p: p[1])
+        elbow = (math.cos(b) * L * .7, mid + 2 + i, math.sin(b) * L * .7)
+        c = b + t.rng.choice((-1, 1)) * .4
+        tip = (math.cos(c) * L, min(MAX_HEIGHT - 1, hi - 1 + t.rng.uniform(0, above)), math.sin(c) * L)
+        t.path(base, elbow, "dead"); t.path(elbow, tip, "dead")
+        t.path(elbow, (math.cos(b + .7) * L, elbow[1] + 2, math.sin(b + .7) * L), "dead")
+
+
+# species -> (form it starts from, the edits)
+ACCENTS = {
+    "bald_cypress": ("mature", [depth_tone, lambda t: hanging_moss(t, .35)]),
+    "plains_cottonwood": ("mature", [limb_tone]),
+    "post_oak": ("old", [dead_limbs]),
+    "huisache": ("old", [flower_clumps]),
+}
+
+
+def rare(species, seed):
+    form, edits = ACCENTS[species]; t = SPECIES[species](form, seed)
+    for edit in edits: edit(t)
+    return t.finish()
+
+
 # ---- structure NBT ---------------------------------------------------------------------------------------------------
 def _s(v): b = v.encode(); return struct.pack(">H", len(b)) + b
 def _tag(v):
@@ -502,6 +579,8 @@ def models(species):
     for sp in species:
         for form in FORMS:
             for n in range(3): yield sp, form, n, SPECIES[sp](form, 100 * FORMS.index(form) + n + 1)
+        if sp in ACCENTS:
+            for n in range(2): yield sp, "rare", n, rare(sp, 301 + n)
 
 
 if __name__ == "__main__":
