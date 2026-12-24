@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/end_stone",
+        "weight": 6
+      },
+      {
+        "model": "minecraft:block/end_stone_riveted",
+        "weight": 2
+      },
+      {
+        "model": "minecraft:block/end_stone_stained",
+        "weight": 2
+      },
+      {
+        "model": "minecraft:block/end_stone_cracked",
+        "weight": 1
+      }
+    ]
+  }
+}
