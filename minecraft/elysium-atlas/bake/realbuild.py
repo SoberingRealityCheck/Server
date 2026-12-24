@@ -91,6 +91,13 @@ def nearest_pair(hexcol):
     return d[:2]
 
 
+STYLE = {}   # one entry of cities/styles.json (bake_city.py sets it): "low", "mid", "high", "pitched", "tiles"
+
+
+def _table(name, default):
+    return [(w, walls, trim) for w, walls, trim in STYLE.get(name, default)]
+
+
 def palette(info, seed, top_m):
     """(walls list or 'glass', trim block)."""
     mat = (info.get("material") or "").lower()
@@ -99,12 +106,34 @@ def palette(info, seed, top_m):
         trim = "smooth_stone" if _RGB[walls[0]].mean() < 150 else "stone_bricks"
         return walls, trim
     if mat in MATERIAL: return MATERIAL[mat]
-    table = LOW if top_m <= 25 else MID if top_m <= 110 else HIGH
+    table = _table("low", LOW) if top_m <= 25 else _table("mid", MID) if top_m <= 110 else _table("high", HIGH)
     r = _h(seed, 11); acc = 0
     for w, walls, trim in table:
         acc += w
         if r < acc: return walls, trim
     return table[-1][1], table[-1][2]
+
+
+def shops_flat(cls):
+    return cls in ("industrial", "warehouse", "garage", "garages", "retail", "supermarket", "parking", "roof")
+
+
+PITCHED = {"gabled", "hipped", "half-hipped", "gambrel", "mansard", "pyramidal", "skillion", "saltbox", "half_hipped"}
+
+
+def pitched_roof(lab, st, gy, pid, info, seed):
+    """Tiled hip roof on each flat top of a low building: rises one block per block in from the eaves, at most 5."""
+    tiles = nearest_pair(info["roof_colour"]) if info.get("roof_colour") else STYLE.get("tiles") or ["deepslate_tiles"]
+    T = [pid(b) for b in tiles]
+    for s in np.unique(st[st > 0]):
+        top = st == s
+        if top.sum() < 12: continue
+        d = ndi.distance_transform_cdt(np.pad(top, 1), "chessboard")[1:-1, 1:-1]
+        y0 = gy + int(s) * STOREY
+        for x, z in zip(*np.nonzero(top)):
+            h = min(int(d[x, z]), 5)
+            for y in range(y0 + 1, min(y0 + h + 1, lab.shape[1])):
+                lab[x, y, z] = T[0] if len(T) == 1 or _h(x // 2, y, z // 2, seed, 61) < 0.8 else T[1]
 
 
 def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
@@ -158,7 +187,7 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
         LADDER = pid("ladder[facing=west]")
     # fire escape: brick walk-ups, on the street face, a 4-wide run in the middle
     fe = None
-    if brickish and 3 <= top_s <= 10 and front:
+    if brickish and 3 <= top_s <= 10 and min(nx, nz) >= 4 and front and STYLE.get("fire_escapes", True):
         fe = front
     ox, oz = int(_h(seed, 21) * room), int(_h(seed, 22) * room)
     for s in range(top_s):
@@ -210,8 +239,12 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
             lab[:, y, :][edge] = TRIM
             lab[:, y + 1, :][edge] = TRIM if not glass else FRAME
             if shaft and rm[shaft]: lab[shaft[0], y, shaft[1]] = LADDER
+    # pitched roof on low buildings: mapped roof shape, else the region's habit
+    shape = (info.get("roof") or "").lower()
+    pitched = top_m <= 25 and not glass and (shape in PITCHED or (not shape and not shops_flat(cls) and _h(seed, 60) < STYLE.get("pitched", 0.0)))
+    if pitched: pitched_roof(lab, st, gy, pid, info, seed)
     # water tower on a 3x3 interior roof patch of a brick/stone building of 6-30 storeys
-    if not glass and 6 <= top_s <= 30 and _h(seed, 41) < 0.55:
+    if not glass and 6 <= top_s <= 30 and _h(seed, 41) < STYLE.get("water_towers", 0.55):
         topm = st == top_s
         ok = ndi.binary_erosion(topm, structure=np.ones((5, 5)), border_value=0)
         if ok.any():
