@@ -11,6 +11,7 @@ Pack version 1.8.0
 |---|---|---|
 | Fabric API | client + server | Required by nearly every other mod here. Marked `both` rather than server-only: the old client list omitted it, but JEI and Jade both need it client-side. |
 | Lithostitched | client + server | Worldgen library required by Terralith and Tectonic |
+| Global Packs | client only | Loads Matcha Flavoured, its resource pack and our world datapacks into singleplayer worlds, which never read the server's world/datapacks. Loads them above mod data, the same order a server uses. It applies to existing worlds too, the next time they open. All rights reserved: linked, not bundled. |
 | Forge Config API Port | client + server | Required by Puzzles Lib. `both` because its dependents (Easy Shulker Boxes, Bundle Upgrade) run on both sides -- a library must go wherever the mods needing it go. |
 | Puzzles Lib | client + server | Required by Easy Shulker Boxes and Bundle Upgrade, both of which run on both sides -- so this must too. |
 | Balm | client + server | Multi-loader abstraction layer required by Waystones, which pins `>=26.2.0.6`. Same author, released in lockstep -- bump Waystones, Balm and Shogi together or not at all. |
@@ -27,9 +28,13 @@ Pack version 1.8.0
 | Terrestria | client + server | Plant and tree library for regional variants (agave, Indian paintbrush, yucca palm). Embeds Biolith and the Terraform APIs. Biomes and ocean volcanoes off in overrides/config/terrestria. Beta. |
 | Tectonic | client + server | Continent-scale landform shaping, compatible with Terralith |
 | RoadWeaver (26.2 port) | server only | Roads between villages. Unofficial server-only port of RoadWeaver 2.3.1 (MIT) from the rw-26-port repo, because upstream has no 26.x build. Plans roads at world creation, then adds them as chunks generate. Pregenerate with Chunky so the cost is paid up front. Config is in server-overrides/config/roadweaver. Swap to the official jar when upstream ships one for 26.x. |
-| Distant Horizons | client + server | Long-distance LOD terrain. Server copy generates and syncs LODs; client copy renders them. Needs both halves to work. Do NOT downgrade below 3.1.1-b: 3.1.0-b crashes dedicated servers during init (LWJGL check dereferences the client wrapper, which is null server-side), and that fault is invisible to --check-deps because it is a runtime NPE, not a declared dependency. 3.3.0 was the first stable (non-beta) release for 26.2. Do NOT upgrade to 3.3.3 yet: on a fresh world the dedicated server hangs forever on "Preparing level" (the Server thread waits on the spawn chunk and nothing generates it). Reproduced three times, with and without Streams Reflowing. 3.3.2 and 3.2.0-b boot fine on the same pack. Hold at 3.3.2 until DH SeedGen updates (2026-12-22): 3.4.1 boots fine on a fresh world, but SeedGen 0.9.1's own compatibility check drops three more of its DH hooks on 3.4.1 (StandInTerrain, ExtendedLodStamp, ExtendedLodBlazeUniform). The emissive patch targets are unchanged in 3.4.1; rebuild with DH_JAR when bumping. |
-| Nullscape | server only | Reworks the End's terrain (taller, shattered islands, floating valleys) without adding items or mobs. Worldgen only, so the server is enough. CAUTION: it only changes chunks generated after install. An End that already exists keeps its old terrain until it is reset. Does not mix with other End worldgen mods. |
+| Distant Horizons | client + server | Long-distance LOD terrain. Server copy generates and syncs LODs; client copy renders them. Needs both halves to work. Do NOT downgrade below 3.1.1-b: 3.1.0-b crashes dedicated servers during init (LWJGL check dereferences the client wrapper, which is null server-side), and that fault is invisible to --check-deps because it is a runtime NPE, not a declared dependency. 3.3.0 was the first stable (non-beta) release for 26.2. 3.5.0 adds trees and structures to DH's own "surface" generator, which replaces DH SeedGen: SeedGen 0.9.1 predates 3.4 and is not part of the pack. Its lower video memory use needs a newer Iris when a shader is on. |
+| Nullscape | client + server | Reworks the End's terrain (taller, shattered islands, floating valleys) without adding items or mobs. Worldgen only, but `both` so singleplayer worlds get it too. CAUTION: it only changes chunks generated after install. An End that already exists keeps its old terrain until it is reset. Does not mix with other End worldgen mods. |
 | Lonely Grave | client + server | One small grave structure in forest and taiga biomes. Worldgen only, but `both` so singleplayer worlds get it too (the integrated server runs on the client); it adds no client content. Only new chunks get it. Apache-2.0. New (Oct 2026, ~20 downloads): trial. |
+| Structory | client + server | Weathered ruins, graveyards, small settlements and boats, by biome. Same authors as Terralith. No new mobs or blocks. Both sides, so singleplayer worlds generate them too. |
+| Structory: Towers | client + server | Biome-themed lookout towers modelled on national-park fire towers. Both sides, so singleplayer worlds generate them too. |
+| Tidal Towns | client + server | Driftwood villages floating in deep ocean, read as survivors of the higher seas. Both sides, so singleplayer worlds generate them too. |
+| Explorify | client + server | Small trail sites: campsites, guide posts, watchtowers, supply caches and farmsteads. Both sides, so singleplayer worlds generate them too. |
 | Still Mossy | client + server | Lets flowers, grass, ferns, saplings, azalea and berry bushes sit on mossy stone bricks and mossy cobblestone, via the vanilla #supports_vegetation tag (26.1+), so ruins built from mossy brick can carry plants. The mod-jar build of the datapack: as a mod it also loads in singleplayer, where world/datapacks files never arrive. Tag data only, no runtime cost. MIT. New (Dec 2026). |
 | ModernFix-mVUS | client + server | TRIAL (2026-12-22). Community fork of ModernFix with 26.2 builds: lower memory use and faster launch. Both sides, because memory on the client Mac is the limit and singleplayer runs an integrated server. If anything misbehaves, disable options in config/modernfix-mixins.properties before removing it. |
 | Lithium | client + server | Tick/simulation optimization. Both sides so the integrated server in singleplayer gets it; Modrinth marks the client optional. |
@@ -96,22 +101,23 @@ Pack version 1.8.0
 | Particle Rain | client only | Replaces vanilla rain and snow with particles. Client-only. CAUTION: the only 26.2 build is a beta (v4-beta.11, 24 Aug 2026). |
 | Living Wind: Client Edition | client only | Trial in place of Windy. One wind model drives particles, grass, leaves and wind sound. Client only. All rights reserved, so it is linked from Modrinth and never bundled. Watch for too many particles alongside Particle Rain and Falling Leaves Plus. |
 | Firelight | client only | Torches, lanterns, candles, campfires and fire flicker, and mobs and items near a flame flicker with them. Done in the terrain shader, so it never rebuilds chunks. The flicker is added to Sodium's terrain shader; an Iris shader pack (Illuminate, Nova) replaces that shader, so expect it to show only with shaders off. Its page says only "compatible with Iris". Client only, no dependencies. MIT. New (Dec 2026, ~700 downloads): trial. |
-| Liminalia | client only | Title banner when entering a new biome or dimension, with a discovery counter. Stands in for Traveler's Titles, which has no 26.2 build. Biome and dimension blacklists in its config; turn the counter off if it says too much. Needs Fabric API. GPL-3.0. New (Dec 2026): trial. |
+| Liminalia | client only | Title banner when entering a new biome or dimension, with a discovery counter. Stands in for Traveler's Titles, which has no 26.2 build. Biome titles are slowed in client-overrides/config/liminalia.json (10 s in a biome, one a minute, no repeat for 10 minutes) because the atlas's many biomes made the defaults fire constantly. Biome and dimension blacklists in its config; turn the counter off if it says too much. Needs Fabric API. GPL-3.0. New (Dec 2026): trial. |
 | Dangle | client only | Blocks hanging from chains (lanterns, bells, barrels) swing with wind, rain and bumps. Only simulates hanging blocks near the player; blocks at rest cost almost nothing. Client only. All rights reserved: linked, not bundled. New (Dec 2026): trial. |
 
 ## Resource packs
 
-Client only, and **not enabled by default** -- turn one on under Options -> Resource Packs.
+Client only. Turn them on or off under Options -> Resource Packs; `client-overrides/options.txt` sets the ones on by default.
 
 | Resource pack | Notes |
 |---|---|
 | Variatify: Tree Hollows | Random hollows on logs of every tree type, plus 35+ bark variants, for an old-growth look. Textures only. Untested with the regional leaf tints and elysium_flora thin logs. All rights reserved: linked, not bundled. New (Dec 2026): trial. |
+| Rain World Music Pack | Rain World soundtrack in place of the game's music; discs untouched. Enabled for new installs by client-overrides/options.txt. 223 MB. The soundtrack belongs to the game's publisher: private use only, never in a published pack. |
 
 ## Datapacks
 
 | Datapack | Side |
 |---|---|
-| Matcha Flavoured | server (data) + client (resource pack) |
+| Matcha Flavoured | server + singleplayer (data and resource pack) |
 
 ## Built into the pack
 
@@ -121,5 +127,6 @@ Small mods made for this pack. Source is in `local-mods/`.
 |---|---|---|
 | Elysium Ambience | client only | Data only. Adds leaf-rustle wind and river rules to AmbientSounds and silences its rain loop (Cool Rain does rain). No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0). |
 | Elysium Hull | client + server | Assets only. Tints end stone monochrome grey. End stone bricks are left alone because Matcha uses them as Brown Sandstone. |
+| Elysium Structure Trim | client + server | Data only. Removes off-tone pieces from structure mods: Explorify's black spiral and end shipwreck. No code. |
 
-90 files, 312.0 MiB total download.
+98 files, 551.6 MiB total download.
