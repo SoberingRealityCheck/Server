@@ -86,6 +86,7 @@ class Tree:
         k = self.vox[p]
         if k == "log": return self.wood if p in self.bark else self.blocks_of["log"], {"axis": self.axis[p]}
         if k == "leaf": return self.blocks_of["leaf"], {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false"}
+        if k == "moss": return "biomesoplenty:spanish_moss", {}
         joined = {}
         for name, d in DIRS.items():
             q = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
@@ -96,7 +97,7 @@ class Tree:
         V = self.vox; crown = {(p[0], p[2]) for p, k in V.items() if k == "leaf"}
         xs, ys, zs = zip(*V)
         return {"height": max(ys) + 1, "width": max(max(xs) - min(xs), max(zs) - min(zs)) + 1, "leaves": sum(k == "leaf" for k in V.values()),
-                "wood": sum(k != "leaf" for k in V.values()), "crown_area": len(crown), "clear_trunk": min(p[1] for p, k in V.items() if k == "leaf")}
+                "wood": sum(k in ("log", "thin") for k in V.values()), "crown_area": len(crown), "clear_trunk": min(p[1] for p, k in V.items() if k == "leaf")}
 
 
 # ---- shared parts --------------------------------------------------------------------------------------------------
@@ -358,6 +359,76 @@ SPECIES = {f.__name__: f for f in (european_beech, silver_fir, sessile_oak, live
 SPECIES.update({f.__name__: f for f in (loblolly_pine, longleaf_pine, post_oak, cedar_elm, eastern_red_cedar)})
 SPECIES.update({f.__name__: f for f in (blackjack_oak, plains_cottonwood)})
 FORMS = ("young", "mature", "old")
+
+
+# ---- South and West Texas (ecoregions 384, 437, 428) ----------------------------------------------------------------
+def coast_live_oak(form, seed):
+    """Quercus virginiana with Spanish moss (Tillandsia usneoides): the plateau oak's low spread, hung with grey moss."""
+    t = live_oak(form, seed)
+    for p in [p for p, k in t.vox.items() if k == "leaf"]:
+        q = (p[0], p[1] - 1, p[2])
+        if q[1] > 1 and q not in t.vox and noise(q, t.seed + 7) < .14: t.vox[q] = "moss"
+    return t
+
+
+def brush_mesquite(form, seed):
+    """Prosopis glandulosa. Several crooked dark stems from one root under a low, wide, thin crown that lets the sky through."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:acacia_leaves", seed); r = t.rng
+    H, R, n = {"young": (4, 2.4, 2), "mature": (7, 4.6, 3), "old": (8, 5.8, 4)}[form]; a0 = r.uniform(0, 6.28)
+    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.4, .4); L = R * r.uniform(.45, .7); h = H - 1 - int(r.integers(0, 2))
+        mid = (math.cos(a) * L * .4, h * .55, math.sin(a) * L * .4); tip = (math.cos(a) * L, h, math.sin(a) * L)
+        t.path((0, 0, 0), mid, "thin"); t.path(mid, tip, "thin")
+        t.leaves(tip, R * .5, squash=2.1, hole=.28)
+        for s in (-1, 1):
+            b = a + s * r.uniform(.5, 1.1); e = (tip[0] + math.cos(b) * R * .42, h - r.uniform(.5, 1.6), tip[2] + math.sin(b) * R * .42)
+            t.path(tip, e, "thin"); t.leaves(e, R * .36 + .3, squash=1.9, hole=.3)
+    return t.finish()
+
+
+def huisache(form, seed):
+    """Vachellia farnesiana. A vase of thin thorny stems from the ground into a dense, round, flat-bottomed crown."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:mangrove_leaves", seed); r = t.rng
+    H, R, n = {"young": (4, 2.2, 3), "mature": (7, 3.8, 5), "old": (9, 4.6, 6)}[form]; a0 = r.uniform(0, 6.28)
+    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = R * r.uniform(.5, .75)
+        tip = (math.cos(a) * L, H - 2 + r.uniform(-.5, .5), math.sin(a) * L)
+        t.path((0, 0, 0), tip, "thin"); t.leaves(tip, R * .55, squash=1.6, hole=.16)
+    t.path((0, 0, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 2, 0), R * .65, squash=1.5, hole=.14)
+    return t.finish()
+
+
+def sabal_palm(form, seed):
+    """Sabal mexicana. A thick bare trunk under a round head of fan leaves, the lowest ones hanging."""
+    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    H = {"young": 4, "mature": 9, "old": 13}[form] + int(r.integers(0, 2)); trunk(t, H); a0 = r.uniform(0, 6.28)
+    big = 2 if form == "young" else 3
+    for ring, (n, up, out) in enumerate([(5, 2, big - 1), (7, 0, big), (6, -2, big - 1)]):
+        for i in range(n):
+            a = a0 + (i + ring * .5) * 2 * math.pi / n
+            e = (math.cos(a) * out, H - 1 + up, math.sin(a) * out); t.path((0, H - 1, 0), e, "thin")
+            t.leaves(e, 1.45, squash=1.7, hole=0)
+            t.leaves((math.cos(a) * (out + 1), e[1] - (1 if up <= 0 else 0), math.sin(a) * (out + 1)), 1.0, squash=1, hole=.15)
+    t.leaves((0, H + 1, 0), 1.6, hole=0)
+    return t.finish()
+
+
+def ocotillo(form, seed):
+    """Fouquieria splendens. A small spray of thin, unbranched, leaning canes. One small tuft only, so it stays see-through."""
+    t = Tree("minecraft:dark_oak_log", "elysium_flora:thin_dark_oak_log", "minecraft:mangrove_leaves", seed); r = t.rng
+    H, n = {"young": (2, 3), "mature": (3, 5), "old": (4, 6)}[form]; a0 = r.uniform(0, 6.28)
+    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = r.uniform(.9, 1.6) * (H / 3); h = H - int(r.integers(0, 2))
+        end = t.path((0, 0, 0), (math.cos(a) * L, h, math.sin(a) * L), "thin")
+        q = (end[0], end[1] + 1, end[2])
+        if i == 0 and q not in t.vox: t.vox[q] = "leaf"
+    return t.finish()
+
+
+SPECIES.update({f.__name__: f for f in (coast_live_oak, brush_mesquite, huisache, sabal_palm, ocotillo)})
 
 
 # ---- structure NBT ---------------------------------------------------------------------------------------------------

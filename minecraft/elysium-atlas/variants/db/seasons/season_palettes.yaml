@@ -70,10 +70,13 @@
 
 437:  # Brush Country
   regime: tropical
-  grass:        {mid_wet: "#9aa888", mid_dry: "#cab180"}
-  minecraft:acacia_leaves:   {mid_wet: "#9aae6a", mid_dry: "#a4a678"}             # mesquite: stays grey-green; drops leaves only in hard freezes
-  minecraft:dark_oak_leaves: {all: "#34552a"}
-  minecraft:oak_leaves:      {mid_wet: "#9aa88c", late_wet: "#a08ab0", mid_dry: "#a0aa94"}                                 # cenizo: purple bloom after rain
+  grass:        {mid_wet: "#bcc078", mid_dry: "#d0b884"}
+  minecraft:acacia_leaves:   {mid_wet: "#e6f6ac", mid_dry: "#e8eab0"}             # mesquite: grey-green when dry
+  minecraft:mangrove_leaves: {mid_wet: "#a0c060", mid_dry: "#aab470"}             # huisache
+  minecraft:oak_leaves:      {all: "#80a062"}                                     # live oak, persimmon, agarita
+  minecraft:dark_oak_leaves: {all: "#749a62"}                                     # Texas ebony
+  minecraft:birch_leaves:    {mid_wet: "#a8b498", late_wet: "#ac98b8", mid_dry: "#b0b6a2"}   # cenizo: purple after rain
+  minecraft:jungle_leaves:   {all: "#84aa62"}
 
 401:  # Blackland Prairie
   regime: temperate
@@ -86,9 +89,12 @@
 
 384:  # Gulf Coast Prairie
   regime: temperate
-  grass:        {mid_spring: "#8cae58", mid_summer: "#86a850", mid_autumn: "#a0a060", mid_winter: "#c8b27a"}
-  minecraft:oak_leaves:      {all: "#3e5e2e"}
-  minecraft:acacia_leaves:   {mid_summer: "#7fae3e", mid_autumn: "#9a8a3a", mid_winter: "#8a8a50"}
+  grass:        {mid_spring: "#a4c85c", mid_summer: "#b0c258", mid_autumn: "#c4b464", mid_winter: "#d0b87c"}
+  minecraft:oak_leaves:      {all: "#aed084"}                                                 # coast live oak, evergreen
+  minecraft:mangrove_leaves: {all: "#84a44e", early_spring: "#c4b440"}                        # huisache blooms gold in February
+  minecraft:acacia_leaves:   {mid_summer: "#98b45c", mid_autumn: "#a8a254", mid_winter: "#98905c"}
+  minecraft:jungle_leaves:   {all: "#6e9452"}                                                 # sabal palm
+  minecraft:dark_oak_leaves: {all: "#749a62"}                                                 # Texas ebony
 
 389:  # Rolling Plains
   regime: temperate
@@ -99,10 +105,11 @@
 
 428:  # Chihuahuan Desert (monsoon = wet)
   regime: tropical
-  grass:        {mid_wet: "#a8a470", mid_dry: "#c0b088"}
-  minecraft:dark_oak_leaves: {mid_wet: "#4e6634", mid_dry: "#5a663e"}             # creosote: darker and glossier after rain
-  minecraft:acacia_leaves:   {mid_wet: "#8fb058", mid_dry: "#9aa070"}
-  minecraft:jungle_leaves:   {mid_wet: "#5e9a3c", early_dry: "#c0a030", mid_dry: bare}                                      # cottonwood along the river
+  grass:        {mid_wet: "#b0ac72", mid_dry: "#c8b488"}
+  minecraft:oak_leaves:      {mid_wet: "#77864a", mid_dry: "#86865a"}             # creosote: olive
+  minecraft:mangrove_leaves: {mid_wet: "#7ea448", mid_dry: "#9a9268"}             # ocotillo
+  minecraft:acacia_leaves:   {mid_wet: "#9ab862", mid_dry: "#a8a874"}
+  minecraft:jungle_leaves:   {mid_wet: "#74a446", early_dry: "#c4a434", mid_dry: bare}   # cottonwood on the water
 
 654:  # Central European Mixed Forest
   regime: temperate
