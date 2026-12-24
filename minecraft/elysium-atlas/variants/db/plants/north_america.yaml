@@ -11,8 +11,10 @@ loblolly_pine:
   leaf_note: Yellow-green needles in threes, 15-23 cm.
   range: Piney Woods, Gulf coastal plain.
   look: Tall bare trunk, rounded crown at the top.
-  render: 'tree("spruce_log", "spruce_leaves", straight(11, 4, 2), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:loblolly_pine")'
+  crown_area: 101
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood and vanilla spruce leaves.
 
 shortleaf_pine:
   name: Shortleaf pine
@@ -33,8 +35,10 @@ longleaf_pine:
   leaf_note: Bright green needles up to 45 cm, in tufts at the branch ends.
   range: Longleaf savanna of the Gulf coastal plain.
   look: Very tall, thin, open crown over grass.
-  render: 'tree("spruce_log", "spruce_leaves", straight(13, 4, 0), blob(2, 2, 0))'
+  render: 'ref("elysium_flora:longleaf_pine")'
+  crown_area: 64
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood under Biomes O' Plenty pine leaves.
 
 ponderosa_pine:
   name: Ponderosa pine
@@ -95,8 +99,10 @@ eastern_red_cedar:
   autumn: "#6a6a3a"
   range: Prairies, old fields and glades across the eastern half.
   look: Narrow cone that spreads into old prairie.
-  render: 'tree("spruce_log", "spruce_leaves", straight(4, 2, 0), sprucef(U(1, 2), U(0, 1), U(1, 2)))'
+  render: 'ref("elysium_flora:eastern_red_cedar")'
+  crown_area: 21
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood under Wilder Wild cypress leaves.
 
 bald_cypress:
   name: Bald cypress
@@ -197,8 +203,10 @@ post_oak:
   leaf_note: Thick, leathery, cross-shaped leaves, dark green and rough above.
   range: Cross Timbers, Post Oak Savanna, Piney Woods uplands.
   look: Gnarled medium oak.
-  render: 'tree("oak_log", "oak_leaves", straight(3, 2, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:post_oak")'
+  crown_area: 102
   sapling: oak_sapling
+  stand_in: Elysium model, oak wood and leaves.
 
 blackjack_oak:
   name: Blackjack oak
@@ -350,8 +358,10 @@ cedar_elm:
   leaf: deep_green
   leaf_note: Small, stiff, rough dark green leaves.
   range: Creek bottoms of central and north Texas.
-  render: 'tree("oak_log", "oak_leaves", straight(4, 2, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:cedar_elm")'
+  crown_area: 97
   sapling: oak_sapling
+  stand_in: Elysium model, oak wood under mangrove leaves.
 
 cottonwood:
   name: Plains cottonwood
@@ -804,3 +814,141 @@ flowering_dogwood:
   range: Understory of the Piney Woods and Ozarks.
   render: 'flowers("white_tulip", "lily_of_the_valley")'
   stand_in: White spring blooms on the ground; the dogwood itself is not modelled.
+
+blackjack_oak_tree:
+  name: Blackjack oak
+  latin: Quercus marilandica
+  form: tree
+  niche: {water: dry}
+  leaf: "#4a7a30"
+  leaf_note: Broad, bell-shaped, leathery leaves, glossy dark green.
+  range: Cross Timbers and sandy oak savanna.
+  look: Gnarled, crooked scrub oak with drooping lower limbs.
+  render: 'ref("elysium_flora:blackjack_oak")'
+  crown_area: 58
+  sapling: dark_oak_sapling
+
+plains_cottonwood:
+  name: Plains cottonwood
+  latin: Populus deltoides subsp. monilifera
+  form: tree
+  niche: {water: riparian}
+  leaf: "#6fa83a"
+  leaf_note: Triangular, glossy leaves that flutter; bright gold in autumn.
+  range: Rivers, creeks and stock tanks across the plains.
+  look: Thick pale trunk and a broad billowing crown, alone over the grass.
+  render: 'ref("elysium_flora:plains_cottonwood")'
+  crown_area: 193
+  sapling: birch_sapling
+
+redberry_juniper:
+  name: Redberry juniper
+  latin: Juniperus pinchotii
+  form: tree
+  evergreen: true
+  niche: {water: dry}
+  leaf: "#5a7444"
+  leaf_note: Yellow-green scale leaves, copper-red berries.
+  range: Breaks and canyon slopes of the Rolling Plains and Caprock.
+  look: Low, bushy, many-stemmed juniper.
+  render: 'ref("elysium_flora:eastern_red_cedar_young")'
+  crown_area: 8
+  sapling: spruce_sapling
+  stand_in: The young form of the eastern red cedar model.
+
+
+post_oak_scrub:
+  name: Post oak (stunted)
+  latin: Quercus stellata
+  form: tree
+  niche: {water: dry}
+  leaf: "#4f7f30"
+  leaf_note: As post oak.
+  range: Poor sandy and rocky ground of the Cross Timbers.
+  look: Small crooked post oak, a few metres tall.
+  render: 'ref("elysium_flora:post_oak_young")'
+  crown_area: 25
+  sapling: oak_sapling
+  stand_in: The young form of the post oak model.
+
+# ---- South and West Texas (384, 437, 428) --------------------------------------------------------------------------
+gulf_live_oak:
+  name: Southern live oak
+  latin: Quercus virginiana
+  form: tree
+  evergreen: true
+  leaf: "#5f7a44"
+  leaf_note: Leathery evergreen leaves, mid to dark green, hung with grey Spanish moss.
+  range: Texas coast and the South.
+  look: Low, very wide crown on a short trunk, draped with moss.
+  render: 'ref("elysium_flora:coast_live_oak")'
+  crown_area: 245
+  sapling: oak_sapling
+
+brush_mesquite:   # the full-size model; honey_mesquite stays as it is elsewhere
+  name: Honey mesquite
+  latin: Prosopis glandulosa
+  form: tree
+  evergreen: true
+  leaf: "#9ab468"
+  leaf_note: Fine pinnate leaves, light yellow-green; the ground shows through the crown.
+  look: Several crooked dark stems under a low, wide, thin crown.
+  render: 'ref("elysium_flora:brush_mesquite")'
+  crown_area: 59
+  sapling: acacia_sapling
+
+brush_huisache:
+  name: Huisache
+  latin: Vachellia farnesiana
+  form: tree
+  evergreen: true
+  leaf: "#7f9e4a"
+  leaf_note: Feathery mid-green leaves.
+  look: A vase of thorny stems into a round crown.
+  render: 'ref("elysium_flora:huisache")'
+  crown_area: 43
+  sapling: acacia_sapling
+
+texas_sabal_palm:
+  name: Texas sabal palm
+  latin: Sabal mexicana
+  form: tree
+  evergreen: true
+  niche: {water: riparian}
+  clump: {size: 14, share: 0.3, outside: 0.05}
+  leaf: "#6a8a50"
+  leaf_note: Grey-green fan fronds.
+  look: Stout bare trunk under a round head of fans.
+  render: 'ref("elysium_flora:sabal_palm")'
+  crown_area: 63
+  sapling: jungle_sapling
+
+ocotillo:
+  name: Ocotillo
+  latin: Fouquieria splendens
+  form: shrub
+  evergreen: true
+  leaf: "#7a9a4a"
+  leaf_note: Tiny leaves that flush after rain.
+  look: A spray of long bare canes from one foot.
+  render: 'ref("elysium_flora:ocotillo")'
+  sapling: dead_bush
+
+bajada_creosote:   # creosote that also stands on sandy desert soil, where an oak sapling would not
+  name: Creosote bush
+  latin: Larrea tridentata
+  form: shrub
+  evergreen: true
+  leaf: "#77864a"
+  leaf_note: Small resinous olive leaves, held all year.
+  look: Evenly spaced waist-high shrubs on bare ground.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(1, 1, 0))'
+  sapling: dead_bush
+
+sotol:
+  name: Sotol
+  latin: Dasylirion leiophyllum
+  form: succulent
+  niche: {slope: any}
+  clump: {size: 12, share: 0.35, outside: 0.1}
+  render: 'flowers("terrestria:agave", "tall_dry_grass", weights=[2, 1])'

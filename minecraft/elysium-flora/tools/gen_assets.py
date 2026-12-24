@@ -259,12 +259,21 @@ def podzol(chance):
 
 # ground under the crown: soil replaces the ground block, litter lies on it
 FLOORS = {
+    "blackjack_oak": {"litter": leaf_litter(0.5)},                                                      # leathery leaves lie for a year
+    "plains_cottonwood": {"litter": leaf_litter(0.15)},
     "european_beech": {"soil": podzol(0.7), "litter": leaf_litter(0.85)},                                # deep copper litter, almost nothing grows in it
     "sessile_oak": {"soil": podzol(0.2), "litter": leaf_litter(0.4)},                                    # lighter shade, grass comes through
     "silver_fir": {"soil": podzol(0.6)},   # needles
     "live_oak": {"litter": leaf_litter(0.35)},                                                           # small leaves shed in spring, over thin grass
     "ashe_juniper": {"soil": podzol(0.45)},                                                              # brown needle duff, bare of grass
     "bald_cypress": {"litter": leaf_litter(0.2)},
+    "loblolly_pine": {"soil": podzol(0.6), "litter": leaf_litter(0.5)},                                   # deep brown pine straw
+    "longleaf_pine": {"soil": podzol(0.35)},                                                              # open crown, grass under it
+    "post_oak": {"litter": leaf_litter(0.4)},
+    "cedar_elm": {"litter": leaf_litter(0.2)},
+    "eastern_red_cedar": {"soil": podzol(0.6)},
+    "coast_live_oak": {"litter": leaf_litter(0.3)},                                                      # 384
+    "brush_mesquite": {"litter": leaf_litter(0.08)},                                                     # 437
 }
 
 

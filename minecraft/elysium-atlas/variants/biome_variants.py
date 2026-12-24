@@ -539,6 +539,16 @@ class Flora:
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
             pl = place(share * 256 / 20) + tail; feat = f"elysium:{key}"
+        elif kind == "ponds":       # shallow standing water in flat ground (vanilla's lush-cave clay pool, with the region's bed)
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+                "depth": 1, "extra_bottom_block_chance": 0.3, "extra_edge_column_chance": 0.5, "surface": "floor", "vertical_range": 3,
+                "ground_state": {"type": "minecraft:simple_state_provider", "state": {"Name": prof.get("pond_bed", "minecraft:mud")}},
+                "replaceable": "#minecraft:lush_ground_replaceable", "vegetation_chance": 0.12,
+                "vegetation_feature": {"feature": "minecraft:seagrass_short", "placement": []},
+                "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7}}}
+            pl = place(share * 256 / 80) + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                                            {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]
+            feat = f"elysium:{key}"
         else:
             raise ValueError(f"ecoregion {eco}: unknown micro feature {kind}")
         self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": feat, "placement": pl}
