@@ -1,7 +1,7 @@
 {
   "general": {
-    "biomeStabilityTicks": 200,
-    "biomeCooldownTicks": 1200,
-    "biomeRepeatCooldownTicks": 12000
+    "biome_stability_ticks": 200,
+    "biome_cooldown_ticks": 1200,
+    "biome_repeat_cooldown_ticks": 12000
   }
 }
