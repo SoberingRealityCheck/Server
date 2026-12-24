@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_structure_trim",
+  "version": "1.0.0",
+  "name": "Elysium Structure Trim",
+  "description": "Data only. Removes off-tone pieces from structure mods: Explorify's black spiral and end shipwreck. No code.",
+  "authors": ["Elysium"],
+  "license": "CC0-1.0",
+  "environment": "*",
+  "depends": {
+    "lithostitched": "*",
+    "explorify": "*"
+  }
+}

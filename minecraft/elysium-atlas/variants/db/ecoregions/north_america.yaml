@@ -146,13 +146,13 @@
 390:
   name: Cross Timbers
   resolve: "Cross-Timbers savanna-woodland"
-  tree_cover: 0.38
+  tree_cover: 0.34
   tree_density: 1.0
   # dense stands of stunted post and blackjack oak on sandstone hills, red cedar among them, prairie openings between
-  trees: {post_oak: 2.5, post_oak_scrub: 5, blackjack_oak_tree: 5, eastern_red_cedar: 1.5, cedar_elm: 0.7, plains_cottonwood: 0.4, pecan: 0.4}
+  trees: {post_oak: 2.5, post_oak_scrub: 2.5, blackjack_oak_tree: 5, eastern_red_cedar: 1.5, cedar_elm: 0.7, plains_cottonwood: 0.4, pecan: 0.4}
   shrubs: {blackjack_oak: 2, agarita: 0.5}
-  shrub_density: 1.2
-  ground: {leaf_litter: 0.2, little_bluestem: 4, indiangrass: 1.5, sideoats_grama: 1}
+  shrub_density: 0.6
+  ground: { little_bluestem: 4, indiangrass: 1.5, sideoats_grama: 1}
   flowers: {indian_blanket: 2, texas_bluebonnet: 1, black_eyed_susan: 0.5, tall_goldenrod: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 0.8
@@ -170,7 +170,7 @@
     plains_cottonwood: {water: riparian}
     pecan: {water: riparian}
   patches:
-    trees: {size: 34, share: 0.45, outside: 0.04}
+    trees: {size: 34, share: 0.6, outside: 0.04}
   ground_surface:
     geology: "Sandstone and limestone ridges over red sandy soil; white gravel roads and ledges."
     rock: [stone]
@@ -217,13 +217,12 @@
     trees: {size: 24, share: 0.45, outside: 0.2}
   ground_surface:
     geology: "Permian red beds with white gypsum seams."
-    rock: [red_terracotta, red_sandstone]
-    outcrops: few
-    outcrop_size: small
-    strata: [red_sandstone, red_terracotta, terracotta, red_sandstone, white_terracotta]
-    soil: {red_terracotta: few, coarse_dirt: few}
-    banks: {blocks: [red_sand, red_sandstone], distance: 2}
-    subsoil: red_terracotta
+    rock: [terracotta, granite]
+    outcrops: none
+    strata: [granite, red_terracotta, terracotta, granite, white_terracotta]
+    soil: {granite: few, coarse_dirt: few}
+    banks: {blocks: [terracotta, coarse_dirt], distance: 2}
+    subsoil: terracotta
   micro: {boulders: 0.003, trails: 0.006}
   fauna:   # pronghorn and prairie dog are on the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
