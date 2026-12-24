@@ -56,14 +56,14 @@ In `tools/build_trees.py`, add the species to `ACCENTS`: the form to start from 
 | Edit | What it does | Real cases |
 |---|---|---|
 | `depth_tone` | sunlit tops, shaded interior | any big broad crown |
-| `limb_tone` | one side of the upper crown in another tone | early autumn limb on cottonwood, aspen, elm, maple |
-| `flower_clumps` | clumps of another tone over the outside | huisache, redbud, catalpa, anything in bloom or fruit |
+| `turned_limb` | one side of the upper crown on yellow leaves (a second block) | early autumn limb on cottonwood, aspen, elm |
+| `flower_clumps` | clumps of a second leaf block over the outside | huisache, anything in yellow bloom; pass another `block` for other colours |
 | `hanging_moss` | strands under the crown | bald cypress, live oak, only where Spanish moss grows |
 | `dead_limbs` | one side stripped, bare grey limbs past the crown | post oak, live oak, old juniper, after drought or lightning |
 
 Also available without the accent system: thin logs for stems and branches (`Tree.path(a, b, "thin")`), a second leaf block (blossom, berries, snow, twigs: set it in a new edit and palette that block for the region), and the `leaf_tones` decorator for plain `minecraft:tree` features (below).
 
-Rules: match the real species and region; no fantasy blocks; at most two leaf blocks per tree; two leaf colours must be clearly distinct; one or two accented species per region is plenty, and not every region needs one. Tones only show on tinted leaves (not cherry, azalea or fixed-colour mod leaves).
+Rules: match the real species and region; no fantasy blocks; at most two leaf blocks per tree; two leaf colours must be clearly distinct; one or two accented species per region is plenty, and not every region needs one. Under the shader a tone on its own is faint: use a second leaf block when the accent should be noticed. Its colour may be fixed all year. Tones only show on tinted leaves (not cherry, azalea or fixed-colour mod leaves).
 
 ## Leaf tones
 
