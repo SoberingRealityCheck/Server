@@ -187,7 +187,7 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
         LADDER = pid("ladder[facing=west]")
     # fire escape: brick walk-ups, on the street face, a 4-wide run in the middle
     fe = None
-    if brickish and 3 <= top_s <= 10 and front and STYLE.get("fire_escapes", True):
+    if brickish and 3 <= top_s <= 10 and min(nx, nz) >= 4 and front and STYLE.get("fire_escapes", True):
         fe = front
     ox, oz = int(_h(seed, 21) * room), int(_h(seed, 22) * room)
     for s in range(top_s):

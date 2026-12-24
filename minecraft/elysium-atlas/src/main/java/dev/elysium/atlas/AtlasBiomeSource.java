@@ -132,13 +132,13 @@ public final class AtlasBiomeSource extends BiomeSource {
             Holder<Biome> h = underground.get().getNoiseBiome(qx, qy, qz, sampler);
             if (isCave(h)) return h;
         }
-        if (a.city != null) {   // streets, lots, yards and parks of a baked city
-            int ix = (qx << 2) + 2, iz = (qz << 2) + 2, k = a.city.kind(ix, iz);
+        for (var city : a.cities) {   // streets, lots, yards, parks and water of a baked city
+            int ix = (qx << 2) + 2, iz = (qz << 2) + 2, k = city.kind(ix, iz);
+            if (k == dev.elysium.atlas.city.City.NONE) continue;
+            if (k == dev.elysium.atlas.city.City.RIVER) return river;
             if (k >= dev.elysium.atlas.city.City.BRIDGE) return drownedCity;   // bridges, piers, seawalls stand in water
-            if (k != dev.elysium.atlas.city.City.NONE) {
-                boolean wet = a.city.ground(ix, iz) < a.seaLevelY;
-                return wet ? drownedCity : k == dev.elysium.atlas.city.City.PARK ? cityPark : ruinedCity;
-            }
+            boolean wet = city.ground(ix, iz) < a.seaLevelY;
+            return wet ? drownedCity : k == dev.elysium.atlas.city.City.PARK ? cityPark : ruinedCity;
         }
         List<Holder<Biome>> p = palette();
         int b = a.biome(x, z);

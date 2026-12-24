@@ -145,6 +145,14 @@ MINOR = {"residential", "unclassified", "living_street", "pedestrian"}
 PARK_CLASSES = {"park", "village_green", "cemetery", "nature_reserve", "recreation_ground"}
 
 
+def densify(ring, step=0.0005):
+    """Points at most `step` degrees apart. The lens is strongly curved, so a long straight edge (a clipped lake's side)
+    must be projected point by point, not by its two ends."""
+    import shapely
+    r = np.asarray(ring, np.float64)
+    return r if len(r) < 2 else shapely.get_coordinates(shapely.segmentize(shapely.linestrings(r), step))
+
+
 class Overture:
     """Real roads, parks, bridges and building heights (fetch_overture.py output), in plan pixels (block - box origin)."""
     def __init__(self, d, F, X0, Z0, W, H):
@@ -167,7 +175,7 @@ class Overture:
         for p in parks:
             if p["c"] not in PARK_CLASSES: continue
             for ring in p["p"]:
-                ring = np.asarray(ring, np.float64)
+                ring = densify(ring)
                 x, z = F.blk(ring[:, 0], ring[:, 1])
                 self.park_rings.append(np.c_[x - X0, z - Z0])
         self.subway = [l["pts"] for l in self.lines if l["c"] == "subway" and l["tunnel"]]
@@ -185,7 +193,7 @@ class Overture:
             for q in json.load(gzip.open(wp, "rt")):
                 rr = []
                 for ring in q["p"]:
-                    ring = np.asarray(ring, np.float64); x, z = F.blk(ring[:, 0], ring[:, 1]); rr.append(np.c_[x - X0, z - Z0])
+                    ring = densify(ring); x, z = F.blk(ring[:, 0], ring[:, 1]); rr.append(np.c_[x - X0, z - Z0])
                 self.water_polys.append(rr)
         self.pier_items = []
         pp = os.path.join(d, "piers.json.gz")
@@ -416,16 +424,23 @@ def main():
     if auto:
         # inland water (rivers, lakes above the risen sea): kind 9. Its surface follows the ground in whole-block steps, so
         # a river falls through the city as low weirs; banks are lifted to hold it, and the rim of the disc is a flush sill.
-        wt = inner & ~old_land & (Gs > SEA + 0.5); wl, nw = ndi.label(wt)
-        big = np.bincount(wl.ravel()) >= 150; big[0] = False; hiwater = big[wl]
+        # The level comes from the banks, not the water cells: the elevation data carries lake floors (Lake Michigan).
+        wl, nw = ndi.label(inner & ~old_land)
+        bank = ndi.binary_dilation(old_land, iterations=2)
         level = np.zeros((H, W))
         for li, sl in enumerate(ndi.find_objects(wl)):
-            if not big[li + 1]: continue
-            c_ = wl[sl] == li + 1; g_ = Gs[sl][c_]; lo_, hi_ = np.percentile(g_, (15, 85))
+            c_ = wl[sl] == li + 1
+            if c_.sum() < 150: continue
+            shore = c_ & bank[sl]
+            g_ = Gs[sl][shore if shore.sum() >= 20 else c_]
+            if np.median(g_) <= SEA + 0.5: continue               # the sea, or a river the risen sea has taken
+            hiwater[sl] |= c_
+            lo_, hi_ = np.percentile(g_, (15, 85))
             if hi_ - lo_ <= 3: level[sl][c_] = round(float(np.percentile(g_, 25)))
             else:
-                num = ndi.gaussian_filter(np.where(c_, Gs[sl], 0), 24); den = ndi.gaussian_filter(c_.astype(float), 24)
-                level[sl][c_] = np.round((num / np.maximum(den, 1e-6))[c_] - 0.5)
+                num = ndi.gaussian_filter(np.where(shore, Gs[sl], 0), 24); den = ndi.gaussian_filter(shore.astype(float), 24)
+                level[sl][c_] = np.where(den[c_] > 1e-4, np.round(num[c_] / np.maximum(den[c_], 1e-6) - 0.5), round(float(lo_)))
+            level[sl][c_] = np.maximum(level[sl][c_], SEA)
         near = ndi.binary_dilation(hiwater, iterations=4) & citymask & ~hiwater
         Gs[near] = np.maximum(Gs[near], ndi.grey_dilation(np.where(hiwater, level, -1e9), size=9)[near] + 1)
         outer &= ~hiwater
@@ -782,6 +797,8 @@ def main():
             dk = np.minimum((float(np.median(g[landc])) if hi and landc.any() else SEA) + (min(top_, 14) if hi else top_), g[idx[0], idx[1]] + 1 + dist / 4.0)
             if hi: dk = np.maximum(dk, np.where(hw, g + 3, dk))      # clear of the river
             over = comp & ((dk >= g + 4) | wat) & (kind[sl] != 2)
+            if auto:    # decks only over and beside water: mapped viaducts and stacked streets would become long red slabs
+                over &= ndi.distance_transform_edt(~((river[sl] | hw) & comp)) <= 24
             ein = ndi.distance_transform_edt(np.pad(comp, 1))[1:-1, 1:-1]
             fl = np.zeros(comp.shape, np.uint8)
             fl[over & (ein <= 1.0)] |= 1
