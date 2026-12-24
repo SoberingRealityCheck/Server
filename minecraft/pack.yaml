@@ -56,7 +56,7 @@ mods:
     url: "https://cdn.modrinth.com/data/XaDC71GB/versions/sGGUpIGT/lithostitched-1.8.0-fabric-26.2.jar"
     sha512: "a1736f1fa4b94ee7eae38ee13f0625f1128523f330e9972ca2f1be3186cf7b8cc4d8003d1d5f4fee7cb186a97723b3bce8e4e3587f92e5ca64fc8b0b9830e4e2"
     env: both
-    env_override: "Client copy only feeds the World Preview screen. Terralith and Tectonic need it to load."
+    env_override: "The client copy serves singleplayer, where Terralith and Tectonic need it to load."
     reason: "Worldgen library required by Terralith and Tectonic"
 
   - name: "Forge Config API Port"
@@ -97,13 +97,6 @@ mods:
       Rules/effects expression library required by Waystones -- it backs
       the warp-requirement system (xp costs, cooldowns). Waystones pins
       `>=26.2.0.5`. Same author as Balm; bump the three together.
-
-  - name: "Resourceful Lib"
-    file: "ResourcefulLib-5.0.4.jar"
-    url: "https://cdn.modrinth.com/data/G1hIVOrD/versions/4BbCbnE6/ResourcefulLib-5.0.4.jar"
-    sha512: "6f72344ef44eb185ae76d4e5ca3fad685eb7af66f12b5dff0995c414157b5970e98b8b779799b4d8a07777dd900ce9dba86937a6d9c84a6f9ecbac0ddff4c4ef"
-    env: both
-    reason: "Library required by Friends & Foes, which runs on both sides, so this does too"
 
   - name: "GlitchCore"
     file: "GlitchCore-fabric-26.2-26.2.0.0.0.jar"
@@ -335,20 +328,22 @@ mods:
     file: "bettermaps+26.2-0.9.1.jar"
     url: "https://cdn.modrinth.com/data/JX1fvBwM/versions/q7SVubjm/bettermaps%2B26.2-0.9.1.jar"
     sha512: "7222bb4a32124a74ff2f72b0ed3fb0f07fcbc0c192592d3bda5574a7d3d50a86a0b47ea23372bf5a995ba20d675e5af24a515c34beeac3623712f779478983d7"
-    env: server
+    env: both
     reason: >-
       Profile 2026-10-12 showed ~21s of 46s of slow ticks in villager
       restock -> explorer map -> findNearestMapStructure, which
       generates chunks on the Server thread. This defers the structure
-      search until a player opens the map. Do NOT add Async Locator's
+      search until a player opens the map. Both sides, because singleplayer
+      runs its own server and has the same freeze. Do NOT add Async Locator's
       trade/chest-map features next to it, they conflict.
 
   - name: "Unruled API"
     file: "unruled_api-unruled-api+26.2-2.3.3.jar"
     url: "https://cdn.modrinth.com/data/pZ0PWFaa/versions/XRwrYSiD/unruled_api-unruled-api%2B26.2-2.3.3.jar"
     sha512: "058c58e599f53b1a5be6cfe81df0ef2411a81fb35083464a3e0874412f3c95a3d0bf0b11a6eb1087a9ee8a9b2da7eed4411865de2155bf5056b0794ae8c8355e"
-    env: server
-    reason: "Gamerule library, required by Maps of the Unknown"
+    env: both
+    reason: "Gamerule library, required by Maps of the Unknown.
+      Both sides, so singleplayer gets the fix too."
 
   - name: "FerriteCore"
     file: "ferritecore-9.0.0-fabric.jar"
@@ -372,18 +367,6 @@ mods:
       to Disabled through its API, even while Chunky is idle, so
       singleplayer LODs stop generating beyond visited chunks (seen
       2026-10-28).
-
-  - name: "World Preview (Unofficial Port) 1.4.0"
-    file: "world_preview-1.4.0.jar"
-    url: "https://cdn.modrinth.com/data/UzHQGpqb/versions/jWHkg0cY/world_preview-1.4.0.jar"
-    sha512: "aca82cab2c62195cde2aea549d1ffee6adb4f14a223fc7c94a6d8ea4c120e228852d0c0f2b99b30898818a49e2f2b4b790f95596aaf811e6e4b1a5387203ac4a"
-    env: client
-    env_override: "Upstream metadata says server required. The preview screen is client-only and the server needs nothing from it."
-    reason: >-
-      Preview tab on the Create World screen. Shows biomes and terrain
-      from the loaded worldgen, so Terralith and Tectonic show up.
-      No chunks get generated. Unverified: whether Tectonic's terrain
-      shows or only the biomes.
 
   - name: "spark"
     file: "spark-1.10.187-fabric.jar"
@@ -636,8 +619,8 @@ mods:
   # server thread, which froze chunk loading for seconds at a time) ships
   # as overrides/mods/seasoncache-1.3.3+26.2.2.jar (both sides). Cloud sessions can't publish GitHub
   # releases. Move it back to a pinned release entry once one exists.
-  # Keeps placed snow and ice in step with Serene Seasons and streams a
-  # per-chunk snow map that Nova Reimagined Snow reads. Our 26.2 port of
+  # Keeps placed snow and ice in step with Serene Seasons and works out
+  # a per-chunk snow map. Our 26.2 port of
   # ItsThatNova's mod (MIT): github.com/SoberingRealityCheck/season-cache.
 
   - name: "Season Maps"
@@ -659,21 +642,6 @@ mods:
       self test and tint rules only, nobody has looked at the maps in
       play yet.
 
-  - name: "Nova Reimagined Snow"
-    file: "compsnow-1.0.3+26.2.1.jar"
-    url: "https://github.com/SoberingRealityCheck/nova-reimagined-snow/releases/download/v1.0.3-26.2.1/compsnow-1.0.3%2B26.2.1.jar"
-    sha512: "3a1a1dc07320397969882e9d13900686eb2534391653a0c322fba2acfc2145d387c9745c47fe112c34ce026c5ebd562ba54a826e945196526ae907f92eb751ef"
-    env: client
-    reason: >-
-      Feeds the Nova Reimagined shader its snow map. Reads what Season
-      Cache streams from the server and turns it into textures the
-      shader samples. Does nothing unless Nova is the active shader.
-      Client only. Our 26.2 port of ItsThatNova's mod (MIT), source at
-      github.com/SoberingRealityCheck/nova-reimagined-snow. Loads and
-      uploads its textures on macOS. Its Distant Horizons texture slots
-      fall back to plain white, because they expect a companion
-      resource pack we do not ship.
-
   # Seasonal LODs 1.0.3 is NOT listed here. It is our own mod (source
   # github.com/SoberingRealityCheck/ssdh), shipped as
   # client-overrides/mods/ssdh26-1.0.3.jar (client only: the server
@@ -684,7 +652,7 @@ mods:
   # Far DH terrain follows Serene Seasons: clears DH's color caches on a
   # season change, rebuilds visible LODs nearest first, runs a second
   # sweep 20 s later, and publishes ssdh:season_meta / ssdh:season_phase
-  # for Nova Reimagined's seasonal DH grass.
+  # for shaders that want seasonal DH grass.
 
   - name: "Soft Leaves"
     file: "soft_leaves-fabric-26.2-1.2.0.jar"
@@ -741,7 +709,8 @@ mods:
     sha512: "684fdfeafa3b91e4fd5db0c7ace1a1c7ff8be07cb7ea95d46edb3d874c7ac75830b67d5728aed34944b26ff89307a025f8de4bf7ad9b06e9bdc89cf6206bfe54"
     env: both
     reason: >-
-      Adds penguins, capybaras and raccoons. Adds real entities, so it is
+      Adds capybaras and raccoons. Its penguin is switched off in the
+      Seasonal Spawns rules in favour of the Friends & Foes one. Adds real entities, so it is
       required on both sides -- unlike Cosy Critters, which only renders
       client-side decoration.
       CAUTION: 0.1.2-beta, ~1.5k downloads, and 0.1.0 crashed servers
@@ -770,13 +739,14 @@ mods:
       Creatures), crab (Friends & Foes).
 
   - name: "Friends & Foes"
-    file: "friendsandfoes-fabric-4.0.27+mc26.2.jar"
-    url: "https://cdn.modrinth.com/data/POQ2i9zu/versions/rJBCX3gG/friendsandfoes-fabric-4.0.27%2Bmc26.2.jar"
-    sha512: "d34fcf84e44588dee2d9d0836249298a3f3269042a4529ccb00cac42c44b6a7b41357d5284fb8a4904003dc7a0b71002440ba5f581b3d93ad8ca01ed6ab7cc6d"
+    file: "friendsandfoes-fabric-5.0.9+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/POQ2i9zu/versions/DdhWweHT/friendsandfoes-fabric-5.0.9%2Bmc26.2.jar"
+    sha512: "5f5f8641947e03f9d0971a74ce5553ef65724766a0bed7e7f673a24be0cff170c7514e7da5bed784a3342f3d0dec2bc52bca87331f1884ee19bbe43b312f5615"
     env: both
     reason: >-
       The mob-vote mobs: crab, glare, iceologer, illusioner, mauler,
-      moobloom, rascal, tuff golem, wildfire. Needs Resourceful Lib.
+      moobloom, rascal, tuff golem, wildfire. Version 5 adds barnacles and
+      penguins; its penguin replaces Ambient Creatures' one.
       The page still advertises a copper golem, but the 26.2 jar has
       none (vanilla has its own).
 
@@ -1054,44 +1024,15 @@ mods:
 # launch and reads it as the pack being broken.
 #
 # Illuminate (added by tools/play_pack.py, see the end of this list) is
-# the pack's shader. Nova Reimagined stays as the only shader with
-# seasonal snow until Illuminate gets the snow hooks. Bliss never loaded
+# the pack's shader. It has no seasonal snow until it gets the snow
+# hooks. Bliss never loaded
 # on macOS (Iris ran out of texture units) and BSL and RedHat were
 # dropped to keep a tested look. Recommended settings are in the README, not shipped: a
 # launcher can re-apply override files on an update and wipe a player's
 # own tweaks.
-shaderpacks:
-  - name: "Nova Reimagined"
-    file: "NovaReimagined_v1.0.3.zip"
-    url: "https://cdn.modrinth.com/data/Uzkg6HgX/versions/FENoHvT5/NovaReimagined_v1.0.3.zip"
-    sha512: "4a7804e2c40358a478bf7cfc4fe26d314fca7f43bf88b9c903a7ae33d842577e5649855249d1aac9b04f813cede4ed1bb04948c719019f79b749ee89091049b1"
-    reason: >-
-      Complementary Reimagined with a snow system that follows the
-      season: snow builds on terrain, leaves and wood, and on Distant
-      Horizons terrain too. Reads the snow map from Season Cache and
-      Nova Reimagined Snow. Without those it falls back to a guess from
-      the player's position. Upstream lists support up to 1.21.11 but the
-      shader is plain GLSL, so we pin the upstream zip as is. We may not
-      modify it: the Complementary License allows a modpack to include
-      the pack only unmodified. macOS: 1.0.3 does NOT load as shipped.
-      Three upstream problems, found by testing on an M4 Mac. (1) It
-      asks for shader storage buffers when World-Space Reflections is
-      on, which is the default, and macOS has none. (2) The line
-      `float thunderFactor = GetThunderFactor();` in
-      lib/colors/lightAndAmbientColors.glsl crashes Apple's GL
-      compiler. (3) Distant Horizons terrain needs 21 samplers and
-      macOS allows 16. Settings fix 1 and 3, only a code change fixes
-      2. Windows and Linux are untested. If it fails, use Illuminate.
-
-  # Illuminate, the pack's own shader, is not listed here. It is our fork
-  # of Luster v1.1b (Photon based) with Better Night's sky, per-ecoregion
-  # colour grades and the macOS (GLA) fixes; source in
-  # SoberingRealityCheck/illuminate (private). It is not committed to
-  # this public repo: the built zip contains Better Night code, which has
-  # no licence. tools/play_pack.py adds it to the play pack from a local
-  # Illuminate-<version>.zip and turns it on by default.
-  # Complementary and upstream Luster were dropped (Clay, 2026-12-22:
-  # "we are moving onto fully Illuminate").
+# Illuminate, the pack's shader, is added by tools/play_pack.py and is not
+# listed here.
+shaderpacks: []
 
 # Installed client-side as an optional resource pack; launchers cannot
 # enable it automatically. Players turn it on under Options -> Resource Packs.
