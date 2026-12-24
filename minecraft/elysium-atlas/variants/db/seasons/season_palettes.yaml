@@ -179,7 +179,7 @@ boreal_larch:
   # Yellowstone: judged against geotagged photos inside the park
   regime: temperate
   grass:        {mid_spring: "#86a04a", early_summer: "#8caa48", mid_summer: "#9aa452", late_summer: "#b0a45c", early_autumn: "#b89a54", mid_autumn: "#a88c5c", mid_winter: "#9c9278"}
-  minecraft:spruce_leaves:   {all: "#567838"}                                   # lodgepole reads warm olive
+  minecraft:spruce_leaves:   {all: "#6fa45a"}                                   # lodgepole reads warm olive
   minecraft:birch_leaves:    {mid_spring: "#a8d060", mid_summer: "#8cb84c", early_autumn: "#d8c040", mid_autumn: "#e0b030", mid_winter: bare}   # aspen
   minecraft:mangrove_leaves: {mid_spring: "#90b450", mid_summer: "#7a9a48", early_autumn: "#b8a838", mid_autumn: "#c89830", mid_winter: bare}   # willow
 

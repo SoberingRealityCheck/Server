@@ -742,6 +742,8 @@ def generate(src, check=False):
                 else: b.pop(k, None)
             if SEASONAL_SNOW.search(a) and (seasons._load()["climate"].get(int(eid)) or {}).get("winter") == "snow":
                 b["temperature"] = max(b.get("temperature", 0.0), SEASONAL_TEMP); b.pop("temperature_modifier", None)
+            if "min_temperature" in prof:   # high plateaus: snowline above the terrain in summer
+                b["temperature"] = max(b.get("temperature", 0.0), prof["min_temperature"]); b.pop("temperature_modifier", None)
             eff = dict(base.get("effects", {}))
             eff["grass_color"] = hexc(shade(grass, 1.0 - 0.06 * (m - 1))); eff["foliage_color"] = hexc(foliage)
             if eff.get("grass_color_modifier") == "swamp" and a != base_id: eff.pop("grass_color_modifier")

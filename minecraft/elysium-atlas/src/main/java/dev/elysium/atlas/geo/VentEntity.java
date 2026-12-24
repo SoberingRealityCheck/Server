@@ -20,7 +20,7 @@ public final class VentEntity extends BlockEntity {
         BlockPos.MutableBlockPos p = pos.mutable().move(0, 1, 0);
         while (p.getY() < pos.getY() + 8 && !level.getFluidState(p).isEmpty()) p.move(0, 1, 0);
         double top = p.getY() + 0.1, x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
-        if (r.nextInt(7) == 0)
+        if (r.nextInt(3) == 0)
             level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x + r.nextGaussian(), top, z + r.nextGaussian(), 0.004, 0.035, 0);
 
         VentBlock.Geyser g = state.getValue(VentBlock.GEYSER);

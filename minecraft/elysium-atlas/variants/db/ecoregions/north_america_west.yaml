@@ -512,7 +512,8 @@
 367:
   name: Yellowstone
   resolve: "South Central Rockies forests"
-  tree_cover: 0.55
+  min_temperature: 0.62   # terrain sits at Y 250-400; lower values leave summer snow
+  tree_cover: 0.48
   tree_density: 1.0
   # dense lodgepole stands against open sagebrush and sedge; grey burns; spruce-fir up high, fir and aspen on the north range
   trees: {yellowstone_lodgepole: 12, yellowstone_burn: 3.5, douglas_fir: 1.5, engelmann_spruce: 1.5, rocky_subalpine_fir: 2, quaking_aspen: 1.5}
@@ -526,20 +527,25 @@
     minecraft:forest: minecraft:taiga
     minecraft:birch_forest: minecraft:taiga
     minecraft:meadow: minecraft:plains
+    terralith:shield: minecraft:taiga
+    terralith:snowy_shield: minecraft:taiga
+    terralith:alpine_highlands: minecraft:plains
+    terralith:white_cliffs: minecraft:plains
+    terralith:haze_mountain: minecraft:plains
   niches:
-    douglas_fir: {elevation: [1600, 2500]}
-    quaking_aspen: {elevation: [1600, 2600]}
-    yellowstone_lodgepole: {elevation: [1900, 2900]}
-    yellowstone_burn: {elevation: [1900, 2900]}
-    engelmann_spruce: {elevation: [2300, 3200]}
-    rocky_subalpine_fir: {elevation: [2400, 3300]}
+    douglas_fir: {elevation: [1600, 2500], valley: avoid}
+    quaking_aspen: {elevation: [1600, 2600], valley: avoid}
+    yellowstone_lodgepole: {elevation: [1900, 2900], valley: avoid}
+    yellowstone_burn: {elevation: [1900, 2900], valley: avoid}
+    engelmann_spruce: {elevation: [2300, 3200], valley: avoid}
+    rocky_subalpine_fir: {elevation: [2400, 3300], valley: avoid}
     water_sedge: {water: riparian}
     big_sagebrush: {water: dry}
   clumps:
     yellowstone_burn: {size: 80, share: 0.2, outside: 0.02}     # fire leaves whole hillsides
     quaking_aspen: {size: 24, share: 0.15, outside: 0.01}
   patches:
-    trees: {size: 72, share: 0.62, outside: 0.03}               # hard forest edges, wide open valleys
+    trees: {size: 72, share: 0.55, outside: 0.02}               # hard forest edges, wide open valleys
     flowers: {size: 32, share: 0.4}
   ground_surface:
     geology: "Rhyolite plateau with granite and gneiss ranges; pale gravel bars."
@@ -552,7 +558,7 @@
     - {type: "naturalist:deer", weight: 10, group: [3, 7]}       # elk
     - {type: "minecraft:cow", weight: 8, group: [4, 9]}          # bison (cow_variant elysium_atlas:bison)
     - {type: "naturalist:black_bear", weight: 2, group: [1, 2]}
-    - {type: "wolf", weight: 2, group: [2, 4]}
+    - {type: "wolf", weight: 1, group: [2, 4]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Lodgepole stands and old burns on a high volcanic plateau, sagebrush valleys, hot springs and geysers."
 

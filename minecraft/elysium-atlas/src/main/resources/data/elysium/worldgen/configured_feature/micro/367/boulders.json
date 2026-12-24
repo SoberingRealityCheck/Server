@@ -1,1 +1,1 @@
-{"type":"minecraft:block_blob","config":{"state":{"Name":"minecraft:mossy_cobblestone"},"can_place_on":{"type":"minecraft:matching_block_tag","tag":"minecraft:forest_rock_can_place_on"}}}
+{"type":"minecraft:block_blob","config":{"state":{"Name":"minecraft:stone"},"can_place_on":{"type":"minecraft:matching_block_tag","tag":"minecraft:forest_rock_can_place_on"}}}
