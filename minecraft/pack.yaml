@@ -262,13 +262,14 @@ mods:
     file: "Nullscape_26.2_v1.2.20.jar"
     url: "https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar"
     sha512: "8c8f5ec050fb038da653c1023d2bbaf01cf0a88354d8081dbf99513375a64ebc18c669650d017c938ab4c4314c47f8b706422d8df43f4652c6c85460a63b6f01"
-    env: server
+    env: both
+    env_override: "Upstream marks client unsupported. Singleplayer runs the world generator on the client, so the client copy is what reshapes the End there."
     reason: >-
       Reworks the End's terrain (taller, shattered islands, floating
-      valleys) without adding items or mobs. Worldgen only, so the
-      server is enough. CAUTION: it only changes chunks generated after
-      install. An End that already exists keeps its old terrain until
-      it is reset. Does not mix with other End worldgen mods.
+      valleys) without adding items or mobs. Worldgen only, but `both`
+      so singleplayer worlds get it too. CAUTION: it only changes chunks
+      generated after install. An End that already exists keeps its old
+      terrain until it is reset. Does not mix with other End worldgen mods.
 
   - name: "Lonely Grave"
     file: "lonely_grave_mod_26.2.jar"
