@@ -518,6 +518,7 @@
   name: Arizona Highlands
   resolve: "Arizona Mountains forests"
   tree_cover: 0.5
+  min_temperature: 0.62   # summer snow only above the highest ground
   trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 1, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1}
   patches:
     trees: {size: 56, share: 0.75, outside: 0.2}

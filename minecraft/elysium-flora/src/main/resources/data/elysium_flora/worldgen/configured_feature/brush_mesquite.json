@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/brush_mesquite/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/brush_mesquite/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/brush_mesquite/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/brush_mesquite/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/brush_mesquite/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/brush_mesquite/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/brush_mesquite/clump_1",
+        "weight": 1
       }
     ],
     "litter": {

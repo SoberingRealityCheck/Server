@@ -39,6 +39,30 @@
         "weight": 1
       },
       {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/crooked_1",
+        "weight": 1
+      },
+      {
         "data": "elysium_flora:tree/rocky_mountain_aspen/rare_0",
         "weight": 1
       },

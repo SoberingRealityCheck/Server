@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/ashe_juniper/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ashe_juniper/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ashe_juniper/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ashe_juniper/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ashe_juniper/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ashe_juniper/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ashe_juniper/clump_1",
+        "weight": 1
       }
     ],
     "soil": {

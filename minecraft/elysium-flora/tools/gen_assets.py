@@ -244,8 +244,10 @@ TREES = {
 
 
 # --- signature trees: models from build_trees.py -------------------------------------------------
-FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1, "rare": 1}     # tall woods with a few saplings: young crowns hang at eye level
-# Three models per form and two "rare" ones, so about 1 tree in 10 is an accent (build_trees.ACCENTS).
+FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1,     # tall woods with a few saplings: young crowns hang at eye level
+                "tall": 1, "broad": 1, "leaning": 1, "crooked": 1, "forked": 1, "clump": 1, "rare": 1}
+# Three models per plain form and two per shape variant (build_trees.SHAPES) or accent (ACCENTS), each weighted per
+# model: about two trees in three are plain, one in four another shape, one in twelve an accent.
 
 
 def leaf_litter(chance):

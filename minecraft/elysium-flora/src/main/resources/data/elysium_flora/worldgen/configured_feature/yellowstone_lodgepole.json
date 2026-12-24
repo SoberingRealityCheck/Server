@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/yellowstone_lodgepole/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_lodgepole/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_lodgepole/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_lodgepole/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_lodgepole/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_lodgepole/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_lodgepole/forked_1",
+        "weight": 1
       }
     ],
     "soil": {

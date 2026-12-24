@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/european_beech/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/european_beech/forked_1",
+        "weight": 1
       }
     ],
     "soil": {

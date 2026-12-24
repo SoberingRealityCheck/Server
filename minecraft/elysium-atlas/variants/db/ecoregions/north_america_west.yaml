@@ -594,6 +594,7 @@
   resolve: "Wasatch and Uinta montane forests"
   # sagebrush slopes with dark conifer and pale aspen stands; maple and Gambel oak turn the foothills red
   tree_cover: 0.45
+  min_temperature: 0.62   # summer snow only above the highest ground
   trees: {douglas_fir: 2.5, quaking_aspen: 3, rocky_subalpine_fir: 2, engelmann_spruce: 2, yellowstone_lodgepole: 1, utah_juniper: 1, bigtooth_maple: 1.5}
   patches:
     trees: {size: 52, share: 0.6, outside: 0.05}

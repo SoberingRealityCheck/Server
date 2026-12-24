@@ -1,0 +1,15 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/huisache/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/broad_1",
+        "weight": 1
+      }
+    ]
+  }
+}
