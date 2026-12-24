@@ -59,6 +59,18 @@ mods:
     env_override: "The client copy serves singleplayer, where Terralith and Tectonic need it to load."
     reason: "Worldgen library required by Terralith and Tectonic"
 
+  - name: "Global Packs"
+    file: "globalpacks-fabric-26.2-26.2.0.jar"
+    url: "https://cdn.modrinth.com/data/NRLPy2mk/versions/DqrPrUMp/globalpacks-fabric-26.2-26.2.0.jar"
+    sha512: "00314d9fb1637bd334a706aac2d855442601a268ed560821a8822f77b2ae84ce51329bda9b9203c204e16ee302378b15ee739aa627a9a956a9e7909c6ca46d5d"
+    env: client
+    reason: >-
+      Loads Matcha Flavoured, its resource pack and our world datapacks into
+      singleplayer worlds, which never read the server's world/datapacks.
+      Loads them above mod data, the same order a server uses. It applies to
+      existing worlds too, the next time they open. All rights reserved:
+      linked, not bundled.
+
   - name: "Forge Config API Port"
     file: "ForgeConfigAPIPort-v26.2.1-mc26.2.x-Fabric.jar"
     url: "https://cdn.modrinth.com/data/ohNO6lps/versions/rSd3GiG8/ForgeConfigAPIPort-v26.2.1-mc26.2.x-Fabric.jar"
@@ -1093,9 +1105,9 @@ resourcepacks:
       not bundled. New (Dec 2026): trial.
 
 # Datapacks are ordinary pack files with a different destination path.
-# They land in world/datapacks/ and are picked up when the world
-# generates. Server-side only -- clients receive datapack content over
-# the network.
+# On a server they land in world/datapacks/ and clients receive their
+# content over the network. Clients also get a copy under global_packs/
+# for singleplayer, loaded by the Global Packs mod above.
 datapacks:
   - name: "Matcha Flavoured"
     file: "MF_1_12_5_26_2.zip"
