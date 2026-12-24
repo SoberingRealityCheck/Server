@@ -98,10 +98,10 @@ See `minecraft/README.md`.
 
 ## Pre-generating chunks
 
-Chunky generates terrain ahead of players. This is useful with Terralith
+Chunksmith generates terrain ahead of players. This is useful with Terralith
 and Tectonic, which make generation more expensive, and for Distant
 Horizons, which builds LOD data from generated chunks. See the
-[Chunky pre-generation guide](minecraft/CHUNKY.md) for radius commands,
+[pre-generation guide](minecraft/CHUNKY.md) for radius commands,
 dimension selection, progress, and storage checks.
 
 ## Backups
