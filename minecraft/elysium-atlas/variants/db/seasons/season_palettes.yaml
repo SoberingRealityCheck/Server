@@ -176,10 +176,12 @@ boreal_larch:
   minecraft:birch_leaves:    {mid_spring: "#a8d070", mid_summer: "#8ab050", early_autumn: "#d0b040", mid_autumn: "#d89a30", late_autumn: bare, mid_winter: bare}
 
 367:
-  # Middle Rockies (Yellowstone): hand-chosen from photo vs render
+  # Yellowstone: judged against geotagged photos inside the park
   regime: temperate
-  grass:        {mid_spring: "#8ca250", mid_summer: "#94a456", late_summer: "#aaa462", mid_autumn: "#a89666", mid_winter: "#9c967a"}
-  minecraft:spruce_leaves:   {all: "#4e6e38"}   # lodgepole stands read yellow-green; also tints the spruce and Douglas fir here
+  grass:        {mid_spring: "#86a04a", early_summer: "#8caa48", mid_summer: "#9aa452", late_summer: "#b0a45c", early_autumn: "#b89a54", mid_autumn: "#a88c5c", mid_winter: "#9c9278"}
+  minecraft:spruce_leaves:   {all: "#567838"}                                   # lodgepole reads warm olive
+  minecraft:birch_leaves:    {mid_spring: "#a8d060", mid_summer: "#8cb84c", early_autumn: "#d8c040", mid_autumn: "#e0b030", mid_winter: bare}   # aspen
+  minecraft:mangrove_leaves: {mid_spring: "#90b450", mid_summer: "#7a9a48", early_autumn: "#b8a838", mid_autumn: "#c89830", mid_winter: bare}   # willow
 
 324:  # Sonoran-Sinaloan Thornforest: monsoon green July to September, grey-brown and leafless by spring
   regime: tropical

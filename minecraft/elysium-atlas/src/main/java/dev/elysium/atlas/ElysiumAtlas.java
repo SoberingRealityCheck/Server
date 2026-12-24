@@ -36,6 +36,9 @@ public final class ElysiumAtlas implements ModInitializer {
     @Override
     public void onInitialize() {
         TintedBlocks.register();
+        dev.elysium.atlas.geo.Vents.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
+                new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "sample"), AtlasDensityFunction.MAP_CODEC);
         Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "rise"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.Rise.CODEC);
         Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "y_band"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.YBand.CODEC);

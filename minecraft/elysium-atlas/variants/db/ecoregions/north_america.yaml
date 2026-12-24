@@ -542,7 +542,7 @@
   tree_cover: 0.55
   tree_density: 1.2
   # closed conifer stands with sharp-edged grass parks; pinyon-juniper and grama foothills carry the High Plains up in
-  trees: {engelmann_spruce: 3, subalpine_fir: 2.5, lodgepole_pine: 2.5, quaking_aspen: 2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1, fallen_log: 0.3}
+  trees: {engelmann_spruce: 3, rocky_subalpine_fir: 2.5, yellowstone_lodgepole: 2.5, quaking_aspen: 2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1}
   patches:
     trees: {size: 56, share: 0.65, outside: 0.08}
   shrubs: {gambel_oak: 1, common_juniper: 1}
@@ -555,11 +555,10 @@
     pinyon_pine: {elevation: [1600, 2500]}
     ponderosa_pine: {elevation: [1800, 2700]}
     douglas_fir: {elevation: [2100, 3000]}
-    lodgepole_pine: {elevation: [2500, 3300]}
+    yellowstone_lodgepole: {elevation: [2500, 3300]}
     quaking_aspen: {elevation: [2400, 3300]}
     engelmann_spruce: {elevation: [2700, 3500]}
-    subalpine_fir: {elevation: [2800, 3550]}
-    fallen_log: {elevation: [1800, 3300]}
+    rocky_subalpine_fir: {elevation: [2800, 3550]}
     gambel_oak: {elevation: [1800, 2700]}
     common_juniper: {elevation: [2200, 3500]}
     blue_grama: {elevation: [1200, 2500]}
@@ -569,6 +568,7 @@
     rock: [stone, andesite]           # grey-tan talus; vanilla granite read as red clay
     outcrops: some
     soil: {gravel: few}
+  micro: {fallen_logs: 0.004}
   fauna:   # elk, bighorn and marmot: see the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
     - {type: naturalist:black_bear, weight: 1, group: [1, 1]}

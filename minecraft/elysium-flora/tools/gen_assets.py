@@ -278,6 +278,8 @@ FLOORS = {
     "ponderosa_pine": {"soil": podzol(0.2)},                                                             # open stand, grass comes through
     "rocky_mountain_aspen": {"litter": leaf_litter(0.3)},
     "pinyon_pine": {"soil": podzol(0.15)},
+    "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
+    "rocky_subalpine_fir": {"soil": podzol(0.4)},
 }
 
 
