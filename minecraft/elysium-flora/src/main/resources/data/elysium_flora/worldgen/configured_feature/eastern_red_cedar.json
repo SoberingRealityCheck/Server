@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/eastern_red_cedar/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_red_cedar/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_red_cedar/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_red_cedar/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_red_cedar/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_red_cedar/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_red_cedar/leaning_1",
+        "weight": 1
       }
     ],
     "soil": {
