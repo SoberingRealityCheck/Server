@@ -238,7 +238,89 @@ def bald_cypress(form, seed):
     return t.finish()
 
 
+# ---- East Texas ----------------------------------------------------------------------------------------------------
+def loblolly_pine(form, seed):
+    """Pinus taeda. A tall straight bole, bare for two thirds of its height, under an open rounded crown of separate
+    needle tufts. Young: a narrow cone on a short bare stem."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base, R = {"young": (13, 4, 2.6), "mature": (27, 17, 4.6), "old": (31, 19, 5.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"young": 0, "mature": 2, "old": 5}[form])
+    n = {"young": 9, "mature": 11, "old": 14}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 3 - base); prof = (1 - f * .8) if form == "young" else math.sin(math.pi * (.3 + .6 * f)) ** .8
+        L = R * prof * r.uniform(.75, 1.1); pts = limb(t, y, a0 + i * 2.4, L, .6 + L * .25, thin_from=0)
+        t.leaves(pts[3], 1.7 if form == "young" else r.uniform(2.0, 2.5), squash=1.6, hole=.14)
+        if form == "old" and L > 3: t.leaves(pts[2], 1.7, squash=1.8, hole=.18)
+    t.path((0, H - 3, 0), (0, H - 1, 0), "thin"); t.leaves((0, H - 1, 0), 1.6 if form == "young" else 2.4, squash=1.3, hole=.1)
+    return t.finish()
+
+
+def longleaf_pine(form, seed):
+    """Pinus palustris. Very straight, few stout upturned limbs, each ending in one round pom-pom of long needles; open sky
+    between them. Young: the "bottlebrush" stage, a single shaggy candle."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "biomesoplenty:pine_leaves", seed); r = t.rng
+    if form == "young":
+        H = 6 + int(r.integers(0, 3)); trunk(t, H - 1)
+        for y in range(2, H + 1): t.leaves((0, y, 0), 1.7 if y < H - 1 else 1.1, squash=1.0, hole=.12)
+        return t.finish()
+    H, base, R = {"mature": (26, 18, 3.8), "old": (30, 20, 4.8)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"mature": 0, "old": 3}[form])
+    n = {"mature": 6, "old": 8}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); L = R * (1 - .35 * f) * r.uniform(.8, 1.1)
+        pts = limb(t, base + f * (H - 5 - base), a0 + i * 2.4, L, 1.0 + L * .5, thin_from=0)
+        t.leaves(pts[3], r.uniform(1.9, 2.3), squash=1.15, hole=.08)
+    t.path((0, H - 3, 0), (0, H - 1, 0), "thin"); t.leaves((0, H - 1, 0), 2.2, squash=1.1, hole=.08)
+    return t.finish()
+
+
+def post_oak(form, seed):
+    """Quercus stellata. A short crooked bole and stiff, kinked limbs that spread nearly level, carrying dense rounded clumps
+    with gaps between them. Smaller and rougher than a live oak or a European oak."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:oak_leaves", seed); r = t.rng
+    H, base, R = {"young": (9, 3, 2.6), "mature": (15, 6, 5.2), "old": (17, 6, 6.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 4, thick={"young": 0, "mature": 2, "old": 5}[form], flare=form == "old")
+    n = {"young": 4, "mature": 7, "old": 9}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 5 - base); a = a0 + i * 2.4; L = R * (1 - .4 * f) * r.uniform(.75, 1.15)
+        elbow = (math.cos(a) * L * .55, y + r.uniform(0, 1), math.sin(a) * L * .55)      # the kink
+        b = a + r.choice((-1, 1)) * r.uniform(.4, .8)
+        tip = (elbow[0] + math.cos(b) * L * .45, elbow[1] + r.uniform(1, 3), elbow[2] + math.sin(b) * L * .45)
+        t.path((0, int(y), 0), elbow, "log" if form != "young" and f < .3 else "thin"); t.path(elbow, tip, "thin")
+        big = 1.9 if form == "young" else r.uniform(2.1, 2.8); t.leaves(tip, big, squash=1.4, hole=.08); t.leaves(elbow, big * .65, squash=1.5, hole=.12)
+    t.path((0, H - 5, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 2, 0), 2.0 if form == "young" else 3.0, squash=1.4, hole=.08)
+    return t.finish()
+
+
+def cedar_elm(form, seed):
+    """Ulmus crassifolia. A single stem with steep limbs that arch over at the tips: a narrow oval crown, finely broken."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:mangrove_leaves", seed); r = t.rng
+    H, base, R = {"young": (10, 3, 2.4), "mature": (19, 6, 4.4), "old": (22, 6, 5.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 5, thick={"young": 0, "mature": 3, "old": 6}[form], flare=form == "old")
+    n = {"young": 6, "mature": 10, "old": 13}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 7 - base); L = R * math.sin(math.pi * (.3 + .55 * f)) * r.uniform(.8, 1.1)
+        pts = limb(t, y, a0 + i * 2.4, L, 1.5 + L * .6, thin_from=0)
+        t.leaves(pts[3], 1.7 if form == "young" else r.uniform(1.9, 2.4), squash=1.0, hole=.18)
+        a = a0 + i * 2.4; t.leaves((pts[3][0] + math.cos(a) * 1.2, pts[3][1] - 1.5, pts[3][2] + math.sin(a) * 1.2), 1.2, hole=.2)   # drooping tip
+    t.path((0, H - 6, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 3, 0), 2.4, squash=1.0, hole=.15)
+    return t.finish()
+
+
+def eastern_red_cedar(form, seed):
+    """Juniperus virginiana. A dense pointed column of dark scale foliage down to the ground; old ones broaden."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "wilderwild:cypress_leaves", seed); r = t.rng
+    H, base, R = {"young": (6, 1, 1.5), "mature": (12, 1, 2.6), "old": (14, 2, 3.4)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2)
+    for y in range(base, H):
+        f = (y - base) / max(1, H - base); rad = R * (min(1, .65 + 2 * f) * (1 - f ** 1.6)) * r.uniform(.85, 1.1)
+        t.leaves((0, y, 0), max(.9, rad), squash=1.6, hole=.05)
+    t.leaves((0, H, 0), .9, squash=1, hole=0)
+    return t.finish()
+
+
 SPECIES = {f.__name__: f for f in (european_beech, silver_fir, sessile_oak, live_oak, ashe_juniper, bald_cypress)}
+SPECIES.update({f.__name__: f for f in (loblolly_pine, longleaf_pine, post_oak, cedar_elm, eastern_red_cedar)})
 FORMS = ("young", "mature", "old")
 
 

@@ -43,10 +43,11 @@
 332:  # Post Oak Savanna
   regime: temperate
   grass:        {mid_spring: "#94c456", mid_summer: "#a6bc58", mid_autumn: "#b89c62", mid_winter: "#aa9a74"}
-  minecraft:oak_leaves:      {mid_spring: "#76aa44", mid_summer: "#649a3e", mid_autumn: "#8a5a30", mid_winter: "#7a5a3a"}   # post oak: rusty brown, holds dead leaves
-  minecraft:dark_oak_leaves: {mid_summer: "#4a7a32", mid_autumn: "#7a3a28", mid_winter: "#6a4a34"}                        # blackjack: dark red
-  minecraft:azalea_leaves:   {all: "#3a5a30"}                                                                                # yaupon
-  minecraft:spruce_leaves:   {all: "#4d7a3c"}                                                                                # Lost Pines loblolly
+  minecraft:oak_leaves:       {mid_spring: "#8cbc50", mid_summer: "#acdc6a", mid_autumn: "#9a6a38", mid_winter: "#8a6a46"}   # post oak keeps brown leaves
+  minecraft:dark_oak_leaves:  {mid_summer: "#80b852", mid_autumn: "#8a4a30", mid_winter: "#7a5a3c"}                       # blackjack
+  minecraft:mangrove_leaves:  {mid_summer: "#a6d264", mid_autumn: "#b09a40", mid_winter: bare}                            # cedar elm
+  minecraft:spruce_leaves:    {all: "#86b65e"}                                                                             # loblolly
+  wilderwild:cypress_leaves:  {all: "#749a58", mid_winter: "#66744a"}                                                      # eastern red cedar
 
 390:  # Cross Timbers
   regime: temperate
@@ -56,12 +57,13 @@
 
 363:  # Piney Woods
   regime: temperate
-  grass:        {mid_spring: "#90b04a", mid_summer: "#86a446", mid_autumn: "#9a9458", mid_winter: "#9a8a60"}
-  minecraft:spruce_leaves:   {all: "#5f8a3a"}
-  minecraft:jungle_leaves:   {mid_spring: "#6aa840", mid_summer: "#4f9634", mid_autumn: "#8a2c40", late_autumn: "#a04a2a", mid_winter: bare}   # sweetgum: wine to orange
-  minecraft:oak_leaves:      {mid_summer: "#4c8434", mid_autumn: "#8a4a2a", mid_winter: "#7a5a3a"}
-  biomesoplenty:snowblossom_leaves: {early_spring: "#f2f0e8", mid_spring: "#e8eee0", mid_summer: "#4a8a34", mid_autumn: "#8a2a30", mid_winter: bare}   # dogwood: white bracts, red autumn
-  biomesoplenty:cypress_leaves: {mid_summer: "#7aa048", mid_autumn: "#a0522d", mid_winter: bare}
+  grass:        {mid_spring: "#90b04a", mid_summer: "#8cac48", mid_autumn: "#9a9458", mid_winter: "#9a8a60"}
+  minecraft:spruce_leaves:    {all: "#acdc6c"}                                                                             # loblolly, shortleaf
+  biomesoplenty:pine_leaves:  {all: "#bede6a"}                                                                             # longleaf, yellower
+  minecraft:oak_leaves:       {mid_summer: "#94d260", mid_autumn: "#a0582e", mid_winter: "#8a6a46"}
+  minecraft:jungle_leaves:    {mid_spring: "#6aa840", mid_summer: "#4f9634", mid_autumn: "#8a2c40", late_autumn: "#a04a2a", mid_winter: bare}
+  biomesoplenty:snowblossom_leaves: {early_spring: "#f2f0e8", mid_spring: "#e8eee0", mid_summer: "#5c9c40", mid_autumn: "#8a2a30", mid_winter: bare}
+  biomesoplenty:cypress_leaves: {mid_summer: "#9cc85a", mid_autumn: "#a0522d", mid_winter: bare}
 
 437:  # Brush Country
   regime: tropical
@@ -72,10 +74,12 @@
 
 401:  # Blackland Prairie
   regime: temperate
-  grass:        {early_spring: "#98c850", mid_spring: "#86c440", mid_summer: "#98cc46", early_autumn: "#aaac4e", mid_autumn: "#a8663a", late_autumn: "#9a6a44", mid_winter: "#ae9868"}   # lush to midsummer on water-holding clay (June photos); big bluestem copper in October
-  minecraft:jungle_leaves:   {mid_summer: "#5e9a3c", mid_autumn: "#b09030", mid_winter: bare}
-  minecraft:oak_leaves:      {mid_summer: "#6c9c42", mid_autumn: "#a08a3a", mid_winter: bare}                               # cedar elm: yellow
-  minecraft:birch_leaves:    {mid_summer: "#86b04a", mid_autumn: "#d0b040", mid_winter: bare}                               # cottonwood: bright gold
+  grass:        {early_spring: "#98c850", mid_spring: "#86c440", mid_summer: "#98cc46", early_autumn: "#aaac4e", mid_autumn: "#a8663a", late_autumn: "#9a6a44", mid_winter: "#ae9868"}
+  minecraft:mangrove_leaves:  {mid_summer: "#9ccc5a", mid_autumn: "#b8a03c", mid_winter: bare}     # cedar elm
+  minecraft:jungle_leaves:    {mid_summer: "#88cc58", mid_autumn: "#b09030", mid_winter: bare}     # pecan
+  minecraft:oak_leaves:       {mid_summer: "#94cc58", mid_autumn: "#a08a3a", mid_winter: bare}
+  minecraft:birch_leaves:     {mid_summer: "#86b04a", mid_autumn: "#d0b040", mid_winter: bare}
+  wilderwild:cypress_leaves:  {all: "#749a58"}
 
 384:  # Gulf Coast Prairie
   regime: temperate
