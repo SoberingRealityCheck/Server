@@ -8,7 +8,10 @@
   tree_density: 1.0
   # tall pines with bare boles, a hardwood midstory, bald cypress standing along the water
   trees: {loblolly_pine: 5, longleaf_pine: 2.5, shortleaf_pine: 1, sweetgum: 1.5, southern_red_oak: 1, flowering_dogwood_tree: 0.5, bald_cypress: 2}
-  shrubs: {blackjack_oak: 0.3}
+  # hardwood brush and yaupon thicket under the pines
+  shrubs: {roughleaf_dogwood: 2, blackjack_oak: 1}
+  shrub_density: 5
+  ground_density: 2
   ground: {leaf_litter: 1, yaupon: 2, christmas_fern: 1, bracken: 1.5, eastern_woodland_sedge: 1.33, broomsedge: 2}
   flowers: {drummond_phlox: 1}
   flower_density: 0.5
