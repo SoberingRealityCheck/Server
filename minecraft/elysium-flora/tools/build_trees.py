@@ -321,9 +321,9 @@ def eastern_red_cedar(form, seed):
 
 # ---- North Texas ---------------------------------------------------------------------------------------------------
 def blackjack_oak(form, seed):
-    """Quercus marilandica. A scrubby, gnarled oak: several crooked black-barked limbs from low on a short bole, the lowest
+    """Quercus marilandica. A scrubby, gnarled oak: several crooked limbs (oak logs, since black bark read as near-black shade) from low on a short bole, the lowest
     ones drooping, under a ragged crown of dense separate clumps."""
-    t = Tree("minecraft:dark_oak_log", "elysium_flora:thin_dark_oak_log", "minecraft:dark_oak_leaves", seed); r = t.rng
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:dark_oak_leaves", seed); r = t.rng
     H, fork, R = {"young": (6, 1, 2.2), "mature": (9, 2, 3.8), "old": (11, 2, 5.0)}[form]
     H += int(r.integers(0, 2)); trunk(t, fork + 1, thick={"young": 0, "mature": 0, "old": 2}[form])
     n = {"young": 4, "mature": 6, "old": 8}[form]; a0 = r.uniform(0, 6.28)

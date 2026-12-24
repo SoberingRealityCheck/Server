@@ -52,8 +52,8 @@
 390:  # Cross Timbers
   regime: temperate
   grass:        {mid_spring: "#98b256", mid_summer: "#a0ac58", mid_autumn: "#b0886a", mid_winter: "#a8906c"}   # little bluestem goes russet
-  minecraft:oak_leaves:        {mid_spring: "#acde6c", mid_summer: "#a0d064", mid_autumn: "#8a5a30", mid_winter: "#7a5a3a"}   # post oak holds its brown leaves
-  minecraft:dark_oak_leaves:   {mid_spring: "#94c254", mid_summer: "#7cac46", mid_autumn: "#7a3a28", mid_winter: "#6a4a34"}   # blackjack
+  minecraft:oak_leaves:        {mid_spring: "#acde6c", mid_summer: "#aed87a", mid_autumn: "#8a5a30", mid_winter: "#7a5a3a"}   # post oak holds its brown leaves
+  minecraft:dark_oak_leaves:   {mid_spring: "#94c254", mid_summer: "#98c660", mid_autumn: "#7a3a28", mid_winter: "#6a4a34"}   # blackjack
   wilderwild:cypress_leaves:   {all: "#6c8c5a", mid_winter: "#80804e"}                                                       # red cedar bronzes in winter
   minecraft:mangrove_leaves:   {mid_spring: "#90bc48", mid_summer: "#78a440", mid_autumn: "#b0a03a", mid_winter: bare}       # cedar elm
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}       # cottonwood
