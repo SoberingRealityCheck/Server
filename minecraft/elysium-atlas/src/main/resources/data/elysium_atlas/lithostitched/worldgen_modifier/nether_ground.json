@@ -1,0 +1,11 @@
+{
+  "type": "lithostitched:wrap_noise_router",
+  "dimension": "minecraft:the_nether",
+  "target": "final_density",
+  "wrapper_function": {
+    "type": "elysium_atlas:nether_ground",
+    "fallback": {
+      "type": "lithostitched:original_marker"
+    }
+  }
+}
