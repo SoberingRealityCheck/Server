@@ -21,7 +21,7 @@ SUB = [f"{a}_{s}" for s in ("spring", "summer", "autumn", "winter") for a in ("e
 TROP = ["early_wet", "mid_wet", "late_wet", "early_dry", "mid_dry", "late_dry"]
 CHERRY = "minecraft:cherry_leaves"    # Clay's call: vanilla pink all year, untinted
 # hand palettes written for brief layouts that have not landed in the db yet; the derived palette applies until then
-HAND_WAITING = {391, 437, 682, 654}
+HAND_WAITING = {437, 682, 654}
 
 # which track key (or an even blend of two) each subseason shows, per phase class
 PHASE = {

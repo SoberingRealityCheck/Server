@@ -19,7 +19,7 @@ Data: data/unit_biomes.json and data/ecoregions.json (bake/bake_regions.py).
 Feature patch: "remove" names placed features of the parent; "add" names placed features (existing ones are
 copied under elysium:variant/<namespace>/<path>), appended to the step so feature order stays acyclic.
 """
-import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile
+import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile, gzip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
@@ -65,6 +65,7 @@ def leaf_blocks(src):
             if isinstance(n, str) and (n.endswith("_leaves") or db.TINTED_BLOCK.fullmatch(n)): out.add(n)
             for k, v in node.items():
                 if k == "feature" and isinstance(v, str): ref(v, seen, out)
+                elif k == "data" and isinstance(v, str) and ":tree/" in v: out.update(src.leaves_in_structure(v))   # template_tree
                 else: walk(v, seen, out)
         elif isinstance(node, list):
             for v in node: walk(v, seen, out)
@@ -89,6 +90,15 @@ def leaf_blocks(src):
 
 class Sources:
     def __init__(self, *jars): self.z = [zipfile.ZipFile(j) for j in jars]
+    def leaves_in_structure(self, ident):
+        """Leaf block ids named in a structure template's palette."""
+        ns, path = ident.split(":")
+        for z in reversed(self.z):
+            try: raw = gzip.decompress(z.read(f"data/{ns}/structure/{path}.nbt"))
+            except KeyError: continue
+            return {m.decode() for m in re.findall(rb"(?:minecraft|wilderwild|biomesoplenty|terrestria):[a-z_]*leaves", raw)}
+        raise SystemExit(f"no structure {ident} in the given jars")
+
     def get(self, kind, ident):
         ns, path = ident.split(":")
         for z in reversed(self.z):      # later jars win, as in game: Terralith replaces vanilla biomes such as grove
@@ -701,6 +711,8 @@ def generate(src, check=False):
             if vid in table:          # an ecoregion split into several units (regions.py groups) shares one variant
                 table[vid]["regions"].append(unit); continue
             remove, _ = plants.of_biome(base)
+            drop = prof.get("remove_features", [])      # parent features that don't belong here (e.g. surface lava on limestone)
+            remove = remove + [f for step in base.get("features", []) for f in step if f in drop]
             add = []
             if prof.get("trees"):
                 add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover, patches.get("trees")) * m * prof.get("tree_density", 1.0), moves))

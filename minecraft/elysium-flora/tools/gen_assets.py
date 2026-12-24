@@ -262,6 +262,9 @@ FLOORS = {
     "european_beech": {"soil": podzol(0.7), "litter": leaf_litter(0.85)},                                # deep copper litter, almost nothing grows in it
     "sessile_oak": {"soil": podzol(0.2), "litter": leaf_litter(0.4)},                                    # lighter shade, grass comes through
     "silver_fir": {"soil": podzol(0.6)},   # needles
+    "live_oak": {"litter": leaf_litter(0.35)},                                                           # small leaves shed in spring, over thin grass
+    "ashe_juniper": {"soil": podzol(0.45)},                                                              # brown needle duff, bare of grass
+    "bald_cypress": {"litter": leaf_litter(0.2)},
 }
 
 
