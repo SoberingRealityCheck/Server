@@ -344,6 +344,38 @@ def landmark_box(e, F):
     return x0, z0, x0 + sx - 1, z0 + sz - 1
 
 
+def noise(XB, ZB, scale, seed):
+    """Smooth random field in -1..1 with features about scale blocks across, fixed to world coordinates."""
+    u, v = (XB / scale).astype(np.float32), (ZB / scale).astype(np.float32)
+    u0, v0 = math.floor(u.min()), math.floor(v.min())
+    lat = np.random.default_rng([seed, int(scale), u0 & 0xffffff, v0 & 0xffffff]).uniform(-1, 1, (int(v.max() - v0) + 2, int(u.max() - u0) + 2)).astype(np.float32)
+    return ndi.map_coordinates(lat, [v - v0, u - u0], order=1)
+
+
+def ragged_disc(XB, ZB, cx, cz, R, depth, seed):
+    """The city's footprint: its disc with a frayed rim. Bays reach in up to depth * R, fragments lie beyond them.
+    Also returns how far inside the rim each column is, in units of R (negative outside)."""
+    n = sum(a_ * noise(XB, ZB, s_, seed + i) for i, (s_, a_) in enumerate(((R / 5, 1.0), (R / 14, 0.55), (R / 40, 0.3), (7, 0.1))))
+    d = np.hypot(XB - cx, ZB - cz).astype(np.float32) / R
+    inside = 0.99 - depth * np.clip(0.5 + 0.9 * n, 0, 1) - d
+    return inside > 0, inside
+
+
+def thin_buildings(FP, inside, band, seed, XB, ZB):
+    """Fewer buildings toward the rim: drop whole buildings, in clumps, more of them the closer they are to the edge."""
+    ids = FP.idx.ravel(); n = int(ids.max()) + 1
+    if n < 2: return 0
+    cells = np.bincount(ids, minlength=n); at = np.maximum(cells, 1)
+    mean = lambda a_: np.bincount(ids, weights=a_.ravel(), minlength=n) / at
+    px, pz, depth_in = mean(XB), mean(ZB), mean(inside)
+    luck = 0.5 + 0.55 * noise(px[None], pz[None], 60, seed + 9)[0] + 0.45 * (np.random.default_rng(seed).random(n) - 0.5)
+    t = np.clip(depth_in / band, 0, 1); keep = (depth_in > 0) & (luck < t * t * (3 - 2 * t) * 1.3)
+    keep[0] = False
+    drop = ~keep[FP.idx]
+    FP.idx[drop] = 0; FP.h[drop] = 0
+    return int((~keep[1:] & (cells[1:] > 0)).sum())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("atlas"); ap.add_argument("library"); ap.add_argument("cache")
@@ -372,7 +404,9 @@ def main():
     print(f"city box x {X0}..{X1} z {Z0}..{Z1} ({W}x{H} blocks)", flush=True)
     xs = np.arange(X0, X1) + 0.5; zs = np.arange(Z0, Z1) + 0.5
     XB, ZB = np.meshgrid(xs, zs)
-    inner = np.hypot(XB - cx, ZB - cz) < R * 0.985
+    edge = C.get("edge", {})          # {"depth": how far bays cut in, "band": width of the thinning rim}, in city radii
+    inner, inside = ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.24), a.seed)
+    disc = np.hypot(XB - cx, ZB - cz) < R * 0.985      # rivers and lakes keep the full disc, so they are not cut off
     # ---- ground: atlas Y at block resolution (L1 where it covers, as the mod samples it)
     lv = {l["name"]: l for l in BA.LEVELS}
     g1, i0, j0 = load_level(a.atlas, "L1", lv["L1"]["cell"])
@@ -383,6 +417,8 @@ def main():
     old_land = ndi.binary_opening(zold > 0.3, iterations=2)
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
     FP = Footprints(a.overture, F, X0, Z0, W, H) if a.real_buildings or auto else None
+    if FP is not None:
+        print(f"ragged edge: {thin_buildings(FP, inside, edge.get('band', 0.22), a.seed, XB, ZB)} buildings dropped outside and along the rim", flush=True)
     hiwater = np.zeros((H, W), bool); level = np.zeros((H, W))
     if auto:
         wm = OV.water()
@@ -425,7 +461,7 @@ def main():
         # inland water (rivers, lakes above the risen sea): kind 9. Its surface follows the ground in whole-block steps, so
         # a river falls through the city as low weirs; banks are lifted to hold it, and the rim of the disc is a flush sill.
         # The level comes from the banks, not the water cells: the elevation data carries lake floors (Lake Michigan).
-        wl, nw = ndi.label(inner & ~old_land)
+        wl, nw = ndi.label(disc & ~old_land)
         bank = ndi.binary_dilation(old_land, iterations=2)
         level = np.zeros((H, W))
         for li, sl in enumerate(ndi.find_objects(wl)):
@@ -441,6 +477,12 @@ def main():
                 num = ndi.gaussian_filter(np.where(shore, Gs[sl], 0), 24); den = ndi.gaussian_filter(shore.astype(float), 24)
                 level[sl][c_] = np.where(den[c_] > 1e-4, np.round(num[c_] / np.maximum(den[c_], 1e-6) - 0.5), round(float(lo_)))
             level[sl][c_] = np.maximum(level[sl][c_], SEA)
+        core = ndi.distance_transform_edt(hiwater) > 30       # lakes, not rivers: give their far side a ragged shore too
+        if core.any():
+            wide = hiwater & (ndi.distance_transform_edt(~core) <= 32)
+            hiwater &= ~(wide & ~ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.24), a.seed + 20)[0])
+        banks = ndi.binary_dilation(hiwater, iterations=5) & disc & ~citymask & ~hiwater       # hold the water past the frayed rim
+        citymask |= banks; inner |= banks; kind[banks] = 3; Gs[banks] = np.maximum(Gs[banks], SEA)
         near = ndi.binary_dilation(hiwater, iterations=4) & citymask & ~hiwater
         Gs[near] = np.maximum(Gs[near], ndi.grey_dilation(np.where(hiwater, level, -1e9), size=9)[near] + 1)
         outer &= ~hiwater

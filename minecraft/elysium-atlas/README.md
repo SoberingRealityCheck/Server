@@ -202,6 +202,9 @@ Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_a
 
 To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
 
+Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.24, "band": 0.22}` in `override.json` sets how far
+bays cut in and how wide the thinning rim is, as shares of the city radius.
+
 Needs: Python with numpy, scipy, pillow, shapely, pyproj, pyarrow and rasterio; the worldgen-experiments data
 (`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, for decay.py); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
