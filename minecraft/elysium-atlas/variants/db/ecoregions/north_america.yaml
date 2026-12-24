@@ -149,49 +149,92 @@
 390:
   name: Cross Timbers
   resolve: "Cross-Timbers savanna-woodland"
-  tree_cover: 0.55
-  shrub_density: 1.8
-  trees: {post_oak: 7, eastern_red_cedar: 1, cedar_elm: 1, shumard_oak: 0.5}
-  shrubs: {blackjack_oak: 3}
-  ground: {leaf_litter: 0.5, little_bluestem: 3, indiangrass: 1}
-  flowers: {black_eyed_susan: 0.4, purple_coneflower: 0.4, prairie_bluets: 0.2, indian_blanket: 1, tall_goldenrod: 1}
+  tree_cover: 0.34
+  tree_density: 1.0
+  # dense stands of stunted post and blackjack oak on sandstone hills, red cedar among them, prairie openings between
+  trees: {post_oak: 2.5, post_oak_scrub: 2.5, blackjack_oak_tree: 5, eastern_red_cedar: 1.5, cedar_elm: 0.7, plains_cottonwood: 0.4, pecan: 0.4}
+  shrubs: {blackjack_oak: 2, agarita: 0.5}
+  shrub_density: 0.6
+  ground: { little_bluestem: 4, indiangrass: 1.5, sideoats_grama: 1}
+  flowers: {indian_blanket: 2, texas_bluebonnet: 1, black_eyed_susan: 0.5, tall_goldenrod: 0.5}
+  cactus: {texas_prickly_pear: 1}
   flower_density: 0.8
-  ground_surface:
-    geology: "Sandstone ridges and red sandy soils; ledges along the ridges."
-    rock: [sandstone]
-    outcrops: few
-    ledges: {every: 4, keep: 0.6}
-    soil: {coarse_dirt: few, red_sand: few}
-    subsoil: sand
+  cactus_density: 0.15
+  rebase:
+    minecraft:forest: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    terralith:forested_highlands: terralith:highlands
+  niches:
+    plains_cottonwood: {water: riparian}
+    pecan: {water: riparian}
   patches:
-    trees: {size: 44, share: 0.5, outside: 0.02}
-  why: "A belt of stunted post oak and blackjack oak woodland between the prairies."
+    trees: {size: 34, share: 0.6, outside: 0.04}
+  ground_surface:
+    geology: "Sandstone and limestone ridges over red sandy soil; white gravel roads and ledges."
+    rock: [stone]
+    outcrops: none
+    soil: {coarse_dirt: few}
+    banks: {blocks: [sandstone, coarse_dirt], distance: 1}
+    subsoil: terracotta
+  micro: {boulders: 0.004, fallen_logs: 0.004, trails: 0.006}
+  fauna:
+    - {type: naturalist:deer, weight: 10, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 5, group: [3, 6]}
+    - {type: armadillo, weight: 4, group: [1, 2]}
+    - {type: naturalist:boar, weight: 3, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie."
 
 389:
   name: Rolling Plains
   resolve: "Central-Southern US mixed grasslands"
-  tree_cover: 0.12
-  trees: {honey_mesquite: 5, eastern_red_cedar: 1, cottonwood: 1, cedar_elm: 1}
+  tree_cover: 0.05
+  tree_density: 1.0
+  # open mixed-grass prairie dotted with mesquite; juniper in the red breaks, cottonwood along the rivers
+  trees: {honey_mesquite: 5, redberry_juniper: 2, plains_cottonwood: 1.5, eastern_red_cedar: 0.3}
   shrubs: {shin_oak: 1}
-  ground: {little_bluestem: 1.33, sideoats_grama: 1.33, buffalograss: 1.33}
-  flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 1}
+  shrub_density: 0.5
+  ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5}
+  flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5}
   cactus: {texas_prickly_pear: 1}
-  flower_density: 1.2
+  flower_density: 1.0
   cactus_density: 0.3
-  rebase: {minecraft:forest: minecraft:plains, minecraft:birch_forest: minecraft:plains, terralith:valley_clearing: minecraft:plains, terralith:blooming_valley: minecraft:plains, terralith:snowy_maple_forest: minecraft:plains, terralith:birch_taiga: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:forested_highlands: terralith:highlands}
-  ground_surface:
-    geology: "Permian red beds."
-    rock: [red_sandstone]
-    outcrops: some
-    outcrop_size: small
-    strata: [red_sandstone, terracotta, red_sandstone, white_terracotta]
-    soil: {red_sand: some}
-    subsoil: red_terracotta
-  patches:
-    trees: {size: 20, share: 0.35, outside: 0.25}
+  rebase:
+    minecraft:forest: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    terralith:forested_highlands: terralith:highlands
   niches:
-    eastern_red_cedar: {slope: steep}
-  why: "Mixed-grass prairie of north Texas and Oklahoma, invaded by mesquite and red cedar."
+    redberry_juniper: {slope: steep}
+    plains_cottonwood: {water: riparian}
+  patches:
+    trees: {size: 24, share: 0.45, outside: 0.2}
+  ground_surface:
+    geology: "Permian red beds with white gypsum seams."
+    rock: [terracotta, granite]
+    outcrops: none
+    strata: [granite, red_terracotta, terracotta, granite, white_terracotta]
+    soil: {granite: few, coarse_dirt: few}
+    banks: {blocks: [terracotta, coarse_dirt], distance: 2}
+    subsoil: terracotta
+  micro: {boulders: 0.003, trails: 0.006}
+  fauna:   # pronghorn and prairie dog are on the wishlist
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:turkey, weight: 3, group: [3, 5]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Mixed-grass prairie on red earth, with scattered mesquite, red breaks and cottonwoods along sandy rivers."
 
 384:
   name: Gulf Coast Prairie
@@ -215,21 +258,46 @@
 402:
   name: High Plains
   resolve: "Western shortgrass prairie"
-  tree_cover: 0.03
-  tree_density: 0.5
-  trees: {cottonwood: 2, honey_mesquite: 2, eastern_red_cedar: 1}
-  ground: {sand_sagebrush: 1, russian_thistle: 0.3, blue_grama: 2, buffalograss: 2}
-  flowers: {desert_marigold: 1, winecup: 1}
+  tree_cover: 0.04
+  tree_density: 0.8
+  # flat shortgrass to the horizon; the trees are all down in the canyons of the caprock
+  trees: {plains_cottonwood: 1.5, honey_mesquite: 1, redberry_juniper: 3}
+  ground: {blue_grama: 3, buffalograss: 3, little_bluestem: 0.5, sand_sagebrush: 0.5, russian_thistle: 0.2}
+  flowers: {sunflower: 2, desert_marigold: 1, winecup: 0.5, plains_coreopsis: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 0.6
-  cactus_density: 0.2
-  rebase: {minecraft:forest: minecraft:plains, minecraft:birch_forest: minecraft:plains, terralith:valley_clearing: minecraft:plains, terralith:blooming_valley: minecraft:plains, terralith:snowy_maple_forest: minecraft:plains, terralith:birch_taiga: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:forested_highlands: terralith:highlands}
+  cactus_density: 0.15
+  rebase:
+    minecraft:forest: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    terralith:forested_highlands: terralith:highlands
+  niches:
+    redberry_juniper: {slope: steep}
+    plains_cottonwood: {water: riparian}
+  clumps:
+    sunflower: {size: 24, share: 0.15, outside: 0.02}
   ground_surface:
-    geology: "Caliche caprock under the Llano Estacado."
-    rock: [calcite]
-    outcrops: few
+    geology: "Caliche caprock under the Llano Estacado; banded red and white walls where canyons cut it."
+    rock: [red_sandstone, smooth_sandstone]
+    ledges: {every: 3, keep: 0.6}
+    subsoil: terracotta
+    outcrops: none
+    strata: [smooth_sandstone, white_terracotta, terracotta, red_terracotta, red_sandstone, orange_terracotta, red_terracotta]
     soil: {coarse_dirt: few}
-  why: "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+    banks: {blocks: [red_sand, coarse_dirt], distance: 2}
+  micro: {trails: 0.004}
+  fauna:   # pronghorn, prairie dog and burrowing owl are on the wishlist
+    - {type: rabbit, weight: 10, group: [1, 3]}
+    - {type: naturalist:vulture, weight: 3, group: [1, 3]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 3, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock."
 
 428:
   name: Chihuahuan Desert
