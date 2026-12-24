@@ -383,16 +383,17 @@
 324:
   name: Sonoran-Sinaloan Thornforest
   resolve: "Sonoran-Sinaloan subtropical dry forest"
-  tree_cover: 0.3
-  trees: {palo_verde: 2, honey_mesquite: 2, huisache: 2, texas_ebony: 1}
+  tree_cover: 0.55
+  trees: {mauto: 4, torote: 2, palo_santo: 1.5, honey_mesquite: 1, palo_verde: 0.8, etcho: 1.2}
+  shrubs: {palo_brasil: 1.5, vinorama: 1.5}
+  shrub_density: 2   # thicket after rain: fill the bare floor under the crowns
   ground: {brittlebush: 1, sideoats_grama: 1}
-  cactus: {tree_cholla: 1}
   ground_surface:
     geology: "Volcanic hills."
     rock: [tuff, andesite]
     outcrops: few
     soil: {coarse_dirt: few}
-  why: "Dry thornforest of palo verde, mesquite and acacia that greens in the summer rains."
+  why: "Low, crowded thornforest of mauto, torote and tree morning glory under etcho cactus, lush in the summer rains."
 
 427:
   name: Central Mexican Matorral

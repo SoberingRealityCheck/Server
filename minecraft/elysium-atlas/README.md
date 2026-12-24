@@ -120,8 +120,6 @@ on a large river's floodplain or by a lake, patchy, or within 4 m of the sea). B
 place (sakura, redwoods, lavender, Bryce, Yosemite, bamboo) are left to the ecoregion profiles, which can use them
 through `rebase`. `bake/placement_check.py` compares the result with RESOLVE biome types (rule: under 40% of
 each type in the wrong vegetation family; flooded grasslands are exempt, the water mask has no seasonal floods).
-`bake/season_tags.py` writes the Serene Seasons tags for the flora mods' biomes
-(`server-overrides/world/datapacks/z-seasons-floramods`).
 
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).
@@ -192,7 +190,7 @@ Everything else comes from the parent at runtime, so other systems need no edits
 
 | What | How the variant follows its parent |
 |---|---|
-| Biome tags (Serene Seasons, Naturalist, structures, mob variants, `c:` tags, any datapack) | `TagLoaderMixin` adds the variant to every biome tag that holds its parent, on load and `/reload` |
+| Biome tags (Ecliptic Seasons, Naturalist, structures, mob variants, `c:` tags, any datapack) | `TagLoaderMixin` adds the variant to every biome tag that holds its parent, on load and `/reload` |
 | Lists of biome ids (surface rules, loot conditions, feature and structure lists) | `HolderSetDirectMixin`: a list that holds the parent holds the variant |
 | Code that checks a biome key (e.g. Ambient Creatures) | `HolderReferenceMixin`: `variant.is(parentKey)` is true; `parent.is(variant)` stays false |
 | Spawns and carvers, including ones mods add | `Variants.bind` copies the parent's final settings at server start |
@@ -255,12 +253,13 @@ block takes the mean colour of the species that grow it there, stored relative t
 ecoregion.
 
 Season palettes (client, art direction ask 20): `variants/seasons.py` gives every region an explicit colour for
-grass and each leaf block in each Serene Seasons subseason (`season_palettes.json`). It averages species and grass
+grass and each leaf block in 12 subseasons, or 6 tropical phases (`season_palettes.json`). It averages species and grass
 phenology tracks (`variants/db/seasons/`) mapped onto subseasons by the region's phase class
 (`region_climate.yaml`); hand palettes (`season_palettes.yaml`) win per block. Where these exist they replace the
-foliage offset and the Serene Seasons overlay; "bare" crowns show a twig grey-brown. Where an evergreen shares a leaf
+foliage offset and the season mod's overlay; "bare" crowns show a twig grey-brown. Where an evergreen shares a leaf
 block with deciduous species in a region, the evergreen is moved to an evergreen-only block there
-(`<plant>__<block>` features). Cherry leaves stay untinted. Without Serene Seasons the palettes show mid summer.
+(`<plant>__<block>` features). Cherry leaves stay untinted. The season comes from Ecliptic Seasons, two solar terms to a subseason; tropical regions
+are mid wet at midsummer. Without Ecliptic the palettes show mid summer.
 
 ## Distant Horizons SeedGen
 

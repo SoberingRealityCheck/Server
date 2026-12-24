@@ -11,8 +11,9 @@ european_beech:
   leaf_note: Thin glossy leaves, bright fresh green; copper-brown in autumn.
   autumn: "#b0702a"
   range: Western and Central Europe, montane belt of the southern mountains.
-  look: Smooth grey trunk, dense high canopy.
-  render: 'tree("terrestria:rubber_log", "oak_leaves", fancy(6, 4, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  look: Smooth grey column clear for nearly half its height, steep limbs, tall oval dome. 13 to 30 blocks.
+  render: 'ref("elysium_flora:european_beech")'
+  crown_area: 135   # mean over the forms, from elysium-flora/tools/build_trees.py
   sapling: oak_sapling
 
 pedunculate_oak:
@@ -45,8 +46,9 @@ sessile_oak:
   leaf: "#4a8a32"
   leaf_note: Lobed, slightly glossy dark green leaves on stalks.
   range: Uplands on acid soils, Atlantic to the Balkans.
-  look: Straighter upland oak.
-  render: 'tree("oak_log", "oak_leaves", straight(6, 3, 0), blob(2, 3, 0))'
+  look: Short stout trunk, heavy crooked limbs, broad broken crown of separate leaf masses. 11 to 24 blocks.
+  render: 'ref("elysium_flora:sessile_oak")'
+  crown_area: 200   # mean over the forms, from elysium-flora/tools/build_trees.py
   sapling: oak_sapling
 
 hornbeam:
@@ -173,7 +175,9 @@ silver_fir:
   leaf: fir_green
   leaf_note: Flat glossy dark green needles, two white bands beneath.
   range: "Montane beech-fir belt: Jura, Alps, Carpathians, Apennines, Pyrenees, Balkans."
-  render: 'ref("biomesoplenty:fir_tree")'
+  look: Straight pole with level whorls; old trees flat-topped with a bare lower trunk. 14 to 32 blocks.
+  render: 'ref("elysium_flora:silver_fir")'
+  crown_area: 75   # mean over the forms, from elysium-flora/tools/build_trees.py
   sapling: spruce_sapling
   stand_in: Biomes O' Plenty fir.
 

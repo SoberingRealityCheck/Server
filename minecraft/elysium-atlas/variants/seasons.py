@@ -1,4 +1,4 @@
-"""Explicit season palettes (art direction ask 20): leaf and grass colour per region and Serene Seasons subseason.
+"""Explicit season palettes (art direction ask 20): leaf and grass colour per region and season subseason (two Ecliptic solar terms).
 
 Inputs in db/seasons/ (from the art direction thread, /mnt/project-files/art-direction):
   species_phenology.yaml  leaf colour tracks (6 keys) of deciduous trees and shrubs, plus special cases

@@ -91,19 +91,17 @@
 686:
   name: Western European Beech Forest
   resolve: "Western European broadleaf forests"
-  tree_cover: 0.74
-  tree_density: 1.3   # closed canopy inside the woods
-  trees: {european_beech: 6, sessile_oak: 2, silver_fir: 2, hornbeam: 1, norway_spruce: 1}
+  tree_cover: 0.52   # woods over 55% of the land, closed inside them
+  tree_density: 1.0
+  trees: {european_beech: 6, sessile_oak: 2, silver_fir: 2.5}   # signature trees only: hornbeam and spruce read as the same shapes (brief)
   shrubs: {hazel: 1}
-  shrub_density: 0.5   # meadows were evenly dotted with bushes (r0)
-  ground: {leaf_litter: 1, male_fern: 1, wood_sedge: 0.5, false_oat_grass: 1.5}   # meadow grass over litter outside the woods (photo check 2026-12-22)
+  shrub_density: 0.3   # beech halls have almost no understorey (brief)
+  ground: {male_fern: 1, wood_sedge: 0.5, false_oat_grass: 1.5}   # meadow; the forest floor comes with the trees (template_tree litter and soil)
   flowers: {wood_anemone: 2, bluebell: 1, oxeye_daisy: 0.43, meadow_buttercup: 0.29, maiden_pink: 0.14, ragged_robin: 0.14}
   flower_density: 1
   niches:
     european_beech: {elevation: [0, 1300]}
     silver_fir: {elevation: [400, 1500]}   # beech-fir woods on flat Jorat and Jura ground too (r0)
-    norway_spruce: {elevation: [600, 1500]}
-    hornbeam: {elevation: [0, 600]}
     sessile_oak: {elevation: [0, 800]}
   ground_surface:
     geology: "Jura limestone, bedded crests; Vosges and Black Forest sandstone and granite."
@@ -112,8 +110,13 @@
     strata: [andesite, stone, stone, andesite]   # pale bands read as snow on cliffs (r0)
     banks: {blocks: [gravel], distance: 1}
   patches:
-    trees: {size: 96, share: 0.4, outside: 0.0}   # solid woods and open hay meadow, few lone trees (photo check 2026-12-22)
+    trees: {size: 96, share: 0.55, outside: 0.0}   # solid woods and open hay meadow, few lone trees (photo check 2026-12-22)
     shrubs: {size: 32, share: 0.25, outside: 0.0}   # hazel thickets, open hay meadow between (r0)
+  micro: {boulders: 0.008, fallen_logs: 0.01, trails: 0.006}   # mossy erratics, windthrow, deer paths
+  fauna:   # roe deer is Naturalist's deer until its own texture exists (env-pipeline/species-wishlist.yaml)
+    - {type: naturalist:deer, weight: 10, group: [1, 3]}
+    - {type: naturalist:boar, weight: 6, group: [2, 4]}
+    - {type: fox, weight: 4, group: [1, 1]}
   why: "Jura, Vosges, Black Forest and the Swiss Plateau: beech and fir over deep leaf litter, hay meadows in the clearings."
 
 654:

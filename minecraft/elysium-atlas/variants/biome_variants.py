@@ -30,9 +30,10 @@ BARE = 0x7a6c5c     # leafless crowns read as grey-brown twigs until leaf blocks
 
 FOREST_ATTRS = "minecraft:forest"   # plain overworld sky, fog and music, for variants of stylized parents
 CLIMATE = ("temperature", "downfall", "has_precipitation", "temperature_modifier")
-# Snowy forest and plain parents freeze the ground at generation and Season Cache treats them as always cold, so in
+# Snowy forest and plain parents freeze the ground at generation and season mods treat them as always cold, so in
 # regions whose snow is seasonal (region_climate winter: snow) they kept snow through mid-summer (region pass,
-# Middle Rockies, 2026-12-22). Their variants get a cool temperature (above taiga, to offset altitude cooling); Serene Seasons brings the winter snow.
+# Middle Rockies, 2026-12-22). Their variants get a cool temperature (above taiga, to offset altitude cooling); the season mod brings the winter snow (Ecliptic lowers it by up to
+# 0.45 in deep winter, under the 0.15 snow line).
 # Peaks, slopes, glaciers, ice and treeline biomes keep their own cold.
 SEASONAL_SNOW = re.compile(r"snowy_(coniferous_forest|fir_clearing|plains|taiga|maple_forest|maple_woods|hemlock_forest|"
                            r"old_growth_pine_taiga|dying_forest|dying_mixed_forest|shield)$|wintry_(forest|lowlands)$|:grove$|:muskeg$")
@@ -45,10 +46,12 @@ TREE_COUNT_CAP = 30.0                # parent tree counts above this are attempt
 TREE_COVER = {1: 0.8, 2: 0.5, 3: 0.6, 4: 0.6, 5: 0.6, 6: 0.5, 7: 0.25, 8: 0.15, 9: 0.15, 10: 0.15, 11: 0.03, 12: 0.35, 13: 0.05, 14: 0.6}
 SHRUB_COVER = {7: 0.1, 8: 0.05, 10: 0.1, 12: 0.3, 13: 0.15}
 GENERATED_DIRS = ("data/elysium/worldgen/biome/eco", "data/elysium/worldgen/noise/surface", "data/elysium/worldgen/placed_feature/flora",
-                  "data/elysium/worldgen/configured_feature/flora", "data/elysium/worldgen/configured_feature/plant")
+                  "data/elysium/worldgen/configured_feature/flora", "data/elysium/worldgen/configured_feature/plant",
+                  "data/elysium/worldgen/placed_feature/micro", "data/elysium/worldgen/configured_feature/micro")
 
 VARIANTS = {}     # hand-written variants; none since the ecoregion database took over (slice-9)
 # plant id -> (kind, feature or feature id, sapling, look), from the database
+PLANT_DB = db.plants()
 PLANTS = {k: (e["kind"], e["feature"], e.get("sapling"), e.get("look", e["name"])) for k, e in db.plants().items()}
 
 
@@ -225,10 +228,81 @@ def shade(c, f):
 
 
 # ---------------------------------------------------------------- flora features
-LEVELS = [0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15]
+LEVELS = [0, 0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]
 
 
 def level(x): return min(range(len(LEVELS)), key=lambda i: abs(LEVELS[i] - x))
+
+
+DEFAULT_CROWN_AREA = 20.0   # blocks^2, for trees whose feature we can't read (other mods' features)
+MAX_COVER = 0.95
+
+
+def crown_area(name):
+    """Crown footprint of one tree in blocks^2: the plant's crown_area, else pi*(r+0.5)^2 from its foliage placer."""
+    e = PLANT_DB.get(name, {})
+    if e.get("crown_area"): return float(e["crown_area"])
+    def radius(o):
+        if isinstance(o, dict):
+            fp = o.get("foliage_placer")
+            if isinstance(fp, dict) and "radius" in fp:
+                r = fp["radius"]
+                if isinstance(r, dict): r = (r.get("min_inclusive", r.get("value", 2)) + r.get("max_inclusive", r.get("value", 2))) / 2
+                return float(r)
+            for v in o.values():
+                r = radius(v)
+                if r is not None: return r
+        elif isinstance(o, list):
+            for v in o:
+                r = radius(v)
+                if r is not None: return r
+        return None
+    r = radius(PLANTS[name][1]) if PLANTS.get(name) and PLANTS[name][0] != "ref" else None
+    return math.pi * (r + 0.5) ** 2 if r is not None else DEFAULT_CROWN_AREA
+
+
+def trees_per_chunk(trees, cover, patch=None):
+    """Poisson crowns: N trees of mean crown area A leave a share exp(-N*A/256) of a chunk open, so cover C needs
+    N = -ln(1-C) * 256 / A. Wide crowns need fewer trees than thin ones for the same cover. With tree patches the
+    woods hold the cover (C / share inside them), and the result is the mean count that patch_gain scales back up."""
+    tot = sum(trees.values()) or 1.0
+    a = sum(crown_area(p) * w for p, w in trees.items()) / tot
+    inside = cover / patch["share"] if patch else cover
+    c = min(MAX_COVER, max(0.0, inside))
+    return -math.log(1 - c) * 256.0 / a / patch_gain(patch)
+
+
+WATER_PARENT = re.compile(r"ocean|river|beach|shore")
+
+
+def fauna_json(fauna, eco):
+    """A profile's land animals for the variant table: a list of {type, weight, min, max} (Fauna.java).
+    Profile form: fauna: [{type: minecraft:fox, weight: 8, group: [2, 4]}, ...]; type may omit 'minecraft:'."""
+    out = []
+    for f in fauna:
+        t = f["type"] if ":" in f["type"] else "minecraft:" + f["type"]
+        lo, hi = f.get("group", [1, 3])
+        if not (1 <= lo <= hi): raise ValueError(f"ecoregion {eco}: fauna {t} group {lo}-{hi}")
+        out.append({"type": t, "weight": int(f.get("weight", 10)), "min": int(lo), "max": int(hi)})
+    return out
+
+
+TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0)}
+
+
+def terrain_table(ecos):
+    """Per-region terrain controls (Terrain.java): profile terrain: {roughness: 1.4, cliffs: 1.5}. roughness scales
+    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness; blended over about 64 blocks at
+    region borders. 1 = unchanged."""
+    out = {}
+    for eid, prof in ecos.items():
+        t = prof.get("terrain") or {}
+        for k, v in t.items():
+            if k not in TERRAIN_KEYS: raise ValueError(f"ecoregion {eid}: unknown terrain key {k}")
+            lo, hi = TERRAIN_KEYS[k]
+            if not lo <= float(v) <= hi: raise ValueError(f"ecoregion {eid}: terrain {k} {v} outside {lo}-{hi}")
+        if t: out[str(eid)] = {k: float(v) for k, v in t.items()}
+    return out
 
 
 def count_of(n):
@@ -378,7 +452,8 @@ def nest(rules, group=16):
     return cond({"type": "minecraft:biome", "biome_is": ids(rules)}, seq(*(cond({"type": "minecraft:biome", "biome_is": ids(g)}, seq(*g)) for g in groups)))
 
 
-def scatter(count, tries, spread, heightmap="MOTION_BLOCKING", extra=None):
+# Ground plants: NO_LEAVES so they land on the forest floor, not on the canopy (MOTION_BLOCKING counts leaves).
+def scatter(count, tries, spread, heightmap="MOTION_BLOCKING_NO_LEAVES", extra=None):
     p = [{"type": "minecraft:count", "count": count_of(count)}] if count != 1 else []
     return p + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": heightmap}, {"type": "minecraft:biome"},
                 {"type": "minecraft:count", "count": tries},
@@ -414,7 +489,8 @@ class Flora:
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}", "placement": [
                 {"type": "minecraft:count", "count": count_of(LEVELS[level(n)])}, *scaled(patch_gain(pt)), {"type": "minecraft:in_square"},
                 {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
-                {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
+                # Shrubs go under the canopy (NO_LEAVES); trees stay on OCEAN_FLOOR so they don't sprout inside other crowns.
+                {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES" if layer == "shrubs" else "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
         return f"elysium:{key}"
 
     def blocks(self, eco, layer, plants, niches, clumps, patches, n, tries, spread):
@@ -425,6 +501,37 @@ class Flora:
             self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"))
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}",
                                                                                "placement": scatter(LEVELS[level(n)] * patch_gain(pt), tries, spread)}
+        return f"elysium:{key}"
+
+    def micro(self, eco, prof, kind, share):
+        """Small terrain features at a coverage share of the ground (profile key micro: {boulders, fallen_logs, trails}).
+        Boulders: groups of 1-3 block blobs of the region's rock (micro_rock overrides; mossy cobblestone where wooded).
+        Fallen logs: vanilla fallen trees matched to the region's main tree. Trails: elysium_atlas:trail worn lines."""
+        key = f"micro/{eco}/{kind}"
+        if f"data/elysium/worldgen/placed_feature/{key}.json" in self.files: return f"elysium:{key}"
+        place = lambda n: ([{"type": "minecraft:count", "count": count_of(n)}] if n >= 1 else [{"type": "minecraft:rarity_filter", "chance": max(1, round(1 / max(n, 1e-6)))}])
+        tail = [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}]
+        if kind == "boulders":
+            rocks = (db.surface(prof) or {}).get("rock") or []
+            stone = prof.get("micro_rock") or ("minecraft:mossy_cobblestone" if prof.get("tree_cover", 0) >= 0.5 else (rocks[0] if rocks else "minecraft:stone"))
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:block_blob", "config": {
+                "state": {"Name": stone}, "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:forest_rock_can_place_on"}}}
+            groups = share * 256 / 8              # measured ~8 ground columns covered per group (blobs overlap, some fail)
+            pl = place(groups) + tail[:1] + [{"type": "minecraft:count", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}},
+                  {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}, "y_spread": 0}] + tail[1:]
+            feat = f"elysium:{key}"
+        elif kind == "fallen_logs":
+            main = max(prof.get("trees", {"oak": 1}).items(), key=lambda kv: kv[1])[0]
+            txt = json.dumps(PLANTS.get(main, ("", ""))[1])
+            sort = next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
+            pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+        elif kind == "trails":
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
+                "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
+            pl = place(share * 256 / 20) + tail; feat = f"elysium:{key}"
+        else:
+            raise ValueError(f"ecoregion {eco}: unknown micro feature {kind}")
+        self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": feat, "placement": pl}
         return f"elysium:{key}"
 
     def cactus(self, eco, plants, n):
@@ -596,15 +703,17 @@ def generate(src, check=False):
             remove, _ = plants.of_biome(base)
             add = []
             if prof.get("trees"):
-                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, TREES_PER_CHUNK_AT_FULL_COVER * tree_cover * m * prof.get("tree_density", 1.0), moves))
+                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover, patches.get("trees")) * m * prof.get("tree_density", 1.0), moves))
             if prof.get("shrubs"):
                 add.append(flora.trees(eid, "shrubs", prof["shrubs"], niches, clumps, patches, (1.0 + 12 * shrub_cover) * prof.get("shrub_density", 1.0) * min(1.5, m ** 0.5), moves))
             if prof.get("ground"):
-                add.append(flora.blocks(eid, "ground", prof["ground"], niches, clumps, patches, (1 + 6 * open_cover) * max(0.5, min(1.5, 1.5 - 0.5 * m)), 32, 7))
+                add.append(flora.blocks(eid, "ground", prof["ground"], niches, clumps, patches, (1 + 6 * open_cover) * max(0.5, min(1.5, 1.5 - 0.5 * m)) * prof.get("ground_density", 1.0), 32, 7))
             if prof.get("flowers"):
                 add.append(flora.blocks(eid, "flowers", prof["flowers"], niches, clumps, patches, prof.get("flower_density", 1.0), 24, 6))
             if prof.get("cactus"):
                 add.append(flora.cactus(eid, prof["cactus"], prof.get("cactus_density", 0.5)))
+            local = [flora.micro(eid, prof, k, v) for k, v in (prof.get("micro") or {}).items() if k != "fallen_logs" and v > 0]
+            add += [flora.micro(eid, prof, "fallen_logs", prof["micro"]["fallen_logs"])] if (prof.get("micro") or {}).get("fallen_logs", 0) > 0 else []
             b = dict(base)
             for k in CLIMATE:
                 if k in atlas: b[k] = atlas[k]
@@ -617,9 +726,10 @@ def generate(src, check=False):
             b["effects"] = eff
             path = vid.split(":")[1]
             out[f"data/elysium/worldgen/biome/{path}.json"] = b
-            table[vid] = {"parent": base_id, "regions": [unit], "add_features": {"vegetal_decoration": add}, "remove_features": remove,
+            table[vid] = {"parent": base_id, "regions": [unit], "add_features": {"vegetal_decoration": add, **({"local_modifications": local} if local else {})}, "remove_features": remove,
                           "why": prof["why"]}
             if a != base_id: table[vid]["replaces"] = [a]
+            if prof.get("fauna") and not WATER_PARENT.search(base_id): table[vid]["fauna"] = fauna_json(prof["fauna"], eid)
             lang[f"biome.elysium.{path.replace('/', '.')}"] = prof["name"] if a == main else f"{prof['name']} ({title(a)})"
             palettes[vid] = palette(f_hex, leaf_hex, leaf_table, db.evergreen_blocks(prof, leaves_here))
             n_flora += 1
@@ -645,7 +755,8 @@ def generate(src, check=False):
              "elysium_atlas/leaf_palettes.json": {"generated_by": "variants/biome_variants.py (leaf colours of each ecoregion's species)", "palettes": palettes},
              "elysium_atlas/season_palettes.json": {"generated_by": "variants/seasons.py via biome_variants.py (art direction ask 20)",
                  "bare": BARE, "temperate": seasons.SUB, "tropical": seasons.TROP, "regions": season_out},
-             "elysium_atlas/ecoregions.json": {"generated_by": "variants/biome_variants.py from variants/db", "ecoregions": species_db}}
+             "elysium_atlas/ecoregions.json": {"generated_by": "variants/biome_variants.py from variants/db", "ecoregions": species_db},
+             "elysium_atlas/terrain.json": {"generated_by": "variants/biome_variants.py (profile key terrain)", "ecoregions": terrain_table(db.ecoregions())}}
     if check:
         stale = [p for p, d in files.items() if not os.path.exists(os.path.join(RES, p)) or json.load(open(os.path.join(RES, p))) != d]
         extra = [p for g in GENERATED_DIRS for p in glob.glob(os.path.join(RES, g, "**", "*.json"), recursive=True)
