@@ -8,7 +8,7 @@ min/max height and its roof shape; the city file only picks which buildings, a h
   height     1 block per metre (buildings are 1:1 up, like the rest of the city)
   roofs      pyramidal / cone / dome / onion parts shrink toward their centroid as they rise (spires, crowns)
   fabric     shell = footprint edge; floors every 4 blocks; window openings in the shell (no glass: a ruin);
-             parts thinner than 5 blocks, or "solid": true, stay solid (spires, the statue)
+             roofs and ledges closed; parts thinner than 5 blocks, or "solid": true, stay solid (spires, the statue)
   palette    "bands": [[from_m, to_m, [block, ...]], ...]; later bands win; blocks picked by a position hash
 """
 import math
@@ -54,9 +54,11 @@ def build(L, cfg, blk, mpb):
     for p, rr in loc:
         h0, h1 = float(p["min_h"] or 0), float(p["h"])
         roof = (p.get("roof") or "flat").lower()
+        # the roof shape applies to the top of the part only: its mapped roof height, else up to 60 m for a spire and
+        # half the footprint's width for a dome (a hemisphere; across is in map blocks of mpb metres, height in metres)
+        across = min(np.ptp(np.vstack(rr), axis=0))
+        rz = float(p.get("roof_h") or min(h1 - h0, across / s * mpb / 2 if roof in ("dome", "onion", "round") else 60.0))
         for y in range(int(h0), int(math.ceil(h1))):
-            # the roof shape applies to the top of the part only: its roof height, else up to 60 m
-            rz = float(p.get("roof_h") or min(h1 - h0, 60.0))
             t = (y + 0.5 - (h1 - rz)) / max(rz, 1e-6)
             f = 1.0
             if t < 0: t = -1.0
@@ -73,7 +75,7 @@ def build(L, cfg, blk, mpb):
                 c = np.mean([r.mean(0) for r in rr], 0) - (x0, z0)
                 m = np.zeros((nx, nz), bool); m[int(c[0]), int(c[1])] = True
             solid[:, y + gy, :] |= m
-            if f < 1 or cfg.get("solid") or ndi.binary_erosion(m, iterations=2).sum() == 0: thin[:, y + gy, :] |= m
+            if cfg.get("solid") or ndi.binary_erosion(m, iterations=2).sum() == 0: thin[:, y + gy, :] |= m
     solid[:, 0, :] = ndi.binary_dilation(solid[:, gy, :], iterations=1)   # foundation pad
     thin[:, 0, :] = True
     # fabric
@@ -89,15 +91,17 @@ def build(L, cfg, blk, mpb):
         if not m.any(): continue
         shell = m & ~ndi.binary_erosion(m, iterations=1)
         ym = y - gy
+        cap = m & ~solid[:, y + 1, :] if y + 1 < solid.shape[1] else m      # open sky above: a roof or a ledge
         floor = ym % 4 == 0
         pal = next((b[2] for b in reversed(bands) if b[0] <= ym < b[1]), bands[0][2])
         xs, zs = np.nonzero(m)
         for x, z in zip(xs, zs):
-            if thin[x, y, z] or y == 0:
+            if thin[x, y, z] or cap[x, z] or y == 0:
                 build_it = True
             elif shell[x, z]:
                 # window openings: two blocks of every four, skip every third column; corners stay solid
-                corner = (shell[max(x - 1, 0):x + 2, max(z - 1, 0):z + 2].sum() <= 4)
+                # a corner is a wall cell that carries on along both axes (the foundation pad keeps a margin, so +-1 is safe)
+                corner = (shell[x - 1, z] or shell[x + 1, z]) and (shell[x, z - 1] or shell[x, z + 1])
                 build_it = corner or ym % 4 in (0, 3) or (x + z) % 3 == 0
             else:
                 build_it = floor
