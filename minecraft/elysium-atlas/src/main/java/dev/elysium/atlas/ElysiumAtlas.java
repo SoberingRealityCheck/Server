@@ -46,6 +46,8 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.flora.NicheSelectorFeature(dev.elysium.atlas.flora.NicheSelectorFeature.Config.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "city"),
                 new dev.elysium.atlas.city.CityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "sites"),
+                new dev.elysium.atlas.site.SiteFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "trail"),
                 new dev.elysium.atlas.flora.TrailFeature(dev.elysium.atlas.flora.TrailFeature.Config.CODEC));
         dev.elysium.atlas.flora.ScaledCountPlacement.TYPE = Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,
@@ -63,6 +65,7 @@ public final class ElysiumAtlas implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(
                 Commands.literal("atlas").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("here").executes(ElysiumAtlas::here))
+                        .then(Commands.literal("sites").executes(ElysiumAtlas::sites))
                         .then(Commands.literal("variants").executes(ElysiumAtlas::variants))
                         .then(Commands.literal("probe").then(Commands.argument("lat", DoubleArgumentType.doubleArg(-90, 90))
                                 .then(Commands.argument("lon", DoubleArgumentType.doubleArg(-180, 180))
@@ -143,6 +146,17 @@ public final class ElysiumAtlas implements ModInitializer {
         } catch (IOException e) {
             Atlas.LOG.error("Could not read or write {}", stamp, e);
         }
+    }
+
+    /** Where each superstructure stands in this world. */
+    private static int sites(CommandContext<CommandSourceStack> c) {
+        Atlas a = atlasOrFail(c);
+        if (a == null) return 0;
+        var list = dev.elysium.atlas.site.Sites.of(a);
+        for (var s : list)
+            c.getSource().sendSuccess(() -> Component.literal(s.id() + ": " + s.centreX() + " " + s.baseY() + " " + s.centreZ()), false);
+        if (list.isEmpty()) c.getSource().sendSuccess(() -> Component.literal("No sites fall inside this atlas."), false);
+        return list.size();
     }
 
     /** Audit: what each biome variant lacks compared with its parent (tags, spawns, carvers, features). */

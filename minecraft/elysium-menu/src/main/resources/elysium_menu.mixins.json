@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.menu.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["GuiRendererMixin", "CubeMapMixin"],
+  "injectors": {"defaultRequire": 1}
+}

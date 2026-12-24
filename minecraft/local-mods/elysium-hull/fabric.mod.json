@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_hull",
+  "version": "0.2.0",
+  "name": "Elysium Hull",
+  "description": "Assets only. Tints end stone monochrome grey. End stone bricks are left alone because Matcha uses them as Brown Sandstone.",
+  "authors": ["Elysium"],
+  "license": "CC0-1.0",
+  "environment": "*"
+}

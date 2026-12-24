@@ -30,7 +30,8 @@
     "lithostitched": "1.8.0",
     "biomesoplenty": "*",
     "wilderwild": "*",
-    "terrestria": "*"
+    "terrestria": "*",
+    "nullscape": "*"
   },
   "recommends": {
     "terralith": "*"
