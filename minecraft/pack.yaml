@@ -1101,8 +1101,11 @@ mods:
     reason: >-
       Title banner when entering a new biome or dimension, with a
       discovery counter. Stands in for Traveler's Titles, which has no
-      26.2 build. Biome and dimension blacklists in its config; turn the
-      counter off if it says too much. Needs Fabric API. GPL-3.0. New
+      26.2 build. Biome titles are slowed in
+      client-overrides/config/liminalia.json (10 s in a biome, one a
+      minute, no repeat for 10 minutes) because the atlas's many biomes
+      made the defaults fire constantly. Biome and dimension blacklists
+      in its config; turn the counter off if it says too much. Needs Fabric API. GPL-3.0. New
       (Dec 2026): trial.
 
   - name: "Dangle"
