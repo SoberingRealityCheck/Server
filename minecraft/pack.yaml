@@ -1131,6 +1131,16 @@ resourcepacks:
       leaf tints and elysium_flora thin logs. All rights reserved: linked,
       not bundled. New (Dec 2026): trial.
 
+  - name: "Rain World Music Pack"
+    file: "Rain World Music Pack.zip"
+    url: "https://cdn.modrinth.com/data/gSQWggRM/versions/YCqKTckL/Rain%20World%20Music%20Pack.zip"
+    sha512: "95a03d5d5dc5a4916d77defeba68bdc4fb791bf2dcbd5ab5f2a6d7fcb97e1cecc9051d3b2b505927a93c4c2c4908e6b9eb906a3740d31b8e29e6bc65e738f49f"
+    reason: >-
+      Rain World soundtrack in place of the game's music; discs untouched.
+      Enabled for new installs by client-overrides/options.txt. 223 MB.
+      The soundtrack belongs to the game's publisher: private use only,
+      never in a published pack.
+
 # Datapacks are ordinary pack files with a different destination path.
 # They land in world/datapacks/ and are picked up when the world
 # generates. Server-side only -- clients receive datapack content over
