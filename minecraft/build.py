@@ -453,8 +453,9 @@ def write_modlist(pack: dict, index: dict) -> None:
 
     if pack.get("resourcepacks"):
         lines += ["", "## Resource packs", "",
-                  "Client only, and **not enabled by default** -- turn one "
-                  "on under Options -> Resource Packs.", "",
+                  "Client only. Turn them on or off under Options -> Resource "
+                  "Packs; `client-overrides/options.txt` sets the ones on by "
+                  "default.", "",
                   "| Resource pack | Notes |", "|---|---|"]
         for entry in pack["resourcepacks"]:
             reason = " ".join(entry.get("reason", "").split())

@@ -1,0 +1,5 @@
+{
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_sets": "explorify:end_shipwrecks",
+  "structures": ["explorify:end_shipwreck"]
+}
