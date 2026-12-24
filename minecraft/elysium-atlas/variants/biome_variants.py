@@ -30,9 +30,10 @@ BARE = 0x7a6c5c     # leafless crowns read as grey-brown twigs until leaf blocks
 
 FOREST_ATTRS = "minecraft:forest"   # plain overworld sky, fog and music, for variants of stylized parents
 CLIMATE = ("temperature", "downfall", "has_precipitation", "temperature_modifier")
-# Snowy forest and plain parents freeze the ground at generation and Season Cache treats them as always cold, so in
+# Snowy forest and plain parents freeze the ground at generation and season mods treat them as always cold, so in
 # regions whose snow is seasonal (region_climate winter: snow) they kept snow through mid-summer (region pass,
-# Middle Rockies, 2026-12-22). Their variants get a cool temperature (above taiga, to offset altitude cooling); Serene Seasons brings the winter snow.
+# Middle Rockies, 2026-12-22). Their variants get a cool temperature (above taiga, to offset altitude cooling); the season mod brings the winter snow (Ecliptic lowers it by up to
+# 0.45 in deep winter, under the 0.15 snow line).
 # Peaks, slopes, glaciers, ice and treeline biomes keep their own cold.
 SEASONAL_SNOW = re.compile(r"snowy_(coniferous_forest|fir_clearing|plains|taiga|maple_forest|maple_woods|hemlock_forest|"
                            r"old_growth_pine_taiga|dying_forest|dying_mixed_forest|shield)$|wintry_(forest|lowlands)$|:grove$|:muskeg$")
