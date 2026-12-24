@@ -1,6 +1,10 @@
 package dev.elysium.atlas.client;
 
+import dev.elysium.atlas.nether.Lethe;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -14,6 +18,9 @@ import net.minecraft.resources.Identifier;
 public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        FluidRenderingRegistry.register(Lethe.SOURCE, Lethe.FLOWING, new FluidModel.Unbaked(
+                new Material(Identifier.fromNamespaceAndPath("elysium_atlas", "block/lethe_still"), true),
+                new Material(Identifier.fromNamespaceAndPath("elysium_atlas", "block/lethe_flow"), true), null, null));
         ModelLayerRegistry.registerModelLayer(StarBirdRenderer.LAYER, StarBirdModel::layer);
         EntityRendererRegistry.register(dev.elysium.atlas.nether.StarBirds.TYPE, StarBirdRenderer::new);
         FabricLoader.getInstance().getModContainer("elysium_atlas").ifPresent(c ->

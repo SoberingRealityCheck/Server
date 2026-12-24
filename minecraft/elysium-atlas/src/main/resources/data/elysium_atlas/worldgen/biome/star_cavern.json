@@ -26,7 +26,9 @@
         "min_delay": 12000,
         "sound": "minecraft:music.overworld.deep_dark"
       }
-    }
+    },
+    "minecraft:visual/water_fog_color": "#000000",
+    "minecraft:visual/water_fog_end_distance": 12.0
   },
   "carvers": [],
   "downfall": 0.0,

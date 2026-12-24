@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * elysium_atlas:star_cavern. A dome of black with froglights, glowstone and sea lanterns set in it as stars; a
- * still river of dark glass that carries their reflections; pale ruins along the banks; one tower that climbs
+ * river, the Lethe, with the stars faint in its bed; pale ruins along the banks; one tower that climbs
  * into the sky. Each column is written from its position alone, so chunks join.
  */
 public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
@@ -57,6 +57,7 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
         int ceil = c.ceiling(x, z);
         boolean water = bank < 0 && d < 0.82;
         int floor = water ? BED : floor(c, x, z, d, bank);
+        if (!water && bank < 3) floor = Math.max(floor, StarCaverns.WATER);     // the river's walls and ends
 
         for (int y = BED - 3; y <= floor; y++) set(level, p.set(x, y, z), ground(x, y, z, floor, bank));
         for (int y = floor + 1; y < ceil; y++) {
@@ -71,9 +72,9 @@ public final class StarCavernFeature extends Feature<NoneFeatureConfiguration> {
         if (star != null) set(level, p.set(x, ceil, z), star);
 
         if (water) {
-            set(level, p.set(x, StarCaverns.WATER, z), Blocks.STAINED_GLASS.blue().defaultBlockState());
-            // each star's reflection, straight below it: a thin upright light reads as a glint, not a block
-            if (star != null || hash(x, z, 24) < 0.008) set(level, p.set(x, StarCaverns.WATER - 1, z), rod());
+            for (int y = BED + 1; y <= StarCaverns.WATER; y++) set(level, p.set(x, y, z), Lethe.BLOCK.defaultBlockState());
+            // each star lies in the bed straight below itself, a faint mirror through the dark
+            if (star != null) set(level, p.set(x, BED, z), star);
         } else if (bank > 1 && bank < 5 && d < 0.75 && hash(x, z, 4) < 0.035) {
             set(level, p.set(x, floor + 1, z), rod());                     // glowing reeds on the banks
             if (hash(x, z, 5) < 0.4) set(level, p.set(x, floor + 2, z), rod());
