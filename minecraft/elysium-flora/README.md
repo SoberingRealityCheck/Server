@@ -47,6 +47,24 @@ Species so far (Geneva): `european_beech`, `silver_fir`, `sessile_oak`. Each has
 
 To add a species, write one function in `tools/build_trees.py`, run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
 
+## Accents: the occasional odd tree
+
+Most trees of a species stay plain. About 1 in 10 is an accent, so a walk turns one up now and then. Use this when adding or revising a region's trees.
+
+In `tools/build_trees.py`, add the species to `ACCENTS`: the form to start from and one or two edits. Then run `build_trees.py --species <it>`, `gen_assets.py`, `build.sh`. This adds `<species>/rare_0` and `rare_1`; the other models do not change. `/place feature elysium_flora:<species>_rare` places one.
+
+| Edit | What it does | Real cases |
+|---|---|---|
+| `depth_tone` | sunlit tops, shaded interior | any big broad crown |
+| `limb_tone` | one side of the upper crown in another tone | early autumn limb on cottonwood, aspen, elm, maple |
+| `flower_clumps` | clumps of another tone over the outside | huisache, redbud, catalpa, anything in bloom or fruit |
+| `hanging_moss` | strands under the crown | bald cypress, live oak, only where Spanish moss grows |
+| `dead_limbs` | one side stripped, bare grey limbs past the crown | post oak, live oak, old juniper, after drought or lightning |
+
+Also available without the accent system: thin logs for stems and branches (`Tree.path(a, b, "thin")`), a second leaf block (blossom, berries, snow, twigs: set it in a new edit and palette that block for the region), and the `leaf_tones` decorator for plain `minecraft:tree` features (below).
+
+Rules: match the real species and region; no fantasy blocks; at most two leaf blocks per tree; two leaf colours must be clearly distinct; one or two accented species per region is plenty, and not every region needs one. Tones only show on tinted leaves (not cherry, azalea or fixed-colour mod leaves).
+
 ## Leaf tones
 
 Every leaf block, vanilla and modded, gets a `tone` property: `0` none, `1` sun, `2` shade, `3` pale (mixin on `LeavesBlock`; 28 -> 112 states per leaf block, default 0, so existing worlds and blockstate files are unchanged). The client shifts the leaf's tint, whatever set it (vanilla, the atlas's region palettes, the season mod), so toned leaves follow seasons and regions. One leaf block with tones counts as one leaf type.

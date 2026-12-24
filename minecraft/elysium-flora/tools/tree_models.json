@@ -441,6 +441,22 @@
    "wood": 236,
    "crown_area": 165,
    "clear_trunk": 9
+  },
+  "rare_0": {
+   "height": 26,
+   "width": 12,
+   "leaves": 409,
+   "wood": 148,
+   "crown_area": 96,
+   "clear_trunk": 7
+  },
+  "rare_1": {
+   "height": 28,
+   "width": 13,
+   "leaves": 519,
+   "wood": 173,
+   "crown_area": 107,
+   "clear_trunk": 7
   }
  },
  "loblolly_pine": {
@@ -662,6 +678,22 @@
    "leaves": 426,
    "wood": 112,
    "crown_area": 144,
+   "clear_trunk": 6
+  },
+  "rare_0": {
+   "height": 20,
+   "width": 16,
+   "leaves": 286,
+   "wood": 182,
+   "crown_area": 118,
+   "clear_trunk": 6
+  },
+  "rare_1": {
+   "height": 21,
+   "width": 15,
+   "leaves": 353,
+   "wood": 185,
+   "crown_area": 120,
    "clear_trunk": 6
   }
  },
@@ -959,6 +991,22 @@
    "wood": 228,
    "crown_area": 307,
    "clear_trunk": 10
+  },
+  "rare_0": {
+   "height": 22,
+   "width": 19,
+   "leaves": 810,
+   "wood": 149,
+   "crown_area": 218,
+   "clear_trunk": 8
+  },
+  "rare_1": {
+   "height": 24,
+   "width": 17,
+   "leaves": 934,
+   "wood": 157,
+   "crown_area": 183,
+   "clear_trunk": 10
   }
  },
  "coast_live_oak": {
@@ -1180,6 +1228,22 @@
    "leaves": 131,
    "wood": 57,
    "crown_area": 68,
+   "clear_trunk": 6
+  },
+  "rare_0": {
+   "height": 9,
+   "width": 10,
+   "leaves": 138,
+   "wood": 61,
+   "crown_area": 74,
+   "clear_trunk": 6
+  },
+  "rare_1": {
+   "height": 9,
+   "width": 11,
+   "leaves": 136,
+   "wood": 64,
+   "crown_area": 72,
    "clear_trunk": 6
   }
  },
@@ -1551,6 +1615,22 @@
    "wood": 59,
    "crown_area": 46,
    "clear_trunk": 9
+  },
+  "rare_0": {
+   "height": 18,
+   "width": 8,
+   "leaves": 140,
+   "wood": 33,
+   "crown_area": 36,
+   "clear_trunk": 8
+  },
+  "rare_1": {
+   "height": 18,
+   "width": 7,
+   "leaves": 131,
+   "wood": 31,
+   "crown_area": 32,
+   "clear_trunk": 8
   }
  },
  "pinyon_pine": {
@@ -1699,6 +1779,22 @@
    "wood": 28,
    "crown_area": 46,
    "clear_trunk": 3
+  },
+  "rare_0": {
+   "height": 10,
+   "width": 8,
+   "leaves": 85,
+   "wood": 60,
+   "crown_area": 42,
+   "clear_trunk": 2
+  },
+  "rare_1": {
+   "height": 10,
+   "width": 9,
+   "leaves": 72,
+   "wood": 54,
+   "crown_area": 38,
+   "clear_trunk": 2
   }
  },
  "yellowstone_burn": {
