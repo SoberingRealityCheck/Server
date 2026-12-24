@@ -814,3 +814,59 @@ flowering_dogwood:
   range: Understory of the Piney Woods and Ozarks.
   render: 'flowers("white_tulip", "lily_of_the_valley")'
   stand_in: White spring blooms on the ground; the dogwood itself is not modelled.
+
+blackjack_oak_tree:
+  name: Blackjack oak
+  latin: Quercus marilandica
+  form: tree
+  niche: {water: dry}
+  leaf: "#4a7a30"
+  leaf_note: Broad, bell-shaped, leathery leaves, glossy dark green.
+  range: Cross Timbers and sandy oak savanna.
+  look: Gnarled, crooked scrub oak with drooping lower limbs.
+  render: 'ref("elysium_flora:blackjack_oak")'
+  crown_area: 58
+  sapling: dark_oak_sapling
+
+plains_cottonwood:
+  name: Plains cottonwood
+  latin: Populus deltoides subsp. monilifera
+  form: tree
+  niche: {water: riparian}
+  leaf: "#6fa83a"
+  leaf_note: Triangular, glossy leaves that flutter; bright gold in autumn.
+  range: Rivers, creeks and stock tanks across the plains.
+  look: Thick pale trunk and a broad billowing crown, alone over the grass.
+  render: 'ref("elysium_flora:plains_cottonwood")'
+  crown_area: 193
+  sapling: birch_sapling
+
+redberry_juniper:
+  name: Redberry juniper
+  latin: Juniperus pinchotii
+  form: tree
+  evergreen: true
+  niche: {water: dry}
+  leaf: "#5a7444"
+  leaf_note: Yellow-green scale leaves, copper-red berries.
+  range: Breaks and canyon slopes of the Rolling Plains and Caprock.
+  look: Low, bushy, many-stemmed juniper.
+  render: 'ref("elysium_flora:eastern_red_cedar_young")'
+  crown_area: 8
+  sapling: spruce_sapling
+  stand_in: The young form of the eastern red cedar model.
+
+
+post_oak_scrub:
+  name: Post oak (stunted)
+  latin: Quercus stellata
+  form: tree
+  niche: {water: dry}
+  leaf: "#4f7f30"
+  leaf_note: As post oak.
+  range: Poor sandy and rocky ground of the Cross Timbers.
+  look: Small crooked post oak, a few metres tall.
+  render: 'ref("elysium_flora:post_oak_young")'
+  crown_area: 25
+  sapling: oak_sapling
+  stand_in: The young form of the post oak model.

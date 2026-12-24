@@ -51,9 +51,12 @@
 
 390:  # Cross Timbers
   regime: temperate
-  grass:        {mid_spring: "#94a85a", mid_summer: "#a2a85e", mid_autumn: "#b0886a", mid_winter: "#a8906c"}   # little bluestem goes russet
-  minecraft:dark_oak_leaves: {mid_spring: "#4a6e34", mid_summer: "#3b5e2c", mid_autumn: "#6a4028", mid_winter: "#5a4434"}
-  minecraft:spruce_leaves:   {all: "#3d5838", mid_winter: "#4a5434"}                                                       # red cedar bronzes in winter
+  grass:        {mid_spring: "#98b256", mid_summer: "#a0ac58", mid_autumn: "#b0886a", mid_winter: "#a8906c"}   # little bluestem goes russet
+  minecraft:oak_leaves:        {mid_spring: "#acde6c", mid_summer: "#a0d064", mid_autumn: "#8a5a30", mid_winter: "#7a5a3a"}   # post oak holds its brown leaves
+  minecraft:dark_oak_leaves:   {mid_spring: "#94c254", mid_summer: "#7cac46", mid_autumn: "#7a3a28", mid_winter: "#6a4a34"}   # blackjack
+  wilderwild:cypress_leaves:   {all: "#6c8c5a", mid_winter: "#80804e"}                                                       # red cedar bronzes in winter
+  minecraft:mangrove_leaves:   {mid_spring: "#90bc48", mid_summer: "#78a440", mid_autumn: "#b0a03a", mid_winter: bare}       # cedar elm
+  minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}       # cottonwood
 
 363:  # Piney Woods
   regime: temperate
@@ -89,10 +92,10 @@
 
 389:  # Rolling Plains
   regime: temperate
-  grass:        {mid_spring: "#94a860", mid_summer: "#9aa66a", mid_autumn: "#b0a070", mid_winter: "#b0a07a"}
-  minecraft:acacia_leaves:   {mid_spring: "#a0c060", mid_summer: "#8fb058", mid_autumn: "#a0a050", mid_winter: bare}       # mesquite leafs out late (April) and drops in winter
-  minecraft:spruce_leaves:   {all: "#3a5636"}
-  minecraft:birch_leaves:    {mid_summer: "#86b04a", mid_autumn: "#d0b040", mid_winter: bare}
+  grass:        {mid_spring: "#98a860", mid_summer: "#beb476", mid_autumn: "#b8965e", mid_winter: "#b0a07a"}
+  minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#8ca856", mid_autumn: "#a0a050", mid_winter: bare}       # mesquite leafs out late and drops in winter
+  wilderwild:cypress_leaves:   {all: "#5a7444"}
+  minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
 
 428:  # Chihuahuan Desert (monsoon = wet)
   regime: tropical
@@ -242,3 +245,10 @@ boreal_larch:
   grass:                   {mid_spring: "#92c452", mid_summer: "#82b448", late_summer: "#7eaa46", mid_autumn: "#a09a58", mid_winter: "#9a9470"}   # also tints sedge and ferns
   minecraft:oak_leaves:    {mid_spring: "#9cd450", mid_summer: "#7cb844", late_summer: "#76ae42", early_autumn: "#8a9438", mid_autumn: "#b0722e", late_autumn: "#8e522c", mid_winter: bare}   # oaks, hickory, tulip tree, witch hazel
   minecraft:jungle_leaves: {mid_spring: "#98d050", mid_summer: "#78b442", late_summer: "#72aa40", early_autumn: "#b89a34", mid_autumn: "#d8702a", late_autumn: "#b85a2a", mid_winter: bare}   # sugar maple
+
+402:  # High Plains
+  regime: temperate
+  grass:        {mid_spring: "#a0a862", mid_summer: "#c8b678", mid_autumn: "#bc9c64", mid_winter: "#bca880"}   # shortgrass cures to straw
+  minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#9cb866", mid_autumn: "#a0a050", mid_winter: bare}
+  wilderwild:cypress_leaves:   {all: "#5a7444"}
+  minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}

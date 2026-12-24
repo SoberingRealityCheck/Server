@@ -16945,11 +16945,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_8",
-     "elysium:flora/389/shrubs_8",
-     "elysium:flora/389/ground_13",
+     "elysium:flora/389/trees_4",
+     "elysium:flora/389/shrubs_6",
+     "elysium:flora/389/ground_14",
      "elysium:flora/389/flowers_7",
      "elysium:flora/389/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/389/boulders",
+     "elysium:micro/389/trails"
     ]
    },
    "remove_features": [
@@ -16957,9 +16961,42 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Mixed-grass prairie of north Texas and Oklahoma, invaded by mesquite and red cedar."
+   "why": "Mixed-grass prairie on red earth, with scattered mesquite, red breaks and cottonwoods along sandy rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/389/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -16968,11 +17005,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_10",
-     "elysium:flora/389/shrubs_9",
+     "elysium:flora/389/trees_6",
+     "elysium:flora/389/shrubs_7",
      "elysium:flora/389/ground_11",
      "elysium:flora/389/flowers_7",
      "elysium:flora/389/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/389/boulders",
+     "elysium:micro/389/trails"
     ]
    },
    "remove_features": [
@@ -16983,9 +17024,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Mixed-grass prairie of north Texas and Oklahoma, invaded by mesquite and red cedar."
+   "why": "Mixed-grass prairie on red earth, with scattered mesquite, red breaks and cottonwoods along sandy rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/389/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -16994,11 +17068,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_10",
-     "elysium:flora/389/shrubs_9",
+     "elysium:flora/389/trees_6",
+     "elysium:flora/389/shrubs_7",
      "elysium:flora/389/ground_11",
      "elysium:flora/389/flowers_7",
      "elysium:flora/389/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/389/boulders",
+     "elysium:micro/389/trails"
     ]
    },
    "remove_features": [
@@ -17007,9 +17085,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Mixed-grass prairie of north Texas and Oklahoma, invaded by mesquite and red cedar."
+   "why": "Mixed-grass prairie on red earth, with scattered mesquite, red breaks and cottonwoods along sandy rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/389/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -17018,11 +17129,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_9",
-     "elysium:flora/389/shrubs_9",
+     "elysium:flora/389/trees_5",
+     "elysium:flora/389/shrubs_7",
      "elysium:flora/389/ground_13",
      "elysium:flora/389/flowers_7",
      "elysium:flora/389/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/389/boulders",
+     "elysium:micro/389/trails"
     ]
    },
    "remove_features": [
@@ -17032,9 +17147,42 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Mixed-grass prairie of north Texas and Oklahoma, invaded by mesquite and red cedar."
+   "why": "Mixed-grass prairie on red earth, with scattered mesquite, red breaks and cottonwoods along sandy rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/389/plains": {
    "parent": "minecraft:plains",
@@ -17043,11 +17191,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_7",
-     "elysium:flora/389/shrubs_8",
+     "elysium:flora/389/trees_3",
+     "elysium:flora/389/shrubs_6",
      "elysium:flora/389/ground_14",
      "elysium:flora/389/flowers_7",
      "elysium:flora/389/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/389/boulders",
+     "elysium:micro/389/trails"
     ]
    },
    "remove_features": [
@@ -17057,9 +17209,42 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Mixed-grass prairie of north Texas and Oklahoma, invaded by mesquite and red cedar."
+   "why": "Mixed-grass prairie on red earth, with scattered mesquite, red breaks and cottonwoods along sandy rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/390/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -17069,9 +17254,15 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_10",
-     "elysium:flora/390/shrubs_9",
-     "elysium:flora/390/ground_11",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/shrubs_8",
+     "elysium:flora/390/ground_12",
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17079,9 +17270,36 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -17090,10 +17308,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_11",
+     "elysium:flora/390/trees_13",
+     "elysium:flora/390/shrubs_9",
      "elysium:flora/390/ground_10",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17104,9 +17328,36 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -17115,10 +17366,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_11",
-     "elysium:flora/390/ground_9",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/trees_13",
+     "elysium:flora/390/shrubs_9",
+     "elysium:flora/390/ground_10",
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17127,9 +17384,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -17139,9 +17423,15 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_11",
+     "elysium:flora/390/shrubs_10",
      "elysium:flora/390/ground_9",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17153,9 +17443,36 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/biomesoplenty_lush_savanna": {
    "parent": "biomesoplenty:lush_savanna",
@@ -17165,9 +17482,15 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_9",
-     "elysium:flora/390/shrubs_9",
-     "elysium:flora/390/ground_12",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/shrubs_8",
+     "elysium:flora/390/ground_13",
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17177,34 +17500,96 @@
     "biomesoplenty:patch_flower_buds_extra",
     "biomesoplenty:patch_sprouts_5",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
-  "elysium:eco/390/forest": {
-   "parent": "minecraft:forest",
+  "elysium:eco/390/plains_from_forest": {
+   "parent": "minecraft:plains",
    "regions": [
     "eco:390"
    ],
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_11",
+     "elysium:flora/390/shrubs_10",
      "elysium:flora/390/ground_9",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
-    "minecraft:forest_flowers",
-    "terralith:forest/vanilla/trees",
-    "terralith:forest/vanilla/fallen_tree_oak",
-    "terralith:forest/vanilla/flowers",
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
     "minecraft:patch_bush",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "replaces": [
+    "minecraft:forest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -17214,9 +17599,15 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_11",
+     "elysium:flora/390/shrubs_10",
      "elysium:flora/390/ground_9",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17224,9 +17615,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -17236,9 +17654,15 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_14",
-     "elysium:flora/390/shrubs_11",
+     "elysium:flora/390/shrubs_10",
      "elysium:flora/390/ground_9",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17249,9 +17673,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/390/terralith_orchid_swamp": {
    "parent": "terralith:orchid_swamp",
@@ -17261,9 +17712,15 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/390/trees_10",
-     "elysium:flora/390/shrubs_9",
-     "elysium:flora/390/ground_11",
-     "elysium:flora/390/flowers_6"
+     "elysium:flora/390/shrubs_8",
+     "elysium:flora/390/ground_12",
+     "elysium:flora/390/flowers_6",
+     "elysium:flora/390/cactus_2",
+     "elysium:micro/390/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/390/boulders",
+     "elysium:micro/390/trails"
     ]
    },
    "remove_features": [
@@ -17272,9 +17729,36 @@
     "terralith:swamp/vanilla/patch_firefly_bush",
     "terralith:swamp/orchid/flowers",
     "terralith:plains/patch_bush",
-    "minecraft:patch_dead_bush"
+    "minecraft:patch_dead_bush",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "A belt of stunted post oak and blackjack oak woodland between the prairies."
+   "why": "Dense, gnarled post oak and blackjack oak woods on sandstone hills, broken by little bluestem prairie.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/391/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -19458,10 +19942,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/402/trees_4",
+     "elysium:flora/402/trees_3",
      "elysium:flora/402/ground_12",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19472,9 +19959,36 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -19486,7 +20000,10 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19494,9 +20011,36 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/terralith_steppe": {
    "parent": "terralith:steppe",
@@ -19508,16 +20052,46 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/plains_from_valley_clearing": {
    "parent": "minecraft:plains",
@@ -19529,7 +20103,10 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19539,11 +20116,38 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws.",
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
    "replaces": [
     "terralith:valley_clearing"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
    ]
   },
   "elysium:eco/402/plains": {
@@ -19556,7 +20160,10 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19566,9 +20173,36 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -19580,7 +20214,10 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19589,9 +20226,36 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/biomesoplenty_pasture": {
    "parent": "biomesoplenty:pasture",
@@ -19603,14 +20267,44 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/biomesoplenty_prairie": {
    "parent": "biomesoplenty:prairie",
@@ -19622,7 +20316,10 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19631,9 +20328,36 @@
     "biomesoplenty:flower_coniferous_forest",
     "biomesoplenty:goldenrod",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -19642,19 +20366,49 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/402/trees_4",
+     "elysium:flora/402/trees_3",
      "elysium:flora/402/ground_11",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/402/terralith_blooming_plateau": {
    "parent": "terralith:blooming_plateau",
@@ -19666,7 +20420,10 @@
      "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
-     "elysium:flora/402/cactus_3"
+     "elysium:flora/402/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/402/trails"
     ]
    },
    "remove_features": [
@@ -19674,9 +20431,36 @@
     "minecraft:trees_meadow",
     "minecraft:patch_grass_plain",
     "terralith:canyon/blooming/flowers",
-    "terralith:canyon/blooming/flowers_white"
+    "terralith:canyon/blooming/flowers_white",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Llano Estacado and the High Plains: buffalograss and grama to the horizon, trees only at playas and draws."
+   "why": "Llano Estacado: blue grama and buffalograss to the horizon, cut by the banded canyons of the caprock.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/403/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -59734,15 +60518,15 @@
   "eco:390": {
    "biomesoplenty:bayou": "elysium:eco/390/terralith_orchid_swamp",
    "biomesoplenty:bog": "elysium:eco/390/terralith_orchid_swamp",
-   "biomesoplenty:coniferous_forest": "elysium:eco/390/forest",
+   "biomesoplenty:coniferous_forest": "elysium:eco/390/plains_from_forest",
    "biomesoplenty:dryland": "elysium:eco/390/terralith_hot_shrubland",
    "biomesoplenty:field": "elysium:eco/390/wilderwild_sparse_forest",
    "biomesoplenty:fir_clearing": "elysium:eco/390/wilderwild_flower_field",
    "biomesoplenty:floodplain": "elysium:eco/390/terralith_orchid_swamp",
-   "biomesoplenty:forested_field": "elysium:eco/390/forest",
+   "biomesoplenty:forested_field": "elysium:eco/390/plains_from_forest",
    "biomesoplenty:marsh": "elysium:eco/390/terralith_orchid_swamp",
    "biomesoplenty:mediterranean_forest": "elysium:eco/390/wilderwild_flower_field",
-   "biomesoplenty:old_growth_woodland": "elysium:eco/390/forest",
+   "biomesoplenty:old_growth_woodland": "elysium:eco/390/plains_from_forest",
    "biomesoplenty:pasture": "elysium:eco/390/terralith_shrubland",
    "biomesoplenty:prairie": "elysium:eco/390/terralith_shrubland",
    "biomesoplenty:rainforest": "elysium:eco/390/wilderwild_old_growth_dark_forest",
@@ -59754,22 +60538,22 @@
    "biomesoplenty:tropics": "elysium:eco/390/wilderwild_old_growth_dark_forest",
    "biomesoplenty:tundra": "elysium:eco/390/wilderwild_flower_field",
    "biomesoplenty:wetland": "elysium:eco/390/terralith_orchid_swamp",
-   "biomesoplenty:woodland": "elysium:eco/390/forest",
-   "minecraft:birch_forest": "elysium:eco/390/forest",
-   "minecraft:dark_forest": "elysium:eco/390/forest",
+   "biomesoplenty:woodland": "elysium:eco/390/plains_from_forest",
+   "minecraft:birch_forest": "elysium:eco/390/plains_from_forest",
+   "minecraft:dark_forest": "elysium:eco/390/plains_from_forest",
    "minecraft:flower_forest": "elysium:eco/390/wilderwild_sparse_forest",
    "minecraft:jungle": "elysium:eco/390/wilderwild_old_growth_dark_forest",
    "minecraft:mangrove_swamp": "elysium:eco/390/terralith_orchid_swamp",
-   "minecraft:old_growth_birch_forest": "elysium:eco/390/forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/390/forest",
-   "minecraft:old_growth_spruce_taiga": "elysium:eco/390/forest",
+   "minecraft:old_growth_birch_forest": "elysium:eco/390/plains_from_forest",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/390/plains_from_forest",
+   "minecraft:old_growth_spruce_taiga": "elysium:eco/390/plains_from_forest",
    "minecraft:plains": "elysium:eco/390/wilderwild_flower_field",
    "minecraft:savanna": "elysium:eco/390/terralith_hot_shrubland",
    "minecraft:savanna_plateau": "elysium:eco/390/terralith_hot_shrubland",
    "minecraft:sparse_jungle": "elysium:eco/390/biomesoplenty_lush_savanna",
    "minecraft:sunflower_plains": "elysium:eco/390/wilderwild_flower_field",
    "minecraft:swamp": "elysium:eco/390/terralith_orchid_swamp",
-   "minecraft:taiga": "elysium:eco/390/forest",
+   "minecraft:taiga": "elysium:eco/390/plains_from_forest",
    "minecraft:windswept_forest": "elysium:eco/390/wilderwild_sparse_forest",
    "minecraft:windswept_gravelly_hills": "elysium:eco/390/wilderwild_flower_field",
    "minecraft:windswept_hills": "elysium:eco/390/wilderwild_flower_field",
@@ -59777,41 +60561,41 @@
    "terralith:alpine_highlands": "elysium:eco/390/wilderwild_flower_field",
    "terralith:ancient_sands": "elysium:eco/390/terralith_hot_shrubland",
    "terralith:arid_highlands": "elysium:eco/390/terralith_hot_shrubland",
-   "terralith:birch_taiga": "elysium:eco/390/forest",
+   "terralith:birch_taiga": "elysium:eco/390/plains_from_forest",
    "terralith:blooming_plateau": "elysium:eco/390/wilderwild_flower_field",
-   "terralith:blooming_valley": "elysium:eco/390/forest",
+   "terralith:blooming_valley": "elysium:eco/390/plains_from_forest",
    "terralith:brushland": "elysium:eco/390/terralith_hot_shrubland",
-   "terralith:cloud_forest": "elysium:eco/390/forest",
-   "terralith:forested_highlands": "elysium:eco/390/forest",
+   "terralith:cloud_forest": "elysium:eco/390/plains_from_forest",
+   "terralith:forested_highlands": "elysium:eco/390/plains_from_forest",
    "terralith:fractured_savanna": "elysium:eco/390/terralith_hot_shrubland",
    "terralith:highlands": "elysium:eco/390/wilderwild_flower_field",
    "terralith:jungle_mountains": "elysium:eco/390/wilderwild_old_growth_dark_forest",
-   "terralith:lush_valley": "elysium:eco/390/forest",
+   "terralith:lush_valley": "elysium:eco/390/plains_from_forest",
    "terralith:rocky_jungle": "elysium:eco/390/wilderwild_old_growth_dark_forest",
    "terralith:sandstone_valley": "elysium:eco/390/terralith_hot_shrubland",
-   "terralith:shield": "elysium:eco/390/forest",
+   "terralith:shield": "elysium:eco/390/plains_from_forest",
    "terralith:shield_clearing": "elysium:eco/390/wilderwild_flower_field",
    "terralith:steppe": "elysium:eco/390/terralith_shrubland",
-   "terralith:temperate_highlands": "elysium:eco/390/forest",
+   "terralith:temperate_highlands": "elysium:eco/390/plains_from_forest",
    "terralith:valley_clearing": "elysium:eco/390/terralith_shrubland",
-   "terrestria:cypress_forest": "elysium:eco/390/forest",
+   "terrestria:cypress_forest": "elysium:eco/390/plains_from_forest",
    "terrestria:cypress_swamp": "elysium:eco/390/terralith_orchid_swamp",
-   "terrestria:dense_woodlands": "elysium:eco/390/forest",
-   "terrestria:hemlock_rainforest": "elysium:eco/390/forest",
+   "terrestria:dense_woodlands": "elysium:eco/390/plains_from_forest",
+   "terrestria:hemlock_rainforest": "elysium:eco/390/plains_from_forest",
    "terrestria:hemlock_treeline": "elysium:eco/390/wilderwild_sparse_forest",
    "terrestria:outback": "elysium:eco/390/terralith_hot_shrubland",
    "wilderwild:arid_forest": "elysium:eco/390/terralith_hot_shrubland",
    "wilderwild:arid_savanna": "elysium:eco/390/terralith_hot_shrubland",
-   "wilderwild:birch_taiga": "elysium:eco/390/forest",
+   "wilderwild:birch_taiga": "elysium:eco/390/plains_from_forest",
    "wilderwild:cypress_wetlands": "elysium:eco/390/terralith_orchid_swamp",
    "wilderwild:dark_birch_forest": "elysium:eco/390/wilderwild_old_growth_dark_forest",
    "wilderwild:dark_taiga": "elysium:eco/390/wilderwild_old_growth_dark_forest",
    "wilderwild:dying_forest": "elysium:eco/390/wilderwild_sparse_forest",
-   "wilderwild:dying_mixed_forest": "elysium:eco/390/forest",
-   "wilderwild:mixed_forest": "elysium:eco/390/forest",
-   "wilderwild:old_growth_birch_taiga": "elysium:eco/390/forest",
+   "wilderwild:dying_mixed_forest": "elysium:eco/390/plains_from_forest",
+   "wilderwild:mixed_forest": "elysium:eco/390/plains_from_forest",
+   "wilderwild:old_growth_birch_taiga": "elysium:eco/390/plains_from_forest",
    "wilderwild:parched_forest": "elysium:eco/390/terralith_shrubland",
-   "wilderwild:semi_birch_forest": "elysium:eco/390/forest",
+   "wilderwild:semi_birch_forest": "elysium:eco/390/plains_from_forest",
    "wilderwild:temperate_rainforest": "elysium:eco/390/wilderwild_old_growth_dark_forest",
    "wilderwild:tundra": "elysium:eco/390/wilderwild_flower_field"
   },

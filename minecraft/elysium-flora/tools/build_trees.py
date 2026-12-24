@@ -319,8 +319,44 @@ def eastern_red_cedar(form, seed):
     return t.finish()
 
 
+# ---- North Texas ---------------------------------------------------------------------------------------------------
+def blackjack_oak(form, seed):
+    """Quercus marilandica. A scrubby, gnarled oak: several crooked black-barked limbs from low on a short bole, the lowest
+    ones drooping, under a ragged crown of dense separate clumps."""
+    t = Tree("minecraft:dark_oak_log", "elysium_flora:thin_dark_oak_log", "minecraft:dark_oak_leaves", seed); r = t.rng
+    H, fork, R = {"young": (6, 1, 2.2), "mature": (9, 2, 3.8), "old": (11, 2, 5.0)}[form]
+    H += int(r.integers(0, 2)); trunk(t, fork + 1, thick={"young": 0, "mature": 0, "old": 2}[form])
+    n = {"young": 4, "mature": 6, "old": 8}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        a = a0 + i * 2.4; L = R * r.uniform(.6, 1.1); low = i % 3 == 0
+        elbow = (math.cos(a) * L * .6, fork + (1 if low else (H - fork) * r.uniform(.4, .7)), math.sin(a) * L * .6)
+        b = a + r.choice((-1, 1)) * r.uniform(.5, .9)
+        tip = (elbow[0] + math.cos(b) * L * .45, elbow[1] + (-1 if low else r.uniform(1, 2.5)), elbow[2] + math.sin(b) * L * .45)
+        t.path((0, fork, 0), elbow, "thin"); t.path(elbow, tip, "thin")
+        t.leaves(tip, r.uniform(1.6, 2.2), squash=1.2, hole=.1); t.leaves(elbow, 1.4, squash=1.3, hole=.15)
+    t.path((0, fork, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 2, 0), 1.8 if form == "young" else 2.4, squash=1.3, hole=.08)
+    return t.finish()
+
+
+def plains_cottonwood(form, seed):
+    """Populus deltoides. A thick pale trunk that forks into a few heavy, steeply rising limbs: a broad, open, billowing
+    crown standing alone over the prairie. The one big tree for miles."""
+    t = Tree("minecraft:birch_log", "elysium_flora:thin_birch_log", "minecraft:birch_leaves", seed); r = t.rng
+    H, fork, R = {"young": (12, 4, 2.8), "mature": (22, 6, 7.0), "old": (26, 7, 9.5)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, fork + 2, thick={"young": 0, "mature": 5, "old": 7}[form], flare=form != "young")
+    n = {"young": 5, "mature": 8, "old": 10}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        a = a0 + i * 2.4; L = R * r.uniform(.6, 1.05); rise = (H - fork - 4) * r.uniform(.45, 1.0)
+        pts = limb(t, fork + i % 3, a, L, rise, thin_from=.4 if form != "young" else 0)
+        big = 1.9 if form == "young" else r.uniform(2.6, 3.4)
+        t.leaves(pts[3], big, squash=1.15, hole=.14); t.leaves(pts[2], big * .7, squash=1.2, hole=.18)
+    t.path((0, fork + 1, 0), (0, H - 3, 0), "thin"); t.leaves((0, H - 3, 0), 2.0 if form == "young" else 3.6, squash=1.1, hole=.12)
+    return t.finish()
+
+
 SPECIES = {f.__name__: f for f in (european_beech, silver_fir, sessile_oak, live_oak, ashe_juniper, bald_cypress)}
 SPECIES.update({f.__name__: f for f in (loblolly_pine, longleaf_pine, post_oak, cedar_elm, eastern_red_cedar)})
+SPECIES.update({f.__name__: f for f in (blackjack_oak, plains_cottonwood)})
 FORMS = ("young", "mature", "old")
 
 
