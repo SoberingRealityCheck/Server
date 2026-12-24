@@ -956,3 +956,93 @@ sotol:
   niche: {slope: any}
   clump: {size: 12, share: 0.35, outside: 0.1}
   render: 'flowers("terrestria:agave", "tall_dry_grass", weights=[2, 1])'
+
+# ---------------------------------------------------------------- Colorado Plateau, Arizona highlands, Wasatch
+fremont_cottonwood:
+  name: Fremont cottonwood
+  latin: Populus fremontii
+  form: tree
+  niche: {water: riparian}
+  leaf: "#74a63c"
+  leaf_note: Glossy triangular leaves; clear yellow in autumn.
+  range: Desert rivers and washes of the Southwest.
+  look: The one broad green crown on a canyon floor.
+  render: 'ref("elysium_flora:plains_cottonwood")'
+  stand_in: The plains cottonwood model.
+  crown_area: 193
+  sapling: birch_sapling
+coyote_willow:
+  name: Coyote willow
+  latin: Salix exigua
+  form: shrub
+  niche: {water: riparian}
+  leaf: "#8aa872"
+  leaf_note: Very narrow grey-green leaves.
+  range: Sandbars and banks across the West.
+  look: Dense thin-stemmed thickets at the water's edge.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+bigtooth_maple:
+  name: Bigtooth maple
+  latin: Acer grandidentatum
+  form: tree
+  leaf: "#5a923a"
+  leaf_note: Small lobed leaves; scarlet in autumn.
+  range: Canyons of the Wasatch and the Southwest.
+  look: Small many-crowned maple of the foothill canyons.
+  render: 'tree("oak_log", "jungle_leaves", straight(3, 2, 0), blob(2, 3, 0))'
+  crown_area: 21
+  sapling: oak_sapling
+blackbrush:
+  name: Blackbrush
+  latin: Coleogyne ramosissima
+  form: shrub_ground
+  range: Mojave and Colorado Plateau benches.
+  look: Low, dense, dark grey bush covering whole benches.
+  render: 'flowers("dead_bush", "bush", weights=[3, 1])'
+mormon_tea:
+  name: Mormon tea
+  latin: Ephedra viridis
+  form: shrub_ground
+  range: Sandy and rocky slopes of the Southwest.
+  look: Broom of leafless green stems.
+  render: 'flowers("short_dry_grass", "bush", weights=[2, 1])'
+narrowleaf_yucca:
+  name: Narrowleaf yucca
+  latin: Yucca angustissima
+  form: succulent
+  niche: {water: dry}
+  range: Sandy flats of the Colorado Plateau.
+  render: 'flowers(("wilderwild:prickly_pear", {"age": "0"}), "dead_bush", weights=[1, 2])'
+  stand_in: Dry brush and small cactus.
+plains_prickly_pear:
+  name: Plains prickly pear
+  latin: Opuntia polyacantha
+  form: succulent
+  niche: {water: dry}
+  range: Dry ground from the plains to the plateau.
+  render: 'flowers(("wilderwild:prickly_pear", {"age": "0"}), ("wilderwild:prickly_pear", {"age": "1"}), ("wilderwild:prickly_pear", {"age": "2"}), weights=[5, 3, 2])'
+  stand_in: Wilder Wild prickly pear.
+scarlet_globemallow:
+  name: Scarlet globemallow
+  latin: Sphaeralcea coccinea
+  form: flower
+  range: Dry open ground of the West.
+  render: 'flowers("orange_tulip")'
+  stand_in: Orange tulip.
+arizona_fescue:
+  name: Arizona fescue
+  latin: Festuca arizonica
+  form: grass
+  colour: "#8a9a62"
+  colour_note: Blue-green tufts curing to straw.
+  range: Ponderosa parks of the Southwest.
+  render: 'flowers("short_grass", "short_dry_grass", weights=[3, 2])'
+mountain_brome:
+  name: Mountain brome
+  latin: Bromus marginatus
+  form: grass
+  colour: "#8aa658"
+  colour_note: Soft green bunchgrass of mountain meadows.
+  range: Western mountain slopes.
+  render: 'flowers("short_grass", "fern", weights=[6, 1])'

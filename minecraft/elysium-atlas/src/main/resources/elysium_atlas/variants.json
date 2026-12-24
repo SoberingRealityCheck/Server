@@ -4926,10 +4926,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_12",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -4940,9 +4945,30 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -4951,10 +4977,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_10",
+     "elysium:flora/346/trees_12",
      "elysium:flora/346/shrubs_8",
-     "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_10",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -4963,9 +4994,30 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -4974,10 +5026,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_11",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -4986,9 +5043,30 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -4997,10 +5075,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_6",
+     "elysium:flora/346/trees_7",
      "elysium:flora/346/shrubs_6",
-     "elysium:flora/346/ground_13",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_12",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5009,9 +5092,30 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -5020,19 +5124,45 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_11",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -5041,10 +5171,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_10",
      "elysium:flora/346/shrubs_8",
-     "elysium:flora/346/ground_12",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_11",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5055,9 +5190,30 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -5066,10 +5222,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_10",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5078,9 +5239,30 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -5089,10 +5271,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_10",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5101,9 +5288,30 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -5112,10 +5320,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_10",
+     "elysium:flora/346/trees_12",
      "elysium:flora/346/shrubs_8",
-     "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_10",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5128,9 +5341,30 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_steppe": {
    "parent": "terralith:steppe",
@@ -5139,19 +5373,45 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_6",
+     "elysium:flora/346/trees_7",
      "elysium:flora/346/shrubs_6",
-     "elysium:flora/346/ground_13",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_12",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -5160,10 +5420,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_10",
+     "elysium:flora/346/trees_12",
      "elysium:flora/346/shrubs_8",
-     "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_10",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5173,9 +5438,30 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -5184,10 +5470,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_10",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5197,9 +5488,30 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_blooming_plateau": {
    "parent": "terralith:blooming_plateau",
@@ -5208,10 +5520,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_5",
+     "elysium:flora/346/trees_7",
      "elysium:flora/346/shrubs_6",
-     "elysium:flora/346/ground_13",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_12",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5219,9 +5536,30 @@
     "minecraft:trees_meadow",
     "minecraft:patch_grass_plain",
     "terralith:canyon/blooming/flowers",
-    "terralith:canyon/blooming/flowers_white"
+    "terralith:canyon/blooming/flowers_white",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -5230,10 +5568,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_6",
+     "elysium:flora/346/trees_8",
      "elysium:flora/346/shrubs_6",
-     "elysium:flora/346/ground_13",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_12",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5241,9 +5584,30 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_valley_clearing": {
    "parent": "terralith:valley_clearing",
@@ -5252,19 +5616,45 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_6",
+     "elysium:flora/346/trees_7",
      "elysium:flora/346/shrubs_6",
-     "elysium:flora/346/ground_13",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_12",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/plains": {
    "parent": "minecraft:plains",
@@ -5273,10 +5663,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_6",
+     "elysium:flora/346/trees_7",
      "elysium:flora/346/shrubs_6",
-     "elysium:flora/346/ground_13",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_12",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5286,9 +5681,30 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -5297,10 +5713,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_7",
+     "elysium:flora/346/trees_9",
      "elysium:flora/346/shrubs_7",
      "elysium:flora/346/ground_12",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5309,7 +5730,27 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -5318,18 +5759,44 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_10",
+     "elysium:flora/346/trees_12",
      "elysium:flora/346/shrubs_8",
-     "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/ground_10",
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/346/terralith_birch_taiga": {
    "parent": "terralith:birch_taiga",
@@ -5338,10 +5805,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/346/trees_9",
+     "elysium:flora/346/trees_12",
      "elysium:flora/346/shrubs_8",
      "elysium:flora/346/ground_11",
-     "elysium:flora/346/flowers_4"
+     "elysium:flora/346/flowers_5",
+     "elysium:micro/346/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/346/boulders",
+     "elysium:micro/346/trails"
     ]
    },
    "remove_features": [
@@ -5351,9 +5823,30 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+   "why": "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 6
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/347/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -14034,10 +14527,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/trees_15",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14050,9 +14548,36 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -14062,9 +14587,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_13",
-     "elysium:flora/368/shrubs_7",
-     "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/shrubs_9",
+     "elysium:flora/368/ground_12",
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14074,9 +14604,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -14085,10 +14642,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/trees_15",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14098,9 +14660,36 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_forested_highlands": {
    "parent": "terralith:forested_highlands",
@@ -14109,10 +14698,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_13",
-     "elysium:flora/368/shrubs_8",
-     "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/trees_14",
+     "elysium:flora/368/shrubs_9",
+     "elysium:flora/368/ground_12",
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14127,9 +14721,36 @@
     "terralith:highlands/forest/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_shield": {
    "parent": "terralith:shield",
@@ -14139,9 +14760,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14153,9 +14779,36 @@
     "terralith:forest/vanilla/fallen_tree_oak",
     "minecraft:flower_default",
     "terralith:yellowstone/patch_fern",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -14165,9 +14818,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_11",
-     "elysium:flora/368/shrubs_7",
+     "elysium:flora/368/shrubs_8",
      "elysium:flora/368/ground_12",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14176,7 +14834,33 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -14185,10 +14869,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/trees_15",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14197,9 +14886,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -14208,18 +14924,50 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/trees_15",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/forest": {
    "parent": "minecraft:forest",
@@ -14228,10 +14976,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/trees_15",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14242,9 +14995,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_birch_taiga": {
    "parent": "terralith:birch_taiga",
@@ -14253,10 +15033,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/trees_15",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14266,9 +15051,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/biomesoplenty_snowy_coniferous_forest": {
    "parent": "biomesoplenty:snowy_coniferous_forest",
@@ -14278,9 +15090,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/shrubs_9",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14289,7 +15106,33 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_alpine_highlands": {
    "parent": "terralith:alpine_highlands",
@@ -14299,9 +15142,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_15",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14309,9 +15157,36 @@
     "terralith:highlands/alpine/grass_extra",
     "terralith:brushland/patch_tall_grass",
     "terralith:highlands/alpine/bushes",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_haze_mountain": {
    "parent": "terralith:haze_mountain",
@@ -14320,10 +15195,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_16",
-     "elysium:flora/368/shrubs_9",
+     "elysium:flora/368/trees_17",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_10",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14337,9 +15217,36 @@
     "minecraft:trees_windswept_hills",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_white_cliffs": {
    "parent": "terralith:white_cliffs",
@@ -14348,10 +15255,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_11",
-     "elysium:flora/368/shrubs_7",
+     "elysium:flora/368/trees_12",
+     "elysium:flora/368/shrubs_9",
      "elysium:flora/368/ground_12",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14359,9 +15271,36 @@
     "terralith:cliffs/white/trees_small",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/biomesoplenty_coniferous_forest": {
    "parent": "biomesoplenty:coniferous_forest",
@@ -14371,9 +15310,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_15",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14382,7 +15326,33 @@
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -14392,9 +15362,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_9",
-     "elysium:flora/368/shrubs_6",
-     "elysium:flora/368/ground_12",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/ground_13",
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14403,9 +15378,36 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/biomesoplenty_field": {
    "parent": "biomesoplenty:field",
@@ -14414,10 +15416,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/368/trees_12",
-     "elysium:flora/368/shrubs_7",
+     "elysium:flora/368/trees_13",
+     "elysium:flora/368/shrubs_9",
      "elysium:flora/368/ground_12",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14428,9 +15435,36 @@
     "biomesoplenty:patch_tall_white_lavender",
     "biomesoplenty:patch_sprouts_10",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/biomesoplenty_highland": {
    "parent": "biomesoplenty:highland",
@@ -14440,17 +15474,49 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_9",
-     "elysium:flora/368/shrubs_6",
-     "elysium:flora/368/ground_12",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/ground_13",
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_bush_1",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_snowy_shield": {
    "parent": "terralith:snowy_shield",
@@ -14460,9 +15526,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14472,9 +15543,36 @@
     "minecraft:patch_large_fern",
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/368/terralith_lush_valley": {
    "parent": "terralith:lush_valley",
@@ -14484,9 +15582,14 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/368/trees_14",
-     "elysium:flora/368/shrubs_8",
+     "elysium:flora/368/shrubs_10",
      "elysium:flora/368/ground_11",
-     "elysium:flora/368/flowers_7"
+     "elysium:flora/368/flowers_6",
+     "elysium:micro/368/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/368/boulders",
+     "elysium:micro/368/trails"
     ]
    },
    "remove_features": [
@@ -14496,9 +15599,36 @@
     "minecraft:patch_large_fern",
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+   "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/369/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -28253,20 +29383,57 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_12",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -28275,11 +29442,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_8",
+     "elysium:flora/429/trees_7",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_12",
+     "elysium:flora/429/ground_11",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28288,9 +29459,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_valley_clearing": {
    "parent": "terralith:valley_clearing",
@@ -28299,20 +29503,57 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_5",
+     "elysium:flora/429/trees_4",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_13",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_steppe": {
    "parent": "terralith:steppe",
@@ -28321,20 +29562,57 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_5",
+     "elysium:flora/429/trees_4",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_13",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -28343,11 +29621,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_5",
+     "elysium:flora/429/trees_4",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_13",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28356,9 +29638,42 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/biomesoplenty_prairie": {
    "parent": "biomesoplenty:prairie",
@@ -28367,11 +29682,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_6",
+     "elysium:flora/429/trees_5",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_12",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28380,9 +29699,42 @@
     "biomesoplenty:flower_coniferous_forest",
     "biomesoplenty:goldenrod",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -28391,11 +29743,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_8",
+     "elysium:flora/429/trees_7",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_12",
+     "elysium:flora/429/ground_11",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28406,9 +29762,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/biomesoplenty_pasture": {
    "parent": "biomesoplenty:pasture",
@@ -28417,18 +29806,55 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_5",
+     "elysium:flora/429/trees_4",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_13",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -28437,11 +29863,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_8",
+     "elysium:flora/429/trees_7",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_12",
+     "elysium:flora/429/ground_11",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28450,9 +29880,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -28461,11 +29924,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_11",
-     "elysium:flora/429/ground_11",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28478,9 +29945,42 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/forest": {
    "parent": "minecraft:forest",
@@ -28489,11 +29989,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_11",
-     "elysium:flora/429/ground_11",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28504,9 +30008,42 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -28515,11 +30052,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_7",
+     "elysium:flora/429/trees_6",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_13",
+     "elysium:flora/429/ground_12",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28528,7 +30069,39 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/biomesoplenty_shrubland": {
    "parent": "biomesoplenty:shrubland",
@@ -28537,11 +30110,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_7",
+     "elysium:flora/429/trees_6",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_13",
+     "elysium:flora/429/ground_12",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28550,9 +30127,42 @@
     "biomesoplenty:patch_bush_4",
     "biomesoplenty:patch_lilac_normal",
     "biomesoplenty:patch_reed_5",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -28561,11 +30171,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_12",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28574,9 +30188,42 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_birch_taiga": {
    "parent": "terralith:birch_taiga",
@@ -28585,11 +30232,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_11",
-     "elysium:flora/429/ground_11",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28599,9 +30250,42 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -28610,11 +30294,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_11",
-     "elysium:flora/429/ground_11",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28623,9 +30311,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -28634,11 +30355,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_8",
+     "elysium:flora/429/trees_7",
      "elysium:flora/429/shrubs_10",
-     "elysium:flora/429/ground_12",
+     "elysium:flora/429/ground_11",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28648,9 +30373,42 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -28659,11 +30417,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_11",
-     "elysium:flora/429/ground_11",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28673,9 +30435,42 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -28684,11 +30479,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_6",
+     "elysium:flora/429/trees_5",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_12",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28696,9 +30495,42 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -28707,19 +30539,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_9",
+     "elysium:flora/429/trees_8",
      "elysium:flora/429/shrubs_11",
-     "elysium:flora/429/ground_11",
+     "elysium:flora/429/ground_10",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/429/terralith_blooming_plateau": {
    "parent": "terralith:blooming_plateau",
@@ -28728,11 +30597,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/429/trees_5",
+     "elysium:flora/429/trees_4",
      "elysium:flora/429/shrubs_9",
-     "elysium:flora/429/ground_14",
+     "elysium:flora/429/ground_13",
      "elysium:flora/429/flowers_4",
      "elysium:flora/429/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/429/boulders",
+     "elysium:micro/429/trails"
     ]
    },
    "remove_features": [
@@ -28740,9 +30613,42 @@
     "minecraft:trees_meadow",
     "minecraft:patch_grass_plain",
     "terralith:canyon/blooming/flowers",
-    "terralith:canyon/blooming/flowers_white"
+    "terralith:canyon/blooming/flowers_white",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+   "why": "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_highlands": {
    "parent": "terralith:highlands",

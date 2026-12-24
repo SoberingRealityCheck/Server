@@ -299,13 +299,19 @@ def main():
         print(lv["name"], "tiles", write_tiles(a.out, lv["name"], i0, j0, y, r, b))
         boxes.append({"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]})
     spawn = P["spawn_lonlat"]; sx, sy = ee_fwd(spawn[0], spawn[1])
+    # lenses with their own height datum: the mod needs them to read real elevation back from a block height
+    lenses = []
+    for q in _PATCHES.specs:
+        if "datum_m" not in q: continue
+        lenses.append({"x": q["_c"][0] / MPB, "z": -q["_c"][1] / MPB, "inner": q["inner_m"] / q["inner_mpb"], "outer": q["outer_m"] / MPB,
+                       "datum_m": q["datum_m"], "datum_y": q["datum_y"], "blocks_per_m": q.get("vertical_land", 0.5)})
     manifest = {
         "format": 1, "atlas_version": ATLAS_VERSION,
         "profile": {"name": P["name"], "hash": P["hash"], "min_y": P["min_y"], "max_y": P["max_y"]},
         "projection": {"type": "equal_earth", "lon0": LON0, "radius_m": R},
         "metres_per_block": MPB, "sea_level_y": SEA_Y, "sea_rise_m": SEA_RISE,
         "vertical": {"e_low": E_LOW, "e_high": E_HIGH, "cut_m": CUT_M, "ocean_depth_blocks": OCEAN_DEPTH_BLOCKS, "top_knee": TOP_KNEE, "top_span": TOP_SPAN},
-        "bounds_blocks": BOUNDS, "tile_size": TILE,
+        "lenses": lenses, "bounds_blocks": BOUNDS, "tile_size": TILE,
         "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, *boxes],
         "biome_palette": biomes.palette,
         "spawn": {"x": int(round(sx / MPB)), "z": int(round(-sy / MPB)), "lon": spawn[0], "lat": spawn[1]},

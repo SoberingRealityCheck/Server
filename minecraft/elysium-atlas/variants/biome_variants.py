@@ -389,8 +389,13 @@ def surface_rule(vids, g):
     if g["rock"]:
         rock = block(g["rock"][0]) if len(g["rock"]) == 1 else seq(cond(noise("rock_mix", 0.5), block(g["rock"][1])), block(g["rock"][0]))
     # strata: on 2+ block steps, the top and the exposed face below it take the strata block of their Y row
-    strata = seq(*(cond({"type": "elysium_atlas:y_band", "period": len(g["strata"]), "from": i, "to": i}, block(b))
-                   for i, b in enumerate(g["strata"]))) if g["strata"] else None
+    strata, i = [], 0
+    while i < len(g["strata"]):    # one condition per bed, not per row
+        j = i
+        while j + 1 < len(g["strata"]) and g["strata"][j + 1] == g["strata"][i]: j += 1
+        strata.append(cond({"type": "elysium_atlas:y_band", "period": len(g["strata"]), "from": i, "to": j}, block(g["strata"][i])))
+        i = j + 1
+    strata = seq(*strata) if strata else None
     riser = {"type": "elysium_atlas:rise", "min": 2, "max": 4096}
     top = []
     if g["banks"]:       # river beds and banks (inside the channel counts)
@@ -412,8 +417,11 @@ def surface_rule(vids, g):
     floor = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
     under = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": True, "secondary_depth_range": 0, "surface_type": "floor"}
     dry = {"type": "minecraft:water", "offset": -1, "surface_depth_multiplier": 0, "add_stone_depth": False}
+    # strata_depth paints the beds that far into the ground, so tall cliff faces show them and not bare stone
+    deep = {"type": "minecraft:stone_depth", "offset": g.get("strata_depth", 0), "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
+    faces = cond({"type": "minecraft:not", "invert": floor}, cond(deep, cond(riser, strata))) if strata and g.get("strata_depth") else None
     return cond({"type": "minecraft:biome", "biome_is": sorted(vids)}, cond({"type": "minecraft:above_preliminary_surface"}, seq(
-        cond(floor, cond(dry, seq(*top))) if top else None,
+        cond(floor, cond(dry, seq(*top))) if top else None, faces,
         cond({"type": "minecraft:not", "invert": floor}, cond(under, seq(cond(riser, strata) if strata else None,
                                                                         block(g["subsoil"]) if g["subsoil"] else None))) if g["subsoil"] or strata else None)))
 
@@ -759,7 +767,7 @@ def generate(src, check=False):
             n_flora += 1
     # Terrestria builds its dune surface in code for terrestria:dunes only, so variants of it came out as grass
     dunes = [v for v, t in table.items() if t["parent"] == "terrestria:dunes"]
-    rules = [surface_rule(dunes, {"rock": [], "outcrops": 0, "soil": {}, "top": "sand", "subsoil": "sand", "strata": [], "ledges": None, "banks": None, "small_outcrops": False})] if dunes else []
+    rules = [surface_rule(dunes, {"rock": [], "outcrops": 0, "soil": {}, "top": "sand", "subsoil": "sand", "strata": [], "strata_depth": 0, "ledges": None, "banks": None, "small_outcrops": False})] if dunes else []
     coasts, ctypes = db.coasts(), db.coast_types()
     for eid in sorted(coasts):   # coast bands first: near the sea they win over the region's rock and soil
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not COAST_SKIP.search(t["parent"])]

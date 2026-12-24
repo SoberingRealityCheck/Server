@@ -515,26 +515,42 @@
   why: "Piedmont pine-oak-hickory woodland."
 
 346:
-  name: Mogollon Rim
+  name: Arizona Highlands
   resolve: "Arizona Mountains forests"
-  tree_cover: 0.45
-  trees: {ponderosa_pine: 7, douglas_fir: 1, quaking_aspen: 1, pinyon_pine: 1}
+  tree_cover: 0.5
+  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 1, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1}
+  patches:
+    trees: {size: 56, share: 0.75, outside: 0.2}
   shrubs: {gambel_oak: 2}
-  ground: {mountain_muhly: 2, blue_grama: 1}
-  flowers: {desert_marigold: 1}
-  flower_density: 0.4
+  ground: {arizona_fescue: 2, mountain_muhly: 1.5, blue_grama: 1, big_sagebrush: 0.5}
+  flowers: {lupine: 0.5, indian_paintbrush_west: 0.3, desert_marigold: 0.2}
+  flower_density: 0.5
+  clumps: {quaking_aspen: {size: 30, share: 0.2, outside: 0.05}}
   niches:
-    ponderosa_pine: {elevation: [1800, 2700]}
-    douglas_fir: {elevation: [2200, 3000]}
-    quaking_aspen: {elevation: [2300, 3300]}
-    pinyon_pine: {elevation: [1300, 2200]}
-    gambel_oak: {elevation: [1700, 2700]}
+    utah_juniper: {elevation: [1300, 2050]}
+    pinyon_pine: {elevation: [1400, 2200]}
+    ponderosa_pine: {elevation: [1900, 2700]}
+    gambel_oak: {elevation: [1700, 2600]}
+    douglas_fir: {elevation: [2350, 3000]}
+    quaking_aspen: {elevation: [2350, 3200]}
+    engelmann_spruce: {elevation: [2850, 3500]}
+    rocky_subalpine_fir: {elevation: [2900, 3450]}
+    big_sagebrush: {elevation: [1300, 2100]}
   ground_surface:
-    geology: "Coconino sandstone and basalt flows."
+    geology: "Cream Kaibab limestone and Coconino sandstone rims; black basalt cinders around the San Francisco Peaks."
     rock: [sandstone, smooth_basalt]
-    outcrops: some
-    soil: {coarse_dirt: few}
-  why: "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+    outcrops: few
+    soil: {coarse_dirt: some, podzol: many}
+    strata: [white_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, sandstone, light_gray_terracotta, light_gray_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, terracotta, terracotta, orange_terracotta, sandstone, sandstone]
+    strata_depth: 16
+  micro: {boulders: 0.004, fallen_logs: 0.005, trails: 0.006}
+  terrain: {roughness: 0.5, cliffs: 0.7}
+  fauna:   # elk is Naturalist's deer; Abert's squirrel is on the wishlist
+    - {type: naturalist:deer, weight: 10, group: [2, 6]}
+    - {type: naturalist:turkey, weight: 4, group: [3, 6]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks."
 
 353:
   name: Southern Rockies
@@ -584,26 +600,45 @@
   why: "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills."
 
 429:
-  name: Pinyon-Juniper Plateau
+  name: Canyon Country
   resolve: "Colorado Plateau shrublands"
-  tree_cover: 0.15
-  trees: {pinyon_pine: 5, ponderosa_pine: 0.5}
-  shrubs: {one_seed_juniper: 4}
-  ground: {sand_sagebrush: 3, blue_grama: 2}
-  flowers: {desert_marigold: 1}
-  cactus: {texas_prickly_pear: 1}
+  # red rock first: sparse pinyon-juniper on the mesas, blackbrush and sage benches, cottonwoods only on the water
+  tree_cover: 0.12
+  trees: {utah_juniper: 5, pinyon_pine: 3, fremont_cottonwood: 1, ponderosa_pine: 0.3}
+  patches:
+    trees: {size: 44, share: 0.45, outside: 0.12}
+  shrubs: {coyote_willow: 1}
+  ground: {big_sagebrush: 1.5, blackbrush: 2, rabbitbrush: 0.7, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
+  ground_density: 0.7
+  flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
   flower_density: 0.3
-  cactus_density: 0.3
+  cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
+  cactus_density: 0.35
   niches:
-    pinyon_pine: {elevation: [1400, 2300]}
-    one_seed_juniper: {elevation: [1200, 2200]}
-    ponderosa_pine: {elevation: [2100, 2800]}
+    utah_juniper: {elevation: [1300, 2250]}
+    pinyon_pine: {elevation: [1600, 2350]}
+    ponderosa_pine: {elevation: [2200, 2800]}
+    fremont_cottonwood: {water: riparian}
+    coyote_willow: {water: riparian}
+    blackbrush: {elevation: [900, 1800]}
   ground_surface:
-    geology: "Red Colorado Plateau sandstone."
-    rock: [red_sandstone]
+    geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
+    rock: [terracotta, red_terracotta]
     outcrops: some
-    soil: {red_sand: some}
-  why: "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+    soil: {red_sand: some, coarse_dirt: many, terracotta: some}
+    banks: {blocks: [sand, coarse_dirt], distance: 4}
+    strata: &plateau [red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, orange_terracotta, orange_terracotta, orange_terracotta, orange_terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, orange_terracotta, orange_terracotta, orange_terracotta, orange_terracotta, orange_terracotta, orange_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, red_terracotta, red_terracotta, red_terracotta, red_terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
+    strata_depth: 16
+  micro: {boulders: 0.006, trails: 0.004}
+  terrain: {roughness: 0.35, cliffs: 0.6}
+  fauna:   # coyote and California condor are on the wishlist; the vulture stands in for the condor
+    - {type: naturalist:lizard, weight: 8, group: [1, 2]}
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:deer, weight: 4, group: [2, 3]}
+    - {type: goat, weight: 2, group: [2, 4]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers."
 
 326:
   name: Sierra Madre Occidental

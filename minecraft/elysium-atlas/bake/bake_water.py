@@ -18,7 +18,7 @@ from shapely.strtree import STRtree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from bake_atlas import ee_fwd, MPB, SEA_Y  # noqa: E402
+from bake_atlas import ee_fwd, MPB, SEA_Y, P  # noqa: E402
 from bake_streams import bake_streams  # noqa: E402
 
 # ---- frozen parameters (changing any changes terrain: bump the atlas version)
@@ -170,6 +170,74 @@ def densify(coords, step):
     return np.array(out)
 
 
+# ---- entrenched rivers (profile key snap_rivers)
+SNAP_REACH = 60          # detail cells: how far from the Natural Earth line the valley floor is searched for
+SNAP_REF = 121           # detail cells: window of the local floor a path's height is measured against
+
+
+def snap_to_floor(lines, atlas):
+    """Move river lines onto the valley floor of the finest level.
+
+    Natural Earth centrelines are kilometres coarse against a 15 m atlas: in a canyon the line climbs the walls, and
+    carving it there cuts a slot through them. Inside the finest level each run of a line is replaced by the cheapest
+    path between its two ends, where a cell costs more the higher it stands above the lowest ground around it."""
+    from scipy import ndimage as ndi
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    lv = atlas.levels[0]; c = lv["cell"]; i0, j0, i1, j1 = lv["cells"]
+    W, H = i1 - i0, j1 - j0
+    jj, ii = np.mgrid[j0:j1, i0:i1]
+    h = atlas._cells(lv, ii.ravel(), jj.ravel()).reshape(H, W).astype(np.float32) / 8.0
+    floor = ndi.minimum_filter(h, SNAP_REF)
+
+    def path(run):
+        cells = np.column_stack((run[:, 0] / c - i0, run[:, 1] / c - j0)).astype(int)
+        lo = np.maximum(cells.min(0) - SNAP_REACH, 0); hi = np.minimum(cells.max(0) + SNAP_REACH + 1, (W, H))
+        w, ht = hi - lo
+        mask = np.ones((ht, w), bool); mask[cells[:, 1] - lo[1], cells[:, 0] - lo[0]] = False
+        mask = ndi.distance_transform_edt(mask) <= SNAP_REACH
+        sub = h[lo[1]:hi[1], lo[0]:hi[0]]
+        cost = np.exp(np.clip(sub - floor[lo[1]:hi[1], lo[0]:hi[0]], 0, 96) / 8.0)
+        ids = np.full((ht, w), -1); n = int(mask.sum()); ids[mask] = np.arange(n)
+        src, dst, val = [], [], []
+        for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+            a = (slice(0, ht - dy), slice(max(-dx, 0), w - max(dx, 0))); b = (slice(dy, ht), slice(max(dx, 0), w - max(-dx, 0)))
+            ok = mask[a] & mask[b]
+            src.append(ids[a][ok]); dst.append(ids[b][ok]); val.append((cost[a][ok] + cost[b][ok]) * 0.5 * math.hypot(dx, dy))
+        g = coo_matrix((np.concatenate(val), (np.concatenate(src), np.concatenate(dst))), (n, n)).tocsr()
+        first, last = (ids[q[1] - lo[1], q[0] - lo[0]] for q in (cells[0], cells[-1]))
+        _, pred = dijkstra(g, directed=False, indices=first, return_predecessors=True)
+        out, k = [], last
+        while k >= 0 and k != first: out.append(k); k = pred[k]
+        if k < 0: return run
+        out.append(first)
+        ys, xs = np.nonzero(mask)
+        pts = np.column_stack(((xs[out[::-1]] + lo[0] + i0 + 0.5) * c, (ys[out[::-1]] + lo[1] + j0 + 0.5) * c))
+        k = 5                                   # smooth the grid steps out of the path
+        if len(pts) > k:
+            sm = np.column_stack([np.convolve(pts[:, a], np.ones(k) / k, mode="valid") for a in (0, 1)])
+            pts = np.vstack((pts[:1], sm, pts[-1:]))
+        return pts
+
+    out, moved = [], 0
+    for name, lb in lines:
+        pts = densify(lb.coords, c * 4)
+        inside = (pts[:, 0] >= (i0 + 1) * c) & (pts[:, 0] < (i1 - 1) * c) & (pts[:, 1] >= (j0 + 1) * c) & (pts[:, 1] < (j1 - 1) * c)
+        if inside.sum() < 8:
+            out.append((name, lb)); continue
+        parts, k = [], 0
+        while k < len(pts):
+            e = k
+            while e < len(pts) and inside[e] == inside[k]: e += 1
+            run = pts[k:e]
+            if inside[k] and len(run) >= 8:
+                run = path(run); moved += 1
+            parts.append(run); k = e
+        out.append((name, LineString(np.vstack(parts))))
+    print(f"snapped {moved} river runs to the valley floor", flush=True)
+    return out
+
+
 def bake_rivers(ne, atlas, hydro, lakes):
     main = [f for f in load_features(ne, "ne_10m_rivers_lake_centerlines") if f["geometry"]]
     eu = [f for f in load_features(ne, "ne_10m_rivers_europe") if f["geometry"]]
@@ -191,6 +259,7 @@ def bake_rivers(ne, atlas, hydro, lakes):
             pts = densify(lb.coords, 64)
             if shapely.contains_xy(near_main, pts[:, 0], pts[:, 1]).mean() > 0.5: continue
         kept.append((name, lb))
+    if P.get("snap_rivers"): kept = snap_to_floor(kept, atlas)
     lake_tree = STRtree([l["poly"] for l in lakes])
     segs, t0 = [], time.time()
     for name, lb in kept:
@@ -252,7 +321,9 @@ def main():
     atlas = AtlasSampler(atlas_dir); hydro = Hydro(hydro_npz)
     lakes = bake_lakes(ne, atlas)
     rivers = bake_rivers(ne, atlas, hydro, lakes)
-    bbox = [float(v) for v in os.environ["STREAMS_BBOX"].split(",")] if os.environ.get("STREAMS_BBOX") else None
+    bbox = [float(v) for v in os.environ["STREAMS_BBOX"].split(",")] if os.environ.get("STREAMS_BBOX") else None   # blocks
+    if bbox is None and P["extent"] != "globe":   # a windowed atlas has nowhere to put streams outside its box
+        b = json.load(open(os.path.join(atlas_dir, "atlas.json")))["bounds_blocks"]; bbox = [b["xmin"], b["zmin"], b["xmax"], b["zmax"]]
     segs = rivers + bake_streams(atlas, hydro, rivers, lakes, bbox)
     edges, interior = lake_edges_and_interior(lakes)
     out = os.path.join(atlas_dir, "water.bin.gz")

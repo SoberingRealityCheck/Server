@@ -47,6 +47,9 @@ public final class Atlas {
     public final List<dev.elysium.atlas.city.City> cities;
     /** Vertical transfer of the bake (atlas.json "vertical"): broad-scale metres per metre, and the soft cap on height. */
     private final double eLow, topKnee, topSpan;
+    /** Enlarged points of interest with their own height scale (atlas.json "lenses"). */
+    private final List<Lens> lenses = new ArrayList<>();
+    private record Lens(double x, double z, double inner, double outer, double datumM, double datumY, double blocksPerM) {}
 
     private Atlas(Path dir) throws IOException {
         this.dir = dir;
@@ -91,6 +94,11 @@ public final class Atlas {
         eLow = v.has("e_low") ? v.get("e_low").getAsDouble() : 8.0;
         topKnee = v.has("top_knee") ? v.get("top_knee").getAsDouble() : 400.0;
         topSpan = v.has("top_span") ? v.get("top_span").getAsDouble() : 120.0;
+        if (m.has("lenses")) for (JsonElement e : m.getAsJsonArray("lenses")) {
+            JsonObject l = e.getAsJsonObject();
+            lenses.add(new Lens(l.get("x").getAsDouble(), l.get("z").getAsDouble(), l.get("inner").getAsDouble(), l.get("outer").getAsDouble(),
+                    l.get("datum_m").getAsDouble(), l.get("datum_y").getAsDouble(), l.get("blocks_per_m").getAsDouble()));
+        }
         LOG.info("Atlas {} (profile {}) loaded from {}: {} levels, {} biomes, {} regions, {} m/block", version, profileName, dir, levels.size(), palette.size(), regions == null ? 0 : regions.names.size(), metresPerBlock);
     }
 
@@ -261,6 +269,17 @@ public final class Atlas {
         double yl = y;
         if (yl > topKnee) yl = topKnee + topSpan * atanh(Math.min(0.999, (yl - topKnee) / topSpan));
         return Math.max(0, (yl - seaLevelY - 0.5) * metresPerBlock / eLow);
+    }
+
+    /** elevationMetres at a column: inside a lens the height reads on the lens's own scale, blending out across its ring. */
+    public double elevationMetres(double x, double z, double y) {
+        double e = elevationMetres(y);
+        for (Lens l : lenses) {
+            double t = Math.clamp((Math.hypot(x - l.x, z - l.z) - l.inner) / Math.max(1, l.outer - l.inner), 0, 1);
+            double w = 1 - t * t * (3 - 2 * t);
+            if (w > 0) e = w * Math.max(0, l.datumM + (y - l.datumY) / l.blocksPerM) + (1 - w) * e;
+        }
+        return e;
     }
 
     private static double atanh(double t) { return 0.5 * Math.log((1 + t) / (1 - t)); }
