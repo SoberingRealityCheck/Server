@@ -36,7 +36,7 @@ import java.util.Optional;
  * type (elysium_atlas/leaf_palettes.json, from the flora profiles' "leaves"), stored the same way against the
  * variant's foliage colour; it replaces the species offset there and is averaged over 5 points 6 blocks apart so
  * biome borders do not step. Evergreen leaves (a palette entry's fourth value, or the "evergreen" leaf blocks outside
- * palettes) take the biome's own foliage colour instead of the seasonal one, so Serene Seasons does not turn conifers
+ * palettes) take the biome's own foliage colour instead of the seasonal one, so the season mod does not turn conifers
  * and live oaks red in autumn; the share of evergreen stencil points blends the two at borders. Client only.
  */
 public final class LeafTints {

@@ -20,22 +20,21 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Explicit season palettes (elysium_atlas/season_palettes.json, written by variants/seasons.py): per region, the colour
- * of grass and of each leaf block in every Serene Seasons subseason (12, or the 6 tropical ones), with -1 for a
- * leafless crown. Colours change only at subseason boundaries, when Serene Seasons re-renders the chunks; between
- * subseasons the build has already blended the keys. Serene Seasons is read by reflection, so the mod runs without it
+ * of grass and of each leaf block in 12 subseasons (or 6 tropical phases), with -1 for a leafless crown. The season
+ * comes from Ecliptic Seasons, which has 24 solar terms: two terms make one subseason. Tropical regions take the wet
+ * season from late spring to early autumn, so midsummer is mid wet. Colours change only at subseason boundaries;
+ * Ecliptic re-renders the chunks when its term changes. Ecliptic is read by reflection, so the mod runs without it
  * (mid summer, or mid wet for tropical regions). Client only.
  */
 public final class SeasonPalettes {
     private static final Logger LOG = LoggerFactory.getLogger("elysium_atlas");
     static final int GRASS = -2;    // pseudo-block index for the grass palette
-    private static final List<String> TROPICAL = List.of("EARLY_WET", "MID_WET", "LATE_WET", "EARLY_DRY", "MID_DRY", "LATE_DRY");
 
     record Region(boolean tropical, int[] grass, Map<Block, int[]> leaves) {}
 
@@ -45,7 +44,7 @@ public final class SeasonPalettes {
 
     private record Now(ClientLevel level, long tick, int sub, int trop) {}
     private static volatile Now now;
-    private static Method getState, hasSeasons, subSeason, tropicalSeason;
+    private static Method getSolarTerm;
     private static boolean reflected;
 
     /** The explicit colour of a block (or GRASS) in the region of this biome now, -1 for bare, or null if none. */
@@ -77,19 +76,18 @@ public final class SeasonPalettes {
         Now n = now;
         long t = level.getGameTime();
         if (n != null && n.level() == level && n.tick() == t) return n;
-        int sub = 4, trop = 1;     // mid summer, mid wet
+        int sub = 4;     // mid summer
         try {
             if (!reflected) reflect();
-            if (getState != null && (boolean) hasSeasons.invoke(null, level)) {
-                Object st = getState.invoke(null, level);
-                sub = ((Enum<?>) subSeason.invoke(st)).ordinal();
-                trop = TROPICAL.indexOf(((Enum<?>) tropicalSeason.invoke(st)).name());
+            if (getSolarTerm != null) {
+                int term = ((Enum<?>) getSolarTerm.invoke(null, level)).ordinal();   // 0 = beginning of spring
+                if (term < 24) sub = term / 2;     // 24 is NONE: no seasons in this level
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
-            getState = null;
-            LOG.warn("Serene Seasons state unavailable; season palettes stay at mid summer", e);
+            getSolarTerm = null;
+            LOG.warn("Ecliptic Seasons state unavailable; season palettes stay at mid summer", e);
         }
-        n = new Now(level, t, sub, Math.max(0, trop));
+        n = new Now(level, t, sub, ((sub + 10) % 12) / 2);     // early wet starts at late spring (sub 2)
         now = n;
         return n;
     }
@@ -98,14 +96,10 @@ public final class SeasonPalettes {
         if (reflected) return;
         reflected = true;
         try {
-            Class<?> h = Class.forName("sereneseasons.api.season.SeasonHelper");
-            Class<?> s = Class.forName("sereneseasons.api.season.ISeasonState");
-            getState = h.getMethod("getSeasonState", Level.class);
-            hasSeasons = h.getMethod("hasSeasons", Level.class);
-            subSeason = s.getMethod("getSubSeason");
-            tropicalSeason = s.getMethod("getTropicalSeason");
+            getSolarTerm = Class.forName("com.teamtea.eclipticseasons.api.util.EclipticUtil")
+                    .getMethod("getNowSolarTerm", Level.class);
         } catch (ReflectiveOperationException e) {
-            getState = null;    // no Serene Seasons
+            getSolarTerm = null;    // no Ecliptic Seasons
         }
     }
 

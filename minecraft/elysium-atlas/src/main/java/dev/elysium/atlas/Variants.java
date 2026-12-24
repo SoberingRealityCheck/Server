@@ -1,5 +1,6 @@
 package dev.elysium.atlas;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -37,11 +38,13 @@ import java.util.Set;
  * changes only colours and effects; its feature patch is applied here.
  */
 public final class Variants {
-    public record Def(Identifier id, Identifier parent, List<Identifier> replaces, List<String> regions, Map<Integer, List<Identifier>> addFeatures, Set<Identifier> removeFeatures) {}
+    public record Def(Identifier id, Identifier parent, List<Identifier> replaces, List<String> regions, Map<Integer, List<Identifier>> addFeatures, Set<Identifier> removeFeatures, JsonArray fauna) {}
 
     /** By variant id. Empty when the jar carries no table. */
     public static final Map<Identifier, Def> DEFS = load();
     private static final Map<String, Identifier> BY_REGION_PARENT = new HashMap<>();
+    /** Region unit|atlas biome -> the region's variant with the nearest niche, for atlas biomes it has no variant of. */
+    private static final Map<String, Identifier> FALLBACK = loadFallbacks();
     static {
         for (Def d : DEFS.values())
             for (String r : d.regions)
@@ -60,7 +63,27 @@ public final class Variants {
 
     /** The variant that replaces an atlas biome in a region unit, or null. Usually the variant's parent; "replaces" in the table can name others. */
     public static Identifier variantFor(String region, Identifier atlasBiome) {
-        return region == null ? null : BY_REGION_PARENT.get(region + "|" + atlasBiome);
+        if (region == null) return null;
+        String k = region + "|" + atlasBiome;
+        Identifier v = BY_REGION_PARENT.get(k);
+        return v != null ? v : FALLBACK.get(k);
+    }
+
+    private static Map<String, Identifier> loadFallbacks() {
+        Map<String, Identifier> out = new HashMap<>();
+        try (InputStream in = Variants.class.getResourceAsStream("/elysium_atlas/variants.json")) {
+            if (in == null) return Map.of();
+            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has("fallbacks")) return Map.of();
+            for (Map.Entry<String, JsonElement> u : root.getAsJsonObject("fallbacks").entrySet())
+                for (Map.Entry<String, JsonElement> b : u.getValue().getAsJsonObject().entrySet()) {
+                    Identifier v = Identifier.parse(b.getValue().getAsString());
+                    if (DEFS.containsKey(v)) out.put(u.getKey() + "|" + Identifier.parse(b.getKey()), v);
+                }
+        } catch (IOException e) {
+            throw new IllegalStateException("cannot read biome variant table", e);
+        }
+        return Map.copyOf(out);
     }
 
     private static Map<Identifier, Def> load() {
@@ -85,7 +108,8 @@ public final class Variants {
                 List<Identifier> replaces = new ArrayList<>();
                 if (v.has("replaces")) v.getAsJsonArray("replaces").forEach(r -> replaces.add(Identifier.parse(r.getAsString())));
                 else replaces.add(parent);
-                out.put(id, new Def(id, parent, List.copyOf(replaces), List.copyOf(regions), Map.copyOf(add), Set.copyOf(remove)));
+                out.put(id, new Def(id, parent, List.copyOf(replaces), List.copyOf(regions), Map.copyOf(add), Set.copyOf(remove),
+                        v.has("fauna") ? v.getAsJsonArray("fauna") : null));
             }
         } catch (IOException e) {
             throw new IllegalStateException("cannot read biome variant table", e);
@@ -119,7 +143,7 @@ public final class Variants {
                     b.addFeature(s, placed.get(f).orElseThrow(() -> new IllegalStateException("biome variant " + d.id + ": no placed feature " + f)));
             }
             ((BiomeAccessor) (Object) variant).elysium$setGenerationSettings(b.build());
-            ((BiomeAccessor) (Object) variant).elysium$setMobSettings(parent.getMobSettings());
+            ((BiomeAccessor) (Object) variant).elysium$setMobSettings(d.fauna == null ? parent.getMobSettings() : Fauna.override(d.id, parent.getMobSettings(), d.fauna));
             n++;
         }
         Atlas.LOG.info("Bound {} biome variants to their parents", n);

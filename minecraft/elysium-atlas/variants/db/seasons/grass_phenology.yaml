@@ -41,6 +41,7 @@ tobosa: {type: desert, spring: "#b0a878", summer: "#a9a866", early_autumn: "#a9a
 esparto: {type: evergreen, spring: "#a5ab62", summer: "#b0aa6a", early_autumn: "#b0aa6a", autumn: "#b0aa6a", late_autumn: "#b0aa6a", winter: "#b0aa6a"}
 mondo_grass: {type: evergreen, spring: "#4a7838", summer: "#3e6a36", early_autumn: "#3e6a36", autumn: "#3e6a36", late_autumn: "#3e6a36", winter: "#3e6a36"}
 sasa: {type: evergreen, spring: "#64953d", summer: "#5e8e3c", early_autumn: "#5e8e3c", autumn: "#5e8e3c", late_autumn: "#7a9a58", winter: "#8a9a6a"}
+yushan_cane: {type: evergreen, spring: "#8fae52", summer: "#98a456", early_autumn: "#9ca458", autumn: "#a6a25c", late_autumn: "#aaa064", winter: "#a89a6a"}   # Taiwan dwarf bamboo swards, olive to straw (region pass 2026-12-23)
 bluebunch_wheatgrass: {type: steppe, spring: "#8aa762", summer: "#8aa070", early_autumn: "#a3a474", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#a89c7a"}
 cleistogenes: {type: steppe, spring: "#93a55c", summer: "#9a9c66", early_autumn: "#aaa370", autumn: "#9a6a4a", late_autumn: "#b0a279", winter: "#a89c7a"}
 feather_grass: {type: steppe, spring: "#a0ae5a", summer: "#b2ad62", early_autumn: "#b5aa6e", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#a89c7a"}

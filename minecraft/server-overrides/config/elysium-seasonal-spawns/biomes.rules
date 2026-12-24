@@ -11,7 +11,7 @@
 #   #namespace:tag       every biome in that biome tag
 #   namespace:biome      one biome
 #
-# Tropical or not is NOT decided here. Serene Seasons decides that, from
+# Tropical or not is NOT decided here. Ecliptic Seasons decides that, from
 # its own tags (see ../../world/datapacks/z-seasons-terralith and
 # SEASONS_TERRALITH.md). Deserts, badlands, savannas and jungles get a
 # wet and dry year. Everything else gets four seasons. So rows for a

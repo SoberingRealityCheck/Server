@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Turn build.py's dist/pack.mrpack into a play pack for an atlas world.
+
+build.py makes the server's pack. A new atlas world (singleplayer, or a
+fresh server world) also needs files that are not in this repo:
+
+- the baked atlas data (config/elysium_atlas/, hundreds of MB), and
+- Illuminate, the pack's shader. Its built zip contains Better Night code,
+  which has no licence, so it is never committed to this public repo.
+
+This script copies the base pack and adds:
+
+- overrides/config/elysium_atlas/      atlas data, from a directory or from
+                                       an .mrpack that carries it
+- overrides/mods/elysium_atlas.jar     the atlas mod for both sides
+                                       (singleplayer runs the server inside
+                                       the client, and the mod's leaf tints
+                                       are client code)
+- overrides/config/tectonic.json and   Tectonic max_y raised to the atlas
+  server-overrides/config/tectonic.json  profile's max_y
+- client-overrides/shaderpacks/Illuminate-<v>.zip
+- client-overrides/config/iris.properties   Illuminate on by default
+- server-overrides/server.properties.atlas  the two lines a server needs
+
+Nothing here touches a world. An atlas pack needs a new world.
+
+Usage:
+    python3 tools/play_pack.py dist/pack.mrpack OUT.mrpack \\
+        --atlas PATH (dir or .mrpack) --illuminate Illuminate-0.3.6.zip \\
+        [--name "Elysium play"] [--version 1.8.0-play]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import zipfile
+from pathlib import Path, PurePosixPath
+
+HERE = Path(__file__).resolve().parent.parent  # minecraft/
+ATLAS_JAR = HERE / "server-overrides" / "mods" / "elysium_atlas.jar"
+TECTONIC = HERE / "server-overrides" / "config" / "tectonic.json"
+ATLAS_PREFIX = "overrides/config/elysium_atlas/"
+
+
+def atlas_files(src: Path):
+    """Yield (relative path under config/elysium_atlas/, bytes)."""
+    if src.is_dir():
+        for p in sorted(src.rglob("*")):
+            if p.is_file():
+                yield p.relative_to(src).as_posix(), p.read_bytes()
+        return
+    with zipfile.ZipFile(src) as z:
+        names = [n for n in z.namelist() if n.startswith(ATLAS_PREFIX) and not n.endswith("/")]
+        if not names:
+            raise SystemExit(f"{src}: no {ATLAS_PREFIX} files")
+        for n in names:
+            yield n[len(ATLAS_PREFIX):], z.read(n)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("base", type=Path, help="dist/pack.mrpack from build.py")
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--atlas", type=Path, required=True, help="atlas data dir, or an .mrpack carrying overrides/config/elysium_atlas/")
+    ap.add_argument("--illuminate", type=Path, required=True, help="Illuminate-<version>.zip")
+    ap.add_argument("--name")
+    ap.add_argument("--version")
+    a = ap.parse_args()
+
+    atlas = list(atlas_files(a.atlas))
+    meta = json.loads(dict(atlas)["atlas.json"])
+    max_y = int(meta["profile"]["max_y"])
+    tect = TECTONIC.read_text()
+    tect, n = re.subn(r'("max_y"\s*:\s*)\d+', rf"\g<1>{max_y}", tect)
+    if n != 1:
+        raise SystemExit("tectonic.json: expected exactly one max_y")
+
+    shader = a.illuminate.name
+    iris = f"enableShaders=true\nshaderPack={shader}\n"
+    server_props = (
+        "# Add to server.properties for a NEW atlas world (never on an existing one).\n"
+        "level-type=elysium_atlas\\:globe\n"
+        f"# atlas profile: {meta['profile']['name']} ({meta['atlas_version']}), max_y {max_y}\n"
+    )
+
+    replaced = {
+        "overrides/config/tectonic.json",
+        "server-overrides/config/tectonic.json",
+        "client-overrides/config/iris.properties",
+        "overrides/mods/elysium_atlas.jar",
+    }
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(a.base) as zin, zipfile.ZipFile(a.out, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            n = info.filename
+            if n in replaced or n.startswith(ATLAS_PREFIX) or n.startswith("client-overrides/shaderpacks/Illuminate-"):
+                continue
+            data = zin.read(n)
+            if n == "modrinth.index.json":
+                idx = json.loads(data)
+                if a.name:
+                    idx["name"] = a.name
+                if a.version:
+                    idx["versionId"] = a.version
+                data = json.dumps(idx, indent=2).encode()
+            zout.writestr(info, data)
+        for rel, data in atlas:
+            zout.writestr(str(PurePosixPath(ATLAS_PREFIX) / rel), data)
+        zout.writestr("overrides/mods/elysium_atlas.jar", ATLAS_JAR.read_bytes())
+        zout.writestr("overrides/config/tectonic.json", tect)
+        zout.writestr("server-overrides/config/tectonic.json", tect)
+        zout.writestr(f"client-overrides/shaderpacks/{shader}", a.illuminate.read_bytes())
+        zout.writestr("client-overrides/config/iris.properties", iris)
+        zout.writestr("server-overrides/server.properties.atlas", server_props)
+    size = a.out.stat().st_size
+    unpacked = sum(len(d) for _, d in atlas)
+    print(f"wrote {a.out} ({size / 1e6:.0f} MB; atlas {meta['atlas_version']} {unpacked / 1e6:.0f} MB unpacked; "
+          f"tectonic max_y {max_y}; shader {shader})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

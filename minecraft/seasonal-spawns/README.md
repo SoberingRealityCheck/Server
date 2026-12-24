@@ -15,7 +15,7 @@ It does two separate things:
    biome and season (`capacity.rules`). A winter taiga holds fewer animals
    than a summer forest.
 
-It is a small server-side Fabric mod. It needs Serene Seasons for the
+It is a small server-side Fabric mod. It needs Ecliptic Seasons for the
 calendar. It works with Respawning Animals, which is what makes animals
 come and go in the first place.
 
@@ -152,7 +152,7 @@ Rules:
 
 - A **row** is `group = numbers`. Four numbers are `spring summer autumn winter`
   for ordinary biomes. Two numbers are `dry wet` for tropical biomes.
-- **Tropical** is not your choice. Serene Seasons decides. In this pack
+- **Tropical** comes from the `elysium:tropical_biomes` tag. In this pack
   deserts, badlands, savannas, jungles and mangrove swamps are tropical.
   Everything else gets four seasons. A 4-number row never applies to a
   tropical biome, and a 2-number row never applies to the rest. Put both
@@ -271,8 +271,8 @@ All need operator level (game master). They also work from the console.
 | `/seasonalspawns audit` | Lists every biome and its groups in the server log. |
 | `/seasonalspawns reload` | Reloads the `.rules` files. Also happens on `/reload`. |
 
-Serene Seasons' own `/season set mid_winter` and `/season get` jump the
-calendar. Use them with `sample` to test.
+Ecliptic Seasons' own `/eclipticseasons solar set <day>` command jumps the calendar. Use
+it with `sample` to test.
 
 ## How it works
 
@@ -281,7 +281,7 @@ game picks an animal to spawn          NaturalSpawnerMixin (one hook)
         |
         v
 SeasonalSpawns.allows(level, pos, animal)
-        |  asks Serene Seasons: season? tropical biome? dry or wet?
+        |  asks Ecliptic Seasons: season? tropical biome? dry or wet?
         |  works out which biome groups the spot is in (cached)
         v
 Rules.chance(animal, groups, tropical, phase)      <- plain data in, number out
@@ -320,7 +320,7 @@ Files:
 | `.../Table.java` | Reads a folder, prints every rule as a grid. Run by `build.sh`. |
 | `.../SelfTest.java` | 44 checks on the files above. Run by `build.sh`. |
 | `.../CapacityTable.java` | Builds the per-biome table from the game's spawn lists and answers "what is this player's cap". |
-| `.../SeasonalSpawns.java` | Loading, Serene Seasons, commands, the spawn decision. |
+| `.../SeasonalSpawns.java` | Loading, Ecliptic Seasons, commands, the spawn decision. |
 | `.../mixin/NaturalSpawnerMixin.java` | The spawn hook. |
 | `.../mixin/NaturalSpawnerAccessor.java` | Lets `sample` call the same picker. |
 | `.../mixin/LocalMobCapCalculatorMixin.java` | The cap hook. |
@@ -377,7 +377,7 @@ zero in winter, back to normal in summer.
 
   The desert and savanna rows are wet or dry, not four seasons. In this
   pack the dry half fell on mid-summer and mid-autumn, and the wet half
-  on mid-winter and mid-spring. That is Serene Seasons' calendar, not a
+  on mid-winter and mid-spring. That is Ecliptic Seasons' calendar, not a
   setting here. Small counts are noisy. 1000 picks of a rare animal can
   move a few points by luck.
 - A bigger check, 20,000 picks on snowy slopes in each season:
@@ -477,7 +477,7 @@ Not tested:
 - **A better capacity source.** The weight sum is a stand-in. Hand-written
   capacity by biome group and season, justified by real plant productivity,
   would not depend on how mod authors tuned their weights.
-- **Ease between seasons** using the sub-season progress Serene Seasons
+- **Ease between seasons** using the sub-season progress Ecliptic Seasons
   already reports.
 - **Split the six birds and three snakes** so each gets its own rules. That
   is a change to Naturalist, not to this mod.

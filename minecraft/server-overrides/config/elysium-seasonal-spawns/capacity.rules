@@ -35,7 +35,8 @@ why        = The reference is summer forest because it is the richest ordinary p
 #                 spring summer autumn winter
 # The audit of the first table (2026-10): frozen ocean scored 0.65 and ice spikes
 # 0.78 of a summer forest. That is the penguin: weight 50 and groups of 10, so one
-# animal adds 500 to the sum. Real polar country is poor in land animals, and the
+# animal adds 500 to the sum. (That penguin is now switched off; the row has
+# not been re-checked against the Friends & Foes one.) Real polar country is poor in land animals, and the
 # fraction should say so. Everything else in the table looked plausible: rainforest
 # and savanna richest, forest next, then plains, taiga and mountains, then desert.
 polar = 0.6  0.6  0.6  0.6

@@ -20,7 +20,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -88,6 +90,20 @@ public class ThinLogBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.shapes.apply(state);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState out = state;
+        for (Direction d : Direction.values()) out = out.setValue(FACE.get(rotation.rotate(d)), state.getValue(FACE.get(d)));
+        return out;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        BlockState out = state;
+        for (Direction d : Direction.values()) out = out.setValue(FACE.get(mirror.mirror(d)), state.getValue(FACE.get(d)));
+        return out;
     }
 
     /** Joins thin logs and full logs. Shared with the tree decorators so worldgen and players agree. */
