@@ -72,12 +72,17 @@ def lc_building(A, name, floors, cellars, seed, style="standard"):
     return v, gy
 
 
-def decay(v, gy, seed, profile="temperate", preweathered=False):
+LANDMARK_COLLAPSE = 0.7   # share of a normal ruin's collapse (Clay, 2026-12-24); a city file's "collapse" overrides it
+
+
+def decay(v, gy, seed, profile="temperate", preweathered=False, collapse=None):
     import decay as D
     cfg = dict(D.DEFAULTS)
     if preweathered:
         cfg["keep_moss"] = 1
-        for k in D.COLLAPSE: cfg[k] = cfg[k] * D.PREWEATHERED
+        collapse = D.PREWEATHERED if collapse is None else collapse
+    if collapse is not None:
+        for k in D.COLLAPSE: cfg[k] = cfg[k] * collapse
     dec = D.Decayer(v, seed, gy, None, profile, cfg, False, False)
     return dec.run()
 
@@ -189,7 +194,7 @@ def main():
             lut = np.array([VOID, air] + [v.pid("minecraft:" + n) for n in names], np.uint16)
             v.idx = lut[lab]
             seed = zlib.crc32(L["name"].encode()) & 0xffff
-            st = decay(v, gy, seed, preweathered=cfg.get("light_decay", True)) if cfg.get("decay", True) else {}
+            st = decay(v, gy, seed, collapse=cfg.get("collapse", LANDMARK_COLLAPSE)) if cfg.get("decay", True) else {}
             trim_top(v)
             bid = "lm_" + "".join(ch if ch.isalnum() else "_" for ch in L["name"].lower()).strip("_")
             save(bid, v, gy, None, "landmark_real", "Overture Maps 3D buildings (OSM contributors, ODbL)", st, t0)

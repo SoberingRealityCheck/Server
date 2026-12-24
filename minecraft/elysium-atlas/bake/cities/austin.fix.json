@@ -1,4 +1,5 @@
 {
+ "core_m": 5000,
  "landmark_bands": {
   "Texas State Capitol": [[0, 9999, ["granite", "polished_granite", "granite"]]]
  }

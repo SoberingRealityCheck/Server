@@ -276,7 +276,7 @@ def main():
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); os.makedirs(a.cache, exist_ok=True)
     biomes = Biomes()
     # L0: in strips to bound memory
-    L0, L1 = LEVELS[0], LEVELS[1]; c0 = L0["cell"]
+    L0, detail = LEVELS[0], LEVELS[1:]; c0 = L0["cell"]     # one base level, then any number of detail boxes
     gi0, gi1, gj0, gj1 = level_cells(L0)
     l0_npz = os.path.join(a.out, "_l0_cache.npz")
     if not a.no_l0 or not os.path.exists(l0_npz):
@@ -291,10 +291,13 @@ def main():
         n = write_tiles(a.out, "L0", gi0, gj0, Y0, R0, B0)
         np.savez_compressed(l0_npz, Y0=Y0.astype(np.float32), gi0=gi0, gj0=gj0); print("L0 tiles", n)
     d = np.load(l0_npz); Y0, gi0, gj0 = d["Y0"], int(d["gi0"]), int(d["gj0"])
-    # L1: detail box, snapped to tiles
-    c1 = L1["cell"]; i0, i1, j0, j1 = level_cells(L1)
-    y1, r1, b1 = bake_level(L1, i0, i1, j0, j1, a.cache, biomes, l0=(Y0, gi0, gj0, c0), feather=L1["feather_cells"])
-    n1 = write_tiles(a.out, "L1", i0, j0, y1, r1, b1); print("L1 tiles", n1)
+    # detail boxes, snapped to tiles
+    boxes = []
+    for lv in detail:
+        i0, i1, j0, j1 = level_cells(lv)
+        y, r, b = bake_level(lv, i0, i1, j0, j1, a.cache, biomes, l0=(Y0, gi0, gj0, c0), feather=lv["feather_cells"])
+        print(lv["name"], "tiles", write_tiles(a.out, lv["name"], i0, j0, y, r, b))
+        boxes.append({"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]})
     spawn = P["spawn_lonlat"]; sx, sy = ee_fwd(spawn[0], spawn[1])
     manifest = {
         "format": 1, "atlas_version": ATLAS_VERSION,
@@ -303,11 +306,10 @@ def main():
         "metres_per_block": MPB, "sea_level_y": SEA_Y, "sea_rise_m": SEA_RISE,
         "vertical": {"e_low": E_LOW, "e_high": E_HIGH, "cut_m": CUT_M, "ocean_depth_blocks": OCEAN_DEPTH_BLOCKS, "top_knee": TOP_KNEE, "top_span": TOP_SPAN},
         "bounds_blocks": BOUNDS, "tile_size": TILE,
-        "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, {"name": "L1", "cell": c1, "dir": "L1",
-                    "cells": [i0, j0, i1, j1], "region_lonlat": L1["extent"]}],
+        "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, *boxes],
         "biome_palette": biomes.palette,
         "spawn": {"x": int(round(sx / MPB)), "z": int(round(-sy / MPB)), "lon": spawn[0], "lat": spawn[1]},
-        "sources": f"Terrarium (Mapzen/AWS open data) z{L0['zoom']} and z{L1['zoom']}; biome_v2 climate and scored placement (placement.py)",
+        "sources": f"Terrarium (Mapzen/AWS open data) z{L0['zoom']} and z{detail[0]['zoom']}; biome_v2 climate and scored placement (placement.py)",
     }
     json.dump(manifest, open(os.path.join(a.out, "atlas.json"), "w"), indent=1)
     print(json.dumps({k: manifest[k] for k in ("spawn", "levels", "profile")}, indent=0), "palette", len(biomes.palette))

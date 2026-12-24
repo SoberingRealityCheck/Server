@@ -197,7 +197,9 @@ def main():
     os.makedirs(a.work, exist_ok=True); ov = os.path.join(a.work, "overture"); src = os.path.join(ov, "source.json")
     if a.lonlat: g = {"name": a.name, "slug": slug(a.name), "country": a.country or "", "lon": a.lonlat[0], "lat": a.lonlat[1], "metro": 0}
     else: g = find(a.name, a.country)
-    R = a.core_m or core_m(g["metro"]); cj = os.path.join(a.work, "centre.json"); key = [g["lon"], g["lat"], R]
+    fix_path = os.path.join(HERE, "cities", f"{g['slug']}.fix.json")      # committed hand corrections for one city
+    fix = json.load(open(fix_path)) if os.path.exists(fix_path) else {}
+    R = a.core_m or fix.get("core_m") or core_m(g["metro"]); cj = os.path.join(a.work, "centre.json"); key = [g["lon"], g["lat"], R]
     if os.path.exists(cj) and json.load(open(cj))["key"] == key: c = json.load(open(cj))
     else:
         rel = FO.newest_release() if a.release == "newest" else a.release
@@ -218,11 +220,9 @@ def main():
             "centre": [lon, lat], "core_m": R, "grid_bearing_deg": round(b, 1), "gridness": round(gridness, 2), "moved_m": round(math.hypot((lon - g["lon"]) * M_DEG * math.cos(math.radians(lat)), (lat - g["lat"]) * M_DEG)),
             "style": style, "climate": prof, "climate_values": cl, "datum_m": dat[0], "drowned_share": round(float((dat[2] <= 0).mean()), 2), "outer": {"keep_minor": 1.0}, "subway": {"depth_blocks": 14, "source": "overture"},
             "parks": [], "districts": [], "landmarks": cfg}
-    fix = os.path.join(HERE, "cities", f"{g['slug']}.fix.json")      # committed hand corrections for one city
-    if os.path.exists(fix):
-        bands = json.load(open(fix)).get("landmark_bands", {})
-        for l in city["landmarks"]:
-            if l["name"] in bands: l["bands"] = bands[l["name"]]
+    bands = fix.get("landmark_bands", {})
+    for l in city["landmarks"]:
+        if l["name"] in bands: l["bands"] = bands[l["name"]]
     o = os.path.join(a.work, "override.json")
     if os.path.exists(o): city.update(json.load(open(o)))
     json.dump(city, open(os.path.join(a.work, "city.json"), "w"), indent=1, ensure_ascii=False)
