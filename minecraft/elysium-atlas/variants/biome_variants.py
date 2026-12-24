@@ -545,9 +545,23 @@ class Flora:
                 "ground_state": {"type": "minecraft:simple_state_provider", "state": {"Name": prof.get("pond_bed", "minecraft:mud")}},
                 "replaceable": "#minecraft:lush_ground_replaceable", "vegetation_chance": 0.12,
                 "vegetation_feature": {"feature": "minecraft:seagrass_short", "placement": []},
-                "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7}}}
+                "xz_radius": {"type": "minecraft:uniform", "min_inclusive": prof.get("pond_radius", [3, 7])[0], "max_inclusive": prof.get("pond_radius", [3, 7])[1]}}}
             pl = place(share * 256 / 80) + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
                                             {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]
+            feat = f"elysium:{key}"
+        elif kind == "reeds":       # cattails and bulrush on any ground beside water, the ponds' own shores included
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:simple_block", "config": {
+                "to_place": {"type": "minecraft:weighted_state_provider", "entries": [{"weight": w, "data": {"Name": b, "Properties": {"half": "lower"}}}
+                             for b, w in (("biomesoplenty:cattail", 2), ("biomesoplenty:reed", 2), ("minecraft:tall_grass", 1))]}}}
+            wet = {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": [x, -1, z], "fluids": "minecraft:water"}
+                                                             for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2))]}
+            pl = [{"type": "minecraft:count", "count": count_of(min(16, share * 256))}, {"type": "minecraft:in_square"},
+                  {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"},
+                  {"type": "minecraft:count", "count": 12}, {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "min_inclusive": -4, "max_inclusive": 4}, "y_spread": 0},
+                  {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                      {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}, wet,
+                      {"type": "minecraft:would_survive", "state": {"Name": "minecraft:tall_grass", "Properties": {"half": "lower"}}}]}},
+                  {"type": "minecraft:biome"}]
             feat = f"elysium:{key}"
         else:
             raise ValueError(f"ecoregion {eco}: unknown micro feature {kind}")

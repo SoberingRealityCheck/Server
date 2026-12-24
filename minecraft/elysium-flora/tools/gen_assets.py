@@ -262,6 +262,7 @@ def podzol(chance):
 FLOORS = {
     "blackjack_oak": {"litter": leaf_litter(0.5)},                                                      # leathery leaves lie for a year
     "plains_cottonwood": {"litter": leaf_litter(0.15)},
+    "bur_oak": {"litter": leaf_litter(0.25)},
     "european_beech": {"soil": podzol(0.7), "litter": leaf_litter(0.85)},                                # deep copper litter, almost nothing grows in it
     "sessile_oak": {"soil": podzol(0.2), "litter": leaf_litter(0.4)},                                    # lighter shade, grass comes through
     "silver_fir": {"soil": podzol(0.6)},   # needles

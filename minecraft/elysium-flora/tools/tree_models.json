@@ -1986,5 +1986,95 @@
    "crown_area": 37,
    "clear_trunk": 1
   }
+ },
+ "bur_oak": {
+  "young_0": {
+   "height": 10,
+   "width": 8,
+   "leaves": 72,
+   "wood": 38,
+   "crown_area": 39,
+   "clear_trunk": 3
+  },
+  "young_1": {
+   "height": 10,
+   "width": 9,
+   "leaves": 113,
+   "wood": 46,
+   "crown_area": 49,
+   "clear_trunk": 3
+  },
+  "young_2": {
+   "height": 11,
+   "width": 9,
+   "leaves": 99,
+   "wood": 44,
+   "crown_area": 47,
+   "clear_trunk": 3
+  },
+  "mature_0": {
+   "height": 14,
+   "width": 18,
+   "leaves": 613,
+   "wood": 120,
+   "crown_area": 202,
+   "clear_trunk": 5
+  },
+  "mature_1": {
+   "height": 15,
+   "width": 18,
+   "leaves": 553,
+   "wood": 126,
+   "crown_area": 189,
+   "clear_trunk": 5
+  },
+  "mature_2": {
+   "height": 15,
+   "width": 17,
+   "leaves": 606,
+   "wood": 112,
+   "crown_area": 193,
+   "clear_trunk": 5
+  },
+  "old_0": {
+   "height": 17,
+   "width": 22,
+   "leaves": 702,
+   "wood": 170,
+   "crown_area": 255,
+   "clear_trunk": 5
+  },
+  "old_1": {
+   "height": 17,
+   "width": 22,
+   "leaves": 735,
+   "wood": 177,
+   "crown_area": 256,
+   "clear_trunk": 5
+  },
+  "old_2": {
+   "height": 17,
+   "width": 22,
+   "leaves": 776,
+   "wood": 195,
+   "crown_area": 296,
+   "clear_trunk": 5
+  },
+  "rare_0": {
+   "height": 19,
+   "width": 23,
+   "leaves": 610,
+   "wood": 266,
+   "crown_area": 231,
+   "clear_trunk": 5
+  },
+  "rare_1": {
+   "height": 21,
+   "width": 24,
+   "leaves": 672,
+   "wood": 279,
+   "crown_area": 259,
+   "clear_trunk": 5
+  }
  }
 }

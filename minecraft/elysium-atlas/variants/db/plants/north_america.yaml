@@ -956,3 +956,50 @@ sotol:
   niche: {slope: any}
   clump: {size: 12, share: 0.35, outside: 0.1}
   render: 'flowers("terrestria:agave", "tall_dry_grass", weights=[2, 1])'
+
+# Central prairies (388, 392, 395, 387)
+cattail:
+  name: Broadleaf cattail
+  latin: Typha latifolia
+  form: herb
+  clump: {size: 8, share: 0.35}
+  niche: {water: wet}
+  range: Marsh margins, ditches and prairie potholes across North America.
+  render: 'flowers(("biomesoplenty:cattail", {"half": "lower"}))'
+
+softstem_bulrush:
+  name: Softstem bulrush
+  latin: Schoenoplectus tabernaemontani
+  form: herb
+  clump: {size: 10, share: 0.4}
+  niche: {water: wet}
+  range: Prairie marshes and lake shores.
+  render: 'flowers(("biomesoplenty:reed", {"half": "lower"}))'
+
+smooth_sumac:
+  name: Smooth sumac
+  latin: Rhus glabra
+  form: shrub
+  clump: {size: 10, share: 0.2, outside: 0.05}
+  leaf: "#5c8a34"
+  leaf_note: Green compound leaves that turn scarlet early in autumn.
+  range: Prairie edges, roadsides and old fields.
+  look: Low flat-topped thickets.
+  render: 'tree("oak_log", "acacia_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+
+leadplant:
+  name: Leadplant
+  latin: Amorpha canescens
+  form: flower
+  range: Dry upland prairie.
+  look: Grey-leaved, with purple flower spikes.
+  render: 'flowers(("biomesoplenty:lavender", {"half": "lower"}), weights=[1])'
+
+butterfly_milkweed:
+  name: Butterfly milkweed
+  latin: Asclepias tuberosa
+  form: flower
+  range: Dry prairie and sandy slopes.
+  look: Flat orange flower heads.
+  render: 'flowers("orange_tulip")'

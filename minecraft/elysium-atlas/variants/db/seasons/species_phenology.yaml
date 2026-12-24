@@ -43,6 +43,7 @@ southern_red_oak: {spring: "#a8c060", autumn: "#8a4a2a", winter: "#7a5a3a"}
 post_oak:         {spring: "#a0c060", autumn: "#8a5a30", winter: "#7a5a3a"}
 blackjack_oak:    {spring: "#90b058", autumn: "#7a3a28", winter: "#6a4a34"}
 bur_oak:          {spring: "#a0c060", autumn: "#9a7a40", winter: bare}
+smooth_sumac:     {spring: "#8ab048", summer: "#5c8a34", early_autumn: "#b8502a", autumn: "#a8281e", winter: bare}
 chestnut_oak:     {spring: "#a8c060", autumn: "#a06a30", winter: "#7a5a3a"}
 shin_oak:         {spring: "#90b858", autumn: "#8a6a3a", winter: "#7a5a3a"}
 scrub_oak:        {spring: "#90b858", autumn: "#9a6a34", winter: "#7a5a3a"}

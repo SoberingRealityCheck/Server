@@ -4355,7 +4355,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_13",
+     "elysium:flora/343/trees_9",
      "elysium:flora/343/ground_12",
      "elysium:flora/343/flowers_7"
     ]
@@ -4378,7 +4378,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_14",
+     "elysium:flora/343/trees_10",
      "elysium:flora/343/ground_12",
      "elysium:flora/343/flowers_7"
     ]
@@ -4400,7 +4400,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_16",
+     "elysium:flora/343/trees_11",
      "elysium:flora/343/ground_11",
      "elysium:flora/343/flowers_7"
     ]
@@ -4422,7 +4422,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_14",
+     "elysium:flora/343/trees_10",
      "elysium:flora/343/ground_12",
      "elysium:flora/343/flowers_7"
     ]
@@ -4446,7 +4446,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_16",
+     "elysium:flora/343/trees_11",
      "elysium:flora/343/ground_11",
      "elysium:flora/343/flowers_7"
     ]
@@ -4467,7 +4467,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_13",
+     "elysium:flora/343/trees_9",
      "elysium:flora/343/ground_12",
      "elysium:flora/343/flowers_7"
     ]
@@ -4492,7 +4492,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_13",
+     "elysium:flora/343/trees_9",
      "elysium:flora/343/ground_12",
      "elysium:flora/343/flowers_7"
     ]
@@ -4514,7 +4514,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_10",
+     "elysium:flora/343/trees_7",
      "elysium:flora/343/ground_13",
      "elysium:flora/343/flowers_7"
     ]
@@ -4537,7 +4537,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_13",
+     "elysium:flora/343/trees_9",
      "elysium:flora/343/ground_12",
      "elysium:flora/343/flowers_7"
     ]
@@ -18138,7 +18138,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_13",
+     "elysium:flora/386/trees_11",
      "elysium:flora/386/ground_13",
      "elysium:flora/386/flowers_7"
     ]
@@ -18158,7 +18158,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_14",
+     "elysium:flora/386/trees_13",
      "elysium:flora/386/ground_11",
      "elysium:flora/386/flowers_7"
     ]
@@ -18182,7 +18182,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_13",
+     "elysium:flora/386/trees_11",
      "elysium:flora/386/ground_12",
      "elysium:flora/386/flowers_7"
     ]
@@ -18205,7 +18205,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_11",
+     "elysium:flora/386/trees_10",
      "elysium:flora/386/ground_13",
      "elysium:flora/386/flowers_7"
     ]
@@ -18226,7 +18226,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_15",
+     "elysium:flora/386/trees_14",
      "elysium:flora/386/ground_10",
      "elysium:flora/386/flowers_7"
     ]
@@ -18249,7 +18249,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_15",
+     "elysium:flora/386/trees_14",
      "elysium:flora/386/ground_10",
      "elysium:flora/386/flowers_7"
     ]
@@ -18274,7 +18274,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_15",
+     "elysium:flora/386/trees_14",
      "elysium:flora/386/ground_10",
      "elysium:flora/386/flowers_7"
     ]
@@ -18297,7 +18297,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_13",
+     "elysium:flora/386/trees_11",
      "elysium:flora/386/ground_13",
      "elysium:flora/386/flowers_7"
     ]
@@ -18319,7 +18319,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/386/trees_15",
+     "elysium:flora/386/trees_14",
      "elysium:flora/386/ground_10",
      "elysium:flora/386/flowers_7"
     ]
@@ -18339,9 +18339,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_9",
-     "elysium:flora/387/ground_13",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_10",
+     "elysium:flora/387/shrubs_7",
+     "elysium:flora/387/ground_12",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18351,9 +18358,48 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/terralith_orchid_swamp": {
    "parent": "terralith:orchid_swamp",
@@ -18362,9 +18408,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_8",
+     "elysium:flora/387/trees_9",
+     "elysium:flora/387/shrubs_7",
      "elysium:flora/387/ground_13",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18373,9 +18426,48 @@
     "terralith:swamp/vanilla/patch_firefly_bush",
     "terralith:swamp/orchid/flowers",
     "terralith:plains/patch_bush",
-    "minecraft:patch_dead_bush"
+    "minecraft:patch_dead_bush",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -18384,9 +18476,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_12",
-     "elysium:flora/387/ground_10",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_13",
+     "elysium:flora/387/shrubs_8",
+     "elysium:flora/387/ground_9",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18394,9 +18493,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -18405,9 +18543,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_12",
-     "elysium:flora/387/ground_10",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_13",
+     "elysium:flora/387/shrubs_8",
+     "elysium:flora/387/ground_9",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18418,9 +18563,48 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -18429,9 +18613,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_12",
-     "elysium:flora/387/ground_10",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_13",
+     "elysium:flora/387/shrubs_8",
+     "elysium:flora/387/ground_9",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18440,9 +18631,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_birch_forest_vegetation"
+    "wilderwild:dark_birch_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/swamp": {
    "parent": "minecraft:swamp",
@@ -18451,9 +18681,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_10",
-     "elysium:flora/387/ground_12",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_11",
+     "elysium:flora/387/shrubs_7",
+     "elysium:flora/387/ground_11",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18463,9 +18700,48 @@
     "minecraft:patch_grass_normal",
     "minecraft:patch_dead_bush",
     "minecraft:patch_firefly_bush_swamp",
-    "minecraft:patch_firefly_bush_near_water_swamp"
+    "minecraft:patch_firefly_bush_near_water_swamp",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -18474,9 +18750,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_10",
+     "elysium:flora/387/trees_11",
+     "elysium:flora/387/shrubs_8",
      "elysium:flora/387/ground_11",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18485,9 +18768,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/terrestria_cypress_swamp": {
    "parent": "terrestria:cypress_swamp",
@@ -18496,9 +18818,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_11",
-     "elysium:flora/387/ground_11",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_12",
+     "elysium:flora/387/shrubs_8",
+     "elysium:flora/387/ground_10",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18508,9 +18837,48 @@
     "terrestria:sparse_willow_trees",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_swamp",
-    "minecraft:patch_firefly_bush_near_water_swamp"
+    "minecraft:patch_firefly_bush_near_water_swamp",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -18519,9 +18887,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_12",
-     "elysium:flora/387/ground_10",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/trees_13",
+     "elysium:flora/387/shrubs_8",
+     "elysium:flora/387/ground_9",
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18530,9 +18905,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_taiga_vegetation"
+    "wilderwild:dark_taiga_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/387/biomesoplenty_wetland": {
    "parent": "biomesoplenty:wetland",
@@ -18541,9 +18955,16 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_11",
+     "elysium:flora/387/trees_12",
+     "elysium:flora/387/shrubs_8",
      "elysium:flora/387/ground_10",
-     "elysium:flora/387/flowers_7"
+     "elysium:flora/387/flowers_8",
+     "elysium:micro/387/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/387/ponds",
+     "elysium:micro/387/reeds",
+     "elysium:micro/387/trails"
     ]
    },
    "remove_features": [
@@ -18555,9 +18976,48 @@
     "biomesoplenty:patch_fern_8",
     "biomesoplenty:patch_reed_5",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_watergrass_10"
+    "biomesoplenty:patch_watergrass_10",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak savanna and woodland where the prairie gives way to forest."
+   "why": "Oak and hickory woods with hard edges against tall prairie, over river bluffs and marshes.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/388/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -18566,9 +19026,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_8",
-     "elysium:flora/388/ground_13",
+     "elysium:flora/388/trees_3",
+     "elysium:flora/388/shrubs_6",
+     "elysium:flora/388/ground_14",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18578,9 +19044,48 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -18589,9 +19094,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_10",
-     "elysium:flora/388/ground_12",
+     "elysium:flora/388/trees_4",
+     "elysium:flora/388/shrubs_7",
+     "elysium:flora/388/ground_13",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18600,9 +19111,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -18611,9 +19161,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_7",
-     "elysium:flora/388/ground_14",
+     "elysium:flora/388/trees_2",
+     "elysium:flora/388/shrubs_5",
+     "elysium:flora/388/ground_15",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18621,9 +19177,48 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/terralith_orchid_swamp": {
    "parent": "terralith:orchid_swamp",
@@ -18632,9 +19227,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_7",
-     "elysium:flora/388/ground_14",
+     "elysium:flora/388/trees_3",
+     "elysium:flora/388/shrubs_6",
+     "elysium:flora/388/ground_15",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18643,9 +19244,48 @@
     "terralith:swamp/vanilla/patch_firefly_bush",
     "terralith:swamp/orchid/flowers",
     "terralith:plains/patch_bush",
-    "minecraft:patch_dead_bush"
+    "minecraft:patch_dead_bush",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -18654,9 +19294,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_10",
-     "elysium:flora/388/ground_11",
+     "elysium:flora/388/trees_5",
+     "elysium:flora/388/shrubs_7",
+     "elysium:flora/388/ground_12",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18665,9 +19311,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_taiga_vegetation"
+    "wilderwild:dark_taiga_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -18676,9 +19361,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_10",
-     "elysium:flora/388/ground_11",
+     "elysium:flora/388/trees_5",
+     "elysium:flora/388/shrubs_7",
+     "elysium:flora/388/ground_12",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18687,9 +19378,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_birch_forest_vegetation"
+    "wilderwild:dark_birch_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -18698,9 +19428,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_10",
-     "elysium:flora/388/ground_11",
+     "elysium:flora/388/trees_5",
+     "elysium:flora/388/shrubs_7",
+     "elysium:flora/388/ground_12",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18711,9 +19447,48 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -18722,9 +19497,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_10",
-     "elysium:flora/388/ground_11",
+     "elysium:flora/388/trees_5",
+     "elysium:flora/388/shrubs_7",
+     "elysium:flora/388/ground_12",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18732,9 +19513,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/388/swamp": {
    "parent": "minecraft:swamp",
@@ -18743,9 +19563,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/388/trees_9",
-     "elysium:flora/388/ground_13",
+     "elysium:flora/388/trees_4",
+     "elysium:flora/388/shrubs_7",
+     "elysium:flora/388/ground_14",
      "elysium:flora/388/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/388/ponds",
+     "elysium:micro/388/reeds",
+     "elysium:micro/388/trails"
     ]
    },
    "remove_features": [
@@ -18755,9 +19581,48 @@
     "minecraft:patch_grass_normal",
     "minecraft:patch_dead_bush",
     "minecraft:patch_firefly_bush_swamp",
-    "minecraft:patch_firefly_bush_near_water_swamp"
+    "minecraft:patch_firefly_bush_near_water_swamp",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+   "why": "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/389/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -19841,9 +20706,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/392/trees_6",
-     "elysium:flora/392/ground_12",
+     "elysium:flora/392/trees_2",
+     "elysium:flora/392/shrubs_6",
+     "elysium:flora/392/ground_13",
      "elysium:flora/392/flowers_8"
+    ],
+    "local_modifications": [
+     "elysium:micro/392/boulders",
+     "elysium:micro/392/ponds",
+     "elysium:micro/392/trails"
     ]
    },
    "remove_features": [
@@ -19852,9 +20723,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The largest surviving tallgrass prairie, on flinty limestone hills."
+   "why": "Unploughed tallgrass over flinty limestone: long swells, pale ledges, wooded creek bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/392/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -19863,9 +20773,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/392/trees_3",
-     "elysium:flora/392/ground_14",
+     "elysium:flora/392/trees_1",
+     "elysium:flora/392/shrubs_4",
+     "elysium:flora/392/ground_15",
      "elysium:flora/392/flowers_8"
+    ],
+    "local_modifications": [
+     "elysium:micro/392/boulders",
+     "elysium:micro/392/ponds",
+     "elysium:micro/392/trails"
     ]
    },
    "remove_features": [
@@ -19873,9 +20789,48 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The largest surviving tallgrass prairie, on flinty limestone hills."
+   "why": "Unploughed tallgrass over flinty limestone: long swells, pale ledges, wooded creek bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/392/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -19884,9 +20839,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/392/trees_5",
-     "elysium:flora/392/ground_13",
+     "elysium:flora/392/trees_1",
+     "elysium:flora/392/shrubs_5",
+     "elysium:flora/392/ground_14",
      "elysium:flora/392/flowers_8"
+    ],
+    "local_modifications": [
+     "elysium:micro/392/boulders",
+     "elysium:micro/392/ponds",
+     "elysium:micro/392/trails"
     ]
    },
    "remove_features": [
@@ -19896,9 +20857,48 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "The largest surviving tallgrass prairie, on flinty limestone hills."
+   "why": "Unploughed tallgrass over flinty limestone: long swells, pale ledges, wooded creek bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/393/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -20685,9 +21685,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/395/trees_2",
+     "elysium:flora/395/trees_0",
      "elysium:flora/395/ground_14",
-     "elysium:flora/395/flowers_7"
+     "elysium:flora/395/flowers_5"
+    ],
+    "local_modifications": [
+     "elysium:micro/395/ponds",
+     "elysium:micro/395/reeds",
+     "elysium:micro/395/trails"
     ]
    },
    "remove_features": [
@@ -20695,9 +21700,42 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grass-covered dunes, the largest in the Americas, with lakes between them."
+   "why": "Dunes held down by grass, pale blowouts, and lakes in the troughs.",
+   "fauna": [
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/395/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -20706,18 +21744,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/395/trees_3",
+     "elysium:flora/395/trees_0",
      "elysium:flora/395/ground_11",
-     "elysium:flora/395/flowers_7"
+     "elysium:flora/395/flowers_5"
+    ],
+    "local_modifications": [
+     "elysium:micro/395/ponds",
+     "elysium:micro/395/reeds",
+     "elysium:micro/395/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grass-covered dunes, the largest in the Americas, with lakes between them."
+   "why": "Dunes held down by grass, pale blowouts, and lakes in the troughs.",
+   "fauna": [
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/395/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -20726,9 +21802,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/395/trees_3",
+     "elysium:flora/395/trees_0",
      "elysium:flora/395/ground_11",
-     "elysium:flora/395/flowers_7"
+     "elysium:flora/395/flowers_5"
+    ],
+    "local_modifications": [
+     "elysium:micro/395/ponds",
+     "elysium:micro/395/reeds",
+     "elysium:micro/395/trails"
     ]
    },
    "remove_features": [
@@ -20737,29 +21818,106 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grass-covered dunes, the largest in the Americas, with lakes between them."
+   "why": "Dunes held down by grass, pale blowouts, and lakes in the troughs.",
+   "fauna": [
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
-  "elysium:eco/395/terralith_valley_clearing": {
-   "parent": "terralith:valley_clearing",
+  "elysium:eco/395/plains_from_valley_clearing": {
+   "parent": "minecraft:plains",
    "regions": [
     "eco:395"
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/395/trees_2",
+     "elysium:flora/395/trees_0",
      "elysium:flora/395/ground_14",
-     "elysium:flora/395/flowers_7"
+     "elysium:flora/395/flowers_5"
+    ],
+    "local_modifications": [
+     "elysium:micro/395/ponds",
+     "elysium:micro/395/reeds",
+     "elysium:micro/395/trails"
     ]
    },
    "remove_features": [
-    "minecraft:patch_tall_grass_2",
-    "terralith:highlands/steppe/bush",
-    "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grass-covered dunes, the largest in the Americas, with lakes between them."
+   "why": "Dunes held down by grass, pale blowouts, and lakes in the troughs.",
+   "replaces": [
+    "terralith:valley_clearing"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/395/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -20768,9 +21926,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/395/trees_3",
+     "elysium:flora/395/trees_0",
      "elysium:flora/395/ground_12",
-     "elysium:flora/395/flowers_7"
+     "elysium:flora/395/flowers_5"
+    ],
+    "local_modifications": [
+     "elysium:micro/395/ponds",
+     "elysium:micro/395/reeds",
+     "elysium:micro/395/trails"
     ]
    },
    "remove_features": [
@@ -20780,9 +21943,42 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grass-covered dunes, the largest in the Americas, with lakes between them."
+   "why": "Dunes held down by grass, pale blowouts, and lakes in the troughs.",
+   "fauna": [
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/396/plains_from_fir_clearing": {
    "parent": "minecraft:plains",
@@ -21175,7 +22371,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/397/trees_5",
+     "elysium:flora/397/trees_2",
      "elysium:flora/397/ground_13",
      "elysium:flora/397/flowers_7"
     ]
@@ -21199,7 +22395,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/397/trees_4",
+     "elysium:flora/397/trees_2",
      "elysium:flora/397/ground_14",
      "elysium:flora/397/flowers_7"
     ]
@@ -21219,7 +22415,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/397/trees_6",
+     "elysium:flora/397/trees_3",
      "elysium:flora/397/ground_12",
      "elysium:flora/397/flowers_7"
     ]
@@ -63752,19 +64948,19 @@
   },
   "eco:395": {
    "biomesoplenty:coniferous_forest": "elysium:eco/395/wilderwild_sparse_forest",
-   "biomesoplenty:dryland": "elysium:eco/395/terralith_valley_clearing",
+   "biomesoplenty:dryland": "elysium:eco/395/plains_from_valley_clearing",
    "biomesoplenty:field": "elysium:eco/395/biomesoplenty_subtropics",
    "biomesoplenty:fir_clearing": "elysium:eco/395/biomesoplenty_rocky_shrubland",
    "biomesoplenty:forested_field": "elysium:eco/395/biomesoplenty_subtropics",
    "biomesoplenty:lush_savanna": "elysium:eco/395/wilderwild_flower_field",
    "biomesoplenty:mediterranean_forest": "elysium:eco/395/wilderwild_flower_field",
    "biomesoplenty:old_growth_woodland": "elysium:eco/395/wilderwild_sparse_forest",
-   "biomesoplenty:pasture": "elysium:eco/395/terralith_valley_clearing",
-   "biomesoplenty:prairie": "elysium:eco/395/terralith_valley_clearing",
+   "biomesoplenty:pasture": "elysium:eco/395/plains_from_valley_clearing",
+   "biomesoplenty:prairie": "elysium:eco/395/plains_from_valley_clearing",
    "biomesoplenty:rainforest": "elysium:eco/395/wilderwild_sparse_forest",
    "biomesoplenty:rocky_rainforest": "elysium:eco/395/wilderwild_sparse_forest",
    "biomesoplenty:scrubland": "elysium:eco/395/wilderwild_flower_field",
-   "biomesoplenty:shrubland": "elysium:eco/395/terralith_valley_clearing",
+   "biomesoplenty:shrubland": "elysium:eco/395/plains_from_valley_clearing",
    "biomesoplenty:tropics": "elysium:eco/395/wilderwild_sparse_forest",
    "biomesoplenty:tundra": "elysium:eco/395/biomesoplenty_rocky_shrubland",
    "biomesoplenty:woodland": "elysium:eco/395/wilderwild_sparse_forest",
@@ -63787,7 +64983,7 @@
    "minecraft:windswept_hills": "elysium:eco/395/biomesoplenty_rocky_shrubland",
    "minecraft:windswept_savanna": "elysium:eco/395/wilderwild_flower_field",
    "terralith:alpine_highlands": "elysium:eco/395/biomesoplenty_rocky_shrubland",
-   "terralith:ancient_sands": "elysium:eco/395/terralith_valley_clearing",
+   "terralith:ancient_sands": "elysium:eco/395/plains_from_valley_clearing",
    "terralith:arid_highlands": "elysium:eco/395/wilderwild_flower_field",
    "terralith:birch_taiga": "elysium:eco/395/wilderwild_sparse_forest",
    "terralith:blooming_plateau": "elysium:eco/395/wilderwild_flower_field",
@@ -63796,7 +64992,7 @@
    "terralith:cloud_forest": "elysium:eco/395/wilderwild_sparse_forest",
    "terralith:forested_highlands": "elysium:eco/395/biomesoplenty_rocky_shrubland",
    "terralith:fractured_savanna": "elysium:eco/395/wilderwild_sparse_forest",
-   "terralith:highlands": "elysium:eco/395/terralith_valley_clearing",
+   "terralith:highlands": "elysium:eco/395/plains_from_valley_clearing",
    "terralith:hot_shrubland": "elysium:eco/395/wilderwild_flower_field",
    "terralith:jungle_mountains": "elysium:eco/395/wilderwild_sparse_forest",
    "terralith:lush_valley": "elysium:eco/395/biomesoplenty_rocky_shrubland",
@@ -63805,7 +65001,7 @@
    "terralith:shield": "elysium:eco/395/biomesoplenty_rocky_shrubland",
    "terralith:shield_clearing": "elysium:eco/395/biomesoplenty_rocky_shrubland",
    "terralith:shrubland": "elysium:eco/395/wilderwild_flower_field",
-   "terralith:steppe": "elysium:eco/395/terralith_valley_clearing",
+   "terralith:steppe": "elysium:eco/395/plains_from_valley_clearing",
    "terralith:temperate_highlands": "elysium:eco/395/wilderwild_sparse_forest",
    "terrestria:cypress_forest": "elysium:eco/395/wilderwild_sparse_forest",
    "terrestria:dense_woodlands": "elysium:eco/395/wilderwild_sparse_forest",
