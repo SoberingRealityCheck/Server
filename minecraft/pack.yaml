@@ -880,6 +880,17 @@ mods:
       dependency on Modrinth but the jar does not depend on it, so it is
       left out.
 
+  - name: "Default Options"
+    file: "defaultoptions-fabric-26.2-26.2.0.3.jar"
+    url: "https://cdn.modrinth.com/data/WEg59z5b/versions/hS9ZtUOA/defaultoptions-fabric-26.2-26.2.0.3.jar"
+    sha512: "e605c02dd4899c582678472a1f4651d34a229d671f7a60dd06587eb1c4ed2e73fcbd109746aa449a32616014c478583fb28dd855f3c6d8805fb8a0bc1c9562b0"
+    env: client
+    reason: >-
+      Ships the pack's key layout
+      (client-overrides/config/defaultoptions/keybindings.txt) without an
+      options.txt. New installs get these keys; anyone with an existing
+      options.txt keeps their own. Needs Balm and Fabric API.
+
   # --- Players --------------------------------------------------------
   - name: "3D Skin Layers"
     file: "skinlayers3d-fabric-1.11.3-mc26.2.jar"
