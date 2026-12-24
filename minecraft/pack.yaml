@@ -227,6 +227,17 @@ mods:
       server-overrides/config/roadweaver. Swap to the official jar when
       upstream ships one for 26.x.
 
+  - name: "Streams Reflowing"
+    file: "StreamsReflowing-26.2-fabric-3.0.0-pre218.jar"
+    url: "https://cdn.modrinth.com/data/oLS8HdJ1/versions/bKcXkgaI/StreamsReflowing-26.2-fabric-3.0.0-pre218.jar"
+    sha512: "f97255e5f2f77af14f23f4ab81c72c6b52bcaa3ce5b78b95f51db3e681281a9a50ddd43a8170c942bd503a804c1d7afa5fa7b5e8f61f6cdfe17ab7e14331f8b0"
+    env: both
+    reason: >-
+      Branching streams and lakes that follow the terrain. 3.0.0 is a
+      pre-release; 2.14.4 planned no streams on atlas land. Runs on Low
+      (overrides/config/reflowing.properties). New land takes about three
+      times as long to generate, so pre-generate with Chunksmith.
+
   - name: "Distant Horizons"
     file: "DistantHorizons-3.5.0-26.2-fabric-neoforge.jar"
     url: "https://cdn.modrinth.com/data/uCdwusMi/versions/8AS3yeeq/DistantHorizons-3.5.0-26.2-fabric-neoforge.jar"
