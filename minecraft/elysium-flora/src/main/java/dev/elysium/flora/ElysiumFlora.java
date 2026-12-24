@@ -4,6 +4,7 @@ import dev.elysium.flora.worldgen.BranchStubsDecorator;
 import dev.elysium.flora.worldgen.ConnectThinLogsDecorator;
 import dev.elysium.flora.worldgen.LeafTonesDecorator;
 import dev.elysium.flora.worldgen.MultiStemTrunkPlacer;
+import dev.elysium.flora.worldgen.TemplateTreeFeature;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.ModInitializer;
@@ -75,6 +76,7 @@ public final class ElysiumFlora implements ModInitializer {
                 make(TreeDecoratorType.class, BranchStubsDecorator.CODEC));
         LEAF_TONES = Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, id("leaf_tones"),
                 make(TreeDecoratorType.class, LeafTonesDecorator.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, id("template_tree"), new TemplateTreeFeature());
     }
 
     /** thin_<log path>, e.g. minecraft:stripped_oak_log -> elysium_flora:thin_stripped_oak_log. */

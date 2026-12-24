@@ -43,6 +43,8 @@ public final class Atlas {
     public final Regions regions;
     /** Per-biome local relief, or null for an atlas baked without a detail table. */
     public final Detail detail;
+    /** Baked ruined city beside the atlas (dir/city), or null. */
+    public final dev.elysium.atlas.city.City city;
     /** Vertical transfer of the bake (atlas.json "vertical"): broad-scale metres per metre, and the soft cap on height. */
     private final double eLow, topKnee, topSpan;
 
@@ -84,6 +86,7 @@ public final class Atlas {
             regions = new Regions(dir.resolve(rg.get("file").getAsString()), names);
         } else regions = null;
         detail = m.has("detail") ? new Detail(m.getAsJsonObject("detail"), palette) : null;
+        city = dev.elysium.atlas.city.City.open(dir);
         JsonObject v = m.has("vertical") ? m.getAsJsonObject("vertical") : new JsonObject();
         eLow = v.has("e_low") ? v.get("e_low").getAsDouble() : 8.0;
         topKnee = v.has("top_knee") ? v.get("top_knee").getAsDouble() : 400.0;

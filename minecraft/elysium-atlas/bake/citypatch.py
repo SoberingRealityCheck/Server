@@ -1,0 +1,218 @@
+"""City patches: a local, conformal, grid-aligned map around a city, blended into the Equal Earth globe.
+
+Why: far from the central meridian (11E), Equal Earth shears shapes (New York: north points 22.5 deg off the block
+z axis and meets east at 67.5 deg). Buildings are 1:1 and block-aligned, so a street grid has to be block-aligned too.
+Inside a patch the map is a rotation + uniform scale of a local tangent plane, oriented so the city's grid bearing
+runs along -z (block north). Between inner_m and outer_m the patch blends back into the globe, so nothing changes
+beyond outer_m.
+
+Profile key "city_patches": list of
+  {"name", "lonlat": [lon, lat], "grid_bearing_deg", "inner_m", "outer_m", "inner_mpb"}
+  optional "ring": "lens" (with "anisotropy" A, "ramp"): instead of the Hermite zoom, a log-log lens whose ring
+  squashes radially at most A times the tangential scale; outer_m is then derived (inner_m * (k^(A/(A-1))) and a
+  little more for the ramps). Needed for strong zooms (k = 6 for 2.5 m per block in a 15 m world).
+inner_mpb may be finer than the profile scale: the city footprint is interpretive (Clay, 2026-10-28), and 1:1
+buildings need room between streets.
+
+Forward map F(lon, lat) -> projection metres (x, y), with blocks = (x / MPB, -y / MPB) as everywhere else.
+  inner(lon, lat) = c + (MPB / inner_mpb) * Rot(local ENU metres)
+  F = w(r) * inner + (1 - w(r)) * equal_earth,  w = 1 inside inner_m, smoothstep to 0 at outer_m (r = real distance)
+The inverse is solved by Newton iteration. check() verifies the map does not fold (Jacobian det > 0).
+"""
+import math
+import numpy as np
+
+R_EARTH = 6371008.8
+
+
+def _enu(lon, lat, lon0, lat0):
+    """Azimuthal equidistant (spherical) east/north metres of (lon, lat) about (lon0, lat0)."""
+    p0, l0 = math.radians(lat0), math.radians(lon0)
+    p, l = np.radians(lat), np.radians(lon)
+    cosc = math.sin(p0) * np.sin(p) + math.cos(p0) * np.cos(p) * np.cos(l - l0)
+    c = np.arccos(np.clip(cosc, -1, 1))
+    k = np.where(c < 1e-12, 1.0, c / np.maximum(np.sin(c), 1e-300))
+    e = R_EARTH * k * np.cos(p) * np.sin(l - l0)
+    n = R_EARTH * k * (math.cos(p0) * np.sin(p) - math.sin(p0) * np.cos(p) * np.cos(l - l0))
+    return e, n
+
+
+def _enu_inv(e, n, lon0, lat0):
+    """Inverse of _enu."""
+    p0 = math.radians(lat0)
+    rho = np.hypot(e, n); c = rho / R_EARTH
+    with np.errstate(invalid="ignore", divide="ignore"):
+        lat = np.arcsin(np.clip(np.cos(c) * math.sin(p0) + np.where(rho > 0, n * np.sin(c) * math.cos(p0) / np.maximum(rho, 1e-300), 0), -1, 1))
+        lon = lon0 + np.degrees(np.arctan2(e * np.sin(c), rho * math.cos(p0) * np.cos(c) - n * math.sin(p0) * np.sin(c)))
+    return lon, np.degrees(lat)
+
+
+def _zoom(r, r0, r1, k):
+    """Monotone radial zoom: k*r inside r0, r beyond r1, cubic Hermite between with matching slopes (k, 1).
+    Monotone when (k*L/D)^2 + (L/D)^2 <= 9 (Fritsch-Carlson), L = r1 - r0, D = r1 - k*r0; Patches checks it."""
+    L = r1 - r0; t = np.clip((r - r0) / L, 0, 1)
+    h00 = 2 * t**3 - 3 * t**2 + 1; h10 = t**3 - 2 * t**2 + t; h01 = -2 * t**3 + 3 * t**2; h11 = t**3 - t**2
+    mid = h00 * k * r0 + h10 * L * k + h01 * r1 + h11 * L * 1.0
+    return np.where(r <= r0, k * r, np.where(r >= r1, r, mid))
+
+
+def lens_table(k, A=3.0, ramp=0.25, n=4000):
+    """Log-log lens profile: v = ln(rho / r0) against u = ln(r / r0). Slope dv/du is 1 in the core (scale k), drops
+    to 1/A across the ring (radial squash at most A times the tangential one: the least ring for that bound) and
+    returns to 1 at the outer edge, with cosine ramps of `ramp` in u so the scale has no kinks. Returns (u, v, U)
+    with U the u where rho meets r again (outer edge)."""
+    s_min = 1.0 / A
+    span = math.log(k) / (1 - s_min) + ramp           # the ramps give back half their dip each
+    u = np.linspace(0, span, n)
+    g = np.full(n, s_min)
+    r0 = u < ramp; r1 = u > span - ramp
+    g[r0] = 1 - (1 - s_min) * (1 - np.cos(np.pi * u[r0] / ramp)) / 2
+    g[r1] = 1 - (1 - s_min) * (1 - np.cos(np.pi * (span - u[r1]) / ramp)) / 2
+    v = math.log(k) + np.concatenate([[0], np.cumsum((g[1:] + g[:-1]) / 2 * np.diff(u))])
+    # rescale the plateau so v(span) = span exactly (rho = r at the outer edge)
+    v = math.log(k) + (v - math.log(k)) * (span - math.log(k)) / (v[-1] - math.log(k))
+    return u, v, span
+
+
+def _lens(r, r0, tab):
+    u, v, U = tab
+    uu = np.log(np.maximum(r, 1e-9) / r0)
+    vv = np.interp(uu, u, v)
+    return np.where(uu <= 0, r * math.exp(v[0]), np.where(uu >= U, r, r0 * np.exp(vv)))
+
+
+class Patches:
+    def __init__(self, specs, ee_fwd, ee_inv, mpb):
+        self.specs = list(specs or []); self.ee_fwd0 = ee_fwd; self.ee_inv0 = ee_inv; self.mpb = mpb
+        for s in self.specs:
+            cx, cy = ee_fwd(np.array(s["lonlat"][0], np.float64), np.array(s["lonlat"][1], np.float64))
+            s["_c"] = (float(cx), float(cy))
+            # projection-metre radius beyond which a point is certainly unaffected (generous)
+            k = mpb / s["inner_mpb"]
+            if s.get("ring") == "lens":
+                s["_lens"] = lens_table(k, s.get("anisotropy", 3.0), s.get("ramp", 0.25))
+                s["outer_m"] = s["inner_m"] * math.exp(s["_lens"][2])
+                s["_reach"] = 1.2 * s["outer_m"]
+                continue
+            L = s["outer_m"] - s["inner_m"]; D = s["outer_m"] - k * s["inner_m"]
+            if D <= 0 or (k * L / D) ** 2 + (L / D) ** 2 > 9:
+                raise SystemExit(f"city patch {s['name']}: zoom not monotone; widen outer_m or reduce the zoom")
+            s["_reach"] = 2.5 * s["outer_m"] * max(1.0, mpb / s["inner_mpb"])
+
+    def __bool__(self):
+        return bool(self.specs)
+
+    # ---- forward
+    def fwd(self, lon, lat):
+        """Two smooth, injective steps per patch: (1) a radial zoom rho(r) (k = MPB / inner_mpb inside inner_m, 1 beyond
+        outer_m, monotone between), (2) a blend of the zoomed point's grid-aligned position (rotation only) with its
+        Equal Earth position. Blending positions with different scales folds the map; this split does not."""
+        lon = np.asarray(lon, np.float64); lat = np.asarray(lat, np.float64)
+        x, y = self.ee_fwd0(lon, lat); x = np.array(x, np.float64); y = np.array(y, np.float64)
+        for s in self.specs:
+            e, n = _enu(lon, lat, *s["lonlat"])
+            r = np.hypot(e, n)
+            t = np.clip((r - s["inner_m"]) / (s["outer_m"] - s["inner_m"]), 0, 1)
+            S = 1 - t * t * (3 - 2 * t)
+            m = S > 0
+            if not np.any(m): continue
+            k = self.mpb / s["inner_mpb"]
+            zr = _lens(r[m], s["inner_m"], s["_lens"]) if "_lens" in s else _zoom(r[m], s["inner_m"], s["outer_m"], k)
+            q = zr / np.maximum(r[m], 1e-9)
+            e2, n2 = e[m] * q, n[m] * q
+            lo2, la2 = _enu_inv(e2, n2, *s["lonlat"])
+            ox, oy = self.ee_fwd0(lo2, la2)
+            b = math.radians(s["grid_bearing_deg"])
+            u = e2 * math.cos(b) - n2 * math.sin(b)
+            v = e2 * math.sin(b) + n2 * math.cos(b)
+            w = S[m]
+            x[m] = w * (s["_c"][0] + u) + (1 - w) * ox; y[m] = w * (s["_c"][1] + v) + (1 - w) * oy
+        return x, y
+
+    # ---- inverse (projection metres -> lon, lat, ok)
+    def inv(self, x, y):
+        x = np.asarray(x, np.float64); y = np.asarray(y, np.float64)
+        # Regular grids (every bake level): solve on every 8th row and column and interpolate bilinearly. The map is
+        # smooth at that spacing (error well under a metre), and the Newton solve is the bake's slowest step otherwise.
+        if x.ndim == 2 and x.shape[0] > 32 and x.shape[1] > 32 and np.allclose(x, x[:1, :]) and np.allclose(y, y[:, :1]):
+            H, W = x.shape; S = 8
+            ri = np.unique(np.r_[np.arange(0, H, S), H - 1]); ci = np.unique(np.r_[np.arange(0, W, S), W - 1])
+            lo, la, ok = self._inv(x[np.ix_(ri, ci)], y[np.ix_(ri, ci)])
+            from scipy.interpolate import RegularGridInterpolator as RGI
+            pts = np.stack(np.meshgrid(np.arange(H), np.arange(W), indexing="ij"), -1).reshape(-1, 2)
+            lon = RGI((ri, ci), lo)(pts).reshape(H, W); lat = RGI((ri, ci), la)(pts).reshape(H, W)
+            okf = RGI((ri, ci), ok.astype(np.float64), method="nearest")(pts).reshape(H, W) > 0.5
+            return lon, lat, okf
+        return self._inv(x, y)
+
+    def _inv(self, x, y):
+        lon, lat, ok = self.ee_inv0(x.copy(), y.copy())
+        lon = np.array(lon, np.float64); lat = np.array(lat, np.float64); ok = np.array(ok)
+        for s in self.specs:
+            m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+            if not np.any(m): continue
+            tx, ty = x[m], y[m]
+            # initial guess: inner inverse (exact inside the inner disc), else the globe inverse
+            k = self.mpb / s["inner_mpb"]; b = math.radians(s["grid_bearing_deg"])
+            u = (tx - s["_c"][0]) / k; v = (ty - s["_c"][1]) / k
+            e = u * math.cos(b) + v * math.sin(b); n = -u * math.sin(b) + v * math.cos(b)
+            lo = s["lonlat"][0] + np.degrees(e / (R_EARTH * math.cos(math.radians(s["lonlat"][1]))))
+            la = s["lonlat"][1] + np.degrees(n / R_EARTH)
+            far = np.hypot(e, n) > s["inner_m"]
+            lo = np.where(far, lon[m], lo); la = np.where(far, lat[m], la)
+            for _ in range(30):
+                fx, fy = self.fwd(lo, la)
+                rx, ry = fx - tx, fy - ty
+                if np.max(np.abs(rx)) < 1e-3 and np.max(np.abs(ry)) < 1e-3: break
+                d = 1e-5
+                ax, ay = self.fwd(lo + d, la); bx, by = self.fwd(lo, la + d)
+                j11, j21 = (ax - fx) / d, (ay - fy) / d; j12, j22 = (bx - fx) / d, (by - fy) / d
+                det = j11 * j22 - j12 * j21
+                dlo = (j22 * rx - j12 * ry) / det; dla = (-j21 * rx + j11 * ry) / det
+                step = np.clip(np.hypot(dlo, dla), 0, 0.2) / np.maximum(np.hypot(dlo, dla), 1e-15)
+                lo = lo - dlo * step; la = la - dla * step
+            lon[m] = lo; lat[m] = la; ok[m] = True
+        return lon, lat, ok
+
+    def weight(self, lon, lat):
+        """Per-point (weight, spec index) of the strongest patch; weight 0 outside every patch."""
+        lon = np.asarray(lon, np.float64); lat = np.asarray(lat, np.float64)
+        w = np.zeros(lon.shape); idx = np.full(lon.shape, -1)
+        for i, s in enumerate(self.specs):
+            e, n = _enu(lon, lat, *s["lonlat"])
+            t = np.clip((np.hypot(e, n) - s["inner_m"]) / (s["outer_m"] - s["inner_m"]), 0, 1)
+            wi = 1 - t * t * (3 - 2 * t)
+            better = wi > w; w = np.where(better, wi, w); idx = np.where(better, i, idx)
+        return w, idx
+
+    def vertical(self, y, zr, lon, lat, sea_y):
+        """City vertical scale: buildings are 1:1, so inside a patch land rises at vertical_land blocks per metre and
+        water deepens at vertical_sea blocks per metre (soft cap sea_cap_blocks). Drowned streets then hold enough
+        water to submerge ground floors. Blended with the globe's own Y by the patch weight."""
+        w, idx = self.weight(lon, lat)
+        if not np.any(w > 0): return y
+        out = y.copy()
+        for i, s in enumerate(self.specs):
+            m = idx == i
+            if not np.any(m): continue
+            kl, ks, cap = s.get("vertical_land", 0.5), s.get("vertical_sea", 1.0), s.get("sea_cap_blocks", 24.0)
+            z = zr[m]
+            yc = np.where(z > 0, sea_y + 0.5 + z * kl, sea_y - 0.5 - cap * np.tanh(np.maximum(-z, 0) * ks / cap))
+            out[m] = w[m] * yc + (1 - w[m]) * y[m]
+        return out
+
+    def check(self, n=400):
+        """Smallest Jacobian determinant ratio (patched / Equal Earth) over each patch's disc; must stay > 0."""
+        out = {}
+        for s in self.specs:
+            lo0, la0 = s["lonlat"]; R = s["outer_m"] * 1.1
+            dl = np.degrees(R / R_EARTH); g = np.linspace(-1, 1, n)
+            LA = la0 + dl * g[:, None] + 0 * g[None, :]; LO = lo0 + dl / math.cos(math.radians(la0)) * g[None, :] + 0 * g[:, None]
+            d = 1e-5
+            fx, fy = self.fwd(LO, LA); ax, ay = self.fwd(LO + d, LA); bx, by = self.fwd(LO, LA + d)
+            det = ((ax - fx) * (by - fy) - (bx - fx) * (ay - fy)) / d / d
+            ex, ey = self.ee_fwd0(LO, LA); eax, eay = self.ee_fwd0(LO + d, LA); ebx, eby = self.ee_fwd0(LO, LA + d)
+            det0 = ((eax - ex) * (eby - ey) - (ebx - ex) * (eay - ey)) / d / d
+            q = det / det0
+            out[s["name"]] = (float(q.min()), float(q.max()))
+        return out

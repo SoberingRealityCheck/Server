@@ -9,26 +9,40 @@
     "argument2": {
       "type": "minecraft:mul",
       "argument1": {
-        "type": "minecraft:flat_cache",
-        "argument": {
-          "type": "minecraft:cache_2d",
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:flat_cache",
           "argument": {
-            "type": "minecraft:clamp",
-            "input": {
-              "type": "minecraft:add",
-              "argument1": -0.4,
-              "argument2": {
-                "type": "minecraft:mul",
-                "argument1": 0.8,
+            "type": "minecraft:cache_2d",
+            "argument": {
+              "type": "minecraft:clamp",
+              "input": {
+                "type": "minecraft:add",
+                "argument1": -0.4,
                 "argument2": {
-                  "type": "elysium_atlas:sample",
-                  "channel": "relief",
-                  "fallback": 1.75
+                  "type": "minecraft:mul",
+                  "argument1": 0.8,
+                  "argument2": {
+                    "type": "elysium_atlas:sample",
+                    "channel": "relief",
+                    "fallback": 1.75
+                  }
                 }
-              }
-            },
-            "min": 0,
-            "max": 1
+              },
+              "min": 0,
+              "max": 1
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:flat_cache",
+          "argument": {
+            "type": "minecraft:cache_2d",
+            "argument": {
+              "type": "elysium_atlas:sample",
+              "channel": "calm",
+              "fallback": 1.0
+            }
           }
         }
       },
@@ -38,7 +52,7 @@
           "type": "minecraft:cache_2d",
           "argument": {
             "type": "elysium_atlas:sample",
-            "channel": "calm",
+            "channel": "cliffs",
             "fallback": 1.0
           }
         }

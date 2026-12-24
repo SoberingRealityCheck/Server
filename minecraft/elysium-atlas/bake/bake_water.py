@@ -263,10 +263,10 @@ def main():
         f.write(struct.pack("<i", len(lakes)))
         for l in lakes: f.write(struct.pack("<if", l["level"], l["depth"]))
         f.write(struct.pack("<i", len(edges)))
-        e = np.asarray(edges, np.float64)
+        e = np.asarray(edges, np.float64).reshape(-1, 5)   # a box with no lakes has no edges
         f.write(e[:, :4].astype("<f4").tobytes()); f.write(e[:, 4].astype("<i4").tobytes())
         f.write(struct.pack("<i", len(interior)))
-        f.write(np.asarray([(k[0], k[1], v) for k, v in interior.items()], "<i4").tobytes())
+        f.write(np.asarray([(k[0], k[1], v) for k, v in interior.items()], "<i4").reshape(-1, 3).tobytes())
     m = json.load(open(os.path.join(atlas_dir, "atlas.json")))
     if len(sys.argv) > 4: m["atlas_version"] = sys.argv[4]
     m["water"] = {"file": "water.bin.gz", "format": WATER_FORMAT, "rivers": len(rivers), "streams": len(segs) - len(rivers), "lakes": len(lakes),

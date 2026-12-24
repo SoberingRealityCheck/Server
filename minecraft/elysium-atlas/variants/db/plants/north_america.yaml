@@ -68,10 +68,10 @@ ashe_juniper:
   leaf: "#4a6040"
   leaf_note: Dark green to grey-green scale leaves.
   range: Edwards Plateau (Hill Country), Ozark glades.
-  look: Dense dark 'cedar' brakes.
-  render: 'ref("wilderwild:juniper")'
+  look: Dense dark 'cedar' brakes of small, shrubby, cone-shaped trees (4-8 m).
+  render: 'tree("spruce_log", "wilderwild:cypress_leaves", straight(3, 2, 0), sprucef(U(1, 2), 0, U(1, 2)))'
+  stand_in: "Spruce trunk with Wilder Wild cypress leaves, tinted to juniper grey-green; replaces the bulky wilderwild:juniper (region pass 2026-12-22)."
   sapling: oak_sapling
-  stand_in: Wilder Wild juniper.
 
 one_seed_juniper:
   name: One-seed juniper
@@ -142,9 +142,9 @@ subalpine_fir:
   leaf_note: Dark blue-green flat needles with white stomatal lines.
   range: Treeline of the Rockies.
   look: Narrow spire.
-  render: 'ref("pine")'
+  render: 'tree("spruce_log", "spruce_leaves", straight(7, 3, 1), sprucef(U(1, 2), 0, U(1, 2)))'   # region pass 2026-12-22: narrow spire with branches almost to the ground
   sapling: spruce_sapling
-  stand_in: Vanilla pine.
+  stand_in: Spruce blocks.
 
 # ---------------------------------------------------------------- oaks and broadleaves
 live_oak:

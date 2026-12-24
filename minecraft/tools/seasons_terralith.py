@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Teach Serene Seasons about Terralith's biomes.
+"""Sort Terralith's biomes for the season mods.
 
-Serene Seasons sorts biomes with four tags that only list vanilla
-biomes. This file is the source of truth for the tag files in
+This file is the source of truth for the tag files in
 server-overrides/world/datapacks/z-seasons-terralith. JSON can't hold
 comments, so the reasoning lives here, next to each biome.
 
@@ -11,23 +10,13 @@ comments, so the reasoning lives here, next to each biome.
                                                        biome and what it gets,
                                                        and flag new ones
 
-What each tag does (read from Serene Seasons' bytecode, not its docs):
-
-  blacklisted  Immune. Raw biome temperature, no seasonal snow or ice,
-               no foliage color change, crops fertile all year.
-  tropical     Fixed warm temperature, so never snow. Wet and dry
-               seasons instead. Crops follow summer rules all year.
-  lesser       Milder foliage color change. Does nothing for snow.
-  (no tag)     Full seasons. Winter subtracts 0.8 from the temperature,
-               but only for biomes with a base temperature of 0.8 or
-               lower. Every other season adds nothing. So cold biomes stay
-               cold all year, and only winter changes anything.
-
-Temperature is all or nothing per biome. There is no "smaller winter".
-The only per-biome dial is the color one, and it is weak.
-
-A biome can sit in more than one list. Tropical and blacklisted together
-is what vanilla does for warm_ocean, and we copy it for deep_warm_ocean.
+The three lists were written for Serene Seasons and now feed:
+  blacklisted  eclipticseasons:color/stable (no seasonal colour change).
+               Under Serene it also meant no seasonal snow; that part is
+               not carried over.
+  tropical     elysium:tropical_biomes (wet and dry seasons for spawns).
+  lesser       eclipticseasons:color/slightly (milder colour change).
+Comments below that mention snow or crops describe the Serene behaviour.
 """
 import json
 import re
@@ -37,7 +26,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 PACK = HERE / "server-overrides/world/datapacks/z-seasons-terralith"
-TAG_DIR = PACK / "data/sereneseasons/tags/worldgen/biome"
+# Where each list goes. Ecliptic Seasons has colour tags only; tropical is ours (Seasonal Spawns).
+TAG_PATHS = {
+    "tropical_biomes": "elysium/tags/worldgen/biome/tropical_biomes",
+    "lesser_color_change_biomes": "eclipticseasons/tags/worldgen/biome/color/slightly",
+    "blacklisted_biomes": "eclipticseasons/tags/worldgen/biome/color/stable",
+}
 
 # --- Blacklisted: fully immune -----------------------------------------
 
@@ -179,14 +173,15 @@ TAGS = {
 
 
 def write_tags():
-    TAG_DIR.mkdir(parents=True, exist_ok=True)
     (PACK / "pack.mcmeta").write_text(json.dumps({"pack": {
-        "description": "Teaches Serene Seasons about Terralith's biomes",
+        "description": "Teaches Ecliptic Seasons about Terralith's biomes",
         "min_format": 88, "max_format": 107.1}}, indent=4) + "\n")
     for name, ids in TAGS.items():
         # required: false so the pack still loads if Terralith is removed.
         values = [{"id": i, "required": False} for i in ids]
-        (TAG_DIR / f"{name}.json").write_text(
+        path = PACK / "data" / f"{TAG_PATHS[name]}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
             json.dumps({"replace": False, "values": values}, indent=4) + "\n")
         print(f"wrote {name}: {len(ids)} entries")
 

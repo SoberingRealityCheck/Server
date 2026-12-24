@@ -1,5 +1,9 @@
 # Serene Seasons and Terralith
 
+**Historical.** The pack now uses Ecliptic Seasons. The biome lists below
+are still used (see `tools/seasons_terralith.py`), but the tag behaviour
+described here is Serene's.
+
 What we decided, what we left alone, and what we don't know yet.
 
 The tag files live in

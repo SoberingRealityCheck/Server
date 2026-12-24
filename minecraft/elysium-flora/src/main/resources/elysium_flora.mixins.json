@@ -4,7 +4,8 @@
   "package": "dev.elysium.flora.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "LeavesBlockMixin"
+    "LeavesBlockMixin",
+    "StructureTemplateAccessor"
   ],
   "client": [
     "client.BlockColorsMixin"

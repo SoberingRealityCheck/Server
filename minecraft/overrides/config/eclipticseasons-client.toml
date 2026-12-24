@@ -1,0 +1,7 @@
+# Only the settings the pack changes. The mod fills in the rest.
+[Renderer]
+	# On by default. Re-meshes hundreds of chunk sections every 4 seconds.
+	ForceChunkRenderUpdate = false
+[Compat.DistantHorizons]
+	# On by default. The mod's own note warns of lag spikes.
+	DistantHorizonsWinterLODForceUpdateAll = false
