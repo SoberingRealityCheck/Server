@@ -25,8 +25,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import sereneseasons.api.season.ISeasonState;
-import sereneseasons.api.season.SeasonHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -47,7 +45,7 @@ import java.util.TreeMap;
  *   1. Reads config/elysium-seasonal-spawns/*.rules at startup and on /reload.
  *   2. NaturalSpawnerMixin calls allows() each time the game has picked
  *      a land animal to spawn.
- *   3. allows() asks Serene Seasons for the season, works out which biome
+ *   3. allows() asks Ecliptic Seasons for the season, works out which biome
  *      groups the spot is in, asks Rules for a chance, and rolls.
  *   4. A failed roll cancels that one spawn. Nothing else changes.
  *
@@ -189,23 +187,12 @@ public final class SeasonalSpawns implements ModInitializer {
     static double chanceAt(ServerLevel level, BlockPos pos, EntityType<?> type) {
         Rules current = rules;
         String id = idOf(type);
-        if (current.sectionOf(id) == null || !SeasonHelper.hasSeasons(level)) {
+        if (current.sectionOf(id) == null || !Seasons.hasSeasons(level)) {
             return 1.0;
         }
         Holder<Biome> biome = level.getBiome(pos);
-        boolean tropical = SeasonHelper.usesTropicalSeasons(biome);
-        return current.chance(id, groupsOf(biome), tropical, phase(level, tropical));
-    }
-
-    /** Index into Rules.SEASONS, or into Rules.TROPICAL_SEASONS for tropical biomes. */
-    static int phase(ServerLevel level, boolean tropical) {
-        ISeasonState state = SeasonHelper.getSeasonState(level);
-        if (tropical) {
-            // EARLY_DRY, MID_DRY, LATE_DRY, EARLY_WET, MID_WET, LATE_WET
-            return state.getTropicalSeason().ordinal() < 3 ? 0 : 1;
-        }
-        // SPRING, SUMMER, AUTUMN, WINTER. Same order as Rules.SEASONS.
-        return state.getSeason().ordinal();
+        boolean tropical = Seasons.usesTropicalSeasons(biome);
+        return current.chance(id, groupsOf(biome), tropical, Seasons.phase(level, tropical));
     }
 
     static String idOfType(EntityType<?> type) {
@@ -286,13 +273,13 @@ public final class SeasonalSpawns implements ModInitializer {
         ServerLevel level = source.getLevel();
         BlockPos pos = BlockPos.containing(source.getPosition());
         List<String> out = new java.util.ArrayList<>();
-        if (!SeasonHelper.hasSeasons(level)) {
+        if (!Seasons.hasSeasons(level)) {
             out.add("This dimension has no seasons, so no rule applies here.");
             return out;
         }
         Holder<Biome> biome = level.getBiome(pos);
-        boolean tropical = SeasonHelper.usesTropicalSeasons(biome);
-        int phase = phase(level, tropical);
+        boolean tropical = Seasons.usesTropicalSeasons(biome);
+        int phase = Seasons.phase(level, tropical);
         String phaseName = tropical ? Rules.TROPICAL_SEASONS.get(phase) : Rules.SEASONS.get(phase);
         out.add((tropical ? "Tropical biome, " : "Standard biome, ") + phaseName + ". Biome: "
                 + biome.unwrapKey().map(k -> k.identifier().toString()).orElse("(unnamed)"));
@@ -453,7 +440,7 @@ public final class SeasonalSpawns implements ModInitializer {
         int rows = 0;
         for (Holder.Reference<Biome> holder : (Iterable<Holder.Reference<Biome>>) biomes.listElements()::iterator) {
             Set<String> groups = computeGroups(holder);
-            boolean tropical = SeasonHelper.usesTropicalSeasons(holder);
+            boolean tropical = Seasons.usesTropicalSeasons(holder);
             List<String> names = tropical ? Rules.TROPICAL_SEASONS : Rules.SEASONS;
             for (MobCategory category : MobCategory.values()) {
                 if (!covers(category)) {
@@ -505,7 +492,7 @@ public final class SeasonalSpawns implements ModInitializer {
                 uncovered++;
             }
             LOGGER.info("{} -> {}{}", holder.key().identifier(), groups.isEmpty() ? "(none)" : groups,
-                    SeasonHelper.usesTropicalSeasons(holder) ? "  [tropical]" : "");
+                    Seasons.usesTropicalSeasons(holder) ? "  [tropical]" : "");
         }
         return List.of(total + " biomes. " + uncovered + " are in no group (only 'any' rows reach them).",
                 "The full list is in the server log.");

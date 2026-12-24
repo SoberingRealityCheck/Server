@@ -14,7 +14,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
-import sereneseasons.api.season.SeasonHelper;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -88,7 +87,7 @@ final class CapacityTable {
         for (Holder.Reference<Biome> holder : (Iterable<Holder.Reference<Biome>>) biomes.listElements()::iterator) {
             Identifier key = holder.key().identifier();
             Set<String> groups = SeasonalSpawns.computeGroups(holder);
-            boolean tropical = SeasonHelper.usesTropicalSeasons(holder);
+            boolean tropical = Seasons.usesTropicalSeasons(holder);
             List<Capacity.Entry> entries = entriesOf(holder.value(), rules);
             double[] s = new double[tropical ? Rules.TROPICAL_SEASONS.size() : Rules.SEASONS.size()];
             for (int phase = 0; phase < s.length; phase++) {
@@ -170,7 +169,7 @@ final class CapacityTable {
             return -1;
         }
         ServerLevel level = player.level();
-        if (!SeasonHelper.hasSeasons(level)) {
+        if (!Seasons.hasSeasons(level)) {
             return -1;
         }
         long now = level.getGameTime();
@@ -230,7 +229,7 @@ final class CapacityTable {
         if (row == null || !row.land()) {
             return null;
         }
-        return row.fractions()[SeasonalSpawns.phase(level, row.tropical())];
+        return row.fractions()[Seasons.phase(level, row.tropical())];
     }
 
     // ---- reporting -----------------------------------------------------

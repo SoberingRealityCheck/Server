@@ -334,7 +334,7 @@ A small server-side mod. Animals (land, insects, bats, fish and other
 water animals, not monsters) spawn at different rates by season and by
 biome, from plain text rule files. A second setting gives each
 player a cap on how many land animals their area holds, by biome and
-season (`capacity.rules`). Needs Serene Seasons for the calendar and works
+season (`capacity.rules`). Needs Ecliptic Seasons for the calendar and works
 with Respawning Animals.
 
 - Source and docs: `seasonal-spawns/`. Start with its `README.md`.
@@ -418,7 +418,7 @@ What it does: at world creation it scans around spawn, finds villages,
 and plans roads. After that it plans more as chunks generate, and lays
 the roads down in those chunks. Roads appear **only in chunks generated
 after the mod is installed**. Terrain players already explored stays as it
-was. Run Chunky (see `CHUNKY.md`) on a new world so the cost is paid up
+was. Run Chunksmith (see `CHUNKY.md`) on a new world so the cost is paid up
 front.
 
 Config is `server-overrides/config/roadweaver/roadweaver.json`. The one
@@ -498,11 +498,10 @@ on other systems). Two Mac settings:
 The shader menu has a Diagnostics screen at the bottom. Leave every
 option on; they exist to track down freezes.
 
-Illuminate has no seasonal snow yet.
-
-Snow on the ground comes from Season Cache, a mod we ported to 26.2. It puts
-snow and ice in loaded chunks as seasons change. Server and client. It is by
-ItsThatNova, and the port is at github.com/SoberingRealityCheck/season-cache.
+Seasons come from Ecliptic Seasons, which draws snow without placing
+blocks and also seasons distant terrain. Worlds made with Serene Seasons
+keep the snow and ice blocks that it and Season Cache placed, and start
+on a new calendar. Test in a new world.
 
 ### Clouds
 
@@ -606,13 +605,12 @@ only; a NeoForge profile needs its dependency key added.
 
 ### Seasons and Terralith
 
-Serene Seasons sorts biomes with four tags that list only vanilla
-biomes. `server-overrides/world/datapacks/z-seasons-terralith/` adds
-Terralith's biomes to them. The tag files are generated from
-`tools/seasons_terralith.py`, which holds the reason for every biome.
-`SEASONS_TERRALITH.md` covers what each list does, what was left out
-and what is untested. Run `python3 tools/seasons_terralith.py --audit`
-after a Terralith update to see every biome and what it gets.
+`server-overrides/world/datapacks/z-seasons-terralith/` tells the pack
+which Terralith biomes are tropical (wet and dry seasons for animal
+spawns) and which keep or soften their colours under Ecliptic Seasons. The
+tag files are generated from `tools/seasons_terralith.py`, which holds the
+reason for every biome. Run it with `--audit` after a Terralith update.
+`SEASONS_TERRALITH.md` records the older Serene Seasons reasoning.
 
 ### Saplings and Terralith
 

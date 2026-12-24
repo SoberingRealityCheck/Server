@@ -104,9 +104,9 @@ mods:
     sha512: "b3c7a07bd6b2b636e125b0d6541d6cb9b3c6f94d8032a50b021a4e95d6d8d0147c57fb4a378e12d0d009b7ea854991710407703efe9207af91cd3d586e50f470"
     env: both
     reason: >-
-      Library required by Serene Seasons (>=26.2.0.0.0). Modrinth's
-      project metadata does not list this dependency; --check-deps found
-      it in the jar's fabric.mod.json. Beta (26.2.0.0.0).
+      Library required by Biomes O' Plenty. Modrinth's project metadata
+      does not list it; --check-deps found it in the jar's
+      fabric.mod.json. Beta (26.2.0.0.0).
 
   - name: "GeckoLib"
     file: "geckolib-fabric-26.2-5.5.3.jar"
@@ -401,18 +401,19 @@ mods:
       sides: the client holds its own copy of every block state and all
       baked models, and singleplayer holds the server's copy as well.
 
-  - name: "Chunky"
-    file: "Chunky-Fabric-1.5.3.jar"
-    url: "https://cdn.modrinth.com/data/fALzjamp/versions/4Eotm6ov/Chunky-Fabric-1.5.3.jar"
-    sha512: "b83bfe7b218d0aa6232af977ae741dc1f82b10e50cd12bb759f65cf416b8b62beccb543e587ef0b9670abe03815660f8e091bc6823624d65cf07300571573516"
-    env: server
+  - name: "Chunksmith"
+    file: "chunksmith-5.1.10+26.2.jar"
+    url: "https://cdn.modrinth.com/data/4BeAEBIb/versions/6oVSgvHQ/chunksmith-5.1.10%2B26.2.jar"
+    sha512: "e249aa2d32fee5d7dfe808b905592d122e8bfacde525c4f454262bc62edb987582c11704b1d37794841bc0a5a5240da87c23323d6d3ae27627747ad71c3fcc02"
+    env: both
     reason: >-
-      Pre-generates chunks on demand via console commands. Idle otherwise; it does nothing
-      until you run /chunky start. Do NOT ship it to clients: Distant
-      Horizons 3.3.2 detects Chunky and locks its Distant Generator Plan
-      to Disabled through its API, even while Chunky is idle, so
-      singleplayer LODs stop generating beyond visited chunks (seen
-      2026-10-28).
+      Trial. Pregenerates chunks and Distant Horizons data in one pass,
+      slowing itself when the server is busy. Replaces Chunky, which it is
+      forked from: the two cannot be installed together. On clients too,
+      so they can download the terrain data it builds. Unlike Chunky, its
+      mod id does not make Distant Horizons switch off its generator. By default it
+      pregenerates 4096 blocks around you 30 seconds after entering a
+      singleplayer world; overrides/config/chunksmith turns that off.
 
   - name: "spark"
     file: "spark-1.10.187-fabric.jar"
@@ -463,8 +464,8 @@ mods:
     reason: >-
       Tree-specific falling leaf particles: acorns from oaks, cones from
       spruces, snowflakes from snow-covered leaves. Client-only. Chosen
-      over the older Falling Leaves, whose Serene Seasons support is an
-      empty stub and which needs Cloth Config. UNTESTED with Serene
+      over the older Falling Leaves, whose season-mod support is an
+      empty stub and which needs Cloth Config. UNTESTED with Ecliptic
       Seasons: check that the particles match the seasonal foliage
       colors in autumn.
 
@@ -662,56 +663,35 @@ mods:
       Verified: the elder guardian fragment drop still works through
       Matcha's replacement of the guardian loot table.
 
-  - name: "Serene Seasons"
-    file: "SereneSeasons-fabric-26.2-26.1.2.0.6.jar"
-    url: "https://cdn.modrinth.com/data/e0bNACJD/versions/q5mzi8wy/SereneSeasons-fabric-26.2-26.1.2.0.6.jar"
-    sha512: "fe468f4268f00d86a1cafb75db9fbcd8e7e03ecd6de5ebf74a4c775dc45895fa9a597d569ef24d6f537b0cb1f5160808eb82912da05e47397ca7ce193d0e96de"
+  - name: "Ecliptic Seasons"
+    file: "EclipticSeasons-Fabricated-26.2-fabric-0.15.6.1.jar"
+    url: "https://cdn.modrinth.com/data/WXA03JUt/versions/sqHwkGHM/EclipticSeasons-Fabricated-26.2-fabric-0.15.6.1.jar"
+    sha512: "9ef7c2339fa1716c8b0e3896f90c3d10c76ebe70ef39e0a5dfcf573f629a619223f698b1e9f6ac1b0207e04c691065fa809238309e1949bf52547ab7ecf67d99"
     env: both
     reason: >-
-      Seasons: winter snow and ice, seasonal foliage color and crop
-      fertility. Required on both sides. Sorts biomes with four tags
-      that only list vanilla biomes, so Terralith is taught to it by
-      server-overrides/world/datapacks/z-seasons-terralith -- see README.
-      CAUTION: beta, built for 26.1.2 and flagged as working on 26.2.
+      Seasons: weather, seasonal colours, render-only snow and seasonal
+      Distant Horizons terrain. Replaces Serene Seasons, Season Cache and
+      Seasonal LODs. Needs Forge Config API Port, above, and the two compat
+      mixins in elysium_atlas: without them its biome weather sync fails with
+      this pack's biome count. Settings that matter are in
+      overrides/config/eclipticseasons-*.toml. Beta.
 
-  # Season Cache is NOT listed here. 1.3.3 (never waits for a chunk on the
-  # server thread, which froze chunk loading for seconds at a time) ships
-  # as overrides/mods/seasoncache-1.3.3+26.2.2.jar (both sides). Cloud sessions can't publish GitHub
-  # releases. Move it back to a pinned release entry once one exists.
-  # Keeps placed snow and ice in step with Serene Seasons and works out
-  # a per-chunk snow map. Our 26.2 port of
-  # ItsThatNova's mod (MIT): github.com/SoberingRealityCheck/season-cache.
-
-  - name: "Season Maps"
-    file: "seasonmaps-0.1.0.jar"
-    url: "https://github.com/SoberingRealityCheck/season-maps/releases/download/v0.1.0/seasonmaps-0.1.0.jar"
-    sha512: "4b0d68efe6be594782fea6a2dadaad62bdeeaa75bef3eba07b073ce28390147dbc482ca4f7445b6276fe927528d5e30bc367fc657c8cb0e00b81ec0f3e686b97"
+  - name: "The Roads More Travelled"
+    file: "trmt-0.6-26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/74oZhrEe/versions/gSxziOCL/trmt-0.6-26.2-fabric.jar"
+    sha512: "189e5b6c11d2a83c4853d37bbb6c9d15221462d649cc7633b0f6ab5616ffaa5e7795f792029095afca468ebb1db6fcf10f9c006e484eaaf60ae40522082eee66"
     env: both
     reason: >-
-      Biome- and season-tinted colors for vanilla maps, which is what the
-      Xaero map mods used to do per pixel at a high render cost. The
-      server records each map pixel's biome (and surface block for
-      grass/plant pixels) as you map and sends it with map packets. The
-      client tints from the game's own BlockColors, so spruce/birch leaves
-      are fixed colors and flowers get none. Works with Ultimate Map
-      Atlases (draws through the same vanilla map texture). Needs Serene
-      Seasons, above. Our own mod, source at
-      github.com/SoberingRealityCheck/season-maps. Maps made before it
-      was installed stay vanilla until re-scanned. Lightly tested: server
-      self test and tint rules only, nobody has looked at the maps in
-      play yet.
+      Trial. Ground that players walk on often wears into paths.
 
-  # Seasonal LODs 1.0.3 is NOT listed here. It is our own mod (source
-  # github.com/SoberingRealityCheck/ssdh), shipped as
-  # client-overrides/mods/ssdh26-1.0.3.jar (client only: the server
-  # stores block and biome, never colors). 1.0.3 has no GitHub release
-  # (cloud sessions can't create releases), so it can't be a URL entry.
-  # Same hack as the emissive patch: --check-deps and MODLIST.md don't
-  # see it. Depends on distanthorizons >=3.3.2 <3.5.
-  # Far DH terrain follows Serene Seasons: clears DH's color caches on a
-  # season change, rebuilds visible LODs nearest first, runs a second
-  # sweep 20 s later, and publishes ssdh:season_meta / ssdh:season_phase
-  # for shaders that want seasonal DH grass.
+  - name: "Better Biome Blend"
+    file: "betterbiomeblend-fabric-26.2-1.4.2.jar"
+    url: "https://cdn.modrinth.com/data/Rs6c7WyL/versions/lTrpAFLK/betterbiomeblend-fabric-26.2-1.4.2.jar"
+    sha512: "af2f3ec88b7512cb3081a9b76949a5c5e9dbada7fe1cbe2c900d5ce5509670d417ecd423f7c0a9e55f7f918595b8c19fec5eff529e9123e3456871a257baa9a0"
+    env: client
+    reason: >-
+      Trial. Wider, faster blending of grass, leaf and water colour
+      between biomes. Client only.
 
   - name: "Soft Leaves"
     file: "soft_leaves-fabric-26.2-1.2.0.jar"

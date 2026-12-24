@@ -37,7 +37,7 @@ Worldgen use: atlas profiles reference these configured features by id like any 
 
 ## Leaf tones
 
-Every leaf block, vanilla and modded, gets a `tone` property: `0` none, `1` sun, `2` shade, `3` pale (mixin on `LeavesBlock`; 28 -> 112 states per leaf block, default 0, so existing worlds and blockstate files are unchanged). The client shifts the leaf's tint, whatever set it (vanilla, the atlas's region palettes, Serene Seasons), so toned leaves follow seasons and regions. One leaf block with tones counts as one leaf type.
+Every leaf block, vanilla and modded, gets a `tone` property: `0` none, `1` sun, `2` shade, `3` pale (mixin on `LeavesBlock`; 28 -> 112 states per leaf block, default 0, so existing worlds and blockstate files are unchanged). The client shifts the leaf's tint, whatever set it (vanilla, the atlas's region palettes, the season mod), so toned leaves follow seasons and regions. One leaf block with tones counts as one leaf type.
 
 | Tone | Shift (CIE Lab) | Use |
 |---|---|---|
@@ -84,6 +84,6 @@ Demo trees: `toned_oak` (sun cap + shade interior), `toned_aspen` (sun patches),
 
 - Models and textures in a client (bark grain on horizontal arms, end grain on tips).
 
-- Leaf tones: demo trees in a client, with the atlas tints and Serene Seasons on, with Sodium, and in Distant Horizons LODs.
+- Leaf tones: demo trees in a client, with the atlas tints and Ecliptic Seasons on, with Sodium, and in Distant Horizons LODs.
 - Distant Horizons SeedGen draws the test trees (it runs the same feature code).
 - F3 frame time in a dense stand of `alder_clump` versus vanilla oak.
