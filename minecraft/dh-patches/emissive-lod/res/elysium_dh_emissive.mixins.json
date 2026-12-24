@@ -4,6 +4,6 @@
   "package": "elysium.dhemissive.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["FullDataSourceV2Mixin"],
-  "client": ["RenderTransformMixin"],
+  "client": ["RenderTransformMixin", "MacGenericRenderMixin", "MacSsaoMixin"],
   "injectors": { "defaultRequire": 1 }
 }

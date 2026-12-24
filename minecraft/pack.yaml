@@ -228,9 +228,9 @@ mods:
       upstream ships one for 26.x.
 
   - name: "Distant Horizons"
-    file: "DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
-    url: "https://cdn.modrinth.com/data/uCdwusMi/versions/9NoftEde/DistantHorizons-3.3.2-26.2-fabric-neoforge.jar"
-    sha512: "67206b0919c7632752c916fbc0e58a7ea066e8a2e1a21e5a718c286e8f5b323e255730d9b89d94f1d1e147bee1a8f5dd7092c5bf378f018a31806d3cb292241e"
+    file: "DistantHorizons-3.5.0-26.2-fabric-neoforge.jar"
+    url: "https://cdn.modrinth.com/data/uCdwusMi/versions/8AS3yeeq/DistantHorizons-3.5.0-26.2-fabric-neoforge.jar"
+    sha512: "742f0d01437b973d27e0ac0d3637c014bb6331572963bda21a9dc25b8d956c5425a1073db4dd7d8afb92f80ce47d91b649f11251ff666f7e124de37db7a46cd4"
     env: both
     reason: >-
       Long-distance LOD terrain. Server copy generates and syncs LODs;
@@ -240,22 +240,16 @@ mods:
       null server-side), and that fault is invisible to --check-deps
       because it is a runtime NPE, not a declared dependency. 3.3.0 was
       the first stable (non-beta) release for 26.2.
-      Do NOT upgrade to 3.3.3 yet: on a fresh world the dedicated
-      server hangs forever on "Preparing level" (the Server thread
-      waits on the spawn chunk and nothing generates it). Reproduced
-      three times, with and without Streams Reflowing. 3.3.2 and
-      3.2.0-b boot fine on the same pack.
-      Hold at 3.3.2 until DH SeedGen updates (2026-12-22): 3.4.1 boots
-      fine on a fresh world, but SeedGen 0.9.1's own compatibility check
-      drops three more of its DH hooks on 3.4.1 (StandInTerrain,
-      ExtendedLodStamp, ExtendedLodBlazeUniform). The emissive patch
-      targets are unchanged in 3.4.1; rebuild with DH_JAR when bumping.
+      3.5.0 adds trees and structures to DH's own "surface" generator,
+      which replaces DH SeedGen: SeedGen 0.9.1 predates 3.4 and is not
+      part of the pack. Its lower video memory use needs a newer Iris when
+      a shader is on.
 
   # Elysium DH Emissive Falloff is NOT listed here. It is our own mixin
-  # patch for Distant Horizons 3.3.2, built from dh-patches/emissive-lod/
+  # patch for Distant Horizons 3.5.0, built from dh-patches/emissive-lod/
   # and shipped as overrides/mods/elysium-dh-emissive.jar (both sides).
   # Hack: --check-deps and MODLIST.md don't see it. It hard-depends on
-  # distanthorizons 3.3.2 exactly, so a DH bump fails loudly at launch
+  # distanthorizons 3.5.0 exactly, so a DH bump fails loudly at launch
   # instead of silently breaking. Re-check the mixin targets, rebuild,
   # and change the version in its fabric.mod.json when bumping DH.
 
