@@ -244,7 +244,7 @@ def loblolly_pine(form, seed):
     needle tufts. Young: a narrow cone on a short bare stem."""
     t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
     H, base, R = {"young": (13, 4, 2.6), "mature": (27, 17, 4.6), "old": (31, 19, 5.6)}[form]
-    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"young": 0, "mature": 5, "old": 9}[form])
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"young": 0, "mature": 2, "old": 5}[form])
     n = {"young": 9, "mature": 11, "old": 14}[form]; a0 = r.uniform(0, 6.28)
     for i in range(n):
         f = i / (n - 1); y = base + f * (H - 3 - base); prof = (1 - f * .8) if form == "young" else math.sin(math.pi * (.3 + .6 * f)) ** .8
@@ -264,7 +264,7 @@ def longleaf_pine(form, seed):
         for y in range(2, H + 1): t.leaves((0, y, 0), 1.7 if y < H - 1 else 1.1, squash=1.0, hole=.12)
         return t.finish()
     H, base, R = {"mature": (26, 18, 3.8), "old": (30, 20, 4.8)}[form]
-    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"mature": 3, "old": 7}[form])
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"mature": 0, "old": 3}[form])
     n = {"mature": 6, "old": 8}[form]; a0 = r.uniform(0, 6.28)
     for i in range(n):
         f = i / (n - 1); L = R * (1 - .35 * f) * r.uniform(.8, 1.1)
