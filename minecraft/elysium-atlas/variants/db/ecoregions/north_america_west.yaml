@@ -532,6 +532,7 @@
     terralith:alpine_highlands: minecraft:plains
     terralith:white_cliffs: minecraft:plains
     terralith:haze_mountain: minecraft:plains
+    terralith:steppe: minecraft:plains
   niches:
     douglas_fir: {elevation: [1600, 2500], valley: avoid}
     quaking_aspen: {elevation: [1600, 2600], valley: avoid}
