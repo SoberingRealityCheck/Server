@@ -52,8 +52,8 @@ public class AntiqueAtlasConfig extends WrappedConfig {
 	@Comment("The maximum number of chunks to represent as a tile, as a power of 2")
 	@Comment("Effectively the 'minimum zoom'")
 	@Comment("0: 1x1 chunk = 1 tile | 6: 64x64 chunks = 1 tile")
-	@IntegerRange(min = 0, max = 6)
-	public int maxTileChunks = 5;
+	@IntegerRange(min = 0, max = 9)
+	public int maxTileChunks = 7;
 
 	@Comment("The maximum size to render a tile at, as a power of 2 multiplier")
 	@Comment("Effectively the 'maximum zoom'")

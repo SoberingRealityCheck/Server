@@ -74,7 +74,7 @@ public class WorldAtlasData {
 
 	public void onTerrainUpdated(WorldSummary summary, Map<RegionPos, BitSet> chunks) {
 		for (ChunkPos pos : RegionPos.regionsToChunks(chunks)) {
-			if (!biomeTiles.containsKey(pos) && !terrainDequeHash.contains(pos)) {
+			if (!terrainDequeHash.contains(pos)) { // Known chunks too: a survey from afar may have been replaced by the real thing.
 				terrainDequeHash.add(pos);
 				terrainDeque.add(pos);
 			}
@@ -108,6 +108,7 @@ public class WorldAtlasData {
 
 	private void setTile(ChunkPos pos, Pair<TerrainTileProvider, TileElevation> tile) {
 		tileScope.extendTo(pos.x(), pos.z());
+		zoomCache.clear();
 		biomeTiles.put(pos, tile.left().getTexture(pos, tile.right()));
 		debugBiomes.put(pos, tile.left());
 		debugBiomePredicates.put(pos, tile.right() == null ? null : tile.right().getName());
@@ -119,6 +120,37 @@ public class WorldAtlasData {
 
 	public Rect getScope() {
 		return tileScope;
+	}
+
+	private final Map<Long, TileTexture> zoomCache = new HashMap<>();
+	private int zoomCacheStep;
+
+	/** The drawing for a square of step x step chunks: the commonest of up to 4 x 4 samples, not whatever its corner holds. */
+	public TileTexture getTile(int x, int z, int step) {
+		if (step <= 1) return getTile(x, z);
+		if (step != zoomCacheStep) {
+			zoomCache.clear();
+			zoomCacheStep = step;
+		}
+		long key = ChunkPos.pack(x, z);
+		if (zoomCache.containsKey(key)) return zoomCache.get(key);
+		int stride = Math.max(1, step / 4);
+		Map<Identifier, Integer> counts = new HashMap<>();
+		Map<Identifier, TileTexture> drawings = new HashMap<>();
+		Identifier best = null;
+		for (int dx = stride / 2; dx < step; dx += stride) {
+			for (int dz = stride / 2; dz < step; dz += stride) {
+				ChunkPos pos = new ChunkPos(x + dx, z + dz);
+				Identifier provider = getProvider(pos);
+				if (provider == null) continue;
+				drawings.putIfAbsent(provider, getTile(pos));
+				int count = counts.merge(provider, 1, Integer::sum);
+				if (best == null || count > counts.get(best)) best = provider;
+			}
+		}
+		TileTexture tile = best == null ? getTile(x, z) : drawings.get(best);
+		zoomCache.put(key, tile);
+		return tile;
 	}
 
 	public TileTexture getTile(int x, int z) {

@@ -16,6 +16,12 @@ public class AntiqueAtlasKeybindings {
 	}
 
 	public static void onClientTick(Minecraft client) {
-		while (ATLAS_KEYMAPPING.consumeClick()) AntiqueAtlas.openAtlasScreen();
+		dev.elysium.map.AtlasItem.open = AntiqueAtlas::openAtlasScreen;
+		while (ATLAS_KEYMAPPING.consumeClick()) {
+			var player = net.minecraft.client.Minecraft.getInstance().player;
+			if (player == null) continue;
+			if (dev.elysium.map.AtlasItem.carriedBy(player)) AntiqueAtlas.openAtlasScreen();
+			else player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.elysium_map.no_atlas"));
+		}
 	}
 }

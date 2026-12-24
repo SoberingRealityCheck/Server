@@ -144,6 +144,17 @@ public class ChunkSummary {
 		}
 	}
 
+	/** Air count of a chunk surveyed from afar (dev.elysium.map.FarSurvey), so a real record replaces it. */
+	public static final int SURVEYED = -2;
+
+	/** A chunk worked out without loading it: one floor per column, in the top layer. */
+	public ChunkSummary(int[] layerHeights, LayerSummary.FloorSummary[] floors) {
+		this.airCount = SURVEYED;
+		for (int i = 0; i < layerHeights.length - 1; i++) {
+			this.layers.put(layerHeights[i], i == 0 ? LayerSummary.fromSummaries(floors, layerHeights[0]) : null);
+		}
+	}
+
 	public ChunkSummary(CompoundTag nbt) {
 		this.airCount = nbt.getInt("air").isPresent() ? (Integer)nbt.getInt("air").get() : null;
 		CompoundTag layersCompound = nbt.getCompound("layers").orElse(new CompoundTag());

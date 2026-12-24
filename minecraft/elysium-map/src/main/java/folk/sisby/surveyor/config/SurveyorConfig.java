@@ -18,6 +18,9 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 
 public class SurveyorConfig extends WrappedConfig {
 	@Comments({@Comment({"Terrain system - records layers of blocks and biomes for maps to render"}), @Comment({"DISABLED prevents loading, FROZEN loads but prevents updates, DYNAMIC loads with addons or on servers, ENABLED always loads"})})
+	@Comment("Chunks around each player that are put on the map without being loaded (overworld only). 0 turns this off.")
+	public int revealRadius = 50;
+
 	public SystemMode terrain = SystemMode.DYNAMIC;
 	@Comments({@Comment({"Structure system - records structure identifiers and piece data for specialized maps and utilities to render"}), @Comment({"DISABLED prevents loading, FROZEN loads but prevents updates, DYNAMIC loads with addons or on servers, ENABLED always loads"})})
 	public SystemMode structures = SystemMode.DYNAMIC;

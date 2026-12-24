@@ -95,17 +95,17 @@ public class TileRenderIterator implements Iterator<SubTileQuartet>, Iterable<Su
 	@Override
 	public SubTileQuartet next() {
 		a = b;
-		b = tiles.getTile(chunkX, chunkY - step * 2);
+		b = tiles.getTile(chunkX, chunkY - step * 2, step);
 		c = d;
 		d = e;
 		e = f;
-		f = tiles.getTile(chunkX + step, chunkY - step);
+		f = tiles.getTile(chunkX + step, chunkY - step, step);
 		g = h;
 		h = i;
 		i = j;
-		j = tiles.getTile(chunkX + step, chunkY);
+		j = tiles.getTile(chunkX + step, chunkY, step);
 		k = l;
-		l = tiles.getTile(chunkX, chunkY + step);
+		l = tiles.getTile(chunkX, chunkY + step, step);
 
 		quartet.setCoords(subtileX, subtileY);
 		_d.texture = d;
@@ -184,11 +184,11 @@ public class TileRenderIterator implements Iterator<SubTileQuartet>, Iterable<Su
 			c = null;
 			d = null;
 			e = null;
-			f = tiles.getTile(chunkX, chunkY - step);
+			f = tiles.getTile(chunkX, chunkY - step, step);
 			g = null;
 			h = null;
 			i = null;
-			j = tiles.getTile(chunkX, chunkY);
+			j = tiles.getTile(chunkX, chunkY, step);
 			k = null;
 			l = null;
 		}

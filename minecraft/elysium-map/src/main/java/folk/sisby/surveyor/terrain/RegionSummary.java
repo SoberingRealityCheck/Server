@@ -246,6 +246,29 @@ public class RegionSummary {
 		}
 	}
 
+	/** The palettes to build a surveyed chunk's ids with, loading the region first if it has been unloaded. */
+	public RegistryPalette<Biome> surveyBiomes() {
+		if (this.chunks == null) this.readNbt(this.regionPos, false);
+		return this.biomePalette;
+	}
+
+	public RegistryPalette<Block> surveyBlocks() {
+		if (this.chunks == null) this.readNbt(this.regionPos, false);
+		return this.blockPalette;
+	}
+
+	/** Adds a chunk surveyed from afar, unless it has been recorded meanwhile. */
+	public void putSurveyed(ChunkPos pos, ChunkSummary summary) {
+		if (this.chunks == null) {
+			this.readNbt(this.regionPos, false);
+		}
+		int x = RegionPos.regionRelative(pos.x()), z = RegionPos.regionRelative(pos.z());
+		if (this.chunks[x][z] == null) {
+			this.set(x, z, summary);
+			this.dirty();
+		}
+	}
+
 	public boolean isUnloaded(Level world) {
 		return this.regionPos.toChunks().stream().noneMatch(c -> world.hasChunk(c.x(), c.z()));
 	}

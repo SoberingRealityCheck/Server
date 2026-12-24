@@ -145,6 +145,8 @@ public class Surveyor implements ModInitializer {
 		ServerChunkEvents.CHUNK_UNLOAD.register(WorldTerrain::onChunkUnload);
 		ServerTickEvents.END_SERVER_TICK.register(ServerSummary::onTick);
 		ServerTickEvents.END_LEVEL_TICK.register(WorldTerrain::onTick);
+		ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.FarSurvey::onTick);
+		dev.elysium.map.AtlasItem.register();
 		ServerTickEvents.END_LEVEL_TICK
 			.register(
 				(EndLevelTick)world -> {

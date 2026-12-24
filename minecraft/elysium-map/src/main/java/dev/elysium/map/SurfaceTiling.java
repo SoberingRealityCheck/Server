@@ -33,15 +33,19 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Chooses overworld tiles for our terrain.
  * The original rule sorts land by height above the sea, which puts nearly all of our land in the top step. Here the step is
- * the relief (highest minus lowest ground) of the 3 x 3 cells of 4 x 4 chunks around a chunk, a window of 192 blocks.
- * A tile therefore depends on its neighbours, so chunks are read first and tiles are chosen after.
+ * the relief (highest minus lowest ground) of a chunk's own cell of 4 x 4 chunks. Mountain drawings are kept for crests:
+ * cells with ground falling away on two opposite sides, in a deep 3 x 3 window. A tile therefore depends on its neighbours, so chunks are read first and
+ * tiles are chosen after.
  */
 public final class SurfaceTiling {
 	private static final int CELL_SHIFT = 2; // 4 x 4 chunks
 	private static final int TOP_Y = 999;
 	private static final int SEA_LEVEL = 63;
-	/** Blocks of relief at which land becomes LOW, MID, HIGH and PEAK. At 15 m per block: 60, 150, 300 and 600 m. */
-	private static final int[] RELIEF_STEPS = {4, 10, 20, 40};
+	/** Blocks of relief within a cell (64 blocks) at which land becomes LOW, MID, HIGH and PEAK. */
+	private static final int[] RELIEF_STEPS = {5, 10, 20, 32};
+	/** A crest is drawn as mountains if the window around it spans this much (about 700 m) and its top is this far above both opposite neighbours. */
+	private static final int RIDGE_SPAN = 48, RIDGE_FALL = 3;
+	private static final int[][] SIDES = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
 	/** Heights above the sea at which the steepest land is drawn as mountains, whatever its biome. About 800, 1500, 1900 and 2600 m. */
 	private static final int DRY_ROCK = 53, HIGH_FOREST = 100, ROCK = 127, SNOW_PEAKS = 173;
 	/** Water columns from which a chunk is a lake or sea, and from which its water is worth drawing. Our widest rivers are 14 blocks (224). */
@@ -73,9 +77,17 @@ public final class SurfaceTiling {
 		chunks.put(key(pos.x(), pos.z()), chunk);
 
 		int cellX = pos.x() >> CELL_SHIFT, cellZ = pos.z() >> CELL_SHIFT;
-		int[] range = cells.computeIfAbsent(key(cellX, cellZ), k -> new int[]{Integer.MAX_VALUE, Integer.MIN_VALUE});
-		range[0] = Math.min(range[0], chunk.low);
-		range[1] = Math.max(range[1], chunk.high);
+		int[] range = {Integer.MAX_VALUE, Integer.MIN_VALUE};
+		int size = 1 << CELL_SHIFT;
+		for (int x = cellX * size; x < (cellX + 1) * size; x++) {
+			for (int z = cellZ * size; z < (cellZ + 1) * size; z++) {
+				Chunk other = chunks.get(key(x, z));
+				if (other == null) continue;
+				range[0] = Math.min(range[0], other.low);
+				range[1] = Math.max(range[1], other.high);
+			}
+		}
+		cells.put(key(cellX, cellZ), range);
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) dirtyCells.add(key(cellX + dx, cellZ + dz));
 		return true;
 	}
@@ -87,11 +99,12 @@ public final class SurfaceTiling {
 			if (!cells.containsKey(cell)) continue;
 			int cellX = ChunkPos.getX(cell), cellZ = ChunkPos.getZ(cell);
 			TileElevation relief = relief(cellX, cellZ);
+			boolean crest = crest(cellX, cellZ);
 			int size = 1 << CELL_SHIFT;
 			for (int x = cellX * size; x < (cellX + 1) * size; x++) {
 				for (int z = cellZ * size; z < (cellZ + 1) * size; z++) {
 					Chunk chunk = chunks.get(key(x, z));
-					if (chunk != null) output.accept(new ChunkPos(x, z), choose(chunk, x, z, relief));
+					if (chunk != null) output.accept(new ChunkPos(x, z), choose(chunk, x, z, relief, crest));
 				}
 			}
 		}
@@ -107,21 +120,31 @@ public final class SurfaceTiling {
 	}
 
 	private TileElevation relief(int cellX, int cellZ) {
+		int[] range = cells.get(key(cellX, cellZ));
+		int step = 0;
+		while (step < RELIEF_STEPS.length && range[1] - range[0] >= RELIEF_STEPS[step]) step++;
+		return TileElevation.values()[step];
+	}
+
+	/** A ridge or summit: deep country around it, and ground falling away on two opposite sides. */
+	private boolean crest(int cellX, int cellZ) {
+		int top = cells.get(key(cellX, cellZ))[1];
 		int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				int[] range = cells.get(key(cellX + dx, cellZ + dz));
+		boolean falls = false;
+		for (int[] side : SIDES) {
+			int[] one = cells.get(key(cellX + side[0], cellZ + side[1]));
+			int[] other = cells.get(key(cellX - side[0], cellZ - side[1]));
+			for (int[] range : new int[][]{one, other}) {
 				if (range == null) continue;
 				low = Math.min(low, range[0]);
 				high = Math.max(high, range[1]);
 			}
+			falls |= one != null && other != null && top - one[1] >= RIDGE_FALL && top - other[1] >= RIDGE_FALL;
 		}
-		int step = 0;
-		while (step < RELIEF_STEPS.length && high - low >= RELIEF_STEPS[step]) step++;
-		return TileElevation.values()[step];
+		return falls && Math.max(high, top) - low >= RIDGE_SPAN;
 	}
 
-	private Pair<TerrainTileProvider, TileElevation> choose(Chunk chunk, int x, int z, TileElevation relief) {
+	private Pair<TerrainTileProvider, TileElevation> choose(Chunk chunk, int x, int z, TileElevation relief, boolean crest) {
 		BiomeTileProviders providers = BiomeTileProviders.getInstance();
 		channels.remove(key(x, z));
 		if (chunk.waterCount >= MIN_CHANNEL) {
@@ -133,16 +156,24 @@ public final class SurfaceTiling {
 			if (isChannel(chunk, x, z)) channels.put(key(x, z), chunk.water);
 		}
 		if (!chunk.land) return Pair.of(providers.getTileProvider(chunk.look), null);
-		return Pair.of(providers.getTileProvider(mountainLook(chunk.look, chunk.middle - SEA_LEVEL, relief)), relief);
+		return Pair.of(providers.getTileProvider(mountainLook(chunk.look, chunk.middle - SEA_LEVEL, relief, crest)), relief);
 	}
 
-	private static Identifier mountainLook(Identifier look, int height, TileElevation relief) {
+	private static Identifier mountainLook(Identifier look, int height, TileElevation relief, boolean crest) {
 		if (!look.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) return look;
 		String name = look.getPath();
+		boolean steep = relief.compareTo(TileElevation.HIGH) >= 0;
 		// Meadow tiles are plateaus with cliffs, which low flat land doesn't have.
-		if (relief.compareTo(TileElevation.HIGH) < 0 && name.equals("meadow")) return Biomes.PLAINS.identifier();
-		if (relief.compareTo(TileElevation.HIGH) < 0 && name.equals("windswept_forest")) return Biomes.FOREST.identifier();
-		if (relief != TileElevation.PEAK) return look; // The biome's own hill tiles do
+		if (!steep && name.equals("meadow")) return Biomes.PLAINS.identifier();
+		if (!crest) {
+			// These biomes' own drawings are mountains. Off the crests they are drawn as what grows there.
+			return switch (name) {
+				case "windswept_forest" -> Biomes.FOREST.identifier();
+				case "grove", "snowy_slopes" -> Biomes.TAIGA.identifier();
+				case "stony_peaks", "jagged_peaks", "frozen_peaks" -> steep ? Biomes.WINDSWEPT_HILLS.identifier() : Biomes.PLAINS.identifier();
+				default -> look;
+			};
+		}
 		boolean woods = WOODS.contains(name), dry = DRY.contains(name);
 		if (!woods && !dry && !CONIFERS.contains(name)) return look;
 		if (height > SNOW_PEAKS) return Identifier.withDefaultNamespace("jagged_peaks");
