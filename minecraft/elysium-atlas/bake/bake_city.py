@@ -383,7 +383,7 @@ def main():
     old_land = ndi.binary_opening(zold > 0.3, iterations=2)
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
     FP = Footprints(a.overture, F, X0, Z0, W, H) if a.real_buildings or auto else None
-    hiwater = np.zeros((H, W), bool); level = None
+    hiwater = np.zeros((H, W), bool); level = np.zeros((H, W))
     if auto:
         wm = OV.water()
         if wm is not None: old_land = ~wm      # mapped water, so cities below sea level (Amsterdam, New Orleans) stay land

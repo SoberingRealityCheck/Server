@@ -9,8 +9,7 @@ city; anything it gets wrong can be fixed by hand in DIR/override.json, which is
   where      cities/gazetteer.json.gz (name, country, downtown point, population; from Overture and Natural Earth)
   centre     the point with the most building volume around it, near the gazetteer point (the old centre, not
              always today's): tall volume counts extra, and distance counts against (Gaussian, 2.5 km)
-  core       5 km radius for 5 M people and more, 3 km from 1 M, else 1.5 km (cores are also capped by neighbours'
-             lenses: lens_layout.py passes --core-m)
+  core       5 km radius for 5 M people and more, 3 km from 1 M, else 1.5 km (override with --core-m)
   bearing    the length-weighted peak of road directions folded to 90 degrees, so the main grid runs along blocks
   landmarks  the named buildings known in the most languages, then by mapped 3D detail, height and civic class
   style      cities/styles.json by country, for buildings with no mapped colour, material or roof
