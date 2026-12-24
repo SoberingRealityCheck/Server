@@ -138,7 +138,7 @@ AMOUNTS = {"none": 0.0, "few": 0.05, "some": 0.12, "many": 0.25}     # share of 
 
 
 def _check_niche(n, where):
-    if not isinstance(n, dict) or set(n) - {"elevation", "water", "slope"}: raise SystemExit(f"{where}: niche keys are elevation, water, slope")
+    if not isinstance(n, dict) or set(n) - {"elevation", "water", "slope", "valley"}: raise SystemExit(f"{where}: niche keys are elevation, water, slope, valley")
     if "elevation" in n and not (isinstance(n["elevation"], list) and len(n["elevation"]) == 2 and n["elevation"][0] < n["elevation"][1]):
         raise SystemExit(f"{where}: elevation is [low, high] metres")
     if n.get("water", "riparian") not in NICHE_WATER: raise SystemExit(f"{where}: water is one of {sorted(NICHE_WATER)}")

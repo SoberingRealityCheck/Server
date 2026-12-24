@@ -36,6 +36,9 @@ public final class ElysiumAtlas implements ModInitializer {
     @Override
     public void onInitialize() {
         TintedBlocks.register();
+        dev.elysium.atlas.geo.Vents.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
+                new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "sample"), AtlasDensityFunction.MAP_CODEC);
         Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "nether_ground"), dev.elysium.atlas.nether.NetherGround.MAP_CODEC);
         dev.elysium.atlas.nether.PortalMemory.register();

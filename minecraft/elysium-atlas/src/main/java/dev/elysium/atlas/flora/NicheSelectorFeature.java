@@ -33,15 +33,17 @@ import java.util.stream.Stream;
 public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
     static final double EDGE_M = 150;
 
-    public record Niche(Optional<List<Double>> elevation, Optional<String> water, Optional<String> slope) {
+    public record Niche(Optional<List<Double>> elevation, Optional<String> water, Optional<String> slope, Optional<String> valley) {
         public static final Codec<Niche> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.listOf().optionalFieldOf("elevation").forGetter(Niche::elevation),
                 Codec.STRING.optionalFieldOf("water").forGetter(Niche::water),
-                Codec.STRING.optionalFieldOf("slope").forGetter(Niche::slope)).apply(i, Niche::new));
-        static final Niche ANY = new Niche(Optional.empty(), Optional.empty(), Optional.empty());
+                Codec.STRING.optionalFieldOf("slope").forGetter(Niche::slope),
+                Codec.STRING.optionalFieldOf("valley").forGetter(Niche::valley)).apply(i, Niche::new));
+        static final Niche ANY = new Niche(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 
         double suit(Spot s) {
             double f = 1;
+            if (s.valley && valley.filter("avoid"::equals).isPresent()) f *= 0.02;
             if (elevation.isPresent() && s.elevation >= 0) {
                 List<Double> e = elevation.get();
                 f *= smooth((s.elevation - e.get(0) + EDGE_M) / (2 * EDGE_M)) * (1 - smooth((s.elevation - e.get(1) + EDGE_M) / (2 * EDGE_M)));
@@ -90,7 +92,7 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
     }
 
     /** What the niches look at, for one spot. Negative values mean unknown. */
-    record Spot(double elevation, double calm, boolean wet, double slope) {}
+    record Spot(double elevation, double calm, boolean wet, double slope, boolean valley) {}
 
     public NicheSelectorFeature(Codec<Config> codec) { super(codec); }
 
@@ -100,9 +102,10 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         int hz = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ() + 3) - level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ() - 3);
         double slope = Math.hypot(hx, hz) / 6.0;
         Atlas a = Atlas.active() ? Atlas.get() : null;
-        if (a == null) return new Spot(-1, -1, false, slope);
+        if (a == null) return new Spot(-1, -1, false, slope, false);
         Water.Column c = a.column(p.getX(), p.getZ());
-        return new Spot(a.elevationMetres(h0), c.calm(), c.wet() || c.fluid() != Water.NO_FLUID && c.fluid() >= h0 - 1, slope);
+        return new Spot(a.elevationMetres(h0), c.calm(), c.wet() || c.fluid() != Water.NO_FLUID && c.fluid() >= h0 - 1, slope,
+                dev.elysium.atlas.geo.Geo.valley(a, p.getX(), p.getZ()));
     }
 
     @Override

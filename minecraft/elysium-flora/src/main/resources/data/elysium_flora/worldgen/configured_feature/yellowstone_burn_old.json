@@ -1,0 +1,19 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/yellowstone_burn/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_burn/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/yellowstone_burn/old_2",
+        "weight": 1
+      }
+    ]
+  }
+}

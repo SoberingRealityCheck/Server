@@ -218,7 +218,7 @@ Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_a
 | `city_batch.py` | runs the above for a list, retries, resumes, reports |
 
 To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
-A correction worth keeping, such as a landmark's real colour, goes in `bake/cities/<city>.fix.json` (`austin.fix.json`).
+A correction worth keeping, such as a landmark's real colour or a wider core (`core_m`), goes in `bake/cities/<city>.fix.json` (`austin.fix.json`).
 
 Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.18, "band": 0.12}` in `override.json` sets how far
 bays cut in and how wide the thinning rim is, as shares of the city radius.
@@ -352,7 +352,7 @@ Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and b
 Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
 `python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
 
-## Frozen transit line (0.15.0)
+## Frozen transit line (0.17.0)
 
 The Nether's first redesigned biome, `elysium_atlas:ice_line`, follows the overworld's river centrelines:
 a blue ice boat lane nine wide at Y 32, packed ice kerbs, snow banks with powder snow drifts, soul lamps,

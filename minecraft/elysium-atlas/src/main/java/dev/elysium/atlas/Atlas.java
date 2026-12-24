@@ -247,7 +247,8 @@ public final class Atlas {
     public double hills(int x, int z) {
         if (detail == null) return 0;
         Water.Column c = column(x, z);
-        boolean fine = levels.size() > 1 && levels.get(0).biome(x, z) >= 0;
+        boolean fine = false;      // inside any detail box (a profile may have several of the same cell size)
+        for (int i = 0; i < levels.size() - 1 && !fine; i++) fine = levels.get(i).biome(x, z) >= 0;
         return detail.blocks(this, x, z, c.calm(), c.height(), fine);
     }
 
