@@ -59,6 +59,7 @@ public final class ElysiumAtlas implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Atlas.setActive(false));
+        EndFall.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(
                 Commands.literal("atlas").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("here").executes(ElysiumAtlas::here))
