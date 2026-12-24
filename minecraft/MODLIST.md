@@ -126,6 +126,7 @@ Small mods made for this pack. Source is in `local-mods/`.
 | Mod | Side | What it does |
 |---|---|---|
 | Elysium Ambience | client only | Data only. Adds leaf-rustle wind and river rules to AmbientSounds and silences its rain loop (Cool Rain does rain). No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0). |
+| Elysium Hull | client + server | Assets only. Tints end stone monochrome grey. End stone bricks are left alone because Matcha uses them as Brown Sandstone. |
 | Elysium Structure Trim | client + server | Data only. Removes off-tone pieces from structure mods: Explorify's black spiral and end shipwreck. No code. |
 
 98 files, 551.6 MiB total download.
