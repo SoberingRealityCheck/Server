@@ -539,31 +539,42 @@
 353:
   name: Southern Rockies
   resolve: "Colorado Rockies forests"
-  tree_cover: 0.5
-  tree_density: 1.5
-  trees: {engelmann_spruce: 3, subalpine_fir: 3, lodgepole_pine: 2.5, quaking_aspen: 1.5, douglas_fir: 1, ponderosa_pine: 1}
-  patches:                           # closed conifer stands with sharp-edged grass parks between
+  tree_cover: 0.55
+  tree_density: 1.2
+  # closed conifer stands with sharp-edged grass parks; pinyon-juniper and grama foothills carry the High Plains up in
+  trees: {engelmann_spruce: 3, subalpine_fir: 2.5, lodgepole_pine: 2.5, quaking_aspen: 2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1, fallen_log: 0.3}
+  patches:
     trees: {size: 56, share: 0.65, outside: 0.08}
-  shrubs: {gambel_oak: 1, common_juniper: 1.5}
+  shrubs: {gambel_oak: 1, common_juniper: 1}
   shrub_density: 2
-  ground: {thurber_fescue: 1.33, mountain_muhly: 1, shrubby_cinquefoil: 0.3}
+  ground: {thurber_fescue: 1.33, mountain_muhly: 1, blue_grama: 1, big_sagebrush: 0.5, shrubby_cinquefoil: 0.3}
   flowers: {black_eyed_susan: 0.4, lupine: 0.4, indian_paintbrush_west: 0.3}
-  flower_density: 0.6
+  flower_density: 0.8
+  clumps: {quaking_aspen: {size: 36, share: 0.25, outside: 0.05}}
   niches:
+    pinyon_pine: {elevation: [1600, 2500]}
     ponderosa_pine: {elevation: [1800, 2700]}
     douglas_fir: {elevation: [2100, 3000]}
     lodgepole_pine: {elevation: [2500, 3300]}
     quaking_aspen: {elevation: [2400, 3300]}
     engelmann_spruce: {elevation: [2700, 3500]}
     subalpine_fir: {elevation: [2800, 3550]}
+    fallen_log: {elevation: [1800, 3300]}
     gambel_oak: {elevation: [1800, 2700]}
     common_juniper: {elevation: [2200, 3500]}
+    blue_grama: {elevation: [1200, 2500]}
+    big_sagebrush: {elevation: [1800, 2800]}
   ground_surface:
     geology: "Granite and gneiss; talus above the treeline."
     rock: [stone, andesite]           # grey-tan talus; vanilla granite read as red clay
     outcrops: some
     soil: {gravel: few}
-  why: "Spruce-fir, lodgepole and aspen above ponderosa and Gambel oak foothills."
+  fauna:   # elk, bighorn and marmot: see the wishlist
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+    - {type: goat, weight: 2, group: [2, 4]}
+    - {type: rabbit, weight: 4, group: [1, 3]}
+  why: "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills."
 
 429:
   name: Pinyon-Juniper Plateau

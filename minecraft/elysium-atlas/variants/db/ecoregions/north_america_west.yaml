@@ -445,15 +445,29 @@
 438:
   name: Wyoming Basin
   resolve: "Wyoming Basin shrub steppe"
-  tree_cover: 0.02
-  trees: {utah_juniper: 0.5}
-  ground: {big_sagebrush: 4, rabbitbrush: 1, western_wheatgrass: 1, needle_and_thread: 1, shadscale: 0.5}
+  tree_cover: 0.03
+  tree_density: 0.6
+  # sagebrush to the horizon with bare tan soil between; junipers on the breaks, cottonwoods on the creeks
+  trees: {utah_juniper: 3, plains_cottonwood: 1}
+  ground: {big_sagebrush: 5, rabbitbrush: 1, western_wheatgrass: 1.5, needle_and_thread: 1, shadscale: 0.5}
   flowers: {indian_paintbrush_west: 0.5}
+  flower_density: 0.4
+  niches:
+    utah_juniper: {slope: steep}
+    plains_cottonwood: {water: riparian}
   ground_surface:
-    geology: "Tertiary sandstone and shale."
-    rock: [sandstone]
-    outcrops: some
+    geology: "Flat-lying Tertiary sandstone and shale, cut into banded buttes."
+    rock: [sandstone, white_terracotta]
+    ledges: {every: 3, keep: 0.5}
+    subsoil: terracotta
+    outcrops: none
+    strata: [sandstone, white_terracotta, terracotta, light_gray_terracotta, sandstone, brown_terracotta]
     soil: {coarse_dirt: many}
+  fauna:   # pronghorn and sage grouse are on the wishlist
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
   why: "Sagebrush and wheatgrass on wind-swept basins."
 
 398:
