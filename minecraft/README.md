@@ -58,10 +58,16 @@ with Java 25.
 
 ### Datapacks and sides
 
-Datapacks default to server-only, and for a pure datapack that is
-correct: recipes, loot tables, worldgen and advancements are
-server-authoritative and reach clients as ordinary game state over the
-network. Players need no file.
+A server reads datapacks from `world/datapacks/`, and for a pure
+datapack that is enough: recipes, loot tables, worldgen and advancements
+reach multiplayer players as ordinary game state.
+
+A singleplayer world never reads that folder. `build.py` therefore also
+gives clients a copy of every datapack (and the ones in
+`server-overrides/world/datapacks/`) under `global_packs/`, which the
+Global Packs mod loads into every world, above mod data. This includes
+worlds made before the mod was installed, and Matcha does not remove
+cleanly: it sets gamerules and adds items. Back up a world first.
 
 The exception is a pack that ships **data and assets in one zip**. The
 server reads `data/`, the client reads `assets/` -- and textures and

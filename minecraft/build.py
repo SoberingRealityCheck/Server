@@ -51,6 +51,9 @@ PACK_FILE = HERE / "pack.yaml"
 OVERRIDES_DIR = HERE / "overrides"
 CLIENT_OVERRIDES_DIR = HERE / "client-overrides"
 SERVER_OVERRIDES_DIR = HERE / "server-overrides"
+# Where the Global Packs mod looks, relative to the client instance.
+GLOBAL_DATA_DIR = "global_packs/required_data"
+GLOBAL_RESOURCE_DIR = "global_packs/required_resources"
 LOCAL_MODS_DIR = HERE / "local-mods"
 CACHE_DIR = HERE / ".cache"
 DIST_DIR = HERE / "dist"
@@ -280,9 +283,19 @@ def build_index(pack: dict, offline: bool) -> dict:
 
     for entry in pack.get("datapacks", []):
         files.append(build_file_entry(entry, "world/datapacks", "server", offline))
-        # Entries flagged `resourcepack: true` also carry client assets,
-        # but they are not shipped inside the .mrpack. The server pushes
-        # them instead -- see write_resourcepack_env below.
+        # A singleplayer world never reads that folder, so clients get a
+        # second copy for the Global Packs mod to load into every world
+        # (config in client-overrides/config/global_packs.toml).
+        files.append(build_file_entry(entry, GLOBAL_DATA_DIR, "client", offline))
+        # The assets: a server pushes them on join (write_resourcepack_env
+        # below), and singleplayer gets them as a Global Packs resource pack.
+        assets = entry.get("resourcepack")
+        if isinstance(assets, dict):
+            files.append(build_file_entry(
+                {"name": f"{entry['name']} resource pack", **assets},
+                GLOBAL_RESOURCE_DIR, "client", offline))
+        elif assets:
+            files.append(build_file_entry(entry, GLOBAL_RESOURCE_DIR, "client", offline))
 
     # Shader packs are always client-only: they are GLSL for the player's
     # GPU and the server has no renderer. Iris (a normal client mod)
@@ -363,6 +376,12 @@ def write_mrpack(index: dict) -> None:
             for path in sorted(src.rglob("*")):
                 if path.is_file() and path.name != ".gitkeep":
                     zf.write(path, f"{prefix}/{path.relative_to(src)}")
+
+        # Our own world datapacks, copied for singleplayer the same way.
+        local_packs = SERVER_OVERRIDES_DIR / "world" / "datapacks"
+        for path in sorted(local_packs.rglob("*")):
+            if path.is_file() and path.name != ".gitkeep":
+                zf.write(path, f"client-overrides/{GLOBAL_DATA_DIR}/{path.relative_to(local_packs)}")
 
         for prefix, name, data in local_mod_jars():
             zf.writestr(f"{prefix}/mods/{name}", data)
@@ -464,8 +483,8 @@ def write_modlist(pack: dict, index: dict) -> None:
     if pack.get("datapacks"):
         lines += ["", "## Datapacks", "", "| Datapack | Side |", "|---|---|"]
         for entry in pack["datapacks"]:
-            where = ("server (data) + client (resource pack)"
-                     if entry.get("resourcepack") else "server only")
+            where = ("server + singleplayer (data and resource pack)"
+                     if entry.get("resourcepack") else "server + singleplayer")
             lines.append(f"| {entry['name']} | {where} |")
 
     local = [(p.name, json.loads((p / "fabric.mod.json").read_text()))

@@ -11,6 +11,7 @@ Pack version 1.8.0
 |---|---|---|
 | Fabric API | client + server | Required by nearly every other mod here. Marked `both` rather than server-only: the old client list omitted it, but JEI and Jade both need it client-side. |
 | Lithostitched | client + server | Worldgen library required by Terralith and Tectonic |
+| Global Packs | client only | Loads Matcha Flavoured, its resource pack and our world datapacks into singleplayer worlds, which never read the server's world/datapacks. Loads them above mod data, the same order a server uses. It applies to existing worlds too, the next time they open. All rights reserved: linked, not bundled. |
 | Forge Config API Port | client + server | Required by Puzzles Lib. `both` because its dependents (Easy Shulker Boxes, Bundle Upgrade) run on both sides -- a library must go wherever the mods needing it go. |
 | Puzzles Lib | client + server | Required by Easy Shulker Boxes and Bundle Upgrade, both of which run on both sides -- so this must too. |
 | Balm | client + server | Multi-loader abstraction layer required by Waystones, which pins `>=26.2.0.6`. Same author, released in lockstep -- bump Waystones, Balm and Shogi together or not at all. |
@@ -111,7 +112,7 @@ Client only, and **not enabled by default** -- turn one on under Options -> Reso
 
 | Datapack | Side |
 |---|---|
-| Matcha Flavoured | server (data) + client (resource pack) |
+| Matcha Flavoured | server + singleplayer (data and resource pack) |
 
 ## Built into the pack
 
@@ -121,4 +122,4 @@ Small mods made for this pack. Source is in `local-mods/`.
 |---|---|---|
 | Elysium Ambience | client only | Data only. Adds leaf-rustle wind and river rules to AmbientSounds and silences its rain loop (Cool Rain does rain). No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0). |
 
-90 files, 312.0 MiB total download.
+93 files, 334.0 MiB total download.
