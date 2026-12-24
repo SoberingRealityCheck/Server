@@ -8,9 +8,9 @@
 391:  # Hill Country (parent savanna: tropical regime today; proposed temperate, see ask 21)
   regime: temperate
   grass:        {mid_spring: "#8cb04a", mid_summer: "#9cac4c", late_summer: "#b0a460", mid_autumn: "#a8a070", mid_winter: "#a89c74"}
-  wilderwild:cypress_leaves: {all: "#3a4a24", mid_winter: "#434826"}             # Ashe juniper, slightly browner in winter (pollen)
-  biomesoplenty:pine_leaves: {all: "#3a4a24", mid_winter: "#434826"}            # juniper regrowth (moved off the cypress block)
-  minecraft:oak_leaves:      {all: "#5e8640", early_spring: "#82a44a"}           # live oak: evergreen, brief flush in March
+  wilderwild:cypress_leaves: {all: "#62803f", mid_winter: "#707e42"}             # Ashe juniper, slightly browner in winter (pollen)
+  biomesoplenty:pine_leaves: {all: "#62803f", mid_winter: "#707e42"}            # juniper regrowth (moved off the cypress block)
+  minecraft:oak_leaves:      {all: "#86b85a", early_spring: "#a6d066"}           # live oak: evergreen, brief flush in March
   minecraft:acacia_leaves:   {mid_spring: "#5b7f3c", mid_summer: "#56783a", mid_autumn: "#8a6a3a", mid_winter: "#7a5a3a"}   # shin/Texas oak
   biomesoplenty:cypress_leaves: {mid_spring: "#86b04a", mid_summer: "#9cc85a", mid_autumn: "#a0522d", mid_winter: bare}       # bald cypress: rust, then bare
   minecraft:jungle_leaves:   {mid_spring: "#6aa83c", mid_summer: "#5e9a3c", mid_autumn: "#b09030", mid_winter: bare}       # pecan, sycamore: yellow
