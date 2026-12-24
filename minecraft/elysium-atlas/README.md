@@ -182,6 +182,54 @@ On a non-atlas world they reply that the world does not use the atlas.
 `./build.sh` (plain javac, Java 25) writes `../server-overrides/mods/elysium_atlas.jar`.
 `build.py` does not build it. Fabric API modules needed at compile time: base, command, lifecycle events.
 
+## Superstructures at real places
+
+Large one-off structures placed at real coordinates. Anything inside the atlas generates; anything outside is skipped.
+`/atlas sites` lists where each one stands in the current world.
+
+| Site | Real place | Notes |
+|---|---|---|
+| `mansfield_dam` | Mansfield Dam, Austin | Breached, about 30 blocks high. Snaps to the nearest atlas river and brings its own rock shoulders. |
+| `fayette_tower_1`, `_2` | Fayette Power Project, La Grange | Invented towers: the real plant cools with a lake. |
+| `fort_davis_dish`, `_2`, `_3` | VLBA antenna, Fort Davis | The real site has one dish. |
+
+- `bake/sites_build.py` builds the templates and `sites.json` (both under `src/main/resources/data/elysium_atlas/sites/`)
+  from the ruin code's `megastructures.py` and `decay.py`. Edit `SITES` to move or add one, rerun, then `./build.sh`.
+- `site/SiteFeature.java` places them in the last generation step of every overworld biome, one chunk at a time.
+- Sizes are chosen to read well in game, not to scale: at 15 m per block the real dam would be 5 blocks high.
+- Only new chunks get them.
+
+## Cities from a name
+
+```
+cd bake
+python3 city_batch.py --work DIR "Chicago" "Paris,FR" "Lagos"     # or --list cities.txt
+```
+
+Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_atlas`), `plan.png` (top-down map) and
+`check.json`. `DIR/report.md` lists what passed and what needs a person. Rerunning the same command resumes.
+
+| Script | Does |
+|---|---|
+| `city_setup.py` | name to centre, core size, street bearing, landmarks, regional style, climate, map data |
+| `heights.py` | a height for every building: mapped height, else floor count, else GlobalBuildingAtlas, else a guess from area |
+| `city_lots.py` | one lot per real building, built in parallel and packed into `city/structures.pak` |
+| `city_check.py` | checks a finished bake; remedies core size, flags the rest |
+| `city_batch.py` | runs the above for a list, retries, resumes, reports |
+
+To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
+A correction worth keeping, such as a landmark's real colour, goes in `bake/cities/<city>.fix.json` (`austin.fix.json`).
+
+Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.18, "band": 0.12}` in `override.json` sets how far
+bays cut in and how wide the thinning rim is, as shares of the city radius.
+
+Needs: Python with numpy, scipy, pillow, shapely, pyproj, pyarrow and rasterio; the worldgen-experiments data
+(`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, for decay.py); network access to S3 and source.coop.
+About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
+
+Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
+is not done. Pitched roofs are simple and churches have no dedicated shapes.
+
 ## Regional biome variants
 
 A variant is a child of an existing biome, used in some pack regions: `elysium:larch_slopes` is
@@ -286,3 +334,20 @@ ground: 10.2 s frozen without it, 0 s with it (one run each).
 - Detail outside the Alps box (a global L1 is about 1-2 GB).
 - Sea-level rise is a 12 m placeholder.
 - Not tested with RoadWeaver.
+
+## Nether (0.14.0)
+
+The Nether of an atlas world is the overworld inverted at 200:1: land is a lava sea, sea and lakes are ground, and big
+rivers are ground strips (North American rivers down to Natural Earth scalerank 10, so the Texas Colorado is one).
+Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and biomes are unchanged.
+
+- `nether/NetherGround` wraps the Nether's final density through Lithostitched, so Matcha's and Biomes O' Plenty's
+  surface rules still apply.
+- Portals: coordinate scale is 200 (mixin, not a dimension type file, because Matcha ships its own). A new Nether portal
+  is a small station at the exact target (`nether/Station`). Each player remembers the overworld portal they entered by
+  and returns to it when leaving through the same station (`nether/PortalMemory`).
+- City patches are ignored: the Nether uses the plain Equal Earth projection.
+- Only new Nether chunks follow the map. Use a new world.
+
+Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
+`python3 bake/bake_nether.py TILE_CACHE NE_DIR`.

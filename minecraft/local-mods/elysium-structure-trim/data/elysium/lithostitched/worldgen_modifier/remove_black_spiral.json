@@ -1,0 +1,5 @@
+{
+  "type": "lithostitched:remove_structure_set_entries",
+  "structure_sets": "explorify:black_spirals",
+  "structures": ["explorify:black_spiral"]
+}

@@ -54,10 +54,16 @@ upstream copy.
 
 ### Datapacks and sides
 
-Datapacks default to server-only, and for a pure datapack that is
-correct: recipes, loot tables, worldgen and advancements are
-server-authoritative and reach clients as ordinary game state over the
-network. Players need no file.
+A server reads datapacks from `world/datapacks/`, and for a pure
+datapack that is enough: recipes, loot tables, worldgen and advancements
+reach multiplayer players as ordinary game state.
+
+A singleplayer world never reads that folder. `build.py` therefore also
+gives clients a copy of every datapack (and the ones in
+`server-overrides/world/datapacks/`) under `global_packs/`, which the
+Global Packs mod loads into every world, above mod data. This includes
+worlds made before the mod was installed, and Matcha does not remove
+cleanly: it sets gamerules and adds items. Back up a world first.
 
 The exception is a pack that ships **data and assets in one zip**. The
 server reads `data/`, the client reads `assets/` -- and textures and
@@ -267,7 +273,7 @@ Untested in game. The river volume and region are guesses. So is the empty
 
 ### dh-patches/emissive-lod/
 
-A mixin patch for Distant Horizons 3.3.2. Source is in `dh-patches/emissive-lod/`.
+A mixin patch for Distant Horizons 3.5.0. Source is in `dh-patches/emissive-lod/`.
 The built jar is checked in at `overrides/mods/elysium-dh-emissive.jar`, so
 both sides get it. `build.py` does not build it. Rebuild with
 `dh-patches/emissive-lod/build.sh` (plain javac, no gradle).
@@ -301,12 +307,20 @@ to see the curve. Light by detail level, emission 15:
 Hack: the sqrt curve is a guess. It leans dim on purpose. Tune it in
 `EmissiveFalloff.java`.
 
+**Mac crash workarounds.** The same jar carries two client mixins that act
+only on macOS and have nothing to do with emissive light:
+
+- `MacGenericRenderMixin`: DH 3.5.0 crashes its renderer when it draws generic
+  objects (beacons, clouds) on a Mac. They are skipped, as in 3.3.2.
+- `MacSsaoMixin`: DH's SSAO shader does not compile under GLA. The pass is
+  skipped, whatever `enableSsao` says.
+
 **Limits.**
 
 - Untested in game. It compiles and the target methods and local names
-  match the 3.3.2 jar. Nothing has run it under Knot. Check the log for a
+  match the 3.5.0 jar. Nothing has run it under Knot. Check the log for a
   Mixin error on first launch.
-- Tied to DH 3.3.2. `fabric.mod.json` requires exactly that version, so a
+- Tied to DH 3.5.0. `fabric.mod.json` requires exactly that version, so a
   DH bump stops the game at launch. Re-check the targets, rebuild, then
   change the version.
 - DH keeps lower detail levels in its SQLite cache, on the server and on
@@ -365,6 +379,18 @@ tree decorators for thin-trunk trees. Client + server.
 - Source and docs: `elysium-flora/`. Start with its `README.md`.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
+
+### elysium-pigeons/
+
+Small flocks of pigeons on the rooftops of the atlas city biomes (`ruined_city`, `drowned_city`). Client + server.
+
+- A pigeon is Birds and Flocks' cloud dove (model and behaviour) with its own entity id and texture.
+- Rarity is set by the constants at the top of `CitySpawner.java`: every 10 s a player has a 1 in 4 chance of a new
+  flock of 2-4, up to 6 birds within 96 blocks. 95% of flocks go on open roofs at least 12 blocks above the street.
+  Pigeons with no player within 128 blocks are removed.
+- Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_pigeons.jar`.
+  Depends on Birds and Flocks 0.1.7 exactly; repaint the texture with `tools/gen_texture.py`.
+- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sound sources in `CREDITS.md`).
 
 ### elysium-advancements/
 

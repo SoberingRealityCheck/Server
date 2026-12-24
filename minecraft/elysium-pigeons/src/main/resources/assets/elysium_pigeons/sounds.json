@@ -1,0 +1,10 @@
+{
+  "entity.pigeon.coo": {
+    "subtitle": "subtitles.elysium_pigeons.coo",
+    "sounds": ["elysium_pigeons:coo_city", "elysium_pigeons:coo_wood"]
+  },
+  "entity.pigeon.flap": {
+    "subtitle": "subtitles.elysium_pigeons.flap",
+    "sounds": ["elysium_pigeons:flap"]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_pigeons",
+  "version": "${version}",
+  "name": "Elysium Pigeons",
+  "description": "The odd small flock of pigeons on the rooftops of the ruined cities. Needed on both sides: it adds an entity.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.pigeons.ElysiumPigeons"],
+    "client": ["dev.elysium.pigeons.client.ElysiumPigeonsClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "fabric-api": "*",
+    "minecraft": "~26.2",
+    "birdsandflocks": "0.1.7"
+  }
+}
