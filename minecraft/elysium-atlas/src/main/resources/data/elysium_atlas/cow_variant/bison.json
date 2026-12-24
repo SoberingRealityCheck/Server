@@ -1,0 +1,6 @@
+{
+  "asset_id": "elysium_atlas:entity/bison",
+  "baby_asset_id": "elysium_atlas:entity/bison_baby",
+  "model": "cold",
+  "spawn_conditions": [{"priority": 10, "condition": {"type": "minecraft:biome", "biomes": "#elysium_atlas:bison_range"}}]
+}
