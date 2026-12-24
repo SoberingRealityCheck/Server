@@ -64,12 +64,12 @@ public final class GeoFeature extends Feature<NoneFeatureConfiguration> {
                     b = patch < 0.5 ? Blocks.COARSE_DIRT : Blocks.CALCITE;
                 } else if (Math.abs(streak - 0.5) < 0.035) b = fleck < 0.5 ? Blocks.TERRACOTTA : Blocks.DYED_TERRACOTTA.brown();   // runoff channels
                 else if (Math.abs(streak - 0.5) < 0.065) b = fleck < 0.5 ? Blocks.DYED_TERRACOTTA.orange() : Blocks.DYED_TERRACOTTA.yellow();
-                else b = patch < 0.38 ? Blocks.DIORITE : patch > 0.72 ? Blocks.DYED_TERRACOTTA.white() : fleck < 0.08 ? Blocks.ANDESITE : Blocks.CALCITE;
+                else b = patch < 0.48 ? Blocks.DIORITE : patch > 0.76 ? Blocks.DYED_TERRACOTTA.white() : fleck < 0.12 ? Blocks.ANDESITE : fleck < 0.45 ? Blocks.DIORITE : Blocks.CALCITE;
                 level.setBlock(p.set(x, ground, z), b.defaultBlockState(), 2);
                 // bleached dead trunks, killed where the hot ground spread
                 if (d > 0.55 && d < 0.95 && Geo.hash(x, z, 24) < 0.006) {
                     int h = 2 + (int) (Geo.hash(x, z, 25) * 6);
-                    for (int y = 1; y <= h; y++) level.setBlock(p.set(x, ground + y, z), Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState(), 2);
+                    for (int y = 1; y <= h; y++) level.setBlock(p.set(x, ground + y, z), Blocks.ACACIA_WOOD.defaultBlockState(), 2);
                 }
             }
     }
@@ -133,7 +133,7 @@ public final class GeoFeature extends Feature<NoneFeatureConfiguration> {
                 int lowest = Math.min(Math.min(tread(atlas, x + 1, z), tread(atlas, x - 1, z)), Math.min(tread(atlas, x, z + 1), tread(atlas, x, z - 1)));
                 for (int y = Math.max(ground - 4, Math.min(lowest, ground)); y <= ground; y++) level.setBlock(p.set(x, y, z), face.defaultBlockState(), 2);
                 if (lowest < ground) continue;                     // the lip of a step stays dry and holds the pool behind it
-                if (Geo.noise(x, z, 8, 44) > 0.52) {
+                if (Geo.noise(x, z, 8, 44) > 0.6) {
                     level.setBlock(p.set(x, ground, z), Blocks.WATER.defaultBlockState(), 2);
                     level.setBlock(p.set(x, ground - 1, z), (fleck < 0.7 ? Blocks.CALCITE : Blocks.DYED_TERRACOTTA.yellow()).defaultBlockState(), 2);
                     if (fleck < 0.01) level.setBlock(p, Vents.VENT.defaultBlockState(), 2);
@@ -162,26 +162,37 @@ public final class GeoFeature extends Feature<NoneFeatureConfiguration> {
     private static final Block[] STRATA = {Blocks.DYED_TERRACOTTA.yellow(), Blocks.DYED_TERRACOTTA.white(), Blocks.SMOOTH_SANDSTONE, Blocks.DYED_TERRACOTTA.orange(),
             Blocks.DYED_TERRACOTTA.yellow(), Blocks.CALCITE, Blocks.SANDSTONE, Blocks.TERRACOTTA};
 
+    /** Rise of the canyon wall per block out from the river: opens the atlas's narrow notch into a V. */
+    private static final double WALL = 0.85;
+
     private static void canyon(WorldGenLevel level, Atlas atlas, Geo.Canyon c, int bx0, int bz0) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int z = bz0; z <= bz0 + 15; z++)
             for (int x = bx0; x <= bx0 + 15; x++) {
-                double d = c.distance(x, z);
-                if (d > c.half()) continue;
+                double[] near = c.nearest(x, z);
+                if (near[0] > c.half() || atlas.channelEdge(x, z) < 1) continue;
+                int ground = ground(level, x, z, p);
+                // gullies and buttresses: the wall line wanders in and out
+                double out = Math.max(0, near[0] - 4 + (Geo.noise(x, z, 9, 61) - 0.5) * 8);
+                int want = (int) Math.floor(near[1] + 1 + out * WALL);
+                int cut = ground - want;
                 double h = atlas.height(x, z), slope = 0;
                 for (int[] o : new int[][]{{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) slope = Math.max(slope, Math.abs(atlas.height(x + o[0], z + o[1]) - h));
-                double bare = slope / 3.0 + (Geo.noise(x, z, 11, 61) - 0.5) * 0.7 - d / c.half() * 0.35;
-                if (bare < 0.3) continue;
-                int ground = ground(level, x, z, p);
+                boolean face = slope >= 1.6 || near[0] < 11;              // natural steep ground and the river banks
+                if (cut < -2 && !face) continue;                          // already below the wall line
                 if (!level.getFluidState(p.set(x, ground + 1, z)).isEmpty()) continue;
+                if (cut > 0) {
+                    clearAbove(level, x, z, want, p);
+                    ground = want;
+                }
+                if (!face && (cut == 0 || cut < 0 && Geo.hash(x, z, 64) < 0.5)) continue;
+                clearAbove(level, x, z, ground, p);
                 int shift = (int) (Geo.noise(x, z, 17, 62) * 9);
-                boolean scree = bare < 0.45;
-                if (!scree) clearAbove(level, x, z, ground, p);
-                for (int y = ground; y > ground - (scree ? 1 : 7); y--) {
+                for (int y = ground; y > ground - 6; y--) {
                     BlockState old = level.getBlockState(p.set(x, y, z));
                     if (old.isAir() || !old.getFluidState().isEmpty()) continue;
                     int band = Math.floorMod((y + shift) / 3 + (Geo.noise(x * 2, z * 2, 9, 63) > 0.66 ? 3 : 0), STRATA.length);
-                    level.setBlock(p, (scree && Geo.hash(x, z, 64) < 0.5 ? Blocks.COARSE_DIRT : STRATA[band]).defaultBlockState(), 2);
+                    level.setBlock(p, STRATA[band].defaultBlockState(), 2);
                 }
             }
     }

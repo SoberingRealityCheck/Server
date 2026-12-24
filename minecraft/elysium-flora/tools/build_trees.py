@@ -221,9 +221,9 @@ def ashe_juniper(form, seed):
 
 def yellowstone_lodgepole(form, seed):
     """Pinus contorta var. latifolia. A thin straight pole, bare for half its height, under a short narrow crown."""
-    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    t = Tree("minecraft:acacia_log", "elysium_flora:thin_acacia_log", "minecraft:spruce_leaves", seed); r = t.rng
     H, base = {"young": (11, 3), "mature": (18, 8), "old": (23, 12)}[form]; H += int(r.integers(-1, 3))
-    for y in range(H - 3): t.path((0, max(0, y - 1), 0), (0, y, 0), "thin" if form == "young" or y > H * .55 else "log")
+    for y in range(H - 3): t.path((0, max(0, y - 1), 0), (0, y, 0), "thin" if form != "old" or y > H * .4 else "log")
     t.path((0, H - 4, 0), (0, H - 1, 0), "thin")
     for y in range(base, H):
         f = (y - base) / max(1, H - base)
@@ -247,7 +247,6 @@ def yellowstone_burn(form, seed):
     """An old burn: grey standing snags over lodgepole regrowth. young and old forms are snags, mature is regrowth."""
     t = Tree("minecraft:acacia_log", "elysium_flora:thin_acacia_log", "minecraft:spruce_leaves", seed); r = t.rng
     if form == "mature":
-        t.blocks_of = {"log": "minecraft:spruce_log", "thin": "elysium_flora:thin_spruce_log", "leaf": "minecraft:spruce_leaves"}
         H = int(r.integers(3, 8)); t.path((0, 0, 0), (0, H - 2, 0), "thin")
         for y in range(1, H + 1): t.leaves((0, y, 0), max(.6, 1.7 * (1 - y / (H + 1)) + .45), squash=1.6, hole=.12)
         return t.finish()
