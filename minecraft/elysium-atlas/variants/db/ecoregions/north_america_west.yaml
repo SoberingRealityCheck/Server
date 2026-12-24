@@ -463,6 +463,18 @@
     outcrops: none
     strata: [sandstone, white_terracotta, terracotta, light_gray_terracotta, sandstone, brown_terracotta]
     soil: {coarse_dirt: many}
+  rebase:   # forest and mountain parents bring mushrooms, trees and rock sheets to open steppe
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    minecraft:forest: minecraft:plains
   fauna:   # pronghorn and sage grouse are on the wishlist
     - {type: rabbit, weight: 8, group: [1, 3]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}

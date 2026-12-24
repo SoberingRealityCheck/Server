@@ -573,6 +573,8 @@
     terralith:steppe: terralith:valley_clearing
     terralith:shield: terralith:valley_clearing
     terralith:snowy_shield: minecraft:grove
+    terralith:alpine_highlands: terralith:forested_highlands    # bare stone sheets where the real range is forest
+    terralith:stony_spires: terralith:forested_highlands        # pink granite floor
   micro: {fallen_logs: 0.004}
   fauna:   # elk, bighorn and marmot: see the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
