@@ -355,10 +355,11 @@ Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) wit
 ## Frozen transit line (0.15.0)
 
 The Nether's first redesigned biome, `elysium_atlas:ice_line`, follows the overworld's river centrelines:
-a blue ice boat lane five wide at Y 32, packed ice kerbs, snow banks with powder snow drifts, soul lamps
-and a gantry every 20 blocks, some fallen. It is solid ice where it crosses lava.
+a blue ice boat lane nine wide at Y 32, packed ice kerbs, snow banks with powder snow drifts, soul lamps,
+a gantry every 20 blocks (some fallen) and every 200 blocks a halt with a chest holding a boat and a sign
+naming the river. It is solid ice where it crosses lava.
 
 - `bake/bake_nether_lines.py NE_DIR` writes `nether/lines.bin.gz` (the same rivers as the ground mask).
-- `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 7 blocks of a line.
+- `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 12 blocks of a line.
 - The `ice_line` feature builds the channel. It leaves fortresses, bastions and portals alone.
 - The biome source is set by the world preset, so only new worlds get it.
