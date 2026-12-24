@@ -2301,9 +2301,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_11",
+     "elysium:flora/332/trees_9",
      "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_11",
+     "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -2355,9 +2355,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_11",
+     "elysium:flora/332/trees_9",
      "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_11",
+     "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -2412,7 +2412,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_7",
+     "elysium:flora/332/trees_5",
      "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8",
@@ -2467,7 +2467,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_11",
+     "elysium:flora/332/trees_9",
      "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8",
@@ -2523,7 +2523,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_13",
+     "elysium:flora/332/trees_10",
      "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_10",
      "elysium:flora/332/flowers_8",
@@ -2539,7 +2539,8 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:old_growth_dark_forest_vegetation"
    ],
    "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
    "fauna": [
@@ -2576,7 +2577,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_7",
+     "elysium:flora/332/trees_6",
      "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8",
@@ -2592,7 +2593,8 @@
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
     "minecraft:patch_firefly_bush_near_water",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:trees_flower_field"
    ],
    "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
    "fauna": [
@@ -2629,9 +2631,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_12",
+     "elysium:flora/332/trees_10",
      "elysium:flora/332/shrubs_7",
-     "elysium:flora/332/ground_10",
+     "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -2683,9 +2685,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_10",
+     "elysium:flora/332/trees_8",
      "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_11",
+     "elysium:flora/332/ground_12",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -2700,7 +2702,8 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:trees_sparse_forest",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:trees_sparse_forest"
    ],
    "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
    "fauna": [
@@ -2737,9 +2740,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_9",
+     "elysium:flora/332/trees_7",
      "elysium:flora/332/shrubs_6",
-     "elysium:flora/332/ground_12",
+     "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -2789,9 +2792,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_12",
+     "elysium:flora/332/trees_10",
      "elysium:flora/332/shrubs_7",
-     "elysium:flora/332/ground_10",
+     "elysium:flora/332/ground_11",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -2808,7 +2811,10 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:rainforest_trees",
+    "wilderwild:flower_rainforest_vanilla",
+    "wilderwild:tall_flower_rainforest_vanilla"
    ],
    "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
    "fauna": [
@@ -2845,9 +2851,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_9",
+     "elysium:flora/332/trees_7",
      "elysium:flora/332/shrubs_5",
-     "elysium:flora/332/ground_12",
+     "elysium:flora/332/ground_13",
      "elysium:flora/332/flowers_8",
      "elysium:micro/332/fallen_logs"
     ],
@@ -10355,7 +10361,10 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:rainforest_trees",
+    "wilderwild:flower_rainforest_vanilla",
+    "wilderwild:tall_flower_rainforest_vanilla"
    ],
    "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
    "fauna": [
@@ -10400,7 +10409,7 @@
     "vegetal_decoration": [
      "elysium:flora/363/trees_14",
      "elysium:flora/363/shrubs_8",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/ground_9",
      "elysium:flora/363/flowers_5",
      "elysium:micro/363/fallen_logs"
     ],
@@ -10414,7 +10423,8 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:old_growth_dark_forest_vegetation"
    ],
    "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
    "fauna": [
@@ -10459,7 +10469,7 @@
     "vegetal_decoration": [
      "elysium:flora/363/trees_11",
      "elysium:flora/363/shrubs_7",
-     "elysium:flora/363/ground_11",
+     "elysium:flora/363/ground_10",
      "elysium:flora/363/flowers_5",
      "elysium:micro/363/fallen_logs"
     ],
@@ -10523,7 +10533,7 @@
     "vegetal_decoration": [
      "elysium:flora/363/trees_14",
      "elysium:flora/363/shrubs_8",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/ground_9",
      "elysium:flora/363/flowers_5",
      "elysium:micro/363/fallen_logs"
     ],
@@ -10583,7 +10593,7 @@
     "vegetal_decoration": [
      "elysium:flora/363/trees_14",
      "elysium:flora/363/shrubs_8",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/ground_9",
      "elysium:flora/363/flowers_5",
      "elysium:micro/363/fallen_logs"
     ],
@@ -10642,7 +10652,7 @@
     "vegetal_decoration": [
      "elysium:flora/363/trees_14",
      "elysium:flora/363/shrubs_8",
-     "elysium:flora/363/ground_10",
+     "elysium:flora/363/ground_9",
      "elysium:flora/363/flowers_5",
      "elysium:micro/363/fallen_logs"
     ],
@@ -11061,7 +11071,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
+     "elysium:flora/363/trees_11",
      "elysium:flora/363/shrubs_7",
      "elysium:flora/363/ground_11",
      "elysium:flora/363/flowers_5",
@@ -19864,7 +19874,8 @@
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
     "minecraft:patch_firefly_bush_near_water",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:trees_flower_field"
    ],
    "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie.",
    "fauna": [
@@ -19911,7 +19922,8 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:trees_sparse_forest",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "wilderwild:trees_sparse_forest"
    ],
    "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie.",
    "fauna": [
