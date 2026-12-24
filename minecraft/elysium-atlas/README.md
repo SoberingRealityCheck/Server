@@ -366,7 +366,7 @@ naming the river. It is solid ice where it crosses lava.
 
 ## Hanging cities (0.18.0)
 
-`elysium_atlas:hanging_city`: under each big overworld city, ruined towers hang upside down from a plate of
+`elysium_atlas:hanging_city`: under each big overworld city, ruined frame towers hang upside down from a plate of
 streets. A ladder mast runs down to a landing above the lava, where a sign names the city overhead, with a
 salvage chest at the top. `bake/bake_nether_cities.py` writes `nether/cities.tsv.gz` from the city gazetteer.
-Tower templates are decayed Big Lost City buildings (CC0).
+The towers are generated frames: no templates.
