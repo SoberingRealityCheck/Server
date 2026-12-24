@@ -334,3 +334,20 @@ ground: 10.2 s frozen without it, 0 s with it (one run each).
 - Detail outside the Alps box (a global L1 is about 1-2 GB).
 - Sea-level rise is a 12 m placeholder.
 - Not tested with RoadWeaver.
+
+## Nether (0.14.0)
+
+The Nether of an atlas world is the overworld inverted at 200:1: land is a lava sea, sea and lakes are ground, and big
+rivers are ground strips (North American rivers down to Natural Earth scalerank 10, so the Texas Colorado is one).
+Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and biomes are unchanged.
+
+- `nether/NetherGround` wraps the Nether's final density through Lithostitched, so Matcha's and Biomes O' Plenty's
+  surface rules still apply.
+- Portals: coordinate scale is 200 (mixin, not a dimension type file, because Matcha ships its own). A new Nether portal
+  is a small station at the exact target (`nether/Station`). Each player remembers the overworld portal they entered by
+  and returns to it when leaving through the same station (`nether/PortalMemory`).
+- City patches are ignored: the Nether uses the plain Equal Earth projection.
+- Only new Nether chunks follow the map. Use a new world.
+
+Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
+`python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
