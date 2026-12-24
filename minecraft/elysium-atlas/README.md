@@ -164,7 +164,8 @@ Streams, slice-4: 84% of stream vertices at Limoges have water, and 93% in the M
 2 blocks); the rest are heads and steep steps. Generation is about 15 chunks/s on 4 cores.
 
 Streams Reflowing 2.14.4 planned almost no streams on atlas land, so it was dropped for a while. 3.0.0
-does plan them, and the pack runs it on Low on top of the atlas's own rivers. In one 768-block square of
+does plan them, and the pack runs it on Low on top of the atlas's own rivers. It needs
+`wetnessDryFloor=1.0`: at the default 0.15, and at 0.5, semi-arid Texas got no streams. In one 768-block square of
 Hill Country (cloud, 4 cores), generation took 11 minutes against 3 without it and surface water rose from
 0.9% to 3.5%.
 

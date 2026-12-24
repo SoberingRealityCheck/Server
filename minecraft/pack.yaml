@@ -235,7 +235,8 @@ mods:
     reason: >-
       Branching streams and lakes that follow the terrain. 3.0.0 is a
       pre-release; 2.14.4 planned no streams on atlas land. Runs on Low
-      (overrides/config/reflowing.properties). New land takes about three
+      (overrides/config/reflowing.properties), with dry climates given full
+      water so streams form on semi-arid Texas. New land takes about two to three
       times as long to generate, so pre-generate with Chunksmith.
 
   - name: "Distant Horizons"
