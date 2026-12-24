@@ -4,10 +4,17 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.elysium.atlas.Atlas;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /** elysium_atlas:nether. The delegate's biomes, except along the frozen transit line and under big cities. */
@@ -15,13 +22,28 @@ public final class NetherBiomeSource extends BiomeSource {
     public static final MapCodec<NetherBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BiomeSource.CODEC.fieldOf("delegate").forGetter(s -> s.delegate),
             Biome.CODEC.fieldOf("ice_line").forGetter(s -> s.iceLine),
-            Biome.CODEC.fieldOf("hanging_city").forGetter(s -> s.hangingCity)
+            Biome.CODEC.fieldOf("hanging_city").forGetter(s -> s.hangingCity),
+            RegistryOps.retrieveGetter(Registries.BIOME)
     ).apply(i, NetherBiomeSource::new));
+
+    /**
+     * Biomes O' Plenty's Nether biomes. Its TerraBlender regions never reach a world that also runs Biolith, so
+     * they are placed here. Absent when the mod is.
+     */
+    private static final List<String> BOP = List.of("crystalline_chasm", "erupting_inferno", "undergrowth", "visceral_heap", "withered_abyss");
+    /** Patch size in Nether blocks, and the share of patches that are Biomes O' Plenty's. */
+    private static final int PATCH = 220;
+    private static final double BOP_SHARE = 0.4;
 
     private final BiomeSource delegate;
     private final Holder<Biome> iceLine, hangingCity;
 
-    public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity) {
+    private final List<Holder<Biome>> extra;
+
+    public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity, HolderGetter<Biome> biomes) {
+        this.extra = BOP.stream()
+                .map(n -> biomes.get(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("biomesoplenty", n))))
+                .flatMap(Optional::stream).<Holder<Biome>>map(h -> h).toList();
         this.delegate = delegate;
         this.iceLine = iceLine;
         this.hangingCity = hangingCity;
@@ -32,7 +54,7 @@ public final class NetherBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(delegate.possibleBiomes().stream(), Stream.of(iceLine, hangingCity));
+        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity), extra.stream())).distinct();
     }
 
     @Override
@@ -40,6 +62,34 @@ public final class NetherBiomeSource extends BiomeSource {
         // only below Y 64, so the roof keeps its own biomes
         if (qy < 16 && Atlas.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
         if (Atlas.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
+        if (Atlas.active() && !extra.isEmpty()) {
+            Holder<Biome> patch = patch((qx << 2) + 2, (qz << 2) + 2);
+            if (patch != null) return patch;
+        }
         return delegate.getNoiseBiome(qx, qy, qz, sampler);
+    }
+
+    /** Jittered-grid patches with wavy edges; null where the delegate decides. */
+    private Holder<Biome> patch(int x, int z) {
+        double wx = x + 28 * Math.sin(z / 47.0) + 11 * Math.sin((x + z) / 17.0);
+        double wz = z + 28 * Math.sin(x / 53.0) + 11 * Math.sin((x - z) / 19.0);
+        int gx = (int) Math.floor(wx / PATCH), gz = (int) Math.floor(wz / PATCH);
+        double best = Double.MAX_VALUE;
+        long pick = 0;
+        for (int j = gz - 1; j <= gz + 1; j++)
+            for (int i = gx - 1; i <= gx + 1; i++) {
+                long h = mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL);
+                double px = (i + (h & 0xffff) / 65536.0) * PATCH, pz = (j + (h >>> 16 & 0xffff) / 65536.0) * PATCH;
+                double d = (wx - px) * (wx - px) + (wz - pz) * (wz - pz);
+                if (d < best) { best = d; pick = h; }
+            }
+        if ((pick >>> 32 & 0xffff) / 65536.0 >= BOP_SHARE) return null;
+        return extra.get((int) ((pick >>> 48) % extra.size()));
+    }
+
+    private static long mix(long h) {
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return h ^ (h >>> 31);
     }
 }

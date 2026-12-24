@@ -360,7 +360,9 @@ a gantry every 20 blocks (some fallen) and every 200 blocks a halt with a chest 
 naming the river. It is solid ice where it crosses lava.
 
 - `bake/bake_nether_lines.py NE_DIR` writes `nether/lines.bin.gz` (the same rivers as the ground mask).
-- `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 12 blocks of a line.
+- `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 12 blocks of a line,
+  under big cities, and in patches of Biomes O' Plenty's five Nether biomes (their TerraBlender regions
+  never generate here, so the source places them itself).
 - The `ice_line` feature builds the channel. It leaves fortresses, bastions and portals alone.
 - The biome source is set by the world preset, so only new worlds get it.
 
