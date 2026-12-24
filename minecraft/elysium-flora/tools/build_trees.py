@@ -18,6 +18,7 @@ import numpy as np
 
 MAX_REACH, MAX_HEIGHT = 15, 34
 WOOD, DEAD = ("log", "thin", "dead"), "elysium_flora:thin_acacia_log"   # dead wood: grey bark
+YELLOW = "biomesoplenty:yellow_autumn_leaves"   # second leaf block for bloom and early autumn; its colour is fixed
 DIRS = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
 
 
@@ -32,7 +33,7 @@ class Tree:
         self.bark, self.wood = set(), log.replace("_log", "_wood")   # bark on all faces: limbs, roots and buttresses show no cut ends
         self.blocks_of = {"log": log, "thin": thin, "leaf": leaves}
         self.vox, self.axis, self.link = {}, {}, collections.defaultdict(set)
-        self.tone = {}                                               # leaf -> 1 sun, 2 shade, 3 pale (LeafTone)
+        self.tone, self.alt = {}, {}                                 # leaf -> 1 sun, 2 shade, 3 pale (LeafTone); leaf -> second block
         self.seed, self.rng = seed, np.random.default_rng(seed)
 
     def log(self, p, axis="y"):
@@ -74,7 +75,7 @@ class Tree:
         while todo:
             for q in near(todo.pop()):
                 if q not in seen and self.vox.get(q) in WOOD: seen.add(q); todo.append(q)
-        for p in [p for p, k in self.vox.items() if k != "leaf" and p not in seen]: del self.vox[p]
+        for p in [p for p, k in self.vox.items() if k in WOOD and p not in seen]: del self.vox[p]
         self.dist = {}; todo = collections.deque((p, 0) for p in seen)
         while todo:                                                  # leaf distance to the nearest log
             p, d = todo.popleft()
@@ -89,7 +90,7 @@ class Tree:
         if k == "log": return self.wood if p in self.bark else self.blocks_of["log"], {"axis": self.axis[p]}
         if k == "leaf":
             tone = {"tone": str(self.tone[p])} if p in self.tone else {}
-            return self.blocks_of["leaf"], {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false", **tone}
+            return self.alt.get(p, self.blocks_of["leaf"]), {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false", **tone}
         if k == "moss": return "biomesoplenty:spanish_moss", {}
         joined = {}
         for name, d in DIRS.items():
@@ -496,18 +497,18 @@ def depth_tone(t):
     for (x, z), y in top.items(): t.tone[(x, y, z)] = 1
 
 
-def limb_tone(t, tone=1, width=.8, chance=.9):
-    """One side of the upper crown in another tone: a limb that has turned early."""
-    a = t.rng.uniform(-math.pi, math.pi); ys = [p[1] for p in leaf_list(t)]; low = min(ys) + (max(ys) - min(ys)) * .3
+def turned_limb(t, block=YELLOW, width=1.0, chance=.9):
+    """One side of the upper crown on a second leaf block: a limb that has turned early."""
+    a = t.rng.uniform(-math.pi, math.pi); ys = [p[1] for p in leaf_list(t)]; low = min(ys) + (max(ys) - min(ys)) * .25
     for p in leaf_list(t):
-        if p[1] >= low and heading(p, a) < width and noise(p, t.seed + 11) < chance: t.tone[p] = tone
+        if p[1] >= low and heading(p, a) < width and noise(p, t.seed + 11) < chance: t.alt[p] = block
 
 
-def flower_clumps(t, tone=1, chance=.4, cell=2):
-    """Clumps of another tone (or blossom) over the outside of the crown."""
+def flower_clumps(t, block=YELLOW, chance=.3, cell=2):
+    """Clumps of a second leaf block over the outside of the crown: bloom or fruit."""
     for p in leaf_list(t):
         open_air = any(not t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) for d in DIRS.values())
-        if open_air and noise(tuple(v // cell for v in p), t.seed + 13) < chance: t.tone[p] = tone
+        if open_air and noise(tuple(v // cell for v in p), t.seed + 13) < chance: t.alt[p] = block
 
 
 def hanging_moss(t, chance=.3, block="moss"):
@@ -535,8 +536,8 @@ def dead_limbs(t, n=3, above=4, strip=1.1):
 
 # species -> (form it starts from, the edits)
 ACCENTS = {
-    "bald_cypress": ("mature", [depth_tone, lambda t: hanging_moss(t, .35)]),
-    "plains_cottonwood": ("mature", [limb_tone]),
+    "bald_cypress": ("mature", [depth_tone, lambda t: hanging_moss(t, .45)]),
+    "plains_cottonwood": ("mature", [turned_limb]),
     "post_oak": ("old", [dead_limbs]),
     "huisache": ("old", [flower_clumps]),
 }
