@@ -265,6 +265,11 @@ FLOORS = {
     "live_oak": {"litter": leaf_litter(0.35)},                                                           # small leaves shed in spring, over thin grass
     "ashe_juniper": {"soil": podzol(0.45)},                                                              # brown needle duff, bare of grass
     "bald_cypress": {"litter": leaf_litter(0.2)},
+    "loblolly_pine": {"soil": podzol(0.6), "litter": leaf_litter(0.5)},                                   # deep brown pine straw
+    "longleaf_pine": {"soil": podzol(0.35)},                                                              # open crown, grass under it
+    "post_oak": {"litter": leaf_litter(0.4)},
+    "cedar_elm": {"litter": leaf_litter(0.2)},
+    "eastern_red_cedar": {"soil": podzol(0.6)},
 }
 
 

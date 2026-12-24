@@ -11,8 +11,10 @@ loblolly_pine:
   leaf_note: Yellow-green needles in threes, 15-23 cm.
   range: Piney Woods, Gulf coastal plain.
   look: Tall bare trunk, rounded crown at the top.
-  render: 'tree("spruce_log", "spruce_leaves", straight(11, 4, 2), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:loblolly_pine")'
+  crown_area: 101
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood and vanilla spruce leaves.
 
 shortleaf_pine:
   name: Shortleaf pine
@@ -33,8 +35,10 @@ longleaf_pine:
   leaf_note: Bright green needles up to 45 cm, in tufts at the branch ends.
   range: Longleaf savanna of the Gulf coastal plain.
   look: Very tall, thin, open crown over grass.
-  render: 'tree("spruce_log", "spruce_leaves", straight(13, 4, 0), blob(2, 2, 0))'
+  render: 'ref("elysium_flora:longleaf_pine")'
+  crown_area: 64
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood under Biomes O' Plenty pine leaves.
 
 ponderosa_pine:
   name: Ponderosa pine
@@ -95,8 +99,10 @@ eastern_red_cedar:
   autumn: "#6a6a3a"
   range: Prairies, old fields and glades across the eastern half.
   look: Narrow cone that spreads into old prairie.
-  render: 'tree("spruce_log", "spruce_leaves", straight(4, 2, 0), sprucef(U(1, 2), U(0, 1), U(1, 2)))'
+  render: 'ref("elysium_flora:eastern_red_cedar")'
+  crown_area: 21
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood under Wilder Wild cypress leaves.
 
 bald_cypress:
   name: Bald cypress
@@ -197,8 +203,10 @@ post_oak:
   leaf_note: Thick, leathery, cross-shaped leaves, dark green and rough above.
   range: Cross Timbers, Post Oak Savanna, Piney Woods uplands.
   look: Gnarled medium oak.
-  render: 'tree("oak_log", "oak_leaves", straight(3, 2, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:post_oak")'
+  crown_area: 102
   sapling: oak_sapling
+  stand_in: Elysium model, oak wood and leaves.
 
 blackjack_oak:
   name: Blackjack oak
@@ -350,8 +358,10 @@ cedar_elm:
   leaf: deep_green
   leaf_note: Small, stiff, rough dark green leaves.
   range: Creek bottoms of central and north Texas.
-  render: 'tree("oak_log", "oak_leaves", straight(4, 2, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:cedar_elm")'
+  crown_area: 97
   sapling: oak_sapling
+  stand_in: Elysium model, oak wood under mangrove leaves.
 
 cottonwood:
   name: Plains cottonwood

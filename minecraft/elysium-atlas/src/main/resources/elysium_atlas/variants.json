@@ -2018,7 +2018,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_20",
+     "elysium:flora/330/trees_18",
      "elysium:flora/330/shrubs_8",
      "elysium:flora/330/ground_9",
      "elysium:flora/330/flowers_7"
@@ -2040,7 +2040,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_18",
+     "elysium:flora/330/trees_16",
      "elysium:flora/330/shrubs_7",
      "elysium:flora/330/ground_9",
      "elysium:flora/330/flowers_7"
@@ -2065,7 +2065,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_19",
+     "elysium:flora/330/trees_16",
      "elysium:flora/330/shrubs_8",
      "elysium:flora/330/ground_9",
      "elysium:flora/330/flowers_7"
@@ -2088,7 +2088,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_17",
+     "elysium:flora/330/trees_13",
      "elysium:flora/330/shrubs_7",
      "elysium:flora/330/ground_10",
      "elysium:flora/330/flowers_7"
@@ -2111,7 +2111,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_14",
+     "elysium:flora/330/trees_11",
      "elysium:flora/330/shrubs_6",
      "elysium:flora/330/ground_10",
      "elysium:flora/330/flowers_7"
@@ -2133,7 +2133,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_16",
+     "elysium:flora/330/trees_13",
      "elysium:flora/330/shrubs_7",
      "elysium:flora/330/ground_10",
      "elysium:flora/330/flowers_7"
@@ -2157,7 +2157,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/330/trees_14",
+     "elysium:flora/330/trees_11",
      "elysium:flora/330/shrubs_6",
      "elysium:flora/330/ground_10",
      "elysium:flora/330/flowers_7"
@@ -2301,10 +2301,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_18",
-     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/trees_11",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_11",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2313,9 +2317,36 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -2324,10 +2355,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_18",
-     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/trees_11",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_11",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2339,9 +2374,36 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/biomesoplenty_lush_savanna": {
    "parent": "biomesoplenty:lush_savanna",
@@ -2350,10 +2412,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_13",
-     "elysium:flora/332/shrubs_3",
+     "elysium:flora/332/trees_7",
+     "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_13",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2363,9 +2429,36 @@
     "biomesoplenty:patch_flower_buds_extra",
     "biomesoplenty:patch_sprouts_5",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/forest": {
    "parent": "minecraft:forest",
@@ -2374,10 +2467,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_19",
-     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/trees_11",
+     "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_11",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2388,9 +2485,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -2399,10 +2523,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_21",
-     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/trees_13",
+     "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_10",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2410,9 +2538,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -2421,10 +2576,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_14",
-     "elysium:flora/332/shrubs_3",
+     "elysium:flora/332/trees_7",
+     "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_13",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2432,9 +2591,36 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/biomesoplenty_old_growth_woodland": {
    "parent": "biomesoplenty:old_growth_woodland",
@@ -2443,10 +2629,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_20",
-     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/trees_12",
+     "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_10",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2455,9 +2645,36 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:trees_dense_woodland",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_12"
+    "biomesoplenty:patch_tall_grass_12",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -2466,10 +2683,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_18",
-     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/trees_10",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_11",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2478,9 +2699,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/biomesoplenty_lush_desert": {
    "parent": "biomesoplenty:lush_desert",
@@ -2489,19 +2737,50 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_16",
-     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/trees_9",
+     "elysium:flora/332/shrubs_6",
      "elysium:flora/332/ground_12",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_cactus_decorated",
     "biomesoplenty:trees_lush_desert",
     "biomesoplenty:flower_lush_desert",
-    "biomesoplenty:patch_dry_grass_extra"
+    "biomesoplenty:patch_dry_grass_extra",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -2510,10 +2789,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_20",
-     "elysium:flora/332/shrubs_5",
+     "elysium:flora/332/trees_12",
+     "elysium:flora/332/shrubs_7",
      "elysium:flora/332/ground_10",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2524,9 +2807,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/332/biomesoplenty_scrubland": {
    "parent": "biomesoplenty:scrubland",
@@ -2535,10 +2845,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/332/trees_15",
-     "elysium:flora/332/shrubs_4",
+     "elysium:flora/332/trees_9",
+     "elysium:flora/332/shrubs_5",
      "elysium:flora/332/ground_12",
-     "elysium:flora/332/flowers_8"
+     "elysium:flora/332/flowers_8",
+     "elysium:micro/332/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/332/trails"
     ]
    },
    "remove_features": [
@@ -2547,9 +2861,36 @@
     "biomesoplenty:flower_scrubland",
     "biomesoplenty:patch_desert_grass",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Post oak and blackjack oak mottes in little bluestem grassland."
+   "why": "Post oak and blackjack oak mottes in little bluestem grassland on sandy soil.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:armadillo",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/333/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -3631,7 +3972,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_15",
+     "elysium:flora/340/trees_14",
      "elysium:flora/340/ground_11",
      "elysium:flora/340/flowers_5"
     ]
@@ -3656,7 +3997,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_12",
+     "elysium:flora/340/trees_11",
      "elysium:flora/340/ground_11",
      "elysium:flora/340/flowers_5"
     ]
@@ -9995,9 +10336,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_13",
-     "elysium:flora/363/ground_12",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_12",
+     "elysium:flora/363/shrubs_8",
+     "elysium:flora/363/ground_10",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10008,9 +10354,42 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -10019,9 +10398,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_11",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/shrubs_8",
+     "elysium:flora/363/ground_10",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10029,9 +10413,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/plains_from_forest": {
    "parent": "minecraft:plains",
@@ -10040,9 +10457,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_12",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_11",
+     "elysium:flora/363/shrubs_7",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10052,11 +10474,44 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains.",
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
    "replaces": [
     "minecraft:forest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
    ]
   },
   "elysium:eco/363/jungle": {
@@ -10066,9 +10521,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_11",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/shrubs_8",
+     "elysium:flora/363/ground_10",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10077,9 +10537,42 @@
     "terralith:jungle/vanilla/fallen_tree",
     "minecraft:flower_warm",
     "minecraft:patch_grass_jungle",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/terralith_rocky_jungle": {
    "parent": "terralith:rocky_jungle",
@@ -10088,9 +10581,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_11",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/shrubs_8",
+     "elysium:flora/363/ground_10",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10098,9 +10596,42 @@
     "minecraft:trees_jungle",
     "minecraft:flower_warm",
     "minecraft:patch_grass_jungle",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/terralith_jungle_mountains": {
    "parent": "terralith:jungle_mountains",
@@ -10109,9 +10640,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_15",
-     "elysium:flora/363/ground_11",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_14",
+     "elysium:flora/363/shrubs_8",
+     "elysium:flora/363/ground_10",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10119,9 +10655,42 @@
     "minecraft:trees_jungle",
     "minecraft:flower_warm",
     "minecraft:patch_grass_jungle",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/plains_from_swamp": {
    "parent": "minecraft:plains",
@@ -10130,9 +10699,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
-     "elysium:flora/363/ground_13",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_9",
+     "elysium:flora/363/shrubs_7",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10142,11 +10716,44 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains.",
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
    "replaces": [
     "minecraft:swamp"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
    ]
   },
   "elysium:eco/363/wilderwild_dark_birch_forest": {
@@ -10156,9 +10763,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_13",
-     "elysium:flora/363/ground_12",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_12",
+     "elysium:flora/363/shrubs_8",
+     "elysium:flora/363/ground_10",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10167,9 +10779,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_birch_forest_vegetation"
+    "wilderwild:dark_birch_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -10178,9 +10823,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_12",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_10",
+     "elysium:flora/363/shrubs_7",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10189,9 +10839,42 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/sparse_jungle": {
    "parent": "minecraft:sparse_jungle",
@@ -10200,18 +10883,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
-     "elysium:flora/363/ground_13",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_9",
+     "elysium:flora/363/shrubs_6",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
     "minecraft:trees_sparse_jungle",
     "minecraft:flower_warm",
     "minecraft:patch_grass_jungle",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/biomesoplenty_lush_savanna": {
    "parent": "biomesoplenty:lush_savanna",
@@ -10220,9 +10941,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_9",
-     "elysium:flora/363/ground_13",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_8",
+     "elysium:flora/363/shrubs_6",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10232,9 +10958,42 @@
     "biomesoplenty:patch_flower_buds_extra",
     "biomesoplenty:patch_sprouts_5",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/biomesoplenty_bayou": {
    "parent": "biomesoplenty:bayou",
@@ -10243,9 +11002,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_10",
-     "elysium:flora/363/ground_13",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_9",
+     "elysium:flora/363/shrubs_6",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10253,9 +11017,42 @@
     "biomesoplenty:patch_cattail_normal",
     "biomesoplenty:patch_fern_8",
     "biomesoplenty:patch_large_fern_normal",
-    "biomesoplenty:patch_grass_12"
+    "biomesoplenty:patch_grass_12",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/363/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -10264,9 +11061,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/363/trees_12",
-     "elysium:flora/363/ground_12",
-     "elysium:flora/363/flowers_5"
+     "elysium:flora/363/trees_10",
+     "elysium:flora/363/shrubs_7",
+     "elysium:flora/363/ground_11",
+     "elysium:flora/363/flowers_5",
+     "elysium:micro/363/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/363/trails"
     ]
    },
    "remove_features": [
@@ -10278,9 +11080,42 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Open loblolly, longleaf and shortleaf pine over a brown needle floor, with sweetgum, oak and a yaupon, fern and grass understory. The atlas maps most of it to swamp; it inherits plains."
+   "why": "Tall loblolly and longleaf pine over a brown needle floor and red clay, sweetgum and oak below, cypress in the bottoms.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:alligator",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/364/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -15683,7 +16518,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_11",
+     "elysium:flora/387/trees_9",
      "elysium:flora/387/ground_13",
      "elysium:flora/387/flowers_7"
     ]
@@ -15706,7 +16541,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_10",
+     "elysium:flora/387/trees_8",
      "elysium:flora/387/ground_13",
      "elysium:flora/387/flowers_7"
     ]
@@ -15728,7 +16563,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_14",
+     "elysium:flora/387/trees_12",
      "elysium:flora/387/ground_10",
      "elysium:flora/387/flowers_7"
     ]
@@ -15749,7 +16584,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_14",
+     "elysium:flora/387/trees_12",
      "elysium:flora/387/ground_10",
      "elysium:flora/387/flowers_7"
     ]
@@ -15773,7 +16608,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_14",
+     "elysium:flora/387/trees_12",
      "elysium:flora/387/ground_10",
      "elysium:flora/387/flowers_7"
     ]
@@ -15795,7 +16630,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_12",
+     "elysium:flora/387/trees_10",
      "elysium:flora/387/ground_12",
      "elysium:flora/387/flowers_7"
     ]
@@ -15818,7 +16653,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_13",
+     "elysium:flora/387/trees_10",
      "elysium:flora/387/ground_11",
      "elysium:flora/387/flowers_7"
     ]
@@ -15840,7 +16675,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_14",
+     "elysium:flora/387/trees_11",
      "elysium:flora/387/ground_11",
      "elysium:flora/387/flowers_7"
     ]
@@ -15863,7 +16698,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_14",
+     "elysium:flora/387/trees_12",
      "elysium:flora/387/ground_10",
      "elysium:flora/387/flowers_7"
     ]
@@ -15885,7 +16720,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/387/trees_14",
+     "elysium:flora/387/trees_11",
      "elysium:flora/387/ground_10",
      "elysium:flora/387/flowers_7"
     ]
@@ -16110,7 +16945,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_9",
+     "elysium:flora/389/trees_8",
      "elysium:flora/389/shrubs_8",
      "elysium:flora/389/ground_13",
      "elysium:flora/389/flowers_7",
@@ -16133,7 +16968,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_12",
+     "elysium:flora/389/trees_10",
      "elysium:flora/389/shrubs_9",
      "elysium:flora/389/ground_11",
      "elysium:flora/389/flowers_7",
@@ -16159,7 +16994,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_12",
+     "elysium:flora/389/trees_10",
      "elysium:flora/389/shrubs_9",
      "elysium:flora/389/ground_11",
      "elysium:flora/389/flowers_7",
@@ -16183,7 +17018,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_11",
+     "elysium:flora/389/trees_9",
      "elysium:flora/389/shrubs_9",
      "elysium:flora/389/ground_13",
      "elysium:flora/389/flowers_7",
@@ -16208,7 +17043,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/389/trees_9",
+     "elysium:flora/389/trees_7",
      "elysium:flora/389/shrubs_8",
      "elysium:flora/389/ground_14",
      "elysium:flora/389/flowers_7",
@@ -16233,7 +17068,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_17",
+     "elysium:flora/390/trees_10",
      "elysium:flora/390/shrubs_9",
      "elysium:flora/390/ground_11",
      "elysium:flora/390/flowers_6"
@@ -16255,7 +17090,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_20",
+     "elysium:flora/390/trees_14",
      "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_10",
      "elysium:flora/390/flowers_6"
@@ -16280,7 +17115,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_20",
+     "elysium:flora/390/trees_14",
      "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
@@ -16303,7 +17138,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_21",
+     "elysium:flora/390/trees_14",
      "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
@@ -16329,7 +17164,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_16",
+     "elysium:flora/390/trees_9",
      "elysium:flora/390/shrubs_9",
      "elysium:flora/390/ground_12",
      "elysium:flora/390/flowers_6"
@@ -16353,7 +17188,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_21",
+     "elysium:flora/390/trees_14",
      "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
@@ -16378,7 +17213,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_21",
+     "elysium:flora/390/trees_14",
      "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
@@ -16400,7 +17235,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_21",
+     "elysium:flora/390/trees_14",
      "elysium:flora/390/shrubs_11",
      "elysium:flora/390/ground_9",
      "elysium:flora/390/flowers_6"
@@ -16425,7 +17260,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/390/trees_17",
+     "elysium:flora/390/trees_10",
      "elysium:flora/390/shrubs_9",
      "elysium:flora/390/ground_11",
      "elysium:flora/390/flowers_6"
@@ -16500,7 +17335,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/391/trees_12",
+     "elysium:flora/391/trees_11",
      "elysium:flora/391/shrubs_11",
      "elysium:flora/391/ground_11",
      "elysium:flora/391/flowers_9",
@@ -16602,7 +17437,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/391/trees_10",
+     "elysium:flora/391/trees_9",
      "elysium:flora/391/shrubs_10",
      "elysium:flora/391/ground_12",
      "elysium:flora/391/flowers_9",
@@ -16723,7 +17558,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/392/trees_4",
+     "elysium:flora/392/trees_3",
      "elysium:flora/392/ground_14",
      "elysium:flora/392/flowers_8"
     ]
@@ -16767,7 +17602,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_12",
+     "elysium:flora/393/trees_9",
      "elysium:flora/393/ground_11",
      "elysium:flora/393/flowers_7"
     ]
@@ -16789,7 +17624,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_9",
+     "elysium:flora/393/trees_6",
      "elysium:flora/393/ground_13",
      "elysium:flora/393/flowers_7"
     ]
@@ -16811,7 +17646,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_9",
+     "elysium:flora/393/trees_6",
      "elysium:flora/393/ground_13",
      "elysium:flora/393/flowers_7"
     ]
@@ -16832,7 +17667,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_10",
+     "elysium:flora/393/trees_7",
      "elysium:flora/393/ground_12",
      "elysium:flora/393/flowers_7"
     ]
@@ -16855,7 +17690,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_11",
+     "elysium:flora/393/trees_8",
      "elysium:flora/393/ground_11",
      "elysium:flora/393/flowers_7"
     ]
@@ -16878,7 +17713,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_10",
+     "elysium:flora/393/trees_8",
      "elysium:flora/393/ground_12",
      "elysium:flora/393/flowers_7"
     ]
@@ -16898,7 +17733,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_13",
+     "elysium:flora/393/trees_9",
      "elysium:flora/393/ground_10",
      "elysium:flora/393/flowers_7"
     ]
@@ -16922,7 +17757,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/393/trees_13",
+     "elysium:flora/393/trees_9",
      "elysium:flora/393/ground_10",
      "elysium:flora/393/flowers_7"
     ]
@@ -18280,7 +19115,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_11",
+     "elysium:flora/399/trees_8",
      "elysium:flora/399/ground_12",
      "elysium:flora/399/flowers_6"
     ]
@@ -18300,7 +19135,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_13",
+     "elysium:flora/399/trees_9",
      "elysium:flora/399/ground_11",
      "elysium:flora/399/flowers_6"
     ]
@@ -18322,7 +19157,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_9",
+     "elysium:flora/399/trees_6",
      "elysium:flora/399/ground_13",
      "elysium:flora/399/flowers_6"
     ]
@@ -18345,7 +19180,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_11",
+     "elysium:flora/399/trees_8",
      "elysium:flora/399/ground_12",
      "elysium:flora/399/flowers_6"
     ]
@@ -18368,7 +19203,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_9",
+     "elysium:flora/399/trees_6",
      "elysium:flora/399/ground_13",
      "elysium:flora/399/flowers_6"
     ]
@@ -18389,7 +19224,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_12",
+     "elysium:flora/399/trees_8",
      "elysium:flora/399/ground_12",
      "elysium:flora/399/flowers_6"
     ]
@@ -18410,7 +19245,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/399/trees_10",
+     "elysium:flora/399/trees_7",
      "elysium:flora/399/ground_13",
      "elysium:flora/399/flowers_6"
     ]
@@ -18432,10 +19267,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/401/trees_7",
+     "elysium:flora/401/trees_4",
      "elysium:flora/401/shrubs_6",
      "elysium:flora/401/ground_14",
      "elysium:flora/401/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/401/trails"
     ]
    },
    "remove_features": [
@@ -18445,9 +19283,30 @@
     "biomesoplenty:patch_flower_buds_extra",
     "biomesoplenty:patch_sprouts_5",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/401/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -18456,10 +19315,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/401/trees_10",
+     "elysium:flora/401/trees_8",
      "elysium:flora/401/shrubs_8",
      "elysium:flora/401/ground_11",
      "elysium:flora/401/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/401/trails"
     ]
    },
    "remove_features": [
@@ -18471,9 +19333,30 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/401/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -18482,10 +19365,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/401/trees_7",
+     "elysium:flora/401/trees_5",
      "elysium:flora/401/shrubs_6",
      "elysium:flora/401/ground_14",
      "elysium:flora/401/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/401/trails"
     ]
    },
    "remove_features": [
@@ -18493,9 +19379,30 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/401/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -18504,10 +19411,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/401/trees_10",
+     "elysium:flora/401/trees_8",
      "elysium:flora/401/shrubs_7",
      "elysium:flora/401/ground_12",
      "elysium:flora/401/flowers_9"
+    ],
+    "local_modifications": [
+     "elysium:micro/401/trails"
     ]
    },
    "remove_features": [
@@ -18516,9 +19426,30 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie."
+   "why": "Tallgrass prairie on black clay, the classic bluebonnet country. Creek timber and cedar elm mottes in open prairie.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/402/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -18688,7 +19619,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/402/trees_3",
+     "elysium:flora/402/trees_2",
      "elysium:flora/402/ground_14",
      "elysium:flora/402/flowers_5",
      "elysium:flora/402/cactus_3"
