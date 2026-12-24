@@ -57,14 +57,14 @@ def main(work):
     road = s["kind_share"].get("road", 0.0)
     check("road share", road, lambda v: 0.08 <= v <= 0.45, lambda v: 0.03 <= v <= 0.6, "roads missing or swallowing the blocks")
     check("streets connected", connected_roads(grid(os.path.join(work, "atlas", "city"), meta)), lambda v: v >= 0.8, lambda v: v >= 0.4, "street network broken up")
-    wet = s["kind_share"].get("river", 0.0) + s.get("drowned_share", 0.0)
-    check("water and drowned share", wet, lambda v: v <= 0.6, lambda v: v <= 0.8, "mostly water: move the centre inland (override.json)")
+    check("inland water share", s["kind_share"].get("river", 0.0), lambda v: v <= 0.6, lambda v: v <= 0.8, "mostly water: move the centre (override.json)")
+    check("drowned by the sea rise", s.get("drowned_share", 0.0), lambda v: v <= 0.5, lambda v: True, "low-lying city: most of it is under water at the profile's sea level")
     check("stepped water levels", s["steps"], lambda v: v <= 6, None, "rivers change level often")
     check("heights that are area guesses", float(hj.get("area", 0.0)), lambda v: v <= 0.05, lambda v: v <= 0.3, "skyline is mostly invented")
     check("height dataset error factor", float(hj.get("holdout_median_factor") or 1.0), lambda v: v <= 1.45, lambda v: v <= 1.8, "estimated heights are rough here")
     check("landmarks placed", s["landmarks"], lambda v: v >= 3, None, "little 3-D landmark data")
     mb = s["pak_bytes"] / 1e6
-    if check("city file size (MB)", mb, lambda v: v <= 60, lambda v: v <= 120, "too big to ship") == "fail":
+    if check("city file size (MB)", mb, lambda v: v <= 60, lambda v: v <= 120, "large for a modpack") == "fail":
         fix["core_m"] = city["core_m"] * 0.7
     levels = {c["level"] for c in checks}
     verdict = "fail" if "fail" in levels else "warn" if "warn" in levels else "pass"

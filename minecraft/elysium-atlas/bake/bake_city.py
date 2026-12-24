@@ -727,7 +727,7 @@ def main():
                 break
         print(f"subway: {len(OV.subway)} real tunnel lines, {len(stations)} stations", flush=True)
     else:
-        for ln in S["lines"]:
+        for ln in S.get("lines", []):     # a city_setup.py city with no mapped subway has none
             if "avenue" in ln:
                 s0, s1 = ln["streets"]; xa = ave_x[ln["avenue"]]
                 if "broadway_from_street" in ln:
