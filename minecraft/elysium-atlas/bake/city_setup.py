@@ -129,13 +129,17 @@ def pick_landmarks(d, lon, lat, R, n):
     g = shapely.from_wkb(t["geometry"].to_numpy(zero_copy_only=False)); c = shapely.get_coordinates(shapely.centroid(g))
     kx = M_DEG * math.cos(math.radians(lat)); r = np.hypot((c[:, 0] - lon) * kx, (c[:, 1] - lat) * M_DEG)
     ext = shapely.bounds(g); ex = np.maximum((ext[:, 2] - ext[:, 0]) * kx, (ext[:, 3] - ext[:, 1]) * M_DEG)
-    area = shapely.area(g) * kx * M_DEG; rows = t.to_pylist(); cand = []
+    area = shapely.area(g) * kx * M_DEG; rows = t.to_pylist(); cand = []; tall = {}
+    part_h = pt["height"].to_pylist()
     for i, q in enumerate(rows):
         if r[i] > R * 0.95 or ex[i] > 350 or area[i] < 150: continue
-        h = q["height"] or 0; np_ = len(parts.get(q["id"], [])); civ = CIVIC.get(q["class"], 0)
+        mine = parts.get(q["id"], []); np_ = len(mine); civ = CIVIC.get(q["class"], 0)
+        # a tower mapped as parts can sit on a footprint that only carries the height of its low wings (UT Tower, Austin)
+        h = max([q["height"] or 0] + [part_h[k] for k in mine])
         lang = q["name_langs"] or 0
         if np_ < 3 and h < 100 and civ < 3 and lang < 5: continue
         cand.append((3 * math.log2(1 + lang) + 1.5 * math.log2(1 + np_) + h / 60 + (civ if np_ or area[i] > 1500 else civ / 2), i))
+        tall[i] = h
     cand.sort(key=lambda v: (-v[0], rows[v[1]]["id"])); seen, cfg, rec = set(), [], []
     def rings(w):
         q = shapely.from_wkb(w); return [np.round(np.asarray(p.exterior.coords), 7).tolist() for p in (q.geoms if q.geom_type == "MultiPolygon" else [q])]
@@ -149,8 +153,8 @@ def pick_landmarks(d, lon, lat, R, n):
         seen.add(q["name"]); ps = pt.take(np.array(parts.get(q["id"], []), np.int64)).to_pylist()
         col = q["facade_color"] or next((p["facade_color"] for p in ps if p["facade_color"]), None)
         mat = (q["facade_material"] or next((p["facade_material"] for p in ps if p["facade_material"]), None) or ("stone" if CIVIC.get(q["class"]) else "")).lower()
-        walls, trim = RB.palette({"colour": col, "material": mat}, int(q["id"].replace("-", "")[:8], 16), q["height"] or 20)
-        cfg.append({"name": q["name"], "score": round(s, 1), "height_m": round(q["height"] or 0, 1), "parts": len(ps),
+        walls, trim = RB.palette({"colour": col, "material": mat}, int(q["id"].replace("-", "")[:8], 16), tall[i] or 20)
+        cfg.append({"name": q["name"], "score": round(s, 1), "height_m": round(tall[i], 1), "parts": len(ps),
                     "bands": [[0, 9999, TOWER_BANDS["glass"] if walls == "glass" else list(dict.fromkeys(walls + [walls[0], trim]))]]})
         rec.append({"name": q["name"], "building": item(q), "parts": [item(p) for p in ps]})
         if len(cfg) == n: break
@@ -214,6 +218,11 @@ def main():
             "centre": [lon, lat], "core_m": R, "grid_bearing_deg": round(b, 1), "gridness": round(gridness, 2), "moved_m": round(math.hypot((lon - g["lon"]) * M_DEG * math.cos(math.radians(lat)), (lat - g["lat"]) * M_DEG)),
             "style": style, "climate": prof, "climate_values": cl, "datum_m": dat[0], "drowned_share": round(float((dat[2] <= 0).mean()), 2), "outer": {"keep_minor": 1.0}, "subway": {"depth_blocks": 14, "source": "overture"},
             "parks": [], "districts": [], "landmarks": cfg}
+    fix = os.path.join(HERE, "cities", f"{g['slug']}.fix.json")      # committed hand corrections for one city
+    if os.path.exists(fix):
+        bands = json.load(open(fix)).get("landmark_bands", {})
+        for l in city["landmarks"]:
+            if l["name"] in bands: l["bands"] = bands[l["name"]]
     o = os.path.join(a.work, "override.json")
     if os.path.exists(o): city.update(json.load(open(o)))
     json.dump(city, open(os.path.join(a.work, "city.json"), "w"), indent=1, ensure_ascii=False)

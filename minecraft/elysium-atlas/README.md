@@ -201,6 +201,7 @@ Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_a
 | `city_batch.py` | runs the above for a list, retries, resumes, reports |
 
 To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
+A correction worth keeping, such as a landmark's real colour, goes in `bake/cities/<city>.fix.json` (`austin.fix.json`).
 
 Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.18, "band": 0.12}` in `override.json` sets how far
 bays cut in and how wide the thinning rim is, as shares of the city radius.
