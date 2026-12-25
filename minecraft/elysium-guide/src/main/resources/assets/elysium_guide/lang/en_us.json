@@ -1,0 +1,14 @@
+{
+  "item.elysium_guide.guidebook": "Field Guide",
+  "elysium_guide.observing": "Observing…",
+  "elysium_guide.recorded": "Recorded: %s",
+  "elysium_guide.known": "%s",
+  "elysium_guide.region": "New chapter: %s",
+  "elysium_guide.intro": "Stand in a new ecoregion to open its chapter. Hold a spyglass on a plant or animal for two seconds to record it.",
+  "elysium_guide.contents": "Chapters: %s",
+  "elysium_guide.back": "Contents",
+  "elysium_guide.list": "List",
+  "elysium_guide.flora": "Plants  %s/%s",
+  "elysium_guide.fauna": "Animals  %s/%s",
+  "elysium_guide.nophoto": "No photo"
+}

@@ -39,6 +39,10 @@ SITES = [
     dict(id="mansfield_dam", lat=30.3925, lon=-97.9075, template="dam", mode="channel"),
     dict(id="fayette_tower_1", lat=29.9170, lon=-96.7510, template="tower_a", mode="pad"),
     dict(id="fayette_tower_2", lat=29.9170, lon=-96.7510, dx=74, dz=22, template="tower_b", mode="pad"),
+    # Warp stations (the End portals), built by warp/monolith.py. The last two need a globe atlas.
+    dict(id="warp_enchanted_rock", lat=30.5060, lon=-98.8200, template="warp_station", mode="pad"),
+    dict(id="warp_cayambe", lat=0.0410, lon=-78.1430, template="warp_station", mode="pad"),
+    dict(id="warp_mount_kenya", lat=0.0060, lon=37.0720, template="warp_station", mode="pad"),
     dict(id="fort_davis_dish", lat=30.6350, lon=-103.9448, template="dish_a", mode="pad"),
     dict(id="fort_davis_dish_2", lat=30.6350, lon=-103.9448, dx=-90, dz=40, template="dish_b", mode="pad"),
     dict(id="fort_davis_dish_3", lat=30.6350, lon=-103.9448, dx=60, dz=95, template="dish_c", mode="pad"),
@@ -183,6 +187,11 @@ def main():
                 h = np.where((v.idx != VOID).any(axis=1), v.shape[1] - np.argmax((v.idx != VOID)[:, ::-1, :], axis=1), 0)
                 Image.fromarray((h * 255 // max(1, h.max())).astype(np.uint8).T).save(os.path.join(a.preview, name + ".png"))
             print(name, meta[name])
+        pack = os.path.join(work, "warp")
+        subprocess.run([sys.executable, os.path.join(HERE, "warp", "monolith.py"), pack], check=True, env=dict(os.environ, ELYSIUM_RUINS=RUINS))
+        v = Volume.load(os.path.join(pack, "data", "elysium", "structure", "warp_station.nbt"))
+        v.save_nbt(os.path.join(OUT, "warp_station.nbt"))
+        meta["warp_station"] = dict(size=[int(s) for s in v.shape], anchor=[56, 24, 56])
     with tempfile.TemporaryDirectory() as work:
         for old in glob.glob(os.path.join(OUT, "ship_*.vox")):
             os.remove(old)

@@ -77,7 +77,9 @@ public final class SiteFeature extends Feature<NoneFeatureConfiguration> {
 
     private static void level(WorldGenLevel level, Sites.Site s, int bx0, int bz0) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        double r = Math.min(s.sx(), s.sz()) / 2.0;
+        // The station's box is mostly its four high arms, so its pad is smaller than the box and keeps grass.
+        boolean station = s.template().equals(Sites.STATION);
+        double r = station ? 44 : Math.min(s.sx(), s.sz()) / 2.0;
         for (int z = bz0; z <= bz0 + 15; z++)
             for (int x = bx0; x <= bx0 + 15; x++) {
                 if (Math.hypot(x - s.centreX(), z - s.centreZ()) > r) continue;
@@ -85,7 +87,7 @@ public final class SiteFeature extends Feature<NoneFeatureConfiguration> {
                 for (int y = s.baseY() + 1; y <= top; y++) level.setBlock(p.set(x, y, z), AIR, 2);
                 int solid = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
                 for (int y = solid + 1; y < s.baseY(); y++) level.setBlock(p.set(x, y, z), Blocks.DIRT.defaultBlockState(), 2);
-                level.setBlock(p.set(x, s.baseY(), z), Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                level.setBlock(p.set(x, s.baseY(), z), (station ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState(), 2);
             }
     }
 

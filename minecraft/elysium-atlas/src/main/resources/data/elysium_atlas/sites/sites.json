@@ -72,16 +72,28 @@
     34
    ]
   },
-  "ship_0_reef": {
+  "warp_station": {
    "size": [
-    96,
-    220,
-    149
+    112,
+    314,
+    112
    ],
    "anchor": [
-    48,
-    25,
-    74
+    56,
+    24,
+    56
+   ]
+  },
+  "ship_0_reef": {
+   "size": [
+    243,
+    126,
+    103
+   ],
+   "anchor": [
+    99,
+    19,
+    51
    ]
   },
   "ship_1_flesh": {
@@ -158,6 +170,27 @@
    "mode": "pad"
   },
   {
+   "id": "warp_enchanted_rock",
+   "lat": 30.506,
+   "lon": -98.82,
+   "template": "warp_station",
+   "mode": "pad"
+  },
+  {
+   "id": "warp_cayambe",
+   "lat": 0.041,
+   "lon": -78.143,
+   "template": "warp_station",
+   "mode": "pad"
+  },
+  {
+   "id": "warp_mount_kenya",
+   "lat": 0.006,
+   "lon": 37.072,
+   "template": "warp_station",
+   "mode": "pad"
+  },
+  {
    "id": "fort_davis_dish",
    "lat": 30.635,
    "lon": -103.9448,
@@ -184,8 +217,8 @@
   },
   {
    "id": "ship_0_reef",
-   "lat": 30.8309,
-   "lon": -98.9889,
+   "lat": 31.5291,
+   "lon": -100.0102,
    "template": "ship_0_reef",
    "mode": "pad"
   },

@@ -53,6 +53,8 @@ Pack version 1.8.0
 | Better Clouds | client only | Replaces vanilla cloud rendering |
 | Falling Leaves Plus | client only | Tree-specific falling leaf particles: acorns from oaks, cones from spruces, snowflakes from snow-covered leaves. Client-only. Chosen over the older Falling Leaves, whose season-mod support is an empty stub and which needs Cloth Config. UNTESTED with Ecliptic Seasons: check that the particles match the seasonal foliage colors in autumn. |
 | ImmediatelyFast | client only | Batches immediate-mode drawing (HUD, text, item icons, map textures) into fewer draw calls. Helps most where the GPU driver is the bottleneck, which is the case on macOS's OpenGL-on-Metal. |
+| Entity Model Features | client only | Custom mob models for resource packs. The machine mobs (client-overrides/resourcepacks/elysium-machines) need it. |
+| Entity Texture Features | client only | Required by Entity Model Features. Also lights the lamps and lenses of the machine mobs through its emissive textures. Swaps rabbit textures by region (elysium-fauna), which the game has no variants for. |
 | EntityCulling | client only | Skips rendering entities and block entities hidden behind terrain, using async ray traces. Sodium only culls by chunk section, so mobs behind a hill are still drawn. Matters with Naturalist, Friends & Foes, Sea Life, Ambient Creatures and Critters and Companions all spawning. Needs Fabric API. |
 | Cloth Config API | client only | Config library, required by MoreCulling. Client only because MoreCulling is. |
 | MoreCulling | client only | Culls block faces vanilla always draws: leaves next to leaves, item frames, signs, beacon beams out of view. Leaf culling is the large one for the pack's dense regional forests. Leaf culling mode can make canopies look more solid; set it in MoreCulling's config if the look matters more than the frames. Needs Cloth Config, above. Held at 1.8.2: 1.8.3 and 1.8.4 are betas made for Sodium 0.9.4, and Iris keeps the pack on Sodium 0.9.2. |
@@ -85,6 +87,7 @@ Pack version 1.8.0
 | AutoHUD | client only | Hides HUD parts that aren't changing (hotbar, health, hunger, armor) and fades them back in when they matter, like Breath of the Wild. Needs Fabric API, above. YACL, above, gives it an in-game config screen. |
 | Dynamic Crosshair | client only | Crosshair changes with what you aim at and hold, and hides when it has nothing to say. Same author as AutoHUD. Needs Fabric API, above. |
 | Mod Menu | client only | Mods button on the main menu, and the way into AutoHUD, Dynamic Crosshair and other mod config screens. Its fabric.mod.json needs only Fabric API. Upstream lists Text Placeholder API as a required dependency on Modrinth but the jar does not depend on it, so it is left out. |
+| Default Options | client only | Ships the pack's key layout (client-overrides/config/defaultoptions/keybindings.txt) without an options.txt. New installs get these keys; anyone with an existing options.txt keeps their own. Needs Balm and Fabric API. |
 | 3D Skin Layers | client only | Draws the outer skin layer (hat, jacket, sleeves, pants) as real 3D voxels instead of a flat overlay. Client only. Not tested with Sodium and the shaders yet. |
 | Chat Heads | client only | Shows the sender's head next to each chat message. Client only. The jar is named for 26.1 but Modrinth lists it for 26.2. Sender detection can be wrong on some servers. |
 | Simple Voice Chat | client + server | Proximity voice chat. Both sides. The server needs its UDP port open (default 24454) in docker-compose.yml and the host firewall. CAUTION: the only 26.2 build is a beta (2.6.24). |
@@ -128,4 +131,4 @@ Small mods made for this pack. Source is in `local-mods/`.
 | Elysium Hull | client + server | Assets only. Tints end stone monochrome grey. End stone bricks are left alone because Matcha uses them as Brown Sandstone. |
 | Elysium Structure Trim | client + server | Data only. Removes off-tone pieces from structure mods: Explorify's black spiral and end shipwreck. No code. |
 
-98 files, 551.6 MiB total download.
+101 files, 553.2 MiB total download.

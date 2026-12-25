@@ -133,5 +133,27 @@ def fill(d, bbox=None, gba=True):
     return stats
 
 
+def sanity(d, named=None):
+    """Heights no building can have, mapped or estimated; safe to run again. named: {building name: metres}."""
+    import pyarrow as pa, pyarrow.parquet as pq, shapely
+    p = os.path.join(d, "footprints.parquet"); t = pq.read_table(p)
+    h = np.array(t["height"].to_pylist(), float); nf = np.array([v or 0 for v in t["num_floors"].to_pylist()], float)
+    g = shapely.from_wkb(t["geometry"].to_numpy(zero_copy_only=False))
+    la = shapely.get_coordinates(shapely.centroid(g))[:, 1]
+    area = shapely.area(g) * 111320.0 ** 2 * np.cos(np.radians(la))
+    src = np.array(t["height_src"].to_pylist(), object)
+    # a storey is never under 2.2 m: the floor count is right and the height is a podium's or a typo
+    low = (nf >= 5) & (nf < 150) & (h < 2.2 * nf); h[low] = 3.5 * nf[low]
+    # an estimated needle is a neighbouring tower bleeding onto a small footprint
+    needle = ((src == "gba") | (src == "area")) & (h > 40) & (h > 4 * np.sqrt(area)); h[needle] = 12.0
+    src[low] = "floors"; src[needle] = "capped"
+    for i, n in enumerate(t["name"].to_pylist()):
+        if n in (named or {}): h[i] = named[n]; src[i] = "fix"
+    for k, v in (("height", pa.array(h, pa.float64())), ("height_src", pa.array(src.tolist(), pa.string()))):
+        t = t.set_column(t.column_names.index(k), k, v)
+    pq.write_table(t, p + ".part"); os.replace(p + ".part", p)
+    print(f"height checks: {int(low.sum())} too low for their floors, {int(needle.sum())} needles", flush=True)
+
+
 if __name__ == "__main__":
     fill(sys.argv[1])
