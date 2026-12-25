@@ -439,7 +439,9 @@ rain: per day-long window (24000 ticks) a variant region is wet or dry, wet with
 sides (region looked up from `ecoregions.bin`) and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
 borders. Server and client compute the same answer from game time and position. It only acts in worlds with variant
 biomes. Ecliptic's snow depth is per biome: a sitting-out region's variant biomes stop taking the parent's
-weather, so snow stays frozen there; biomes without a region still build it up.
+weather, so snow stays frozen there. Biomes without a region (rivers, caves, shores) build it up on every storm, so
+where the region's month share is under 0.5 their cover is not shown (`EclipticDrySnowMixin`). Distant Horizons
+far terrain is not covered by this.
 
 ## Distant Horizons SeedGen
 

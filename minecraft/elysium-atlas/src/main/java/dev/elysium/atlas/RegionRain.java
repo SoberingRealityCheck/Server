@@ -29,6 +29,7 @@ import java.util.WeakHashMap;
  */
 public final class RegionRain {
     private static final long WINDOW = 24000;
+    private static final float DRY_SEASON = 0.5f;
     private static final double WORLD_METRES_PER_BLOCK = 15;
     /** By ecoregion id, January first. */
     private static final Map<Integer, float[]> TABLE = load();
@@ -48,6 +49,18 @@ public final class RegionRain {
         return takesPart(level, GRID.at(pos.getX(), pos.getZ()));
     }
 
+    /**
+     * Ecliptic keeps snow depth per biome, and a biome with no region (river, cave, shore) spans dry and wet country,
+     * so it piles up there on every storm. Where the region is in its dry season, don't show that cover: otherwise
+     * white patches sit in bare ground. Variant biomes hold their own depth and are left to it.
+     */
+    public static boolean hidesSnow(Level level, BlockPos pos) {
+        if (!level.dimension().equals(Level.OVERWORLD)) return false;
+        float[] months = TABLE.get(GRID.at(pos.getX(), pos.getZ()));
+        if (months == null || atTerm(months, solarTerm(level)) >= DRY_SEASON) return false;
+        return isAtlas(level, pos) && !isVariant(level, pos);
+    }
+
     /** Whether an ecoregion is taking part in rain during this window; true for regions with no data. */
     public static boolean takesPart(Level level, int region) {
         float[] months = TABLE.get(region);
@@ -59,11 +72,15 @@ public final class RegionRain {
     /** Remembered once any position asked about had a variant biome. */
     private static boolean isAtlas(Level level, BlockPos pos) {
         if (ATLAS.contains(level)) return true;
-        boolean variant = level.getBiome(pos).unwrapKey()
-                .map(k -> k.identifier().getNamespace().equals("elysium") && k.identifier().getPath().startsWith("eco/"))
-                .orElse(false);
+        boolean variant = isVariant(level, pos);
         if (variant) ATLAS.add(level);
         return variant;
+    }
+
+    private static boolean isVariant(Level level, BlockPos pos) {
+        return level.getBiome(pos).unwrapKey()
+                .map(k -> k.identifier().getNamespace().equals("elysium") && k.identifier().getPath().startsWith("eco/"))
+                .orElse(false);
     }
 
     /** data/ecoregions.bin of Illuminate: header, then ids plus 1 on square cells, rows north to south. */
