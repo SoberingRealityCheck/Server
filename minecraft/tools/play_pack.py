@@ -27,7 +27,7 @@ Nothing here touches a world. An atlas pack needs a new world.
 Usage:
     python3 tools/play_pack.py dist/pack.mrpack OUT.mrpack \\
         --atlas PATH (dir or .mrpack) --illuminate Illuminate-0.3.6.zip \\
-        [--name "Elysium play"] [--version 1.8.0-play]
+        [--name "Elysium play"] [--version 1.8.0-play] [--client-out SLIM.mrpack]
 """
 from __future__ import annotations
 
@@ -58,6 +58,25 @@ def atlas_files(src: Path):
             yield n[len(ATLAS_PREFIX):], z.read(n)
 
 
+def slim(full: Path, out: Path) -> None:
+    """The client pack for joining a server: the full pack minus what only a world generator reads.
+
+    Cut from the finished full pack, so the two carry the same mods and settings. A dedicated server generates the
+    world, so the client needs no atlas data and no server files. It cannot create an atlas world in singleplayer.
+    """
+    with zipfile.ZipFile(full) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            if info.filename.startswith((ATLAS_PREFIX, "server-overrides/")):
+                continue
+            data = zin.read(info)
+            if info.filename == "modrinth.index.json":
+                idx = json.loads(data)
+                idx["name"] = f"{idx['name']} (client)"
+                data = json.dumps(idx, indent=2).encode()
+            zout.writestr(info, data)
+    print(f"wrote {out} ({out.stat().st_size / 1e6:.0f} MB; client only, for joining a server)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("base", type=Path, help="dist/pack.mrpack from build.py")
@@ -66,6 +85,7 @@ def main() -> int:
     ap.add_argument("--illuminate", type=Path, required=True, help="Illuminate-<version>.zip")
     ap.add_argument("--name")
     ap.add_argument("--version")
+    ap.add_argument("--client-out", type=Path, help="also write the slim client pack for joining a server")
     a = ap.parse_args()
 
     atlas = list(atlas_files(a.atlas))
@@ -113,6 +133,8 @@ def main() -> int:
         zout.writestr(f"client-overrides/shaderpacks/{shader}", a.illuminate.read_bytes())
         zout.writestr("client-overrides/config/iris.properties", iris)
         zout.writestr("server-overrides/server.properties.atlas", server_props)
+    if a.client_out:
+        slim(a.out, a.client_out)
     size = a.out.stat().st_size
     unpacked = sum(len(d) for _, d in atlas)
     print(f"wrote {a.out} ({size / 1e6:.0f} MB; atlas {meta['atlas_version']} {unpacked / 1e6:.0f} MB unpacked; "

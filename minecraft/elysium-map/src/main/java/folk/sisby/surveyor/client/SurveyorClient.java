@@ -261,7 +261,7 @@ public class SurveyorClient implements ClientModInitializer {
 			manager = summary.manager();
 			WorldTerrain terrain = summary.terrain();
 			if (terrain != null && Surveyor.CONFIG.networking.terrain.atLeast(NetworkMode.SOLO)) {
-				chunks.row(summary.dimension()).putAll(terrain.bitSet(null));
+				chunks.row(summary.dimension()).putAll(terrain.bitSetWithoutGuesses());
 				hasTerrain = true;
 			}
 

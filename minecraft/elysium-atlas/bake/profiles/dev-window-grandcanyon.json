@@ -1,0 +1,89 @@
+{
+ "name": "dev-window-grandcanyon",
+ "notes": "Server scale box. Grand Canyon: Colorado Plateau (429) and the Arizona mountains (346: Kaibab, San Francisco Peaks). The canyon is a point of interest (Clay, 2026-12-24): a lens holds 9 km around the Village to North Rim stretch at 5 m per block, height included; a ring squashing radially at most 2x returns to 15 m by about 105 km.",
+ "atlas_version": "window-grandcanyon-2",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -113.5,
+  -110.7,
+  34.9,
+  37.3
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -113.5,
+    -110.7,
+    34.9,
+    37.3
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -112.55,
+    -111.65,
+    35.75,
+    36.45
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -111.85,
+    -111.5,
+    35.15,
+    35.45
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -112.14,
+  36.056
+ ],
+ "snap_rivers": true,
+ "city_patches": [
+  {
+   "name": "grand_canyon",
+   "bands": [[1000,1000],[1060,1040],[1090,1130],[1250,1170],[1380,1290],[1430,1470],[1520,1500],[1545,1580],[1640,1610],[1665,1690],[1750,1720],[1830,1790],[1860,1910],[1960,1940],[1985,2010],[2040,2040],[2060,2100],[2110,2110]],
+   "lonlat": [
+    -112.09,
+    36.12
+   ],
+   "grid_bearing_deg": 0.0,
+   "inner_m": 9000.0,
+   "inner_mpb": 5.0,
+   "ring": "lens",
+   "anisotropy": 2.0,
+   "ramp": 0.25,
+   "vertical_land": 0.2,
+   "vertical_sea": 1.0,
+   "sea_cap_blocks": 24.0,
+   "datum_m": 1400.0,
+   "datum_y": 220.0
+  }
+ ]
+}

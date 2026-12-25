@@ -201,15 +201,17 @@
 
 389:
   name: Rolling Plains
+  # Spans Texas to Nebraska: niches and surfaces change at 37.2 N, about the Kansas-Oklahoma line, the north
+  # edge of honey mesquite.
   resolve: "Central-Southern US mixed grasslands"
   tree_cover: 0.05
   tree_density: 1.0
   # open mixed-grass prairie dotted with mesquite; juniper in the red breaks, cottonwood along the rivers
-  trees: {honey_mesquite: 5, redberry_juniper: 2, plains_cottonwood: 1.5, eastern_red_cedar: 0.3}
-  shrubs: {shin_oak: 1}
+  trees: {honey_mesquite: 5, redberry_juniper: 2, plains_cottonwood: 1.5, eastern_red_cedar: 0.5, bur_oak: 1.5}
+  shrubs: {shin_oak: 1, smooth_sumac: 1}
   shrub_density: 0.5
-  ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5}
-  flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5}
+  ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5, big_bluestem: 1.5, switchgrass: 0.7}
+  flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5, sunflower: 1, purple_coneflower: 0.8, leadplant: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 1.0
   cactus_density: 0.3
@@ -223,11 +225,22 @@
     minecraft:meadow: minecraft:plains
     terralith:forested_highlands: terralith:highlands
   niches:
-    redberry_juniper: {slope: steep}
+    redberry_juniper: {slope: steep, latitude: [-90, 37.2]}
     plains_cottonwood: {water: riparian}
+    honey_mesquite: {latitude: [-90, 37.2]}
+    shin_oak: {latitude: [-90, 37.2]}
+    winecup: {latitude: [-90, 38]}
+    bur_oak: {water: riparian, latitude: [37.2, 90]}
+    smooth_sumac: {latitude: [37.2, 90]}
+    big_bluestem: {latitude: [37.2, 90]}
+    switchgrass: {latitude: [37.2, 90]}
+    sunflower: {latitude: [37.2, 90]}
+    purple_coneflower: {latitude: [37.2, 90]}
+    leadplant: {latitude: [37.2, 90]}
   patches:
     trees: {size: 24, share: 0.45, outside: 0.2}
   ground_surface:
+    latitude: [-90, 37.2]
     geology: "Permian red beds with white gypsum seams."
     rock: [terracotta, granite]
     outcrops: none
@@ -235,6 +248,15 @@
     soil: {granite: few, coarse_dirt: few}
     banks: {blocks: [terracotta, coarse_dirt], distance: 2}
     subsoil: terracotta
+  ground_surface_north:
+    latitude: [37.2, 90]
+    geology: "Loess over chalk and limestone; pale bluffs and sandy river beds."
+    rock: [stone, smooth_sandstone]
+    outcrops: none
+    ledges: {every: 4, keep: 0.5}
+    soil: {coarse_dirt: few}
+    banks: {blocks: [sand, coarse_dirt], distance: 2}
+  micro_rock: minecraft:sandstone
   micro: {boulders: 0.003, trails: 0.006}
   fauna:   # pronghorn and prairie dog are on the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
@@ -413,37 +435,118 @@
 388:
   name: Tallgrass Prairie
   resolve: "Central Tallgrass prairie"
-  tree_cover: 0.12
-  tree_density: 0.7
-  trees: {white_oak: 2, cottonwood: 2, mockernut_hickory: 1, red_oak: 1}
-  ground: {big_bluestem: 2.4, little_bluestem: 0.8, switchgrass: 0.8}
-  flowers: {black_eyed_susan: 0.8, purple_coneflower: 0.8, prairie_bluets: 0.4, plains_coreopsis: 1, tall_goldenrod: 1, antelope_horn_milkweed: 0.5}
-  flower_density: 1.8
-  rebase: {minecraft:forest: minecraft:plains, minecraft:birch_forest: minecraft:plains, terralith:valley_clearing: minecraft:plains, terralith:blooming_valley: minecraft:plains, terralith:snowy_maple_forest: minecraft:plains, terralith:birch_taiga: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:forested_highlands: terralith:highlands}
-  ground_surface:
-    geology: "Loess and glacial till under deep mollisols."
+  # Loess bluffs and wet draws of Iowa, Missouri and eastern Nebraska: shoulder-high bluestem, flower drifts,
+  # bur oak and redcedar on the steep slopes, cottonwood and willow on the floodplains, cattails in the sloughs.
+  tree_cover: 0.09
+  trees: {bur_oak: 3, plains_cottonwood: 1.5, white_willow: 0.8, mockernut_hickory: 0.6, eastern_red_cedar: 0.6}
+  shrubs: {smooth_sumac: 2, roughleaf_dogwood: 1}
+  shrub_density: 0.22
+  ground: {big_bluestem: 3, indiangrass: 1.5, switchgrass: 1, little_bluestem: 0.8, cattail: 0.8, softstem_bulrush: 0.5}
+  ground_density: 1.3
+  flowers: {purple_coneflower: 1.2, black_eyed_susan: 1, plains_coreopsis: 0.8, tall_goldenrod: 1.2, wild_bergamot: 0.7, butterfly_milkweed: 0.4, leadplant: 0.6, sunflower: 0.4, prairie_bluets: 0.3}
+  flower_density: 2.0
+  niches:
+    bur_oak: {slope: steep}
+    mockernut_hickory: {slope: steep}
+    eastern_red_cedar: {slope: steep}
+    plains_cottonwood: {water: riparian}
+    white_willow: {water: riparian}
+    cattail: {water: wet}
+    softstem_bulrush: {water: wet}
   patches:
-    trees: {size: 40, share: 0.25, outside: 0.05}
-  why: "Big bluestem prairie of Iowa, Missouri and Kansas: the atlas plants forest on it; it inherits plains."
+    trees: {size: 48, share: 0.3, outside: 0.08}
+  terrain: {roughness: 2.2}
+  ground_surface:
+    geology: "Wind-blown loess bluffs over glacial till; black prairie soil on the flats."
+    rock: [coarse_dirt, packed_mud]
+    outcrops: none
+    ledges: {every: 3, keep: 0.6}       # catsteps: the little terraces loess slumps into
+    subsoil: packed_mud
+  micro: {ponds: 0.008, reeds: 0.02, trails: 0.004}
+  pond_radius: [4, 9]
+  fauna:
+    - {type: naturalist:deer, weight: 6, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 4, group: [3, 6]}
+    - {type: naturalist:duck, weight: 4, group: [2, 4]}
+    - {type: fox, weight: 2, group: [1, 1]}
+    - {type: rabbit, weight: 5, group: [1, 3]}
+    - {type: frog, weight: 3, group: [2, 4]}
+  rebase:   # forest, mountain and rock parents bring trees, mushrooms and bare sheets onto open prairie
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Tall bluestem and flower drifts over loess bluffs, with oak on the slopes and cattail sloughs below."
 
 392:
   name: Flint Hills
   resolve: "Flint Hills tallgrass prairie"
-  tree_cover: 0.06
-  tree_density: 0.5
-  trees: {white_oak: 1, cottonwood: 1, eastern_red_cedar: 1}
-  ground: {big_bluestem: 2, little_bluestem: 2}
-  flowers: {black_eyed_susan: 0.8, purple_coneflower: 0.8, prairie_bluets: 0.4, tall_goldenrod: 1}
-  flower_density: 1.5
-  rebase: {minecraft:forest: minecraft:plains, minecraft:birch_forest: minecraft:plains, terralith:valley_clearing: minecraft:plains, terralith:blooming_valley: minecraft:plains, terralith:snowy_maple_forest: minecraft:plains, terralith:birch_taiga: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:forested_highlands: terralith:highlands}
+  # The largest unploughed tallgrass: long bare-topped swells striped with chert-limestone ledges, trees only
+  # in the creek bottoms.
+  tree_cover: 0.04
+  trees: {plains_cottonwood: 1.5, bur_oak: 1.5, cedar_elm: 1, eastern_red_cedar: 0.3}
+  shrubs: {roughleaf_dogwood: 1, smooth_sumac: 1}
+  shrub_density: 0.18
+  ground: {big_bluestem: 2, little_bluestem: 2, indiangrass: 1, switchgrass: 0.5, common_reed: 0.4}
+  ground_density: 1.1
+  flowers: {butterfly_milkweed: 0.8, indian_blanket: 0.8, winecup: 0.6, leadplant: 0.6, prairie_bluets: 0.4, black_eyed_susan: 0.6, purple_coneflower: 0.5, antelope_horn_milkweed: 0.3}
+  flower_density: 1.4
+  niches:
+    plains_cottonwood: {water: riparian}
+    bur_oak: {water: riparian}
+    cedar_elm: {water: riparian}
+    eastern_red_cedar: {slope: steep}
+    common_reed: {water: wet}
+  terrain: {roughness: 1.4}
   ground_surface:
-    geology: "Cherty Permian limestone."
+    geology: "Permian limestone and chert: pale ledges follow the contours, flint gravel in the draws."
     rock: [stone, calcite]
-    outcrops: some
+    outcrops: none
+    strata: [stone, calcite, stone, smooth_sandstone]
+    ledges: {every: 4, keep: 0.75}
     soil: {gravel: few}
-  patches:
-    trees: {size: 40, share: 0.3, outside: 0.05}
-  why: "The largest surviving tallgrass prairie, on flinty limestone hills."
+    banks: {blocks: [gravel, coarse_dirt], distance: 2}
+  micro: {boulders: 0.004, ponds: 0.002, trails: 0.005}
+  micro_rock: minecraft:stone
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 3, group: [3, 5]}
+    - {type: naturalist:lizard, weight: 4, group: [1, 2]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: rabbit, weight: 5, group: [1, 3]}
+  rebase:   # forest, mountain and rock parents bring trees, mushrooms and bare sheets onto open prairie
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Unploughed tallgrass over flinty limestone: long swells, pale ledges, wooded creek bottoms."
 
 340:
   name: Ozark Highlands
@@ -524,26 +627,51 @@
   why: "Piedmont pine-oak-hickory woodland."
 
 346:
-  name: Mogollon Rim
+  name: Arizona Highlands
   resolve: "Arizona Mountains forests"
-  tree_cover: 0.45
-  trees: {ponderosa_pine: 7, douglas_fir: 1, quaking_aspen: 1, pinyon_pine: 1}
+  tree_cover: 0.5
+  min_temperature: 0.62   # summer snow only above the highest ground
+  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 1, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1}
+  patches:
+    trees: {size: 56, share: 0.75, outside: 0.2}
   shrubs: {gambel_oak: 2}
-  ground: {mountain_muhly: 2, blue_grama: 1}
-  flowers: {desert_marigold: 1}
-  flower_density: 0.4
+  ground: {arizona_fescue: 2, mountain_muhly: 1.5, blue_grama: 1, big_sagebrush: 0.5}
+  flowers: {lupine: 0.5, indian_paintbrush_west: 0.3, desert_marigold: 0.2}
+  flower_density: 0.5
+  clumps: {quaking_aspen: {size: 30, share: 0.2, outside: 0.05}}
   niches:
-    ponderosa_pine: {elevation: [1800, 2700]}
-    douglas_fir: {elevation: [2200, 3000]}
-    quaking_aspen: {elevation: [2300, 3300]}
-    pinyon_pine: {elevation: [1300, 2200]}
-    gambel_oak: {elevation: [1700, 2700]}
+    utah_juniper: {elevation: [1300, 2050]}
+    pinyon_pine: {elevation: [1400, 2200]}
+    ponderosa_pine: {elevation: [1900, 2700]}
+    gambel_oak: {elevation: [1700, 2600]}
+    douglas_fir: {elevation: [2350, 3000]}
+    quaking_aspen: {elevation: [2350, 3200]}
+    engelmann_spruce: {elevation: [2850, 3500]}
+    rocky_subalpine_fir: {elevation: [2900, 3450]}
+    big_sagebrush: {elevation: [1300, 2100]}
+  also: [terralith:alpine_highlands, biomesoplenty:highland, biomesoplenty:field, terralith:haze_mountain, minecraft:meadow, terralith:granite_cliffs, terralith:white_cliffs, terralith:forested_highlands, minecraft:snowy_slopes]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
+  rebase:
+    terralith:alpine_highlands: terralith:forested_highlands
+    terralith:haze_mountain: terralith:forested_highlands
+    terralith:granite_cliffs: terralith:forested_highlands
+    terralith:white_cliffs: terralith:forested_highlands
+    minecraft:meadow: biomesoplenty:field
+    minecraft:snowy_slopes: terralith:forested_highlands
   ground_surface:
-    geology: "Coconino sandstone and basalt flows."
+    geology: "Cream Kaibab limestone and Coconino sandstone rims; black basalt cinders around the San Francisco Peaks."
     rock: [sandstone, smooth_basalt]
-    outcrops: some
-    soil: {coarse_dirt: few}
-  why: "The world's largest ponderosa forest, with Gambel oak; pinyon at its lower edge."
+    outcrops: few
+    soil: {coarse_dirt: some, podzol: many}
+    strata: [white_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, sandstone, light_gray_terracotta, light_gray_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, terracotta, terracotta, orange_terracotta, sandstone, sandstone]
+    strata_depth: 48
+  micro: {boulders: 0.004, fallen_logs: 0.005, trails: 0.006}
+  terrain: {roughness: 0.5, cliffs: 0.7}
+  fauna:   # elk is Naturalist's deer; Abert's squirrel is on the wishlist
+    - {type: naturalist:deer, weight: 10, group: [2, 6]}
+    - {type: naturalist:turkey, weight: 4, group: [3, 6]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "The world's largest ponderosa forest, with Gambel oak and grass parks, aspen and spruce on the high peaks."
 
 353:
   name: Southern Rockies
@@ -593,26 +721,58 @@
   why: "Spruce-fir, lodgepole and aspen above ponderosa, pinyon and Gambel oak foothills."
 
 429:
-  name: Pinyon-Juniper Plateau
+  name: Canyon Country
   resolve: "Colorado Plateau shrublands"
-  tree_cover: 0.15
-  trees: {pinyon_pine: 5, ponderosa_pine: 0.5}
-  shrubs: {one_seed_juniper: 4}
-  ground: {sand_sagebrush: 3, blue_grama: 2}
-  flowers: {desert_marigold: 1}
-  cactus: {texas_prickly_pear: 1}
+  # red rock first: sparse pinyon-juniper on the mesas, blackbrush and sage benches, cottonwoods only on the water
+  tree_cover: 0.12
+  trees: {utah_juniper: 5, pinyon_pine: 3, fremont_cottonwood: 1, ponderosa_pine: 0.3}
+  patches:
+    trees: {size: 44, share: 0.45, outside: 0.12}
+  shrubs: {coyote_willow: 1}
+  ground: {big_sagebrush: 1.5, blackbrush: 2, rabbitbrush: 0.7, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
+  ground_density: 0.7
+  flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
   flower_density: 0.3
-  cactus_density: 0.3
+  cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
+  cactus_density: 0.35
   niches:
-    pinyon_pine: {elevation: [1400, 2300]}
-    one_seed_juniper: {elevation: [1200, 2200]}
-    ponderosa_pine: {elevation: [2100, 2800]}
+    utah_juniper: {elevation: [1300, 2250]}
+    pinyon_pine: {elevation: [1600, 2350]}
+    ponderosa_pine: {elevation: [2200, 2800]}
+    fremont_cottonwood: {water: riparian}
+    coyote_willow: {water: riparian}
+    blackbrush: {elevation: [900, 1800]}
+  also: [terralith:granite_cliffs, minecraft:meadow, terralith:alpine_highlands, terralith:forested_highlands, terralith:haze_mountain, terralith:white_cliffs, terralith:fractured_savanna, terralith:savanna_slopes, biomesoplenty:highland, terralith:shield, terralith:snowy_shield]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
+  rebase:
+    terralith:granite_cliffs: terralith:shrubland
+    minecraft:meadow: terralith:shrubland
+    terralith:alpine_highlands: terralith:shrubland
+    terralith:forested_highlands: terralith:shrubland
+    terralith:haze_mountain: terralith:shrubland
+    terralith:white_cliffs: terralith:shrubland
+    terralith:fractured_savanna: terralith:shrubland
+    terralith:savanna_slopes: terralith:shrubland
+    biomesoplenty:highland: terralith:shrubland
+    terralith:shield: terralith:shrubland
+    terralith:snowy_shield: terralith:shrubland
   ground_surface:
-    geology: "Red Colorado Plateau sandstone."
-    rock: [red_sandstone]
+    geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
+    rock: [terracotta, brown_terracotta]
     outcrops: some
-    soil: {red_sand: some}
-  why: "Colorado Plateau: pinyon-juniper woodland and sagebrush on red rock."
+    soil: {red_sand: some, coarse_dirt: many, terracotta: some}
+    banks: {blocks: [sand, coarse_dirt], distance: 4}
+    strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
+    strata_depth: 16
+  micro: {boulders: 0.006, trails: 0.004}
+  terrain: {roughness: 0.35, cliffs: 0.6, buttes: 1}
+  fauna:   # coyote and California condor are on the wishlist; the vulture stands in for the condor
+    - {type: naturalist:lizard, weight: 8, group: [1, 2]}
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:deer, weight: 4, group: [2, 3]}
+    - {type: goat, weight: 2, group: [2, 4]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers."
 
 326:
   name: Sierra Madre Occidental

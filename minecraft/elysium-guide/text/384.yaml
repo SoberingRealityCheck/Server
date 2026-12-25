@@ -1,0 +1,19 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 384
+  title: Gulf Coast Prairie
+  text: >-
+    Flat, wet grassland behind the Texas coast. Tall grass runs to the horizon, broken by shallow ponds and by clumps of live oak hung with moss. Palms and golden huisache grow in places.
+species:
+  gulf_live_oak:
+    title: Southern live oak
+    text: >-
+      An evergreen oak that spreads wider than it is tall. Grey Spanish moss hangs from its limbs; it takes nothing from the tree.
+  brush_huisache:
+    title: Huisache
+    text: >-
+      A small thorny tree that turns gold with sweet-smelling flowers at the end of winter.
+  texas_sabal_palm:
+    title: Texas sabal palm
+    text: >-
+      A native fan palm with a thick trunk. Only a few wild groves remain in South Texas.

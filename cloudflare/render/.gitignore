@@ -1,0 +1,4 @@
+worker-configuration.d.ts
+__pycache__/
+.wrangler/
+renders/

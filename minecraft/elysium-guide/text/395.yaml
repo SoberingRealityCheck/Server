@@ -1,0 +1,30 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 395
+  title: Sand Hills
+  text: >-
+    The largest dune field in the Americas, held still by grass. Where the grass tears, the wind opens a pale blowout. Groundwater surfaces between the dunes as shallow lakes.
+species:
+  "prairie_sandreed":
+    title: Prairie sandreed
+    text: >-
+      Long underground stems stitch the sand together.
+  "sand_sagebrush":
+    title: Sand sagebrush
+    text: >-
+      A silvery shrub that holds loose slopes.
+  "softstem_bulrush":
+    title: Softstem bulrush
+    text: >-
+      Rings the lakes and hides nesting birds.
+  "naturalist:duck":
+    title: Duck
+    text: >-
+      Thousands stop on the lakes.
+  "minecraft:frog":
+    title: Frog
+    text: >-
+      Lives in the wet meadows between dunes.
+departures:
+  - Sandhill crane, pronghorn and grouse are on the wishlist.
+  - Lakes are placed by rule, not at their real outlines.

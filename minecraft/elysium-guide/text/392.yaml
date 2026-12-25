@@ -1,0 +1,29 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 392
+  title: Flint Hills
+  text: >-
+    Flinty limestone lies just under the soil, too stony to plough. So the tallgrass survived here, striped by pale ledges along every slope.
+species:
+  "little_bluestem":
+    title: Little bluestem
+    text: >-
+      A bunchgrass that turns copper in autumn.
+  "butterfly_milkweed":
+    title: Butterfly milkweed
+    text: >-
+      Orange flower heads that monarch butterflies feed on.
+  "plains_cottonwood":
+    title: Plains cottonwood
+    text: >-
+      A tall tree that follows the creek bottoms.
+  "naturalist:lizard":
+    title: Collared lizard
+    text: >-
+      Basks on the limestone ledges and can sprint on its hind legs.
+  "minecraft:cow":
+    title: Bison
+    text: >-
+      Grazes the open swells.
+departures:
+  - Spring burns are not shown.

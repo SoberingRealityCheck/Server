@@ -97,7 +97,8 @@ def bake_streams(atlas, hydro, river_segs, lakes, bbox=None):
     print(f"streams: {len(cells)} cells, {len(chains)} chains", flush=True)
 
     # per-cell snapped point: lowest atlas height on a 5x5 grid within SNAP
-    used = np.unique(np.concatenate([c for c, _, _ in chains])) if chains else np.zeros(0, np.int64)
+    if not chains: return []
+    used = np.unique(np.concatenate([c for c, _, _ in chains]))
     base = centre(used); off = np.linspace(-SNAP, SNAP, 5)
     ox, oz = np.meshgrid(off, off); ox = ox.ravel(); oz = oz.ravel()
     hs = atlas.height((base[:, 0:1] + ox).ravel(), (base[:, 1:2] + oz).ravel()).reshape(len(used), -1)

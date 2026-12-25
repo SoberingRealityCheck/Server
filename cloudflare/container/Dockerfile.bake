@@ -1,0 +1,13 @@
+# Image for atlas and city bakes. Build context: container/, after "bake.py data".
+# The bake code is not in here: each job brings its own (see bake.py).
+# Nothing is downloaded during the build, because it has no network in a cloud thread.
+FROM python:3.13-trixie AS full
+
+FROM python:3.13-slim-trixie
+# rasterio's wheel needs libexpat, which the slim image leaves out.
+COPY --from=full /usr/lib/x86_64-linux-gnu/libexpat.so.1 /usr/lib/x86_64-linux-gnu/
+COPY build/wheels requirements-bake.txt /wheels/
+RUN pip install --no-cache-dir --no-index --find-links /wheels -r /wheels/requirements-bake.txt && rm -r /wheels
+COPY build/bake-data /data
+COPY run_job.py bake_job.py /job/
+CMD ["python3", "/job/run_job.py"]
