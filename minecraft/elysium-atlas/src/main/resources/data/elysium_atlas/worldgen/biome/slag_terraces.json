@@ -1,0 +1,86 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#6e3c1e",
+    "minecraft:visual/ambient_light_color": "#f2d2b4",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:ash"
+        },
+        "probability": 0.012
+      },
+      {
+        "particle": {
+          "type": "minecraft:white_ash"
+        },
+        "probability": 0.004
+      }
+    ],
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:ambient.basalt_deltas.loop",
+      "additions": {
+        "sound": "minecraft:ambient.basalt_deltas.additions",
+        "tick_chance": 0.004
+      },
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.nether.basalt_deltas"
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "elysium_atlas:slag_terraces"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "minecraft:strider",
+        "minCount": 1,
+        "maxCount": 2,
+        "weight": 60
+      }
+    ],
+    "monster": [
+      {
+        "type": "minecraft:magma_cube",
+        "minCount": 1,
+        "maxCount": 2,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:zombified_piglin",
+        "minCount": 1,
+        "maxCount": 3,
+        "weight": 8
+      }
+    ]
+  },
+  "temperature": 2.0
+}
