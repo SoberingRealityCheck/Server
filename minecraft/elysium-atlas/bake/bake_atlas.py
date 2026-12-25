@@ -23,6 +23,7 @@ from scipy import ndimage as ndi
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from placement import Placement, Wetland, FORMATION_COVER, value_noise, resolve_grid  # noqa: E402
+import treeline  # noqa: E402
 import pieces  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,7 @@ ECO_SHP = os.environ.get("ELYSIUM_ECOREGIONS_SHP") or os.path.join(EXP, "eco", "
 # ---- scale profile (bake/profiles/<name>.json; see profile.py). Every number that depends on scale comes from it.
 import profile  # noqa: E402
 P = profile.load()
+TREELINE = {**treeline.DEFAULTS, **P.get("treeline", {})}
 ATLAS_VERSION = P["atlas_version"]
 MPB = float(P["metres_per_block"])         # profile: metres per block
 LON0 = 11.0; R = 6371008.8                 # m: Equal Earth central meridian and radius (fixed for every profile)
@@ -173,7 +175,7 @@ class Biomes:
     def pid(self, k):
         if k not in self.pix: self.pix[k] = len(self.palette); self.palette.append(k)
         return self.pix[k]
-    def assign(self, lon, lat, xm, ym, y, zr, relief, sea, coast_cells):
+    def assign(self, lon, lat, xm, ym, y, zr, relief, sea, coast_cells, expo):
         H, W = y.shape; out = np.full((H, W), 255, np.uint8)
         # warp the 10' lookup so climate borders do not follow the grid (cells are ~86 x 123 blocks in Europe)
         wl = 0.3 * (value_noise(xm, ym, 14000.0, 11) + 0.5 * value_noise(xm, ym, 5000.0, 13) - 0.75)
@@ -184,8 +186,9 @@ class Biomes:
         if land.any():
             r, c = r10[land], c10[land]; cl = {k: v[r, c] for k, v in self.clim.items()}
             dT = -6.5e-3 * ((zr[land] + SEA_RISE) - cl["elev_wc"])            # re-lapse WorldClim to this cell's elevation
+            trees = treeline.factor(cl["MAT"] + dT, cl["Thot"] + dT, expo[land], xm[land], ym[land], TREELINE)
             ct = self.place.cell_terms(cl["MAT"] + dT, cl["Thot"] + dT, cl["Tcold"] + dT, cl["MI"], cl["dry_months"],
-                                       self.fcover[F[land]], cl["med"], cl["pnv"])
+                                       self.fcover[F[land]], cl["med"], cl["pnv"], trees)
             ct.update({"relief": relief[land].astype(np.float32), "zr": zr[land].astype(np.float32), "realm": self.realm[r, c],
                        "xm": xm[land], "ym": ym[land],
                        "coast": (ndi.binary_dilation(sea, iterations=max(1, coast_cells)) & land)[land],
@@ -229,8 +232,9 @@ def bake_level(lv, i0, i1, j0, j1, cache, biomes, l0=None, feather=0):
     win = max(3, int(round(8000 / MPB / c)) | 1)
     relief = ndi.maximum_filter(zr, win) - ndi.minimum_filter(zr, win)
     sea = zr <= 0
+    expo = treeline.exposure(zr, c * MPB, TREELINE)      # on the padded grid, so strips and tiles agree
     s = (slice(pad, pad + (j1 - j0)), slice(pad, pad + (i1 - i0)))
-    y, zr, relief, sea, lon, lat, xm, ym, XB, ZB = (a[s] for a in (y, zr, relief, sea, lon, lat, xm, ym, XB, ZB))
+    y, zr, relief, sea, lon, lat, xm, ym, XB, ZB, expo = (a[s] for a in (y, zr, relief, sea, lon, lat, xm, ym, XB, ZB, expo))
     if feather and l0 is not None:
         g, gi0, gj0, gc = l0
         y0 = cr_sample(g, gi0, gj0, gc, XB, ZB)
@@ -239,7 +243,7 @@ def bake_level(lv, i0, i1, j0, j1, cache, biomes, l0=None, feather=0):
         w = np.clip(d / feather, 0, 1); w = w * w * (3 - 2 * w)
         y = w * y + (1 - w) * y0
         sea = y < SEA_Y
-    b = biomes.assign(lon, lat, xm, ym, y, zr, relief, sea, 2 if c <= 8 else 0)
+    b = biomes.assign(lon, lat, xm, ym, y, zr, relief, sea, 2 if c <= 8 else 0, expo)
     print(f"{lv['name']}: {y.shape[1]}x{y.shape[0]} cells, sub {sub}, {time.time() - t0:.0f} s, Y {y.min():.0f}..{y.max():.0f}", flush=True)
     return y, relief, b
 
@@ -312,7 +316,7 @@ def bake_l0(out, jobs):
 def base_key():
     """What every level depends on."""
     g = os.path.join(EXP, "globe")
-    return pieces.digest(pieces.code("bake_atlas", "placement", "citypatch"), pieces.versions(), pieces.settings(P), bool(_PATCHES),
+    return pieces.digest(pieces.code("bake_atlas", "placement", "citypatch", "treeline"), pieces.versions(), pieces.settings(P), bool(_PATCHES),
                          pieces.files(os.path.join(HERE, "data", "biome_traits.json"), os.path.join(g, "biome_v2_global.json"), os.path.join(g, "biome_v2_global_10m.npz"),
                                       os.path.join(g, "resolve_biome_10m.npy"), os.path.join(EXP, "atlas", "hydro_v2_5km_warm.npz")))
 def level_key(lv, base, under=None):
