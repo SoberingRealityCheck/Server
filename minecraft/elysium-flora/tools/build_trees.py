@@ -893,8 +893,8 @@ def black_spruce(form, seed):
     t.path((0, 0, 0), (0, H - 2, 0), "thin")
     for y in range(base, H - 3):
         f = (y - base) / max(1, H - base)
-        rad = (1.8 if y % 3 else 1.3) * (1 - .35 * f) * r.uniform(.9, 1.2)
-        t.leaves((0, y, 0), max(1.0, rad), squash=1.6, hole=.18)
+        rad = (1.9, 1.2, 1.45)[y % 3] * (1 - .25 * f) * r.uniform(.9, 1.15)
+        t.leaves((0, y, 0), max(1.0, rad), squash=2.0, hole=.22)
     t.leaves((0, H - 2, 0), 1.8, squash=1.0, hole=.05); t.leaves((0, H, 0), .9, squash=1, hole=0)
     return t.finish()
 
