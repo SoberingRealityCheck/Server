@@ -615,7 +615,7 @@
      "latin": "Artemisia tridentata",
      "abundance": 2,
      "blocks": [
-      "minecraft:bush",
+      "elysium_flora:sagebrush",
       "minecraft:short_dry_grass"
      ]
     },
