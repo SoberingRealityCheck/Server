@@ -13,6 +13,8 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
   whichever mod it is from, unless it attacks a drone first. `/sentry targets` lists who is on which side.
 - Machines are in the `elysium:machines` tag (add new robots there); `elysium:robot_enemies` is the hostile ones
   among them, for shared drops. Peaceful mobs the game calls monsters are in `elysium:spared`; tamed pets are safe.
+- Indoors (out of a trial spawner, or summoned under a roof) they patrol low within 8 blocks, fight from 4 to 9
+  blocks out, fire about 20 rounds and only down a clear line.
 - They need line of sight, pick fights within 32 blocks past their ring and follow 24 further.
 - At most two drones fire at one target at once. A killed drone is replaced after 10 minutes.
 - Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
