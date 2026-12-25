@@ -353,9 +353,9 @@
   tree_cover: 0.035
   trees: {brush_mesquite: 2.5, pinyon_pine: 1, faxon_yucca: 0.8, cottonwood: 1.5}
   shrubs: {bajada_creosote: 9, ocotillo: 0.8, one_seed_juniper: 1}
-  shrub_density: 1.1
+  shrub_density: 1.5
   ground: {black_grama: 1.2, tobosa: 1, dead_brush: 0.6}
-  ground_density: 0.7
+  ground_density: 0.9
   flowers: {desert_marigold: 1, sacred_datura: 0.3}
   flower_density: 0.35
   cactus: {texas_prickly_pear: 2, tree_cholla: 0.8, lechuguilla: 2.5, sotol: 2}
@@ -375,8 +375,8 @@
     outcrops: few
     strata: [dripstone_block, light_gray_terracotta, white_terracotta, dripstone_block, light_gray_terracotta, brown_terracotta]
     ledges: {every: 3, keep: 0.6}
-    soil: {coarse_dirt: some, gravel: some}
-    top: sand
+    soil: {coarse_dirt: many, gravel: some, sand: few}
+    top: coarse_dirt   # bare tan-brown earth between the shrubs; sand on top read as a beach
     subsoil: dripstone_block
   micro: {boulders: 0.006, trails: 0.004}
   fauna:
