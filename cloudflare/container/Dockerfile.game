@@ -6,6 +6,6 @@ COPY --from=java /opt/java/openjdk /opt/java
 ENV PATH="/opt/java/bin:${PATH}"
 COPY build/server /server
 COPY datapack /server/world/datapacks/elysium-pregen
-COPY supervisor.py /opt/elysium/
+COPY supervisor.py voice_bridge.py /opt/elysium/
 WORKDIR /server
 CMD ["python3", "/opt/elysium/supervisor.py"]
