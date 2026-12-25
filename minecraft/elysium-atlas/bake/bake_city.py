@@ -499,7 +499,7 @@ def main():
     road &= citymask; broadway &= citymask
     kind[citymask] = 3
     kind[park & citymask] = 4
-    kind[road & ~park] = 1
+    kind[road & (~park | auto)] = 1            # real streets cross parks and creek greenbelts; dropping them cuts the city apart
     kind[broadway] = 5
     if auto:
         kind[hiwater] = 9; Gs[hiwater] = level[hiwater]

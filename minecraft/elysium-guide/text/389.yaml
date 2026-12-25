@@ -1,0 +1,43 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 389
+  title: Rolling Plains
+  text: >-
+    Red earth under mixed grass, cut into low breaks with pale seams of gypsum. Mesquite dots the prairie, juniper hides in the draws and cottonwoods mark the rare water.
+species:
+  honey_mesquite:
+    title: Honey mesquite
+    text: >-
+      A thorny, feathery-leaved tree with very deep roots. Its sweet pods feed animals.
+  redberry_juniper:
+    title: Redberry juniper
+    text: >-
+      A low, bushy juniper of the red breaks, with copper-red berries.
+  plains_cottonwood:
+    title: Plains cottonwood
+    text: >-
+      The one big tree for miles. Its leaves flutter in any breeze and turn gold in autumn, and it only grows where roots can reach water.
+  indian_blanket:
+    title: Indian blanket
+    text: >-
+      A red and yellow daisy that colours whole pastures in early summer.
+  "naturalist:deer":
+    title: White-tailed deer
+    text: >-
+      Comes to the edges of woods and creeks at dawn and dusk. It raises its white tail when it runs.
+  "minecraft:rabbit":
+    title: Cottontail
+    text: >-
+      Stays close to shrubs and bolts when approached.
+  "naturalist:snake":
+    title: Snake
+    text: >-
+      Basks on warm red ground. Watch where you step.
+  "naturalist:vulture":
+    title: Turkey vulture
+    text: >-
+      Rides warm air for hours, searching for carrion.
+departures:
+  - Pronghorn and prairie dog are on the wishlist.
+  - The snake uses Naturalist's own model and is not a specific rattlesnake.

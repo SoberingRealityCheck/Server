@@ -1,0 +1,1803 @@
+{
+ "regions": {
+  "329": {
+   "title": "Appalachian Cove Forest",
+   "text": "A high plateau cut into deep, narrow valleys, with sandstone cliffs along the rims. The sheltered hollows, called coves, hold more kinds of tree than almost any forest away from the tropics.",
+   "species": [
+    {
+     "id": "tulip_tree",
+     "name": "Tulip tree",
+     "text": "The tallest tree here, straight as a mast and bare far up. Its yellow-green flowers look like tulips and open high in the crown in May.",
+     "latin": "Liriodendron tulipifera",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:acacia_leaves"
+     ]
+    },
+    {
+     "id": "eastern_hemlock",
+     "name": "Eastern hemlock",
+     "text": "A shade-lover that darkens the steep sides of gorges and keeps the streams cool.",
+     "latin": "Tsuga canadensis",
+     "abundance": 1.5,
+     "wood": [
+      "terrestria:hemlock_log"
+     ],
+     "leaves": [
+      "terrestria:hemlock_leaves"
+     ]
+    },
+    {
+     "id": "eastern_dogwood",
+     "name": "Flowering dogwood",
+     "text": "A small tree under the big ones. The white 'petals' are leaves around a cluster of tiny flowers.",
+     "latin": "Cornus florida",
+     "abundance": 1.2,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:snowblossom_leaves",
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "rosebay_rhododendron",
+     "name": "Great rhododendron",
+     "text": "Evergreen thickets so tangled that hikers call them hells.",
+     "latin": "Rhododendron maximum",
+     "abundance": 1,
+     "wood": [
+      "minecraft:dark_oak_log"
+     ],
+     "leaves": [
+      "minecraft:dark_oak_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "American black bear",
+     "text": "Shy and a good climber. In autumn it eats acorns and nuts for most of the day.",
+     "entity": "naturalist:black_bear"
+    },
+    {
+     "id": "crittersandcompanions:otter",
+     "name": "River otter",
+     "text": "Fishes the cold pools and slides down the banks.",
+     "entity": "crittersandcompanions:otter"
+    }
+   ]
+  },
+  "330": {
+   "title": "Piedmont",
+   "text": "Rolling foothills of red clay between the mountains and the coastal plain. Much of it was farmland before the woods came back.",
+   "species": [
+    {
+     "id": "loblolly_pine",
+     "name": "Loblolly pine",
+     "text": "Quick to seed into abandoned fields.",
+     "latin": "Pinus taeda",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "tulip_tree",
+     "name": "Tulip tree",
+     "text": "A tall, straight tree with flowers like tulips.",
+     "latin": "Liriodendron tulipifera",
+     "abundance": 2,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:acacia_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Raises its white tail as it runs.",
+     "entity": "naturalist:deer"
+    }
+   ]
+  },
+  "331": {
+   "title": "Blue Ridge",
+   "text": "Long blue ridges, one behind another. The haze comes from vapours given off by the trees. Crests carry gnarled chestnut oak and laurel thickets, and the highest southern summits wear dark fir with grey dead spires.",
+   "species": [
+    {
+     "id": "chestnut_oak",
+     "name": "Chestnut oak",
+     "text": "Holds the dry, windy crests. Its bark is deeply ridged and its acorns are large.",
+     "latin": "Quercus montana",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "fraser_fir",
+     "name": "Fraser fir",
+     "text": "Grows only on the highest southern peaks. An introduced insect has killed many, leaving bare grey trunks.",
+     "latin": "Abies fraseri",
+     "abundance": 4,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:fir_leaves"
+     ]
+    },
+    {
+     "id": "mountain_laurel",
+     "name": "Mountain laurel",
+     "text": "Evergreen shrub with cups of pink-white flowers in early summer. All of it is poisonous.",
+     "latin": "Kalmia latifolia",
+     "abundance": 3.5,
+     "blocks": [
+      "minecraft:bush",
+      "minecraft:pink_tulip"
+     ]
+    },
+    {
+     "id": "flame_azalea",
+     "name": "Flame azalea",
+     "text": "Orange bloom on open ridges and balds.",
+     "latin": "Rhododendron calendulaceum",
+     "abundance": 1,
+     "blocks": [
+      "minecraft:orange_tulip"
+     ]
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "American black bear",
+     "text": "Common in the thickets. Give it room.",
+     "entity": "naturalist:black_bear"
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Browses the gaps and edges.",
+     "entity": "naturalist:deer"
+    }
+   ]
+  },
+  "332": {
+   "title": "Post Oak Savanna",
+   "text": "Sandy ground with stands of short, crooked oaks and open grass between them. Yaupon holly crowds under the trees, and in places a stray patch of pines grows far from the rest.",
+   "species": [
+    {
+     "id": "post_oak",
+     "name": "Post oak",
+     "text": "A tough, slow oak with stiff leaves shaped roughly like a cross.",
+     "latin": "Quercus stellata",
+     "abundance": 7,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "blackjack_oak",
+     "name": "Blackjack oak",
+     "text": "A small scrubby oak with broad, club-shaped leaves, at home on poor soil.",
+     "latin": "Quercus marilandica",
+     "abundance": 2,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:dark_oak_leaves"
+     ]
+    },
+    {
+     "id": "yaupon",
+     "name": "Yaupon holly",
+     "text": "An evergreen thicket shrub. Its leaves contain caffeine and can be brewed into tea.",
+     "latin": "Ilex vomitoria",
+     "abundance": 1.5,
+     "blocks": [
+      "minecraft:bush",
+      "minecraft:firefly_bush"
+     ]
+    },
+    {
+     "id": "little_bluestem",
+     "name": "Little bluestem",
+     "text": "A bunchgrass that turns copper-orange in autumn.",
+     "latin": "Schizachyrium scoparium",
+     "abundance": 5,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Moves in flocks through the open oak woods, eating acorns and insects.",
+     "entity": "naturalist:turkey"
+    }
+   ]
+  },
+  "337": {
+   "title": "Mississippi Bottomlands",
+   "text": "A wide, flat floodplain where the river has wandered for thousands of years. The risen sea has pushed far up it, and salt water has killed the lowest swamps.",
+   "species": [
+    {
+     "id": "bald_cypress",
+     "name": "Bald cypress",
+     "text": "A conifer that drops its needles in winter and stands for centuries with its feet in water.",
+     "latin": "Taxodium distichum",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:cypress_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:alligator",
+     "name": "American alligator",
+     "text": "Rests half under water with only its eyes and nose showing.",
+     "entity": "naturalist:alligator"
+    }
+   ]
+  },
+  "339": {
+   "title": "Northeast Coastal Forest",
+   "text": "Low hills of rubble left at the edge of the ice. Much of this wood was once farmland, so old stone walls run through it, and here and there a huge spreading oak remembers when it stood alone in a field.",
+   "species": [
+    {
+     "id": "wolf_white_oak",
+     "name": "Open-grown white oak",
+     "text": "Foresters call these wolf trees. Wide low limbs show it grew with no neighbours. Some now stand half dead above the younger wood.",
+     "latin": "Quercus alba",
+     "abundance": 0.5,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "pitch_pine",
+     "name": "Pitch pine",
+     "text": "Crooked and tough, on sand and rock where few trees thrive. It can sprout again after fire.",
+     "latin": "Pinus rigida",
+     "abundance": 1.2,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "eastern_dogwood",
+     "name": "Flowering dogwood",
+     "text": "Flat layers of leaves under the oaks, white in spring and wine red in autumn.",
+     "latin": "Cornus florida",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:snowblossom_leaves",
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "canada_goldenrod",
+     "name": "Canada goldenrod",
+     "text": "Fills abandoned fields with yellow in late summer.",
+     "latin": "Solidago canadensis",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:dandelion",
+      "minecraft:sunflower"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Very common where woods and clearings mix.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "minecraft:rabbit",
+     "name": "Eastern cottontail",
+     "text": "Sits still in the grass, then bolts in zigzags.",
+     "entity": "minecraft:rabbit"
+    }
+   ]
+  },
+  "342": {
+   "title": "Beech-Maple Forest",
+   "text": "Flat country left by the ice. Tall woodlots of sugar maple and beech stand like halls, and between them old farm fields have gone to goldenrod. Boulders sit where glaciers dropped them, and small ponds fill the hollows.",
+   "species": [
+    {
+     "id": "sugar_maple",
+     "name": "Sugar maple",
+     "text": "Grows straight and dense in shade. Its sap is boiled into syrup in late winter. Its branches often turn orange at different times.",
+     "latin": "Acer saccharum",
+     "abundance": 4,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:orange_autumn_leaves",
+      "minecraft:jungle_leaves"
+     ]
+    },
+    {
+     "id": "american_beech",
+     "name": "American beech",
+     "text": "Smooth grey bark and flat layers of leaves. Young beeches keep their pale dead leaves through winter.",
+     "latin": "Fagus grandifolia",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "terrestria:cypress_log",
+      "terrestria:cypress_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "american_sycamore",
+     "name": "American sycamore",
+     "text": "Its white, patchy bark marks the line of a river from far off. Old ones grow very large.",
+     "latin": "Platanus occidentalis",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "trillium",
+     "name": "White trillium",
+     "text": "Three leaves and three white petals. It carpets the floor in spring and can take seven years to flower from seed.",
+     "latin": "Trillium grandiflorum",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:lily_of_the_valley",
+      "minecraft:white_tulip"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Feeds where the woods meet the fields, mostly at dawn and dusk.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Walks the woodlots in flocks, scratching the leaves for beech nuts.",
+     "entity": "naturalist:turkey"
+    },
+    {
+     "id": "minecraft:fox",
+     "name": "Red fox",
+     "text": "Hunts mice in the old fields and dens in the banks at the wood edge.",
+     "entity": "minecraft:fox"
+    }
+   ]
+  },
+  "346": {
+   "title": "Arizona Highlands",
+   "text": "High, dry pine country above the desert. Tall ponderosa pines stand well apart over grass, Gambel oak fills the gaps, and aspen and spruce climb the highest peaks.",
+   "species": [
+    {
+     "id": "ponderosa_pine",
+     "name": "Ponderosa pine",
+     "text": "A tall pine with orange plates of bark that smell faintly of vanilla. Old stands grew open because small fires ran through them often.",
+     "latin": "Pinus ponderosa",
+     "abundance": 7,
+     "wood": [
+      "elysium_flora:thin_jungle_log",
+      "terrestria:redwood_log",
+      "terrestria:redwood_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:pine_leaves"
+     ]
+    },
+    {
+     "id": "gambel_oak",
+     "name": "Gambel oak",
+     "text": "A small deciduous oak that grows in clumps sprouting from shared roots.",
+     "latin": "Quercus gambelii",
+     "abundance": 2,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "quaking_aspen",
+     "name": "Quaking aspen",
+     "text": "White-barked trunks and leaves that tremble in the lightest wind. A grove is often a single plant.",
+     "latin": "Populus tremuloides",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "arizona_fescue",
+     "name": "Arizona fescue",
+     "text": "Blue-green bunches of fine grass.",
+     "latin": "Festuca arizonica",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass"
+     ]
+    },
+    {
+     "id": "desert_marigold",
+     "name": "Desert marigold",
+     "text": "Yellow daisies on long pale stems that flower after rain.",
+     "latin": "Baileya multiradiata",
+     "abundance": 0.2,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "wilderwild:marigold"
+     ]
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Walks the pine parks in small flocks and roosts in the trees at night.",
+     "entity": "naturalist:turkey"
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "Black bear",
+     "text": "Eats acorns and berries in autumn. It usually leaves first.",
+     "entity": "naturalist:black_bear"
+    }
+   ]
+  },
+  "363": {
+   "title": "Piney Woods",
+   "text": "Tall pines stand straight and bare for most of their height, over a floor of brown needles and sandy soil. Sweetgum and oak fill in underneath, ferns and yaupon crowd the gaps, and bald cypress stands in the slow water.",
+   "species": [
+    {
+     "id": "loblolly_pine",
+     "name": "Loblolly pine",
+     "text": "The fast-growing pine of the southern lowlands. It drops its lower branches as it rises, leaving a long straight trunk.",
+     "latin": "Pinus taeda",
+     "abundance": 5,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "longleaf_pine",
+     "name": "Longleaf pine",
+     "text": "Spends its first years looking like a tuft of grass while it grows roots. Its needles can be longer than your forearm, and it survives ground fires that kill its rivals.",
+     "latin": "Pinus palustris",
+     "abundance": 2.5,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:pine_leaves"
+     ]
+    },
+    {
+     "id": "sweetgum",
+     "name": "Sweetgum",
+     "text": "Star-shaped leaves that turn red and purple in autumn, and spiny seed balls underfoot.",
+     "latin": "Liquidambar styraciflua",
+     "abundance": 1.5,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:alligator",
+     "name": "American alligator",
+     "text": "Lives in the bayous and bottomland sloughs. It digs holes that hold water through droughts.",
+     "entity": "naturalist:alligator"
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "Black bear",
+     "text": "Rare here. It was nearly gone from East Texas and has been slowly wandering back.",
+     "entity": "naturalist:black_bear"
+    }
+   ]
+  },
+  "367": {
+   "title": "Yellowstone",
+   "text": "A high volcanic plateau. Dense lodgepole pine covers much of it, broken by grey stands killed by fire and by wide valleys of grass and sagebrush. Where the ground is hot, the forest stops: white crust, clear blue pools ringed in orange, steam, and geysers that erupt on their own schedule.",
+   "species": [
+    {
+     "id": "yellowstone_lodgepole",
+     "name": "Lodgepole pine",
+     "text": "A thin straight pine that grows close together. Some of its cones stay sealed until the heat of a fire opens them.",
+     "latin": "Pinus contorta var. latifolia",
+     "abundance": 12,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "minecraft:acacia_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "yellowstone_burn",
+     "name": "Burned stand",
+     "text": "Grey trunks left standing after a fire, with young pines coming up between them.",
+     "latin": "Pinus contorta var. latifolia",
+     "abundance": 3.5,
+     "wood": [
+      "elysium_flora:thin_acacia_log"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "big_sagebrush",
+     "name": "Big sagebrush",
+     "text": "A silver-green shrub with a sharp smell that covers the dry valley floors.",
+     "latin": "Artemisia tridentata",
+     "abundance": 2,
+     "blocks": [
+      "elysium_flora:sagebrush",
+      "minecraft:short_dry_grass"
+     ]
+    },
+    {
+     "id": "minecraft:cow",
+     "name": "American bison",
+     "text": "The largest land animal in North America. Herds graze the open valleys and walk the warm ground in winter.",
+     "entity": "minecraft:cow"
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "Elk",
+     "text": "Large deer that graze meadows at dawn and dusk. In autumn the bulls call with a high whistling bugle.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "American black bear",
+     "text": "A forest bear that eats mostly plants, berries and insects.",
+     "entity": "naturalist:black_bear"
+    }
+   ]
+  },
+  "368": {
+   "title": "Wasatch and Uinta",
+   "text": "A wall of mountains above the western deserts. Sagebrush and oak cover the foothills, maple fills the canyons, aspen and fir stand above them, and spruce thins out below grey crags.",
+   "species": [
+    {
+     "id": "bigtooth_maple",
+     "name": "Bigtooth maple",
+     "text": "A small maple of the foothill canyons that turns scarlet in autumn.",
+     "latin": "Acer grandidentatum",
+     "abundance": 1.5,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:jungle_leaves"
+     ]
+    },
+    {
+     "id": "douglas_fir",
+     "name": "Douglas fir",
+     "text": "A tall conifer of cool slopes. Its cones have three-pointed papery tongues between the scales.",
+     "latin": "Pseudotsuga menziesii var. glauca",
+     "abundance": 2.5,
+     "wood": [
+      "minecraft:spruce_log"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "engelmann_spruce",
+     "name": "Engelmann spruce",
+     "text": "A narrow, dense spire of snowy high slopes. It grows up to the tree line.",
+     "latin": "Picea engelmannii",
+     "abundance": 2,
+     "wood": [
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "quaking_aspen",
+     "name": "Quaking aspen",
+     "text": "The pale groves turn gold in autumn. Many trunks can share one root system.",
+     "latin": "Populus tremuloides",
+     "abundance": 4,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "arrowleaf_balsamroot",
+     "name": "Arrowleaf balsamroot",
+     "text": "Big yellow flowers over silvery arrow-shaped leaves, bright on spring slopes.",
+     "latin": "Balsamorhiza sagittata",
+     "abundance": 0.5,
+     "blocks": [
+      "minecraft:dandelion",
+      "wilderwild:marigold"
+     ]
+    },
+    {
+     "id": "mountain_brome",
+     "name": "Mountain brome",
+     "text": "A soft green grass of mountain meadows.",
+     "latin": "Bromus marginatus",
+     "abundance": 1.5,
+     "blocks": [
+      "minecraft:fern",
+      "minecraft:short_grass"
+     ]
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "Black bear",
+     "text": "Shy, and fond of berry patches.",
+     "entity": "naturalist:black_bear"
+    }
+   ]
+  },
+  "384": {
+   "title": "Gulf Coast Prairie",
+   "text": "Flat, wet grassland behind the Texas coast. Tall grass runs to the horizon, broken by shallow ponds and by clumps of live oak hung with moss. Palms and golden huisache grow in places.",
+   "species": [
+    {
+     "id": "gulf_live_oak",
+     "name": "Southern live oak",
+     "text": "An evergreen oak that spreads wider than it is tall. Grey Spanish moss hangs from its limbs; it takes nothing from the tree.",
+     "latin": "Quercus virginiana",
+     "abundance": 5,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "brush_huisache",
+     "name": "Huisache",
+     "text": "A small thorny tree that turns gold with sweet-smelling flowers at the end of winter.",
+     "latin": "Vachellia farnesiana",
+     "abundance": 2,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:mangrove_leaves"
+     ]
+    },
+    {
+     "id": "texas_sabal_palm",
+     "name": "Texas sabal palm",
+     "text": "A native fan palm with a thick trunk. Only a few wild groves remain in South Texas.",
+     "latin": "Sabal mexicana",
+     "abundance": 0.5,
+     "wood": [
+      "elysium_flora:thin_jungle_log",
+      "minecraft:jungle_log",
+      "minecraft:jungle_wood"
+     ],
+     "leaves": [
+      "minecraft:jungle_leaves"
+     ]
+    }
+   ]
+  },
+  "387": {
+   "title": "Prairie-Forest Border",
+   "text": "Prairie and forest traded this ground for thousands of years, with fire deciding the line. Oak woods thin into tall grass, and rivers cut limestone bluffs.",
+   "species": [
+    {
+     "id": "bur_oak",
+     "name": "Bur oak",
+     "text": "The savanna tree: broad, low-limbed and fire-hardy.",
+     "latin": "Quercus macrocarpa",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "white_oak",
+     "name": "White oak",
+     "text": "A long-lived oak of the closed woods.",
+     "latin": "Quercus alba",
+     "abundance": 2,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "smooth_sumac",
+     "name": "Smooth sumac",
+     "text": "Forms low thickets at the wood edge and turns scarlet early.",
+     "latin": "Rhus glabra",
+     "abundance": 2,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:acacia_leaves"
+     ]
+    },
+    {
+     "id": "new_england_aster",
+     "name": "New England aster",
+     "text": "Purple flowers that close the growing season.",
+     "latin": "Symphyotrichum novae-angliae",
+     "abundance": 1,
+     "blocks": [
+      "biomesoplenty:violet",
+      "minecraft:allium"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Lives along the edge between wood and meadow.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Feeds on acorns in flocks.",
+     "entity": "naturalist:turkey"
+    }
+   ]
+  },
+  "388": {
+   "title": "Tallgrass Prairie",
+   "text": "Wind carried fine dust off the glacier rivers and piled it into steep loess bluffs. Big bluestem grows taller than a person in the draws between them.",
+   "species": [
+    {
+     "id": "big_bluestem",
+     "name": "Big bluestem",
+     "text": "Its three-branched seed head gives it the name turkeyfoot. Autumn turns it reddish bronze.",
+     "latin": "Andropogon gerardii",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "bur_oak",
+     "name": "Bur oak",
+     "text": "Corky bark lets it survive prairie fires, so it stands alone on the bluffs.",
+     "latin": "Quercus macrocarpa",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "purple_coneflower",
+     "name": "Purple coneflower",
+     "text": "A stiff prairie flower that bees and butterflies work all summer.",
+     "latin": "Echinacea angustifolia",
+     "abundance": 1.2,
+     "blocks": [
+      "minecraft:allium"
+     ]
+    },
+    {
+     "id": "cattail",
+     "name": "Cattail",
+     "text": "Marks wet ground in the sloughs below the bluffs.",
+     "latin": "Typha latifolia",
+     "abundance": 0.8,
+     "blocks": [
+      "biomesoplenty:cattail"
+     ]
+    },
+    {
+     "id": "minecraft:cow",
+     "name": "Bison",
+     "text": "Herds once grazed the burned ground, where new grass came up first.",
+     "entity": "minecraft:cow"
+    },
+    {
+     "id": "naturalist:duck",
+     "name": "Duck",
+     "text": "Prairie wetlands raise a large share of the continent's ducks.",
+     "entity": "naturalist:duck"
+    }
+   ]
+  },
+  "389": {
+   "title": "Rolling Plains",
+   "text": "Red earth under mixed grass, cut into low breaks with pale seams of gypsum. Mesquite dots the prairie, juniper hides in the draws and cottonwoods mark the rare water.",
+   "species": [
+    {
+     "id": "honey_mesquite",
+     "name": "Honey mesquite",
+     "text": "A thorny, feathery-leaved tree with very deep roots. Its sweet pods feed animals.",
+     "latin": "Prosopis glandulosa",
+     "abundance": 5,
+     "wood": [
+      "elysium_flora:thin_acacia_log"
+     ],
+     "leaves": [
+      "minecraft:acacia_leaves"
+     ]
+    },
+    {
+     "id": "redberry_juniper",
+     "name": "Redberry juniper",
+     "text": "A low, bushy juniper of the red breaks, with copper-red berries.",
+     "latin": "Juniperus pinchotii",
+     "abundance": 2,
+     "wood": [
+      "minecraft:spruce_log"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "plains_cottonwood",
+     "name": "Plains cottonwood",
+     "text": "The one big tree for miles. Its leaves flutter in any breeze and turn gold in autumn, and it only grows where roots can reach water.",
+     "latin": "Populus deltoides subsp. monilifera",
+     "abundance": 1.5,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "indian_blanket",
+     "name": "Indian blanket",
+     "text": "A red and yellow daisy that colours whole pastures in early summer.",
+     "latin": "Gaillardia pulchella",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:orange_tulip",
+      "minecraft:red_tulip"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Comes to the edges of woods and creeks at dawn and dusk. It raises its white tail when it runs.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "minecraft:rabbit",
+     "name": "Cottontail",
+     "text": "Stays close to shrubs and bolts when approached.",
+     "entity": "minecraft:rabbit"
+    },
+    {
+     "id": "naturalist:snake",
+     "name": "Snake",
+     "text": "Basks on warm red ground. Watch where you step.",
+     "entity": "naturalist:snake"
+    },
+    {
+     "id": "naturalist:vulture",
+     "name": "Turkey vulture",
+     "text": "Rides warm air for hours, searching for carrion.",
+     "entity": "naturalist:vulture"
+    }
+   ]
+  },
+  "390": {
+   "title": "Cross Timbers",
+   "text": "A rough belt of low, crooked oak woods on sandstone hills, between the eastern forests and the open plains. One early traveller called it a cast iron forest because the tangled branches were so hard to get through.",
+   "species": [
+    {
+     "id": "post_oak",
+     "name": "Post oak",
+     "text": "A tough oak with thick, cross-shaped leaves. It grows slowly on poor sandy ground, and even small trees can be centuries old.",
+     "latin": "Quercus stellata",
+     "abundance": 2.5,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "blackjack_oak_tree",
+     "name": "Blackjack oak",
+     "text": "A scrubby, black-barked oak whose lower limbs droop to the ground. Its broad leaves hang on, brown, through much of winter.",
+     "latin": "Quercus marilandica",
+     "abundance": 5,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:dark_oak_leaves"
+     ]
+    },
+    {
+     "id": "eastern_red_cedar",
+     "name": "Eastern red cedar",
+     "text": "A dark juniper that spreads into old fields and gaps in the oaks.",
+     "latin": "Juniperus virginiana",
+     "abundance": 1.5,
+     "wood": [
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "little_bluestem",
+     "name": "Little bluestem",
+     "text": "A bunchgrass that fills the openings and turns copper in autumn.",
+     "latin": "Schizachyrium scoparium",
+     "abundance": 4,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Comes to the edges of woods and creeks at dawn and dusk. It raises its white tail when it runs.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Flocks scratch through the leaf litter for acorns.",
+     "entity": "naturalist:turkey"
+    },
+    {
+     "id": "minecraft:armadillo",
+     "name": "Nine-banded armadillo",
+     "text": "An armoured digger that noses through soft soil for insects.",
+     "entity": "minecraft:armadillo"
+    }
+   ]
+  },
+  "391": {
+   "title": "Hill Country",
+   "text": "Thin soil over white limestone, stepped into ledges. Dark juniper thickets cover the slopes, broad live oaks stand together on the flats, and clear creeks run over pale gravel between tall bald cypress. In spring the open ground turns blue with bluebonnets.",
+   "species": [
+    {
+     "id": "ashe_juniper",
+     "name": "Ashe juniper",
+     "text": "A dense, many-stemmed evergreen that people here call cedar. It thrives on thin, rocky ground. Its bark peels in shaggy strips, and its blue berries feed birds through the winter. In midwinter it sheds pollen in brown clouds.",
+     "latin": "Juniperus ashei",
+     "abundance": 18,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "plateau_live_oak",
+     "name": "Plateau live oak",
+     "text": "A short trunk under a very wide crown of small leathery leaves. It stays green through winter and trades old leaves for new in spring. A tight group of them is often one plant, sprouting from shared roots.",
+     "latin": "Quercus fusiformis",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "bald_cypress",
+     "name": "Bald cypress",
+     "text": "A tall conifer that drops its needles, which is why it is called bald. It grows with its feet in clear water. In autumn the soft needles turn rust before they fall.",
+     "latin": "Taxodium distichum",
+     "abundance": 2.5,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:cypress_leaves"
+     ]
+    },
+    {
+     "id": "texas_bluebonnet",
+     "name": "Texas bluebonnet",
+     "text": "A blue lupine with white-tipped spikes. It flowers in spring in wide drifts on thin, open ground, and it is the state flower of Texas.",
+     "latin": "Lupinus texensis",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:cornflower"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "White-tailed deer",
+     "text": "Common at the edge of every thicket. When startled it raises its tail, showing the white underside as it runs.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "minecraft:armadillo",
+     "name": "Nine-banded armadillo",
+     "text": "A small armoured digger that noses through leaf litter for insects. It has poor eyesight and often fails to notice you until you are close.",
+     "entity": "minecraft:armadillo"
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Moves in flocks through open woods, feeding on seeds, acorns and insects. At dusk it flies up into trees to sleep, often in big trees by the water.",
+     "entity": "naturalist:turkey"
+    }
+   ]
+  },
+  "392": {
+   "title": "Flint Hills",
+   "text": "Flinty limestone lies just under the soil, too stony to plough. So the tallgrass survived here, striped by pale ledges along every slope.",
+   "species": [
+    {
+     "id": "little_bluestem",
+     "name": "Little bluestem",
+     "text": "A bunchgrass that turns copper in autumn.",
+     "latin": "Schizachyrium scoparium",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "butterfly_milkweed",
+     "name": "Butterfly milkweed",
+     "text": "Orange flower heads that monarch butterflies feed on.",
+     "latin": "Asclepias tuberosa",
+     "abundance": 0.8,
+     "blocks": [
+      "minecraft:orange_tulip"
+     ]
+    },
+    {
+     "id": "plains_cottonwood",
+     "name": "Plains cottonwood",
+     "text": "A tall tree that follows the creek bottoms.",
+     "latin": "Populus deltoides subsp. monilifera",
+     "abundance": 1.5,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:lizard",
+     "name": "Collared lizard",
+     "text": "Basks on the limestone ledges and can sprint on its hind legs.",
+     "entity": "naturalist:lizard"
+    },
+    {
+     "id": "minecraft:cow",
+     "name": "Bison",
+     "text": "Grazes the open swells.",
+     "entity": "minecraft:cow"
+    }
+   ]
+  },
+  "393": {
+   "title": "Mid-Atlantic Coastal Savanna",
+   "text": "Salt marsh, barrier sand and pine islands along the Atlantic.",
+   "species": [
+    {
+     "id": "loblolly_pine",
+     "name": "Loblolly pine",
+     "text": "Forms dark islands above the marsh.",
+     "latin": "Pinus taeda",
+     "abundance": 2,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    }
+   ]
+  },
+  "395": {
+   "title": "Sand Hills",
+   "text": "The largest dune field in the Americas, held still by grass. Where the grass tears, the wind opens a pale blowout. Groundwater surfaces between the dunes as shallow lakes.",
+   "species": [
+    {
+     "id": "prairie_sandreed",
+     "name": "Prairie sandreed",
+     "text": "Long underground stems stitch the sand together.",
+     "latin": "Calamovilfa longifolia",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "sand_sagebrush",
+     "name": "Sand sagebrush",
+     "text": "A silvery shrub that holds loose slopes.",
+     "latin": "Artemisia filifolia",
+     "abundance": 0.8,
+     "blocks": [
+      "minecraft:bush",
+      "minecraft:short_dry_grass"
+     ]
+    },
+    {
+     "id": "softstem_bulrush",
+     "name": "Softstem bulrush",
+     "text": "Rings the lakes and hides nesting birds.",
+     "latin": "Schoenoplectus tabernaemontani",
+     "abundance": 0.6,
+     "blocks": [
+      "biomesoplenty:reed"
+     ]
+    },
+    {
+     "id": "naturalist:duck",
+     "name": "Duck",
+     "text": "Thousands stop on the lakes.",
+     "entity": "naturalist:duck"
+    },
+    {
+     "id": "minecraft:frog",
+     "name": "Frog",
+     "text": "Lives in the wet meadows between dunes.",
+     "entity": "minecraft:frog"
+    }
+   ]
+  },
+  "399": {
+   "title": "Longleaf Savanna",
+   "text": "Open pine woods on sandy coastal plain. Fire once swept through every few years and kept the ground clear.",
+   "species": [
+    {
+     "id": "longleaf_pine",
+     "name": "Longleaf pine",
+     "text": "A young tree spends years as a tuft of grass-like needles, building roots before it shoots up.",
+     "latin": "Pinus palustris",
+     "abundance": 6,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:pine_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "Feeds in flocks on the open ground under the pines.",
+     "entity": "naturalist:turkey"
+    }
+   ]
+  },
+  "401": {
+   "title": "Blackland Prairie",
+   "text": "Open tallgrass on deep black clay that cracks wide in dry weather. Trees keep to the creek bottoms, and in spring the prairie fills with bluebonnets.",
+   "species": [
+    {
+     "id": "cedar_elm",
+     "name": "Cedar elm",
+     "text": "An elm with small, rough leaves. Unusually for an elm it flowers in late summer.",
+     "latin": "Ulmus crassifolia",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:mangrove_leaves"
+     ]
+    },
+    {
+     "id": "pecan",
+     "name": "Pecan",
+     "text": "A large river-bottom hickory and the state tree of Texas.",
+     "latin": "Carya illinoinensis",
+     "abundance": 2,
+     "wood": [
+      "minecraft:dark_oak_log"
+     ],
+     "leaves": [
+      "minecraft:jungle_leaves"
+     ]
+    },
+    {
+     "id": "texas_bluebonnet",
+     "name": "Texas bluebonnet",
+     "text": "A blue lupine with white-tipped spikes that flowers in wide drifts in spring.",
+     "latin": "Lupinus texensis",
+     "abundance": 4,
+     "blocks": [
+      "minecraft:cornflower"
+     ]
+    },
+    {
+     "id": "indiangrass",
+     "name": "Indiangrass",
+     "text": "A tall prairie grass with golden plumes in autumn.",
+     "latin": "Sorghastrum nutans",
+     "abundance": 1.5,
+     "blocks": [
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "naturalist:vulture",
+     "name": "Vulture",
+     "text": "Circles on rising warm air, watching the open ground for carrion.",
+     "entity": "naturalist:vulture"
+    }
+   ]
+  },
+  "402": {
+   "title": "High Plains",
+   "text": "A tableland so flat that, legend says, travellers staked their way across the Llano Estacado. Short grass runs to the horizon, and then the ground drops into banded red and white canyons.",
+   "species": [
+    {
+     "id": "blue_grama",
+     "name": "Blue grama",
+     "text": "A short, tough grass with comb-like seed heads. It survives drought by going dormant.",
+     "latin": "Bouteloua gracilis",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass"
+     ]
+    },
+    {
+     "id": "buffalograss",
+     "name": "Buffalograss",
+     "text": "A low creeping grass that once fed the bison herds. Settlers cut its sod to build houses.",
+     "latin": "Bouteloua dactyloides",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass"
+     ]
+    },
+    {
+     "id": "redberry_juniper",
+     "name": "Redberry juniper",
+     "text": "Clings to the canyon walls below the caprock.",
+     "latin": "Juniperus pinchotii",
+     "abundance": 3,
+     "wood": [
+      "minecraft:spruce_log"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "plains_cottonwood",
+     "name": "Plains cottonwood",
+     "text": "Grows along the streams in the canyon floors.",
+     "latin": "Populus deltoides subsp. monilifera",
+     "abundance": 1.5,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "sunflower",
+     "name": "Maximilian sunflower",
+     "text": "Tall yellow stands along draws and old fence lines.",
+     "latin": "Helianthus maximiliani",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:sunflower"
+     ]
+    },
+    {
+     "id": "minecraft:rabbit",
+     "name": "Jackrabbit",
+     "text": "Long ears shed heat. It relies on speed in the open.",
+     "entity": "minecraft:rabbit"
+    },
+    {
+     "id": "naturalist:vulture",
+     "name": "Turkey vulture",
+     "text": "Soars along the canyon rim on rising air.",
+     "entity": "naturalist:vulture"
+    },
+    {
+     "id": "naturalist:lizard",
+     "name": "Lizard",
+     "text": "Warms itself on bare caliche and darts into cracks.",
+     "entity": "naturalist:lizard"
+    }
+   ]
+  },
+  "428": {
+   "title": "Chihuahuan Desert",
+   "text": "Gravel flats and pale soil below banded limestone and volcanic mountains. Creosote bushes stand evenly spaced, with ocotillo, yucca and agaves on the slopes and a thin green line along water.",
+   "species": [
+    {
+     "id": "bajada_creosote",
+     "name": "Creosote bush",
+     "text": "A resinous olive-green shrub that survives long droughts. The desert smells of it after rain.",
+     "latin": "Larrea tridentata",
+     "abundance": 9,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "ocotillo",
+     "name": "Ocotillo",
+     "text": "A spray of spiny bare canes that grows leaves within days of rain and tips them with red flowers in spring.",
+     "latin": "Fouquieria splendens",
+     "abundance": 0.8,
+     "wood": [
+      "elysium_flora:thin_dark_oak_log",
+      "minecraft:dark_oak_wood"
+     ],
+     "leaves": [
+      "minecraft:mangrove_leaves"
+     ]
+    },
+    {
+     "id": "lechuguilla",
+     "name": "Lechuguilla",
+     "text": "A small agave with stiff, sharp leaves, found almost only in this desert.",
+     "latin": "Agave lechuguilla",
+     "abundance": 2.5,
+     "blocks": [
+      "terrestria:agave"
+     ]
+    },
+    {
+     "id": "sotol",
+     "name": "Sotol",
+     "text": "A rosette of narrow toothed leaves that sends up a tall flower stalk.",
+     "latin": "Dasylirion leiophyllum",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:tall_dry_grass",
+      "terrestria:agave"
+     ]
+    }
+   ]
+  },
+  "429": {
+   "title": "Canyon Country",
+   "text": "Bare red rock in cliffs and benches, cut by rivers far below. Pinyon and juniper stand scattered on the rims, grey brush covers the flats, and the only broad green trees grow beside water.",
+   "species": [
+    {
+     "id": "utah_juniper",
+     "name": "Utah juniper",
+     "text": "A squat, twisted evergreen that can live for centuries. In drought it lets whole limbs die so the rest can live.",
+     "latin": "Juniperus osteosperma",
+     "abundance": 5,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "pinyon_pine",
+     "name": "Pinyon pine",
+     "text": "A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once.",
+     "latin": "Pinus edulis",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "fremont_cottonwood",
+     "name": "Fremont cottonwood",
+     "text": "A broad tree of the canyon floor with glossy triangular leaves that turn clear yellow. It marks where water is close.",
+     "latin": "Populus fremontii",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "blackbrush",
+     "name": "Blackbrush",
+     "text": "A dense, dark, low shrub that covers whole benches. It grows very slowly.",
+     "latin": "Coleogyne ramosissima",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:bush",
+      "minecraft:dead_bush"
+     ]
+    },
+    {
+     "id": "mormon_tea",
+     "name": "Mormon tea",
+     "text": "A broom of green stems with almost no leaves. The stems do the work of leaves.",
+     "latin": "Ephedra viridis",
+     "abundance": 0.7,
+     "blocks": [
+      "minecraft:bush",
+      "minecraft:short_dry_grass"
+     ]
+    },
+    {
+     "id": "scarlet_globemallow",
+     "name": "Scarlet globemallow",
+     "text": "Small orange flowers on grey hairy stems, common on disturbed dry ground.",
+     "latin": "Sphaeralcea coccinea",
+     "abundance": 0.6,
+     "blocks": [
+      "minecraft:orange_tulip"
+     ]
+    },
+    {
+     "id": "naturalist:lizard",
+     "name": "Lizard",
+     "text": "Basks on warm rock in the morning and slips into cracks when you come near.",
+     "entity": "naturalist:lizard"
+    }
+   ]
+  },
+  "437": {
+   "title": "Brush Country",
+   "text": "A dense, thorny scrub on sand and clay, often over white caliche. Mesquite and huisache close over ebony and cenizo, with bare openings and thickets of prickly pear.",
+   "species": [
+    {
+     "id": "brush_mesquite",
+     "name": "Honey mesquite",
+     "text": "A thorny tree with many crooked stems and deep roots. Its bean pods feed deer, javelinas and people.",
+     "latin": "Prosopis glandulosa",
+     "abundance": 6,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:acacia_leaves"
+     ]
+    },
+    {
+     "id": "texas_ebony",
+     "name": "Texas ebony",
+     "text": "A dark, dense evergreen with tiny leaflets and hard wood.",
+     "latin": "Ebenopsis ebano",
+     "abundance": 3,
+     "wood": [
+      "minecraft:dark_oak_log"
+     ],
+     "leaves": [
+      "minecraft:dark_oak_leaves"
+     ]
+    },
+    {
+     "id": "cenizo",
+     "name": "Cenizo",
+     "text": "A silver-grey shrub that bursts into purple flower after rain, so it is also called barometer bush.",
+     "latin": "Leucophyllum frutescens",
+     "abundance": 2,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "texas_prickly_pear",
+     "name": "Texas prickly pear",
+     "text": "A cactus of flat jointed pads. Its yellow flowers become purple fruit.",
+     "latin": "Opuntia engelmannii var. lindheimeri",
+     "abundance": 3,
+     "blocks": [
+      "wilderwild:prickly_pear"
+     ]
+    }
+   ]
+  },
+  "581": {
+   "title": "Everglades",
+   "text": "A slow sheet of water flowing through sawgrass. The risen sea has taken almost all of it.",
+   "species": [
+    {
+     "id": "naturalist:alligator",
+     "name": "American alligator",
+     "text": "Digs holes that hold water for other animals in the dry season.",
+     "entity": "naturalist:alligator"
+    }
+   ]
+  },
+  "686": {
+   "title": "Beech Hills of the Jura",
+   "text": "Grey trunks stand like pillars, and the ground beneath them is copper with old leaves. Little else grows here, because a beech wood keeps almost all the light for itself. Climb and the firs thicken. Step out from the trees and you are in hay meadow, bright with daisies, with grey rock breaking through the slope.",
+   "species": [
+    {
+     "id": "european_beech",
+     "name": "European beech",
+     "text": "Smooth grey bark, even on the oldest trees. Its crown casts such deep shade that few plants can live under it. The leaves turn copper in autumn, and young beeches hold theirs, dry and rattling, until spring.",
+     "latin": "Fagus sylvatica",
+     "abundance": 6,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "terrestria:cypress_log",
+      "terrestria:cypress_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "silver_fir",
+     "name": "Silver fir",
+     "text": "A straight, dark tree of cool slopes, often mixed with beech. Turn a needle over to see two pale lines beneath it. Its cones stand upright on the branch and fall apart there, so you rarely find a whole one on the ground.",
+     "latin": "Abies alba",
+     "abundance": 2.5,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:fir_leaves"
+     ]
+    },
+    {
+     "id": "sessile_oak",
+     "name": "Sessile oak",
+     "text": "A straight trunk and an open crown that lets light through, so plants grow beneath it. The acorns sit directly on the twig with almost no stalk, which is what sessile means. Look for it on the lower hills.",
+     "latin": "Quercus petraea",
+     "abundance": 2,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:dark_oak_leaves"
+     ]
+    },
+    {
+     "id": "wood_anemone",
+     "name": "Wood anemone",
+     "text": "A small white star that carpets the woods in early spring. It flowers, sets seed and dies back before the beech leaves close overhead. Large patches spread very slowly, so a wide carpet usually means an old wood.",
+     "latin": "Anemone nemorosa",
+     "abundance": 2,
+     "blocks": [
+      "biomesoplenty:white_petals"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "Roe deer",
+     "text": "A small, shy deer of the wood's edge. It feeds in the meadows at dawn and dusk and slips back under the trees by day. When alarmed it barks, much like a dog.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "naturalist:boar",
+     "name": "Wild boar",
+     "text": "Boar travel in family groups and turn over the forest floor for roots, acorns and beech nuts. Freshly churned soil means they passed not long ago. The piglets are striped.",
+     "entity": "naturalist:boar"
+    },
+    {
+     "id": "minecraft:fox",
+     "name": "Red fox",
+     "text": "At home in woods, meadows and ruins alike. A fox hunts mice by ear, then leaps and comes down on them from above. It buries what it cannot finish and returns for it later.",
+     "entity": "minecraft:fox"
+    }
+   ]
+  },
+  "1399": {
+   "title": "Florida Flatwoods",
+   "text": "Low, flat land of sandy soil over limestone, where a few feet of height decide whether a place is pine woods or swamp.",
+   "species": [
+    {
+     "id": "gulf_live_oak",
+     "name": "Southern live oak",
+     "text": "Evergreen, wider than it is tall and often hung with Spanish moss.",
+     "latin": "Quercus virginiana",
+     "abundance": 0,
+     "wood": [
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    }
+   ]
+  }
+ },
+ "skins": {
+  "elysium_fauna:deer/whitetail_eastern": "The deer of the eastern woods. It is reddish in summer and grey-brown in winter, and raises the white underside of its tail when it bolts.",
+  "elysium_fauna:deer/whitetail_texas": "A smaller, paler white-tailed deer of dry brush and oak country. When startled it lifts its tail like a white flag.",
+  "elysium_fauna:deer/mule": "A western deer with very large ears and a black-tipped tail. It flees in stiff bounds, landing on all four feet.",
+  "elysium_fauna:deer/elk": "A very large deer with a pale rump and a dark neck. In autumn the males bugle, and their calls carry across valleys.",
+  "elysium_fauna:turkey/eastern": "The turkey of eastern forests, with chestnut tail tips. It walks in flocks and roosts in trees at night.",
+  "elysium_fauna:turkey/rio_grande": "A turkey of brush and river bottoms on the southern plains, with tan tips to its tail.",
+  "elysium_fauna:turkey/merriams": "A mountain turkey of pine forest, with nearly white tips to its tail.",
+  "elysium_fauna:vulture/turkey_vulture": "A dark soaring bird with a bare red head. It holds its wings in a shallow V and finds carrion by smell.",
+  "elysium_fauna:vulture/black_vulture": "A stocky black vulture with a bare grey head and white patches near its wing tips. It often gathers in groups.",
+  "elysium_fauna:black_bear/black": "The common bear of North American forests. It climbs well and eats mostly plants, with insects and some meat.",
+  "elysium_fauna:black_bear/cinnamon": "A black bear with a reddish brown coat, common in the western mountains.",
+  "elysium_fauna:boar/feral_hog": "A pig gone wild. It roots up wet ground in search of food, and it has spread far across the southern states.",
+  "elysium_fauna:boar/javelina": "A small pig-like animal of the desert brush, not a true pig. It moves in herds and eats prickly pear.",
+  "elysium_fauna:cow/longhorn": "Hardy cattle descended from animals the Spanish brought. Their horns can span more than the length of a person.",
+  "elysium_fauna:cow/hereford": "Red beef cattle with white faces, bred in England and common on western ranches.",
+  "elysium_fauna:pig/red_wattle": "A large red pig with two wattles hanging from its neck. It is a rare old American breed.",
+  "elysium_fauna:wolf/rocky_grey": "A large grey wolf that hunts elk in packs. Wolves were returned to Yellowstone in the 1990s.",
+  "elysium_fauna:wolf/rocky_black": "A grey wolf with a black coat. The colour is common in Yellowstone and rare in most other places.",
+  "elysium_fauna:rabbit/jackrabbit": "Not a rabbit but a hare, with very long ears that help it shed heat. It escapes by running fast and zigzagging.",
+  "elysium_fauna:rabbit/cottontail": "A small rabbit with a white puff of a tail. It hides in brush and rocks and feeds at dawn and dusk.",
+  "elysium_fauna:snake/western_diamondback": "A heavy rattlesnake with diamond blotches on its back and black and white bands on its tail. It usually warns with its rattle. Give it room: the bite is dangerous.",
+  "elysium_fauna:snake/prairie_rattlesnake": "A slimmer, greenish or grey-brown rattlesnake of open grassland, marked with rounded blotches down its back. It is venomous.",
+  "elysium_fauna:snake/bullsnake": "A large snake with no venom. When cornered it hisses loudly and shakes its tail, and is often mistaken for a rattlesnake.",
+  "elysium_fauna:snake/texas_coral_snake": "A slender, secretive snake ringed in red, yellow and black. Its venom is strong, so look and do not touch.",
+  "elysium_fauna:lizard/collared_lizard": "A big-headed lizard with a black collar that basks on rocks and waits for prey. It can run on its hind legs.",
+  "elysium_fauna:lizard/horned_lizard": "A flat, spiny lizard that lives largely on harvester ants. When hard pressed it can squirt blood from its eyes.",
+  "elysium_fauna:lizard/whiptail": "A small, quick lizard with pale stripes and a very long tail. It hunts insects by day and darts for cover.",
+  "elysium_fauna:duck/mottled_duck": "A brown duck of coastal marshes and prairies, like a dark hen mallard with a buff head. It stays on the Gulf Coast to nest.",
+  "elysium_fauna:duck/whistling_duck": "A long-legged chestnut duck with a black belly and pink bill. Its call is a high whistle, and it often perches in trees."
+ }
+}

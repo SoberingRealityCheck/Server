@@ -1,0 +1,1 @@
+{"textureSize":[64,32],"texture":"textures/entity/elysium/spark.png","models":[{"part":"bullet","id":"bullet","boxes":[{"coordinates":[-4,-4,-1,8,8,2],"textureOffset":[0,0]},{"coordinates":[-1,-4,-4,2,8,8],"textureOffset":[0,10]},{"coordinates":[-4,-1,-4,8,2,8],"textureOffset":[20,0]}]}]}
