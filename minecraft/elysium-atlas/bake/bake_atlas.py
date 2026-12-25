@@ -73,7 +73,7 @@ def plain_m(x, y):
     """Atlas projection metres -> plain Equal Earth metres (the hydro grids' frame); they differ inside city patches."""
     x = np.array(x, np.float64); y = np.array(y, np.float64)
     for s in _PATCHES.specs:
-        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < 2 * s["outer_m"]
         if m.any():
             lon, lat, _ = _PATCHES.inv(x[m], y[m]); x[m], y[m] = _PATCHES.ee_fwd0(lon, lat)
     return x, y
@@ -83,7 +83,7 @@ def atlas_m(x, y):
     """Plain Equal Earth metres -> atlas projection metres: the reverse of plain_m."""
     x = np.array(x, np.float64); y = np.array(y, np.float64)
     for s in _PATCHES.specs:
-        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < 2 * s["outer_m"]
         if m.any():
             lon, lat, _ = _PATCHES.ee_inv0(x[m].copy(), y[m].copy()); x[m], y[m] = _PATCHES.fwd(lon, lat)
     return x, y
@@ -423,7 +423,7 @@ def level_key(lv, base, under=None):
     near = []
     for q in _PATCHES.specs:   # a patch far away changes nothing here; 3 is generous, for the projection's shear
         px, pz = q["_c"][0], -q["_c"][1]
-        if math.hypot(max(x0 - px, px - x1, 0), max(z0 - pz, pz - z1, 0)) < 3 * max(q["_reach"], q["outer_m"]):
+        if math.hypot(max(x0 - px, px - x1, 0), max(z0 - pz, pz - z1, 0)) < 3 * q["outer_m"]:
             near.append({k: v for k, v in q.items() if k != "name"})
     own = {k: v for k, v in lv.items() if k not in ("name", "extent", "notes")}
     return pieces.digest("level", base, own, cells, near, under)
