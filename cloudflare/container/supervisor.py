@@ -285,6 +285,8 @@ def main() -> int:
             # The atlas mod picks a new world's spawn a few seconds after "Done".
             game.wait(SAYS + "Atlas world: spawn set to", 120, 0)
         sync_allowlist(game)
+        # Otherwise the server pulls fast players back after a stutter.
+        game.type("gamerule player_movement_check false")
     except TimeoutError as e:
         # Nothing was played, so there is nothing to save.
         game.proc.kill()
