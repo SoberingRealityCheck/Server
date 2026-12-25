@@ -192,15 +192,17 @@
 
 389:
   name: Rolling Plains
+  # Spans Texas to Nebraska: niches and surfaces change at 37.2 N, about the Kansas-Oklahoma line, the north
+  # edge of honey mesquite.
   resolve: "Central-Southern US mixed grasslands"
   tree_cover: 0.05
   tree_density: 1.0
   # open mixed-grass prairie dotted with mesquite; juniper in the red breaks, cottonwood along the rivers
-  trees: {honey_mesquite: 5, redberry_juniper: 2, plains_cottonwood: 1.5, eastern_red_cedar: 0.3}
-  shrubs: {shin_oak: 1}
+  trees: {honey_mesquite: 5, redberry_juniper: 2, plains_cottonwood: 1.5, eastern_red_cedar: 0.5, bur_oak: 1.5}
+  shrubs: {shin_oak: 1, smooth_sumac: 1}
   shrub_density: 0.5
-  ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5}
-  flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5}
+  ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5, big_bluestem: 1.5, switchgrass: 0.7}
+  flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5, sunflower: 1, purple_coneflower: 0.8, leadplant: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 1.0
   cactus_density: 0.3
@@ -214,11 +216,22 @@
     minecraft:meadow: minecraft:plains
     terralith:forested_highlands: terralith:highlands
   niches:
-    redberry_juniper: {slope: steep}
+    redberry_juniper: {slope: steep, latitude: [-90, 37.2]}
     plains_cottonwood: {water: riparian}
+    honey_mesquite: {latitude: [-90, 37.2]}
+    shin_oak: {latitude: [-90, 37.2]}
+    winecup: {latitude: [-90, 38]}
+    bur_oak: {water: riparian, latitude: [37.2, 90]}
+    smooth_sumac: {latitude: [37.2, 90]}
+    big_bluestem: {latitude: [37.2, 90]}
+    switchgrass: {latitude: [37.2, 90]}
+    sunflower: {latitude: [37.2, 90]}
+    purple_coneflower: {latitude: [37.2, 90]}
+    leadplant: {latitude: [37.2, 90]}
   patches:
     trees: {size: 24, share: 0.45, outside: 0.2}
   ground_surface:
+    latitude: [-90, 37.2]
     geology: "Permian red beds with white gypsum seams."
     rock: [terracotta, granite]
     outcrops: none
@@ -226,6 +239,15 @@
     soil: {granite: few, coarse_dirt: few}
     banks: {blocks: [terracotta, coarse_dirt], distance: 2}
     subsoil: terracotta
+  ground_surface_north:
+    latitude: [37.2, 90]
+    geology: "Loess over chalk and limestone; pale bluffs and sandy river beds."
+    rock: [stone, smooth_sandstone]
+    outcrops: none
+    ledges: {every: 4, keep: 0.5}
+    soil: {coarse_dirt: few}
+    banks: {blocks: [sand, coarse_dirt], distance: 2}
+  micro_rock: minecraft:sandstone
   micro: {boulders: 0.003, trails: 0.006}
   fauna:   # pronghorn and prairie dog are on the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}

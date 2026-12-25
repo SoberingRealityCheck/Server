@@ -707,7 +707,8 @@ def generate(src, check=False):
                                                                for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         niches = db.niches(prof); clumps = db.clumps(prof); patches = db.patches(prof)
-        if db.surface(prof): surfaces[eid] = db.surface(prof)
+        g2 = [s for s in (db.surface(prof), db.surface(prof, "ground_surface_north")) if s]
+        if g2: surfaces[eid] = g2
         grass, foliage = rgb(g_hex), rgb(f_hex)
         species_db[eid] = {"name": prof["name"], "resolve": prof.get("resolve"), "grass": g_hex, "foliage": f_hex, "leaves": leaf_hex,
                            **{L: {P[p]["name"]: w for p, w in (prof.get(L) or {}).items()} for L in db.LAYERS if prof.get(L)},
@@ -778,9 +779,11 @@ def generate(src, check=False):
     for eid in sorted(coasts):   # coast bands first: near the sea they win over the region's rock and soil
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not COAST_SKIP.search(t["parent"])]
         if vids: rules.append(coast_rule(vids, coasts[eid]["coast"], ctypes))
-    for eid, g in surfaces.items():
+    for eid, g in ((e, g) for e, gs in surfaces.items() for g in gs):
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not NO_SURFACE.search(t["parent"])]
         r = surface_rule(vids, g) if vids else None
+        if r and g.get("latitude"):   # inside the biome test, which nest() groups by
+            r = cond(r["if_true"], cond({"type": "elysium_atlas:latitude", "min": g["latitude"][0], "max": g["latitude"][1]}, r["then_run"]))
         if r: rules.append(r)
     surface_files = {f"data/elysium/worldgen/noise/surface/{n}.json": {"firstOctave": o, "amplitudes": a} for n, (o, a) in SURFACE_NOISES.items()}
     surface_files["data/elysium_atlas/lithostitched/worldgen_modifier/regional_surface.json"] = {
