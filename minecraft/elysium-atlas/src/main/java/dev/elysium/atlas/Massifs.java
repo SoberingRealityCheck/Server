@@ -60,7 +60,7 @@ final class Massifs {
         if (!region.has("massif") || !region.get("massif").isJsonObject()) return;
         JsonObject o = region.getAsJsonObject("massif");
         double[] zoom = range(o, "zoom", 3, 4), radius = range(o, "radius", 230, 460), height = range(o, "height", 150, 300),
-                tree = range(o, "tree_line", 100, 150), floor = range(o, "floor", 60, 150);
+                tree = range(o, "tree_line", 160, 220), floor = range(o, "floor", 60, 150);
         BlockState[] rock = new BlockState[0];
         if (o.has("rock")) {
             JsonArray names = o.getAsJsonArray("rock");
@@ -136,7 +136,7 @@ final class Massifs {
             }
         if (best <= 0) return new double[]{0, 0};
         // broad buttresses and gullies across the whole flank, so that no face is one plane
-        best *= 1 + (0.13 * noise(x, z, 210, 103) + 0.06 * noise(x, z, 85, 104)) * smooth(best / 90);
+        best *= 1 + (0.06 * noise(x, z, 300, 103) + 0.02 * noise(x, z, 140, 104)) * smooth(best / 90);
         tree = lerp(s.treeLo, s.treeHi, unit(x, z, 260, 90));
         // the basin floor: rivers keep a wide flat, creeks a narrow one, and the sides climb away from both
         double floor = lerp(s.floorLo, s.floorHi, unit(x, z, 300, 91));
@@ -160,8 +160,8 @@ final class Massifs {
         double far = REACH_RADII * p.radius * p.stretch;
         if (Math.abs(x - p.x) >= far || Math.abs(z - p.z) >= far) return 0;
         // one gentle warp bends the whole mountain; anything sharper folds its contours into thin lips
-        double dx = x - p.x + 60 * noise(x, z, 320, 94) + 16 * noise(x, z, 120, 95);
-        double dz = z - p.z + 60 * noise(x, z, 320, 105) + 16 * noise(x, z, 120, 106);
+        double dx = x - p.x + 26 * noise(x, z, 420, 94) + 6 * noise(x, z, 170, 95);
+        double dz = z - p.z + 26 * noise(x, z, 420, 105) + 6 * noise(x, z, 170, 106);
         double a = dx * p.cos + dz * p.sin, b = -dx * p.sin + dz * p.cos;
         double plain = Math.hypot(a / p.stretch, b) / p.radius;
         if (plain >= REACH_RADII) return 0;
@@ -180,7 +180,7 @@ final class Massifs {
     private double ridge(Ridge r, double x, double z) {
         double dx = r.x1 - r.x0, dz = r.z1 - r.z0;
         if (Math.abs(x - (r.x0 + r.x1) / 2) > Math.abs(dx) / 2 + r.width + 200 || Math.abs(z - (r.z0 + r.z1) / 2) > Math.abs(dz) / 2 + r.width + 200) return 0;
-        double px = x + 80 * noise(x, z, 380, 97) + 20 * noise(x, z, 130, 107), pz = z + 80 * noise(x, z, 380, 98) + 20 * noise(x, z, 130, 108);
+        double px = x + 36 * noise(x, z, 500, 97) + 8 * noise(x, z, 180, 107), pz = z + 36 * noise(x, z, 500, 98) + 8 * noise(x, z, 180, 108);
         double t = clamp(((px - r.x0) * dx + (pz - r.z0) * dz) / (dx * dx + dz * dz));
         double d = Math.hypot(px - r.x0 - t * dx, pz - r.z0 - t * dz);
         if (d >= r.width) return 0;
@@ -354,18 +354,19 @@ final class Massifs {
                 if (s == null || s.rock.length == 0) continue;
                 double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
                 double patch = 0.5 + 0.3 * noise(x, z, 11, 113), band = (m[0] - (line - 50)) / 50;
-                boolean face = slope > 1.15 + 0.15 * noise(x, z, 60, 100);
+                boolean face = slope > 1.45 + 0.15 * noise(x, z, 60, 100);
                 boolean ledge = slope < 0.55 && noise(x, z, 17, 114) > 0.35;
                 boolean rock = face || (m[0] >= line && !ledge);
                 boolean scree = !rock && m[0] < line && patch < band * 0.8;
                 if (!rock && !scree) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 int depth = scree ? 1 : 4 + (int) Math.min(8, slope * 3);
-                double warp = 4 * noise(x, z, 70, 101) + 2 * noise(x, z, 17, 102);
+                double warp = 11 * noise(x, z, 90, 101) + 4 * noise(x, z, 23, 102);
                 for (int y = top; y > top - depth; y--) {
                     BlockState old = chunk.getBlockState(p.set(x, y, z));
                     if (old.isAir() || !old.getFluidState().isEmpty()) continue;
-                    int bed = (int) Math.floor((y + warp) / 9.0);
+                    // uneven beds, broken by blotches, so the rock does not read as ruled stripes
+                    int bed = (int) Math.floor((y + warp) / 7.0) + (noise(x + y, z - y, 13, 115) > 0.7 ? 1 : 0);
                     int pick = (int) Math.floorMod(Atlas.worldSeed ^ (bed * 0x9E3779B97F4A7C15L) >>> 17, (long) s.rock.length);
                     BlockState put = s.rock[pick];
                     if (scree) put = patch < band * 0.4 ? Blocks.TUFF.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();

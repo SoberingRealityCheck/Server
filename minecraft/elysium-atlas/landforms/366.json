@@ -25,8 +25,8 @@
    300
   ],
   "tree_line": [
-   100,
-   150
+   160,
+   220
   ],
   "floor": [
    60,
@@ -34,11 +34,13 @@
   ],
   "prominence": 4,
   "rock": [
-   "minecraft:stone",
-   "minecraft:diorite",
-   "minecraft:stone",
-   "minecraft:andesite",
-   "minecraft:diorite"
+   "stone",
+   "andesite",
+   "stone",
+   "stone",
+   "diorite",
+   "stone",
+   "andesite"
   ]
  }
 }
