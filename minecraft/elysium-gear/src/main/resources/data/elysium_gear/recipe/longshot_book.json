@@ -13,7 +13,14 @@
     "components": {
       "minecraft:stored_enchantments": {
         "elysium_gear:longshot": 1
-      }
+      },
+      "minecraft:lore": [
+        {
+          "translate": "enchantment.elysium_gear.longshot.lore",
+          "color": "gray",
+          "italic": false
+        }
+      ]
     }
   }
 }

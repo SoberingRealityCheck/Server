@@ -12,7 +12,14 @@
     "components": {
       "minecraft:stored_enchantments": {
         "elysium_gear:force_shield": 1
-      }
+      },
+      "minecraft:lore": [
+        {
+          "translate": "enchantment.elysium_gear.force_shield.lore",
+          "color": "gray",
+          "italic": false
+        }
+      ]
     }
   }
 }

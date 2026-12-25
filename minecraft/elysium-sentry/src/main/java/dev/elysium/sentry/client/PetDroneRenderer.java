@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The guard drone's model at half size, with a blue eye so you can tell whose side it is on. */
 public class PetDroneRenderer extends MobRenderer<PetDrone, DroneState, DroneModel> {
-    private static final float SIZE = 0.5f;
+    private static final float SIZE = 0.4f;
     private static final RenderType GLOW = RenderTypes.eyes(ElysiumSentry.id("textures/entity/pet_glow.png"));
 
     public PetDroneRenderer(EntityRendererProvider.Context context) {
@@ -63,7 +63,7 @@ public class PetDroneRenderer extends MobRenderer<PetDrone, DroneState, DroneMod
     /** Scaled about the model's middle (y = 16 px), which sits on the 0.4-high hitbox. */
     @Override
     protected void scale(DroneState s, PoseStack pose) {
-        pose.translate(0, 0.301f, 0);
+        pose.translate(0, 0.401f, 0);
         pose.scale(SIZE, SIZE, SIZE);
     }
 }

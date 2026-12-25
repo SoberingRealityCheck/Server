@@ -17,11 +17,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Fire at a block within reach and be reeled to it. Sneak to let go. */
+/** Fire at a block within reach and swing from it. Jump slings you off with your speed; sneak just drops. */
 public class GrapplingHookItem extends Item {
-    public static final double RANGE = 24;
-    /** Shorter than the hang, so you can fire again from the rope and climb. */
-    private static final int COOLDOWN = 40;
+    public static final double RANGE = 28;
+    private static final int COOLDOWN = 35;
 
     public GrapplingHookItem(Properties properties) { super(properties); }
 

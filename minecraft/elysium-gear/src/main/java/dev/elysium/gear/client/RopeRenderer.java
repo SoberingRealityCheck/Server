@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** A cord from the anchor back to the player's hip. */
 public class RopeRenderer extends EntityRenderer<GrappleHook, RopeRenderer.State> {
-    public static class State extends EntityRenderState { float yRot, xRot, length; }
+    public static class State extends EntityRenderState { float yRot, xRot, start, length; }
 
     private static final RenderType ROPE = RenderTypes.entitySolid(ElysiumGear.id("textures/entity/rope.png"));
     private final Model.Simple model;
@@ -49,7 +49,10 @@ public class RopeRenderer extends EntityRenderer<GrappleHook, RopeRenderer.State
         s.length = 0;
         if (p == null) return;
         Vec3 to = p.getPosition(partial).add(0, p.getBbHeight() * 0.5, 0).subtract(hook.getPosition(partial));
-        s.length = (float) to.length();
+        // the hook flies out before it bites: draw the cord paying out from the player
+        float out = Math.min(1, (hook.tickCount + partial) / GrappleHook.TRAVEL);
+        s.start = (1 - out) * (float) to.length();
+        s.length = out * (float) to.length();
         s.yRot = (float) Math.toDegrees(Math.atan2(to.x, to.z));
         s.xRot = (float) Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
     }
@@ -60,7 +63,13 @@ public class RopeRenderer extends EntityRenderer<GrappleHook, RopeRenderer.State
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(s.yRot));
         pose.mulPose(Axis.XP.rotationDegrees(-s.xRot));
-        pose.scale(1.3F, 1.3F, s.length);
+        pose.translate(0, 0, s.start);
+        // the claw at the far end
+        pose.pushPose();
+        pose.scale(3.5F, 3.5F, 0.2F);
+        out.submitModel(model, net.minecraft.util.Unit.INSTANCE, pose, ROPE, s.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+        pose.popPose();
+        pose.scale(1.1F, 1.1F, s.length);
         out.submitModel(model, net.minecraft.util.Unit.INSTANCE, pose, ROPE, s.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
         pose.popPose();
     }

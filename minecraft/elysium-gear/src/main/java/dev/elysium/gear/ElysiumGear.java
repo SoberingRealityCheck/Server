@@ -2,8 +2,14 @@ package dev.elysium.gear;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemLore;
+import java.util.stream.IntStream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -40,10 +46,18 @@ public final class ElysiumGear implements ModInitializer {
         return Registry.register(BuiltInRegistries.ITEM, key, make.apply(properties.setId(key)));
     }
 
+    private static ItemLore lore(String key, int lines) {
+        return new ItemLore(IntStream.rangeClosed(1, lines)
+                .<Component>mapToObj(i -> Component.translatable(key + i).withStyle(ChatFormatting.GRAY)
+                        .withStyle(s -> s.withItalic(false))).toList());
+    }
+
     @Override
     public void onInitialize() {
-        CARBON_FIBER = item("carbon_fiber", Item::new, new Item.Properties());
-        THINKING_MACHINE = item("thinking_machine", Item::new, new Item.Properties().rarity(Rarity.RARE));
+        CARBON_FIBER = item("carbon_fiber", Item::new, new Item.Properties()
+                .component(DataComponents.LORE, lore("item.elysium_gear.carbon_fiber.lore", 1)));
+        THINKING_MACHINE = item("thinking_machine", Item::new, new Item.Properties().rarity(Rarity.RARE)
+                .component(DataComponents.LORE, lore("item.elysium_gear.thinking_machine.lore", 1)));
         GLIDER_TEMPLATE = item("glider_upgrade_template", p -> new SmithingTemplateItem(
                         Component.translatable("item.elysium_gear.glider_upgrade_template.applies_to"),
                         Component.translatable("item.elysium_gear.glider_upgrade_template.ingredients"),
@@ -52,12 +66,17 @@ public final class ElysiumGear implements ModInitializer {
                         List.of(), List.of(Identifier.withDefaultNamespace("container/slot/ingot")), p),
                 new Item.Properties().rarity(Rarity.UNCOMMON));
         GRAPPLING_HOOK = item("grappling_hook", GrapplingHookItem::new,
-                new Item.Properties().durability(160).repairable(CARBON_FIBER));
+                new Item.Properties().durability(400).repairable(CARBON_FIBER)
+                        .component(DataComponents.LORE, lore("item.elysium_gear.grappling_hook.lore", 2)));
 
         ResourceKey<EntityType<?>> hook = ResourceKey.create(Registries.ENTITY_TYPE, id("hook"));
         HOOK = Registry.register(BuiltInRegistries.ENTITY_TYPE, hook,
                 EntityType.Builder.<GrappleHook>of(GrappleHook::new, MobCategory.MISC).sized(0.25F, 0.25F)
                         .clientTrackingRange(6).updateInterval(2).noSave().noSummon().build(hook));
+
+        PayloadTypeRegistry.serverboundPlay().register(ReleasePayload.TYPE, ReleasePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ReleasePayload.TYPE, (payload, context) -> context.player().level()
+                .getEntities(HOOK, h -> h.owner() == context.player()).forEach(GrappleHook::discard));
 
         Enchantments.register();
 

@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 import dev.elysium.gear.mixin.ArrowAccessor;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -51,6 +54,9 @@ public final class Enchantments {
     private static final AttachmentType<Long> READY = AttachmentRegistry.createPersistent(ElysiumGear.id("shield_ready"), Codec.LONG);
     /** Mobs knocked out by an EMP, and the game time they come round. Not saved: a reload wakes them. */
     private static final Map<Mob, Long> STUNNED = new HashMap<>();
+
+    /** EMP bolts in flight, which crackle so you can see them go. */
+    private static final Set<AbstractArrow> SPARKING = new HashSet<>();
 
     private static ResourceKey<Enchantment> key(String name) {
         return ResourceKey.create(Registries.ENCHANTMENT, ElysiumGear.id(name));
@@ -72,7 +78,10 @@ public final class Enchantments {
         });
         ServerEntityEvents.ENTITY_LOAD.register(Enchantments::bolt);
         ServerTickEvents.END_LEVEL_TICK.register(Enchantments::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> STUNNED.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+            STUNNED.clear();
+            SPARKING.clear();
+        });
     }
 
     private static boolean shielded(ServerPlayer p, DamageSource source, float amount) {
@@ -86,6 +95,7 @@ public final class Enchantments {
         long since = now - (ready - RECHARGE);
         if (now < ready) return since >= 0 && since < WINDOW;
         ((AttachmentTarget) p).setAttached(READY, now + RECHARGE);
+        p.sendOverlayMessage(Component.translatable("message.elysium_gear.shield_down"));
         float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
         level.playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, pitch * 1.4F);
         level.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, pitch * 1.6F);
@@ -101,7 +111,10 @@ public final class Enchantments {
         boolean longshot = has(arrow, weapon, LONGSHOT), emp = has(arrow, weapon, EMP);
         if (!longshot && !emp) return;
         arrow.addTag(SEEN);
-        if (emp) arrow.addTag(EMP_BOLT);
+        if (emp) {
+            arrow.addTag(EMP_BOLT);
+            SPARKING.add(arrow);
+        }
         if (longshot) {
             arrow.setDeltaMovement(arrow.getDeltaMovement().scale(BOLT_SPEED));
             arrow.setBaseDamage(((ArrowAccessor) arrow).elysium$baseDamage() / BOLT_SPEED);
@@ -113,6 +126,7 @@ public final class Enchantments {
         long until = mob.level().getGameTime() + 20 + mob.getRandom().nextInt(21);
         STUNNED.put(mob, until);
         mob.getNavigation().stop();
+        mob.setTarget(null);          // a gun drone loses its aim and the rest of its burst
         ServerLevel level = (ServerLevel) mob.level();
         level.playSound(null, mob.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS,
                 0.4F, 1.7F + mob.getRandom().nextFloat() * 0.3F);
@@ -120,12 +134,18 @@ public final class Enchantments {
 
     private static void tick(ServerLevel level) {
         long now = level.getGameTime();
+        SPARKING.removeIf(a -> a.isRemoved() || a.tickCount > 40 || a.getDeltaMovement().lengthSqr() < 0.25);
+        for (AbstractArrow a : SPARKING) {
+            if (a.level() == level) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, a.getX(), a.getY(), a.getZ(),
+                    2, 0.05, 0.05, 0.05, 0.02);
+        }
         for (ServerPlayer p : level.players()) {
             Long ready = ((AttachmentTarget) p).getAttached(READY);
             if (ready != null && ready == now && has(p, p.getItemBySlot(EquipmentSlot.CHEST), FORCE_SHIELD)) {
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundEntityPacket(
                         net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.AMETHYST_BLOCK_CHIME),
                         SoundSource.PLAYERS, p, 1.0F, 1.3F, level.getRandom().nextLong()));
+                p.sendOverlayMessage(Component.translatable("message.elysium_gear.shield_ready"));
             }
         }
         for (Iterator<Map.Entry<Mob, Long>> it = STUNNED.entrySet().iterator(); it.hasNext(); ) {

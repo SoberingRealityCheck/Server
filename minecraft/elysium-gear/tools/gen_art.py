@@ -71,10 +71,18 @@ save(paint([
     "..bllllllllllb..", "..bllllllldddb..", "..bllllllllllb..", "...bbbbbbbbbb...", "................",
     "................"], COLORS), "glider_upgrade_template")
 save(paint([
-    "................", "..........ll....", ".........l..l...", ".............l..", "........lllll...",
-    "..........wl..l.", ".........ww.l.l.", "........ww...l..", ".......ww.......", "......ww........",
-    ".....oww........", "....bbo.........", "...bbb..........", "..ybb...........", "..yy............",
-    "................"], COLORS), "grappling_hook")
+    "................", ".........llll.L.", "........l...LL..", ".......l....LL..", "...........gL.l.",
+    "..........gg..l.", ".........gg...l.", "........ww...l..", ".......ww.......", "....bbww........",
+    "...byybb........", "...bybb.........", "..bbb.b.........", "..bbb...........", ".bbb............",
+    "................"], {**COLORS, "L": (214, 218, 222)}), "grappling_hook")
+
+# the pet drone's icon lives with the drone, in elysium-sentry: two rotors, a hull and one lens
+drone = paint([
+    "................", "................", ".llllll.llllll..", "...g.......g....", "...g.......g....",
+    "...ggLLLLLgg....", "....LllllllL....", "....lldddlll....", "....ldccldll....", "....ldcddlgl....",
+    ".....ldddlg.....", "......gggg......", ".....g....g.....", "....g......g....", "................",
+    "................"], {**COLORS, "L": (206, 204, 192), "l": (170, 170, 162)})
+drone.save(ASSETS.parents[5] / "elysium-sentry/src/main/resources/assets/elysium_sentry/textures/item/pet_drone.png")
 
 rope = Image.new("RGBA", (64, 32), (0, 0, 0, 255))
 for y in range(32):

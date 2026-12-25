@@ -196,6 +196,8 @@ public class PetDrone extends PathfinderMob {
         return super.hurtServer(level, source, amount);
     }
 
+    /** Arrows fly past it, so it never soaks up its owner's shot from over their shoulder. */
+    @Override public boolean canBeHitByProjectile() { return false; }
     @Override public boolean canBeLeashed() { return false; }
     @Override protected double getDefaultGravity() { return 0; }
     @Override public boolean causeFallDamage(double distance, float multiplier, DamageSource source) { return false; }

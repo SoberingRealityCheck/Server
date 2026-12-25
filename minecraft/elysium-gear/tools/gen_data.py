@@ -44,12 +44,36 @@ data("recipe/grappling_hook", {
 })
 
 
+def unlock(recipe, item, ns="elysium_gear"):
+    """Shows a recipe in the recipe book once you have held its telling ingredient."""
+    data(f"advancement/recipes/{recipe}", {
+        "parent": "minecraft:recipes/root",
+        "criteria": {
+            "has": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": item}]}},
+            "known": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{ns}:{recipe}"}},
+        },
+        "requirements": [["has", "known"]],
+        "rewards": {"recipes": [f"{ns}:{recipe}"]},
+    })
+
+
+unlock("carbon_glider", TEMPLATE)
+unlock("glider_upgrade_template_copy", TEMPLATE)
+unlock("grappling_hook", FIBER)
+unlock("longshot_book", FIBER)
+unlock("force_shield_book", MACHINE)
+unlock("emp_book", MACHINE)
+
+
 def book(name, ingredients):
     data(f"recipe/{name}_book", {
         "type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": ["minecraft:book", *ingredients],
         "result": {"id": "minecraft:enchanted_book",
-                   "components": {"minecraft:stored_enchantments": {GEAR + name: 1}}},
+                   "components": {
+            "minecraft:stored_enchantments": {GEAR + name: 1},
+            "minecraft:lore": [{"translate": f"enchantment.elysium_gear.{name}.lore", "color": "gray", "italic": False}],
+        }},
     })
 
 
@@ -91,6 +115,15 @@ write("assets/elysium_gear/lang/en_us.json", {
     "enchantment.elysium_gear.force_shield": "Force Shield",
     "enchantment.elysium_gear.longshot": "Longshot",
     "enchantment.elysium_gear.emp": "EMP",
+    "enchantment.elysium_gear.force_shield.lore": "Chestplate. Stops one hit, then recharges for a minute.",
+    "enchantment.elysium_gear.longshot.lore": "Crossbow. Faster bolts that carry further.",
+    "enchantment.elysium_gear.emp.lore": "Crossbow. Drops flying machines and beasts for a moment.",
+    "item.elysium_gear.grappling_hook.lore1": "Swing: look to steer, strafe to widen the arc.",
+    "item.elysium_gear.grappling_hook.lore2": "Jump to sling off. Sneak to drop.",
+    "item.elysium_gear.carbon_fiber.lore1": "Old world weave. City stashes and downed robots.",
+    "item.elysium_gear.thinking_machine.lore1": "It still hums. Found deep in city stashes.",
+    "message.elysium_gear.shield_down": "Force shield spent",
+    "message.elysium_gear.shield_ready": "Force shield ready",
 })
 
 for name in ("carbon_fiber", "thinking_machine", "glider_upgrade_template", "grappling_hook"):

@@ -17,15 +17,17 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The anchor at the far end of the rope. Player movement belongs to the client, so the pull happens there
- * (client/Reel); the server only decides when the rope lets go.
+ * The anchor at the far end of the rope. Player movement belongs to the client, so the swinging happens there
+ * (client/Reel); the server keeps the rope alive and protects the fall.
  */
 public class GrappleHook extends Entity {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(GrappleHook.class, EntityDataSerializers.INT);
     /** Set when the hook caught just under a lip: the way over it, as a horizontal direction, else -1. */
     private static final EntityDataAccessor<Integer> LEDGE = SynchedEntityData.defineId(GrappleHook.class, EntityDataSerializers.INT);
-    /** Longest a player can hang before the rope lets go, in ticks. */
-    private static final int HANG = 100;
+    /** Ticks the hook takes to fly out; the pull starts when it lands. */
+    public static final int TRAVEL = 4;
+    /** The rope lets go on its own after this long. */
+    private static final int LIFE = 90;
     private Vec3 launch;
 
     public GrappleHook(EntityType<? extends GrappleHook> type, Level level) {
@@ -63,13 +65,10 @@ public class GrappleHook extends Entity {
         super.tick();
         if (!(level() instanceof ServerLevel)) return;
         Player p = owner();
-        if (p == null || !p.isAlive() || p.isPassenger() || tickCount > HANG || (p.isShiftKeyDown() && tickCount > 3)
+        // the client lets go (jump, sneak, looking away) with a ReleasePayload; these are the backstops
+        if (p == null || !p.isAlive() || p.isPassenger() || tickCount > LIFE
+                || p.distanceToSqr(position()) > (GrapplingHookItem.RANGE + 16) * (GrapplingHookItem.RANGE + 16)
                 || !(p.getMainHandItem().is(ElysiumGear.GRAPPLING_HOOK) || p.getOffhandItem().is(ElysiumGear.GRAPPLING_HOOK))) {
-            discard();
-            return;
-        }
-        // over the lip and standing: done
-        if (ledge() != null && tickCount > 5 && p.onGround() && p.getY() > getY() - 0.6) {
             discard();
             return;
         }
