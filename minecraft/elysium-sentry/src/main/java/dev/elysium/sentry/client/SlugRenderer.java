@@ -20,17 +20,19 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /** A glowing tracer: a thin lit bar along the direction of flight. */
 public class SlugRenderer extends EntityRenderer<Slug, SlugRenderer.State> {
-    public static class State extends EntityRenderState { float yRot, xRot; }
+    public static class State extends EntityRenderState { float yRot, xRot, width; }
 
     // Not eyes(): it writes no depth, and Illuminate never draws it. The opaque beacon beam type glows with and
     // without shaders. Its shader has no cutout, so the texture must stay fully opaque.
     private static final RenderType TRACER = RenderTypes.beaconBeam(ElysiumSentry.id("textures/entity/slug.png"), false);
     private final Model.Simple model;
+    /** Up close, in blocks. The model's bar is one pixel square. */
+    private static final float WIDTH = 0.025f;
 
     public SlugRenderer(EntityRendererProvider.Context context) {
         super(context);
         MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-0.75f, -0.75f, -10, 1.5f, 1.5f, 20),
+        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -0.5f, -8, 1, 1, 16),
                 PartPose.ZERO);
         model = new Model.Simple(LayerDefinition.create(mesh, 32, 16).bakeRoot(), id -> TRACER);
     }
@@ -42,13 +44,17 @@ public class SlugRenderer extends EntityRenderer<Slug, SlugRenderer.State> {
         super.extractRenderState(slug, s, partial);
         s.yRot = slug.getYRot(partial);
         s.xRot = slug.getXRot(partial);
+        // a thin streak, swollen just enough with distance that far ones don't drop below a couple of screen pixels
+        s.width = (float) Math.max(WIDTH, Math.sqrt(s.distanceToCameraSq) * 0.003);
     }
 
     @Override
     public void submit(State s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+        if (ShaderShadows.drawing()) return;           // light doesn't cast a shadow
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(s.yRot));
         pose.mulPose(Axis.XP.rotationDegrees(-s.xRot));
+        pose.scale(s.width * 16, s.width * 16, 1);
         out.submitModel(model, net.minecraft.util.Unit.INSTANCE, pose, TRACER, 0xF000F0, OverlayTexture.NO_OVERLAY, 0, null);
         pose.popPose();
     }
