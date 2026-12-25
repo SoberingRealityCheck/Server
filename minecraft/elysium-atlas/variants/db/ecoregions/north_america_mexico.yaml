@@ -28,7 +28,7 @@
     geology: "Dark granite and volcanic ranges rising out of pale gravel bajadas."
     rock: [andesite, stone]
     outcrops: few
-    soil: {gravel: some, coarse_dirt: few}
+    soil: {gravel: few}
     top: sand
     subsoil: sandstone
   micro: {boulders: 0.008, trails: 0.004}
@@ -69,7 +69,7 @@
     geology: "Granite boulder fields and flat-topped volcanic mesas, pale sand between."
     rock: [andesite, stone]
     outcrops: few
-    soil: {gravel: some, coarse_dirt: few}
+    soil: {gravel: few}
     top: sand
     subsoil: sandstone
   micro: {boulders: 0.02, trails: 0.004}
@@ -271,7 +271,7 @@
     geology: "Limestone ranges and caliche basins."
     rock: [stone, andesite]
     outcrops: few
-    soil: {coarse_dirt: some, gravel: few}
+    soil: {gravel: few}
     top: sand
     subsoil: sandstone
   micro: {boulders: 0.005, trails: 0.005}
@@ -404,8 +404,8 @@
     geology: "Granite hills and pale sandy washes."
     rock: [andesite, stone]
     outcrops: some
-    soil: {sand: some}
-    top: coarse_dirt
+    soil: {gravel: few}
+    top: sand
     subsoil: sandstone
   micro: {boulders: 0.012, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.35}
