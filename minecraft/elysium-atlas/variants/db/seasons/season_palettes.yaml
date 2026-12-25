@@ -299,6 +299,7 @@ boreal_larch:
 361:  # Northern Rockies: green meadows, larch gold in autumn
   regime: temperate
   grass:        {mid_spring: "#7ca84a", mid_summer: "#709c46", late_summer: "#8c9c48", mid_autumn: "#a89450", mid_winter: "#948a6c"}
+  minecraft:spruce_leaves:   {all: "#5f9060"}                                   # spruce, fir, pine: lifted so the forest is not black under Illuminate
 394:  # Montana Valleys: green in June, tawny by August
   regime: temperate
   grass:        {mid_spring: "#8cae50", early_summer: "#92ac52", mid_summer: "#b0a85c", late_summer: "#c0a458", mid_autumn: "#b89656", mid_winter: "#a8966e"}

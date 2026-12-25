@@ -561,7 +561,7 @@
   resolve: "Northern Rockies conifer forests"
   # Glacier and the Idaho panhandle: cedar-hemlock in the wet valley floors, larch, white pine and Douglas fir on
   # the slopes, spruce-fir thinning into beargrass meadows under bare banded rock.
-  min_temperature: 0.45
+  min_temperature: 0.52
   tree_cover: 0.66
   trees: {douglas_fir: 3, western_larch: 2.5, lodgepole_pine: 2, western_white_pine: 1.5, western_red_cedar: 1.2, western_hemlock: 1, engelmann_spruce: 1.2, subalpine_fir: 1.2, ponderosa_pine: 0.8, quaking_aspen: 0.3}
   shrubs: {booth_willow: 1}
