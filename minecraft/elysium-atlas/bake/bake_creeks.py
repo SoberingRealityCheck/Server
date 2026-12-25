@@ -12,7 +12,7 @@ Limits: rivers entering the window bring no water into this pass; city patches a
 catchment areas are distorted.
 Needs numpy and numba.
 """
-import argparse, glob, gzip, json, math, os, time
+import argparse, glob, gzip, json, math, os, struct, time
 import numpy as np
 from numba import njit
 
@@ -61,13 +61,30 @@ def heights(A, man, x0, z0, nx, nz, cell):
     return H
 
 
+def flat_cells(H, block=32, rough=2.5):
+    """Cells in country whose height varies little: a standard deviation of at most rough blocks over squares of
+    block cells, taking the middle value of the nine squares around so that one bank or bluff does not decide."""
+    nz, nx = H.shape
+    rows, cols = np.arange(0, nz, block), np.arange(0, nx, block)
+    sums = lambda a: np.add.reduceat(np.add.reduceat(a, rows, 0, dtype=np.float64), cols, 1)
+    count = sums(np.ones_like(H, dtype=np.uint8))
+    mean = sums(H) / count
+    dev = np.sqrt(np.maximum(sums(H.astype(np.float64) ** 2) / count - mean ** 2, 0))
+    p = np.pad(dev, 1, mode="edge")
+    around = np.stack([p[i:i + dev.shape[0], j:j + dev.shape[1]] for i in range(3) for j in range(3)])
+    flat = np.median(around, axis=0) <= rough
+    return np.repeat(np.repeat(flat, block, 0)[:nz], block, 1)[:, :nx]
+
+
 @njit(cache=False)
-def flood(H, nz, nx):
-    """Priority flood from the window edge. Returns each cell's receiver and the cells in the order they drained."""
+def flood(H, wander, flat, nz, nx):
+    """Priority flood from the window edge: raises hollows in H to their spill height, and returns each cell's receiver
+    and the cells in the order they drained. Elsewhere hollows are crossed by the shortest way. On flat land that draws
+    ruler-straight parallel creeks, so there cells of nearly equal height are taken in the order of wander (0..1)."""
     n = nz * nx
     rec = np.full(n, -1, np.int32); order = np.empty(n, np.int32); seen = np.zeros(n, np.bool_)
     hk = np.empty(n, np.float32); hv = np.empty(n, np.int32); size = 0
-    pit = np.empty(n, np.int32); ph = 0; pt = 0          # cells inside a depression: plain queue, no heap
+    pit = np.empty(n, np.int32); ph = 0; pt = 0          # cells inside a hollow: plain queue, no heap
 
     def push(k, v, size):
         i = size
@@ -85,9 +102,9 @@ def flood(H, nz, nx):
     m = 0
     while size > 0 or pt > ph:
         if pt > ph:
-            c = pit[ph]; ph += 1; level = H[c]
+            c = pit[ph]; ph += 1
         else:
-            level = hk[0]; c = hv[0]; size -= 1
+            c = hv[0]; size -= 1
             k_ = hk[size]; v_ = hv[size]; i = 0
             while True:
                 ch = 2 * i + 1
@@ -98,6 +115,7 @@ def flood(H, nz, nx):
             hk[i] = k_; hv[i] = v_
         order[m] = c; m += 1
         r = c // nx; k = c % nx
+        level = H[c]
         for dr in range(-1, 2):
             for dk in range(-1, 2):
                 rr = r + dr; kk = k + dk
@@ -105,10 +123,11 @@ def flood(H, nz, nx):
                 d = rr * nx + kk
                 if seen[d]: continue
                 seen[d] = True; rec[d] = c
-                if H[d] <= level:
+                if not flat[d] and H[d] <= level:
                     H[d] = level; pit[pt] = d; pt += 1
                 else:
-                    size = push(H[d], d, size)
+                    if H[d] < level: H[d] = level
+                    size = push(H[d] + (np.float32(0.05) * wander[d] if flat[d] else np.float32(0.0)), d, size)
     return rec, order
 
 
@@ -125,6 +144,55 @@ def running_min(m, rec, order, wet):
     for i in range(len(order) - 1, -1, -1):
         c = order[i]; r = rec[c]
         if wet[c] and r >= 0 and m[c] < m[r]: m[r] = m[c]
+
+
+def wander_noise(x0, z0, nx, nz, cell):
+    """Smooth random field, 0 to 1. Across a filled flat every way out is equally good, and taking cells in scan order
+    draws ruler-straight parallel creeks; taking them in the order of this field makes them wander and join. Keyed to
+    world position, so a re-bake gives the same creeks."""
+    out = np.zeros((nz, nx), np.float32)
+    for wave, amp in ((48.0, 0.5), (16.0, 0.5)):
+        u = (x0 + cell * (np.arange(nx) + 0.5)) / wave; v = (z0 + cell * (np.arange(nz) + 0.5)) / wave
+        iu = np.floor(u).astype(np.int64); iv = np.floor(v).astype(np.int64)
+        gx = np.arange(iu[0], iu[-1] + 2); gz = np.arange(iv[0], iv[-1] + 2)
+        h = (gx[None, :] * 374761393 + gz[:, None] * 668265263 + int(wave)) & 0x7fffffff
+        h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff
+        g = ((h >> 7) % 4096).astype(np.float32) / 4095
+        fu = (u - iu).astype(np.float32); fv = (v - iv).astype(np.float32)[:, None]
+        fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv)
+        i = iu - gx[0]; j = iv - gz[0]
+        for r0 in range(0, nz, 512):
+            jj = j[r0:r0 + 512]; w = fv[r0:r0 + 512]
+            top = g[np.ix_(jj, i)] * (1 - fu) + g[np.ix_(jj, i + 1)] * fu
+            bot = g[np.ix_(jj + 1, i)] * (1 - fu) + g[np.ix_(jj + 1, i + 1)] * fu
+            out[r0:r0 + 512] += amp * (top * (1 - w) + bot * w)
+    return out
+
+
+def river_cells(atlas, x0, z0, nx, nz, cell):
+    """Flow cells inside an atlas river channel: creeks end there."""
+    mask = np.zeros((nz, nx), np.bool_)
+    for f in glob.glob(f"{atlas}/water/*.bin.gz"):
+        b = gzip.open(f).read()
+        _, ns, rc = struct.unpack_from("<iii", b)
+        for s in np.frombuffer(b, "<f4", rc * 9, 12).reshape(-1, 9):
+            hw = max(float(max(s[6], s[7])), cell)
+            n = int(math.hypot(s[2] - s[0], s[3] - s[1]) / (cell / 2)) + 2
+            for t in np.linspace(0, 1, n):
+                x, z = s[0] + t * (s[2] - s[0]), s[1] + t * (s[3] - s[1])
+                i0, i1 = max(int((x - hw - x0) // cell), 0), min(int((x + hw - x0) // cell) + 1, nx)
+                j0, j1 = max(int((z - hw - z0) // cell), 0), min(int((z + hw - z0) // cell) + 1, nz)
+                if i0 < i1 and j0 < j1: mask[j0:j1, i0:i1] = True
+    return mask
+
+
+@njit(cache=False)
+def spill_height(F, rec, order):
+    """In place: the highest ground between each cell and the window edge along its route, the height water standing
+    there would have to reach to get out. It only falls downstream."""
+    for i in range(len(order)):
+        c = order[i]; r = rec[c]
+        if r >= 0 and F[r] > F[c]: F[c] = F[r]
 
 
 def runoff_field(man, hydro, x0, z0, nx, nz, cell):
@@ -156,9 +224,9 @@ def main():
     ap.add_argument("atlas"); ap.add_argument("hydro")
     ap.add_argument("--box", type=int, nargs=4); ap.add_argument("--qmin", type=float, default=0.02)
     ap.add_argument("--cell", type=int, default=8)
-    ap.add_argument("--valleys", type=float, default=0, metavar="DEPTH",
+    ap.add_argument("--valleys", type=float, default=14, metavar="DEPTH",
                     help="also shape valleys: the ground may stand at most DEPTH blocks above the water at the far edge "
-                         "of the valley, less nearer the creek (try 14; 0 = off)")
+                         "of the valley, less nearer the creek (default 14; 0 = off)")
     a = ap.parse_args(); t0 = time.time()
     man = json.load(open(f"{a.atlas}/atlas.json")); cell = a.cell
     b = man["bounds_blocks"]
@@ -169,13 +237,20 @@ def main():
     missing = np.isnan(H); H[missing] = man["sea_level_y"] - 48
     sea = (H < man["sea_level_y"]).ravel()
     print(f"creeks: {nx} x {nz} cells of {cell} blocks, heights read ({time.time() - t0:.0f} s)", flush=True)
-    filled = H.ravel().copy()                   # flood() raises hollows to their spill height in place
-    rec, order = flood(filled, nz, nx)
+    routing = H.ravel().copy()                   # flood() fills the hollows of this copy
+    wander = wander_noise(x0, z0, nx, nz, cell).ravel()
+    flat = flat_cells(H).ravel()
+    print(f"creeks: {100 * flat.mean():.0f}% of the window is flat")
+    rec, order = flood(routing, wander, flat, nz, nx)
+    del routing, wander, flat
     km2 = (cell * man["metres_per_block"] / 1000) ** 2
     q = (runoff_field(man, np.load(a.hydro), x0, z0, nx, nz, cell) * np.float32(km2)).ravel()
     q[sea] = 0
+    river = river_cells(a.atlas, x0, z0, nx, nz, cell).ravel()
+    onward = rec.copy()
+    rec[river] = -1                              # what reaches a river stays in the river
     accumulate(q, rec, order)
-    wet = (q >= a.qmin) & ~sea
+    wet = (q >= a.qmin) & ~sea & ~river
     # no creeks through baked cities (their ruins are placed on their own ground)
     for f in glob.glob(f"{a.atlas}/city*/**/city.json", recursive=True):
         c = json.load(open(f)); bb = c.get("bounds") or c.get("bbox")
@@ -184,7 +259,8 @@ def main():
         i0, j0 = int(bb[0] - m - x0) // cell, int(bb[1] - m - z0) // cell
         i1, j1 = int(bb[2] + m - x0) // cell + 1, int(bb[3] + m - z0) // cell + 1
         wet.reshape(nz, nx)[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = False
-    low = H.ravel().copy(); running_min(low, rec, order, wet)
+    low = H.ravel().copy(); running_min(low, onward, order, wet | river)
+    filled = H.ravel().copy(); spill_height(filled, onward, order)
     # Follow the filled surface, dipping at most BREACH below it: one deep hollow must not drag the whole creek
     # downstream of it into a trench. Both terms only fall downstream, so their maximum does too.
     np.maximum(low, filled - BREACH, out=low)
@@ -204,6 +280,10 @@ def main():
             if nxt < 0 or not wet[nxt]: break
             path.append(nxt); cur = nxt
             if indeg[nxt] != 1: break
+        if nxt >= 0 and river[nxt]:              # run on into the channel, so the two waters meet
+            for _ in range(3):
+                if nxt < 0 or not river[nxt]: break
+                path.append(nxt); nxt = onward[nxt]
         if len(path) < 2: continue
         ids = np.array(path)
         keep = ids[::2] if (len(ids) - 1) % 2 == 0 else np.append(ids[::2], ids[-1])   # drop the 8-direction staircase
@@ -212,7 +292,9 @@ def main():
         if L[-1] <= 0: continue
         at = np.linspace(0, L[-1], max(2, int(L[-1] / NODE) + 1))
         c = np.column_stack([np.interp(at, L, c[:, 0]), np.interp(at, L, c[:, 1])])
-        hw = np.clip(0.5 + 2.5 * np.sqrt(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), q[ids])), HW_MIN, HW_MAX)
+        flow = np.where(river[ids], q[s], q[ids])
+        flow = np.maximum.accumulate(flow)          # river cells hold no flow of their own
+        hw = np.clip(0.5 + 2.5 * np.sqrt(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), flow)), HW_MIN, HW_MAX)
         # two below the atlas ground: the generator's own relief sits within about two blocks of it
         level = np.floor(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), low[ids])) - 2
         for k in range(len(c) - 1):

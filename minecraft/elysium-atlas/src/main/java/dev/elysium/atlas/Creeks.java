@@ -154,13 +154,16 @@ public final class Creeks {
 
     /**
      * Whether lowering this column to {@code floor} could let out a river, stream or lake of the atlas: a higher channel
-     * within 24 blocks, or water within about 8. Asked of the atlas rather than of the chunk, so that the answer does
+     * within about 48 blocks, or water within about 8. Asked of the atlas rather than of the chunk, so that the answer does
      * not stop at chunk borders.
      */
     private static boolean besideAtlasWater(int x, int g, int z, int floor) {
         Water w = Atlas.get().water;
         if (w == null) return false;
-        if (w.channelAbove(x + 0.5, z + 0.5, floor, 24)) return true;
+        // Water standing on a slope spreads well past its own channel, so look about 48 blocks out.
+        for (int dx = -24; dx <= 24; dx += 24)
+            for (int dz = -24; dz <= 24; dz += 24)
+                if (w.channelAbove(x + dx + 0.5, z + dz + 0.5, floor, 24)) return true;
         for (int dx = -8; dx <= 8; dx += 8)
             for (int dz = -8; dz <= 8; dz += 8)
                 if (w.column(x + dx + 0.5, z + dz + 0.5, g).fluid() != Water.NO_FLUID) return true;
