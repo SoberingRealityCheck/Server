@@ -147,11 +147,38 @@ public final class Sites {
         return (int) Math.floor(h[n / 2]);
     }
 
-    /** A template and, per column (x + z * sx), its lowest block if that is on the bottom layer, and whether it has any block. */
-    public record Shape(StructureTemplate template, BlockState[] foot, boolean[] built) {}
+    /**
+     * A template and, per column (x + z * sx), its lowest block if that is on the bottom layer, and whether it has any block.
+     * Templates of millions of blocks are dense arrays instead (.vox), since a StructureTemplate that size is walked
+     * whole for every chunk it touches. Exactly one of template and dense is set.
+     */
+    public record Shape(StructureTemplate template, BlockState[] foot, boolean[] built, Dense dense) {}
+
+    /** Palette indices in [x][y][z] order, two bytes each, big-endian. A null state leaves the world as it is. */
+    public record Dense(int sx, int sy, int sz, BlockState[] states, byte[] data) {
+        public BlockState at(int x, int y, int z) {
+            int k = 2 * ((x * sy + y) * sz + z);
+            int i = (data[k] & 255) << 8 | (data[k + 1] & 255);
+            return i == 65535 ? null : states[i];
+        }
+    }
+
+    private static Dense dense(String name, HolderGetter<Block> blocks) {
+        try (InputStream in = open(name + ".vox")) {
+            CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+            ListTag size = tag.getListOrEmpty("size"), palette = tag.getListOrEmpty("palette");
+            BlockState[] states = new BlockState[palette.size()];
+            for (int i = 0; i < states.length; i++) states[i] = NbtUtils.readBlockState(blocks, palette.getCompoundOrEmpty(i));
+            return new Dense(size.getIntOr(0, 0), size.getIntOr(1, 0), size.getIntOr(2, 0), states,
+                    tag.getByteArray("data").orElseThrow());
+        } catch (IOException e) {
+            throw new UncheckedIOException("site volume " + name, e);
+        }
+    }
 
     public static Shape shape(String name, HolderGetter<Block> blocks) {
         return SHAPES.computeIfAbsent(name, n -> {
+            if (Sites.class.getResource(ROOT + n + ".vox") != null) return new Shape(null, null, null, dense(n, blocks));
             try (InputStream in = open(n + ".nbt")) {
                 CompoundTag tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
                 StructureTemplate t = new StructureTemplate();
@@ -168,7 +195,7 @@ public final class Sites {
                     built[k] = true;
                     if (pos.getIntOr(1, 0) == 0) foot[k] = states[b.getIntOr("state", 0)];
                 }
-                return new Shape(t, foot, built);
+                return new Shape(t, foot, built, null);
             } catch (IOException e) {
                 throw new UncheckedIOException("site template " + n, e);
             }
