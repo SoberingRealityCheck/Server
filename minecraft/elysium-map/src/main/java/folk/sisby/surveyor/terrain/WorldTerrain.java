@@ -114,6 +114,19 @@ public class WorldTerrain {
 		return this.regions.get(regionPos).getBlockPalette();
 	}
 
+	/**
+	 * The chunks a client tells the server it already has. FarSurvey guesses are left out, so the server sends those
+	 * chunks again, with real records for any that have been generated since.
+	 */
+	public Map<RegionPos, BitSet> bitSetWithoutGuesses() {
+		Map<RegionPos, BitSet> map = this.bitSet((SurveyorExploration) null);
+		map.forEach((regionPos, set) -> set.stream().filter(i -> {
+			ChunkSummary chunk = this.get(regionPos.toChunk(i));
+			return chunk != null && Integer.valueOf(ChunkSummary.SURVEYED).equals(chunk.getAirCount());
+		}).forEach(set::clear));
+		return map;
+	}
+
 	public Map<RegionPos, BitSet> bitSet(SurveyorExploration exploration) {
 		Map<RegionPos, BitSet> map = new HashMap<>();
 		this.regions.forEach((p, r) -> map.put(p, r.bitSet()));
