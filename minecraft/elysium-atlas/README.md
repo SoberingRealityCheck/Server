@@ -79,6 +79,9 @@ River water level is the running minimum of atlas terrain from the source, so it
 half-width is `1.8 * Q^0.28` blocks (4 to 32); a lake's level is the median of its flat DEM surface, or
 just under its shore where the DEM holds bathymetry (Lake Superior), and never above its low shore points.
 
+Within 40 km of a city lens, lakes and river outlines come from Overture Maps instead (the coarse sources miss the
+valleys once the lens stretches them), cached beside the atlas, and the 5 km streams are left out.
+
 Streams (`bake/bake_streams.py`, about 4 min for the globe): the hydro_v2 drainage network for cells with
 at least 150 km2 upstream that no Natural Earth river crosses (about one stream per 100-150 blocks).
 Each 5 km cell drains to its neighbour with the largest drainage area; cell centres move to the lowest

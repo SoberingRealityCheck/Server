@@ -63,6 +63,28 @@ def ee_inv(x, y):
 # City patches (citypatch.py): conformal, grid-aligned local maps around cities; identity when the profile has none.
 import citypatch  # noqa: E402
 _PATCHES = citypatch.Patches(P.get("city_patches"), ee_fwd, ee_inv, MPB)
+
+
+def plain_m(x, y):
+    """Atlas projection metres -> plain Equal Earth metres (the hydro grids' frame); they differ inside city patches."""
+    x = np.array(x, np.float64); y = np.array(y, np.float64)
+    for s in _PATCHES.specs:
+        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+        if m.any():
+            lon, lat, _ = _PATCHES.inv(x[m], y[m]); x[m], y[m] = _PATCHES.ee_fwd0(lon, lat)
+    return x, y
+
+
+def atlas_m(x, y):
+    """Plain Equal Earth metres -> atlas projection metres: the reverse of plain_m."""
+    x = np.array(x, np.float64); y = np.array(y, np.float64)
+    for s in _PATCHES.specs:
+        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+        if m.any():
+            lon, lat, _ = _PATCHES.ee_inv0(x[m].copy(), y[m].copy()); x[m], y[m] = _PATCHES.fwd(lon, lat)
+    return x, y
+
+
 if _PATCHES:
     _ee_fwd_globe, _ee_inv_globe = ee_fwd, ee_inv
     def ee_fwd(lon, lat): return _PATCHES.fwd(lon, lat)
