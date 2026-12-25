@@ -224,6 +224,9 @@ class Jobs:
         state = condition(hm, info, seed, pos)
         if area < 170 and top <= 14 and area > 0.7 * hm.size and self.true_scale:
             s = max(1, int(round(float(np.median(hm[hm > 0])) / 4))); mat = (info.get("colour") or "", info.get("material") or "", info.get("roof") or "")
+            if info.get("roof_colour"):      # by the block it becomes, so near colours still share a ruin
+                paths(); from realbuild import nearest_pair
+                mat += (nearest_pair(info["roof_colour"])[0],)
             nx, nz = hm.shape; var = seed % 6
             bid = f"house_{nx}x{nz}_{s}_{front}_{hashlib.md5(repr(mat).encode()).hexdigest()[:4]}_{var}"
             bid += f"_w{WEAR.index(state[0])}{GROWTH.index(state[1])}{GLASS.index(state[2])}"
