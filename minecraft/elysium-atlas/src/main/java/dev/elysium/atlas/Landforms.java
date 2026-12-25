@@ -100,20 +100,24 @@ final class Landforms {
                 if (unit == null || !unit.startsWith("eco:")) continue;
                 JsonObject o = root.getAsJsonObject(unit.substring(4).split(":")[0]);
                 if (o == null) continue;
-                String name = o.get("exemplar").getAsString();
-                Exemplar ex = exemplars.get(name);
-                if (ex == null) exemplars.put(name, ex = load(name));
-                List<Region> overrides = new ArrayList<>();
-                if (o.has("overrides")) for (JsonElement e : o.getAsJsonArray("overrides")) {
-                    JsonObject merged = o.deepCopy();
-                    merged.remove("overrides");
-                    for (Map.Entry<String, JsonElement> k : e.getAsJsonObject().entrySet()) {
-                        if (k.getValue().isJsonNull()) merged.remove(k.getKey());
-                        else merged.add(k.getKey(), k.getValue());
+                try {   // a mistake in one region's settings leaves only that region on the old ground
+                    String name = o.get("exemplar").getAsString();
+                    Exemplar ex = exemplars.get(name);
+                    if (ex == null) exemplars.put(name, ex = load(name));
+                    List<Region> overrides = new ArrayList<>();
+                    if (o.has("overrides")) for (JsonElement e : o.getAsJsonArray("overrides")) {
+                        JsonObject merged = o.deepCopy();
+                        merged.remove("overrides");
+                        for (Map.Entry<String, JsonElement> k : e.getAsJsonObject().entrySet()) {
+                            if (k.getValue().isJsonNull()) merged.remove(k.getKey());
+                            else merged.add(k.getKey(), k.getValue());
+                        }
+                        overrides.add(region(merged, ex, List.of()));
                     }
-                    overrides.add(region(merged, ex, List.of()));
+                    byIndex.put(i, region(o, ex, overrides));
+                } catch (Exception e) {
+                    Atlas.LOG.error("landforms: bad settings for {}; that region keeps the old ground", unit, e);
                 }
-                byIndex.put(i, region(o, ex, overrides));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -210,7 +214,13 @@ final class Landforms {
         return o.has(key) && o.get(key).isJsonObject() ? o.getAsJsonObject(key) : null;
     }
 
-    private static double num(JsonObject o, String key, double or) { return o.has(key) ? o.get(key).getAsDouble() : or; }
+    /** One number, or [lo, hi] from which the world seed draws one. */
+    private static double num(JsonObject o, String key, double or) {
+        if (!o.has(key)) return or;
+        if (!o.get(key).isJsonArray()) return o.get(key).getAsDouble();
+        double[] r = numbers(o.getAsJsonArray(key));
+        return r.length == 1 ? r[0] : lerp(r[0], r[1], AtlasLevel.noise(key.hashCode() & 0xffff, 0, seed(61)));
+    }
 
     private static double[] numbers(JsonArray a) {
         double[] out = new double[a.size()];
