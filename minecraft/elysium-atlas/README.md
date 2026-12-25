@@ -385,6 +385,7 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
   faint in its bed; it swims like water, and washes harmful effects off whoever wades in (mobs forget their target); pale
   ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
   The sky comes down to the floor all round, with four gates through it.
+- A few endermen spawn on the cavern floor (the biome's spawn list, capped by spawn cost); they shy from the Lethe.
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
