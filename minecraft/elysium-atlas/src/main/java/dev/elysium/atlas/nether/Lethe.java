@@ -3,6 +3,7 @@ package dev.elysium.atlas.nether;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
 
 /**
- * The river of forgetting: a dark fluid with its own textures. It is in the water tag, so it swims, drowns and
+ * The river of forgetting: dark water, tinted by its biome. It is in the water tag, so it swims, drowns and
  * floats boats like water; on top of that, whatever wades in forgets its harmful effects and its quarry.
  */
 public abstract class Lethe extends WaterFluid {
@@ -37,8 +38,11 @@ public abstract class Lethe extends WaterFluid {
     public static Flowing FLOWING;
     public static Block BLOCK;
     public static Item BUCKET;
+    /** A pale speck of light adrift in the river. Drawn by the client. */
+    public static final SimpleParticleType MOTE = new SimpleParticleType(false) {};
 
     public static void register() {
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("lethe_mote"), MOTE);
         SOURCE = Registry.register(BuiltInRegistries.FLUID, id("lethe"), new Source());
         FLOWING = Registry.register(BuiltInRegistries.FLUID, id("flowing_lethe"), new Flowing());
         BLOCK = Registry.register(BuiltInRegistries.BLOCK, id("lethe"), new LiquidBlock(SOURCE,
@@ -70,10 +74,18 @@ public abstract class Lethe extends WaterFluid {
         if (living instanceof Mob mob && mob.getTarget() != null) mob.setTarget(null);
     }
 
-    /** A rare soul rising off the surface, in place of water's bubbles and splashes. */
+    /**
+     * Motes of light: mostly in the top of the river where they show through, some deeper for swimmers, and a
+     * rare soul rising off the surface. Client only, and only for the few blocks the game picks each tick.
+     */
     @Override
     public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
-        if (random.nextInt(500) == 0 && level.getBlockState(pos.above()).isAir())
+        boolean surface = level.getBlockState(pos.above()).isAir();
+        if (random.nextInt(surface ? 8 : 60) == 0)
+            level.addParticle(MOTE, pos.getX() + random.nextDouble(),
+                    pos.getY() + (surface ? 0.7 + 0.5 * random.nextDouble() : random.nextDouble()),
+                    pos.getZ() + random.nextDouble(), 0, 0, 0);
+        if (surface && random.nextInt(500) == 0)
             level.addParticle(ParticleTypes.SOUL, pos.getX() + random.nextDouble(), pos.getY() + 1, pos.getZ() + random.nextDouble(), 0, 0.015, 0);
     }
 

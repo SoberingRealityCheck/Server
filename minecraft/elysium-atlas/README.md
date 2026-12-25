@@ -381,10 +381,10 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 - `nether/StarCaverns`: placement and shape, a pure function of position. A cavern needs ground (no lava) on every
   sample out to 1.2 radii.
 - `nether/StarCavernFeature`: black concrete sky; sea lanterns, glowstone and froglights as stars, with a denser
-  band that always runs east to west; the Lethe (`nether/Lethe`), a north-south river of its own dark fluid with the stars
+  band that always runs east to west; the Lethe (`nether/Lethe`), a north-south river of its own dark water (with drifting motes) with the stars
   faint in its bed; it swims like water, and washes harmful effects off whoever wades in (mobs forget their target); pale
   ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
   The sky comes down to the floor all round, with four gates through it.
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
-- Illuminate 0.5.2 or later is needed for the sky to stay black with shaders.
+- Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
