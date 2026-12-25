@@ -536,22 +536,23 @@ def hanging_moss(t, chance=.3, block="moss"):
         if q[1] > 1 and q not in t.vox and noise(q, t.seed + 7) < chance: t.vox[q] = block
 
 
-def dead_limbs(t, n=2, rise=6):
-    """Stag-headed: a couple of dead leaders out of the upper trunk. Each starts thick (full grey wood), climbs in two stiff
-    kinks, thins, and throws one short side stub. Straight runs, not staircases: a diagonal in thin logs reads as a tangle."""
-    ys = [p[1] for p in leaf_list(t)]; lo, hi = min(ys), max(ys); mid = int(lo + (hi - lo) * .5)
-    base = max((p for p, k in t.vox.items() if k in ("log", "thin") and p[0] == 0 and p[2] == 0 and p[1] <= mid), key=lambda p: p[1])
-    first = int(t.rng.integers(0, 4)); made = []
-    for i in range(n):
-        out = np.array(((1, 0, 0), (0, 0, 1), (-1, 0, 0), (0, 0, -1))[(first + 2 * i) % 4])   # opposite sides
-        side = np.array((-out[2], 0, out[0])) * (1 if i % 2 else -1); up = np.array((0, 1, 0))
-        p0 = np.array((0, base[1] - i, 0))
-        p1 = p0 + out * 2; p2 = p1 + up * (rise // 2); p3 = p2 + out * 2; p4 = p3 + up * (rise - rise // 2 - i)
-        for a, b, kind in ((p0, p1, "snag"), (p1, p2, "snag"), (p2, p3, "dead"), (p3, p4, "dead")):
-            t.path(a, b, kind); made += [a + (b - a) * f for f in (0, .5, 1)]
-        t.path(p2, p2 + side * 2, "dead"); t.path(p2 + side * 2, p2 + side * 2 + up, "dead")
-    for p in leaf_list(t):                                          # the foliage is gone around the dead wood
-        if p[1] > base[1] and min(float(np.linalg.norm(np.array(p) - q)) for q in made) < 3.2: del t.vox[p]
+def dead_limbs(t, strip=1.25, twigs=3):
+    """Stag-headed, as photos of real oaks show it: not new poles, but the tree's own upper limbs on one side gone bare.
+    Their leaves drop, the same wood turns grey, and each end breaks into short forked twigs where its leaf clump was."""
+    ls = leaf_list(t); ys = [p[1] for p in ls]; mid = min(ys) + (max(ys) - min(ys)) * .4
+    wood = sorted(p for p, k in t.vox.items() if k in ("log", "thin"))
+    far = [p for p in wood if p[1] > mid and math.hypot(p[0], p[2]) >= 2]
+    a = max((math.atan2(p[2], p[0]) for p in far), key=lambda a: sum(heading(q, a) < strip for q in far))   # the side with most limb
+    gone = lambda p: p[1] > mid and math.hypot(p[0], p[2]) >= 2 and heading(p, a) < strip
+    bare = [p for p in wood if gone(p)]
+    for p in bare: t.vox[p] = "dead"                                 # all thin: full blocks side by side read as slabs
+    near = np.array(bare, float)
+    for p in leaf_list(t):
+        if gone(p) or np.linalg.norm(near - p, axis=1).min() < 2: del t.vox[p]
+    ends = [p for p in bare if sum(t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) in WOOD for d in DIRS.values()) == 1]
+    for p in sorted(ends, key=lambda p: (-math.hypot(p[0], p[2]) - p[1], p))[:twigs]:
+        out = np.array((int(np.sign(p[0])), 0, 0) if abs(p[0]) >= abs(p[2]) else (0, 0, int(np.sign(p[2]))))
+        p = np.array(p); t.path(p, p + out + np.array((0, 1, 0)), "dead")   # one crooked tip, no candelabra
 
 
 # species -> (form it starts from, the edits)
