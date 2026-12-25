@@ -132,19 +132,19 @@
   cactus: {texas_prickly_pear: 1}
   flower_density: 2
   cactus_density: 0.4
-  rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains}
+  rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains, biomesoplenty:lush_desert: minecraft:savanna}
   niches:
     plateau_live_oak: {slope: flat}                 # mottes on the level divides and valley floors
     bald_cypress: {water: riparian}         # the line of big trees along every clear creek
   ground_surface:
     geology: "Edwards limestone, thin rocky soils; bedded ledges, stepped scarps, white gravel bars in the creeks."
-    rock: [smooth_stone, stone]   # diorite speckles read as snow from above
+    rock: [stone, andesite]   # diorite and smooth stone read as white squares on the ledges
     outcrops: few
     outcrop_size: small
     ledges: {every: 3, keep: 0.3}
-    strata: [smooth_stone, stone, andesite, smooth_stone, diorite, stone]
+    strata: [stone, stone, andesite, smooth_sandstone, stone, tuff]
     subsoil: stone
-    banks: {blocks: [diorite, andesite], distance: 1}   # pale gravel bars; calcite reads as snow, smooth stone as paving
+    banks: {blocks: [stone, andesite], distance: 1}   # plain grey bars; diorite and calcite read as snow
     soil: {coarse_dirt: some}
   micro: {boulders: 0.006, fallen_logs: 0.003, trails: 0.008}   # loose limestone, dead cedar, deer trails
   patches:

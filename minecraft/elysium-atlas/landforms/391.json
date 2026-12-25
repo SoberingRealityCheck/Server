@@ -6,11 +6,11 @@
  "river_width": 1.2,
  "rock": [
   "minecraft:stone",
-  "minecraft:smooth_sandstone",
   "minecraft:stone",
   "minecraft:andesite",
-  "minecraft:sandstone",
-  "minecraft:stone"
+  "minecraft:smooth_sandstone",
+  "minecraft:stone",
+  "minecraft:tuff"
  ],
  "wall": {
   "on": "bends",
