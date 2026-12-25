@@ -9,5 +9,6 @@ public final class ElysiumSentryClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(ElysiumSentry.DRONE, DroneRenderer::new);
         EntityRendererRegistry.register(ElysiumSentry.SLUG, SlugRenderer::new);
+        EntityRendererRegistry.register(ElysiumSentry.PET, PetDroneRenderer::new);
     }
 }

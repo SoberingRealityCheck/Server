@@ -3,6 +3,7 @@ package dev.elysium.sentry;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.commands.Commands;
@@ -22,6 +23,11 @@ public final class ElysiumSentry implements ModInitializer {
     public static final String ID = "elysium_sentry";
     public static EntityType<Drone> DRONE;
     public static EntityType<Slug> SLUG;
+    public static EntityType<PetDrone> PET;
+    public static net.minecraft.world.item.Item PET_ITEM;
+    /** What patches a pet drone up. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> REPAIR =
+            net.minecraft.tags.TagKey.create(Registries.ITEM, id("pet_repair"));
     public static final SoundEvent IDLE = sound("idle"), CHARGE = sound("charge"), FIRE = sound("fire"),
             HURT = sound("hurt"), DEATH = sound("death"),
             ALERT = sound("alert"), LOST = sound("lost");
@@ -44,7 +50,18 @@ public final class ElysiumSentry implements ModInitializer {
         SLUG = type("slug", EntityType.Builder.<Slug>of(Slug::new, MobCategory.MISC)
                 .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(1).noSave().noSummon());
         FabricDefaultAttributeRegistry.register(DRONE, Drone.attributes());
+        PET = type("pet_drone", EntityType.Builder.of(PetDrone::new, MobCategory.MISC)
+                .sized(0.7f, 0.4f).eyeHeight(0.22f).clientTrackingRange(10).noSummon());
+        FabricDefaultAttributeRegistry.register(PET, PetDrone.attributes());
+        var key = ResourceKey.create(Registries.ITEM, id("pet_drone"));
+        PET_ITEM = Registry.register(BuiltInRegistries.ITEM, key, new PetDroneItem(new net.minecraft.world.item.Item.Properties()
+                .setId(key).durability(PetDroneItem.DURABILITY).repairable(REPAIR).fireResistant()
+                .rarity(net.minecraft.world.item.Rarity.EPIC)));
         ServerTickEvents.END_LEVEL_TICK.register(Posts::tick);
+        var pets = new java.util.HashSet<PetDrone>();
+        ServerEntityEvents.ENTITY_LOAD.register((e, level) -> { if (e instanceof PetDrone d) pets.add(d); });
+        ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> { if (e instanceof PetDrone d) pets.remove(d); });
+        ServerTickEvents.END_SERVER_TICK.register(server -> java.util.List.copyOf(pets).forEach(PetDrone::recall));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("sentry")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
