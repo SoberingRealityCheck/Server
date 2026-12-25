@@ -223,7 +223,8 @@ utah_juniper:
   leaf: "#7a8a5e"
   leaf_note: Yellow-green scale leaves.
   range: Great Basin and Colorado Plateau.
-  render: 'tree("spruce_log", "spruce_leaves", forking(2, 1, 1), blob(2, 2, 0))'
+  render: 'ref("elysium_flora:utah_juniper")'
+  crown_area: 25
   sapling: spruce_sapling
 
 # ---------------------------------------------------------------- Pacific and western shrubs
@@ -917,3 +918,61 @@ lowbush_blueberry:
   form: shrub_ground
   range: Barrens, burns and pine woods of the Northeast and the Shield.
   render: 'flowers("bush", "sweet_berry_bush", weights=[3, 1])'
+
+yellowstone_lodgepole:
+  name: Lodgepole pine
+  latin: Pinus contorta var. latifolia
+  form: tree
+  leaf: "#7a9a48"
+  leaf_note: Yellow-green needles in twos; stands read warm olive next to fir.
+  range: Yellowstone plateau, over most of the park's forest.
+  look: Thin bare pole under a short narrow crown, in dense stands.
+  render: 'ref("elysium_flora:yellowstone_lodgepole")'
+  sapling: spruce_sapling
+  crown_area: 21
+
+rocky_subalpine_fir:
+  name: Subalpine fir
+  latin: Abies lasiocarpa
+  form: tree
+  leaf: "#3b6244"
+  leaf_note: Dark blue-green flat needles.
+  range: Cold slopes and treeline of the Rockies.
+  look: Dense narrow spire, branches to the ground.
+  render: 'ref("elysium_flora:rocky_subalpine_fir")'
+  sapling: spruce_sapling
+  crown_area: 26
+
+yellowstone_burn:
+  name: Fire-killed lodgepole and regrowth
+  latin: Pinus contorta var. latifolia
+  form: tree
+  leaf: "#6a8c40"
+  leaf_note: Young needles are brighter than the old canopy.
+  range: The 1988 burns and later ones.
+  look: Grey standing snags over a carpet of young pines.
+  render: 'ref("elysium_flora:yellowstone_burn")'
+  sapling: spruce_sapling
+  crown_area: 8
+
+booth_willow:
+  name: Booth's willow
+  latin: Salix boothii
+  form: shrub
+  leaf: "#7a9a48"
+  leaf_note: Bright green narrow leaves, yellow in autumn.
+  autumn: "#c4a030"
+  range: Wet valley floors and stream banks of the northern Rockies.
+  look: Low dense thickets beside water.
+  render: 'tree("mangrove_log", "mangrove_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+  niche: {water: riparian}
+
+water_sedge:
+  name: Water sedge
+  latin: Carex aquatilis
+  form: grass
+  colour: "#7ea044"
+  colour_note: Fresh green wet meadows along the Madison and Yellowstone rivers.
+  range: Wet meadows across the north.
+  render: 'flowers(("tall_grass", {"half": "lower"}))'

@@ -75,8 +75,10 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
                     level.setBlock(p.set(x, y, z), y < sea ? WATER : AIR, 2);
                 for (int y = Math.min(solid + 1, top - 6); y < top; y++)
                     level.setBlock(p.set(x, y, z), y < top - 3 ? STONE : DIRT, 2);
-                level.setBlock(p.set(x, top, z), surface(c, k, x, z, top < sea - 1, lb != Integer.MIN_VALUE), 2);
-                if (lb == Integer.MIN_VALUE && top >= sea) plant(level, p, k, x, top + 1, z);
+                level.setBlock(p.set(x, top, z), surface(c, k, x, z, top < sea - 1), 2);
+                // lot rectangles are wider than the ruins on them: what a template does not cover stays open ground,
+                // so it is paved and planted like any other (the template overwrites its own footprint)
+                if (top >= sea) plant(level, p, k == City.LOT ? City.YARD : k, x, top + 1, z);
             }
         }
         // 3. ruins
@@ -304,11 +306,10 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
      * neglect (a neighbourhood-scale field, so whole districts are greener or barer, never untouched), plus the places
      * soil collects first: gutters along the kerb, sidewalk joints and a crack network across the asphalt.
      */
-    private static BlockState surface(City c, int kind, int x, int z, boolean underwater, boolean lot) {
+    private static BlockState surface(City c, int kind, int x, int z, boolean underwater) {
         double r = hash(x, 0, z, 1), w = patch(x, z, 6, 2);
         if (underwater) return r < 0.35 ? Blocks.MUD.defaultBlockState() : r < 0.6 ? Blocks.GRAVEL.defaultBlockState()
                 : r < 0.8 ? Blocks.CLAY.defaultBlockState() : Blocks.ANDESITE.defaultBlockState();
-        if (lot) return Blocks.STONE.defaultBlockState();
         if (kind == City.PARK) {
             // overgrown park: grass and leaf-litter ground, old paths as gravel lines that the grass is closing over
             boolean path = (Math.floorMod(x + (int) (patch(z, x, 23, 31) * 9), 29) < 2 || Math.floorMod(z + (int) (patch(x, z, 23, 32) * 9), 37) < 2)

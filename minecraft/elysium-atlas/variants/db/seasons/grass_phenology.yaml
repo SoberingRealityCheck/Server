@@ -46,6 +46,7 @@ bluebunch_wheatgrass: {type: steppe, spring: "#8aa762", summer: "#8aa070", early
 cleistogenes: {type: steppe, spring: "#93a55c", summer: "#9a9c66", early_autumn: "#aaa370", autumn: "#9a6a4a", late_autumn: "#b0a279", winter: "#a89c7a"}
 feather_grass: {type: steppe, spring: "#a0ae5a", summer: "#b2ad62", early_autumn: "#b5aa6e", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#a89c7a"}
 idaho_fescue: {type: steppe, spring: "#83a463", summer: "#7e9a72", early_autumn: "#8a9a72", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#a89c7a"}
+water_sedge: {type: c3, spring: "#7eaa48", summer: "#7ea044", early_autumn: "#a8a04c", autumn: "#b09450", late_autumn: "#a28c56", winter: "#948a66"}
 indian_ricegrass: {type: steppe, spring: "#96ac66", summer: "#a0a878", early_autumn: "#ada878", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#a89c7a"}
 mat_grass: {type: steppe, spring: "#8ba658", summer: "#8c9e5e", early_autumn: "#b0aa78", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#c0b48a"}
 needle_and_thread: {type: steppe, spring: "#92a85e", summer: "#98a26a", early_autumn: "#aaa572", autumn: "#b8a878", late_autumn: "#b0a279", winter: "#a89c7a"}

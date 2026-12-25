@@ -176,10 +176,12 @@ boreal_larch:
   minecraft:birch_leaves:    {mid_spring: "#a8d070", mid_summer: "#8ab050", early_autumn: "#d0b040", mid_autumn: "#d89a30", late_autumn: bare, mid_winter: bare}
 
 367:
-  # Middle Rockies (Yellowstone): hand-chosen from photo vs render
+  # Yellowstone: judged against geotagged photos inside the park
   regime: temperate
-  grass:        {mid_spring: "#8ca250", mid_summer: "#94a456", late_summer: "#aaa462", mid_autumn: "#a89666", mid_winter: "#9c967a"}
-  minecraft:spruce_leaves:   {all: "#4e6e38"}   # lodgepole stands read yellow-green; also tints the spruce and Douglas fir here
+  grass:        {mid_spring: "#86a04a", early_summer: "#8caa48", mid_summer: "#9aa452", late_summer: "#b0a45c", early_autumn: "#b89a54", mid_autumn: "#a88c5c", mid_winter: "#9c9278"}
+  minecraft:spruce_leaves:   {all: "#6fa45a"}                                   # lodgepole reads warm olive
+  minecraft:birch_leaves:    {mid_spring: "#a8d060", mid_summer: "#8cb84c", early_autumn: "#d8c040", mid_autumn: "#e0b030", mid_winter: bare}   # aspen
+  minecraft:mangrove_leaves: {mid_spring: "#90b450", mid_summer: "#7a9a48", early_autumn: "#b8a838", mid_autumn: "#c89830", mid_winter: bare}   # willow
 
 324:  # Sonoran-Sinaloan Thornforest: monsoon green July to September, grey-brown and leafless by spring
   regime: tropical
@@ -258,4 +260,23 @@ boreal_larch:
   grass:        {mid_spring: "#a0a862", mid_summer: "#c8b678", mid_autumn: "#bc9c64", mid_winter: "#bca880"}   # shortgrass cures to straw
   minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#9cb866", mid_autumn: "#a0a050", mid_winter: bare}
   wilderwild:cypress_leaves:   {all: "#5a7444"}
+  minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
+
+353:  # Southern Rockies
+  regime: temperate
+  grass:        {mid_spring: "#8aa858", mid_summer: "#86a452", mid_autumn: "#b09c5c", mid_winter: "#a09878"}
+  minecraft:spruce_leaves:     {all: "#3a5a40"}                                        # Engelmann spruce, fir, pinyon
+  biomesoplenty:pine_leaves:   {all: "#5a7248"}                                        # ponderosa
+  minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#82ae48", mid_autumn: "#e8b428", mid_winter: bare}   # aspen gold
+  minecraft:oak_leaves:        {mid_spring: "#8ab04c", mid_summer: "#5e8a38", mid_autumn: "#a8582c", mid_winter: bare}   # Gambel oak
+
+438:  # Wyoming Basin
+  regime: temperate
+  grass:        {mid_spring: "#a0a874", mid_summer: "#aca87a", mid_autumn: "#b4a070", mid_winter: "#aca08a"}   # grey-tan bunchgrass and sage
+  wilderwild:cypress_leaves:   {all: "#687448"}                                        # Utah juniper
+  minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}   # cottonwood
+
+396:  # Northern Plains
+  regime: temperate
+  grass:        {mid_spring: "#94ac5c", mid_summer: "#b4ae6c", mid_autumn: "#bca064", mid_winter: "#b4a482"}
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
