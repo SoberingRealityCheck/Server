@@ -116,6 +116,7 @@ Bedded rock (all optional; conditions in `ElysiumSurfaceConditions.java`):
 - `ledges: {every, keep}`: on ground with exactly a 1-block rise to a neighbour, rock on one Y row in `every`,
   `keep` of it (noise-broken). Reads as ledge lines along the contours.
 - `strata: [blocks]`: on 2+ block steps, the top and the exposed face below take the block of their Y row (Y mod length).
+- `terrain: {buttes: 1}` (profile key): flat-topped buttes on open ground, as a density from 0 to 2 (Buttes.java).
 - `strata_depth: n`: paints the strata this many blocks into the ground, so tall cliff faces show beds instead of bare stone.
 - `banks: {blocks, distance}`: within `distance` blocks of an atlas river or stream channel (the bed included),
   the first block, mixed half and half with the second if given.

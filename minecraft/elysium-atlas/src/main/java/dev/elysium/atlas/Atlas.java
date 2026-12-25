@@ -193,6 +193,9 @@ public final class Atlas {
     }
 
     private static final int CACHE = 1024;
+    private final Buttes buttes = new Buttes(this);
+    /** The ground before water and buttes. */
+    double ground(double x, double z) { return bands(x, z, heightOrOcean(x, z)); }
     private record Cached(int x, int z, Water.Column c) {}
     private final ThreadLocal<Cached[]> columns = ThreadLocal.withInitial(() -> new Cached[CACHE]);
 
@@ -202,7 +205,7 @@ public final class Atlas {
         int slot = ((x & 31) | (z & 31) << 5) & (CACHE - 1);
         Cached c = cache[slot];
         if (c != null && c.x == x && c.z == z) return c.c;
-        double h = bands(x + 0.5, z + 0.5, heightOrOcean(x, z));
+        double h = buttes.raise(x, z, ground(x + 0.5, z + 0.5));
         Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
         cache[slot] = new Cached(x, z, col);
         return col;

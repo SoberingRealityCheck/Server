@@ -1093,14 +1093,3 @@ mountain_brome:
   colour_note: Soft green bunchgrass of mountain meadows.
   range: Western mountain slopes.
   render: 'flowers("short_grass", "fern", weights=[6, 1])'
-
-mountain_big_sagebrush:
-  name: Mountain big sagebrush
-  latin: Artemisia tridentata subsp. vaseyana
-  form: shrub
-  leaf: '#b4c0ac'
-  leaf_note: 'Silver grey-green all year.'
-  range: 'Mountain slopes and parks of the Intermountain West.'
-  look: 'Knee-to-waist grey domes that give the slopes their colour.'
-  render: 'tree("oak_log", "wilderwild:cypress_leaves", straight(1, 0, 0), bushf(1, 0, 0))'
-  sapling: oak_sapling
