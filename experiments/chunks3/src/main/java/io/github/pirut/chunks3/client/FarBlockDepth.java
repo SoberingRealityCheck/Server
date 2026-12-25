@@ -14,7 +14,7 @@ import org.lwjgl.opengl.GL30C;
 /**
  * The game's depth as its own blocks left it, before any far terrain draws: far terrain inside
  * the blocks' reach reads it to draw only where they drew nothing (see {@link FarShaders#GROUND}).
- * It is copied from whatever framebuffer the game, or a shader pack, draws its terrain into, only
+ * It is copied from the framebuffer bound for the draw, only
  * on frames that need it. Render thread only.
  */
 final class FarBlockDepth {
@@ -36,7 +36,7 @@ final class FarBlockDepth {
         if (drawn == 0) return false;
         int wanted = copying ? GL30C.GL_DEPTH_COMPONENT32F : sourceFormat();
         if (wanted == 0) return false;
-        var target = Minecraft.getInstance().getMainRenderTarget();
+        var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         boolean fresh = texture == 0 || target.width != width || target.height != height || wanted != format;
         if (fresh) {
             allocate(target.width, target.height, wanted);

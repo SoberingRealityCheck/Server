@@ -1,6 +1,7 @@
 package io.github.pirut.chunks3.client;
 
-import io.github.pirut.chunks3.Cubic;
+import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.pirut.chunks3.util.NamedThreads;
@@ -44,14 +45,13 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11C;
 
 /**
  * Draws the voxel pyramid beyond the streamed cubes, the way Voxy does: columns of voxel
  * sections from the server, meshed on workers into 16-byte faces and drawn by the far terrain's
- * own shader, a multi-draw per buffer of faces (see {@link FarGpu}). With a shader pack the faces
- * go through the pack's Voxy fragment code, so the pack lights them as it lights Voxy's terrain.
- * Voxels whose cubes the client already draws are left out. Water keeps the block format and the
- * pack's own water shader.
+ * own shader, a multi-draw per buffer of faces (see {@link FarGpu}). Voxels whose cubes the client
+ * already draws are left out. Water keeps the block format and the game's translucent terrain pipeline.
  */
 public final class FarRenderer {
     /** Distance to the nearest edge of the coarsest level's square. */
@@ -1387,12 +1387,10 @@ public final class FarRenderer {
             Column diagonal = held(column.diagonal(i));
             if (diagonal != null) diagonals[i] = new FarMesher.Side(diagonal.sections, diagonal.bottom, diagonal.drops);
         }
-        var level = world.client();
-        float[] shade = new float[6];
-        for (Direction direction : Direction.values()) shade[direction.get3DDataValue()] = level.getShade(direction, true);
+        float[] shade = shade();
         FarMesher.Job job = new FarMesher.Job(column.key, column.version = nextVersion(), column.level, column.slot, column.x0, column.z0, column.bottom,
                 column.sections, column.drops, sides, diagonals, column.drawnCubes, column.level <= TEXTURED_LEVELS, looks, faces,
-                ShaderBlocks.ids(), shade, white());
+                shade, white());
         meshing++;
         MESHER.execute(() -> {
             if (built.isClosed()) return;
@@ -1517,8 +1515,8 @@ public final class FarRenderer {
         focal = Math.abs(projection.m11());
         spread = Math.hypot(1 / projection.m00(), 1 / projection.m11());
         gpu.fadeTicks(fadeLength.table());
-        // Spatial dither still runs in the shaders every frame; only timed arrivals need a new pick.
-        boolean band = FADE && ShaderBlocks.packInUse() && gpu.jittered();
+        // Without a shader pack's moving dither there is no band between levels to redraw every frame.
+        boolean band = false;
         FrustumAccess plain = frustum.getClass() == Frustum.class && frustum instanceof FrustumAccess view ? view : null;
         // The fade clock, read once for the frame: a walk is due, and is walked, by the same time.
         int now = FarGpu.now();
@@ -1552,107 +1550,56 @@ public final class FarRenderer {
             }
         }
         if (shown == 0) return;
-        boolean pack = ShaderBlocks.packInUse();
-        // Under a pack with Voxy support far terrain keeps its own, finer depth (see FarLod).
-        boolean own = pack && FarLod.active();
-        Matrix4f farProjection = own ? FarLod.project(projection) : projection;
         // The game's GPU device sets its GL state for each draw: the far terrain sets what it needs itself.
-        com.mojang.blaze3d.opengl.GlStateManager._disableBlend();
-        com.mojang.blaze3d.opengl.GlStateManager._enableDepthTest();
-        com.mojang.blaze3d.opengl.GlStateManager._depthFunc(org.lwjgl.opengl.GL11C.GL_LEQUAL);
-        com.mojang.blaze3d.opengl.GlStateManager._depthMask(true);
-        com.mojang.blaze3d.opengl.GlStateManager._colorMask(true, true, true, true);
-        com.mojang.blaze3d.opengl.GlStateManager._enableCull();
-        float[] shade = new float[6];
-        for (Direction direction : Direction.values()) shade[direction.get3DDataValue()] = world.client().getShade(direction, true);
-        float reach = FarLod.nearReach();
+        GlStateManager._disableBlend(0);
+        GlStateManager._enableDepthTest();
+        // The game's depth is reversed: it clears to 0 and nearer is greater.
+        GlStateManager._depthFunc(GL11C.GL_GEQUAL);
+        GlStateManager._depthMask(true);
+        GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
+        GlStateManager._enableCull();
+        GlStateManager._polygonMode(GL11C.GL_FRONT_AND_BACK, GL11C.GL_FILL);
+        GlStateManager._disablePolygonOffset();
+        GlStateManager._disableScissorTest();
+        float[] shade = shade();
+        float reach = nearReach();
         reachLists(position, reach);
-        // While the ground near the player loads, far terrain inside the reach leaves the game's blocks alone.
-        boolean ground = NEAR_GROUND && !near.isEmpty() && settling(now) && FarBlockDepth.copy();
-        if (own) {
-            // Far terrain inside the game's blocks' reach goes in the game's own depth, as without a pack's Voxy support.
-            long setting = Float.floatToIntBits(reach) & 0xFFFFFFFFL;
+        // While the ground near the player loads, far terrain inside the reach leaves the game's blocks alone:
+        // those columns go first and on their own; the rest draw as ever.
+        boolean apart = NEAR_GROUND && !near.isEmpty() && settling(now) && FarBlockDepth.copy();
+        long setting = apart ? Float.floatToIntBits(reach) & 0xFFFFFFFFL | AFTER_NEAR : 0;
+        int ranges = 0;
+        if (apart) {
             boolean again = REUSE_DRAWS && nearDraws.holds(viewSerial, setting);
-            if (!near.isEmpty() && gpu.begin(pack, ShaderBlocks.voxyPatch(), modelView, projection, position, shade, frame, true, ground)) {
+            if (gpu.begin(modelView, projection, position, shade, true)) {
                 long timer = FarGpuTimers.begin("near opaque");
                 try { drawEach(gpu, nearDraws, again, near, position, setting); }
                 finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
-            }
-            FarLod.beginDraw(modelView, position.x, position.y, position.z);
-        }
-        if (own && gpu.depthPrepass && FarLod.prepassReady() && gpu.prepassReady(ShaderBlocks.voxyPatch())) {
-            // Depth first, then shading only the faces it kept (see FarGpu#DEPTH_PREPASS).
-            long setting = Float.floatToIntBits(reach) & 0xFFFFFFFFL | PREPASSED;
-            // The shading pass draws again what the pre-pass drew, so without that it needs the columns.
-            boolean again = REUSE_DRAWS && FarGpu.REPLAY && farDraws.holds(viewSerial, setting);
-            IntArrayList far = again ? NONE : FarNearSkip.ENABLED ? beyondReach(position) : allShown();
-            FarLod.beginPrepass();
-            gpu.phase(FarGpu.PREPASS);
-            if (gpu.begin(true, ShaderBlocks.voxyPatch(), modelView, farProjection, position, shade, frame, false, false)) {
-                long timer = FarGpuTimers.begin("far depth prepass");
-                try { drawEach(gpu, farDraws, again, far, position, setting); }
-                finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
-            }
-            FarLod.beginShade();
-            // Ranges the pre-pass shows wholly hidden are left out of the shading pass (see FarHiddenCull).
-            if (FarGpu.REPLAY && farDraws.holds(viewSerial, setting)) {
-                long timer = FarGpuTimers.begin("far hidden cull");
-                try { gpu.cullHidden(farDraws, FarLod.facesTexture(), FarLod.width(), FarLod.height(), modelView, farProjection); }
-                finally { FarGpuTimers.end(timer); }
-            }
-            gpu.phase(FarGpu.SHADE);
-            if (gpu.begin(true, ShaderBlocks.voxyPatch(), modelView, farProjection, position, shade, frame, false, false)) {
-                long timer = FarGpuTimers.begin("far opaque");
-                try { if (!FarGpu.REPLAY || !farDraws.holds(viewSerial, setting) || !gpu.play(farDraws)) drawEach(gpu, far, position); }
-                finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
-                drawCount.submitted(gpu.ranges);
-            }
-            gpu.cullDone();
-            gpu.phase(FarGpu.ONE_PASS);
-            FarLod.endShade();
-        } else {
-            // Without far terrain's own depth, the columns inside the reach go first and on their own
-            // while they leave the game's blocks alone; the rest draw as ever.
-            boolean apart = ground && !own;
-            int ranges = 0;
-            if (apart) {
-                long setting = Float.floatToIntBits(reach) & 0xFFFFFFFFL;
-                boolean again = REUSE_DRAWS && nearDraws.holds(viewSerial, setting);
-                if (gpu.begin(pack, pack ? ShaderBlocks.voxyPatch() : null, modelView, farProjection, position, shade, frame, false, true)) {
-                    long timer = FarGpuTimers.begin("near opaque");
-                    try { drawEach(gpu, nearDraws, again, near, position, setting); }
-                    finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
-                    ranges = gpu.ranges;
-                }
-            }
-            if (gpu.begin(pack, pack ? ShaderBlocks.voxyPatch() : null, modelView, farProjection, position, shade, frame, false, false)) {
-                long timer = FarGpuTimers.begin("far opaque");
-                // Under a pack's own depth, columns wholly inside the game's blocks' reach draw no pixel there.
-                boolean skipNear = own && FarNearSkip.ENABLED && gpu.dropsNearReach();
-                long setting = (skipNear ? Float.floatToIntBits(reach) & 0xFFFFFFFFL | SKIPS_NEAR
-                        : apart ? Float.floatToIntBits(reach) & 0xFFFFFFFFL | AFTER_NEAR : 0) | (pack ? PACK : 0);
-                boolean again = REUSE_DRAWS && farDraws.holds(viewSerial, setting);
-                IntArrayList far = again ? NONE : skipNear ? beyondReach(position) : apart ? outsideReach() : allShown();
-                try { drawEach(gpu, farDraws, again, far, position, setting); }
-                finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
-                drawCount.submitted(ranges + gpu.ranges);
+                ranges = gpu.ranges;
             }
         }
-        if (own) FarLod.endDraw();
-        long deepenTimer = own ? FarGpuTimers.begin("water deepen") : 0;
-        if (own && FarLod.beginDeepen(modelView)) {
-            waterBuffers.begin();
-            for (int i = 0, count = FAST_WATER ? waterSurfaces.size() : shown; i < count; i++) {
-                Column column = shownColumn(FAST_WATER ? waterSurfaces.getInt(i) : i);
-                if (column.water == null || column.fade == FarGpu.FADE_IN) continue;
-                FarLod.offset((float) (column.x0 - position.x), (float) (column.baseY() - position.y), (float) (column.z0 - position.z));
-                waterBuffers.draw(column.water);
-            }
-            waterBuffers.end();
-            FarLod.endDeepen();
+        if (gpu.begin(modelView, projection, position, shade, false)) {
+            long timer = FarGpuTimers.begin("far opaque");
+            boolean again = REUSE_DRAWS && farDraws.holds(viewSerial, setting);
+            IntArrayList far = again ? NONE : apart ? outsideReach() : allShown();
+            try { drawEach(gpu, farDraws, again, far, position, setting); }
+            finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
+            drawCount.submitted(ranges + gpu.ranges);
         }
-        FarGpuTimers.end(deepenTimer);
         Gl.invalidate();
+    }
+
+    /** How far out from the camera, in blocks, the game's blocks reach before far terrain takes over. */
+    private static float nearReach() {
+        return Math.min(Cubic.MAX_HORIZONTAL_RADIUS, Minecraft.getInstance().options.getEffectiveRenderDistance()) * 16.0F;
+    }
+
+    /** The level's side shading, by {@link Direction#get3DDataValue}. */
+    private float[] shade() {
+        var lighting = world.client().cardinalLighting();
+        float[] shade = new float[6];
+        for (Direction direction : Direction.values()) shade[direction.get3DDataValue()] = lighting.byFace(direction);
+        return shade;
     }
 
     /**
@@ -1742,18 +1689,6 @@ public final class FarRenderer {
     private int groundAt;
     private boolean groundSeen;
 
-    /** The columns in view, in order, that reach past the game's blocks' reach somewhere (see {@link FarNearSkip}). */
-    private IntArrayList beyondReach(Vec3 position) {
-        double reach = FarLod.nearReach();
-        beyond.clear();
-        for (int i = 0; i < shown; i++) {
-            int at = shownDrawn[i] * 6;
-            if (!FarNearSkip.dropped(drawnBoxes[at], drawnBoxes[at + 1], drawnBoxes[at + 2], drawnBoxes[at + 3], drawnBoxes[at + 4], drawnBoxes[at + 5],
-                    position.x, position.y, position.z, reach)) beyond.add(i);
-        }
-        return beyond;
-    }
-
     /** Every column in view, in order. */
     private IntArrayList allShown() {
         if (all.size() != shown) {
@@ -1764,12 +1699,12 @@ public final class FarRenderer {
     }
 
     /** The lists of columns in view the passes draw, made once rather than every frame. */
-    private final IntArrayList near = new IntArrayList(), inner = new IntArrayList(), beyond = new IntArrayList(), rest = new IntArrayList(),
+    private final IntArrayList near = new IntArrayList(), inner = new IntArrayList(), rest = new IntArrayList(),
             all = new IntArrayList();
     private static final IntArrayList NONE = new IntArrayList();
 
     /**
-     * What the near pass and the far pass (the depth pre-pass, or the one pass) last queued, and the
+     * What the near pass and the far pass last queued, and the
      * pick and setting they were queued for. While the pick stands (the view and the columns as they
      * were) a pass draws its recording again rather than going over every column: standing still
      * that was most of the render thread's own time in far terrain, with every column's box and
@@ -1777,11 +1712,8 @@ public final class FarRenderer {
      */
     private static final boolean REUSE_DRAWS = !"false".equals(System.getProperty("chunks3.far.reuseDraws"));
     private final FarGpu.Recording nearDraws = new FarGpu.Recording(), farDraws = new FarGpu.Recording();
-    /**
-     * A far pass's setting, besides the near reach: drawn after a pre-pass, leaving out what lies
-     * inside the reach, under a pack, or after the columns inside the reach were drawn apart.
-     */
-    private static final long PREPASSED = 1L << 32, SKIPS_NEAR = 1L << 33, PACK = 1L << 34, AFTER_NEAR = 1L << 35;
+    /** A far pass's setting, besides the near reach: drawn after the columns inside the reach were drawn apart. */
+    private static final long AFTER_NEAR = 1L << 35;
 
     /**
      * Draws a pass's columns, keeping what it queued, or with {@code again} what it queued for this
@@ -2512,10 +2444,7 @@ public final class FarRenderer {
         int index = shownDrawn[at];
         FarGpu.Arena arena = drawnArena[index];
         if (arena == null) return;
-        int box = index * 6;
-        gpu.add(arena, drawnStart[index], drawnCounts, index * FarMesher.GROUPS, shownGroups[at],
-                (float) (drawnBoxes[box] - position.x), (float) (drawnBoxes[box + 1] - position.y), (float) (drawnBoxes[box + 2] - position.z),
-                (float) (drawnBoxes[box + 3] - position.x), (float) (drawnBoxes[box + 4] - position.y), (float) (drawnBoxes[box + 5] - position.z));
+        gpu.add(arena, drawnStart[index], drawnCounts, index * FarMesher.GROUPS, shownGroups[at]);
     }
 
     /** The face groups of a drawn column that can show from where the camera is, from its box and info alone. */
@@ -2571,23 +2500,15 @@ public final class FarRenderer {
         return scale > 0 ? (float) (Math.cosh(z * scale / SPHERE_RADIUS) / scale) : 1.0F;
     }
 
-    /** Draws the visible columns' water see-through, farthest first, before the near cubes' own water. */
     /**
-     * How much nearer far water is drawn per block away, as a share of its distance, once divided by
-     * the near plane's distance: two steps of a 24-bit depth buffer, which grow with distance squared
-     * and shrink as the near plane moves out. Vanilla's near plane is 0.05 blocks; VR mods bring it
-     * in to 0.02 so hands and controllers aren't clipped, and the steps grow to match.
+     * How much nearer far water is drawn, as a share of its distance, so it shows over the top of its bed's voxel. The
+     * game's reversed float depth keeps about seven digits at any distance, and this is some hundred times that.
      */
-    private static final double WATER_LIFT = 2.0 / (1 << 24);
+    private static final float WATER_LIFT = 1.0F / (1 << 16);
 
     private static double square(double value) { return value * value; }
 
-    /** A perspective projection's near plane distance, whichever mod set it; vanilla's 0.05 if it can't be read. */
-    static double nearPlane(Matrix4f projection) {
-        double near = projection.m32() / (projection.m22() - 1.0);
-        return near > 1.0E-4 && near < 16.0 ? near : 0.05;
-    }
-
+    /** Draws the visible columns' water see-through, farthest first, before the near cubes' own water. */
     public void drawWater(Camera camera, Matrix4f modelView, Matrix4f projection) {
         if (closed || waterPass == LevelPasses.current() || camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
         waterPass = LevelPasses.current();
@@ -2604,12 +2525,13 @@ public final class FarRenderer {
     }
 
     private void drawWaterColumns(Camera camera, Matrix4f modelView, Matrix4f projection) {
-        // From 1.21.5 far water is drawn with the game's translucent terrain pipeline (see FarWaterBuffers), each
-        // column with its own place and view; shader packs' own water is not drawn with there yet.
+        // Far water is drawn with the game's translucent terrain pipeline (see FarWaterBuffers), each column with its
+        // own place and view.
         Vec3 position = camera.position();
         long colourTimer = FarGpuTimers.begin("far water colour");
         Matrix4f nearer = new Matrix4f();
-        double lift = WATER_LIFT / nearPlane(projection);
+        // The section's place is its offset from the camera's block, so this shrinks it toward the camera.
+        Matrix4f view = nearer.set(modelView).scale(1.0F - WATER_LIFT);
         waterBuffers.begin();
         for (int pass = 0; pass < 2; pass++) {
             IntArrayList water = pass == 0 ? waterSurfaces : waterEdges;
@@ -2617,11 +2539,6 @@ public final class FarRenderer {
                 int at = FAST_WATER ? water.getInt(i) : i;
                 Column column = shownColumn(at);
                 if (!FAST_WATER && (column.fade == FarGpu.FADE_IN || (pass == 0 ? column.water == null : !column.hasWaterWalls()))) continue;
-                // Drawn shrunk toward the camera, nearer by a couple of depth steps (as below, before 1.21.5).
-                double distance = Math.sqrt(shownDistance[at] + square(column.box.minY + 0.5 * (column.box.maxY - column.box.minY) - position.y));
-                float scale = (float) Math.max(0.8, 1.0 - distance * lift);
-                // The section's place is its offset from the camera's block, so the scale shrinks it toward the camera.
-                Matrix4f view = nearer.set(modelView).scale(scale);
                 int x = column.x0, y = column.baseY(), z = column.z0;
                 if (pass == 0) {
                     waterBuffers.draw(column.water, x, y, z, view);

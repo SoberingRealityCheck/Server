@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.client;
 
+import net.minecraft.util.LightCoordsUtil;
 import static io.github.pirut.chunks3.client.FarMesher.DIRECTIONS;
 import static io.github.pirut.chunks3.client.FarMesher.UNIT;
 
@@ -11,7 +12,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Direction;
 
 /**
@@ -70,11 +70,9 @@ final class FarFaceMerger {
         merge((direction, x, z, width, depth, height, look) -> {
             WaterLook water = (WaterLook) look;
             BufferBuilder out = builder.water();
-            ShaderBlocks.begin(out, builder.job.shaderIds(), water.state(), true, x, 0, z);
             // Only flat-coloured water merges; textured levels draw each water face on its own.
             builder.face(out, water.state(), water.argb(), direction, x * v, height * unit, z * v, width * v, 0, depth * v,
-                    LightTexture.FULL_SKY, false);
-            ShaderBlocks.end(out, builder.job.shaderIds());
+                    LightCoordsUtil.FULL_SKY, false);
         });
     }
 }
