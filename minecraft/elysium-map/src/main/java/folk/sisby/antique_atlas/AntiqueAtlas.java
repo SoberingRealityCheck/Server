@@ -10,6 +10,12 @@ import folk.sisby.surveyor.PlayerSummary;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.client.SurveyorClient;
 import folk.sisby.surveyor.client.SurveyorClientEvents;
+import folk.sisby.surveyor.util.RegionPos;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -23,6 +29,8 @@ import net.minecraft.server.packs.PackType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.BitSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -59,6 +67,14 @@ public class AntiqueAtlas implements ClientModInitializer {
 		return orderedFriends;
 	}
 
+	/** Runs at once if already on the client thread. Dropped if the world has been left by then. */
+	private static void onClientThread(Runnable update) {
+		Minecraft client = Minecraft.getInstance();
+		client.execute(() -> {
+			if (client.getConnection() != null) update.run();
+		});
+	}
+
 	@Override
 	public void onInitializeClient() {
 		AntiqueAtlasKeybindings.init();
@@ -71,12 +87,27 @@ public class AntiqueAtlas implements ClientModInitializer {
 		resources.addListenerOrdering(TileTextures.ID, StructureTileProviders.ID);
 		resources.addListenerOrdering(MarkerTextures.ID, StructureTileProviders.ID);
 
-		SurveyorClientEvents.Register.terrainUpdated(id("world_data"), (s, k) -> WorldAtlasData.getOrCreate(s.dimension()).onTerrainUpdated(s, k));
-		SurveyorClientEvents.Register.structuresAdded(id("world_data"), (s, k) -> WorldAtlasData.getOrCreate(s.dimension()).onStructuresAdded(s, k));
-		SurveyorClientEvents.Register.landmarksAdded(id("world_data"), (s, k) -> WorldAtlasData.getOrCreate(s.dimension()).onLandmarksAdded(s, k));
-		SurveyorClientEvents.Register.landmarksRemoved(id("world_data"), (s, k) -> WorldAtlasData.getOrCreate(s.dimension()).onLandmarksRemoved(s, k));
+		// Surveyor calls these from the integrated server's thread in singleplayer, and the atlas belongs to the client's.
+		// The arguments are copied, because the server may change them before the client gets to them.
+		SurveyorClientEvents.Register.terrainUpdated(id("world_data"), (s, k) -> {
+			Map<RegionPos, BitSet> chunks = new HashMap<>();
+			k.forEach((region, bits) -> chunks.put(region, (BitSet) bits.clone()));
+			onClientThread(() -> WorldAtlasData.getOrCreate(s.dimension()).onTerrainUpdated(s, chunks));
+		});
+		SurveyorClientEvents.Register.structuresAdded(id("world_data"), (s, k) -> {
+			Multimap<ResourceKey<Structure>, ChunkPos> starts = HashMultimap.create(k);
+			onClientThread(() -> WorldAtlasData.getOrCreate(s.dimension()).onStructuresAdded(s, starts));
+		});
+		SurveyorClientEvents.Register.landmarksAdded(id("world_data"), (s, k) -> {
+			Multimap<UUID, Identifier> landmarks = HashMultimap.create(k);
+			onClientThread(() -> WorldAtlasData.getOrCreate(s.dimension()).onLandmarksAdded(s, landmarks));
+		});
+		SurveyorClientEvents.Register.landmarksRemoved(id("world_data"), (s, k) -> {
+			Multimap<UUID, Identifier> landmarks = HashMultimap.create(k);
+			onClientThread(() -> WorldAtlasData.getOrCreate(s.dimension()).onLandmarksRemoved(s, landmarks));
+		});
 		ClientTickEvents.END_LEVEL_TICK.register(w -> SurveyorClient.getSummaries(Minecraft.getInstance().getConnection()).values().forEach(s -> WorldAtlasData.getOrCreate(s.dimension()).tick(s)));
-		CommonLifecycleEvents.TAGS_LOADED.register((manager, client) -> BiomeTileProviders.getInstance().registerFallbacks(manager.lookupOrThrow(Registries.BIOME)));
+		CommonLifecycleEvents.TAGS_LOADED.register((manager, client) -> Minecraft.getInstance().execute(() -> BiomeTileProviders.getInstance().registerFallbacks(manager.lookupOrThrow(Registries.BIOME))));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BiomeTileProviders.getInstance().clearFallbacks());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> WorldAtlasData.WORLDS.clear());
 
