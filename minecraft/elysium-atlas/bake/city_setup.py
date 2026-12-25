@@ -118,8 +118,10 @@ def climate(lon, lat):
     return p, {k: round(q, 2) for k, q in v.items()}
 
 
-def pick_landmarks(d, lon, lat, R, n, looks={}):
-    """Named buildings ranked by fame (languages the name is mapped in), 3D parts, height and civic class. Returns (city.json entries, records)."""
+def pick_landmarks(d, lon, lat, R, n, looks={}, must=()):
+    """Named buildings ranked by fame (languages the name is mapped in), 3D parts, height and civic class. Names in
+    must (the city's fix file) go first and skip the filters; they are still dropped if outside the core.
+    Returns (city.json entries, records)."""
     import pyarrow.parquet as pq, pyarrow.compute as pc, shapely
     t = pq.read_table(os.path.join(d, "footprints.parquet")); t = t.filter(pc.is_valid(t["name"]))
     if not t.num_rows: return [], []
@@ -132,13 +134,16 @@ def pick_landmarks(d, lon, lat, R, n, looks={}):
     area = shapely.area(g) * kx * M_DEG; rows = t.to_pylist(); cand = []; tall = {}
     part_h = pt["height"].to_pylist()
     for i, q in enumerate(rows):
-        if r[i] > R * 0.95 or ex[i] > 350 or area[i] < 150: continue
+        wanted = q["name"] in must
+        if r[i] > R * 0.95 or (not wanted and (ex[i] > 350 or area[i] < 150)): continue
         mine = parts.get(q["id"], []); np_ = len(mine); civ = CIVIC.get(q["class"], 0)
         # a tower mapped as parts can sit on a footprint that only carries the height of its low wings (UT Tower, Austin)
-        h = max([q["height"] or 0] + [part_h[k] for k in mine])
+        top = max([part_h[k] for k in mine] + [0])
+        h = max(q["height"] or 0, top)
+        if top > 50 and h > 2.5 * top: h = top      # footprint height typed in feet (One Kansas City Place, 654)
         lang = q["name_langs"] or 0
-        if np_ < 3 and h < 100 and civ < 3 and lang < 5: continue
-        cand.append((3 * math.log2(1 + lang) + 1.5 * math.log2(1 + np_) + h / 60 + (civ if np_ or area[i] > 1500 else civ / 2), i))
+        if not wanted and np_ < 3 and h < 100 and civ < 3 and lang < 5: continue
+        cand.append((3 * math.log2(1 + lang) + 1.5 * math.log2(1 + np_) + h / 60 + (civ if np_ or area[i] > 1500 else civ / 2) + (1000 if wanted else 0), i))
         tall[i] = h
     cand.sort(key=lambda v: (-v[0], rows[v[1]]["id"])); seen, cfg, rec = set(), [], []
     def rings(w):
@@ -161,7 +166,7 @@ def pick_landmarks(d, lon, lat, R, n, looks={}):
         # parts that stop far below the building are only its podium: use the outline, at its full height
         if ps and tall[i] > 60 and max(part_h[k] for k in parts[q["id"]]) < 0.6 * tall[i]: ps = []
         rec.append({"name": q["name"], "building": item(q), "parts": [item(p) for p in ps]})
-        if len(cfg) == n: break
+        if len(cfg) >= n: break
     return cfg, rec
 
 
@@ -218,18 +223,20 @@ def main():
     roads = json.load(gzip.open(os.path.join(ov, "roads.json.gz"), "rt")); b, gridness = bearing(roads, lon, lat, R)
     st = json.load(open(os.path.join(HERE, "cities", "styles.json")))["styles"]
     style = next((k for k, v in st.items() if g["country"] in v["countries"]), "north_america"); prof, cl = climate(lon, lat)
-    cfg, rec = pick_landmarks(ov, lon, lat, R, 12 if R >= 5000 else 8 if R >= 3000 else 5, fix.get("looks", {}))
+    cfg, rec = pick_landmarks(ov, lon, lat, R, 12 if R >= 5000 else 8 if R >= 3000 else 5, fix.get("looks", {}), fix.get("landmarks", ()))
     with gzip.open(os.path.join(ov, "landmarks.json.gz"), "wt") as f: json.dump(rec, f)
     dat = datum(lon, lat, R, a.tiles or os.path.join(a.work, "tiles"))
     for l in cfg:
-        if l["name"] in fix.get("landmark_glass", {}): l["glass"] = fix["landmark_glass"][l["name"]]
     city = {"looks": fix.get("looks", {}), "name": g["slug"], "title": g["name"], "country": g["country"], "population": g["metro"], "patch": g["slug"], "streets": "overture",
             "centre": [lon, lat], "core_m": R, "grid_bearing_deg": round(b, 1), "gridness": round(gridness, 2), "moved_m": round(math.hypot((lon - g["lon"]) * M_DEG * math.cos(math.radians(lat)), (lat - g["lat"]) * M_DEG)),
             "style": style, "climate": prof, "climate_values": cl, "datum_m": dat[0], "drowned_share": round(float((dat[2] <= 0).mean()), 2), "outer": {"keep_minor": 1.0}, "subway": {"depth_blocks": 14, "source": "overture"},
             "parks": [], "districts": [], "landmarks": cfg}
     bands = fix.get("landmark_bands", {})
     for l in city["landmarks"]:
-        if l["name"] in bands: l["bands"] = bands[l["name"]]
+        if l["name"] in bands:
+            l["bands"] = bands[l["name"]]; l.pop("glass", None)       # hand bands are stone unless a tint is given too
+        if l["name"] in fix.get("landmark_glass", {}): l["glass"] = fix["landmark_glass"][l["name"]]
+        l.update(fix.get("landmark_cfg", {}).get(l["name"], {}))      # collapse, solid, decay for one building
     o = os.path.join(a.work, "override.json")
     if os.path.exists(o): city.update(json.load(open(o)))
     json.dump(city, open(os.path.join(a.work, "city.json"), "w"), indent=1, ensure_ascii=False)

@@ -1,0 +1,90 @@
+{
+ "core_m": 3000,
+ "landmarks": [
+  "Gateway Arch",
+  "Old Courthouse",
+  "St. Louis Union Station",
+  "Wainwright Building",
+  "St. Louis City Hall",
+  "Busch Stadium",
+  "One US Bank Plaza",
+  "Thomas F. Eagleton Federal Courthouse"
+ ],
+ "landmark_bands": {
+  "Gateway Arch": [
+   [
+    0,
+    9999,
+    [
+     "light_gray_concrete",
+     "polished_diorite",
+     "polished_andesite"
+    ]
+   ]
+  ],
+  "Old Courthouse": [
+   [
+    0,
+    9999,
+    [
+     "calcite",
+     "diorite",
+     "smooth_stone"
+    ]
+   ],
+   [
+    40,
+    9999,
+    [
+     "oxidized_copper",
+     "weathered_copper"
+    ]
+   ]
+  ],
+  "St. Louis Union Station": [
+   [
+    0,
+    9999,
+    [
+     "andesite",
+     "stone_bricks",
+     "polished_andesite"
+    ]
+   ]
+  ],
+  "Wainwright Building": [
+   [
+    0,
+    9999,
+    [
+     "terracotta",
+     "bricks",
+     "red_terracotta"
+    ]
+   ]
+  ],
+  "St. Louis City Hall": [
+   [
+    0,
+    9999,
+    [
+     "granite",
+     "polished_granite",
+     "bricks"
+    ]
+   ]
+  ]
+ },
+ "landmark_cfg": {
+  "Gateway Arch": {
+   "collapse": 0.05,
+   "solid": true
+  },
+  "Old Courthouse": {
+   "collapse": 0.25
+  }
+ },
+ "landmark_glass": {
+  "One US Bank Plaza": "bronze"
+ }
+}

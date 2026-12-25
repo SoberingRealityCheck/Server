@@ -1,0 +1,102 @@
+{
+ "landmarks": [
+  "Liberty Memorial",
+  "Kansas City Union Station",
+  "Kansas City Power and Light Building",
+  "Western Auto Building",
+  "Kansas City City Hall",
+  "Kauffman Center for Performing Arts",
+  "One Kansas City Place",
+  "T-Mobile Center"
+ ],
+ "landmark_bands": {
+  "Liberty Memorial": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "calcite",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Kansas City Union Station": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "calcite",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Kansas City Power and Light Building": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "calcite",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Kansas City City Hall": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "calcite",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Western Auto Building": [
+   [
+    0,
+    9999,
+    [
+     "bricks",
+     "terracotta",
+     "bricks"
+    ]
+   ]
+  ],
+  "Kauffman Center for Performing Arts": [
+   [
+    0,
+    9999,
+    [
+     "light_gray_concrete",
+     "polished_andesite",
+     "smooth_stone"
+    ]
+   ]
+  ],
+  "One Kansas City Place": [
+   [
+    0,
+    9999,
+    [
+     "cyan_terracotta",
+     "polished_deepslate",
+     "light_gray_concrete"
+    ]
+   ]
+  ]
+ },
+ "landmark_cfg": {
+  "Liberty Memorial": {
+   "collapse": 0.2
+  },
+  "Western Auto Building": {
+   "collapse": 0.35
+  }
+ },
+ "landmark_glass": {
+  "One Kansas City Place": "blue"
+ }
+}
