@@ -1,6 +1,6 @@
 """Check each mixin's hooks against the 26.2 jar: target class, hooked method names, INVOKE targets."""
 import pathlib, re, subprocess, collections
-ROOT = pathlib.Path.home() / "chunks-port/measure-mc12111/src"
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "src/main/java"
 CP = pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
 cache = {}
 def members(cls):  # names of all methods/fields declared in cls or its supertypes
