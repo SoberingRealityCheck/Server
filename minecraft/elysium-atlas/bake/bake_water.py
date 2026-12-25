@@ -18,7 +18,7 @@ from shapely.strtree import STRtree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from bake_atlas import ee_fwd, MPB, SEA_Y, P  # noqa: E402
+from bake_atlas import ee_fwd, ee_inv, plain_m, MPB, SEA_Y, P  # noqa: E402
 from bake_streams import bake_streams  # noqa: E402
 import pieces  # noqa: E402
 
@@ -115,7 +115,7 @@ class Hydro:
         self.nx, self.ny = nx, ny
 
     def sample(self, bx, bz, arr, r=1):
-        xk = np.asarray(bx) * MPB / 1000; yk = -np.asarray(bz) * MPB / 1000
+        xk, yk = (v / 1000 for v in plain_m(np.asarray(bx) * MPB, -np.asarray(bz) * MPB))
         i = np.floor((xk + self.XM) / HYDRO_RES_KM).astype(int); j = np.floor((self.YM - yk) / HYDRO_RES_KM).astype(int)
         best = np.zeros(i.shape, np.float64)
         for dj in range(-r, r + 1):
@@ -131,6 +131,45 @@ def load_features(ne, name):
 
 def project(geom):
     return shapely.transform(geom, lambda c: np.column_stack(to_blocks(c[:, 0], c[:, 1])))
+
+
+# ---- city lenses: real water outlines
+LENS_WATER_M = 40000.0      # how far from a lens's centre the real outlines replace the coarse sources
+LENS_MIN_M2 = 150000.0      # smaller ponds are left out
+LENSES = [s for s in P.get("city_patches") or [] if s.get("ring") == "lens"]
+
+
+def near_lens(x, z):
+    """Which atlas block positions lie where a city lens takes its water from real outlines."""
+    lon, lat, _ = ee_inv(np.asarray(x, np.float64) * MPB, -np.asarray(z, np.float64) * MPB)
+    out = np.zeros(np.shape(x), bool)
+    for s in LENSES:
+        clon, clat = s["lonlat"]
+        out |= np.hypot((lon - clon) * 111320 * math.cos(math.radians(clat)), (lat - clat) * 110540) < LENS_WATER_M
+    return out
+
+
+def overture_water(cache, s):
+    """Lake, reservoir and river polygons (lon, lat) round a lens from Overture Maps, kept beside the atlas."""
+    path = f"{cache}.{s['name']}.water.json.gz"
+    if not os.path.exists(path):
+        import pyarrow.fs as pfs, pyarrow.dataset as ds, pyarrow.compute as pc
+        from fetch_overture import newest_release
+        fs = pfs.S3FileSystem(anonymous=True, region="us-west-2", proxy_options=os.environ.get("HTTPS_PROXY") or None)
+        clon, clat = s["lonlat"]; dlat = LENS_WATER_M / 110540; dlon = LENS_WATER_M / (111320 * math.cos(math.radians(clat)))
+        box = ((pc.field("bbox", "xmax") > clon - dlon) & (pc.field("bbox", "xmin") < clon + dlon)
+               & (pc.field("bbox", "ymax") > clat - dlat) & (pc.field("bbox", "ymin") < clat + dlat))
+        t = ds.dataset(f"overturemaps-us-west-2/release/{newest_release(fs)}/theme=base/type=water/", filesystem=fs, format="parquet").to_table(
+            filter=box, columns=["geometry", "subtype", "is_intermittent", "names"]).to_pylist()
+        m2 = 111320 * math.cos(math.radians(clat)) * 110540
+        out = []
+        for r in t:
+            if r["is_intermittent"] or r["subtype"] not in ("lake", "reservoir", "river", "water"): continue
+            g = shapely.from_wkb(r["geometry"])
+            if g.geom_type in ("Polygon", "MultiPolygon") and g.area * m2 >= LENS_MIN_M2:
+                out.append([(r["names"] or {}).get("primary") or "", shapely.geometry.mapping(shapely.make_valid(g))])
+        with gzip.open(path, "wt") as f: json.dump(out, f)
+    with gzip.open(path, "rt") as f: return [(n, shape(g)) for n, g in json.load(f)]
 
 
 def bake_lakes(ne, atlas):
@@ -153,6 +192,18 @@ def bake_lakes(ne, atlas):
         for p in (pb.geoms if isinstance(pb, MultiPolygon) else [pb]):
             if p.area < MIN_LAKE_AREA or not atlas.reaches(p.bounds): continue      # no terrain under it: dropped below anyway
             lakes.append((name, shapely.geometry.polygon.orient(p, 1.0)))
+    for s in LENSES:
+        real = []
+        for name, g in overture_water(os.path.normpath(atlas.d), s):
+            pb = project(g)
+            if not pb.is_valid: pb = pb.buffer(0)
+            for p in getattr(pb, "geoms", [pb]):
+                if p.geom_type != "Polygon" or p.area < MIN_LAKE_AREA or not atlas.reaches(p.bounds): continue
+                real.append((name, shapely.geometry.polygon.orient(p, 1.0)))
+        if real:      # they stand in for the coarse lakes they cover
+            tree = STRtree([p for _, p in real])
+            lakes = [(n, p) for n, p in lakes if not len(tree.query(p, predicate="intersects"))] + real
+            print(f"lens {s['name']}: {len(real)} real water outlines", flush=True)
     # level: the DEM stores either the flat lake surface or (big lakes) bathymetry. Flat interior -> its
     # median; otherwise just under the shore. Never above the low shore points, or the water spills.
     out = []
@@ -336,7 +387,11 @@ def bake(atlas_dir, ne, hydro_npz):
     bbox = [float(v) for v in os.environ["STREAMS_BBOX"].split(",")] if os.environ.get("STREAMS_BBOX") else None   # blocks
     if bbox is None and P["extent"] != "globe":   # a windowed atlas has nowhere to put streams outside its box
         b = json.load(open(os.path.join(atlas_dir, "atlas.json")))["bounds_blocks"]; bbox = [b["xmin"], b["zmin"], b["xmax"], b["zmax"]]
-    segs = rivers + bake_streams(atlas, hydro, rivers, lakes, bbox)
+    streams = bake_streams(atlas, hydro, rivers, lakes, bbox)
+    if LENSES and streams:       # 5 km stream chords cross hills once a lens stretches them
+        e = np.asarray(streams, np.float64)
+        streams = [s for s, drop in zip(streams, near_lens((e[:, 0] + e[:, 2]) / 2, (e[:, 1] + e[:, 3]) / 2)) if not drop]
+    segs = rivers + streams
     edges, interior = lake_edges_and_interior(lakes)
     out = os.path.join(atlas_dir, "water.bin.gz")
     with gzip.open(out, "wb", compresslevel=6) as f:

@@ -74,15 +74,23 @@ public final class ElysiumAtlas implements ModInitializer {
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
             Atlas.worldSeed = server.getWorldGenSettings().options().seed();
+            Atlas.unload();
             Atlas.setActive(on);
-            if (on) checkProfile(server);
+            if (on) {
+                checkProfile(server);
+                attach(server);
+            }
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Atlas.setActive(false));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            Atlas.setActive(false);
+            Atlas.unload();
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(
                 Commands.literal("atlas").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("here").executes(ElysiumAtlas::here))
+                        .then(Commands.literal("changes").executes(ElysiumAtlas::changes))
                         .then(Commands.literal("sites").executes(ElysiumAtlas::sites))
                         .then(Commands.literal("variants").executes(ElysiumAtlas::variants))
                         .then(Commands.literal("probe").then(Commands.argument("lat", DoubleArgumentType.doubleArg(-90, 90))
@@ -112,26 +120,41 @@ public final class ElysiumAtlas implements ModInitializer {
     }
 
     /**
-     * Before any level loads: refuse a world whose stamp names a different scale profile, since every new chunk would be
-     * at a different scale from the old ones. -Delysium_atlas.allowProfileChange=true starts anyway.
+     * Before any level loads: refuse a world built with other global settings (scale, sea level, vertical transfer,
+     * tuning), since every new chunk would be at a different height from the old ones. Other differences (areas added
+     * or rebaked) are joined to the explored land instead. -Delysium_atlas.allowProfileChange=true starts anyway.
+     * Worlds stamped before "compat" was recorded are held to the whole profile hash, as they were.
      */
     private static void checkProfile(MinecraftServer server) {
         Atlas a = Atlas.get();
         Path stamp = server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas.properties");
-        if (a.profileHash == null || !Files.exists(stamp) || Boolean.getBoolean("elysium_atlas.allowProfileChange")) return;
-        Properties p = new Properties();
-        try (var r = Files.newBufferedReader(stamp)) { p.load(r); } catch (IOException e) { throw new UncheckedIOException(e); }
-        String wasHash = p.getProperty("profile_hash");
-        if (wasHash != null && !wasHash.equals(a.profileHash))
-            throw new IllegalStateException("World was generated with atlas profile " + p.getProperty("profile") + " (" + wasHash + ") but profile "
-                    + a.profileName + " (" + a.profileHash + ") is installed. Install the matching atlas or start a new world "
+        if (!Files.exists(stamp) || Boolean.getBoolean("elysium_atlas.allowProfileChange")) return;
+        Properties p = read(stamp);
+        String was = p.getProperty("compat"), wasHash = p.getProperty("profile_hash");
+        boolean fits = was != null ? was.equals(a.compat) : wasHash == null || a.profileHash == null || wasHash.equals(a.profileHash);
+        if (!fits)
+            throw new IllegalStateException("World was generated with atlas profile " + p.getProperty("profile") + " but the installed atlas (" + a.profileName
+                    + ") differs in scale, sea level, heights or tuning.json. Install the matching atlas or start a new world "
                     + "(-Delysium_atlas.allowProfileChange=true overrides).");
     }
 
+    private static Properties read(Path stamp) {
+        Properties p = new Properties();
+        try (var r = Files.newBufferedReader(stamp)) { p.load(r); } catch (IOException e) { throw new UncheckedIOException(e); }
+        return p;
+    }
+
+    private static void attach(MinecraftServer server) {
+        try {
+            Atlas.get().attach(server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas"), true);
+        } catch (IOException e) {
+            throw new UncheckedIOException("explored-land record of this world", e);
+        }
+    }
+
     /**
-     * On first start of an atlas world: move spawn to the atlas spawn point and record the atlas version and profile.
-     * On later starts: warn if the atlas version changed, since new chunks would no longer match old ones at their borders
-     * (a changed scale profile is refused earlier, in checkProfile).
+     * On first start of an atlas world: move spawn to the atlas spawn point and stamp the world with the atlas's version,
+     * profile and global settings. On later starts: say if the atlas changed.
      */
     private static void onStarted(MinecraftServer server) {
         if (!Atlas.active()) return;
@@ -141,29 +164,42 @@ public final class ElysiumAtlas implements ModInitializer {
             Atlas.LOG.warn("Atlas profile {} is designed for a world top of Y {}, but this world ends at Y {}. Set max_y in config/tectonic.json.",
                     a.profileName, a.profileMaxY, level.getMaxY() + 1);
         Path stamp = server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas.properties");
-        Properties p = new Properties();
         try {
             if (Files.exists(stamp)) {
-                try (var r = Files.newBufferedReader(stamp)) { p.load(r); }
-                String was = p.getProperty("atlas_version"), wasHash = p.getProperty("profile_hash");
-                if (!a.version.equals(was))
-                    Atlas.LOG.warn("World was generated with atlas {} but atlas {} is installed. New chunks will not match old ones at their borders.", was, a.version);
-                if (wasHash == null && a.profileHash != null) {   // world from before profiles: adopt the installed one
-                    p.setProperty("profile", a.profileName); p.setProperty("profile_hash", a.profileHash);
-                    try (var w = Files.newBufferedWriter(stamp)) { p.store(w, "Written by elysium_atlas on first start. Do not edit."); }
+                Properties p = read(stamp);
+                String was = p.getProperty("atlas_version");
+                if (!a.version.equals(was) || a.profileHash != null && !a.profileHash.equals(p.getProperty("profile_hash")))
+                    Atlas.LOG.info("The atlas has changed since this world was made ({} -> {}). New land meets explored land over a blended "
+                            + "border; /atlas changes counts the chunks that differ.", was, a.version);
+                if (p.getProperty("compat") == null) {   // world from before "compat": adopt the installed one
+                    p.setProperty("compat", a.compat);
+                    try (var w = Files.newBufferedWriter(stamp)) { p.store(w, "Written by elysium_atlas. Do not edit."); }
                 }
                 return;
             }
+            Properties p = new Properties();
             int y = level.getChunk(a.spawnX >> 4, a.spawnZ >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, a.spawnX & 15, a.spawnZ & 15) + 1;
             level.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, new BlockPos(a.spawnX, y, a.spawnZ), 0, 0));
             p.setProperty("atlas_version", a.version);
             if (a.profileHash != null) { p.setProperty("profile", a.profileName); p.setProperty("profile_hash", a.profileHash); }
+            p.setProperty("compat", a.compat);
             p.setProperty("spawn", a.spawnX + " " + y + " " + a.spawnZ);
-            try (var w = Files.newBufferedWriter(stamp)) { p.store(w, "Written by elysium_atlas on first start. Do not edit."); }
+            try (var w = Files.newBufferedWriter(stamp)) { p.store(w, "Written by elysium_atlas. Do not edit."); }
             Atlas.LOG.info("Atlas world: spawn set to {} {} {}", a.spawnX, y, a.spawnZ);
         } catch (IOException e) {
             Atlas.LOG.error("Could not read or write {}", stamp, e);
         }
+    }
+
+    /** How much explored land the installed atlas would build differently. */
+    private static int changes(CommandContext<CommandSourceStack> c) {
+        Atlas a = atlasOrFail(c);
+        if (a == null) return 0;
+        int[] n = a.exploredChanges();
+        if (n == null) return 0;
+        c.getSource().sendSuccess(() -> Component.literal(n[0] + " explored chunks on record from earlier sessions, " + n[1]
+                + " differ from the installed atlas"), false);
+        return 1;
     }
 
     /** Where each superstructure stands in this world. */

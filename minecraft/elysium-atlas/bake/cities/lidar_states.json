@@ -1,0 +1,4 @@
+[
+ {"name": "TxGIO StratMap 2021 Bexar-Travis", "year": 2021, "bbox": [-99.1, 29.1, -97.3, 30.7], "epsg": 6578, "z_to_m": 0.3048006,
+  "zip": "https://s3.amazonaws.com/data.tnris.org/447db89a-58ee-4a1b-a61f-b918af2fb0bb/resources/stratmap21-28cm-50cm-bexar-travis_{quad}_lpc.zip"}
+]

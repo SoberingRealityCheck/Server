@@ -38,8 +38,9 @@ uv run game.py            # lists every command
   and takes a region only as a hint. `game.py place NAME wnam` creates a name and
   shows where it landed; repeat with new names until one lands close to the
   players, then deploy with that name. `game.py where` shows the live one.
-- **Not saved:** datapacks (they come with the image) and the Distant Horizons
-  database (the server rebuilds it).
+- **Not saved:** datapacks, which come with the image. The Distant Horizons database
+  is saved only on a clean stop, because a copy of it in use may be broken. After a
+  crash the server has the copy from the stop before.
 - **Updates.** A deploy does not stop a running server, but it can disconnect
   players. A new image is used from the next start.
 - **Spending.** It will not wake after `MAX_HOURS_PER_MONTH`

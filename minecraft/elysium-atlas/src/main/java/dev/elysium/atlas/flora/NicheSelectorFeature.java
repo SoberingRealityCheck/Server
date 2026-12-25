@@ -28,7 +28,8 @@ import java.util.stream.Stream;
  * Weight at a spot = base weight x suitability. The plant count scales with the best suitability of any entry, so the
  * species that fit share the full density and a spot that suits none gets nothing (treelines, bare ridges).
  * An entry's clump moves its weight into its own patches (aspen groves, bluebonnet fields) without changing its total;
- * the config's patches gather the whole layer into patches with open ground between (Clump). Without the atlas every niche counts as fully suitable.
+ * the config's patches gather the whole layer into patches with open ground between (Clump), and its landscape varies the
+ * layer's density between large zones and along water (Landscape). Without the atlas every niche counts as fully suitable.
  */
 public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
     static final double EDGE_M = 150;
@@ -86,10 +87,11 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
     /** patches: the whole layer grows in patches (mottes, groves, flower drifts); its placement count is raised to match.
      *  The JSON keeps the shape of vanilla weighted lists ("features": [{"data": placed feature, "weight": w}]) so that
      *  Distant Horizons SeedGen, which models trees from biome features, reads the species and their shares. */
-    public record Config(List<Entry> entries, Optional<Clump> patches) implements FeatureConfiguration {
+    public record Config(List<Entry> entries, Optional<Clump> patches, Optional<Landscape> landscape) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Entry.CODEC.listOf().fieldOf("features").forGetter(Config::entries),
-                Clump.CODEC.optionalFieldOf("patches").forGetter(Config::patches)).apply(i, Config::new));
+                Clump.CODEC.optionalFieldOf("patches").forGetter(Config::patches),
+                Landscape.CODEC.optionalFieldOf("landscape").forGetter(Config::landscape)).apply(i, Config::new));
 
         @Override
         public Stream<Holder<ConfiguredFeature<?, ?>>> getSubFeatures() {
@@ -115,6 +117,36 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
                 a.toLonLat(p.getX(), p.getZ())[1]);
     }
 
+    /** 1 at the bank of a river, stream or lake, 0 beyond about 25 blocks or without the atlas. */
+    private static double nearWater(BlockPos p) {
+        Atlas a = Atlas.active() ? Atlas.get() : null;
+        return a == null ? 0 : 1 - a.column(p.getX(), p.getZ()).calm();
+    }
+
+    private static final int SHELTER_CELL = 4, SHELTER_SLOTS = 64;      // 64 x 64 cells of 4 blocks
+    private record Shelter(Atlas atlas, int cx, int cz, double value) {}
+    private static final ThreadLocal<Shelter[]> SHELTER = ThreadLocal.withInitial(() -> new Shelter[SHELTER_SLOTS * SHELTER_SLOTS]);
+
+    /**
+     * -1 on a rise, +1 in a hollow, from the atlas ground around the spot (the broad shape, not single blocks). It takes
+     * five atlas heights and barely changes over a few blocks, and every plant attempt asks: one value per 4-block cell,
+     * kept per thread.
+     */
+    private static double shelter(BlockPos p) {
+        Atlas a = Atlas.active() ? Atlas.get() : null;
+        if (a == null) return 0;
+        int cx = Math.floorDiv(p.getX(), SHELTER_CELL), cz = Math.floorDiv(p.getZ(), SHELTER_CELL);
+        Shelter[] cache = SHELTER.get();
+        int slot = (cx & (SHELTER_SLOTS - 1)) * SHELTER_SLOTS + (cz & (SHELTER_SLOTS - 1));
+        Shelter c = cache[slot];
+        if (c != null && c.atlas() == a && c.cx() == cx && c.cz() == cz) return c.value();
+        int x = cx * SHELTER_CELL + SHELTER_CELL / 2, z = cz * SHELTER_CELL + SHELTER_CELL / 2, r = 40;
+        double around = (a.heightOrOcean(x + r, z) + a.heightOrOcean(x - r, z) + a.heightOrOcean(x, z + r) + a.heightOrOcean(x, z - r)) / 4;
+        double value = Math.max(-1, Math.min(1, (around - a.heightOrOcean(x, z)) / 3));
+        cache[slot] = new Shelter(a, cx, cz, value);
+        return value;
+    }
+
     @Override
     public boolean place(FeaturePlaceContext<Config> ctx) {
         List<Entry> es = ctx.config().entries();
@@ -124,6 +156,8 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         long seed = ctx.level().getSeed();
         Optional<Clump> patches = ctx.config().patches();
         if (patches.isPresent() && r.nextDouble() > patches.get().presence(seed, o.getX(), o.getZ())) return false;
+        Optional<Landscape> land = ctx.config().landscape();
+        if (land.isPresent() && r.nextDouble() > land.get().presence(seed, o.getX(), o.getZ(), nearWater(o), shelter(o))) return false;
         Spot s = spot(ctx.level(), o);
         double[] w = new double[es.size()];
         double tot = 0, best = 0;
@@ -131,6 +165,7 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
             double f = es.get(i).niche().suit(s);
             Optional<Clump> c = es.get(i).clump();
             double clump = c.isPresent() ? c.get().presence(seed, o.getX(), o.getZ()) / c.get().mean() : 1;
+            if (land.isPresent()) clump *= land.get().speciesShift(seed, o.getX(), o.getZ(), i);
             w[i] = es.get(i).weight() * f * clump; tot += w[i]; best = Math.max(best, f);
         }
         // the plant count follows the best-suited species: where any listed species fits fully, density is full

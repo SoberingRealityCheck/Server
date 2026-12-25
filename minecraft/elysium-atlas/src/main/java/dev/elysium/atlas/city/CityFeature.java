@@ -92,7 +92,7 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
                     .setBoundingBox(chunkBox).setIgnoreEntities(true).setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
             BoundingBox at0 = st.getBoundingBox(s, BlockPos.ZERO);
             BlockPos pos = new BlockPos(l.x0() - at0.minX(), l.baseY() - t.groundY(), l.z0() - at0.minZ());
-            st.placeInWorld(level, pos, pos, s, RandomSource.create(l.seed()), 2);
+            City.clip(st, chunkBox, pos, rot).placeInWorld(level, pos, pos, s, RandomSource.create(l.seed()), 2);
             any = true;
             if (l.drowned()) {
                 for (int z = Math.max(l.z0(), bz0); z <= Math.min(l.z1(), bz1); z++)
@@ -291,11 +291,13 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         return n;
     }
 
+    private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
     /** Distance (1 = touching) from a street cell to the nearest non-street cell, up to max + 1. */
     private static int edgeDist(City c, int x, int z, int max) {
         for (int d = 1; d <= max; d++)
-            for (int[] v : new int[][]{{d, 0}, {-d, 0}, {0, d}, {0, -d}}) {
-                int k = c.kind(x + v[0], z + v[1]);
+            for (int[] v : SIDES) {
+                int k = c.kind(x + v[0] * d, z + v[1] * d);
                 if (k != City.ROAD && k != City.BROADWAY) return d;
             }
         return max + 1;

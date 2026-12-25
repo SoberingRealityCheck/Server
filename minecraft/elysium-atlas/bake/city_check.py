@@ -63,6 +63,10 @@ def main(work):
     check("heights that are area guesses", float(hj.get("area", 0.0)), lambda v: v <= 0.05, lambda v: v <= 0.3, "skyline is mostly invented")
     check("height dataset error factor", float(hj.get("holdout_median_factor") or 1.0), lambda v: v <= 1.45, lambda v: v <= 1.8, "estimated heights are rough here")
     check("landmarks placed", s["landmarks"], lambda v: v >= 3, None, "little 3-D landmark data")
+    lid = s.get("lidar")
+    if lid and lid["tall_compared"]:       # towers the lidar contradicts keep their map outline: newer, or mapped wrong
+        check("towers matching the lidar", lid["tall_within_10pct"] / lid["tall_compared"], lambda v: v >= 0.6, lambda v: True, "lidar older than the towers, or map heights wrong")
+    check("buildings shaped by lidar", lid["lidar_shape"] if lid else 0, lambda v: v > 0, lambda v: True, "no lidar here: towers are plain extrusions")
     mb = s["pak_bytes"] / 1e6
     if check("city file size (MB)", mb, lambda v: v <= 60, lambda v: v <= 120, "large for a modpack") == "fail":
         fix["core_m"] = city["core_m"] * 0.7
