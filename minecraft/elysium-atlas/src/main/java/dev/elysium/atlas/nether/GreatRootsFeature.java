@@ -59,6 +59,8 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
                         RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(p.asLong()), p.immutable(), LOOT);
                     } else if (m >= RootSystem.VINE && m <= RootSystem.VINE_TIP_LIT) {
                         if (there.isAir()) level.setBlock(p, vine(m), 2);
+                    } else if (m == RootSystem.THREAD) {
+                        level.setBlock(p, Blocks.HANGING_ROOTS.defaultBlockState(), 2);
                     } else {
                         level.setBlock(p, state(m), 2);
                     }
@@ -73,6 +75,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
             case RootSystem.PALE -> GreatRootsBlocks.HEART.defaultBlockState();
             case RootSystem.RESIN -> Blocks.RESIN_BLOCK.defaultBlockState();
             case RootSystem.AMBER -> Blocks.SHROOMLIGHT.defaultBlockState();
+            case RootSystem.MOSS -> Blocks.MOSS_BLOCK.defaultBlockState();
             case RootSystem.SHELF -> Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
             default -> Blocks.AIR.defaultBlockState();
         };

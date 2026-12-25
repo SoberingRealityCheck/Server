@@ -516,9 +516,11 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 
 `elysium_atlas:great_roots`. Hangs over Nether coastlines, part over ground and part over lava.
 
-- Shape: `nether/RootSystem.java`, plain Java with no Minecraft classes. A crown from the roof with a hollow heart,
-  4-7 walkable ramps down to the ground, side roots, bridges, overhead limbs, pillars with shelf-fungus stairs,
-  cave-vine ladders, resin pockets. All drawn from a seed per root.
+- Shape: `nether/RootSystem.java`, plain Java with no Minecraft classes. Each root draws one of four plans from its
+  seed: a central crown with ramps, one massive taproot with a path coiled round it, a single root crossing the cavern
+  in humps, or two or three lesser crowns joined high up. All have side roots, pillars with shelf-fungus stairs,
+  cave-vine ladders, resin and a hollow heart with a hanging amber seed and a chest.
+- Sound: `assets/elysium_atlas/sounds.json`, vanilla sounds pitched down.
 - Placement: `nether/GreatRoots.java`, at most one per 768-block cell. Clear of star caverns, hanging cities and the line.
 - `nether/NetherGround.java` opens the cavern up to about Y 112 inside a root.
 - `great_root` and `great_root_heartwood` are our own blocks so lava cannot set them alight. Each crafts to

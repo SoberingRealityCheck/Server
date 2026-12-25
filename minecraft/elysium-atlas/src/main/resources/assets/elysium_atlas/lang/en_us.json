@@ -8,5 +8,7 @@
   "item.elysium_atlas.lethe_bucket": "Bucket of Lethe",
   "biome.elysium_atlas.great_roots": "Great Roots",
   "block.elysium_atlas.great_root": "Great Root",
-  "block.elysium_atlas.great_root_heartwood": "Great Root Heartwood"
+  "block.elysium_atlas.great_root_heartwood": "Great Root Heartwood",
+  "subtitles.elysium_atlas.roots_creak": "Roots creak",
+  "subtitles.elysium_atlas.roots_groan": "Something old settles"
 }

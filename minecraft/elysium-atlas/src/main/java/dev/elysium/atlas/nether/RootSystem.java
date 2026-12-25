@@ -15,7 +15,8 @@ import java.util.Random;
  */
 public final class RootSystem {
     public static final byte NONE = 0, BARK = 1, PALE = 2, RESIN = 3, AMBER = 4, SHELF = 5, AIR = 6,
-            VINE = 7, VINE_LIT = 8, VINE_TIP = 9, VINE_TIP_LIT = 10, CHEST = 11;
+            VINE = 7, VINE_LIT = 8, VINE_TIP = 9, VINE_TIP_LIT = 10, CHEST = 11,
+            MOSS = 12, THREAD = 13;
     public static final int HEIGHT = 127;
 
     /** What the root stands in. */
@@ -31,7 +32,15 @@ public final class RootSystem {
 
     private record Ball(float x, float y, float z, float r, float ry, float along) {}
 
-    public final int x, z, radius, heartY;
+    /** The plan the root grew to. */
+    public enum Plan { CROWN, COIL, SERPENT, TWINS }
+
+    public final int x, z, radius;
+    public final Plan plan;
+    /** The hollow room with the chest. */
+    public int heartX, heartY, heartZ;
+    /** Walkable routes, as points on their top surface; the first leads from the ground to the heart. */
+    public final List<List<double[]>> walks = new ArrayList<>();
     public final long seed;
     private final Land land;
     private final Map<Long, List<Ball>[]> buckets = new HashMap<>();
@@ -45,6 +54,10 @@ public final class RootSystem {
         this.seed = seed;
         this.land = land;
         Random r = new Random(seed);
+        Plan[] plans = Plan.values();
+        plan = plans[r.nextInt(plans.length)];
+        heartX = x;
+        heartZ = z;
         heartY = 74 + r.nextInt(11);
         build(r);
     }
@@ -88,52 +101,247 @@ public final class RootSystem {
     }
 
     private void build(Random r) {
-        crown(r);
-        int ramps = 4 + r.nextInt(4);
-        double turn = between(r, 0, 2 * Math.PI);
-        List<List<double[]>> paths = new ArrayList<>();
-        for (int k = 0; k < ramps; k++) {
-            double az = turn + 2 * Math.PI * k / ramps + between(r, -0.45, 0.45);
-            paths.add(ramp(r, az, between(r, 0.65, 1.25)));
-        }
+        List<List<double[]>> paths = switch (plan) {
+            case CROWN -> crownPlan(r);
+            case COIL -> coilPlan(r);
+            case SERPENT -> serpentPlan(r);
+            case TWINS -> twinsPlan(r);
+        };
+        openHeart();
         for (List<double[]> path : paths) sideRoots(r, path);
-        bridges(r, paths);
         pillars(r);
         highRoots(r);
         rootlets(r);
         pockets(r, paths);
     }
 
-    private void crown(Random r) {
-        double top = between(r, 19, 27), waist = between(r, 11, 14), phase = between(r, 0, 6.3);
-        for (double y = HEIGHT + 4; y >= heartY + 4; y -= 2) {
-            double t = (y - heartY) / (HEIGHT - heartY);
+    /** One great crown in the middle, ramps all round. */
+    private List<List<double[]>> crownPlan(Random r) {
+        trunk(r, x, heartY, z, between(r, 19, 27), between(r, 11, 14));
+        int ramps = 4 + r.nextInt(4);
+        double turn = between(r, 0, 2 * Math.PI);
+        List<List<double[]>> paths = new ArrayList<>();
+        for (int k = 0; k < ramps; k++) {
+            double az = turn + 2 * Math.PI * k / ramps + between(r, -0.45, 0.45);
+            paths.add(ramp(r, x, heartY, z, az, between(r, 0.65, 1.25), between(r, 0.5, 0.95)));
+        }
+        bridges(r, paths);
+        return paths;
+    }
+
+    /** One massive taproot down to the ground, and a path that winds round it up to a room inside. */
+    private List<List<double[]>> coilPlan(Random r) {
+        double az = between(r, 0, 2 * Math.PI), d = radius * between(r, 0, 0.2);
+        heartX = x + (int) (d * Math.cos(az));
+        heartZ = z + (int) (d * Math.sin(az));
+        heartY = 78 + r.nextInt(12);
+        double girth = between(r, 15, 19), phase = between(r, 0, 6.3);
+        double base = surface(heartX, heartZ);
+        trunk(r, heartX, heartY, heartZ, between(r, 18, 26), girth);
+        for (double y = base - 14; y < heartY; y += 1.5) {
+            double t = Math.max(0, (y - base) / (heartY - base));
+            double w = girth * (0.8 + 0.6 * Math.pow(1 - t, 3));
+            add(MAIN, heartX, y, heartZ, w, 3, y);
+        }
+        double turns = Math.max(1, Math.min((heartY - 3 - base) / 11.0, between(r, 1.2, 2.3)));
+        double spin = r.nextBoolean() ? 1 : -1, ring = girth + between(r, 4, 7), end = between(r, 0, 2 * Math.PI);
+        List<double[]> ctrl = new ArrayList<>();
+        int n = (int) (turns * 10);
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n, a = end + spin * turns * 2 * Math.PI * (t - 1);
+            double out = ring + 10 * Math.pow(1 - t, 4) + between(r, -1, 1);
+            ctrl.add(new double[] {heartX + out * Math.cos(a), base + (heartY - 3 - base) * t, heartZ + out * Math.sin(a)});
+        }
+        ctrl.add(new double[] {heartX + (girth - 2) * Math.cos(end + spin * 0.3), heartY - 3, heartZ + (girth - 2) * Math.sin(end + spin * 0.3)});
+        List<List<double[]>> paths = new ArrayList<>();
+        paths.add(walk(ctrl, between(r, 4.8, 6), between(r, 3.8, 4.5)));
+        tunnel(heartX, heartY, heartZ, end + spin * 0.3, girth + 4);
+        // great roots sprawl from its foot across the ground, climbing part of the way back
+        for (int i = 0, m = 4 + r.nextInt(4); i < m; i++) {
+            double a = between(r, 0, 2 * Math.PI), len = radius * between(r, 0.4, 0.85);
+            double ex = heartX + len * Math.cos(a), ez = heartZ + len * Math.sin(a);
+            chain(SIDE, new double[] {heartX, base + between(r, 4, 16), heartZ}, new double[] {ex, surface(ex, ez) - 6, ez},
+                    between(r, 4, 7), 1.6, 0.8, between(r, 6, 18), between(r, -3, 14), phase + i);
+        }
+        return paths;
+    }
+
+    /** A single enormous root that crosses the cavern in humps, the heart in a knot on the highest. */
+    private List<List<double[]>> serpentPlan(Random r) {
+        double az = between(r, 0, 2 * Math.PI), ax = Math.cos(az), az2 = Math.sin(az);
+        int humps = 2 + r.nextInt(3), high = r.nextInt(humps);
+        double half = radius * between(r, 0.82, 0.95), swing = radius * between(r, 0.14, 0.3), phase = between(r, 0, 6.3);
+        List<double[]> ctrl = new ArrayList<>();
+        int hump = -1, steps = humps * 2;
+        int heartStep = high * 2 + 1;
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps, along = half * (2 * t - 1);
+            double side = swing * Math.sin(phase + t * between(r, 6, 9));
+            double px = x + along * ax - side * az2, pz = z + along * az2 + side * ax;
+            double py;
+            if (i == 0 || i == steps) py = surface(px, pz);
+            else if (i == heartStep) py = heartY - 3;
+            else if (i % 2 == 1) py = between(r, 62, heartY - 8);
+            else py = Math.max(surface(px, pz) + 2, between(r, 40, 56));
+            ctrl.add(new double[] {px, py, pz});
+            if (i == heartStep) {
+                heartX = (int) px;
+                heartZ = (int) pz;
+            }
+        }
+        // no stretch steeper than one in two: pull the far ends of each toward the heart's height
+        for (int i = heartStep - 1; i > 0; i--) gentle(ctrl.get(i), ctrl.get(i + 1));
+        for (int i = heartStep + 1; i < steps; i++) gentle(ctrl.get(i), ctrl.get(i - 1));
+        double wide = between(r, 8, 10.5);
+        trunk(r, heartX, heartY, heartZ, between(r, 17, 23), between(r, 11.5, 13));
+        List<List<double[]>> paths = new ArrayList<>();
+        // up to the knot from one end, on to the other
+        List<double[]> first = walk(ctrl.subList(0, heartStep + 1), wide * between(r, 0.6, 0.9), wide);
+        List<double[]> second = walk(ctrl.subList(heartStep, ctrl.size()), wide, wide * between(r, 0.55, 0.85));
+        paths.add(first);
+        paths.add(second);
+        // legs: ramps down off the humps to either side
+        for (int i = 1; i < steps; i++) {
+            if (i == heartStep || r.nextDouble() > 0.7) continue;
+            double[] from = ctrl.get(i);
+            double a = az + (r.nextBoolean() ? 1 : -1) * between(r, 1.1, 2.0), len = radius * between(r, 0.3, 0.6);
+            double ex = from[0] + len * Math.cos(a), ez = from[2] + len * Math.sin(a);
+            List<double[]> leg = new ArrayList<>();
+            leg.add(new double[] {from[0], from[1], from[2]});
+            leg.add(new double[] {(from[0] + ex) / 2 + between(r, -9, 9), (from[1] + surface(ex, ez)) / 2 + between(r, -3, 8), (from[2] + ez) / 2 + between(r, -9, 9)});
+            leg.add(new double[] {ex, surface(ex, ez), ez});
+            paths.add(walk(leg, between(r, 4.5, 6), between(r, 2.8, 3.6)));
+        }
+        return paths;
+    }
+
+    /** Two or three lesser crowns, each with its own ramps, joined high up. */
+    private List<List<double[]>> twinsPlan(Random r) {
+        int crowns = 2 + r.nextInt(2);
+        double turn = between(r, 0, 2 * Math.PI);
+        List<int[]> at = new ArrayList<>();
+        for (int k = 0; k < crowns; k++) {
+            double a = turn + 2 * Math.PI * k / crowns + between(r, -0.3, 0.3), d = radius * between(r, 0.34, 0.5);
+            at.add(new int[] {x + (int) (d * Math.cos(a)), k == 0 ? heartY : 66 + r.nextInt(20), z + (int) (d * Math.sin(a))});
+        }
+        heartX = at.get(0)[0];
+        heartZ = at.get(0)[2];
+        List<List<double[]>> paths = new ArrayList<>();
+        for (int k = 0; k < crowns; k++) {
+            int[] c = at.get(k);
+            trunk(r, c[0], c[1], c[2], between(r, 15, 21), k == 0 ? between(r, 11, 13) : between(r, 7.5, 10));
+            double out = Math.atan2(c[2] - z, c[0] - x);
+            int ramps = 2 + r.nextInt(2);
+            for (int i = 0; i < ramps; i++) {
+                double a = out + (i - (ramps - 1) / 2.0) * between(r, 1.2, 1.9) + between(r, -0.2, 0.2);
+                paths.add(ramp(r, c[0], c[1], c[2], a, between(r, 0.6, 1.05), between(r, 0.36, 0.58)));
+            }
+        }
+        for (int k = 0; k < (crowns == 2 ? 1 : 3); k++) {
+            int[] a = at.get(k), b = at.get((k + 1) % crowns);
+            double dist = Math.hypot(a[0] - b[0], a[2] - b[2]), az = Math.atan2(b[2] - a[2], b[0] - a[0]);
+            List<double[]> ctrl = new ArrayList<>();
+            ctrl.add(new double[] {a[0] + 9 * Math.cos(az), a[1] - 3, a[2] + 9 * Math.sin(az)});
+            ctrl.add(new double[] {(a[0] + b[0]) / 2.0 + between(r, -14, 14), Math.min(a[1], b[1]) - 3 - between(r, 0, Math.min(14, dist / 8)), (a[2] + b[2]) / 2.0 + between(r, -14, 14)});
+            ctrl.add(new double[] {b[0] - 9 * Math.cos(az), b[1] - 3, b[2] - 9 * Math.sin(az)});
+            paths.add(walk(ctrl, between(r, 3, 4.5), between(r, 3, 4.5)));
+            tunnel(a[0], a[1], a[2], az, 19);
+            tunnel(b[0], b[1], b[2], az + Math.PI, 19);
+        }
+        return paths;
+    }
+
+    private static void gentle(double[] p, double[] toward) {
+        double most = 0.5 * Math.hypot(p[0] - toward[0], p[2] - toward[2]);
+        p[1] = Math.max(toward[1] - most, Math.min(toward[1] + most, p[1]));
+    }
+
+    /** Cuts a passage wherever a walk runs into the heart's trunk. */
+    private void openHeart() {
+        for (List<double[]> path : walks)
+            for (double[] q : path)
+                if (Math.hypot(q[0] - heartX, q[2] - heartZ) < 22 && Math.abs(q[1] - (heartY - 3)) < 9)
+                    add(HOLLOW, q[0], Math.max(q[1], heartY - 3) + 2.4, q[2], 2.2, 2.4, 0);
+    }
+
+    /** A column of root out of the roof with a bulb at the bottom, hollowed into a room if it is the heart. */
+    private void trunk(Random r, double cx, int hy, double cz, double top, double waist) {
+        double phase = between(r, 0, 6.3);
+        for (double y = HEIGHT + 4; y >= hy + 4; y -= 2) {
+            double t = (y - hy) / (HEIGHT - hy);
             double w = waist + (top - waist) * t * t;
-            add(MAIN, x + 2.5 * Math.sin(y / 11.0 + phase) * t, y, z + 2.5 * Math.cos(y / 13.0 + phase) * t, w, w * 0.6, HEIGHT - y);
+            add(MAIN, cx + 2.5 * Math.sin(y / 11.0 + phase) * t, y, cz + 2.5 * Math.cos(y / 13.0 + phase) * t, w, w * 0.6, HEIGHT - y);
         }
-        add(MAIN, x, heartY + 1, z, waist + 1.5, 11, 0);
-        // the heart: a room with a flat floor
-        double room = waist - 5;
-        for (int y = heartY - 3; y <= heartY + 4; y++) {
-            double w = room * Math.sqrt(Math.max(0.15, 1 - Math.pow((y - heartY + 1) / 6.0, 2)));
-            add(HOLLOW, x, y, z, w, 0.6, 0);
+        add(MAIN, cx, hy + 1, cz, waist + 1.5, 11, 0);
+        if ((int) cx != heartX || (int) cz != heartZ) sapAt(r, cx, hy - 9, cz, between(r, 3, 4.5));   // a lantern under the lesser crowns
+        // a room with a flat floor, so ways through the crown can meet
+        double room = Math.min(9, waist - 4.5);
+        for (int y = hy - 3; y <= hy + 4; y++) {
+            double w = room * Math.sqrt(Math.max(0.15, 1 - Math.pow((y - hy + 1) / 6.0, 2)));
+            add(HOLLOW, cx, y + 0.5, cz, w, 0.6, 0);        // from block y: the floor under it stays
         }
+    }
+
+    /** The way from the heart out through the bark. */
+    private void tunnel(double cx, double cy, double cz, double a, double length) {
+        for (double d = 2; d <= length; d += 1)
+            add(HOLLOW, cx + d * Math.cos(a), cy - 1, cz + d * Math.sin(a), 2.2, 2.4, 0);
+    }
+
+    /** A walkable root through these points on its top surface, smoothed. */
+    private List<double[]> walk(List<double[]> ctrl, double w0, double w1) {
+        List<double[]> path = new ArrayList<>();
+        double total = ctrl.size() - 1, phase = ctrl.get(0)[0] % 7;
+        double travelled = 0;
+        for (int i = 0; i < ctrl.size() - 1; i++) {
+            double[] p0 = ctrl.get(Math.max(0, i - 1)), p1 = ctrl.get(i), p2 = ctrl.get(i + 1), p3 = ctrl.get(Math.min(ctrl.size() - 1, i + 2));
+            int steps = Math.max(2, (int) (Math.hypot(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), p2[2] - p1[2]) / 0.7));
+            for (int k = 0; k < steps; k++) {
+                double t = k / (double) steps;
+                double[] q = new double[3];
+                for (int c = 0; c < 3; c++)
+                    q[c] = 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t
+                            + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t * t * t);
+                double f = (i + t) / total, w = (w0 + (w1 - w0) * f) * (1 + 0.12 * Math.sin(travelled / 6.3 + phase));
+                travelled += 0.7;
+                // the serpent runs through its own heart: level with the floor well before the wall
+                if (plan == Plan.SERPENT) q[1] = Math.max(q[1], heartY - 3 - 0.6 * Math.max(0, Math.hypot(q[0] - heartX, q[2] - heartZ) - 14));
+                pave(q[0], q[1], q[2], w, travelled);
+                path.add(new double[] {q[0], q[1], q[2], w});
+            }
+        }
+        double[] last = ctrl.get(ctrl.size() - 1);
+        pave(last[0], last[1], last[2], w1, travelled);
+        // ends that reach the ground carry on into it
+        for (double[] end : List.of(ctrl.get(0), last))
+            if (Math.abs(end[1] - surface(end[0], end[2])) < 3) {
+                double w = end == last ? w1 : w0;
+                chain(MAIN, new double[] {end[0], end[1] - w * 0.75, end[2]}, new double[] {end[0], end[1] - 14, end[2]}, w, 1.5, 0.75, 2, 0, phase);
+                feet.add(new int[] {(int) end[0], (int) end[2]});
+            }
+        walks.add(path);
+        return path;
+    }
+
+    private void pave(double px, double top, double pz, double w, double along) {
+        add(MAIN, px, top - w * 0.75, pz, w, w * 0.75, along);
+        add(HEADROOM, px, top + 2.2, pz, Math.min(3.0, w * 0.6), 2.2, along);
     }
 
     /**
      * One walkable root. Its path is the top surface: flat out of the heart, then down to the ground at a slope a
      * player can climb, and on into the ground or the lava.
      */
-    private List<double[]> ramp(Random r, double az, double girth) {
+    private List<double[]> ramp(Random r, int cx, int cy, int cz, double az, double girth, double far) {
         double best = -1, ex = 0, ez = 0, reach = 0;
         for (int i = 0; i < 6; i++) {                        // prefer to come down on dry ground
-            double a = az + between(r, -0.25, 0.25), d = radius * between(r, 0.5, 0.98);
-            double px = x + d * Math.cos(a), pz = z + d * Math.sin(a);
+            double a = az + between(r, -0.25, 0.25), d = Math.max(16 + (cy - 36) * 1.6, radius * far * between(r, 0.85, 1.05));
+            double px = cx + d * Math.cos(a), pz = cz + d * Math.sin(a);
             double g = land.ground((int) px, (int) pz);
             if (g > best) { best = g; ex = px; ez = pz; reach = d; }
             if (g > 0.75) break;
         }
-        double start = heartY - 3, end = surface(ex, ez), a = Math.atan2(ez - z, ex - x);
+        double start = cy - 3, end = surface(ex, ez), a = Math.atan2(ez - cz, ex - cx);
         double swing = between(r, 7, 18), phase = between(r, 0, 6.3), waves = between(r, 4.5, 9);
         double wide = girth * between(r, 6.0, 8.5), thin = between(r, 3.0, 3.8), ease = between(r, 0.85, 1.2);
         // some roots arch up over the others before they come down, some sag
@@ -144,7 +352,7 @@ public final class RootSystem {
             double t = d / reach, fall = Math.max(0, (d - flatFor) / (reach - flatFor));
             double s = swing * Math.sin(Math.PI * t) * Math.sin(phase + t * waves);
             double top = start + (end - start) * Math.pow(fall, ease) + arch * Math.pow(Math.sin(Math.PI * fall), 2) + 1.4 * Math.sin(phase * 3 + d / 9.0) * Math.sin(Math.PI * fall);
-            double px = x + d * Math.cos(a) - s * Math.sin(a), pz = z + d * Math.sin(a) + s * Math.cos(a);
+            double px = cx + d * Math.cos(a) - s * Math.sin(a), pz = cz + d * Math.sin(a) + s * Math.cos(a);
             double w = (wide + (thin - wide) * t) * (1 + 0.12 * Math.sin(d / 6.3 + phase));
             add(MAIN, px, top - w * 0.75, pz, w, w * 0.75, d);
             add(HEADROOM, px, top + 2.2, pz, Math.min(3.0, w * 0.6), 2.2, d);
@@ -161,17 +369,17 @@ public final class RootSystem {
             chain(SIDE, new double[] {foot[0], foot[1] - 2, foot[2]}, new double[] {tx, surface(tx, tz) - 6, tz}, thin * 0.7, 0.9, 0.9, 3, 4, phase + i);
         }
         // the way from the heart out onto this root
-        for (double d = 2; d <= 19; d += 1) {
-            double px = x + d * Math.cos(a), pz = z + d * Math.sin(a);
-            add(HOLLOW, px, heartY - 1, pz, 2.2, 2.4, 0);
-        }
+        tunnel(cx, cy, cz, a, 19);
+        List<double[]> up = new ArrayList<>(path);
+        java.util.Collections.reverse(up);
+        walks.add(up);
         return path;
     }
 
     private void sideRoots(Random r, List<double[]> path) {
         for (int i = 0, n = 1 + r.nextInt(3); i < n; i++) {
             double[] from = path.get((int) (path.size() * between(r, 0.2, 0.85)));
-            double out = Math.atan2(from[2] - z, from[0] - x) + (r.nextBoolean() ? 1 : -1) * between(r, 0.5, 1.5);
+            double out = Math.atan2(from[2] - heartZ, from[0] - heartX) + (r.nextBoolean() ? 1 : -1) * between(r, 0.5, 1.5);
             double len = between(r, 24, 68), ex = from[0] + len * Math.cos(out), ez = from[2] + len * Math.sin(out);
             double[] a = {from[0], from[1] - from[3], from[2]};
             boolean grounded = r.nextDouble() < 0.55;
@@ -187,7 +395,7 @@ public final class RootSystem {
         for (int i = 0, n = 3 + r.nextInt(4); i < n; i++) {
             double az = between(r, 0, 2 * Math.PI), d = radius * between(r, 0.35, 0.85);
             double from = between(r, heartY + 14, 108);
-            double[] a = {x + 9 * Math.cos(az), from, z + 9 * Math.sin(az)};
+            double[] a = {heartX + 9 * Math.cos(az), from, heartZ + 9 * Math.sin(az)};
             double[] b = {x + d * Math.cos(az + between(r, -0.5, 0.5)), HEIGHT + 4, z + d * Math.sin(az + between(r, -0.5, 0.5))};
             chain(SIDE, a, b, between(r, 3.5, 7), between(r, 2, 4), 0.85, between(r, 5, 20), between(r, -30, -10), between(r, 0, 6.3));
         }
@@ -260,7 +468,7 @@ public final class RootSystem {
             }
         for (int i = 0, n = 6 + r.nextInt(5); i < n; i++) {       // lamps under the crown
             double a = between(r, 0, 2 * Math.PI), d = between(r, 7, 15);
-            sapAt(r, x + d * Math.cos(a), heartY - between(r, 4, 9), z + d * Math.sin(a), between(r, 1.6, 2.8));
+            sapAt(r, heartX + d * Math.cos(a), heartY - between(r, 4, 9), heartZ + d * Math.sin(a), between(r, 1.6, 2.8));
         }
     }
 
@@ -320,12 +528,17 @@ public final class RootSystem {
 
     /** What depends on the finished column: the vines under the wood, and the heart's chest and lamps. */
     private void furnish(int bx, int bz, byte[] out) {
+        // moss settles in patches on whatever faces up, and marks the ways
+        double damp = Math.sin(bx / 7.0 + Math.sin(bz / 9.0) * 2) + Math.sin(bz / 8.0 - Math.sin(bx / 13.0) * 2) + (hash(bx, bz, 7) - 0.5) * 1.2;
+        if (damp > 0.5)
+            for (int y = 40; y < 104; y++)
+                if ((out[y] == BARK || out[y] == PALE) && (out[y + 1] == NONE || out[y + 1] == AIR)) out[y] = MOSS;
         // under the wood: curtains of vine with bare stretches between, and here and there a drop of amber
         double wx = bx + 4 * Math.sin(bz / 6.0), wz = bz + 4 * Math.sin(bx / 7.0);
         double clump = hash(Math.floorDiv((int) wx, 9), Math.floorDiv((int) wz, 9), 5);
         double roll = hash(bx, bz, 1);
         boolean drop = roll > 0.9965, vine = roll < (clump < 0.3 ? 0.09 : 0.003);
-        if ((drop || vine) && (bx - x) * (bx - x) + (bz - z) * (bz - z) > 400) {
+        if ((drop || vine) && (bx - heartX) * (bx - heartX) + (bz - heartZ) * (bz - heartZ) > 400) {
             int floor = (int) Math.ceil(surface(bx, bz));
             for (int y = 100; y > floor + 6; y--) {
                 if (!wood(out[y]) || wood(out[y - 1]) || out[y - 1] == SHELF) continue;
@@ -346,14 +559,27 @@ public final class RootSystem {
                 break;
             }
         }
-        int dx = bx - x, dz = bz - z;
+        int dx = bx - heartX, dz = bz - heartZ;
         int floor = heartY - 4;
-        // a seed of light hanging in the heart, and lamps in its walls
-        if (dx * dx + dz * dz <= 2) for (int y = heartY + (dx == 0 && dz == 0 ? 2 : 3); y <= heartY + 4; y++) out[y] = AMBER;
-        if (wood(out[heartY - 1]) && dx * dx + dz * dz < 144 && hash(bx, bz, 6) < 0.12) out[heartY - 1] = AMBER;
-        if (dx * dx + dz * dz <= 36 && wood(out[floor])) {
-            out[floor] = PALE;
-            if (Math.abs(dx) == 4 && Math.abs(dz) == 4) out[floor] = AMBER;
+        // the heart: a great seed of amber hanging over an inlaid floor, root threads all round it
+        double d2 = dx * dx + dz * dz, turn = Math.atan2(dz, dx) + (seed & 63) / 10.0;
+        int petals = 5 + (int) (seed >>> 6 & 3);
+        if (d2 <= 10)
+            for (int y = heartY; y <= heartY + 6; y++) {
+                double up = (y - heartY - 2.3) / 2.6, q = d2 / 10.0 + up * up;
+                if (q < 0.35) out[y] = AMBER;
+                else if (q < 1 && Math.sin(turn * petals + y * 0.9) > -0.3) out[y] = RESIN;
+            }
+        if (d2 <= 1) for (int y = heartY + 4; y <= heartY + 6; y++) out[y] = BARK;
+        if (d2 > 14 && d2 < 90 && hash(bx, bz, 8) < 0.16)
+            for (int y = heartY + 1; y <= heartY + 5; y++)
+                if (out[y] == AIR && wood(out[y + 1])) { out[y] = THREAD; break; }
+        if (wood(out[heartY - 1]) && d2 < 144 && hash(bx, bz, 6) < 0.1) out[heartY - 1] = AMBER;
+        if (d2 <= 56 && (wood(out[floor]) || out[floor] == MOSS)) {
+            double star = 4.6 + 1.6 * Math.cos(turn * petals);
+            double d = Math.sqrt(d2);
+            out[floor] = Math.abs(d - star) < 0.6 ? RESIN : d < star && damp > -0.2 ? MOSS : PALE;
+            if (Math.abs(d - 6) < 0.7 && Math.cos(turn * petals) > 0.93) out[floor] = AMBER;
             if (dx == 0 && dz == 0) {
                 out[floor] = AMBER;
                 out[floor + 1] = PALE;

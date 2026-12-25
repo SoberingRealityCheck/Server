@@ -1,28 +1,40 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#4a2d12",
+    "minecraft:visual/fog_color": "#12342c",
     "minecraft:visual/fog_start_distance": 48.0,
     "minecraft:visual/fog_end_distance": 320.0,
-    "minecraft:visual/ambient_light_color": "#b39060",
+    "minecraft:visual/ambient_light_color": "#a8a078",
     "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:firefly"
+        },
+        "probability": 0.0012
+      },
       {
         "particle": {
           "type": "minecraft:spore_blossom_air"
         },
-        "probability": 0.004
+        "probability": 0.003
       }
     ],
     "minecraft:audio/ambient_sounds": {
-      "loop": "minecraft:ambient.warped_forest.loop",
+      "loop": {
+        "sound_id": "elysium_atlas:ambient.great_roots.loop"
+      },
       "additions": {
-        "sound": "minecraft:ambient.warped_forest.additions",
-        "tick_chance": 0.004
+        "sound": {
+          "sound_id": "elysium_atlas:ambient.great_roots.timber"
+        },
+        "tick_chance": 0.006
       },
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.cave",
-        "tick_delay": 6000
+        "sound": {
+          "sound_id": "elysium_atlas:ambient.great_roots.deep"
+        },
+        "tick_delay": 4000
       }
     },
     "minecraft:audio/background_music": {
