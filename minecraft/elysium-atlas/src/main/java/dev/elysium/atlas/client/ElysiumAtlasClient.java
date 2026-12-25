@@ -1,6 +1,10 @@
 package dev.elysium.atlas.client;
 
+import dev.elysium.atlas.CreekFlow;
+import dev.elysium.atlas.CreekFlowPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
@@ -12,6 +16,9 @@ import net.minecraft.resources.Identifier;
 public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(CreekFlowPayload.TYPE,
+                (p, ctx) -> CreekFlow.receive(p.chunkX(), p.chunkZ(), p.headings()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> CreekFlow.forgetReceived());
         FabricLoader.getInstance().getModContainer("elysium_atlas").ifPresent(c ->
                 ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("elysium_atlas", "regional_leaves"), c,
                         PackActivationType.ALWAYS_ENABLED));

@@ -359,6 +359,9 @@ of the creek segment over that column (`CreekFlow`, worked out once per chunk fr
 draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
 at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
 
-Not done: a remote client of a dedicated server gets no current (it needs the directions sent per chunk), falls at
+On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
+with creeks), so the client needs this jar too but no bake.
+
+Not done: falls at
 one-block steps, spray, sound, drifting leaves, water animals holding position.
 

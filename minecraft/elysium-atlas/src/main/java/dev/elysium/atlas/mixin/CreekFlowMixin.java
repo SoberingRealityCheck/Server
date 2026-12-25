@@ -1,11 +1,10 @@
 package dev.elysium.atlas.mixin;
 
-import dev.elysium.atlas.Atlas;
+import dev.elysium.atlas.CreekFlow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -23,10 +22,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class CreekFlowMixin {
     @Inject(method = "getFlow", at = @At("HEAD"), cancellable = true)
     private void elysium_atlas$creekFlow(BlockGetter level, BlockPos pos, FluidState state, CallbackInfoReturnable<Vec3> cir) {
-        if (!Atlas.active() || !state.isSource() || !state.is(FluidTags.WATER)) return;
-        if (level instanceof Level l && l.dimension() != Level.OVERWORLD) return;
-        if (Atlas.get().creekFlow == null) return;
-        Vec3 flow = Atlas.get().creekFlow.flow(pos.getX(), pos.getZ());
+        if (!state.isSource() || !state.is(FluidTags.WATER)) return;
+        Vec3 flow = CreekFlow.at(level, pos.getX(), pos.getZ());
         if (flow != null) cir.setReturnValue(elysium_atlas$aroundBanks(level, pos, flow));
     }
 

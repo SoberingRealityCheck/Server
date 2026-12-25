@@ -1,5 +1,8 @@
 package dev.elysium.atlas;
 
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,19 +19,46 @@ public final class CreekFlow {
 
     CreekFlow(Creeks creeks) { this.creeks = creeks; }
 
+    /** On a client of a remote server, which has no bake: headings by chunk, as the server sent them. */
+    private static final ConcurrentHashMap<Long, byte[]> SENT = new ConcurrentHashMap<>();
+
+    /** The current at a column as whoever is asking knows it (server bake, or what the server sent), else null. */
+    public static Vec3 at(BlockGetter level, int x, int z) {
+        if (level instanceof Level l && l.dimension() != Level.OVERWORLD) return null;
+        if (Atlas.active()) {
+            CreekFlow bake = Atlas.get().creekFlow;
+            return bake == null ? null : bake.flow(x, z);
+        }
+        if (SENT.isEmpty()) return null;
+        byte[] c = SENT.get(ChunkPos.pack(x >> 4, z >> 4));
+        return c == null ? null : HEADING[c[(z & 15) << 4 | (x & 15)]];
+    }
+
+    public static void receive(int chunkX, int chunkZ, byte[] headings) {
+        if (headings.length == 256) SENT.put(ChunkPos.pack(chunkX, chunkZ), headings);
+    }
+
+    public static void forgetReceived() { SENT.clear(); }
+
     /**
      * Downstream unit vector at a column a creek covers, else null. Segments run upstream to downstream, so the
      * direction is simply end minus start. Worked out once per chunk: this is asked for every water surface meshed
      * and every entity in water.
      */
     public Vec3 flow(int x, int z) {
-        long k = (long) (x >> 4) << 32 ^ ((z >> 4) & 0xffffffffL);
+        byte[] c = chunk(x >> 4, z >> 4);
+        return c.length == 0 ? null : HEADING[c[(z & 15) << 4 | (x & 15)]];
+    }
+
+    /** One byte per column (0 dry, else a heading), or an empty array for a chunk without creeks. */
+    public byte[] chunk(int chunkX, int chunkZ) {
+        long k = ChunkPos.pack(chunkX, chunkZ);
         byte[] c = headings.get(k);
         if (c == null) {
             if (headings.size() > 8192) headings.clear();
-            headings.put(k, c = chunkHeadings(x & ~15, z & ~15));
+            headings.put(k, c = chunkHeadings(chunkX << 4, chunkZ << 4));
         }
-        return c.length == 0 ? null : HEADING[c[(z & 15) << 4 | (x & 15)]];
+        return c;
     }
 
     private byte[] chunkHeadings(int x0, int z0) {
