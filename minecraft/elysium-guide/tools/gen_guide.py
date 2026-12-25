@@ -146,7 +146,10 @@ def main():
             species = []
             for sid, s in page.get("species", {}).items():
                 out = {"id": sid, "name": s["title"], "text": " ".join(s["text"].split())}
-                if ":" in sid:
+                if "blocks" in s:           # not in the plant database: the page names its blocks itself
+                    out["blocks"] = s["blocks"]
+                    out["latin"] = s.get("latin", "")
+                elif ":" in sid:
                     out["entity"] = sid
                 elif sid in plants:
                     p = plants[sid]

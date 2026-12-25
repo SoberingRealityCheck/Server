@@ -8,25 +8,28 @@ Near Austin: Nether x -4413 z -723. Seed `elysium`, Texas/North America atlas.
 - `nether/SporeLayout`: from the world seed. Each field has a favourite shape and colour. An elder with a hollow
   foot and two chests, groves of four shapes (parasol, dome, bell, shelf), young ones, rings of launch puffs,
   spring buttons, mooshroom herds, glowing threads from foot to foot.
-- `nether/SporeFieldFeature`: vault, floor, mushrooms, bracket ledges to climb, mooshrooms.
+- `nether/SporeFieldFeature`: vault, floor, sinkholes crossed by fallen trunks, mounds, roots, mushrooms (some in
+  clusters), bracket ledges to climb, mooshrooms.
+- Sounds: `bake/bake_spore_sounds.py` (synthesised). Field Guide chapter: `elysium-guide/text/9001.yaml`.
 - `nether/SporeBlocks`: Spring Cap, Launch Puff, Glow Gill, Mycelial Thread. All drop themselves.
 - No hostile spawns listed.
 
-## Tested (2026-12-25, own container, no shaders)
-- Launch puff: a survival player rose about 13 blocks and drifted down unhurt.
-- Spring cap: a 13 block fall bounced about 6 and did no damage.
-- Mooshrooms are present in game. Three seeds give different layouts from the same cameras.
+## Tested (2026-12-25, own container)
+- A survival player climbed all 53 ledges of the elder in 47 s.
+- Launch puff: rose about 13 blocks and drifted down unhurt. Spring cap: a 13 block fall bounced about 6, no damage.
+- Mooshrooms present. Three seeds gave different layouts. Rendered with Illuminate 0.6.1 and without.
 
 ## Not tested
-The big jump off a spring cap, climbing the ledges to a crown, chest contents, spawns over time, frame rate,
-Illuminate.
+Sounds by ear (no audio device), the Field Guide page opening in game, the big jump off a spring cap, chest
+contents, spawns over time, frame rate.
 
 ## Weak points
-The ground is only gently rolling. Gills look striped up close. No sound of its own. No Field Guide page.
-Player builds were not studied.
+Shelf mushrooms and ledges make busy rings. Caps use vanilla textures. Player builds were only seen through a few
+mod gallery pictures: image sites are blocked from the container.
 
 ## Before merging
-The jar in `server-overrides/mods` is not rebuilt and the version is not bumped. Great Roots (branch
+The jars (`server-overrides/mods/elysium_atlas.jar`, `overrides/mods/elysium_guide.jar`) are not rebuilt and the
+version is not bumped. Great Roots (branch
 `claude/project-thread-j53051`) shares the Nether biome source: check order star cavern, great_roots, spore_field,
 BOP. Whoever merges second keeps both fields, takes the next version and rebuilds the jar. New worlds only.
 

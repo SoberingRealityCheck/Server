@@ -2667,6 +2667,45 @@
      "entity": "minecraft:frog"
     }
    ]
+  },
+  "9001": {
+   "title": "Spore Fields",
+   "text": "A vault under the Nether's rock, far from the lava, where one web of mycelium feeds mushrooms as tall as towers. Its glowing threads run from foot to foot across the floor. Nothing here is hunting.",
+   "species": [
+    {
+     "id": "minecraft:mooshroom",
+     "name": "Mooshroom",
+     "text": "Cattle that went below and never left. They graze the mycelium and can be milked for stew.",
+     "entity": "minecraft:mooshroom"
+    },
+    {
+     "id": "spore_spring_cap",
+     "name": "Spring cap",
+     "text": "A rubbery button. Jump on it to reach high ledges, and fall on it from any height without harm.",
+     "blocks": [
+      "elysium_atlas:spring_cap"
+     ],
+     "latin": ""
+    },
+    {
+     "id": "spore_launch_puff",
+     "name": "Launch puff",
+     "text": "Step on one and it bursts, throwing you up to drift down slowly. It swells again in a few seconds. Sneak to pass.",
+     "blocks": [
+      "elysium_atlas:launch_puff"
+     ],
+     "latin": ""
+    },
+    {
+     "id": "spore_glow_gill",
+     "name": "Glow gill",
+     "text": "The lamps of the fields, hanging under the great caps. They can be carried home.",
+     "blocks": [
+      "elysium_atlas:glow_gill"
+     ],
+     "latin": ""
+    }
+   ]
   }
  },
  "skins": {

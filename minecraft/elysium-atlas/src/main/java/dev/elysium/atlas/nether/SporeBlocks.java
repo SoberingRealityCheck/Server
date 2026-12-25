@@ -8,7 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,8 +35,18 @@ import java.util.function.Function;
 /** The spore fields' own blocks. All of them drop themselves, so what the biome does can be carried home. */
 public final class SporeBlocks {
     public static Block SPRING_CAP, PUFF, GLOW_GILL, THREAD;
+    /** The fields' own voice: a low breathing drone, stray glassy chimes and the burst of a puff. */
+    public static SoundEvent AMBIENT_LOOP, AMBIENT_CHIME, PUFF_BURST;
+
+    private static SoundEvent sound(String name) {
+        Identifier id = Identifier.fromNamespaceAndPath("elysium_atlas", name);
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+    }
 
     public static void register() {
+        AMBIENT_LOOP = sound("ambient.spore_field.loop");
+        AMBIENT_CHIME = sound("ambient.spore_field.chime");
+        PUFF_BURST = sound("block.launch_puff.burst");
         SPRING_CAP = block("spring_cap", SpringCap::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA)
                 .strength(0.4f).sound(SoundType.SLIME_BLOCK).bounceRestitution(0.9f).jumpFactor(2.1f));
         PUFF = block("launch_puff", Puff::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
@@ -96,7 +106,7 @@ public final class SporeBlocks {
             level.scheduleTick(pos, this, REFILL);
             server.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 30, 0.4, 0.8, 0.4, 0.08);
             server.sendParticles(ParticleTypes.MYCELIUM, pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5, 60, 1.0, 2.5, 1.0, 0);
-            level.playSound(null, pos, SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.BLOCKS, 1.0f, 0.7f);
+            level.playSound(null, pos, PUFF_BURST, SoundSource.BLOCKS, 1.0f, 0.9f + level.getRandom().nextFloat() * 0.2f);
         }
 
         @Override
