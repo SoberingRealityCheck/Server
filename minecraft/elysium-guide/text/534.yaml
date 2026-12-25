@@ -1,0 +1,13 @@
+region:
+  id: 534
+  title: "Jalisco Dry Forest"
+  text: "Dry forest on lowlands and foothills near the Pacific, from Nayarit to Michoacán. In the dry season many trees are bare, and some bloom."
+species:
+  rosa_morada: {title: "Rosa morada", text: "Its pink trumpet flowers open in the dry season, when the tree has few or no leaves."}
+  mauto: {title: "Mauto", text: "A tree of the pea family with fine, feathery leaves and flat seed pods."}
+  pochote_ceiba: {title: "Pochote", text: "Its trunk often bears cone-shaped spines, and its pods burst to release seeds in white fluff."}
+  parota: {title: "Parota", text: "A broad shade tree whose curled, dark seed pods are shaped like ears."}
+  palo_santo: {title: "Tree morning glory", text: "A tree-sized morning glory that bears white flowers while it is leafless."}
+  montezuma_cypress: {title: "Montezuma cypress", text: "A huge cypress that grows along rivers, with a very thick trunk."}
+  "minecraft:armadillo": {title: "Nine-banded armadillo", text: "An armoured digger that noses through leaf litter and soil for insects."}
+  "naturalist:lizard": {title: "Spiny-tailed iguana", text: "A large lizard that basks on rocks and trees; its tail is ringed with rough, spiny scales."}

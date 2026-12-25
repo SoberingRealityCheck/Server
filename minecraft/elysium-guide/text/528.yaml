@@ -1,0 +1,29 @@
+region:
+  id: 528
+  title: Chiapas Depression Dry Forest
+  text: A hot, dry valley of limestone benches and cliffs along the Grijalva River.
+species:
+  alvaradoa:
+    title: Alvaradoa
+    text: A small, slender tree with feathery leaves and long hanging clusters of flowers.
+  mauto:
+    title: Mauto
+    text: A tree with fine, feathery leaves that drop in the dry season.
+  pongolote:
+    title: Pongolote
+    text: Bright yellow flowers open on its bare branches in the dry season.
+  tepeguaje:
+    title: Tepeguaje
+    text: A tree with a flat, feathery crown and flat seed pods.
+  cacaloxochitl:
+    title: Frangipani
+    text: A shrub with thick, blunt branches and fragrant flowers.
+  palo_mulato:
+    title: Palo mulato
+    text: Also called gumbo-limbo. Its coppery-red bark peels in thin flakes.
+  "naturalist:deer":
+    title: White-tailed deer
+    text: It raises the white underside of its tail when it bolts.
+  "minecraft:armadillo":
+    title: Nine-banded armadillo
+    text: A small armoured digger that noses through leaf litter for insects.

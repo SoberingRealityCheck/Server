@@ -1,0 +1,12 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 436
+  title: Tamaulipan Matorral
+  text: Dense grey-green thorn scrub climbing to the foot of the mountains, crossed by white cobble riverbeds.
+species:
+  texas_ebony:
+    title: Texas ebony
+    text: A dark, dense, thorny evergreen shrub.
+  huisache:
+    title: Huisache
+    text: A thorny tree covered in small yellow flower balls at the end of winter.
