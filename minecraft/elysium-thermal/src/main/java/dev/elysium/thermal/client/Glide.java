@@ -11,6 +11,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -44,6 +49,10 @@ public final class Glide {
         public double carbonDive = 1.6;
         /** Degrees of view tilt ignored before a glide starts to dive or climb. */
         public double deadZone = 12, carbonDeadZone = 6;
+        /** In rising air: how fast the movement keys drift you, and how much of its old speed goes each tick. */
+        public double updraftDrift = 0.12, updraftBrake = 0.18;
+        /** How much of the speed above top speed drains each tick, on top of ordinary drag. */
+        public double overDrag = 0.025;
         /** How many more glides start with the how-to line above the hotbar. */
         public int hintsLeft = 3;
     }
@@ -57,6 +66,12 @@ public final class Glide {
     private static float heading;
     private static Wind wind;
     private static boolean bumped;
+    private static boolean caught;
+    private static final TagKey<Block> VENTS = TagKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath("elysium_thermal", "updraft_vents"));
+    private static double leftRising;
+    /** Sideways speed we set last tick, and upward speed thrown in from outside that is still being spent. */
+    private static double leftFlat, zoom;
 
     static void load() {
         Path file = FabricLoader.getInstance().getConfigDir().resolve("elysium_glide.json");
@@ -167,16 +182,29 @@ public final class Glide {
         if (!active) {
             active = true;
             speed = v.horizontalDistance();
-            heading = p.getYRot();
+            // slung into the air: fly on the way you are already going, and keep the climb
+            heading = speed > cruise ? yawOf(v) : p.getYRot();
+            zoom = Math.max(v.y, 0);
+            leftFlat = speed;
             wind = new Wind(p);
             client.getSoundManager().play(wind);
             bumped = false;
+            caught = false;
+            leftRising = v.y;
             if (settings.hintsLeft > 0) {
                 settings.hintsLeft--;
                 save();
                 p.sendOverlayMessage(Component.translatable("hint.elysium_thermal.glide"));
             }
         }
+        // anything that moved us faster than we left ourselves (grapple, blast, knock) is kept, not overwritten
+        double flat = v.horizontalDistance();
+        if (flat > leftFlat + 0.07 && flat > speed) {
+            speed = flat;
+            heading = yawOf(v);
+        }
+        if (v.y > 0.1 && v.y > leftRising + 0.1) zoom = v.y;
+        if (p.verticalCollision) zoom = 0;
         if (p.horizontalCollision) {
             if (!bumped && speed > cruise * 1.2) bump(p);
             bumped = true;
@@ -191,22 +219,79 @@ public final class Glide {
         double climb = Math.toRadians(pitch > deadZone ? -Math.min(pitch - deadZone, 60)
                 : pitch < -deadZone ? Math.min(-pitch - deadZone, 30) : 0);
         if (climb > 0) climb *= Mth.clamp((speed - cruise * 0.9) / (cruise * 0.5), 0, 1);
-        // in rising air the view is free: looking down at the thing you threw must not dive you out of it
-        boolean rising = ask(updraft, p);
-        if (rising) climb = 0;
+        if (inRisingAir(p, v.y)) {
+            hang(p, v, carbon);
+            return;
+        }
 
         boolean steering = p.input.keyPresses.forward() || climb < 0;
         double target = steering ? cruise : 0;
         speed -= gravity * Math.sin(climb);
         // above cruise, drag bleeds speed off; below it, the sink pays for picking it back up
         speed += (target - speed) * (speed > target ? settings.drag : recovery);
-        speed = Mth.clamp(speed, 0, topSpeed);
+        // top speed is where the glider settles, not a wall: anything above it drains away
+        if (speed > topSpeed) speed = Math.max(topSpeed, speed - (speed - topSpeed) * settings.overDrag);
+        speed = Math.max(speed, 0);
 
         double vy = speed * Math.sin(climb) - settings.sink;
         double horizontal = speed * Math.cos(climb);
-        if (rising) vy = Math.max(v.y, vy);
+        if (zoom > 0) {
+            // ballistic until gravity and drag have used it up; diving spends it sooner
+            zoom = zoom * 0.98 - settings.gravity - (climb < 0 ? 0.1 : 0);
+            if (zoom > vy) vy = zoom;
+            else zoom = 0;
+        }
+        leftRising = vy;
+        leftFlat = horizontal;
         double rad = Math.toRadians(heading);
         p.setDeltaMovement(-Math.sin(rad) * horizontal, vy, Math.cos(rad) * horizontal);
+    }
+
+    /**
+     * The one rule for every updraft. You are caught when the glider mod counts the air as rising (cores, fire,
+     * lava), or when something has pushed you upward since the last tick, which covers vents and whatever else
+     * throws air without telling anyone. You stay caught for as long as you are still going up, so normal gliding
+     * comes back at the top.
+     */
+    private static boolean inRisingAir(LocalPlayer p, double vy) {
+        // a push counts only over a vent, so a grapple or a blast is momentum and not an updraft
+        boolean pushed = vy > 0.02 && vy > leftRising + 0.03 && overVent(p);
+        caught = caught ? vy > 0.03 : pushed || ask(updraft, p) && vy > -0.06;
+        return caught;
+    }
+
+    /** A vent's draught is wider than its block, so look under the player and a little to each side. */
+    private static boolean overVent(LocalPlayer p) {
+        var box = p.getBoundingBox().inflate(0.5, 0, 0.5);
+        for (var at : BlockPos.betweenClosed(Mth.floor(box.minX), p.getBlockY() - 50, Mth.floor(box.minZ),
+                Mth.floor(box.maxX), p.getBlockY(), Mth.floor(box.maxZ))) {
+            if (p.level().getBlockState(at).is(VENTS)) return true;
+        }
+        return false;
+    }
+
+    private static float yawOf(Vec3 v) {
+        return (float) Math.toDegrees(Math.atan2(-v.x, v.z));
+    }
+
+    /** Held in the updraft: forward speed bleeds away, you go nearly straight up, and the keys drift you. */
+    private static void hang(LocalPlayer p, Vec3 v, boolean carbon) {
+        var keys = p.input.keyPresses;
+        double ahead = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
+        double right = (keys.right() ? 1 : 0) - (keys.left() ? 1 : 0);
+        double rad = Math.toRadians(p.getYRot());
+        Vec3 want = new Vec3(-Math.sin(rad) * ahead - Math.cos(rad) * right, 0,
+                Math.cos(rad) * ahead - Math.sin(rad) * right);
+        if (want.lengthSqr() > 0) want = want.normalize().scale(settings.updraftDrift * (carbon ? 1.5 : 1));
+        Vec3 flat = new Vec3(v.x, 0, v.z).lerp(want, settings.updraftBrake);
+        // carried on into the glide that follows
+        speed = flat.horizontalDistance();
+        heading = p.getYRot();
+        double up = Math.max(v.y, -settings.sink);
+        leftRising = up;
+        leftFlat = flat.horizontalDistance();
+        zoom = 0;
+        p.setDeltaMovement(flat.x, up, flat.z);
     }
 
     /** A second wind layer over the glider's own, heard only above cruise. */

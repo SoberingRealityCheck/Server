@@ -28,6 +28,17 @@ share of every trade, so no sequence of moves gains height. Cruise follows Relia
 (2.45 in this pack, about 11 blocks/s); a dive tops out near 20 blocks/s. Settings and the off switch are in
 `config/elysium_glide.json` (`"enabled": false`), written on first start. Client side only.
 
+**Updrafts:** caught in rising air, forward speed bleeds off in about half a second, you go nearly straight up,
+and the movement keys drift you (`updraftDrift`, `updraftBrake`). Normal gliding returns at the top or when you
+steer out. Updrafts are the air Reliable Gliders counts (cores, fire, lava) and anything pushing upward over a
+block in `elysium_thermal:updraft_vents` (the slag vents). A new vent only needs adding to that tag.
+
+**Momentum:** top speed is where the glider settles, not a cap. Speed from a grapple, dive or blast drains away
+through drag (`overDrag`), and a climb you already had is kept until gravity uses it up.
+
+**Pose:** both hands on the glider, no walk cycle, the body banking into turns and tipping into dives with legs
+trailing. A hand holding something hangs at the side. It is worked out from each player's movement, so others see it.
+
 **Carbon fiber glider** (from `elysium-gear`): level speed x2 (`carbonSpeed`), dive and climb acceleration x1.6
 (`carbonDive`), and it answers a smaller view tilt (`carbonDeadZone` 6 degrees instead of 12). All are multiples
 of the plain glider, so retuning that moves both.

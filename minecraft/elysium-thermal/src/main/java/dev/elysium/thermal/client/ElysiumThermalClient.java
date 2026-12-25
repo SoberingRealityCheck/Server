@@ -38,6 +38,7 @@ public final class ElysiumThermalClient implements ClientModInitializer {
         for (Column c : Columns.in(level)) draw(level, c);
         Glide.tick(client);
         Streaks.tick(level);
+        Hang.tick(level);
         Columns.lift(client.player);
         Columns.tick(level);
     }
