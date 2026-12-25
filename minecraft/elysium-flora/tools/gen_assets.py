@@ -155,7 +155,7 @@ def sage_texture(seed):
         for y in range(15, 7, -1):
             x = round(7.5 + (top - 7.5) * (15 - y) / 7)
             img[y][x] = wood[(x + y) % 2]
-    leaf = [(104, 120, 100, 255), (132, 148, 122, 255), (158, 173, 146, 255), (188, 199, 170, 255)]
+    leaf = [(98, 102, 74, 255), (126, 128, 94, 255), (154, 154, 116, 255), (184, 181, 142, 255)]     # warm: shaders cool it
     clumps = [(3, 10, 3), (12, 10, 3), (7, 7, 4), (10, 6, 3), (4, 6, 2), (8, 11, 3), (13, 8, 2), (2, 12, 2)]
     for cx, cy, r in clumps:
         for y in range(16):
@@ -326,6 +326,8 @@ def podzol(chance):
 FLOORS = {
     "ozark_shortleaf_pine": {"soil": podzol(0.3), "litter": leaf_litter(0.2)},                         # 340, 341: needle and oak leaf floor
     "eastern_redbud": {"litter": leaf_litter(0.15)},
+    "slash_pine": {"soil": podzol(0.5), "litter": leaf_litter(0.4)},
+    "water_tupelo": {"litter": leaf_litter(0.15)},
     "blackjack_oak": {"litter": leaf_litter(0.5)},                                                      # leathery leaves lie for a year
     "plains_cottonwood": {"litter": leaf_litter(0.15)},
     "bur_oak": {"litter": leaf_litter(0.25)},
@@ -348,6 +350,13 @@ FLOORS = {
     "pinyon_pine": {"soil": podzol(0.15)},
     "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
     "rocky_subalpine_fir": {"soil": podzol(0.4)},
+    "coast_redwood": {"soil": podzol(0.75), "litter": leaf_litter(0.4)},                                 # deep red duff
+    "giant_sequoia": {"soil": podzol(0.7), "litter": leaf_litter(0.3)},
+    "sugar_pine": {"soil": podzol(0.35), "litter": leaf_litter(0.15)},
+    "blue_oak": {"litter": leaf_litter(0.12)},
+    "valley_oak": {"litter": leaf_litter(0.25)},
+    "monterey_cypress": {"soil": podzol(0.3)},
+
     "sugar_maple": {"litter": leaf_litter(0.45)},
     "american_beech": {"soil": podzol(0.25), "litter": leaf_litter(0.7)},
     "tulip_tree": {"litter": leaf_litter(0.3)},
@@ -356,6 +365,23 @@ FLOORS = {
     "wolf_white_oak": {"litter": leaf_litter(0.4)},
     "pitch_pine": {"soil": podzol(0.4)},
     "american_sycamore": {"litter": leaf_litter(0.25)},
+    "coast_douglas_fir": {"soil": podzol(0.45), "litter": leaf_litter(0.2)},                             # Pacific Northwest
+    "western_hemlock": {"soil": podzol(0.55)},
+    "western_red_cedar": {"soil": podzol(0.6), "litter": leaf_litter(0.2)},
+    "sitka_spruce": {"soil": podzol(0.4)},
+    "bigleaf_maple": {"litter": leaf_litter(0.45)},
+    "red_alder": {"litter": leaf_litter(0.15)},
+    "oregon_white_oak": {"litter": leaf_litter(0.2)},
+    "western_larch": {"soil": podzol(0.25)},
+    "interior_douglas_fir": {"soil": podzol(0.25)},
+    "cardon": {}, "organ_pipe": {}, "garambullo": {}, "boojum": {}, "elephant_tree": {}, "mexican_fan_palm": {},   # desert: bare ground
+    "palma_china": {}, "quiote": {},
+    "northern_red_maple": {"litter": leaf_litter(0.4)},
+    "northern_paper_birch": {"litter": leaf_litter(0.25)},
+    "northern_black_cherry": {"litter": leaf_litter(0.4)},
+    "acadian_red_spruce": {"soil": podzol(0.6)},                                                         # needle duff
+    "atlantic_white_cedar": {"soil": podzol(0.4)},
+    "bear_oak": {"litter": leaf_litter(0.3)},
 }
 
 

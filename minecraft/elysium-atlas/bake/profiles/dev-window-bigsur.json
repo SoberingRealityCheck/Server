@@ -1,0 +1,56 @@
+{
+ "name": "dev-window-bigsur",
+ "notes": "Server scale box. Big Sur: 425 and 423.",
+ "atlas_version": "window-bigsur-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -122.05,
+  -121.25,
+  35.85,
+  36.55
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -122.05,
+    -121.25,
+    35.85,
+    36.55
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -121.93,
+    -121.37,
+    35.93,
+    36.47
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -121.75,
+  36.2
+ ],
+ "snap_rivers": true
+}

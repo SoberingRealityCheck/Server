@@ -1,0 +1,24 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 1367
+  title: Black Hills
+  text: An island of forested mountains in the plains. From far off the pine forest looks almost black. Bare granite
+    spires stand near the middle.
+species:
+  ponderosa_pine:
+    title: Ponderosa pine
+    text: A long-needled pine with orange-brown plated bark. It makes up most of the forest here.
+  white_spruce:
+    title: White spruce
+    text: A northern tree that survives here in cool, high places, far south of most of its kind.
+  bur_oak:
+    title: Bur oak
+    text: A thick-barked oak of the lower foothills.
+  minecraft:goat:
+    title: Mountain goat
+    text: A sure-footed climber of the granite. It was brought to these hills by people.
+  naturalist:turkey:
+    title: Wild turkey
+    text: A large ground bird that roosts in pines at night.
+departures:
+- Mountain goats use the vanilla goat.

@@ -129,9 +129,9 @@ douglas_fir:
   leaf: blue_green_needle
   leaf_note: Flat needles, dark green to blue-green in the interior variety.
   range: Rockies, Mogollon Rim, Sierra Madre Occidental.
-  render: 'ref("spruce")'
+  render: 'ref("elysium_flora:interior_douglas_fir")'
+  crown_area: 90
   sapling: spruce_sapling
-  stand_in: Vanilla spruce.
 
 engelmann_spruce:
   name: Engelmann spruce
@@ -1173,3 +1173,97 @@ mountain_brome:
   colour_note: Soft green bunchgrass of mountain meadows.
   range: Western mountain slopes.
   render: 'flowers("short_grass", "fern", weights=[6, 1])'
+water_tupelo:
+  name: Water tupelo
+  latin: Nyssa aquatica
+  form: tree
+  leaf: "#5c8a3a"
+  niche: {water: wet}
+  crown_area: 86
+  sapling: oak_sapling
+  render: 'ref("elysium_flora:water_tupelo")'
+slash_pine:
+  name: Slash pine
+  latin: Pinus elliottii
+  form: tree
+  leaf: "#4f7a3a"
+  crown_area: 78
+  sapling: spruce_sapling
+  render: 'ref("elysium_flora:slash_pine")'
+cabbage_palm:
+  name: Cabbage palm
+  latin: Sabal palmetto
+  form: tree
+  leaf: "#5f8748"
+  evergreen: true
+  crown_area: 25
+  sapling: jungle_sapling
+  render: 'ref("elysium_flora:cabbage_palm")'
+red_mangrove:
+  name: Red mangrove
+  latin: Rhizophora mangle
+  form: tree
+  leaf: "#3f7a34"
+  evergreen: true
+  niche: {water: wet}
+  crown_area: 55
+  sapling: mangrove_propagule
+  render: 'ref("elysium_flora:red_mangrove")'
+ghost_cypress:
+  name: Drowned cypress
+  latin: Taxodium distichum (salt-killed)
+  form: tree
+  leaf: "#6a9a4a"
+  niche: {water: wet}
+  crown_area: 4
+  sapling: oak_sapling
+  render: 'ref("elysium_flora:ghost_cypress")'
+saw_palmetto:
+  name: Saw palmetto
+  latin: Serenoa repens
+  form: shrub
+  leaf: "#6f9150"
+  evergreen: true
+  crown_area: 19
+  sapling: jungle_sapling
+  render: 'ref("elysium_flora:saw_palmetto")'
+sawgrass:
+  name: Sawgrass
+  latin: Cladium jamaicense
+  form: grass
+  colour: "#a3a25a"
+  niche: {water: any}
+  render: 'flowers(("tall_grass", {"half": "lower"}), "short_grass", weights=[5, 1])'
+smooth_cordgrass:
+  name: Smooth cordgrass
+  latin: Spartina alterniflora
+  form: grass
+  colour: "#8a9c48"
+  render: 'flowers(("tall_grass", {"half": "lower"}), "short_grass", weights=[3, 1])'
+mossy_live_oak:
+  name: Southern live oak
+  latin: Quercus virginiana
+  form: tree
+  evergreen: true
+  leaf: "#5f7a44"
+  leaf_note: Leathery evergreen leaves, mid to dark green, hung with grey Spanish moss.
+  range: Texas coast and the South.
+  look: Low, very wide crown on a short trunk, draped with moss.
+  render: 'ref("elysium_flora:mossy_live_oak")'
+  crown_area: 245
+  sapling: oak_sapling
+mossy_cypress:
+  name: Bald cypress
+  latin: Taxodium distichum
+  form: tree
+  clump: {size: 12, share: 0.4}
+  niche: {water: wet}
+  leaf: "#6a9a4a"
+  leaf_note: Soft, flat, light green needles; deciduous, rusty orange in autumn.
+  autumn: "#a8662a"
+  range: Swamps and rivers of the Gulf coast and the Mississippi valley, Hill Country rivers.
+  look: Buttressed swamp conifer.
+  render: 'ref("elysium_flora:mossy_cypress")'
+  crown_area: 100
+  sapling: wilderwild:cypress_sapling
+  stand_in: Elysium model, spruce wood under Biomes O' Plenty cypress leaves.

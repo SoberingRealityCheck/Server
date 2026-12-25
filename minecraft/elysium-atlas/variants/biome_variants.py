@@ -24,7 +24,7 @@ import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile,
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
 sys.path.insert(0, HERE)
-from regions import REGIONS, unit_names
+from regions import REGIONS, unit_names, profile_id
 import db, seasons
 BARE = 0x7a6c5c     # leafless crowns read as grey-brown twigs until leaf blocks can be swapped out (art direction ask 2)
 
@@ -355,13 +355,14 @@ def fauna_json(fauna, eco):
     return out
 
 
-TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "buttes": (0.0, 2.0)}
+TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "gullies": (0.0, 20.0), "buttes": (0.0, 2.0)}
 
 
 def terrain_table(ecos):
     """Per-region terrain controls (Terrain.java): profile terrain: {roughness: 1.4, cliffs: 1.5}. roughness scales
-    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness; blended over about 64 blocks at
-    region borders. 1 = unchanged. buttes (Buttes.java) is a density instead: 0, the default, is none."""
+    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness, gullies cuts badland relief that many
+    blocks high; blended over about 64 blocks at region borders. 1 = unchanged. buttes (Buttes.java) is a density instead:
+    0, the default, is none."""
     out = {}
     for eid, prof in ecos.items():
         t = prof.get("terrain") or {}
@@ -794,8 +795,12 @@ def generate(src, check=False):
 
     # ---- generated
     n_flora = 0
+    # a split group added after the last globe bake has no biome counts of its own yet: borrow its ecoregion's
+    for g, r in REGIONS.items():
+        for e in r["eco"] if "as" in r else []:
+            if f"eco:{e}" in unit_biomes: unit_biomes.setdefault(f"eco:{e}:{g}", unit_biomes[f"eco:{e}"])
     for unit, counts in unit_biomes.items():
-        eid = unit.split(":")[1]; prof = flora_db.get(int(eid))
+        eid = profile_id(unit); prof = flora_db.get(int(eid))
         if not prof: continue
         total = sum(counts.values()); habitat = ecos.get(eid, {}).get("biome_num", 4)
         spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)
@@ -804,6 +809,10 @@ def generate(src, check=False):
             season_out[eid] = {"tropical": tropical, "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
                                                                for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
+        if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
+            k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))
+            g_hex, f_hex, leaf_hex = up(g_hex), up(f_hex), {b: up(h) for b, h in leaf_hex.items()}
+            spal = {b: [v if v == "bare" else up(v) for v in vs] for b, vs in spal.items()}
         niches = db.niches(prof); clumps = db.clumps(prof); patches = db.patches(prof)
         g2 = [s for s in (db.surface(prof), db.surface(prof, "ground_surface_north")) if s]
         if g2: surfaces[eid] = g2
@@ -841,6 +850,8 @@ def generate(src, check=False):
             m = raw[a] / norm
             vid = f"elysium:eco/{eid}/{base_id.split(':')[1] if base_id.startswith('minecraft:') else base_id.replace(':', '_')}"
             if a != base_id: vid += f"_from_{a.split(':')[1]}"
+            if vid in table and table[vid].get("replaces", [base_id]) != [a]:     # two mods' biomes with one name
+                vid += "_" + a.split(":")[0]
             claim(vid, unit, a)
             if vid in table:          # an ecoregion split into several units (regions.py groups) shares one variant
                 table[vid]["regions"].append(unit); continue
@@ -870,6 +881,8 @@ def generate(src, check=False):
                 else: b.pop(k, None)
             if SEASONAL_SNOW.search(a) and (seasons._load()["climate"].get(int(eid)) or {}).get("winter") == "snow":
                 b["temperature"] = max(b.get("temperature", 0.0), SEASONAL_TEMP); b.pop("temperature_modifier", None)
+            if "min_temperature" in prof:   # high plateaus: snowline above the terrain in summer
+                b["temperature"] = max(b.get("temperature", 0.0), prof["min_temperature"]); b.pop("temperature_modifier", None)
             if "min_temperature" in prof:   # high plateaus: snowline above the terrain in summer
                 b["temperature"] = max(b.get("temperature", 0.0), prof["min_temperature"]); b.pop("temperature_modifier", None)
             eff = dict(base.get("effects", {}))

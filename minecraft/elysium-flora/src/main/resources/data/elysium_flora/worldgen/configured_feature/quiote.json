@@ -1,0 +1,43 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/quiote/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/quiote/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/quiote/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/quiote/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/quiote/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/quiote/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/quiote/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/quiote/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/quiote/old_2",
+        "weight": 1
+      }
+    ]
+  }
+}
