@@ -12,12 +12,12 @@ render.py -> R2 -> Workflow (queue) -> one container per job -> R2 -> render.py
 No setup is needed in a cloud thread. No Docker, no deploy.
 
 ```bash
-git clone --depth 1 -b BRANCH https://github.com/SoberingRealityCheck/Server.git /tmp/server   # or use your checkout
+R=cloudflare/render/render.py   # threads can also use /mnt/project-files/render-service/render.py
 cat > job.json <<'E'
 {"shader": true,
  "shots": [{"name": "eye", "x": -654541, "z": -260495, "dy": 1, "pitch": 4, "pick": 48, "open": true}]}
 E
-python3 /tmp/server/cloudflare/render/render.py run job.json --out shots
+python3 $R run job.json --out shots
 ```
 
 Look at `shots/contact.jpg`, then `shots/screenshots/*.png`. If a job fails,
