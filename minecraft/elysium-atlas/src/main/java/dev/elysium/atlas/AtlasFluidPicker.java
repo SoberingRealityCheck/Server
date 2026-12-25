@@ -16,6 +16,11 @@ public record AtlasFluidPicker(Aquifer.FluidPicker base, NoiseGeneratorSettings 
     /** Water filling down from a river or lake surface to just under its bed. */
     private static final int BELOW_BED = 6;
 
+    /** Notes a chunk the atlas overworld is generating (NoiseBasedChunkGeneratorMixin). */
+    public static void note(NoiseGeneratorSettings settings, int cx, int cz) {
+        if (Atlas.active() && settings == atlasSettings) Atlas.get().noteChunk(cx, cz);
+    }
+
     @Override
     public Aquifer.FluidStatus computeFluid(int x, int y, int z) {
         if (Atlas.active() && settings == atlasSettings && y > MIN_Y) {
