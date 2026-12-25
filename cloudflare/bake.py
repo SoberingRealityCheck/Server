@@ -29,7 +29,7 @@ FILES = Path("/mnt/project-files")
 ECOREGIONS = "https://storage.googleapis.com/teow2016/Ecoregions2017.zip"
 # What each kind of bake asks for. maxMinutes is a stop, not a guess: Cloudflare's
 # machines differ, and the same atlas took 3 times as long on the slowest one seen.
-SIZE = {"atlas": {"vcpu": 8, "memoryMib": 24576, "diskMb": 30000, "maxMinutes": 120},
+SIZE = {"atlas": {"vcpu": 8, "memoryMib": 24576, "diskMb": 30000, "maxMinutes": 55},
         "city": {"vcpu": 4, "memoryMib": 16384, "diskMb": 20000, "maxMinutes": 40}}
 
 
