@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "joshie:village_ocean",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 10387312,
+    "spacing": 72,
+    "separation": 18
+  }
+}

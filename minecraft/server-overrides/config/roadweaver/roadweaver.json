@@ -13,10 +13,10 @@
     "otherStructureRoadOffset": 15
   },
   "planning": {
-    "initialPlanRadiusChunks": 128,
+    "initialPlanRadiusChunks": 256,
     "dynamicPlanEnabled": true,
-    "dynamicPlanRadiusChunks": 128,
-    "dynamicPlanStrideChunks": 64,
+    "dynamicPlanRadiusChunks": 256,
+    "dynamicPlanStrideChunks": 128,
     "planningAlgorithm": "RNG",
     "terrainSamplingMode": "COARSE_CORRIDOR"
   },

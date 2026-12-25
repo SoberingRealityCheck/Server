@@ -1,0 +1,20 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spread_type": "linear",
+    "salt": 15731481,
+    "spacing": 72,
+    "separation": 29,
+    "frequency": 0.8,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 12
+    }
+  },
+  "structures": [
+    {
+      "structure": "explorify:tavern",
+      "weight": 1
+    }
+  ]
+}

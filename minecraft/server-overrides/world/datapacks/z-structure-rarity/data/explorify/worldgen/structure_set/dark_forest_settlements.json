@@ -1,0 +1,20 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spread_type": "linear",
+    "salt": 10128856,
+    "spacing": 64,
+    "separation": 26,
+    "frequency": 0.8,
+    "exclusion_zone": {
+      "other_set": "minecraft:woodland_mansions",
+      "chunk_count": 16
+    }
+  },
+  "structures": [
+    {
+      "structure": "explorify:dark_forest_settlement",
+      "weight": 1
+    }
+  ]
+}
