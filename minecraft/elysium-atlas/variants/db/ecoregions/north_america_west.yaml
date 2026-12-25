@@ -72,7 +72,9 @@
   resolve: "Northern California coastal forests"
   # dark redwood groves with fern floor, grassy bald ridges between
   tree_cover: 0.85
-  rebase: {wilderwild:rainforest: minecraft:forest, wilderwild:temperate_rainforest: minecraft:forest}
+  rebase: {wilderwild:rainforest: minecraft:forest, wilderwild:temperate_rainforest: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:tropical_jungle: minecraft:forest, terrestria:hemlock_treeline: minecraft:forest}
+  also: [terralith:haze_mountain, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, terrestria:hemlock_treeline]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {coast_redwood: 6, coast_douglas_fir: 2, red_alder: 1, bigleaf_maple: 0.5, fallen_log: 0.3}
   patches:
     trees: {size: 128, share: 0.85}
@@ -206,8 +208,9 @@
   resolve: "Sierra Nevada forests"
   # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
   tree_cover: 0.55
-  rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest, minecraft:snowy_slopes: minecraft:forest, minecraft:frozen_peaks: minecraft:forest, minecraft:jagged_peaks: minecraft:forest, minecraft:stony_peaks: minecraft:forest, minecraft:snowy_plains: minecraft:forest, minecraft:snowy_taiga: minecraft:forest, minecraft:grove: minecraft:forest, terrestria:snowy_hemlock_treeline: minecraft:forest, terralith:snowy_badlands: minecraft:forest, terralith:windswept_spires: minecraft:forest, terralith:glacial_chasm: minecraft:forest, terralith:frozen_cliffs: minecraft:forest, terralith:rocky_mountains: minecraft:forest, minecraft:windswept_hills: minecraft:forest}
-  also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills]   # peaks of the 15 m bake that would otherwise stay snow-white in July
+  rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest, minecraft:snowy_slopes: minecraft:forest, minecraft:frozen_peaks: minecraft:forest, minecraft:jagged_peaks: minecraft:forest, minecraft:stony_peaks: minecraft:forest, minecraft:snowy_plains: minecraft:forest, minecraft:snowy_taiga: minecraft:forest, minecraft:grove: minecraft:forest, terrestria:snowy_hemlock_treeline: minecraft:forest, terralith:snowy_badlands: minecraft:forest, terralith:windswept_spires: minecraft:forest, terralith:glacial_chasm: minecraft:forest, terralith:frozen_cliffs: minecraft:forest, terralith:rocky_mountains: minecraft:forest, minecraft:windswept_hills: minecraft:forest, minecraft:meadow: minecraft:forest, terralith:blooming_plateau: minecraft:forest, terralith:granite_cliffs: minecraft:forest, terralith:highlands: minecraft:forest, terralith:tropical_jungle: minecraft:forest}
+  also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills, minecraft:meadow, terralith:blooming_plateau, terralith:granite_cliffs, terralith:highlands, terralith:tropical_jungle]
+  min_temperature: 0.5   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {ponderosa_pine: 4, sugar_pine: 1.5, white_fir: 2, giant_sequoia: 1, lodgepole_pine: 3, blue_oak: 1.5}
   shrubs: {manzanita: 2, chamise: 0.5}
   shrub_cover: 0.12
@@ -245,8 +248,9 @@
   resolve: "Great Basin montane forests"
   # sky islands: pinyon-juniper, aspen in the draws, fir above, bristlecones alone on pale limestone at the top
   tree_cover: 0.3
-  rebase: {terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:white_cliffs: minecraft:plains, biomesoplenty:highland: minecraft:plains, minecraft:snowy_slopes: minecraft:plains, minecraft:frozen_peaks: minecraft:plains, minecraft:jagged_peaks: minecraft:plains, minecraft:stony_peaks: minecraft:plains, minecraft:snowy_plains: minecraft:plains, minecraft:snowy_taiga: minecraft:plains, minecraft:grove: minecraft:plains, terrestria:snowy_hemlock_treeline: minecraft:plains, terralith:snowy_badlands: minecraft:plains, terralith:windswept_spires: minecraft:plains, terralith:glacial_chasm: minecraft:plains, terralith:frozen_cliffs: minecraft:plains, terralith:rocky_mountains: minecraft:plains, minecraft:windswept_hills: minecraft:plains}
-  also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills]   # peaks of the 15 m bake that would otherwise stay snow-white in July
+  rebase: {terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:white_cliffs: minecraft:plains, biomesoplenty:highland: minecraft:plains, minecraft:snowy_slopes: minecraft:plains, minecraft:frozen_peaks: minecraft:plains, minecraft:jagged_peaks: minecraft:plains, minecraft:stony_peaks: minecraft:plains, minecraft:snowy_plains: minecraft:plains, minecraft:snowy_taiga: minecraft:plains, minecraft:grove: minecraft:plains, terrestria:snowy_hemlock_treeline: minecraft:plains, terralith:snowy_badlands: minecraft:plains, terralith:windswept_spires: minecraft:plains, terralith:glacial_chasm: minecraft:plains, terralith:frozen_cliffs: minecraft:plains, terralith:rocky_mountains: minecraft:plains, minecraft:windswept_hills: minecraft:plains, minecraft:meadow: minecraft:plains, minecraft:windswept_forest: minecraft:plains, terralith:blooming_plateau: minecraft:plains}
+  also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills, minecraft:meadow, minecraft:windswept_forest, terralith:blooming_plateau]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {singleleaf_pinyon: 4, utah_juniper: 3, white_fir: 1, quaking_aspen: 1, lodgepole_pine: 0.5, bristlecone_pine: 1.5}
   shrubs: {manzanita: 0.4}
   ground: {big_sagebrush: 2, idaho_fescue: 1, rabbitbrush: 0.4}
@@ -279,9 +283,11 @@
   name: California Oak Woodland
   resolve: "California interior chaparral and woodlands"
   # open blue oaks on golden hills, darker live oak in the folds, chaparral on the steep sides
-  tree_cover: 0.3
-  rebase: {terralith:stony_spires: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, terralith:tropical_jungle: minecraft:plains}
-  shrub_cover: 0.2
+  tree_cover: 0.2
+  shrub_cover: 0.1
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, terralith:tropical_jungle: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:blooming_plateau: minecraft:plains, terralith:granite_cliffs: minecraft:plains, terralith:highlands: minecraft:plains, terrestria:hemlock_treeline: minecraft:plains}
+  also: [minecraft:meadow, terralith:blooming_plateau, terralith:granite_cliffs, terralith:highlands, terrestria:hemlock_treeline]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {blue_oak: 5, valley_oak: 1.5, coast_live_oak: 1.5}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1.5}
   ground: {wild_oats: 3, purple_needlegrass: 1}
@@ -311,9 +317,11 @@
   name: Coastal Sage Scrub
   resolve: "California coastal sage and chaparral"
   # soft grey-green scrub and tan grass, live oaks dark in the canyons
-  tree_cover: 0.1
-  rebase: {terralith:stony_spires: minecraft:plains, terralith:highlands: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:savanna_slopes: minecraft:plains, terralith:hot_shrubland: minecraft:plains}
-  shrub_cover: 0.35
+  tree_cover: 0.08
+  shrub_cover: 0.28
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:highlands: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:savanna_slopes: minecraft:plains, terralith:hot_shrubland: minecraft:plains, minecraft:meadow: minecraft:plains, minecraft:stony_peaks: minecraft:plains, terralith:fractured_savanna: minecraft:plains, terralith:granite_cliffs: minecraft:plains}
+  also: [minecraft:meadow, minecraft:stony_peaks, terralith:fractured_savanna, terralith:granite_cliffs]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {coast_live_oak: 2}
   shrubs: {chamise: 2, scrub_oak: 1.5, manzanita: 0.4}
   ground: {california_sagebrush: 3, black_sage: 2, brittlebush: 1, wild_oats: 1.5, purple_needlegrass: 1}
@@ -344,9 +352,11 @@
   name: California Mountain Chaparral
   resolve: "California montane chaparral and woodlands"
   # a dense unbroken shrub coat on steep slopes, pale granite showing through, pines only on the high ridges
-  tree_cover: 0.12
-  rebase: {terralith:stony_spires: minecraft:plains, terralith:highlands: minecraft:plains, terralith:granite_cliffs: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, minecraft:meadow: minecraft:plains}
-  shrub_cover: 0.55
+  tree_cover: 0.1
+  shrub_cover: 0.42
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:highlands: minecraft:plains, terralith:granite_cliffs: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, minecraft:meadow: minecraft:plains, biomesoplenty:highland: minecraft:plains, minecraft:stony_peaks: minecraft:plains, terralith:blooming_plateau: minecraft:plains, terralith:fractured_savanna: minecraft:plains, terralith:hot_shrubland: minecraft:plains, terralith:savanna_slopes: minecraft:plains, terralith:white_cliffs: minecraft:plains}
+  also: [biomesoplenty:highland, minecraft:stony_peaks, terralith:blooming_plateau, terralith:fractured_savanna, terralith:hot_shrubland, terralith:savanna_slopes, terralith:white_cliffs]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {ponderosa_pine: 2, coast_live_oak: 1, singleleaf_pinyon: 0.5}
   shrubs: {chamise: 3, manzanita: 2, scrub_oak: 3}
   ground: {ceanothus: 2, black_sage: 1, purple_needlegrass: 1}
@@ -374,9 +384,11 @@
   name: Santa Lucia Range
   resolve: "Santa Lucia Montane Chaparral & Woodlands"
   # Big Sur: cypress on the sea bluffs, redwood in the canyon bottoms, chaparral and grass above
-  tree_cover: 0.35
-  rebase: {terralith:stony_spires: minecraft:plains, terralith:shrubland: minecraft:plains}
-  shrub_cover: 0.3
+  tree_cover: 0.24
+  shrub_cover: 0.16
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:woodland: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:highlands: minecraft:plains, terralith:white_cliffs: minecraft:plains, wilderwild:flower_field: minecraft:plains, wilderwild:parched_forest: minecraft:plains}
+  also: [biomesoplenty:highland, biomesoplenty:rocky_shrubland, biomesoplenty:woodland, minecraft:meadow, terralith:highlands, terralith:white_cliffs, wilderwild:flower_field, wilderwild:parched_forest]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.5}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
   ground: {wild_oats: 2, purple_needlegrass: 2, california_sagebrush: 1.5}
@@ -437,7 +449,9 @@
   resolve: "Mojave desert"
   # evenly spaced creosote on gravel, Joshua tree woodland on the higher fans, dark ranges, sand in the sinks
   tree_cover: 0.045
-  rebase: {terralith:stony_spires: minecraft:desert, terralith:highlands: minecraft:desert, terralith:temperate_highlands: minecraft:desert, terralith:granite_cliffs: minecraft:desert, terralith:shrubland: minecraft:desert, terralith:savanna_badlands: minecraft:desert, terralith:savanna_slopes: minecraft:desert, terralith:fractured_savanna: minecraft:desert, biomesoplenty:rocky_shrubland: minecraft:desert}
+  rebase: {terralith:stony_spires: minecraft:desert, terralith:highlands: minecraft:desert, terralith:temperate_highlands: minecraft:desert, terralith:granite_cliffs: minecraft:desert, terralith:shrubland: minecraft:desert, terralith:savanna_badlands: minecraft:desert, terralith:savanna_slopes: minecraft:desert, terralith:fractured_savanna: minecraft:desert, biomesoplenty:rocky_shrubland: minecraft:desert, biomesoplenty:lush_desert: minecraft:desert, minecraft:savanna_plateau: minecraft:desert, terralith:blooming_plateau: minecraft:desert, terrestria:hemlock_treeline: minecraft:desert}
+  also: [biomesoplenty:lush_desert, minecraft:savanna_plateau, terralith:blooming_plateau, terrestria:hemlock_treeline]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {joshua_tree: 5, utah_juniper: 0.3}
   patches:
     trees: {size: 64, share: 0.4, outside: 0.04}
@@ -552,7 +566,9 @@
   resolve: "Great Basin shrub steppe"
   # basin and range: a grey-olive sage sea on pale soil, juniper only where the ranges rise
   tree_cover: 0.03
-  rebase: {terralith:stony_spires: minecraft:plains, terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:blooming_plateau: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains}
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:blooming_plateau: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains, minecraft:meadow: minecraft:plains, minecraft:snowy_slopes: minecraft:plains, minecraft:windswept_forest: minecraft:plains, minecraft:windswept_hills: minecraft:plains, terralith:rocky_mountains: minecraft:plains, terralith:snowy_badlands: minecraft:plains, terralith:white_cliffs: minecraft:plains, terralith:windswept_spires: minecraft:plains}
+  also: [minecraft:meadow, minecraft:snowy_slopes, minecraft:windswept_forest, minecraft:windswept_hills, terralith:rocky_mountains, terralith:snowy_badlands, terralith:white_cliffs, terralith:windswept_spires]
+  min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {utah_juniper: 4, singleleaf_pinyon: 1}
   patches:
     trees: {size: 48, share: 0.3}
