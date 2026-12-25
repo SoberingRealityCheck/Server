@@ -2,8 +2,8 @@
 """Make surface structures rarer, for long view distances.
 
 With Distant Horizons a village shows from kilometres away, so vanilla-style spacing
-fills the horizon. Keep factors gentle: atlas regional biomes already rule out most
-candidate spots, so the distance to the nearest village grows much faster than the factor. This writes the z-structure-rarity datapack: every surface structure
+fills the horizon. Village sets are left out: atlas regional biomes already rule out most
+village spots, and even 1.4x spacing moved the median nearest village from 7 km to 33 km. This writes the z-structure-rarity datapack: every surface structure
 set gets its spacing multiplied by its tier's factor (density falls by the factor
 squared), and its separation is capped at MAX_SEP of the spacing so placement is less
 grid-like. Salt, biomes, weights and exclusion zones are kept.
@@ -25,7 +25,6 @@ MAX_SEP = 0.4  # separation / spacing. Lower means more irregular placement.
 
 # factor: structure sets
 TIERS = {
-    1.4: """minecraft:villages terralith:rare_village""",
     1.5: """minecraft:woodland_mansions minecraft:pillager_outposts
             structory_towers:towers structory_towers:rare_towers structory_towers:ultra_rare_towers
             structory:old_manor terralith:mage terralith:rare_dungeon
