@@ -10,7 +10,8 @@ Near Austin: Nether x -716 z -207 (ridge), x -1886 z -172 (cones), x -3672 z -98
   (upright, tipped, sunk), stacks standing and fallen, vents, burnt-out hollows.
 - `nether/SlagFeature`: writes it, column by column.
 - `nether/SlagBlocks`: slag, clinker, rust and glassy slag, glowing slag (burns unless sneaking), slag crust
-  (gives way unless sneaking), seamed slag (iron, copper, gold), rusted plate, slag vent (updraft; sneak to drop out).
+  (gives way unless sneaking), seamed slag (iron, copper, gold), rusted plate, slag vent (updraft; sneak to drop out; a column breaks falls). A placed vent blows steadily and an empty-hand
+  right-click steps its throw through 10-48 blocks; the terraces' own low vents blow 5 s in 8.
 - Colour: each field smelted copper, iron or sulphurous ore, which shows as layers and stains (copper, tempered
   and sulphur slag). One layer in five still burns (glowing and ember slag). Cool slate smoke sets the orange off.
 - Sound: `bake/bake_slag_sounds.py`, synthesised (furnace rumble, cooling metal, loose slag, vent rush).

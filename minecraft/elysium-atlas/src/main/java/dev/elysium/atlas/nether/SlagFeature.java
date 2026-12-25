@@ -101,7 +101,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
                 yard(c);
                 for (SlagLayout.Hollow h : layout.hollows) hollow(c, h);
                 for (SlagLayout.Vent v : layout.vents)
-                    if (v.x() == x && v.z() == z) c.set(c.top - 1, SlagBlocks.VENT.defaultBlockState().setValue(SlagBlocks.Vent.POWER, v.power()));
+                    if (v.x() == x && v.z() == z) c.set(c.top - 1, SlagBlocks.VENT.defaultBlockState().setValue(SlagBlocks.Vent.POWER, v.power()).setValue(SlagBlocks.Vent.STEADY, v.power() > 3));
                 for (SlagLayout.Fallen t : layout.fallen) fallen(c, t);
                 rail(c);
                 for (SlagLayout.Ladle l : layout.ladles) ladle(c, l);
@@ -239,7 +239,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
         if (d < 1.3) c.air(h.y() - 1);                          // the crust has fallen in here: the tell
         else c.set(h.y() - 1, SlagBlocks.CRUST);
         c.set(floor, c.roll(0, 36) < 0.3 ? SlagBlocks.SEAMED : c.roll(0, 36) > 0.9 ? SlagBlocks.GLOWING : SlagBlocks.CLINKER);
-        if (dx == 0 && dz == 0) c.set(floor, SlagBlocks.VENT);   // the way back out
+        if (dx == 0 && dz == 0) c.set(floor, SlagBlocks.VENT.defaultBlockState().setValue(SlagBlocks.Vent.STEADY, false));   // the way back out
         else if (dx == h.radius() - 1 && dz == 0 && c.layout.value(h.x(), h.z(), 37) < 0.6) c.chest(floor + 1);
     }
 
@@ -341,7 +341,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
                 if (h > crown && !(s.lookout() && h <= s.height() - 2) || window || door && h >= 0 && h < 3 || breach && h > 6) c.air(y);
                 else c.set(y, brick(c, y, angle));
             } else if (h == -1) {
-                c.set(y, dx == 0 && dz == 0 && s.lookout() ? SlagBlocks.VENT.defaultBlockState().setValue(SlagBlocks.Vent.POWER, draught(s.height()))
+                c.set(y, dx == 0 && dz == 0 && s.lookout() ? SlagBlocks.VENT.defaultBlockState().setValue(SlagBlocks.Vent.POWER, draught(s.height())).setValue(SlagBlocks.Vent.STEADY, draught(s.height()) > 3)
                         : SlagBlocks.CLINKER.defaultBlockState());
             } else if (h >= 0) {
                 int gallery = s.height() - 6;

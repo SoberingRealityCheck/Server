@@ -32,6 +32,7 @@
   "block.elysium_atlas.seamed_slag": "Seamed Slag",
   "block.elysium_atlas.rusted_plate": "Rusted Plate",
   "block.elysium_atlas.slag_vent": "Slag Vent",
+  "block.elysium_atlas.slag_vent.reach": "Throws %s blocks",
   "biome.elysium_atlas.slag_terraces": "Slag Terraces",
   "block.elysium_atlas.copper_slag": "Copper Slag",
   "block.elysium_atlas.sulphur_slag": "Sulphur Slag",
