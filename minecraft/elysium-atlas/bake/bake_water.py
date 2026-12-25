@@ -52,29 +52,34 @@ def to_blocks(lon, lat):
 
 
 # ---- atlas sampler (bilinear on cell centres; finest level first, like Atlas.height)
+NO_DATA = -32768
+
+
 class AtlasSampler:
     def __init__(self, d):
         self.d = d; m = json.load(open(os.path.join(d, "atlas.json")))
-        self.levels = sorted(m["levels"], key=lambda l: l["cell"]); self.tile = m["tile_size"]; self.cache = {}
+        self.levels = sorted(m["levels"], key=lambda l: l["cell"]); self.tile = m["tile_size"]; self.index = {}
 
-    def _tile(self, lv, tx, tz):
-        k = (lv["name"], tx, tz)
-        if k not in self.cache:
-            p = os.path.join(self.d, lv["dir"], f"{tx}_{tz}.bin.gz"); t = None
-            if os.path.exists(p):
-                raw = gzip.open(p).read(); n = self.tile * self.tile
-                t = np.frombuffer(raw[8:8 + 2 * n], "<i2").reshape(self.tile, self.tile)
-            self.cache[k] = t
-        return self.cache[k]
+    def _level(self, lv):
+        """Where a level's tiles are: (first tx, first tz, slot of each tile, tiles). Slot 0 is a tile without data."""
+        k = lv["name"]
+        if k not in self.index:
+            at = np.array([[int(v) for v in f.split(".")[0].split("_")] for f in os.listdir(os.path.join(self.d, lv["dir"])) if f.endswith(".bin.gz")])
+            lo, hi = at.min(0), at.max(0)
+            slot = np.zeros((hi[1] - lo[1] + 1, hi[0] - lo[0] + 1), np.int32); slot[at[:, 1] - lo[1], at[:, 0] - lo[0]] = np.arange(1, len(at) + 1)
+            tiles = np.full((len(at) + 1, self.tile, self.tile), NO_DATA, "<i2")      # memory is only used once a tile is read
+            self.index[k] = (lo, slot, tiles, np.vstack(([[0, 0]], at)), np.r_[True, np.zeros(len(at), bool)])
+        return self.index[k]
 
     def _cells(self, lv, i, j):
-        T = self.tile; out = np.full(i.shape, -32768, np.int32)
-        tx, tz = i // T, j // T
-        for a, b in set(zip(tx.tolist(), tz.tolist())):
-            t = self._tile(lv, a, b)
-            if t is None: continue
-            m = (tx == a) & (tz == b); out[m] = t[j[m] - b * T, i[m] - a * T]
-        return out
+        T = self.tile; lo, slot, tiles, at, loaded = self._level(lv)
+        tx, tz = i // T - lo[0], j // T - lo[1]
+        ok = (tx >= 0) & (tx < slot.shape[1]) & (tz >= 0) & (tz < slot.shape[0])
+        s = np.where(ok, slot[np.where(ok, tz, 0), np.where(ok, tx, 0)], 0)
+        for n in np.unique(s[~loaded[s]]):
+            raw = gzip.open(os.path.join(self.d, lv["dir"], f"{at[n][0]}_{at[n][1]}.bin.gz")).read()
+            tiles[n] = np.frombuffer(raw[8:8 + 2 * T * T], "<i2").reshape(T, T); loaded[n] = True
+        return tiles[s, j % T, i % T].astype(np.int32)
 
     def height(self, x, z):
         x = np.asarray(x, np.float64); z = np.asarray(z, np.float64); res = np.full(x.shape, np.nan)
@@ -82,9 +87,11 @@ class AtlasSampler:
             todo = np.isnan(res)
             if not todo.any(): break
             c = lv["cell"]; u = x[todo] / c - 0.5; v = z[todo] / c - 0.5
+            lo, slot = self._level(lv)[:2]; T = self.tile            # most points are far from most detail boxes
+            if u.max() < lo[0] * T - 1 or v.max() < lo[1] * T - 1 or u.min() > (lo[0] + slot.shape[1]) * T or v.min() > (lo[1] + slot.shape[0]) * T: continue
             i = np.floor(u).astype(np.int64); j = np.floor(v).astype(np.int64); fu = u - i; fv = v - j
             h00 = self._cells(lv, i, j); h10 = self._cells(lv, i + 1, j); h01 = self._cells(lv, i, j + 1); h11 = self._cells(lv, i + 1, j + 1)
-            ok = (h00 > -32768) & (h10 > -32768) & (h01 > -32768) & (h11 > -32768)
+            ok = (h00 > NO_DATA) & (h10 > NO_DATA) & (h01 > NO_DATA) & (h11 > NO_DATA)
             val = ((h00 * (1 - fu) + h10 * fu) * (1 - fv) + (h01 * (1 - fu) + h11 * fu) * fv) / 8.0
             r = res[todo]; r[ok] = val[ok]; res[todo] = r
         return res
@@ -149,7 +156,7 @@ def bake_lakes(ne, atlas):
             c = p.representative_point(); gx, gz, inside = np.array([c.x]), np.array([c.y]), np.array([True])
         hi = atlas.height(gx[inside], gz[inside]); hi = hi[~np.isnan(hi)]
         ring = p.buffer(3).exterior; n = int(max(16, ring.length / 8))
-        sp = np.array([ring.interpolate(t, normalized=True).coords[0] for t in np.linspace(0, 1, n, endpoint=False)])
+        sp = shapely.get_coordinates(shapely.line_interpolate_point(ring, np.linspace(0, 1, n, endpoint=False), normalized=True))
         hs = atlas.height(sp[:, 0], sp[:, 1]); hs = hs[~np.isnan(hs)]
         if len(hi) == 0 or len(hs) == 0: continue
         p20, p50 = np.percentile(hi, [20, 50]); shore = math.floor(np.percentile(hs, 5))
@@ -163,11 +170,9 @@ def bake_lakes(ne, atlas):
 def densify(coords, step):
     c = np.asarray(coords, np.float64)
     if len(c) < 2: return c
-    seg = np.hypot(*np.diff(c, axis=0).T); out = [c[0]]
-    for k in range(len(seg)):
-        n = max(1, int(math.ceil(seg[k] / step)))
-        for t in range(1, n + 1): out.append(c[k] + (c[k + 1] - c[k]) * t / n)
-    return np.array(out)
+    d = np.diff(c, axis=0); n = np.maximum(1, np.ceil(np.hypot(*d.T) / step)).astype(np.int64)   # pieces per segment
+    k = np.repeat(np.arange(len(n)), n); t = np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n) + 1
+    return np.vstack((c[:1], c[k] + d[k] * t[:, None] / n[k][:, None]))
 
 
 def bake_rivers(ne, atlas, hydro, lakes):

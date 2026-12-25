@@ -9,6 +9,9 @@
  *   it was if Cloudflare restarts it.
  * - Only a Durable Object can start a container. One job id is one object, so a
  *   retry finds the running container and does not start a second one.
+ * - Files gives a container one folder of R2 to read inputs from and one to put
+ *   its results in. The Durable Object ties it to the job, so the container needs
+ *   no key and cannot reach another job's results.
  * - Budget is a single object that every job must ask first. One object handles
  *   one request at a time, so two jobs cannot both spend the last minutes.
  */
@@ -55,7 +58,7 @@ function parse(p: Params | undefined): Spec {
 }
 
 /** What a job may cost, in core-minutes. Memory counts too: 4 GiB is one core. */
-const cost = (s: Spec) => Math.ceil(Math.max(s.vcpu, s.memoryMib / 4096) * s.maxMinutes);
+const cost = (s: Spec, minutes = s.maxMinutes) => Math.ceil(Math.max(s.vcpu, s.memoryMib / 4096) * minutes);
 
 export class Budget extends DurableObject<Env> {
 	/** Reserve the job's worst case for today. Repeating a job id is free. */
@@ -71,6 +74,15 @@ export class Budget extends DurableObject<Env> {
 		await this.ctx.storage.put("today", { day, jobs });
 		return { ok: true, used: used + amount, limit };
 	}
+
+	/** The job is over: count what it used instead of its worst case. */
+	async settle(jobId: string, amount: number): Promise<void> {
+		const saved = await this.ctx.storage.get<{ day: string; jobs: Record<string, number> }>("today");
+		const reserved = saved?.jobs[jobId];
+		if (!saved || reserved === undefined || amount >= reserved) return;
+		saved.jobs[jobId] = amount;
+		await this.ctx.storage.put("today", saved);
+	}
 }
 
 export class Job extends DurableObject<Env> {
@@ -81,22 +93,24 @@ export class Job extends DurableObject<Env> {
 
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
-		// A restarted object forgets the timeout, and the container would then
-		// stop as soon as the object goes idle between polls.
+		// A restarted object forgets both settings. Without the timeout the
+		// container stops as soon as the object goes idle between polls.
 		if (ctx.container?.running) void ctx.blockConcurrencyWhile(() => this.keepAlive());
 	}
 
-	private keepAlive(): Promise<void> {
-		return this.container.setInactivityTimeout(10 * MINUTE);
+	private async keepAlive(): Promise<void> {
+		const job = await this.ctx.storage.get<string>("job");
+		if (job) await this.container.interceptOutboundHttp("files.internal", this.ctx.exports.Files({ props: { job } }));
+		await this.container.setInactivityTimeout(10 * MINUTE);
 	}
 
-	async start(spec: Spec): Promise<void> {
+	async start(job: string, spec: Spec): Promise<void> {
 		// Checked in storage, not with `running`: a job that already ended must
 		// not start again when the Workflow retries this step.
 		if (await this.ctx.storage.get("startedAt")) return;
 		const image = this.container.images[spec.image];
 		if (!image) throw new Error(`No image "${spec.image}"`);
-		await this.ctx.storage.put("startedAt", Date.now());
+		await this.ctx.storage.put({ startedAt: Date.now(), job });
 		await this.ctx.storage.setAlarm(Date.now() + spec.maxMinutes * MINUTE);
 		this.container.start({
 			image,
@@ -121,9 +135,11 @@ export class Job extends DurableObject<Env> {
 		return { state: "done", exitCode, seconds, log, result: await this.read(["cat", "/job/result.json"]) };
 	}
 
-	async stop(): Promise<void> {
+	/** Stop the container. Returns the minutes since it was started. */
+	async stop(): Promise<number> {
 		if (this.container.running) await this.container.destroy();
 		await this.ctx.storage.deleteAlarm();
+		return (Date.now() - ((await this.ctx.storage.get<number>("startedAt")) ?? Date.now())) / MINUTE;
 	}
 
 	/** The hard stop. It runs even if the Workflow has died. */
@@ -144,7 +160,7 @@ export class RunJob extends WorkflowEntrypoint<Env, Params> {
 		}
 
 		await step.do("start container", async () => {
-			await job().start(spec);
+			await job().start(id, spec);
 		});
 
 		let last: Status = { state: "lost", reason: "Ran out of time" };
@@ -157,10 +173,27 @@ export class RunJob extends WorkflowEntrypoint<Env, Params> {
 				break;
 			}
 		}
-		await step.do("stop container", async () => {
-			await job().stop();
+		const minutes = await step.do("stop container", async () => job().stop());
+		await step.do("settle budget", async () => {
+			await this.env.BUDGET.getByName("all").settle(id, cost(spec, minutes));
 		});
 		return last;
+	}
+}
+
+export class Files extends WorkerEntrypoint<Env, { job: string }> {
+	override async fetch(request: Request): Promise<Response> {
+		const [, folder, name = ""] = new URL(request.url).pathname.split("/");
+		if (!/^[\w-][\w.-]*$/.test(name)) return new Response("bad name", { status: 400 });
+		if (request.method === "GET" && folder === "in") {
+			const found = await this.env.FILES.get(`in/${name}`);
+			return found ? new Response(found.body) : new Response("not found", { status: 404 });
+		}
+		if (request.method === "PUT" && folder === "out" && request.body) {
+			await this.env.FILES.put(`out/${this.ctx.props.job}/${name}`, request.body);
+			return new Response("ok");
+		}
+		return new Response("not found", { status: 404 });
 	}
 }
 

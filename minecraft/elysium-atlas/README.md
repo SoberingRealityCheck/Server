@@ -123,6 +123,8 @@ each type in the wrong vegetation family; flooded grasslands are exempt, the wat
 
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).
+`--jobs N` spreads the L0 strips and the detail boxes over N processes, about 2.5 GB of memory each; the output is
+the same for any N. `cloudflare/bake.py` runs the whole bake on a bigger machine.
 
 **Scale profiles.** Every number that depends on scale lives in `bake/profiles/NAME.json` (`bake/profile.py`):
 metres per block, sea level, world height, the vertical transfer, and each level's cell size (in metres; blocks

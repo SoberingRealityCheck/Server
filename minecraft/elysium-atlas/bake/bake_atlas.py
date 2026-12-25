@@ -11,11 +11,11 @@ Tile = 256 x 256 cells, row-major (z then x), little-endian:
 World coordinates: block x = Equal Earth x (m) / MPB, block z = -Equal Earth y (m) / MPB. Origin = 11 E, 0 N.
 Vertical: split scaling (doc section 10, E5). Broad band (> ~12 km) x8, fine band x1, then metres -> blocks at MPB.
 
-usage: python3 bake_atlas.py OUT_DIR TILE_CACHE [--profile NAME] [--no-l0]
+usage: python3 bake_atlas.py OUT_DIR TILE_CACHE [--profile NAME] [--no-l0] [--jobs N]
 (scale, levels, extents and spawn come from bake/profiles/NAME.json; default dev-globe)
 """
-import argparse, gzip, json, math, os, struct, sys, time
-from concurrent.futures import ThreadPoolExecutor
+import argparse, gzip, json, math, multiprocessing, os, struct, sys, threading, time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -85,7 +85,10 @@ def fetch(z, x, y, cache):
         u = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
         for i in range(4):
             try:
-                data = urllib.request.urlopen(u, timeout=60).read(); open(p + ".part", "wb").write(data); os.replace(p + ".part", p); break
+                data = urllib.request.urlopen(u, timeout=60).read()
+                part = f"{p}.{os.getpid()}-{threading.get_ident()}.part"      # two workers may want the same tile
+                with open(part, "wb") as f: f.write(data)
+                os.replace(part, p); break
             except Exception as e:
                 if i == 3: raise
                 time.sleep(2 ** i)
@@ -270,20 +273,41 @@ def edge_fade(y, feather, floor_y):
     w = np.clip(d / feather, 0, 1); w = w * w * (3 - 2 * w)
     return w * y + (1 - w) * floor_y
 
+# ---- workers. The strips of L0 do not depend on each other, and a detail box only needs the finished L0, so each is
+# one task. Workers are forked, so they share the inputs below without copying them.
+_IN = {}
+def _strip(js, je):
+    gi0, gi1 = _IN["cols"]
+    return bake_level(LEVELS[0], gi0, gi1, js, je, _IN["cache"], _IN["biomes"])
+def _box(lv):
+    i0, i1, j0, j1 = level_cells(lv)
+    y, r, b = bake_level(lv, i0, i1, j0, j1, _IN["cache"], _IN["biomes"], l0=_IN["l0"], feather=lv["feather_cells"])
+    print(lv["name"], "tiles", write_tiles(_IN["out"], lv["name"], i0, j0, y, r, b), flush=True)
+    return {"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]}
+def run_tasks(fn, tasks, jobs):
+    """Yield fn(*task) in task order, on up to `jobs` processes."""
+    if jobs <= 1:
+        for t in tasks: yield fn(*t)
+        return
+    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("fork")) as ex:
+        yield from ex.map(fn, *zip(*tasks))
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("cache")
     ap.add_argument("--no-l0", action="store_true")
+    ap.add_argument("--jobs", type=int, default=1, help="processes (about 2.5 GB of memory each); the output does not depend on it")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); os.makedirs(a.cache, exist_ok=True)
     biomes = Biomes()
+    _IN.update(out=a.out, cache=a.cache, biomes=biomes)
     # L0: in strips to bound memory
     L0, detail = LEVELS[0], LEVELS[1:]; c0 = L0["cell"]     # one base level, then any number of detail boxes
     gi0, gi1, gj0, gj1 = level_cells(L0)
     l0_npz = os.path.join(a.out, "_l0_cache.npz")
     if not a.no_l0 or not os.path.exists(l0_npz):
         Y0 = np.zeros((gj1 - gj0, gi1 - gi0), np.float64); R0 = np.zeros(Y0.shape, np.float32); B0 = np.zeros(Y0.shape, np.uint8)   # tiles quantise the float64 heights
-        for js in range(gj0, gj1, TILE * 2):
-            je = min(js + TILE * 2, gj1)
-            y, r, b = bake_level(L0, gi0, gi1, js, je, a.cache, biomes)
+        _IN["cols"] = (gi0, gi1)
+        strips = [(js, min(js + TILE * 2, gj1)) for js in range(gj0, gj1, TILE * 2)]
+        for (js, je), (y, r, b) in zip(strips, run_tasks(_strip, strips, a.jobs)):
             Y0[js - gj0:je - gj0] = y; R0[js - gj0:je - gj0] = r; B0[js - gj0:je - gj0] = b
         if L0.get("feather_cells"):   # windowed world: the edge becomes sea, so the box ends in a shore, not a cliff
             Y0 = edge_fade(Y0, L0["feather_cells"], EDGE_OCEAN_Y)
@@ -291,13 +315,11 @@ def main():
         n = write_tiles(a.out, "L0", gi0, gj0, Y0, R0, B0)
         np.savez_compressed(l0_npz, Y0=Y0.astype(np.float32), gi0=gi0, gj0=gj0); print("L0 tiles", n)
     d = np.load(l0_npz); Y0, gi0, gj0 = d["Y0"], int(d["gi0"]), int(d["gj0"])
-    # detail boxes, snapped to tiles
-    boxes = []
-    for lv in detail:
-        i0, i1, j0, j1 = level_cells(lv)
-        y, r, b = bake_level(lv, i0, i1, j0, j1, a.cache, biomes, l0=(Y0, gi0, gj0, c0), feather=lv["feather_cells"])
-        print(lv["name"], "tiles", write_tiles(a.out, lv["name"], i0, j0, y, r, b))
-        boxes.append({"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]})
+    # detail boxes, snapped to tiles; the biggest start first, so none is left running alone at the end
+    _IN["l0"] = (Y0, gi0, gj0, c0)
+    def cells(lv): i0, i1, j0, j1 = level_cells(lv); return (i1 - i0) * (j1 - j0)
+    done = {b["name"]: b for b in run_tasks(_box, [(lv,) for lv in sorted(detail, key=cells, reverse=True)], a.jobs)}
+    boxes = [done[lv["name"]] for lv in detail]          # atlas.json keeps the profile's order
     spawn = P["spawn_lonlat"]; sx, sy = ee_fwd(spawn[0], spawn[1])
     manifest = {
         "format": 1, "atlas_version": ATLAS_VERSION,

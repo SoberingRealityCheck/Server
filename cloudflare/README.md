@@ -3,7 +3,8 @@
 Two Workers live here:
 
 - **`elysium-game`** (`game/`, `game.py`): the game server players join.
-- **`elysium-jobs`** (`src/`, `job.py`): one-off jobs, such as the speed test.
+- **`elysium-jobs`** (`src/`, `job.py`, `bake.py`): one-off jobs, such as atlas and city
+  bakes and the speed test.
 
 Both use the key described under "Set up once".
 
@@ -47,6 +48,25 @@ uv run game.py            # lists every command
   25565, origin `elysium-game`. An old `_minecraft._tcp` SRV record for the same
   name must go, because the client follows it first.
 - **Voice chat** needs UDP to the container, which Cloudflare does not offer.
+
+## Atlas and city bakes
+
+```bash
+python3 bake.py atlas window-na2-all --out DIR       # DIR/atlas: terrain, water, regions, detail
+python3 bake.py city "Austin" "Chicago" --out DIR    # one machine each, at the same time
+python3 compare_atlas.py ATLAS_A ATLAS_B             # needs numpy; are two atlases the same?
+```
+
+- It sends `minecraft/elysium-atlas/bake` and `variants` as they are on disk, so a
+  change needs no commit and no deploy. Another checkout: `--code PATH`.
+- An atlas bake does not include its cities. Copy a city's `atlas/city` folder into
+  the atlas, as with a bake by hand.
+- Results stay on R2 for a week: `bake.py fetch JOB_ID --out DIR`.
+- An atlas reserves 360 core-minutes of the daily limit when it starts, a city 160.
+  When it ends, only the time it ran still counts.
+- After changing `container/bake_job.py`, `requirements-bake.txt` or the input data:
+  `python3 bake.py data`, then `job.py deploy` (it also needs the speed test's
+  files, see "Use" below).
 
 ## Jobs
 

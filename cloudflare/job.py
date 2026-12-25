@@ -21,11 +21,12 @@ HERE = Path(__file__).resolve().parent
 # Wrangler refuses to start without a token, so it gets a stand-in, which the
 # environment's network replaces with the real one.
 TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN") or "cfut_placeholder"
+FILES_BUCKET = "elysium-jobs-files"      # as in wrangler.jsonc
 ENDED = {"complete", "errored", "terminated"}
 
 
-def api(path: str, body: dict | None = None):
-    req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
+def api(path: str, body: dict | None = None, method: str | None = None):
+    req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None, method=method,
                                  headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
     try:
         for wait in (5, 20, 60, 120, 0):
@@ -50,25 +51,44 @@ def account() -> str:
     return found[0]["id"]
 
 
-def show(acct: str, job: str, wait: bool) -> int:
-    path = f"/accounts/{acct}/workflows/elysium-job/instances/{job}"
-    while True:
-        r = api(path)
-        if r["status"] in ENDED or not wait:
-            break
-        print(f"{time.strftime('%H:%M:%S')} {r['status']}", file=sys.stderr, flush=True)
-        time.sleep(20)
+def make_bucket(acct: str) -> None:
+    """Create the bucket for job files if it is missing, and let its objects expire after a week."""
+    buckets = f"/accounts/{acct}/r2/buckets"
+    if FILES_BUCKET not in {b["name"] for b in api(f"{buckets}?name_contains={FILES_BUCKET}")["buckets"]}:
+        api(buckets, {"name": FILES_BUCKET})
+    week = {"type": "Age", "maxAge": 7 * 86400}
+    api(f"{buckets}/{FILES_BUCKET}/lifecycle", {"rules": [
+        {"id": "expire", "enabled": True, "conditions": {"prefix": ""}, "deleteObjectsTransition": {"condition": week}}]}, "PUT")
+
+
+def start(acct: str, params: dict) -> str:
+    job = f"job-{uuid.uuid4().hex[:12]}"
+    api(f"/accounts/{acct}/workflows/elysium-job/instances", {"instance_id": job, "params": params})
+    return job
+
+
+def look(acct: str, job: str) -> dict:
+    """The job's status and, once it has ended, its output."""
+    r = api(f"/accounts/{acct}/workflows/elysium-job/instances/{job}")
     out = r.get("output")
     if isinstance(out, str):
         out = json.loads(out)
-    if not out:
-        print(json.dumps({"status": r["status"], "error": r.get("error")}, indent=2))
-        return 1 if r["status"] in ENDED else 0
-    print(out.pop("log", ""), file=sys.stderr)
-    if out.get("result"):
+    if out and isinstance(out.get("result"), str):
         out["result"] = json.loads(out["result"])
-    print(json.dumps(out, indent=2))
-    return 0 if out.get("exitCode") == 0 else 1
+    return {"status": r["status"], "error": r.get("error"), **(out or {})}
+
+
+def wait(acct: str, job: str, tell=lambda status: None) -> dict:
+    while (r := look(acct, job))["status"] not in ENDED:
+        tell(r["status"])
+        time.sleep(20)
+    return r
+
+
+def show(r: dict) -> int:
+    print(r.pop("log", ""), file=sys.stderr)
+    print(json.dumps({k: v for k, v in r.items() if v is not None}, indent=2))
+    return 0 if r["status"] not in ENDED or r.get("exitCode") == 0 else 1
 
 
 def main() -> int:
@@ -88,10 +108,11 @@ def main() -> int:
         print(f"Key works. Workers in the account: {len(scripts)}")
         return 0
     if a.do == "deploy":
+        make_bucket(acct)
         env = {**os.environ, "CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": acct, "WRANGLER_SEND_METRICS": "false"}
         return subprocess.run(["npx", "wrangler", "deploy"], cwd=HERE, env=env).returncode
     if a.do == "get":
-        return show(acct, a.job, wait=False)
+        return show(look(acct, a.job))
 
     params = {}
     for p in a.param:
@@ -100,10 +121,11 @@ def main() -> int:
             params[k] = json.loads(v)
         except json.JSONDecodeError:
             params[k] = v
-    job = f"job-{uuid.uuid4().hex[:12]}"
-    api(f"/accounts/{acct}/workflows/elysium-job/instances", {"instance_id": job, "params": params})
+    job = start(acct, params)
     print(f"started {job}", file=sys.stderr)
-    return 0 if a.no_wait else show(acct, job, wait=True)
+    if a.no_wait:
+        return 0
+    return show(wait(acct, job, lambda s: print(f"{time.strftime('%H:%M:%S')} {s}", file=sys.stderr, flush=True)))
 
 
 if __name__ == "__main__":

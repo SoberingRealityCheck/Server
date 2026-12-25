@@ -12,7 +12,11 @@
 		{
 			"class_name": "Job",
 			"scheduling_policy": "durable_object",
-			"images": { "bench": { "dockerfile": "./container/Dockerfile" } }
+			"images": {
+				"bench": { "dockerfile": "./container/Dockerfile" },
+				// Needs "bake.py data" first.
+				"bake": { "dockerfile": "./container/Dockerfile.bake" }
+			}
 		}
 	],
 	"durable_objects": {
@@ -21,6 +25,8 @@
 			{ "name": "BUDGET", "class_name": "Budget" }
 		]
 	},
+	// Inputs for jobs (in/) and their results (out/JOB/). Objects expire after 7 days.
+	"r2_buckets": [{ "binding": "FILES", "bucket_name": "elysium-jobs-files" }],
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Job", "Budget"] }],
 	"workflows": [{ "name": "elysium-job", "binding": "RUN", "class_name": "RunJob" }],
 	"vars": {
