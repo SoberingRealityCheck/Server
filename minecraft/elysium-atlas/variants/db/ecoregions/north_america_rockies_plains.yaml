@@ -1,0 +1,136 @@
+# Landscapes carved out of larger ecoregions (variants/regions.py CARVE).
+
+1367:
+  name: Black Hills
+  resolve: "South Central Rockies forests"
+  # A dark island of ponderosa pine over granite needles, white spruce in the cool canyons, oak and birch at the foot.
+  tree_cover: 0.62
+  trees: {ponderosa_pine: 10, white_spruce: 1.5, quaking_aspen: 1, paper_birch: 0.6, bur_oak: 0.6}
+  shrubs: {chokecherry: 1}
+  shrub_density: 0.2
+  ground: {little_bluestem: 1.5, idaho_fescue: 1.5, western_wheatgrass: 1}
+  flowers: {prairie_crocus: 0.6, black_eyed_susan: 0.4, purple_coneflower: 0.4}
+  niches:
+    white_spruce: {elevation: [1600, 2200]}
+    bur_oak: {elevation: [0, 1400]}
+    paper_birch: {water: riparian}
+  clumps:
+    quaking_aspen: {size: 24, share: 0.12, outside: 0.01}
+  patches:
+    trees: {size: 56, share: 0.7, outside: 0.1}
+  terrain: {roughness: 1.6}
+  ground_surface:
+    geology: "A granite core ringed by limestone and red siltstone."
+    rock: [granite, stone]
+    outcrops: many
+    soil: {podzol: few}
+  micro: {boulders: 0.006, fallen_logs: 0.004, trails: 0.006}
+  fauna:
+    - {type: naturalist:deer, weight: 8, group: [2, 5]}
+    - {type: minecraft:cow, weight: 4, group: [3, 7]}
+    - {type: goat, weight: 2, group: [2, 3]}
+    - {type: naturalist:turkey, weight: 3, group: [3, 5]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Ponderosa forest and granite spires rising out of the plains."
+
+1396:
+  name: Badlands
+  resolve: "Northern Shortgrass prairie"
+  # Gullied clay and siltstone in pale and rust bands; grass on the flat table tops and floors, juniper in draws.
+  tree_cover: 0.012
+  trees: {rocky_mountain_juniper: 4, plains_cottonwood: 0.5}
+  ground: {western_wheatgrass: 2, blue_grama: 2, needle_and_thread: 1, big_sagebrush: 0.6}
+  ground_density: 0.7
+  flowers: {sunflower: 0.3, prairie_bluets: 0.2}
+  flower_density: 0.4
+  niches:
+    plains_cottonwood: {water: riparian}
+    rocky_mountain_juniper: {water: dry, slope: steep}
+  terrain: {roughness: 3.0}
+  ground_surface:
+    geology: "White River and Fort Union beds: ash, clay and siltstone cut into gullies."
+    rock: [white_terracotta, light_gray_terracotta]
+    strata: [white_terracotta, white_terracotta, light_gray_terracotta, white_terracotta, terracotta, light_gray_terracotta, white_terracotta, orange_terracotta, light_gray_terracotta]
+    outcrops: many
+    soil: {packed_mud: some, coarse_dirt: some}
+  micro: {trails: 0.006}
+  fauna:
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 3, group: [1, 3]}
+    - {type: rabbit, weight: 6, group: [1, 3]}
+    - {type: naturalist:deer, weight: 2, group: [2, 3]}
+    - {type: goat, weight: 1, group: [2, 3]}
+  rebase:
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+    terralith:steppe: minecraft:plains
+    terralith:highlands: minecraft:plains
+    biomesoplenty:rocky_shrubland: minecraft:plains
+    wilderwild:flower_field: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Banded clay buttes and gullies in short grass."
+
+2396:
+  name: Prairie Potholes
+  resolve: "Northern Shortgrass prairie"
+  # The Missouri Coteau: hummocky till dotted with thousands of small round ponds, each in a ring of cattails.
+  tree_cover: 0.008
+  trees: {plains_cottonwood: 1, quaking_aspen: 0.5}
+  shrubs: {silverberry: 1}
+  shrub_density: 0.08
+  ground: {western_wheatgrass: 3, needle_and_thread: 1.5, blue_grama: 1, big_bluestem: 0.6, cattail: 1, softstem_bulrush: 0.8}
+  flowers: {prairie_crocus: 0.5, sunflower: 0.5, purple_coneflower: 0.4}
+  flower_density: 0.8
+  niches:
+    plains_cottonwood: {water: riparian}
+    cattail: {water: wet}
+    softstem_bulrush: {water: wet}
+  terrain: {roughness: 1.3}
+  ground_surface:
+    geology: "Stagnant-ice moraine."
+    soil: {coarse_dirt: few, mud: few}
+  micro: {ponds: 0.05, reeds: 0.05, boulders: 0.001}
+  pond_radius: [4, 10]
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:duck, weight: 10, group: [3, 8]}
+    - {type: frog, weight: 4, group: [2, 4]}
+    - {type: naturalist:deer, weight: 3, group: [2, 3]}
+    - {type: rabbit, weight: 4, group: [1, 3]}
+  rebase:
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+    terralith:steppe: minecraft:plains
+    terralith:highlands: minecraft:plains
+    biomesoplenty:rocky_shrubland: minecraft:plains
+    wilderwild:flower_field: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Short and mixed grass pocked with duck ponds."

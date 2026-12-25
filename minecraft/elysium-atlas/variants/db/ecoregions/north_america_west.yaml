@@ -499,41 +499,104 @@
 394:
   name: Montana Valleys
   resolve: "Montana Valley and Foothill grasslands"
-  tree_cover: 0.06
-  trees: {douglas_fir: 1, ponderosa_pine: 1}
-  ground: {rough_fescue: 2, bluebunch_wheatgrass: 2, idaho_fescue: 1, needle_and_thread: 1}
-  flowers: {arrowleaf_balsamroot: 0.5, lupine: 0.5, prairie_crocus: 0.3}
-  patches:
-    trees: {size: 40, share: 0.25}
+  # Broad grass valleys between ranges: fescue and wheatgrass, sagebrush on the benches, a thick ribbon of
+  # cottonwood and willow on the rivers, Douglas fir and juniper only on the breaks.
+  tree_cover: 0.07
+  trees: {plains_cottonwood: 2, douglas_fir: 1, ponderosa_pine: 0.6, rocky_mountain_juniper: 1, quaking_aspen: 0.5}
+  shrubs: {booth_willow: 1.5, chokecherry: 0.4}
+  shrub_density: 0.2
+  ground: {rough_fescue: 2, bluebunch_wheatgrass: 2, idaho_fescue: 1, needle_and_thread: 1, big_sagebrush: 0.8}
+  flowers: {arrowleaf_balsamroot: 0.8, lupine: 0.5, prairie_crocus: 0.3}
+  niches:
+    plains_cottonwood: {water: riparian}
+    booth_willow: {water: riparian}
+    douglas_fir: {slope: steep}
+    ponderosa_pine: {slope: steep}
+    rocky_mountain_juniper: {slope: steep}
+    quaking_aspen: {elevation: [1400, 2400]}
+    big_sagebrush: {water: dry}
+  clumps:
+    big_sagebrush: {size: 28, share: 0.3, outside: 0.05}
+    quaking_aspen: {size: 20, share: 0.08, outside: 0.005}
+    arrowleaf_balsamroot: {size: 24, share: 0.3, outside: 0.05}
+  terrain: {roughness: 1.3}
   ground_surface:
     geology: "Valley gravels and sedimentary rock."
     rock: [stone]
     outcrops: few
-    soil: {gravel: few}
-  why: "Fescue and wheatgrass valleys between the ranges, Douglas fir on the slopes."
+    soil: {coarse_dirt: few}
+    banks: {blocks: [gravel, coarse_dirt], distance: 1}
+  micro: {boulders: 0.0015, trails: 0.006}
+  fauna:
+    - {type: minecraft:cow, weight: 6, group: [4, 8]}
+    - {type: naturalist:deer, weight: 6, group: [2, 5]}
+    - {type: fox, weight: 1, group: [1, 1]}
+    - {type: rabbit, weight: 5, group: [1, 3]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
+  rebase:
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Golden grass valleys with cottonwood rivers, ringed by mountains."
 
 361:
   name: Northern Rockies
   resolve: "Northern Rockies conifer forests"
-  tree_cover: 0.65
-  trees: {douglas_fir: 3, western_larch: 2, lodgepole_pine: 2, western_red_cedar: 1, western_hemlock: 1, engelmann_spruce: 1, subalpine_fir: 1, ponderosa_pine: 1}
-  ground: {bluejoint: 1, idaho_fescue: 1, forest_mosses: 1}
-  flowers: {fireweed: 0.5, lupine: 0.5}
+  # Glacier and the Idaho panhandle: cedar-hemlock in the wet valley floors, larch, white pine and Douglas fir on
+  # the slopes, spruce-fir thinning into beargrass meadows under bare banded rock.
+  tree_cover: 0.66
+  trees: {douglas_fir: 3, western_larch: 2.5, lodgepole_pine: 2, western_white_pine: 1.5, western_red_cedar: 1.2, western_hemlock: 1, engelmann_spruce: 1.2, subalpine_fir: 1.2, ponderosa_pine: 0.8, quaking_aspen: 0.3}
+  shrubs: {booth_willow: 1}
+  shrub_density: 0.3
+  ground: {bluejoint: 1, idaho_fescue: 1, thinleaf_huckleberry: 1.5, forest_mosses: 0.8}
+  flowers: {beargrass: 1.6, fireweed: 0.6, lupine: 0.5, indian_paintbrush_west: 0.4}
+  flower_density: 1.3
   niches:
     ponderosa_pine: {elevation: [0, 1300]}
     douglas_fir: {elevation: [500, 1900]}
     western_larch: {elevation: [600, 1900]}
-    western_red_cedar: {elevation: [0, 1300]}
-    western_hemlock: {elevation: [0, 1400]}
+    western_white_pine: {elevation: [500, 1800]}
+    western_red_cedar: {elevation: [0, 1400]}
+    western_hemlock: {elevation: [0, 1500]}
     lodgepole_pine: {elevation: [900, 2200]}
-    engelmann_spruce: {elevation: [1400, 2400]}
-    subalpine_fir: {elevation: [1500, 2500]}
+    engelmann_spruce: {elevation: [1400, 2300]}
+    subalpine_fir: {elevation: [1500, 2400]}
+    beargrass: {elevation: [1200, 2600]}
+    booth_willow: {water: riparian}
+  clumps:
+    western_larch: {size: 32, share: 0.35}       # larch stands burn and regrow together: gold blocks in autumn
+    quaking_aspen: {size: 24, share: 0.1, outside: 0.005}
+  patches:
+    trees: {size: 72, share: 0.75, outside: 0.08}
   ground_surface:
-    geology: "Belt Supergroup sediments and granite."
-    rock: [stone, granite]
+    geology: "Belt Supergroup: layered red and green mudstone and grey limestone."
+    rock: [stone, andesite]
+    strata: [stone, stone, andesite, stone, granite, andesite]
     outcrops: some
     soil: {podzol: few}
-  why: "Cedar-hemlock in the wet valleys, larch and Douglas fir on the slopes, spruce-fir to the treeline."
+    banks: {blocks: [andesite, stone], distance: 1}
+  micro: {boulders: 0.004, fallen_logs: 0.008, trails: 0.005}
+  fauna:
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: wolf, weight: 1, group: [2, 4]}
+    - {type: goat, weight: 2, group: [2, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Dense mixed conifer under banded peaks, beargrass meadows near the treeline."
 
 367:
   name: Yellowstone

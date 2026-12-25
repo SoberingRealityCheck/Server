@@ -94,3 +94,5 @@ chinese_scholar_tree: {spring: "#a0c858", autumn: "#c0b040", winter: bare}
 asian_willow:     {spring: "#b0d870", autumn: "#c8c060", winter: bare}
 euphrates_poplar: {spring: "#a0b870", autumn: "#e8b030", winter: bare}                           # Tarim tugai: famous gold October
 sweetgum_formosan: {spring: "#90c858", autumn: "#c8402a", winter: bare}
+chokecherry:      {spring: "#88b848", autumn: "#c0702c", winter: bare}
+silverberry:      {spring: "#a8ba9c", autumn: "#c0b470", winter: bare}

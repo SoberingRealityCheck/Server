@@ -81,7 +81,7 @@ def main():
     i0, i1 = int(math.floor(BOUNDS["xmin"] / CELL)), int(math.ceil(BOUNDS["xmax"] / CELL))
     j0, j1 = int(math.floor(BOUNDS["zmin"] / CELL)), int(math.ceil(BOUNDS["zmax"] / CELL))
     w, h = i1 - i0, j1 - j0
-    e = np.full((h, w), -1, np.int16); lonw = np.zeros((h, w), np.float32)
+    e = np.full((h, w), -1, np.int16); lonw = np.zeros((h, w), np.float32); latw = np.zeros((h, w), np.float32)
     for a in range(0, h, BAND):
         J, I = np.mgrid[j0 + a:j0 + min(a + BAND, h), i0:i1]
         xm = (I + 0.5) * CELL * MPB; ym = -(J + 0.5) * CELL * MPB
@@ -92,7 +92,7 @@ def main():
         wo += FINE_DEG * (value_noise(xm, ym, FINE_WAVE_M, 76) - 0.5) * 2 / np.maximum(np.cos(np.radians(lat)), 0.2)
         lw = (lon + wo + 180) % 360 - 180; aw = np.clip(lat + wl, -89.999, 89.999)
         r = np.clip(((90 - aw) / RES).astype(int), 0, H - 1); c = np.clip(((lw + 180) / RES).astype(int), 0, W - 1)
-        e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw
+        e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw; latw[a:a + J.shape[0]] = aw
     del eco
     print(f"grid {w}x{h}, {time.time() - t0:.0f} s", flush=True)
     l0, pal = load_l0(adir, i0, j0, w, h)
@@ -106,6 +106,10 @@ def main():
     e = np.where((e == -1) & (land | shore), near, e)
     e = np.where(land | shore, e, -1)  # units on atlas land (lakes and rivers included) and the near shore
     del near, dist
+    for new, c in R.CARVE.items():
+        for x0, y0, x1, y1 in c["box"]:
+            e[(e == c["of"]) & (lonw >= x0) & (lonw < x1) & (latw >= y0) & (latw < y1)] = new
+        meta[new] = {**meta[c["of"]], "name": c["name"]}
     # units
     names = []; out = np.zeros((h, w), np.uint16)
     for eid in sorted(int(v) for v in np.unique(e) if v >= 0):

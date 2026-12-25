@@ -3036,5 +3036,127 @@
    "crown_area": 201,
    "clear_trunk": 5
   }
+ },
+ "western_white_pine": {
+  "young_0": {
+   "height": 13,
+   "width": 8,
+   "leaves": 69,
+   "wood": 34,
+   "crown_area": 40,
+   "clear_trunk": 3
+  },
+  "young_1": {
+   "height": 15,
+   "width": 8,
+   "leaves": 89,
+   "wood": 47,
+   "crown_area": 46,
+   "clear_trunk": 3
+  },
+  "young_2": {
+   "height": 13,
+   "width": 8,
+   "leaves": 89,
+   "wood": 45,
+   "crown_area": 40,
+   "clear_trunk": 3
+  },
+  "mature_0": {
+   "height": 26,
+   "width": 12,
+   "leaves": 121,
+   "wood": 93,
+   "crown_area": 73,
+   "clear_trunk": 10
+  },
+  "mature_1": {
+   "height": 26,
+   "width": 11,
+   "leaves": 126,
+   "wood": 86,
+   "crown_area": 71,
+   "clear_trunk": 10
+  },
+  "mature_2": {
+   "height": 25,
+   "width": 11,
+   "leaves": 139,
+   "wood": 99,
+   "crown_area": 73,
+   "clear_trunk": 10
+  },
+  "old_0": {
+   "height": 31,
+   "width": 12,
+   "leaves": 125,
+   "wood": 108,
+   "crown_area": 81,
+   "clear_trunk": 15
+  },
+  "old_1": {
+   "height": 30,
+   "width": 11,
+   "leaves": 126,
+   "wood": 95,
+   "crown_area": 69,
+   "clear_trunk": 15
+  },
+  "old_2": {
+   "height": 31,
+   "width": 13,
+   "leaves": 118,
+   "wood": 104,
+   "crown_area": 77,
+   "clear_trunk": 15
+  },
+  "tall_0": {
+   "height": 29,
+   "width": 9,
+   "leaves": 110,
+   "wood": 77,
+   "crown_area": 54,
+   "clear_trunk": 12
+  },
+  "tall_1": {
+   "height": 32,
+   "width": 10,
+   "leaves": 122,
+   "wood": 90,
+   "crown_area": 63,
+   "clear_trunk": 12
+  },
+  "leaning_0": {
+   "height": 25,
+   "width": 11,
+   "leaves": 122,
+   "wood": 85,
+   "crown_area": 62,
+   "clear_trunk": 10
+  },
+  "leaning_1": {
+   "height": 26,
+   "width": 13,
+   "leaves": 147,
+   "wood": 105,
+   "crown_area": 74,
+   "clear_trunk": 10
+  },
+  "forked_0": {
+   "height": 27,
+   "width": 16,
+   "leaves": 259,
+   "wood": 142,
+   "crown_area": 101,
+   "clear_trunk": 10
+  },
+  "forked_1": {
+   "height": 26,
+   "width": 17,
+   "leaves": 274,
+   "wood": 149,
+   "crown_area": 97,
+   "clear_trunk": 10
+  }
  }
 }

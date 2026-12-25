@@ -18,6 +18,15 @@ REGIONS = {
 }
 
 
+# Landscapes RESOLVE folds into a larger ecoregion but that look nothing like it. Cells of `of` inside
+# `box` ([lon_min, lat_min, lon_max, lat_max]) become their own ecoregion id, so they take their own profile.
+CARVE = {
+    1367: {"of": 367, "name": "Black Hills",     "box": [[-104.9, 43.3, -103.0, 44.75]]},
+    1396: {"of": 396, "name": "Badlands",        "box": [[-102.95, 43.45, -101.5, 44.05], [-103.75, 46.75, -103.15, 47.75]]},
+    2396: {"of": 396, "name": "Prairie Potholes", "box": [[-101.2, 45.0, -98.0, 49.6]]},
+}
+
+
 def split_groups():
     """ECO_ID -> [(group, lon_min, lon_max)] for ecoregions split along meridians."""
     out = {}

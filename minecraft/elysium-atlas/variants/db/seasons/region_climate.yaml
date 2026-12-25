@@ -225,3 +225,6 @@
 345: {phase: cold, winter: snow}   # Rocky Mountain Foothills: short season: green-up in late spring, early autumn
 355: {phase: mid, winter: snow}   # Fraser Plateau: continental interior with a full summer
 380: {phase: cold, winter: snow}   # Northern Cordillera: short season: green-up in late spring, early autumn
+1367: {phase: cold, winter: snow}   # Black Hills
+1396: {phase: cold, winter: snow}   # Badlands
+2396: {phase: cold, winter: snow}   # Prairie Potholes
