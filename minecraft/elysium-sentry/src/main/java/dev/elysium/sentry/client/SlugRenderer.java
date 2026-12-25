@@ -22,7 +22,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 public class SlugRenderer extends EntityRenderer<Slug, SlugRenderer.State> {
     public static class State extends EntityRenderState { float yRot, xRot; }
 
-    private static final RenderType TRACER = RenderTypes.eyes(ElysiumSentry.id("textures/entity/slug.png"));
+    // Not eyes(): it writes no depth, and Illuminate never draws it. The opaque beacon beam type glows with and
+    // without shaders. Its shader has no cutout, so the texture must stay fully opaque.
+    private static final RenderType TRACER = RenderTypes.beaconBeam(ElysiumSentry.id("textures/entity/slug.png"), false);
     private final Model.Simple model;
 
     public SlugRenderer(EntityRendererProvider.Context context) {
