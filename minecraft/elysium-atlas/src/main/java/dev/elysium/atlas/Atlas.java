@@ -45,6 +45,9 @@ public final class Atlas {
         return y > seaLevelY && landforms != null && landforms.shapes(x, z);
     }
 
+    /** How much of the ground at a column is enlarged mountain (0 outside mountain country). */
+    public double massifRise(int x, int z) { return landforms == null ? 0 : landforms.massifRise(x, z); }
+
     public boolean noTree(int x, int z) { return landforms != null && landforms.noTree(x, z); }
 
     /** Optional small streams (dir/creeks), or null. */

@@ -363,7 +363,7 @@ boreal_larch:
 
 366:  # Sierra: deep conifer green, golden foothills
   regime: temperate
-  grass:        {mid_spring: "#8aac48", mid_summer: "#a8a854", late_summer: "#b4a45a", mid_autumn: "#aa9a5c", mid_winter: "#8c985c"}
+  grass:        {mid_spring: "#8aac48", mid_summer: "#a4a466", late_summer: "#aa9e70", mid_autumn: "#aa9a5c", mid_winter: "#8c985c"}
   biomesoplenty:pine_leaves: {all: "#557040"}
   biomesoplenty:fir_leaves: {all: "#5a7868"}
   terrestria:redwood_leaves: {all: "#4e7042"}

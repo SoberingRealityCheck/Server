@@ -175,6 +175,9 @@ final class Massifs {
         return out;
     }
 
+    /** Blocks of a column's height that are mountain raised here, and so say nothing about its real altitude. */
+    double rise(double x, double z) { return byIndex.isEmpty() ? 0 : mountain(x, z)[0]; }
+
     /** How much of the ground around a column belongs to regions with mountains, 0..1, changing over 200 blocks. */
     private double share(double x, double z) {
         double n = 0;
