@@ -68,6 +68,10 @@ public final class ElysiumFlora implements ModInitializer {
             }
         });
 
+        Block sagebrush = sagebrush();
+        CreativeModeTabEvents.modifyOutputEvent(
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> content.accept(sagebrush));
+
         MULTI_STEM = Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, id("multi_stem"),
                 make(TrunkPlacerType.class, MultiStemTrunkPlacer.CODEC));
         CONNECT = Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, id("connect_thin_logs"),
@@ -77,6 +81,16 @@ public final class ElysiumFlora implements ModInitializer {
         LEAF_TONES = Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, id("leaf_tones"),
                 make(TreeDecoratorType.class, LeafTonesDecorator.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, id("template_tree"), new TemplateTreeFeature());
+    }
+
+    private static Block sagebrush() {
+        Identifier id = id("sagebrush");
+        Block block = Registry.register(BuiltInRegistries.BLOCK, id, new SagebrushBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEAD_BUSH)
+                .offsetType(BlockBehaviour.OffsetType.XZ).setId(ResourceKey.create(Registries.BLOCK, id))));
+        Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
+                new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
+        FlammableBlockRegistry.getDefaultInstance().add(block, 60, 100);
+        return block;
     }
 
     /** thin_<log path>, e.g. minecraft:stripped_oak_log -> elysium_flora:thin_stripped_oak_log. */

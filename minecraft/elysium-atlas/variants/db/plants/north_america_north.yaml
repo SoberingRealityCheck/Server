@@ -289,7 +289,7 @@ big_sagebrush:
   form: shrub_ground
   range: Great Basin, Snake-Columbia, Wyoming Basin.
   look: Silver-grey aromatic shrub covering whole valleys.
-  render: 'flowers("bush", "short_dry_grass", weights=[4, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "short_dry_grass", weights=[6, 1])'
 
 rabbitbrush:
   name: Rubber rabbitbrush

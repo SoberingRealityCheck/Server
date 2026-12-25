@@ -551,7 +551,7 @@
     outcrops: few
     soil: {coarse_dirt: some, podzol: many}
     strata: [white_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, sandstone, light_gray_terracotta, light_gray_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, terracotta, terracotta, orange_terracotta, sandstone, sandstone]
-    strata_depth: 16
+    strata_depth: 48
   micro: {boulders: 0.004, fallen_logs: 0.005, trails: 0.006}
   terrain: {roughness: 0.5, cliffs: 0.7}
   fauna:   # elk is Naturalist's deer; Abert's squirrel is on the wishlist
@@ -652,7 +652,7 @@
     strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
     strata_depth: 16
   micro: {boulders: 0.006, trails: 0.004}
-  terrain: {roughness: 0.35, cliffs: 0.6}
+  terrain: {roughness: 0.35, cliffs: 0.6, buttes: 1}
   fauna:   # coyote and California condor are on the wishlist; the vulture stands in for the condor
     - {type: naturalist:lizard, weight: 8, group: [1, 2]}
     - {type: rabbit, weight: 8, group: [1, 3]}

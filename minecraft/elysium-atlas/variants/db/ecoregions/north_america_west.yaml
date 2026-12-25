@@ -598,8 +598,8 @@
   trees: {douglas_fir: 2.5, quaking_aspen: 4, rocky_subalpine_fir: 2, engelmann_spruce: 2, yellowstone_lodgepole: 1, utah_juniper: 1, bigtooth_maple: 1.5}
   patches:
     trees: {size: 52, share: 0.6, outside: 0.05}
-  shrubs: {gambel_oak: 2, booth_willow: 0.3, mountain_big_sagebrush: 3}
-  shrub_density: 2.6
+  shrubs: {gambel_oak: 2, booth_willow: 0.3}
+  shrub_density: 1.8
   ground: {bluebunch_wheatgrass: 1, mountain_brome: 1.5, big_sagebrush: 5, rabbitbrush: 0.3}
   ground_density: 3
   flowers: {lupine: 0.6, indian_paintbrush_west: 0.5, arrowleaf_balsamroot: 0.5}
@@ -615,7 +615,6 @@
     engelmann_spruce: {elevation: [2600, 3350]}
     rocky_subalpine_fir: {elevation: [2700, 3400]}
     big_sagebrush: {elevation: [1300, 3050]}
-    mountain_big_sagebrush: {elevation: [1300, 3050]}
     booth_willow: {water: riparian}
   also: [minecraft:windswept_forest, terrestria:snowy_hemlock_treeline, minecraft:grove, minecraft:snowy_slopes, wilderwild:dark_birch_forest]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
   ground_surface:
