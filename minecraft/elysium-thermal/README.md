@@ -28,4 +28,8 @@ share of every trade, so no sequence of moves gains height. Cruise follows Relia
 (2.45 in this pack, about 11 blocks/s); a dive tops out near 20 blocks/s. Settings and the off switch are in
 `config/elysium_glide.json` (`"enabled": false`), written on first start. Client side only.
 
+**Carbon fiber glider** (from `elysium-gear`): level speed x2 (`carbonSpeed`), dive and climb acceleration x1.6
+(`carbonDive`), and it answers a smaller view tilt (`carbonDeadZone` 6 degrees instead of 12). All are multiples
+of the plain glider, so retuning that moves both.
+
 Textures and the item model come from `tools/gen_assets.py`. Build with `build.sh`.
