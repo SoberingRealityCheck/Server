@@ -1,0 +1,38 @@
+{
+ "exemplar": "chiapas",
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:dripstone_block",
+  "minecraft:stone",
+  "minecraft:diorite"
+ ],
+ "boost": 28,
+ "form": {
+  "cell": 250,
+  "chance": 0.3,
+  "radius": [
+   18,
+   55
+  ],
+  "height": [
+   18,
+   44
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.35,
+   0.65
+  ],
+  "top": "dome",
+  "sheer_side": false,
+  "clear_of_streams": 20
+ }
+}
