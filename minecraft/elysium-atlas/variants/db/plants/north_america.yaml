@@ -1014,3 +1014,25 @@ pawpaw:
   clump: {size: 14, share: 0.3}
   render: 'tree("oak_log", "oak_leaves", straight(2, 1, 0), bushf(2, 2, 0))'
   sapling: oak_sapling
+
+tall_white_oak:
+  name: White oak
+  latin: Quercus alba
+  form: tree
+  leaf: deep_green
+  leaf_note: Deep green lobed leaves, wine red to brown in autumn.
+  range: Dry and moist upland woods across the eastern half.
+  look: Forest-grown oak with a long clear trunk and a high rounded crown.
+  render: 'tree("oak_log", "oak_leaves", straight(8, 3, 1), blob(3, 3, 0))'
+  sapling: oak_sapling
+
+tall_hickory:
+  name: Mockernut hickory
+  latin: Carya tomentosa
+  form: tree
+  leaf: mid_green
+  leaf_note: Compound leaves, clear gold in autumn.
+  range: Upland oak woods across the eastern half.
+  look: Straight narrow hickory with its crown held high.
+  render: 'tree("oak_log", "oak_leaves", straight(9, 3, 2), blob(2, 4, 0))'
+  sapling: oak_sapling

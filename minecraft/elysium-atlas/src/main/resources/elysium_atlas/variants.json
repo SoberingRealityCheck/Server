@@ -3704,7 +3704,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_14",
+     "elysium:flora/336/trees_13",
      "elysium:flora/336/shrubs_9",
      "elysium:flora/336/ground_15",
      "elysium:flora/336/flowers_7",
@@ -3724,7 +3724,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -3764,7 +3765,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_16",
+     "elysium:flora/336/trees_15",
      "elysium:flora/336/shrubs_10",
      "elysium:flora/336/ground_14",
      "elysium:flora/336/flowers_7",
@@ -3784,7 +3785,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -3824,7 +3826,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_14",
+     "elysium:flora/336/trees_13",
      "elysium:flora/336/shrubs_10",
      "elysium:flora/336/ground_15",
      "elysium:flora/336/flowers_7",
@@ -3844,7 +3846,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -3884,7 +3887,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_10",
+     "elysium:flora/336/trees_9",
      "elysium:flora/336/shrubs_8",
      "elysium:flora/336/ground_16",
      "elysium:flora/336/flowers_7",
@@ -3903,7 +3906,8 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "fauna": [
@@ -3940,7 +3944,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_11",
+     "elysium:flora/336/trees_10",
      "elysium:flora/336/shrubs_9",
      "elysium:flora/336/ground_16",
      "elysium:flora/336/flowers_7",
@@ -3960,7 +3964,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -4000,7 +4005,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_13",
+     "elysium:flora/336/trees_12",
      "elysium:flora/336/shrubs_9",
      "elysium:flora/336/ground_16",
      "elysium:flora/336/flowers_7",
@@ -4021,7 +4026,8 @@
     "biomesoplenty:patch_fern_8",
     "biomesoplenty:patch_reed_5",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_watergrass_10"
+    "biomesoplenty:patch_watergrass_10",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "fauna": [
@@ -4076,7 +4082,8 @@
     "terralith:swamp/vanilla/patch_firefly_bush",
     "terralith:swamp/orchid/flowers",
     "terralith:plains/patch_bush",
-    "minecraft:patch_dead_bush"
+    "minecraft:patch_dead_bush",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "fauna": [
@@ -4113,7 +4120,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_16",
+     "elysium:flora/336/trees_15",
      "elysium:flora/336/shrubs_10",
      "elysium:flora/336/ground_14",
      "elysium:flora/336/flowers_7",
@@ -4132,7 +4139,8 @@
     "wilderwild:cypress_wetlands_trees_water",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_swamp",
-    "minecraft:patch_firefly_bush_near_water_swamp"
+    "minecraft:patch_firefly_bush_near_water_swamp",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "fauna": [
@@ -4169,7 +4177,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_16",
+     "elysium:flora/336/trees_15",
      "elysium:flora/336/shrubs_10",
      "elysium:flora/336/ground_14",
      "elysium:flora/336/flowers_7",
@@ -4189,7 +4197,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -4229,7 +4238,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_12",
+     "elysium:flora/336/trees_11",
      "elysium:flora/336/shrubs_9",
      "elysium:flora/336/ground_16",
      "elysium:flora/336/flowers_7",
@@ -4249,7 +4258,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -4289,7 +4299,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/336/trees_14",
+     "elysium:flora/336/trees_13",
      "elysium:flora/336/shrubs_10",
      "elysium:flora/336/ground_15",
      "elysium:flora/336/flowers_7",
@@ -4309,7 +4319,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Tall hardwood forest over limestone karst, with cedar glades and creek ledges.",
    "replaces": [
@@ -5141,9 +5152,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_15",
+     "elysium:flora/340/trees_11",
      "elysium:flora/340/shrubs_7",
-     "elysium:flora/340/ground_14",
+     "elysium:flora/340/ground_15",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5161,7 +5172,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5207,9 +5219,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_17",
+     "elysium:flora/340/trees_13",
      "elysium:flora/340/shrubs_8",
-     "elysium:flora/340/ground_13",
+     "elysium:flora/340/ground_14",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5227,7 +5239,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5273,9 +5286,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_16",
+     "elysium:flora/340/trees_12",
      "elysium:flora/340/shrubs_8",
-     "elysium:flora/340/ground_14",
+     "elysium:flora/340/ground_15",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5293,7 +5306,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5339,7 +5353,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_14",
+     "elysium:flora/340/trees_10",
      "elysium:flora/340/shrubs_7",
      "elysium:flora/340/ground_15",
      "elysium:flora/340/flowers_7",
@@ -5360,7 +5374,8 @@
     "biomesoplenty:patch_fern_8",
     "biomesoplenty:patch_reed_5",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_watergrass_10"
+    "biomesoplenty:patch_watergrass_10",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "fauna": [
@@ -5403,9 +5418,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_11",
+     "elysium:flora/340/trees_8",
      "elysium:flora/340/shrubs_6",
-     "elysium:flora/340/ground_15",
+     "elysium:flora/340/ground_16",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5422,7 +5437,8 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "fauna": [
@@ -5465,9 +5481,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_14",
+     "elysium:flora/340/trees_10",
      "elysium:flora/340/shrubs_7",
-     "elysium:flora/340/ground_15",
+     "elysium:flora/340/ground_16",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5484,7 +5500,8 @@
     "terrestria:sparse_willow_trees",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_swamp",
-    "minecraft:patch_firefly_bush_near_water_swamp"
+    "minecraft:patch_firefly_bush_near_water_swamp",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "fauna": [
@@ -5527,9 +5544,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_12",
+     "elysium:flora/340/trees_9",
      "elysium:flora/340/shrubs_7",
-     "elysium:flora/340/ground_15",
+     "elysium:flora/340/ground_16",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5547,7 +5564,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5593,9 +5611,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_17",
+     "elysium:flora/340/trees_13",
      "elysium:flora/340/shrubs_8",
-     "elysium:flora/340/ground_13",
+     "elysium:flora/340/ground_14",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5613,7 +5631,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5659,9 +5678,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_13",
+     "elysium:flora/340/trees_10",
      "elysium:flora/340/shrubs_7",
-     "elysium:flora/340/ground_15",
+     "elysium:flora/340/ground_16",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5679,7 +5698,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5725,9 +5745,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/340/trees_16",
+     "elysium:flora/340/trees_12",
      "elysium:flora/340/shrubs_8",
-     "elysium:flora/340/ground_14",
+     "elysium:flora/340/ground_15",
      "elysium:flora/340/flowers_7",
      "elysium:flora/340/cactus_3",
      "elysium:micro/340/fallen_logs"
@@ -5745,7 +5765,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs.",
    "replaces": [
@@ -5791,7 +5812,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_16",
+     "elysium:flora/341/trees_13",
      "elysium:flora/341/ground_13",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
@@ -5809,7 +5830,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [
@@ -5855,8 +5877,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_17",
-     "elysium:flora/341/ground_11",
+     "elysium:flora/341/trees_15",
+     "elysium:flora/341/ground_12",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
     ],
@@ -5873,7 +5895,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [
@@ -5919,8 +5942,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_16",
-     "elysium:flora/341/ground_12",
+     "elysium:flora/341/trees_14",
+     "elysium:flora/341/ground_13",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
     ],
@@ -5937,7 +5960,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [
@@ -5983,7 +6007,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_15",
+     "elysium:flora/341/trees_12",
      "elysium:flora/341/ground_13",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
@@ -6001,7 +6025,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "fauna": [
@@ -6044,7 +6069,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_14",
+     "elysium:flora/341/trees_12",
      "elysium:flora/341/ground_13",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
@@ -6061,7 +6086,8 @@
     "terrestria:sparse_willow_trees",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_swamp",
-    "minecraft:patch_firefly_bush_near_water_swamp"
+    "minecraft:patch_firefly_bush_near_water_swamp",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "fauna": [
@@ -6104,8 +6130,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_13",
-     "elysium:flora/341/ground_13",
+     "elysium:flora/341/trees_10",
+     "elysium:flora/341/ground_14",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
     ],
@@ -6122,7 +6148,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [
@@ -6168,8 +6195,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_17",
-     "elysium:flora/341/ground_11",
+     "elysium:flora/341/trees_15",
+     "elysium:flora/341/ground_12",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
     ],
@@ -6186,7 +6213,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [
@@ -6232,7 +6260,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_13",
+     "elysium:flora/341/trees_11",
      "elysium:flora/341/ground_13",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
@@ -6250,7 +6278,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [
@@ -6296,8 +6325,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/341/trees_16",
-     "elysium:flora/341/ground_12",
+     "elysium:flora/341/trees_14",
+     "elysium:flora/341/ground_13",
      "elysium:flora/341/flowers_6",
      "elysium:micro/341/fallen_logs"
     ],
@@ -6314,7 +6343,8 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
    "why": "Long sandstone ridges of shortleaf pine and oak.",
    "replaces": [

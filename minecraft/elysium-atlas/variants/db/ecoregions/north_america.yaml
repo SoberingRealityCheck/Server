@@ -439,12 +439,13 @@
 340:
   name: Ozark Highlands
   resolve: Ozark Highlands mixed forests
-  tree_cover: 0.65
-  tree_density: 1.2
+  tree_cover: 0.55
   trees:
-    white_oak: 3
-    red_oak: 2
-    mockernut_hickory: 2.5
+    post_oak: 2.5
+    tall_white_oak: 2.5
+    red_oak: 0.6
+    tall_hickory: 2
+    blackjack_oak_tree: 0.8
     ozark_shortleaf_pine: 1
     eastern_red_cedar: 1.5
     bluff_cedar: 1.5
@@ -467,7 +468,7 @@
   cactus: {eastern_prickly_pear: 1}
   cactus_density: 0.2
   patches:
-    trees: {size: 48, share: 0.78}
+    trees: {size: 56, share: 0.7}
   clumps:
     eastern_red_cedar: {size: 24, share: 0.2}
     purple_coneflower: {size: 20, share: 0.25}
@@ -497,7 +498,7 @@
       coarse_dirt: few
     subsoil: terracotta
     banks:
-      blocks: [gravel, stone]
+      blocks: [coarse_dirt, gravel]
       distance: 1
   micro:
     boulders: 0.008
@@ -509,18 +510,20 @@
   - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
   - {type: naturalist:boar, weight: 2, group: [2, 4]}
   - {type: naturalist:lizard, weight: 3, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
   why: "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs."
 
 341:
   name: Ozark Mountains
   resolve: Ozark Mountain forests
-  tree_cover: 0.82
-  tree_density: 1.4
+  tree_cover: 0.8
+  tree_density: 1.1
   trees:
     ozark_shortleaf_pine: 4
-    white_oak: 2.5
-    red_oak: 1.5
-    mockernut_hickory: 1.5
+    tall_white_oak: 2.5
+    post_oak: 1
+    red_oak: 0.6
+    tall_hickory: 1.5
     bluff_cedar: 0.6
     eastern_redbud: 0.4
     american_sycamore: 0.8
@@ -560,7 +563,7 @@
       gravel: few
       podzol: some
     banks:
-      blocks: [stone, gravel]
+      blocks: [coarse_dirt, gravel]
       distance: 1
   micro:
     boulders: 0.008
@@ -572,6 +575,7 @@
   - {type: naturalist:turkey, weight: 5, group: [3, 6]}
   - {type: naturalist:boar, weight: 3, group: [2, 4]}
   - {type: naturalist:vulture, weight: 1, group: [1, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
   why: "Long sandstone ridges of shortleaf pine and oak."
 
 337:
