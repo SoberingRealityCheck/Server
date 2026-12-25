@@ -84,7 +84,11 @@ public class WorldTerrain {
 	public static void onChunkUnload(Level world, LevelChunk chunk) {
 		WorldTerrain terrain = of(world);
 		if (terrain != null) {
-			if (chunk.isUnsaved()) {
+			// isUnsaved is true for any chunk a player has stood near (inhabited time), so on the server go by the blocks.
+			boolean changed = world instanceof ServerLevel
+				? ((EditedChunk)chunk).elysium$edited() || chunk.isUnsaved() && !terrain.contains(chunk.getPos())
+				: chunk.isUnsaved();
+			if (changed) {
 				terrain.put(world, chunk);
 			}
 		}

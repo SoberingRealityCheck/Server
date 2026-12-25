@@ -197,7 +197,11 @@ public class RegionSummary {
 	}
 
 	public boolean contains(ChunkPos pos) {
-		return this.bitSet().get(RegionPos.chunkToBit(pos));
+		if (this.bitSet == null) {
+			this.readNbt(this.regionPos, true);
+		}
+
+		return this.bitSet.get(RegionPos.chunkToBit(pos)); // not bitSet(), which clones it
 	}
 
 	public ChunkSummary get(ChunkPos pos) {
@@ -242,7 +246,7 @@ public class RegionSummary {
 					RegionPos.regionRelative(chunk.getPos().z()),
 					NetherSurvey.applies(world)
 						? NetherSurvey.record(DimensionSupport.getSummaryLayers(world), chunk.getPos(), world.getBiome(chunk.getPos().getMiddleBlockPosition(40)).value(), this.biomePalette, this.blockPalette)
-						: new ChunkSummary(world, chunk, DimensionSupport.getSummaryLayers(world), this.biomePalette, this.blockPalette, !(world instanceof ServerLevel))
+						: new ChunkSummary(world, chunk, DimensionSupport.getSummaryLayers(world), this.biomePalette, this.blockPalette)
 				);
 				this.dirty();
 			}

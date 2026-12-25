@@ -4,6 +4,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.elysium.atlas.Atlas;
+import dev.elysium.atlas.mixin.StructurePaletteInvoker;
+import dev.elysium.atlas.mixin.StructureTemplateAccessor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
@@ -159,6 +166,37 @@ public final class City {
     public int sub(int x, int z) { Tile t = tile(x, z); return t == null ? 0 : t.sub[idx(x, z)] & 0xff; }
 
     public int subFloor(int x, int z) { Tile t = tile(x, z); return t == null ? 0 : (t.subFloor[idx(x, z)] & 0xff) - yOffset; }
+
+    /**
+     * The template cut down to the blocks that land inside box when placed at pos with this rotation and no mirror.
+     * placeInWorld copies every block of a template before it looks at the box, once for each chunk a building
+     * touches; this compares positions first, and keeps the template's own order.
+     */
+    public static StructureTemplate clip(StructureTemplate template, BoundingBox box, BlockPos pos, Rotation rotation) {
+        List<StructureTemplate.Palette> palettes = ((StructureTemplateAccessor) template).elysium$palettes();
+        if (palettes.size() != 1) return template;
+        Rotation back = switch (rotation) {
+            case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+            case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+            default -> rotation;
+        };
+        // the box in the template's own coordinates
+        BlockPos a = StructureTemplate.transform(new BlockPos(box.minX() - pos.getX(), 0, box.minZ() - pos.getZ()), Mirror.NONE, back, BlockPos.ZERO);
+        BlockPos b = StructureTemplate.transform(new BlockPos(box.maxX() - pos.getX(), 0, box.maxZ() - pos.getZ()), Mirror.NONE, back, BlockPos.ZERO);
+        int x0 = Math.min(a.getX(), b.getX()), x1 = Math.max(a.getX(), b.getX());
+        int z0 = Math.min(a.getZ(), b.getZ()), z1 = Math.max(a.getZ(), b.getZ());
+        Vec3i size = template.getSize();
+        if (x0 <= 0 && z0 <= 0 && x1 >= size.getX() - 1 && z1 >= size.getZ() - 1) return template;
+        List<StructureTemplate.StructureBlockInfo> inside = new ArrayList<>();
+        for (StructureTemplate.StructureBlockInfo info : palettes.get(0).blocks()) {
+            int x = info.pos().getX(), z = info.pos().getZ();
+            if (x >= x0 && x <= x1 && z >= z0 && z <= z1) inside.add(info);
+        }
+        StructureTemplate part = new StructureTemplate();
+        ((StructureTemplateAccessor) part).elysium$setSize(size);
+        ((StructureTemplateAccessor) part).elysium$palettes().add(StructurePaletteInvoker.elysium$new(inside));
+        return part;
+    }
 
     /** Ruin template, read on first use from the city's structure pack (or structures/<id>.nbt). */
     public StructureTemplate template(int i, HolderGetter<Block> blocks) {
