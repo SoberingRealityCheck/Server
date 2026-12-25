@@ -87,6 +87,7 @@ Pack version 1.8.0
 | AutoHUD | client only | Hides HUD parts that aren't changing (hotbar, health, hunger, armor) and fades them back in when they matter, like Breath of the Wild. Needs Fabric API, above. YACL, above, gives it an in-game config screen. |
 | Dynamic Crosshair | client only | Crosshair changes with what you aim at and hold, and hides when it has nothing to say. Same author as AutoHUD. Needs Fabric API, above. |
 | Mod Menu | client only | Mods button on the main menu, and the way into AutoHUD, Dynamic Crosshair and other mod config screens. Its fabric.mod.json needs only Fabric API. Upstream lists Text Placeholder API as a required dependency on Modrinth but the jar does not depend on it, so it is left out. |
+| Default Options | client only | Ships the pack's key layout (client-overrides/config/defaultoptions/keybindings.txt) without an options.txt. New installs get these keys; anyone with an existing options.txt keeps their own. Needs Balm and Fabric API. |
 | 3D Skin Layers | client only | Draws the outer skin layer (hat, jacket, sleeves, pants) as real 3D voxels instead of a flat overlay. Client only. Not tested with Sodium and the shaders yet. |
 | Chat Heads | client only | Shows the sender's head next to each chat message. Client only. The jar is named for 26.1 but Modrinth lists it for 26.2. Sender detection can be wrong on some servers. |
 | Simple Voice Chat | client + server | Proximity voice chat. Both sides. The server needs its UDP port open (default 24454) in docker-compose.yml and the host firewall. CAUTION: the only 26.2 build is a beta (2.6.24). |
@@ -130,4 +131,4 @@ Small mods made for this pack. Source is in `local-mods/`.
 | Elysium Hull | client + server | Assets only. Tints end stone monochrome grey. End stone bricks are left alone because Matcha uses them as Brown Sandstone. |
 | Elysium Structure Trim | client + server | Data only. Removes off-tone pieces from structure mods: Explorify's black spiral and end shipwreck. No code. |
 
-100 files, 553.1 MiB total download.
+101 files, 553.2 MiB total download.
