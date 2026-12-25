@@ -5,6 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -130,19 +134,34 @@ public final class SlagBlocks {
     public static final class Vent extends BaseEntityBlock {
         /** How high it throws: 1 to 3 on the treads (10 to 24 blocks), up to 6 inside a stack (48). */
         public static final IntegerProperty POWER = IntegerProperty.create("power", 1, 6);
+        /** Blows without a break. Placed vents do, so a base lift never drops its rider; the terraces' own breathe. */
+        public static final BooleanProperty STEADY = BooleanProperty.create("steady");
         private static final MapCodec<Vent> CODEC = simpleCodec(Vent::new);
         private static final int[] REACH = {10, 16, 24, 30, 38, 48};
         private static final int CYCLE = 160, BLOWING = 100;
 
         public Vent(Properties p) {
             super(p);
-            registerDefaultState(stateDefinition.any().setValue(POWER, 1));
+            registerDefaultState(stateDefinition.any().setValue(POWER, 1).setValue(STEADY, true));
         }
 
         @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(POWER); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(POWER, STEADY); }
         @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new VentEntity(pos, state); }
+
+        /** An empty hand on the side of a vent turns its throw: 10, 16, 24, 30, 38, 48 blocks and round again. */
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!player.mayBuild()) return InteractionResult.PASS;
+            if (!level.isClientSide()) {
+                int power = state.getValue(POWER) % REACH.length + 1;
+                level.setBlock(pos, state.setValue(POWER, power), 3);
+                level.playSound(null, pos, VENT_BLOW, SoundSource.BLOCKS, 0.5f, 0.8f + power * 0.1f);
+                player.sendOverlayMessage(Component.translatable("block.elysium_atlas.slag_vent.reach", REACH[power - 1]));
+            }
+            return InteractionResult.SUCCESS;
+        }
 
         @Override
         public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
@@ -151,9 +170,9 @@ public final class SlagBlocks {
 
         private static void blow(Level level, BlockPos pos, BlockState state, VentEntity vent) {
             int power = state.getValue(POWER);
-            // tread vents breathe, each on its own beat; a stack's draught never stops
-            long beat = (level.getGameTime() + (pos.getX() * 31L + pos.getZ() * 17L)) % CYCLE;
-            boolean on = power > 3 || beat < BLOWING;
+            // the terraces' tread vents breathe, each on its own beat
+            long beat = Math.floorMod(level.getGameTime() + pos.getX() * 31L + pos.getZ() * 17L, CYCLE);   // west of 0 this goes negative
+            boolean on = state.getValue(STEADY) || beat < BLOWING;
             double reach = REACH[power - 1], x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
             if (level.isClientSide()) {
                 RandomSource r = level.getRandom();
@@ -163,11 +182,12 @@ public final class SlagBlocks {
                         level.addParticle(i == 0 || r.nextInt(3) > 0 ? ParticleTypes.CLOUD : ParticleTypes.LAVA,
                                 x + r.nextGaussian() * 0.35, pos.getY() + 1 + r.nextDouble() * 2, z + r.nextGaussian() * 0.35, 0, 0.5 + r.nextDouble() * 0.4, 0);
             }
-            if (!on) return;
-            if (!level.isClientSide() && beat == 0) level.playSound(null, pos, VENT_BLOW, SoundSource.BLOCKS, 0.9f, 0.9f + level.getRandom().nextFloat() * 0.2f);
+            if (on && !level.isClientSide() && beat == 0) level.playSound(null, pos, VENT_BLOW, SoundSource.BLOCKS, 0.9f, 0.9f + level.getRandom().nextFloat() * 0.2f);
             AABB column = new AABB(pos.getX() - 0.5, pos.getY() + 1, pos.getZ() - 0.5, pos.getX() + 1.5, pos.getY() + 1 + reach, pos.getZ() + 1.5);
-            for (Entity e : level.getEntities((Entity) null, column, e -> !e.isSpectator() && !e.isSteppingCarefully())) {
+            for (Entity e : level.getEntities((Entity) null, column, e -> !e.isSpectator())) {
+                // the column always breaks a fall, so sneaking down it, or a breath running out, never hurts
                 e.fallDistance = 0;
+                if (!on || e.isSteppingCarefully()) continue;
                 // a player moves on its own client, everything else on the server
                 if (e instanceof Player != level.isClientSide()) continue;
                 if (e instanceof Player p && p.getAbilities().flying) continue;
