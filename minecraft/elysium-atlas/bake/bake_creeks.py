@@ -219,18 +219,10 @@ def chaikin(c, n=2):
     return c
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("atlas"); ap.add_argument("hydro")
-    ap.add_argument("--box", type=int, nargs=4); ap.add_argument("--qmin", type=float, default=0.02)
-    ap.add_argument("--cell", type=int, default=8)
-    ap.add_argument("--valleys", type=float, default=14, metavar="DEPTH",
-                    help="also shape valleys: the ground may stand at most DEPTH blocks above the water at the far edge "
-                         "of the valley, less nearer the creek (default 14; 0 = off)")
-    a = ap.parse_args(); t0 = time.time()
-    man = json.load(open(f"{a.atlas}/atlas.json")); cell = a.cell
-    b = man["bounds_blocks"]
-    bx0, bz0, bx1, bz1 = a.box or (b["xmin"], b["zmin"], b["xmax"], b["zmax"])
+def route(a, man, hydro, box):
+    """Every creek segment of one box, routed on its own (8 floats per segment)."""
+    t0 = time.time(); cell = a.cell
+    bx0, bz0, bx1, bz1 = box
     x0, z0 = int(bx0) // cell * cell, int(bz0) // cell * cell
     nx, nz = int(bx1 - x0) // cell, int(bz1 - z0) // cell
     H = heights(a.atlas, man, x0, z0, nx, nz, cell)
@@ -244,7 +236,7 @@ def main():
     rec, order = flood(routing, wander, flat, nz, nx)
     del routing, wander, flat
     km2 = (cell * man["metres_per_block"] / 1000) ** 2
-    q = (runoff_field(man, np.load(a.hydro), x0, z0, nx, nz, cell) * np.float32(km2)).ravel()
+    q = (runoff_field(man, hydro, x0, z0, nx, nz, cell) * np.float32(km2)).ravel()
     q[sea] = 0
     river = river_cells(a.atlas, x0, z0, nx, nz, cell).ravel()
     onward = rec.copy()
@@ -259,20 +251,24 @@ def main():
         i0, j0 = int(bb[0] - m - x0) // cell, int(bb[1] - m - z0) // cell
         i1, j1 = int(bb[2] + m - x0) // cell + 1, int(bb[3] + m - z0) // cell + 1
         wet.reshape(nz, nx)[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = False
-    low = H.ravel().copy(); running_min(low, onward, order, wet | river)
-    filled = H.ravel().copy(); spill_height(filled, onward, order)
+    ground = H.ravel(); del H, sea
+    low = ground.copy(); running_min(low, onward, order, wet | river)
+    filled = ground.copy(); spill_height(filled, onward, order)
+    del order
     # Follow the filled surface, dipping at most BREACH below it: one deep hollow must not drag the whole creek
     # downstream of it into a trench. Both terms only fall downstream, so their maximum does too.
     np.maximum(low, filled - BREACH, out=low)
+    del filled
     cells = np.flatnonzero(wet)
-    print(f"creeks: {100 * np.mean(low[cells] - H.ravel()[cells] > 3):.1f}% of creek cells are in deep hollows (gaps)")
+    print(f"creeks: {100 * np.mean(low[cells] - ground[cells] > 3):.1f}% of creek cells are in deep hollows (gaps)")
     down = rec[cells]; indeg = np.bincount(down[down >= 0], minlength=nz * nx).astype(np.int8)
     print(f"creeks: routed, {len(cells)} creek cells ({time.time() - t0:.0f} s)", flush=True)
 
     def centre(ids):
         return np.column_stack([x0 + cell * (ids % nx + 0.5), z0 + cell * (ids // nx + 0.5)]).astype(float)
 
-    tiles = {}; count = 0
+    del ground
+    blocks, block, used = [], np.empty((1 << 20, SEG_FLOATS), np.float32), 0     # every segment, 32 bytes each
     for s in cells[indeg[cells] != 1]:          # heads and junctions
         path = [s]; cur = s
         while True:
@@ -297,23 +293,73 @@ def main():
         hw = np.clip(0.5 + 2.5 * np.sqrt(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), flow)), HW_MIN, HW_MAX)
         # two below the atlas ground: the generator's own relief sits within about two blocks of it
         level = np.floor(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), low[ids])) - 2
-        for k in range(len(c) - 1):
-            seg = (c[k, 0], c[k, 1], c[k + 1, 0], c[k + 1, 1], hw[k], hw[k + 1], level[k], level[k + 1]); count += 1
-            r = HW_MAX + 2 + VALLEY_REACH
-            for tx in range(int((min(seg[0], seg[2]) - r) // TILE), int((max(seg[0], seg[2]) + r) // TILE) + 1):
-                for tz in range(int((min(seg[1], seg[3]) - r) // TILE), int((max(seg[1], seg[3]) + r) // TILE) + 1):
-                    tiles.setdefault((tx, tz), []).append(seg)
+        # to a quarter block (widths to 1/16): the files shrink to about half
+        c = np.round(c * 4) / 4; hw = np.round(hw * 16) / 16
+        n = len(c) - 1
+        if used + n > len(block):
+            blocks.append(block[:used]); block, used = np.empty((max(1 << 20, n), SEG_FLOATS), np.float32), 0
+        block[used:used + n] = np.column_stack([c[:-1], c[1:], hw[:-1], hw[1:], level[:-1], level[1:]])
+        used += n
+    blocks.append(block[:used])
+    return np.concatenate(blocks)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("atlas"); ap.add_argument("hydro")
+    ap.add_argument("--box", type=int, nargs=4); ap.add_argument("--qmin", type=float, default=0.02)
+    ap.add_argument("--cell", type=int, default=8)
+    ap.add_argument("--valleys", type=float, default=14, metavar="DEPTH",
+                    help="also shape valleys: the ground may stand at most DEPTH blocks above the water at the far edge "
+                         "of the valley, less nearer the creek (default 14; 0 = off)")
+    ap.add_argument("--piece-cells", type=float, default=200e6, metavar="N",
+                    help="route the window in west-to-east pieces of about N flow cells, to fit in memory (about 40 bytes each)")
+    ap.add_argument("--margin", type=int, default=512, metavar="CELLS",
+                    help="how far past its own strip a piece is routed, so that neighbouring pieces agree")
+    a = ap.parse_args(); t0 = time.time()
+    man = json.load(open(f"{a.atlas}/atlas.json")); cell = a.cell
+    b = man["bounds_blocks"]
+    bx0, bz0, bx1, bz1 = a.box or (b["xmin"], b["zmin"], b["xmax"], b["zmax"])
+    hydro = np.load(a.hydro)
+    # piece edges on whole flat_cells() blocks, so that neighbours see the same flat country
+    step = 32 * cell
+    left, right = int(bx0) // cell * cell, int(bx1)
+    n = max(1, math.ceil((right - left) / cell * ((bz1 - bz0) / cell) / a.piece_cells))
+    cuts = [left] + [left + (right - left) * i // n // step * step for i in range(1, n)] + [right]
+    parts = []
+    for i, (w, e) in enumerate(zip(cuts, cuts[1:])):
+        west = left if i == 0 else max(left, (w - a.margin * cell) // step * step)
+        segs = route(a, man, hydro, (west, bz0, min(right, e + a.margin * cell) if i < n - 1 else right, bz1))
+        if n > 1:                               # keep the lines that start in this piece's own strip
+            segs = segs[(segs[:, 0] >= (w if i else -np.inf)) & (segs[:, 0] < (e if i < n - 1 else np.inf))]
+            print(f"creeks: piece {i + 1} of {n} done ({time.time() - t0:.0f} s)", flush=True)
+        parts.append(segs)
+    segs = np.concatenate(parts); del parts
+    count = len(segs)
+    # a segment goes into every tile its creek or valley can reach (at most two each way)
+    reach = HW_MAX + 2 + VALLEY_REACH
+    lo = ((np.minimum(segs[:, :2], segs[:, 2:4]) - reach) // TILE).astype(np.int32)
+    hi = ((np.maximum(segs[:, :2], segs[:, 2:4]) + reach) // TILE).astype(np.int32)
+    keys, ids = [], []
+    for dx in (0, 1):
+        for dz in (0, 1):
+            i = np.flatnonzero((lo[:, 0] + dx <= hi[:, 0]) & (lo[:, 1] + dz <= hi[:, 1]))
+            keys.append((lo[i, 0] + dx).astype(np.int64) * (1 << 32) + (lo[i, 1].astype(np.int64) + dz + (1 << 31)))
+            ids.append(i.astype(np.int32))
+    keys = np.concatenate(keys); ids = np.concatenate(ids)
+    by = np.lexsort((ids, keys)); keys, ids = keys[by], ids[by]
+    starts = np.flatnonzero(np.r_[True, keys[1:] != keys[:-1]])
     out = f"{a.atlas}/creeks"; os.makedirs(out, exist_ok=True)
     for f in glob.glob(f"{out}/*.bin.gz"): os.remove(f)
     if os.path.exists(f"{out}/valleys"): os.remove(f"{out}/valleys")
     if a.valleys > 0:
         with open(f"{out}/valleys", "w") as fh: fh.write(f"{a.valleys}\n")
     size = 0
-    for (tx, tz), segs in tiles.items():
+    for s0, s1 in zip(starts, np.r_[starts[1:], len(keys)]):
+        tx, tz = int(keys[s0] >> 32), int(keys[s0] & 0xffffffff) - (1 << 31)
         p = f"{out}/{tx}_{tz}.bin.gz"
-        with gzip.GzipFile(p, "wb", mtime=0) as fh: fh.write(np.array(segs, "<f4").tobytes())
+        with gzip.GzipFile(p, "wb", compresslevel=6, mtime=0) as fh: fh.write(segs[ids[s0:s1]].astype("<f4").tobytes())
         size += os.path.getsize(p)
-    print(f"creeks: {count} segments in {len(tiles)} tiles, {size / 1e6:.1f} MB ({time.time() - t0:.0f} s)")
+    print(f"creeks: {count} segments in {len(starts)} tiles, {size / 1e6:.1f} MB ({time.time() - t0:.0f} s)")
 
 
 if __name__ == "__main__":
