@@ -221,7 +221,8 @@
 358:
   name: North Cascades
   resolve: "North Cascades conifer forests"
-  tree_cover: 0.65
+  tree_cover: 0.95
+  tree_density: 1.7
   trees: {western_hemlock: 3, coast_douglas_fir: 3, western_red_cedar: 1, white_fir: 1, subalpine_fir: 2, lodgepole_pine: 1, western_larch: 0.6}
   shrubs: {vine_maple: 0.6}
   ground: {bluejoint: 1, forest_mosses: 1, salal: 1, sword_fern: 1}
