@@ -721,7 +721,7 @@ _OAK, _CONIFER, _SHRUB = ("broad", "crooked", "forked"), ("tall", "leaning", "fo
 SHAPES = {
     "live_oak": _OAK, "coast_live_oak": _OAK, "sessile_oak": _OAK, "post_oak": _OAK, "blackjack_oak": _OAK,
     "european_beech": ("tall", "leaning", "forked"), "cedar_elm": ("tall", "crooked", "forked"),
-    "plains_cottonwood": ("broad", "leaning", "forked"),
+    "plains_cottonwood": ("broad", "leaning", "forked"), "bur_oak": ("broad", "crooked", "forked"),
     "silver_fir": _CONIFER, "rocky_subalpine_fir": _CONIFER, "loblolly_pine": _CONIFER, "longleaf_pine": _CONIFER,
     "yellowstone_lodgepole": _CONIFER, "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),

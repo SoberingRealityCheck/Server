@@ -409,7 +409,7 @@
   tree_cover: 0.09
   trees: {bur_oak: 3, plains_cottonwood: 1.5, white_willow: 0.8, mockernut_hickory: 0.6, eastern_red_cedar: 0.6}
   shrubs: {smooth_sumac: 2, roughleaf_dogwood: 1}
-  shrub_density: 0.5
+  shrub_density: 0.22
   ground: {big_bluestem: 3, indiangrass: 1.5, switchgrass: 1, little_bluestem: 0.8, cattail: 0.8, softstem_bulrush: 0.5}
   ground_density: 1.3
   flowers: {purple_coneflower: 1.2, black_eyed_susan: 1, plains_coreopsis: 0.8, tall_goldenrod: 1.2, wild_bergamot: 0.7, butterfly_milkweed: 0.4, leadplant: 0.6, sunflower: 0.4, prairie_bluets: 0.3}
@@ -424,7 +424,7 @@
     softstem_bulrush: {water: wet}
   patches:
     trees: {size: 48, share: 0.3, outside: 0.08}
-  terrain: {roughness: 1.3}
+  terrain: {roughness: 2.2}
   ground_surface:
     geology: "Wind-blown loess bluffs over glacial till; black prairie soil on the flats."
     rock: [coarse_dirt, packed_mud]
@@ -468,7 +468,7 @@
   tree_cover: 0.04
   trees: {plains_cottonwood: 1.5, bur_oak: 1.5, cedar_elm: 1, eastern_red_cedar: 0.3}
   shrubs: {roughleaf_dogwood: 1, smooth_sumac: 1}
-  shrub_density: 0.35
+  shrub_density: 0.18
   ground: {big_bluestem: 2, little_bluestem: 2, indiangrass: 1, switchgrass: 0.5, common_reed: 0.4}
   ground_density: 1.1
   flowers: {butterfly_milkweed: 0.8, indian_blanket: 0.8, winecup: 0.6, leadplant: 0.6, prairie_bluets: 0.4, black_eyed_susan: 0.6, purple_coneflower: 0.5, antelope_horn_milkweed: 0.3}

@@ -2972,20 +2972,68 @@
    "crown_area": 296,
    "clear_trunk": 5
   },
+  "broad_0": {
+   "height": 13,
+   "width": 22,
+   "leaves": 615,
+   "wood": 120,
+   "crown_area": 243,
+   "clear_trunk": 3
+  },
+  "broad_1": {
+   "height": 13,
+   "width": 21,
+   "leaves": 723,
+   "wood": 124,
+   "crown_area": 265,
+   "clear_trunk": 3
+  },
+  "crooked_0": {
+   "height": 15,
+   "width": 19,
+   "leaves": 564,
+   "wood": 128,
+   "crown_area": 210,
+   "clear_trunk": 5
+  },
+  "crooked_1": {
+   "height": 16,
+   "width": 17,
+   "leaves": 642,
+   "wood": 129,
+   "crown_area": 187,
+   "clear_trunk": 4
+  },
+  "forked_0": {
+   "height": 16,
+   "width": 18,
+   "leaves": 862,
+   "wood": 181,
+   "crown_area": 181,
+   "clear_trunk": 5
+  },
+  "forked_1": {
+   "height": 16,
+   "width": 20,
+   "leaves": 839,
+   "wood": 163,
+   "crown_area": 203,
+   "clear_trunk": 4
+  },
   "rare_0": {
-   "height": 19,
-   "width": 23,
-   "leaves": 610,
-   "wood": 266,
-   "crown_area": 231,
+   "height": 17,
+   "width": 21,
+   "leaves": 661,
+   "wood": 202,
+   "crown_area": 246,
    "clear_trunk": 5
   },
   "rare_1": {
-   "height": 21,
+   "height": 19,
    "width": 24,
-   "leaves": 672,
-   "wood": 279,
-   "crown_area": 259,
+   "leaves": 683,
+   "wood": 210,
+   "crown_area": 260,
    "clear_trunk": 5
   }
  }

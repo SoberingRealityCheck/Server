@@ -290,7 +290,7 @@ boreal_larch:
   grass:        {mid_spring: "#88b83e", mid_summer: "#80a844", late_summer: "#98a648", mid_autumn: "#b07440", mid_winter: "#b09468"}
 395:  # Sand Hills
   regime: temperate
-  grass:        {mid_spring: "#9ca866", mid_summer: "#a6a862", late_summer: "#b4a45c", mid_autumn: "#c49448", mid_winter: "#bca874"}
+  grass:        {mid_spring: "#b0b86c", mid_summer: "#c2b86a", late_summer: "#ccac58", mid_autumn: "#c49448", mid_winter: "#bca874"}
 387:  # Prairie-Forest Border
   regime: temperate
   grass:        {mid_spring: "#7cae48", mid_summer: "#699c3c", late_summer: "#829e40", mid_autumn: "#a89048", mid_winter: "#998a64"}

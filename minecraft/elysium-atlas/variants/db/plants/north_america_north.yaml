@@ -824,7 +824,7 @@ bur_oak:
   look: Thick corky bark, broad open crown; fire-hardy.
   sapling: oak_sapling
   render: 'ref("elysium_flora:bur_oak")'
-  crown_area: 188
+  crown_area: 195
 
 black_cherry:
   name: Black cherry

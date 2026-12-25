@@ -981,7 +981,7 @@ smooth_sumac:
   latin: Rhus glabra
   form: shrub
   clump: {size: 10, share: 0.2, outside: 0.05}
-  leaf: "#5c8a34"
+  leaf: "#6c9c3a"
   leaf_note: Green compound leaves that turn scarlet early in autumn.
   range: Prairie edges, roadsides and old fields.
   look: Low flat-topped thickets.

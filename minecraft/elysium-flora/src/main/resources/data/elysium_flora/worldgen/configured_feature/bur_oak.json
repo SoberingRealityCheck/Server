@@ -39,6 +39,30 @@
         "weight": 1
       },
       {
+        "data": "elysium_flora:tree/bur_oak/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bur_oak/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bur_oak/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bur_oak/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bur_oak/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bur_oak/forked_1",
+        "weight": 1
+      },
+      {
         "data": "elysium_flora:tree/bur_oak/rare_0",
         "weight": 1
       },

@@ -73,9 +73,8 @@
     geology: "Stabilised dune sand; blowouts where the grass has torn."
     rock: [sand, sandstone]
     outcrops: few
-    soil: {coarse_dirt: few}
     subsoil: sand
-  micro: {ponds: 0.03, reeds: 0.04, trails: 0.008}
+  micro: {ponds: 0.022, reeds: 0.04, trails: 0.008}
   pond_radius: [6, 13]
   pond_bed: minecraft:sand
   trail_block: minecraft:sand
@@ -129,8 +128,8 @@
     trees: {size: 72, share: 0.42, outside: 0.03}
   ground_surface:
     geology: "Loess over Pennsylvanian limestone; pale bluffs along the rivers."
-    rock: [stone, calcite]
-    outcrops: few
+    rock: [stone, andesite]
+    outcrops: none
     soil: {coarse_dirt: few}
     banks: {blocks: [mud, coarse_dirt], distance: 2}
   micro: {ponds: 0.006, reeds: 0.015, fallen_logs: 0.004, trails: 0.004}
