@@ -18,6 +18,7 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(CreekFlowPayload.TYPE,
                 (p, ctx) -> CreekFlow.receive(p.chunkX(), p.chunkZ(), p.headings()));
+        CreekSounds.register();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> CreekFlow.forgetReceived());
         FabricLoader.getInstance().getModContainer("elysium_atlas").ifPresent(c ->
                 ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("elysium_atlas", "regional_leaves"), c,

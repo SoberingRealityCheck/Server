@@ -1,0 +1,4 @@
+{
+  "water.trickle": {"subtitle": "subtitles.elysium_atlas.water.trickle", "sounds": [{"name": "elysium_atlas:water/trickle", "stream": false, "attenuation_distance": 20}]},
+  "water.fall": {"subtitle": "subtitles.elysium_atlas.water.fall", "sounds": [{"name": "elysium_atlas:water/fall", "stream": false, "attenuation_distance": 36}]}
+}

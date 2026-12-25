@@ -1,5 +1,7 @@
 {
- "generator.elysium_atlas.globe": "Elysium Globe",
- "block.elysium_atlas.tinted_moss_carpet": "Lichen Carpet",
- "block.elysium_atlas.tinted_moss_block": "Regional Moss Block"
+  "generator.elysium_atlas.globe": "Elysium Globe",
+  "block.elysium_atlas.tinted_moss_carpet": "Lichen Carpet",
+  "block.elysium_atlas.tinted_moss_block": "Regional Moss Block",
+  "subtitles.elysium_atlas.water.trickle": "Creek trickles",
+  "subtitles.elysium_atlas.water.fall": "Water falls"
 }

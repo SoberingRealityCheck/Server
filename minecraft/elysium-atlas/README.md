@@ -362,6 +362,8 @@ at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla
 On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
 with creeks), so the client needs this jar too but no bake.
 
-Not done: falls at
-one-block steps, spray, sound, drifting leaves, water animals holding position.
+The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays a trickle on level
+water and a rush at steps (our own sounds, made by `tools/make_water_sounds.py`), at most three of each, on the
+Ambient slider.
 
+Not done: spray, drifting leaves, water animals holding position, the larger streams and rivers.
