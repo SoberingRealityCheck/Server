@@ -21,7 +21,7 @@
     ]
    ],
    [
-    62,
+    55,
     9999,
     [
      "yellow_terracotta",
@@ -77,7 +77,8 @@
  },
  "landmark_cfg": {
   "State Capitol Building": {
-   "collapse": 0.15
+   "collapse": 0.0,
+   "solid": true
   }
  },
  "landmark_glass": {
