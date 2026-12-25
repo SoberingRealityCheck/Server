@@ -110,8 +110,8 @@ final class Tableland {
     }
 
     private static double gorge(Settings s, double m, double width, double scale) {
-        double wall = clamp((width - m) / 0.025), talus = clamp((width * 0.8 - m) / (width * 0.35));
-        double inner = clamp((width * 0.3 - m) / 0.025);
+        double wall = clamp((width - m) / 0.012), talus = clamp((width * 0.8 - m) / (width * 0.35));
+        double inner = clamp((width * 0.3 - m) / 0.012);
         return scale * (s.gorge * (0.62 * wall + 0.38 * talus) + s.inner * inner);
     }
 
@@ -122,12 +122,13 @@ final class Tableland {
      */
     BlockState rock(Settings s, double x, double z, int y) {
         double above = y - bench(s, x, z) + 0.8 * noise(x, z, 60, 211);
-        int bed = Math.floorMod((int) Math.floor(above / 3.0) * 7 + (int) Atlas.worldSeed, 8);
+        // thick beds of strongly different shades, so the layers still read from far off; the order starts where the seed says
+        int bed = Math.floorMod((int) Math.floor(above / 4.0) + (int) Math.floorMod(Atlas.worldSeed, 6L), 6);
         if (above >= -6 && above < 2.5) return above < -3 ? SANDSTONE : SMOOTH_SANDSTONE;
-        if (above < -6) return bed < 3 ? BROWN_TERRACOTTA : bed < 6 ? TERRACOTTA : RED_TERRACOTTA;
-        if (above < s.tier1 * 0.32) return bed < 4 ? TERRACOTTA : RED_TERRACOTTA;
+        if (above < -6) return bed == 0 || bed == 3 ? BROWN_TERRACOTTA : bed == 2 ? TERRACOTTA : RED_TERRACOTTA;
+        if (above < s.tier1 * 0.32) return bed % 2 == 0 ? TERRACOTTA : RED_TERRACOTTA;
         if (cap(above, s.tier1) || cap(above, s.tier1 + s.tier2)) return SMOOTH_SANDSTONE;
-        return bed < 3 ? RED_SANDSTONE : bed < 6 ? ORANGE_TERRACOTTA : TERRACOTTA;
+        return bed == 1 || bed == 4 ? RED_TERRACOTTA : bed == 5 ? ORANGE_TERRACOTTA : RED_SANDSTONE;
     }
 
     /**
@@ -135,10 +136,10 @@ final class Tableland {
      * biome's own soil, which keeps islands of grass for the sage and juniper.
      */
     BlockState earth(double x, double z) {
-        double n = noise(x, z, 46, 212) + 0.6 * noise(x, z, 13, 213) + 0.3 * noise(x, z, 4, 214);
+        double n = noise(x, z, 46, 212) + 0.5 * noise(x, z, 13, 213);
         if (n > 0.75) return null;
         double m = noise(x, z, 90, 215) + 0.5 * noise(x, z, 17, 216);
-        return m > 0.45 ? RED_SAND : m > -0.35 ? TERRACOTTA : COARSE_DIRT;
+        return m > 0.9 ? TERRACOTTA : m > -0.9 ? RED_SAND : COARSE_DIRT;   // one calm tone, so the cliffs stand out
     }
 
     private static boolean cap(double above, double top) { return above >= top - 5 && above < top + 2; }

@@ -345,7 +345,7 @@ final class Landforms {
                 if (r.tableland != null) {   // beds by altitude; the gorge rims are bare pale rock even where level
                     double above = h - tableland.bench(r.tableland, x, z);
                     boolean rim = above < 1.5 && above > -3 && h - low > 0.6;
-                    if (!bare && !rim && h - low < 1.6) {
+                    if (!bare && !rim && h - low < 1.2) {
                         // the bench itself, away from water, is red earth; the riverside stays green
                         if (Math.abs(above) < 110 && field(x, z)[0] > 30) {
                             BlockState old = chunk.getBlockState(p.set(x, top, z)), earth = tableland.earth(x, z);
