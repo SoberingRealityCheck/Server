@@ -24,11 +24,31 @@ public final class SporeLayout {
 
     public record Spot(int x, int z) {}
 
+    /** A glowing thread of mycelium between two mushroom feet; bend and phase make it wander. */
+    public record Thread(Spot a, Spot b, double bend, double phase) {
+        /** Whether this column lies on the thread. It breaks up and thins here and there. */
+        public boolean covers(int x, int z) {
+            double vx = b.x() - a.x(), vz = b.z() - a.z(), len = Math.hypot(vx, vz);
+            if (len < 1) return false;
+            double t = ((x - a.x()) * vx + (z - a.z()) * vz) / (len * len);
+            if (t < 0 || t > 1) return false;
+            double across = ((z - a.z()) * vx - (x - a.x()) * vz) / len;
+            double wander = bend * Math.sin(Math.PI * t) + 2.2 * Math.sin(t * len / 5.0 + phase) * Math.sin(Math.PI * t);
+            return Math.abs(across - wander) < 0.62 && Math.sin(t * len / 7.0 + 2 * phase) > -0.55;
+        }
+    }
+
+    public final List<Thread> threads = new ArrayList<>();
+
     public final List<Shroom> shrooms = new ArrayList<>();
     public final List<Spot> puffs = new ArrayList<>(), buttons = new ArrayList<>(), herds = new ArrayList<>();
 
     public SporeLayout(long seed, SporeFields.Field f) {
         Random r = new Random(StarCaverns.mix(seed ^ f.x() * 0x9E3779B97F4A7C15L ^ f.z() * 0xC2B2AE3D27D4EB4FL));
+        // each field has a character: a favourite shape and colour that most of its groves share
+        Kind favourite = Kind.values()[r.nextInt(Kind.values().length)];
+        int colour = r.nextInt(4);
+        double loyalty = 0.35 + r.nextDouble() * 0.35;
         double area = f.radius() * f.radius() / (150.0 * 150.0);     // counts scale with the field
 
         // the elder, somewhere near the middle
@@ -42,8 +62,8 @@ public final class SporeLayout {
         int stands = (int) Math.round((5 + r.nextInt(4)) * area);
         for (int s = 0; s < stands; s++) {
             Spot c = pick(r, f, 0.1, 0.72);
-            Kind kind = Kind.values()[r.nextInt(Kind.values().length)];
-            int tone = r.nextInt(4);
+            Kind kind = r.nextDouble() < loyalty ? favourite : Kind.values()[r.nextInt(Kind.values().length)];
+            int tone = r.nextDouble() < loyalty ? colour : r.nextInt(4);
             int n = 2 + r.nextInt(5);
             double tall = 0.3 + r.nextDouble() * 0.6;
             for (int k = 0, tries = 0; k < n && tries < 30; tries++) {
@@ -102,6 +122,27 @@ public final class SporeLayout {
             if (crowded(c, 4)) continue;
             herds.add(c);
             k++;
+        }
+        thread(r);
+    }
+
+    /** Each grown mushroom reaches for one or two neighbours, which is what makes the floor read as one living thing. */
+    private void thread(Random r) {
+        List<Shroom> grown = shrooms.stream().filter(sh -> sh.height() >= 8).toList();
+        for (int i = 0; i < grown.size(); i++) {
+            Shroom from = grown.get(i);
+            int links = 1 + (r.nextDouble() < 0.35 ? 1 : 0);
+            for (int k = 0; k < links; k++) {
+                Shroom best = null;
+                double near = 90;
+                for (int j = 0; j < grown.size(); j++) {
+                    Shroom to = grown.get(j);
+                    double d = Math.hypot(to.x() - from.x(), to.z() - from.z()) * (0.6 + r.nextDouble());
+                    if (i != j && d < near) { near = d; best = to; }
+                }
+                if (best != null) threads.add(new Thread(new Spot(from.x(), from.z()), new Spot(best.x(), best.z()),
+                        r.nextDouble() * 14 - 7, r.nextDouble() * 6.3));
+            }
         }
     }
 

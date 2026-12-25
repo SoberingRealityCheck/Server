@@ -60,14 +60,21 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
                 if (f == null) continue;
                 if (f != last) {
                     last = f;
-                    layout = LAYOUTS.computeIfAbsent(new Key(seed, f), k -> new SporeLayout(k.seed, k.field));
+                    layout = LAYOUTS.computeIfAbsent(new Key(seed, f), k -> {
+                        SporeLayout made = new SporeLayout(k.seed, k.field);
+                        SporeLayout.Shroom e = made.shrooms.get(0);
+                        org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Spore field {} elder {} {} h{} cap{} door {}; shrooms {}, puffs {} first {}, herds {}",
+                                k.field, e.x(), e.z(), e.height(), (int) e.cap(), e.phase() + Math.PI, made.shrooms.size(), made.puffs.size(),
+                                made.puffs.isEmpty() ? null : made.puffs.get(0), made.herds);
+                        return made;
+                    });
                     near.clear();
                     for (SporeLayout.Shroom s : layout.shrooms)
                         if (Math.hypot(x0 + 8 - s.x(), z0 + 8 - s.z()) < s.reach() + 12) near.add(s);
                 }
                 any = true;
                 int floor = floor(f, x, z);
-                ground(level, p, f, x, z, floor);
+                ground(level, p, f, layout, x, z, floor);
                 vault(level, p, f, x, z, floor);
                 flora(level, p, layout, x, z, floor);
                 for (SporeLayout.Shroom s : near) shroom(level, p, f, s, x, z);
@@ -88,14 +95,17 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         return (int) Math.floor(inner * (1 - t) + outer * t);
     }
 
-    private void ground(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, int x, int z, int floor) {
+    private void ground(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeFields.Field f, SporeLayout layout, int x, int z, int floor) {
         for (int y = floor - 6; y < floor - 2; y++) set(level, p.set(x, y, z), Blocks.NETHERRACK.defaultBlockState());
         for (int y = floor - 2; y < floor; y++) set(level, p.set(x, y, z), Blocks.ROOTED_DIRT.defaultBlockState());
-        // the mycelium's own threads show as glowing veins: the zero line of two crossed waves
-        double a = Math.sin((x + 13 * Math.sin(z / 19.0)) / 11.0 + f.phase()), b = Math.sin((z + 13 * Math.sin(x / 17.0)) / 13.0);
-        boolean vein = Math.abs(a + b) < 0.055 && hash(x >> 4, z >> 4, 41) < 0.75 && f.depth(x, z) < 0.85;
-        BlockState top = vein ? SporeBlocks.GLOW_GILL.defaultBlockState()
-                : (f.depth(x, z) > 0.9 && hash(x, z, 40) < (f.depth(x, z) - 0.9) * 10 ? Blocks.NETHERRACK : Blocks.MYCELIUM).defaultBlockState();
+        // the mycelium's own threads show as glowing veins running from foot to foot
+        boolean vein = false;
+        for (SporeLayout.Thread t : layout.threads) if (t.covers(x, z)) { vein = true; break; }
+        double soil = Math.sin((x + 9 * Math.sin(z / 13.0)) / 17.0 - f.phase()) * Math.sin((z + 9 * Math.sin(x / 11.0)) / 21.0) + (hash(x, z, 51) - 0.5) * 0.35;
+        BlockState top = vein ? SporeBlocks.THREAD.defaultBlockState()
+                : f.depth(x, z) > 0.9 && hash(x, z, 40) < (f.depth(x, z) - 0.9) * 10 ? Blocks.NETHERRACK.defaultBlockState()
+                : (soil > 0.45 ? Blocks.MOSS_BLOCK.defaultBlockState() : soil < -0.55 ? Blocks.PODZOL.defaultBlockState() : Blocks.MYCELIUM.defaultBlockState());
+        if (!vein && soil > 0.45) top = Blocks.PALE_MOSS_BLOCK.defaultBlockState();
         set(level, p.set(x, floor, z), top);
     }
 
@@ -108,14 +118,15 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         double d = f.depth(x, z);
         if (d > 0.93) return;
         double patch = Math.sin(x / 16.0 + f.phase()) + Math.sin(z / 21.0) + Math.sin((x + z) / 8.0) * 0.5;
-        BlockState skin = (patch > 0.8 ? Blocks.DYED_TERRACOTTA.purple() : patch < -0.9 ? Blocks.MUSHROOM_STEM : Blocks.DYED_TERRACOTTA.gray()).defaultBlockState();
+        BlockState skin = (patch > 0.8 ? Blocks.DYED_TERRACOTTA.purple() : patch < -0.9 ? Blocks.DYED_TERRACOTTA.black() : Blocks.DYED_TERRACOTTA.gray()).defaultBlockState();
         for (int y = ceil; y <= Math.min(ROOF, ceil + 2); y++) set(level, p.set(x, y, z), skin);
-        double r = hash(x, z, 42);
-        if (r < 0.004) set(level, p.set(x, ceil, z), SporeBlocks.GLOW_GILL.defaultBlockState());
-        else if (r < 0.009) {                                                   // a hanging thread with a light at its end
-            int drop = 2 + (int) (hash(x, z, 43) * 9);
+        // roof lights, and hanging threads that gather in curtains and leave other stretches bare
+        double r = hash(x, z, 42), curtain = Math.sin(x / 23.0 - f.phase()) * Math.sin(z / 17.0 + f.phase());
+        if (r < 0.003) set(level, p.set(x, ceil, z), SporeBlocks.GLOW_GILL.defaultBlockState());
+        else if (curtain > 0.25 && r < 0.003 + 0.03 * (curtain - 0.25)) {
+            int drop = 2 + (int) (hash(x, z, 43) * hash(x, z, 52) * 22);
             for (int y = ceil - 1; y > ceil - drop; y--) set(level, p.set(x, y, z), Blocks.PALE_OAK_FENCE.defaultBlockState());
-            set(level, p.set(x, ceil - drop, z), Blocks.SHROOMLIGHT.defaultBlockState());
+            set(level, p.set(x, ceil - drop, z), (hash(x, z, 53) < 0.12 ? Blocks.SHROOMLIGHT : SporeBlocks.GLOW_GILL).defaultBlockState());
         }
     }
 
@@ -132,7 +143,7 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         }
         double r = hash(x, z, 45), thick = Math.sin(x / 14.0) * Math.sin(z / 17.0) + Math.sin((x - z) / 31.0);
         p.set(x, floor, z);
-        if (level.getBlockState(p).is(Blocks.MYCELIUM) && r < (thick > 0.5 ? 0.14 : 0.015))
+        if ((level.getBlockState(p).is(Blocks.MYCELIUM) || level.getBlockState(p).is(Blocks.PODZOL)) && r < (thick > 0.5 ? 0.13 : 0.012))
             set(level, p.set(x, floor + 1, z), (hash(x >> 3, z >> 3, 46) < 0.5 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM).defaultBlockState());
     }
 
@@ -141,15 +152,26 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
         if (fromFoot > s.reach()) return;
         int base = floor(f, s.x(), s.z());
         int h = s.height();
-        BlockState stem = Blocks.MUSHROOM_STEM.defaultBlockState();
+        BlockState stem = (s.elder() ? Blocks.MUSHROOM_STEM : switch (s.tone()) {
+            case 1 -> Blocks.DYED_TERRACOTTA.white();
+            case 2 -> Blocks.DYED_TERRACOTTA.lightGray();
+            case 3 -> Blocks.CALCITE;
+            default -> Blocks.MUSHROOM_STEM;
+        }).defaultBlockState();
 
         // the stem bends towards the crown, with a flared foot
         for (int y = floor(f, x, z) + 1 - 2; y <= base + h; y++) {
             double t = Math.max(0, y - base) / (double) h;
             double cx = s.x() + s.lx() * t * t, cz = s.z() + s.lz() * t * t;
-            double radius = s.stem() * (1 + 0.9 * Math.pow(Math.max(0, 1 - t * 4), 2) - 0.2 * Math.sin(Math.PI * Math.min(1, t)));
+            double radius = s.stem() * (1 + (s.elder() ? 0.4 : 0.9) * Math.pow(Math.max(0, 1 - t * 4), 2) - 0.2 * Math.sin(Math.PI * Math.min(1, t)));
             double q = Math.hypot(x - cx, z - cz);
             if (q > radius) continue;
+            // a ragged skirt part way up the big parasols
+            int skirt = (int) (h * (0.6 + 0.15 * Math.sin(s.phase())));
+            if ((s.kind() == SporeLayout.Kind.PARASOL || s.kind() == SporeLayout.Kind.DOME) && h >= 18) {
+                int above = base + skirt - y;
+                if (above >= 0 && above <= 2) radius += above * 0.9 + 0.6 * Math.sin(5 * Math.atan2(z - cz, x - cx) + s.phase());
+            }
             if (s.elder() && q < radius - 2.2 && y > base + 1 && y < base + 7) continue;     // a hollow at its foot
             set(level, p.set(x, y, z), stem);
         }
@@ -198,35 +220,44 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static BlockState skin(int tone, int x, int z) {
-        double r = hash(x, z, 47);
+        double r = Math.sin(x / 4.1 + Math.sin(z / 5.3) * 2) + Math.sin(z / 3.7 - Math.sin(x / 6.1) * 2);
         boolean spot = Math.sin(x / 2.3 + Math.sin(z / 3.1) * 2) * Math.sin(z / 2.7 + Math.sin(x / 3.7) * 2) > 0.62;
         Block b = switch (tone) {
             case 0 -> spot ? Blocks.MUSHROOM_STEM : Blocks.RED_MUSHROOM_BLOCK;           // the classic
             case 1 -> Blocks.BROWN_MUSHROOM_BLOCK;                                       // tawny, unlit
-            case 2 -> spot ? Blocks.DYED_TERRACOTTA.magenta() : r < 0.5 ? Blocks.DYED_TERRACOTTA.purple() : Blocks.CONCRETE.purple();
-            default -> spot ? Blocks.CONCRETE.lightBlue() : r < 0.7 ? Blocks.CALCITE : Blocks.DYED_TERRACOTTA.white();
+            case 2 -> spot ? Blocks.DYED_TERRACOTTA.magenta() : r < 0 ? Blocks.DYED_TERRACOTTA.purple() : Blocks.CONCRETE.purple();
+            default -> spot ? Blocks.DYED_TERRACOTTA.lightBlue() : r < 0.6 ? Blocks.CALCITE : Blocks.DYED_TERRACOTTA.white();
         };
         return b.defaultBlockState();
     }
 
-    /** Bracket steps spiralling up the outside of the stem, half a block at a time. */
+    /**
+     * A way up: small bracket ledges winding round the stem, each a block above the last with a short hop between.
+     * Uneven in size and spacing, so it reads as something that grew rather than a built stair.
+     */
     private void stair(WorldGenLevel level, BlockPos.MutableBlockPos p, SporeLayout.Shroom s, int x, int z, int base) {
-        int h = s.height();
-        for (int half = 2; half <= (h + 3) * 2; half++) {
-            double y = base + half * 0.5;
-            double t = (y - base) / h;
-            double cx = s.x() + s.lx() * Math.min(1, t * t), cz = s.z() + s.lz() * Math.min(1, t * t);
-            double path = s.stem() + 1.6;
-            double a = s.phase() + (half * 0.5) / path * 1.7;           // about two steps of run per block climbed
+        double a = s.phase();
+        for (int n = 1; n <= s.height() + 3; n++) {
+            double t = Math.min(1, n / (double) s.height());
+            double cx = s.x() + s.lx() * t * t, cz = s.z() + s.lz() * t * t;
+            double path = s.stem() + 1.3;
+            a += (2.7 + 0.7 * hash(s.x(), n, 54)) / path;
             double px = cx + path * Math.cos(a), pz = cz + path * Math.sin(a);
-            if (Math.abs(x - px) > 1.5 || Math.abs(z - pz) > 1.5) continue;
-            int by = base + half / 2;
+            double size = 1.2 + 0.7 * hash(s.z(), n, 55);
+            double q = Math.hypot(x - px, z - pz);
+            if (q > size) continue;
+            int y = base + n;
             for (int up = 1; up <= 3; up++) {
-                p.set(x, by + up, z);
-                if (!level.getBlockState(p).is(Blocks.PALE_OAK_SLAB) && !level.getBlockState(p).is(Blocks.PALE_OAK_PLANKS)) set(level, p, Blocks.AIR.defaultBlockState());
+                p.set(x, y + up, z);
+                if (!ledge(level.getBlockState(p))) set(level, p, Blocks.AIR.defaultBlockState());
             }
-            set(level, p.set(x, by, z), ((half & 1) == 0 ? Blocks.PALE_OAK_SLAB : Blocks.PALE_OAK_PLANKS).defaultBlockState());
+            boolean rim = Math.hypot(x - cx, z - cz) > path + size - 1.1;
+            set(level, p.set(x, y, z), (rim ? Blocks.CALCITE : Blocks.BROWN_MUSHROOM_BLOCK).defaultBlockState());
         }
+    }
+
+    private static boolean ledge(BlockState state) {
+        return state.is(Blocks.CALCITE) || state.is(Blocks.BROWN_MUSHROOM_BLOCK);
     }
 
     /** Bracket fungi: half discs stuck out from the stem at uneven heights and bearings. */
@@ -239,7 +270,7 @@ public final class SporeFieldFeature extends Feature<NoneFeatureConfiguration> {
             double reach = s.cap() * (0.45 + 0.5 * hash(s.x(), step, 49));
             double dx = x - cx, dz = z - cz, q = Math.hypot(dx, dz);
             if (q > s.stem() + reach || q < s.stem() - 1 || (dx * Math.cos(a) + dz * Math.sin(a)) < q * 0.25) continue;
-            set(level, p.set(x, y, z), q > s.stem() + reach - 1.3 ? skin(s.tone(), x, z) : Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
+            set(level, p.set(x, y, z), q > s.stem() + reach - 1.3 ? Blocks.CALCITE.defaultBlockState() : q > s.stem() + reach - 3 ? Blocks.DYED_TERRACOTTA.orange().defaultBlockState() : Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState());
             if (q < s.stem() + reach * 0.5) set(level, p.set(x, y - 1, z), SporeBlocks.GLOW_GILL.defaultBlockState());
         }
     }

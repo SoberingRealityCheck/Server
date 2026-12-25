@@ -1,31 +1,34 @@
-# Spore fields (Nether mushroom fields): state and next steps
+# Spore fields (the Nether's mushroom fields)
 
-Built 2026-12-25. Compiles against 26.2. **Never run in game.** The jar in `server-overrides/mods` is not rebuilt.
+A high vault over mycelium, filled with giant mushrooms grown from the world seed. Biome `elysium_atlas:spore_field`.
+Near Austin: Nether x -4413 z -723. Seed `elysium`, Texas/North America atlas.
 
 ## What is in it
-- `nether/SporeFields`: placement (well inland, clear of star caverns), from position only.
-- `nether/SporeLayout`: seeded from the world seed. An elder (hollow foot, spiral stair, two chests), groves of
-  four mushroom shapes (parasol, dome, bell, shelf), young ones, rings of launch puffs, spring buttons, herds.
-- `nether/SporeFieldFeature`: vault, mycelium with glowing veins, the mushrooms, mooshrooms.
-- `nether/SporeBlocks`: Spring Cap (bounce, big jump, no fall damage), Launch Puff (throws you up, slow fall),
-  Glow Gill. All drop themselves, so they can be carried home.
-- No hostile spawns: the one safe ground in the Nether, with mooshrooms.
+- `nether/SporeFields`: placement (inland, clear of star caverns), from position only.
+- `nether/SporeLayout`: from the world seed. Each field has a favourite shape and colour. An elder with a hollow
+  foot and two chests, groves of four shapes (parasol, dome, bell, shelf), young ones, rings of launch puffs,
+  spring buttons, mooshroom herds, glowing threads from foot to foot.
+- `nether/SporeFieldFeature`: vault, floor, mushrooms, bracket ledges to climb, mooshrooms.
+- `nether/SporeBlocks`: Spring Cap, Launch Puff, Glow Gill, Mycelial Thread. All drop themselves.
+- No hostile spawns listed.
 
-## Next steps
-1. Test install needs Fabric Loader 0.20.1. `render-loop/rig/server_run.sh` uses `/opt/mc/libs` (0.19.5), and
-   `new_world.sh` then fails with "Incompatible mods found". Put the 0.20.1 jar in `/opt/mc/libs` first.
-2. `setup_client.sh /mnt/project-files/hosting/na-server/pack.mrpack`, then copy the built jar into both
-   `/opt/mc/server/mods` and `/opt/mc/client/mods`.
-3. `execute in minecraft:the_nether run locate biome elysium_atlas:spore_field` (near Austin first).
-4. Pictures on several seeds. Check: repetition, stems near the rim, the stair, the elder door, mooshrooms
-   surviving, puff launch height and landing, textures in hand and placed.
-5. Judge against Clay's five criteria, then rebuild the jar, README section, version bump.
+## Tested (2026-12-25, own container, no shaders)
+- Launch puff: a survival player rose about 13 blocks and drifted down unhurt.
+- Spring cap: a 13 block fall bounced about 6 and did no damage.
+- Mooshrooms are present in game. Three seeds give different layouts from the same cameras.
 
-## Shared with Great Roots
-Branch `claude/project-thread-j53051`. Biome check order: star cavern, great_roots, spore_field, BOP. It may add
-an early return in NetherGround; this work does not touch NetherGround. Whoever merges second keeps both fields
-and takes the next version number. (The Lethe belongs to another thread.)
+## Not tested
+The big jump off a spring cap, climbing the ledges to a crown, chest contents, spawns over time, frame rate,
+Illuminate.
 
-## Not yet done
-Illuminate emissive entry for the glow gill and puff. Field Guide page. Inspiration research was brief
-(web search only: Morrowind's parasol mushrooms, Nether mods); player builds were not looked at.
+## Weak points
+The ground is only gently rolling. Gills look striped up close. No sound of its own. No Field Guide page.
+Player builds were not studied.
+
+## Before merging
+The jar in `server-overrides/mods` is not rebuilt and the version is not bumped. Great Roots (branch
+`claude/project-thread-j53051`) shares the Nether biome source: check order star cavern, great_roots, spore_field,
+BOP. Whoever merges second keeps both fields, takes the next version and rebuilds the jar. New worlds only.
+
+## Test install
+Fabric Loader 0.20.1, mods from `overrides/mods` minus `elysium-dh-emissive.jar`.

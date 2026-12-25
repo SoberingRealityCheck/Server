@@ -32,9 +32,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Function;
 
-/** The spore fields' own blocks. All three drop themselves, so what the biome does can be carried home. */
+/** The spore fields' own blocks. All of them drop themselves, so what the biome does can be carried home. */
 public final class SporeBlocks {
-    public static Block SPRING_CAP, PUFF, GLOW_GILL;
+    public static Block SPRING_CAP, PUFF, GLOW_GILL, THREAD;
 
     public static void register() {
         SPRING_CAP = block("spring_cap", SpringCap::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA)
@@ -43,6 +43,8 @@ public final class SporeBlocks {
                 .strength(0.3f).sound(SoundType.WOOL).noOcclusion().lightLevel(s -> s.getValue(Puff.SPENT) ? 0 : 7));
         GLOW_GILL = block("glow_gill", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK)
                 .strength(0.3f).sound(SoundType.FUNGUS).lightLevel(s -> 12));
+        THREAD = block("mycelial_thread", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
+                .strength(0.6f).sound(SoundType.ROOTED_DIRT).lightLevel(s -> 7));
     }
 
     private static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties props) {
@@ -65,7 +67,7 @@ public final class SporeBlocks {
     /** Step on it and it bursts, throwing you up in a cloud of spores to drift down. Sneak to pass. */
     public static final class Puff extends Block {
         public static final BooleanProperty SPENT = BooleanProperty.create("spent");
-        private static final VoxelShape FULL = Block.box(1, 0, 1, 15, 12, 15), FLAT = Block.box(1, 0, 1, 15, 4, 15);
+        private static final VoxelShape FULL = Block.box(0, 0, 0, 16, 15, 16), FLAT = Block.box(1, 0, 1, 15, 4, 15);
         private static final double LIFT = 1.75;
         private static final int REFILL = 80;
 
