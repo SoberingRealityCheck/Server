@@ -30,6 +30,12 @@ public final class Water {
      */
     public record Column(double height, int fluid, double calm, boolean wet, boolean river) {}
 
+    /** Tuning's map from a baked water level to the one to fill to. */
+    interface Levels { double at(double x, double z, double y); }
+    Levels levels = (x, z, y) -> y;
+    /** Ground below this that tuning has put under the sea gets no banks, which would stand in it as thin walls. */
+    double drowned = Double.NEGATIVE_INFINITY;
+
     private final int bucket, lakeReach, tileBlocks;
     private int[] lakeLevel;
     private float[] lakeDepth;
@@ -300,7 +306,8 @@ public final class Water {
                 double bank = Math.max(BANK_MIN, hw);
                 calm = Math.min(calm, smooth((d - hw) / (bank + CALM_EXTRA)));
                 if (d >= hw + bank) continue;
-                double L = seg[o + 4] + t * (seg[o + 5] - seg[o + 4]);
+                double L = levels.at(x, z, seg[o + 4] + t * (seg[o + 5] - seg[o + 4]));
+                if (d >= hw && H < drowned && L <= drowned) continue;
                 double hi;
                 if (d < hw) {
                     double f = d / hw;
@@ -345,7 +352,7 @@ public final class Water {
             if (in != null) { lake = in; sd = lakeReach; }
         }
         if (lake >= 0) {
-            int lv = lakeLevel[lake];
+            int lv = (int) Math.floor(levels.at(x, z, lakeLevel[lake]));
             if (sd > 0) {
                 h = Math.min(h, lv - Math.min(lakeDepth[lake], 1 + 0.3 * sd));
                 fluid = Math.max(fluid, lv);
@@ -353,7 +360,7 @@ public final class Water {
                 calm = 0;
             } else {
                 double out = -sd, levee = lv + 1.2;
-                if (!wet && out < 8 && h < levee) h += (levee - h) * (1 - smooth((out - 3) / 5));
+                if (!wet && out < 8 && h < levee && !(H < drowned && lv <= drowned)) h += (levee - h) * (1 - smooth((out - 3) / 5));
                 calm = Math.min(calm, smooth(out / 24));
             }
         }

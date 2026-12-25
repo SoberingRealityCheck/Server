@@ -23,6 +23,8 @@ public final class Terrain {
     private static final int STEP = 32;
     private static final Map<String, double[]> TABLES = new HashMap<>();   // key -> factor by Regions index (1-based; 0 = no region)
 
+    static synchronized void reload() { TABLES.clear(); }
+
     private static synchronized double[] table(Atlas a, String key) {
         double[] cached = TABLES.get(key);
         if (cached != null) return cached;

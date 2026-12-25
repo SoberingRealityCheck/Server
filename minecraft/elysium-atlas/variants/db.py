@@ -167,7 +167,8 @@ FORM_CLUMP = {"flower": {"size": 12, "share": 0.35}}    # single-species drifts 
 def _check_clump(c, where):
     if not isinstance(c, dict) or set(c) - {"size", "share", "outside"} or not {"size", "share"} <= set(c):
         raise SystemExit(f"{where}: clump is {{size: blocks, share: 0-1, outside: 0-1 (optional)}} or none")
-    if not (2 <= c["size"] <= 256 and 0 < c["share"] < 1 and 0 <= c.get("outside", 0.1) <= 1):
+    size = c["size"] if isinstance(c["size"], list) else [c["size"]] * 2
+    if not (len(size) == 2 and 2 <= size[0] <= size[1] <= 256 and 0 < c["share"] < 1 and 0 <= c.get("outside", 0.1) <= 1):
         raise SystemExit(f"{where}: clump size 2-256 blocks, share and outside between 0 and 1")
     return c
 
@@ -184,6 +185,92 @@ def clumps(eco):
 
 def patches(eco):
     return {L: {"outside": 0.1, **c} for L, c in (eco.get("patches") or {}).items()}
+
+
+LAND_LAYERS = ("trees", "shrubs", "ground", "flowers")
+
+
+def span(v, lo=0.75, hi=1.3, top=None):
+    """A [low, high] range. A single number is widened around itself, so no setting becomes a fixed value in the world."""
+    if isinstance(v, (list, tuple)):
+        if len(v) != 2 or v[0] > v[1]: raise SystemExit(f"a range is [low, high], not {v}")
+        return [float(v[0]), float(v[1])]
+    out = [v * lo, v * hi]
+    return [float(min(x, top) if top else x) for x in out]
+
+
+def landscape(eco, cover):
+    """The large zones a region's vegetation varies over (flora/Landscape.java): {size, zones: [{share, trees: {cover,
+    patch}, shrubs, ground, flowers}], creek: {cover, shrubs}}. size, a zone's tree cover and a patch size are ranges
+    ([low, high]; a single number is widened). Zone trees are a tree cover inside the zone; the other layers are relative
+    amounts, rescaled so their area mean stays 1. A profile without `landscape` gets the shared default, built from its
+    own tree cover; `landscape: none` turns zones off."""
+    L = eco.get("landscape")
+    if L == "none": return None
+    where = f"{eco['name']}: landscape"
+    if L is None: L = default_landscape(cover)
+    if set(L) - {"size", "zones", "creek", "stands"} or not L.get("zones"): raise SystemExit(f"{where}: keys are size, zones, creek, stands")
+    size = span(L.get("size", [120, 300]), 0.7, 1.5)
+    if not 32 <= size[0] <= size[1] <= 1000: raise SystemExit(f"{where}: size 32-1000 blocks")
+    zones = []
+    for z in L["zones"]:
+        if set(z) - {"share", *LAND_LAYERS} or "share" not in z: raise SystemExit(f"{where}: zone keys are share, {', '.join(LAND_LAYERS)}")
+        t = dict(z.get("trees") or {"cover": cover})
+        if set(t) - {"cover", "patch"} or "cover" not in t: raise SystemExit(f"{where}: trees is {{cover: [low, high], patch: clump or none}}")
+        t["cover"] = span(t["cover"], 0.6, 1.3, 0.95)
+        if not 0 <= t["cover"][0] <= t["cover"][1] <= 1: raise SystemExit(f"{where}: tree cover is between 0 and 1")
+        if t.get("patch") not in (None, "none"): t["patch"] = {"outside": 0.1, **_check_clump(t["patch"], f"{where}: trees patch")}
+        zones.append({"share": z["share"], "trees": t, **{k: float(z.get(k, 1.0)) for k in LAND_LAYERS[1:]}})
+    if abs(sum(z["share"] for z in zones) - 1) > 1e-6: raise SystemExit(f"{where}: zone shares add up to 1")
+    for k in LAND_LAYERS[1:]:
+        mean = sum(z["share"] * z[k] for z in zones)
+        if mean > 0:
+            for z in zones: z[k] /= mean
+    creek = dict(L.get("creek") or {})
+    if set(creek) - {"cover", "shrubs"}: raise SystemExit(f"{where}: creek is {{cover, shrubs}}")
+    st = L.get("stands", default_stands(cover))
+    return {"size": size, "zones": zones, "creek": creek, "stands": None if st in (None, "none") else _stands(st, f"{where}: stands")}
+
+
+def _stands(st, where):
+    """{spacing, chance, kinds: {name: {weight, radius, stretch, cover, shrubs, ground, flowers, logs}}}: scattered
+    spots laid over the zones. cover is the tree cover inside; shrubs, ground and flowers are amounts relative to the
+    region's mean; logs is fallen trunks per chunk inside."""
+    if set(st) - {"spacing", "chance", "kinds"} or not st.get("kinds"): raise SystemExit(f"{where}: keys are spacing, chance, kinds")
+    spacing, kinds = float(st.get("spacing", 150)), []
+    for name, k in st["kinds"].items():
+        if set(k) - {"weight", "radius", "stretch", "cover", "shrubs", "ground", "flowers", "logs"} or "cover" not in k:
+            raise SystemExit(f"{where}: {name}: keys are weight, radius, stretch, cover, shrubs, ground, flowers, logs")
+        radius, stretch = span(k.get("radius", [10, 30])), span(k.get("stretch", [1.0, 1.8]), top=6)
+        if radius[1] * stretch[1] ** 0.5 * 1.4 > spacing: raise SystemExit(f"{where}: {name} is too big for spacing {spacing}")
+        kinds.append({"name": name, "weight": float(k.get("weight", 1)), "radius": radius, "stretch": stretch,
+                      "cover": float(k["cover"]), **{x: float(k.get(x, 1.0)) for x in LAND_LAYERS[1:]}, "logs": float(k.get("logs", 0))})
+    return {"spacing": spacing, "chance": float(st.get("chance", 0.4)), "kinds": kinds}
+
+
+def default_stands(cover):
+    """Forest gets clearings, blowdowns and thickets, more often the more closed it is; open country gets none."""
+    closed = max(0.0, min(1.0, (cover - 0.3) / 0.4))
+    if closed == 0: return None
+    return {"spacing": 150, "chance": round(0.25 + 0.35 * closed, 3), "kinds": {
+        "clearing": {"weight": 4, "radius": [18, 42], "stretch": [1.0, 1.7], "cover": 0.0, "shrubs": 0.6, "ground": 1.8, "flowers": 3.0},
+        "blowdown": {"weight": 3, "radius": [9, 20], "stretch": [2.5, 4.0], "cover": cover * 0.12, "shrubs": 2.5, "ground": 1.2, "flowers": 1.2, "logs": 5},
+        "thicket": {"weight": 3, "radius": [16, 40], "stretch": [1.0, 2.0], "cover": min(0.95, cover + 0.3), "shrubs": 0.4, "ground": 0.3, "flowers": 0.1}}}
+
+
+def default_landscape(cover):
+    """The shared default, scaled by the region's real tree cover. Open country (cover 0.3 and below) gets wide breaks,
+    broken growth and woodlots. Closed forest (0.7 and up) stays forest: a few gaps that keep some trees and fill with
+    shrubs and flowers, and thicker stands. Between the two the pattern changes gradually. Each keeps its mean cover."""
+    closed = max(0.0, min(1.0, (cover - 0.3) / 0.4))     # 0 open country, 1 closed forest
+    open_share = 0.12 + 0.31 * (1 - cover) ** 2; dense_share = 0.25; mid_share = 1 - open_share - dense_share
+    bare = cover * (0.15 + 0.35 * closed)
+    dense = min(0.93, cover + min(0.3 - 0.15 * closed, 4 * cover))
+    mid = min(0.95, max(0.0, (cover - open_share * bare - dense_share * dense) / mid_share))
+    return {"size": [110, 320], "creek": {"cover": dense, "shrubs": 1.6}, "zones": [
+        {"share": open_share, "trees": {"cover": span(bare, 0.2, 1.8, 0.95), "patch": "none"}, "shrubs": 0.3 + 1.5 * closed, "ground": 1.0 + 0.4 * closed, "flowers": 1.4 + 0.6 * closed},
+        {"share": mid_share, "trees": {"cover": span(mid, 0.65, 1.35, 0.95)}, "shrubs": 1.0, "ground": 1.0, "flowers": 1.0},
+        {"share": dense_share, "trees": {"cover": span(dense, 0.82, 1.12, 0.95)}, "shrubs": 1.8 - 0.8 * closed, "ground": 0.6, "flowers": 0.4}]}
 
 
 def surface(eco, key="ground_surface"):

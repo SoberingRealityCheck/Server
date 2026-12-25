@@ -92,6 +92,39 @@ none (above the treeline) gets nothing.
 Elevation is read from the ground height through the atlas vertical scale (`Atlas.elevationMetres`, 18.75 m per
 block above sea level). Placement: `elysium_atlas:niche_selector` (`NicheSelectorFeature.java`).
 
+## Landscape zones
+
+`landscape` in an ecoregion varies the vegetation over tens to hundreds of blocks. All layers of the region share one
+noise, so trees, shrubs, grass and flowers change together (`Landscape.java`). Set ranges and rules, not single values:
+widths, covers and patch sizes are `[low, high]` (a single number is widened). On top of that the game bends zone edges,
+drifts the zone shares over kilometres, leans hollows toward growth and rises toward open ground, thickens growth along
+water and shifts the species mix from stand to stand.
+
+```yaml
+landscape:
+  size: [100, 340]           # zone width in blocks, 32-1000
+  zones:                     # open first, densest last; shares of ground add up to 1
+  - {share: 0.6, trees: {cover: [0.0, 0.02], patch: none}, shrubs: 0.15, ground: 0.6}
+  - {share: 0.27, trees: {cover: [0.04, 0.18], patch: {size: [14, 40], share: 0.18}}, shrubs: 1.4, ground: 1.3}
+  - {share: 0.13, trees: {cover: [0.45, 0.85]}, shrubs: 3.0, ground: 0.5, flowers: 0.2}
+  creek: {cover: 0.8, shrubs: 3.0}   # along rivers, streams and lake shores
+```
+
+- `trees.cover` is the tree cover inside the zone. Keep the share-weighted mean close to the region's `tree_cover`.
+- `trees.patch` sets small clumps inside the zone (`none` for single trees). Left out, the region's `patches: trees`
+  applies where the zone is open enough to break up.
+- `shrubs`, `ground` and `flowers` are relative amounts (default 1); they are rescaled so the region's mean holds.
+- A region without `landscape` gets a default scaled by its `tree_cover` (`db.default_landscape`): open country gets
+  wide breaks and woodlots, closed forest keeps its canopy with occasional gaps. `landscape: none` turns it off.
+- Glades of bare rock are not part of this: that is `ground_surface`. A zone only changes what grows.
+
+`python3 variants/variety.py [ids]` (after `biome_variants.py`) measures how much tree cover differs from place to
+place and fails on a region that is the same everywhere. `--ref REV` measures an older commit.
+
+`stands` scatters single clearings, blowdowns and thickets over the zones: `{spacing, chance, kinds: {name: {weight,
+radius: [lo, hi], stretch: [lo, hi], cover, shrubs, ground, flowers, logs}}}`. Regions over 30% tree cover get a default
+set, more often the more closed they are; `stands: none` turns it off.
+
 ## Clumping
 
 Plants grow in patches. A clump is `{size, share, outside}`: patches about `size` blocks across cover `share` of

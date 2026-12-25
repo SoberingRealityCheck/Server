@@ -34,9 +34,9 @@ public class ChunkSummary {
 	protected final TreeMap<Integer, LayerSummary> layers = new TreeMap<>();
 
 	public ChunkSummary(
-		Level world, LevelChunk chunk, int[] layerHeights, RegistryPalette<Biome> biomePalette, RegistryPalette<Block> blockPalette, boolean countAir
+		Level world, LevelChunk chunk, int[] layerHeights, RegistryPalette<Biome> biomePalette, RegistryPalette<Block> blockPalette
 	) {
-		this.airCount = countAir ? ChunkUtil.airCount(chunk) : null;
+		this.airCount = ChunkUtil.airCount(chunk); // lets the next load see that nothing changed
 		LayerSummary.FloorSummary[][] layerFloors = new LayerSummary.FloorSummary[layerHeights.length - 1][256];
 		LevelChunkSection[] rawSections = chunk.getSections();
 		SectionSummary[] sections = new SectionSummary[rawSections.length];

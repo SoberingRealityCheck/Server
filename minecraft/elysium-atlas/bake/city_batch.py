@@ -56,7 +56,8 @@ def bake(name, country, d, tiles, core, stamp):
     ram = {"ELYSIUM_TILE_RAM": os.environ.get("ELYSIUM_TILE_RAM", "6000")}
     if not os.path.exists(os.path.join(d, ".atlas.done")) or open(os.path.join(d, ".atlas.done")).read() != key:
         shutil.rmtree(atlas, ignore_errors=True)
-    for step, cmd in (("atlas", [py, script("bake_atlas.py"), atlas, tiles, "--profile", pj]),
+    for step, cmd in (("lidar", [py, script("city_lidar.py"), ov, "--city", cj]),
+                      ("atlas", [py, script("bake_atlas.py"), atlas, tiles, "--profile", pj]),
                       ("landmarks", [py, script("city_assets.py"), lib, "--lc", "unused", "--only", "landmarks", "--overture", ov, "--city", cj, "--profile", pj]),
                       ("city", [py, script("bake_city.py"), atlas, lib, tiles, "--city", cj, "--profile", pj, "--overture", ov, "--png", os.path.join(d, "plan.png")])):
         err = run(step, cmd, d, key, ram)
