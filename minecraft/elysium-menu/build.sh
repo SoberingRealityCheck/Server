@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bake shot.png into the cube map, add the title logo (title/B.png; TITLE=A for the other) and compile ../client-overrides/mods/elysium_menu.jar.
+# Bake shot.png into the cube map, add the title logo (title/B.png; TITLE=A for the other), add our splash list and compile ../client-overrides/mods/elysium_menu.jar.
 # Plain javac, like elysium-flora/build.sh. The built jar is checked in.
 # Needs Java 25, python3 with numpy and Pillow, and MC_CP: a classpath holding the 26.2 client
 # classes and sponge-mixin, e.g. MC_CP=minecraft-merged.jar:sponge-mixin.jar ./build.sh
