@@ -8,9 +8,9 @@ Plants are recognised by blocks, so this derives each species' blocks from the s
 the database's `render`, and for template trees the structures inside elysium_flora.jar.
 
   python3 tools/gen_guide.py            rebuild guide.json
-  python3 tools/gen_guide.py --sync     first copy newer text from the project folder
+  python3 tools/gen_guide.py --sync     first copy new pages from the project folder
 """
-import glob, gzip, io, json, os, shutil, struct, sys, zipfile
+import glob, gzip, io, json, os, shutil, struct, subprocess, sys, tempfile, zipfile
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -103,12 +103,43 @@ def signature(plant, flora):
     return {"blocks": sorted(blocks)}
 
 
+def database(refs):
+    """Plants, ecoregions and flora jars of this checkout, plus those of other git refs (region work not merged yet)."""
+    plants, ecos, jars = dict(db.plants()), dict(db.ecoregions()), [FLORA]
+    for ref in refs:
+        tmp = tempfile.mkdtemp()
+        paths = ["minecraft/elysium-atlas/variants", "minecraft/overrides/mods/elysium_flora.jar"]
+        tar = subprocess.run(["git", "-C", os.path.dirname(ROOT), "archive", ref, "--"] + paths,
+                             check=True, capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", tmp], input=tar, check=True)
+        db.DB = os.path.join(tmp, paths[0], "db")
+        db._cache.clear()
+        for k, v in db.plants().items(): plants.setdefault(k, v)
+        for k, v in db.ecoregions().items():
+            old = ecos.setdefault(k, v)
+            ecos[k] = dict(old, **{L: {**(old.get(L) or {}), **(v.get(L) or {})} for L in db.LAYERS})
+        jars.append(os.path.join(tmp, paths[1]))
+    return plants, ecos, jars
+
+
+class Jars:
+    """Reads a file from the first flora jar that has it."""
+    def __init__(self, paths): self.zips = [zipfile.ZipFile(p) for p in paths]
+
+    def read(self, name):
+        for z in self.zips:
+            if name in z.namelist(): return z.read(name)
+        raise KeyError(name)
+
+
 def main():
+    """Options: --sync, and --also REF (repeatable) to include plants from an unmerged branch."""
     if "--sync" in sys.argv:
-        for p in glob.glob("/mnt/project-files/env-pipeline/guidebook/*.yaml"): shutil.copy(p, TEXT)
-    plants, ecos = db.plants(), db.ecoregions()
+        for p in glob.glob("/mnt/project-files/env-pipeline/guidebook/*.yaml"):     # new pages only: ours are fact-checked
+            if not os.path.exists(os.path.join(TEXT, os.path.basename(p))): shutil.copy(p, TEXT)
+    plants, ecos, jars = database([sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--also"])
     regions, skipped = {}, []
-    with zipfile.ZipFile(FLORA) as flora:
+    for flora in [Jars(jars)]:
         for path in sorted(glob.glob(os.path.join(TEXT, "[0-9]*.yaml")), key=lambda p: int(os.path.basename(p)[:-5])):
             with open(path) as fh: page = yaml.safe_load(fh)
             eco, entry = page["region"]["id"], ecos.get(page["region"]["id"]) or {}

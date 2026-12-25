@@ -3,10 +3,10 @@ region:
   id: 384
   title: Gulf Coast Prairie
   text: >-
-    Flat, wet grassland behind the Texas coast. Tall grass runs to the horizon, broken by shallow ponds and by clumps of live oak hung with moss. Palms and golden huisache grow near the water.
+    Flat, wet grassland behind the Texas coast. Tall grass runs to the horizon, broken by shallow ponds and by clumps of live oak hung with moss. Palms and golden huisache grow in places.
 species:
   gulf_live_oak:
-    title: Coast live oak
+    title: Southern live oak
     text: >-
       An evergreen oak that spreads wider than it is tall. Grey Spanish moss hangs from its limbs; it takes nothing from the tree.
   brush_huisache:
@@ -16,4 +16,4 @@ species:
   texas_sabal_palm:
     title: Texas sabal palm
     text: >-
-      A native fan palm with a thick trunk. Only a few wild groves remain, near the Rio Grande.
+      A native fan palm with a thick trunk. Only a few wild groves remain in South Texas.

@@ -19,7 +19,8 @@ where the region's page does not describe them. Then:
     ./build.sh                   # needs Java 25 and MC_CP, see the script
 
 The generator lists species it left out because the plant database does not have them yet.
-The text is from general knowledge and has not been source-checked.
+`--also <branch>` adds plants from region work that is not merged yet (the committed data includes PRs 73, 78 and
+79 that way). Text was checked against web sources, mostly search summaries: see `sources/`.
 
 ## Known limits
 
