@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/sabal_palm/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sabal_palm/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sabal_palm/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sabal_palm/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sabal_palm/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sabal_palm/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sabal_palm/crooked_1",
+        "weight": 1
       }
     ]
   }

@@ -367,3 +367,41 @@ water and a rush at steps (our own sounds, made by `tools/make_water_sounds.py`)
 Ambient slider. It also throws splash particles off each step.
 
 Not done: drifting leaves, water animals holding position, the larger streams and rivers.
+
+## Frozen transit line (0.17.0)
+
+The Nether's first redesigned biome, `elysium_atlas:ice_line`, follows the overworld's river centrelines:
+a blue ice boat lane nine wide at Y 32, packed ice kerbs, snow banks with powder snow drifts, soul lamps,
+a gantry every 20 blocks (some fallen) and every 200 blocks a halt with a chest holding a boat and a sign
+naming the river. It is solid ice where it crosses lava.
+
+- `bake/bake_nether_lines.py NE_DIR` writes `nether/lines.bin.gz` (the same rivers as the ground mask).
+- `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 12 blocks of a line,
+  under big cities, and in patches of Biomes O' Plenty's five Nether biomes (their TerraBlender regions
+  never generate here, so the source places them itself).
+- The `ice_line` feature builds the channel. It leaves fortresses, bastions and portals alone.
+- The biome source is set by the world preset, so only new worlds get it.
+
+## Hanging cities (0.18.0)
+
+`elysium_atlas:hanging_city`: under each big overworld city, ruined frame towers hang upside down from a plate of
+streets. A ladder mast runs down to a landing above the lava, where a sign names the city overhead, with a
+salvage chest at the top. `bake/bake_nether_cities.py` writes `nether/cities.tsv.gz` from the city gazetteer.
+The towers are generated frames: no templates.
+
+## Star caverns (0.19.0)
+
+`elysium_atlas:star_cavern`: domed caverns under a false night sky, deep inside the Nether's big landmasses (under
+open ocean on the overworld), at most one per 640-block cell. Near Austin the closest is about 700 Nether blocks west.
+
+- `nether/StarCaverns`: placement and shape, a pure function of position. A cavern needs ground (no lava) on every
+  sample out to 1.2 radii.
+- `nether/StarCavernFeature`: black concrete sky; sea lanterns, glowstone and froglights as stars, with a denser
+  band that always runs east to west; the Lethe (`nether/Lethe`), a north-south river of its own dark water (with drifting motes) with the stars
+  faint in its bed; it swims like water, and washes harmful effects off whoever wades in (mobs forget their target); pale
+  ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
+  The sky comes down to the floor all round, with four gates through it.
+- A few endermen spawn on the cavern floor (the biome's spawn list, capped by spawn cost); they shy from the Lethe.
+- `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
+  pathfinding or collision, never saved, no cost elsewhere.
+- Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.

@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/cedar_elm/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cedar_elm/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cedar_elm/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cedar_elm/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cedar_elm/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cedar_elm/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cedar_elm/forked_1",
+        "weight": 1
       }
     ],
     "litter": {

@@ -244,7 +244,10 @@ TREES = {
 
 
 # --- signature trees: models from build_trees.py -------------------------------------------------
-FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1}     # tall woods with a few saplings: young crowns hang at eye level
+FORM_WEIGHTS = {"young": 1, "mature": 4, "old": 1,     # tall woods with a few saplings: young crowns hang at eye level
+                "tall": 1, "broad": 1, "leaning": 1, "crooked": 1, "forked": 1, "clump": 1, "rare": 1}
+# Three models per plain form and two per shape variant (build_trees.SHAPES) or accent (ACCENTS), each weighted per
+# model: about two trees in three are plain, one in four another shape, one in twelve an accent.
 
 
 def leaf_litter(chance):
@@ -274,6 +277,10 @@ FLOORS = {
     "eastern_red_cedar": {"soil": podzol(0.6)},
     "coast_live_oak": {"litter": leaf_litter(0.3)},                                                      # 384
     "brush_mesquite": {"litter": leaf_litter(0.08)},                                                     # 437
+    "engelmann_spruce": {"soil": podzol(0.55)},                                                          # 353: dark needle duff
+    "ponderosa_pine": {"soil": podzol(0.2)},                                                             # open stand, grass comes through
+    "rocky_mountain_aspen": {"litter": leaf_litter(0.3)},
+    "pinyon_pine": {"soil": podzol(0.15)},
     "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
     "rocky_subalpine_fir": {"soil": podzol(0.4)},
 }
@@ -287,7 +294,8 @@ def signature_trees():
         entries = [(m, FORM_WEIGHTS[m.rsplit("_", 1)[0]]) for m in table]
         groups = {species: entries}
         for form in FORM_WEIGHTS:
-            groups[f"{species}_{form}"] = [(m, 1) for m, _ in entries if m.startswith(form)]
+            if any(m.startswith(form) for m, _ in entries):
+                groups[f"{species}_{form}"] = [(m, 1) for m, _ in entries if m.startswith(form)]
         for name, group in groups.items():
             write(f"data/{NS}/worldgen/configured_feature/{name}.json", {"type": f"{NS}:template_tree", "config": {
                 "templates": [{"data": f"{NS}:tree/{species}/{m}", "weight": w} for m, w in group], **FLOORS.get(species, {})}})
