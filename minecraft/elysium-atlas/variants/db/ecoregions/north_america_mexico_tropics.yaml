@@ -1,0 +1,236 @@
+# Ecoregions: tropical Gulf Mexico and the Yucatán. Schema: see ../README.md.
+# Moist forest rule: closed layers (ceiba above, mahogany, ramón and sapodilla canopy, palms below, xate on the floor).
+514:
+  name: Veracruz Rainforest
+  resolve: "Veracruz moist forests"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: {'minecraft:sparse_jungle': 'minecraft:jungle', 'minecraft:bamboo_jungle': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:floodplain': 'minecraft:jungle', 'biomesoplenty:tropics': 'minecraft:jungle', 'biomesoplenty:woodland': 'minecraft:jungle', 'biomesoplenty:old_growth_woodland': 'minecraft:jungle', 'biomesoplenty:scrubland': 'minecraft:jungle', 'biomesoplenty:lush_desert': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:sandstone_valley': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:basalt_cliffs': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'wilderwild:arid_forest': 'minecraft:jungle', 'wilderwild:parched_forest': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:temperate_rainforest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle', 'minecraft:mangrove_swamp': 'minecraft:jungle', 'minecraft:swamp': 'minecraft:jungle'}
+  also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  tree_cover: 0.85
+  trees: {ramon: 5, sapodilla: 2, strangler_fig: 1.2, mahogany: 1.5, ceiba: 0.6, gumbo_limbo: 1.5, allspice: 2, sabal_palm: 0.8, royal_palm: 0.5}
+  tree_density: 1.15
+  shrubs: {xate_palm: 3, hoja_santa: 1.5}
+  shrub_density: 2.2
+  ground: {forest_lasiacis: 2, pharus_grass: 1, giant_sword_fern: 1.2, lengua_de_venado: 0.5, leaf_litter: 1.5, forest_mosses: 0.5}
+  ground_density: 1.6
+  flowers: {heliconia: 2, spider_lily: 0.3}
+  flower_density: 0.5
+  niches:
+    ceiba: {elevation: [0, 800]}
+    royal_palm: {elevation: [0, 500]}
+    spider_lily: {water: riparian}
+  landscape:   # closed layered forest; natural gaps and thicker stands
+    size: [90, 260]
+    zones:
+    - {share: 0.07, trees: {cover: [0.1, 0.3], patch: none}, shrubs: 1.6, ground: 2.2, flowers: 3.0}
+    - {share: 0.51, trees: {cover: [0.82, 0.9]}, shrubs: 1.1, ground: 1.0, flowers: 0.9}
+    - {share: 0.42, trees: {cover: [0.9, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.5}
+    creek: {cover: 0.85, shrubs: 2.0}
+  ground_surface:
+    geology: "Dark volcanic rock of Los Tuxtlas over red-brown lowland soils."
+    rock: [andesite, tuff]
+    outcrops: few
+    soil: {podzol: some, coarse_dirt: few, mud: few}
+  micro: {boulders: 0.006, fallen_logs: 0.008, trails: 0.003}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: naturalist:boar, weight: 4, group: [3, 6]}   # collared peccary
+    - {type: parrot, weight: 4, group: [2, 5]}
+    - {type: armadillo, weight: 2, group: [1, 2]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Rainforest on the Gulf slope and the Tuxtla volcanoes: ramón, fig and mahogany under scattered ceibas."
+
+519:
+  name: Yucatan Rainforest
+  resolve: "Yucatán moist forests"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: {'minecraft:sparse_jungle': 'minecraft:jungle', 'minecraft:bamboo_jungle': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:floodplain': 'minecraft:jungle', 'biomesoplenty:tropics': 'minecraft:jungle', 'biomesoplenty:woodland': 'minecraft:jungle', 'biomesoplenty:old_growth_woodland': 'minecraft:jungle', 'biomesoplenty:scrubland': 'minecraft:jungle', 'biomesoplenty:lush_desert': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:sandstone_valley': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:basalt_cliffs': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'wilderwild:arid_forest': 'minecraft:jungle', 'wilderwild:parched_forest': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:temperate_rainforest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle', 'minecraft:mangrove_swamp': 'minecraft:jungle', 'minecraft:swamp': 'minecraft:jungle'}
+  also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  tree_cover: 0.82
+  trees: {ramon: 5, sapodilla: 4, gumbo_limbo: 2, mahogany: 1, strangler_fig: 0.8, ceiba: 0.5, tzalam: 2, chit_palm: 1.5, sabal_palm: 1, allspice: 1}
+  tree_density: 1.15
+  shrubs: {xate_palm: 2, hoja_santa: 1}
+  shrub_density: 2
+  ground: {forest_lasiacis: 2, pharus_grass: 1, giant_sword_fern: 0.6, leaf_litter: 2}
+  ground_density: 1.3
+  flowers: {heliconia: 1}
+  flower_density: 0.4
+  niches:
+    mahogany: {water: any}
+  landscape:   # closed layered forest; natural gaps and thicker stands
+    size: [90, 260]
+    zones:
+    - {share: 0.07, trees: {cover: [0.1, 0.3], patch: none}, shrubs: 1.6, ground: 2.2, flowers: 3.0}
+    - {share: 0.51, trees: {cover: [0.82, 0.9]}, shrubs: 1.1, ground: 1.0, flowers: 0.9}
+    - {share: 0.42, trees: {cover: [0.9, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.5}
+    creek: {cover: 0.85, shrubs: 2.0}
+  ground_surface:
+    geology: "Flat limestone karst with thin black and red soils."
+    rock: [stone, diorite]
+    outcrops: few
+    outcrop_size: small
+    soil: {podzol: some, coarse_dirt: few}
+  micro: {boulders: 0.008, fallen_logs: 0.006, trails: 0.003}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: naturalist:turkey, weight: 3, group: [3, 5]}   # ocellated turkey
+    - {type: naturalist:boar, weight: 3, group: [3, 6]}
+    - {type: parrot, weight: 4, group: [2, 5]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Sapodilla and ramón forest on limestone, the chicle country of the eastern peninsula."
+
+551:
+  name: Yucatan Dry Forest
+  resolve: "Yucatán dry forests"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: {'minecraft:sparse_jungle': 'minecraft:jungle', 'minecraft:bamboo_jungle': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:floodplain': 'minecraft:jungle', 'biomesoplenty:tropics': 'minecraft:jungle', 'biomesoplenty:woodland': 'minecraft:jungle', 'biomesoplenty:old_growth_woodland': 'minecraft:jungle', 'biomesoplenty:scrubland': 'minecraft:jungle', 'biomesoplenty:lush_desert': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:sandstone_valley': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:basalt_cliffs': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'wilderwild:arid_forest': 'minecraft:jungle', 'wilderwild:parched_forest': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:temperate_rainforest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle', 'minecraft:mangrove_swamp': 'minecraft:jungle', 'minecraft:swamp': 'minecraft:jungle'}
+  also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  tree_cover: 0.7
+  trees: {tzalam: 4, gumbo_limbo: 3, jabin: 3, ramon: 0.8, ceiba: 0.25, sabal_palm: 1, chit_palm: 1, sapodilla: 0.6}
+  shrubs: {dzidzilche: 3}
+  shrub_density: 2.2
+  ground: {bahia_grass: 2, forest_lasiacis: 0.5, leaf_litter: 2, dead_brush: 0.3}
+  cactus: {henequen: 1}
+  cactus_density: 0.25
+  niches:
+    ramon: {water: riparian}
+  landscape:   # low closed thicket forest with sunny gaps
+    size: [80, 220]
+    zones:
+    - {share: 0.1, trees: {cover: [0.08, 0.25], patch: none}, shrubs: 1.6, ground: 2.0, flowers: 1.0}
+    - {share: 0.55, trees: {cover: [0.65, 0.8]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.35, trees: {cover: [0.8, 0.92]}, shrubs: 0.9, ground: 0.7}
+    creek: {cover: 0.85, shrubs: 1.5}
+  ground_surface:
+    geology: "Bare white-grey limestone pavement and pockets of red soil."
+    rock: [stone, diorite]
+    outcrops: some
+    outcrop_size: small
+    soil: {coarse_dirt: some}
+  micro: {boulders: 0.012, fallen_logs: 0.003, trails: 0.005}
+  fauna:
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: naturalist:lizard, weight: 4, group: [1, 2]}   # spiny-tailed iguana
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:turkey, weight: 2, group: [3, 5]}
+    - {type: armadillo, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Low deciduous forest on the dry north of the peninsula, grey in spring and green after the rains."
+
+494:
+  name: Peten Rainforest
+  resolve: "Petén-Veracruz moist forests"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: {'minecraft:sparse_jungle': 'minecraft:jungle', 'minecraft:bamboo_jungle': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:floodplain': 'minecraft:jungle', 'biomesoplenty:tropics': 'minecraft:jungle', 'biomesoplenty:woodland': 'minecraft:jungle', 'biomesoplenty:old_growth_woodland': 'minecraft:jungle', 'biomesoplenty:scrubland': 'minecraft:jungle', 'biomesoplenty:lush_desert': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:sandstone_valley': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:basalt_cliffs': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'wilderwild:arid_forest': 'minecraft:jungle', 'wilderwild:parched_forest': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:temperate_rainforest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle', 'minecraft:mangrove_swamp': 'minecraft:jungle', 'minecraft:swamp': 'minecraft:jungle'}
+  also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  tree_cover: 0.88
+  trees: {ramon: 5, sapodilla: 2.5, mahogany: 2, ceiba: 0.8, strangler_fig: 1.2, cohune_palm: 2.5, allspice: 2, gumbo_limbo: 1, royal_palm: 0.4, apompo: 1}
+  tree_density: 1.2
+  shrubs: {xate_palm: 3, hoja_santa: 1}
+  shrub_density: 2.4
+  ground: {forest_lasiacis: 2, pharus_grass: 1, giant_sword_fern: 1.5, lengua_de_venado: 0.8, leaf_litter: 1.5, forest_mosses: 0.8}
+  ground_density: 1.7
+  flowers: {heliconia: 1}
+  flower_density: 0.5
+  niches:
+    apompo: {water: riparian}
+    royal_palm: {elevation: [0, 500]}
+  clumps:
+    cohune_palm: {size: 32, share: 0.3}
+  landscape:   # closed layered forest; natural gaps and thicker stands
+    size: [100, 300]
+    zones:
+    - {share: 0.07, trees: {cover: [0.1, 0.3], patch: none}, shrubs: 1.6, ground: 2.2, flowers: 3.0}
+    - {share: 0.51, trees: {cover: [0.82, 0.9]}, shrubs: 1.1, ground: 1.0, flowers: 0.9}
+    - {share: 0.42, trees: {cover: [0.9, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.5}
+    creek: {cover: 0.85, shrubs: 2.0}
+  ground_surface:
+    geology: "Limestone hills and river clay."
+    rock: [stone, andesite]
+    outcrops: few
+    soil: {podzol: some, mud: few, rooted_dirt: few}
+  micro: {boulders: 0.005, fallen_logs: 0.009, trails: 0.002}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: naturalist:boar, weight: 4, group: [3, 6]}
+    - {type: parrot, weight: 5, group: [2, 6]}
+    - {type: naturalist:turkey, weight: 2, group: [2, 4]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: frog, weight: 3, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "The great lowland rainforest: mahogany and ceiba over ramón, corozo palms on the wet ground."
+
+489:
+  name: Centla Wetlands
+  resolve: "Pantanos de Centla"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: {'minecraft:jungle': 'minecraft:plains', 'minecraft:sparse_jungle': 'minecraft:plains', 'minecraft:bamboo_jungle': 'minecraft:plains', 'minecraft:forest': 'minecraft:plains', 'biomesoplenty:rainforest': 'minecraft:plains', 'biomesoplenty:rocky_rainforest': 'minecraft:plains', 'biomesoplenty:floodplain': 'minecraft:plains', 'biomesoplenty:tropics': 'minecraft:plains', 'biomesoplenty:woodland': 'minecraft:plains', 'biomesoplenty:old_growth_woodland': 'minecraft:plains', 'biomesoplenty:scrubland': 'minecraft:plains', 'biomesoplenty:lush_desert': 'minecraft:plains', 'terralith:rocky_jungle': 'minecraft:plains', 'terralith:jungle_mountains': 'minecraft:plains', 'terralith:tropical_jungle': 'minecraft:plains', 'terralith:fractured_savanna': 'minecraft:plains', 'terralith:sandstone_valley': 'minecraft:plains', 'terralith:temperate_highlands': 'minecraft:plains', 'terralith:basalt_cliffs': 'minecraft:plains', 'terralith:granite_cliffs': 'minecraft:plains', 'terralith:hot_shrubland': 'minecraft:plains', 'terralith:stony_spires': 'minecraft:plains', 'terralith:brushland': 'minecraft:plains', 'wilderwild:arid_forest': 'minecraft:plains', 'wilderwild:parched_forest': 'minecraft:plains', 'wilderwild:rainforest': 'minecraft:plains', 'wilderwild:temperate_rainforest': 'minecraft:plains', 'wilderwild:old_growth_dark_forest': 'minecraft:plains', 'minecraft:mangrove_swamp': 'minecraft:plains', 'minecraft:swamp': 'minecraft:plains'}
+  also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  tree_cover: 0.2
+  lighten: 0.08
+  trees: {tasiste_palm: 3, logwood: 3, apompo: 1.5, royal_palm: 0.6, red_mangrove: 1}
+  ground: {sawgrass: 5, common_reed: 2, southern_cattail: 2, popal_thalia: 2, bahia_grass: 1}
+  ground_density: 3.0
+  flowers: {spider_lily: 1}
+  flower_density: 0.6
+  niches:
+    apompo: {water: riparian}
+    royal_palm: {water: any}
+    spider_lily: {water: any}
+    logwood: {water: any}
+    tasiste_palm: {water: any}
+  landscape:   # open popal marsh, palm thickets, tinto swamp woodland
+    size: [90, 280]
+    zones:
+    - {share: 0.62, trees: {cover: [0.0, 0.03], patch: none}, ground: 1.2}
+    - {share: 0.23, trees: {cover: [0.1, 0.3], patch: {size: [14, 36], share: 0.3, outside: 0.03}}, ground: 1.0}
+    - {share: 0.15, trees: {cover: [0.6, 0.85]}, ground: 0.4, flowers: 0.3}
+    creek: {cover: 0.7}
+  ground_surface:
+    geology: "River silt and peat of the Usumacinta and Grijalva delta."
+    soil: {mud: many, clay: few}
+  micro: {ponds: 0.2}
+  fauna:
+    - {type: naturalist:alligator, weight: 4, group: [1, 2]}   # Morelet's crocodile
+    - {type: naturalist:duck, weight: 10, group: [3, 6]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 3]}   # Neotropical otter
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: frog, weight: 5, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "A vast river delta of marsh, tasiste palm thickets and tinto swamp."
+
+613:
+  name: Caribbean Mangroves
+  resolve: "Mesoamerican Gulf-Caribbean mangroves"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: {'minecraft:jungle': 'minecraft:plains', 'minecraft:sparse_jungle': 'minecraft:plains', 'minecraft:bamboo_jungle': 'minecraft:plains', 'minecraft:forest': 'minecraft:plains', 'biomesoplenty:rainforest': 'minecraft:plains', 'biomesoplenty:rocky_rainforest': 'minecraft:plains', 'biomesoplenty:floodplain': 'minecraft:plains', 'biomesoplenty:tropics': 'minecraft:plains', 'biomesoplenty:woodland': 'minecraft:plains', 'biomesoplenty:old_growth_woodland': 'minecraft:plains', 'biomesoplenty:scrubland': 'minecraft:plains', 'biomesoplenty:lush_desert': 'minecraft:plains', 'terralith:rocky_jungle': 'minecraft:plains', 'terralith:jungle_mountains': 'minecraft:plains', 'terralith:tropical_jungle': 'minecraft:plains', 'terralith:fractured_savanna': 'minecraft:plains', 'terralith:sandstone_valley': 'minecraft:plains', 'terralith:temperate_highlands': 'minecraft:plains', 'terralith:basalt_cliffs': 'minecraft:plains', 'terralith:granite_cliffs': 'minecraft:plains', 'terralith:hot_shrubland': 'minecraft:plains', 'terralith:stony_spires': 'minecraft:plains', 'terralith:brushland': 'minecraft:plains', 'wilderwild:arid_forest': 'minecraft:plains', 'wilderwild:parched_forest': 'minecraft:plains', 'wilderwild:rainforest': 'minecraft:plains', 'wilderwild:temperate_rainforest': 'minecraft:plains', 'wilderwild:old_growth_dark_forest': 'minecraft:plains', 'minecraft:mangrove_swamp': 'minecraft:plains', 'minecraft:swamp': 'minecraft:plains'}
+  also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  tree_cover: 0.75
+  trees: {red_mangrove: 6, black_mangrove: 3, white_mangrove: 2, buttonwood: 1, chit_palm: 0.5, tasiste_palm: 0.3}
+  ground: {sawgrass: 1, smooth_cordgrass: 1}
+  niches:
+    red_mangrove: {water: any}
+    black_mangrove: {water: any}
+    white_mangrove: {water: any}
+    tasiste_palm: {water: any}
+  landscape:   # tidal flats and channels between dense mangrove stands
+    size: [60, 180]
+    zones:
+    - {share: 0.12, trees: {cover: [0.02, 0.12], patch: none}, ground: 1.8}
+    - {share: 0.28, trees: {cover: [0.55, 0.75]}, ground: 1.2}
+    - {share: 0.6, trees: {cover: [0.85, 0.95]}, ground: 0.7}
+    creek: {cover: 0.9}
+  ground_surface:
+    geology: "Lagoon mud, shell sand and limestone."
+    soil: {mud: many, sand: some}
+    subsoil: sand
+  micro: {ponds: 0.2}
+  fauna:
+    - {type: naturalist:alligator, weight: 3, group: [1, 1]}   # crocodile
+    - {type: naturalist:duck, weight: 8, group: [3, 5]}
+    - {type: naturalist:lizard, weight: 4, group: [1, 3]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Red, black and white mangrove in bands behind Caribbean and Gulf lagoons."

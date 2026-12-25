@@ -234,3 +234,22 @@
 607: {phase: tropical, winter: dry}   # San Lucan Scrub
 544: {phase: tropical, winter: dry}   # Sierra de la Laguna Dry Forest
 556: {phase: tropical, winter: dry}   # Sierra de la Laguna pine-oak
+
+# --- central and southern Mexico
+521: {phase: tropical, winter: dry}   # Bajio Dry Forest: dry winter-spring, wet summer
+534: {phase: tropical, winter: dry}   # Jalisco Dry Forest: dry winter-spring, wet summer
+522: {phase: tropical, winter: dry}   # Balsas Dry Forest: dry winter-spring, wet summer
+547: {phase: tropical, winter: dry}   # Southern Pacific Dry Forest: dry winter-spring, wet summer
+550: {phase: tropical, winter: dry}   # Veracruz Dry Forest: dry winter-spring, wet summer
+528: {phase: tropical, winter: dry}   # Chiapas Depression Dry Forest: dry winter-spring, wet summer
+559: {phase: tropical, winter: dry}   # Trans-Mexican Volcanic Belt: summer rains, dry cool winter
+558: {phase: tropical, winter: dry}   # Sierra Madre del Sur: summer rains, dry winter
+557: {phase: tropical, winter: mild}   # Sierra Madre de Oaxaca: cloud forest, grass stays green
+610: {phase: tropical, winter: dry}   # Tehuacan Valley: rain shadow, short summer rains
+553: {phase: tropical, winter: dry}   # Chiapas highlands: wet summer, dry winter-spring
+514: {phase: tropical, winter: mild}   # Veracruz Rainforest
+519: {phase: tropical, winter: mild}   # Yucatan Rainforest
+551: {phase: tropical, winter: dry}    # Yucatan Dry Forest: dry winter-spring, wet summer
+494: {phase: tropical, winter: mild}   # Peten Rainforest
+489: {phase: tropical, winter: mild}   # Centla Wetlands
+613: {phase: tropical, winter: mild}   # Caribbean Mangroves

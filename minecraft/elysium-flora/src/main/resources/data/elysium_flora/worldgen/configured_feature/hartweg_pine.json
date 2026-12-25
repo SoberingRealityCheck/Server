@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/hartweg_pine/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/hartweg_pine/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

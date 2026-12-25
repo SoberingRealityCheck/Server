@@ -1,0 +1,288 @@
+# Dry forests of central and southern Mexico (521, 534, 522, 547, 550, 528). Schema: ../README.md.
+
+copal_bursera:
+  name: Copal
+  latin: Bursera copallifera
+  form: tree
+  evergreen: false
+  range: Balsas basin and the hills of central Mexico.
+  look: Short twisted trunk, open flat crown of tufts.
+  leaf: "#6f9436"
+  render: 'ref("elysium_flora:copal")'
+  sapling: acacia_sapling
+  crown_area: 66
+
+parota:
+  name: Parota (guanacaste)
+  latin: Enterolobium cyclocarpum
+  form: tree
+  evergreen: false
+  range: Pacific and Gulf lowlands.
+  look: Enormous domed crown on a short buttressed trunk.
+  leaf: "#4f9034"
+  render: 'ref("elysium_flora:parota")'
+  sapling: acacia_sapling
+  crown_area: 421
+
+cazahuate:
+  name: Cazahuate
+  latin: Ipomoea murucoides
+  form: tree
+  evergreen: false
+  range: Bajio and central Mexican hills.
+  look: Small pale-trunked tree with a thin round head.
+  leaf: "#86a456"
+  render: 'ref("elysium_flora:cazahuate")'
+  sapling: acacia_sapling
+  crown_area: 40
+
+pochote_ceiba:
+  name: Pochote
+  latin: Ceiba aesculifolia
+  form: tree
+  evergreen: false
+  range: Dry forests of southern and western Mexico.
+  look: Swollen spiny trunk and level branch tiers.
+  leaf: "#669c3a"
+  render: 'ref("elysium_flora:ceiba_aesculifolia")'
+  sapling: acacia_sapling
+  crown_area: 164
+
+amate_amarillo:
+  name: Amate amarillo (rock fig)
+  latin: Ficus petiolaris
+  form: tree
+  evergreen: false
+  range: Rocky slopes and barrancas.
+  look: Yellow roots and trunks under a broad heavy crown.
+  leaf: "#4c8230"
+  render: 'ref("elysium_flora:amate_amarillo")'
+  sapling: acacia_sapling
+  crown_area: 165
+
+rosa_morada:
+  name: Rosa morada
+  latin: Tabebuia rosea
+  form: tree
+  evergreen: false
+  range: Lowlands of both coasts.
+  look: Straight trunk, tiered oval crown washed pink.
+  leaf: "#4a7e32"
+  render: 'ref("elysium_flora:rosa_morada")'
+  sapling: acacia_sapling
+  crown_area: 117
+
+palo_mulato:
+  name: Palo mulato (gumbo-limbo)
+  latin: Bursera simaruba
+  form: tree
+  evergreen: false
+  range: Gulf lowlands and the south.
+  look: Peeling coppery-red bark, rounded open crown.
+  leaf: "#5c9434"
+  render: 'ref("elysium_flora:palo_mulato")'
+  sapling: acacia_sapling
+  crown_area: 118
+
+pongolote:
+  name: Pongolote
+  latin: Cochlospermum vitifolium
+  form: tree
+  evergreen: false
+  range: Chiapas and the Pacific south.
+  look: Sparse upright branches with big yellow dry-season flowers.
+  leaf: "#6aa23c"
+  render: 'ref("elysium_flora:pongolote")'
+  sapling: acacia_sapling
+  crown_area: 44
+
+gigante_mezcala:
+  name: Gigante (Mezcala column cactus)
+  latin: Neobuxbaumia mezcalaensis
+  form: cactus
+  range: Balsas basin.
+  look: One very tall straight column.
+  render: 'ref("elysium_flora:gigante_mezcala")'
+  sapling: terrestria:saguaro_cactus_sapling
+  niche: {water: dry}
+  crown_area: 4
+
+candelabro_oaxaca:
+  name: Oaxacan candelabra cactus
+  latin: Neobuxbaumia scoparia
+  form: cactus
+  range: Oaxaca and southern Veracruz.
+  look: Trunk topped by a broom of upright stems.
+  render: 'ref("elysium_flora:candelabro_oaxaca")'
+  sapling: terrestria:saguaro_cactus_sapling
+  niche: {water: dry}
+  crown_area: 20
+
+pitayo_queretaro:
+  name: Pitayo
+  latin: Stenocereus queretaroensis
+  form: cactus
+  range: Jalisco and the Bajio.
+  look: Many-stemmed columnar cactus.
+  render: 'ref("elysium_flora:organ_pipe")'
+  sapling: terrestria:saguaro_cactus_sapling
+  niche: {water: dry}
+  crown_area: 20
+
+tepeguaje:
+  name: Tepeguaje
+  latin: Lysiloma acapulcense
+  form: tree
+  evergreen: false
+  range: Dry hills from Jalisco to Chiapas.
+  look: Flat feathery crown.
+  leaf: "#729a3c"
+  render: 'tree("dark_oak_log", "acacia_leaves", forking(4, 2, 1), acaciaf(3))'
+  sapling: acacia_sapling
+  crown_area: 45
+
+cuachalalate:
+  name: Cuachalalate
+  latin: Amphipterygium adstringens
+  form: tree
+  evergreen: false
+  range: Balsas basin and the Pacific slope.
+  look: Low crooked grey tree.
+  leaf: "#8a9c48"
+  render: 'tree("stripped_spruce_log", "mangrove_leaves", forking(2, 1, 1), blob(2, 2, 0))'
+  sapling: acacia_sapling
+  crown_area: 22
+
+cascalote:
+  name: Cascalote
+  latin: Libidibia coriaria
+  form: tree
+  evergreen: true
+  range: Southern Pacific lowlands.
+  look: Low dense flat crown.
+  leaf: "#5a7c34"
+  render: 'tree("dark_oak_log", "dark_oak_leaves", forking(2, 1, 0), bushf(3, 1, 1))'
+  sapling: acacia_sapling
+  crown_area: 38
+
+guayacan_coulteri:
+  name: Guayacan
+  latin: Guaiacum coulteri
+  form: tree
+  evergreen: true
+  range: Dry Pacific lowlands.
+  look: Small dense dark tree, blue flowers in spring.
+  leaf: "#3f6a30"
+  render: 'tree("stripped_dark_oak_log", "dark_oak_leaves", straight(3, 1, 0), blob(2, 2, 0))'
+  sapling: acacia_sapling
+  crown_area: 20
+
+alvaradoa:
+  name: Camaron (alvaradoa)
+  latin: Alvaradoa amorphoides
+  form: tree
+  evergreen: false
+  range: Chiapas and limestone dry forests.
+  look: Slender small tree with drooping reddish tassels.
+  leaf: "#7ca446"
+  render: 'tree("oak_log", "birch_leaves", straight(4, 2, 0), blob(2, 3, 0))'
+  sapling: acacia_sapling
+  crown_area: 22
+
+cacaloxochitl:
+  name: Cacaloxochitl (frangipani)
+  latin: Plumeria rubra
+  form: shrub
+  evergreen: false
+  range: Rocky slopes in southern Mexico.
+  look: Stubby forked shrub.
+  leaf: "#3e8a30"
+  render: 'tree("stripped_birch_log", "jungle_leaves", forking(1, 1, 0), blob(1, 2, 0))'
+  sapling: acacia_sapling
+
+palo_dulce:
+  name: Palo dulce
+  latin: Eysenhardtia polystachya
+  form: shrub
+  evergreen: false
+  range: Central Mexican hills.
+  leaf: "#88a060"
+  render: 'tree("oak_log", "birch_leaves", straight(1, 1, 0), bushf(2, 1, 0))'
+  sapling: acacia_sapling
+
+croton_scrub:
+  name: Vara blanca (croton)
+  latin: Croton fragilis
+  form: shrub
+  evergreen: false
+  range: Dry forests of the south.
+  leaf: "#8c9a58"
+  render: 'tree("oak_log", "mangrove_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  sapling: acacia_sapling
+
+curly_grass_hilaria:
+  name: Southern curly mesquite
+  latin: Hilaria cenchroides
+  form: grass
+  range: Bajio and Balsas hills.
+  colour: "#a0a860"
+  render: 'flowers("short_grass", ("tall_grass", {"half": "lower"}), "short_dry_grass", weights=[3, 1, 3])'
+
+sixweeks_threeawn:
+  name: Sixweeks threeawn
+  latin: Aristida adscensionis
+  form: grass
+  range: Dry slopes throughout Mexico.
+  colour: "#aca464"
+  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[4, 1, 1])'
+
+slender_grama:
+  name: Red grama
+  latin: Bouteloua repens
+  form: grass
+  range: Southern Mexican dry forests.
+  colour: "#8eaa4c"
+  render: 'flowers("short_grass", ("tall_grass", {"half": "lower"}), "short_dry_grass", weights=[4, 1, 1])'
+
+lasiacis:
+  name: Carricillo
+  latin: Lasiacis divaricata
+  form: grass
+  range: Gulf and southern dry forest understorey.
+  colour: "#5e9838"
+  render: 'flowers("short_grass", "fern", ("tall_grass", {"half": "lower"}), weights=[3, 2, 2])'
+
+sulphur_cosmos:
+  name: Sulphur cosmos
+  latin: Cosmos sulphureus
+  form: flower
+  range: Southern and western Mexico.
+  render: 'flowers("orange_tulip", "dandelion", weights=[2, 1])'
+
+mexican_sunflower:
+  name: Acahual (Mexican sunflower)
+  latin: Tithonia tubaeformis
+  form: flower
+  range: Roadsides and clearings of central Mexico.
+  render: 'flowers(("sunflower", {"half": "lower"}), "dandelion", weights=[1, 3])'
+
+garden_cosmos:
+  name: Mirasol (cosmos)
+  latin: Cosmos bipinnatus
+  form: flower
+  range: Central Mexican highland margins.
+  render: 'flowers("pink_tulip", "allium", weights=[2, 1])'
+
+scarlet_dahlia:
+  name: Scarlet dahlia
+  latin: Dahlia coccinea
+  form: flower
+  range: Southern Mexican slopes.
+  render: 'flowers("red_tulip", "poppy", weights=[1, 2])'
+
+cempasuchil_wild:
+  name: Pericon
+  latin: Tagetes lucida
+  form: flower
+  range: Central and southern hills.
+  render: 'flowers("dandelion", "wilderwild:marigold", weights=[2, 1])'

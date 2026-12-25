@@ -1,0 +1,51 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/cohune_palm/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cohune_palm/broad_1",
+        "weight": 1
+      }
+    ]
+  }
+}
