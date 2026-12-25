@@ -21,9 +21,13 @@ SAVES_URL = os.environ.get("SAVES_URL", "http://saves.internal")
 STAGE, SOCKET, LOG = SERVER / ".saving", RUN / "console.sock", RUN / "server.log"
 
 SAVED = ("world", "whitelist.json", "ops.json", "banned-players.json", "usercache.json")
-# session.lock belongs to one process. Distant Horizons rebuilds its database.
+# session.lock belongs to one process.
 # Datapacks come with the image, so that a pack update reaches an old world.
-SKIPPED = re.compile(r"(^|/)(session\.lock|DistantHorizons\.sqlite.*)$|^world/datapacks/")
+SKIPPED = re.compile(r"(^|/)session\.lock$|^world/datapacks/")
+# Distant Horizons writes to its database all the time, and a copy taken meanwhile
+# may be broken. So it is saved only once the server has stopped. Saves before that
+# list the copy from the last stop.
+DATABASE = re.compile(r"(^|/)DistantHorizons\.sqlite[^/]*$")
 CHUNK = 64 * 2**20  # one request to a Worker may carry at most 100 MB
 
 SAVE_EVERY = float(os.environ.get("SAVE_EVERY", 300))
@@ -73,14 +77,14 @@ class Store:
                     raise SystemExit(f"damaged save: {name}")
                 f.write(data)
 
-    def stage(self) -> tuple[dict[str, tuple], list[str]]:
+    def stage(self, stopped: bool = False) -> tuple[dict[str, tuple], list[str]]:
         """Copy changed files aside. Quick, so the server may write again soon."""
-        now: dict[str, tuple] = {}
+        now = {} if stopped else {n: s for n, s in self.stat.items() if DATABASE.search(n)}
         for root in SAVED:
             top = SERVER / root
             for p in [top] if top.is_file() else top.rglob("*"):
                 name = p.relative_to(SERVER).as_posix()
-                if p.is_file() and not SKIPPED.search(name):
+                if p.is_file() and not SKIPPED.search(name) and (stopped or not DATABASE.search(name)):
                     now[name] = stat(p)
         changed = [n for n, s in now.items() if self.stat.get(n) != s]
         shutil.rmtree(STAGE, ignore_errors=True)
@@ -285,6 +289,8 @@ def main() -> int:
             # The atlas mod picks a new world's spawn a few seconds after "Done".
             game.wait(SAYS + "Atlas world: spawn set to", 120, 0)
         sync_allowlist(game)
+        # Otherwise the server pulls fast players back after a stutter.
+        game.type("gamerule player_movement_check false")
     except TimeoutError as e:
         # Nothing was played, so there is nothing to save.
         game.proc.kill()
@@ -331,7 +337,7 @@ def main() -> int:
     if code:
         print(f"the server stopped with code {code}; keeping the last save", flush=True)
         return 1
-    store.upload(*store.stage(), "stop")
+    store.upload(*store.stage(stopped=True), "stop")
     return 0
 
 
