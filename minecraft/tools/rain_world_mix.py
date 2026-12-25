@@ -8,10 +8,6 @@ above it, replaces those same events again, and lists the base tracks plus the
 Rain World ones, with each side getting half of the event's weight. The .ogg
 files still come from the original zip, which stays untouched.
 
-Loudness: a Rain World track louder than the median base track of its event
-(file loudness plus the volume setting, from music_loudness.json) is turned down
-to that median. Base volumes are left as they are.
-
 The game weighs a nested event reference by the referenced event's total
 weight, so weights are kept small and references stay 50/50 on their own.
 
@@ -20,7 +16,6 @@ Biomes O' Plenty jars. Run again when either mod or Minecraft is updated.
 """
 import json
 import math
-import statistics
 import sys
 import zipfile
 from pathlib import Path
@@ -69,32 +64,6 @@ RAIN_WORLD = {
 }
 
 
-LOUDNESS = json.loads((Path(__file__).resolve().parent / "music_loudness.json").read_text())
-
-
-def loudness(sound):
-    """LUFS as played, or None if the file was not measured (another mod's)."""
-    s = {"name": sound} if isinstance(sound, str) else sound
-    lufs = LOUDNESS.get(s["name"].split(":")[-1])
-    return None if lufs is None else lufs + 20 * math.log10(s.get("volume", 1))
-
-
-def rain_world(track, target):
-    """A Rain World sound entry, turned down to target LUFS if it is louder. Never turned up."""
-    name = f"rainworld/{track}"
-    if name not in LOUDNESS:
-        sys.exit(f"{name} has no loudness: run tools/music_loudness.py")
-    entry = {"name": f"minecraft:{name}", "stream": True}
-    if target is not None and LOUDNESS[name] > target:
-        entry["volume"] = round(10 ** ((target - LOUDNESS[name]) / 20), 3)
-    return entry
-
-
-def median_loudness(sounds):
-    levels = [l for s in sounds if not is_event(s) for l in [loudness(s)] if l is not None]
-    return statistics.median(levels) if levels else None
-
-
 def weight(sound):
     return 1 if isinstance(sound, str) else sound.get("weight", 1)
 
@@ -103,16 +72,12 @@ def is_event(sound):
     return isinstance(sound, dict) and sound.get("type") == "event"
 
 
-def mix(base, tracks, target=None):
-    """base file entries plus Rain World tracks of equal total weight.
-
-    target (LUFS) is for events whose base is only references to other events.
-    """
-    target = median_loudness(base) or target
+def mix(base, tracks):
+    """base file entries plus Rain World tracks of equal total weight."""
     files = [s for s in base if not is_event(s)]
     total = sum(map(weight, files))
     if not total:  # vanilla has no warped forest music
-        return base + [rain_world(t, target) for t in tracks]
+        return base + [{"name": f"minecraft:rainworld/{t}", "stream": True} for t in tracks]
     k = math.ceil(len(tracks) / total)  # every track needs weight >= 1
     out = []
     for s in base:
@@ -121,7 +86,7 @@ def mix(base, tracks, target=None):
         out.append(s)
     each, extra = divmod(k * total, len(tracks))
     for n, t in enumerate(tracks):
-        out.append({**rain_world(t, target), "weight": each + (n < extra)})
+        out.append({"name": f"minecraft:rainworld/{t}", "stream": True, "weight": each + (n < extra)})
     return out
 
 
@@ -148,17 +113,16 @@ def main():
     wilder = jar_json(mods, "WilderWild-*.jar", "resourcepacks/wilder_extra_music/assets/minecraft/sounds.json")
 
     events = {}
-    game = median_loudness(vanilla["music.game"]["sounds"])
     for name, tracks in RAIN_WORLD.items():
         key = f"music.{name}"
         base = vanilla[key]["sounds"] + wilder.get(key, {}).get("sounds", [])
-        events[key] = {"replace": True, "sounds": mix(base, tracks.split(), game)}
+        events[key] = {"replace": True, "sounds": mix(base, tracks.split())}
     write("assets/minecraft/sounds.json", events)
 
     # Biomes O' Plenty's own event: append only, so its tracks stay.
     key = "music.overworld.nostalgic"
     bop = jar_json(mods, "BiomesOPlenty-*.jar", "assets/biomesoplenty/sounds.json")[key]["sounds"]
-    added = mix(bop, FOREST.split(), game)[len(bop):]
+    added = mix(bop, FOREST.split())[len(bop):]
     write("assets/biomesoplenty/sounds.json", {key: {"sounds": added}})
 
     write("pack.mcmeta", {"pack": {"description": "Rain World music mixed into the base music",
