@@ -44,15 +44,15 @@ public final class TetonShots implements ClientModInitializer {
 
     /** Ticks the view must stay settled, and ticks without any change after which it is taken as done. */
     private static final int MIN_WAIT = 100, SETTLED_FOR = 60, PLATEAU = 600, MEASURE = 100;
-    private static final long TIMEOUT_MS = 1000L * Integer.getInteger("teton.shotTimeout", 300);
+    private static final long TIMEOUT_MS = 1000L * Integer.getInteger("teton.shotTimeout", 600);
 
     private final JsonArray results = new JsonArray();
     private final long started = System.currentTimeMillis();
     private JsonArray shots;
     private Path out;
     private State state = State.MENU;
-    private int index, ticks, settled, unchanged, fpsSum;
-    private long shotStart, settledAt;
+    private int index, ticks, settled, fpsSum;
+    private long shotStart, settledAt, changedAt;
     private String lastProgress = "", ended;
 
     @Override
@@ -119,7 +119,8 @@ public final class TetonShots implements ClientModInitializer {
                             (float) number(shot, "yaw"), (float) number(shot, "pitch"));
                 });
                 shotStart = System.currentTimeMillis();
-                settled = unchanged = 0;
+                settled = 0;
+                changedAt = System.currentTimeMillis();
                 settledAt = 0;
                 lastProgress = "";
                 next(State.LOADING);
@@ -173,7 +174,7 @@ public final class TetonShots implements ClientModInitializer {
             FarRenderer far = world.far();
             int pending = world.renderer().pendingCount(), percent = far.settledPercent(), count = far.columnCount();
             String progress = pending + "/" + percent + "/" + count;
-            unchanged = progress.equals(lastProgress) ? unchanged + 1 : 0;
+            if (!progress.equals(lastProgress)) changedAt = System.currentTimeMillis();
             lastProgress = progress;
             if (pending == 0 && count > 0 && percent >= 100) {
                 if (settled++ == 0) settledAt = System.currentTimeMillis();
@@ -182,7 +183,7 @@ public final class TetonShots implements ClientModInitializer {
             }
         }
         if (ticks >= MIN_WAIT && settled >= SETTLED_FOR) ended = "settled";
-        else if (ticks >= PLATEAU && unchanged >= PLATEAU) ended = "plateau";
+        else if (ticks >= PLATEAU && System.currentTimeMillis() - changedAt > 60_000) ended = "plateau";
         else if (timedOut) ended = "timeout";
         else return;
         if (!ended.equals("settled")) settledAt = System.currentTimeMillis();

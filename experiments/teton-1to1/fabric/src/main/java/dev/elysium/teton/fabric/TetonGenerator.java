@@ -5,6 +5,7 @@ import dev.elysium.teton.Material;
 import dev.elysium.teton.PlaceholderElevation;
 import dev.elysium.teton.TectonicDetail;
 import dev.elysium.teton.TetonTerrain;
+import dev.elysium.teton.NestedElevation;
 import dev.elysium.teton.TileElevation;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.far.Far;
@@ -99,7 +100,12 @@ public final class TetonGenerator implements CubeGenerator {
         if (directory == null) return source = new Source(null, new PlaceholderElevation());
         // A tile directory that is there but broken fails loudly rather than falling back.
         try {
-            return source = new Source(directory, new TileElevation(directory));
+            TileElevation near = new TileElevation(directory);
+            // The coarse surrounding raster is either inside the tile directory or next to it.
+            Path far = directory.resolve("far");
+            if (!Files.isDirectory(far)) far = directory.toAbsolutePath().resolveSibling("far");
+            return source = new Source(directory, Files.isDirectory(far)
+                    ? new NestedElevation(near, new TileElevation(far)) : near);
         } catch (IOException failure) {
             throw new UncheckedIOException("Teton: could not load tiles from " + directory, failure);
         }

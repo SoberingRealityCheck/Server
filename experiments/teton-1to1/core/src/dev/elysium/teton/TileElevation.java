@@ -21,7 +21,7 @@ import java.util.zip.GZIPInputStream;
  * <p>Convention: (e0, n0) is the north-west corner of pixel (0,0), so pixel (col,row) is centred at
  * block x = (col + 0.5) * spacing, z = (row + 0.5) * spacing. Tile (ix,iy) holds columns
  * ix*tile.. and rows iy*tile... nx/ny may be pixel counts or tile counts (values below the tile size
- * are read as tile counts). Outside the raster the edge is repeated.
+ * are read as tile counts). Outside the raster the terrain is mirrored (invented, not real).
  */
 public final class TileElevation implements Elevation {
     private static final double FALLBACK_M = 2000;
@@ -154,8 +154,8 @@ public final class TileElevation implements Elevation {
 
     @Override
     public double height(double x, double z) {
-        double u = Math.max(0, Math.min(meta.width - 1, x / meta.spacing - 0.5));
-        double v = Math.max(0, Math.min(meta.height - 1, z / meta.spacing - 0.5));
+        double u = mirror(x / meta.spacing - 0.5, meta.width - 1);
+        double v = mirror(z / meta.spacing - 0.5, meta.height - 1);
         int col = (int) u, row = (int) v;
         double fx = u - col, fz = v - row;
 
@@ -182,6 +182,14 @@ public final class TileElevation implements Elevation {
         return meta.scale * cubic(
                 cubic(s[0], s[1], s[2], s[3], fx), cubic(s[4], s[5], s[6], s[7], fx),
                 cubic(s[8], s[9], s[10], s[11], fx), cubic(s[12], s[13], s[14], s[15], fx), fz);
+    }
+
+    /** Folds a coordinate back into 0..max, so ground past the data is its reflection rather than stripes. */
+    private static double mirror(double u, double max) {
+        if (max <= 0) return 0;
+        double m = u % (2 * max);
+        if (m < 0) m += 2 * max;
+        return m > max ? 2 * max - m : m;
     }
 
     private static double cubic(double a, double b, double c, double d, double t) {
