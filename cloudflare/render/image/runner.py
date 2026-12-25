@@ -221,9 +221,9 @@ CHUNK_DIRS = ("region", "entities", "poi")
 CACHE_LIMIT = 95_000_000  # the largest request a container may send the Worker
 
 
-def world_key(pack_sha: str, job: dict, overlay: bytes | None) -> str:
-    h = hashlib.sha256(json.dumps([pack_sha, str(job.get("seed", "elysium")), job.get("level_type"),
-                                   sorted(job.get("remove", []))]).encode())
+def world_key(pack_sha: str, job: dict, overlay: bytes | None, plan: dict | None = None) -> str:
+    shaped = [pack_sha, str(job.get("seed", "elysium")), job.get("level_type"), sorted(job.get("remove", []))]
+    h = hashlib.sha256(json.dumps(shaped + ([plan] if plan else [])).encode())
     if overlay:
         z = zipfile.ZipFile(io.BytesIO(overlay))
         for n in sorted(z.namelist()):
@@ -232,10 +232,19 @@ def world_key(pack_sha: str, job: dict, overlay: bytes | None) -> str:
     return h.hexdigest()[:24]
 
 
+def part_key(key: str, i: int) -> str:
+    return hashlib.sha256(f"{key}:{i}".encode()).hexdigest()[:24]
+
+
 def restore_world(key: str) -> bool:
     data = get(f"cache/{key}.tar.gz")
     if data is None:
         return False
+    if data.startswith(b"PARTS "):
+        parts = [get(f"cache/{part_key(key, i)}.tar.gz") for i in range(int(data[6:]))]
+        if None in parts:
+            return False
+        data = b"".join(parts)
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as t:
         t.extractall(PRISTINE, filter="data")
     shutil.copytree(PRISTINE, CLIENT / "saves" / "job")
@@ -253,15 +262,25 @@ def save_world(key: str) -> None:
         if p.is_file() and (any(part in CHUNK_DIRS for part in rel.parts) or p.name.startswith("DistantHorizons.sqlite")):
             (PRISTINE / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, PRISTINE / rel)
+    put_world(key)
+
+
+def put_world(key: str) -> None:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=1) as t:
         t.add(PRISTINE, arcname=".")
-    size = buf.tell()
-    if size > CACHE_LIMIT:
-        say(f"world not saved: {size / 1e6:.0f} MB is over the limit")
+    data = buf.getvalue()
+    if len(data) > 8 * CACHE_LIMIT:
+        say(f"world not saved: {len(data) / 1e6:.0f} MB is over the limit")
         return
-    put_key(f"cache/{key}.tar.gz", buf.getvalue())
-    say(f"world saved for later jobs ({size / 1e6:.0f} MB)")
+    if len(data) > CACHE_LIMIT:
+        pieces = [data[i:i + CACHE_LIMIT] for i in range(0, len(data), CACHE_LIMIT)]
+        for i, piece in enumerate(pieces):
+            put_key(f"cache/{part_key(key, i)}.tar.gz", piece)
+        put_key(f"cache/{key}.tar.gz", f"PARTS {len(pieces)}".encode())
+    else:
+        put_key(f"cache/{key}.tar.gz", data)
+    say(f"world saved for later jobs ({len(data) / 1e6:.0f} MB)")
 
 
 # ---------------------------------------------------------------- world and shots
@@ -276,18 +295,94 @@ def match_height() -> None:
             if f.exists():  # JSON with comments, so edit the text
                 f.write_text(re.sub(r'("max_y"\s*:\s*)\d+', rf"\g<1>{top}", f.read_text()))
 
-def make_world(job: dict, loader: list[str]) -> None:
+# ---------------------------------------------------------------- far terrain
+# Distant Horizons generating while the game draws manages 3-5 chunks a second.
+# A server with no graphics manages ten times that, and writes the same database
+# the client then only has to read.
+
+def far_plan(job: dict, shots: list[dict]) -> dict | None:
+    """Where to generate, in chunks: bare ground over the view, trees near the cameras."""
+    far = job.get("far")
+    if not far:
+        return None
+    far = {} if far is True else far
+    radius = min(float(far.get("radius", 2000)), 4096)
+    trees = min(float(far.get("trees", 600)), radius, 1536)
+    cams, views = [], []
+    for s in shots:
+        x, z = float(s["x"]), float(s["z"])
+        if look := s.get("look"):
+            dx, dz = look[0] - x, look[2] - z
+        else:
+            yaw = math.radians(float(s.get("yaw", 0)))  # 0 is south, 90 is west
+            dx, dz = -math.sin(yaw), math.cos(yaw)
+        length = math.hypot(dx, dz) or 1.0
+        cams.append((x, z))
+        views.append((x + dx / length * radius / 2, z + dz / length * radius / 2))
+    mean = lambda pts: [round(sum(p[i] for p in pts) / len(pts) / 64) * 64 for i in (0, 1)]
+    centre = [far["x"], far["z"]] if "x" in far else mean(views)
+    return {"centre": centre, "chunks": math.ceil(radius / 16), "near": mean(cams), "tree_chunks": math.ceil(trees / 16)}
+
+
+def dh_config(side: Path, **values: str) -> None:
+    text = (HERE / "DistantHorizons.toml").read_text()
+    for name, value in values.items():
+        text, n = re.subn(rf"(?m)^(\s*{name} = ).*$", lambda m: m.group(1) + value, text)
+        if n != 1:
+            raise SystemExit(f"DistantHorizons.toml has no single {name!r}")
+    (side / "config").mkdir(parents=True, exist_ok=True)
+    (side / "config" / "DistantHorizons.toml").write_text(text)
+
+
+def pregenerate(p: subprocess.Popen, log_path: Path, plan: dict, until: float) -> dict:
+    def command(c: str) -> None:
+        p.stdin.write((c + "\n").encode())
+        p.stdin.flush()
+
+    stats = {}
+    passes = [("trees", "CHUNKS_ONLY", plan["near"], plan["tree_chunks"]),
+              ("ground", "SURFACE_ONLY", plan["centre"], plan["chunks"])]
+    for name, mode, (x, z), chunks in passes:
+        if not chunks:
+            continue
+        started = time.time()
+        command(f"dh config generation.plan {mode}")
+        command(f"dh pregen start minecraft:overworld {x} {z} {chunks}")
+        time.sleep(5)
+        seen = log_path.stat().st_size
+        finished = False
+        while not finished and time.time() < until:
+            if p.poll() is not None:
+                raise SystemExit("the server stopped while generating far terrain; see server.log")
+            command("dh pregen status")
+            time.sleep(10)
+            new = log_path.read_bytes()[seen:].decode(errors="replace")
+            seen = log_path.stat().st_size
+            finished = "Pregen is not running" in new
+            if progress := re.findall(r"Generated radius: [^\n]*", new):
+                say(f"{name}: {progress[-1]}")
+        if not finished:
+            command("dh pregen stop")
+            say(f"{name}: out of time, keeping what was generated")
+        stats[name] = {"seconds": round(time.time() - started), "complete": finished}
+    return stats
+
+
+def make_world(job: dict, loader: list[str], plan: dict | None = None, until: float = 0) -> dict:
     hint = SERVER / "server.properties.atlas"
     default = "elysium_atlas:globe" if hint.exists() else "minecraft:normal"
     level_type = job.get("level_type", default)
     props = {"online-mode": "false", "level-name": "world", "spawn-protection": "0", "view-distance": "10",
              "level-seed": str(job.get("seed", "elysium")), "level-type": level_type.replace(":", "\\:"),
-             "server-port": "25599"}
+             "server-port": "25599", "pause-when-empty-seconds": "-1", "max-tick-time": "-1"}
     (SERVER / "server.properties").write_text("".join(f"{k}={v}\n" for k, v in props.items()))
     (SERVER / "eula.txt").write_text("eula=true\n")
     log_path = OUT / "server.log"
+    stats = {}
+    if plan and not (OVERLAID / "config" / "DistantHorizons.toml").exists():
+        dh_config(SERVER, numberOfThreads=str(os.cpu_count()))
     with log_path.open("wb") as log:
-        p = subprocess.Popen([JAVA, "-Xmx5G", f"-Dfabric.gameJarPath={MC}/bundle/META-INF/versions/26.2/server-26.2.jar",
+        p = subprocess.Popen([JAVA, "-Xmx7G" if plan else "-Xmx5G", f"-Dfabric.gameJarPath={MC}/bundle/META-INF/versions/26.2/server-26.2.jar",
                               "-cp", classpath(loader, False), "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"],
                              cwd=SERVER, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT)
     try:
@@ -296,6 +391,8 @@ def make_world(job: dict, loader: list[str]) -> None:
             if p.poll() is not None or time.time() > deadline:
                 raise SystemExit("the server did not start; see server.log")
             time.sleep(2)
+        if plan:
+            stats = pregenerate(p, log_path, plan, until)
         for _ in range(30):  # the server sometimes ignores the first stop
             try:
                 p.stdin.write(b"stop\n")
@@ -313,6 +410,7 @@ def make_world(job: dict, loader: list[str]) -> None:
     (SERVER / "world" / "session.lock").unlink(missing_ok=True)
     shutil.copytree(SERVER / "world", PRISTINE)
     shutil.copytree(PRISTINE, CLIENT / "saves" / "job")
+    return stats
 
 
 def shot_list(job: dict) -> list[dict]:
@@ -380,16 +478,21 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
     if opts := job.get("shader_options"):
         (CLIENT / "shaderpacks" / f"{shader}.txt").write_text("".join(f"{k}={v}\n" for k, v in opts.items()))
     shutil.copyfile(HERE / "options.txt", CLIENT / "options.txt")
-    dh = bool(job.get("dh"))
+    far = far_plan(job, shots)
+    dh = bool(job.get("dh") or far)
     if dh:
         if not (OVERLAID / "config" / "DistantHorizons.toml").exists():  # a job may bring its own
-            shutil.copyfile(HERE / "DistantHorizons.toml", config / "DistantHorizons.toml")
+            if far:  # only read what the server made
+                view = min(256, max(96, math.ceil(far["chunks"] * 1.5)))
+                dh_config(CLIENT, generatorPlan='"DISABLED"', lodChunkRenderDistanceRadius=str(view))
+            else:
+                dh_config(CLIENT)
         for s in shots:
             s.setdefault("dh", True)
 
     spec = {"out": str(OUT), "time": job.get("time", 17000), "timeout_s": 400,
             "load_radius_chunks": job.get("load_radius", 12), "commands": job.get("commands", []), "shots": shots,
-            "dh_wait_s": job.get("dh_wait_s", 240) if dh else 0, "two_pass": bool(shader or dh)}
+            "dh_wait_s": job.get("dh_wait_s", 90 if far else 240) if dh else 0, "two_pass": bool(shader or dh)}
     if shader:
         spec |= {"settle_frames": job.get("settle_frames", 14), "idle_ms": 200, "min_ticks": 20, "settle_ticks": 10}
     (OUT / "shots.json").write_text(json.dumps(spec, indent=1))
@@ -456,14 +559,15 @@ def main() -> int:
         result["pack_sha256"] = hashlib.sha256(data).hexdigest()[:16]
         deps = json.loads(zipfile.ZipFile(pack).read("modrinth.index.json"))["dependencies"]
         loader = loader_libs(deps["fabric-loader"], deps["minecraft"])
-        dh = bool(job.get("dh"))
+        plan = far_plan(job, shots)
+        dh = bool(job.get("dh") or plan)
         overlay = None
         if okey := job.get("overlay"):
             overlay = get(okey)
             if overlay is None:
                 raise SystemExit(f"overlay {okey} is missing")
-        key = world_key(result["pack_sha256"], job, overlay)
-        install(pack, SERVER, "server", SERVER_SKIP)
+        key = world_key(result["pack_sha256"], job, overlay, plan)
+        install(pack, SERVER, "server", [s for s in SERVER_SKIP if not (plan and s == "distanthorizons")])
         install(pack, CLIENT, "client", NO_PICTURE + ([] if dh else DH_ONLY))
         if overlay:
             apply_overlay(overlay)
@@ -475,7 +579,12 @@ def main() -> int:
         match_height()
         result["world_reused"] = not job.get("fresh_world") and restore_world(key)
         if not result["world_reused"]:
-            make_world(job, loader)
+            # Leave the client ten minutes to draw the picture.
+            stats = make_world(job, loader, plan, deadline - 600)
+            if plan:
+                result["far"] = plan | {"passes": stats}
+                if all(s["complete"] for s in stats.values()):
+                    put_world(key)  # keep it even if the client then runs out of time
         lap("world")
         take_shots(job, shots, loader, deadline)
         lap("client")
