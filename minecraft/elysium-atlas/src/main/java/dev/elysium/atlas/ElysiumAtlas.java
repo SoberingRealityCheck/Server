@@ -291,7 +291,7 @@ public final class ElysiumAtlas implements ModInitializer {
         int bx = (int) Math.floor(b[0]), bz = (int) Math.floor(b[1]);
         int y = level.getChunk(bx >> 4, bz >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, bx & 15, bz & 15) + 1;
         player.teleportTo(level, bx + 0.5, y, bz + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
-        c.getSource().sendSuccess(() -> Component.literal(String.format("Teleported to %.0f %.0f %.0f", b[0], y, b[1])), true);
+        c.getSource().sendSuccess(() -> Component.literal(String.format("Teleported to %d %d %d", bx, y, bz)), true);
         return 1;
     }
 }
