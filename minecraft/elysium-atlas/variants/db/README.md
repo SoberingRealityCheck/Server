@@ -65,6 +65,7 @@ uses an existing vanilla or flora-mod feature.
     soil: {gravel: few}              # up to three patch blocks, each none | few | some | many
     top: coarse_dirt                 # optional: the top block everywhere else (deserts: bare soil, no grass)
     subsoil: calcite                 # optional: replaces the dirt under the top block
+  also: [minecraft:meadow]    # optional: atlas biomes to claim even if rare (15 m bakes add sub-biomes the globe count lacks)
   why: "One line on what the region is."
 ```
 
@@ -115,6 +116,7 @@ Bedded rock (all optional; conditions in `ElysiumSurfaceConditions.java`):
 - `ledges: {every, keep}`: on ground with exactly a 1-block rise to a neighbour, rock on one Y row in `every`,
   `keep` of it (noise-broken). Reads as ledge lines along the contours.
 - `strata: [blocks]`: on 2+ block steps, the top and the exposed face below take the block of their Y row (Y mod length).
+- `strata_depth: n`: paints the strata this many blocks into the ground, so tall cliff faces show beds instead of bare stone.
 - `banks: {blocks, distance}`: within `distance` blocks of an atlas river or stream channel (the bed included),
   the first block, mixed half and half with the second if given.
 - `outcrop_size: small`: outcrops as 2-5 block fragments instead of 15-30 block patches.

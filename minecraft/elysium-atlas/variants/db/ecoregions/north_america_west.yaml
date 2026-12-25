@@ -615,6 +615,7 @@
     rocky_subalpine_fir: {elevation: [2700, 3400]}
     big_sagebrush: {elevation: [1300, 2800]}
     booth_willow: {water: riparian}
+  also: [minecraft:windswept_forest, terrestria:snowy_hemlock_treeline, minecraft:grove, minecraft:snowy_slopes, wilderwild:dark_birch_forest]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
   ground_surface:
     geology: "Grey limestone and pinkish quartzite; long scree slopes below the Wasatch Front crest."
     rock: [stone, andesite]
@@ -622,6 +623,9 @@
     soil: {coarse_dirt: few, gravel: few}
     ledges: {every: 7, keep: 0.5}
   rebase:   # snowfields in July and bare stone sheets: these parents become summer forest and meadow
+    minecraft:windswept_forest: terralith:forested_highlands
+    minecraft:grove: terralith:forested_highlands
+    minecraft:snowy_slopes: terralith:forested_highlands
     terralith:snowy_shield: terralith:forested_highlands
     terrestria:snowy_hemlock_treeline: terrestria:hemlock_treeline
     biomesoplenty:snowy_coniferous_forest: biomesoplenty:coniferous_forest
