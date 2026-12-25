@@ -76,6 +76,7 @@ final class Landforms {
     private final Map<Integer, Region> byIndex = new HashMap<>();   // Regions index -> settings
     private final ConcurrentHashMap<Long, Field> fields = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Float> reliefs = new ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<Long, Mix> mixes = new java.util.concurrent.ConcurrentHashMap<>();
     private final List<double[]> listed = new ArrayList<>();         // "keep_clear" of the settings: {x, z, zero, full}
     private volatile double[][] discs;                                // those, plus cities and sites
 
@@ -155,8 +156,15 @@ final class Landforms {
     /** How much wider this region's rivers run than baked. */
     double riverWidth(int x, int z) {
         if (byIndex.isEmpty()) return 1;
-        Region r = ruling(x, z);
-        return r == null ? 1 : 1 + (r.riverWidth - 1) * clearance(x, z);
+        Mix mix = mix(x, z);
+        if (mix.count == 0) return 1;
+        double widen = 0;
+        for (int i = 0; i < mix.count; i++) {
+            Region r = mix.regions[i];
+            for (Region o : r.overrides) if (inside(o.box, x, z) > 0.5) { r = o; break; }
+            widen += (r.riverWidth - 1) * mix.share[i];
+        }
+        return 1 + widen * clearance(x, z);
     }
 
     /**
@@ -318,17 +326,17 @@ final class Landforms {
     /** The ground h at a column with this region's landforms on it. */
     double raise(double x, double z, double h) {
         if (byIndex.isEmpty() || h <= atlas.seaLevelY + 1) return h;
-        Region r = region(x, z);
-        // fade in across a region border, so it never steps
-        double weight = 0;
-        for (int dx = -64; dx <= 64; dx += 64)
-            for (int dz = -64; dz <= 64; dz += 64) {
-                Region n = region(x + dx, z + dz);
-                if (n != null) { weight += 1.0 / 9; if (r == null) r = n; }
-            }
-        if (r == null || weight <= 0) return h;
-        weight *= clearance(x, z);
+        Mix mix = mix(x, z);
+        if (mix.count == 0) return h;
+        double weight = clearance(x, z);
         if (weight <= 0) return h;
+        double out = h;
+        for (int i = 0; i < mix.count; i++) out += (under(mix.regions[i], x, z, h, weight) - h) * mix.share[i];
+        return out;
+    }
+
+    /** One region's ground at a column, with its boxes. */
+    private double under(Region r, double x, double z, double h, double weight) {
         for (Region o : r.overrides) {
             double t = inside(o.box, x, z);
             if (t >= 1) return shaped(o, x, z, h, weight);
@@ -336,6 +344,53 @@ final class Landforms {
         }
         weight *= inside(r.box, x, z);
         return weight <= 0 ? h : shaped(r, x, z, h, weight);
+    }
+
+    /** The regions with settings that have a say at a column, and how much each (the rest is untouched ground). */
+    private static final class Mix {
+        final Region[] regions = new Region[4];
+        final double[] share = new double[4];
+        int count;
+
+        void add(Region r, double s) {
+            if (s <= 0) return;
+            for (int i = 0; i < count; i++)
+                if (regions[i] == r) { share[i] += s; return; }
+            if (count < regions.length) { regions[count] = r; share[count++] = s; }
+        }
+    }
+
+    /**
+     * Shares of the regions around each node of a lattice, interpolated, so that nothing steps where one region's
+     * settings give way to another's or to none: the change takes about three nodes.
+     */
+    private Mix mix(double x, double z) {
+        double u = x / RELIEF_NODE, v = z / RELIEF_NODE;
+        int i = (int) Math.floor(u), j = (int) Math.floor(v);
+        double fu = u - i, fv = v - j;
+        Mix out = new Mix();
+        for (int a = 0; a < 2; a++)
+            for (int b = 0; b < 2; b++) {
+                double corner = (a == 0 ? 1 - fu : fu) * (b == 0 ? 1 - fv : fv);
+                Mix node = node(i + a, j + b);
+                for (int k = 0; k < node.count; k++) out.add(node.regions[k], node.share[k] * corner);
+            }
+        return out;
+    }
+
+    private Mix node(int i, int j) {
+        long key = (long) i << 32 ^ (j & 0xffffffffL);
+        Mix m = mixes.get(key);
+        if (m != null) return m;
+        m = new Mix();
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                Region r = region((i + dx) * (double) RELIEF_NODE, (j + dz) * (double) RELIEF_NODE);
+                if (r != null) m.add(r, 1.0 / 9);
+            }
+        if (mixes.size() > 100_000) mixes.clear();
+        mixes.put(key, m);
+        return m;
     }
 
     private double shaped(Region r, double x, double z, double h, double weight) {
