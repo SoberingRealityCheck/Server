@@ -1,0 +1,30 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "elysium-game",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// Players arrive over TCP through a Spectrum application that names this
+	// Worker. There is no web address. game.py controls it through Cloudflare's API.
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	"containers": [
+		{
+			"class_name": "World",
+			"scheduling_policy": "durable_object",
+			"images": { "server": { "dockerfile": "../container/Dockerfile.game" } }
+		}
+	],
+	"durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+	"r2_buckets": [{ "binding": "SAVES", "bucket_name": "elysium-game-saves" }],
+	"workflows": [{ "name": "elysium-game-admin", "binding": "ADMIN", "class_name": "Admin" }],
+	"vars": {
+		// Spending guard: the server refuses to wake once it has run this many
+		// hours in a UTC month. 4 cores and 16 GiB cost roughly $0.30-0.45 an hour.
+		"MAX_HOURS_PER_MONTH": "150",
+		"HEAP": "10G",
+		// Used only when a world is first created.
+		"SEED": ""
+	}
+}

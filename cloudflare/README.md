@@ -1,4 +1,45 @@
-# Cloudflare jobs
+# Cloudflare
+
+Two Workers live here:
+
+- **`elysium-game`** (`game/`, `game.py`): the game server players join.
+- **`elysium-jobs`** (`src/`, `job.py`): one-off jobs, such as the speed test.
+
+Both use the key described under "Set up once".
+
+## Game server
+
+```
+player -> Spectrum -> Worker -> Durable Object -> Container -> R2
+```
+
+`game/src/index.ts` explains the layers, `container/supervisor.py` the saves.
+
+```bash
+uv run container/assemble.py --pack PLAY_PACK.mrpack --server-bundle SERVER.jar
+uv run game.py deploy
+uv run game.py allow PLAYER_NAME
+uv run game.py            # lists every command
+```
+
+- **Sleep and wake.** It saves and stops after 10 empty minutes. A join by a name
+  on the allowlist wakes it; others are turned away without starting anything.
+- **Saves.** Every 5 minutes and on every stop, to the R2 bucket
+  `elysium-game-saves`. All saves of the last 24 hours are kept, then one a day for
+  30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one.
+  After a crash the last finished save is used.
+- **Not saved:** datapacks (they come with the image) and the Distant Horizons
+  database (the server rebuilds it).
+- **Updates.** A deploy does not stop a running server, but it can disconnect
+  players. A new image is used from the next start.
+- **Spending.** It will not wake after `MAX_HOURS_PER_MONTH`
+  (`game/wrangler.jsonc`).
+- **Public address.** A Spectrum application on a Pro zone: type Workers, TCP, port
+  25565, origin `elysium-game`. An old `_minecraft._tcp` SRV record for the same
+  name must go, because the client follows it first.
+- **Voice chat** needs UDP to the container, which Cloudflare does not offer.
+
+## Jobs
 
 Runs one-off jobs in Cloudflare Containers. The first job is a speed test: can a
 container run this pack's server fast enough? The hosting design it belongs to is
@@ -12,9 +53,10 @@ job.py -> Cloudflare API -> Workflow -> Durable Object -> Container
 
 ## Set up once
 
-1. Workers Paid plan. No domain needed.
+1. Workers Paid plan. The game server also needs R2 and a Pro zone.
 2. An API token with **Workers Scripts: Edit**, **Containers: Edit** and
-   **Account Settings: Read**, limited to one account, with an expiry. It can
+   **Account Settings: Read** (and **Workers R2 Storage: Edit** for the game
+   server), limited to one account, with an expiry. It can
    change every Worker in that account, so an account of its own is safest.
 3. Cloud threads: save it in the cloud environment as a network secret for
    `api.cloudflare.com`, header `Authorization`, value `Bearer <token>`. On your
@@ -60,5 +102,5 @@ stolen key. Set a budget alert in the dashboard as well.
 
 Add an image under `containers[].images` in `wrangler.jsonc`, ending in
 `CMD ["python3", "/job/run_job.py"]`, and start it with `--param image=NAME`. Write
-the answer to `/job/result.json` (under 1 MiB). Files larger than that need R2,
-which is not set up yet.
+the answer to `/job/result.json` (under 1 MiB). Jobs have no R2 access yet, so
+larger files cannot come back.

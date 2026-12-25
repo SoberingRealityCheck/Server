@@ -1,0 +1,10 @@
+# Game server image. Build context: container/, after assemble.py.
+FROM eclipse-temurin:25-jre-noble AS java
+
+FROM python:3.13-slim-trixie
+COPY --from=java /opt/java/openjdk /opt/java
+ENV PATH="/opt/java/bin:${PATH}"
+COPY build/server /server
+COPY supervisor.py /opt/elysium/
+WORKDIR /server
+CMD ["python3", "/opt/elysium/supervisor.py"]

@@ -28,8 +28,15 @@ def api(path: str, body: dict | None = None):
     req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.load(r)["result"]
+        for wait in (5, 20, 60, 120, 0):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return json.load(r)["result"]
+            except urllib.error.HTTPError as e:
+                # Every thread shares one key, and Cloudflare limits calls per key.
+                if e.code != 429 or not wait:
+                    raise
+                time.sleep(wait)
     except urllib.error.HTTPError as e:
         raise SystemExit(f"Cloudflare answered {e.code} for {path.split('?')[0]}: {e.read().decode(errors='replace')[:500]}")
 
