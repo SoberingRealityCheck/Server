@@ -162,6 +162,9 @@
     - {type: fox, weight: 3, group: [1, 2]}
     - {type: naturalist:duck, weight: 3, group: [2, 4]}
     - {type: crittersandcompanions:otter, weight: 1, group: [1, 2]}
+  also: [terralith:haze_mountain, terralith:forested_highlands, minecraft:grove]   # high ground at full detail
+  rebase:
+    terralith:haze_mountain: minecraft:windswept_forest
   why: "Maple, beech and birch below, red spruce and balsam fir on the mountains and the cold coast, granite through all of it."
 
 333:
@@ -463,6 +466,7 @@
     - {type: naturalist:turkey, weight: 3, group: [3, 5]}
     - {type: naturalist:snake, weight: 2, group: [1, 1]}
     - {type: naturalist:lizard, weight: 2, group: [1, 2]}
+  also: [biomesoplenty:wetland, minecraft:swamp]   # cedar swamp country at full detail
   why: "Pitch pine and bear oak on sterile white sand, huckleberry below, white cedar in the swamps."
 
 393:
