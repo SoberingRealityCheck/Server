@@ -62,7 +62,7 @@ public final class SurfaceTiling {
 	private static final Set<String> DRY = Set.of("plains", "sunflower_plains", "meadow", "savanna", "desert", "badlands");
 
 	/** What one chunk holds. water has a bit per column (z * 16 + x) and is null without water. */
-	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome, short @Nullable [] cells) {
+	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome, short @Nullable [] cells, float trees, int stone) {
 	}
 
 	/** Blocks above the streets at which a column counts as a building. */
@@ -87,6 +87,8 @@ public final class SurfaceTiling {
 	/** When each square of 16 x 16 chunks last changed, counted in chunks read. */
 	private final Long2LongOpenHashMap changed = new Long2LongOpenHashMap();
 	private long stamp;
+	/** Places to mark: structures by their starting chunk, and waystones by the chunk they stand in. */
+	private final Map<Long, SketchPainter.Mark> structures = new ConcurrentHashMap<>(), stones = new ConcurrentHashMap<>();
 
 	private final PlaceNames places;
 
@@ -109,7 +111,9 @@ public final class SurfaceTiling {
 		chunks.put(key(pos.x(), pos.z()), chunk);
 		places.set(pos, chunk.biome);
 		if (chunk.cells != null) {
-			patches.put(key(pos.x(), pos.z()), new SketchPainter.Patch(chunk.cells, chunk.water));
+			patches.put(key(pos.x(), pos.z()), new SketchPainter.Patch(chunk.cells, chunk.water, chunk.trees, MapArt.growth(chunk.look, chunk.biome), chunk.roofs != null));
+			if (chunk.stone >= 0) stones.put(key(pos.x(), pos.z()), new SketchPainter.Mark(pos.getMinBlockX() + (chunk.stone & 15), pos.getMinBlockZ() + (chunk.stone >> 4), SketchPainter.Sign.STONE));
+			else if (!chunk.guess) stones.remove(key(pos.x(), pos.z()));
 			changed.put(key(pos.x() >> 4, pos.z() >> 4), ++stamp);
 		}
 		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
@@ -156,6 +160,29 @@ public final class SurfaceTiling {
 
 	public SketchPainter.Patch patch(int x, int z) {
 		return patches.get(key(x, z));
+	}
+
+	/** Marks a structure, if it is one that shows above ground. */
+	public void addStructure(Identifier structure, ChunkPos pos) {
+		SketchPainter.Sign sign = sign(structure.getPath());
+		if (sign == null) return;
+		structures.put(key(pos.x(), pos.z()), new SketchPainter.Mark(pos.getMinBlockX() + 8, pos.getMinBlockZ() + 8, sign));
+		changed.put(key(pos.x() >> 4, pos.z() >> 4), ++stamp);
+	}
+
+	private static SketchPainter.@Nullable Sign sign(String name) {
+		if (name.matches(".*(mineshaft|stronghold|buried|ancient_city|trial_chamber|dungeon|fossil|geode|underground|ruined_portal|nether|bastion|fortress|end_city).*")) return null;
+		if (name.matches(".*(waystone|sharestone).*")) return SketchPainter.Sign.STONE;
+		if (name.matches(".*(station|warp|elevator).*")) return SketchPainter.Sign.STATION;
+		if (name.matches(".*(shipwreck|ship|boat|wreck).*")) return SketchPainter.Sign.SHIP;
+		if (name.matches(".*(temple|pyramid|monument|mansion|sanctum|shrine).*")) return SketchPainter.Sign.TEMPLE;
+		if (name.matches(".*(village|town|settlement|hamlet|farm|cottage|house|cabin).*")) return SketchPainter.Sign.HOUSES;
+		if (name.matches(".*(camp|outpost|tent|igloo|hut).*")) return SketchPainter.Sign.TENT;
+		return SketchPainter.Sign.RUIN;
+	}
+
+	public Iterable<SketchPainter.Mark> marks() {
+		return () -> java.util.stream.Stream.concat(structures.values().stream(), stones.values().stream()).iterator();
 	}
 
 	public long stamp() {
@@ -329,7 +356,7 @@ public final class SurfaceTiling {
 	}
 
 	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks, boolean guess) {
-		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null, null);
+		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null, null, -1, -1);
 		Registry<Biome> registry = biomes.registry();
 		int[] biomeWeight = new int[biomes.size()];
 		int empty = 0, ravine = 0, lava = 0, swampWater = 0, water = 0, ice = 0, groundCount = 0;
@@ -337,6 +364,12 @@ public final class SurfaceTiling {
 		int lowest = Integer.MAX_VALUE;
 		int[] cellSum = new int[16], cellCount = new int[16]; // ground of each 4 x 4 cell (x * 4 + z)
 		long[] mask = new long[4];
+		int treeColumns = 0, stone = -1;
+		boolean[] isStone = new boolean[blocks.size()];
+		for (int i = 0; i < isStone.length; i++) {
+			String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(blocks.byId(i)).getPath();
+			isStone[i] = name.endsWith("waystone") || name.endsWith("sharestone") || name.equals("warp_plate");
+		}
 
 		for (int i = 0; i < 256; i++) { // x * 16 + z
 			if (!surface.exists().get(i)) {
@@ -368,7 +401,10 @@ public final class SurfaceTiling {
 				int cell = (i >> 6) * 4 + ((i & 15) >> 2);
 				cellSum[cell] += height;
 				cellCount[cell]++;
+			} else {
+				treeColumns++;
 			}
+			if (!guess && isStone[surface.blocks()[i]]) stone = (i & 15) * 16 + (i >> 4); // z * 16 + x
 		}
 
 		int best = 0;
@@ -417,6 +453,6 @@ public final class SurfaceTiling {
 			cells[i] = cellCount[i] < 4 ? SketchPainter.NO_GROUND : (short) Math.round((float) cellSum[i] / cellCount[i]);
 		}
 		return new Chunk(look, land, (short) ground[groundCount / 20], (short) ground[groundCount - 1 - groundCount / 20], (short) ground[groundCount / 2],
-			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId, cells);
+			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId, cells, guess ? -1 : treeColumns / 256f, stone);
 	}
 }

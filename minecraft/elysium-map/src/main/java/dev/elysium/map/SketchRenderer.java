@@ -92,7 +92,7 @@ public final class SketchRenderer {
 		WORKER.execute(() -> {
 			int[] pixels = null;
 			try {
-				pixels = SketchPainter.paint(surface::patch, scale, x * SHEET, z * SHEET, SHEET);
+				pixels = SketchPainter.paint(surface::patch, surface.marks(), scale, x * SHEET, z * SHEET, SHEET);
 			} catch (Throwable e) {
 				Surveyor.LOGGER.error("[Elysium Map] Sketching the map failed", e);
 			}

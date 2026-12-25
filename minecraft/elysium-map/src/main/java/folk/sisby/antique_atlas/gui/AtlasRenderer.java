@@ -253,11 +253,10 @@ public interface AtlasRenderer {
 		context.pose().scale(effectiveScale, effectiveScale);
 
 		Map<TileTexture, Collection<SubTile>> tileTextures = new Reference2ObjectArrayMap<>();
-		for (SubTileQuartet subTiles : tiles) {
+		// The sketch draws its own ground, trees and places.
+		if (!sketch) for (SubTileQuartet subTiles : tiles) {
 			for (SubTile subtile : subTiles) {
 				if (subtile == null || subtile.texture == null) continue;
-				// The sketch replaces the ground; drawings of places still go on top of it.
-				if (sketch && !worldAtlasData().isPlaceDrawing(subtile.texture)) continue;
 				tileTextures.computeIfAbsent(subtile.texture, k -> new ArrayList<>()).add(subtile.copy());
 			}
 		}
