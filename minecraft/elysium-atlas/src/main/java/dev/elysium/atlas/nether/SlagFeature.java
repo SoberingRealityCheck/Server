@@ -128,6 +128,9 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
             if (was.isAir() || KEEP.contains(was.getBlock())) continue;
             if (!city || was.is(BlockTags.NETHER_CARVER_REPLACEABLES)) c.air(y);
         }
+        // lava in the roof would pour down the new vault in long straight threads: seal it
+        for (int y = ceiling; y < ceiling + 3 && y < 124; y++)
+            if (!c.level.getFluidState(c.p.set(c.x, y, c.z)).isEmpty()) c.set(y, Blocks.NETHERRACK);
         // under the feather edge only the skin changes, so the field fades into the land
         int from = Math.max(3, Math.min(c.natural, c.top) - (depth > 0.9 ? 1 : 3));
         if (depth > 0.86 && c.layout.noise(c.x / 5.0, c.z / 5.0, 22) < (depth - 0.86) / 0.14) return;
@@ -215,7 +218,8 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
             return;
         }
         for (int y = floor + 1; y < c.top; y++) c.air(y);
-        c.set(h.y() - 1, SlagBlocks.CRUST);
+        if (d < 1.3) c.air(h.y() - 1);                          // the crust has fallen in here: the tell
+        else c.set(h.y() - 1, SlagBlocks.CRUST);
         c.set(floor, c.roll(0, 36) < 0.3 ? SlagBlocks.SEAMED : c.roll(0, 36) > 0.9 ? SlagBlocks.GLOWING : SlagBlocks.CLINKER);
         if (dx == 0 && dz == 0) c.set(floor, SlagBlocks.VENT);   // the way back out
         else if (dx == h.radius() - 1 && dz == 0 && c.layout.value(h.x(), h.z(), 37) < 0.6) c.chest(floor + 1);

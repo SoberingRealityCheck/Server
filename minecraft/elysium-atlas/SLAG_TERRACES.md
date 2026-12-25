@@ -24,10 +24,13 @@ Near Austin: Nether x -716 z -207 (ridge), x -1886 z -172 (cones), x -3672 z -98
 - No creature of its own. Sounds are vanilla basalt delta ones.
 - Under a hanging city or across the frozen line the field is cut: the line runs in its own cutting with its own
   blue air, and a vent or ladle that fell in the cutting is simply absent.
-- Nether fortresses cross fields and read as black beams.
+- Bricks and fog are both warm brown, so stacks lose contrast at distance.
 
 ## Not tested
 Illuminate, frame rate, chest contents, spawns over time, playing it by hand.
+
+## Pictures and scripts
+Project folder `nether/slag/`: in-game sheet, 12 layout maps, the headless harnesses.
 
 ## Before merging
 `server-overrides/mods/elysium_atlas.jar` is not rebuilt and the version is not bumped. Great Roots and the spore

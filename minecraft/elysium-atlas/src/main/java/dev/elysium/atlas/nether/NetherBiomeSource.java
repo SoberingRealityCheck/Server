@@ -65,8 +65,9 @@ public final class NetherBiomeSource extends BiomeSource {
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
         // only below Y 64, so the roof keeps its own biomes
         if (qy < 16 && Atlas.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
-        // below Y 64 the heaps keep their own air, even where a city hangs overhead
-        if (qy < 16 && Atlas.active() && SlagFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return slag;
+        // the heaps' air reaches the roof, except where a city hangs there
+        if (Atlas.active() && SlagFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null
+                && (qy < 16 || HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) == null)) return slag;
         if (Atlas.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
         if (Atlas.active() && StarCaverns.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return starCavern;
         if (Atlas.active() && !extra.isEmpty()) {
