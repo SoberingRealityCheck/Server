@@ -1,0 +1,3 @@
+{"entity.elysium_sentry.drone":"Gun drone","entity.elysium_sentry.slug":"Round",
+ "death.attack.elysium_sentry.slug":"%1$s was shot off the wall","death.attack.elysium_sentry.slug.player":"%1$s was shot down while fighting %2$s",
+ "subtitles.elysium_sentry.charge":"Gun drone takes aim","subtitles.elysium_sentry.fire":"Gunfire","subtitles.elysium_sentry.idle":"Drone hums","subtitles.elysium_sentry.hurt":"Drone struck","subtitles.elysium_sentry.death":"Drone breaks","subtitles.elysium_sentry.alert":"Drone spots you","subtitles.elysium_sentry.lost":"Drone stands down"}

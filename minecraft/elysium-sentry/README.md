@@ -1,0 +1,29 @@
+# elysium-sentry
+
+Flying gun drones that patrol round tall buildings (first: the warp station) and shoot players, villagers and
+hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium_sentry.jar`.
+
+| Vanilla part | Ours |
+|---|---|
+| `Monster`, `FlyingPathNavigation` | patrol and fight movement (`Drone.Patrol`, `Drone.Engage`) |
+| `HurtByTargetGoal` (alerts others), `NearestAttackableTargetGoal` | warning, then a minigun burst (`Drone.customServerAiStep`) |
+| `AbstractArrow` (shields block it, walls stop it) | which drones exist where (`Posts`) |
+
+- Unprovoked they shoot players, villagers and hostile mobs (`Drone.isFairGame`). Everything else is left alone,
+  whichever mod it is from, unless it attacks a drone first. `/sentry targets` lists who is on which side.
+- Machines are in the `elysium:machines` tag (add new robots there); `elysium:robot_enemies` is the hostile ones
+  among them, for shared drops. Peaceful mobs the game calls monsters are in `elysium:spared`; tamed pets are safe.
+- Indoors (out of a trial spawner, or summoned under a roof) they patrol low within 8 blocks, fight from 4 to 9
+  blocks out, fire about 20 rounds and only down a clear line.
+- They need line of sight, pick fights within 32 blocks past their ring and follow 24 further.
+- At most two drones fire at one target at once. A killed drone is replaced after 10 minutes.
+- Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
+  across restarts, the drones are). `/summon elysium_sentry:drone` wanders about where it appears.
+- Knobs: `Drone.WARNING`, `Drone.RELOAD`, `Drone.RANGE`, `Drone.REACH`, `Drone.LEASH`, burst size in
+  `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`.
+- One drone costs a standing, unarmoured player about 14 health in 20 s.
+
+`tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
+`tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.
+
+Open: predators from mods (sharks, bears, scorpions) are spared like other animals.

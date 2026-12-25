@@ -1,0 +1,47 @@
+{
+  "charge": {
+    "subtitle": "subtitles.elysium_sentry.charge",
+    "sounds": [
+      "elysium_sentry:05-klaxon"
+    ]
+  },
+  "alert": {
+    "subtitle": "subtitles.elysium_sentry.alert",
+    "sounds": [
+      "elysium_sentry:01-activation"
+    ]
+  },
+  "lost": {
+    "subtitle": "subtitles.elysium_sentry.lost",
+    "sounds": [
+      "elysium_sentry:07-confirmation"
+    ]
+  },
+  "idle": {
+    "subtitle": "subtitles.elysium_sentry.idle",
+    "sounds": [
+      "elysium_sentry:04-blip",
+      "elysium_sentry:06-blip",
+      "elysium_sentry:03-processing-data",
+      "elysium_sentry:08-data-transmission"
+    ]
+  },
+  "fire": {
+    "subtitle": "subtitles.elysium_sentry.fire",
+    "sounds": [
+      "elysium_sentry:fire"
+    ]
+  },
+  "hurt": {
+    "subtitle": "subtitles.elysium_sentry.hurt",
+    "sounds": [
+      "elysium_sentry:hurt"
+    ]
+  },
+  "death": {
+    "subtitle": "subtitles.elysium_sentry.death",
+    "sounds": [
+      "elysium_sentry:death"
+    ]
+  }
+}
