@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "elysium_ambience",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "Elysium Ambience",
   "description": "Data only. Adds leaf-rustle wind and river rules to AmbientSounds and silences its rain loop (Cool Rain does rain). No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0).",
   "authors": ["Elysium"],
