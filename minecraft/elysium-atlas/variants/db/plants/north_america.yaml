@@ -129,9 +129,9 @@ douglas_fir:
   leaf: blue_green_needle
   leaf_note: Flat needles, dark green to blue-green in the interior variety.
   range: Rockies, Mogollon Rim, Sierra Madre Occidental.
-  render: 'ref("spruce")'
+  render: 'ref("elysium_flora:interior_douglas_fir")'
+  crown_area: 90
   sapling: spruce_sapling
-  stand_in: Vanilla spruce.
 
 engelmann_spruce:
   name: Engelmann spruce
