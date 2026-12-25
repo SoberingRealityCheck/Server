@@ -1,6 +1,7 @@
 package dev.elysium.teton;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -11,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class TetonTerrain {
     private static final int MAX_COLUMNS = 16384;
-    private static final double TREELINE_M = 3000, SNOWLINE_M = 3200;
+    private static final double TREELINE_M = Forest.TREELINE_M, SNOWLINE_M = 3200;
     private static final int[] SHORE_REACH = {4, 12, 32, 80};
     private static final int[] SHORE_DEPTH = {1, 3, 7, 14, 24};
 
@@ -21,6 +22,7 @@ public final class TetonTerrain {
     private static final byte GRASS = (byte) Material.GRASS.ordinal();
     private static final byte DIRT = (byte) Material.DIRT.ordinal();
     private static final byte WATER = (byte) Material.WATER.ordinal();
+    private static final byte LEAVES = (byte) Material.LEAVES.ordinal();
     private static final Material[] MATERIALS = Material.values();
 
     /** Cached 16x16 block column. */
@@ -29,6 +31,8 @@ public final class TetonTerrain {
         final int[] water = new int[256];
         final byte[] cover = new byte[256];
         final int[] thickness = new int[256]; // blocks of cover, counted down from the surface
+        final int[] canopy = new int[256]; // top tree block, or Integer.MIN_VALUE
+        List<Forest.Tree> trees = List.of();
         int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE, solidRockTop = Integer.MAX_VALUE;
     }
 
@@ -36,7 +40,15 @@ public final class TetonTerrain {
     private final Detail detail;
     private final ConcurrentHashMap<Long, Column> columns = new ConcurrentHashMap<>();
 
+    private final Forest forest;
+
     public TetonTerrain(Elevation elevation, Detail detail) {
+        this(elevation, detail, null);
+    }
+
+    /** With a seed, conifer forest grows on the ground; with null there are no trees. */
+    public TetonTerrain(Elevation elevation, Detail detail, Long forestSeed) {
+        this.forest = forestSeed == null ? null : new Forest(elevation, forestSeed);
         this.elevation = elevation;
         this.detail = detail;
     }
@@ -75,6 +87,16 @@ public final class TetonTerrain {
         return MATERIALS[block(y, surfaceY, c.water[i], c.cover[i], c.thickness[i])];
     }
 
+    /** Highest tree block over (x,z), or Integer.MIN_VALUE where no tree covers it. */
+    public int canopyY(int x, int z) {
+        return forest == null ? Integer.MIN_VALUE : column(x >> 4, z >> 4).canopy[(z & 15) << 4 | (x & 15)];
+    }
+
+    /** Share of ground under forest around a point, for views too coarse to hold single trees. */
+    public double forestDensity(double x, double z) {
+        return forest == null ? 0 : forest.density(x, z);
+    }
+
     /** Fills 4096 Material ordinals, index (y&lt;&lt;8)|(z&lt;&lt;4)|x. */
     public void fillCube(int cubeX, int cubeY, int cubeZ, byte[] out) {
         Column c = column(cubeX, cubeZ);
@@ -92,6 +114,22 @@ public final class TetonTerrain {
             byte cover = c.cover[i];
             for (int dy = 0; dy < 16; dy++) {
                 out[dy << 8 | i] = block(y0 + dy, surface, water, cover, thickness);
+            }
+        }
+        for (Forest.Tree tree : c.trees) plant(tree, cubeX << 4, y0, cubeZ << 4, out);
+    }
+
+    /** Writes the part of a tree inside the cube, into air only; trunks replace other trees' leaves. */
+    private static void plant(Forest.Tree tree, int x0, int y0, int z0, byte[] out) {
+        int reach = Forest.REACH;
+        for (int y = Math.max(y0, tree.base() + 1); y <= Math.min(y0 + 15, tree.top()); y++) {
+            for (int z = Math.max(z0, tree.z() - reach); z <= Math.min(z0 + 15, tree.z() + reach); z++) {
+                for (int x = Math.max(x0, tree.x() - reach); x <= Math.min(x0 + 15, tree.x() + reach); x++) {
+                    Material m = tree.at(x, y, z);
+                    if (m == null) continue;
+                    int i = (y - y0) << 8 | (z - z0) << 4 | (x - x0);
+                    if (out[i] == AIR || (m == Material.LOG && out[i] == LEAVES)) out[i] = (byte) m.ordinal();
+                }
             }
         }
     }
@@ -179,7 +217,26 @@ public final class TetonTerrain {
                 c.solidRockTop = Math.min(c.solidRockTop, surface - c.thickness[i]);
             }
         }
+        if (forest != null) grow(c, x0, z0);
         return c;
+    }
+
+    private void grow(Column c, int x0, int z0) {
+        Arrays.fill(c.canopy, Integer.MIN_VALUE);
+        c.trees = forest.near(x0, z0, (x, z) -> surfaceY(x, z, 1));
+        for (Forest.Tree tree : c.trees) {
+            for (int z = Math.max(z0, tree.z() - Forest.REACH); z <= Math.min(z0 + 15, tree.z() + Forest.REACH); z++) {
+                for (int x = Math.max(x0, tree.x() - Forest.REACH); x <= Math.min(x0 + 15, tree.x() + Forest.REACH); x++) {
+                    int i = (z - z0) << 4 | (x - x0);
+                    for (int y = tree.top(); y > Math.max(tree.base(), c.canopy[i]); y--) {
+                        if (tree.at(x, y, z) == null) continue;
+                        c.canopy[i] = y;
+                        c.highest = Math.max(c.highest, y);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     private static void cover(Column c, int i, double x, double z, double h, double dx, double dz, int drop) {

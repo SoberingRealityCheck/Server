@@ -49,6 +49,10 @@ public final class TetonGenerator implements CubeGenerator {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
+    private static final BlockState LEAF = Blocks.SPRUCE_LEAVES.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+    /** Height a forest adds to ground seen from too far to hold single trees. */
+    private static final int CANOPY = 12;
     /** Indexed by {@link Material#ordinal}. */
     private static final BlockState[] STATES = new BlockState[Material.values().length];
     static {
@@ -60,6 +64,8 @@ public final class TetonGenerator implements CubeGenerator {
                 case GRASS -> Blocks.GRASS_BLOCK.defaultBlockState();
                 case DIRT -> Blocks.DIRT.defaultBlockState();
                 case WATER -> WATER;
+                case LOG -> Blocks.SPRUCE_LOG.defaultBlockState();
+                case LEAVES -> LEAF;
             };
         }
     }
@@ -84,7 +90,7 @@ public final class TetonGenerator implements CubeGenerator {
                     source().elevation() instanceof dev.elysium.teton.NestedElevation ? "loaded" : "not found");
             this.fingerprint = tiles.toAbsolutePath() + "|" + newest(tiles) + "|" + seed;
         }
-        this.terrain = new TetonTerrain(elevation, new TectonicDetail(seed));
+        this.terrain = new TetonTerrain(elevation, new TectonicDetail(seed), seed);
     }
 
     /** The elevation in use: its directory is null for the placeholder. */
@@ -206,7 +212,7 @@ public final class TetonGenerator implements CubeGenerator {
 
     @Override public int surfaceY(int x, int z) { return terrain.surfaceY(x, z); }
     @Override public int waterY(int x, int z) { return terrain.waterY(x, z); }
-    @Override public int skyTopY(int x, int z) { return terrain.surfaceY(x, z); }
+    @Override public int skyTopY(int x, int z) { return Math.max(terrain.surfaceY(x, z), terrain.canopyY(x, z)); }
     /** The core's "lowest surface" is the lowest solid ground, which Chunks3 calls the lowest ground. */
     @Override public int lowestGround(int cubeX, int cubeZ) { return terrain.lowestSurface(cubeX, cubeZ); }
     public int highestSurface(int cubeX, int cubeZ) { return terrain.highestSurface(cubeX, cubeZ); }
@@ -236,7 +242,7 @@ public final class TetonGenerator implements CubeGenerator {
     /** The column as runs alone: ground and water have no overhangs, so runs hold all of it. */
     private void farColumnCompact(int level, int columnX, int columnZ, FarColumn out) {
         int v = 1 << level, width = 16 * v, x0 = columnX * width, z0 = columnZ * width, half = v >> 1;
-        int[] ground = new int[256], water = new int[256];
+        int[] ground = new int[256], water = new int[256], canopy = new int[256];
         BlockState[] top = new BlockState[256], under = new BlockState[256];
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         for (int cell = 0; cell < 256; cell++) {
@@ -255,12 +261,20 @@ public final class TetonGenerator implements CubeGenerator {
                 int h = terrain.surfaceY(x, z);
                 top[cell] = solid(terrain.material(x, h, z, h));
                 under[cell] = v > 2 ? STONE : solid(terrain.material(x, h - 2, z, h));
+                canopy[cell] = terrain.canopyY(x, z);
             } else {
                 BlockState cover = coarseCover(ground, cell, v);
                 top[cell] = cover;
                 under[cell] = STONE;
+                // Spread over the cells in proportion to density, so thin forest stays speckled.
+                int x = x0 + (cell & 15) * v + half, z = z0 + (cell >> 4) * v + half;
+                double density = terrain.forestDensity(x, z);
+                boolean wooded = density > (((x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL) * 0xBF58476D1CE4E5B9L) >>> 40)
+                        / (double) (1 << 24);
+                canopy[cell] = wooded ? ground[cell] + CANOPY : Integer.MIN_VALUE;
             }
         }
+        for (int cell = 0; cell < 256; cell++) max = Math.max(max, canopy[cell]);
         int depth = level <= Far.EDIT_LEVELS ? Math.max(v, FINE_DEPTH) : v;
         int bottom = (min - depth) >> (level + 4), highest = max >> (level + 4);
         bottom = Math.max(bottom, highest - Far.MAX_SECTIONS + 1);
@@ -268,11 +282,13 @@ public final class TetonGenerator implements CubeGenerator {
         out.bottom = bottom;
         List<List<FarSurfacePacket.Run>> runs = new ArrayList<>(256);
         for (int cell = 0; cell < 256; cell++) {
-            out.drops[cell] = drop(ground[cell], water[cell], base, v);
+            out.drops[cell] = drop(Math.max(ground[cell], canopy[cell]), water[cell], base, v);
             List<FarSurfacePacket.Run> column = new ArrayList<>(6);
-            BlockState current = voxel(ground[cell], water[cell], base, v, top[cell], under[cell]);
+            BlockState current = wooded(canopy[cell], ground[cell], base, v,
+                    voxel(ground[cell], water[cell], base, v, top[cell], under[cell]));
             for (int row = 1; row < rows; row++) {
-                BlockState state = voxel(ground[cell], water[cell], base + row * v, v, top[cell], under[cell]);
+                BlockState state = wooded(canopy[cell], ground[cell], base + row * v, v,
+                        voxel(ground[cell], water[cell], base + row * v, v, top[cell], under[cell]));
                 if (state != current) {
                     column.add(new FarSurfacePacket.Run(row, current));
                     current = state;
@@ -302,6 +318,11 @@ public final class TetonGenerator implements CubeGenerator {
         if (h > 3200 - 130 * northness && slope < 1.15) return STATES[Material.SNOW.ordinal()];
         if (h < 3000 && slope < 0.8) return STATES[Material.GRASS.ordinal()];
         return STONE;
+    }
+
+    /** Leaves in the voxels from the ground's own up to the canopy's. */
+    private static BlockState wooded(int canopy, int ground, int y0, int v, BlockState bare) {
+        return canopy > ground && y0 <= canopy && y0 + v > ground ? LEAF : bare;
     }
 
     private static BlockState solid(Material material) {

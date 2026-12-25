@@ -62,6 +62,8 @@ public final class TetonGenerator implements CubeGenerator {
                 case GRASS -> Blocks.GRASS_BLOCK.defaultBlockState();
                 case DIRT -> Blocks.DIRT.defaultBlockState();
                 case WATER -> WATER;
+                case LOG -> Blocks.SPRUCE_LOG.defaultBlockState();
+                case LEAVES -> Blocks.SPRUCE_LEAVES.defaultBlockState();
             };
         }
     }
