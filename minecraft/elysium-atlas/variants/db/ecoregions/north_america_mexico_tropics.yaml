@@ -209,7 +209,7 @@
   also: [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
   tree_cover: 0.75
   trees: {red_mangrove: 6, black_mangrove: 3, white_mangrove: 2, buttonwood: 1, chit_palm: 0.5, tasiste_palm: 0.3}
-  ground: {sawgrass: 1, smooth_cordgrass: 1}
+  ground: {sawgrass: 1, gulf_cordgrass: 1}
   niches:
     red_mangrove: {water: any}
     black_mangrove: {water: any}

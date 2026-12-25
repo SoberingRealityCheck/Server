@@ -98,7 +98,7 @@ pongolote:
 
 gigante_mezcala:
   name: Gigante (Mezcala column cactus)
-  latin: Neobuxbaumia mezcalaensis
+  latin: Cephalocereus mezcalaensis
   form: cactus
   range: Balsas basin.
   look: One very tall straight column.
@@ -109,7 +109,7 @@ gigante_mezcala:
 
 candelabro_oaxaca:
   name: Oaxacan candelabra cactus
-  latin: Neobuxbaumia scoparia
+  latin: Cephalocereus scoparius
   form: cactus
   range: Oaxaca and southern Veracruz.
   look: Trunk topped by a broom of upright stems.
