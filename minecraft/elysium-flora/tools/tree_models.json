@@ -2818,7 +2818,7 @@
    "height": 26,
    "width": 13,
    "leaves": 335,
-   "wood": 147,
+   "wood": 140,
    "crown_area": 112,
    "clear_trunk": 18
   },
@@ -2826,7 +2826,7 @@
    "height": 27,
    "width": 13,
    "leaves": 311,
-   "wood": 143,
+   "wood": 137,
    "crown_area": 102,
    "clear_trunk": 18
   },
@@ -2834,7 +2834,7 @@
    "height": 27,
    "width": 13,
    "leaves": 323,
-   "wood": 148,
+   "wood": 142,
    "crown_area": 105,
    "clear_trunk": 18
   },
@@ -2842,7 +2842,7 @@
    "height": 31,
    "width": 15,
    "leaves": 409,
-   "wood": 211,
+   "wood": 208,
    "crown_area": 145,
    "clear_trunk": 22
   },
@@ -2850,7 +2850,7 @@
    "height": 31,
    "width": 15,
    "leaves": 400,
-   "wood": 208,
+   "wood": 203,
    "crown_area": 148,
    "clear_trunk": 23
   },
@@ -2858,7 +2858,7 @@
    "height": 31,
    "width": 14,
    "leaves": 412,
-   "wood": 211,
+   "wood": 206,
    "crown_area": 143,
    "clear_trunk": 22
   },
@@ -2866,7 +2866,7 @@
    "height": 31,
    "width": 11,
    "leaves": 319,
-   "wood": 140,
+   "wood": 136,
    "crown_area": 89,
    "clear_trunk": 21
   },
@@ -2874,7 +2874,7 @@
    "height": 32,
    "width": 11,
    "leaves": 304,
-   "wood": 145,
+   "wood": 140,
    "crown_area": 83,
    "clear_trunk": 22
   },
@@ -2882,7 +2882,7 @@
    "height": 28,
    "width": 13,
    "leaves": 342,
-   "wood": 147,
+   "wood": 142,
    "crown_area": 105,
    "clear_trunk": 19
   },
@@ -2890,7 +2890,7 @@
    "height": 29,
    "width": 13,
    "leaves": 349,
-   "wood": 152,
+   "wood": 146,
    "crown_area": 114,
    "clear_trunk": 19
   },
@@ -2898,7 +2898,7 @@
    "height": 28,
    "width": 21,
    "leaves": 574,
-   "wood": 214,
+   "wood": 210,
    "crown_area": 149,
    "clear_trunk": 18
   },
@@ -2906,7 +2906,7 @@
    "height": 29,
    "width": 19,
    "leaves": 486,
-   "wood": 208,
+   "wood": 202,
    "crown_area": 143,
    "clear_trunk": 19
   },
@@ -2914,7 +2914,7 @@
    "height": 27,
    "width": 13,
    "leaves": 311,
-   "wood": 151,
+   "wood": 144,
    "crown_area": 115,
    "clear_trunk": 19
   },
@@ -2922,7 +2922,7 @@
    "height": 28,
    "width": 12,
    "leaves": 332,
-   "wood": 150,
+   "wood": 143,
    "crown_area": 106,
    "clear_trunk": 18
   }

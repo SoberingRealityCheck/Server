@@ -512,7 +512,7 @@ def sugar_maple(form, seed):
 
 def american_beech(form, seed):
     """Fagus grandifolia. Smooth pale-grey trunk, long low limbs held level, foliage in flat separate tiers."""
-    t = Tree("terrestria:rubber_log", "elysium_flora:thin_acacia_log", "minecraft:oak_leaves", seed); r = t.rng
+    t = Tree("terrestria:cypress_log", "elysium_flora:thin_acacia_log", "minecraft:oak_leaves", seed); r = t.rng
     H, base, R = {"young": (10, 2, 3.2), "mature": (19, 5, 6.0), "old": (22, 6, 7.6)}[form]
     H += int(r.integers(-1, 2)); trunk(t, H - 3, thick=6 if form == "old" else 0, flare=form == "old")
     tiers = {"young": 3, "mature": 4, "old": 5}[form]; a0 = r.uniform(0, 6.28)
@@ -539,9 +539,6 @@ def tulip_tree(form, seed):
         pts = limb(t, y, a0 + i * 2.4, L, 1 + L * .7, thin_from=0)
         t.leaves(pts[3], 1.8 if form == "young" else r.uniform(2.1, 2.6), squash=1.2, hole=.1)
     t.path((0, H - 5, 0), (0, H - 1, 0), "thin"); t.leaves((0, H - 3, 0), 2.4, squash=1.1)
-    if form != "young":                                              # a dead stub or two left on the bare column
-        for k in range(2):
-            a = r.uniform(0, 6.28); y = int(base * (.55 + .2 * k)); t.path((0, y, 0), (math.cos(a) * 2, y + 1, math.sin(a) * 2), "thin")
     return t.finish()
 
 
@@ -722,7 +719,7 @@ ACCENTS = {
     "huisache": ("old", [flower_clumps]),
     "sugar_maple": ("mature", [lambda t: turned_limb(t, "biomesoplenty:orange_autumn_leaves", 1.2)]),   # one limb turns early
     "tulip_tree": ("mature", [flower_clumps]),                                        # yellow tulip flowers in May
-    "flowering_dogwood": ("mature", [lambda t: flower_clumps(t, "biomesoplenty:snowblossom_leaves", .6)]),   # white bracts
+    "flowering_dogwood": ("mature", [lambda t: flower_clumps(t, "biomesoplenty:snowblossom_leaves", .35)]),   # white bracts
     "fraser_fir": ("mature", [snag]),
     "wolf_white_oak": ("old", [dead_limbs]),
 }
