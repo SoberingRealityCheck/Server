@@ -822,7 +822,120 @@ ACCENTS = {
     "flowering_dogwood": ("mature", [lambda t: flower_clumps(t, "biomesoplenty:snowblossom_leaves", .35)]),   # white bracts
     "fraser_fir": ("mature", [snag]),
     "wolf_white_oak": ("old", [dead_limbs]),
+    "eastern_white_pine": ("old", [dead_limbs]),
+    "red_pine": ("mature", [depth_tone]),
+    "jack_pine": ("old", [dead_limbs]),
+    "black_spruce": ("mature", [snag]),
+    "northern_paper_birch": ("old", [dead_limbs]),
 }
+
+
+# ---- Western Great Lakes and the Canadian Shield (ecoregions 343, 344, 377) -----------------------------------------
+def eastern_white_pine(form, seed):
+    """Pinus strobus. The tree that stands above the northwoods: a tall straight bole and separate level tiers of soft
+    plumes with sky between them, longer on the lee (east) side from the prevailing west wind."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "biomesoplenty:pine_leaves", seed); r = t.rng
+    H, base, R = {"young": (13, 3, 3.2), "mature": (27, 11, 5.4), "old": (32, 14, 6.8)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"young": 0, "mature": 3, "old": 8}[form], flare=form == "old")
+    y, a, i = base, r.uniform(0, 6.28), 0
+    while y < H - 3:
+        f = (y - base) / (H - base)
+        for k in range(2 if form == "young" else 3):
+            b = a + k * 2.2 + r.uniform(-.4, .4)
+            L = R * (1 - .65 * f) * r.uniform(.7, 1.0) * (1 + .3 * math.cos(b))     # flagged: the east side is longer
+            tip = (math.cos(b) * L, y + (1 if L > 3 else 0), math.sin(b) * L)
+            if L >= 1.5: t.path((0, y, 0), tip, "thin")
+            t.leaves(tip, max(1.4, L * .38), squash=2.4, hole=.08); t.leaves((tip[0] * .62, y, tip[2] * .62), max(1.2, L * .3), squash=2.6, hole=.1)
+        y += 3 if form != "young" else 2; a += 1.9; i += 1
+    t.path((0, H - 3, 0), (0, H - 1, 0), "thin")
+    t.leaves((.6, H - 2, 0), 2.2 if form != "young" else 1.4, squash=1.8, hole=.06); t.leaves((0, H, 0), 1.0, hole=0)
+    return t.finish()
+
+
+def red_pine(form, seed):
+    """Pinus resinosa. A clean reddish pole and a compact oval crown of dense needle tufts high up; plantation-straight."""
+    t = Tree("terrestria:redwood_log", "elysium_flora:thin_jungle_log", "biomesoplenty:pine_leaves", seed); r = t.rng
+    H, base, R = {"young": (11, 4, 2.6), "mature": (20, 11, 3.8), "old": (24, 14, 4.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick=4 if form == "old" else 0)
+    n = {"young": 7, "mature": 9, "old": 12}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); L = R * math.sin(math.pi * (.3 + .6 * f)) * r.uniform(.8, 1.1)
+        pts = limb(t, base + f * (H - 3 - base), a0 + i * 2.4, L, .8 + L * .25, thin_from=0)
+        t.leaves(pts[3], r.uniform(1.8, 2.3), squash=1.3, hole=.08)
+    t.path((0, H - 3, 0), (0, H - 1, 0), "thin"); t.leaves((0, H - 1, 0), 2.1, squash=1.1, hole=.06)
+    return t.finish()
+
+
+def jack_pine(form, seed):
+    """Pinus banksiana. A small scraggly pine of sand and bare rock: a bent stem, short irregular limbs, thin tufts and
+    dead stubs left below the crown."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base = {"young": (6, 2), "mature": (12, 5), "old": (15, 7)}[form]; H += int(r.integers(-1, 2))
+    a = r.uniform(0, 6.28); knee = (math.cos(a) * 1.2, H * .5, math.sin(a) * 1.2); top = (math.cos(a + 2) * .8, H - 2, math.sin(a + 2) * .8)
+    t.path((0, 0, 0), knee, "thin"); t.path(knee, top, "thin")
+    n = {"young": 4, "mature": 6, "old": 7}[form]
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 3 - base); b = a + i * 2.4; L = r.uniform(1.6, 3.4) * (1 - .35 * f)
+        at = (knee[0] * min(1, y / knee[1]), y, knee[2] * min(1, y / knee[1])); tip = (at[0] + math.cos(b) * L, y + r.uniform(-.5, 1.2), at[2] + math.sin(b) * L)
+        t.path(at, tip, "thin"); t.leaves(tip, r.uniform(1.3, 1.9), squash=1.6, hole=.22)
+    t.leaves((top[0], H - 1, top[2]), 1.8, squash=1.4, hole=.15)
+    if form != "young":
+        for y in (base - 1, base - 3):
+            if y > 1: t.path((0, y, 0), (math.cos(a + y) * 1.6, y, math.sin(a + y) * 1.6), "dead")
+    return t.finish()
+
+
+def black_spruce(form, seed):
+    """Picea mariana. The bog spruce: a very thin ragged spire, short drooping branches, and a dense club of growth at
+    the very top."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base = {"young": (7, 1), "mature": (14, 2), "old": (19, 5)}[form]; H += int(r.integers(-2, 3))
+    t.path((0, 0, 0), (0, H - 2, 0), "thin")
+    for y in range(base, H - 3):
+        f = (y - base) / max(1, H - base)
+        rad = (1.8 if y % 3 else 1.3) * (1 - .35 * f) * r.uniform(.9, 1.2)
+        t.leaves((0, y, 0), max(1.0, rad), squash=1.6, hole=.18)
+    t.leaves((0, H - 2, 0), 1.8, squash=1.0, hole=.05); t.leaves((0, H, 0), .9, squash=1, hole=0)
+    return t.finish()
+
+
+# the next two are copied unchanged from the New England branch, so both branches name one model
+def northern_red_maple(form, seed):
+    """Acer rubrum. A short bole that splits into several steep stems under a narrow, dense crown. Its own leaf block,
+    so it can turn scarlet beside an orange sugar maple."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:dark_oak_leaves", seed); r = t.rng
+    H, fork, R = {"young": (10, 3, 2.4), "mature": (19, 5, 4.4), "old": (22, 6, 5.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, fork + 1, thick=4 if form == "old" else 0)
+    n = {"young": 3, "mature": 5, "old": 6}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        a = a0 + i * 2.4; L = R * r.uniform(.65, 1.0); top = H - 2 - int(r.integers(0, 4))
+        mid = (math.cos(a) * L * .55, fork + (top - fork) * .55, math.sin(a) * L * .55)
+        tip = (math.cos(a) * L, top, math.sin(a) * L)
+        t.path((0, fork, 0), mid, "thin"); t.path(mid, tip, "thin")
+        t.leaves(tip, 1.9 if form == "young" else r.uniform(2.3, 2.9), squash=.95, hole=.08)
+        t.leaves(mid, 1.6 if form == "young" else 2.4, squash=1.0, hole=.1)
+    t.path((0, fork, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 2, 0), 2.0 if form == "young" else 2.7, squash=.9)
+    return t.finish()
+
+
+def northern_paper_birch(form, seed):
+    """Betula papyrifera. A bare white stem, often slightly bent, under a small open crown of upswept twigs."""
+    t = Tree("minecraft:birch_log", "elysium_flora:thin_birch_log", "minecraft:birch_leaves", seed); r = t.rng
+    H, base, R = {"young": (10, 4, 2.0), "mature": (18, 8, 3.4), "old": (21, 9, 4.2)}[form]; H += int(r.integers(-1, 2))
+    a = r.uniform(0, 6.28); bow = {"young": .5, "mature": 1.4, "old": 1.8}[form]
+    k = (math.cos(a) * bow, H * .5, math.sin(a) * bow); top = (k[0] * .6, H - 3, k[2] * .6)
+    t.path((0, 0, 0), k, "log" if form != "young" else "thin"); t.path(k, top, "log" if form == "old" else "thin")
+    n = {"young": 5, "mature": 8, "old": 10}[form]
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 4 - base); b = a + i * 2.4; L = R * (1 - .3 * f) * r.uniform(.8, 1.1)
+        root = (k[0] * min(1, y / k[1]), y, k[2] * min(1, y / k[1]))
+        tip = (root[0] + math.cos(b) * L, y + r.uniform(1, 2.5), root[2] + math.sin(b) * L)
+        t.path(root, tip, "thin"); t.leaves(tip, 1.7 if form == "young" else r.uniform(2.0, 2.5), squash=1.1, hole=.16)
+    t.path(top, (top[0], H - 1, top[2]), "thin"); t.leaves((top[0], H - 2, top[2]), 2.0, squash=.9, hole=.12)
+    return t.finish()
+
+
+SPECIES.update({f.__name__: f for f in (eastern_white_pine, red_pine, jack_pine, black_spruce, northern_red_maple, northern_paper_birch)})
 
 
 def rare(species, seed):
@@ -892,6 +1005,8 @@ SHAPES = {
     "yellowstone_lodgepole": _CONIFER, "fraser_fir": _CONIFER,
     "sugar_maple": ("tall", "broad", "forked"), "american_beech": ("broad", "leaning", "clump"),
     "tulip_tree": ("tall", "leaning", "forked"), "flowering_dogwood": _SHRUB, "chestnut_oak": _OAK,
+    "eastern_white_pine": ("leaning", "broad", "forked"), "red_pine": _CONIFER, "jack_pine": ("leaning", "crooked", "forked"),
+    "black_spruce": ("tall", "leaning", "crooked"), "northern_red_maple": ("broad", "leaning", "clump"), "northern_paper_birch": ("leaning", "crooked", "clump"),
     "wolf_white_oak": ("leaning", "crooked", "forked"), "pitch_pine": ("leaning", "crooked", "forked"),
     "american_sycamore": ("broad", "leaning", "forked"), "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),

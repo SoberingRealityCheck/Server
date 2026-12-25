@@ -292,6 +292,12 @@ FLOORS = {
     "wolf_white_oak": {"litter": leaf_litter(0.4)},
     "pitch_pine": {"soil": podzol(0.4)},
     "american_sycamore": {"litter": leaf_litter(0.25)},
+    "eastern_white_pine": {"soil": podzol(0.45)},                                                        # 344: needle duff
+    "red_pine": {"soil": podzol(0.55)},
+    "jack_pine": {"soil": podzol(0.15)},                                                                 # open sand shows
+    "black_spruce": {"soil": podzol(0.3)},
+    "northern_red_maple": {"litter": leaf_litter(0.4)},
+    "northern_paper_birch": {"litter": leaf_litter(0.25)},
 }
 
 
