@@ -38,14 +38,15 @@ def swell(rng, depth):
     return 1 + depth * np.tanh(s)
 
 
-def save(name, x, rms):
-    x = np.tanh(x * rms * 1.5) / 1.5                                     # soft limit
-    pcm = (np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()
+def save(name, x, rms_db):
+    x = x * (10 ** (rms_db / 20) / x.std())                               # gain only: no limiter, the plips keep their peaks
+    assert abs(x).max() < 0.95, f"{name} would clip at {rms_db} dB"
+    pcm = (x * 32767).astype("<i2").tobytes()
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-                    "-c:a", "libvorbis", "-q:a", "3", str(OUT / f"{name}.ogg")], input=pcm, check=True)
+                    "-c:a", "libvorbis", "-q:a", "8", str(OUT / f"{name}.ogg")], input=pcm, check=True)
 
 
 rng = np.random.default_rng(1)
-save("trickle", bubbles(rng, 90, 350, 1800, 0.012) * swell(rng, 0.3) * 0.9 + noise(rng, 500, 3500, 0.7) * 0.28, 0.11)
-save("fall", noise(rng, 120, 5000, 0.6) * swell(rng, 0.2) * 0.9 + bubbles(rng, 420, 250, 2500, 0.010) * 0.6, 0.16)
+save("trickle", bubbles(rng, 90, 350, 1800, 0.012) * swell(rng, 0.3) * 0.9 + noise(rng, 500, 3500, 0.7) * 0.28, -20.2)
+save("fall", noise(rng, 120, 5000, 0.6) * swell(rng, 0.2) * 0.9 + bubbles(rng, 420, 250, 2500, 0.010) * 0.6, -15.8)
