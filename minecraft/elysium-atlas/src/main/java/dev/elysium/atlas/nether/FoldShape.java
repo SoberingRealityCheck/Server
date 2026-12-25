@@ -542,7 +542,7 @@ public final class FoldShape {
                         col[k - d] = tip ? (fruit ? CAVE_TIP_BERRIES : CAVE_TIP) : fruit ? CAVE_VINE_BERRIES : CAVE_VINE;
                         if (tip) break;
                     }
-                } else if (roll < 0.022 && col[k] == AIR) col[k] = LAMP;      // lamps among the roots
+                } else if (roll < (k + Y0 < ceiling(x, z) - 3 ? 0.016 : 0.003) && col[k] == AIR) col[k] = LAMP;      // under folds, rarely above
                 else if (roll < 0.16 && col[k] == AIR) col[k] = HANG_ROOTS;
                 else if (roll > 0.9975 && col[k] == AIR) col[k] = SPORE_BLOSSOM;
                 continue;
