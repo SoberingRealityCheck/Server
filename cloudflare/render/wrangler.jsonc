@@ -26,7 +26,7 @@
 	"vars": {
 		// Spending guards. Cloudflare's own limits do not cover Containers.
 		"MAX_RUNNING": "4",
-		// 4000 core-minutes of 8-core machines is about $6 at most.
-		"DAILY_CORE_MINUTES": "4000"
+		// 12000 core-minutes of 8-core machines is about $18 at most (Clay, 2026-12-25).
+		"DAILY_CORE_MINUTES": "12000"
 	}
 }

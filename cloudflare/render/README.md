@@ -56,11 +56,19 @@ and the `files` under `mods/`, `config/`, `datapacks/`). A later job with the
 same hash starts from those chunks, so changing only cameras, shader, time or
 commands is much faster. Any change to a mod jar generates a new world.
 
+## Keep jobs cheap
+
+- Put many shots in one job. Every job pays about 2.5 minutes to start.
+- Leave `dh` off.
+- Change only cameras, shader, time or commands where you can, so the saved world
+  is reused.
+
 ## Limits
 
 - 4 jobs run at once; more wait in a queue.
-- 4000 core-minutes per UTC day (`wrangler.jsonc`). A job reserves
-  8 x `max_minutes` while it runs and pays for the minutes it used.
+- 12000 core-minutes per UTC day (`wrangler.jsonc`), about $18 at most. A job
+  reserves 8 x `max_minutes` while it runs and pays for the minutes it used. A
+  refused job is not queued: submit it again after 00:00 UTC.
 - There is no GPU. Shaders run on the CPU.
 - Distant Horizons does not give a far horizon here. With Sodium and Iris (so
   with any shader) it asks for no terrain at all. Without them it asks, but CPU
