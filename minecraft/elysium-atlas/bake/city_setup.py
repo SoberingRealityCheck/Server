@@ -118,7 +118,7 @@ def climate(lon, lat):
     return p, {k: round(q, 2) for k, q in v.items()}
 
 
-def pick_landmarks(d, lon, lat, R, n):
+def pick_landmarks(d, lon, lat, R, n, looks={}):
     """Named buildings ranked by fame (languages the name is mapped in), 3D parts, height and civic class. Returns (city.json entries, records)."""
     import pyarrow.parquet as pq, pyarrow.compute as pc, shapely
     t = pq.read_table(os.path.join(d, "footprints.parquet")); t = t.filter(pc.is_valid(t["name"]))
@@ -153,9 +153,13 @@ def pick_landmarks(d, lon, lat, R, n):
         seen.add(q["name"]); ps = pt.take(np.array(parts.get(q["id"], []), np.int64)).to_pylist()
         col = q["facade_color"] or next((p["facade_color"] for p in ps if p["facade_color"]), None)
         mat = (q["facade_material"] or next((p["facade_material"] for p in ps if p["facade_material"]), None) or ("stone" if CIVIC.get(q["class"]) else "")).lower()
+        if q["name"] in looks: col, mat = None, "glass" if "glass" in looks[q["name"]] else mat
         walls, trim = RB.palette({"colour": col, "material": mat}, int(q["id"].replace("-", "")[:8], 16), tall[i] or 20)
         cfg.append({"name": q["name"], "score": round(s, 1), "height_m": round(tall[i], 1), "parts": len(ps),
                     "bands": [[0, 9999, TOWER_BANDS["glass"] if walls == "glass" else list(dict.fromkeys(walls + [walls[0], trim]))]]})
+        if walls == "glass": cfg[-1]["glass"] = RB.tint({"colour": col, "look": looks.get(q["name"])}, int(q["id"].replace("-", "")[:8], 16))
+        # parts that stop far below the building are only its podium: use the outline, at its full height
+        if ps and tall[i] > 60 and max(part_h[k] for k in parts[q["id"]]) < 0.6 * tall[i]: ps = []
         rec.append({"name": q["name"], "building": item(q), "parts": [item(p) for p in ps]})
         if len(cfg) == n: break
     return cfg, rec
@@ -210,13 +214,16 @@ def main():
         subprocess.run([sys.executable, os.path.join(HERE, "fetch_overture.py"), "--bbox", *map(str, bb), "--out", ov, "--release", c["release"]], check=True)
     hj = os.path.join(ov, "heights.json")
     if not os.path.exists(hj) or os.path.getmtime(hj) < os.path.getmtime(src): HT.fill(ov, bb)
+    HT.sanity(ov, fix.get("heights"))
     roads = json.load(gzip.open(os.path.join(ov, "roads.json.gz"), "rt")); b, gridness = bearing(roads, lon, lat, R)
     st = json.load(open(os.path.join(HERE, "cities", "styles.json")))["styles"]
     style = next((k for k, v in st.items() if g["country"] in v["countries"]), "north_america"); prof, cl = climate(lon, lat)
-    cfg, rec = pick_landmarks(ov, lon, lat, R, 12 if R >= 5000 else 8 if R >= 3000 else 5)
+    cfg, rec = pick_landmarks(ov, lon, lat, R, 12 if R >= 5000 else 8 if R >= 3000 else 5, fix.get("looks", {}))
     with gzip.open(os.path.join(ov, "landmarks.json.gz"), "wt") as f: json.dump(rec, f)
     dat = datum(lon, lat, R, a.tiles or os.path.join(a.work, "tiles"))
-    city = {"name": g["slug"], "title": g["name"], "country": g["country"], "population": g["metro"], "patch": g["slug"], "streets": "overture",
+    for l in cfg:
+        if l["name"] in fix.get("landmark_glass", {}): l["glass"] = fix["landmark_glass"][l["name"]]
+    city = {"looks": fix.get("looks", {}), "name": g["slug"], "title": g["name"], "country": g["country"], "population": g["metro"], "patch": g["slug"], "streets": "overture",
             "centre": [lon, lat], "core_m": R, "grid_bearing_deg": round(b, 1), "gridness": round(gridness, 2), "moved_m": round(math.hypot((lon - g["lon"]) * M_DEG * math.cos(math.radians(lat)), (lat - g["lat"]) * M_DEG)),
             "style": style, "climate": prof, "climate_values": cl, "datum_m": dat[0], "drowned_share": round(float((dat[2] <= 0).mean()), 2), "outer": {"keep_minor": 1.0}, "subway": {"depth_blocks": 14, "source": "overture"},
             "parks": [], "districts": [], "landmarks": cfg}

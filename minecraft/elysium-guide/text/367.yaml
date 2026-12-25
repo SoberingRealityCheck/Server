@@ -1,0 +1,38 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 367
+  title: Yellowstone
+  text: >-
+    A high volcanic plateau. Dense lodgepole pine covers much of it, broken by grey stands killed by fire and by wide
+    valleys of grass and sagebrush. Where the ground is hot, the forest stops: white crust, clear blue pools ringed in
+    orange, steam, and geysers that erupt on their own schedule.
+species:
+  yellowstone_lodgepole:
+    title: Lodgepole pine
+    text: >-
+      A thin straight pine that grows close together. Some of its cones stay sealed until the heat of a fire opens them.
+  yellowstone_burn:
+    title: Burned stand
+    text: >-
+      Grey trunks left standing after a fire, with young pines coming up between them.
+  big_sagebrush:
+    title: Big sagebrush
+    text: >-
+      A silver-green shrub with a sharp smell that covers the dry valley floors.
+  "minecraft:cow":
+    title: American bison
+    text: >-
+      The largest land animal in North America. Herds graze the open valleys and walk the warm ground in winter.
+  "naturalist:deer":
+    title: Elk
+    text: >-
+      Large deer that graze meadows at dawn and dusk. In autumn the bulls call with a high whistling bugle.
+  "naturalist:black_bear":
+    title: American black bear
+    text: >-
+      A forest bear that eats mostly plants, berries and insects.
+departures:
+  - Elk use Naturalist's deer model and texture.
+  - Bison are a recoloured cow, without the shoulder hump.
+  - Grand Prismatic Spring is about three times its real size.
