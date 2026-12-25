@@ -208,6 +208,9 @@ public class Drone extends Monster {
 
     static boolean isMachine(Entity e) { return e.getType().builtInRegistryHolder().is(MACHINES); }
 
+    /** Hostile by class but not to be shot by a pet: golems' kin and peaceful mobs filed as monsters. */
+    static boolean isMachineFriend(Entity e) { return e.getType().builtInRegistryHolder().is(SPARED); }
+
     /**
      * What a drone picks on unprovoked: players, villagers and anything hostile. A rule, not a list, so creatures
      * from any mod are covered: everything peaceful is left alone.
