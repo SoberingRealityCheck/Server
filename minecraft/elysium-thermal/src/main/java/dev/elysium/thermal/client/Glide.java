@@ -7,6 +7,8 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -34,6 +36,8 @@ public final class Glide {
         /** Fastest dive, as a multiple of cruise. */
         public double topRatio = 2.2;
         public double sink = 0.05;
+        /** How many more glides start with the how-to line above the hotbar. */
+        public int hintsLeft = 3;
     }
 
     private static Settings settings = new Settings();
@@ -44,6 +48,7 @@ public final class Glide {
     private static double speed;
     private static float heading;
     private static Wind wind;
+    private static boolean bumped;
 
     static void load() {
         Path file = FabricLoader.getInstance().getConfigDir().resolve("elysium_glide.json");
@@ -66,6 +71,36 @@ public final class Glide {
             speedField = config.getField("horizontalSpeed");
         } catch (ReflectiveOperationException e) {
             gliding = null;
+        }
+    }
+
+    static boolean enabled() {
+        return settings.enabled && gliding != null;
+    }
+
+    /** Level-flight speed in blocks per tick, from the glider settings the server sends. */
+    static double cruise() {
+        return settings.cruise > 0 ? settings.cruise : gliding == null ? 0.2 : 0.198 * gliderSpeed();
+    }
+
+    private static void save() {
+        try {
+            Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("elysium_glide.json"),
+                    new GsonBuilder().setPrettyPrinting().create().toJson(settings));
+        } catch (IOException e) {
+            System.err.println("[elysium_thermal] could not save elysium_glide.json: " + e);
+        }
+    }
+
+    /** Flying into a wall at speed: a soft thump and a puff, no damage. */
+    private static void bump(LocalPlayer p) {
+        var r = p.getRandom();
+        p.playSound(SoundEvents.PLAYER_SMALL_FALL, 0.8F, 0.6F + r.nextFloat() * 0.2F);
+        p.playSound(SoundEvents.WOOL_HIT, 1.0F, 0.5F + r.nextFloat() * 0.2F);
+        Vec3 ahead = p.getLookAngle();
+        for (int i = 0; i < 6 + r.nextInt(5); i++) {
+            p.level().addParticle(ParticleTypes.POOF, p.getX() + ahead.x * 0.5 + r.nextGaussian() * 0.25,
+                    p.getY() + 1 + r.nextGaussian() * 0.35, p.getZ() + ahead.z * 0.5 + r.nextGaussian() * 0.25, 0, 0.02, 0);
         }
     }
 
@@ -110,8 +145,20 @@ public final class Glide {
             heading = p.getYRot();
             wind = new Wind(p);
             client.getSoundManager().play(wind);
+            bumped = false;
+            if (settings.hintsLeft > 0) {
+                settings.hintsLeft--;
+                save();
+                p.sendOverlayMessage(Component.translatable("hint.elysium_thermal.glide"));
+            }
         }
-        if (p.horizontalCollision) speed = Math.min(speed, 0.1);
+        if (p.horizontalCollision) {
+            if (!bumped && speed > cruise * 1.2) bump(p);
+            bumped = true;
+            speed = Math.min(speed, 0.1);
+        } else if (speed > cruise * 0.8) {
+            bumped = false;
+        }
         heading += Mth.wrapDegrees(p.getYRot() - heading) * 0.25F;
 
         // the path follows the view: a small dead zone, so looking at the ground ahead stays level

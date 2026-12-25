@@ -269,6 +269,10 @@ mods:
   # entity). It compiles against the Birds and Flocks jar, so rebuild and
   # retest it when that mod is bumped.
 
+  # Elysium Soundscape is NOT listed here either. It is our own client mod
+  # (ruin creaks, echoes and dust, sand gusts), built by elysium-soundscape/build.sh
+  # and shipped as client-overrides/mods/elysium_soundscape.jar.
+
   # Elysium Advancements is NOT listed here either. It is our own data-only
   # mod (the Elysium advancement tab), built by elysium-advancements/build.py
   # and shipped as overrides/mods/elysium_advancements.jar (both sides, so
