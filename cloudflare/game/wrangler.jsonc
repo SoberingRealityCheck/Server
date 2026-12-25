@@ -28,9 +28,9 @@
 		// Which world is live. A new name starts an empty one with its own saves
 		// and allowlist. LOCATION is a hint for where a new name is created; see
 		// "game.py place", which shows where that turned out to be.
-		"WORLD_NAME": "north-america-7",
+		"WORLD_NAME": "north-america-14",
 		"LOCATION": "wnam",
 		// Used only when a world is first created.
-		"SEED": ""
+		"SEED": "elysium"
 	}
 }
