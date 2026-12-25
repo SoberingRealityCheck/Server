@@ -36,6 +36,8 @@ public final class ElysiumAtlas implements ModInitializer {
     @Override
     public void onInitialize() {
         TintedBlocks.register();
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
+                .register(CreekFlowPayload.TYPE, CreekFlowPayload.CODEC);
         dev.elysium.atlas.geo.Vents.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
                 new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
