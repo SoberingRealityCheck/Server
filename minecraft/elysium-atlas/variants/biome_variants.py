@@ -289,32 +289,34 @@ def trees_per_chunk(trees, cover, patch=None):
 
 class Zoned:
     """One layer of an ecoregion laid over its landscape zones: `n` is the area mean count per chunk (what the placement
-    keeps, and what Distant Horizons reads), `gain` raises it to the densest spot, and `json` thins it back."""
+    keeps, and what Distant Horizons reads), `gain` raises it to the densest spot, and `json` thins it back. counts are
+    (low, high) per zone: the zone's amount ranges between them from stand to stand."""
 
     def __init__(self, eco, land, counts, patches, creek):
-        peaks = [c * patch_gain(p) for c, p in zip(counts, patches)]
-        peak = max(peaks + [creek]) or 1.0
-        self.n = sum(z["share"] * c for z, c in zip(land["zones"], counts))
+        peaks = [(lo * patch_gain(p), hi * patch_gain(p)) for (lo, hi), p in zip(counts, patches)]
+        peak = max([hi for _, hi in peaks] + [creek]) or 1.0
+        self.n = sum(z["share"] * (lo + hi) / 2 for z, (lo, hi) in zip(land["zones"], counts))
         self.gain = peak / self.n if self.n > 0 else 1.0
-        self.json = {"size": land["size"], "key": f"{eco}/landscape", "creek": round(creek / peak, 4), "zones": [
-            {"share": round(z["share"], 4), "density": round(q / peak, 4), **({"patch": clump_json(p, f"{eco}/zone{i}")} if p else {})}
-            for i, (z, q, p) in enumerate(zip(land["zones"], peaks, patches))]}
+        self.json = {"size": land["size"][0], "size_max": land["size"][1], "key": f"{eco}/landscape", "creek": round(creek / peak, 4), "zones": [
+            {"share": round(z["share"], 4), "density": round(lo / peak, 4), "density_max": round(hi / peak, 4),
+             **({"patch": clump_json(p, f"{eco}/zone{i}")} if p else {})}
+            for i, (z, (lo, hi), p) in enumerate(zip(land["zones"], peaks, patches))]}
 
 
 def zoned_trees(eco, land, trees, patch, scale):
-    """Trees over the zones: each zone has its own cover, with the layer's patches where the cover is low enough to
+    """Trees over the zones: each zone has its own cover range, with the layer's patches where the cover is low enough to
     break up (or the zone's own patch); `scale` is the profile's tree_density."""
     area = mean_crown(trees); counts = []; patches = []
     for z in land["zones"]:
         cover = z["trees"]["cover"]; p = z["trees"].get("patch", patch)
-        if p == "none" or (p and "patch" not in z["trees"] and cover > 0.75 * p["share"]): p = None
-        counts.append(trees_for_cover(area, cover / p["share"] if p else cover) * scale / patch_gain(p)); patches.append(p)
+        if p == "none" or (p and "patch" not in z["trees"] and sum(cover) / 2 > 0.75 * p["share"]): p = None
+        counts.append(tuple(trees_for_cover(area, c / p["share"] if p else c) * scale / patch_gain(p) for c in cover)); patches.append(p)
     return Zoned(eco, land, counts, patches, trees_for_cover(area, land["creek"].get("cover", 0.0)) * scale)
 
 
 def zoned_amount(eco, land, layer, patch, n):
     """A layer whose zones are relative amounts of the region's mean count n."""
-    counts = [n * z[layer] for z in land["zones"]]
+    counts = [(n * z[layer] * 0.7, n * z[layer] * 1.3) for z in land["zones"]]
     return Zoned(eco, land, counts, [patch] * len(counts), n * land["creek"].get(layer, 0.0))
 
 
@@ -385,7 +387,10 @@ def niche_selector(weighted, patches=None, landscape=None):
         **({"landscape": landscape} if landscape else {})}}
 
 
-def clump_json(c, key): return {"size": c["size"], "share": c["share"], "outside": c["outside"], "key": key} if c else None
+def clump_json(c, key):
+    if not c: return None
+    lo, hi = db.span(c["size"], 0.7, 1.6)
+    return {"size": round(lo, 1), "size_max": round(hi, 1), "share": c["share"], "outside": c["outside"], "key": key}
 
 
 def scaled(factor):

@@ -116,6 +116,15 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         return a == null ? 0 : 1 - a.column(p.getX(), p.getZ()).calm();
     }
 
+    /** -1 on a rise, +1 in a hollow, from the atlas ground around the spot (the broad shape, not single blocks). */
+    private static double shelter(BlockPos p) {
+        Atlas a = Atlas.active() ? Atlas.get() : null;
+        if (a == null) return 0;
+        int x = p.getX(), z = p.getZ(), r = 40;
+        double around = (a.heightOrOcean(x + r, z) + a.heightOrOcean(x - r, z) + a.heightOrOcean(x, z + r) + a.heightOrOcean(x, z - r)) / 4;
+        return Math.max(-1, Math.min(1, (around - a.heightOrOcean(x, z)) / 3));
+    }
+
     @Override
     public boolean place(FeaturePlaceContext<Config> ctx) {
         List<Entry> es = ctx.config().entries();
@@ -126,7 +135,7 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         Optional<Clump> patches = ctx.config().patches();
         if (patches.isPresent() && r.nextDouble() > patches.get().presence(seed, o.getX(), o.getZ())) return false;
         Optional<Landscape> land = ctx.config().landscape();
-        if (land.isPresent() && r.nextDouble() > land.get().presence(seed, o.getX(), o.getZ(), nearWater(o))) return false;
+        if (land.isPresent() && r.nextDouble() > land.get().presence(seed, o.getX(), o.getZ(), nearWater(o), shelter(o))) return false;
         Spot s = spot(ctx.level(), o);
         double[] w = new double[es.size()];
         double tot = 0, best = 0;
@@ -134,6 +143,7 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
             double f = es.get(i).niche().suit(s);
             Optional<Clump> c = es.get(i).clump();
             double clump = c.isPresent() ? c.get().presence(seed, o.getX(), o.getZ()) / c.get().mean() : 1;
+            if (land.isPresent()) clump *= land.get().speciesShift(seed, o.getX(), o.getZ(), i);
             w[i] = es.get(i).weight() * f * clump; tot += w[i]; best = Math.max(best, f);
         }
         // the plant count follows the best-suited species: where any listed species fits fully, density is full

@@ -164,7 +164,8 @@ FORM_CLUMP = {"flower": {"size": 12, "share": 0.35}}    # single-species drifts 
 def _check_clump(c, where):
     if not isinstance(c, dict) or set(c) - {"size", "share", "outside"} or not {"size", "share"} <= set(c):
         raise SystemExit(f"{where}: clump is {{size: blocks, share: 0-1, outside: 0-1 (optional)}} or none")
-    if not (2 <= c["size"] <= 256 and 0 < c["share"] < 1 and 0 <= c.get("outside", 0.1) <= 1):
+    size = c["size"] if isinstance(c["size"], list) else [c["size"]] * 2
+    if not (len(size) == 2 and 2 <= size[0] <= size[1] <= 256 and 0 < c["share"] < 1 and 0 <= c.get("outside", 0.1) <= 1):
         raise SystemExit(f"{where}: clump size 2-256 blocks, share and outside between 0 and 1")
     return c
 
@@ -186,23 +187,35 @@ def patches(eco):
 LAND_LAYERS = ("trees", "shrubs", "ground", "flowers")
 
 
+def span(v, lo=0.75, hi=1.3, top=None):
+    """A [low, high] range. A single number is widened around itself, so no setting becomes a fixed value in the world."""
+    if isinstance(v, (list, tuple)):
+        if len(v) != 2 or v[0] > v[1]: raise SystemExit(f"a range is [low, high], not {v}")
+        return [float(v[0]), float(v[1])]
+    out = [v * lo, v * hi]
+    return [float(min(x, top) if top else x) for x in out]
+
+
 def landscape(eco, cover):
     """The large zones a region's vegetation varies over (flora/Landscape.java): {size, zones: [{share, trees: {cover,
-    patch}, shrubs, ground, flowers}], creek: {cover, shrubs}}. Zone trees are a tree cover inside the zone; the other
-    layers are relative amounts, rescaled so their area mean stays 1. A profile without `landscape` gets the shared
-    default, built from its own tree cover; `landscape: none` turns zones off."""
+    patch}, shrubs, ground, flowers}], creek: {cover, shrubs}}. size, a zone's tree cover and a patch size are ranges
+    ([low, high]; a single number is widened). Zone trees are a tree cover inside the zone; the other layers are relative
+    amounts, rescaled so their area mean stays 1. A profile without `landscape` gets the shared default, built from its
+    own tree cover; `landscape: none` turns zones off."""
     L = eco.get("landscape")
     if L == "none": return None
     where = f"{eco['name']}: landscape"
     if L is None: L = default_landscape(cover)
     if set(L) - {"size", "zones", "creek"} or not L.get("zones"): raise SystemExit(f"{where}: keys are size, zones, creek")
-    size = L.get("size", 200)
-    if not 32 <= size <= 1000: raise SystemExit(f"{where}: size 32-1000 blocks")
+    size = span(L.get("size", [120, 300]), 0.7, 1.5)
+    if not 32 <= size[0] <= size[1] <= 1000: raise SystemExit(f"{where}: size 32-1000 blocks")
     zones = []
     for z in L["zones"]:
         if set(z) - {"share", *LAND_LAYERS} or "share" not in z: raise SystemExit(f"{where}: zone keys are share, {', '.join(LAND_LAYERS)}")
         t = dict(z.get("trees") or {"cover": cover})
-        if set(t) - {"cover", "patch"} or not 0 <= t.get("cover", -1) <= 1: raise SystemExit(f"{where}: trees is {{cover: 0-1, patch: clump or none}}")
+        if set(t) - {"cover", "patch"} or "cover" not in t: raise SystemExit(f"{where}: trees is {{cover: [low, high], patch: clump or none}}")
+        t["cover"] = span(t["cover"], 0.6, 1.3, 0.95)
+        if not 0 <= t["cover"][0] <= t["cover"][1] <= 1: raise SystemExit(f"{where}: tree cover is between 0 and 1")
         if t.get("patch") not in (None, "none"): t["patch"] = {"outside": 0.1, **_check_clump(t["patch"], f"{where}: trees patch")}
         zones.append({"share": z["share"], "trees": t, **{k: float(z.get(k, 1.0)) for k in LAND_LAYERS[1:]}})
     if abs(sum(z["share"] for z in zones) - 1) > 1e-6: raise SystemExit(f"{where}: zone shares add up to 1")
@@ -224,10 +237,10 @@ def default_landscape(cover):
     bare = cover * (0.15 + 0.35 * closed)
     dense = min(0.93, cover + min(0.3 - 0.15 * closed, 4 * cover))
     mid = min(0.95, max(0.0, (cover - open_share * bare - dense_share * dense) / mid_share))
-    return {"size": 200, "creek": {"cover": dense, "shrubs": 1.6}, "zones": [
-        {"share": open_share, "trees": {"cover": bare, "patch": "none"}, "shrubs": 0.3 + 1.5 * closed, "ground": 1.0 + 0.4 * closed, "flowers": 1.4 + 0.6 * closed},
-        {"share": mid_share, "trees": {"cover": mid}, "shrubs": 1.0, "ground": 1.0, "flowers": 1.0},
-        {"share": dense_share, "trees": {"cover": dense}, "shrubs": 1.8 - 0.8 * closed, "ground": 0.6, "flowers": 0.4}]}
+    return {"size": [110, 320], "creek": {"cover": dense, "shrubs": 1.6}, "zones": [
+        {"share": open_share, "trees": {"cover": span(bare, 0.2, 1.8, 0.95), "patch": "none"}, "shrubs": 0.3 + 1.5 * closed, "ground": 1.0 + 0.4 * closed, "flowers": 1.4 + 0.6 * closed},
+        {"share": mid_share, "trees": {"cover": span(mid, 0.65, 1.35, 0.95)}, "shrubs": 1.0, "ground": 1.0, "flowers": 1.0},
+        {"share": dense_share, "trees": {"cover": span(dense, 0.82, 1.12, 0.95)}, "shrubs": 1.8 - 0.8 * closed, "ground": 0.6, "flowers": 0.4}]}
 
 
 def surface(eco):
