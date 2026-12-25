@@ -142,6 +142,7 @@ public class WorldAtlasData {
 	private static final Identifier CITY_TILE = AntiqueAtlas.id("feature/city");
 	private final Map<Long, TileTexture> zoomCache = new HashMap<>();
 	private int zoomCacheStep;
+	private final Set<TileTexture> cityDrawings = new HashSet<>();
 
 	/** The drawing for a square of step x step chunks: the commonest of up to 4 x 4 samples, not whatever its corner holds. */
 	public TileTexture getTile(int x, int z, int step) {
@@ -154,6 +155,7 @@ public class WorldAtlasData {
 		if (zoomCache.containsKey(key)) return zoomCache.get(key);
 		if (surface().isCity(x, z, step)) {
 			TileTexture city = BiomeTileProviders.getInstance().getTileProvider(CITY_TILE).getTexture(new ChunkPos(x / step, z / step), null);
+			cityDrawings.add(city);
 			zoomCache.put(key, city);
 			return city;
 		}
@@ -174,6 +176,11 @@ public class WorldAtlasData {
 		TileTexture tile = best == null ? getTile(x, z) : drawings.get(best);
 		zoomCache.put(key, tile);
 		return tile;
+	}
+
+	/** Whether a drawing shows a structure or a city, as opposed to the lie of the land. */
+	public boolean isPlaceDrawing(TileTexture texture) {
+		return cityDrawings.contains(texture) || structureTiles.containsValue(texture);
 	}
 
 	public TileTexture getTile(int x, int z) {

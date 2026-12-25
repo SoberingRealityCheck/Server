@@ -1,0 +1,130 @@
+package dev.elysium.map;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import folk.sisby.antique_atlas.gui.AtlasRenderer;
+import folk.sisby.surveyor.Surveyor;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Keeps {@link SketchPainter}'s squares as textures. A square is painted on a background thread when first seen, and
+ * again when the land under it changes; drawing the map is then a handful of textured quads.
+ */
+public final class SketchRenderer {
+	private static final int SHEET = 256, KEPT = 96, REPAINT_MILLIS = 500, AT_ONCE = 3;
+
+	private record Key(double scale, long x, long z) {
+	}
+
+	private static final class Sheet {
+		Identifier id; // null until painted, and for unexplored paper
+		long painted = -1, paintedAt, checked;
+		boolean painting;
+	}
+
+	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+		Thread thread = new Thread(task, "Elysium map sketch");
+		thread.setDaemon(true);
+		return thread;
+	});
+	private static final Map<Key, Sheet> SHEETS = new LinkedHashMap<>(16, 0.75f, true);
+	private static SurfaceTiling owner;
+	private static int painting, made;
+
+	private SketchRenderer() {
+	}
+
+	public static void render(AtlasRenderer map, GuiGraphicsExtractor context) {
+		SurfaceTiling surface = map.worldAtlasData().surface();
+		if (surface != owner) clear(surface);
+		double guiScale = map.guiScale(), scale = map.getPixelsPerBlock() * guiScale;
+		// Where the world's pixel (0, 0) falls on the screen, on a whole screen pixel so lines stay crisp
+		long zeroX = Math.round(map.worldXToScreenX(0) * guiScale), zeroZ = Math.round(map.worldZToScreenY(0) * guiScale);
+		double left = (map.bookX() + AtlasRenderer.MAP_BORDER_WIDTH) * guiScale, top = (map.bookY() + AtlasRenderer.MAP_BORDER_HEIGHT) * guiScale;
+		long firstX = Math.floorDiv((long) (left - zeroX), SHEET), lastX = Math.floorDiv((long) (left + map.mapWidth() * guiScale - zeroX), SHEET);
+		long firstZ = Math.floorDiv((long) (top - zeroZ), SHEET), lastZ = Math.floorDiv((long) (top + map.mapHeight() * guiScale - zeroZ), SHEET);
+
+		long now = System.currentTimeMillis();
+		for (long z = firstZ; z <= lastZ; z++) {
+			for (long x = firstX; x <= lastX; x++) {
+				Sheet sheet = SHEETS.computeIfAbsent(new Key(scale, x, z), k -> new Sheet());
+				if (!sheet.painting && painting < AT_ONCE && now - sheet.paintedAt > REPAINT_MILLIS && stale(surface, sheet, scale, x, z)) {
+					paint(surface, sheet, scale, x, z);
+				}
+				if (sheet.id == null) continue;
+				context.pose().pushMatrix();
+				context.pose().translate((float) ((zeroX + x * SHEET) / guiScale), (float) ((zeroZ + z * SHEET) / guiScale));
+				context.pose().scale((float) (1 / guiScale), (float) (1 / guiScale));
+				context.blit(RenderPipelines.GUI_TEXTURED, sheet.id, 0, 0, 0, 0, SHEET, SHEET, SHEET, SHEET);
+				context.pose().popMatrix();
+			}
+		}
+		Iterator<Sheet> oldest = SHEETS.values().iterator();
+		while (SHEETS.size() > KEPT) {
+			release(oldest.next());
+			oldest.remove();
+		}
+	}
+
+	private static boolean stale(SurfaceTiling surface, Sheet sheet, double scale, long x, long z) {
+		if (sheet.painted < 0) return true;
+		if (surface.stamp() == sheet.checked) return false;
+		int margin = 64;
+		boolean changed = surface.changedSince(sheet.painted,
+			(int) Math.floor((x * SHEET - margin) / scale) >> 4, (int) Math.floor((z * SHEET - margin) / scale) >> 4,
+			(int) Math.floor(((x + 1) * SHEET + margin) / scale) >> 4, (int) Math.floor(((z + 1) * SHEET + margin) / scale) >> 4);
+		if (!changed) sheet.checked = surface.stamp();
+		return changed;
+	}
+
+	private static void paint(SurfaceTiling surface, Sheet sheet, double scale, long x, long z) {
+		sheet.painting = true;
+		painting++;
+		long stamp = surface.stamp();
+		WORKER.execute(() -> {
+			int[] pixels = null;
+			try {
+				pixels = SketchPainter.paint(surface::patch, scale, x * SHEET, z * SHEET, SHEET);
+			} catch (Throwable e) {
+				Surveyor.LOGGER.error("[Elysium Map] Sketching the map failed", e);
+			}
+			int[] done = pixels;
+			Minecraft.getInstance().execute(() -> upload(surface, sheet, done, stamp));
+		});
+	}
+
+	private static void upload(SurfaceTiling surface, Sheet sheet, int[] pixels, long stamp) {
+		painting--;
+		sheet.painting = false;
+		if (surface != owner || !SHEETS.containsValue(sheet)) return;
+		sheet.painted = sheet.checked = stamp;
+		sheet.paintedAt = System.currentTimeMillis();
+		if (pixels == null) return;
+		Identifier id = sheet.id != null ? sheet.id : Identifier.fromNamespaceAndPath("elysium_map", "sketch/" + made++);
+		DynamicTexture texture = new DynamicTexture(id::toString, SHEET, SHEET, false);
+		NativeImage image = texture.getPixels();
+		for (int i = 0; i < pixels.length; i++) image.setPixel(i % SHEET, i / SHEET, pixels[i]);
+		texture.upload();
+		Minecraft.getInstance().getTextureManager().register(id, texture); // closes the one it replaces
+		sheet.id = id;
+	}
+
+	private static void release(Sheet sheet) {
+		if (sheet.id != null) Minecraft.getInstance().getTextureManager().release(sheet.id);
+		sheet.id = null;
+	}
+
+	private static void clear(SurfaceTiling surface) {
+		SHEETS.values().forEach(SketchRenderer::release);
+		SHEETS.clear();
+		owner = surface;
+	}
+}
