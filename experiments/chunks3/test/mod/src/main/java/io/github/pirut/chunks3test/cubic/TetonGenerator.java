@@ -80,7 +80,8 @@ public final class TetonGenerator implements CubeGenerator {
             Cubic.LOGGER.warn("Teton: no tile directory (-Dteton.tiles or config/teton_tiles); using PLACEHOLDER terrain");
             this.fingerprint = "placeholder|" + seed;
         } else {
-            Cubic.LOGGER.info("Teton: terrain tiles from {}", tiles);
+            Cubic.LOGGER.info("Teton: terrain tiles from {}, far ring {}", tiles,
+                    source().elevation() instanceof dev.elysium.teton.NestedElevation ? "loaded" : "not found");
             this.fingerprint = tiles.toAbsolutePath() + "|" + newest(tiles) + "|" + seed;
         }
         this.terrain = new TetonTerrain(elevation, new TectonicDetail(seed));
