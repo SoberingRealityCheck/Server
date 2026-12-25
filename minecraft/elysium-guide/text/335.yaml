@@ -1,0 +1,12 @@
+# Player-facing guidebook text. Species facts checked against web search summaries 2026-12-25.
+region:
+  id: 335
+  title: St Lawrence Lowland
+  text: >-
+    Low country around a cold gulf. Fir and spruce alternate with open heath and bog, over red sandstone soil.
+species:
+  black_spruce: {title: Black spruce, text: "Thin dark spires that can stand in wet peat."}
+  tamarack: {title: Tamarack, text: "A conifer that turns gold and drops its needles every autumn."}
+  labrador_tea: {title: Labrador tea, text: "A bog shrub with leathery leaves, rusty and fuzzy underneath."}
+  lowbush_blueberry: {title: Lowbush blueberry, text: "Low mats on acid ground, red in autumn."}
+  "naturalist:duck": {title: Ducks, text: "Gather on the ponds and quiet inlets."}

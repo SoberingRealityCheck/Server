@@ -1,0 +1,23 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 2396
+  title: Prairie Potholes
+  text: Rolling grassland pocked with thousands of small ponds left by melting glacier ice. It is one of the great
+    duck nurseries of North America.
+species:
+  cattail:
+    title: Broadleaf cattail
+    text: A marsh plant that rings many of the ponds.
+  softstem_bulrush:
+    title: Softstem bulrush
+    text: Tall, round green stems standing in shallow water.
+  western_wheatgrass:
+    title: Western wheatgrass
+    text: A blue-green grass of the northern plains.
+  naturalist:duck:
+    title: Ducks
+    text: Mallards, teal and other ducks nest in the grass and feed in the shallow water.
+  minecraft:frog:
+    title: Frog
+    text: Frogs breed in the ponds in spring, and are loud at dusk.
+departures: []

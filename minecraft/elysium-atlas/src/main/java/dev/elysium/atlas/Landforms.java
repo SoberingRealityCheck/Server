@@ -47,7 +47,7 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
     private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double boost,
-                          Wall wall, Beds beds, Form form, double[] box) {}
+                          Wall wall, Beds beds, Form form, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa) {}
@@ -101,9 +101,17 @@ final class Landforms {
                 String name = o.get("exemplar").getAsString();
                 Exemplar ex = exemplars.get(name);
                 if (ex == null) exemplars.put(name, ex = load(name));
-                byIndex.put(i, new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1),
-                        rock(o.getAsJsonArray("rock")), num(o, "boost", BOOST), wall(o), beds(o.getAsJsonObject("beds")),
-                        form(o.getAsJsonObject("form")), o.has("box") ? numbers(o.getAsJsonArray("box")) : null));
+                List<Region> overrides = new ArrayList<>();
+                if (o.has("overrides")) for (JsonElement e : o.getAsJsonArray("overrides")) {
+                    JsonObject merged = o.deepCopy();
+                    merged.remove("overrides");
+                    for (Map.Entry<String, JsonElement> k : e.getAsJsonObject().entrySet()) {
+                        if (k.getValue().isJsonNull()) merged.remove(k.getKey());
+                        else merged.add(k.getKey(), k.getValue());
+                    }
+                    overrides.add(region(merged, ex, List.of()));
+                }
+                byIndex.put(i, region(o, ex, overrides));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -126,6 +134,13 @@ final class Landforms {
         }
     }
 
+    /** The settings that rule a column: the region's, or the first of its "overrides" whose box holds it. */
+    private Region ruling(double x, double z) {
+        Region r = region(x, z);
+        if (r != null) for (Region o : r.overrides) if (inside(o.box, x, z) > 0.5) return o;
+        return r;
+    }
+
     private Region region(double x, double z) {
         int r = atlas.regions.at((int) Math.floor(x), (int) Math.floor(z));
         return byIndex.get(r);
@@ -134,7 +149,7 @@ final class Landforms {
     /** How much wider this region's rivers run than baked. */
     double riverWidth(int x, int z) {
         if (byIndex.isEmpty()) return 1;
-        Region r = region(x, z);
+        Region r = ruling(x, z);
         return r == null ? 1 : 1 + (r.riverWidth - 1) * clearance(x, z);
     }
 
@@ -183,6 +198,16 @@ final class Landforms {
         return all.toArray(new double[0][]);
     }
 
+    private static Region region(JsonObject o, Exemplar ex, List<Region> overrides) {
+        return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
+                num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), form(object(o, "form")),
+                o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
+    }
+
+    private static JsonObject object(JsonObject o, String key) {
+        return o.has(key) && o.get(key).isJsonObject() ? o.getAsJsonObject(key) : null;
+    }
+
     private static double num(JsonObject o, String key, double or) { return o.has(key) ? o.get(key).getAsDouble() : or; }
 
     private static double[] numbers(JsonArray a) {
@@ -200,7 +225,7 @@ final class Landforms {
     }
 
     private static Wall wall(JsonObject region) {
-        JsonObject o = region.getAsJsonObject("wall");
+        JsonObject o = object(region, "wall");
         if (o == null) return null;
         double[] h = range(o, "height", 30, 44), t = range(o, "tiers", 1, 3), l = range(o, "ledge", 5, 8);
         return new Wall("valley".equals(o.has("on") ? o.get("on").getAsString() : ""), h[0], h[1], num(o, "share", 0.65),
@@ -242,7 +267,7 @@ final class Landforms {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
-                Region r = region(x, z);
+                Region r = ruling(x, z);
                 if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double h = atlas.column(x, z).height(), low = h;
@@ -287,8 +312,18 @@ final class Landforms {
                 if (n != null) { weight += 1.0 / 9; if (r == null) r = n; }
             }
         if (r == null || weight <= 0) return h;
-        weight *= clearance(x, z) * inside(r.box, x, z);
+        weight *= clearance(x, z);
         if (weight <= 0) return h;
+        for (Region o : r.overrides) {
+            double t = inside(o.box, x, z);
+            if (t >= 1) return shaped(o, x, z, h, weight);
+            if (t > 0) return lerp(shaped(r, x, z, h, weight * inside(r.box, x, z)), shaped(o, x, z, h, weight), t);
+        }
+        weight *= inside(r.box, x, z);
+        return weight <= 0 ? h : shaped(r, x, z, h, weight);
+    }
+
+    private double shaped(Region r, double x, double z, double h, double weight) {
         double[] f = field(x, z);
         double floor = r.floor * (1 + 0.3 * noise(x, z, 90, 1));
         double d = f[0] - floor, dr = f[1] - floor;

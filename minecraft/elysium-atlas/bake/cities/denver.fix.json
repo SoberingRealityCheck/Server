@@ -1,0 +1,82 @@
+{
+ "landmarks": [
+  "State Capitol Building",
+  "Wells Fargo Center",
+  "Republic Plaza Building",
+  "Daniels And Fisher Tower",
+  "Coors Field",
+  "Union Station",
+  "Empower Field at Mile High",
+  "Denver Central Library"
+ ],
+ "landmark_bands": {
+  "State Capitol Building": [
+   [
+    0,
+    9999,
+    [
+     "polished_diorite",
+     "diorite",
+     "stone_bricks"
+    ]
+   ],
+   [
+    55,
+    9999,
+    [
+     "yellow_terracotta",
+     "yellow_concrete",
+     "cut_sandstone"
+    ]
+   ]
+  ],
+  "Wells Fargo Center": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "granite",
+     "polished_granite"
+    ]
+   ]
+  ],
+  "Republic Plaza Building": [
+   [
+    0,
+    9999,
+    [
+     "calcite",
+     "diorite",
+     "smooth_stone"
+    ]
+   ]
+  ],
+  "Daniels And Fisher Tower": [
+   [
+    0,
+    9999,
+    [
+     "cut_sandstone",
+     "sandstone",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Coors Field": [
+   [
+    0,
+    9999,
+    [
+     "bricks",
+     "granite",
+     "bricks"
+    ]
+   ]
+  ]
+ },
+ "landmark_glass": {
+  "Wells Fargo Center": "bronze",
+  "Republic Plaza Building": "grey"
+ }
+}
