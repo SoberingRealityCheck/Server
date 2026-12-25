@@ -242,8 +242,8 @@ final class VanillaStructures {
             for (int rz = Math.floorDiv(cz - radius, spacing); rz <= Math.floorDiv(cz + radius, spacing); rz++)
                 for (int rx = Math.floorDiv(cx - radius, spacing); rx <= Math.floorDiv(cx + radius, spacing); rx++) {
                     ChunkPos chunk = kind.spread.getPotentialStructureChunk(seed, rx * spacing, rz * spacing);
-                    long d = (long) (chunk.x - cx) * (chunk.x - cx) + (long) (chunk.z - cz) * (chunk.z - cz);
-                    if (d <= (long) radius * radius) candidates.add(new long[]{d, kind.index, chunk.x, chunk.z});
+                    long d = (long) (chunk.x() - cx) * (chunk.x() - cx) + (long) (chunk.z() - cz) * (chunk.z() - cz);
+                    if (d <= (long) radius * radius) candidates.add(new long[]{d, kind.index, chunk.x(), chunk.z()});
                 }
         }
         candidates.sort(java.util.Comparator.comparingLong(c -> c[0]));
@@ -414,7 +414,7 @@ final class VanillaStructures {
 
     /** The starts reaching a chunk column, in a fixed order. */
     private List<Start> column(int cx, int cz) {
-        long key = ChunkPos.asLong(cx, cz);
+        long key = ChunkPos.pack(cx, cz);
         List<Start> cached = columns.get(key);
         if (cached != null) return cached;
         List<Start> found = new ArrayList<>();
@@ -432,9 +432,9 @@ final class VanillaStructures {
             for (int rz = Math.floorDiv(cz - REACH, spacing); rz <= Math.floorDiv(cz + REACH, spacing); rz++)
                 for (int rx = Math.floorDiv(cx - REACH, spacing); rx <= Math.floorDiv(cx + REACH, spacing); rx++) {
                     ChunkPos chunk = kind.spread.getPotentialStructureChunk(seed, rx * spacing, rz * spacing);
-                    if (Math.abs(chunk.x - cx) > REACH || Math.abs(chunk.z - cz) > REACH) continue;
-                    if (!kind.placement.isStructureChunk(state, chunk.x, chunk.z)) continue;
-                    Start start = start(kind, chunk.x, chunk.z);
+                    if (Math.abs(chunk.x() - cx) > REACH || Math.abs(chunk.z() - cz) > REACH) continue;
+                    if (!kind.placement.isStructureChunk(state, chunk.x(), chunk.z())) continue;
+                    Start start = start(kind, chunk.x(), chunk.z());
                     if (start != null && start.reach.intersects(x0, z0, x0 + 15, z0 + 15)) found.add(start);
                 }
         }

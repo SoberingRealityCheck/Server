@@ -60,7 +60,7 @@ abstract class CubicPoiStorageMixin<R> implements CubicPoiStore {
         // Changes still go through setDirty: the POI manager's override tracks how far each section is from a village.
         R made = factory.apply(() -> setDirty(section));
         storage.put(section, Optional.of(made));
-        chunks3$columns.computeIfAbsent(ChunkPos.asLong(SectionPos.x(section), SectionPos.z(section)), k -> new IntOpenHashSet()).add(SectionPos.y(section));
+        chunks3$columns.computeIfAbsent(ChunkPos.pack(SectionPos.x(section), SectionPos.z(section)), k -> new IntOpenHashSet()).add(SectionPos.y(section));
         result.setReturnValue(made);
     }
 
@@ -81,7 +81,7 @@ abstract class CubicPoiStorageMixin<R> implements CubicPoiStore {
     @Override public void chunks3$forget(long section) {
         if (!chunks3$cubicOnly(section)) return;
         storage.remove(section);
-        long chunk = ChunkPos.asLong(SectionPos.x(section), SectionPos.z(section));
+        long chunk = ChunkPos.pack(SectionPos.x(section), SectionPos.z(section));
         IntSet sections = chunks3$columns.get(chunk);
         if (sections != null && sections.remove(SectionPos.y(section)) && sections.isEmpty()) chunks3$columns.remove(chunk);
         setDirty(section);

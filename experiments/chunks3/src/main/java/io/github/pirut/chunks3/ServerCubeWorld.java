@@ -858,7 +858,7 @@ public final class ServerCubeWorld extends CubeWorld {
         RandomSource random = server.getRandom();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (Cube cube : cubes.values()) {
-            if (!cube.section.isRandomlyTicking() || !server.shouldTickBlocksAt(ChunkPos.asLong(cube.x, cube.z))) continue;
+            if (!cube.section.isRandomlyTicking() || !server.shouldTickBlocksAt(ChunkPos.pack(cube.x, cube.z))) continue;
             if (!watchedVertically(cube.y, v)) continue;
             int x0 = cube.x << 4, y0 = cube.y << 4, z0 = cube.z << 4;
             for (int i = 0; i < speed; i++) {

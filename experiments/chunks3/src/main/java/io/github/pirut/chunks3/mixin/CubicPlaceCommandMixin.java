@@ -101,7 +101,7 @@ abstract class CubicPlaceCommandMixin {
         boolean loaded = CubeWorld.inRange(pos.getY()) && cubes.isLoaded(pos);
         for (int cy = bottom; cy <= top && !loaded; cy++) loaded = cubes.cubeAtBlock(pos.getX(), cy << 4, pos.getZ()) != null;
         if (!loaded) throw BlockPosArgument.ERROR_NOT_LOADED.create();
-        for (int cz = from.z; cz <= to.z; cz++) for (int cx = from.x; cx <= to.x; cx++)
+        for (int cz = from.z(); cz <= to.z(); cz++) for (int cx = from.x(); cx <= to.x(); cx++)
             for (int cy = bottom; cy <= top; cy++) cubes.loadNow(cx, cy, cz);
     }
 }
