@@ -11,17 +11,19 @@ Tile = 256 x 256 cells, row-major (z then x), little-endian:
 World coordinates: block x = Equal Earth x (m) / MPB, block z = -Equal Earth y (m) / MPB. Origin = 11 E, 0 N.
 Vertical: split scaling (doc section 10, E5). Broad band (> ~12 km) x8, fine band x1, then metres -> blocks at MPB.
 
-usage: python3 bake_atlas.py OUT_DIR TILE_CACHE [--profile NAME] [--no-l0]
+usage: python3 bake_atlas.py OUT_DIR TILE_CACHE [--profile NAME] [--no-l0] [--jobs N]
+With ELYSIUM_PIECES set, levels that have not changed since an earlier bake are reused (pieces.py).
 (scale, levels, extents and spawn come from bake/profiles/NAME.json; default dev-globe)
 """
-import argparse, gzip, json, math, os, struct, sys, time
-from concurrent.futures import ThreadPoolExecutor
+import argparse, gzip, json, math, multiprocessing, os, shutil, struct, sys, threading, time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from placement import Placement, Wetland, FORMATION_COVER, value_noise, resolve_grid  # noqa: E402
+import pieces  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Biome inputs (biome_ids_v1.json, biome_v2_global*) live in the project files, not in this repo.
@@ -85,7 +87,10 @@ def fetch(z, x, y, cache):
         u = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
         for i in range(4):
             try:
-                data = urllib.request.urlopen(u, timeout=60).read(); open(p + ".part", "wb").write(data); os.replace(p + ".part", p); break
+                data = urllib.request.urlopen(u, timeout=60).read()
+                part = f"{p}.{os.getpid()}-{threading.get_ident()}.part"      # two workers may want the same tile
+                with open(part, "wb") as f: f.write(data)
+                os.replace(part, p); break
             except Exception as e:
                 if i == 3: raise
                 time.sleep(2 ** i)
@@ -270,34 +275,99 @@ def edge_fade(y, feather, floor_y):
     w = np.clip(d / feather, 0, 1); w = w * w * (3 - 2 * w)
     return w * y + (1 - w) * floor_y
 
+# ---- workers. The strips of L0 do not depend on each other, and a detail box only needs the finished L0, so each is
+# one task. Workers are forked, so they share the inputs below without copying them.
+_IN = {}
+def _strip(js, je):
+    gi0, gi1 = _IN["cols"]
+    return bake_level(LEVELS[0], gi0, gi1, js, je, _IN["cache"], _IN["biomes"])
+def _box(lv, key):
+    i0, i1, j0, j1 = level_cells(lv)
+    y, r, b = bake_level(lv, i0, i1, j0, j1, _IN["cache"], _IN["biomes"], l0=_IN["l0"], feather=lv["feather_cells"])
+    print(lv["name"], "tiles", write_tiles(_IN["out"], lv["name"], i0, j0, y, r, b), flush=True)
+    if key: pieces.put(key, pieces.pack(_IN["out"], f"{lv['name']}=_{key}"))
+def run_tasks(fn, tasks, jobs):
+    """Yield fn(*task) in task order, on up to `jobs` processes."""
+    if jobs <= 1:
+        for t in tasks: yield fn(*t)
+        return
+    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("fork")) as ex:
+        yield from ex.map(fn, *zip(*tasks))
+
+def bake_l0(out, jobs):
+    """The base level, in strips to bound memory. Writes its tiles and _l0_cache.npz, which the detail boxes blend into."""
+    L0 = LEVELS[0]; gi0, gi1, gj0, gj1 = level_cells(L0)
+    Y0 = np.zeros((gj1 - gj0, gi1 - gi0), np.float64); R0 = np.zeros(Y0.shape, np.float32); B0 = np.zeros(Y0.shape, np.uint8)   # tiles quantise the float64 heights
+    _IN["cols"] = (gi0, gi1)
+    strips = [(js, min(js + TILE * 2, gj1)) for js in range(gj0, gj1, TILE * 2)]
+    for (js, je), (y, r, b) in zip(strips, run_tasks(_strip, strips, jobs)):
+        Y0[js - gj0:je - gj0] = y; R0[js - gj0:je - gj0] = r; B0[js - gj0:je - gj0] = b
+    if L0.get("feather_cells"):   # windowed world: the edge becomes sea, so the box ends in a shore, not a cliff
+        Y0 = edge_fade(Y0, L0["feather_cells"], EDGE_OCEAN_Y)
+        sea = Y0 < SEA_Y; B0[sea & (B0 > 8)] = 2   # land biomes under the faded edge become ocean
+    n = write_tiles(out, "L0", gi0, gj0, Y0, R0, B0)
+    np.savez_compressed(os.path.join(out, "_l0_cache.npz"), Y0=Y0.astype(np.float32), gi0=gi0, gj0=gj0); print("L0 tiles", n, flush=True)
+
+# ---- keys of finished pieces (pieces.py)
+def base_key():
+    """What every level depends on."""
+    g = os.path.join(EXP, "globe")
+    return pieces.digest(pieces.code("bake_atlas", "placement", "citypatch"), pieces.versions(), pieces.settings(P), bool(_PATCHES),
+                         pieces.files(os.path.join(HERE, "data", "biome_traits.json"), os.path.join(g, "biome_v2_global.json"), os.path.join(g, "biome_v2_global_10m.npz"),
+                                      os.path.join(g, "resolve_biome_10m.npy"), os.path.join(EXP, "atlas", "hydro_v2_5km_warm.npz")))
+def level_key(lv, base, under=None):
+    """Key of one level. `under`: digest of the L0 heights a detail box blends into."""
+    c = lv["cell"]; cells = level_cells(lv); pad = int(math.ceil(3 * CUT_M / 2 / MPB / c)) + 2
+    x0, x1, z0, z1 = ((v + d * pad) * c * MPB for v, d in zip(cells, (-1, 1, -1, 1)))
+    near = []
+    for q in _PATCHES.specs:   # a patch far away changes nothing here; 3 is generous, for the projection's shear
+        px, pz = q["_c"][0], -q["_c"][1]
+        if math.hypot(max(x0 - px, px - x1, 0), max(z0 - pz, pz - z1, 0)) < 3 * max(q["_reach"], q["outer_m"]):
+            near.append({k: v for k, v in q.items() if k != "name"})
+    own = {k: v for k, v in lv.items() if k not in ("name", "extent", "notes")}
+    return pieces.digest("level", base, own, cells, near, under)
+def under_box(lv, l0):
+    """Digest of the L0 heights that cr_sample reads for a detail box."""
+    Y0, gi0, gj0, c0 = l0; c = lv["cell"]; i0, i1, j0, j1 = level_cells(lv)
+    a, b = int(i0 * c // c0) - gi0 - 3, int(-(-i1 * c // c0)) - gi0 + 3; d, e = int(j0 * c // c0) - gj0 - 3, int(-(-j1 * c // c0)) - gj0 + 3
+    part = Y0[max(d, 0):max(e, 0), max(a, 0):max(b, 0)]
+    return pieces.digest([a, b, d, e, Y0.shape, c0] if a < 0 or d < 0 or b > Y0.shape[1] or e > Y0.shape[0] else [c0], part.tobytes())
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("cache")
     ap.add_argument("--no-l0", action="store_true")
+    ap.add_argument("--jobs", type=int, default=1, help="processes (about 2.5 GB of memory each); the output does not depend on it")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True); os.makedirs(a.cache, exist_ok=True)
     biomes = Biomes()
-    # L0: in strips to bound memory
+    _IN.update(out=a.out, cache=a.cache, biomes=biomes)
+    keep = bool(pieces.WHERE); log = {"levels": {}, "reused": [], "baked": []}
+    def reuse(lv, key, as_l0=False):
+        data = pieces.get(key) if key else None
+        log["levels"][lv["name"]] = key; log["reused" if data else "baked"].append(lv["name"])
+        if data:
+            pieces.unpack(data, a.out)
+            if not as_l0: shutil.rmtree(os.path.join(a.out, lv["name"]), ignore_errors=True); os.rename(os.path.join(a.out, f"_{key}"), os.path.join(a.out, lv["name"]))
+        return data is not None
     L0, detail = LEVELS[0], LEVELS[1:]; c0 = L0["cell"]     # one base level, then any number of detail boxes
-    gi0, gi1, gj0, gj1 = level_cells(L0)
-    l0_npz = os.path.join(a.out, "_l0_cache.npz")
+    l0_npz = os.path.join(a.out, "_l0_cache.npz"); base = base_key() if keep else None
     if not a.no_l0 or not os.path.exists(l0_npz):
-        Y0 = np.zeros((gj1 - gj0, gi1 - gi0), np.float64); R0 = np.zeros(Y0.shape, np.float32); B0 = np.zeros(Y0.shape, np.uint8)   # tiles quantise the float64 heights
-        for js in range(gj0, gj1, TILE * 2):
-            je = min(js + TILE * 2, gj1)
-            y, r, b = bake_level(L0, gi0, gi1, js, je, a.cache, biomes)
-            Y0[js - gj0:je - gj0] = y; R0[js - gj0:je - gj0] = r; B0[js - gj0:je - gj0] = b
-        if L0.get("feather_cells"):   # windowed world: the edge becomes sea, so the box ends in a shore, not a cliff
-            Y0 = edge_fade(Y0, L0["feather_cells"], EDGE_OCEAN_Y)
-            sea = Y0 < SEA_Y; B0[sea & (B0 > 8)] = 2   # land biomes under the faded edge become ocean
-        n = write_tiles(a.out, "L0", gi0, gj0, Y0, R0, B0)
-        np.savez_compressed(l0_npz, Y0=Y0.astype(np.float32), gi0=gi0, gj0=gj0); print("L0 tiles", n)
-    d = np.load(l0_npz); Y0, gi0, gj0 = d["Y0"], int(d["gi0"]), int(d["gj0"])
-    # detail boxes, snapped to tiles
-    boxes = []
-    for lv in detail:
-        i0, i1, j0, j1 = level_cells(lv)
-        y, r, b = bake_level(lv, i0, i1, j0, j1, a.cache, biomes, l0=(Y0, gi0, gj0, c0), feather=lv["feather_cells"])
-        print(lv["name"], "tiles", write_tiles(a.out, lv["name"], i0, j0, y, r, b))
-        boxes.append({"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]})
+        key = level_key(L0, base) if keep else None
+        if not reuse(L0, key, as_l0=True):
+            bake_l0(a.out, a.jobs)
+            if key: pieces.put(key, pieces.pack(a.out, "L0", "_l0_cache.npz"))
+    elif keep:      # an L0 left from an earlier run: nothing says what it was made from
+        keep = False; print("--no-l0: finished pieces are not used", flush=True)
+    d = np.load(l0_npz); _IN["l0"] = (d["Y0"], int(d["gi0"]), int(d["gj0"]), c0)
+    # detail boxes, snapped to tiles; the biggest start first, so none is left running alone at the end
+    def cells(lv): i0, i1, j0, j1 = level_cells(lv); return (i1 - i0) * (j1 - j0)
+    todo = [(lv, key) for lv in sorted(detail, key=cells, reverse=True)
+            for key in [level_key(lv, base, under_box(lv, _IN["l0"])) if keep else None] if not reuse(lv, key)]
+    for _ in run_tasks(_box, todo, a.jobs): pass
+    if keep:
+        print(f"levels reused: {len(log['reused'])}, baked: {' '.join(log['baked']) or 'none'}", flush=True)
+        log["levels"] = [[lv["cell"], level_cells(lv), log["levels"][lv["name"]]] for lv in LEVELS]; pieces.write_log(a.out, log)
+    boxes = [{"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]}
+             for lv in detail for i0, i1, j0, j1 in [level_cells(lv)]]
     spawn = P["spawn_lonlat"]; sx, sy = ee_fwd(spawn[0], spawn[1])
     # lenses with their own height datum: the mod needs them to read real elevation back from a block height
     lenses = []
