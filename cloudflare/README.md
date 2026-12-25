@@ -48,7 +48,12 @@ uv run game.py            # lists every command
 - **Public address.** A Spectrum application on a Pro zone: type Workers, TCP, port
   25565, origin `elysium-game`. An old `_minecraft._tcp` SRV record for the same
   name must go, because the client follows it first.
-- **Voice chat** needs UDP to the container, which Cloudflare does not offer.
+- **Voice chat** (Simple Voice Chat) is UDP. It needs a second Spectrum application on
+  the *same* hostname: type Workers, UDP, port 24454, origin `elysium-game`. The mod
+  needs no settings, because clients send voice to the address they joined. Spectrum
+  gives each player's datagrams to the Worker, which carries them over TCP to
+  `container/voice_bridge.py`, which puts them back into UDP (`game/src/voice.ts`).
+  Voice never wakes a sleeping server. Worker UDP is in public beta.
 
 ## Atlas and city bakes
 

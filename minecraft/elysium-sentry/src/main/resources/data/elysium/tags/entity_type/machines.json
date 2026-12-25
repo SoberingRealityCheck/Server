@@ -1,6 +1,7 @@
 {
   "values": [
     "elysium_sentry:drone",
+    "elysium_sentry:pet_drone",
     "minecraft:blaze",
     "minecraft:breeze",
     "minecraft:guardian",

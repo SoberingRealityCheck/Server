@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "elysium_gear:carbon_fiber",
+    "T": "elysium_gear:glider_upgrade_template",
+    "M": "minecraft:phantom_membrane"
+  },
+  "pattern": [
+    "CTC",
+    "CMC"
+  ],
+  "result": {
+    "id": "elysium_gear:glider_upgrade_template",
+    "count": 2
+  }
+}

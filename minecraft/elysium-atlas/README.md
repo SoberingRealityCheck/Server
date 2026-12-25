@@ -269,6 +269,16 @@ either kind of world. The atlas draws its own streams instead.
 
 On a non-atlas world they reply that the world does not use the atlas.
 
+## Growth on mossy ruins
+
+`flora/MossGrowthFeature.java` (`elysium_atlas:moss_growth`) runs once per chunk in the last generation step,
+in every overworld biome and the three city biomes, after structures. It plants the tops of full mossy blocks
+(mossy cobblestone, mossy stone bricks, moss blocks) and hangs short vines on open mossy walls, so it covers
+baked cities and structure mods' ruins alike. Plants come from the ecoregion's own `ground` and `flowers` lists
+(`variants/db`). Dry regions (much of the ground layer is dry grass or dead bush) get no vines or moss carpet,
+and the green tufts the city builder leaves on moss turn mostly to dry grass. Patch size, coverage and flower
+share vary with position. Still Mossy only lets plants survive on mossy brick; it places nothing.
+
 ## Build
 
 `./build.sh` (plain javac, Java 25) writes `../server-overrides/mods/elysium_atlas.jar`.

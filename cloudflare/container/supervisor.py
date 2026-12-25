@@ -15,6 +15,8 @@ import hashlib, json, os, random, re, shutil, signal, socket, subprocess, sys, t
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import voice_bridge
+
 SERVER = Path(os.environ.get("SERVER_DIR", "/server"))
 RUN = Path(os.environ.get("RUN_DIR", "/run/elysium"))
 SAVES_URL = os.environ.get("SAVES_URL", "http://saves.internal")
@@ -311,6 +313,7 @@ def main() -> int:
         print(f"restored {len(store.files)} files in {time.time() - began:.0f} s", flush=True)
     configure()
 
+    voice_bridge.serve()
     game = Game()
     try:
         game.wait(SAYS + r"Done \(", 1100, 0)

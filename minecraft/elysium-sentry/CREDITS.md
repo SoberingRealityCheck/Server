@@ -2,6 +2,6 @@
 
 | Files | Source | Licence |
 |---|---|---|
-| `01-activation`, `03-processing-data`, `04-blip`, `05-klaxon`, `06-blip`, `07-confirmation`, `08-data-transmission` | [Oblivion drone sounds](https://freesound.org/people/drzhnn/packs/12752/) by drzhnn (synthesised recreations of the film's drone) | CC0 |
+| `charge_*`, `alert_*`, `lost_*`, `idle_*` (cut, spliced, repitched; the warning has added echo and reverb) | [Oblivion drone sounds](https://freesound.org/people/drzhnn/packs/12752/) by drzhnn (synthesised recreations of the film's drone) | CC0 |
 
-`02-siren` is in the pack and not used yet. The model and textures are our own, after the look of the film's drones.
+`02-siren` is in the pack and not used yet. `thrust_*`, `fire`, `hurt` and `death` are synthesised by us. The model and textures are our own, after the look of the film's drones.
