@@ -31,7 +31,8 @@ final class Tableland {
 
     private static final BlockState SMOOTH_SANDSTONE = block("smooth_sandstone"), SANDSTONE = block("sandstone"),
             BROWN_TERRACOTTA = block("brown_terracotta"), TERRACOTTA = block("terracotta"), RED_TERRACOTTA = block("red_terracotta"),
-            ORANGE_TERRACOTTA = block("orange_terracotta"), RED_SANDSTONE = block("red_sandstone");
+            ORANGE_TERRACOTTA = block("orange_terracotta"), RED_SANDSTONE = block("red_sandstone"),
+            RED_SAND = block("red_sand"), COARSE_DIRT = block("coarse_dirt");
     private final Atlas atlas;
     private final ConcurrentHashMap<Long, Float> nodes = new ConcurrentHashMap<>();
 
@@ -127,6 +128,17 @@ final class Tableland {
         if (above < s.tier1 * 0.32) return bed < 4 ? TERRACOTTA : RED_TERRACOTTA;
         if (cap(above, s.tier1) || cap(above, s.tier1 + s.tier2)) return SMOOTH_SANDSTONE;
         return bed < 3 ? RED_SANDSTONE : bed < 6 ? ORANGE_TERRACOTTA : TERRACOTTA;
+    }
+
+    /**
+     * What level ground on the tableland is made of: red earth and bare rock in drifting patches. Null leaves the
+     * biome's own soil, which keeps islands of grass for the sage and juniper.
+     */
+    BlockState earth(double x, double z) {
+        double n = noise(x, z, 46, 212) + 0.6 * noise(x, z, 13, 213) + 0.3 * noise(x, z, 4, 214);
+        if (n > 0.75) return null;
+        double m = noise(x, z, 90, 215) + 0.5 * noise(x, z, 17, 216);
+        return m > 0.45 ? RED_SAND : m > -0.35 ? TERRACOTTA : COARSE_DIRT;
     }
 
     private static boolean cap(double above, double top) { return above >= top - 5 && above < top + 2; }

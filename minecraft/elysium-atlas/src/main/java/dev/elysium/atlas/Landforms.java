@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -344,7 +345,15 @@ final class Landforms {
                 if (r.tableland != null) {   // beds by altitude; the gorge rims are bare pale rock even where level
                     double above = h - tableland.bench(r.tableland, x, z);
                     boolean rim = above < 1.5 && above > -3 && h - low > 0.6;
-                    if (!bare && !rim && h - low < 1.6) continue;
+                    if (!bare && !rim && h - low < 1.6) {
+                        // the bench itself, away from water, is red earth; the riverside stays green
+                        if (Math.abs(above) < 110 && field(x, z)[0] > 30) {
+                            BlockState old = chunk.getBlockState(p.set(x, top, z)), earth = tableland.earth(x, z);
+                            if (earth != null && (old.is(Blocks.GRASS_BLOCK) || old.is(Blocks.DIRT) || old.is(Blocks.PODZOL)))
+                                chunk.setBlockState(p, earth, 0);
+                        }
+                        continue;
+                    }
                     for (int y = top; y >= (int) Math.min(low - 1, top - 1); y--) {
                         BlockState old = chunk.getBlockState(p.set(x, y, z));
                         if (old.isAir() || !old.getFluidState().isEmpty()) continue;
