@@ -23,8 +23,8 @@
    400
   ],
   "tree_line": [
-   150,
-   210
+   240,
+   300
   ],
   "floor": [
    25,
@@ -40,6 +40,6 @@
    "minecraft:tuff"
   ],
   "crest": true,
-  "snow_line": 230
+  "snow_line": 290
  }
 }

@@ -493,7 +493,7 @@ final class Massifs {
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
                 // alpine sides hold forest and soil on far steeper ground, up to the tree line
-                boolean face = slope > (s.crest && m[0] < line ? 1.75 : 1.0) + 0.15 * noise(x, z, 60, 100);
+                boolean face = slope > (s.crest && m[0] < line ? 2.3 : 1.0) + 0.15 * noise(x, z, 60, 100);
                 // above the line the granite is whole but for a few broad grassy shelves
                 boolean shelf = slope < 0.5 && noise(x, z, 60, 114) > 0.8;
                 boolean rock = m[0] >= 40 && (face || (m[0] >= line && !shelf));
