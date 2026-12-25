@@ -115,7 +115,7 @@ ADVANCEMENTS = [
      "travelersbackpack:green_sleeping_bag", "task", ["travelersbackpack"],
      {"slept": crit("slept_in_bed", player=[me(location={"can_see_sky": True})])}),
     ("trail/atlas", "root", "Paper Trail", "Make a map atlas",
-     "map_atlases:atlas", "task", ["ultimate_map_atlases"], {"atlas": has("map_atlases:atlas")}),
+     "elysium_map:atlas", "task", ["elysium_map"], {"atlas": has("elysium_map:atlas")}),
     ("trail/waystone", "trail/atlas", "Waymarker", "Use a waystone",
      "waystones:mossy_andesite_waystone", "task", ["waystones"],
      {"waystone": crit("any_block_use", location=[{"condition": "minecraft:location_check",

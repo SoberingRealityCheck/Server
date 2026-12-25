@@ -798,9 +798,9 @@ ACCENTS = {
     "plains_cottonwood": ("mature", [turned_limb]),
     "post_oak": ("old", [dead_limbs]),
     "huisache": ("old", [flower_clumps]),
-    "utah_juniper": ("old", [lambda t: dead_limbs(t, n=2, rise=2)]),        # the bleached snags of canyon rims
+    "utah_juniper": ("old", [lambda t: dead_limbs(t, strip=1.5, twigs=2)]),        # the bleached snags of canyon rims
     "rocky_mountain_aspen": ("mature", [turned_limb]),                      # one clone limb turning before the rest
-    "giant_sequoia": ("old", [lambda t: dead_limbs(t, n=1, rise=8)]),       # snag tops and fire scars of old giants
+    "giant_sequoia": ("old", [lambda t: dead_limbs(t, strip=.9, twigs=1)]),       # snag tops and fire scars of old giants
     "manzanita": ("mature", [lambda t: flower_clumps(t, "minecraft:flowering_azalea_leaves", chance=.3, cell=1)]),
     "blue_oak": ("old", [dead_limbs]),                                      # drought kill
 }

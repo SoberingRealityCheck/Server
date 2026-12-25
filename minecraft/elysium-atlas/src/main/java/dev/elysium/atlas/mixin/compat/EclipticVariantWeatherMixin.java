@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class EclipticVariantWeatherMixin {
     private static Map<?, ?> lists;
     private static Field location, effect, depth, lastRain;
-    private static Method getRain, setRain;
+    private static Method getRain, setRain, setDepth;
     private static boolean failed;
 
     @Inject(method = "runWeather", at = @At("HEAD"), cancellable = true, require = 0)
@@ -48,7 +48,8 @@ abstract class EclipticVariantWeatherMixin {
             if (i < 0 || i >= list.size()) return;
             Object from = list.get(i);
             effect.set(weather, effect.get(from));
-            depth.set(weather, depth.get(from));
+            // Through the setter, not the field: it also updates the byte that is sent to clients and drawn as cover.
+            setDepth.invoke(weather, depth.get(from));
             lastRain.set(weather, lastRain.get(from));
             setRain.invoke(weather, getRain.invoke(from));
             ci.cancel();
@@ -64,6 +65,7 @@ abstract class EclipticVariantWeatherMixin {
         lastRain = entry.getField("lastRainTime");
         depth = entry.getDeclaredField("snowDepth");
         depth.setAccessible(true);
+        setDepth = entry.getMethod("setSnowDepth", float.class);
         getRain = entry.getMethod("getBiomeRain");
         setRain = entry.getMethod("setBiomeRain", getRain.getReturnType());
         location = entry.getField("location");
