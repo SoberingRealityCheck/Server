@@ -21,6 +21,8 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
   across restarts, the drones are). `/summon elysium_sentry:drone` wanders about where it appears.
 - Knobs: `Drone.WARNING`, `Drone.RELOAD`, `Drone.RANGE`, `Drone.REACH`, `Drone.LEASH`, burst size in
   `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`.
+- Feedback: embers close on the eye while it charges, rounds crack as they pass you, hits throw sparks, under
+  half health it smokes, and a kill drops it tumbling for a second before it pops.
 - One drone costs a standing, unarmoured player about 14 health in 20 s.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).

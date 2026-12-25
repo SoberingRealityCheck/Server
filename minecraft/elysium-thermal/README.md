@@ -15,6 +15,12 @@ Throw it at any surface and a column of rising air stands there for 5 to 6 secon
 
 `elysium-sentry` adds its drone to the same tag. Put new robot enemies there.
 
+## Finding out
+
+The core and the glider carry two tooltip lines each. The first three glides show the dive controls above the
+hotbar (`hintsLeft` in `config/elysium_glide.json`). A column chokes 1.5 s before it dies. Fast gliders trail
+wingtip streaks that other players see too. Flying into a wall at speed thumps, with no damage.
+
 ## Dive and swoop (prototype)
 
 While gliding, look down to trade height for speed, level out to keep it, look up to trade it back. Drag takes a

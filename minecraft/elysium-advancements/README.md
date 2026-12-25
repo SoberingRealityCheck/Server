@@ -24,7 +24,8 @@ Also rerun it after `elysium-atlas` adds biomes to an ecoregion listed in `REGIO
 | Thin Air | Stand on a mountain above Y 250 | task | `elysium:field/trail/thin_air` |
 | Some Assembly Required | Build a glider | task | `elysium:field/flight/glider` |
 | Controlled Fall | Glide 30 blocks and land | task | `elysium:field/flight/first_flight` |
-| Long Haul | Glide 500 blocks without touching down | goal | `elysium:field/flight/long_haul` |
+| Long Haul | Glide 500 blocks without touching down. An Unstable Core can get you high enough | goal | `elysium:field/flight/long_haul` |
+| Bottled Weather | Machines drop Unstable Cores. Throw one at the ground and open your glider in the rising air | task | `elysium:field/flight/core` |
 | Steel Outlasts Stone | Walk into a ruined city | task | `elysium:field/ruins/city` |
 | Observation Deck | Stand in the open on a ruined tower, above Y 200 | goal | `elysium:field/ruins/observation_deck` |
 | A Closer Look | Get a spyglass | task | `elysium:field/watch/spyglass` |
