@@ -29,7 +29,8 @@ def _hash(*a):
 def build(L, cfg, blk, mpb):
     """L: landmark record from landmarks.json.gz; cfg: city-file entry; blk(lon, lat) -> block x, z arrays at mpb
     metres per block. Returns (labels uint8 [x, y, z] 0 void / 1 air / 2+ palette index, palette names, anchor
-    [lon, lat], ground_y)."""
+    [lon, lat], ground_y, outline). outline marks the cells that carry the building's shape (corners, roof and ledge
+    rims, spires and other thin parts); city_assets puts most of them back after decay."""
     # template blocks per map block: 1 at true scale (lens cities, <= 3 m per block), else the city file's scale
     s = 1.0 if mpb <= 3 else cfg.get("scale", 0.35) * mpb
     parts = L["parts"] or [L["building"]]
@@ -83,6 +84,7 @@ def build(L, cfg, blk, mpb):
     lab = np.zeros(solid.shape, np.uint8)
     lab[solid.any(axis=1)[:, None, :].repeat(solid.shape[1], 1)] = 1   # air inside the footprint column, void outside
     names = []
+    outline = np.zeros(solid.shape, bool)
     def pid(n):
         if n not in names: names.append(n)
         return names.index(n) + 2
@@ -97,12 +99,13 @@ def build(L, cfg, blk, mpb):
         pal = next((b[2] for b in reversed(bands) if b[0] <= ym < b[1]), bands[0][2])
         xs, zs = np.nonzero(m)
         for x, z in zip(xs, zs):
+            corner = shell[x, z] and (shell[x - 1, z] or shell[x + 1, z]) and (shell[x, z - 1] or shell[x, z + 1])
+            outline[x, y, z] = thin[x, y, z] or corner or (shell[x, z] and cap[x, z])
             if thin[x, y, z] or cap[x, z] or y == 0:
                 build_it = True
             elif shell[x, z]:
                 # window openings: two blocks of every four, skip every third column; corners stay solid
                 # a corner is a wall cell that carries on along both axes (the foundation pad keeps a margin, so +-1 is safe)
-                corner = (shell[x - 1, z] or shell[x + 1, z]) and (shell[x, z - 1] or shell[x, z + 1])
                 build_it = corner or ym % 4 in (0, 3) or (x + z) % 3 == 0
             else:
                 build_it = floor
@@ -110,4 +113,4 @@ def build(L, cfg, blk, mpb):
                 lab[x, y, z] = pid(pal[int(_hash(x, y, z, 7) * len(pal))])
             elif shell[x, z] and cfg.get("glass") and RB.pane(x, y, z, 7):
                 lab[x, y, z] = pid(RB.GLASS[cfg["glass"]][1])
-    return lab, names, anchor, gy, [float(-x0), float(-z0)]
+    return lab, names, anchor, gy, [float(-x0), float(-z0)], outline
