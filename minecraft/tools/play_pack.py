@@ -27,7 +27,8 @@ Nothing here touches a world. An atlas pack needs a new world.
 Usage:
     python3 tools/play_pack.py dist/pack.mrpack OUT.mrpack \\
         --atlas PATH (dir or .mrpack) --illuminate Illuminate-0.3.6.zip \\
-        [--name "Elysium play"] [--version 1.8.0-play] [--client-out SLIM.mrpack]
+        [--name "Elysium play"] [--version 1.8.0-play]
+        [--client-out SLIM.mrpack [--server ADDRESS]]
 """
 from __future__ import annotations
 
@@ -58,7 +59,18 @@ def atlas_files(src: Path):
             yield n[len(ATLAS_PREFIX):], z.read(n)
 
 
-def slim(full: Path, out: Path) -> None:
+def servers_dat(name: str, address: str) -> bytes:
+    """Minecraft's multiplayer list (uncompressed NBT) holding one server."""
+    def text(value: str) -> bytes:
+        raw = value.encode()
+        return len(raw).to_bytes(2, "big") + raw
+
+    entry = b"\x08" + text("name") + text(name) + b"\x08" + text("ip") + text(address) + b"\x00"
+    servers = b"\x09" + text("servers") + b"\x0a" + (1).to_bytes(4, "big") + entry
+    return b"\x0a" + text("") + servers + b"\x00"
+
+
+def slim(full: Path, out: Path, server: str | None = None) -> None:
     """The client pack for joining a server: the full pack minus what only a world generator reads.
 
     Cut from the finished full pack, so the two carry the same mods and settings. A dedicated server generates the
@@ -74,6 +86,9 @@ def slim(full: Path, out: Path) -> None:
                 idx["name"] = f"{idx['name']} (client)"
                 data = json.dumps(idx, indent=2).encode()
             zout.writestr(info, data)
+        if server:
+            # Default Options copies this only if the player has no server list yet, so theirs is never replaced.
+            zout.writestr("client-overrides/config/defaultoptions/extra/servers.dat", servers_dat("Elysium", server))
     print(f"wrote {out} ({out.stat().st_size / 1e6:.0f} MB; client only, for joining a server)")
 
 
@@ -86,7 +101,11 @@ def main() -> int:
     ap.add_argument("--name")
     ap.add_argument("--version")
     ap.add_argument("--client-out", type=Path, help="also write the slim client pack for joining a server")
+    ap.add_argument("--server", help="address to list under Multiplayer in the --client-out pack; "
+                    "never commit it, this repo is public")
     a = ap.parse_args()
+    if a.server and not a.client_out:
+        ap.error("--server only applies to --client-out")
 
     atlas = list(atlas_files(a.atlas))
     meta = json.loads(dict(atlas)["atlas.json"])
@@ -134,7 +153,7 @@ def main() -> int:
         zout.writestr("client-overrides/config/iris.properties", iris)
         zout.writestr("server-overrides/server.properties.atlas", server_props)
     if a.client_out:
-        slim(a.out, a.client_out)
+        slim(a.out, a.client_out, a.server)
     size = a.out.stat().st_size
     unpacked = sum(len(d) for _, d in atlas)
     print(f"wrote {a.out} ({size / 1e6:.0f} MB; atlas {meta['atlas_version']} {unpacked / 1e6:.0f} MB unpacked; "
