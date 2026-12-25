@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/ghost_cypress/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ghost_cypress/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

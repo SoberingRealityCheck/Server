@@ -262,6 +262,8 @@ def podzol(chance):
 
 # ground under the crown: soil replaces the ground block, litter lies on it
 FLOORS = {
+    "slash_pine": {"soil": podzol(0.5), "litter": leaf_litter(0.4)},
+    "water_tupelo": {"litter": leaf_litter(0.15)},
     "blackjack_oak": {"litter": leaf_litter(0.5)},                                                      # leathery leaves lie for a year
     "plains_cottonwood": {"litter": leaf_litter(0.15)},
     "european_beech": {"soil": podzol(0.7), "litter": leaf_litter(0.85)},                                # deep copper litter, almost nothing grows in it

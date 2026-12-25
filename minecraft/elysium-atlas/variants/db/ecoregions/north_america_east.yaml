@@ -254,7 +254,17 @@
     rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered Piedmont granite is grey
     outcrops: few
     soil: {coarse_dirt: few}
-    subsoil: terracotta
+    subsoil: coarse_dirt
+  patches:
+    trees: {size: 64, share: 0.8, outside: 0.15}
+  micro: {fallen_logs: 0.008, trails: 0.006}
+  fauna:
+  - {type: "naturalist:deer", weight: 10, group: [2, 4]}
+  - {type: "naturalist:turkey", weight: 5, group: [3, 6]}
+  - {type: "naturalist:black_bear", weight: 1, group: [1, 1]}
+  - {type: "naturalist:snake", weight: 1, group: [1, 1]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: "Oak-hickory and tulip tree with loblolly pine on old fields, over red clay."
 
 328:
@@ -319,13 +329,29 @@
 
 393:
   name: Mid-Atlantic Coastal Savanna
-  resolve: "Mid-Atlantic US coastal savannas"
+  resolve: Mid-Atlantic US coastal savannas
   tree_cover: 0.35
-  trees: {longleaf_pine: 3, loblolly_pine: 2, bald_cypress: 1}
-  ground: {wiregrass: 2, broomsedge: 1}
-  flowers: {black_eyed_susan: 0.5}
+  trees: {loblolly_pine: 4, longleaf_pine: 2, bald_cypress: 1, gulf_live_oak: 0.5}
+  ground: {smooth_cordgrass: 2.5, wiregrass: 1.5, broomsedge: 1, common_reed: 1, sea_oats: 0.3}
+  ground_density: 2.4
+  flowers: {black_eyed_susan: 0.5, virginia_iris: 0.3}
+  niches:
+    bald_cypress: {water: wet}
+    smooth_cordgrass: {water: any}
+    virginia_iris: {water: any}
+  patches:
+    trees: {size: 40, share: 0.4, outside: 0.03}
   ground_surface:
-    geology: "Coastal plain sand."
-    soil: {sand: few}
+    geology: Coastal plain sand and salt marsh mud.
+    soil: {sand: some, mud: some}
     subsoil: sand
-  why: "Longleaf and loblolly pine savanna with cypress in the swamps."
+  micro: {ponds: 0.07, trails: 0.004}
+  fauna:
+  - {type: "naturalist:deer", weight: 8, group: [2, 4]}
+  - {type: "naturalist:duck", weight: 10, group: [3, 6]}
+  - {type: "naturalist:turkey", weight: 3, group: [3, 5]}
+  - {type: "naturalist:snake", weight: 2, group: [1, 1]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: Tawny salt marsh cut by creeks, with islands of tall loblolly pine.
+

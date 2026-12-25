@@ -79,7 +79,7 @@ def main():
     i0, i1 = int(math.floor(BOUNDS["xmin"] / CELL)), int(math.ceil(BOUNDS["xmax"] / CELL))
     j0, j1 = int(math.floor(BOUNDS["zmin"] / CELL)), int(math.ceil(BOUNDS["zmax"] / CELL))
     w, h = i1 - i0, j1 - j0
-    e = np.full((h, w), -1, np.int16); lonw = np.zeros((h, w), np.float32)
+    e = np.full((h, w), -1, np.int16); lonw = np.zeros((h, w), np.float32); latw = np.zeros((h, w), np.float32)
     for a in range(0, h, BAND):
         J, I = np.mgrid[j0 + a:j0 + min(a + BAND, h), i0:i1]
         xm = (I + 0.5) * CELL * MPB; ym = -(J + 0.5) * CELL * MPB
@@ -88,7 +88,7 @@ def main():
         wo = WARP_DEG * (value_noise(xm, ym, WARP_WAVE_M, 73) + 0.5 * value_noise(xm, ym, WARP_WAVE_M / 3, 74) - 0.75) / np.maximum(np.cos(np.radians(lat)), 0.2)
         lw = (lon + wo + 180) % 360 - 180; aw = np.clip(lat + wl, -89.999, 89.999)
         r = np.clip(((90 - aw) / RES).astype(int), 0, H - 1); c = np.clip(((lw + 180) / RES).astype(int), 0, W - 1)
-        e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw
+        e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw; latw[a:a + J.shape[0]] = aw
     del eco
     print(f"grid {w}x{h}, {time.time() - t0:.0f} s", flush=True)
     l0, pal = load_l0(adir, i0, j0, w, h)
@@ -107,8 +107,8 @@ def main():
     for eid in sorted(int(v) for v in np.unique(e) if v >= 0):
         m = e == eid
         if eid in splits:
-            for g, lo_a, lo_b in splits[eid]:
-                names.append(f"eco:{eid}:{g}"); out[m & (lonw >= lo_a) & (lonw < lo_b)] = len(names)
+            for g, lo_a, lo_b, la_a, la_b in splits[eid]:
+                names.append(f"eco:{eid}:{g}"); out[m & (lonw >= lo_a) & (lonw < lo_b) & (latw >= la_a) & (latw < la_b)] = len(names)
             left = m & (out == 0)
             if left.any(): names.append(f"eco:{eid}"); out[left] = len(names)
         else:

@@ -952,3 +952,70 @@ sotol:
   niche: {slope: any}
   clump: {size: 12, share: 0.35, outside: 0.1}
   render: 'flowers("terrestria:agave", "tall_dry_grass", weights=[2, 1])'
+water_tupelo:
+  name: Water tupelo
+  latin: Nyssa aquatica
+  form: tree
+  leaf: "#5c8a3a"
+  niche: {water: wet}
+  crown_area: 86
+  sapling: oak_sapling
+  render: 'ref("elysium_flora:water_tupelo")'
+slash_pine:
+  name: Slash pine
+  latin: Pinus elliottii
+  form: tree
+  leaf: "#4f7a3a"
+  crown_area: 78
+  sapling: spruce_sapling
+  render: 'ref("elysium_flora:slash_pine")'
+cabbage_palm:
+  name: Cabbage palm
+  latin: Sabal palmetto
+  form: tree
+  leaf: "#5f8748"
+  evergreen: true
+  crown_area: 25
+  sapling: jungle_sapling
+  render: 'ref("elysium_flora:cabbage_palm")'
+red_mangrove:
+  name: Red mangrove
+  latin: Rhizophora mangle
+  form: tree
+  leaf: "#3f7a34"
+  evergreen: true
+  niche: {water: wet}
+  crown_area: 55
+  sapling: mangrove_propagule
+  render: 'ref("elysium_flora:red_mangrove")'
+ghost_cypress:
+  name: Drowned cypress
+  latin: Taxodium distichum (salt-killed)
+  form: tree
+  leaf: "#6a9a4a"
+  niche: {water: wet}
+  crown_area: 4
+  sapling: oak_sapling
+  render: 'ref("elysium_flora:ghost_cypress")'
+saw_palmetto:
+  name: Saw palmetto
+  latin: Serenoa repens
+  form: shrub
+  leaf: "#6f9150"
+  evergreen: true
+  crown_area: 19
+  sapling: jungle_sapling
+  render: 'ref("elysium_flora:saw_palmetto")'
+sawgrass:
+  name: Sawgrass
+  latin: Cladium jamaicense
+  form: grass
+  colour: "#a3a25a"
+  niche: {water: any}
+  render: 'flowers(("tall_grass", {"half": "lower"}), "short_grass", weights=[5, 1])'
+smooth_cordgrass:
+  name: Smooth cordgrass
+  latin: Spartina alterniflora
+  form: grass
+  colour: "#8a9c48"
+  render: 'flowers(("tall_grass", {"half": "lower"}), "short_grass", weights=[3, 1])'

@@ -24,7 +24,7 @@ import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile,
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
 sys.path.insert(0, HERE)
-from regions import REGIONS, unit_names
+from regions import REGIONS, unit_names, profile_id
 import db, seasons
 BARE = 0x7a6c5c     # leafless crowns read as grey-brown twigs until leaf blocks can be swapped out (art direction ask 2)
 
@@ -682,8 +682,12 @@ def generate(src, check=False):
 
     # ---- generated
     n_flora = 0
+    # a split group added after the last globe bake has no biome counts of its own yet: borrow its ecoregion's
+    for g, r in REGIONS.items():
+        for e in r["eco"] if "as" in r else []:
+            if f"eco:{e}" in unit_biomes: unit_biomes.setdefault(f"eco:{e}:{g}", unit_biomes[f"eco:{e}"])
     for unit, counts in unit_biomes.items():
-        eid = unit.split(":")[1]; prof = flora_db.get(int(eid))
+        eid = profile_id(unit); prof = flora_db.get(int(eid))
         if not prof: continue
         total = sum(counts.values()); habitat = ecos.get(eid, {}).get("biome_num", 4)
         spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)

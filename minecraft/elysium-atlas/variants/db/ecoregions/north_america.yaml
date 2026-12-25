@@ -471,33 +471,66 @@
 
 337:
   name: Mississippi Bottomlands
-  resolve: "Mississippi lowland forests"
-  tree_cover: 0.6
-  trees: {bald_cypress: 3, sweetgum: 3, pecan: 2, cottonwood: 2, live_oak_mossy: 1}
-  ground: {christmas_fern: 1, common_reed: 1, eastern_woodland_sedge: 1, switchgrass: 1}
+  resolve: Mississippi lowland forests
+  tree_cover: 0.66
+  trees: {bald_cypress: 4, water_tupelo: 3, sweetgum: 2, pecan: 1, cottonwood: 1, live_oak_mossy: 1.5, ghost_cypress: 0.8}
+  shrubs: {saw_palmetto: 1}
+  shrub_density: 3
+  ground: {leaf_litter: 0.5, christmas_fern: 0.5, common_reed: 1.5, eastern_woodland_sedge: 1.5, switchgrass: 1}
+  ground_density: 2
   flowers: {virginia_iris: 1}
   flower_density: 0.6
   niches:
+    bald_cypress: {water: any}
+    water_tupelo: {water: any}
     pecan: {water: any}
     virginia_iris: {water: any}
+    ghost_cypress: {water: wet}
+  patches:
+    trees: {size: 56, share: 0.75, outside: 0.15}
   ground_surface:
-    geology: "River alluvium and backswamp clay."
-    soil: {mud: some}
-  why: "Bottomland hardwoods and cypress sloughs of the lower Mississippi."
+    geology: River alluvium and backswamp clay; black water standing in the low ground.
+    soil: {mud: many, coarse_dirt: few}
+  micro: {ponds: 0.16, fallen_logs: 0.006}
+  fauna:
+  - {type: "naturalist:alligator", weight: 4, group: [1, 2]}
+  - {type: "naturalist:duck", weight: 10, group: [3, 6]}
+  - {type: "naturalist:deer", weight: 6, group: [2, 4]}
+  - {type: "naturalist:boar", weight: 4, group: [2, 4]}
+  - {type: "naturalist:turkey", weight: 3, group: [3, 5]}
+  - {type: "naturalist:snake", weight: 3, group: [1, 1]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: Cypress and tupelo standing in black water, live oaks on the levees, grey dead cypress where the sea has got in.
 
 399:
   name: Longleaf Savanna
-  resolve: "Southeast US conifer savannas"
-  tree_cover: 0.3
-  trees: {longleaf_pine: 6, loblolly_pine: 1, live_oak_mossy: 1}
-  ground: {christmas_fern: 1, yaupon: 1, wiregrass: 3}
-  flowers: {plains_coreopsis: 1, drummond_phlox: 1, tall_goldenrod: 0.5}
+  resolve: Southeast US conifer savannas
+  tree_cover: 0.24
+  trees: {longleaf_pine: 8, slash_pine: 1, southern_red_oak: 0.6, gulf_live_oak: 0.4}
+  shrubs: {saw_palmetto: 3}
+  shrub_density: 3
+  ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4}
+  ground_density: 2.4
+  flowers: {plains_coreopsis: 1, drummond_phlox: 0.6, tall_goldenrod: 0.5}
   flower_density: 0.8
+  patches:
+    shrubs: {size: 30, share: 0.5, outside: 0.1}
   ground_surface:
-    geology: "Sandhills."
-    soil: {sand: few}
+    geology: Coastal plain sand over red clay.
+    soil: {sand: some, coarse_dirt: few}
     subsoil: sand
-  why: "Open longleaf pine over wiregrass on the Gulf coastal plain."
+  micro: {trails: 0.005, fallen_logs: 0.004}
+  fauna:
+  - {type: "naturalist:deer", weight: 10, group: [2, 4]}
+  - {type: "naturalist:turkey", weight: 6, group: [3, 6]}
+  - {type: "naturalist:boar", weight: 4, group: [2, 4]}
+  - {type: "naturalist:snake", weight: 3, group: [1, 1]}
+  - {type: "naturalist:lizard", weight: 3, group: [1, 2]}
+  - {type: "naturalist:black_bear", weight: 1, group: [1, 1]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: Tall longleaf pine standing far apart over wiregrass and saw palmetto, the ground open and sunlit.
 
 400:
   name: Southern Mixed Woods
@@ -677,3 +710,90 @@
     outcrops: few
     soil: {coarse_dirt: some}
   why: "Meseta Central scrub: nopal, mesquite and thorn shrubs on the high plateau."
+
+1399:
+  name: Florida Flatwoods
+  resolve: Southeast US conifer savannas
+  tree_cover: 0.45
+  trees: {cabbage_palm: 4, slash_pine: 3, gulf_live_oak: 3, longleaf_pine: 1, bald_cypress: 1}
+  shrubs: {saw_palmetto: 1}
+  shrub_density: 7
+  ground: {wiregrass: 3, sawgrass: 1, bracken: 1, leaf_litter: 0.4}
+  ground_density: 2.4
+  flowers: {plains_coreopsis: 1, virginia_iris: 0.4}
+  flower_density: 0.6
+  niches:
+    bald_cypress: {water: wet}
+    sawgrass: {water: wet}
+    virginia_iris: {water: any}
+  patches:
+    trees: {size: 34, share: 0.55, outside: 0.12}
+    shrubs: {size: 26, share: 0.6, outside: 0.1}
+  ground_surface:
+    geology: White quartz sand over limestone.
+    soil: {sand: some, mud: few}
+    subsoil: sand
+  micro: {ponds: 0.06, trails: 0.005}
+  fauna:
+  - {type: "naturalist:deer", weight: 8, group: [2, 4]}
+  - {type: "naturalist:alligator", weight: 3, group: [1, 1]}
+  - {type: "naturalist:boar", weight: 5, group: [2, 4]}
+  - {type: "naturalist:lizard", weight: 6, group: [1, 3]}
+  - {type: "naturalist:snake", weight: 3, group: [1, 1]}
+  - {type: "naturalist:turkey", weight: 3, group: [3, 5]}
+  - {type: "naturalist:black_bear", weight: 1, group: [1, 1]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: Palms, pine and mossy live oak over thickets of saw palmetto on white sand.
+
+581:
+  name: Everglades
+  resolve: Everglades flooded grasslands
+  tree_cover: 0.12
+  trees: {cabbage_palm: 2, bald_cypress: 2, ghost_cypress: 2, slash_pine: 0.5}
+  shrubs: {saw_palmetto: 1}
+  ground: {sawgrass: 8, common_reed: 1}
+  ground_density: 3.2
+  flowers: {virginia_iris: 1}
+  flower_density: 0.5
+  niches:
+    bald_cypress: {water: any}
+    ghost_cypress: {water: any}
+    virginia_iris: {water: any}
+  patches:
+    trees: {size: 28, share: 0.12, outside: 0.01}
+  ground_surface:
+    geology: Peat over limestone under a sheet of slow water.
+    soil: {mud: many}
+  micro: {ponds: 0.22}
+  fauna:
+  - {type: "naturalist:alligator", weight: 6, group: [1, 2]}
+  - {type: "naturalist:duck", weight: 10, group: [3, 6]}
+  - {type: "naturalist:snake", weight: 4, group: [1, 1]}
+  - {type: "naturalist:deer", weight: 3, group: [1, 3]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: A river of sawgrass, with tree islands of palm and cypress and the dead trunks the salt left.
+
+612:
+  name: Mangrove Keys
+  resolve: Bahamian-Antillean mangroves
+  tree_cover: 0.75
+  trees: {red_mangrove: 10, cabbage_palm: 1, ghost_cypress: 0.3}
+  ground: {sawgrass: 1, smooth_cordgrass: 1}
+  niches:
+    red_mangrove: {water: any}
+    ghost_cypress: {water: any}
+  ground_surface:
+    geology: Mud and shell over limestone.
+    soil: {mud: many, sand: some}
+    subsoil: sand
+  micro: {ponds: 0.2}
+  fauna:
+  - {type: "naturalist:alligator", weight: 4, group: [1, 1]}
+  - {type: "naturalist:duck", weight: 8, group: [3, 5]}
+  - {type: "naturalist:lizard", weight: 5, group: [1, 3]}
+  - {type: "naturalist:snake", weight: 2, group: [1, 1]}
+  rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
+  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: Red mangroves standing on their roots in warm shallow water.
