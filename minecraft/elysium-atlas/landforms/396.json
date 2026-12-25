@@ -1,0 +1,83 @@
+{
+ "exemplar": "badlands",
+ "boost": 40,
+ "hills": 1.0,
+ "floor": 5,
+ "rock": [
+  "minecraft:white_terracotta",
+  "minecraft:terracotta",
+  "minecraft:light_gray_terracotta",
+  "minecraft:brown_terracotta",
+  "minecraft:orange_terracotta"
+ ],
+ "form": {
+  "cell": 48,
+  "chance": 0.55,
+  "radius": [
+   7,
+   22
+  ],
+  "height": [
+   10,
+   24
+  ],
+  "elongation": [
+   1.4,
+   3
+  ],
+  "sides": [
+   0.6,
+   0.9
+  ],
+  "top": "flat",
+  "clear_of_streams": 6
+ },
+ "carve": {
+  "cell": 30,
+  "chance": 0.7,
+  "radius": [
+   4,
+   10
+  ],
+  "depth": [
+   5,
+   10
+  ],
+  "elongation": [
+   2.5,
+   5
+  ],
+  "bearing": [
+   20,
+   80
+  ],
+  "sides": [
+   0.5,
+   0.8
+  ],
+  "top": "flat",
+  "clear_of_streams": 6
+ },
+ "beds": {
+  "height": [
+   3,
+   5
+  ],
+  "cliff_share": [
+   0.3,
+   0.5
+  ],
+  "dip": [
+   0.0,
+   0.003
+  ],
+  "wobble": 2,
+  "strength": 1.0
+ },
+ "box": [
+  -102.6,
+  -102.1,
+  43.6,
+  44.0
+ ]
+}
