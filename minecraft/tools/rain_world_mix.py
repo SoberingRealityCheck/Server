@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the resource pack that mixes Rain World music into the base music.
+"""Write the resource pack (built into elysium_atlas) that mixes Rain World music into the base music.
 
     python3 tools/rain_world_mix.py <minecraft assets dir> <mods dir>
 
@@ -20,7 +20,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "client-overrides/resourcepacks/elysium-rain-world-mix"
+OUT = Path(__file__).resolve().parent.parent / "elysium-atlas/src/main/resources/resourcepacks/rain_world_mix"
 
 # Rain World tracks per event, from the pack's sounds.json, minus the ones it
 # lists but does not ship (grubs, reactor_core, arpish).
