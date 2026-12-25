@@ -328,6 +328,8 @@ ruin templates are removed as the templates load.
   taller and drowned buildings more likely. Subway stations have their own sparser squares. One or two extra stashes
   hold a prize, high in one of the tallest buildings or under water. Density is the constants at the top of `Stashes`.
 - **Signs:** an orange wall banner on the building, a scrap of orange carpet beside the container.
+- **Hiding:** about 4 in 5 go in a covered corner or a cellar, or are sunk into the floor under the carpet scrap when
+  the ruin has no cover (`IN_PLAIN_SIGHT` in `StashPlacer`).
 - **Containers:** barrels, chests and copper chests of every age. Lootr (in `pack.yaml`) gives each player their own.
 - **Contents:** `python3 loot_tables.py` writes them. Mostly curiosities (discs, paintings, sherds, notes) with
   everyday things by building use and some Matcha preserves. Nothing that skips Matcha's progression.

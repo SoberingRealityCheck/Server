@@ -30,11 +30,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * read from its template, so every chunk agrees on it in any order.
  *
  * A stash shows itself to an attentive player: an orange cloth (wall banner) hangs on the building's street side and a
- * scrap of the same cloth lies beside the container.
+ * scrap of the same cloth lies beside the container. Most containers are out of sight, in a covered corner or a cellar;
+ * where the ruin has neither, the container is sunk into the floor and the scrap lies on it.
  */
 final class StashPlacer {
     /** container: where the chest goes; rag: a floor cell beside it or null; banner: on an outer wall or null. */
     private record Spot(BlockPos container, BlockPos rag, BlockPos banner, Direction facing) {}
+
+    /** Share of stashes that take any good spot, seen from above or not. */
+    static final double IN_PLAIN_SIGHT = 0.2;
 
     private final City city;
     private final Stashes stashes;
@@ -61,7 +65,7 @@ final class StashPlacer {
                         spot.banner == null ? "-" : spot.banner.toShortString() + " " + spot.facing, s.prize ? " PRIZE" : "");
             }
             if (spot.rag != null && chunk.isInside(spot.rag) && level.getBlockState(spot.rag).isAir()
-                    && level.getBlockState(spot.rag.below()).isSolidRender())
+                    && (spot.rag.below().equals(spot.container) || level.getBlockState(spot.rag.below()).isSolidRender()))
                 level.setBlock(spot.rag, block("orange_carpet"), 2);
             if (spot.banner != null && chunk.isInside(spot.banner) && level.getBlockState(spot.banner).isAir())
                 level.setBlock(spot.banner, block("orange_wall_banner").setValue(BlockStateProperties.HORIZONTAL_FACING, spot.facing), 2);
@@ -121,9 +125,12 @@ final class StashPlacer {
         Map<BlockPos, BlockState> cells = new HashMap<>();
         for (var info : ((dev.elysium.atlas.mixin.StructureTemplateAccessor) st).elysium$palettes().get(0).blocks())
             cells.put(StructureTemplate.calculateRelativePosition(settings, info.pos()).offset(pos), info.state());
-        // the container: air over a full block, under something if possible, in a corner if possible
+        // most stashes are hidden; the rest lie where luck put them, so a look from above still pays now and then
+        boolean hidden = Stashes.unit(Stashes.mix(s.seed, 33)) >= IN_PLAIN_SIGHT;
+        // the container: air over a full block; hidden ones want a roof, a corner and, below a tower's top, to be low
         BlockPos best = null;
         double bestScore = -1e9, level = Stashes.unit(Stashes.mix(s.seed, 30)) * 10;
+        boolean sheltered = false;
         for (var e : cells.entrySet()) {
             BlockPos p = e.getKey();
             if (!e.getValue().isAir() || !solid(cells.get(p.below())) || solid(cells.get(p.above()))) continue;
@@ -134,20 +141,32 @@ final class StashPlacer {
                 else if (n != null && n.isAir()) open++;
             }
             for (int up = 2; up <= 6 && roof == 0; up++) if (solid(cells.get(p.above(up)))) roof = 1;
+            boolean cover = roof == 1 && walls >= 2;
             int y = p.getY() - l.baseY();
-            double score = 3 * Math.min(walls, 2) + 4 * roof - (open == 0 ? 6 : 0)
-                    + switch (s.kind) { case TOP -> 0.5 * y; case DEEP -> -1.5 * y; default -> -0.8 * Math.abs(y - level); }
+            double height = switch (s.kind) {
+                case TOP -> 0.5 * y;
+                case DEEP -> -1.5 * y;
+                default -> hidden ? -1.2 * y : -0.8 * Math.abs(y - level);
+            };
+            double score = 3 * Math.min(walls, 2) + 4 * roof - (open == 0 ? 6 : 0) + height + (hidden && cover ? 12 : 0)
                     + 5 * Stashes.unit(Stashes.mix(s.seed, p.getX(), p.getY(), p.getZ()));
-            if (score > bestScore || score == bestScore && best != null && p.compareTo(best) < 0) { best = p; bestScore = score; }
+            if (score > bestScore || score == bestScore && best != null && p.compareTo(best) < 0) {
+                best = p; bestScore = score; sheltered = cover;
+            }
         }
         if (best == null) best = new BlockPos(s.x, l.baseY(), s.z);   // nothing but rubble: the middle of the lot
-        BlockPos rag = null;
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockPos q = best.relative(d);
-            BlockState n = cells.get(q);
-            if (n != null && n.isAir() && solid(cells.get(q.below()))) { rag = q; break; }
+        BlockPos container = best, rag = null;
+        if (hidden && !sheltered) {   // no cover to be had: under the floor, with the scrap of cloth lying on top
+            container = best.below();
+            rag = best;
+        } else {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos q = best.relative(d);
+                BlockState n = cells.get(q);
+                if (n != null && n.isAir() && solid(cells.get(q.below()))) { rag = q; break; }
+            }
         }
-        return banner(s, best, rag, cells);
+        return banner(s, container, rag, cells);
     }
 
     /** The sign outside: the first wall found a few blocks up, looking in from a side of the lot, streets first. */
