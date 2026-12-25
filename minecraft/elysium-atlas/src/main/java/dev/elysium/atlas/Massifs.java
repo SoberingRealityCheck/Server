@@ -248,11 +248,11 @@ final class Massifs {
         double dr = river.at(x, z) + warp;
         double cut = smooth((dr - floor) / 170);
         double dc = creek(x, z);
-        cut = Math.min(cut, smooth((dc - 6) / (30 + (s.crest ? 0.3 : 0.8) * best)));
+        cut = Math.min(cut, smooth((dc - 6) / (30 + 0.3 * best)));
         // small streams too: their carving would otherwise leave a slot through the mountain
-        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + (s.crest ? 0.4 : 0.8) * best)));
+        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + 0.4 * best)));
         double lake = read(shores, x, z, 16, 1, this::shore)[0];
-        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + (s.crest ? 0.5 : 1.2) * best)));
+        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + 0.5 * best)));
         return new double[]{best * cut, tree, floor};
     }
 
