@@ -143,25 +143,18 @@ def call(rng, mob, event):
     return None
 
 def wreck(x, y, rng, mob):
-    """dying is breaking, so no long tones: a horn blip cut off dead, a thump, torn metal, sparks, falling parts"""
+    """dying is light, like most mobs: a horn blip cut off dead, a clunk or two and a soft poof"""
     size = dict(elder_guardian=.6, ghast=.65, guardian=.85, shulker_bullet=1.6).get(mob, 1.0)   # lower is bigger
-    blip = horn(rng, ROOT[mob], "pain", .09)
+    blip = horn(rng, ROOT[mob], "pain", .08)
     blip[-200:] *= np.linspace(1, 0, 200)                                   # power gone, no tail
-    t = t_of(int(SR * .25))
-    thump = np.tanh(3 * np.sin(2 * np.pi * 62 * size * t) * np.exp(-t / .06) + rng.standard_normal(len(t)) * np.exp(-t / .025))
-    sparks = np.zeros(int(SR * .3))
-    for _ in range(14):
-        i = int(len(sparks) * rng.random() ** 2 * .9)                       # most of them right away
-        c = click(rng)[:len(sparks) - i]
-        sparks[i:i + len(c)] += c * rng.uniform(.3, 1)
+    n = int(SR * .28)
+    poof = bandpass(rng.standard_normal(n), 250 * size, 2200) * np.exp(-t_of(n) / .07) * env(n, .015, .08)
     body = y[:int(SR * .3)]
-    body = body * env(len(body), .002, .18)
-    parts = [(thump, .06, 1), (blip, 0, .8), (body, 0, .6), (clank(rng, 250 * size), .07, .7), (sparks, .09, .55)]
-    for _ in range(3):
-        parts.append((clank(rng, rng.uniform(420, 900) * size)[:int(SR * .12)] * env(int(SR * .12), .001, .05),
-                      rng.uniform(.18, .5), rng.uniform(.15, .35)))
-    first = parts.pop(1)                                                    # mix() sets levels against the blip
-    return mix(first, *parts)
+    parts = [(blip, 0, 1), (body * env(len(body), .002, .18), 0, .6), (poof, .05, .5),
+             (clank(rng, 300 * size)[:int(SR * .18)] * env(int(SR * .18), .001, .08), .07, .4),
+             (clank(rng, rng.uniform(500, 800) * size)[:int(SR * .1)] * env(int(SR * .1), .001, .05), rng.uniform(.18, .28), .18),
+             (click(rng), rng.uniform(.1, .2), .25)]
+    return mix(*parts)
 
 def machine(x, mob, event, rng):
     low = mob in ("elder_guardian", "ghast")
