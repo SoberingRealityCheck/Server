@@ -5,5 +5,9 @@
   "entity.elysium_atlas.star_bird": "Star Bird",
   "biome.elysium_atlas.star_cavern": "Star Cavern",
   "block.elysium_atlas.lethe": "Lethe",
-  "item.elysium_atlas.lethe_bucket": "Bucket of Lethe"
+  "item.elysium_atlas.lethe_bucket": "Bucket of Lethe",
+  "biome.elysium_atlas.spore_field": "Spore Fields",
+  "block.elysium_atlas.spring_cap": "Spring Cap",
+  "block.elysium_atlas.launch_puff": "Launch Puff",
+  "block.elysium_atlas.glow_gill": "Glow Gill"
 }

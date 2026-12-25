@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "spent=false": {
+      "model": "elysium_atlas:block/launch_puff"
+    },
+    "spent=true": {
+      "model": "elysium_atlas:block/launch_puff_spent"
+    }
+  }
+}
