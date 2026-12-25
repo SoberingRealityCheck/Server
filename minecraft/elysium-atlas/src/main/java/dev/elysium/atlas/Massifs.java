@@ -54,6 +54,7 @@ final class Massifs {
     private final ConcurrentHashMap<Long, float[]> mountains = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, float[]> grounds = new ConcurrentHashMap<>();
     private static final int TILE_CELLS = 16;
+    private static final double BENCH = 7;
     // lakes are carved after the ground is raised, and would cut a mountain standing on one into a wall
     private final ConcurrentHashMap<Long, float[]> shores = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Boolean> wet = new ConcurrentHashMap<>();
@@ -105,8 +106,15 @@ final class Massifs {
         if (up <= 0 && calm <= 0) return shaped;
         double flat = ground[1];
         double out = h + (flat - h) * 0.9 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
-        // a block of roughness, so that gentle slopes do not draw their own contour lines
-        out += 0.6 * noise(x, z, 6, 118) * Math.max(calm, smooth(up / 40));
+        // Gentle ground stepping a block at a time draws its own contour lines. Basin floors are gathered into broad
+        // level benches with a short bank between, their edges wandering; the mountain's foot gets a block of roughness.
+        double level = calm * (1 - smooth(up / 25));
+        if (level > 0) {
+            double u = (out + 2 * noise(x, z, 240, 118)) / BENCH, step = Math.floor(u);
+            double benched = BENCH * (step + smooth((u - step - 0.7) / 0.3)) + 0.5;
+            out += (benched - out) * level;
+        }
+        out += 0.6 * noise(x, z, 6, 123) * smooth(up / 40);
         double knee = atlas.topY() - 60;
         if (out > knee) out = knee + 55 * Math.tanh((out - knee) / 55);
         return out;
@@ -215,6 +223,9 @@ final class Massifs {
         // broad buttresses and gullies across the whole flank, so that no face is one plane
         best *= 1 + (0.06 * noise(x, z, 300, 103) + 0.02 * noise(x, z, 140, 104)) * smooth(best / 90);
         tree = lerp(s.treeLo, s.treeHi, unit(x, z, 260, 90));
+        // ribs and gullies high up, where no forest hides the face: a summit is never one smooth sheet
+        double high = smooth((best - 70) / 60);
+        if (high > 0) best += high * (22 * (0.45 - Math.abs(noise(x, z, 85, 120))) + 7 * noise(x, z, 31, 121));
         // the basin floor: rivers keep a wide flat, creeks a narrow one, and the sides climb away from both
         double floor = lerp(s.floorLo, s.floorHi, unit(x, z, 300, 91));
         double warp = 45 * noise(x, z, 350, 92) + 20 * noise(x, z, 130, 93);
