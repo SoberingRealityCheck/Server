@@ -352,6 +352,24 @@ Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and b
 Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
 `python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
 
+## Current in creeks
+
+Creek water is ordinary source blocks. `CreekFlowMixin` answers `FlowingFluid.getFlow` with the downstream direction
+of the creek segment over that column (`CreekFlow`, worked out once per chunk from the creek tiles), so the surface
+draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
+at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
+
+On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
+with creeks), so the client needs this jar too but no bake.
+
+The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays two separate
+sounds (our own, made by `tools/make_water_sounds.py`): `water.stream` from level water only and `water.waterfall` from
+steps only, each with its own position, range (20 and 36 blocks) and subtitle, at most three of each, on the Ambient
+slider. Each has a second `_bed` event for its background layer; a resource pack replaces either sound by overriding
+its two events. It also throws splash particles off each step.
+
+Not done: drifting leaves, water animals holding position, the larger streams and rivers.
+
 ## Frozen transit line (0.17.0)
 
 The Nether's first redesigned biome, `elysium_atlas:ice_line`, follows the overworld's river centrelines:

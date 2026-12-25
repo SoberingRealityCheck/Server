@@ -1,0 +1,42 @@
+{
+  "water.stream": {
+    "subtitle": "subtitles.elysium_atlas.water.stream",
+    "sounds": [
+      {
+        "name": "elysium_atlas:water/stream",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "water.stream_bed": {
+    "subtitle": "subtitles.elysium_atlas.water.stream",
+    "sounds": [
+      {
+        "name": "elysium_atlas:water/stream_bed",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "water.waterfall": {
+    "subtitle": "subtitles.elysium_atlas.water.waterfall",
+    "sounds": [
+      {
+        "name": "elysium_atlas:water/waterfall",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "water.waterfall_bed": {
+    "subtitle": "subtitles.elysium_atlas.water.waterfall",
+    "sounds": [
+      {
+        "name": "elysium_atlas:water/waterfall_bed",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  }
+}

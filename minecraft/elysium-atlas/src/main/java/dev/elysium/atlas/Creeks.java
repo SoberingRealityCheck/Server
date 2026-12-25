@@ -2,6 +2,7 @@ package dev.elysium.atlas;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -23,8 +24,9 @@ import java.util.zip.GZIPInputStream;
  * downstream.
  */
 public final class Creeks {
-    private static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
+    static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
     private static final int MAX_CUT = 8;               // blocks of bank a creek may cut through
+    private static final int MAX_FALL = 4;              // tallest step filled with falling water
     private static final int MAX_BANK = 16;             // tallest wall raised to hold water on a slope
     private static final int MAX_SAG = 3;               // blocks the ground may dip below the baked level
     private static final int VALLEY_REACH = 20;         // as in bake_creeks.py
@@ -48,7 +50,7 @@ public final class Creeks {
         valleys = v;
     }
 
-    private float[] tile(int tx, int tz) {
+    float[] tile(int tx, int tz) {
         return tiles.computeIfAbsent((long) tx << 32 ^ (tz & 0xffffffffL), k -> {
             Path f = dir.resolve(tx + "_" + tz + ".bin.gz");
             if (!Files.exists(f)) return NONE;
@@ -70,6 +72,7 @@ public final class Creeks {
         float[] seg = tile(Math.floorDiv(x0, TILE), Math.floorDiv(z0, TILE));
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int[] water = null, depth = null, bank = null, cap = null, keep = null;
+        int[] levels = null;                  // of the chunk and one column beyond it, for the falls
         float around = valleys > 0 ? VALLEY_REACH : 0;
         for (int o = 0; o < seg.length; o += SEG) {
             float ax = seg[o], az = seg[o + 1], bx = seg[o + 2], bz = seg[o + 3];
@@ -83,15 +86,21 @@ public final class Creeks {
                 java.util.Arrays.fill(keep, Integer.MIN_VALUE);
                 java.util.Arrays.fill(water, Integer.MAX_VALUE);
                 java.util.Arrays.fill(bank, Integer.MIN_VALUE);
+                levels = new int[324];
+                java.util.Arrays.fill(levels, Integer.MAX_VALUE);
             }
             float la = seg[o + 6], lb = seg[o + 7];
             double dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
-            for (int i = 0; i < 256; i++) {
-                double x = x0 + (i & 15) + 0.5, z = z0 + (i >> 4) + 0.5;
+            for (int a = 0; a < 324; a++) {
+                int cx = a % 18 - 1, cz = a / 18 - 1;
+                int i = cx < 0 || cx > 15 || cz < 0 || cz > 15 ? -1 : cz << 4 | cx;
+                double x = x0 + cx + 0.5, z = z0 + cz + 0.5;
                 double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
                 double d = Math.hypot(x - ax - t * dx, z - az - t * dz);
                 double hw = seg[o + 4] + t * (seg[o + 5] - seg[o + 4]);
                 int level = (int) Math.round(la + t * (lb - la));
+                if (d <= hw) levels[a] = Math.min(levels[a], level);
+                if (i < 0) continue;
                 if (d <= hw) {
                     water[i] = Math.min(water[i], level);
                     depth[i] = Math.max(depth[i], hw >= 2 ? 2 : 1);
@@ -123,6 +132,7 @@ public final class Creeks {
                 for (int y = g; y > top; y--) chunk.setBlockState(p.setY(y), air, 0);
                 for (int y = top; y > floor; y--) chunk.setBlockState(p.setY(y), wet, 0);
                 chunk.setBlockState(p.setY(floor), bed, 0);
+                fall(chunk, p, levels, (z + 1) * 18 + x + 1, top);
             } else if (g < bank[i] && bank[i] - g <= MAX_BANK) {      // hold the water where the ground drops away
                 BlockState soil = chunk.getBlockState(p.setY(g));
                 for (int y = g + 1; y <= bank[i]; y++)
@@ -131,6 +141,20 @@ public final class Creeks {
         }
     }
 
+    /**
+     * Where the water next to a column stands higher, pours it down: the flowing blocks the game itself would settle
+     * into if the higher source spread sideways, so they stay put when something nearby updates them.
+     */
+    private static void fall(ChunkAccess chunk, BlockPos.MutableBlockPos p, int[] around, int a, int top) {
+        int high = top;
+        for (int n : new int[]{a - 1, a + 1, a - 18, a + 18}) {
+            if (around[n] != Integer.MAX_VALUE && around[n] - top <= MAX_FALL) high = Math.max(high, around[n]);
+        }
+        for (int y = top + 1; y <= high; y++) {
+            if (!chunk.getBlockState(p.setY(y)).isAir()) return;
+            chunk.setBlockState(p, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, y == high ? 1 : 8), 0);
+        }
+    }
     /** Lowers the ground to the valley profile, keeping its two top blocks on the new surface. */
     private static void shape(ChunkAccess chunk, int[] cap, int[] water) {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
