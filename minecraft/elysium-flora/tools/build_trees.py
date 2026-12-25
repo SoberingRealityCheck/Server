@@ -494,6 +494,82 @@ SPECIES.update({f.__name__: f for f in (coast_live_oak, brush_mesquite, huisache
 SPECIES.update({f.__name__: f for f in (yellowstone_lodgepole, rocky_subalpine_fir, yellowstone_burn)})
 
 
+# ---- Southern Rockies and Wyoming Basin (ecoregions 353, 438) --------------------------------------------------------
+def engelmann_spruce(form, seed):
+    """Picea engelmannii. A dense, very narrow spire with short branches held to near the ground: the dark wall of a
+    subalpine stand. Old ones lose their lowest third."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base, R = {"young": (12, 1, 2.3), "mature": (24, 3, 3.2), "old": (31, 8, 3.6)}[form]
+    H += int(r.integers(-2, 3)); trunk(t, H - 2, thick=4 if form == "old" else 0)
+    for y in range(base, H - 1):
+        f = (y - base) / (H - base); skirt = .72 if (y - base) % 3 == 2 else 1.0      # tiers, so the cone is not smooth
+        t.leaves((0, y, 0), max(1.0, R * (1 - f) ** .7 * skirt * r.uniform(.88, 1.12)), squash=1.7, hole=.07)
+    for y in range(H - 2, H + 2): t.leaves((0, y, 0), .9, squash=1, hole=0)
+    return t.finish()
+
+
+def ponderosa_pine(form, seed):
+    """Pinus ponderosa. A thick cinnamon-orange bole, clear for half its height, under an open crown of heavy upturned
+    limbs with round needle tufts. Stands are open, with grass between."""
+    t = Tree("terrestria:redwood_log", "elysium_flora:thin_jungle_log", "biomesoplenty:pine_leaves", seed); r = t.rng
+    H, base, R = {"young": (12, 4, 2.8), "mature": (23, 11, 4.8), "old": (28, 13, 6.2)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 3, thick={"young": 0, "mature": 3, "old": 9}[form], flare=form == "old")
+    n = {"young": 8, "mature": 10, "old": 13}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 4 - base); L = R * (1 - .55 * f) * r.uniform(.75, 1.15)
+        pts = limb(t, y, a0 + i * 2.4, L, 1 + L * .3, thin_from=.35 if form == "old" else 0)
+        t.leaves(pts[3], 1.7 if form == "young" else r.uniform(2.0, 2.6), squash=1.5, hole=.12)
+    t.path((0, H - 4, 0), (0, H - 1, 0), "thin"); t.leaves((0, H - 2, 0), 1.7 if form == "young" else 2.6, squash=1.2, hole=.1)
+    return t.finish()
+
+
+def rocky_mountain_aspen(form, seed):
+    """Populus tremuloides. Slim white stems in a tight clone of two or three, bare for most of their height, each with a
+    small rounded crown of quivering leaves."""
+    t = Tree("minecraft:birch_log", "elysium_flora:thin_birch_log", "minecraft:birch_leaves", seed); r = t.rng
+    H, stems, R = {"young": (9, 1, 1.7), "mature": (17, 2, 2.4), "old": (21, 3, 2.7)}[form]
+    a0 = r.uniform(0, 6.28); t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    for i in range(stems):
+        a = a0 + i * 2.4; d = 0 if i == 0 else r.uniform(2.0, 3.0); h = H - i * int(r.integers(2, 4))
+        x, z = round(math.cos(a) * d), round(math.sin(a) * d)
+        if i: t.path((0, 0, 0), (x, 0, z), "log")                    # the shared root, at ground level
+        t.path((x, 0, z), (x, h - 2, z), "thin")
+        for y in range(int(h * .6), h):
+            f = (y - h * .6) / (h * .4)
+            t.leaves((x + r.uniform(-.5, .5), y, z + r.uniform(-.5, .5)), max(1.0, R * math.sin(math.pi * (.25 + .65 * f))), squash=1.1, hole=.22)
+    return t.finish()
+
+
+def pinyon_pine(form, seed):
+    """Pinus edulis. A short, round, bushy pine on a crooked stem, as wide as it is tall; dots dry foothill slopes."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, R = {"young": (4, 1.6), "mature": (7, 2.8), "old": (9, 3.6)}[form]
+    lean = (int(r.integers(-1, 2)), int(r.integers(-1, 2)))
+    t.log((0, 0, 0)); t.bark.add((0, 0, 0)); top = t.path((0, 0, 0), (lean[0], H - 3, lean[1]), "thin")
+    for i in range({"young": 2, "mature": 4, "old": 6}[form]):
+        a = r.uniform(0, 6.28); e = (top[0] + math.cos(a) * R * .65, r.uniform(1.6, H - 1.5), top[2] + math.sin(a) * R * .65)
+        t.path(top, e, "thin"); t.leaves(e, max(1.3, R * .62), squash=1.3, hole=.1)
+    t.leaves((top[0], H - 2, top[2]), max(1.3, R * .7), squash=1.2, hole=.08)
+    return t.finish()
+
+
+def utah_juniper(form, seed):
+    """Juniperus osteosperma. A squat, gnarled, several-stemmed juniper with a ragged yellow-green crown and bare dead
+    limbs poking out of the old ones."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "wilderwild:cypress_leaves", seed); r = t.rng
+    H, R, n = {"young": (3, 1.3, 2), "mature": (5, 2.2, 3), "old": (6, 3.0, 4)}[form]; a0 = r.uniform(0, 6.28)
+    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n; e = (math.cos(a) * R * .7, H - 2 + r.uniform(-.8, .8), math.sin(a) * R * .7)
+        t.path((0, 0, 0), e, "thin"); t.leaves(e, max(1.6, R * .75 * r.uniform(.85, 1.15)), squash=1.2, hole=.12)
+    if form == "old":
+        a = a0 + 1.2; t.path((0, 1, 0), (math.cos(a) * R, H, math.sin(a) * R), "thin")    # dead limb
+    return t.finish()
+
+
+SPECIES.update({f.__name__: f for f in (engelmann_spruce, ponderosa_pine, rocky_mountain_aspen, pinyon_pine, utah_juniper)})
+
+
 # ---- accents: the occasional odd tree --------------------------------------------------------------------------------
 # A species in ACCENTS gets two extra "rare" models (about 1 tree in 10, gen_assets.FORM_WEIGHTS): a mature or old tree
 # from its own function with one or two of the edits below. The other models are untouched. See README "Accents".

@@ -223,7 +223,8 @@ utah_juniper:
   leaf: "#7a8a5e"
   leaf_note: Yellow-green scale leaves.
   range: Great Basin and Colorado Plateau.
-  render: 'tree("spruce_log", "spruce_leaves", forking(2, 1, 1), blob(2, 2, 0))'
+  render: 'ref("elysium_flora:utah_juniper")'
+  crown_area: 25
   sapling: spruce_sapling
 
 # ---------------------------------------------------------------- Pacific and western shrubs

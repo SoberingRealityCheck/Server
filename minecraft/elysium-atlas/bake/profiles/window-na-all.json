@@ -1,0 +1,256 @@
+{
+ "name": "window-na-all",
+ "notes": "Play-test map from Texas to Yellowstone at 15 m per block: the Texas window plus fine boxes over Yellowstone and the four border windows (353, 438, 396). Austin city lens as in window-texas-all.",
+ "atlas_version": "window-na-all-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -111.6,
+  -93.8,
+  26.6,
+  47.5
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -111.6,
+    -93.8,
+    26.6,
+    47.5
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 13,
+   "extent": [
+    -97.9021,
+    -97.5901,
+    30.1313,
+    30.4008
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -99.9,
+    -98.9,
+    29.65,
+    30.25
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -97.3,
+    -94.3,
+    30.25,
+    31.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L4",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -98.8,
+    -98.0,
+    32.6,
+    33.05
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L5",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -101.8,
+    -99.7,
+    34.35,
+    35.15
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L6",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -103.55,
+    -102.9,
+    29.0,
+    29.55
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L7",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -99.65,
+    -98.9,
+    27.35,
+    27.9
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L8",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -97.3,
+    -96.55,
+    28.55,
+    29.05
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L9",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -97.9675,
+    -97.8475,
+    30.3425,
+    30.4425
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L10",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -96.801,
+    -96.701,
+    29.877,
+    29.957
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L11",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -103.9948,
+    -103.8948,
+    30.595,
+    30.675
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L12",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -111.0,
+    -110.25,
+    44.38,
+    45.02
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L13",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -105.3,
+    -104.5,
+    38.15,
+    38.75
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L14",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -106.85,
+    -106.05,
+    41.05,
+    41.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L15",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -110.05,
+    -109.25,
+    43.0,
+    43.6
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L16",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -109.7,
+    -108.9,
+    46.45,
+    47.05
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -97.74611,
+  30.26605
+ ],
+ "city_patches": [
+  {
+   "name": "austin",
+   "lonlat": [
+    -97.74611,
+    30.26605
+   ],
+   "grid_bearing_deg": 29.0,
+   "inner_m": 5000,
+   "outer_m": 100000,
+   "inner_mpb": 2.5,
+   "ring": "lens",
+   "anisotropy": 3.0,
+   "ramp": 0.25,
+   "vertical_land": 0.5,
+   "vertical_sea": 1.0,
+   "sea_cap_blocks": 24.0,
+   "datum_m": 122.7,
+   "datum_y": 75.8
+  }
+ ]
+}
