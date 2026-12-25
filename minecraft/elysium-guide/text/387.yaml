@@ -1,0 +1,33 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 387
+  title: Prairie-Forest Border
+  text: >-
+    Prairie and forest traded this ground for thousands of years, with fire deciding the line. Oak woods thin into tall grass, and rivers cut limestone bluffs.
+species:
+  "bur_oak":
+    title: Bur oak
+    text: >-
+      The savanna tree: broad, low-limbed and fire-hardy.
+  "white_oak":
+    title: White oak
+    text: >-
+      A long-lived oak of the closed woods.
+  "smooth_sumac":
+    title: Smooth sumac
+    text: >-
+      Forms low thickets at the wood edge and turns scarlet early.
+  "new_england_aster":
+    title: New England aster
+    text: >-
+      Purple flowers that close the growing season.
+  "naturalist:deer":
+    title: White-tailed deer
+    text: >-
+      Lives along the edge between wood and meadow.
+  "naturalist:turkey":
+    title: Wild turkey
+    text: >-
+      Feeds on acorns in flocks.
+departures:
+  - Corn and soybean country is shown as it was before farming.

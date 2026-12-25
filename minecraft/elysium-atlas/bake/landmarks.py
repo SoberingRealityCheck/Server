@@ -7,7 +7,7 @@ min/max height and its roof shape; the city file only picks which buildings, a h
              `scale` blocks per metre around the building's centroid
   height     1 block per metre (buildings are 1:1 up, like the rest of the city)
   roofs      pyramidal / cone / dome / onion parts shrink toward their centroid as they rise (spires, crowns)
-  fabric     shell = footprint edge; floors every 4 blocks; window openings in the shell (no glass: a ruin);
+  fabric     shell = footprint edge; floors every 4 blocks; window openings in the shell ("glass": a tint leaves patches of panes in them);
              roofs and ledges closed; parts thinner than 5 blocks, or "solid": true, stay solid (spires, the statue)
   palette    "bands": [[from_m, to_m, [block, ...]], ...]; later bands win; blocks picked by a position hash
 """
@@ -15,6 +15,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
+import realbuild as RB
 
 
 def _hash(*a):
@@ -28,7 +29,8 @@ def _hash(*a):
 def build(L, cfg, blk, mpb):
     """L: landmark record from landmarks.json.gz; cfg: city-file entry; blk(lon, lat) -> block x, z arrays at mpb
     metres per block. Returns (labels uint8 [x, y, z] 0 void / 1 air / 2+ palette index, palette names, anchor
-    [lon, lat], ground_y)."""
+    [lon, lat], ground_y, outline). outline marks the cells that carry the building's shape (corners, roof and ledge
+    rims, spires and other thin parts); city_assets puts most of them back after decay."""
     # template blocks per map block: 1 at true scale (lens cities, <= 3 m per block), else the city file's scale
     s = 1.0 if mpb <= 3 else cfg.get("scale", 0.35) * mpb
     parts = L["parts"] or [L["building"]]
@@ -82,6 +84,7 @@ def build(L, cfg, blk, mpb):
     lab = np.zeros(solid.shape, np.uint8)
     lab[solid.any(axis=1)[:, None, :].repeat(solid.shape[1], 1)] = 1   # air inside the footprint column, void outside
     names = []
+    outline = np.zeros(solid.shape, bool)
     def pid(n):
         if n not in names: names.append(n)
         return names.index(n) + 2
@@ -96,15 +99,33 @@ def build(L, cfg, blk, mpb):
         pal = next((b[2] for b in reversed(bands) if b[0] <= ym < b[1]), bands[0][2])
         xs, zs = np.nonzero(m)
         for x, z in zip(xs, zs):
+            corner = shell[x, z] and (shell[x - 1, z] or shell[x + 1, z]) and (shell[x, z - 1] or shell[x, z + 1])
+            outline[x, y, z] = thin[x, y, z] or corner or (shell[x, z] and cap[x, z])
             if thin[x, y, z] or cap[x, z] or y == 0:
                 build_it = True
             elif shell[x, z]:
                 # window openings: two blocks of every four, skip every third column; corners stay solid
                 # a corner is a wall cell that carries on along both axes (the foundation pad keeps a margin, so +-1 is safe)
-                corner = (shell[x - 1, z] or shell[x + 1, z]) and (shell[x, z - 1] or shell[x, z + 1])
                 build_it = corner or ym % 4 in (0, 3) or (x + z) % 3 == 0
             else:
                 build_it = floor
             if build_it:
                 lab[x, y, z] = pid(pal[int(_hash(x, y, z, 7) * len(pal))])
-    return lab, names, anchor, gy, [float(-x0), float(-z0)]
+            elif shell[x, z] and cfg.get("glass") and RB.pane(x, y, z, 7):
+                lab[x, y, z] = pid(RB.GLASS[cfg["glass"]][1])
+    # what rises above the general roofline (a drum and dome, a clock tower) carries the shape too, and only stands if
+    # something under it does: ribs of its skin join the outline, and a ring of piers is stood under its edge inside the building
+    built = lab > 1
+    top = built.shape[1] - 1 - np.argmax(built[:, ::-1, :], axis=1)
+    roof = int(np.median(top[built.any(axis=1)]))
+    high = built.any(axis=1) & (top > roof + 8)
+    if 0 < high.sum() <= 0.25 * built.any(axis=1).sum():          # a crown on a wider body, not the body itself
+        inner = ndi.binary_erosion(built, structure=ndi.generate_binary_structure(3, 1))
+        ix, iy, iz = np.ogrid[:built.shape[0], :built.shape[1], :built.shape[2]]
+        ribs = ((iy - gy) % 4 == 0) | ((ix + iz) % 3 == 0)         # a skeleton of it, so it still breaks open
+        outline |= built & ~inner & (iy > roof) & ribs
+        for x, z in zip(*np.nonzero(high & ~ndi.binary_erosion(high, iterations=1))):
+            for y in range(gy, roof + 1):
+                if lab[x, y, z] == 1: lab[x, y, z] = pid(bands[0][2][int(_hash(x, y, z, 7) * len(bands[0][2]))])
+                outline[x, y, z] = True
+    return lab, names, anchor, gy, [float(-x0), float(-z0)], outline

@@ -37,6 +37,9 @@ public final class Sites {
         public boolean touches(int bx0, int bz0, int bx1, int bz1) { return x0 <= bx1 && x0 + sx > bx0 && z0 <= bz1 && z0 + sz > bz0; }
     }
 
+    /** The warp station: the End portal's home, standing in for strongholds. */
+    public static final String STATION = "warp_station";
+
     private static final String ROOT = "/data/elysium_atlas/sites/";
     /** How far from its real coordinates a channel site may move to reach the atlas river, in blocks. */
     private static final int SNAP = 320;
@@ -88,12 +91,23 @@ public final class Sites {
             } else {
                 baseY = median(atlas, x, z, Math.min(sx, sz) / 2);
             }
+            int top = baseY - anchor.get(1).getAsInt() + sy;
+            if (template.equals(STATION) && atlas.profileMaxY > 0 && top > atlas.profileMaxY) {
+                Atlas.LOG.warn("Site {} left out: it needs a world height of {}, this atlas allows {}", id, top, atlas.profileMaxY);
+                continue;
+            }
             Site site = new Site(id, template, channel, x - anchor.get(0).getAsInt(), baseY - anchor.get(1).getAsInt(),
                     z - anchor.get(2).getAsInt(), sx, sy, sz, x, baseY, z);
             out.add(site);
             Atlas.LOG.info("Site {} at {} {} {}", id, x, baseY, z);
         }
         return List.copyOf(out);
+    }
+
+    /** The warp stations inside this atlas. With none, strongholds generate as usual. */
+    public static List<Site> stations() {
+        if (!Atlas.active()) return List.of();
+        return of(Atlas.get()).stream().filter(s -> s.template().equals(STATION)).toList();
     }
 
     /** Middle of the river or stream channel closest to (x, z) within SNAP blocks, or null. */

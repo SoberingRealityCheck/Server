@@ -1,0 +1,14 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 329
+  title: Appalachian Cove Forest
+  text: >-
+    A high plateau cut into deep, narrow valleys, with sandstone cliffs along the rims. The sheltered hollows, called
+    coves, hold more kinds of tree than almost any forest away from the tropics.
+species:
+  tulip_tree: {title: Tulip tree, text: "The tallest tree here, straight as a mast and bare far up. Its yellow-green flowers look like tulips and open high in the crown in May."}
+  eastern_hemlock: {title: Eastern hemlock, text: "A shade-lover that darkens the steep sides of gorges and keeps the streams cool."}
+  eastern_dogwood: {title: Flowering dogwood, text: "A small tree under the big ones. The white 'petals' are leaves around a cluster of tiny flowers."}
+  rosebay_rhododendron: {title: Great rhododendron, text: "Evergreen thickets so tangled that hikers call them hells."}
+  "naturalist:black_bear": {title: American black bear, text: "Shy and a good climber. In autumn it eats acorns and nuts for most of the day."}
+  "crittersandcompanions:otter": {title: River otter, text: "Fishes the cold pools and slides down the banks."}

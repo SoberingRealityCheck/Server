@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.elysium.camera.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CompositeRendererMixin", "FinalPassRendererMixin", "WorldGenerationQueueMixin"],
+  "injectors": {"defaultRequire": 1}
+}

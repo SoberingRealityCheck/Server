@@ -72,7 +72,7 @@ def lc_building(A, name, floors, cellars, seed, style="standard"):
     return v, gy
 
 
-LANDMARK_COLLAPSE = 0.7   # share of a normal ruin's collapse (Clay, 2026-12-24); a city file's "collapse" overrides it
+OUTLINE_KEPT = 0.75   # share of a landmark's outline cells (landmarks.build) that survive, so it stays recognisable
 
 
 def decay(v, gy, seed, profile="temperate", preweathered=False, collapse=None):
@@ -85,6 +85,65 @@ def decay(v, gy, seed, profile="temperate", preweathered=False, collapse=None):
         for k in D.COLLAPSE: cfg[k] = cfg[k] * collapse
     dec = D.Decayer(v, seed, gy, None, profile, cfg, False, False)
     return dec.run()
+
+
+def landmark_collapse(lab):
+    """The same collapse as the ordinary lots around it (city_lots._build): towers over 50 m keep more. Judged by the
+    height of the column holding the middle block of landmarks.build's labels, so a low building with a tall dome
+    counts as low and a tower on a wide podium counts as tall."""
+    built = lab > 1
+    top = lab.shape[1] - 1 - np.argmax(built[:, ::-1, :], axis=1)
+    top = np.sort(top[built.any(axis=1)])
+    return 0.5 if top[np.searchsorted(np.cumsum(top), top.sum() / 2)] > 50 else 1.0
+
+
+WEAR = {1.0: 0.4, 0.5: 0.2}   # by collapse: share of its blocks a landmark loses, about what ordinary lots that high do
+
+
+def ruin_landmark(v, gy, outline, seed, collapse, local=1.0):
+    """Decay a landmark until it is as worn as its neighbours. Its walls and narrow wings often stand through the
+    normal pass, so breaches are opened first, more each try, until WEAR of it is gone; then the outline goes back.
+    local: the neighbourhood's wear (city_lots.surroundings), kept within reason for a landmark."""
+    from decay import value_noise
+    from volume import VOID
+    start, palette = v.idx.copy(), list(v.palette)
+    air = v.pid("minecraft:air")
+    built = (start != VOID) & (start != air)
+    built[:, :gy + 1, :] = False
+    x, y, z = np.ogrid[:start.shape[0], :start.shape[1], :start.shape[2]]
+    noise = value_noise(x, y, z, 7, seed, 43)
+    for share in (0.0, 0.1, 0.2, 0.3, 0.4):
+        v.idx = np.where(built & ~outline & (noise < share), air, start).astype(start.dtype)
+        v.block_nbt = {}
+        stats = decay(v, gy, seed, collapse=collapse * local)
+        keep_outline(v, (start, palette), outline, seed)
+        growth = [i for i, (n, _) in enumerate(v.palette) if n == "minecraft:air" or
+                  any(k in n for k in ("moss_carpet", "vine", "leaves", "grass", "fern", "bush", "lichen"))]
+        h = min(start.shape[1], v.idx.shape[1])
+        left = built[:, :h] & (v.idx[:, :h] != VOID) & ~np.isin(v.idx[:, :h], growth)
+        lost = 1 - left.sum() / max(built.sum(), 1)
+        if lost >= WEAR.get(collapse, 0.0) * local: break
+    stats["lost"] = round(float(lost), 2)
+    return stats
+
+
+def keep_outline(v, before, outline, seed):
+    """Put most of the outline back where decay took it, in the same coherent patches that decay bites in, and only
+    where it still connects to the ground. before: v.idx and the palette before decay."""
+    from scipy import ndimage as ndi
+    from decay import value_noise
+    from volume import VOID
+    idx, palette = before
+    lut = np.full(VOID + 1, VOID, np.uint16)
+    for i, (n, p) in enumerate(palette): lut[i] = v.pid(n, p)
+    air = [i for i, (n, _) in enumerate(v.palette) if n == "minecraft:air"]
+    empty = np.isin(v.idx, air)
+    x, y, z = np.ogrid[:idx.shape[0], :idx.shape[1], :idx.shape[2]]
+    back = outline & empty & (value_noise(x, y, z, 5, seed, 41) < OUTLINE_KEPT)
+    solid = (~empty & (v.idx != VOID)) | back
+    parts, _ = ndi.label(solid, structure=ndi.generate_binary_structure(3, 2))
+    back &= np.isin(parts, np.unique(parts[:, 0, :][solid[:, 0, :]]))
+    v.idx[back] = lut[idx[back]]
 
 
 def trim_top(v):
@@ -181,6 +240,7 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import bake_atlas as BA   # reads --profile from argv
         import landmarks as LM
+        import city_lots as CL
         from volume import VOID
         cfgs = {c["name"]: c for c in json.load(open(a.city)).get("landmarks", [])}
         def blk(lon, lat):
@@ -188,13 +248,19 @@ def main():
         mpb = next(p["inner_mpb"] for p in BA.P["city_patches"])
         for L in json.load(gzip.open(os.path.join(a.overture, "landmarks.json.gz"), "rt")):
             cfg = cfgs[L["name"]]; t0 = time.time()
-            lab, names, anchor, gy, anchor_local = LM.build(L, cfg, blk, mpb)
+            lab, names, anchor, gy, anchor_local, outline = LM.build(L, cfg, blk, mpb)
             v = Volume(lab.shape, 4903)
             air = v.pid("minecraft:air")
             lut = np.array([VOID, air] + [v.pid("minecraft:" + n) for n in names], np.uint16)
             v.idx = lut[lab]
             seed = zlib.crc32(L["name"].encode()) & 0xffff
-            st = decay(v, gy, seed, collapse=cfg.get("collapse", LANDMARK_COLLAPSE)) if cfg.get("decay", True) else {}
+            panes = CL.panes_of(v)
+            st = {}
+            if cfg.get("decay", True):
+                ax, az = blk(*anchor)
+                local = min(1.3, max(0.7, CL.surroundings(int(ax), int(az))[0]))
+                st = ruin_landmark(v, gy, outline, seed, cfg.get("collapse", landmark_collapse(lab)), local)
+            CL.glaze(v, panes)
             trim_top(v)
             bid = "lm_" + "".join(ch if ch.isalnum() else "_" for ch in L["name"].lower()).strip("_")
             save(bid, v, gy, None, "landmark_real", "Overture Maps 3D buildings (OSM contributors, ODbL)", st, t0)
