@@ -1,0 +1,75 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/huisache/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/huisache/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/huisache/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/huisache/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/clump_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/rare_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/huisache/rare_1",
+        "weight": 1
+      }
+    ]
+  }
+}

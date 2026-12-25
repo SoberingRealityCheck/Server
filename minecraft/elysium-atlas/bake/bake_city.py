@@ -68,11 +68,11 @@ class Frame:
 class Footprints:
     """Real building footprints rasterised on the plan grid: per pixel the index of the tallest building over it
     and the height in metres (building parts raise it where Overture has setbacks)."""
-    def __init__(self, d, F, X0, Z0, W, H):
+    def __init__(self, d, F, X0, Z0, W, H, looks=None):
         import pyarrow.parquet as pq, shapely
         from rasterio import features
         t = pq.read_table(os.path.join(d, "footprints.parquet"),
-                          columns=["geometry", "height", "num_floors", "facade_color", "facade_material", "class"] + [c for c in ("roof_shape", "roof_color") if c in pq.read_schema(os.path.join(d, "footprints.parquet")).names])
+                          columns=["geometry", "height", "num_floors", "facade_color", "facade_material", "class"] + [c for c in ("name", "id", "roof_shape", "roof_color") if c in pq.read_schema(os.path.join(d, "footprints.parquet")).names])
         g = shapely.from_wkb(t["geometry"].to_numpy(zero_copy_only=False))
         h = np.array([np.nan if v is None else v for v in t["height"].to_pylist()], float)
         nf = np.array([np.nan if v is None else v for v in t["num_floors"].to_pylist()], float)
@@ -88,20 +88,30 @@ class Footprints:
         self.h = np.where(self.idx > 0, h[np.maximum(self.idx - 1, 0)], 0.0)
         pp = os.path.join(d, "parts.parquet")
         if os.path.exists(pp):
-            pt = pq.read_table(pp, columns=["geometry", "height"])
+            pt = pq.read_table(pp, columns=["geometry", "height", "building_id"])
             pg = shapely.transform(shapely.from_wkb(pt["geometry"].to_numpy(zero_copy_only=False)), proj)
             ph = np.array([0.0 if v is None else v for v in pt["height"].to_pylist()], float)
+            # parts that stop far below their building are only its podium, and would cut the tower down to it
+            top = {}
+            for b, v in zip(pt["building_id"].to_pylist(), ph): top[b] = max(top.get(b, 0.0), v)
+            tall = dict(zip(t["id"].to_pylist(), h)) if "id" in t.column_names else {}
+            ph = np.array([0.0 if top[b] < 0.6 * tall.get(b, 0.0) else v for b, v in zip(pt["building_id"].to_pylist(), ph)])
             po = np.argsort(ph)
             hp = features.rasterize(((pg[i], float(ph[i])) for i in po if ph[i] > 0 and pg[i] is not None),
                                     out_shape=(H, W), fill=0.0, dtype="float32")
             self.h = np.where(hp > 0, hp, self.h)       # a building's parts carry its setbacks
         self.colour = t["facade_color"].to_pylist(); self.material = t["facade_material"].to_pylist(); self.cls = t["class"].to_pylist()
+        self.name = t["name"].to_pylist() if "name" in t.column_names else None
+        self.looks = looks or {}
         self.roof = t["roof_shape"].to_pylist() if "roof_shape" in t.column_names else None
         self.roof_colour = t["roof_color"].to_pylist() if "roof_color" in t.column_names else None
         print(f"footprints: {len(ok)} buildings, {int((self.idx > 0).sum())} pixels", flush=True)
 
     def info(self, i):
-        return {"colour": self.colour[i], "material": self.material[i], "cls": self.cls[i]}
+        q = {"colour": self.colour[i], "material": self.material[i], "cls": self.cls[i]}
+        look = self.looks.get(self.name[i]) if self.name else None
+        if look: q["look"] = look
+        return q
 
     def info_auto(self, i, seed):
         """info() plus the roof. A building with no mapped colour borrows one from the city's own mapped buildings of
@@ -416,7 +426,7 @@ def main():
     zold = BA.terrarium(lon, lat, lv["L1"]["zoom"], a.cache).astype(np.float64)
     old_land = ndi.binary_opening(zold > 0.3, iterations=2)
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
-    FP = Footprints(a.overture, F, X0, Z0, W, H) if a.real_buildings or auto else None
+    FP = Footprints(a.overture, F, X0, Z0, W, H, C.get("looks")) if a.real_buildings or auto else None
     if FP is not None:
         print(f"ragged edge: {thin_buildings(FP, inside, edge.get('band', 0.12), a.seed, XB, ZB)} buildings dropped outside and along the rim", flush=True)
     hiwater = np.zeros((H, W), bool); level = np.zeros((H, W))
@@ -489,7 +499,7 @@ def main():
     road &= citymask; broadway &= citymask
     kind[citymask] = 3
     kind[park & citymask] = 4
-    kind[road & ~park] = 1
+    kind[road & (~park | auto)] = 1            # real streets cross parks and creek greenbelts; dropping them cuts the city apart
     kind[broadway] = 5
     if auto:
         kind[hiwater] = 9; Gs[hiwater] = level[hiwater]
@@ -591,7 +601,7 @@ def main():
                 front = max(sides, key=lambda k_: int(np.isin(sides[k_], (1, 5)).sum()))
                 seed = h32(a.seed, X0 + xx + x0, Z0 + zz + z0, "rb")
                 bid = f"rb_{X0 + xx + x0}_{Z0 + zz + z0}"
-                e = real_entry(jobs.add(bid, hmz.T, FP.info(dom), seed, front))     # hm is [x, z]
+                e = real_entry(jobs.add(bid, hmz.T, FP.info(dom), seed, front, (X0 + xx + x0, Z0 + zz + z0)))     # hm is [x, z]
                 lots.append((X0 + xx + x0, Z0 + zz + z0, X0 + xx + x1 - 1, Z0 + zz + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
                 kind[gz, gx][pm] = 2
                 n += 1
@@ -616,7 +626,7 @@ def main():
             sides = {"z0": kind[max(z0 - 2, 0), x0:x1], "z1": kind[min(z1 + 1, H - 1), x0:x1], "x0": kind[z0:z1, max(x0 - 2, 0)], "x1": kind[z0:z1, min(x1 + 1, W - 1)]}
             front = max(sides, key=lambda k_: int((sides[k_] == 1).sum()))
             seed = h32(a.seed, X0 + x0, Z0 + z0, "rb")
-            e = real_entry(jobs.add(f"rb_{X0 + x0}_{Z0 + z0}_{li}", hmz.T, FP.info_auto(dom, seed), seed, front))
+            e = real_entry(jobs.add(f"rb_{X0 + x0}_{Z0 + z0}_{li}", hmz.T, FP.info_auto(dom, seed), seed, front, (X0 + x0, Z0 + z0)))
             lots.append((X0 + x0, Z0 + z0, X0 + x1 - 1, Z0 + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
             kind[sl][pm] = 2; nreal += 1
         free[:] = False

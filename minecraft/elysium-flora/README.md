@@ -45,7 +45,28 @@ Regional species modelled offline and placed as structure templates, at about re
 
 Species so far (Geneva): `european_beech`, `silver_fir`, `sessile_oak`. Each has young, mature and old forms, three models each. `<species>` mixes the forms 1 : 4 : 1 (per model), `<species>_<form>` is one form. In game: `/place feature elysium_flora:european_beech`.
 
-To add a species, write one function in `tools/build_trees.py`, run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
+To add a species, also give it shapes (below). Write one function in `tools/build_trees.py`, run it (needs numpy), then `build.sh`. The script removes leaves that would decay, floating parts, and anything beyond 15 blocks from the trunk or 34 high. `gen_assets.py` prints each species' mean crown area, which goes in the atlas plant database as `crown_area`.
+
+## Shape variants and accents
+
+Every species is a pool of models that the generator picks from by weight, like vanilla's oak, fancy oak and leaning forms. Plain forms stay the most common: about two trees in three are plain, one in four another shape, one in twelve an accent.
+
+- **Shapes:** list the species in `SHAPES` in `tools/build_trees.py` with three of `tall`, `broad`, `leaning`, `crooked`, `forked`, `clump`. Pick what the real tree does (conifers: tall, leaning, forked; oaks: broad, crooked, forked; shrubs: broad, leaning, clump). They reuse the species function with coordinates bent, so no new modelling.
+- **Accents:** add it to `ACCENTS`: the form to start from and one or two edits.
+
+Then run `build_trees.py --species <it>`, `gen_assets.py`, `build.sh`, and look at the models. `/place feature elysium_flora:<species>_<habit>` (or `_rare`) places one.
+
+| Edit | What it does | Real cases |
+|---|---|---|
+| `depth_tone` | sunlit tops, shaded interior | any big broad crown |
+| `turned_limb` | one side of the upper crown on yellow leaves (a second block) | early autumn limb on cottonwood, aspen, elm |
+| `flower_clumps` | clumps of a second leaf block over the outside | huisache, anything in yellow bloom; pass another `block` for other colours |
+| `hanging_moss` | strands under the crown | bald cypress, live oak, only where Spanish moss grows |
+| `dead_limbs` | the tree's own upper limbs on one side go bare and grey, ending in forked twigs | post oak, live oak, old juniper, after drought or lightning |
+
+Also available without the accent system: thin logs for stems and branches (`Tree.path(a, b, "thin")`), a second leaf block (blossom, berries, snow, twigs: set it in a new edit and palette that block for the region), and the `leaf_tones` decorator for plain `minecraft:tree` features (below).
+
+Rules: match the real species and region; no fantasy blocks; at most two leaf blocks per tree; two leaf colours must be clearly distinct; one or two accented species per region is plenty, and not every region needs one. Under the shader a tone on its own is faint: use a second leaf block when the accent should be noticed. Its colour may be fixed all year. Tones only show on tinted leaves (not cherry, azalea or fixed-colour mod leaves).
 
 ## Leaf tones
 

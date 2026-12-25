@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_menu",
+  "version": "${version}",
+  "name": "Elysium Menu",
+  "description": "Title screen: the Minecraft Elysium logo over our own panorama, swaying slowly instead of spinning.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["elysium_menu.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2"}
+}

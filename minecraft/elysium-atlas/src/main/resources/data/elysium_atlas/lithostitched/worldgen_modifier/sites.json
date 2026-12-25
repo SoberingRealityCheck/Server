@@ -1,0 +1,6 @@
+{
+  "type": "lithostitched:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "elysium_atlas:sites",
+  "step": "top_layer_modification"
+}

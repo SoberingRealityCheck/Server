@@ -1,0 +1,34 @@
+{
+ "_comment": "Yellowstone thermal areas and canyon at real coordinates. rx/rz/r/width are in blocks at 15 m per block; large pools are drawn about 3x real size so they read.",
+ "basins": [
+  {"id": "upper_geyser_basin", "lat": 44.4655, "lon": -110.8370, "rx": 55, "rz": 40},
+  {"id": "midway", "lat": 44.5255, "lon": -110.8385, "rx": 34, "rz": 30},
+  {"id": "lower_geyser_basin", "lat": 44.5500, "lon": -110.8070, "rx": 40, "rz": 32},
+  {"id": "norris", "lat": 44.7285, "lon": -110.7045, "rx": 38, "rz": 34},
+  {"id": "west_thumb", "lat": 44.4155, "lon": -110.5745, "rx": 22, "rz": 24},
+  {"id": "mud_volcano", "lat": 44.6250, "lon": -110.4335, "rx": 18, "rz": 18, "mud": true}
+ ],
+ "pools": [
+  {"id": "grand_prismatic", "lat": 44.5251, "lon": -110.8382, "r": 13},
+  {"id": "excelsior", "lat": 44.5270, "lon": -110.8399, "r": 7},
+  {"id": "morning_glory", "lat": 44.4752, "lon": -110.8436, "r": 6},
+  {"id": "sapphire", "lat": 44.4845, "lon": -110.8532, "r": 5}
+ ],
+ "geysers": [
+  {"id": "old_faithful", "lat": 44.4605, "lon": -110.8281, "every_s": 300, "height": 30},
+  {"id": "castle", "lat": 44.4637, "lon": -110.8364, "every_s": 420, "height": 14},
+  {"id": "steamboat", "lat": 44.7235, "lon": -110.7032, "every_s": 900, "height": 36}
+ ],
+ "terraces": [
+  {"id": "mammoth", "lat": 44.9680, "lon": -110.7060, "rx": 34, "rz": 42}
+ ],
+ "valleys": [
+  {"id": "lamar", "width": 170, "points": [[44.9300, -110.3600], [44.9000, -110.2600], [44.8700, -110.2000], [44.8450, -110.1550]]},
+  {"id": "hayden", "width": 210, "points": [[44.6900, -110.4750], [44.6550, -110.4550], [44.6200, -110.4300]]},
+  {"id": "swan_lake_flat", "width": 110, "points": [[44.9300, -110.7350], [44.8850, -110.7400]]},
+  {"id": "madison", "width": 46, "points": [[44.6450, -110.8650], [44.6420, -110.8000]]}
+ ],
+ "canyon": [
+  {"id": "grand_canyon", "width": 70, "points": [[44.7120, -110.5000], [44.7185, -110.4940], [44.7220, -110.4780], [44.7280, -110.4650], [44.7450, -110.4470], [44.7700, -110.4350], [44.8000, -110.4250], [44.8350, -110.4050], [44.8700, -110.3900], [44.9000, -110.3900]]}
+ ]
+}

@@ -1,0 +1,9 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_book": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:book"}]}},
+		"has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": "elysium_map:atlas"}}
+	},
+	"requirements": [["has_book", "has_recipe"]],
+	"rewards": {"recipes": ["elysium_map:atlas"]}
+}

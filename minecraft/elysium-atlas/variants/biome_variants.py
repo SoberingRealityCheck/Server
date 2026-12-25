@@ -19,7 +19,7 @@ Data: data/unit_biomes.json and data/ecoregions.json (bake/bake_regions.py).
 Feature patch: "remove" names placed features of the parent; "add" names placed features (existing ones are
 copied under elysium:variant/<namespace>/<path>), appended to the step so feature order stays acyclic.
 """
-import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile
+import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile, gzip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
@@ -65,6 +65,7 @@ def leaf_blocks(src):
             if isinstance(n, str) and (n.endswith("_leaves") or db.TINTED_BLOCK.fullmatch(n)): out.add(n)
             for k, v in node.items():
                 if k == "feature" and isinstance(v, str): ref(v, seen, out)
+                elif k == "data" and isinstance(v, str) and ":tree/" in v: out.update(src.leaves_in_structure(v))   # template_tree
                 else: walk(v, seen, out)
         elif isinstance(node, list):
             for v in node: walk(v, seen, out)
@@ -89,6 +90,15 @@ def leaf_blocks(src):
 
 class Sources:
     def __init__(self, *jars): self.z = [zipfile.ZipFile(j) for j in jars]
+    def leaves_in_structure(self, ident):
+        """Leaf block ids named in a structure template's palette."""
+        ns, path = ident.split(":")
+        for z in reversed(self.z):
+            try: raw = gzip.decompress(z.read(f"data/{ns}/structure/{path}.nbt"))
+            except KeyError: continue
+            return {m.decode() for m in re.findall(rb"(?:minecraft|wilderwild|biomesoplenty|terrestria):[a-z_]*leaves", raw)}
+        raise SystemExit(f"no structure {ident} in the given jars")
+
     def get(self, kind, ident):
         ns, path = ident.split(":")
         for z in reversed(self.z):      # later jars win, as in game: Terralith replaces vanilla biomes such as grove
@@ -287,13 +297,13 @@ def fauna_json(fauna, eco):
     return out
 
 
-TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0)}
+TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "buttes": (0.0, 2.0)}
 
 
 def terrain_table(ecos):
     """Per-region terrain controls (Terrain.java): profile terrain: {roughness: 1.4, cliffs: 1.5}. roughness scales
     Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness; blended over about 64 blocks at
-    region borders. 1 = unchanged."""
+    region borders. 1 = unchanged. buttes (Buttes.java) is a density instead: 0, the default, is none."""
     out = {}
     for eid, prof in ecos.items():
         t = prof.get("terrain") or {}
@@ -379,8 +389,13 @@ def surface_rule(vids, g):
     if g["rock"]:
         rock = block(g["rock"][0]) if len(g["rock"]) == 1 else seq(cond(noise("rock_mix", 0.5), block(g["rock"][1])), block(g["rock"][0]))
     # strata: on 2+ block steps, the top and the exposed face below it take the strata block of their Y row
-    strata = seq(*(cond({"type": "elysium_atlas:y_band", "period": len(g["strata"]), "from": i, "to": i}, block(b))
-                   for i, b in enumerate(g["strata"]))) if g["strata"] else None
+    strata, i = [], 0
+    while i < len(g["strata"]):    # one condition per bed, not per row
+        j = i
+        while j + 1 < len(g["strata"]) and g["strata"][j + 1] == g["strata"][i]: j += 1
+        strata.append(cond({"type": "elysium_atlas:y_band", "period": len(g["strata"]), "from": i, "to": j}, block(g["strata"][i])))
+        i = j + 1
+    strata = seq(*strata) if strata else None
     riser = {"type": "elysium_atlas:rise", "min": 2, "max": 4096}
     top = []
     if g["banks"]:       # river beds and banks (inside the channel counts)
@@ -402,8 +417,11 @@ def surface_rule(vids, g):
     floor = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
     under = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": True, "secondary_depth_range": 0, "surface_type": "floor"}
     dry = {"type": "minecraft:water", "offset": -1, "surface_depth_multiplier": 0, "add_stone_depth": False}
+    # strata_depth paints the beds that far into the ground, so tall cliff faces show them and not bare stone
+    deep = {"type": "minecraft:stone_depth", "offset": g.get("strata_depth", 0), "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
+    faces = cond({"type": "minecraft:not", "invert": floor}, cond(deep, cond(riser, strata))) if strata and g.get("strata_depth") else None
     return cond({"type": "minecraft:biome", "biome_is": sorted(vids)}, cond({"type": "minecraft:above_preliminary_surface"}, seq(
-        cond(floor, cond(dry, seq(*top))) if top else None,
+        cond(floor, cond(dry, seq(*top))) if top else None, faces,
         cond({"type": "minecraft:not", "invert": floor}, cond(under, seq(cond(riser, strata) if strata else None,
                                                                         block(g["subsoil"]) if g["subsoil"] else None))) if g["subsoil"] or strata else None)))
 
@@ -525,10 +543,45 @@ class Flora:
             txt = json.dumps(PLANTS.get(main, ("", ""))[1])
             sort = next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+        elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
+                "state": {"Name": prof.get("wall_block", "minecraft:mossy_cobblestone")}, "length": 22, "raise": True}}
+            pl = place(share * 256 / 18) + tail; feat = f"elysium:{key}"
         elif kind == "trails":
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
             pl = place(share * 256 / 20) + tail; feat = f"elysium:{key}"
+        elif kind == "ponds" and prof.get("pond_shape") == "soft":    # rounded outline, shores level with the ground
+            lo, hi = prof.get("pond_radius", [3, 7])
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:pond", "config": {
+                "bed": {"Name": prof.get("pond_bed", "minecraft:mud")}, "min_radius": lo, "max_radius": hi}}
+            pl = place(share * 256 / 80) + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                                            {"type": "minecraft:biome"}]
+            feat = f"elysium:{key}"
+        elif kind == "ponds":       # shallow standing water in flat ground (vanilla's lush-cave clay pool, with the region's bed)
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:waterlogged_vegetation_patch", "config": {
+                "depth": 1, "extra_bottom_block_chance": 0.3, "extra_edge_column_chance": 0.5, "surface": "floor", "vertical_range": 3,
+                "ground_state": {"type": "minecraft:simple_state_provider", "state": {"Name": prof.get("pond_bed", "minecraft:mud")}},
+                "replaceable": "#minecraft:lush_ground_replaceable", "vegetation_chance": 0.12,
+                "vegetation_feature": {"feature": "minecraft:seagrass_short", "placement": []},
+                "xz_radius": {"type": "minecraft:uniform", "min_inclusive": prof.get("pond_radius", [3, 7])[0], "max_inclusive": prof.get("pond_radius", [3, 7])[1]}}}
+            pl = place(share * 256 / 80) + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                                            {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]
+            feat = f"elysium:{key}"
+        elif kind == "reeds":       # cattails and bulrush on any ground beside water, the ponds' own shores included
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:simple_block", "config": {
+                "to_place": {"type": "minecraft:weighted_state_provider", "entries": [{"weight": w, "data": {"Name": b, "Properties": {"half": "lower"}}}
+                             for b, w in (("biomesoplenty:cattail", 2), ("biomesoplenty:reed", 2), ("minecraft:tall_grass", 1))]}}}
+            wet = {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": [x, -1, z], "fluids": "minecraft:water"}
+                                                             for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2))]}
+            pl = [{"type": "minecraft:count", "count": count_of(min(16, share * 256))}, {"type": "minecraft:in_square"},
+                  {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"},
+                  {"type": "minecraft:count", "count": 12}, {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "min_inclusive": -4, "max_inclusive": 4}, "y_spread": 0},
+                  {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                      {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}, wet,
+                      {"type": "minecraft:would_survive", "state": {"Name": "minecraft:tall_grass", "Properties": {"half": "lower"}}}]}},
+                  {"type": "minecraft:biome"}]
+            feat = f"elysium:{key}"
         else:
             raise ValueError(f"ecoregion {eco}: unknown micro feature {kind}")
         self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": feat, "placement": pl}
@@ -673,12 +726,15 @@ def generate(src, check=False):
                                                                for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         niches = db.niches(prof); clumps = db.clumps(prof); patches = db.patches(prof)
-        if db.surface(prof): surfaces[eid] = db.surface(prof)
+        g2 = [s for s in (db.surface(prof), db.surface(prof, "ground_surface_north")) if s]
+        if g2: surfaces[eid] = g2
         grass, foliage = rgb(g_hex), rgb(f_hex)
         species_db[eid] = {"name": prof["name"], "resolve": prof.get("resolve"), "grass": g_hex, "foliage": f_hex, "leaves": leaf_hex,
                            **{L: {P[p]["name"]: w for p, w in (prof.get(L) or {}).items()} for L in db.LAYERS if prof.get(L)},
                            "latin": {P[p]["name"]: P[p]["latin"] for L in db.LAYERS for p in (prof.get(L) or {}) if "latin" in P[p]}}
         pick = [(a, n) for a, n in counts.items() if (unit, a) not in claims and "ocean" not in a and n >= MIN_CELLS and n / total >= MIN_SHARE]
+        # "also": atlas biomes too rare in the global L0 count to make the cut, but common in places at full detail
+        pick += [(a, max(counts.get(a, 0), MIN_CELLS)) for a in prof.get("also", []) if (unit, a) not in claims and all(a != p for p, _ in pick)]
         if not pick: continue
         # plant list: tree counts follow the profile's cover, varied between atlas biomes by their own tree counts
         rebase = prof.get("rebase", {})
@@ -701,6 +757,8 @@ def generate(src, check=False):
             if vid in table:          # an ecoregion split into several units (regions.py groups) shares one variant
                 table[vid]["regions"].append(unit); continue
             remove, _ = plants.of_biome(base)
+            drop = prof.get("remove_features", [])      # parent features that don't belong here (e.g. surface lava on limestone)
+            remove = remove + [f for step in base.get("features", []) for f in step if f in drop]
             add = []
             if prof.get("trees"):
                 add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover, patches.get("trees")) * m * prof.get("tree_density", 1.0), moves))
@@ -720,6 +778,8 @@ def generate(src, check=False):
                 else: b.pop(k, None)
             if SEASONAL_SNOW.search(a) and (seasons._load()["climate"].get(int(eid)) or {}).get("winter") == "snow":
                 b["temperature"] = max(b.get("temperature", 0.0), SEASONAL_TEMP); b.pop("temperature_modifier", None)
+            if "min_temperature" in prof:   # high plateaus: snowline above the terrain in summer
+                b["temperature"] = max(b.get("temperature", 0.0), prof["min_temperature"]); b.pop("temperature_modifier", None)
             eff = dict(base.get("effects", {}))
             eff["grass_color"] = hexc(shade(grass, 1.0 - 0.06 * (m - 1))); eff["foliage_color"] = hexc(foliage)
             if eff.get("grass_color_modifier") == "swamp" and a != base_id: eff.pop("grass_color_modifier")
@@ -735,14 +795,16 @@ def generate(src, check=False):
             n_flora += 1
     # Terrestria builds its dune surface in code for terrestria:dunes only, so variants of it came out as grass
     dunes = [v for v, t in table.items() if t["parent"] == "terrestria:dunes"]
-    rules = [surface_rule(dunes, {"rock": [], "outcrops": 0, "soil": {}, "top": "sand", "subsoil": "sand", "strata": [], "ledges": None, "banks": None, "small_outcrops": False})] if dunes else []
+    rules = [surface_rule(dunes, {"rock": [], "outcrops": 0, "soil": {}, "top": "sand", "subsoil": "sand", "strata": [], "strata_depth": 0, "ledges": None, "banks": None, "small_outcrops": False})] if dunes else []
     coasts, ctypes = db.coasts(), db.coast_types()
     for eid in sorted(coasts):   # coast bands first: near the sea they win over the region's rock and soil
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not COAST_SKIP.search(t["parent"])]
         if vids: rules.append(coast_rule(vids, coasts[eid]["coast"], ctypes))
-    for eid, g in surfaces.items():
+    for eid, g in ((e, g) for e, gs in surfaces.items() for g in gs):
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not NO_SURFACE.search(t["parent"])]
         r = surface_rule(vids, g) if vids else None
+        if r and g.get("latitude"):   # inside the biome test, which nest() groups by
+            r = cond(r["if_true"], cond({"type": "elysium_atlas:latitude", "min": g["latitude"][0], "max": g["latitude"][1]}, r["then_run"]))
         if r: rules.append(r)
     surface_files = {f"data/elysium/worldgen/noise/surface/{n}.json": {"firstOctave": o, "amplitudes": a} for n, (o, a) in SURFACE_NOISES.items()}
     surface_files["data/elysium_atlas/lithostitched/worldgen_modifier/regional_surface.json"] = {

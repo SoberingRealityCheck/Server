@@ -123,6 +123,26 @@ each type in the wrong vegetation family; flooded grasslands are exempt, the wat
 
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).
+`--jobs N` spreads the L0 strips and the detail boxes over N processes, about 2.5 GB of memory each; the output is
+the same for any N. `cloudflare/bake.py` runs the whole bake on a bigger machine.
+
+**What an edit rebakes.** With `ELYSIUM_PIECES` set (`cloudflare/bake.py` sets it), finished pieces are kept under a
+hash of everything they are made from and reused (`bake/pieces.py`). On `window-na2-all` (30 levels, 8 cores), moving
+one detail box took 4 min against 18 min for a full bake, and all 4,450 files matched the full bake.
+
+| Edit | Rebakes |
+|---|---|
+| Plants, colours, seasons, ecoregion profiles (`variants/db`), Java code | nothing: rebuild the mod jar |
+| Local relief per biome (`bake/bake_detail.py`), `spawn_lonlat` | nothing: `atlas.json` is rewritten in seconds |
+| Region splits (`variants/regions.py`) | regions |
+| Add, move or resize a detail box | that box, water |
+| Remove a detail box | water |
+| Add or change a city lens | L0, regions, water, the boxes near it |
+| River or lake data and code | water |
+| Vertical settings, sea level, `biome_traits.json`, `placement.py`, `bake_atlas.py`, a new profile setting | everything |
+
+Water is one piece because a river's level depends on its whole course. Any change to the profile still changes its
+hash, so an existing world refuses the new atlas (see Scale profiles).
 
 **Scale profiles.** Every number that depends on scale lives in `bake/profiles/NAME.json` (`bake/profile.py`):
 metres per block, sea level, world height, the vertical transfer, and each level's cell size (in metres; blocks
@@ -182,6 +202,23 @@ On a non-atlas world they reply that the world does not use the atlas.
 `./build.sh` (plain javac, Java 25) writes `../server-overrides/mods/elysium_atlas.jar`.
 `build.py` does not build it. Fabric API modules needed at compile time: base, command, lifecycle events.
 
+## Superstructures at real places
+
+Large one-off structures placed at real coordinates. Anything inside the atlas generates; anything outside is skipped.
+`/atlas sites` lists where each one stands in the current world.
+
+| Site | Real place | Notes |
+|---|---|---|
+| `mansfield_dam` | Mansfield Dam, Austin | Breached, about 30 blocks high. Snaps to the nearest atlas river and brings its own rock shoulders. |
+| `fayette_tower_1`, `_2` | Fayette Power Project, La Grange | Invented towers: the real plant cools with a lake. |
+| `fort_davis_dish`, `_2`, `_3` | VLBA antenna, Fort Davis | The real site has one dish. |
+
+- `bake/sites_build.py` builds the templates and `sites.json` (both under `src/main/resources/data/elysium_atlas/sites/`)
+  from the ruin code's `megastructures.py` and `decay.py`. Edit `SITES` to move or add one, rerun, then `./build.sh`.
+- `site/SiteFeature.java` places them in the last generation step of every overworld biome, one chunk at a time.
+- Sizes are chosen to read well in game, not to scale: at 15 m per block the real dam would be 5 blocks high.
+- Only new chunks get them.
+
 ## Cities from a name
 
 ```
@@ -201,6 +238,7 @@ Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_a
 | `city_batch.py` | runs the above for a list, retries, resumes, reports |
 
 To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
+A correction worth keeping, such as a landmark's real colour or a wider core (`core_m`), goes in `bake/cities/<city>.fix.json` (`austin.fix.json`).
 
 Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.18, "band": 0.12}` in `override.json` sets how far
 bays cut in and how wide the thinning rim is, as shares of the city radius.
@@ -316,3 +354,58 @@ ground: 10.2 s frozen without it, 0 s with it (one run each).
 - Detail outside the Alps box (a global L1 is about 1-2 GB).
 - Sea-level rise is a 12 m placeholder.
 - Not tested with RoadWeaver.
+
+## Nether (0.14.0)
+
+The Nether of an atlas world is the overworld inverted at 200:1: land is a lava sea, sea and lakes are ground, and big
+rivers are ground strips (North American rivers down to Natural Earth scalerank 10, so the Texas Colorado is one).
+Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and biomes are unchanged.
+
+- `nether/NetherGround` wraps the Nether's final density through Lithostitched, so Matcha's and Biomes O' Plenty's
+  surface rules still apply.
+- Portals: coordinate scale is 200 (mixin, not a dimension type file, because Matcha ships its own). A new Nether portal
+  is a small station at the exact target (`nether/Station`). Each player remembers the overworld portal they entered by
+  and returns to it when leaving through the same station (`nether/PortalMemory`).
+- City patches are ignored: the Nether uses the plain Equal Earth projection.
+- Only new Nether chunks follow the map. Use a new world.
+
+Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
+`python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
+
+## Frozen transit line (0.17.0)
+
+The Nether's first redesigned biome, `elysium_atlas:ice_line`, follows the overworld's river centrelines:
+a blue ice boat lane nine wide at Y 32, packed ice kerbs, snow banks with powder snow drifts, soul lamps,
+a gantry every 20 blocks (some fallen) and every 200 blocks a halt with a chest holding a boat and a sign
+naming the river. It is solid ice where it crosses lava.
+
+- `bake/bake_nether_lines.py NE_DIR` writes `nether/lines.bin.gz` (the same rivers as the ground mask).
+- `elysium_atlas:nether` biome source: the vanilla multi_noise Nether, except within 12 blocks of a line,
+  under big cities, and in patches of Biomes O' Plenty's five Nether biomes (their TerraBlender regions
+  never generate here, so the source places them itself).
+- The `ice_line` feature builds the channel. It leaves fortresses, bastions and portals alone.
+- The biome source is set by the world preset, so only new worlds get it.
+
+## Hanging cities (0.18.0)
+
+`elysium_atlas:hanging_city`: under each big overworld city, ruined frame towers hang upside down from a plate of
+streets. A ladder mast runs down to a landing above the lava, where a sign names the city overhead, with a
+salvage chest at the top. `bake/bake_nether_cities.py` writes `nether/cities.tsv.gz` from the city gazetteer.
+The towers are generated frames: no templates.
+
+## Star caverns (0.19.0)
+
+`elysium_atlas:star_cavern`: domed caverns under a false night sky, deep inside the Nether's big landmasses (under
+open ocean on the overworld), at most one per 640-block cell. Near Austin the closest is about 700 Nether blocks west.
+
+- `nether/StarCaverns`: placement and shape, a pure function of position. A cavern needs ground (no lava) on every
+  sample out to 1.2 radii.
+- `nether/StarCavernFeature`: black concrete sky; sea lanterns, glowstone and froglights as stars, with a denser
+  band that always runs east to west; the Lethe (`nether/Lethe`), a north-south river of its own dark water (with drifting motes) with the stars
+  faint in its bed; it swims like water, and washes harmful effects off whoever wades in (mobs forget their target); pale
+  ruins, fallen stars (froglights to mine), shrine chests, and one spiral-stair tower that reaches the low stars.
+  The sky comes down to the floor all round, with four gates through it.
+- A few endermen spawn on the cavern floor (the biome's spawn list, capped by spawn cost); they shy from the Lethe.
+- `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
+  pathfinding or collision, never saved, no cost elsewhere.
+- Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.

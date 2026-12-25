@@ -102,6 +102,18 @@ class Patches:
     def __bool__(self):
         return bool(self.specs)
 
+    def manifest(self):
+        """atlas.json "patches": what the mod needs to put a longitude and latitude where fwd puts it."""
+        out = []
+        for s in self.specs:
+            d = {k: s[k] for k in ("lonlat", "grid_bearing_deg", "inner_m", "outer_m", "inner_mpb")}
+            d["x"], d["y"] = s["_c"]
+            if "_lens" in s:
+                u, v, U = s["_lens"]; i = np.unique(np.r_[np.arange(0, len(u), 10), len(u) - 1])
+                d["lens_u"], d["lens_v"] = u[i].round(7).tolist(), v[i].round(7).tolist()
+            out.append(d)
+        return out
+
     # ---- forward
     def fwd(self, lon, lat):
         """Two smooth, injective steps per patch: (1) a radial zoom rho(r) (k = MPB / inner_mpb inside inner_m, 1 beyond
@@ -160,6 +172,15 @@ class Patches:
             la = s["lonlat"][1] + np.degrees(n / R_EARTH)
             far = np.hypot(e, n) > s["inner_m"]
             lo = np.where(far, lon[m], lo); la = np.where(far, lat[m], la)
+            if "_lens" in s:   # undo the radial zoom itself: the globe inverse is tens of km off inside the ring, and
+                du, dv = tx - s["_c"][0], ty - s["_c"][1]          # from there Newton can settle nowhere near the answer
+                rho = np.hypot(du, dv)
+                rs = np.r_[0.0, np.geomspace(1.0, s["outer_m"], 4000)]
+                r = np.interp(rho, _lens(rs, s["inner_m"], s["_lens"]), rs)
+                q = r / np.maximum(rho, 1e-9)
+                lo3, la3 = _enu_inv((du * math.cos(b) + dv * math.sin(b)) * q, (-du * math.sin(b) + dv * math.cos(b)) * q, *s["lonlat"])
+                near = rho < s["outer_m"]
+                lo = np.where(near, lo3, lo); la = np.where(near, la3, la)
             for _ in range(30):
                 fx, fy = self.fwd(lo, la)
                 rx, ry = fx - tx, fy - ty

@@ -1,7 +1,15 @@
 package dev.elysium.atlas.client;
 
+import dev.elysium.atlas.nether.Lethe;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -12,6 +20,15 @@ import net.minecraft.resources.Identifier;
 public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        // vanilla water's own textures, tinted by the biome, so it moves and reflects like any other water
+        FluidRenderingRegistry.register(Lethe.SOURCE, Lethe.FLOWING, new FluidModel.Unbaked(
+                new Material(Identifier.withDefaultNamespace("block/water_still")),
+                new Material(Identifier.withDefaultNamespace("block/water_flow")),
+                new Material(Identifier.withDefaultNamespace("block/water_overlay")), BlockTintSources.water()));
+        ParticleProviderRegistry.getInstance().register(Lethe.MOTE, sprites ->
+                (type, level, x, y, z, xd, yd, zd, random) -> new LetheMote(level, x, y, z, sprites.get(random), random));
+        ModelLayerRegistry.registerModelLayer(StarBirdRenderer.LAYER, StarBirdModel::layer);
+        EntityRendererRegistry.register(dev.elysium.atlas.nether.StarBirds.TYPE, StarBirdRenderer::new);
         FabricLoader.getInstance().getModContainer("elysium_atlas").ifPresent(c ->
                 ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("elysium_atlas", "regional_leaves"), c,
                         PackActivationType.ALWAYS_ENABLED));

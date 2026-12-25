@@ -1,0 +1,55 @@
+{
+ "name": "dev-window-sandhills",
+ "notes": "Nebraska Sand Hills lake country (395).",
+ "atlas_version": "window-sandhills-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -102.7,
+  -101.9,
+  41.55,
+  42.1
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -102.7,
+    -101.9,
+    41.55,
+    42.1
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -102.6,
+    -102.0,
+    41.63,
+    42.02
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -102.33,
+  41.8
+ ]
+}

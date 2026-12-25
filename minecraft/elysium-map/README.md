@@ -1,0 +1,65 @@
+# Elysium Map
+
+A hand-drawn world map for Elysium. It is a modified port of two mods to Minecraft 26.2:
+
+- **Surveyor** 1.2.4+26.1 (`folk.sisby.surveyor`): records explored land on the server and shares it between players.
+- **Antique Atlas** 4, 3.1.2 (`folk.sisby.antique_atlas`): the map screen, markers and tiles. Client only.
+
+One jar for both sides. Both keep their package names, so their history can be compared.
+
+## State
+
+Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `overrides/mods/elysium_map.jar`; replaces Ultimate Map Atlases.
+
+- The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
+- Zoom with the scroll wheel or +/-, out to 128 chunks per tile. A trackpad swipe is rate-limited (`ScrollSteps`).
+- Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of generated
+  chunks (`CityRenderer`); from 32, a city skyline tile like any other drawing (`SurfaceTiling.isCity`).
+
+What `dev/elysium/map` adds:
+
+- `FarSurvey`: puts land within `revealRadius` chunks (Surveyor config, default 50) on the map without generating it.
+  Heights and water come from `elysium_atlas`'s data through `AtlasTerrain`; other worlds ask the generator, which is far
+  slower. A chunk that loads later replaces its survey. A survey is only a guess at natural ground, so it never draws
+  buildings, the server sends the real record to players who got the guess, and a joining client asks for its guesses
+  again. About 190 KB of storage per full circle.
+- `NetherSurvey`: in an atlas world the Nether is the overworld inverted at 200:1. Each chunk is recorded as lava or
+  ground straight from elysium_atlas's Nether map, so the roof, caverns and biomes don't show. Lava is drawn with the
+  overworld's water linework over a rust wash, ground as bare stipple. `FarSurvey` reveals `netherRevealRadius` (default
+  16 chunks, about 770 km of overworld). Chunks are ground from 5 of 16 samples, so river causeways survive.
+- `AtlasItem`: the atlas.
+- `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
+  `elysium_atlas`; the map works without it.
+- `SurfaceTiling`: hills from the relief of each 4 x 4 chunk cell. Mountain drawings only on ridges and summits.
+- `RiverRenderer`: rivers and streams narrower than a water tile are drawn as lines, up to 4 chunks per tile.
+- The recorder stops each column at its first floor, so caves are no longer scanned or stored. This cut recording from 17%
+  to 3% of the server thread's samples while loading new land.
+- Zoomed out, a tile takes the commonest of 16 samples (`WorldAtlasData.getTile`).
+
+Known gaps:
+
+- No region names, ruin or city tiles.
+- Streams break where trees hang over them. Surveyed (never loaded) land shows no narrow streams.
+- Dense forest and high country still repeat few drawings at 1 chunk per tile.
+- Marsh and lake shores leave some small water scraps.
+
+## Differences from upstream
+
+- `surveyor/terrain/ChunkSummary` reads chunk sections only when a column reaches them.
+- `surveyor/` was ported from the decompiled jar (Mojang names), so upstream comments are missing. Read them at
+  <https://github.com/sisby-folk/surveyor>.
+- `gui/core/Component` is `GuiComponent`, to avoid a clash with the game's `Component`.
+- `util/DrawBatcher` puts all tiles of a frame in one GUI element. The 26.2 GUI renderer compares elements in pairs, which is
+  slow with thousands of them.
+- Dropped: upstream's atlas item add-ons (in-hand map, mixins, item config). Ours is `dev/elysium/map/AtlasItem`.
+
+## Build
+
+    JAVA_HOME=/path/to/jdk-25 MC_CLIENT_JAR=/path/to/26.2-client.jar ./build.sh
+
+Writes `../overrides/mods/elysium_map.jar`. `widen.py` applies the access widener to the compile-time classes.
+`lib/kaleido-config` (settings library) is bundled in the jar.
+
+## Licence
+
+Code LGPL-3.0-or-later (`LICENSE`). Textures CC BY-NC-SA, see `CREDITS_textures`.
