@@ -27,6 +27,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
@@ -99,9 +100,14 @@ public class Drone extends Monster {
     private long reloaded;                                          // game time before which it cannot start again
 
     private Aim aim;                                                // server only
+    private Vec3 burn = Vec3.ZERO;                                  // what the rockets add each tick they are lit
+    private int burning, coasting;
+    /** How little speed the air takes off a drone in a tick, outdoors and in a room. */
+    private static final double GLIDE = 0.965, ROOM_GLIDE = 0.92;
     /** Client only: the last two ticks of each gun angle, and how the body is leaning, for smooth drawing. */
     private final float[] gunWas = new float[4], gunIs = new float[4];
     private float bankWas, bank, tiltWas, tilt;
+    private Vec3 went = Vec3.ZERO;
     private int charged;
 
     public Drone(EntityType<? extends Drone> type, Level level) {
@@ -179,11 +185,16 @@ public class Drone extends Monster {
         double ahead = moved.dot(Vec3.directionFromRotation(0, getYRot()));
         double right = moved.dot(Vec3.directionFromRotation(0, getYRot() + 90));
         float turning = Mth.wrapDegrees(yBodyRot - yBodyRotO);
+        // a burn rocks it: the hull kicks over before the speed has built up
+        Vec3 push = moved.subtract(went);
+        went = moved;
+        double pushAhead = push.dot(Vec3.directionFromRotation(0, getYRot()));
+        double pushRight = push.dot(Vec3.directionFromRotation(0, getYRot() + 90));
         bankWas = bank;
         tiltWas = tilt;
         boolean falling = !isAlive();
-        bank += ((falling ? 0 : Mth.clamp((float) (turning * 2.5 + right * 60), -30, 30)) - bank) * 0.2f;
-        tilt += ((falling ? 0 : Mth.clamp((float) ahead * 55, -14, 24)) - tilt) * 0.2f;
+        bank += ((falling ? 0 : Mth.clamp((float) (turning * 2.5 + right * 40 + pushRight * 250), -34, 34)) - bank) * 0.25f;
+        tilt += ((falling ? 0 : Mth.clamp((float) (ahead * 35 + pushAhead * 300), -22, 30)) - tilt) * 0.25f;
     }
 
     @Override
@@ -444,16 +455,69 @@ public class Drone extends Monster {
     }
 
     /**
-     * Head for a spot: speed up, cruise, brake on arrival. The thrusters can only do so much in a tick, so it
-     * swings wide on corners and sails past a little.
+     * Head for a spot on rockets. It can only decide how fast it would like to be going; the burns that get it there
+     * come in bursts, so it lurches, coasts past, and has to kick itself back.
      */
     private void steer(Vec3 to, double top) {
         Vec3 gap = to.subtract(position());
-        double cruise = Math.min(top, 0.02 + gap.length() * 0.08);
-        Vec3 push = gap.normalize().scale(cruise).subtract(getDeltaMovement()).scale(0.15);
-        double most = aim().thrust * (indoor ? 1.5 : 1);
-        if (push.length() > most) push = push.normalize().scale(most);
-        setDeltaMovement(getDeltaMovement().add(push));
+        thrust(gap.normalize().scale(Math.min(top, gap.length() * 0.07)));
+    }
+
+    /** One tick of the rockets: keep burning, sit out the gap, or light them if its speed is far enough off. */
+    private void thrust(Vec3 wanted) {
+        Aim a = aim();
+        if (burning > 0) {
+            burning--;
+            setDeltaMovement(getDeltaMovement().add(burn));
+            exhaust();
+            return;
+        }
+        // nothing holds it up between burns: it sags, and catches itself
+        setDeltaMovement(getDeltaMovement().add(0, indoor ? -0.002 : -0.005, 0));
+        if (coasting > 0) {
+            coasting--;
+            return;
+        }
+        Vec3 off = wanted.subtract(getDeltaMovement());
+        if (off.length() < a.slack * (indoor ? 0.6 : 1)) return;
+        burning = 3 + random.nextInt(4);
+        double stray = a.stray * (indoor ? 0.4 : 1);
+        Vec3 way = off.normalize().add((random.nextDouble() - 0.5) * stray * 2, (random.nextDouble() - 0.5) * stray,
+                (random.nextDouble() - 0.5) * stray * 2).normalize();
+        // never quite the right amount: some burns fall short, some overdo it
+        double push = Math.min(off.length() * (0.8 + random.nextDouble() * 0.7) / burning,
+                a.thrust * (indoor ? 0.5 : 1));
+        burn = way.scale(push);
+        coasting = a.pause + random.nextInt(5) - (getTarget() != null ? 2 : 0);
+        a.jolt((random.nextFloat() - 0.5f) * 3, (random.nextFloat() - 0.5f) * 2);
+        float hard = (float) (push / a.thrust);
+        playSound(SoundEvents.FIRECHARGE_USE, 0.15f + 0.35f * hard, 1.5f + random.nextFloat() * 0.4f);
+    }
+
+    /** Flame and smoke thrown out behind the burn, so you can see which way it has just kicked. */
+    private void exhaust() {
+        if (!(level() instanceof ServerLevel level)) return;
+        Vec3 back = burn.normalize().scale(-1);
+        Vec3 at = position().add(0, getBbHeight() / 2, 0).add(back.scale(0.75));
+        // a count of zero makes the particle fly along the offset instead of scattering
+        for (int i = 0; i < 2; i++) {
+            level.sendParticles(ParticleTypes.SMALL_FLAME, at.x + random.nextGaussian() * 0.08,
+                    at.y + random.nextGaussian() * 0.08, at.z + random.nextGaussian() * 0.08, 0,
+                    back.x, back.y, back.z, 0.12 + random.nextDouble() * 0.12);
+        }
+        if (random.nextBoolean()) level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 0, back.x, back.y, back.z, 0.08);
+    }
+
+    /** It keeps its speed: thin drag, not the heavy braking mobs get. Path following still moves the vanilla way. */
+    @Override
+    public void travel(Vec3 input) {
+        if (!isAlive() || isInWater() || isInLava() || !getNavigation().isDone()) {
+            super.travel(input);
+            return;
+        }
+        if (getDeltaMovement().length() > 0.8) setDeltaMovement(getDeltaMovement().normalize().scale(0.8));
+        move(MoverType.SELF, getDeltaMovement());
+        setDeltaMovement(getDeltaMovement().scale(indoor ? ROOM_GLIDE : GLIDE));
     }
 
     /**
@@ -499,7 +563,7 @@ public class Drone extends Monster {
                 setDeltaMovement(getDeltaMovement().scale(0.8));
                 return;
             }
-            steer(to, indoor ? 0.25 : 0.45);
+            steer(to, indoor ? 0.25 : 0.6);
         }
     }
 
@@ -522,7 +586,7 @@ public class Drone extends Monster {
         public void tick() {
             if (pause > 0) {
                 // hold still and swing the eye to a new bearing now and then
-                setDeltaMovement(getDeltaMovement().scale(0.8));
+                thrust(Vec3.ZERO);
                 if (--pause % 25 == 0) glance = getYRot() + random.nextInt(181) - 90;
                 face(glance, 4);
                 return;
@@ -536,13 +600,13 @@ public class Drone extends Monster {
                 patience = 240;
             }
             Vec3 gap = to.subtract(position());
-            if (gap.length() < 1.5 || --patience <= 0 || horizontalCollision) {
+            if (gap.length() < 2.5 || --patience <= 0 || horizontalCollision) {
                 if (patience > 0 && !horizontalCollision) pause = random.nextInt(3) == 0 ? 60 + random.nextInt(60) : random.nextInt(25);
                 glance = getYRot();
                 to = null;
                 return;
             }
-            steer(to, indoor ? 0.18 : 0.4);
+            steer(to, indoor ? 0.18 : 0.45);
             face((float) Math.toDegrees(Math.atan2(-gap.x, gap.z)), 8);
         }
 

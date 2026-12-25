@@ -25,10 +25,14 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
   picture of the target a few ticks old. Turn hard and they miss. Rounds leave along the barrel, and the red
   beams show where each one points. Every drone rolls its own limits from its look seed. Behind cover it
   searches where it last saw you.
+- Rockets: it keeps its speed (little drag) and can only correct it in short burns that come with a gap between,
+  a bit off line and a bit too weak or strong, with flame out the back. It sags between burns.
+- Lasers (`client/Laser.java`): a hot hairline, a red glow, a dot where the beam lands. Bolts are short dashes of
+  the same that vanish on impact. Under a shader pack the hairline is plain red and the pack blooms it.
 - Head direction on the client is `yHeadRot` and `xRot` (anything that shines from the eye reads those).
 - Feedback: embers close on the eye while it charges, rounds crack as they pass you, hits throw sparks, under
   half health it smokes, and a kill drops it tumbling for a second before it pops.
-- One drone costs a standing, unarmoured player about 12 health in 20 s, or 9 if they keep moving.
+- One drone costs a standing, unarmoured player about 12 health in 20 s, or 8 if they keep moving.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.

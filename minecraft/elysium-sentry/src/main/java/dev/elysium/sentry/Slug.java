@@ -1,6 +1,5 @@
 package dev.elysium.sentry;
 
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -30,8 +29,9 @@ public class Slug extends AbstractArrow {
             ResourceKey.create(Registries.DAMAGE_TYPE, ElysiumSentry.id("slug"));
     /** Forty-odd to a burst and the spray misses with many: caught in the open, about two hearts. */
     private static final float HIT = 0.11f;
-    private static final DustParticleOptions TRAIL = new DustParticleOptions(0xff2418, 0.45f);
 
+    /** Client only: set once it has hit something, so it is not drawn stuck there until the server removes it. */
+    private boolean spent;
     /** Client only: set once this round has been heard going by. */
     private boolean whizzed;
 
@@ -52,13 +52,8 @@ public class Slug extends AbstractArrow {
             if (tickCount > 40) discard();
             return;
         }
+        if (isInGround()) spent = true;
         whiz(from, position());
-        // a short trail of vanilla particles: these show under any shader, whatever it does to the tracer itself
-        Vec3 step = position().subtract(from);
-        for (int i = 0; i < 2; i++) {
-            Vec3 p = from.add(step.scale(i / 2.0));
-            level().addParticle(TRAIL, p.x, p.y, p.z, 0, 0, 0);
-        }
     }
 
     /**
@@ -79,11 +74,16 @@ public class Slug extends AbstractArrow {
         }
     }
 
+    public boolean spent() { return spent; }
+
     @Override protected boolean canHitEntity(Entity e) { return Drone.mayShoot(e) && super.canHitEntity(e); }
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
-        if (!(level() instanceof ServerLevel level)) return;
+        if (!(level() instanceof ServerLevel level)) {
+            spent = true;
+            return;
+        }
         Entity e = hit.getEntity();
         e.invulnerableTime = 0;
         var type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE);
@@ -99,7 +99,10 @@ public class Slug extends AbstractArrow {
 
     @Override
     protected void onHitBlock(BlockHitResult hit) {
-        if (!(level() instanceof ServerLevel level)) return;
+        if (!(level() instanceof ServerLevel level)) {
+            spent = true;
+            return;
+        }
         Vec3 p = hit.getLocation();
         sparks(level, p);
         if (random.nextInt(5) == 0) playSound(getDefaultHitGroundSoundEvent(), 0.4f, 1.6f);    // thirty at once is a din

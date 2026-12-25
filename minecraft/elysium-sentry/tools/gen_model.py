@@ -25,6 +25,9 @@ RUST, RED, YELLOW = (130, 80, 50), (168, 52, 40), (196, 166, 62)
 EYE, HOT, JET = (255, 138, 36), (255, 226, 160), (255, 120, 50)
 STENCIL = (206, 206, 196)
 GLOW = (EYE, HOT, JET)
+# the hairline of a laser. Plain game: nearly white, inside the red glow Laser.java draws. Under Illuminate: red with
+# blue in it, because Illuminate lights it warm, which pushes plain red to orange
+LASERS = dict(core=(255, 128, 138, 255), red=(255, 0, 62, 255))
 DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001011001111", "101101111001001",
           "111100111001111", "111100111101111", "111001001010010", "111101111101111", "111101111001111"]
 
@@ -230,8 +233,8 @@ def specular_of(sheet):
 
 def export(parts, wears=WEARS):
     ASSETS.joinpath("textures/entity").mkdir(parents=True, exist_ok=True)
-    slug = np.zeros((16, 32, 4), np.uint8); slug[..., :3] = (255, 34, 22); slug[..., 3] = 255
-    Image.fromarray(slug).save(ASSETS / "textures/entity/slug.png")
+    for name, colour in LASERS.items():
+        Image.new("RGBA", (32, 16), colour).save(ASSETS / f"textures/entity/laser_{name}.png")
     for i in range(wears):
         sheet = unwrap(parts, i)
         stem = ASSETS / f"textures/entity/drone_{i}"

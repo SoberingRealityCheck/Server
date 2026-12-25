@@ -11,18 +11,12 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.Unit;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.world.phys.Vec3;
@@ -31,9 +25,7 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     /** Paint wear sheets written by gen_model.py. */
     private static final int WEARS = 8;
     private static final float BEAM_REACH = 48;
-    /** Opaque beacon beam type, as the bolts use: it glows with and without Illuminate. */
-    private static final RenderType BEAM = RenderTypes.beaconBeam(ElysiumSentry.id("textures/entity/slug.png"), false);
-    private final Model.Simple beam;
+    private final Laser laser = new Laser();
     private static final RenderType GLOW = RenderTypes.eyes(ElysiumSentry.id("textures/entity/drone_glow.png"));
 
     public DroneRenderer(EntityRendererProvider.Context context) {
@@ -41,10 +33,6 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
         addLayer(new EyesLayer<>(this) {
             @Override public RenderType renderType() { return GLOW; }
         });
-        MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -0.5f, 0, 1, 1, 16),
-                PartPose.ZERO);
-        beam = new Model.Simple(LayerDefinition.create(mesh, 32, 32).bakeRoot(), id -> BEAM);
     }
 
     @Override public DroneState createRenderState() { return new DroneState(); }
@@ -75,10 +63,9 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
             Vec3 at = k.getPosition(partial), aim = k.barrel(i, partial);
             Vec3 from = at.add(0, k.getBbHeight() / 2, 0)
                     .add(Vec3.directionFromRotation(0, bodyYaw + (i == 0 ? -90 : 90)).scale(Drone.PODS)).add(aim);
-            HitResult hit = k.level().clip(new ClipContext(from, from.add(aim.scale(BEAM_REACH)),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, k));
+            Vec3 hit = firstSurface(k, from, from.add(aim.scale(BEAM_REACH)));
             s.beamFrom[i] = from.subtract(at);
-            s.beamLength[i] = (float) from.distanceTo(hit.getLocation());
+            s.beamLength[i] = (float) from.distanceTo(hit);
             s.beamYaw[i] = bodyYaw + k.gunYaw(i, partial);
             s.beamPitch[i] = k.gunPitch(i, partial);
         }
@@ -98,18 +85,32 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
         super.submit(s, pose, out, camera);
         if (ShaderShadows.drawing()) return;
         float ready = Mth.clamp(s.charged / (float) Drone.WARNING, 0, 1);
-        float width = s.charged > Drone.WARNING ? 0.012f
-                : (0.008f + 0.022f * ready) * (ready < 0.6f && (int) s.ageInTicks % 4 == 0 ? 0.4f : 1);
+        // a hair while it lines up, firming as the burst comes due, thin again while it fires
+        float width = s.charged > Drone.WARNING ? 0.01f : 0.008f + 0.012f * ready;
         for (int i = 0; i < 2; i++) {
             if (s.beamLength[i] <= 0) continue;
             pose.pushPose();
             pose.translate(s.beamFrom[i].x, s.beamFrom[i].y, s.beamFrom[i].z);
             pose.mulPose(Axis.YP.rotationDegrees(-s.beamYaw[i]));
             pose.mulPose(Axis.XP.rotationDegrees(s.beamPitch[i]));
-            pose.scale(width * 16, width * 16, s.beamLength[i]);
-            out.submitModel(beam, Unit.INSTANCE, pose, BEAM, 0xF000F0, OverlayTexture.NO_OVERLAY, 0, null);
+            laser.draw(pose, out, 0, s.beamLength[i], width);
+            // the bright spot where it lands
+            float dot = width * 3.5f;
+            if (s.beamLength[i] < BEAM_REACH - 0.1f) laser.draw(pose, out, s.beamLength[i] - dot, dot, dot);
             pose.popPose();
         }
+    }
+
+    /** Where the light stops: the first block or body in its way. */
+    private static Vec3 firstSurface(Drone from, Vec3 start, Vec3 end) {
+        Vec3 stop = from.level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                from)).getLocation();
+        for (Entity e : from.level().getEntities(from, new AABB(start, stop).inflate(1),
+                e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
+            Vec3 at = e.getBoundingBox().clip(start, stop).orElse(null);
+            if (at != null) stop = at;
+        }
+        return stop;
     }
 
     @Override

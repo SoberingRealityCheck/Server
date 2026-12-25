@@ -49,8 +49,12 @@ public final class Aim {
     /** How far the eye swings from dead ahead, and how quickly it looks about on patrol. */
     private static final float NECK = 65, NOD_UP = 40, NOD_DOWN = 60;
     private final float scan, stoop, wander;
-    /** Most the thrusters can change its speed by in a tick. Too little to take a corner tightly. */
-    public final double thrust;
+    /**
+     * The rockets. Most they add in a tick, how wrong its speed has to be before they light, the gap between
+     * burns, and how far off line a burn can go.
+     */
+    final double thrust, slack, stray;
+    final int pause;
     private final Vec3[] seen = new Vec3[MEMORY];
     private int newest, known;
 
@@ -58,7 +62,10 @@ public final class Aim {
         Random r = new Random(look * 31L + 7);
         body = new Servo(between(r, 0.035f, 0.07f), between(r, 0.45f, 0.7f), between(r, 6, 10));
         body.at = facing;
-        thrust = between(r, 0.03f, 0.048f);
+        thrust = between(r, 0.055f, 0.085f);
+        slack = between(r, 0.07f, 0.12f);
+        stray = between(r, 0.2f, 0.45f);
+        pause = 4 + r.nextInt(6);
         float neck = between(r, 0.06f, 0.11f), slack = between(r, 0.45f, 0.7f);
         headYaw = new Servo(neck, slack, between(r, 5, 9));
         headPitch = new Servo(neck, slack, between(r, 4, 7));
@@ -79,6 +86,16 @@ public final class Aim {
     }
 
     private static float between(Random r, float min, float max) { return min + r.nextFloat() * (max - min); }
+
+    /** A burn shakes everything bolted to the hull: the guns and the eye get knocked off and settle again. */
+    void jolt(float x, float y) {
+        for (Gun g : guns) {
+            g.yaw.speed += x * g.sway;
+            g.pitch.speed += y * g.sway;
+        }
+        headYaw.speed += x;
+        headPitch.speed += y;
+    }
 
     /** Takes a look at the target. */
     void watch(Vec3 where) {
