@@ -50,15 +50,14 @@ steps below the root show from the first visit to the tab; keep the first things
 | Big and Sleepy | Observe a bear from at least 20 blocks away | task | `elysium:field/watch/bear` |
 | A Very Big Sigh | Watch the open sea for a spout | task | `elysium:field/watch/whale` |
 | The Long Grass | Observe an elephant, giraffe, hippo, lion, rhino and zebra | goal | `elysium:field/watch/safari` |
-| Postcards | Visit the Northeast, Texas, Yellowstone, the Alps and Japan | challenge | `elysium:field/regions/grand_tour` |
+| Postcards | Visit the Northeast, Texas and Yellowstone | challenge | `elysium:field/regions/grand_tour` |
 | Sweater Weather | Red leaves and old stone walls, far to the east | task | `elysium:field/regions/northeast` |
 | Roadside Flowers | Blue flowers along southern roads | task | `elysium:field/regions/texas` |
 | Bath Steam | Up north, the ground still steams | task | `elysium:field/regions/yellowstone` |
-| Sugared Peaks | Snowy peaks across the eastern ocean | task | `elysium:field/regions/alps` |
-| Petal Season | Blossoms on islands at the far side of the world | task | `elysium:field/regions/japan` |
 
 ## Notes
 
+- The Alps and Japan are written but listed in `UNREACHABLE`, so they are not loaded on the North America map.
 - Matcha Flavoured removes the vanilla advancement tabs, so nothing here can use a vanilla parent.
 - An advancement that needs a mod carries a load condition for it and for its ancestors' mods. Tag entries are all optional. Dropping a mod removes its advancements and leaves the rest.
 - Collection criteria are named by what they record: an entity id (`birdsandflocks:dusk_owl`) or a region (`japan`). A guidebook can read them from the player's advancement progress.

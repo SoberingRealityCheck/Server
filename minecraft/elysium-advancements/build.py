@@ -50,6 +50,10 @@ REGIONS = {
     "japan": [666, 670, 671, 682, 683, 698, 699],
 }
 
+# Regions the current map does not reach (North America only). Their entries stay written below and are left
+# out of the jar, and out of the grand tour. Empty this set when the world covers them again.
+UNREACHABLE = {"alps", "japan"}
+
 # --- triggers ---------------------------------------------------------------
 
 
@@ -253,8 +257,8 @@ ADVANCEMENTS = [
     # Regions. The hub comes first so all five places show from the start.
     ("regions/grand_tour", "root",
      "Postcards",
-     "Visit the Northeast, Texas, Yellowstone, the Alps and Japan",
-     "minecraft:filled_map", "challenge", [], {r: region(r) for r in REGIONS}),
+     "Visit the Northeast, Texas and Yellowstone",
+     "minecraft:filled_map", "challenge", [], {r: region(r) for r in REGIONS if r not in UNREACHABLE}),
     ("regions/northeast", "regions/grand_tour",
      "Sweater Weather",
      "Red leaves and old stone walls, far to the east",
@@ -276,6 +280,9 @@ ADVANCEMENTS = [
      "Blossoms on islands at the far side of the world",
      "minecraft:cherry_sapling", "task", [], {"japan": region("japan")}),
 ]
+
+
+ADVANCEMENTS = [a for a in ADVANCEMENTS if a[0] not in {f"regions/{r}" for r in UNREACHABLE}]
 
 
 def optional(ids):
