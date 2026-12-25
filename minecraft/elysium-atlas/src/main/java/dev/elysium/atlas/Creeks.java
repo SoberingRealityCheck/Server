@@ -99,9 +99,10 @@ public final class Creeks {
                 double d = Math.hypot(x - ax - t * dx, z - az - t * dz);
                 double hw = seg[o + 4] + t * (seg[o + 5] - seg[o + 4]);
                 int level = (int) Math.round(la + t * (lb - la));
-                if (d <= hw) levels[a] = Math.min(levels[a], level);
+                boolean open = d <= hw || boatRoom(x - ax, z - az, dx, dz);
+                if (open) levels[a] = Math.min(levels[a], level);
                 if (i < 0) continue;
-                if (d <= hw) {
+                if (open) {
                     water[i] = Math.min(water[i], level);
                     depth[i] = Math.max(depth[i], hw >= 2 ? 2 : 1);
                 } else if (d <= hw + 1.5) bank[i] = Math.max(bank[i], level);
@@ -139,6 +140,21 @@ public final class Creeks {
                     chunk.setBlockState(p.setY(y), y > bank[i] - 2 ? soil : Blocks.STONE.defaultBlockState(), 0);
             }
         }
+    }
+
+    /**
+     * Whether a column centre at (x, z) from a segment's start is within one block of the segment in both x and z. Those
+     * columns make an unbroken chain of 2 by 2 open water, which a boat (1.375 wide) needs: the round channel alone is a
+     * staircase two wide where a creek runs at an angle, and a boat cannot pass its steps.
+     */
+    private static boolean boatRoom(double x, double z, double dx, double dz) {
+        // the largest of |x - t dx| and |z - t dz| is convex and piecewise linear in t: its least value is at a corner
+        double[] corners = {0, 1, x / dx, z / dz, (x - z) / (dx - dz), (x + z) / (dx + dz)};
+        for (double t : corners) {
+            double c = t >= 0 && t <= 1 ? t : t > 1 ? 1 : 0;      // also takes care of 0 / 0
+            if (Math.max(Math.abs(x - c * dx), Math.abs(z - c * dz)) <= 1.0) return true;
+        }
+        return false;
     }
 
     /**
