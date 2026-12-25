@@ -549,3 +549,19 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 Minecraft merges every biome's feature lists into one order and refuses loops. Terrestria, Terralith and Wilder Wild list some ground plants in different orders, and with about 4,000 biomes the game then spends about two minutes on the first new chunk (vanilla naming the culprits, then Biolith's fallback sorter). `FeatureOrder` removes the loop before the sort: the order most biomes use wins, and only lists that used a losing pair are rearranged. On the version 5 pack that is 2 of 4,016 biomes (`terrestria:outback`, `terrestria:rainbow_rainforest`).
 
 If `Feature order cycle found` shows up in a log again, this step did not run.
+
+## Great roots (Nether)
+
+`elysium_atlas:great_roots`. Hangs over Nether coastlines, part over ground and part over lava.
+
+- Shape: `nether/RootSystem.java`, plain Java with no Minecraft classes. Each root draws one of four plans from its
+  seed: a central crown with ramps, one massive taproot with a path coiled round it, a single root crossing the cavern
+  in humps, or two or three lesser crowns joined high up. All have side roots, pillars with shelf-fungus stairs,
+  cave-vine ladders, resin and a hollow heart with a hanging amber seed and a chest.
+- Sound: `assets/elysium_atlas/sounds.json`, vanilla sounds pitched down.
+- Placement: `nether/GreatRoots.java`, at most one per 768-block cell. Clear of star caverns, hanging cities and the line.
+- `nether/NetherGround.java` opens the cavern up to about Y 112 inside a root.
+- `great_root` and `great_root_heartwood` are our own blocks so lava cannot set them alight. Each crafts to
+  4 dark oak planks.
+- The centre, heart height and ramp feet of each root are logged when it is first computed ("Great root at").
+

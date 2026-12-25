@@ -13,5 +13,10 @@
   "block.elysium_atlas.launch_puff": "Launch Puff",
   "block.elysium_atlas.glow_gill": "Glow Gill",
   "block.elysium_atlas.mycelial_thread": "Mycelial Thread",
-  "subtitles.elysium_atlas.launch_puff": "Launch Puff bursts"
+  "subtitles.elysium_atlas.launch_puff": "Launch Puff bursts",
+  "biome.elysium_atlas.great_roots": "Great Roots",
+  "block.elysium_atlas.great_root": "Great Root",
+  "block.elysium_atlas.great_root_heartwood": "Great Root Heartwood",
+  "subtitles.elysium_atlas.roots_creak": "Roots creak",
+  "subtitles.elysium_atlas.roots_groan": "Something old settles"
 }

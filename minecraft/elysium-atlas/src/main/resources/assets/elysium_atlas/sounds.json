@@ -78,5 +78,91 @@
       "elysium_atlas:spore_field/burst1",
       "elysium_atlas:spore_field/burst2"
     ]
+  },
+  "ambient.great_roots.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.warped_forest.loop",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "ambient.great_roots.timber": {
+    "subtitle": "subtitles.elysium_atlas.roots_creak",
+    "sounds": [
+      {
+        "name": "minecraft:block.creaking_heart.idle",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.creaking_heart.idle",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:block.creaking_heart.idle",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block.wood.break",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.mangrove_roots.step",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.pointed_dripstone.drip_water",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.pointed_dripstone.drip_water",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:block.big_dripleaf.tilt_down",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "ambient.great_roots.deep": {
+    "subtitle": "subtitles.elysium_atlas.roots_groan",
+    "sounds": [
+      {
+        "name": "minecraft:entity.creaking.ambient",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.creaking_heart.spawn",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:ambient.cave",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
   }
 }
