@@ -13,14 +13,16 @@ Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
 - Zoom with the scroll wheel or +/-, out to 128 chunks per tile. A trackpad swipe is rate-limited (`ScrollSteps`).
-- Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of visited
+- Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of generated
   chunks (`CityRenderer`); from 32, a city skyline tile like any other drawing (`SurfaceTiling.isCity`).
 
 What `dev/elysium/map` adds:
 
 - `FarSurvey`: puts land within `revealRadius` chunks (Surveyor config, default 50) on the map without generating it.
   Heights and water come from `elysium_atlas`'s data through `AtlasTerrain`; other worlds ask the generator, which is far
-  slower. A chunk that loads later replaces its survey. About 190 KB of storage per full circle.
+  slower. A chunk that loads later replaces its survey. A survey is only a guess at natural ground, so it never draws
+  buildings, the server sends the real record to players who got the guess, and a joining client asks for its guesses
+  again. About 190 KB of storage per full circle.
 - `NetherSurvey`: in an atlas world the Nether is the overworld inverted at 200:1. Each chunk is recorded as lava or
   ground straight from elysium_atlas's Nether map, so the roof, caverns and biomes don't show. Lava is drawn with the
   overworld's water linework over a rust wash, ground as bare stipple. `FarSurvey` reveals `netherRevealRadius` (default

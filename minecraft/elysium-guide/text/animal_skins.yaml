@@ -1,0 +1,61 @@
+# Text for elysium_fauna's regional skins, used when a region's own page has none. Keys are its species ids.
+# From general knowledge; still needs a source check, like the region pages.
+"elysium_fauna:deer/whitetail_eastern": >-
+  The deer of the eastern woods. It is reddish in summer and grey-brown in winter, and raises the white underside of
+  its tail when it bolts.
+"elysium_fauna:deer/whitetail_texas": >-
+  A smaller, paler white-tailed deer of dry brush and oak country. When startled it lifts its tail like a white flag.
+"elysium_fauna:deer/mule": >-
+  A western deer with very large ears and a black-tipped tail. It flees in stiff bounds, landing on all four feet.
+"elysium_fauna:deer/elk": >-
+  A very large deer with a pale rump and a dark neck. In autumn the males bugle, and their calls carry across valleys.
+"elysium_fauna:turkey/eastern": >-
+  The turkey of eastern forests, with chestnut tail tips. It walks in flocks and roosts in trees at night.
+"elysium_fauna:turkey/rio_grande": >-
+  A turkey of brush and river bottoms on the southern plains, with tan tips to its tail.
+"elysium_fauna:turkey/merriams": >-
+  A mountain turkey of pine forest, with nearly white tips to its tail.
+"elysium_fauna:vulture/turkey_vulture": >-
+  A dark soaring bird with a bare red head. It holds its wings in a shallow V and finds carrion by smell.
+"elysium_fauna:vulture/black_vulture": >-
+  A stocky black vulture with a bare grey head and white patches near its wing tips. It often gathers in groups.
+"elysium_fauna:black_bear/black": >-
+  The common bear of North American forests. It climbs well and eats mostly plants, with insects and some meat.
+"elysium_fauna:black_bear/cinnamon": >-
+  A black bear with a reddish brown coat, common in the western mountains.
+"elysium_fauna:boar/feral_hog": >-
+  A pig gone wild. It roots up wet ground in search of food, and it has spread far across the southern states.
+"elysium_fauna:boar/javelina": >-
+  A small pig-like animal of the desert brush, not a true pig. It moves in herds and eats prickly pear.
+"elysium_fauna:cow/longhorn": >-
+  Hardy cattle descended from animals the Spanish brought. Their horns can span more than the length of a person.
+"elysium_fauna:cow/hereford": >-
+  Red beef cattle with white faces, bred in England and common on western ranches.
+"elysium_fauna:pig/red_wattle": >-
+  A large red pig with two wattles hanging from its neck. It is a rare old American breed.
+"elysium_fauna:wolf/rocky_grey": >-
+  A large grey wolf that hunts elk in packs. Wolves were returned to Yellowstone in the 1990s.
+"elysium_fauna:wolf/rocky_black": >-
+  A grey wolf with a black coat. The colour is common in Yellowstone and rare in most other places.
+"elysium_fauna:rabbit/jackrabbit": >-
+  Not a rabbit but a hare, with very long ears that help it shed heat. It escapes by running fast and zigzagging.
+"elysium_fauna:rabbit/cottontail": >-
+  A small rabbit with a white puff of a tail. It hides in brush and rocks and feeds at dawn and dusk.
+"elysium_fauna:snake/western_diamondback": >-
+  A heavy rattlesnake with diamond blotches on its back and black and white bands on its tail. It usually warns with its rattle. Give it room: the bite is dangerous.
+"elysium_fauna:snake/prairie_rattlesnake": >-
+  A slimmer, greenish or grey-brown rattlesnake of open grassland, marked with rounded blotches down its back. It is venomous.
+"elysium_fauna:snake/bullsnake": >-
+  A large snake with no venom. When cornered it hisses loudly and shakes its tail, and is often mistaken for a rattlesnake.
+"elysium_fauna:snake/texas_coral_snake": >-
+  A slender, secretive snake ringed in red, yellow and black. Its venom is strong, so look and do not touch.
+"elysium_fauna:lizard/collared_lizard": >-
+  A big-headed lizard with a black collar that basks on rocks and waits for prey. It can run on its hind legs.
+"elysium_fauna:lizard/horned_lizard": >-
+  A flat, spiny lizard that lives largely on harvester ants. When hard pressed it can squirt blood from its eyes.
+"elysium_fauna:lizard/whiptail": >-
+  A small, quick lizard with pale stripes and a very long tail. It hunts insects by day and darts for cover.
+"elysium_fauna:duck/mottled_duck": >-
+  A brown duck of coastal marshes and prairies, like a dark hen mallard with a buff head. It stays on the Gulf Coast to nest.
+"elysium_fauna:duck/whistling_duck": >-
+  A long-legged chestnut duck with a black belly and pink bill. Its call is a high whistle, and it often perches in trees.

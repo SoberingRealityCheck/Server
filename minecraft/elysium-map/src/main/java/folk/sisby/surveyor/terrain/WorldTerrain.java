@@ -42,6 +42,8 @@ public class WorldTerrain {
 		return Optional.ofNullable(world).map(WorldSummary::of).map(WorldSummary::terrain).orElse(null);
 	}
 
+	private final Set<ChunkPos> replacedGuesses = new LinkedHashSet<>();
+
 	public WorldTerrain(WorldSummary summary, Map<RegionPos, RegionSummary> regions, File folder) {
 		this.summary = summary;
 		this.regions.putAll(regions);
@@ -112,6 +114,19 @@ public class WorldTerrain {
 		return this.regions.get(regionPos).getBlockPalette();
 	}
 
+	/**
+	 * The chunks a client tells the server it already has. FarSurvey guesses are left out, so the server sends those
+	 * chunks again, with real records for any that have been generated since.
+	 */
+	public Map<RegionPos, BitSet> bitSetWithoutGuesses() {
+		Map<RegionPos, BitSet> map = this.bitSet((SurveyorExploration) null);
+		map.forEach((regionPos, set) -> set.stream().filter(i -> {
+			ChunkSummary chunk = this.get(regionPos.toChunk(i));
+			return chunk != null && chunk.mayBeGuess();
+		}).forEach(set::clear));
+		return map;
+	}
+
 	public Map<RegionPos, BitSet> bitSet(SurveyorExploration exploration) {
 		Map<RegionPos, BitSet> map = new HashMap<>();
 		this.regions.forEach((p, r) -> map.put(p, r.bitSet()));
@@ -120,6 +135,12 @@ public class WorldTerrain {
 
 	public void put(Level world, LevelChunk chunk) {
 		if (Surveyor.CONFIG.terrain != SystemMode.FROZEN) {
+			// Players who were sent a far-survey guess of this chunk need the real record. Vanilla chunk sending won't
+			// give it to them, because the chunk already counts as explored.
+			ChunkSummary old = world instanceof ServerLevel ? this.get(chunk.getPos()) : null;
+			if (old != null && Integer.valueOf(ChunkSummary.SURVEYED).equals(old.getAirCount())) {
+				this.replacedGuesses.add(chunk.getPos());
+			}
 			this.regions
 				.computeIfAbsent(RegionPos.of(chunk.getPos()), k -> RegionSummary.fromEmpty(this.folder, this.summary, RegionPos.of(chunk.getPos())))
 				.putChunk(world, chunk);
@@ -148,7 +169,23 @@ public class WorldTerrain {
 		}
 	}
 
+	private void sendReplacedGuesses(ServerLevel world) {
+		if (this.replacedGuesses.isEmpty() || world.getServer().getTickCount() % 20 != 0) return;
+		for (ServerPlayer player : world.getServer().getPlayerList().getPlayers()) {
+			SurveyorExploration exploration = SurveyorExploration.of(player);
+			Map<RegionPos, BitSet> regions = new HashMap<>();
+			for (ChunkPos pos : this.replacedGuesses) {
+				if (exploration.exploredChunk(this.summary.dimension(), pos)) {
+					regions.computeIfAbsent(RegionPos.of(pos), k -> new BitSet(1024)).set(RegionPos.chunkToBit(pos));
+				}
+			}
+			regions.forEach((regionPos, set) -> this.sendUpdateForRegion(regionPos, player, set));
+		}
+		this.replacedGuesses.clear();
+	}
+
 	public void serverTick(ServerLevel world) {
+		this.sendReplacedGuesses(world);
 		if (world.getServer().getTickCount() % Surveyor.CONFIG.networking.terrainTicks == 0) {
 			this.queuedUpdates.keySet().stream().findFirst().ifPresent(regionPos -> {
 				RegionSummary region = this.getRegion(regionPos);

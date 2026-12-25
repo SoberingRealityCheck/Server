@@ -59,7 +59,7 @@ public final class SurfaceTiling {
 	private static final Set<String> DRY = Set.of("plains", "sunflower_plains", "meadow", "savanna", "desert", "badlands");
 
 	/** What one chunk holds. water has a bit per column (z * 16 + x) and is null without water. */
-	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs) {
+	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess) {
 	}
 
 	/** Blocks above the streets at which a column counts as a building. */
@@ -88,7 +88,9 @@ public final class SurfaceTiling {
 		WorldTerrain terrain = summary.terrain();
 		ChunkSummary recorded = terrain == null ? null : terrain.get(pos);
 		if (recorded == null) return false;
-		Chunk chunk = read(recorded.toSingleLayer(null, null, TOP_Y), terrain.getBiomePalette(pos), terrain.getBlockPalette(pos));
+		// A guess is FarSurvey's record of land nobody has loaded: natural ground from the atlas, with nothing built on it.
+		boolean guess = Integer.valueOf(ChunkSummary.SURVEYED).equals(recorded.getAirCount());
+		Chunk chunk = read(recorded.toSingleLayer(null, null, TOP_Y), terrain.getBiomePalette(pos), terrain.getBlockPalette(pos), guess);
 		chunks.put(key(pos.x(), pos.z()), chunk);
 		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
 			cityCounts.addTo(key(pos.x() >> REGION_SHIFT, pos.z() >> REGION_SHIFT), chunk.roofs == null ? -1 : 1);
@@ -155,15 +157,17 @@ public final class SurfaceTiling {
 		long[] known = footprints.get(key);
 		if (known != null) return known;
 		if (!city.contains(key)) return null;
+		Chunk chunk = chunks.get(key);
+		if (chunk.guess) return new long[4]; // Nothing built is known here
 		int street = Integer.MAX_VALUE; // the lowest ground close by, so hills don't count as buildings
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				Chunk near = chunks.get(key(x + dx, z + dz));
-				if (near != null && near.low != Short.MAX_VALUE) street = Math.min(street, near.low);
+				if (near != null && !near.guess && near.low != Short.MAX_VALUE) street = Math.min(street, near.low);
 			}
 		}
 		street = Math.max(street, SEA_LEVEL);
-		short[] roofs = chunks.get(key).roofs;
+		short[] roofs = chunk.roofs;
 		long[] mask = new long[4];
 		for (int i = 0; i < 256; i++) {
 			if (roofs[i] >= street + STOREY) mask[i >> 6] |= 1L << (i & 63);
@@ -286,8 +290,8 @@ public final class SurfaceTiling {
 		return holder.is(BiomeTags.IS_RIVER) || holder.is(BiomeTags.IS_OCEAN);
 	}
 
-	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks) {
-		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null);
+	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks, boolean guess) {
+		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess);
 		Registry<Biome> registry = biomes.registry();
 		int[] biomeWeight = new int[biomes.size()];
 		int empty = 0, ravine = 0, lava = 0, swampWater = 0, water = 0, ice = 0, groundCount = 0;
@@ -345,7 +349,8 @@ public final class SurfaceTiling {
 		if (biomeId != null && biomeId.getNamespace().equals("elysium_atlas") && CITY.contains(biomeId.getPath())) {
 			roofs = new short[256]; // z * 16 + x
 			for (int i = 0; i < 256; i++) {
-				boolean dry = surface.exists().get(i) && surface.waterDepths()[i] == 0;
+				// A guessed chunk counts as city, but its hills are not buildings.
+				boolean dry = !guess && surface.exists().get(i) && surface.waterDepths()[i] == 0;
 				if (dry) {
 					BlockState block = blocks.byId(surface.blocks()[i]).defaultBlockState();
 					dry = !block.is(BlockTags.LEAVES) && !block.is(BlockTags.LOGS); // park trees are not buildings
@@ -362,6 +367,6 @@ public final class SurfaceTiling {
 		Arrays.sort(ground, 0, groundCount);
 		// The outer twentieths are left out, so one pit or boulder doesn't make a hill.
 		return new Chunk(look, land, (short) ground[groundCount / 20], (short) ground[groundCount - 1 - groundCount / 20], (short) ground[groundCount / 2],
-			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs);
+			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess);
 	}
 }

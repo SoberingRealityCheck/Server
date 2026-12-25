@@ -15,6 +15,7 @@
 """
 import ast, glob, json, os, re
 import yaml
+import seasons
 import render
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +37,7 @@ def evaluate(text, where):
 
 
 def _yaml(path):
-    with open(path) as f: return yaml.safe_load(f) or {}
+    with open(path) as f: return yaml.load(f, Loader=seasons._Strict) or {}
 
 
 _cache = {}
@@ -138,7 +139,9 @@ AMOUNTS = {"none": 0.0, "few": 0.05, "some": 0.12, "many": 0.25}     # share of 
 
 
 def _check_niche(n, where):
-    if not isinstance(n, dict) or set(n) - {"elevation", "water", "slope", "valley"}: raise SystemExit(f"{where}: niche keys are elevation, water, slope, valley")
+    if not isinstance(n, dict) or set(n) - {"elevation", "water", "slope", "valley", "latitude"}: raise SystemExit(f"{where}: niche keys are elevation, water, slope, valley, latitude")
+    if "latitude" in n and not (isinstance(n["latitude"], list) and len(n["latitude"]) == 2 and n["latitude"][0] < n["latitude"][1]):
+        raise SystemExit(f"{where}: latitude is [south, north] degrees")
     if "elevation" in n and not (isinstance(n["elevation"], list) and len(n["elevation"]) == 2 and n["elevation"][0] < n["elevation"][1]):
         raise SystemExit(f"{where}: elevation is [low, high] metres")
     if n.get("water", "riparian") not in NICHE_WATER: raise SystemExit(f"{where}: water is one of {sorted(NICHE_WATER)}")
@@ -230,12 +233,12 @@ def default_landscape(cover):
         {"share": dense_share, "trees": {"cover": dense}, "shrubs": 1.8 - 0.8 * closed, "ground": 0.6, "flowers": 0.4}]}
 
 
-def surface(eco):
+def surface(eco, key="ground_surface"):
     """ground_surface: {geology: text, rock: [blocks], outcrops: amount, soil: {block: amount}, top: block, subsoil: block}."""
-    g = eco.get("ground_surface")
+    g = eco.get(key)
     if not g: return None
     where = f"{eco['name']}: ground_surface"
-    if set(g) - {"geology", "rock", "outcrops", "outcrop_size", "soil", "top", "subsoil", "strata", "ledges", "banks"}:
+    if set(g) - {"geology", "rock", "outcrops", "outcrop_size", "soil", "top", "subsoil", "strata", "strata_depth", "ledges", "banks", "latitude"}:
         raise SystemExit(f"{where}: unknown key")
     if g.get("outcrops", "none") not in AMOUNTS: raise SystemExit(f"{where}: outcrops is one of {list(AMOUNTS)}")
     if g.get("outcrop_size", "large") not in ("large", "small"): raise SystemExit(f"{where}: outcrop_size is large or small")
@@ -246,13 +249,14 @@ def surface(eco):
     if banks and (set(banks) - {"blocks", "distance"} or not banks.get("blocks")): raise SystemExit(f"{where}: banks is {{blocks: [..], distance: n}}")
     for b, a in (g.get("soil") or {}).items():
         if a not in AMOUNTS: raise SystemExit(f"{where}: soil {b}: amount is one of {list(AMOUNTS)}")
-    return {"geology": g.get("geology", ""), "rock": [render._id(b) for b in (g.get("rock") or [])],
+    return {"latitude": g.get("latitude"), "geology": g.get("geology", ""), "rock": [render._id(b) for b in (g.get("rock") or [])],
             "outcrops": AMOUNTS[g.get("outcrops", "none")],
             "soil": {render._id(b): AMOUNTS[a] for b, a in (g.get("soil") or {}).items()},
             "top": render._id(g["top"]) if g.get("top") else None,
             "subsoil": render._id(g["subsoil"]) if g.get("subsoil") else None,
             "small_outcrops": g.get("outcrop_size") == "small",
             "strata": [render._id(b) for b in (g.get("strata") or [])],
+            "strata_depth": int(g.get("strata_depth", 0)),
             "ledges": {"every": ledges.get("every", 3), "keep": ledges.get("keep", 1.0)} if ledges else None,
             "banks": {"blocks": [render._id(b) for b in banks["blocks"]], "distance": banks.get("distance", 2)} if banks else None}
 

@@ -1,0 +1,14 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 363
+  title: Piney Woods
+  text: >-
+    Tall pines stand straight and bare for most of their height, over a floor of brown needles and sandy soil.
+    Sweetgum and oak fill in underneath, ferns and yaupon crowd the gaps, and bald cypress stands in the slow water.
+species:
+  loblolly_pine: {title: Loblolly pine, text: "The fast-growing pine of the southern lowlands. It drops its lower branches as it rises, leaving a long straight trunk."}
+  longleaf_pine: {title: Longleaf pine, text: "Spends its first years looking like a tuft of grass while it grows roots. Its needles can be longer than your forearm, and it survives ground fires that kill its rivals."}
+  sweetgum: {title: Sweetgum, text: "Star-shaped leaves that turn red and purple in autumn, and spiny seed balls underfoot."}
+  "naturalist:alligator": {title: American alligator, text: "Lives in the bayous and bottomland sloughs. It digs holes that hold water through droughts."}
+  "naturalist:black_bear": {title: Black bear, text: "Rare here. It was nearly gone from East Texas and has been slowly wandering back."}
+departures: [Longleaf grass stage is not modelled.]

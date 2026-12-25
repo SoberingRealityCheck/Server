@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/engelmann_spruce/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/engelmann_spruce/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/engelmann_spruce/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/engelmann_spruce/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/engelmann_spruce/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/engelmann_spruce/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/engelmann_spruce/forked_1",
+        "weight": 1
       }
     ],
     "soil": {
