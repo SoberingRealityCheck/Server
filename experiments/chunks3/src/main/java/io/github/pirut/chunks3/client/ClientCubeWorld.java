@@ -29,7 +29,6 @@ public final class ClientCubeWorld extends CubeWorld {
     private final Registry<Biome> biomes;
     final CubeRenderer renderer;
     private final FarRenderer far;
-    @Nullable private Object shaderIds;
 
     public ClientCubeWorld(ClientLevel level) {
         super(level);
@@ -111,15 +110,6 @@ public final class ClientCubeWorld extends CubeWorld {
         int[] old = tops.put(column, payload.tops());
         renderer.topsChanged(payload.cubeX(), payload.cubeZ(), old, payload.tops());
         CubicMaps.columnChanged(client, payload.cubeX(), payload.cubeZ());
-    }
-
-    /** Remeshes what carries a shader pack's format and ids when the pack comes, goes or remaps its blocks. */
-    public void checkShaders() {
-        var ids = ShaderBlocks.ids();
-        if (ids == shaderIds) return;
-        shaderIds = ids;
-        renderer.remeshAll();
-        far.shadersChanged(ids);
     }
 
     /** Drops every cube; the server streams them again, for example after a respawn. */

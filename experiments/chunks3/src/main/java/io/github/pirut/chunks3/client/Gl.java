@@ -2,11 +2,15 @@ package io.github.pirut.chunks3.client;
 
 import com.mojang.blaze3d.opengl.GlStateManager;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.opengl.GlDevice;
+import com.mojang.blaze3d.opengl.FrameBufferAttachment;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.systems.GpuDeviceBackend;
 import io.github.pirut.chunks3.mixin.GlCommandEncoderAccess;
+import io.github.pirut.chunks3.mixin.GlDeviceAccess;
+import io.github.pirut.chunks3.mixin.GpuDeviceAccess;
+import java.util.List;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL13C;
@@ -24,10 +28,19 @@ public final class Gl {
         return GL11C.glGetInteger(GL13C.GL_ACTIVE_TEXTURE);
     }
 
+    /** The GPU device's OpenGL side, or null on another backend (the far terrain's GL calls need OpenGL). */
+    private static GpuDeviceBackend backend() {
+        GpuDeviceBackend backend = ((GpuDeviceAccess) (Object) RenderSystem.getDevice()).chunks3$backend();
+        return (Object) backend instanceof GlDeviceAccess ? backend : null;
+    }
+
     /** After GL calls of our own: the game must bind its program and arrays again before its next draw. */
     static void invalidate() {
-        if (RenderSystem.getDevice() instanceof GlDevice device && device.createCommandEncoder() instanceof GlCommandEncoderAccess encoder) {
+        GpuDeviceBackend backend = backend();
+        if (backend != null && (Object) backend.createCommandEncoder() instanceof GlCommandEncoderAccess encoder) {
+            encoder.chunks3$setLastPipeline(null);
             encoder.chunks3$setLastProgram(null);
+            encoder.chunks3$setLastVertexArray(null);
         }
     }
 
@@ -38,18 +51,22 @@ public final class Gl {
 
     /** The lightmap's GL texture. */
     static int lightmap() {
-        return ((GlTexture) Minecraft.getInstance().gameRenderer.lightTexture().getTextureView().texture()).glId();
+        return ((GlTexture) Minecraft.getInstance().gameRenderer.lightmap().texture()).glId();
     }
 
     /**
-     * Binds the framebuffer the level is drawn into, with its viewport, for GL calls of our own. Up to 1.21.4 it is
-     * bound already; from 1.21.5 each of the game's passes binds its own and unbinds it after.
+     * Binds the framebuffer the level is drawn into, with its viewport, for GL calls of our own: each of the game's
+     * passes binds its own and unbinds it after. The game draws with reversed depth (near 1, far 0).
      */
     static void bindLevelTarget(boolean translucent) {
-        RenderTarget target = translucent && Minecraft.getInstance().levelRenderer.getTranslucentTarget() != null
-                ? Minecraft.getInstance().levelRenderer.getTranslucentTarget() : Minecraft.getInstance().getMainRenderTarget();
-        if (!(RenderSystem.getDevice() instanceof GlDevice device) || target.getColorTexture() == null) return;
-        int framebuffer = ((GlTexture) target.getColorTexture()).getFbo(device.directStateAccess(), target.getDepthTexture());
+        Minecraft minecraft = Minecraft.getInstance();
+        RenderTarget target = translucent ? minecraft.levelRenderer.translucentTarget() : null;
+        if (target == null) target = minecraft.gameRenderer.mainRenderTarget();
+        GpuDeviceBackend backend = backend();
+        if (backend == null || target.getColorTextureView() == null) return;
+        GlDeviceAccess device = (GlDeviceAccess) (Object) backend;
+        int framebuffer = device.chunks3$frameBufferCache().getFbo(device.chunks3$directStateAccess(),
+                List.of((FrameBufferAttachment) target.getColorTextureView()), (FrameBufferAttachment) target.getDepthTextureView());
         GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER, framebuffer);
         GlStateManager._viewport(0, 0, target.width, target.height);
     }

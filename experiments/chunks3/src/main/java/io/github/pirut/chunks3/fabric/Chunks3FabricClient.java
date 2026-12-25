@@ -4,14 +4,13 @@ import io.github.pirut.chunks3.client.CubicClient;
 import io.github.pirut.chunks3.client.Flawless;
 import io.github.pirut.chunks3.client.PerfExportCommand;
 import io.github.pirut.chunks3.compat.CubicCompat;
-import io.github.pirut.chunks3.fabric.axiom.AxiomCubes;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.resources.Identifier;
 
 /**
  * The Fabric client entry point. Level loading, frames, the level's draw stages, fog and the
@@ -29,10 +28,9 @@ public final class Chunks3FabricClient implements ClientModInitializer {
             CubicClient.tick();
             CubicCompat.tick();
         });
-        if (FabricLoader.getInstance().isModLoaded("axiom")) ClientTickEvents.END_CLIENT_TICK.register(client -> AxiomCubes.flush(true));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> CubicCompat.logout());
 
-        HudRenderCallback.EVENT.register((graphics, delta) -> CubicClient.waiting(graphics));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("chunks3", "waiting"), (graphics, delta) -> CubicClient.waiting(graphics));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> PerfExportCommand.register(dispatcher));
     }
 }

@@ -1,20 +1,20 @@
 package io.github.pirut.chunks3.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.Timings;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.textures.GpuSampler;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 /** Client hooks: attach the cube store, compile on ticks and draw at the vanilla terrain stages. */
 public final class CubicClient {
@@ -112,11 +112,11 @@ public final class CubicClient {
         tickedAt = System.nanoTime();
         hold();
         ClientCubeWorld world = ClientCubeWorld.current();
-        if (world != null) { world.checkShaders(); world.renderer().tick(); world.far().tick(); }
+        if (world != null) { world.renderer().tick(); world.far().tick(); }
         PhotonCloudsHook.tick();
         if (world != null && Timings.LOG && ++perfTicks % PERF_TICKS == 0) {
             Runtime runtime = Runtime.getRuntime();
-            var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+            var camera = Minecraft.getInstance().gameRenderer.mainCamera();
             int[] byView = world.renderer().meshesByView(camera.position(), camera.yRot());
             Cubic.LOGGER.info("cubic perf: {} fps, heap {} MB, {} cubes, {} meshes ({} in view), {} to compile, far {}/{} columns {}% settled ({}% in view) {} MB {} draws, {} sent again; {}",
                     Minecraft.getInstance().getFps(), (runtime.totalMemory() - runtime.freeMemory()) >> 20, world.loadedCubes(),
@@ -146,29 +146,41 @@ public final class CubicClient {
         lastFrame = now;
     }
 
-    /** The points in drawing the level where the cubes and far terrain draw, as NeoForge names them. */
-    public enum Stage { AFTER_CUTOUT_BLOCKS, AFTER_ENTITIES, AFTER_BLOCK_ENTITIES, AFTER_TRANSLUCENT_BLOCKS, AFTER_PARTICLES }
+    /** The level being drawn: its camera and matrices, kept as it is set up (see CubicLevelFrameMixin). */
+    public static final class LevelFrame {
+        private LevelFrame() {}
+        static Camera camera;
+        static Matrix4f modelView = new Matrix4f();
+        /** The projection the game draws the level with, view bobbing and all. */
+        static final Matrix4f projection = new Matrix4f();
+        static GpuSampler sampler;
 
-    /** Draws at one stage of the level (or of a shader pack's shadow map), with that pass's camera and matrices. */
-    public static void render(Stage stage, Camera camera, Frustum frustum, Matrix4f modelView, Matrix4f projection, PoseStack pose, float partialTick) {
-        ClientCubeWorld world = ClientCubeWorld.current();
-        if (world == null) return;
-        CubeRenderer renderer = world.renderer();
-        if (ShaderBlocks.shadowPass()) {
-            // A shader pack's shadow map: near terrain casts shadows; far terrain lies past the shadow distance.
-            if (stage == Stage.AFTER_CUTOUT_BLOCKS)
-                renderer.drawShadow(camera, modelView, projection);
-            return;
+        public static void projection(Matrix4f projection) { LevelFrame.projection.set(projection); }
+
+        public static void begin(Camera camera, Matrix4fc modelView) {
+            LevelFrame.camera = camera;
+            LevelFrame.modelView = new Matrix4f(modelView);
         }
-        if (stage == Stage.AFTER_CUTOUT_BLOCKS
-                || (stage == Stage.AFTER_ENTITIES && !renderer.drewOpaqueThisPass())) {
+    }
+
+    /**
+     * Just after the game draws its own sections of a group: the cubes and far terrain draw after the opaque ones,
+     * and the far water and translucent cube layers after the translucent ones.
+     */
+    public static void afterSectionGroup(boolean opaque, GpuSampler sampler) {
+        ClientCubeWorld world = ClientCubeWorld.current();
+        Camera camera = LevelFrame.camera;
+        if (world == null || camera == null) return;
+        LevelFrame.sampler = sampler;
+        CubeRenderer renderer = world.renderer();
+        var frustum = camera.getCullFrustum();
+        Matrix4f modelView = LevelFrame.modelView, projection = LevelFrame.projection;
+        if (opaque) {
             renderer.drawOpaque(camera, frustum, modelView, projection);
             Gl.bindLevelTarget(false);
             world.far().draw(camera, frustum, modelView, projection);
             Gl.unbindLevelTarget();
-        } else if (stage == Stage.AFTER_BLOCK_ENTITIES) {
-            renderer.drawBlockEntities(camera, frustum, pose, partialTick);
-        } else if (stage == Stage.AFTER_TRANSLUCENT_BLOCKS || stage == Stage.AFTER_PARTICLES) {
+        } else {
             Gl.bindLevelTarget(true);
             world.far().drawWater(camera, modelView, projection);
             Gl.unbindLevelTarget();
@@ -176,36 +188,12 @@ public final class CubicClient {
         }
     }
 
-    /** The level being drawn: its camera, matrices and culling view, kept as it is set up (see CubicLevelFrameMixin). */
-    public static final class LevelFrame {
-        private LevelFrame() {}
-        static Camera camera;
-        static Matrix4f modelView = new Matrix4f(), projection = new Matrix4f();
-        public static Frustum frustum;
-        static float partialTick;
-    
-        public static void begin(Camera camera, Matrix4f modelView, Matrix4f projection, float partialTick) {
-            LevelFrame.camera = camera;
-            LevelFrame.modelView = new Matrix4f(modelView);
-            LevelFrame.projection = new Matrix4f(projection);
-            LevelFrame.partialTick = partialTick;
-            frustum = null;
-        }
-    }
-    
-    /** Just after the game draws its own sections of a group: the opaque ones, or the translucent ones. */
-    public static void afterSectionGroup(boolean opaque, boolean translucent) {
-        if (LevelFrame.camera == null || LevelFrame.frustum == null || (!opaque && !translucent)) return;
-        render(opaque ? Stage.AFTER_CUTOUT_BLOCKS : Stage.AFTER_TRANSLUCENT_BLOCKS, LevelFrame.camera, LevelFrame.frustum,
-                LevelFrame.modelView, LevelFrame.projection, new PoseStack(), LevelFrame.partialTick);
-    }
-    
     /** The cubes' block entities in view, added to those the game draws this frame. */
-    public static void extractBlockEntities(java.util.List<BlockEntityRenderState> into, @javax.annotation.Nullable Frustum frustum, float partialTick) {
+    public static void extractBlockEntities(java.util.List<BlockEntityRenderState> into, Camera camera, float partialTick) {
         ClientCubeWorld world = ClientCubeWorld.current();
-        if (world != null) world.renderer().extractBlockEntities(into, frustum, partialTick);
+        if (world != null) world.renderer().extractBlockEntities(into, camera, partialTick);
     }
-    
+
     private static long timingsAt;
     private static String[] timingLines = new String[0];
 
@@ -265,7 +253,7 @@ public final class CubicClient {
         return new float[] {start, end};
     }
 
-    public static void waiting(GuiGraphics graphics) {
+    public static void waiting(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientCubeWorld world = ClientCubeWorld.current();
         if (world == null || minecraft.player == null) return;
@@ -275,6 +263,6 @@ public final class CubicClient {
         if (!waitingForCubes(world, player)) return;
         var gui = graphics;
         Component text = Component.literal("Loading terrain at Y " + player.getBlockY() + "...");
-        gui.drawCenteredString(minecraft.font, text, gui.guiWidth() / 2, gui.guiHeight() / 2 - 20, 0xFFFFFF);
+        gui.centeredText(minecraft.font, text, gui.guiWidth() / 2, gui.guiHeight() / 2 - 20, 0xFFFFFFFF);
     }
 }

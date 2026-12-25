@@ -42,7 +42,7 @@ public final class PerfExportCommand {
                     message = Component.literal("Could not save the performance report: " + failure.getClass().getSimpleName()).withStyle(ChatFormatting.RED);
                 }
                 Component shown = message;
-                mc.execute(() -> mc.gui.getChat().addMessage(shown));
+                mc.execute(() -> mc.gui.hud.getChat().addClientSystemMessage(shown));
             });
             return 1;
         })));

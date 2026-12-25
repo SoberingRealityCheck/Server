@@ -6,11 +6,6 @@
  * 16-byte faces, {@link io.github.pirut.chunks3.client.FarGpu} keeps those faces on the GPU and
  * {@link io.github.pirut.chunks3.client.FarShaders} holds its GLSL.
  *
- * <p>Shader packs: {@link io.github.pirut.chunks3.client.FarLod} gives far terrain its own depth
- * buffer the way Voxy does, {@link io.github.pirut.chunks3.client.FarIrisUniforms} and
- * {@link io.github.pirut.chunks3.client.FarPackPatch} pass the pack's settings through, and
- * {@link io.github.pirut.chunks3.client.PhotonCompat} lets an unmodified Photon run on drivers it
- * doesn't fit, such as Apple's OpenGL 4.1. Everything that touches OpenGL runs on the render thread; meshing
- * runs on worker threads.
+ * <p>Shader packs are not supported in this port.
  */
 package io.github.pirut.chunks3.client;

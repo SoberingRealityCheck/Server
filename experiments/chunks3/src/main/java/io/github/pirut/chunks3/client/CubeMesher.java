@@ -1,36 +1,35 @@
 package io.github.pirut.chunks3.client;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import io.github.pirut.chunks3.Cubic;
-import io.github.pirut.chunks3.CubeKey;
 import io.github.pirut.chunks3.CubeLight;
 import io.github.pirut.chunks3.CubeWorld;
-import io.github.pirut.chunks3.platform.ClientPlatform;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SingleVariant;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.resources.model.WeightedVariants;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockModelLighter;
+import net.minecraft.client.renderer.block.BlockQuadOutput;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.block.dispatch.WeightedVariants;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
@@ -46,20 +45,19 @@ import net.minecraft.world.level.material.FluidState;
 
 /**
  * Off-thread cube compile: lights the 48-block neighbourhood with {@link CubeLight} and
- * tessellates the centre cube with the vanilla block and fluid renderers.
+ * tessellates the centre cube with the vanilla block and fluid renderers, as vanilla's
+ * SectionCompiler does. Block models choose a layer per quad.
  */
 final class CubeMesher {
     private static final int SIZE = CubeLight.SIZE;
     static final List<ChunkSectionLayer> LAYERS = List.of(ChunkSectionLayer.values());
-    static final ChunkSectionLayer TRANSLUCENT = ChunkSectionLayer.TRANSLUCENT, TRIPWIRE = ChunkSectionLayer.TRIPWIRE;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     /** Copied on the client thread; the worker only reads it. */
     record Snapshot(long key, int version, int cx, int cy, int cz,
                     @Nullable PalettedContainer<BlockState>[] states, @Nullable PalettedContainerRO<Holder<Biome>>[] biomes,
-                    @Nullable int[][] tops, float camX, float camY, float camZ, boolean constantAmbient,
-                    @Nullable Object2IntMap<BlockState> shaderIds, Map<BlockPos, Object> modelData,
-                    Map<BlockPos, BlockEntity> blockEntities) {}
+                    @Nullable int[][] tops, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
+                    boolean ambientOcclusion, boolean cutoutLeaves, Map<BlockPos, BlockEntity> blockEntities) {}
 
     record Layer(int index, MeshData mesh, ByteBufferBuilder memory) {}
     record Built(long key, int version, List<Layer> layers, byte[] light) {
@@ -67,197 +65,80 @@ final class CubeMesher {
     }
 
     /**
-     * A block whose six faces vanilla's own face check ({@link Block#shouldRenderFace}) hides, and whose model is one of
-     * vanilla's plain kinds with no faces that are never hidden, draws nothing: it is left out before the model pass, which
-     * asked its model for every face's quads first. Below the ground that is nearly every block. {@code false} sends every
-     * block through the model pass, for comparing. The same vertices.
+     * A block whose six faces vanilla's own face check hides, and whose model is one of vanilla's plain kinds with no
+     * faces that are never hidden, draws nothing: it is left out before the model pass. Below the ground that is nearly
+     * every block. {@code false} sends every block through the model pass, for comparing.
      */
     private static final boolean SKIP_BURIED = !"false".equals(System.getProperty("chunks3.cubes.skipBuried"));
-    /**
-     * Each block is drawn with one pose set to its place, the same matrices as a copy of the identity pose pushed and
-     * moved there, which made two new matrices a block. {@code false} pushes a copy for every block, for comparing.
-     */
-    private static final boolean REUSE_POSE = !"false".equals(System.getProperty("chunks3.cubes.reusePose"));
-    /**
-     * Models draw their random numbers from a plain LCG, the same numbers as vanilla's legacy source without its atomic
-     * seed, which every draw updated with a compare-and-set: a block's model reseeds it seven times. {@code false} keeps
-     * the legacy source, for comparing (as for generation, the flag {@code cubes.plainRandom}).
-     */
-    private static final boolean PLAIN_RANDOM = !"false".equals(System.getProperty("chunks3.cubes.plainRandom"));
-    /**
-     * With {@code -Dchunks3.cubes.checkMesh=true}, every cube is also meshed and lit the plain way, every speedup
-     * off, and a warning names any cube whose light or vertices differ.
-     */
-    private static final boolean CHECK_MESH = Boolean.getBoolean("chunks3.cubes.checkMesh");
-
-    /** Which speedups a mesh uses: the flags', or none, for {@link #CHECK_MESH}. */
-    private record Mode(boolean skipBuried, boolean reusePose, boolean plainRandom, boolean fastLight) {}
-    private static final Mode FLAGS = new Mode(SKIP_BURIED, REUSE_POSE, PLAIN_RANDOM, CubeLight.FAST_LIGHT);
-    private static final Mode PLAIN = new Mode(false, false, false, false);
-    private static final java.util.concurrent.atomic.AtomicInteger CHECKED = new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger DIFFERENT = new java.util.concurrent.atomic.AtomicInteger();
-    private static final java.util.concurrent.atomic.AtomicInteger NORMALS = new java.util.concurrent.atomic.AtomicInteger();
-
-    private static final ThreadLocal<Work> WORK = ThreadLocal.withInitial(Work::new);
-
-    private static final class Work {
-        final PoseStack pose = new PoseStack(), placed = new PoseStack();
-        final RandomSource random = RandomSource.create(), plain = RandomSource.createNewThreadLocalInstance();
-        final BlockPos.MutableBlockPos near = new BlockPos.MutableBlockPos();
-        final List<BlockModelPart> parts = new java.util.ArrayList<>(), layerParts = new java.util.ArrayList<>();
-    }
 
     static Built build(Snapshot s) {
-        Work work = WORK.get();
-        Built built = build(s, work, FLAGS);
-        if (CHECK_MESH) check(s, work, built, build(s, work, PLAIN));
-        return built;
-    }
-
-    private static Built build(Snapshot s, Work work, Mode mode) {
-        CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, mode.fastLight);
+        CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, CubeLight.FAST_LIGHT);
         View view = new View(s, field);
-        List<Layer> layers = mesh(s, work, field, view, mode);
-        return new Built(s.key, s.version, layers, CubeLight.centre(field));
+        return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field));
     }
 
-    /**
-     * For {@link #CHECK_MESH}: compares a cube's mesh with the one made the plain way, and frees that one. Where they
-     * differ, it meshes the cube again with each speedup alone to name the ones that change it.
-     */
-    private static void check(Snapshot s, Work work, Built built, Built plain) {
-        try {
-            String differ = differ(built, plain, false);
-            int checked = CHECKED.incrementAndGet();
-            if (differ == null && differ(built, plain, true) != null) NORMALS.incrementAndGet();
-            if (differ != null) {
-                StringBuilder culprits = new StringBuilder();
-                Mode[] alone = {new Mode(true, false, false, false), new Mode(false, true, false, false),
-                        new Mode(false, false, true, false), new Mode(false, false, false, true)};
-                String[] names = {"skipBuried", "reusePose", "plainRandom", "fastLight"};
-                for (int i = 0; i < alone.length; i++) {
-                    Built one = build(s, work, alone[i]);
-                    if (differ(one, plain, false) != null) culprits.append(' ').append(names[i]);
-                    one.free();
-                }
-                Cubic.LOGGER.warn("Cube mesh check: cube {} differs from the plain mesh in its {}, with{} alone ({} of {} differ)",
-                        CubeKey.toString(built.key), differ, culprits, DIFFERENT.incrementAndGet(), checked);
-            }
-            if (checked % 1000 == 0) Cubic.LOGGER.info("Cube mesh check: {} meshes compared, {} differ, {} more in a shader pack's normals alone",
-                    checked, DIFFERENT.get(), NORMALS.get());
-        } finally {
-            plain.free();
-        }
-    }
-
-    /**
-     * Where a mesh differs from the plain one, or null. Under a shader pack, Iris works a quad's normal out again only while
-     * the render thread is drawing the level (a flag it shares between threads), so the same mesh made twice can differ in
-     * normals alone; {@code normals} false leaves those out of the vertices compared.
-     */
-    @Nullable private static String differ(Built built, Built plain, boolean normals) {
-        if (!java.util.Arrays.equals(built.light, plain.light)) return "light";
-        if (built.layers.size() != plain.layers.size()) return "layers " + built.layers.size() + " against " + plain.layers.size();
-        for (int i = 0; i < built.layers.size(); i++) {
-            Layer a = built.layers.get(i), b = plain.layers.get(i);
-            if (a.index != b.index) return "layer " + a.index + " against " + b.index;
-            if (!a.mesh.drawState().equals(b.mesh.drawState())) return "layer " + a.index + " draw state " + a.mesh.drawState() + " against " + b.mesh.drawState();
-            // Element by element: a format's padding is never written, so it holds whatever the memory held.
-            java.nio.ByteBuffer va = a.mesh.vertexBuffer(), vb = b.mesh.vertexBuffer();
-            VertexFormat format = a.mesh.drawState().format();
-            int size = format.getVertexSize(), vertices = a.mesh.drawState().vertexCount();
-            boolean skipNormals = !normals && format != DefaultVertexFormat.BLOCK;
-            for (int vertex = 0; vertex < vertices; vertex++) {
-                for (com.mojang.blaze3d.vertex.VertexFormatElement element : format.getElements()) {
-                    if (skipNormals && element == com.mojang.blaze3d.vertex.VertexFormatElement.NORMAL) continue;
-                    int from = vertex * size + format.getOffset(element);
-                    for (int k = from; k < from + element.byteSize(); k++) {
-                        if (va.get(k) == vb.get(k)) continue;
-                        StringBuilder bytes = new StringBuilder();
-                        for (int j = vertex * size; j < (vertex + 1) * size; j++) bytes.append(String.format(" %02x/%02x", va.get(j), vb.get(j)));
-                        return "layer " + a.index + " vertices, first at byte " + k + " (vertex " + vertex + " of " + vertices + ", " + element + "):" + bytes;
-                    }
-                }
-            }
-            if (!java.util.Objects.equals(a.mesh.indexBuffer(), b.mesh.indexBuffer())) return "layer " + a.index + " indices";
-        }
-        return null;
-    }
-
-    private static List<Layer> mesh(Snapshot s, Work work, CubeLight.Field field, View view, Mode mode) {
+    private static List<Layer> mesh(Snapshot s, CubeLight.Field field, View view) {
         Minecraft minecraft = Minecraft.getInstance();
-        BlockRenderDispatcher blocks = minecraft.getBlockRenderer();
+        BlockStateModelSet models = minecraft.getModelManager().getBlockStateModelSet();
+        FluidStateModelSet fluids = minecraft.getModelManager().getFluidStateModelSet();
+        // Neither renderer is shared between threads: the model renderer keeps scratch state.
+        ModelBlockRenderer blockRenderer = new ModelBlockRenderer(s.ambientOcclusion, true, minecraft.getBlockColors());
+        FluidRenderer fluidRenderer = new FluidRenderer(fluids);
         BufferBuilder[] builders = new BufferBuilder[LAYERS.size()];
         ByteBufferBuilder[] memory = new ByteBufferBuilder[LAYERS.size()];
-        PoseStack pose = mode.reusePose ? work.placed : work.pose;
-        RandomSource random = mode.plainRandom ? work.plain : work.random;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockQuadOutput quads = (x, y, z, quad, instance) ->
+                builder(builders, memory, quad.materialInfo().layer()).putBlockBakedQuad(x, y, z, quad, instance);
+        BlockQuadOutput opaque = (x, y, z, quad, instance) ->
+                builder(builders, memory, ChunkSectionLayer.SOLID).putBlockBakedQuad(x, y, z, quad, instance);
+        FluidRenderer.Output fluidOutput = layer -> builder(builders, memory, layer);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(), near = new BlockPos.MutableBlockPos();
+        RandomSource random = RandomSource.createThreadLocalInstance(0L);
+        List<BlockStateModelPart> parts = new ArrayList<>();
         int x0 = s.cx << 4, y0 = s.cy << 4, z0 = s.cz << 4;
-        ModelBlockRenderer.enableCaching();
+        BlockModelLighter.enableCaching();
         try {
             for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
                 BlockState state = field.states[CubeLight.index(x + 16, y + 16, z + 16)];
                 if (state.isAir()) continue;
                 pos.set(x0 + x, y0 + y, z0 + z);
                 FluidState fluid = state.getFluidState();
-                if (!fluid.isEmpty()) {
-                    BufferBuilder builder = builder(builders, memory, LAYERS.indexOf(ItemBlockRenderTypes.getRenderLayer(fluid)));
-                    ShaderBlocks.begin(builder, s.shaderIds, fluid.createLegacyBlock(), true, x, y, z);
-                    blocks.renderLiquid(pos, view, builder, state, fluid);
-                    ShaderBlocks.end(builder, s.shaderIds);
-                }
+                if (!fluid.isEmpty()) fluidRenderer.tesselate(view, pos, fluidOutput, state, fluid);
                 if (state.getRenderShape() != RenderShape.MODEL) continue;
-                BlockStateModel model = blocks.getBlockModel(state);
-                random.setSeed(state.getSeed(pos));
-                List<BlockModelPart> parts = work.parts;
-                parts.clear();
-                ClientPlatform.INSTANCE.collectParts(model, view, pos, state, random, parts);
-                if (parts.isEmpty()) continue;
-                // Every face of a buried block is hidden, so it draws only the quads no face hides.
-                if (mode.skipBuried && plain(model) && buried(state, view, pos, work.near) && noUnculled(parts)) continue;
-                // Parts are drawn a layer at a time, so each layer's builder is begun and ended around its own block.
-                ChunkSectionLayer first = ClientPlatform.INSTANCE.layer(parts.get(0), state);
-                boolean oneLayer = true;
-                for (int i = 1; i < parts.size() && oneLayer; i++) oneLayer = ClientPlatform.INSTANCE.layer(parts.get(i), state) == first;
-                for (int layer = 0; layer < LAYERS.size(); layer++) {
-                    ChunkSectionLayer type = LAYERS.get(layer);
-                    List<BlockModelPart> drawn;
-                    if (oneLayer) {
-                        if (type != first) continue;
-                        drawn = parts;
-                    } else {
-                        drawn = work.layerParts;
-                        drawn.clear();
-                        for (BlockModelPart part : parts) if (ClientPlatform.INSTANCE.layer(part, state) == type) drawn.add(part);
-                        if (drawn.isEmpty()) continue;
-                    }
-                    BufferBuilder builder = builder(builders, memory, layer);
-                    if (mode.reusePose) {
-                        pose.setIdentity();
-                    } else {
-                        pose.pushPose();
-                    }
-                    pose.translate(x, y, z);
-                    ShaderBlocks.begin(builder, s.shaderIds, state, false, x, y, z);
-                    ClientPlatform.INSTANCE.renderBatched(blocks, state, pos, view, pose, t -> builder, drawn);
-                    ShaderBlocks.end(builder, s.shaderIds);
-                    if (!mode.reusePose) pose.popPose();
+                BlockStateModel model = models.get(state);
+                long seed = state.getSeed(pos);
+                if (SKIP_BURIED && plain(model) && buried(state, view, pos, near)) {
+                    // Every face is hidden, so only the quads no face hides could show.
+                    random.setSeed(seed);
+                    parts.clear();
+                    model.collectParts(random, parts);
+                    if (noUnculled(parts)) continue;
                 }
+                blockRenderer.tesselateBlock(ModelBlockRenderer.forceOpaque(s.cutoutLeaves, state) ? opaque : quads,
+                        x, y, z, view, pos, state, model, seed);
             }
         } finally {
-            ModelBlockRenderer.clearCache();
+            BlockModelLighter.clearCache();
         }
-        List<Layer> layers = new java.util.ArrayList<>();
+        List<Layer> layers = new ArrayList<>();
         for (int i = 0; i < builders.length; i++) {
             if (builders[i] == null) continue;
             MeshData mesh = builders[i].build();
             if (mesh == null) { memory[i].close(); continue; }
-            if (LAYERS.get(i) == TRANSLUCENT) {
+            if (LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) {
                 mesh.sortQuads(memory[i], VertexSorting.byDistance(s.camX - x0, s.camY - y0, s.camZ - z0));
             }
             layers.add(new Layer(i, mesh, memory[i]));
         }
         return layers;
+    }
+
+    private static BufferBuilder builder(BufferBuilder[] builders, ByteBufferBuilder[] memory, ChunkSectionLayer layer) {
+        int i = layer.ordinal();
+        if (builders[i] == null) {
+            memory[i] = new ByteBufferBuilder(layer == ChunkSectionLayer.SOLID ? 131072 : 16384);
+            builders[i] = new BufferBuilder(memory[i], PrimitiveTopology.QUADS, layer.vertexFormat());
+        }
+        return builders[i];
     }
 
     /**
@@ -270,8 +151,8 @@ final class CubeMesher {
         return kind == SingleVariant.class || kind == WeightedVariants.class;
     }
     
-    private static boolean noUnculled(List<BlockModelPart> parts) {
-        for (BlockModelPart part : parts) if (!part.getQuads(null).isEmpty()) return false;
+    private static boolean noUnculled(List<BlockStateModelPart> parts) {
+        for (BlockStateModelPart part : parts) if (!part.getQuads(null).isEmpty()) return false;
         return true;
     }
 
@@ -284,14 +165,6 @@ final class CubeMesher {
             if (Block.shouldRenderFace(state, view.getBlockState(near.setWithOffset(pos, face)), face)) return false;
         }
         return true;
-    }
-
-    private static BufferBuilder builder(BufferBuilder[] builders, ByteBufferBuilder[] memory, int layer) {
-        if (builders[layer] == null) {
-            memory[layer] = new ByteBufferBuilder(layer == 0 ? 131072 : 16384);
-            builders[layer] = new BufferBuilder(memory[layer], VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-        }
-        return builders[layer];
     }
 
     /** The lit 48-block neighbourhood as a vanilla block getter. */
@@ -325,16 +198,7 @@ final class CubeMesher {
         @Override public int getHeight() { return CubeWorld.MAX_Y - CubeWorld.MIN_Y + 1; }
         @Override public int getMinY() { return CubeWorld.MIN_Y; }
 
-        @Override public float getShade(Direction direction, boolean shade) {
-            boolean flat = s.constantAmbient;
-            if (!shade) return flat ? 0.9F : 1.0F;
-            return switch (direction) {
-                case DOWN -> flat ? 0.9F : 0.5F;
-                case UP -> flat ? 0.9F : 1.0F;
-                case NORTH, SOUTH -> 0.8F;
-                case WEST, EAST -> 0.6F;
-            };
-        }
+        @Override public CardinalLighting cardinalLighting() { return s.cardinalLighting; }
 
         @Override public LevelLightEngine getLightEngine() { return Minecraft.getInstance().level.getLightEngine(); }
 

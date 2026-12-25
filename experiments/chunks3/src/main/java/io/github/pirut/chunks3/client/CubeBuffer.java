@@ -3,13 +3,13 @@ package io.github.pirut.chunks3.client;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import java.nio.IntBuffer;
 import javax.annotation.Nullable;
-import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.system.MemoryUtil;
 
@@ -30,7 +30,7 @@ final class CubeBuffer implements AutoCloseable {
     // buffer and its sorted indices (translucent), drawn by CubeRenderer in a render pass with the game's own terrain
     // pipelines. Opaque layers use the game's shared quad indices.
     @Nullable GpuBuffer vertices, indices;
-    @Nullable VertexFormat.IndexType indexType;
+    @Nullable IndexType indexType;
     int indexCount;
 
     CubeBuffer() {
@@ -42,7 +42,7 @@ final class CubeBuffer implements AutoCloseable {
         try (mesh) {
             RenderSystem.assertOnRenderThread();
             MeshData.DrawState state = mesh.drawState();
-            if (state.mode() != VertexFormat.Mode.QUADS) throw new IllegalArgumentException("Cube buffers hold quads, not " + state.mode());
+            if (state.primitiveTopology() != PrimitiveTopology.QUADS) throw new IllegalArgumentException("Cube buffers hold quads, not " + state.primitiveTopology());
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             ByteBuffer vertexData = mesh.vertexBuffer();
             if (vertices == null || vertices.isClosed() || vertices.size() < vertexData.remaining()) {
