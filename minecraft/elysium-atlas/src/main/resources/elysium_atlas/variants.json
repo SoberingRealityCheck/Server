@@ -98169,8 +98169,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z410",
-     "elysium:flora/489/ground_z1140",
+     "elysium:flora/489/trees_z415",
+     "elysium:flora/489/ground_z1125",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98232,7 +98232,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z95",
-     "elysium:flora/489/ground_z2275",
+     "elysium:flora/489/ground_z2270",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98294,7 +98294,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z265",
-     "elysium:flora/489/ground_z1660",
+     "elysium:flora/489/ground_z1650",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98355,8 +98355,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z410",
-     "elysium:flora/489/ground_z1140",
+     "elysium:flora/489/trees_z415",
+     "elysium:flora/489/ground_z1125",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98376,6 +98376,68 @@
    "why": "A vast river delta of marsh, tasiste palm thickets and tinto swamp.",
    "replaces": [
     "terralith:jungle_mountains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:alligator",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 10,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 2,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 5,
+     "min": 2,
+     "max": 4
+    }
+   ]
+  },
+  "elysium:eco/489/plains_from_warm_ocean": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:489"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/489/trees_z145",
+     "elysium:flora/489/ground_z2100",
+     "elysium:flora/489/flowers_z60"
+    ],
+    "local_modifications": [
+     "elysium:micro/489/ponds"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "A vast river delta of marsh, tasiste palm thickets and tinto swamp.",
+   "replaces": [
+    "minecraft:warm_ocean"
    ],
    "fauna": [
     {
@@ -98480,7 +98542,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z120",
-     "elysium:flora/489/ground_z2180",
+     "elysium:flora/489/ground_z2175",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98541,8 +98603,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z410",
-     "elysium:flora/489/ground_z1140",
+     "elysium:flora/489/trees_z415",
+     "elysium:flora/489/ground_z1125",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98603,8 +98665,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z215",
-     "elysium:flora/489/ground_z1835",
+     "elysium:flora/489/trees_z220",
+     "elysium:flora/489/ground_z1825",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98666,7 +98728,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z340",
-     "elysium:flora/489/ground_z1400",
+     "elysium:flora/489/ground_z1385",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98727,8 +98789,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z230",
-     "elysium:flora/489/ground_z1780",
+     "elysium:flora/489/trees_z235",
+     "elysium:flora/489/ground_z1770",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98789,8 +98851,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z190",
-     "elysium:flora/489/ground_z1925",
+     "elysium:flora/489/trees_z195",
+     "elysium:flora/489/ground_z1920",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98852,7 +98914,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z265",
-     "elysium:flora/489/ground_z1665",
+     "elysium:flora/489/ground_z1655",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98913,8 +98975,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z95",
-     "elysium:flora/489/ground_z2265",
+     "elysium:flora/489/trees_z100",
+     "elysium:flora/489/ground_z2260",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -98976,7 +99038,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z110",
-     "elysium:flora/489/ground_z2225",
+     "elysium:flora/489/ground_z2220",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99037,8 +99099,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z410",
-     "elysium:flora/489/ground_z1140",
+     "elysium:flora/489/trees_z415",
+     "elysium:flora/489/ground_z1125",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99100,7 +99162,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z295",
-     "elysium:flora/489/ground_z1555",
+     "elysium:flora/489/ground_z1545",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99161,8 +99223,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z135",
-     "elysium:flora/489/ground_z2120",
+     "elysium:flora/489/trees_z140",
+     "elysium:flora/489/ground_z2110",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99224,7 +99286,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z195",
-     "elysium:flora/489/ground_z1910",
+     "elysium:flora/489/ground_z1905",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99286,7 +99348,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z235",
-     "elysium:flora/489/ground_z1775",
+     "elysium:flora/489/ground_z1765",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99409,8 +99471,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z115",
-     "elysium:flora/489/ground_z2190",
+     "elysium:flora/489/trees_z120",
+     "elysium:flora/489/ground_z2185",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99472,7 +99534,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z195",
-     "elysium:flora/489/ground_z1915",
+     "elysium:flora/489/ground_z1905",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99534,7 +99596,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z230",
-     "elysium:flora/489/ground_z1790",
+     "elysium:flora/489/ground_z1780",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99596,7 +99658,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z275",
-     "elysium:flora/489/ground_z1625",
+     "elysium:flora/489/ground_z1615",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99658,7 +99720,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z140",
-     "elysium:flora/489/ground_z2110",
+     "elysium:flora/489/ground_z2105",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99720,7 +99782,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z160",
-     "elysium:flora/489/ground_z2040",
+     "elysium:flora/489/ground_z2030",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99782,7 +99844,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z265",
-     "elysium:flora/489/ground_z1665",
+     "elysium:flora/489/ground_z1655",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99844,7 +99906,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z275",
-     "elysium:flora/489/ground_z1625",
+     "elysium:flora/489/ground_z1615",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99905,8 +99967,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z410",
-     "elysium:flora/489/ground_z1140",
+     "elysium:flora/489/trees_z415",
+     "elysium:flora/489/ground_z1125",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -99967,8 +100029,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/489/trees_z375",
-     "elysium:flora/489/ground_z1265",
+     "elysium:flora/489/trees_z380",
+     "elysium:flora/489/ground_z1250",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
@@ -100030,7 +100092,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/489/trees_z135",
-     "elysium:flora/489/ground_z2125",
+     "elysium:flora/489/ground_z2120",
      "elysium:flora/489/flowers_z60"
     ],
     "local_modifications": [
