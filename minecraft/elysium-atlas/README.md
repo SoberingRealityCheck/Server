@@ -543,3 +543,9 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
+
+## One feature order for all biomes
+
+Minecraft merges every biome's feature lists into one order and refuses loops. Terrestria, Terralith and Wilder Wild list some ground plants in different orders, and with about 4,000 biomes the game then spends about two minutes on the first new chunk (vanilla naming the culprits, then Biolith's fallback sorter). `FeatureOrder` removes the loop before the sort: the order most biomes use wins, and only lists that used a losing pair are rearranged. On the version 5 pack that is 2 of 4,016 biomes (`terrestria:outback`, `terrestria:rainbow_rainforest`).
+
+If `Feature order cycle found` shows up in a log again, this step did not run.
