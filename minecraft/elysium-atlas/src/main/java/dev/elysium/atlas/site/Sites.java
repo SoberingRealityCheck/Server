@@ -79,6 +79,7 @@ public final class Sites {
             int z = (int) Math.floor(at[1]) + (s.has("dz") ? s.get("dz").getAsInt() : 0);
             double h = atlas.height(x, z);
             if (Double.isNaN(h) || h <= atlas.seaLevelY) continue;
+            if (s.has("upstream")) template = facing(atlas, templates, s, template, at);
             boolean channel = s.get("mode").getAsString().equals("channel");
             var size = templates.getAsJsonObject(template).getAsJsonArray("size");
             var anchor = templates.getAsJsonObject(template).getAsJsonArray("anchor");
@@ -108,6 +109,20 @@ public final class Sites {
     public static List<Site> stations() {
         if (!Atlas.active()) return List.of();
         return of(Atlas.get()).stream().filter(s -> s.template().equals(STATION)).toList();
+    }
+
+    /** Of the site's turns, the one whose upstream face looks closest to its upstream point as it lands in this world. */
+    private static String facing(Atlas atlas, JsonObject templates, JsonObject s, String fallback, double[] at) {
+        var u = s.getAsJsonArray("upstream");
+        double[] up = atlas.toBlock(u.get(1).getAsDouble(), u.get(0).getAsDouble());
+        double bearing = Math.toDegrees(Math.atan2(up[0] - at[0], at[1] - up[1]));
+        String best = fallback;
+        double bestOff = 360;
+        for (JsonElement e : s.getAsJsonArray("turns")) {
+            double off = Math.abs(Math.IEEEremainder(templates.getAsJsonObject(e.getAsString()).get("faces").getAsDouble() - bearing, 360));
+            if (off < bestOff) { best = e.getAsString(); bestOff = off; }
+        }
+        return best;
     }
 
     /** Middle of the river or stream channel closest to (x, z) within SNAP blocks, or null. */

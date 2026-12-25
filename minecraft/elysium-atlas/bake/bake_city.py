@@ -100,6 +100,10 @@ class Footprints:
             hp = features.rasterize(((pg[i], float(ph[i])) for i in po if ph[i] > 0 and pg[i] is not None),
                                     out_shape=(H, W), fill=0.0, dtype="float32")
             self.h = np.where(hp > 0, hp, self.h)       # a building's parts carry its setbacks
+        import city_lidar                               # real roof shapes, where city_lidar.py found any
+        mapped = np.array([v is not None for v in t["height"].to_pylist()]) | np.isfinite(nf)
+        self.lidar = city_lidar.apply(d, F, X0, Z0, self.idx, self.h, np.where(mapped, h, np.nan))
+        if self.lidar: print("lidar:", json.dumps({k: v for k, v in self.lidar.items() if k != "tallest_checked"}), flush=True)
         self.colour = t["facade_color"].to_pylist(); self.material = t["facade_material"].to_pylist(); self.cls = t["class"].to_pylist()
         self.name = t["name"].to_pylist() if "name" in t.column_names else None
         self.looks = looks or {}
@@ -949,10 +953,11 @@ def main():
                       "kind_share": {n_: round(float((kind[q] == v_).mean()), 3) for n_, v_ in (("road", 1), ("lot", 2), ("yard", 3), ("park", 4), ("bridge", 6), ("river", 9))},
                       "building_cells": int((bl & outer).sum()), "building_cells_in_lots": int((bl & (kind == 2)).sum()), "steep_dropped": dropped["steep"], "failed_ruins": len(bad),
                       "ruins_built": len(ruins), "empty_ruins": sum(1 for m_ in ruins if m_["blocks"] < 30), "pak_bytes": pak, "ground_clipped": clipped, "steps": weirs(level, hiwater)})
+    if FP is not None and FP.lidar: stats["lidar"] = FP.lidar
     json.dump({"format": 1, "name": C["name"], "tile_size": TILE, "bounds": [X0, Z0, X1, Z1], "sea_level_y": SEA, "y_offset": off, **({"pack": "structures.pak"} if auto else {}),
                "templates": templates, "credits": credits, "stats": stats,
                "spawn_hint": {"x": int(round(tx_)), "z": int(round(tz_))}}, open(os.path.join(out, "city.json"), "w"), indent=1)
-    print("wrote", out, stats, flush=True)
+    print("wrote", out, {k: v for k, v in stats.items() if k != "lidar"}, flush=True)
     if a.png:
         from PIL import Image
         img = np.zeros((H, W, 3), np.uint8)

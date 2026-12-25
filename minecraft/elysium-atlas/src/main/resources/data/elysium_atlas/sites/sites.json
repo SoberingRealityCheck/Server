@@ -10,7 +10,8 @@
     165,
     0,
     165
-   ]
+   ],
+   "faces": 315.0
   },
   "tower_a": {
    "size": [
@@ -72,6 +73,19 @@
     34
    ]
   },
+  "dam_north": {
+   "size": [
+    320,
+    39,
+    147
+   ],
+   "anchor": [
+    160,
+    0,
+    73
+   ],
+   "faces": 0.0
+  },
   "warp_station": {
    "size": [
     112,
@@ -91,7 +105,15 @@
    "lat": 30.3925,
    "lon": -97.9075,
    "template": "dam",
-   "mode": "channel"
+   "mode": "channel",
+   "turns": [
+    "dam",
+    "dam_north"
+   ],
+   "upstream": [
+    30.3975,
+    -97.9085
+   ]
   },
   {
    "id": "fayette_tower_1",

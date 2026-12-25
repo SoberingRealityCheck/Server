@@ -123,6 +123,9 @@ River water level is the running minimum of atlas terrain from the source, so it
 half-width is `1.8 * Q^0.28` blocks (4 to 32); a lake's level is the median of its flat DEM surface, or
 just under its shore where the DEM holds bathymetry (Lake Superior), and never above its low shore points.
 
+Within 40 km of a city lens, lakes and river outlines come from Overture Maps instead (the coarse sources miss the
+valleys once the lens stretches them), cached beside the atlas, and the 5 km streams are left out.
+
 Streams (`bake/bake_streams.py`, about 4 min for the globe): the hydro_v2 drainage network for cells with
 at least 150 km2 upstream that no Natural Earth river crosses (about one stream per 100-150 blocks).
 Each 5 km cell drains to its neighbour with the largest drainage area; cell centres move to the lowest
@@ -294,6 +297,13 @@ About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings
 
 Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
 is not done. Pitched roofs are simple and churches have no dedicated shapes.
+
+### Real roof shapes (`bake/city_lidar.py`)
+
+The batch runs it before the bake. It reads public USGS 3DEP point clouds (US only) over buildings that could be
+20 m or taller, and writes `overture/lidar.parquet` plus `lidar.json`. Buildings built since that flight are looked
+up in a newer state survey where one is listed in `bake/cities/lidar_states.json` (Texas StratMap layout only, so
+far). `bake_city.py` uses lidar per building and keeps the map outline where the lidar misses or reads far lower.
 
 ## Regional biome variants
 

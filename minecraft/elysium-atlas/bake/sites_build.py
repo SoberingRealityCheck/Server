@@ -30,8 +30,13 @@ TEMPLATES = {
     "dish_c": ("dish", 8, dict(DISH, azimuth=300, elevation=35)),
 }
 # mode "channel": centred on the nearest atlas river or stream, base at its bed. mode "pad": ground levelled under it.
+# A dam comes in several turns (degrees clockwise from north that its upstream face looks). The site names a point
+# upstream, and the mod picks the turn closest to where that point lands in the world, lens or not.
+DAM_FACES = {"dam": 315.0, "dam_north": 0.0}
+TEMPLATES["dam_north"] = TEMPLATES["dam"]
 SITES = [
-    dict(id="mansfield_dam", lat=30.3925, lon=-97.9075, template="dam", mode="channel"),
+    dict(id="mansfield_dam", lat=30.3925, lon=-97.9075, template="dam", mode="channel",
+         turns=["dam", "dam_north"], upstream=[30.3975, -97.9085]),
     dict(id="fayette_tower_1", lat=29.9170, lon=-96.7510, template="tower_a", mode="pad"),
     dict(id="fayette_tower_2", lat=29.9170, lon=-96.7510, dx=74, dz=22, template="tower_b", mode="pad"),
     # Warp stations (the End portals), built by warp/monolith.py. The last two need a globe atlas.
@@ -42,8 +47,6 @@ SITES = [
     dict(id="fort_davis_dish_2", lat=30.6350, lon=-103.9448, dx=-90, dz=40, template="dish_b", mode="pad"),
     dict(id="fort_davis_dish_3", lat=30.6350, lon=-103.9448, dx=60, dz=95, template="dish_c", mode="pad"),
 ]
-# The atlas river at Mansfield runs north-west to south-east; the dam crosses it, upstream face to the north-west.
-DAM_TURN = -45.0
 
 
 def run(*args):
@@ -135,9 +138,9 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         for name in TEMPLATES:
             v, gy = build(name, work)
-            if name == "dam":
+            if name in DAM_FACES:
                 v, anchor = abutments(v, TEMPLATES[name][1])
-                v, anchor = turn(v, anchor, DAM_TURN)
+                v, anchor = turn(v, anchor, (DAM_FACES[name] + 180) % 360 - 180)
             else:
                 anchor = (v.shape[0] // 2, gy - 1, v.shape[2] // 2)
             # trim empty air above, so the template stays small
@@ -146,6 +149,7 @@ def main():
             v.idx = v.idx[:, :top, :]
             v.save_nbt(os.path.join(OUT, name + ".nbt"))          # save_nbt gzips
             meta[name] = dict(size=[int(s) for s in v.shape], anchor=[int(q) for q in anchor])
+            if name in DAM_FACES: meta[name]["faces"] = DAM_FACES[name]
             if a.preview:
                 from PIL import Image
                 os.makedirs(a.preview, exist_ok=True)
