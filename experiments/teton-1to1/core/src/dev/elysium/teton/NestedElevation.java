@@ -14,6 +14,10 @@ public final class NestedElevation implements Elevation {
         dz = far.n0() - near.n0();
     }
 
+    public TileElevation near() {
+        return near;
+    }
+
     /** 1 well inside the near raster, 0 at its edge and beyond. */
     private double weight(double x, double z) {
         double inside = Math.min(Math.min(x, near.widthBlocks() - x), Math.min(z, near.depthBlocks() - z));

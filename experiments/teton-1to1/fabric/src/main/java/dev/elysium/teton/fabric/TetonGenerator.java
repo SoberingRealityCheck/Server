@@ -142,7 +142,7 @@ public final class TetonGenerator implements CubeGenerator {
     static int[] arrivalPoint() {
         int[] set = point("teton.arrival");
         if (set != null) return set;
-        if (!(source().elevation() instanceof TileElevation tiles)) {
+        if (!((source().elevation() instanceof NestedElevation nested ? nested.near() : source().elevation()) instanceof TileElevation tiles)) {
             return new int[]{PlaceholderElevation.VIEW_X, PlaceholderElevation.VIEW_Z};
         }
         int[] view = inside(tiles, VIEW_EAST, VIEW_NORTH);
@@ -153,7 +153,7 @@ public final class TetonGenerator implements CubeGenerator {
     static int[] viewPoint() {
         int[] set = point("teton.view");
         if (set != null) return set;
-        if (!(source().elevation() instanceof TileElevation tiles)) {
+        if (!((source().elevation() instanceof NestedElevation nested ? nested.near() : source().elevation()) instanceof TileElevation tiles)) {
             return new int[]{PlaceholderElevation.SUMMIT_X, PlaceholderElevation.SUMMIT_Z};
         }
         return inside(tiles, SUMMIT_EAST, SUMMIT_NORTH);

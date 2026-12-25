@@ -98,7 +98,12 @@ public final class TetonGenerator implements CubeGenerator {
         if (directory == null) return source = new Source(null, new PlaceholderElevation());
         // A tile directory that is there but broken fails loudly rather than falling back.
         try {
-            return source = new Source(directory, new TileElevation(directory));
+            TileElevation near = new TileElevation(directory);
+            // The coarse surrounding raster is either inside the tile directory or next to it.
+            Path far = directory.resolve("far");
+            if (!Files.isDirectory(far)) far = directory.toAbsolutePath().resolveSibling("far");
+            return source = new Source(directory, Files.isDirectory(far)
+                    ? new dev.elysium.teton.NestedElevation(near, new TileElevation(far)) : near);
         } catch (IOException failure) {
             throw new UncheckedIOException("Teton: could not load tiles from " + directory, failure);
         }
@@ -128,6 +133,10 @@ public final class TetonGenerator implements CubeGenerator {
     private static final double VIEW_EAST = 526_488, VIEW_NORTH = 4_840_105;     // about Schwabacher Landing
     private static final double SUMMIT_EAST = 515_909, SUMMIT_NORTH = 4_843_139; // the Grand Teton
 
+    private static Elevation fine(Elevation elevation) {
+        return elevation instanceof dev.elysium.teton.NestedElevation nested ? nested.near() : elevation;
+    }
+
     /**
      * Where players land, as block x,z: -Dteton.arrival=x,z, else the valley viewpoint (the middle of the
      * raster if the tiles do not cover it).
@@ -135,7 +144,7 @@ public final class TetonGenerator implements CubeGenerator {
     static int[] arrivalPoint() {
         int[] set = point("teton.arrival");
         if (set != null) return set;
-        if (!(source().elevation() instanceof TileElevation tiles)) {
+        if (!(fine(source().elevation()) instanceof TileElevation tiles)) {
             return new int[]{PlaceholderElevation.VIEW_X, PlaceholderElevation.VIEW_Z};
         }
         int[] view = inside(tiles, VIEW_EAST, VIEW_NORTH);
@@ -146,7 +155,7 @@ public final class TetonGenerator implements CubeGenerator {
     static int[] viewPoint() {
         int[] set = point("teton.view");
         if (set != null) return set;
-        if (!(source().elevation() instanceof TileElevation tiles)) {
+        if (!(fine(source().elevation()) instanceof TileElevation tiles)) {
             return new int[]{PlaceholderElevation.SUMMIT_X, PlaceholderElevation.SUMMIT_Z};
         }
         return inside(tiles, SUMMIT_EAST, SUMMIT_NORTH);
