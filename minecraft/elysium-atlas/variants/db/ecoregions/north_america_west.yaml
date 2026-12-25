@@ -72,6 +72,7 @@
   resolve: "Northern California coastal forests"
   # dark redwood groves with fern floor, grassy bald ridges between
   tree_cover: 0.85
+  rebase: {wilderwild:rainforest: minecraft:forest, wilderwild:temperate_rainforest: minecraft:forest}
   trees: {coast_redwood: 6, coast_douglas_fir: 2, red_alder: 1, bigleaf_maple: 0.5, fallen_log: 0.3}
   patches:
     trees: {size: 128, share: 0.85}
@@ -205,7 +206,8 @@
   resolve: "Sierra Nevada forests"
   # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
   tree_cover: 0.55
-  rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest}
+  rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest, minecraft:snowy_slopes: minecraft:forest, minecraft:frozen_peaks: minecraft:forest, minecraft:jagged_peaks: minecraft:forest, minecraft:stony_peaks: minecraft:forest, minecraft:snowy_plains: minecraft:forest, minecraft:snowy_taiga: minecraft:forest, minecraft:grove: minecraft:forest, terrestria:snowy_hemlock_treeline: minecraft:forest, terralith:snowy_badlands: minecraft:forest, terralith:windswept_spires: minecraft:forest, terralith:glacial_chasm: minecraft:forest, terralith:frozen_cliffs: minecraft:forest, terralith:rocky_mountains: minecraft:forest, minecraft:windswept_hills: minecraft:forest}
+  also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills]   # peaks of the 15 m bake that would otherwise stay snow-white in July
   trees: {ponderosa_pine: 4, sugar_pine: 1.5, white_fir: 2, giant_sequoia: 1, lodgepole_pine: 3, blue_oak: 1.5}
   shrubs: {manzanita: 2, chamise: 0.5}
   shrub_cover: 0.12
@@ -243,7 +245,8 @@
   resolve: "Great Basin montane forests"
   # sky islands: pinyon-juniper, aspen in the draws, fir above, bristlecones alone on pale limestone at the top
   tree_cover: 0.3
-  rebase: {terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:white_cliffs: minecraft:plains, biomesoplenty:highland: minecraft:plains}
+  rebase: {terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:white_cliffs: minecraft:plains, biomesoplenty:highland: minecraft:plains, minecraft:snowy_slopes: minecraft:plains, minecraft:frozen_peaks: minecraft:plains, minecraft:jagged_peaks: minecraft:plains, minecraft:stony_peaks: minecraft:plains, minecraft:snowy_plains: minecraft:plains, minecraft:snowy_taiga: minecraft:plains, minecraft:grove: minecraft:plains, terrestria:snowy_hemlock_treeline: minecraft:plains, terralith:snowy_badlands: minecraft:plains, terralith:windswept_spires: minecraft:plains, terralith:glacial_chasm: minecraft:plains, terralith:frozen_cliffs: minecraft:plains, terralith:rocky_mountains: minecraft:plains, minecraft:windswept_hills: minecraft:plains}
+  also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills]   # peaks of the 15 m bake that would otherwise stay snow-white in July
   trees: {singleleaf_pinyon: 4, utah_juniper: 3, white_fir: 1, quaking_aspen: 1, lodgepole_pine: 0.5, bristlecone_pine: 1.5}
   shrubs: {manzanita: 0.4}
   ground: {big_sagebrush: 2, idaho_fescue: 1, rabbitbrush: 0.4}
@@ -386,7 +389,7 @@
   ground_surface:
     geology: "Steep coastal range of granite, marble and Franciscan rock falling into the sea."
     rock: [stone, andesite]
-    outcrops: many
+    outcrops: few
     soil: {coarse_dirt: some}
   micro: {boulders: 0.01, trails: 0.005}
   terrain: {roughness: 0.45, cliffs: 0.7}
@@ -451,8 +454,7 @@
     geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
     rock: [brown_terracotta, stone]
     outcrops: some
-    soil: {sand: many, coarse_dirt: some, gravel: few}
-    top: rooted_dirt
+    soil: {sand: many, coarse_dirt: few, gravel: few}
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}

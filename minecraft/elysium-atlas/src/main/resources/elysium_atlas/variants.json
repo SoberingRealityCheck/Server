@@ -10425,8 +10425,8 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/356/trees_13",
-     "elysium:flora/356/shrubs_8",
-     "elysium:flora/356/ground_11",
+     "elysium:flora/356/shrubs_9",
+     "elysium:flora/356/ground_10",
      "elysium:flora/356/flowers_7"
     ],
     "local_modifications": [
@@ -10560,6 +10560,818 @@
    "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
    "replaces": [
     "terralith:white_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_snowy_slopes": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:snowy_slopes"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_frozen_peaks": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:frozen_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_jagged_peaks": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:jagged_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_stony_peaks": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:stony_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_snowy_plains": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:snowy_plains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_snowy_taiga": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_14",
+     "elysium:flora/356/shrubs_9",
+     "elysium:flora/356/ground_10",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:snowy_taiga"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_grove": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_14",
+     "elysium:flora/356/shrubs_9",
+     "elysium:flora/356/ground_10",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:grove"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_snowy_hemlock_treeline": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_13",
+     "elysium:flora/356/shrubs_9",
+     "elysium:flora/356/ground_10",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terrestria:snowy_hemlock_treeline"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_snowy_badlands": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terralith:snowy_badlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_windswept_spires": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_11",
+     "elysium:flora/356/shrubs_8",
+     "elysium:flora/356/ground_12",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terralith:windswept_spires"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_glacial_chasm": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terralith:glacial_chasm"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_frozen_cliffs": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terralith:frozen_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_rocky_mountains": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terralith:rocky_mountains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_windswept_hills": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:windswept_hills"
    ],
    "fauna": [
     {
@@ -11178,8 +11990,8 @@
     }
    ]
   },
-  "elysium:eco/359/wilderwild_rainforest": {
-   "parent": "wilderwild:rainforest",
+  "elysium:eco/359/forest_from_rainforest": {
+   "parent": "minecraft:forest",
    "regions": [
     "eco:359"
    ],
@@ -11195,10 +12007,10 @@
     ]
    },
    "remove_features": [
-    "wilderwild:rainforest_trees",
-    "wilderwild:flower_rainforest_vanilla",
-    "wilderwild:tall_flower_rainforest_vanilla",
     "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
@@ -11206,6 +12018,9 @@
     "minecraft:lake_lava_surface"
    ],
    "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "wilderwild:rainforest"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -11341,8 +12156,8 @@
     }
    ]
   },
-  "elysium:eco/359/wilderwild_temperate_rainforest": {
-   "parent": "wilderwild:temperate_rainforest",
+  "elysium:eco/359/forest_from_temperate_rainforest": {
+   "parent": "minecraft:forest",
    "regions": [
     "eco:359"
    ],
@@ -11358,14 +12173,20 @@
     ]
    },
    "remove_features": [
-    "wilderwild:temperate_rainforest_trees",
-    "wilderwild:flower_temperate_rainforest_vanilla",
-    "wilderwild:tall_flower_temperate_rainforest_vanilla",
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
     "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "wilderwild:temperate_rainforest"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -13768,7 +14589,7 @@
     "vegetal_decoration": [
      "elysium:flora/366/trees_12",
      "elysium:flora/366/shrubs_10",
-     "elysium:flora/366/ground_10",
+     "elysium:flora/366/ground_9",
      "elysium:flora/366/flowers_7",
      "elysium:micro/366/fallen_logs"
     ],
@@ -13820,7 +14641,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_9",
+     "elysium:flora/366/trees_10",
      "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
      "elysium:flora/366/flowers_7",
@@ -13879,7 +14700,7 @@
     "vegetal_decoration": [
      "elysium:flora/366/trees_12",
      "elysium:flora/366/shrubs_10",
-     "elysium:flora/366/ground_10",
+     "elysium:flora/366/ground_9",
      "elysium:flora/366/flowers_7",
      "elysium:micro/366/fallen_logs"
     ],
@@ -14473,6 +15294,846 @@
    "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
    "replaces": [
     "terralith:white_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_snowy_slopes": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:snowy_slopes"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_frozen_peaks": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:frozen_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_jagged_peaks": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:jagged_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_stony_peaks": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:stony_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_snowy_plains": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:snowy_plains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_snowy_taiga": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
+     "elysium:flora/366/ground_11",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:snowy_taiga"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_grove": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_9",
+     "elysium:flora/366/ground_11",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:grove"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_snowy_hemlock_treeline": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
+     "elysium:flora/366/ground_11",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terrestria:snowy_hemlock_treeline"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_snowy_badlands": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:snowy_badlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_windswept_spires": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_7",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:windswept_spires"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_glacial_chasm": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:glacial_chasm"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_frozen_cliffs": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:frozen_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_rocky_mountains": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:rocky_mountains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_windswept_hills": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:windswept_hills"
    ],
    "fauna": [
     {
@@ -68172,7 +69833,7 @@
    "biomesoplenty:shrubland": "elysium:eco/356/plains_from_steppe",
    "biomesoplenty:subtropics": "elysium:eco/356/terrestria_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/356/terrestria_hemlock_treeline",
-   "biomesoplenty:tundra": "elysium:eco/356/plains_from_alpine_highlands",
+   "biomesoplenty:tundra": "elysium:eco/356/plains_from_windswept_hills",
    "biomesoplenty:woodland": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:birch_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:dark_forest": "elysium:eco/356/terrestria_hemlock_treeline",
@@ -68190,33 +69851,39 @@
    "minecraft:sunflower_plains": "elysium:eco/356/plains_from_highlands",
    "minecraft:taiga": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:windswept_forest": "elysium:eco/356/plains_from_alpine_highlands",
-   "minecraft:windswept_gravelly_hills": "elysium:eco/356/plains_from_alpine_highlands",
-   "minecraft:windswept_hills": "elysium:eco/356/plains_from_alpine_highlands",
+   "minecraft:windswept_gravelly_hills": "elysium:eco/356/plains_from_windswept_hills",
    "minecraft:windswept_savanna": "elysium:eco/356/plains_from_steppe",
+   "terralith:alpine_grove": "elysium:eco/356/plains_from_grove",
    "terralith:ancient_sands": "elysium:eco/356/plains_from_steppe",
    "terralith:arid_highlands": "elysium:eco/356/plains_from_steppe",
    "terralith:ashen_savanna": "elysium:eco/356/plains_from_highland",
+   "terralith:basalt_cliffs": "elysium:eco/356/plains_from_stony_peaks",
    "terralith:birch_taiga": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:blooming_plateau": "elysium:eco/356/plains_from_highlands",
    "terralith:blooming_valley": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:brushland": "elysium:eco/356/plains_from_highlands",
    "terralith:cloud_forest": "elysium:eco/356/terrestria_hemlock_treeline",
+   "terralith:cold_shrubland": "elysium:eco/356/plains_from_snowy_plains",
    "terralith:forested_highlands": "elysium:eco/356/plains_from_alpine_highlands",
    "terralith:fractured_savanna": "elysium:eco/356/plains_from_steppe",
+   "terralith:granite_cliffs": "elysium:eco/356/plains_from_stony_peaks",
    "terralith:haze_mountain": "elysium:eco/356/plains_from_white_cliffs",
    "terralith:hot_shrubland": "elysium:eco/356/plains_from_highlands",
    "terralith:jungle_mountains": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:lush_valley": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:rocky_jungle": "elysium:eco/356/terrestria_hemlock_treeline",
-   "terralith:rocky_mountains": "elysium:eco/356/plains_from_white_cliffs",
+   "terralith:rocky_shrubland": "elysium:eco/356/plains_from_snowy_plains",
    "terralith:savanna_slopes": "elysium:eco/356/plains_from_highland",
    "terralith:shield": "elysium:eco/356/terrestria_hemlock_treeline",
-   "terralith:shield_clearing": "elysium:eco/356/plains_from_alpine_highlands",
+   "terralith:shield_clearing": "elysium:eco/356/plains_from_windswept_hills",
    "terralith:shrubland": "elysium:eco/356/plains_from_steppe",
+   "terralith:siberian_grove": "elysium:eco/356/plains_from_grove",
+   "terralith:siberian_taiga": "elysium:eco/356/plains_from_snowy_taiga",
    "terralith:stony_spires": "elysium:eco/356/plains_from_white_cliffs",
    "terralith:temperate_highlands": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:valley_clearing": "elysium:eco/356/plains_from_steppe",
-   "terralith:windswept_spires": "elysium:eco/356/plains_from_white_cliffs",
+   "terralith:wintry_forest": "elysium:eco/356/plains_from_snowy_taiga",
+   "terralith:wintry_lowlands": "elysium:eco/356/plains_from_snowy_taiga",
    "terrestria:cypress_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "terrestria:dense_woodlands": "elysium:eco/356/terrestria_hemlock_treeline",
    "terrestria:hemlock_rainforest": "elysium:eco/356/terrestria_hemlock_treeline",
@@ -68237,7 +69904,7 @@
    "wilderwild:semi_birch_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "wilderwild:sparse_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "wilderwild:temperate_rainforest": "elysium:eco/356/terrestria_hemlock_treeline",
-   "wilderwild:tundra": "elysium:eco/356/biomesoplenty_fir_clearing"
+   "wilderwild:tundra": "elysium:eco/356/plains_from_windswept_hills"
   },
   "eco:357": {
    "biomesoplenty:coniferous_forest": "elysium:eco/357/terralith_temperate_highlands",
@@ -68927,7 +70594,7 @@
    "biomesoplenty:crag": "elysium:eco/366/forest_from_white_cliffs",
    "biomesoplenty:dryland": "elysium:eco/366/wilderwild_parched_forest",
    "biomesoplenty:field": "elysium:eco/366/terrestria_hemlock_treeline",
-   "biomesoplenty:fir_clearing": "elysium:eco/366/terrestria_hemlock_treeline",
+   "biomesoplenty:fir_clearing": "elysium:eco/366/forest_from_windswept_hills",
    "biomesoplenty:lush_savanna": "elysium:eco/366/wilderwild_sparse_forest",
    "biomesoplenty:mediterranean_forest": "elysium:eco/366/wilderwild_sparse_forest",
    "biomesoplenty:old_growth_woodland": "elysium:eco/366/forest_from_temperate_highlands",
@@ -68937,14 +70604,13 @@
    "biomesoplenty:rocky_rainforest": "elysium:eco/366/wilderwild_rainforest",
    "biomesoplenty:rocky_shrubland": "elysium:eco/366/wilderwild_sparse_forest",
    "biomesoplenty:scrubland": "elysium:eco/366/wilderwild_parched_forest",
-   "biomesoplenty:shrubland": "elysium:eco/366/wilderwild_parched_forest",
+   "biomesoplenty:shrubland": "elysium:eco/366/forest_from_windswept_hills",
    "biomesoplenty:subtropics": "elysium:eco/366/terrestria_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/366/wilderwild_rainforest",
-   "biomesoplenty:tundra": "elysium:eco/366/terrestria_hemlock_treeline",
+   "biomesoplenty:tundra": "elysium:eco/366/forest_from_windswept_hills",
    "minecraft:birch_forest": "elysium:eco/366/forest_from_temperate_highlands",
    "minecraft:dark_forest": "elysium:eco/366/wilderwild_semi_birch_forest",
    "minecraft:flower_forest": "elysium:eco/366/wilderwild_sparse_forest",
-   "minecraft:grove": "elysium:eco/366/forest_from_snowy_shield",
    "minecraft:jungle": "elysium:eco/366/wilderwild_rainforest",
    "minecraft:old_growth_birch_forest": "elysium:eco/366/wilderwild_semi_birch_forest",
    "minecraft:old_growth_pine_taiga": "elysium:eco/366/forest_from_forested_highlands",
@@ -68953,39 +70619,40 @@
    "minecraft:savanna": "elysium:eco/366/wilderwild_parched_forest",
    "minecraft:savanna_plateau": "elysium:eco/366/wilderwild_parched_forest",
    "minecraft:sparse_jungle": "elysium:eco/366/wilderwild_sparse_forest",
-   "minecraft:stony_peaks": "elysium:eco/366/forest_from_stony_spires",
    "minecraft:sunflower_plains": "elysium:eco/366/wilderwild_sparse_forest",
    "minecraft:taiga": "elysium:eco/366/forest_from_forested_highlands",
-   "minecraft:windswept_forest": "elysium:eco/366/terrestria_hemlock_treeline",
-   "minecraft:windswept_gravelly_hills": "elysium:eco/366/terrestria_hemlock_treeline",
-   "minecraft:windswept_hills": "elysium:eco/366/terrestria_hemlock_treeline",
+   "minecraft:windswept_forest": "elysium:eco/366/forest_from_windswept_hills",
+   "minecraft:windswept_gravelly_hills": "elysium:eco/366/forest_from_windswept_hills",
    "minecraft:windswept_savanna": "elysium:eco/366/wilderwild_parched_forest",
    "terralith:alpine_grove": "elysium:eco/366/forest_from_snowy_shield",
-   "terralith:alpine_highlands": "elysium:eco/366/terrestria_hemlock_treeline",
+   "terralith:alpine_highlands": "elysium:eco/366/forest_from_windswept_hills",
    "terralith:ancient_sands": "elysium:eco/366/wilderwild_parched_forest",
    "terralith:arid_highlands": "elysium:eco/366/wilderwild_parched_forest",
-   "terralith:basalt_cliffs": "elysium:eco/366/forest_from_stony_spires",
+   "terralith:basalt_cliffs": "elysium:eco/366/forest_from_stony_peaks",
    "terralith:birch_taiga": "elysium:eco/366/forest_from_temperate_highlands",
    "terralith:blooming_plateau": "elysium:eco/366/terrestria_hemlock_treeline",
    "terralith:blooming_valley": "elysium:eco/366/wilderwild_semi_birch_forest",
    "terralith:brushland": "elysium:eco/366/wilderwild_parched_forest",
    "terralith:cloud_forest": "elysium:eco/366/forest_from_forested_highlands",
+   "terralith:cold_shrubland": "elysium:eco/366/forest_from_snowy_plains",
    "terralith:fractured_savanna": "elysium:eco/366/wilderwild_parched_forest",
-   "terralith:granite_cliffs": "elysium:eco/366/forest_from_stony_spires",
+   "terralith:granite_cliffs": "elysium:eco/366/forest_from_stony_peaks",
    "terralith:highlands": "elysium:eco/366/terrestria_hemlock_treeline",
    "terralith:hot_shrubland": "elysium:eco/366/wilderwild_sparse_forest",
    "terralith:jungle_mountains": "elysium:eco/366/wilderwild_rainforest",
    "terralith:lush_valley": "elysium:eco/366/biomesoplenty_forested_field",
    "terralith:rocky_jungle": "elysium:eco/366/wilderwild_rainforest",
-   "terralith:rocky_mountains": "elysium:eco/366/forest_from_white_cliffs",
+   "terralith:rocky_shrubland": "elysium:eco/366/forest_from_snowy_plains",
    "terralith:sandstone_valley": "elysium:eco/366/wilderwild_parched_forest",
    "terralith:shield": "elysium:eco/366/forest_from_forested_highlands",
-   "terralith:shield_clearing": "elysium:eco/366/terrestria_hemlock_treeline",
+   "terralith:shield_clearing": "elysium:eco/366/forest_from_windswept_hills",
    "terralith:shrubland": "elysium:eco/366/wilderwild_sparse_forest",
-   "terralith:siberian_grove": "elysium:eco/366/forest_from_snowy_shield",
+   "terralith:siberian_grove": "elysium:eco/366/forest_from_grove",
+   "terralith:siberian_taiga": "elysium:eco/366/forest_from_snowy_taiga",
    "terralith:steppe": "elysium:eco/366/wilderwild_sparse_forest",
    "terralith:valley_clearing": "elysium:eco/366/wilderwild_sparse_forest",
-   "terralith:windswept_spires": "elysium:eco/366/forest_from_white_cliffs",
+   "terralith:wintry_forest": "elysium:eco/366/forest_from_snowy_taiga",
+   "terralith:wintry_lowlands": "elysium:eco/366/forest_from_snowy_taiga",
    "terrestria:cypress_forest": "elysium:eco/366/wilderwild_semi_birch_forest",
    "terrestria:dense_woodlands": "elysium:eco/366/biomesoplenty_woodland",
    "terrestria:hemlock_rainforest": "elysium:eco/366/wilderwild_semi_birch_forest",
@@ -69000,7 +70667,7 @@
    "wilderwild:mixed_forest": "elysium:eco/366/forest_from_temperate_highlands",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/366/forest_from_forested_highlands",
    "wilderwild:temperate_rainforest": "elysium:eco/366/wilderwild_rainforest",
-   "wilderwild:tundra": "elysium:eco/366/terrestria_hemlock_treeline"
+   "wilderwild:tundra": "elysium:eco/366/forest_from_windswept_hills"
   },
   "eco:367": {
    "biomesoplenty:crag": "elysium:eco/367/plains_from_white_cliffs",
