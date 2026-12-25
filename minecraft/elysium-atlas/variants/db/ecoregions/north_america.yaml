@@ -613,6 +613,7 @@
   resolve: "Colorado Plateau shrublands"
   # red rock first: sparse pinyon-juniper on the mesas, blackbrush and sage benches, cottonwoods only on the water
   tree_cover: 0.12
+  min_temperature: 0.62   # no summer snow on the plateaus
   trees: {utah_juniper: 5, pinyon_pine: 3, fremont_cottonwood: 1, ponderosa_pine: 0.3}
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
