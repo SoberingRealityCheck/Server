@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL;
@@ -24,8 +23,7 @@ import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.opengl.GL31C;
 import org.lwjgl.opengl.GL32C;
-import org.lwjgl.opengl.GL40C;
-import org.lwjgl.opengl.GL43C;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -34,7 +32,7 @@ import org.lwjgl.system.MemoryUtil;
 /**
  * Far terrain on the GPU, the way Voxy keeps it: every column's faces live in a few large buffer
  * textures, 16 bytes a face, and one multi-draw per buffer draws every visible group of faces with
- * the far terrain's own shader. A face is four ints:
+ * the far terrain's own shader. These are raw OpenGL calls, so only the OpenGL backend draws far terrain. A face is four ints:
  * <ol>
  *   <li>x and z in voxels (5 bits each), direction (3), width in voxels less one (4), light (block
  *       level in the high nibble, sky in the low; 8), and the low 7 bits of the column slot;</li>
@@ -42,7 +40,7 @@ import org.lwjgl.system.MemoryUtil;
  *       or for smooth ground (directions 6 and 7, see {@link FarMesher}) the texel its points start at;</li>
  *   <li>its height in 1/16 blocks (sides) or depth in voxels less one (tops and bottoms; 20 bits),
  *       and the rest of the column slot;</li>
- *   <li>its look in {@link FarLooks} (20 bits) and, under a shader pack, its ground slope's normal
+ *   <li>its look in {@link FarLooks} (20 bits) and its ground slope's normal
  *       (12 bits, see {@link FarMesher#normalCode}).</li>
  * </ol>
  * A column slot holds the column's origin and level. Everything here runs on the render thread.
@@ -78,36 +76,14 @@ final class FarGpu {
     private int nextSlot, looksUploaded, looksRebinds;
     private final String version;
     /** Programs by fade ({@link #NO_FADE}, {@link #FADE_OUT}, {@link #FADE_IN}); a fade's program is built when first asked for. */
-    private final Program[] vanilla = new Program[3], pack = new Program[3], packNear = new Program[3];
-    private final boolean[] vanillaFailed = new boolean[3], packFailed = new boolean[3], packNearFailed = new boolean[3];
+    private final Program[] vanilla = new Program[3];
+    private final boolean[] vanillaFailed = new boolean[3];
     /** The same three, drawing only where the game drew none of its blocks (see {@link FarShaders#GROUND}). */
-    private final Program[] vanillaGround = new Program[3], packGround = new Program[3], packNearGround = new Program[3];
-    private final boolean[] vanillaGroundFailed = new boolean[3], packGroundFailed = new boolean[3], packNearGroundFailed = new boolean[3];
-    @Nullable private FarShaders.PackPatch packSource;
-    @Nullable private Object packPipeline;
-    private boolean packOwnDepth, packJittered;
+    private final Program[] vanillaGround = new Program[3];
+    private final boolean[] vanillaGroundFailed = new boolean[3];
+    /** How the atlas and the lightmap are sampled: the game keeps filtering in sampler objects, not in its textures. */
+    private final int atlasSampler, lightSampler;
     private long quadBytes;
-
-    /**
-     * Under a shader pack with far terrain's own depth, draws the far terrain twice: a pre-pass
-     * with only the program's fragment dropping and depth, then the shaded pass tested EQUAL
-     * against the depth of the faces the pre-pass kept, with nothing in it that stops the GPU
-     * testing depth before shading. The one-pass program drops fragments and writes depth, so
-     * every face under a pixel was shaded, pack code and all, however many lay behind.
-     * {@code -Dchunks3.far.depthPrepass} is {@code true}, {@code false}, or by default
-     * {@code auto}: on except on Apple's GPUs (see {@link #prepassByDefault}).
-     */
-    private static final String DEPTH_PREPASS = System.getProperty("chunks3.far.depthPrepass", "auto");
-    /** Whether this GL draws the depth pre-pass (see {@link #DEPTH_PREPASS}). */
-    final boolean depthPrepass;
-    /** What {@link #begin} draws: the one-pass draw, the depth pre-pass, or the shading after it. */
-    static final int ONE_PASS = 0, PREPASS = 1, SHADE = 2;
-    private int phase = ONE_PASS;
-    private final Program[] prepass = new Program[3], shading = new Program[3];
-    private final boolean[] phasedFailed = new boolean[3];
-    /** The fade clock both passes of a pre-passed draw read, so a fade's dither drops the same fragments in both; 0 when not. */
-    private int frozenNow;
-    private int shadeDepthFunc;
 
     /** Faces drawn whole; faces fading out over the outer ring of their level; faces of the coarser level fading in there. */
     static final int NO_FADE = 0, FADE_OUT = 1, FADE_IN = 2;
@@ -120,7 +96,6 @@ final class FarGpu {
 
     FarGpu() {
         RenderSystem.assertOnRenderThread();
-        depthPrepass = prepassByDefault(DEPTH_PREPASS, GL11C.glGetString(GL11C.GL_VENDOR), GL11C.glGetString(GL11C.GL_RENDERER));
         vao = GL30C.glGenVertexArrays();
         if (INDEXED) {
             indices = GL15C.glGenBuffers();
@@ -141,28 +116,24 @@ final class FarGpu {
         int max = GL11C.glGetInteger(GL31C.GL_MAX_TEXTURE_BUFFER_SIZE);
         arenaQuads = Math.max(1 << 16, Math.min(ARENA_QUADS, max));
         version = glslVersion() + (INDEXED ? "#define EARTH_INDEXED\n" : "");
+        atlasSampler = sampler(GL11C.GL_NEAREST_MIPMAP_LINEAR, GL11C.GL_NEAREST);
+        lightSampler = sampler(GL11C.GL_LINEAR, GL11C.GL_LINEAR);
     }
 
-    /**
-     * Whether to draw the depth pre-pass, from the flag and the GL's vendor and renderer. Measured
-     * at Sharpest under Photon over Yosemite, it took an RTX 2080 Ti from 51.4 to 62.6 fps (far
-     * terrain 13.5 to 10.4 ms of GPU time), while in build 61 it measured about 20% slower on an M4
-     * Pro Mac. So {@code auto} leaves it off on Apple's GPUs.
-     */
-    static boolean prepassByDefault(String setting, @Nullable String vendor, @Nullable String renderer) {
-        if ("true".equals(setting)) return true;
-        if ("false".equals(setting)) return false;
-        return !mentionsApple(vendor) && !mentionsApple(renderer);
-    }
-
-    private static boolean mentionsApple(@Nullable String text) {
-        return text != null && text.toLowerCase(java.util.Locale.ROOT).contains("apple");
+    private static int sampler(int minify, int magnify) {
+        int sampler = GL33C.glGenSamplers();
+        GL33C.glSamplerParameteri(sampler, GL11C.GL_TEXTURE_MIN_FILTER, minify);
+        GL33C.glSamplerParameteri(sampler, GL11C.GL_TEXTURE_MAG_FILTER, magnify);
+        GL33C.glSamplerParameteri(sampler, GL11C.GL_TEXTURE_WRAP_S, GL13C.GL_CLAMP_TO_EDGE);
+        GL33C.glSamplerParameteri(sampler, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
+        return sampler;
     }
 
     /** True when this GL can draw far terrain at all (OpenGL 3.3). */
     static boolean supported() {
-        GLCapabilities caps = GL.getCapabilities();
-        return caps.OpenGL33;
+        // Raw GL calls: nothing to draw with under the Vulkan backend, and no GL context to ask.
+        if (!"OpenGL".equalsIgnoreCase(RenderSystem.getDevice().getDeviceInfo().backendName())) return false;
+        return GL.getCapabilities().OpenGL33;
     }
 
     private static String glslVersion() {
@@ -233,9 +204,6 @@ final class FarGpu {
      * Uploads a column's faces, grouped, and the points of its smooth ground right after them (one
      * texel each; its faces are pointed at them), or null when there are none.
      */
-    /** Whether the shader pack's far program is jittered for its TAA, so a dither changes every frame. */
-    boolean jittered() { return packJittered; }
-
     @Nullable Allocation upload(int[] quads, int[] counts, @Nullable int[] grid) {
         int faces = quads.length / 4, size = faces + (grid == null ? 0 : grid.length / 4);
         if (faces == 0) return null;
@@ -269,42 +237,31 @@ final class FarGpu {
     // Drawing ------------------------------------------------------------------------------------
 
     /**
-     * Starts a far terrain draw with the vanilla program, or with the shader pack's Voxy patch
-     * ({@code patch}, preprocessed by the pack) or the generic pack program when {@code packMode}.
-     * When far terrain has its own depth ({@link FarLod}), the pack program drops fragments where
-     * the game's depth (on {@link FarLod#vanillaUnit()}) already holds terrain, and those inside the
-     * game's blocks' reach, which a {@code near} draw puts in the game's own depth beforehand.
-     * With {@code ground} it draws only where the game drew none of its blocks, from the copy of
-     * its depth {@link FarBlockDepth} made this frame, or as before if that program does not build.
-     * Returns false when there is nothing usable to draw with.
+     * Starts a far terrain draw, into the bound framebuffer with the level's projection. With {@code ground} it draws only
+     * where the game drew none of its blocks, from the copy of its depth {@link FarBlockDepth} made this frame, or as
+     * before if that program does not build. Returns false when there is nothing usable to draw with.
      */
-    boolean begin(boolean packMode, @Nullable FarShaders.PackPatch patch, Matrix4f modelView, Matrix4f projection, Vec3 camera, float[] shade,
-            int frame, boolean near, boolean ground) {
-        this.near = near;
+    boolean begin(Matrix4f modelView, Matrix4f projection, Vec3 camera, float[] shade, boolean ground) {
         this.ground = ground;
-        Program program = packMode ? packProgram(patch, NO_FADE) : vanillaProgram(NO_FADE);
+        Program program = program(NO_FADE);
         if (program == null && ground) {
             this.ground = false;
-            program = packMode ? packProgram(patch, NO_FADE) : vanillaProgram(NO_FADE);
+            program = program(NO_FADE);
         }
         if (program == null) return false;
         uploadLooks();
-        this.packMode = packMode;
-        this.patch = patch;
         this.modelView = modelView;
         this.projection = projection;
         this.camera = camera;
         this.shade = shade;
-        this.frame = frame;
         previousProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
         use(program);
 
-        int atlas = Gl.blockAtlas();
-        int lightmap = Gl.lightmap();
         previousActive = Gl.activeTexture();
-        bind2d(ATLAS_UNIT, atlas, packMode);
-        bind2d(LIGHT_UNIT, lightmap, packMode);
-        if (this.ground) bind2d(BLOCKS_UNIT, FarBlockDepth.texture(), packMode);
+        bind2d(ATLAS_UNIT, Gl.blockAtlas(), atlasSampler);
+        bind2d(LIGHT_UNIT, Gl.lightmap(), lightSampler);
+        // The depth copy is read texel by texel, with its own nearest filtering.
+        if (this.ground) bind2d(BLOCKS_UNIT, FarBlockDepth.texture(), 0);
         bindBuffer(LOOK_UNIT, looks.texture);
         bindBuffer(COLUMN_UNIT, columns.texture);
         GlStateManager._activeTexture(previousActive);
@@ -312,15 +269,6 @@ final class FarGpu {
         GL30C.glBindVertexArray(vao);
         // Bound again every draw, as the near cubes' are, so nothing outside can leave another there.
         if (INDEXED) GL15C.glBindBuffer(GL15C.GL_ELEMENT_ARRAY_BUFFER, indices);
-        GlStateManager._enableDepthTest();
-        GlStateManager._depthMask(true);
-        GlStateManager._enableCull();
-        if (phase == PREPASS) frozenNow = now();
-        if (phase == SHADE) {
-            shadeDepthFunc = GL11C.glGetInteger(GL11C.GL_DEPTH_FUNC);
-            GlStateManager._depthMask(false);
-            GlStateManager._depthFunc(GL11C.GL_EQUAL);
-        }
         for (Arena arena : arenas) arena.clearDraws();
         ranges = 0;
         drawingFade = NO_FADE;
@@ -335,22 +283,17 @@ final class FarGpu {
     boolean fade(int fade) {
         flush();
         drawingFade = fade;
-        Program program = packMode ? packProgram(patch, fade) : vanillaProgram(fade);
+        Program program = program(fade);
         boolean built = program != null;
-        if (program == null) program = packMode ? packProgram(patch, NO_FADE) : vanillaProgram(NO_FADE);
-        if (program != null && program != current) {
-            if (current.irisUniforms != null) current.irisUniforms.done();
-            use(program);
-        }
+        if (program == null) program = program(NO_FADE);
+        if (program != null && program != current) use(program);
         return built;
     }
 
-    private boolean packMode, near, ground;
-    @Nullable private FarShaders.PackPatch patch;
+    private boolean ground;
     private Matrix4f modelView, projection;
     private Vec3 camera;
     private float[] shade;
-    private int frame;
     /** Each level's fade length this frame, in hundredths of a second (see {@link FarFade}). */
     private float[] fadeTicks = new FarFade().table();
 
@@ -359,26 +302,27 @@ final class FarGpu {
 
     /** Pixels a far face reaches past its edges, enough to close the pinholes where merged faces meet mid-edge. */
     static final double GROW_PIXELS = 0.46;
+    /** The most a face reaches past its edges per block of distance. */
+    private static final double MAX_GROW = 0.0006;
 
     /**
      * How far a far face reaches past its edges per block of distance: {@link #GROW_PIXELS} on screen,
      * from the projection's field of view and the screen's height in pixels. A fixed share of the
      * distance was half a pixel at a normal field of view, but a zoom (a narrow field of view) made it
      * many pixels, so faces reached visibly through each other and flickered. Never more than
-     * {@link FarNearSkip#GROW}, which the near-reach skip counts on.
+     * {@link #MAX_GROW}.
      */
     static float grow(Matrix4f projection) {
-        int height = Math.max(1, Minecraft.getInstance().getMainRenderTarget().height);
+        int height = Math.max(1, Minecraft.getInstance().gameRenderer.mainRenderTarget().height);
         double focal = Math.abs(projection.m11());
-        if (!(focal > 0.0)) return (float) FarNearSkip.GROW;
-        return (float) Math.min(FarNearSkip.GROW, GROW_PIXELS * 2.0 / (focal * height));
+        if (!(focal > 0.0)) return (float) MAX_GROW;
+        return (float) Math.min(MAX_GROW, GROW_PIXELS * 2.0 / (focal * height));
     }
 
     /** Puts a program in use with this draw's uniforms. */
     private void use(Program program) {
         GlStateManager._glUseProgram(program.id);
         current = program;
-        if (program.irisUniforms != null) program.irisUniforms.apply();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             FloatBuffer matrix = stack.mallocFloat(16);
             GL20C.glUniformMatrix4fv(program.location("earth_ModelView"), false, modelView.get(matrix));
@@ -400,15 +344,10 @@ final class FarGpu {
         GL20C.glUniform1i(program.location("earth_Columns"), COLUMN_UNIT);
         GL20C.glUniform1i(program.location("earth_Atlas"), ATLAS_UNIT);
         GL20C.glUniform1i(program.location("earth_Lightmap"), LIGHT_UNIT);
-        GL20C.glUniform1i(program.location("earth_GameDepth"), FarLod.vanillaUnit());
         GL20C.glUniform1i(program.location("earth_Blocks"), BLOCKS_UNIT);
-        if (packMode && packOwnDepth && !near) FarLod.shadowUniforms(program::location);
         GL20C.glUniform1f(program.location("earth_FadeHole"), Far.hole());
-        GL20C.glUniform1f(program.location("earth_NearReach"), FarLod.nearReach());
-        GL30C.glUniform1ui(program.location("earth_Now"), frozenNow != 0 ? frozenNow : now());
+        GL30C.glUniform1ui(program.location("earth_Now"), now());
         GL20C.glUniform1fv(program.location("earth_FadeTicks"), fadeTicks);
-        // Under a pack's TAA the dither moves every frame and blends into a smooth fade; without it, it holds still.
-        GL20C.glUniform1f(program.location("earth_DitherFrame"), program.jittered ? frame & 63 : 0);
     }
 
     /** Draws every group as a range of its own, as before build 52, to compare the two (-Dchunks3.far.splitRanges=true). */
@@ -419,7 +358,7 @@ final class FarGpu {
 
     private Program current;
     private int previousProgram, previousVao, previousActive;
-    private final int[] previous2d = new int[16];
+    private final int[] previous2d = new int[16], previousSampler = new int[16];
 
     /**
      * Queues the groups of a column's faces in a mask (bit per group), as few ranges as they make
@@ -427,12 +366,8 @@ final class FarGpu {
      * is a draw of its own in the multi-draw, and those cost the driver and the GPU more than the
      * faces in them at far terrain's sizes.
      */
-    void add(Allocation allocation, int groups) { add(allocation, groups, 0, 0, 0, 0, 0, 0); }
-
-    /** The same with the column's box, from the camera, which {@link FarHiddenCull} tests its ranges by. */
-    void add(Allocation allocation, int groups, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+    void add(Allocation allocation, int groups) {
         Arena arena = allocation.arena;
-        arena.box(minX, minY, minZ, maxX, maxY, maxZ);
         if (SPLIT_RANGES) {
             for (int group = 0; group < FarMesher.GROUPS; group++) {
                 int size = allocation.counts[group];
@@ -464,8 +399,7 @@ final class FarGpu {
      * (see {@link FarMesher#STORED}), from {@code at}: the pick keeps them so for the columns it
      * draws (see FarRenderer#info), and queueing a column then reaches no objects of its own.
      */
-    void add(Arena arena, int start, int[] stored, int at, int groups, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        arena.box(minX, minY, minZ, maxX, maxY, maxZ);
+    void add(Arena arena, int start, int[] stored, int at, int groups) {
         if (SPLIT_RANGES) {
             int[] firsts = new int[FarMesher.GROUPS], sizes = new int[FarMesher.GROUPS];
             for (int k = 0, first = start; k < FarMesher.GROUPS; first += stored[at + k], k++) {
@@ -504,94 +438,8 @@ final class FarGpu {
         GlStateManager._activeTexture(previousActive);
         GL30C.glBindVertexArray(previousVao);
         Gl.invalidate();
-        if (current.irisUniforms != null) current.irisUniforms.done();
         GlStateManager._glUseProgram(previousProgram);
         current = null;
-        if (phase == SHADE) {
-            GlStateManager._depthFunc(shadeDepthFunc);
-            GlStateManager._depthMask(true);
-        }
-    }
-
-    /**
-     * After {@link #begin} for the far pass: whether its programs drop every fragment inside the
-     * game's blocks' reach, as the pack's own-depth programs do (not the plain-colour fallback).
-     */
-    boolean dropsNearReach() { return packMode && !near && packPatched && packOwnDepth; }
-
-    /** Sets what the next {@link #begin} draws; back to {@link #ONE_PASS} after the shading pass. */
-    void phase(int phase) {
-        this.phase = phase;
-        if (phase == ONE_PASS) frozenNow = 0;
-    }
-
-    /**
-     * Whether the far draw can go in two passes this frame: the pack's Voxy code builds with far
-     * terrain's own depth and leaves its fragments and depth alone, every fade the one-pass draw
-     * has a program for has both passes' programs too, and nothing blends.
-     */
-    boolean prepassReady(@Nullable FarShaders.PackPatch patch) {
-        if (!depthPrepass || patch == null || !prepassSafe(patch) || GL11C.glIsEnabled(GL11C.GL_BLEND)) return false;
-        boolean wasNear = near, wasGround = ground;
-        int was = phase;
-        near = ground = false;
-        try {
-            for (int fade = NO_FADE; fade <= FADE_IN; fade++) {
-                phase = ONE_PASS;
-                if (packProgram(patch, fade) == null) continue;
-                if (!packPatched || !packOwnDepth) return false;
-                phase = PREPASS;
-                if (packProgram(patch, fade) == null) return false;
-                phase = SHADE;
-                if (packProgram(patch, fade) == null) return false;
-            }
-            return true;
-        } finally {
-            near = wasNear;
-            ground = wasGround;
-            phase = was;
-        }
-    }
-
-    /**
-     * {@link FarShaders#prepassSafe} for a patch, worked out once per patch: run over the pack's
-     * whole Voxy code every frame, it took a few percent of the render thread.
-     */
-    private boolean prepassSafe(FarShaders.PackPatch patch) {
-        if (patch != checkedPatch) {
-            checkedPatch = patch;
-            patchSafe = FarShaders.prepassSafe(patch.fragment());
-        }
-        return patchSafe;
-    }
-
-    @Nullable private FarShaders.PackPatch checkedPatch;
-    private boolean patchSafe;
-
-    /** A pass of the pre-passed draw's program for a fade, built from the same patch as the one-pass program. */
-    @Nullable private Program phasedProgram(FarShaders.PackPatch patch, int fade) {
-        Program[] programs = phase == PREPASS ? prepass : shading;
-        if (programs[fade] != null || phasedFailed[fade]) return programs[fade];
-        int was = phase;
-        phase = ONE_PASS;
-        Program main = packProgram(patch, fade);
-        phase = was;
-        if (main == null || !packPatched || !packOwnDepth) return null;
-        String jitter = main.jittered && ShaderBlocks.IRIS ? FarIrisUniforms.jitter(patch.taaOffset()) : null;
-        String header = version + FarShaders.fade(fade) + FarShaders.INVARIANT;
-        String fragment = phase == PREPASS ? FarShaders.packPrepassFragment(version, packCode(patch), fade) : FarShaders.packShadeFragment(version, packCode(patch), fade);
-        Program built = linkPack(jitter, fragment, phase == PREPASS ? "far terrain depth pre-pass" : "far terrain after its pre-pass", header,
-                phase != PREPASS && packSamplers);
-        if (built != null && built.jittered != main.jittered) {
-            built.close();
-            built = null;
-        }
-        if (built == null) {
-            phasedFailed[fade] = true;
-            Cubic.LOGGER.warn("Far terrain's depth pre-pass does not build with the shader pack; it draws in one pass");
-        }
-        programs[fade] = built;
-        return built;
     }
 
     /** Draws everything queued, one multi-draw per buffer. */
@@ -608,14 +456,6 @@ final class FarGpu {
         }
     }
 
-    /**
-     * The shading pass after a depth pre-pass draws the very ranges the pre-pass drew, in the same
-     * order and with the same fades' programs: it plays what the pre-pass recorded (see
-     * {@link #record}), rather than the caller queueing every column's face groups a second time,
-     * which while the view moves cost the render thread as much as the pre-pass did.
-     * {@code -Dchunks3.far.replayPrepass=false} queues them again, for comparing.
-     */
-    static final boolean REPLAY = !"false".equals(System.getProperty("chunks3.far.replayPrepass"));
     /** The fade whose program draws what is queued now. */
     private int drawingFade;
     /** Where what is drawn now is recorded, until {@link #end}; null when nothing is. */
@@ -630,34 +470,6 @@ final class FarGpu {
         private int count;
         private int pick = -1;
         private long setting;
-        /** Counts up with every recording made in it. */
-        private int version;
-
-        int version() { return version; }
-
-        /** How many ranges it draws, over all its multi-draws. */
-        int rangeCount() {
-            int ranges = 0;
-            for (int i = 0; i < count; i++) ranges += draws.get(i).draws;
-            return ranges;
-        }
-
-        /**
-         * Writes each range, in drawing order, as its box (two vec4s: the low corner, then the high
-         * one) and an indirect draw command (count, instances, first index, base vertex, base instance).
-         */
-        void writeRanges(FloatBuffer boxes, IntBuffer commands) {
-            for (int i = 0; i < count; i++) {
-                Kept draw = draws.get(i);
-                for (int r = 0; r < draw.draws; r++) {
-                    for (int k = 0; k < 6; k++) {
-                        boxes.put(draw.boxes[r * 6 + k]);
-                        if (k == 2 || k == 5) boxes.put(0.0F);
-                    }
-                    commands.put(draw.counts[r] * 6).put(1).put(0).put(draw.firsts[r] * 4).put(0);
-                }
-            }
-        }
 
         /** Notes what the pass now recorded was drawn for: the caller's pick and setting. */
         void drew(int pick, long setting) {
@@ -679,14 +491,12 @@ final class FarGpu {
         Arena arena;
         int fade, draws;
         int[] firsts = new int[256], counts = new int[256];
-        float[] boxes = new float[256 * 6];
     }
 
     /** Records what is drawn from now until {@link #end}, in place of what the recording held. */
     void record(Recording recording) {
         recording.count = 0;
         recording.pick = -1;
-        recording.version++;
         this.recording = recording;
     }
 
@@ -696,11 +506,9 @@ final class FarGpu {
         if (draw.firsts.length < arena.draws) {
             draw.firsts = new int[arena.draws];
             draw.counts = new int[arena.draws];
-            draw.boxes = new float[arena.draws * 6];
         }
         System.arraycopy(arena.firsts, 0, draw.firsts, 0, arena.draws);
         System.arraycopy(arena.counts, 0, draw.counts, 0, arena.draws);
-        System.arraycopy(arena.boxes, 0, draw.boxes, 0, arena.draws * 6);
         draw.arena = arena;
         draw.fade = drawingFade;
         draw.draws = arena.draws;
@@ -713,11 +521,6 @@ final class FarGpu {
      */
     boolean play(Recording recording) {
         if (recording.count == 0) return false;
-        int commands = phase == SHADE && hiddenCull != null ? hiddenCull.commandsFor(recording) : 0;
-        if (commands != 0) {
-            playCulled(recording, commands);
-            return true;
-        }
         for (int i = 0; i < recording.count; i++) {
             Kept draw = recording.draws.get(i);
             if (draw.fade != drawingFade) fade(draw.fade);
@@ -726,7 +529,6 @@ final class FarGpu {
             if (arena.firsts.length < draw.draws) {
                 arena.firsts = new int[draw.draws];
                 arena.counts = new int[draw.draws];
-                arena.boxes = new float[draw.draws * 6];
             }
             System.arraycopy(draw.firsts, 0, arena.firsts, 0, draw.draws);
             System.arraycopy(draw.counts, 0, arena.counts, 0, draw.draws);
@@ -737,59 +539,19 @@ final class FarGpu {
         return true;
     }
 
-    /** Draws a recording through the indirect commands {@link FarHiddenCull} has culled, then ends as {@link #end} does. */
-    private void playCulled(Recording recording, int commands) {
-        int bound = GL11C.glGetInteger(GL40C.GL_DRAW_INDIRECT_BUFFER_BINDING);
-        GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, commands);
-        long offset = 0;
-        for (int i = 0; i < recording.count; i++) {
-            Kept draw = recording.draws.get(i);
-            if (draw.fade != drawingFade) fade(draw.fade);
-            GlStateManager._activeTexture(GL13C.GL_TEXTURE0 + QUAD_UNIT);
-            GL11C.glBindTexture(GL31C.GL_TEXTURE_BUFFER, draw.arena.buffer.texture);
-            GlStateManager._activeTexture(previousActive);
-            GL43C.glMultiDrawElementsIndirect(GL11C.GL_TRIANGLES, GL11C.GL_UNSIGNED_INT, offset, draw.draws, 20);
-            offset += 20L * draw.draws;
-            ranges += draw.draws;
-        }
-        GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, bound);
-        end();
-    }
-
-    /**
-     * Far terrain's culling of ranges hidden behind others (see {@link FarHiddenCull}), where this GL
-     * has it, the faces are drawn by index and the pre-pass draws; null otherwise.
-     */
-    @Nullable private FarHiddenCull hiddenCull;
-    private boolean hiddenCullChecked;
-
-    /**
-     * After the depth pre-pass, before the shading pass: leaves out of that pass the ranges of
-     * the pre-pass's recording that lie wholly behind the faces it kept. False when it can't.
-     */
-    boolean cullHidden(Recording recording, int faces, int width, int height, Matrix4f modelView, Matrix4f projection) {
-        if (!hiddenCullChecked) {
-            hiddenCullChecked = true;
-            if (FarHiddenCull.ENABLED && INDEXED && FarHiddenCull.supported()) hiddenCull = new FarHiddenCull();
-        }
-        if (hiddenCull == null || recording.count == 0) return false;
-        return hiddenCull.cull(recording, faces, width, height, new Matrix4f(projection).mul(modelView), grow(projection));
-    }
-
-    /** After the shading pass: its culling was for that pass alone. */
-    void cullDone() { if (hiddenCull != null) hiddenCull.done(); }
-
-    private void bind2d(int unit, int texture, boolean packMode) {
+    private void bind2d(int unit, int texture, int sampler) {
         GlStateManager._activeTexture(GL13C.GL_TEXTURE0 + unit);
         previous2d[unit] = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
         GlStateManager._bindTexture(texture);
-        // A pack may leave a sampler object on the unit; the atlas's own filtering is wanted.
-        if (packMode) IrisSamplers.unbind(unit);
+        // The game's passes leave their sampler objects on the units.
+        previousSampler[unit] = GL11C.glGetInteger(GL33C.GL_SAMPLER_BINDING);
+        GL33C.glBindSampler(unit, sampler);
     }
 
     private void restore2d(int unit) {
         GlStateManager._activeTexture(GL13C.GL_TEXTURE0 + unit);
         GlStateManager._bindTexture(previous2d[unit]);
+        GL33C.glBindSampler(unit, previousSampler[unit]);
     }
 
     private static void bindBuffer(int unit, int texture) {
@@ -817,8 +579,8 @@ final class FarGpu {
 
     // Programs -----------------------------------------------------------------------------------
 
-    @Nullable private Program vanillaProgram(int fade) {
-        if (ground) return vanillaGroundProgram(fade);
+    @Nullable private Program program(int fade) {
+        if (ground) return groundProgram(fade);
         if (vanilla[fade] == null && !vanillaFailed[fade]) {
             String header = version + FarShaders.fade(fade);
             try { vanilla[fade] = Program.link(header + FarShaders.VERTEX, header + FarShaders.FRAGMENT, "far terrain"); }
@@ -832,7 +594,7 @@ final class FarGpu {
     }
 
     /** The vanilla program drawing only where the game drew none of its blocks (see {@link FarShaders#GROUND}). */
-    @Nullable private Program vanillaGroundProgram(int fade) {
+    @Nullable private Program groundProgram(int fade) {
         if (vanillaGround[fade] == null && !vanillaGroundFailed[fade]) {
             String header = version + FarShaders.GROUND + FarShaders.fade(fade);
             try { vanillaGround[fade] = Program.link(header + FarShaders.VERTEX, header + FarShaders.FRAGMENT, "far terrain under the game's blocks"); }
@@ -844,180 +606,16 @@ final class FarGpu {
         return vanillaGround[fade];
     }
 
-    /**
-     * The program for the active pack: its Voxy patch when it has one that builds, else the generic
-     * one, jittered for the pack's TAA when it asks for that, and given the pack's uniforms. Rebuilt
-     * when the pack or its pipeline changes.
-     */
-    @Nullable private Program packProgram(@Nullable FarShaders.PackPatch patch, int fade) {
-        Object pipeline = ShaderBlocks.IRIS ? FarIrisUniforms.pipeline() : null;
-        boolean ownDepth = FarLod.active();
-        if (!java.util.Objects.equals(patch, packSource) || pipeline != packPipeline || ownDepth != packOwnDepth) {
-            for (int i = 0; i < pack.length; i++) {
-                for (Program[] programs : new Program[][] {pack, packNear, packGround, packNearGround}) {
-                    if (programs[i] != null) programs[i].close();
-                    programs[i] = null;
-                }
-                packFailed[i] = packNearFailed[i] = packGroundFailed[i] = packNearGroundFailed[i] = false;
-                if (prepass[i] != null) prepass[i].close();
-                if (shading[i] != null) shading[i].close();
-                prepass[i] = shading[i] = null;
-                phasedFailed[i] = false;
-            }
-            packSource = patch;
-            packCode = null;
-            packPipeline = pipeline;
-            packOwnDepth = ownDepth;
-            packPatched = patch != null;
-            packJittered = true;
-        }
-        if (near) return nearProgram(patch, fade);
-        if (phase != ONE_PASS) return patch == null ? null : phasedProgram(patch, fade);
-        if (ground) return groundProgram(patch, fade);
-        if (pack[fade] != null || packFailed[fade]) return pack[fade];
-        // Every fade builds as the plain program did: the same patch, jittered or not.
-        String jitter = packJittered && patch != null && ShaderBlocks.IRIS ? FarIrisUniforms.jitter(patch.taaOffset()) : null;
-        String header = version + FarShaders.fade(fade);
-        if (packPatched) {
-            pack[fade] = linkPack(jitter, FarShaders.packFragment(version, packCode(patch), ownDepth, fade), "far terrain (shader pack)", header, packSamplers);
-            if (pack[fade] != null) {
-                if (fade == NO_FADE) {
-                    packJittered = pack[fade].jittered;
-                    Cubic.LOGGER.info("Far terrain uses the shader pack's Voxy fragment code{}", packJittered ? ", jittered for its TAA" : "");
-                }
-                return pack[fade];
-            }
-            if (fade != NO_FADE) {
-                packFailed[fade] = true;
-                Cubic.LOGGER.warn("Far terrain's fade between levels does not build with the shader pack; levels meet without it");
-                return null;
-            }
-            packPatched = false;
-            Cubic.LOGGER.warn("The shader pack's Voxy fragment code does not build for far terrain; using plain colors");
-        }
-        pack[fade] = linkPack(jitter, header + FarShaders.PACK_FALLBACK, "far terrain (plain, shader pack)", header, false);
-        if (pack[fade] == null) {
-            packFailed[fade] = true;
-            if (fade == NO_FADE) Cubic.LOGGER.error("Far terrain shader failed to build");
-        } else if (fade == NO_FADE) {
-            packJittered = pack[fade].jittered;
-        }
-        return pack[fade];
-    }
-
-    /**
-     * The pack's program for far terrain inside the game's blocks' reach while it has its own depth
-     * (see {@link FarShaders#packFragment}): built only once the main one is, from the same patch.
-     */
-    @Nullable private Program nearProgram(@Nullable FarShaders.PackPatch patch, int fade) {
-        Program[] programs = ground ? packNearGround : packNear;
-        boolean[] failed = ground ? packNearGroundFailed : packNearFailed;
-        if (programs[fade] != null || failed[fade]) return programs[fade];
-        boolean keep = ground;
-        near = ground = false;
-        Program main = packProgram(patch, fade);
-        near = true;
-        ground = keep;
-        if (main == null || patch == null || !packPatched || !packOwnDepth) { failed[fade] = true; return null; }
-        String jitter = main.jittered && ShaderBlocks.IRIS ? FarIrisUniforms.jitter(patch.taaOffset()) : null;
-        programs[fade] = linkPack(jitter, FarShaders.packNearFragment(version, packCode(patch), fade, ground),
-                ground ? "far terrain near by, under the game's blocks (shader pack)" : "far terrain near by (shader pack)", version + FarShaders.fade(fade), packSamplers);
-        if (programs[fade] == null) {
-            failed[fade] = true;
-            if (ground) Cubic.LOGGER.warn("Far terrain near by that leaves the game's blocks alone does not build with the shader pack; it may cover them while they load");
-            else Cubic.LOGGER.warn("Far terrain near by does not build with the shader pack; it is left out until the game's blocks load");
-        }
-        return programs[fade];
-    }
-
-    /**
-     * The one-pass program drawing only where the game drew none of its blocks (see
-     * {@link FarShaders#GROUND}), for far terrain in the game's own depth: built once the plain one
-     * is, from the same patch or the same plain colours, and jittered alike.
-     */
-    @Nullable private Program groundProgram(@Nullable FarShaders.PackPatch patch, int fade) {
-        if (packGround[fade] != null || packGroundFailed[fade]) return packGround[fade];
-        ground = false;
-        Program main = packProgram(patch, fade);
-        ground = true;
-        if (main == null) { packGroundFailed[fade] = true; return null; }
-        String jitter = main.jittered && patch != null && ShaderBlocks.IRIS ? FarIrisUniforms.jitter(patch.taaOffset()) : null;
-        String header = version + FarShaders.GROUND + FarShaders.fade(fade);
-        packGround[fade] = packPatched && patch != null
-                ? linkPack(jitter, FarShaders.packFragment(version, packCode(patch), packOwnDepth, fade, true), "far terrain under the game's blocks (shader pack)",
-                        header, packSamplers)
-                : linkPack(jitter, header + FarShaders.PACK_FALLBACK, "far terrain under the game's blocks (plain, shader pack)", header, false);
-        if (packGround[fade] == null) {
-            packGroundFailed[fade] = true;
-            if (fade == NO_FADE) Cubic.LOGGER.warn("Far terrain that leaves the game's blocks alone does not build with the shader pack; it may cover them while they load");
-        }
-        return packGround[fade];
-    }
-
-    /** Whether the pack's Voxy code builds; once it fails, every fade uses the plain colours too. */
-    private boolean packPatched;
-
-    /** Links a pack program, jittered when {@code jitter} builds, and finds the pack's uniforms in it. */
-    @Nullable private Program linkPack(@Nullable String jitter, String fragment, String name, String header, boolean samplers) {
-        Program program = null;
-        if (jitter != null) {
-            try { program = Program.link(FarShaders.packVertex(header, jitter), fragment, name); program.jittered = true; }
-            catch (IllegalStateException failure) {
-                Cubic.LOGGER.warn("The shader pack's TAA jitter does not build for far terrain; far terrain goes without it", failure);
-            }
-        }
-        if (program == null) {
-            try { program = Program.link(FarShaders.packVertex(header, null), fragment, name); }
-            catch (IllegalStateException failure) {
-                Cubic.LOGGER.warn("Could not build {}", name, failure);
-                return null;
-            }
-        }
-        if (ShaderBlocks.IRIS) {
-            try { program.irisUniforms = FarIrisUniforms.create(program.id, name, samplers); }
-            catch (FarIrisUniforms.TooManySamplers full) {
-                Cubic.LOGGER.warn("Shader pack {}: its Voxy code reads more textures than are left for far terrain ({}); far terrain uses plain colours",
-                        net.irisshaders.iris.Iris.getCurrentPackName(), full.getMessage());
-                program.close();
-                return null;
-            }
-        }
-        return program;
-    }
-
-    /**
-     * The pack's Voxy code as it is spliced into far terrain's programs: with declarations of the
-     * uniforms and samplers its {@code voxy.json} lists that it reads without declaring, as Voxy
-     * declares them for it (see {@link FarShaders#voxyDeclarations}). Nothing is added to code
-     * that declares its own or reads none, such as Photon's. Worked out once per pack.
-     */
-    private String packCode(FarShaders.PackPatch patch) {
-        if (packCode != null) return packCode;
-        String declarations = "";
-        packSamplers = false;
-        if (ShaderBlocks.IRIS && (!patch.uniforms().isEmpty() || !patch.samplers().isEmpty())) {
-            declarations = FarShaders.voxyDeclarations(patch.fragment(), patch.uniforms(), FarIrisUniforms.types(patch.uniforms()), patch.samplers());
-            packSamplers = !FarShaders.declaredSamplers(patch.fragment(), patch.samplers()).isEmpty();
-        }
-        packCode = declarations + patch.fragment();
-        return packCode;
-    }
-
-    @Nullable private String packCode;
-    /** Whether {@link #packCode} declares samplers of the pack's, which its programs then bind as Iris does. */
-    private boolean packSamplers;
-
     void close() {
         RenderSystem.assertOnRenderThread();
         for (Arena arena : arenas) arena.close();
         arenas.clear();
         columns.close();
         looks.close();
-        for (Program[] programs : new Program[][] {vanilla, pack, packNear, vanillaGround, packGround, packNearGround})
+        for (Program[] programs : new Program[][] {vanilla, vanillaGround})
             for (Program program : programs) if (program != null) program.close();
-        for (Program program : prepass) if (program != null) program.close();
-        for (Program program : shading) if (program != null) program.close();
-        if (hiddenCull != null) { hiddenCull.close(); hiddenCull = null; }
+        GL33C.glDeleteSamplers(atlasSampler);
+        GL33C.glDeleteSamplers(lightSampler);
         GL30C.glDeleteVertexArrays(vao);
         if (indices != 0) GL15C.glDeleteBuffers(indices);
     }
@@ -1026,10 +624,6 @@ final class FarGpu {
     private static final class Program {
         final int id;
         private final Map<String, Integer> locations = new java.util.HashMap<>();
-        /** The shader pack's uniforms; only ever set with Iris, so FarIrisUniforms never loads without it. */
-        @Nullable FarIrisUniforms irisUniforms;
-        boolean jittered;
-
         private Program(int id) { this.id = id; }
 
         int location(String name) { return locations.computeIfAbsent(name, key -> GL20C.glGetUniformLocation(id, key)); }
@@ -1039,7 +633,6 @@ final class FarGpu {
         }
 
         void close() {
-            if (irisUniforms != null) irisUniforms.close();
             GL20C.glDeleteProgram(id);
         }
     }
@@ -1140,13 +733,10 @@ final class FarGpu {
         final TextureBuffer buffer;
         private final FarArenaRanges free;
         /**
-         * Queued ranges: first face and face count, and the box of the columns in each (six floats, from the camera). Plain
-         * arrays: a direct buffer checked its bounds and memory session on every one of the many reads and writes a frame.
+         * Queued ranges: first face and face count. Plain arrays: a direct buffer checked its bounds and memory session on
+         * every one of the many reads and writes a frame.
          */
         int[] firsts = new int[1024], counts = new int[1024];
-        float[] boxes = new float[1024 * 6];
-        /** The box of the column whose ranges are queued next (see {@link FarGpu#add}). */
-        private float boxMinX, boxMinY, boxMinZ, boxMaxX, boxMaxY, boxMaxZ;
         /** The same ranges as the multi-draw takes them: corner counts, and where each range starts. */
         private IntBuffer drawCounts = MemoryUtil.memAllocInt(1024), drawStarts = MemoryUtil.memAllocInt(1024);
         private PointerBuffer offsets = MemoryUtil.memAllocPointer(1024);
@@ -1163,25 +753,12 @@ final class FarGpu {
 
         void clearDraws() { draws = 0; }
 
-        void box(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-            boxMinX = minX; boxMinY = minY; boxMinZ = minZ;
-            boxMaxX = maxX; boxMaxY = maxY; boxMaxZ = maxZ;
-        }
-
         /** Queues a range of faces. */
         void queue(int first, int count) {
             // Right after the last range, as the next column's faces often are: one longer range.
             if (!SPLIT_RANGES && draws > 0 && firsts[draws - 1] + counts[draws - 1] == first
                     && (!INDEXED || counts[draws - 1] + count <= INDEX_QUADS)) {
                 counts[draws - 1] += count;
-                int at = (draws - 1) * 6;
-                float[] box = boxes;
-                box[at] = Math.min(box[at], boxMinX);
-                box[at + 1] = Math.min(box[at + 1], boxMinY);
-                box[at + 2] = Math.min(box[at + 2], boxMinZ);
-                box[at + 3] = Math.max(box[at + 3], boxMaxX);
-                box[at + 4] = Math.max(box[at + 4], boxMaxY);
-                box[at + 5] = Math.max(box[at + 5], boxMaxZ);
                 return;
             }
             // An indexed range reaches only as far as the quad indices do.
@@ -1193,18 +770,9 @@ final class FarGpu {
             if (draws == firsts.length) {
                 firsts = java.util.Arrays.copyOf(firsts, draws * 2);
                 counts = java.util.Arrays.copyOf(counts, draws * 2);
-                boxes = java.util.Arrays.copyOf(boxes, draws * 12);
             }
             firsts[draws] = first;
             counts[draws] = count;
-            int at = draws * 6;
-            float[] box = boxes;
-            box[at] = boxMinX;
-            box[at + 1] = boxMinY;
-            box[at + 2] = boxMinZ;
-            box[at + 3] = boxMaxX;
-            box[at + 4] = boxMaxY;
-            box[at + 5] = boxMaxZ;
             draws++;
         }
 
@@ -1235,13 +803,6 @@ final class FarGpu {
             MemoryUtil.memFree(drawCounts);
             MemoryUtil.memFree(drawStarts);
             MemoryUtil.memFree(offsets);
-        }
-    }
-
-    /** Only loaded with Iris: keeps Iris's record of bound sampler objects right. */
-    private static final class IrisSamplers {
-        static void unbind(int unit) {
-            if (ShaderBlocks.IRIS) net.irisshaders.iris.gl.IrisRenderSystem.bindSamplerToUnit(unit, 0);
         }
     }
 }

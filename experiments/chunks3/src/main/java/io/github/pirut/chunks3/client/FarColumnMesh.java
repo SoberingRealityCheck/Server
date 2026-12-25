@@ -1,5 +1,8 @@
 package io.github.pirut.chunks3.client;
 
+import net.minecraft.util.LightCoordsUtil;
+import com.mojang.blaze3d.PrimitiveTopology;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import static io.github.pirut.chunks3.client.FarMesher.COVER_FROM;
 import static io.github.pirut.chunks3.client.FarMesher.DIRECTIONS;
 import static io.github.pirut.chunks3.client.FarMesher.FIRST_WALL;
@@ -31,9 +34,7 @@ import static io.github.pirut.chunks3.client.FarMesher.tops;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.pirut.chunks3.client.FarMesher.Built;
 import io.github.pirut.chunks3.client.FarMesher.Job;
 import io.github.pirut.chunks3.client.FarMesher.Part;
@@ -45,7 +46,6 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
@@ -315,16 +315,14 @@ final class FarColumnMesh {
     /** One water face drawn on its own, from {@code y} up by {@code height} (both in 1/256 blocks); up and down faces take no height. */
     private void waterFace(BufferBuilder builder, BlockState state, Holder<Biome> biome, Direction direction, int x, int z, int y, int height) {
         float unit = 1.0F / UNIT;
-        ShaderBlocks.begin(builder, job.shaderIds(), state, true, x, 0, z);
         face(builder, state, colour(state, biome, direction), direction, x * v, y * unit, z * v, v, height * unit, v,
-                LightTexture.FULL_SKY, texturedWater);
-        ShaderBlocks.end(builder, job.shaderIds());
+                LightCoordsUtil.FULL_SKY, texturedWater);
     }
 
     BufferBuilder water() {
         if (water == null) {
             waterMemory = new ByteBufferBuilder(8192);
-            water = new BufferBuilder(waterMemory, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            water = new BufferBuilder(waterMemory, PrimitiveTopology.QUADS, ChunkSectionLayer.TRANSLUCENT.vertexFormat());
         }
         return water;
     }
@@ -332,7 +330,7 @@ final class FarColumnMesh {
     BufferBuilder waterWall(int wall) {
         if (waterWalls[wall] == null) {
             wallMemory[wall] = new ByteBufferBuilder(1024);
-            waterWalls[wall] = new BufferBuilder(wallMemory[wall], VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            waterWalls[wall] = new BufferBuilder(wallMemory[wall], PrimitiveTopology.QUADS, ChunkSectionLayer.TRANSLUCENT.vertexFormat());
         }
         return waterWalls[wall];
     }

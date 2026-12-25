@@ -8,7 +8,6 @@ import io.github.pirut.chunks3.far.Far;
 import io.github.pirut.chunks3.gen.FarSurfacePacket;
 import io.github.pirut.chunks3.diagnostics.PerfFailures;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -63,18 +62,18 @@ final class FarMesher {
     /** Everything a worker needs; sections are never changed after they arrive, so sharing them is safe. */
     record Job(long key, int version, int level, int slot, int x0, int z0, int bottom, LevelChunkSection[] sections, char[] drops,
                @Nullable Side[] sides, @Nullable Side[] diagonals, @Nullable LongOpenHashSet drawn, boolean textured, FarLooks looks,
-               FarFaces faces, @Nullable Object2IntMap<BlockState> shaderIds, float[] shade, float[] white, @Nullable FarSurfacePacket packet) {
+               FarFaces faces, float[] shade, float[] white, @Nullable FarSurfacePacket packet) {
         Job(long key, int version, int level, int slot, int x0, int z0, int bottom, LevelChunkSection[] sections, char[] drops,
             @Nullable Side[] sides, @Nullable Side[] diagonals, @Nullable LongOpenHashSet drawn, boolean textured, FarLooks looks,
-            FarFaces faces, @Nullable Object2IntMap<BlockState> shaderIds, float[] shade, float[] white) {
-            this(key,version,level,slot,x0,z0,bottom,sections,drops,sides,diagonals,drawn,textured,looks,faces,shaderIds,shade,white,null);
+            FarFaces faces, float[] shade, float[] white) {
+            this(key,version,level,slot,x0,z0,bottom,sections,drops,sides,diagonals,drawn,textured,looks,faces,shade,white,null);
         }
         int height() { return packet == null ? sections.length * 16 : packet.height(); }
         Job dense() {
             Side[] plainSides=denseSides(sides),plainDiagonals=denseSides(diagonals);
             if(packet==null&&plainSides==sides&&plainDiagonals==diagonals)return this;
             return new Job(key,version,level,slot,x0,z0,bottom,packet==null?sections:packet.materializeForMeshing().toArray(LevelChunkSection[]::new),drops,
-                    plainSides,plainDiagonals,drawn,textured,looks,faces,shaderIds,shade,white);
+                    plainSides,plainDiagonals,drawn,textured,looks,faces,shade,white);
         }
     }
     @Nullable private static Side[] denseSides(@Nullable Side[] sides) {
@@ -126,7 +125,7 @@ final class FarMesher {
             try {
                 var packet=FarSurfacePacket.fromDense(job.level,job.bottom,job.sections,job.drops);
                 if(packet!=null)job=new Job(job.key,job.version,job.level,job.slot,job.x0,job.z0,job.bottom,job.sections,job.drops,
-                        job.sides,job.diagonals,job.drawn,job.textured,job.looks,job.faces,job.shaderIds,job.shade,job.white,packet);
+                        job.sides,job.diagonals,job.drawn,job.textured,job.looks,job.faces,job.shade,job.white,packet);
             }catch(RuntimeException failure){PerfFailures.record(PerfFailures.Stage.RUN_CONVERSION,failure);}
             if(job.packet==null)RUN_FALLBACK.increment();else RUN_USED.increment();
         }

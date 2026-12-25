@@ -1,15 +1,15 @@
 package io.github.pirut.chunks3.client;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -23,10 +23,6 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
-import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL15C;
-import org.lwjgl.opengl.GL31C;
-import org.lwjgl.opengl.GL32C;
 
 /**
  * Far water's meshes, every column's surface and walls, in one vertex buffer per vertex format,
@@ -64,9 +60,6 @@ final class FarWaterBuffers {
     private final List<Buffer> buffers = new ArrayList<>();
     /** The format of the last mesh put in; an emptied buffer of another format is let go. */
     @Nullable private VertexFormat latest;
-    /** The buffer whose array the pass under way has bound, or null before its first draw. */
-    @Nullable private Buffer bound;
-
     /** Puts a built mesh in a buffer of its format, letting go of the one it replaces; null for none. */
     @Nullable Mesh upload(@Nullable Mesh old, @Nullable FarMesher.Part part) {
         free(old);
@@ -82,7 +75,7 @@ final class FarWaterBuffers {
         try (mesh) {
             RenderSystem.assertOnRenderThread();
             MeshData.DrawState state = mesh.drawState();
-            if (state.mode() != VertexFormat.Mode.QUADS) throw new IllegalArgumentException("Far water holds quads, not " + state.mode());
+            if (state.primitiveTopology() != PrimitiveTopology.QUADS) throw new IllegalArgumentException("Far water holds quads, not " + state.primitiveTopology());
             // Drawn with the shared quad indices, in the order built, as CubeBuffer draws a mesh with no sorted indices of its own.
             if (mesh.indexBuffer() != null) throw new IllegalArgumentException("Far water's quads are not sorted");
             VertexFormat format = state.format();
@@ -116,12 +109,10 @@ final class FarWaterBuffers {
     private void letGoIfEmpty(Buffer buffer) {
         if (buffer.ranges.allocationCount() > 0 || SHARED && buffer.format.equals(latest)) return;
         buffers.remove(buffer);
-        if (bound == buffer) bound = null;
         buffer.close();
     }
 
-    /** Starts a pass: its first draw binds its buffer's array, whatever was bound before. */
-    // From 1.21.5 water is drawn in a render pass of the game's GPU device with its translucent terrain pipeline, each
+    // Water is drawn in a render pass of the game's GPU device with its translucent terrain pipeline, each
     // mesh with its own section uniforms: its place, and the view it is drawn with (see FarRenderer#drawWaterColumns).
     private final List<Mesh> queued = new ArrayList<>();
     private final List<DynamicUniforms.ChunkSectionInfo> places = new ArrayList<>();
@@ -135,31 +126,28 @@ final class FarWaterBuffers {
         places.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(modelView), x, y, z, 1.0F, atlas.getWidth(0), atlas.getHeight(0)));
     }
 
-    /** Only shader packs' own water draws took the place from GL state; they are not drawn with from 1.21.5 yet. */
-    void draw(Mesh mesh) { throw new IllegalStateException("Far water drawn without its place"); }
-
     void end() {
         if (queued.isEmpty()) return;
         Minecraft minecraft = Minecraft.getInstance();
         int indices = 0;
         for (Mesh mesh : queued) indices = Math.max(indices, mesh.indexCount);
         GpuBufferSlice[] slices = RenderSystem.getDynamicUniforms().writeChunkSections(places.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
-        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer quadIndices = quads.getBuffer(indices);
         RenderTarget target = ChunkSectionLayerGroup.TRANSLUCENT.outputTarget();
         GpuTextureView atlas = minecraft.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Chunks3 far water",
-                target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
-            pass.bindTexture("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.bindTexture("Sampler2", minecraft.gameRenderer.levelLightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setPipeline(RenderPipelines.TRANSLUCENT_TERRAIN);
             pass.bindTexture("Sampler0", atlas, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.setIndexBuffer(quadIndices, quads.type());
             for (int i = 0; i < queued.size(); i++) {
                 Mesh mesh = queued.get(i);
                 pass.setUniform("ChunkSection", slices[i]);
-                pass.setVertexBuffer(0, mesh.buffer.vertices);
-                pass.drawIndexed(mesh.baseVertex, 0, mesh.indexCount, 1);
+                pass.setVertexBuffer(0, mesh.buffer.vertices.slice());
+                pass.drawIndexed(mesh.indexCount, 1, 0, mesh.baseVertex, 0);
             }
         }
         queued.clear();
@@ -169,7 +157,6 @@ final class FarWaterBuffers {
     void close() {
         for (Buffer buffer : buffers) buffer.close();
         buffers.clear();
-        bound = null;
         latest = null;
     }
 

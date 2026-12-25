@@ -7,17 +7,20 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -55,37 +58,50 @@ final class FarFaces {
         return tints.computeIfAbsent(lookup, key -> {
             BiomeView view = new BiomeView(biome);
             int color = key.index == -2
-                    ? ClientPlatform.INSTANCE.fluidTint(state.getFluidState(), view, BlockPos.ZERO)
-                    : Minecraft.getInstance().getBlockColors().getColor(state, view, BlockPos.ZERO, key.index);
+                    ? fluidTint(state, view)
+                    : blockTint(state, view, key.index);
             return color == -1 ? 0xFFFFFF : color & 0xFFFFFF;
         });
+    }
+
+    private static int blockTint(BlockState state, BiomeView view, int index) {
+        BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, index);
+        return source == null ? -1 : source.colorInWorld(state, view, BlockPos.ZERO);
+    }
+
+    private static int fluidTint(BlockState state, BiomeView view) {
+        BlockTintSource source = fluidModel(state.getFluidState()).tintSource();
+        return source == null ? -1 : source.colorInWorld(state, view, BlockPos.ZERO);
+    }
+
+    private static FluidModel fluidModel(FluidState fluid) {
+        return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid);
     }
 
     private Face[] bake(BlockState state) {
         Face[] baked = new Face[6];
         FluidState fluid = state.getFluidState();
         if (!fluid.isEmpty() && state.getRenderShape() != RenderShape.MODEL) {
-            Face face = face(ClientPlatform.INSTANCE.fluidStill(fluid, new BiomeView(null), BlockPos.ZERO), -2);
+            Face face = face(fluidModel(fluid).stillMaterial().sprite(), -2);
             java.util.Arrays.fill(baked, face);
             return baked;
         }
-        BlockStateModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
-        BiomeView view = new BiomeView(null);
-        List<BlockModelPart> parts = new java.util.ArrayList<>();
-        ClientPlatform.INSTANCE.collectParts(model, view, BlockPos.ZERO, state, RandomSource.create(42L), parts);
+        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+        List<BlockStateModelPart> parts = new java.util.ArrayList<>();
+        model.collectParts(RandomSource.create(42L), parts);
         for (Direction direction : Direction.values()) {
             BakedQuad quad = null;
-            for (BlockModelPart part : parts) {
+            for (BlockStateModelPart part : parts) {
                 List<BakedQuad> quads = part.getQuads(direction);
                 if (!quads.isEmpty()) { quad = quads.get(0); break; }
             }
-            if (quad == null) for (BlockModelPart part : parts) {
+            if (quad == null) for (BlockStateModelPart part : parts) {
                 for (BakedQuad q : part.getQuads(null)) if (q.direction() == direction) { quad = q; break; }
                 if (quad != null) break;
             }
             baked[direction.get3DDataValue()] = quad == null
-                    ? face(ClientPlatform.INSTANCE.particleIcon(model, view, BlockPos.ZERO, state), -1)
-                    : face(quad.sprite(), quad.isTinted() ? quad.tintIndex() : -1);
+                    ? face(model.particleMaterial().sprite(), -1)
+                    : face(quad.materialInfo().sprite(), quad.materialInfo().isTinted() ? quad.materialInfo().tintIndex() : -1);
         }
         return baked;
     }
@@ -124,7 +140,7 @@ final class FarFaces {
         @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) {
             return biome == null ? 0xFFFFFF : resolver.getColor(biome.value(), pos.getX(), pos.getZ());
         }
-        @Override public float getShade(Direction direction, boolean shade) { return 1.0F; }
+        @Override public CardinalLighting cardinalLighting() { return CardinalLighting.DEFAULT; }
         @Override public LevelLightEngine getLightEngine() { return Minecraft.getInstance().level.getLightEngine(); }
         @Override @Nullable public BlockEntity getBlockEntity(BlockPos pos) { return null; }
         @Override public BlockState getBlockState(BlockPos pos) { return Blocks.AIR.defaultBlockState(); }
