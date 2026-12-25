@@ -7,7 +7,6 @@
   "sounds": [
     {
       "name": "river",
-      "category": "water",
       "files": ["ambientsounds:water.river", "ambientsounds:water.riverrun"],
       "volume": 0.35
     }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_soundscape",
+  "version": "${version}",
+  "name": "Elysium Soundscape",
+  "description": "Client only. Creaks, groans, falling rubble, echoes and dust in the ruined cities; sand gusts over dry ground.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {"client": ["dev.elysium.soundscape.Soundscape"]},
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-lifecycle-events-v1": "*"}
+}

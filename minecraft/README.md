@@ -249,7 +249,7 @@ jar and puts in the pack. Which side gets it comes from `environment` in
 its `fabric.mod.json`. Use it for data that a mod reads, so players get it
 with no setting to turn on. A resource pack would be a toggle to find.
 
-`elysium-ambience` is data for AmbientSounds. It has two rules and one override:
+`elysium-ambience` is data for AmbientSounds. It has two rules and two overrides:
 
 - `leaf-wind`: wind in leaves near trees on the surface. Quiet in clear
   weather (0.2), louder in rain and storms (0.45).
@@ -260,6 +260,8 @@ with no setting to turn on. A resource pack would be a toggle to find.
   river biome tags, not on flowing water, because AmbientSounds can't
   tell flowing water from still. Streams outside river biomes stay silent.
 
+- `ocean` (override): AmbientSounds' own ocean bed with rivers and streams
+  taken out of its biome list, so waves no longer play on a river.
 - `rain` (override): AmbientSounds' own rain loop, with no sounds. Cool
   Rain already plays rain that matches the surface, so two rain beds
   stacked. The rule keeps its `mute` so birds and wind still duck in
@@ -270,6 +272,27 @@ with no setting to turn on. A resource pack would be a toggle to find.
 
 Untested in game. The river volume and region are guesses. So is the empty
 `rain` rule. If rain still doubles up, the override is not winning.
+
+### elysium-soundscape/
+
+Our own client mod for the small sounds between the big ones. Nothing in the
+other sound mods covered the ruined cities.
+
+- In `ruined_city` and `drowned_city`: timber creaks, steel groans, loose
+  things knocking, rubble falls and wind moans, from the buildings around
+  you, with one or two quieter echoes, and dust shaken from overhangs.
+  Night brings more groans and moans; under a roof creaks take over.
+- In dry biomes under open sky: a sand gust now and then, coloured by the
+  ground it crosses.
+- Every voice has its own random clock, and busy and quiet spells last one
+  to four minutes. Numbers are at the top of `Ruins.java` and in `Grit.java`.
+- The sounds are synthesised by `tools/make_sounds.py`, no samples.
+- Test outside the atlas: `-Delysium.soundscape.force=ruins` (or `arid`) and
+  `-Delysium.soundscape.log=true`.
+- `build.sh` writes `client-overrides/mods/elysium_soundscape.jar`.
+
+Wind growing with height is Living Wind's job: our copy of its config moves
+the top of its altitude ramp from y 192 (+35%) to y 384 (+80%).
 
 ### dh-patches/emissive-lod/
 
