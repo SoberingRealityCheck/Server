@@ -32,4 +32,4 @@ share of every trade, so no sequence of moves gains height. Cruise follows Relia
 (`carbonDive`), and it answers a smaller view tilt (`carbonDeadZone` 6 degrees instead of 12). All are multiples
 of the plain glider, so retuning that moves both.
 
-Textures and the item model come from `tools/gen_assets.py`. Build with `build.sh`.
+The core is a flat animated charge in the blues of its column, lit at block light 11 so it glows without Illuminate and stays blue with it. Texture and item model come from `tools/gen_assets.py`. Build with `build.sh`.
