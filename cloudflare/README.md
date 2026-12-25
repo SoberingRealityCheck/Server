@@ -24,6 +24,9 @@ uv run game.py            # lists every command
 
 - **Sleep and wake.** It saves and stops after 10 empty minutes. A join by a name
   on the allowlist wakes it; others are turned away without starting anything.
+- **Generating chunks ahead.** An operator types `/function pregen:here` (512
+  blocks around them), `/function pregen:radius {r:1000}` or
+  `/function pregen:stop`. The server stays awake until the run ends.
 - **Saves.** Every 5 minutes and on every stop, to the R2 bucket
   `elysium-game-saves`. All saves of the last 24 hours are kept, then one a day for
   30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one.

@@ -197,7 +197,9 @@ def configure() -> None:
         f"online-mode={os.environ.get('ONLINE_MODE', 'true')}", "white-list=true", "enforce-whitelist=true",
         "motd=Elysium", "difficulty=normal", "max-players=8", "view-distance=10", "simulation-distance=8",
         # The supervisor handles sleeping and hanging itself.
-        "pause-when-empty-seconds=-1", "max-tick-time=-1", ""]))
+        "pause-when-empty-seconds=-1", "max-tick-time=-1",
+        # Lets the pregen datapack use Chunksmith, which only operators may.
+        "function-permission-level=4", ""]))
 
 
 def sync_allowlist(game: Game) -> None:
@@ -208,6 +210,14 @@ def sync_allowlist(game: Game) -> None:
         game.type(f"whitelist remove {have[key]}")
     for key in want.keys() - have.keys():
         game.type(f"whitelist add {want[key]}")
+
+
+def generating(game: Game) -> bool:
+    """Is Chunksmith at work? Its answer is either a progress line or "No tasks"."""
+    try:
+        return game.ask("cs progress", r"\[Chunksmith\] (No tasks running|Task running)", 10)[1] == "Task running"
+    except TimeoutError:
+        return False
 
 
 def save(game: Game, store: Store, reason: str) -> None:
@@ -300,7 +310,9 @@ def main() -> int:
         except OSError as e:
             print(f"save failed, will try again: {e}", flush=True)  # players keep playing
         if time.time() - max(busy, console.awake_until) > SLEEP_AFTER:
-            break
+            if not generating(game):
+                break
+            busy = time.time()  # look again in SLEEP_AFTER seconds
 
     if not game.running or hung:
         # The files may be half written. The last save stays the newest.

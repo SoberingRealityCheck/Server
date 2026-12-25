@@ -5,6 +5,7 @@ FROM python:3.13-slim-trixie
 COPY --from=java /opt/java/openjdk /opt/java
 ENV PATH="/opt/java/bin:${PATH}"
 COPY build/server /server
+COPY datapack /server/world/datapacks/elysium-pregen
 COPY supervisor.py /opt/elysium/
 WORKDIR /server
 CMD ["python3", "/opt/elysium/supervisor.py"]
