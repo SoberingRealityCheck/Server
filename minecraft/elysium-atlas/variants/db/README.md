@@ -66,6 +66,7 @@ uses an existing vanilla or flora-mod feature.
     top: coarse_dirt                 # optional: the top block everywhere else (deserts: bare soil, no grass)
     subsoil: calcite                 # optional: replaces the dirt under the top block
   also: [minecraft:meadow]    # optional: atlas biomes to claim even if rare (15 m bakes add sub-biomes the globe count lacks)
+  lighten: 0.16                      # optional: brighten this region's grass and leaf colours by this share
   why: "One line on what the region is."
 ```
 

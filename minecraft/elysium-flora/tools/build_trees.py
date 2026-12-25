@@ -636,6 +636,110 @@ def american_sycamore(form, seed):
         side = (mid[0] + math.cos(a + 1.3) * 3, mid[1] + 3, mid[2] + math.sin(a + 1.3) * 3); t.path(mid, side, "thin"); t.leaves(side, 2.0, squash=1.5, hole=.2)
     t.path((0, fork, 0), (0, H - 3, 0), "thin"); t.leaves((0, H - 3, 0), 2.6, squash=1.2, hole=.14)
     return t.finish()
+# ---- Gulf coast and Southeast ---------------------------------------------------------------------------------------
+def water_tupelo(form, seed):
+    """Nyssa aquatica. A hugely swollen butt that narrows fast to a clean straight stem, under a small dense rounded crown."""
+    t = Tree("minecraft:mangrove_log", "elysium_flora:thin_mangrove_log", "minecraft:oak_leaves", seed); r = t.rng
+    H, butt, R = {"young": (12, 2, 2.6), "mature": (20, 4, 4.2), "old": (23, 6, 5.2)}[form]; H += int(r.integers(-1, 2))
+    trunk(t, H - 3, thick=butt, flare=form != "young")
+    if form != "young":                                              # corners fill out the bottle-shaped base
+        for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            for y in range(int(r.integers(1, butt - 1))): t.log((dx, y, dz)); t.mark_bark((dx, y, dz))
+    n = {"young": 5, "mature": 8, "old": 10}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = H * .62 + f * (H * .3); L = R * (1 - .35 * f) * r.uniform(.75, 1.05)
+        pts = limb(t, y, a0 + i * 2.4, L, 1 + f * 2, thin_from=0); t.leaves(pts[3], r.uniform(2.0, 2.4), squash=1.4, hole=.12)
+    t.leaves((0, H - 1, 0), R * .55, squash=1.2, hole=.1)
+    return t.finish()
+
+
+def slash_pine(form, seed):
+    """Pinus elliottii. Straight bole with a short, dense, rounded crown, denser and darker than longleaf."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base, R = {"young": (11, 4, 2.4), "mature": (21, 12, 3.8), "old": (25, 15, 4.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick={"young": 0, "mature": 1, "old": 3}[form])
+    n = {"young": 7, "mature": 10, "old": 13}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 3 - base); L = R * math.sin(math.pi * (.3 + .6 * f)) ** .8 * r.uniform(.75, 1.1)
+        pts = limb(t, y, a0 + i * 2.4, L, .5 + L * .2, thin_from=0); t.leaves(pts[3], r.uniform(1.8, 2.3), squash=1.3, hole=.1)
+    t.leaves((0, H - 1, 0), 2.0, squash=1.1, hole=.05)
+    return t.finish()
+
+
+def red_mangrove(form, seed):
+    """Rhizophora mangle. Arching prop roots that lift a short trunk clear of the water, under a dense low dome."""
+    t = Tree("minecraft:mangrove_log", "elysium_flora:thin_mangrove_log", "minecraft:mangrove_leaves", seed); r = t.rng
+    lift, H, R, n = {"young": (2, 5, 2.4, 4), "mature": (3, 8, 4.0, 6), "old": (4, 10, 5.2, 8)}[form]
+    H += int(r.integers(0, 2)); a0 = r.uniform(0, 6.28)
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0)); t.path((0, 0, 0), (0, H - 2, 0), "thin")
+    for i in range(n):                                               # roots: out from the trunk, then down to the mud
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = lift * r.uniform(.8, 1.3); y = lift + int(r.integers(-1, 2))
+        knee = (math.cos(a) * L * .7, y, math.sin(a) * L * .7)
+        t.path((0, y, 0), knee, "thin"); t.path(knee, (math.cos(a) * L, 0, math.sin(a) * L), "thin")
+    for i in range(n):
+        a = a0 + i * 2.4; L = R * r.uniform(.45, .75); e = (math.cos(a) * L, H - 2 + r.uniform(-1, .8), math.sin(a) * L)
+        t.path((0, max(lift, H - 4), 0), e, "thin"); t.leaves(e, R * .5 + .2, squash=1.5, hole=.1)
+    t.leaves((0, H - 1, 0), R * .65, squash=1.5, hole=.08)
+    return t.finish()
+
+
+def ghost_cypress(form, seed):
+    """A bald cypress killed by salt water: flared grey stem that thins to a broken top, with a few limbs that leave the
+    trunk thick, rise, and thin outward."""
+    t = Tree("minecraft:acacia_log", "elysium_flora:thin_acacia_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H = {"young": 8, "mature": 13, "old": 18}[form] + int(r.integers(-1, 3)); full = int(H * .65)
+    trunk(t, full, thick={"young": 0, "mature": 0, "old": 3}[form], flare=form == "old")
+    for y in range(full): t.mark_bark((0, y, 0))
+    t.path((0, full - 1, 0), (0, H - 1, 0), "thin")
+    a0 = r.uniform(0, 6.28); n = {"young": 2, "mature": 3, "old": 4}[form]
+    for i in range(n):
+        y = int(H * .45 + (H * .4) * i / n); a = a0 + i * 2.4; L = {"young": 2.2, "mature": 3.5, "old": 4.6}[form] * (1 - .35 * i / n)
+        c, sn = math.cos(a), math.sin(a)
+        mid = (c * L * .5, y + 1, sn * L * .5); tip = (c * L, y + 1 + L * .35, sn * L)
+        t.path((0, y, 0), mid, "snag"); t.path(mid, tip, "thin")
+    return t.finish()
+
+
+def saw_palmetto(form, seed):
+    """Serenoa repens. A waist-high clump of stiff fan leaves on creeping stems, no trunk to speak of."""
+    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    n, out = {"young": (3, 1.0), "mature": (5, 1.6), "old": (7, 2.2)}[form]; a0 = r.uniform(0, 6.28)
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = out * r.uniform(.7, 1.2); y = int(r.integers(0, 2))
+        end = t.path((0, 0, 0), (math.cos(a) * L, y, math.sin(a) * L), "thin"); t.leaves((end[0], end[1] + 1, end[2]), .8, squash=1.6, hole=.35)
+    t.leaves((0, 1, 0), .8, squash=1.3, hole=.2)
+    return t.finish()
+
+
+def cabbage_palm(form, seed):
+    """Sabal palmetto. A tall bare trunk and a small head of separate fans with sky between them: some upright, most arching
+    out and hanging at the tip."""
+    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    H, L = {"young": (6, 2), "mature": (12, 3), "old": (17, 3)}[form]; H += int(r.integers(-1, 2))
+    t.path((0, 0, 0), (0, H - 1, 0), "log")
+    steps = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+    def put(p):
+        if p not in t.vox: t.vox[p] = "leaf"
+    for i, (dx, dz) in enumerate(steps):
+        diag = dx and dz; n = L - 1 if diag else L; lift = 1 if diag else 0
+        x = y = z = 0; y = H - 1 + lift
+        if lift: put((0, y, 0))
+        for k in range(1, n + 1):
+            for ax, d in ((0, dx), (2, dz)):                       # face-joined steps, or the leaves would decay
+                if d:
+                    if ax == 0: x += d
+                    else: z += d
+                    put((x, y, z))
+            if k == 1 and not diag: put((x, y + 1, z))
+        put((x, y - 1, z))
+        if not diag and form != "young": put((x, y - 2, z))
+    for q in ((0, H, 0), (0, H + 1, 0)): put(q)
+    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)): put((d[0], H, d[1]))
+    return t.finish()
+
+
+SPECIES.update({f.__name__: f for f in (water_tupelo, slash_pine, red_mangrove, ghost_cypress, saw_palmetto, cabbage_palm)})
 
 
 # ---- Southern Rockies and Wyoming Basin (ecoregions 353, 438) --------------------------------------------------------
@@ -837,6 +941,23 @@ def rare(species, seed):
 
 SPECIES.update({f.__name__: f for f in (sugar_maple, american_beech, tulip_tree, flowering_dogwood, chestnut_oak,
                                         fraser_fir, wolf_white_oak, pitch_pine, american_sycamore)})
+# ---- moss-hung trees of the Southeast --------------------------------------------------------------------------------
+def mossy(t, chance=.42, long=.45):
+    """Spanish moss under the whole crown, some strands two or three blocks long."""
+    hanging_moss(t, chance)
+    for p in sorted(p for p, k in t.vox.items() if k == "moss"):
+        for d in (1, 2):
+            q = (p[0], p[1] - d, p[2])
+            if q[1] <= 1 or q in t.vox or noise(q, t.seed + 17) >= long / d: break
+            t.vox[q] = "moss"
+    return t
+
+
+def mossy_live_oak(form, seed): return mossy(coast_live_oak(form, seed))
+def mossy_cypress(form, seed): return mossy(bald_cypress(form, seed), .3, .3)
+
+
+SPECIES.update({f.__name__: f for f in (mossy_live_oak, mossy_cypress)})
 
 
 # ---- shape variants -------------------------------------------------------------------------------------------------
@@ -901,6 +1022,11 @@ SHAPES = {
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
     "engelmann_spruce": _CONIFER, "ponderosa_pine": ("tall", "leaning", "forked"), "rocky_mountain_aspen": ("tall", "leaning", "crooked"),
     "pinyon_pine": _SHRUB, "utah_juniper": _SHRUB,
+    "yellowstone_lodgepole": _CONIFER, "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
+    "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB,
+    "water_tupelo": ("tall", "leaning", "clump"), "slash_pine": _CONIFER, "red_mangrove": _SHRUB, "ghost_cypress": _CONIFER,
+    "saw_palmetto": _SHRUB, "cabbage_palm": ("tall", "leaning", "crooked"),
+    "mossy_live_oak": _OAK, "mossy_cypress": _CONIFER, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
 }
 
 
