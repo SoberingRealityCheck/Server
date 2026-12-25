@@ -43,7 +43,7 @@ final class Massifs {
     interface RiverDistance { double at(double x, double z); }
 
     private final Atlas atlas;
-    private final RiverDistance river;
+    private final RiverDistance river, stream;
     private final Map<Integer, Settings> byIndex = new HashMap<>();
     private final ConcurrentHashMap<Long, Cell> cells = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Cell> chosen = new ConcurrentHashMap<>();
@@ -59,9 +59,10 @@ final class Massifs {
     private final ConcurrentHashMap<Long, Boolean> wet = new ConcurrentHashMap<>();
     private static final int WET_STEP = 32, WET_REACH = 7;
 
-    Massifs(Atlas atlas, RiverDistance river) {
+    Massifs(Atlas atlas, RiverDistance river, RiverDistance stream) {
         this.atlas = atlas;
         this.river = river;
+        this.stream = stream;
     }
 
     /** Switches massifs on for a region index if its settings have a "massif" block. */
@@ -217,6 +218,8 @@ final class Massifs {
         double cut = smooth((dr - floor) / 170);
         double dc = creek(x, z);
         cut = Math.min(cut, smooth((dc - 6) / (30 + 0.8 * best)));
+        // small streams too: their carving would otherwise leave a slot through the mountain
+        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + 0.8 * best)));
         double lake = read(shores, x, z, 16, 1, this::shore)[0];
         cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + 1.2 * best)));
         return new double[]{best * cut, tree, floor};

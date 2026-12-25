@@ -85,7 +85,7 @@ final class Landforms {
 
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
-        massifs = new Massifs(atlas, (x, z) -> field(x, z)[1]);
+        massifs = new Massifs(atlas, (x, z) -> field(x, z)[1], (x, z) -> field(x, z)[0]);
         if (atlas.regions == null || atlas.water == null) return;
         try {
             Path local = dir.resolve("landforms.json");
