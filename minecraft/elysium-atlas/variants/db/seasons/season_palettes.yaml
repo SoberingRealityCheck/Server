@@ -80,7 +80,7 @@
 
 401:  # Blackland Prairie
   regime: temperate
-  grass:        {early_spring: "#98c850", mid_spring: "#86c440", mid_summer: "#98cc46", early_autumn: "#aaac4e", mid_autumn: "#a8663a", late_autumn: "#9a6a44", mid_winter: "#ae9868"}
+  grass:        {early_spring: "#98b85a", mid_spring: "#8cb04c", mid_summer: "#aaaa62", early_autumn: "#b0a45c", mid_autumn: "#a8663a", late_autumn: "#9a6a44", mid_winter: "#ae9868"}
   minecraft:mangrove_leaves:  {mid_summer: "#9ccc5a", mid_autumn: "#b8a03c", mid_winter: bare}     # cedar elm
   minecraft:jungle_leaves:    {mid_summer: "#88cc58", mid_autumn: "#b09030", mid_winter: bare}     # pecan
   minecraft:oak_leaves:       {mid_summer: "#94cc58", mid_autumn: "#a08a3a", mid_winter: bare}

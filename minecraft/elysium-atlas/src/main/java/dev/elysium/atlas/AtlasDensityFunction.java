@@ -46,8 +46,8 @@ public record AtlasDensityFunction(Channel channel, DensityFunction fallback) im
         return switch (channel) {
             case OFFSET -> a.column(x, z).height() / 128.0 - 1.0;
             case HEIGHT -> a.column(x, z).height();
-            case CONTINENTS -> continents(a.heightOrOcean(x, z) - (a.seaLevelY + 0.5));
-            case RELIEF -> a.relief(x, z) / 1000.0;
+            case CONTINENTS -> continents(a.joinedHeight(x, z) - (a.seaLevelY + 0.5));
+            case RELIEF -> a.joinedRelief(x, z) / 1000.0;
             case CALM -> a.column(x, z).calm();
             case HILLS -> a.hills(x, z) / 128.0 * Terrain.roughness(a, x, z);
             case ROUGHNESS -> Terrain.roughness(a, x, z);

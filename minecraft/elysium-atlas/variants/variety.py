@@ -25,7 +25,7 @@ from biome_variants import mean_crown          # noqa: E402
 import db                                       # noqa: E402
 
 RES = os.path.join(HERE, "..", "src", "main", "resources")
-CELL, AREA, STEP, SEED = 96, 3072, 4, 12345
+CELL, AREA, STEP, SEED = 96, 4608, 8, 12345
 MIN_VARIETY = 0.3       # patches of one size everywhere score 0 to 0.25; landscape zones score 0.4 and up
 MIN_COVER = 0.02        # below this a region is treeless and there is nothing to measure
 EDGE = 0.04
@@ -59,9 +59,7 @@ def value(seed, x, z):
     return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fz
 
 
-def noise(key, size, x, z):
-    seed = SEED ^ int(mix(np.uint64(java_hash(key) & M64)))
-    u, v = x / size, z / size
+def noise(seed, u, v):
     return 0.65 * value(seed, u, v) + 0.35 * value(seed ^ 0x5DEECE66D, u * 2.2 + 17.3, v * 2.2 - 41.9)
 
 
@@ -80,19 +78,71 @@ def smooth(t):
     t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
 
 
+def field(seed, x, z, lo, hi):
+    """Clump.field: warped noise with features between lo and hi blocks wide."""
+    wx = x + lo * 0.9 * (value(seed ^ 0x1F123BB5, x / (lo * 0.8), z / (lo * 0.8)) - 0.5)
+    wz = z + lo * 0.9 * (value(seed ^ 0x6C8E9CF5, x / (lo * 0.8), z / (lo * 0.8)) - 0.5)
+    fine = noise(seed, wx / lo, wz / lo)
+    if hi <= lo: return fine
+    pick = smooth((value(seed ^ 0x2545F491, x / (hi * 4), z / (hi * 4)) - 0.5) / 0.2 + 0.5)
+    return fine + (noise(seed ^ 0x4F6CDD1D, wx / hi, wz / hi) - fine) * pick
+
+
+def keyed(key): return SEED ^ int(mix(np.uint64(java_hash(key) & M64)))
+
+
 def clump(c, x, z):
-    m = smooth((noise(c["key"], c["size"], x, z) - quantile(1 - c["share"])) / EDGE + 0.5)
+    v = field(keyed(c["key"]), x, z, c["size"], max(c["size"], c.get("size_max", 0)))
+    m = smooth((v - quantile(1 - c["share"])) / EDGE + 0.5)
     return c.get("outside", 0.1) + (1 - c.get("outside", 0.1)) * m
 
 
 def zones(land, x, z):
-    v = noise(land["key"], land["size"], x, z); d = 0; above = 1; cum = 0
+    """Landscape.presence on flat ground away from water."""
+    s = keyed(land["key"]); hi = max(land["size"], land.get("size_max", 0))
+    v = field(s, x, z, land["size"], hi) + 0.22 * (value(s ^ 0x3C6EF372, x / (hi * 7), z / (hi * 7)) - 0.5)
+    d = 0; above = 1; cum = 0
     for k, zone in enumerate(land["zones"]):
         cum += zone["share"]
         nxt = 0 if k == len(land["zones"]) - 1 else smooth((v - quantile(cum)) / EDGE + 0.5)
-        p = zone["density"] * (clump(zone["patch"], x, z) if "patch" in zone else 1)
+        p = zone["density"]
+        if zone.get("density_max", 0) > p:
+            t = value(s ^ (0x9E3779B9 * (k + 1)), x / (land["size"] * 0.9), z / (land["size"] * 0.9))
+            p = p + (zone["density_max"] - p) * np.clip((t - 0.5) * 1.8 + 0.5, 0, 1)
+        if "patch" in zone: p = p * clump(zone["patch"], x, z)
         d = d + (above - nxt) * p; above = nxt
+    if "stands" in land: d = stands(land["stands"], s ^ 0x14057B7E, x, z, d)
     return np.minimum(d, 1)
+
+
+def stands(st, s, x, z, d):
+    """Landscape.Stands.apply."""
+    sp = st["spacing"]; total = sum(k["weight"] for k in st["kinds"]); d = np.array(d, dtype=float)
+    u64 = lambda v: np.uint64(v & M64)
+    for i in range(int(x.min() // sp) - 1, int(x.max() // sp) + 2):
+        for j in range(int(z.min() // sp) - 1, int(z.max() // sp) + 2):
+            h = int(mix(u64(s ^ (i * 0x9E3779B97F4A7C15 + j * 0xC2B2AE3D27D4EB4F))))
+            draw = lambda n: (int(mix(u64(h + n * 0x632BE59BD9B4E019))) >> 11) * 2.0 ** -53
+            if draw(0) >= st["chance"]: continue
+            pick = draw(1) * total; n = 0
+            while n < len(st["kinds"]) - 1:
+                pick -= st["kinds"][n]["weight"]
+                if pick < 0: break
+                n += 1
+            k = st["kinds"][n]
+            px, pz = (i + draw(2)) * sp, (j + draw(3)) * sp
+            r = k["radius"] + (k["radius_max"] - k["radius"]) * draw(4)
+            e = math.sqrt(k["stretch"] + (k["stretch_max"] - k["stretch"]) * draw(5))
+            reach = r * e * 1.6
+            near = (np.abs(x - px) < reach) & (np.abs(z - pz) < reach)
+            if not near.any(): continue
+            dx, dz = x[near] - px, z[near] - pz
+            a = 6.3 * float(value(s ^ 0x5851F42D, np.float64(px / 1500), np.float64(pz / 1500))) + 0.7 * (draw(6) - 0.5)
+            u, v = dx * math.cos(a) + dz * math.sin(a), dz * math.cos(a) - dx * math.sin(a)
+            ragged = 1 + 0.7 * (value(h, x[near] / (r * 0.6), z[near] / (r * 0.6)) - 0.5)
+            m = smooth((1 - np.hypot(u / (r * e), v * e / r) / ragged) / 0.25 + 0.5)
+            d[near] += m * (k["density"] - d[near])
+    return d
 
 
 def load(path, ref):
@@ -134,7 +184,7 @@ def uniform(r):
     """Too uniform. Forest (cover over half) only needs some thinner squares (gaps), fewer the more closed it is.
     Anything more open needs a wide spread between squares, or many thinner ones, or plainly both breaks and groves
     (sparse grassland, where the spread is small in absolute terms)."""
-    if r["cover"] > 0.5: return r["thin"] < (0.06 if r["cover"] > 0.7 else 0.1)
+    if r["cover"] > 0.5: return r["thin"] < (0.025 if r["cover"] > 0.7 else 0.1)
     return r["variety"] < MIN_VARIETY and r["thin"] < 0.15 and not (r["open"] >= 0.3 and r["woods"] >= 0.1)
 
 

@@ -13,7 +13,7 @@ import numpy as np
 import shapely, shapely.ops
 from shapely.strtree import STRtree
 
-from bake_atlas import MPB, SEA_Y
+from bake_atlas import MPB, SEA_Y, atlas_m, plain_m
 
 # ---- frozen parameters (changing any changes terrain: bump the atlas version)
 STREAM_MIN_AREA = 150.0   # km2
@@ -66,7 +66,8 @@ def bake_streams(atlas, hydro, river_segs, lakes, bbox=None):
     if len(rs):
         t = np.linspace(0, 1, 5)[:, None]
         px = (rs[:, 0] + t * (rs[:, 2] - rs[:, 0])).ravel(); pz = (rs[:, 1] + t * (rs[:, 3] - rs[:, 1])).ravel()
-        i = np.floor((px * MPB / 1000 + hydro.XM) / 5.0).astype(np.int64); j = np.floor((hydro.YM + pz * MPB / 1000) / 5.0).astype(np.int64)
+        mx, my = plain_m(px * MPB, -pz * MPB)
+        i = np.floor((mx / 1000 + hydro.XM) / 5.0).astype(np.int64); j = np.floor((hydro.YM - my / 1000) / 5.0).astype(np.int64)
         ok = (i >= 0) & (i < nx) & (j >= 0) & (j < ny); riv[j[ok] * nx + i[ok]] = True
     other = (hydro.sea | hydro.ice | hydro.lake).ravel() | riv
     S = (A.ravel() >= STREAM_MIN_AREA) & ~other
@@ -75,7 +76,8 @@ def bake_streams(atlas, hydro, river_segs, lakes, bbox=None):
     def centre(cells):
         j, i = np.divmod(cells, nx)
         xk = -hydro.XM + (i + 0.5) * 5.0; yk = hydro.YM - (j + 0.5) * 5.0
-        return np.column_stack([xk * 1000 / MPB, -yk * 1000 / MPB])
+        mx, my = atlas_m(xk * 1000, yk * 1000)
+        return np.column_stack([mx / MPB, -my / MPB])
     if bbox is not None:
         cc = centre(np.flatnonzero(S)); keep = (cc[:, 0] >= bbox[0]) & (cc[:, 0] <= bbox[2]) & (cc[:, 1] >= bbox[1]) & (cc[:, 1] <= bbox[3])
         idx = np.flatnonzero(S); S[:] = False; S[idx[keep]] = True
