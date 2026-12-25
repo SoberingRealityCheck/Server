@@ -798,6 +798,8 @@ ACCENTS = {
     "flowering_dogwood": ("mature", [lambda t: flower_clumps(t, "biomesoplenty:snowblossom_leaves", .35)]),   # white bracts
     "fraser_fir": ("mature", [snag]),
     "wolf_white_oak": ("old", [dead_limbs]),
+    "eastern_redbud": ("mature", [lambda t: flower_clumps(t, "minecraft:flowering_azalea_leaves", .5)]),   # pink pods and late bloom
+    "bluff_cedar": ("old", [dead_limbs]),                                             # half-dead ancients
 }
 
 
@@ -809,6 +811,54 @@ def rare(species, seed):
 
 SPECIES.update({f.__name__: f for f in (sugar_maple, american_beech, tulip_tree, flowering_dogwood, chestnut_oak,
                                         fraser_fir, wolf_white_oak, pitch_pine, american_sycamore)})
+
+
+# ---- Ozarks and interior hardwoods (ecoregions 336, 340, 341) -------------------------------------------------------
+def ozark_shortleaf_pine(form, seed):
+    """Pinus echinata. A straight, clean bole with a short, open, oval crown high up: the pine of the Ouachita ridges."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base, R = {"young": (10, 4, 2.4), "mature": (20, 12, 3.8), "old": (25, 15, 4.6)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, H - 2, thick=3 if form == "old" else 0)
+    n = {"young": 5, "mature": 7, "old": 9}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        f = i / (n - 1); y = base + f * (H - 3 - base); a = a0 + i * 2.4; L = R * (1 - .45 * f) * r.uniform(.75, 1.1)
+        tip = (math.cos(a) * L, y + r.uniform(0, 1.5), math.sin(a) * L); t.path((0, y, 0), tip, "thin")
+        t.leaves(tip, r.uniform(1.8, 2.5), squash=1.6, hole=.12)
+    t.leaves((0, H - 1, 0), 2.2, squash=1.3, hole=.08)
+    return t.finish()
+
+
+def eastern_redbud(form, seed):
+    """Cercis canadensis. A small edge tree: a few slanting stems from low down under a wide, rounded, shallow crown."""
+    t = Tree("minecraft:dark_oak_log", "elysium_flora:thin_dark_oak_log", "minecraft:oak_leaves", seed); r = t.rng
+    H, R, n = {"young": (5, 2.4, 2), "mature": (8, 3.8, 3), "old": (9, 4.8, 4)}[form]
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0)); a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        a = a0 + i * 2 * math.pi / n; L = R * r.uniform(.55, .85); h = H - 2 - r.uniform(0, 1.2)
+        mid = (math.cos(a) * L * .35, h * .5, math.sin(a) * L * .35); tip = (math.cos(a) * L, h, math.sin(a) * L)
+        t.path((0, 0, 0), mid, "thin"); t.path(mid, tip, "thin"); t.leaves(tip, R * r.uniform(.55, .7), squash=1.7, hole=.1)
+    t.path((0, 0, 0), (0, H - 3, 0), "thin"); t.leaves((0, H - 2, 0), R * .65, squash=1.6, hole=.08)
+    return t.finish()
+
+
+def bluff_cedar(form, seed):
+    """Juniperus virginiana on a bluff edge. Centuries old and dwarfed: a thick bole that leans out and turns, with a
+    few dense tufts of dark foliage on crooked limbs."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "wilderwild:cypress_leaves", seed); r = t.rng
+    H, lean, n = {"young": (6, 1.0, 3), "mature": (9, 2.6, 4), "old": (11, 4.0, 6)}[form]
+    a = r.uniform(0, 6.28); d = (math.cos(a), math.sin(a))
+    knee = (d[0] * lean * .9, H * .4, d[1] * lean * .9); top = (d[0] * lean * .5 - d[1], H - 1, d[1] * lean * .5 + d[0])
+    t.path((0, 0, 0), knee, "thin" if form == "young" else "log"); t.path(knee, top, "thin")
+    for i in range(n):
+        f = i / max(1, n - 1); b = a + i * 2.4; L = r.uniform(1.8, 3.6)
+        root = tuple(u + (v - u) * f for u, v in zip(knee, top))
+        tip = (root[0] + math.cos(b) * L, root[1] + r.uniform(0, 1.5), root[2] + math.sin(b) * L); t.path(root, tip, "thin")
+        t.leaves(tip, r.uniform(1.4, 2.1), squash=1.5, hole=.12)
+    t.leaves((top[0], H - 1, top[2]), 1.8, squash=1.3, hole=.08)
+    return t.finish()
+
+
+SPECIES.update({f.__name__: f for f in (ozark_shortleaf_pine, eastern_redbud, bluff_cedar)})
 
 
 # ---- shape variants -------------------------------------------------------------------------------------------------
@@ -871,6 +921,7 @@ SHAPES = {
     "wolf_white_oak": ("leaning", "crooked", "forked"), "pitch_pine": ("leaning", "crooked", "forked"),
     "american_sycamore": ("broad", "leaning", "forked"), "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
+    "ozark_shortleaf_pine": _CONIFER, "eastern_redbud": _SHRUB, "bluff_cedar": ("leaning", "crooked", "forked"),
 }
 
 

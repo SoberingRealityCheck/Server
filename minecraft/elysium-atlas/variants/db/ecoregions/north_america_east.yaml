@@ -343,22 +343,78 @@
 
 336:
   name: Interior Plateau
-  resolve: "Interior Plateau US Hardwood Forests"
-  tree_cover: 0.7
-  # more tall straight trunks (tulip tree, hickory), fewer low-crowned oaks, so there is room to see under the canopy
-  trees: {white_oak: 2.5, red_oak: 1.5, mockernut_hickory: 2.5, sugar_maple: 1, tulip_tree: 2, eastern_red_cedar: 0.7}
-  shrubs: {witch_hazel: 1}
-  shrub_density: 2   # leafy midstorey under the canopy
-  ground: {leaf_litter: 1.5, christmas_fern: 1.5, eastern_woodland_sedge: 2.5, hay_scented_fern: 1}   # hay-scented fern has the taller fronds
-  ground_density: 4   # knee-high herb layer of the summer forest, not a lawn
-  flowers: {flowering_dogwood: 1}
-  clumps: {eastern_red_cedar: {size: 24, share: 0.2}}   # cedar glades on thin limestone soil
+  resolve: Interior Plateau US Hardwood Forests
+  tree_cover: 0.72
+  tree_density: 1.3
+  trees:
+    tulip_tree: 2.5
+    white_oak: 2
+    mockernut_hickory: 2
+    sugar_maple: 1.5
+    chestnut_oak: 1
+    red_oak: 0.8
+    eastern_redbud: 1.2
+    american_sycamore: 1.2
+    eastern_red_cedar: 1.2
+    fallen_log: 0.25
+  shrubs:
+    witch_hazel: 1
+    pawpaw: 1.5
+  shrub_density: 2
+  ground:
+    leaf_litter: 2
+    christmas_fern: 1
+    eastern_woodland_sedge: 2
+    little_bluestem: 0.5
+  ground_density: 3.5
+  flowers:
+    virginia_bluebells: 1
+    wild_columbine: 0.5
+    purple_coneflower: 0.5
+  flower_density: 1
+  cactus: {eastern_prickly_pear: 1}
+  cactus_density: 0.08
+  patches:
+    trees: {size: 64, share: 0.82}
+  clumps:
+    eastern_red_cedar: {size: 24, share: 0.2}
+  niches:
+    american_sycamore: {water: riparian}
+    pawpaw: {water: riparian}
+    chestnut_oak: {water: dry}
+    wild_columbine: {slope: steep}
+  also: [terralith:haze_mountain, wilderwild:sparse_forest, terralith:tropical_jungle, minecraft:swamp]
+  rebase:
+    minecraft:swamp: minecraft:forest
+    terralith:haze_mountain: minecraft:forest
+    wilderwild:sparse_forest: minecraft:forest
+    terralith:tropical_jungle: minecraft:forest
+    wilderwild:dark_birch_forest: minecraft:forest
+    wilderwild:old_growth_dark_forest: minecraft:forest
+    wilderwild:rainforest: minecraft:forest
+  terrain: {cliffs: 1.2}
   ground_surface:
-    geology: "Mississippian limestone karst."
-    rock: [calcite, stone]
+    geology: Mississippian and Ordovician limestone karst.
+    rock: [stone, andesite]
     outcrops: few
-    soil: {coarse_dirt: few}
-  why: "Oak-hickory forest on karst limestone."
+    ledges: {every: 3, keep: 0.45}
+    strata: [stone, stone, andesite, stone, stone, tuff]
+    soil:
+      coarse_dirt: few
+    banks:
+      blocks: [stone, andesite]
+      distance: 1
+  micro:
+    boulders: 0.004
+    fallen_logs: 0.004
+    trails: 0.003
+  micro_rock: minecraft:mossy_cobblestone
+  fauna:
+  - {type: naturalist:deer, weight: 8, group: [2, 4]}
+  - {type: naturalist:turkey, weight: 5, group: [3, 6]}
+  - {type: crittersandcompanions:otter, weight: 2, group: [1, 2]}
+  - {type: naturalist:snake, weight: 1, group: [1, 1]}
+  why: "Tall hardwood forest over limestone karst, with cedar glades and creek ledges."
 
 339:
   name: Northeast Coastal Forest

@@ -438,36 +438,141 @@
 
 340:
   name: Ozark Highlands
-  resolve: "Ozark Highlands mixed forests"
+  resolve: Ozark Highlands mixed forests
   tree_cover: 0.65
-  trees: {white_oak: 3, red_oak: 3, mockernut_hickory: 3, shortleaf_pine: 1, eastern_red_cedar: 1, fallen_log: 0.2}
-  ground: {leaf_litter: 3, christmas_fern: 1, eastern_woodland_sedge: 0.67, little_bluestem: 0.33}
-  flowers: {flowering_dogwood: 1}
-  flower_density: 0.6
-  rebase: {minecraft:swamp: minecraft:forest}
+  tree_density: 1.2
+  trees:
+    white_oak: 3
+    red_oak: 2
+    mockernut_hickory: 2.5
+    ozark_shortleaf_pine: 1
+    eastern_red_cedar: 1.5
+    bluff_cedar: 1.5
+    eastern_redbud: 0.8
+    american_sycamore: 1
+    fallen_log: 0.2
+  shrubs:
+    witch_hazel: 1
+  ground:
+    leaf_litter: 3
+    little_bluestem: 1.5
+    pennsylvania_sedge: 1
+    christmas_fern: 0.5
+  ground_density: 2.5
+  flowers:
+    purple_coneflower: 2
+    black_eyed_susan: 1.5
+    wild_columbine: 0.5
+  flower_density: 1.2
+  cactus: {eastern_prickly_pear: 1}
+  cactus_density: 0.2
+  patches:
+    trees: {size: 48, share: 0.78}
+  clumps:
+    eastern_red_cedar: {size: 24, share: 0.2}
+    purple_coneflower: {size: 20, share: 0.25}
+  niches:
+    bluff_cedar: {slope: steep}
+    american_sycamore: {water: riparian}
+    ozark_shortleaf_pine: {water: dry}
+    wild_columbine: {slope: steep}
+  also: [terralith:haze_mountain, wilderwild:sparse_forest, terralith:tropical_jungle, minecraft:swamp]
+  rebase:
+    minecraft:swamp: minecraft:forest
+    terralith:haze_mountain: minecraft:forest
+    wilderwild:sparse_forest: minecraft:forest
+    terralith:tropical_jungle: minecraft:forest
+    wilderwild:dark_birch_forest: minecraft:forest
+    wilderwild:old_growth_dark_forest: minecraft:forest
+    wilderwild:rainforest: minecraft:forest
+  terrain: {roughness: 1.15, cliffs: 1.3}
   ground_surface:
-    geology: "Cherty limestone and dolomite over red clay."
-    rock: [stone, calcite]
+    geology: Cherty dolomite and limestone over red clay; bluffs along the rivers.
+    rock: [stone, andesite]
     outcrops: few
-    soil: {gravel: few}
+    ledges: {every: 3, keep: 0.5}
+    strata: [stone, stone, sandstone, stone, andesite, stone]
+    soil:
+      gravel: few
+      coarse_dirt: few
     subsoil: terracotta
-  why: "Oak-hickory forest with cedar glades on the dolomite plateaus."
+    banks:
+      blocks: [gravel, stone]
+      distance: 1
+  micro:
+    boulders: 0.008
+    fallen_logs: 0.004
+    trails: 0.003
+  fauna:
+  - {type: naturalist:deer, weight: 7, group: [2, 4]}
+  - {type: naturalist:turkey, weight: 6, group: [3, 6]}
+  - {type: naturalist:black_bear, weight: 2, group: [1, 2]}
+  - {type: naturalist:boar, weight: 2, group: [2, 4]}
+  - {type: naturalist:lizard, weight: 3, group: [1, 2]}
+  why: "Oak-hickory woodland on a cut-up plateau, with cedar glades and dolomite bluffs."
 
 341:
   name: Ozark Mountains
-  resolve: "Ozark Mountain forests"
-  tree_cover: 0.75
-  trees: {white_oak: 3, red_oak: 2, mockernut_hickory: 2, shortleaf_pine: 3, fallen_log: 0.2}
-  ground: {leaf_litter: 3, christmas_fern: 1, eastern_woodland_sedge: 1}
-  flowers: {flowering_dogwood: 1}
-  flower_density: 0.6
-  rebase: {minecraft:swamp: minecraft:forest}
+  resolve: Ozark Mountain forests
+  tree_cover: 0.82
+  tree_density: 1.4
+  trees:
+    ozark_shortleaf_pine: 4
+    white_oak: 2.5
+    red_oak: 1.5
+    mockernut_hickory: 1.5
+    bluff_cedar: 0.6
+    eastern_redbud: 0.4
+    american_sycamore: 0.8
+    fallen_log: 0.2
+  ground:
+    leaf_litter: 3
+    christmas_fern: 1
+    eastern_woodland_sedge: 1
+    little_bluestem: 0.6
+  ground_density: 2.5
+  flowers:
+    black_eyed_susan: 1
+    wild_columbine: 0.5
+    purple_coneflower: 0.5
+  flower_density: 0.8
+  niches:
+    bluff_cedar: {slope: steep}
+    american_sycamore: {water: riparian}
+    wild_columbine: {slope: steep}
+  also: [terralith:haze_mountain, wilderwild:sparse_forest, terralith:tropical_jungle, minecraft:swamp]
+  rebase:
+    minecraft:swamp: minecraft:forest
+    terralith:haze_mountain: minecraft:forest
+    wilderwild:sparse_forest: minecraft:forest
+    terralith:tropical_jungle: minecraft:forest
+    wilderwild:dark_birch_forest: minecraft:forest
+    wilderwild:old_growth_dark_forest: minecraft:forest
+    wilderwild:rainforest: minecraft:forest
+  terrain: {roughness: 1.1, cliffs: 1.2}
   ground_surface:
-    geology: "Boston Mountains sandstone."
+    geology: Boston Mountains and Ouachita sandstone.
     rock: [sandstone, stone]
     outcrops: some
-    soil: {gravel: few}
-  why: "Boston and Ouachita Mountains: oak-hickory with more shortleaf pine on the ridges."
+    ledges: {every: 4, keep: 0.45}
+    strata: [sandstone, stone, stone, sandstone, stone, andesite]
+    soil:
+      gravel: few
+      podzol: some
+    banks:
+      blocks: [stone, gravel]
+      distance: 1
+  micro:
+    boulders: 0.008
+    fallen_logs: 0.005
+    trails: 0.003
+  fauna:
+  - {type: naturalist:deer, weight: 7, group: [2, 4]}
+  - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+  - {type: naturalist:turkey, weight: 5, group: [3, 6]}
+  - {type: naturalist:boar, weight: 3, group: [2, 4]}
+  - {type: naturalist:vulture, weight: 1, group: [1, 3]}
+  why: "Long sandstone ridges of shortleaf pine and oak."
 
 337:
   name: Mississippi Bottomlands
