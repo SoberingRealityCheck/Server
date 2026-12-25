@@ -26,12 +26,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class Massifs {
     private record Settings(double zoomLo, double zoomHi, double radiusLo, double radiusHi, double heightLo, double heightHi,
-                            double treeLo, double treeHi, double floorLo, double floorHi, double prominence, double spacing, double crags, boolean meadows, BlockState[] rock) {}
+                            double treeLo, double treeHi, double floorLo, double floorHi, double prominence, double spacing, double crags,
+                            boolean meadows, boolean crest, double snow, BlockState[] rock) {}
     /** One mountain. "low" and "span" scale the real terrain around the summit to 0..1. */
     private record Summit(Settings s, double x, double z, double score, double zoom, double radius, double height,
                           double cos, double sin, double stretch, int big, int small, double phase1, double phase2,
                           double low, double span) {}
-    private record Ridge(double x0, double z0, double h0, double x1, double z1, double h1, double width) {}
+    private record Ridge(double x0, double z0, double h0, double x1, double z1, double h1, double width, boolean crest) {}
     private record Cell(Summit summit) {}
 
     /** Summit grid in blocks. The same for every region, so that neighbours at a border thin each other. */
@@ -90,7 +91,8 @@ final class Massifs {
                 floor[0], floor[1], o.has("prominence") ? o.get("prominence").getAsDouble() : 4,
                 o.has("spacing") ? k * o.get("spacing").getAsDouble() : 0.75 * GRID,
                 o.has("crags") ? k * o.get("crags").getAsDouble() : 0,
-                !o.has("meadows") || o.get("meadows").getAsBoolean(), rock));
+                !o.has("meadows") || o.get("meadows").getAsBoolean(),
+                o.has("crest") && o.get("crest").getAsBoolean(), o.has("snow_line") ? k * o.get("snow_line").getAsDouble() : 1e9, rock));
     }
 
     private static double[] range(JsonObject o, String key, double lo, double hi) {
@@ -246,11 +248,11 @@ final class Massifs {
         double dr = river.at(x, z) + warp;
         double cut = smooth((dr - floor) / 170);
         double dc = creek(x, z);
-        cut = Math.min(cut, smooth((dc - 6) / (30 + 0.8 * best)));
+        cut = Math.min(cut, smooth((dc - 6) / (30 + (s.crest ? 0.3 : 0.8) * best)));
         // small streams too: their carving would otherwise leave a slot through the mountain
-        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + 0.8 * best)));
+        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + (s.crest ? 0.4 : 0.8) * best)));
         double lake = read(shores, x, z, 16, 1, this::shore)[0];
-        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + 1.2 * best)));
+        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + (s.crest ? 0.5 : 1.2) * best)));
         return new double[]{best * cut, tree, floor};
     }
 
@@ -269,6 +271,7 @@ final class Massifs {
         double dx = x - p.x + 26 * noise(x, z, 420, 94) + 6 * noise(x, z, 170, 95);
         double dz = z - p.z + 26 * noise(x, z, 420, 105) + 6 * noise(x, z, 170, 106);
         double a = dx * p.cos + dz * p.sin, b = -dx * p.sin + dz * p.cos;
+        if (p.s.crest) return crest(p, x, z, a, b);
         double plain = Math.hypot(a / p.stretch, b) / p.radius;
         if (plain >= REACH_RADII) return 0;
         double th = Math.atan2(b, a / p.stretch);
@@ -287,6 +290,26 @@ final class Massifs {
         return shape * p.height * smooth((REACH_RADII - plain) / 0.5);
     }
 
+    /**
+     * An alpine range in place of a single mountain: a long sharp crest broken into horns and notches, flanks that
+     * steepen all the way up, and spurs running down them with a gully between each pair. a and b are blocks along
+     * and across the crest.
+     */
+    private double crest(Summit p, double x, double z, double a, double b) {
+        double along = Math.abs(a) / (p.radius * p.stretch);
+        if (along >= 1) return 0;
+        // spurs: the flank reaches further out on a spur than in a gully, more so lower down
+        double spur = 0.75 * (0.5 - Math.abs(noise(a, 0.25 * b, 210, 130))) + 0.3 * (0.5 - Math.abs(noise(a, 0.3 * b, 70, 131)));
+        double across = Math.abs(b + 30 * noise(a, b, 260, 132)) / (0.8 * p.radius);
+        double v = across * (1 - 1.15 * spur * smooth(across / 0.3));
+        if (v >= 1) return 0;
+        double flank = 0.75 * Math.pow(1 - Math.max(0, v), 1.7) + 0.25 * (1 - smooth(v));
+        // horns and notches along the top, fading out down the flanks
+        double horns = 0.6 * (0.45 - Math.abs(noise(a, 0, 150, 133))) + 0.4 * (0.45 - Math.abs(noise(a, 0, 55, 134)));
+        double top = 1 + 0.55 * horns * smooth((flank - 0.45) / 0.55);
+        return p.height * flank * top * smooth((1 - along) / 0.55);
+    }
+
     private double ridge(Ridge r, double x, double z) {
         double dx = r.x1 - r.x0, dz = r.z1 - r.z0;
         if (Math.abs(x - (r.x0 + r.x1) / 2) > Math.abs(dx) / 2 + r.width + 200 || Math.abs(z - (r.z0 + r.z1) / 2) > Math.abs(dz) / 2 + r.width + 200) return 0;
@@ -295,6 +318,7 @@ final class Massifs {
         double d = Math.hypot(px - r.x0 - t * dx, pz - r.z0 - t * dz);
         if (d >= r.width) return 0;
         double q = 1 - d / r.width;
+        if (r.crest) q = Math.min(1, q * (1 + 0.8 * (0.45 - Math.abs(noise(x, z, 90, 135)))));
         return lerp(r.h0, r.h1, t) * (1 - 0.45 * Math.sin(Math.PI * t)) * (0.5 * q * q + 0.5 * smooth(q) * q);
     }
 
@@ -318,7 +342,7 @@ final class Massifs {
                     if (d < nearest) { nearest = d; near = q; }
                 }
             if (near != null)
-                out = new Ridge[]{new Ridge(p.x, p.z, p.height, near.x, near.z, near.height, 0.39 * (p.radius + near.radius))};
+                out = new Ridge[]{new Ridge(p.x, p.z, p.height, near.x, near.z, near.height, 0.39 * (p.radius + near.radius), p.s.crest)};
         }
         if (ridges.size() > 100_000) ridges.clear();
         ridges.put(key, out);
@@ -379,7 +403,7 @@ final class Massifs {
             java.util.Arrays.sort(ring);
             double low = ring[ring.length / 12], span = Math.max(30, atlas.heightOrOcean(bx, bz) - low);
             out = new Summit(s, bx, bz, best * (0.7 + 0.6 * hash(i, j, 74)), zoom, radius, lerp(s.heightLo, s.heightHi, hash(i, j, 75)),
-                    Math.cos(bearing), Math.sin(bearing), lerp(1.2, 1.9, hash(i, j, 76)),
+                    Math.cos(bearing), Math.sin(bearing), s.crest ? lerp(1.8, 2.8, hash(i, j, 76)) : lerp(1.2, 1.9, hash(i, j, 76)),
                     2 + (int) (hash(i, j, 77) * 2.999), 5 + (int) (hash(i, j, 78) * 3.999),
                     hash(i, j, 79) * 2 * Math.PI, hash(i, j, 80) * 2 * Math.PI, low, span);
         }
@@ -468,7 +492,8 @@ final class Massifs {
                 double[] m = mountain(x + 0.5, z + 0.5);
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
-                boolean face = slope > 1.0 + 0.15 * noise(x, z, 60, 100);
+                // alpine sides hold forest and soil on far steeper ground, up to the tree line
+                boolean face = slope > (s.crest && m[0] < line ? 1.75 : 1.0) + 0.15 * noise(x, z, 60, 100);
                 // above the line the granite is whole but for a few broad grassy shelves
                 boolean shelf = slope < 0.5 && noise(x, z, 60, 114) > 0.8;
                 boolean rock = m[0] >= 40 && (face || (m[0] >= line && !shelf));
@@ -483,7 +508,13 @@ final class Massifs {
                         int pick = (int) (clamp(blot) * (s.rock.length - 1e-6));
                         chunk.setBlockState(p, scree ? Blocks.ANDESITE.defaultBlockState() : s.rock[pick], 0);
                     }
-                } else {
+                }
+                // snowfields: above the line wherever the face is not too steep to hold them, ragged at the lower edge
+                double high = m[0] - s.snow - 30 * noise(x, z, 90, 136) - 12 * noise(x, z, 23, 137);
+                if (high > 0 && slope < 1.1 + Math.min(1.2, high / 80) + 0.9 * noise(x, z, 40, 138)) {
+                    BlockState old = chunk.getBlockState(p.set(x, top, z));
+                    if (!old.isAir() && old.getFluidState().isEmpty()) chunk.setBlockState(p, Blocks.SNOW_BLOCK.defaultBlockState(), 0);
+                } else if (!rock && !scree) {
                     // whole meadow: the region's scattered patches of rock and bare soil give way
                     BlockState old = chunk.getBlockState(p.set(x, top, z));
                     if (old.is(Blocks.COARSE_DIRT) || old.is(Blocks.GRAVEL) || old.is(Blocks.DIORITE) || old.is(Blocks.ANDESITE)
