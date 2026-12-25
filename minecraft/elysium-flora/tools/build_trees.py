@@ -717,7 +717,7 @@ def monterey_cypress(form, seed):
 
 def manzanita(form, seed):
     """Arctostaphylos. A waist-to-head-high shrub of smooth twisting mahogany-red stems with small stiff leaf tufts."""
-    t = Tree("minecraft:mangrove_log", "elysium_flora:thin_mangrove_log", "minecraft:azalea_leaves", seed); r = t.rng
+    t = Tree("minecraft:mangrove_log", "elysium_flora:thin_mangrove_log", "minecraft:mangrove_leaves", seed); r = t.rng
     H, R, n = {"young": (2, 1.0, 2), "mature": (3, 1.8, 4), "old": (4, 2.4, 5)}[form]; a0 = r.uniform(0, 6.28)
     t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
     for i in range(n):
