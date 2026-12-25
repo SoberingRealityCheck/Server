@@ -1,0 +1,9 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 399
+  title: Longleaf Savanna
+  text: "Open pine woods on sandy coastal plain. Fire once swept through every few years and kept the ground clear."
+species:
+  "longleaf_pine": {title: "Longleaf pine", text: "A young tree spends years as a tuft of grass-like needles, building roots before it shoots up."}
+  "saw_palmetto": {title: "Saw palmetto", text: "A waist-high palm with toothed leaf stalks. Its stems creep along the ground."}
+  "naturalist:turkey": {title: "Wild turkey", text: "Feeds in flocks on the open ground under the pines."}

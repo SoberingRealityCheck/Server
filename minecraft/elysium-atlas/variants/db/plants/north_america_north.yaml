@@ -289,7 +289,7 @@ big_sagebrush:
   form: shrub_ground
   range: Great Basin, Snake-Columbia, Wyoming Basin.
   look: Silver-grey aromatic shrub covering whole valleys.
-  render: 'flowers("bush", "short_dry_grass", weights=[4, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "short_dry_grass", weights=[6, 1])'
 
 rabbitbrush:
   name: Rubber rabbitbrush
@@ -745,9 +745,10 @@ sugar_maple:
   leaf_note: Five-lobed mid-green leaves; orange to scarlet in autumn.
   autumn: "#e0782a"
   range: Northern hardwoods of the Great Lakes, New England and the Appalachians.
-  render: 'tree("oak_log", "jungle_leaves", fancy(7, 3, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  render: 'ref("elysium_flora:sugar_maple")'
+  crown_area: 136
   sapling: oak_sapling
-  stand_in: Jungle leaves for the broad maple leaf; no permanent autumn leaf blocks.
+  stand_in: Elysium model, oak wood, jungle leaves.
 
 red_maple:
   name: Red maple
@@ -768,8 +769,10 @@ american_beech:
   leaf_note: Glossy blue-green to mid-green toothed leaves; bronze in winter.
   range: Northern hardwoods and Appalachian coves.
   look: Smooth grey bark.
-  render: 'tree("terrestria:rubber_log", "oak_leaves", fancy(6, 4, 0), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  render: 'ref("elysium_flora:american_beech")'
+  crown_area: 156
   sapling: oak_sapling
+  stand_in: Elysium model, Terrestria rubber wood, oak leaves.
 
 yellow_birch:
   name: Yellow birch
@@ -789,8 +792,10 @@ tulip_tree:
   leaf_note: Square four-lobed bright green leaves.
   range: Appalachian coves and Piedmont.
   look: Tall straight trunk, one of the tallest eastern hardwoods.
-  render: 'tree("oak_log", "oak_leaves", straight(12, 4, 0), blob(2, 4, 0))'
+  render: 'ref("elysium_flora:tulip_tree")'
+  crown_area: 102
   sapling: oak_sapling
+  stand_in: Elysium model, oak wood, acacia leaves.
 
 american_basswood:
   name: American basswood
@@ -810,8 +815,10 @@ chestnut_oak:
   leaf: "#4e7a34"
   leaf_note: Wavy-toothed glossy dark green leaves.
   range: Dry Appalachian ridges.
-  render: 'tree("oak_log", "oak_leaves", straight(6, 3, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:chestnut_oak")'
+  crown_area: 108
   sapling: oak_sapling
+  stand_in: Elysium model, oak wood and leaves.
 
 bur_oak:
   name: Bur oak
@@ -822,8 +829,9 @@ bur_oak:
   leaf_note: Large fiddle-shaped glossy dark green leaves.
   range: Oak savanna of the Midwest and the prairie edge to Manitoba.
   look: Thick corky bark, broad open crown; fire-hardy.
-  render: 'tree("oak_log", "oak_leaves", forking(4, 2, 1), blob(3, 3, 0))'
   sapling: oak_sapling
+  render: 'ref("elysium_flora:bur_oak")'
+  crown_area: 195
 
 black_cherry:
   name: Black cherry
@@ -878,8 +886,10 @@ pitch_pine:
   leaf: "#5e7e3e"
   leaf_note: Stiff yellow-green needles in threes.
   range: Pine barrens of New Jersey and Long Island, Appalachian ridges.
-  render: 'tree("spruce_log", "spruce_leaves", forking(4, 2, 1), blob(2, 2, 0))'
+  render: 'ref("elysium_flora:pitch_pine")'
+  crown_area: 46
   sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood and leaves.
 
 northern_white_cedar:
   name: Northern white cedar
@@ -976,3 +986,81 @@ water_sedge:
   colour_note: Fresh green wet meadows along the Madison and Yellowstone rivers.
   range: Wet meadows across the north.
   render: 'flowers(("tall_grass", {"half": "lower"}))'
+
+# ---- eastern forests, 2026-12-24 (342, 329, 331, 339)
+
+wolf_white_oak:
+  name: Open-grown white oak
+  latin: Quercus alba
+  form: tree
+  leaf: "#55803a"
+  leaf_note: Deep green; wine red in autumn.
+  look: Huge spreading oak that grew in a field before the wood closed in; some are stag-headed.
+  render: 'ref("elysium_flora:wolf_white_oak")'
+  crown_area: 216
+  sapling: oak_sapling
+
+american_sycamore:
+  name: American sycamore
+  latin: Platanus occidentalis
+  form: tree
+  leaf: "#8aa448"
+  leaf_note: Broad pale green leaves, dull yellow-brown in autumn.
+  look: White-barked giant of the creek banks.
+  render: 'ref("elysium_flora:american_sycamore")'
+  crown_area: 119
+  sapling: birch_sapling
+  niche: {water: riparian}
+
+virginia_bluebells:
+  name: Virginia bluebells
+  latin: Mertensia virginica
+  form: flower
+  look: Sheets of blue bells on damp floodplains in spring.
+  render: 'flowers("blue_orchid")'
+
+wild_geranium:
+  name: Wild geranium
+  latin: Geranium maculatum
+  form: flower
+  look: Pink-purple woodland flower.
+  render: 'flowers("allium")'
+
+canada_goldenrod:
+  name: Canada goldenrod
+  latin: Solidago canadensis
+  form: flower
+  look: Yellow plumes filling abandoned fields.
+  render: 'flowers("dandelion", ("sunflower", {"half": "lower"}), weights=[5, 1])'
+
+flame_azalea:
+  name: Flame azalea
+  latin: Rhododendron calendulaceum
+  form: flower
+  look: Orange-flowering shrub of open ridges and balds.
+  render: 'flowers("orange_tulip")'
+
+wild_columbine:
+  name: Wild columbine
+  latin: Aquilegia canadensis
+  form: flower
+  look: Red nodding flowers on rock ledges.
+  render: 'flowers("poppy")'
+
+common_eastern_firefly_bush:
+  name: Firefly meadow
+  latin: Photinus pyralis habitat
+  form: flower
+  look: Damp tall growth where fireflies rise on summer evenings.
+  render: 'flowers("firefly_bush")'
+
+eastern_dogwood:
+  name: Flowering dogwood
+  latin: Cornus florida
+  form: tree
+  leaf: "#4a8a34"
+  leaf_note: Oval leaves in flat layers; wine red in autumn.
+  look: Small layered understorey tree; about 1 in 7 is in white bloom.
+  render: 'ref("elysium_flora:flowering_dogwood")'
+  crown_area: 39
+  sapling: oak_sapling

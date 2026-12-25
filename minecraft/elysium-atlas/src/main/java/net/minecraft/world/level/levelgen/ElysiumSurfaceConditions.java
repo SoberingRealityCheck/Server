@@ -14,6 +14,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * <li>{@code elysium_atlas:rise} {min, max}: the largest height step to the four neighbouring columns
  *     (WORLD_SURFACE_WG, inside the chunk, as vanilla {@code steep}) is within [min, max]. 1..1 finds ledges that
  *     {@code steep} misses.</li>
+ * <li>{@code elysium_atlas:latitude} {min, max}: degrees north in [min, max): regions whose rock changes from
+ *     south to north.</li>
  * <li>{@code elysium_atlas:y_band} {period, from, to}: (Y mod period) is within [from, to]: rows of bedded rock.</li>
  * <li>{@code elysium_atlas:near_channel} {distance}: within that many blocks of an atlas river or stream channel
  *     (inside it counts): river beds and banks.</li>
@@ -54,6 +56,8 @@ public final class ElysiumSurfaceConditions {
             return new PerColumn(ctx) {
                 @Override boolean compute(int x, int z) {
                     ChunkAccess ch = a.elysium$chunk();
+                    // Distant Horizons' rough pass runs surface rules with no chunk: treat the column as flat.
+                    if (ch == null) return min <= 0 && max >= 0;
                     int x0 = ch.getPos().getMinBlockX(), z0 = ch.getPos().getMinBlockZ();
                     Heightmap.Types t = Heightmap.Types.WORLD_SURFACE_WG;
                     int h = ch.getHeight(t, x & 15, z & 15);
@@ -63,6 +67,24 @@ public final class ElysiumSurfaceConditions {
                     if (z > z0) step = Math.max(step, Math.abs(ch.getHeight(t, x & 15, (z - 1) & 15) - h));
                     if (z < z0 + 15) step = Math.max(step, Math.abs(ch.getHeight(t, x & 15, (z + 1) & 15) - h));
                     return step >= min && step <= max;
+                }
+            };
+        }
+    }
+
+    public record Latitude(double min, double max) implements SurfaceRules.ConditionSource {
+        public static final MapCodec<Latitude> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.DOUBLE.fieldOf("min").forGetter(Latitude::min), Codec.DOUBLE.fieldOf("max").forGetter(Latitude::max)).apply(i, Latitude::new));
+
+        @Override public MapCodec<Latitude> codec() { return CODEC; }
+
+        @Override public SurfaceRules.Condition apply(SurfaceRules.Context ctx) {
+            return new PerColumn(ctx) {
+                @Override boolean compute(int x, int z) {
+                    if (!Atlas.active()) return true;
+                    // the line wanders by a few hundredths of a degree so it is not ruler straight
+                    double lat = Atlas.get().toLonLat(x, z)[1] + 0.05 * Math.sin(x / 97.0) + 0.03 * Math.sin(x / 31.0);
+                    return lat >= min && lat < max;
                 }
             };
         }

@@ -71,6 +71,18 @@
     2,
     34
    ]
+  },
+  "warp_station": {
+   "size": [
+    112,
+    314,
+    112
+   ],
+   "anchor": [
+    56,
+    24,
+    56
+   ]
   }
  },
  "sites": [
@@ -95,6 +107,27 @@
    "dx": 74,
    "dz": 22,
    "template": "tower_b",
+   "mode": "pad"
+  },
+  {
+   "id": "warp_enchanted_rock",
+   "lat": 30.506,
+   "lon": -98.82,
+   "template": "warp_station",
+   "mode": "pad"
+  },
+  {
+   "id": "warp_cayambe",
+   "lat": 0.041,
+   "lon": -78.143,
+   "template": "warp_station",
+   "mode": "pad"
+  },
+  {
+   "id": "warp_mount_kenya",
+   "lat": 0.006,
+   "lon": 37.072,
+   "template": "warp_station",
    "mode": "pad"
   },
   {

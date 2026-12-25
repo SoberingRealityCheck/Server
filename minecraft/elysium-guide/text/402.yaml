@@ -1,0 +1,43 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 402
+  title: High Plains
+  text: >-
+    A tableland so flat that, legend says, travellers staked their way across the Llano Estacado. Short grass runs to the horizon, and then the ground drops into banded red and white canyons.
+species:
+  blue_grama:
+    title: Blue grama
+    text: >-
+      A short, tough grass with comb-like seed heads. It survives drought by going dormant.
+  buffalograss:
+    title: Buffalograss
+    text: >-
+      A low creeping grass that once fed the bison herds. Settlers cut its sod to build houses.
+  redberry_juniper:
+    title: Redberry juniper
+    text: >-
+      Clings to the canyon walls below the caprock.
+  plains_cottonwood:
+    title: Plains cottonwood
+    text: >-
+      Grows along the streams in the canyon floors.
+  sunflower:
+    title: Maximilian sunflower
+    text: >-
+      Tall yellow stands along draws and old fence lines.
+  "minecraft:rabbit":
+    title: Jackrabbit
+    text: >-
+      Long ears shed heat. It relies on speed in the open.
+  "naturalist:vulture":
+    title: Turkey vulture
+    text: >-
+      Soars along the canyon rim on rising air.
+  "naturalist:lizard":
+    title: Lizard
+    text: >-
+      Warms itself on bare caliche and darts into cracks.
+departures:
+  - Pronghorn, prairie dog and burrowing owl are on the wishlist.
+  - The rabbit is vanilla's, not a jackrabbit.
