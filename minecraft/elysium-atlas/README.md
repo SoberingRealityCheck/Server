@@ -325,6 +325,23 @@ Needs: `pip install -r requirements-city.txt`; the worldgen-experiments data
 (`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, the ruins folder that holds `code/decay.py`); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
 
+### City loot
+
+A city holds a few stashes, not a chest in every building (`city/Stashes.java`, `city/StashPlacer.java`). Nothing is
+baked: they follow from the plan and the world seed, so plans baked earlier work. The chests the decay pass put in
+ruin templates are removed as the templates load.
+
+- **Where:** the city is cut into squares (272 to 352 blocks, drawn per city); 38 to 52 % of them hold one stash,
+  taller and drowned buildings more likely. Subway stations have their own sparser squares. One or two extra stashes
+  hold a prize, high in one of the tallest buildings or under water. Density is the constants at the top of `Stashes`.
+- **Signs:** an orange wall banner on the building, a scrap of orange carpet beside the container.
+- **Containers:** barrels, chests and copper chests of every age. Lootr (in `pack.yaml`) gives each player their own.
+- **Contents:** `python3 loot_tables.py` writes them. Mostly curiosities (discs, paintings, sherds, notes) with
+  everyday things by building use and some Matcha preserves. Nothing that skips Matcha's progression.
+- **Building use:** new bakes record it in each lot's flags; older plans guess from the building's shape.
+- **Old-world materials:** the tables draw from the item tags `elysium_atlas:old_world_common`, `old_world_rare`
+  (prize stashes) and `old_world_template` (prize stashes). They are empty until the mod that makes the items adds to them.
+
 ### Several cities in one world
 
 This is the repeatable pipeline: a list of names in, one world out, nothing tuned by hand.
@@ -565,3 +582,35 @@ If `Feature order cycle found` shows up in a log again, this step did not run.
   4 dark oak planks.
 - The centre, heart height and ramp feet of each root are logged when it is first computed ("Great root at").
 
+
+## Folded Ground (0.23.0)
+
+The overworld as the Nether copied it: meadow, woods and cottages with the right shapes, rolled over on themselves,
+under a second meadow that hangs where the sky was. Patches 340 to 520 blocks across, inland on the Nether's big
+landmasses (one per 900 block cell at most).
+
+- `nether/FoldShape` is the whole shape, seeded, plain Java with no game classes, so it can be drawn outside the game.
+  A fold is a curve (breaker, stack, arch, tongue, ribbon) swept along an axis, with turf on one face, so where the
+  curve turns over the turf faces down. Strata follow the sheet; torn ends show them. Each patch has its own lean
+  and its own mix of fold kinds.
+- `nether/FoldedGrounds` places the patches, `nether/FoldedGroundFeature` turns codes into blocks.
+- Utility: the only wood, soil, wheat seeds and glow berries in the Nether, sheep, and reefs of gold and quartz in
+  the hinges of the folds, where real gold gathers (saddle reefs).
+
+## Alpha Islands
+
+The Nether's first attempt at copying the overworld: floating grass islands in the style of Minecraft's oldest
+terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `AlphaTerrain`,
+`AlphaIslandsFeature`, `AlphaBlocks`).
+
+- **Placement:** at most one field per 480 block cell, radius 85 to 215, only where the field is mostly lava and no
+  hanging city is overhead. Positions and shapes are fixed by coordinates, not by the world seed.
+- **Terrain:** two 3D noises on a 4x8x4 lattice with a third choosing between them. Per field: how broken up it is,
+  how high it rides, 2 to 5 square bites taken out on chunk lines.
+- **On them:** oak woods and clearings, dandelions, poppies, pumpkins, sugar cane, pigs, sheep, cows, chickens, coal and
+  a little iron, waterfalls you can swim up with a stone landing below, and empty copies of early player builds
+  (dirt pillar, cobble box, bridge to nowhere, sand pyramid).
+- **Only here in the Nether:** water does not evaporate, and a bed sets your spawn without exploding (no sleeping).
+  No monsters spawn.
+- **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
+  this biome as a day, telling it apart by its pale blue fog.
