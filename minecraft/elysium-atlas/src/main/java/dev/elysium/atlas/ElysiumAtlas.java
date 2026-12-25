@@ -47,6 +47,7 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.IceLineFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "rise"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.Rise.CODEC);
         Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "y_band"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.YBand.CODEC);
+        Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "latitude"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.Latitude.CODEC);
         Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "near_channel"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.NearChannel.CODEC);
         Registry.register(BuiltInRegistries.MATERIAL_CONDITION, Identifier.fromNamespaceAndPath(MOD_ID, "sea_distance"), net.minecraft.world.level.levelgen.ElysiumSurfaceConditions.SeaDistance.CODEC);
         Registry.register(BuiltInRegistries.BIOME_SOURCE, Identifier.fromNamespaceAndPath(MOD_ID, "atlas"), AtlasBiomeSource.CODEC);

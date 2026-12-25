@@ -570,6 +570,29 @@ def utah_juniper(form, seed):
 SPECIES.update({f.__name__: f for f in (engelmann_spruce, ponderosa_pine, rocky_mountain_aspen, pinyon_pine, utah_juniper)})
 
 
+# ---- Central prairies (ecoregions 388, 392, 387) ---------------------------------------------------------------------
+def bur_oak(form, seed):
+    """Quercus macrocarpa, open-grown. A short, very thick corky bole and heavy crooked limbs that run out level before
+    turning up: a crown much wider than it is tall, the lone tree on a prairie bluff."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:oak_leaves", seed); r = t.rng
+    H, fork, R = {"young": (9, 3, 3.0), "mature": (15, 4, 7.0), "old": (18, 5, 9.5)}[form]
+    H += int(r.integers(-1, 2)); trunk(t, fork + 1, thick={"young": 0, "mature": 6, "old": 9}[form], flare=form != "young")
+    n = {"young": 5, "mature": 7, "old": 9}[form]; a0 = r.uniform(0, 6.28)
+    for i in range(n):
+        a = a0 + i * 2.4; L = R * r.uniform(.65, 1.05); low = i % 3 == 0
+        elbow = (math.cos(a) * L * .65, fork + (1.5 if low else r.uniform(2, (H - fork) * .6)), math.sin(a) * L * .65)
+        b = a + r.choice((-1, 1)) * r.uniform(.3, .8)
+        tip = (elbow[0] + math.cos(b) * L * .4, elbow[1] + r.uniform(.5, 3), elbow[2] + math.sin(b) * L * .4)
+        t.path((0, fork - i % 2, 0), elbow, "thin"); t.path(elbow, tip, "thin")
+        big = 1.8 if form == "young" else r.uniform(2.4, 3.1)
+        t.leaves(tip, big, squash=1.35, hole=.12); t.leaves(elbow, big * .8, squash=1.4, hole=.15)
+    t.path((0, fork, 0), (0, H - 2, 0), "thin"); t.leaves((0, H - 3, 0), 2.0 if form == "young" else 3.4, squash=1.25, hole=.1)
+    return t.finish()
+
+
+SPECIES.update({"bur_oak": bur_oak})
+
+
 # ---- accents: the occasional odd tree --------------------------------------------------------------------------------
 # A species in ACCENTS gets two extra "rare" models (about 1 tree in 10, gen_assets.FORM_WEIGHTS): a mature or old tree
 # from its own function with one or two of the edits below. The other models are untouched. See README "Accents".
@@ -637,6 +660,7 @@ ACCENTS = {
     "plains_cottonwood": ("mature", [turned_limb]),
     "post_oak": ("old", [dead_limbs]),
     "huisache": ("old", [flower_clumps]),
+    "bur_oak": ("old", [dead_limbs]),            # stag-headed after drought or lightning
 }
 
 
@@ -698,7 +722,7 @@ _OAK, _CONIFER, _SHRUB = ("broad", "crooked", "forked"), ("tall", "leaning", "fo
 SHAPES = {
     "live_oak": _OAK, "coast_live_oak": _OAK, "sessile_oak": _OAK, "post_oak": _OAK, "blackjack_oak": _OAK,
     "european_beech": ("tall", "leaning", "forked"), "cedar_elm": ("tall", "crooked", "forked"),
-    "plains_cottonwood": ("broad", "leaning", "forked"),
+    "plains_cottonwood": ("broad", "leaning", "forked"), "bur_oak": ("broad", "crooked", "forked"),
     "silver_fir": _CONIFER, "rocky_subalpine_fir": _CONIFER, "loblolly_pine": _CONIFER, "longleaf_pine": _CONIFER,
     "yellowstone_lodgepole": _CONIFER, "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
