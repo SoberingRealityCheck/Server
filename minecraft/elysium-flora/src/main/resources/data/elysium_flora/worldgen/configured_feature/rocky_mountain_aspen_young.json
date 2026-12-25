@@ -1,0 +1,107 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rocky_mountain_aspen/young_2",
+        "weight": 1
+      }
+    ],
+    "litter": {
+      "block": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "north",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "east",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "south",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "west",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "north",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "east",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "south",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "west",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          }
+        ]
+      },
+      "chance": 0.3
+    }
+  }
+}

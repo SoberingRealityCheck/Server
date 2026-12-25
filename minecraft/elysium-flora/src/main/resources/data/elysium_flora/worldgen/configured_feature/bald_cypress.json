@@ -37,6 +37,38 @@
       {
         "data": "elysium_flora:tree/bald_cypress/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/forked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/rare_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bald_cypress/rare_1",
+        "weight": 1
       }
     ],
     "litter": {

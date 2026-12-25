@@ -4,13 +4,36 @@
 396:
   name: Northern Plains
   resolve: "Northern Shortgrass prairie"
-  tree_cover: 0.02
-  trees: {cottonwood: 1}
-  ground: {western_wheatgrass: 3, blue_grama: 2, needle_and_thread: 2, sand_sagebrush: 0.5}
-  flowers: {prairie_crocus: 0.5, sunflower: 0.3, purple_coneflower: 0.3}
+  tree_cover: 0.03
+  trees: {plains_cottonwood: 1}
+  ground: {western_wheatgrass: 3, blue_grama: 2, needle_and_thread: 2, big_sagebrush: 0.7, sand_sagebrush: 0.5}
+  flowers: {prairie_crocus: 0.5, sunflower: 0.5, purple_coneflower: 0.3}
+  flower_density: 0.6
+  niches:
+    plains_cottonwood: {water: riparian}
+  clumps:
+    big_sagebrush: {size: 28, share: 0.3, outside: 0.1}
   ground_surface:
-    geology: "Glacial till and Cretaceous shale."
+    geology: "Glacial till and Cretaceous shale; pale sandstone on the butte tops."
+    rock: [sandstone, smooth_sandstone]
+    outcrops: none
     soil: {coarse_dirt: few}
+  rebase:   # forest and mountain parents bring mushrooms, trees and rock sheets to open steppe
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    minecraft:forest: minecraft:plains
+  fauna:   # bison comes from the Yellowstone work; pronghorn and prairie dog are on the wishlist
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:deer, weight: 3, group: [2, 4]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
   why: "Wheatgrass, grama and needlegrass to the horizon; cottonwood only along creeks."
 
 397:
