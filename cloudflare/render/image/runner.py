@@ -382,7 +382,7 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
         for s in shots:
             s.setdefault("dh", True)
 
-    spec = {"out": str(OUT), "time": job.get("time", 6000), "timeout_s": 400,
+    spec = {"out": str(OUT), "time": job.get("time", 17000), "timeout_s": 400,
             "load_radius_chunks": job.get("load_radius", 12), "commands": job.get("commands", []), "shots": shots,
             "dh_wait_s": job.get("dh_wait_s", 240) if dh else 0, "two_pass": bool(shader or dh)}
     if shader:
