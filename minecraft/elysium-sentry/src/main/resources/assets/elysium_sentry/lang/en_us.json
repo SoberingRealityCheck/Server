@@ -1,3 +1,19 @@
-{"entity.elysium_sentry.drone":"Gun drone","entity.elysium_sentry.slug":"Round",
- "death.attack.elysium_sentry.slug":"%1$s was shot off the wall","death.attack.elysium_sentry.slug.player":"%1$s was shot down while fighting %2$s",
- "subtitles.elysium_sentry.charge":"Gun drone takes aim","subtitles.elysium_sentry.fire":"Gunfire","subtitles.elysium_sentry.idle":"Drone hums","subtitles.elysium_sentry.hurt":"Drone struck","subtitles.elysium_sentry.death":"Drone breaks","subtitles.elysium_sentry.alert":"Drone spots you","subtitles.elysium_sentry.lost":"Drone stands down","subtitles.elysium_sentry.thrust":"Drone thrusts"}
+{
+  "entity.elysium_sentry.drone": "Gun drone",
+  "entity.elysium_sentry.slug": "Round",
+  "death.attack.elysium_sentry.slug": "%1$s was shot off the wall",
+  "death.attack.elysium_sentry.slug.player": "%1$s was shot down while fighting %2$s",
+  "subtitles.elysium_sentry.charge": "Gun drone takes aim",
+  "subtitles.elysium_sentry.fire": "Gunfire",
+  "subtitles.elysium_sentry.idle": "Drone hums",
+  "subtitles.elysium_sentry.hurt": "Drone struck",
+  "subtitles.elysium_sentry.death": "Drone breaks",
+  "subtitles.elysium_sentry.alert": "Drone spots you",
+  "subtitles.elysium_sentry.lost": "Drone stands down",
+  "subtitles.elysium_sentry.thrust": "Drone thrusts",
+  "entity.elysium_sentry.pet_drone": "Pet drone",
+  "item.elysium_sentry.pet_drone": "Pet Drone",
+  "message.elysium_sentry.pet_downed": "Your drone was knocked out. Repair it with carbon fiber.",
+  "message.elysium_sentry.pet_broken": "Repair it with carbon fiber on an anvil first.",
+  "message.elysium_sentry.pet_out": "Your drone is already out."
+}

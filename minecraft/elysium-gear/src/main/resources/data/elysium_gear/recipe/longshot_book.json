@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "elysium_gear:carbon_fiber",
+    "elysium_gear:carbon_fiber",
+    "elysium_gear:carbon_fiber",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "elysium_gear:longshot": 1
+      },
+      "minecraft:lore": [
+        {
+          "translate": "enchantment.elysium_gear.longshot.lore",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}
