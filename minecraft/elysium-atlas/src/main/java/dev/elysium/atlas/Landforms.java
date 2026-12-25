@@ -66,7 +66,7 @@ final class Landforms {
     /** Real metres per block of the enlarged relief (the atlas itself is 15). */
     private static final double EXEMPLAR_MPB = 3.75, PATCH = 1400;
     private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30, PEAK = 1.5;
-    private static final double SITE_CLEAR = 120;
+    private static final double SITE_CLEAR = 120, BELOW_FADE = 40;
     /** Around a baked creek: ground stays at atlas height this far past its edge, then the landforms rise over CREEK_RAMP. */
     private static final double CREEK_FLAT = 3, CREEK_RAMP = 32, CREEK_REACH = 64;
     private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
@@ -435,11 +435,14 @@ final class Landforms {
             wall = ch * face * s;
         }
         double rise = Math.max(hills, wall);
-        if (r.form != null && h <= r.form.below)
-            rise = Math.max(rise, hills * 0.3 + form(r.form, x, z) * smooth(d / Math.max(1, r.form.clear)));
+        if (r.form != null && h < r.form.below)
+            // "below" fades out: a hard limit would slice a cone into a cliff where the ground crosses it
+            rise = Math.max(rise, hills * 0.3 + form(r.form, x, z) * smooth(d / Math.max(1, r.form.clear))
+                    * smooth((r.form.below - h) / BELOW_FADE));
         double out = h + rise * weight;
         // "carve": closed hollows, dry; the same shapes as "form", taken out of the ground
-        if (r.carve != null && h <= r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight;
+        if (r.carve != null && h < r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight
+                * smooth((r.carve.below - h) / BELOW_FADE);
         if (r.beds != null) out += (bedded(r.beds, x, z, out) - out) * smooth(d / RAMP) * weight * r.beds.strength;
         return Math.min(Math.max(out, atlas.seaLevelY + 1), atlas.topY());
     }
@@ -468,7 +471,7 @@ final class Landforms {
                 double long_ = lerp(f.elongLo, f.elongHi, hash(i, j, 46 + f.salt)), radius = lerp(f.radiusLo, f.radiusHi, hash(i, j, 47 + f.salt));
                 double u = (dx * c + dz * sn) / (radius * Math.sqrt(long_)), v = (dz * c - dx * sn) / (radius / Math.sqrt(long_));
                 if (f.sheerSide && v > 0) v /= 2.4;                      // one face sheer, the other a ramp
-                double q = Math.hypot(u, v) + ragged;
+                double q = Math.hypot(u, v) + (f.top == 2 ? ragged * Math.min(1, 25 / radius) : ragged);
                 if (q >= 1.8) continue;
                 double top = lerp(f.heightLo, f.heightHi, hash(i, j, 48 + f.salt)), sheer = lerp(f.sidesLo, f.sidesHi, hash(i, j, 49 + f.salt));
                 // a talus apron outside the edge, then the sheer part, then the chosen top
