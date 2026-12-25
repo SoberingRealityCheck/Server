@@ -205,6 +205,7 @@
   resolve: "Sierra Nevada forests"
   # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
   tree_cover: 0.55
+  rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest}
   trees: {ponderosa_pine: 4, sugar_pine: 1.5, white_fir: 2, giant_sequoia: 1, lodgepole_pine: 3, blue_oak: 1.5}
   shrubs: {manzanita: 2, chamise: 0.5}
   shrub_cover: 0.12
@@ -225,7 +226,7 @@
   ground_surface:
     geology: "Sierra Nevada batholith: pale granite domes, slabs and talus."
     rock: [diorite, andesite]
-    outcrops: many
+    outcrops: some
     soil: {coarse_dirt: some, gravel: few}
   micro: {boulders: 0.015, trails: 0.005, fallen_logs: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.7}
@@ -242,6 +243,7 @@
   resolve: "Great Basin montane forests"
   # sky islands: pinyon-juniper, aspen in the draws, fir above, bristlecones alone on pale limestone at the top
   tree_cover: 0.3
+  rebase: {terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:white_cliffs: minecraft:plains, biomesoplenty:highland: minecraft:plains}
   trees: {singleleaf_pinyon: 4, utah_juniper: 3, white_fir: 1, quaking_aspen: 1, lodgepole_pine: 0.5, bristlecone_pine: 1.5}
   shrubs: {manzanita: 0.4}
   ground: {big_sagebrush: 2, idaho_fescue: 1, rabbitbrush: 0.4}
@@ -257,8 +259,8 @@
   clumps: {quaking_aspen: {size: 20, share: 0.25, outside: 0.02}}
   ground_surface:
     geology: "Pale limestone and quartzite ranges with scree and cliff bands."
-    rock: [stone, diorite]
-    outcrops: many
+    rock: [stone, andesite]
+    outcrops: some
     soil: {gravel: some, coarse_dirt: some}
   micro: {boulders: 0.01, trails: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.6}
@@ -275,6 +277,7 @@
   resolve: "California interior chaparral and woodlands"
   # open blue oaks on golden hills, darker live oak in the folds, chaparral on the steep sides
   tree_cover: 0.3
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, terralith:tropical_jungle: minecraft:plains}
   shrub_cover: 0.2
   trees: {blue_oak: 5, valley_oak: 1.5, coast_live_oak: 1.5}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1.5}
@@ -306,6 +309,7 @@
   resolve: "California coastal sage and chaparral"
   # soft grey-green scrub and tan grass, live oaks dark in the canyons
   tree_cover: 0.1
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:highlands: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:savanna_slopes: minecraft:plains, terralith:hot_shrubland: minecraft:plains}
   shrub_cover: 0.35
   trees: {coast_live_oak: 2}
   shrubs: {chamise: 2, scrub_oak: 1.5, manzanita: 0.4}
@@ -338,6 +342,7 @@
   resolve: "California montane chaparral and woodlands"
   # a dense unbroken shrub coat on steep slopes, pale granite showing through, pines only on the high ridges
   tree_cover: 0.12
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:highlands: minecraft:plains, terralith:granite_cliffs: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, minecraft:meadow: minecraft:plains}
   shrub_cover: 0.55
   trees: {ponderosa_pine: 2, coast_live_oak: 1, singleleaf_pinyon: 0.5}
   shrubs: {chamise: 3, manzanita: 2, scrub_oak: 3}
@@ -367,6 +372,7 @@
   resolve: "Santa Lucia Montane Chaparral & Woodlands"
   # Big Sur: cypress on the sea bluffs, redwood in the canyon bottoms, chaparral and grass above
   tree_cover: 0.35
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:shrubland: minecraft:plains}
   shrub_cover: 0.3
   trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.5}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
@@ -397,6 +403,7 @@
   resolve: "California Central Valley grasslands"
   # a flat golden floor, huge lone valley oaks, a green ribbon of cottonwood on the water
   tree_cover: 0.06
+  rebase: {terralith:shrubland: minecraft:plains}
   trees: {valley_oak: 3, fremont_cottonwood: 1.5}
   shrubs: {coyote_willow: 1}
   ground: {wild_oats: 3, purple_needlegrass: 1.5}
@@ -426,7 +433,8 @@
   name: Mojave Desert
   resolve: "Mojave desert"
   # evenly spaced creosote on gravel, Joshua tree woodland on the higher fans, dark ranges, sand in the sinks
-  tree_cover: 0.07
+  tree_cover: 0.045
+  rebase: {terralith:stony_spires: minecraft:desert, terralith:highlands: minecraft:desert, terralith:temperate_highlands: minecraft:desert, terralith:granite_cliffs: minecraft:desert, terralith:shrubland: minecraft:desert, terralith:savanna_badlands: minecraft:desert, terralith:savanna_slopes: minecraft:desert, terralith:fractured_savanna: minecraft:desert, biomesoplenty:rocky_shrubland: minecraft:desert}
   trees: {joshua_tree: 5, utah_juniper: 0.3}
   patches:
     trees: {size: 64, share: 0.4, outside: 0.04}
@@ -443,8 +451,8 @@
     geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
     rock: [brown_terracotta, stone]
     outcrops: some
-    soil: {sand: many, gravel: some, sandstone: few}
-    top: coarse_dirt
+    soil: {sand: many, coarse_dirt: some, gravel: few}
+    top: rooted_dirt
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
@@ -542,11 +550,12 @@
   resolve: "Great Basin shrub steppe"
   # basin and range: a grey-olive sage sea on pale soil, juniper only where the ranges rise
   tree_cover: 0.03
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:blooming_plateau: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains, biomesoplenty:shrubland: minecraft:plains}
   trees: {utah_juniper: 4, singleleaf_pinyon: 1}
   patches:
     trees: {size: 48, share: 0.3}
   ground: {big_sagebrush: 3, shadscale: 1, rabbitbrush: 0.8, indian_ricegrass: 1, dead_brush: 0.3}
-  ground_density: 0.8
+  ground_density: 1.5
   flowers: {indian_paintbrush_west: 0.3, scarlet_globemallow: 0.3}
   flower_density: 0.2
   niches:
@@ -557,7 +566,7 @@
     geology: "Block-faulted ranges of limestone and quartzite between wide alluvial basins with alkali playas."
     rock: [stone, tuff]
     outcrops: some
-    soil: {coarse_dirt: many, gravel: some, sand: some}
+    soil: {coarse_dirt: some, gravel: few, sand: some}
     banks: {blocks: [sand, coarse_dirt], distance: 5}
   micro: {boulders: 0.004, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.3}

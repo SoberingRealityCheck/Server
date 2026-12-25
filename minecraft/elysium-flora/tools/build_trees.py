@@ -674,7 +674,7 @@ def joshua_tree(form, seed):
 
 def blue_oak(form, seed):
     """Quercus douglasii. A small foothill oak with pale scaly bark, crooked limbs and an open, rounded, blue-green crown."""
-    t = Tree("minecraft:birch_log", "elysium_flora:thin_birch_log", "minecraft:acacia_leaves", seed); r = t.rng
+    t = Tree("minecraft:acacia_log", "elysium_flora:thin_acacia_log", "minecraft:acacia_leaves", seed); r = t.rng
     H, base, R, n = {"young": (6, 2, 2.2, 3), "mature": (11, 4, 4.5, 5), "old": (13, 4, 5.8, 7)}[form]
     H += int(r.integers(-1, 2)); trunk(t, base + 1, thick={"young": 0, "mature": 2, "old": 4}[form])
     a0 = r.uniform(0, 6.28)
