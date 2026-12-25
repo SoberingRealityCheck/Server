@@ -279,7 +279,8 @@ mods:
   # title-screen panorama, baked from elysium-menu/shot.png, swaying instead
   # of spinning), built by elysium-menu/build.sh and shipped as
   # client-overrides/mods/elysium_menu.jar. It uses its own texture path, so
-  # Matcha's resource pack cannot cover it.
+  # Matcha's resource pack cannot cover it. The same mod supplies the
+  # title-screen splash lines (elysium-menu/.../texts/splashes.txt).
 
   # Elysium Creative Tab is NOT listed here either. It is our own mod (one
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
