@@ -10,6 +10,7 @@
   "subtitles.elysium_sentry.death": "Drone breaks",
   "subtitles.elysium_sentry.alert": "Drone spots you",
   "subtitles.elysium_sentry.lost": "Drone stands down",
+  "subtitles.elysium_sentry.thrust": "Drone thrusts",
   "entity.elysium_sentry.pet_drone": "Pet drone",
   "item.elysium_sentry.pet_drone": "Pet Drone",
   "message.elysium_sentry.pet_downed": "Your drone was knocked out. Repair it with carbon fiber.",

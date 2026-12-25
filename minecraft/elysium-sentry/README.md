@@ -39,6 +39,7 @@ pack it away. A lethal hit turns it back into a downed item in your inventory: r
 fiber. Knobs: `PetDrone.DAMAGE`, `PetDrone.RANGE`, health in `PetDrone.attributes`.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
-`tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.
+`tools/gen_sounds.py PACK_DIR` rebuilds the sounds, several takes per event from seeded ranges (`--seed` for a new
+set); credits in `CREDITS.md`.
 
 Open: predators from mods (sharks, bears, scorpions) are spared like other animals.

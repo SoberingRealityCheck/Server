@@ -30,7 +30,7 @@ public final class ElysiumSentry implements ModInitializer {
             net.minecraft.tags.TagKey.create(Registries.ITEM, id("pet_repair"));
     public static final SoundEvent IDLE = sound("idle"), CHARGE = sound("charge"), FIRE = sound("fire"),
             HURT = sound("hurt"), DEATH = sound("death"),
-            ALERT = sound("alert"), LOST = sound("lost");
+            ALERT = sound("alert"), LOST = sound("lost"), THRUST = sound("thrust");
 
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
