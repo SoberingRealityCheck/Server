@@ -29,7 +29,7 @@ final class Tableland {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:" + name)).defaultBlockState();
     }
 
-    private static final BlockState SMOOTH_SANDSTONE = block("smooth_sandstone"), WHITE_TERRACOTTA = block("white_terracotta"),
+    private static final BlockState SMOOTH_SANDSTONE = block("smooth_sandstone"), SANDSTONE = block("sandstone"),
             BROWN_TERRACOTTA = block("brown_terracotta"), TERRACOTTA = block("terracotta"), RED_TERRACOTTA = block("red_terracotta"),
             ORANGE_TERRACOTTA = block("orange_terracotta"), RED_SANDSTONE = block("red_sandstone");
     private final Atlas atlas;
@@ -115,19 +115,21 @@ final class Tableland {
     }
 
     /**
-     * The rock bed at altitude y. "above" is y measured from the bench: the pale caprock of the gorge rims sits just
-     * under 0, dark beds below it, red cliffs over brown talus above.
+     * The rock bed at altitude y, in the colours of the Jemez and Abiquiu country: orange-red sandstone cliffs over
+     * red-brown slopes, a tan ledge along the gorge rims and a cream cap under each mesa top. "above" is y measured
+     * from the bench.
      */
     BlockState rock(Settings s, double x, double z, int y) {
         double above = y - bench(s, x, z) + 0.8 * noise(x, z, 60, 211);
         int bed = Math.floorMod((int) Math.floor(above / 3.0) * 7 + (int) Atlas.worldSeed, 8);
-        if (above >= -6 && above < 2.5) return (above < -3 ? SMOOTH_SANDSTONE : WHITE_TERRACOTTA);
-        if (above < -6) return (bed < 3 ? BROWN_TERRACOTTA : bed < 6 ? TERRACOTTA : RED_TERRACOTTA);
-        if (above < s.tier1 * 0.32) return (bed < 5 ? BROWN_TERRACOTTA : RED_TERRACOTTA);
-        if (above >= s.tier1 - 4 && above < s.tier1 + 1) return ORANGE_TERRACOTTA;
-        return (bed < 3 ? TERRACOTTA : bed < 5 ? RED_SANDSTONE : bed < 7 ? ORANGE_TERRACOTTA : RED_TERRACOTTA)
-                ;
+        if (above >= -6 && above < 2.5) return above < -3 ? SANDSTONE : SMOOTH_SANDSTONE;
+        if (above < -6) return bed < 3 ? BROWN_TERRACOTTA : bed < 6 ? TERRACOTTA : RED_TERRACOTTA;
+        if (above < s.tier1 * 0.32) return bed < 4 ? TERRACOTTA : RED_TERRACOTTA;
+        if (cap(above, s.tier1) || cap(above, s.tier1 + s.tier2)) return SMOOTH_SANDSTONE;
+        return bed < 3 ? RED_SANDSTONE : bed < 6 ? ORANGE_TERRACOTTA : TERRACOTTA;
     }
+
+    private static boolean cap(double above, double top) { return above >= top - 5 && above < top + 2; }
 
     private static double noise(double x, double z, double wavelength, int salt) {
         return (AtlasLevel.noise(x / wavelength, z / wavelength, seed(salt)) - 0.5) * 4.2;
