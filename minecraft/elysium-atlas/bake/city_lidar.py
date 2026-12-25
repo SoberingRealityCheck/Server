@@ -243,7 +243,8 @@ def apply(overture, F, X0, Z0, idx, h, known):
     h: heights in metres (changed in place); known[i]: the map's height, nan when it has none. Returns counts.
 
     A building keeps its map outline when the lidar misses over half of it, or reads far below the map (built or
-    finished after the flight). Low buildings keep a mapped height, since trees over a roof read as the roof."""
+    finished after the flight). A tower caught more than half built (over 50 m and over half its mapped height) keeps
+    the shape seen so far, its upper part stretched to the mapped height. Low buildings keep a mapped height, since trees over a roof read as the roof."""
     import pyarrow.parquet as pq
     from scipy import ndimage as ndi
     path = os.path.join(overture, "lidar.parquet")
@@ -255,7 +256,7 @@ def apply(overture, F, X0, Z0, idx, h, known):
     ok = (x >= 0) & (x < W) & (z >= 0) & (z < H)
     lid = np.zeros(h.shape, np.float32)
     np.maximum.at(lid, (z[ok], x[ok]), t["h"].to_numpy()[ok])
-    n = {"lidar_shape": 0, "lidar_height": 0, "kept_newer_than_lidar": 0, "kept_no_lidar": 0, "kept_low": 0}
+    n = {"lidar_shape": 0, "lidar_height": 0, "stretched_unfinished": 0, "kept_newer_than_lidar": 0, "kept_no_lidar": 0, "kept_low": 0}
     tallest = []
     for i, sl in enumerate(ndi.find_objects(idx)):
         if sl is None: continue
@@ -264,7 +265,11 @@ def apply(overture, F, X0, Z0, idx, h, known):
         roof = float(np.percentile(got, 95)); was = float(known[i])
         if np.isfinite(was) and was >= TALL:
             tallest.append((was, roof, i))
-            if roof < 0.75 * was: n["kept_newer_than_lidar"] += 1; continue
+            if roof < 0.75 * was:
+                if roof < max(50.0, 0.5 * was): n["kept_newer_than_lidar"] += 1; continue
+                hs = h[sl]; up = np.minimum(v, np.percentile(got, 99))
+                hs[m] = np.where(v > 0, np.where(up > 0.6 * roof, np.minimum(up * was / roof, was), up), np.median(got))
+                n["stretched_unfinished"] += 1; continue
         elif np.isfinite(was): n["kept_low"] += 1; continue
         if roof >= TALL:
             hs = h[sl]; hs[m] = np.where(v > 0, np.minimum(v, np.percentile(got, 99)), np.median(got)); n["lidar_shape"] += 1
