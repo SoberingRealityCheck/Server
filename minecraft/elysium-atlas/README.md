@@ -364,6 +364,6 @@ with creeks), so the client needs this jar too but no bake.
 
 The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays a trickle on level
 water and a rush at steps (our own sounds, made by `tools/make_water_sounds.py`), at most three of each, on the
-Ambient slider.
+Ambient slider. It also throws splash particles off each step.
 
-Not done: spray, drifting leaves, water animals holding position, the larger streams and rivers.
+Not done: drifting leaves, water animals holding position, the larger streams and rivers.

@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -23,12 +24,16 @@ import java.util.Map;
  * The sound of the creeks near the listener. Twice a second the creek water around the player is gathered into
  * patches; the nearest few each get one looping voice at their middle (a trickle for level water, a rush for steps,
  * louder the wider the creek or the taller the step). Voices fade in and out, and there are never more than
- * {@link #VOICES} of each kind, so a long creek does not stack up. Rides the Ambient volume slider.
+ * {@link #VOICES} of each kind, so a long creek does not stack up. Rides the Ambient volume slider. The same pass
+ * notes where water falls, and throws spray off those steps every tick.
  */
 public final class CreekSounds {
     private static final int REACH = 24, PATCH = 12, VOICES = 3;
     private static final SoundEvent TRICKLE = event("water.trickle"), FALL = event("water.fall");
+    private static final int SPRAY = 24;                 // most droplets a tick
     private static final Map<Long, Voice> PLAYING = new HashMap<>();
+    /** The stepping columns near the player: the top of the falling water there, and how far it drops. */
+    private static final List<double[]> FALLS = new ArrayList<>();
     private static int ticks;
 
     private static SoundEvent event(String name) {
@@ -45,8 +50,10 @@ public final class CreekSounds {
     }
 
     private static void tick(Minecraft mc) {
-        if (mc.level == null || mc.player == null) { PLAYING.clear(); return; }
-        if (mc.isPaused() || ++ticks % 10 != 0) return;
+        if (mc.level == null || mc.player == null) { PLAYING.clear(); FALLS.clear(); return; }
+        if (mc.isPaused()) return;
+        spray(mc.level);
+        if (++ticks % 10 != 0) return;
         Map<Long, Patch> patches = listen(mc.level, mc.player.blockPosition());
         PLAYING.values().removeIf(v -> v.isStopped() || !mc.getSoundManager().isActive(v));
         PLAYING.values().forEach(v -> v.target = 0);
@@ -64,23 +71,38 @@ public final class CreekSounds {
                     mc.getSoundManager().play(v);
                 }
                 v.place(p);
-                v.target = falls ? 0.45f + 0.18f * Math.min(p.drop, 4) : 0.2f + 0.35f * Math.min(1, p.columns / 16f);
+                v.target = falls ? 0.45f + 0.18f * Math.min(p.drop, 4) : 0.2f + 0.35f * Math.min(1, p.columns / 64f);
             }
         }
     }
 
-    /** Creek water around {@code at}, sampled every other column, grouped into patches (falls apart from level water). */
+    private static void spray(ClientLevel level) {
+        if (FALLS.isEmpty()) return;
+        RandomSource r = level.getRandom();
+        for (int n = Math.min(SPRAY, FALLS.size() * 2); n > 0; n--) {
+            double[] f = FALLS.get(r.nextInt(FALLS.size()));
+            if (r.nextFloat() * 4 > f[3] + 1) continue;          // taller falls throw more
+            level.addParticle(ParticleTypes.SPLASH, f[0] + r.nextDouble(), f[1] + 0.1, f[2] + r.nextDouble(), 0, 0, 0);
+            if (r.nextInt(12) == 0) {                             // a fleck of white water
+                level.addParticle(ParticleTypes.POOF, f[0] + r.nextDouble(), f[1], f[2] + r.nextDouble(), 0, 0.01, 0);
+            }
+        }
+    }
+
+    /** Creek water around {@code at}, column by column, grouped into patches (falls apart from level water). */
     private static Map<Long, Patch> listen(ClientLevel level, BlockPos at) {
         Map<Long, Patch> patches = new HashMap<>();
+        FALLS.clear();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = at.getX() - REACH; x <= at.getX() + REACH; x += 2) {
-            for (int z = at.getZ() - REACH; z <= at.getZ() + REACH; z += 2) {
+        for (int x = at.getX() - REACH; x <= at.getX() + REACH; x++) {
+            for (int z = at.getZ() - REACH; z <= at.getZ() + REACH; z++) {
                 if (CreekFlow.at(level, x, z) == null) continue;
                 for (int y = at.getY() + 8; y >= at.getY() - 16; y--) {
                     FluidState f = level.getFluidState(p.set(x, y, z));
                     if (!f.is(FluidTags.WATER)) continue;
                     int drop = 0;
                     while (!f.isSource() && f.is(FluidTags.WATER) && drop < 4) f = level.getFluidState(p.setY(y - ++drop));
+                    if (drop > 0) FALLS.add(new double[]{x, y + 0.9, z, drop});
                     long key = ((long) Math.floorDiv(x, PATCH) << 33) ^ ((Math.floorDiv(z, PATCH) & 0xffffffffL) << 1) ^ (drop > 0 ? 1 : 0);
                     Patch patch = patches.computeIfAbsent(key, k -> new Patch());
                     patch.x += x + 0.5; patch.y += y + 0.5; patch.z += z + 0.5;
