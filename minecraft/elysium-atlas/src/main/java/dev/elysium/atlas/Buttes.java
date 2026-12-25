@@ -33,7 +33,7 @@ final class Buttes {
                 if (d <= edge) top = b.base + b.height;
                 else if (d <= edge + 4) top = b.base + b.height * (1 - 0.6 * (d - edge) / 4);   // the sheer face
                 else top = b.base + 0.4 * b.height - 0.65 * (d - edge - 4);                    // the talus
-                h = Math.max(h, top);
+                if (top >= b.base - 12) h = Math.max(h, top);                                  // the skirt ends at the foot
             }
         return h;
     }
@@ -44,11 +44,11 @@ final class Buttes {
         double chance = r.nextDouble(), size = r.nextDouble(), tall = r.nextDouble(), phase = r.nextDouble() * 2 * Math.PI;
         if (chance >= 0.45 * Terrain.buttes(atlas, (int) x, (int) z)) return NONE;
         double radius = 14 + 46 * size * size, height = 24 + 40 * tall;
-        double base = atlas.ground(x, z), far = radius + 40;
+        double base = atlas.ground(x, z), far = 1.35 * radius + 45;
         // Only on open, fairly level ground, clear of water.
-        for (int k = 0; k < 8; k++) {
-            double a = k * Math.PI / 4;
-            if (Math.abs(atlas.ground(x + far * Math.cos(a), z + far * Math.sin(a)) - base) > 14) return NONE;
+        for (int k = 0; k < 16; k++) {
+            double a = k * Math.PI / 8, d = k % 2 == 0 ? far : 0.6 * far;
+            if (Math.abs(atlas.ground(x + d * Math.cos(a), z + d * Math.sin(a)) - base) > 10) return NONE;
         }
         if (atlas.channelEdge((int) x, (int) z) < radius + 80) return NONE;
         return new Butte(x, z, radius, base, height, phase);
