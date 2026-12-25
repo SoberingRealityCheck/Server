@@ -58,6 +58,7 @@ mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$cp_list" \
   $(find "$here/src/main/java" -name '*.java')
 cp -r "$here"/src/main/resources/. "$work/classes/"
+python3 "$here/join_landforms.py" "$work/classes/elysium_atlas/landforms.json"
 sed -i.bak "s/\${version}/$version/" "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
 cp "$here/LICENSE" "$work/classes/LICENSE_elysium_atlas"
 

@@ -1,0 +1,4 @@
+{
+ "_": "Per-ecoregion landforms raised at run time (Landforms.java). Lengths are blocks; [lo, hi] is drawn from seeded noise. \"wall\".face \"tectonic_mesa\" swaps the tiered bluff face for Tectonic's mesa cross-section. A landforms.json in the atlas folder replaces this file, for tuning without a new jar. One file per ecoregion here (<id>.json); build.sh joins them. _shared.json holds top-level keys such as keep_clear.",
+ "keep_clear": []
+}

@@ -1,0 +1,33 @@
+{
+ "exemplar": "ozarks",
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:calcite",
+  "minecraft:stone",
+  "minecraft:dripstone_block",
+  "minecraft:andesite"
+ ],
+ "wall": {
+  "on": "bends",
+  "height": [
+   24,
+   40
+  ],
+  "share": 0.35,
+  "tiers": [
+   1,
+   3
+  ],
+  "ledge": [
+   5,
+   8
+  ],
+  "face": "tiers"
+ }
+}
