@@ -699,6 +699,8 @@ def generate(src, check=False):
                            **{L: {P[p]["name"]: w for p, w in (prof.get(L) or {}).items()} for L in db.LAYERS if prof.get(L)},
                            "latin": {P[p]["name"]: P[p]["latin"] for L in db.LAYERS for p in (prof.get(L) or {}) if "latin" in P[p]}}
         pick = [(a, n) for a, n in counts.items() if (unit, a) not in claims and "ocean" not in a and n >= MIN_CELLS and n / total >= MIN_SHARE]
+        # also: biomes to claim whatever their share (a 15 m window carries detail-level biomes the globe count never saw)
+        pick += [(a, counts.get(a, MIN_CELLS)) for a in prof.get("also", []) if (unit, a) not in claims and a not in dict(pick)]
         if not pick: continue
         # plant list: tree counts follow the profile's cover, varied between atlas biomes by their own tree counts
         rebase = prof.get("rebase", {})
@@ -742,6 +744,8 @@ def generate(src, check=False):
                 else: b.pop(k, None)
             if SEASONAL_SNOW.search(a) and (seasons._load()["climate"].get(int(eid)) or {}).get("winter") == "snow":
                 b["temperature"] = max(b.get("temperature", 0.0), SEASONAL_TEMP); b.pop("temperature_modifier", None)
+            if "min_temperature" in prof:   # high plateaus: snowline above the terrain in summer
+                b["temperature"] = max(b.get("temperature", 0.0), prof["min_temperature"]); b.pop("temperature_modifier", None)
             if "min_temperature" in prof:   # high plateaus: snowline above the terrain in summer
                 b["temperature"] = max(b.get("temperature", 0.0), prof["min_temperature"]); b.pop("temperature_modifier", None)
             eff = dict(base.get("effects", {}))
