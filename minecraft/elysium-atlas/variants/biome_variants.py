@@ -271,15 +271,73 @@ def crown_area(name):
     return math.pi * (r + 0.5) ** 2 if r is not None else DEFAULT_CROWN_AREA
 
 
-def trees_per_chunk(trees, cover, patch=None):
+def mean_crown(trees):
+    return sum(crown_area(p) * w for p, w in trees.items()) / (sum(trees.values()) or 1.0)
+
+
+def trees_for_cover(area, cover):
     """Poisson crowns: N trees of mean crown area A leave a share exp(-N*A/256) of a chunk open, so cover C needs
-    N = -ln(1-C) * 256 / A. Wide crowns need fewer trees than thin ones for the same cover. With tree patches the
-    woods hold the cover (C / share inside them), and the result is the mean count that patch_gain scales back up."""
-    tot = sum(trees.values()) or 1.0
-    a = sum(crown_area(p) * w for p, w in trees.items()) / tot
-    inside = cover / patch["share"] if patch else cover
-    c = min(MAX_COVER, max(0.0, inside))
-    return -math.log(1 - c) * 256.0 / a / patch_gain(patch)
+    N = -ln(1-C) * 256 / A. Wide crowns need fewer trees than thin ones for the same cover."""
+    return -math.log(1 - min(MAX_COVER, max(0.0, cover))) * 256.0 / area
+
+
+def trees_per_chunk(trees, cover, patch=None):
+    """Mean trees per chunk for a region without landscape zones. With tree patches the woods hold the cover (C / share
+    inside them), and the result is the mean count that patch_gain scales back up."""
+    return trees_for_cover(mean_crown(trees), cover / patch["share"] if patch else cover) / patch_gain(patch)
+
+
+def wood(prof):
+    """The vanilla wood closest to the region's main tree, for fallen trunks."""
+    main = max(prof.get("trees", {"oak": 1}).items(), key=lambda kv: kv[1])[0]
+    txt = json.dumps(PLANTS.get(main, ("", ""))[1])
+    return next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
+
+
+class Zoned:
+    """One layer of an ecoregion laid over its landscape zones: `n` is the area mean count per chunk (what the placement
+    keeps, and what Distant Horizons reads), `gain` raises it to the densest spot, and `json` thins it back. counts are
+    (low, high) per zone: the zone's amount ranges between them from stand to stand."""
+
+    def __init__(self, eco, land, counts, patches, creek, spots=()):
+        peaks = [(lo * patch_gain(p), hi * patch_gain(p)) for (lo, hi), p in zip(counts, patches)]
+        peak = max([hi for _, hi in peaks] + [creek, *spots]) or 1.0
+        self.n = sum(z["share"] * (lo + hi) / 2 for z, (lo, hi) in zip(land["zones"], counts))
+        self.gain = peak / self.n if self.n > 0 else 1.0
+        self.json = {"size": land["size"][0], "size_max": land["size"][1], "key": f"{eco}/landscape", "creek": round(creek / peak, 4), "zones": [
+            {"share": round(z["share"], 4), "density": round(lo / peak, 4), "density_max": round(hi / peak, 4),
+             **({"patch": clump_json(p, f"{eco}/zone{i}")} if p else {})}
+            for i, (z, (lo, hi), p) in enumerate(zip(land["zones"], peaks, patches))]}
+        if land["stands"] and spots: self.json["stands"] = stands_json(land["stands"], [s / peak for s in spots])
+
+
+def stands_json(st, densities):
+    return {"spacing": st["spacing"], "chance": st["chance"], "kinds": [
+        {"weight": k["weight"], "radius": k["radius"][0], "radius_max": k["radius"][1], "stretch": k["stretch"][0],
+         "stretch_max": k["stretch"][1], "density": round(min(1.0, d), 4)} for k, d in zip(st["kinds"], densities)]}
+
+
+def spot_kinds(land):
+    return land["stands"]["kinds"] if land["stands"] else []
+
+
+def zoned_trees(eco, land, trees, patch, scale):
+    """Trees over the zones: each zone has its own cover range, with the layer's patches where the cover is low enough to
+    break up (or the zone's own patch); `scale` is the profile's tree_density."""
+    area = mean_crown(trees); counts = []; patches = []
+    for z in land["zones"]:
+        cover = z["trees"]["cover"]; p = z["trees"].get("patch", patch)
+        if p == "none" or (p and "patch" not in z["trees"] and sum(cover) / 2 > 0.75 * p["share"]): p = None
+        counts.append(tuple(trees_for_cover(area, c / p["share"] if p else c) * scale / patch_gain(p) for c in cover)); patches.append(p)
+    return Zoned(eco, land, counts, patches, trees_for_cover(area, land["creek"].get("cover", 0.0)) * scale,
+                 [trees_for_cover(area, k["cover"]) * scale for k in spot_kinds(land)])
+
+
+def zoned_amount(eco, land, layer, patch, n):
+    """A layer whose zones are relative amounts of the region's mean count n."""
+    counts = [(n * z[layer] * 0.7, n * z[layer] * 1.3) for z in land["zones"]]
+    return Zoned(eco, land, counts, [patch] * len(counts), n * land["creek"].get(layer, 0.0),
+                 [n * k[layer] for k in spot_kinds(land)])
 
 
 WATER_PARENT = re.compile(r"ocean|river|beach|shore")
@@ -341,14 +399,18 @@ def selector(weighted):
     return {"type": "minecraft:random_selector", "config": {"default": items[-1][0], "features": feats}}
 
 
-def niche_selector(weighted, patches=None):
+def niche_selector(weighted, patches=None, landscape=None):
     """elysium_atlas:niche_selector over (placed feature json, weight, niche, clump) tuples (NicheSelectorFeature.java)."""
     return {"type": "elysium_atlas:niche_selector", "config": {"features": [
         {"data": f, "weight": round(float(w), 4), **({"niche": n} if n else {}), **({"clump": c} if c else {})}
-        for f, w, n, c in weighted if w > 0], **({"patches": patches} if patches else {})}}
+        for f, w, n, c in weighted if w > 0], **({"patches": patches} if patches else {}),
+        **({"landscape": landscape} if landscape else {})}}
 
 
-def clump_json(c, key): return {"size": c["size"], "share": c["share"], "outside": c["outside"], "key": key} if c else None
+def clump_json(c, key):
+    if not c: return None
+    lo, hi = db.span(c["size"], 0.7, 1.6)
+    return {"size": round(lo, 1), "size_max": round(hi, 1), "share": c["share"], "outside": c["outside"], "key": key}
 
 
 def scaled(factor):
@@ -495,30 +557,49 @@ class Flora:
         self.files[f"data/elysium/worldgen/configured_feature/plant/{name}.json"] = feat
         return cid, sapling
 
-    def trees(self, eco, layer, plants, niches, clumps, patches, n, moves={}):
-        key = f"flora/{eco}/{layer}_{level(n)}"
+    def trees(self, eco, layer, plants, niches, clumps, patches, n, moves={}, zoned=None):
+        # zoned layers keep their mean almost exact: rounding it to a level would scale every zone's cover with it
+        mean = round((zoned.n * n) * 20) / 20 if zoned else n
+        key = f"flora/{eco}/{layer}_" + (f"z{round(mean * 100)}" if zoned else f"{level(mean)}")
         if f"data/elysium/worldgen/placed_feature/{key}.json" not in self.files:
             items = []
             for p, w in plants.items():
                 cid, sap = self.plant(p, moves.get(p))
                 items.append(({"feature": cid, "placement": [survive(sap)]}, w, niches.get(p), clump_json(clumps.get(p), p)))
-            pt = patches.get(layer)
-            self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"))
+            pt = None if zoned else patches.get(layer)
+            self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"), zoned and zoned.json)
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}", "placement": [
-                {"type": "minecraft:count", "count": count_of(LEVELS[level(n)])}, *scaled(patch_gain(pt)), {"type": "minecraft:in_square"},
+                {"type": "minecraft:count", "count": count_of(mean if zoned else LEVELS[level(mean)])}, *scaled(zoned.gain if zoned else patch_gain(pt)), {"type": "minecraft:in_square"},
                 {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
                 # Shrubs go under the canopy (NO_LEAVES); trees stay on OCEAN_FLOOR so they don't sprout inside other crowns.
                 {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES" if layer == "shrubs" else "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
         return f"elysium:{key}"
 
-    def blocks(self, eco, layer, plants, niches, clumps, patches, n, tries, spread):
-        key = f"flora/{eco}/{layer}_{level(n)}"
+    def windfall(self, eco, prof, land):
+        """Fallen trunks inside the blowdowns: the densest kind's `logs` per chunk, nothing outside."""
+        peak = max((k["logs"] for k in spot_kinds(land)), default=0)
+        if not peak or not prof.get("trees"): return None
+        key = f"flora/{eco}/windfall"
+        if f"data/elysium/worldgen/placed_feature/{key}.json" not in self.files:
+            sort = wood(prof)
+            zone = {"size": land["size"][0], "size_max": land["size"][1], "key": f"{eco}/landscape",
+                    "zones": [{"share": 1.0, "density": 0.0}], "stands": stands_json(land["stands"], [k["logs"] / peak for k in spot_kinds(land)])}
+            log = {"feature": f"minecraft:fallen_{sort}_tree", "placement": [survive(f"minecraft:{sort}_sapling")]}
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = niche_selector([(log, 1, None, None)], None, zone)
+            self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:{key}", "placement": [
+                {"type": "minecraft:count", "count": count_of(peak)}, {"type": "minecraft:in_square"},
+                {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
+        return f"elysium:{key}"
+
+    def blocks(self, eco, layer, plants, niches, clumps, patches, n, tries, spread, zoned=None):
+        mean = round((zoned.n * n) * 20) / 20 if zoned else n
+        key = f"flora/{eco}/{layer}_" + (f"z{round(mean * 100)}" if zoned else f"{level(mean)}")
         if f"data/elysium/worldgen/placed_feature/{key}.json" not in self.files:
             items = [({"feature": PLANTS[p][1], "placement": []}, w, niches.get(p), clump_json(clumps.get(p), p)) for p, w in plants.items()]
-            pt = patches.get(layer)
-            self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"))
+            pt = None if zoned else patches.get(layer)
+            self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"), zoned and zoned.json)
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}",
-                                                                               "placement": scatter(LEVELS[level(n)] * patch_gain(pt), tries, spread)}
+                                                                               "placement": scatter((mean if zoned else LEVELS[level(mean)]) * (zoned.gain if zoned else patch_gain(pt)), tries, spread)}
         return f"elysium:{key}"
 
     def micro(self, eco, prof, kind, share):
@@ -539,9 +620,7 @@ class Flora:
                   {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}, "y_spread": 0}] + tail[1:]
             feat = f"elysium:{key}"
         elif kind == "fallen_logs":
-            main = max(prof.get("trees", {"oak": 1}).items(), key=lambda kv: kv[1])[0]
-            txt = json.dumps(PLANTS.get(main, ("", ""))[1])
-            sort = next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
+            sort = wood(prof)
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
         elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
@@ -744,6 +823,15 @@ def generate(src, check=False):
         shrub_cover = prof.get("shrub_cover", SHRUB_COVER.get(habitat, 0.03))
         open_cover = max(0.0, 1.0 - tree_cover)
         main = max(pick, key=lambda an: an[1])[0]
+        land = db.landscape(prof, tree_cover)
+        def zoned(layer, base_n):
+            if not land or not prof.get(layer): return None
+            if layer == "trees": return zoned_trees(eid, land, prof["trees"], patches.get("trees"), prof.get("tree_density", 1.0))
+            return zoned_amount(eid, land, layer, patches.get(layer), base_n)
+        shrub_n = (1.0 + 12 * shrub_cover) * prof.get("shrub_density", 1.0)
+        ground_n = (1 + 6 * open_cover) * prof.get("ground_density", 1.0); flower_n = prof.get("flower_density", 1.0)
+        z_trees, z_shrubs = zoned("trees", None), zoned("shrubs", shrub_n)
+        z_ground, z_flowers = zoned("ground", ground_n), zoned("flowers", flower_n)
         # per atlas biome factor on the tree count, rescaled so its area-weighted mean is 1: the ecoregion's cover
         # sets its mean density, the atlas biomes only vary it (a few dense parents no longer thin the rest)
         raw = {a: max(0.25, min(1.6, ((tcount[a] + 0.5) / (tmean + 0.5)) ** 0.5)) for a, _ in pick}
@@ -760,14 +848,18 @@ def generate(src, check=False):
             drop = prof.get("remove_features", [])      # parent features that don't belong here (e.g. surface lava on limestone)
             remove = remove + [f for step in base.get("features", []) for f in step if f in drop]
             add = []
+            under = min(1.5, m ** 0.5); tuft = max(0.5, min(1.5, 1.5 - 0.5 * m))
             if prof.get("trees"):
-                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, trees_per_chunk(prof["trees"], tree_cover, patches.get("trees")) * m * prof.get("tree_density", 1.0), moves))
+                n = m if z_trees else trees_per_chunk(prof["trees"], tree_cover, patches.get("trees")) * m * prof.get("tree_density", 1.0)
+                add.append(flora.trees(eid, "trees", prof["trees"], niches, clumps, patches, n, moves, z_trees))
             if prof.get("shrubs"):
-                add.append(flora.trees(eid, "shrubs", prof["shrubs"], niches, clumps, patches, (1.0 + 12 * shrub_cover) * prof.get("shrub_density", 1.0) * min(1.5, m ** 0.5), moves))
+                add.append(flora.trees(eid, "shrubs", prof["shrubs"], niches, clumps, patches, under if z_shrubs else shrub_n * under, moves, z_shrubs))
             if prof.get("ground"):
-                add.append(flora.blocks(eid, "ground", prof["ground"], niches, clumps, patches, (1 + 6 * open_cover) * max(0.5, min(1.5, 1.5 - 0.5 * m)) * prof.get("ground_density", 1.0), 32, 7))
+                add.append(flora.blocks(eid, "ground", prof["ground"], niches, clumps, patches, tuft if z_ground else ground_n * tuft, 32, 7, z_ground))
             if prof.get("flowers"):
-                add.append(flora.blocks(eid, "flowers", prof["flowers"], niches, clumps, patches, prof.get("flower_density", 1.0), 24, 6))
+                add.append(flora.blocks(eid, "flowers", prof["flowers"], niches, clumps, patches, 1.0 if z_flowers else flower_n, 24, 6, z_flowers))
+            fallen = land and z_trees and flora.windfall(eid, prof, land)
+            if fallen: add.append(fallen)
             if prof.get("cactus"):
                 add.append(flora.cactus(eid, prof["cactus"], prof.get("cactus_density", 0.5)))
             local = [flora.micro(eid, prof, k, v) for k, v in (prof.get("micro") or {}).items() if k != "fallen_logs" and v > 0]

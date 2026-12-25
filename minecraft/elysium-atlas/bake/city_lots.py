@@ -229,6 +229,8 @@ class Jobs:
             bid += f"_w{WEAR.index(state[0])}{GROWTH.index(state[1])}{GLASS.index(state[2])}"
             hm = np.full((nx, nz), s * 4.0); seed = zlib.crc32(bid.encode()); info = {k: info.get(k) for k in ("colour", "material", "roof", "roof_colour", "look")}
             self.shared += bid in self.jobs
+        else:                     # the heights are part of the ruin, so a new source rebuilds it
+            bid += "_" + hashlib.md5(np.ascontiguousarray(hm, np.float32).tobytes()).hexdigest()[:6]
         if info.get("look"):      # hand-set looks are not in the cache folder's hash, so they go in the name
             bid += "_" + hashlib.md5(json.dumps(info["look"], sort_keys=True).encode()).hexdigest()[:6]
         standing = self.rb_style == "standing" and float(hm.max()) > 50
