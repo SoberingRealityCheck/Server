@@ -77,7 +77,7 @@ public class DroneModel extends EntityModel<DroneState> {
                 // a shudder while the warning sounds
                 if (s.charging) p.part().xRot += 0.04f * (float) Math.sin(s.ageInTicks * 3 + gun);
             }
-            if (p.name().equals("eye")) p.part().xRot = pitch * 0.4f;
+            if (p.name().equals("eye")) p.part().xRot = s.light == null ? pitch * 0.4f : s.eyeTilt * ((float) Math.PI / 180);
         }
     }
 }

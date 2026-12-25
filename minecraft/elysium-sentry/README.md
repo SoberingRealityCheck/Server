@@ -23,6 +23,10 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
   `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`.
 - Feedback: embers close on the eye while it charges, rounds crack as they pass you, hits throw sparks, under
   half health it smokes, and a kill drops it tumbling for a second before it pops.
+- At night each drone has a faint searchlight out of its eye (`client/Searchlight.java`, client only). It fades in at
+  dusk and out at dawn, lights the block faces it falls on, and differs per drone in width, warmth, sweep and flicker.
+  It works without shaders; Illuminate 0.6.9 is needed to see the beam (older versions cut most of it off). At most
+  6 lamps re-cast their rays in one tick. It does not light mobs or players.
 - One drone costs a standing, unarmoured player about 14 health in 20 s.
 
 ## Pet drone
