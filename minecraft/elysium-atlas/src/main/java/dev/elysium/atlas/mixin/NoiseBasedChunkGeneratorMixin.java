@@ -10,7 +10,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -58,7 +57,6 @@ abstract class NoiseBasedChunkGeneratorMixin {
     private void elysium_atlas$creeks(WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,
                                       StructureManager structures, ChunkAccess chunk, CallbackInfo ci) {
         if (!Atlas.active() || region.getLevel().dimension() != Level.OVERWORLD || Atlas.get().creeks == null) return;
-        NoiseBasedChunkGenerator self = (NoiseBasedChunkGenerator) (Object) this;
-        Atlas.get().creeks.carve(chunk, (x, z) -> self.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, chunk, random) - 1);
+        Atlas.get().creeks.carve(chunk);
     }
 }
