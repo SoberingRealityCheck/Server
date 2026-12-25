@@ -382,7 +382,7 @@
   ground_surface:
     geology: "Glacial moraine and outwash sand; gneiss ledges and fieldstone."
     rock: [stone, andesite]
-    outcrops: few
+    outcrops: none   # flat grey patches read as paving in the old fields
     outcrop_size: small
     soil: {coarse_dirt: few, podzol: few}
     subsoil: sand
