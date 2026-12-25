@@ -47,7 +47,7 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
     private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double boost,
-                          Wall wall, Beds beds, Form form, double[] box) {}
+                          Wall wall, Beds beds, Form form, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa) {}
@@ -57,7 +57,7 @@ final class Landforms {
     private record Form(double cell, double chance, double radiusLo, double radiusHi, double heightLo, double heightHi,
                         double elongLo, double elongHi, double sidesLo, double sidesHi, int top, boolean sheerSide, double clear) {}
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
-    private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
+    private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side, float[] creek) {}
 
     private static final int TILE = 256, STEP = 4, N = TILE / STEP + 1;
     private static final double REACH = 320, BEND_SIGMA = 90, BEND_REACH = 260, BLUFF_MIN_HALF = 4.5;
@@ -67,6 +67,8 @@ final class Landforms {
     private static final double EXEMPLAR_MPB = 3.75, PATCH = 1400;
     private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30, PEAK = 1.5;
     private static final double SITE_CLEAR = 120;
+    /** Around a baked creek: ground stays at atlas height this far past its edge, then the landforms rise over CREEK_RAMP. */
+    private static final double CREEK_FLAT = 3, CREEK_RAMP = 32, CREEK_REACH = 64;
     private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
     private static final double[] FAR = {REACH, REACH};
 
@@ -101,9 +103,17 @@ final class Landforms {
                 String name = o.get("exemplar").getAsString();
                 Exemplar ex = exemplars.get(name);
                 if (ex == null) exemplars.put(name, ex = load(name));
-                byIndex.put(i, new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1),
-                        rock(o.getAsJsonArray("rock")), num(o, "boost", BOOST), wall(o), beds(o.getAsJsonObject("beds")),
-                        form(o.getAsJsonObject("form")), o.has("box") ? numbers(o.getAsJsonArray("box")) : null));
+                List<Region> overrides = new ArrayList<>();
+                if (o.has("overrides")) for (JsonElement e : o.getAsJsonArray("overrides")) {
+                    JsonObject merged = o.deepCopy();
+                    merged.remove("overrides");
+                    for (Map.Entry<String, JsonElement> k : e.getAsJsonObject().entrySet()) {
+                        if (k.getValue().isJsonNull()) merged.remove(k.getKey());
+                        else merged.add(k.getKey(), k.getValue());
+                    }
+                    overrides.add(region(merged, ex, List.of()));
+                }
+                byIndex.put(i, region(o, ex, overrides));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -126,6 +136,13 @@ final class Landforms {
         }
     }
 
+    /** The settings that rule a column: the region's, or the first of its "overrides" whose box holds it. */
+    private Region ruling(double x, double z) {
+        Region r = region(x, z);
+        if (r != null) for (Region o : r.overrides) if (inside(o.box, x, z) > 0.5) return o;
+        return r;
+    }
+
     private Region region(double x, double z) {
         int r = atlas.regions.at((int) Math.floor(x), (int) Math.floor(z));
         return byIndex.get(r);
@@ -134,7 +151,7 @@ final class Landforms {
     /** How much wider this region's rivers run than baked. */
     double riverWidth(int x, int z) {
         if (byIndex.isEmpty()) return 1;
-        Region r = region(x, z);
+        Region r = ruling(x, z);
         return r == null ? 1 : 1 + (r.riverWidth - 1) * clearance(x, z);
     }
 
@@ -183,6 +200,16 @@ final class Landforms {
         return all.toArray(new double[0][]);
     }
 
+    private static Region region(JsonObject o, Exemplar ex, List<Region> overrides) {
+        return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
+                num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), form(object(o, "form")),
+                o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
+    }
+
+    private static JsonObject object(JsonObject o, String key) {
+        return o.has(key) && o.get(key).isJsonObject() ? o.getAsJsonObject(key) : null;
+    }
+
     private static double num(JsonObject o, String key, double or) { return o.has(key) ? o.get(key).getAsDouble() : or; }
 
     private static double[] numbers(JsonArray a) {
@@ -200,7 +227,7 @@ final class Landforms {
     }
 
     private static Wall wall(JsonObject region) {
-        JsonObject o = region.getAsJsonObject("wall");
+        JsonObject o = object(region, "wall");
         if (o == null) return null;
         double[] h = range(o, "height", 30, 44), t = range(o, "tiers", 1, 3), l = range(o, "ledge", 5, 8);
         return new Wall("valley".equals(o.has("on") ? o.get("on").getAsString() : ""), h[0], h[1], num(o, "share", 0.65),
@@ -242,7 +269,7 @@ final class Landforms {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
-                Region r = region(x, z);
+                Region r = ruling(x, z);
                 if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double h = atlas.column(x, z).height(), low = h;
@@ -287,12 +314,26 @@ final class Landforms {
                 if (n != null) { weight += 1.0 / 9; if (r == null) r = n; }
             }
         if (r == null || weight <= 0) return h;
-        weight *= clearance(x, z) * inside(r.box, x, z);
+        weight *= clearance(x, z);
         if (weight <= 0) return h;
+        for (Region o : r.overrides) {
+            double t = inside(o.box, x, z);
+            if (t >= 1) return shaped(o, x, z, h, weight);
+            if (t > 0) return lerp(shaped(r, x, z, h, weight * inside(r.box, x, z)), shaped(o, x, z, h, weight), t);
+        }
+        weight *= inside(r.box, x, z);
+        return weight <= 0 ? h : shaped(r, x, z, h, weight);
+    }
+
+    private double shaped(Region r, double x, double z, double h, double weight) {
         double[] f = field(x, z);
         double floor = r.floor * (1 + 0.3 * noise(x, z, 90, 1));
         double d = f[0] - floor, dr = f[1] - floor;
         if (d <= 0) return h;
+        // creek lines and their baked levels are fixed, so the new ground bends around them
+        double wet = smooth((f[4] - CREEK_FLAT) / CREEK_RAMP);
+        if (wet <= 0) return h;
+        weight *= wet;
 
         double a = relief(x, z);
         double height = r.boost * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
@@ -435,7 +476,8 @@ final class Landforms {
 
     // ---- distance to water
 
-    /** {blocks to the nearest channel edge, to the nearest river channel edge, outer-bend score 0..1, river bank -1..1} */
+    /** {blocks to the nearest channel edge, to the nearest river channel edge, outer-bend score 0..1, river bank -1..1,
+     *  blocks to the nearest creek edge} */
     private double[] field(double x, double z) {
         int tx = (int) Math.floor(x / TILE), tz = (int) Math.floor(z / TILE);
         long key = (long) tx << 32 ^ (tz & 0xffffffffL);
@@ -447,7 +489,7 @@ final class Landforms {
         double u = (x - tx * (double) TILE) / STEP, v = (z - tz * (double) TILE) / STEP;
         int i = Math.min(N - 2, (int) u), j = Math.min(N - 2, (int) v);
         double fu = u - i, fv = v - j;
-        return new double[]{bilinear(f.edge, i, j, fu, fv), bilinear(f.riverEdge, i, j, fu, fv), bilinear(f.outer, i, j, fu, fv), bilinear(f.side, i, j, fu, fv)};
+        return new double[]{bilinear(f.edge, i, j, fu, fv), bilinear(f.riverEdge, i, j, fu, fv), bilinear(f.outer, i, j, fu, fv), bilinear(f.side, i, j, fu, fv), bilinear(f.creek, i, j, fu, fv)};
     }
 
     private static double bilinear(float[] a, int i, int j, double fu, double fv) {
@@ -514,7 +556,39 @@ final class Landforms {
                 outer[k] = (float) clamp((0.97 - ratio) / 0.18);
                 side[k] = (float) Math.tanh(across / weights / 8);
             }
-        return new Field(edge, river, outer, side);
+        return new Field(edge, river, outer, side, creeks(x0, z0));
+    }
+
+    private float[] creeks(double x0, double z0) {
+        float[] creek = new float[N * N];
+        java.util.Arrays.fill(creek, (float) CREEK_REACH);
+        if (atlas.creeks == null) return creek;
+        for (int tx = (int) Math.floor((x0 - CREEK_REACH) / Creeks.TILE); tx * (double) Creeks.TILE <= x0 + TILE + CREEK_REACH; tx++)
+            for (int tz = (int) Math.floor((z0 - CREEK_REACH) / Creeks.TILE); tz * (double) Creeks.TILE <= z0 + TILE + CREEK_REACH; tz++) {
+                float[] seg = atlas.creeks.tile(tx, tz);
+                for (int o = 0; o < seg.length; o += Creeks.SEG) {
+                    double ax = seg[o], az = seg[o + 1], dx = seg[o + 2] - ax, dz = seg[o + 3] - az, len2 = dx * dx + dz * dz;
+                    double half = Math.max(seg[o + 4], seg[o + 5]);
+                    int i0 = Math.max(0, (int) Math.floor((Math.min(ax, ax + dx) - CREEK_REACH - x0) / STEP));
+                    int i1 = Math.min(N - 1, (int) Math.ceil((Math.max(ax, ax + dx) + CREEK_REACH - x0) / STEP));
+                    int j0 = Math.max(0, (int) Math.floor((Math.min(az, az + dz) - CREEK_REACH - z0) / STEP));
+                    int j1 = Math.min(N - 1, (int) Math.ceil((Math.max(az, az + dz) + CREEK_REACH - z0) / STEP));
+                    for (int j = j0; j <= j1; j++)
+                        for (int i = i0; i <= i1; i++) {
+                            double px = x0 + i * STEP, pz = z0 + j * STEP;
+                            double t = len2 > 0 ? clamp(((px - ax) * dx + (pz - az) * dz) / len2) : 0;
+                            float d = (float) (Math.hypot(px - ax - t * dx, pz - az - t * dz) - half);
+                            int k = j * N + i;
+                            if (d < creek[k]) creek[k] = d;
+                        }
+                }
+            }
+        return creek;
+    }
+
+    /** Whether the ground at a column may have been reshaped here, so a lava spring would pour down an open face. */
+    boolean shapes(double x, double z) {
+        return !byIndex.isEmpty() && ruling(x, z) != null && clearance(x, z) > 0;
     }
 
     // ---- seeded noise
