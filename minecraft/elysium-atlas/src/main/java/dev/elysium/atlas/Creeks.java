@@ -24,7 +24,7 @@ import java.util.zip.GZIPInputStream;
  * generator's own ground at each segment end, so relief added on top of the atlas cannot leave it dry or perched.
  */
 public final class Creeks {
-    private static final int TILE = 1024, SEG = 6;      // x0 z0 x1 z1 halfWidth0 halfWidth1
+    static final int TILE = 1024, SEG = 6;      // x0 z0 x1 z1 halfWidth0 halfWidth1
     private static final int MAX_CUT = 5;               // blocks of bank a creek may cut through
     private static final float[] NONE = new float[0];
 
@@ -34,7 +34,8 @@ public final class Creeks {
 
     Creeks(Path dir) { this.dir = dir; }
 
-    private float[] tile(int tx, int tz) {
+
+    float[] tile(int tx, int tz) {
         return tiles.computeIfAbsent((long) tx << 32 ^ (tz & 0xffffffffL), k -> {
             Path f = dir.resolve(tx + "_" + tz + ".bin.gz");
             if (!Files.exists(f)) return NONE;

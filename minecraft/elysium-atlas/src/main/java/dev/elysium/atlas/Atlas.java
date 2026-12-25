@@ -41,6 +41,8 @@ public final class Atlas {
     public final Water water;
     /** Optional small streams (dir/creeks), or null. */
     public final Creeks creeks;
+    /** The current in those streams, or null. */
+    public final CreekFlow creekFlow;
     /** Region layer that picks biome variants, or null. */
     public final Regions regions;
     /** Per-biome local relief, or null for an atlas baked without a detail table. */
@@ -82,6 +84,7 @@ public final class Atlas {
         levels.sort((a, c) -> Integer.compare(a.cell, c.cell));
         water = m.has("water") ? new Water(dir.resolve(m.getAsJsonObject("water").get("file").getAsString())) : null;
         creeks = Files.isDirectory(dir.resolve("creeks")) ? new Creeks(dir.resolve("creeks")) : null;
+        creekFlow = creeks == null ? null : new CreekFlow(creeks);
         if (m.has("regions")) {
             JsonObject rg = m.getAsJsonObject("regions");
             List<String> names = new ArrayList<>();
