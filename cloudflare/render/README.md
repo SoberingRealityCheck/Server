@@ -65,7 +65,7 @@ commands is much faster. Any change to a mod jar generates a new world.
 
 ## Limits
 
-- 4 jobs run at once; more wait in a queue.
+- 8 jobs run at once; more wait in a queue.
 - 12000 core-minutes per UTC day (`wrangler.jsonc`), about $18 at most. A job
   reserves 8 x `max_minutes` while it runs and pays for the minutes it used. A
   refused job is not queued: submit it again after 00:00 UTC.
