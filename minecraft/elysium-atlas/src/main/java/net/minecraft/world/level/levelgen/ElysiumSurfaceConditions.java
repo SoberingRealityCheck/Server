@@ -54,6 +54,8 @@ public final class ElysiumSurfaceConditions {
             return new PerColumn(ctx) {
                 @Override boolean compute(int x, int z) {
                     ChunkAccess ch = a.elysium$chunk();
+                    // Distant Horizons' rough pass runs surface rules with no chunk: treat the column as flat.
+                    if (ch == null) return min <= 0 && max >= 0;
                     int x0 = ch.getPos().getMinBlockX(), z0 = ch.getPos().getMinBlockZ();
                     Heightmap.Types t = Heightmap.Types.WORLD_SURFACE_WG;
                     int h = ch.getHeight(t, x & 15, z & 15);
