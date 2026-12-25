@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
-/** A glowing tracer: a thin lit bar along the direction of flight. */
+/** A laser bolt: a thin red bar along the direction of flight. */
 public class SlugRenderer extends EntityRenderer<Slug, SlugRenderer.State> {
     public static class State extends EntityRenderState { float yRot, xRot, width; }
 
@@ -27,12 +27,12 @@ public class SlugRenderer extends EntityRenderer<Slug, SlugRenderer.State> {
     private static final RenderType TRACER = RenderTypes.beaconBeam(ElysiumSentry.id("textures/entity/slug.png"), false);
     private final Model.Simple model;
     /** Up close, in blocks. The model's bar is one pixel square. */
-    private static final float WIDTH = 0.025f;
+    private static final float WIDTH = 0.04f;
 
     public SlugRenderer(EntityRendererProvider.Context context) {
         super(context);
         MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -0.5f, -8, 1, 1, 16),
+        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-0.5f, -0.5f, -12, 1, 1, 24),
                 PartPose.ZERO);
         model = new Model.Simple(LayerDefinition.create(mesh, 32, 16).bakeRoot(), id -> TRACER);
     }
