@@ -77,7 +77,8 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
   conifer, broadleaf, spreading, palm, cactus, yucca, snag, shrub. Where a chunk has been seen, the share of it under
   trees sets how thick they stand; elsewhere the region's tree cover does. They thin out as you zoom away.
 - Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station, standing stone).
-  Underground ones are left out. A waystone block open to the sky when its chunk is recorded gets a stone mark.
+  Underground ones are left out. Waystones are found in the loaded chunks around the player, under trees too, and kept in
+  `elysium_waystones.txt` with the map records; a waystone open to the sky also shows from the records alone.
 - Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
 - The Nether still uses tiles. `sketchMap = false` in the Antique Atlas config brings the old tiles back.
 

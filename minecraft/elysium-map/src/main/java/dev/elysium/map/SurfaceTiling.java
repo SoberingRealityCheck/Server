@@ -1,5 +1,6 @@
 package dev.elysium.map;
 
+import folk.sisby.antique_atlas.AntiqueAtlas;
 import folk.sisby.antique_atlas.FeatureTiles;
 import folk.sisby.antique_atlas.TerrainTileProvider;
 import folk.sisby.antique_atlas.TerrainTiling;
@@ -18,22 +19,35 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -89,6 +103,13 @@ public final class SurfaceTiling {
 	private long stamp;
 	/** Places to mark: structures by their starting chunk, and waystones by the chunk they stand in. */
 	private final Map<Long, SketchPainter.Mark> structures = new ConcurrentHashMap<>(), stones = new ConcurrentHashMap<>();
+	/**
+	 * Waystones found in loaded chunks. A terrain record only holds the top of each column and is not rewritten at once, so
+	 * it misses a stone under trees or one just placed. Kept in a file beside the records.
+	 */
+	private final Map<Long, SketchPainter.Mark> seen = new ConcurrentHashMap<>();
+	private @Nullable Path seenFile;
+	private int untilLook;
 
 	private final PlaceNames places;
 
@@ -182,7 +203,70 @@ public final class SurfaceTiling {
 	}
 
 	public Iterable<SketchPainter.Mark> marks() {
-		return () -> java.util.stream.Stream.concat(structures.values().stream(), stones.values().stream()).iterator();
+		return () -> Stream.of(structures.values().stream(), seen.values().stream(),
+				stones.entrySet().stream().filter(e -> !seen.containsKey(e.getKey())).map(Map.Entry::getValue)).flatMap(s -> s).iterator();
+	}
+
+	/** Every couple of seconds, marks the waystones in the loaded chunks around the player and drops those that are gone. */
+	public void lookAround(WorldTerrain terrain) {
+		if (seenFile == null) load(terrain.folder().toPath().resolve("elysium_waystones.txt"));
+		Minecraft client = Minecraft.getInstance();
+		if (--untilLook > 0 || client.level == null || client.player == null || client.level.dimension() != Level.OVERWORLD) return;
+		untilLook = 40;
+		ChunkPos centre = client.player.chunkPosition();
+		int radius = Math.min(client.options.getEffectiveRenderDistance(), 12);
+		boolean changes = false;
+		for (int x = centre.x() - radius; x <= centre.x() + radius; x++) {
+			for (int z = centre.z() - radius; z <= centre.z() + radius; z++) {
+				LevelChunk chunk = client.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+				if (chunk == null || chunk instanceof EmptyLevelChunk) continue;
+				SketchPainter.Mark mark = null;
+				for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
+					if (isStone(entry.getValue().getBlockState().getBlock())) {
+						mark = new SketchPainter.Mark(entry.getKey().getX(), entry.getKey().getZ(), SketchPainter.Sign.STONE);
+						break;
+					}
+				}
+				long key = key(x, z);
+				// A chunk without one also clears what an old terrain record says.
+				boolean gone = mark == null && stones.remove(key) != null;
+				SketchPainter.Mark before = mark == null ? seen.remove(key) : seen.put(key, mark);
+				if (gone || !Objects.equals(before, mark)) {
+					changed.put(key(x >> 4, z >> 4), ++stamp);
+					changes = true;
+				}
+			}
+		}
+		if (changes) save();
+	}
+
+	private static boolean isStone(Block block) {
+		String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+		return name.endsWith("waystone") || name.endsWith("sharestone") || name.equals("warp_plate");
+	}
+
+	private void load(Path file) {
+		seenFile = file;
+		if (!Files.exists(file)) return;
+		try {
+			for (String line : Files.readAllLines(file)) {
+				String[] at = line.split(" ");
+				int x = Integer.parseInt(at[0]), z = Integer.parseInt(at[1]);
+				seen.put(key(x >> 4, z >> 4), new SketchPainter.Mark(x, z, SketchPainter.Sign.STONE));
+				changed.put(key(x >> 8, z >> 8), ++stamp);
+			}
+		} catch (IOException | RuntimeException e) {
+			AntiqueAtlas.LOGGER.warn("[Antique Atlas] Could not read {}", file, e);
+		}
+	}
+
+	private void save() {
+		try {
+			Files.createDirectories(seenFile.getParent());
+			Files.write(seenFile, seen.values().stream().map(m -> m.x() + " " + m.z()).toList());
+		} catch (IOException e) {
+			AntiqueAtlas.LOGGER.warn("[Antique Atlas] Could not write {}", seenFile, e);
+		}
 	}
 
 	public long stamp() {
@@ -367,8 +451,7 @@ public final class SurfaceTiling {
 		int treeColumns = 0, stone = -1;
 		boolean[] isStone = new boolean[blocks.size()];
 		for (int i = 0; i < isStone.length; i++) {
-			String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(blocks.byId(i)).getPath();
-			isStone[i] = name.endsWith("waystone") || name.endsWith("sharestone") || name.equals("warp_plate");
+			isStone[i] = isStone(blocks.byId(i));
 		}
 
 		for (int i = 0; i < 256; i++) { // x * 16 + z
@@ -394,7 +477,6 @@ public final class SurfaceTiling {
 			}
 			biomeWeight[surface.biomes()[i]] += TerrainTiling.priorityForBiome(registry, biome);
 			lowest = Math.min(lowest, height);
-			// Trees are not ground.
 			// Trees are not ground.
 			if (!block.is(BlockTags.LEAVES) && !block.is(BlockTags.LOGS)) {
 				ground[groundCount++] = height;
