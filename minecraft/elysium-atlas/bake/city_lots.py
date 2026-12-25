@@ -117,6 +117,31 @@ def unpack_nbt(src, dst):
     v.save_nbt(dst)
 
 
+def panes_of(v):
+    """Where the glass is before decay: (cell -> index into the returned block list, 0 = none)."""
+    out = np.zeros(v.idx.shape, np.uint8); blocks = []
+    for i, (n, p) in enumerate(v.palette):
+        if n.endswith("stained_glass"): blocks.append((n, p)); out[v.idx == i] = len(blocks)
+    return out, blocks
+
+
+def glaze(v, panes):
+    """Decay treats glass as perishable and takes all of it (from the palette too). Put back each pane of
+    panes_of that is still empty and touches something left standing."""
+    from volume import VOID
+    where, blocks = panes
+    if not blocks: return
+    air = [i for i, (n, _) in enumerate(v.palette) if n == "minecraft:air"]
+    solid = np.pad((v.idx != VOID) & ~np.isin(v.idx, air), 1)
+    held = np.zeros_like(solid)
+    for ax in range(3):
+        for d in (1, -1): held |= np.roll(solid, d, ax)
+    empty = held[1:-1, 1:-1, 1:-1] & np.isin(v.idx, air)
+    for i, (n, p) in enumerate(blocks):
+        m = empty & (where == i + 1)
+        if m.any(): k = v.pid(n, dict(p)); v.idx[m] = k
+
+
 def _build(job):
     path, hm, info, seed, front, true_scale, standing, climate, style = job
     paths()
@@ -129,7 +154,8 @@ def _build(job):
     cfg = dict(D.DEFAULTS)
     for k in D.COLLAPSE: cfg[k] = cfg[k] * (0.5 if standing else 1.0)   # standing towers keep more; decay.py's skyline and load paths already take the ragged tops
     lab_solid = int((v.idx > 1).sum() - (v.idx == VOID).sum())
-    D.Decayer(v, seed & 0xffff, gy, None, climate, cfg, False, False).run(); CA.trim_top(v)
+    panes = panes_of(v)
+    D.Decayer(v, seed & 0xffff, gy, None, climate, cfg, False, False).run(); glaze(v, panes); CA.trim_top(v)
     air = {i for i, (n, _) in enumerate(v.palette) if n == "minecraft:air"}
     left = int(((v.idx != VOID) & ~np.isin(v.idx, list(air))).sum())
     meta = {"size": [int(q) for q in v.idx.shape], "ground_y": gy, "blocks": left, "built": lab_solid}
@@ -159,8 +185,10 @@ class Jobs:
             s = max(1, int(round(float(np.median(hm[hm > 0])) / 4))); mat = (info.get("colour") or "", info.get("material") or "", info.get("roof") or "")
             nx, nz = hm.shape; var = seed % 6
             bid = f"house_{nx}x{nz}_{s}_{front}_{hashlib.md5(repr(mat).encode()).hexdigest()[:4]}_{var}"
-            hm = np.full((nx, nz), s * 4.0); seed = zlib.crc32(bid.encode()); info = {k: info.get(k) for k in ("colour", "material", "roof", "roof_colour")}
+            hm = np.full((nx, nz), s * 4.0); seed = zlib.crc32(bid.encode()); info = {k: info.get(k) for k in ("colour", "material", "roof", "roof_colour", "look")}
             self.shared += bid in self.jobs
+        if info.get("look"):      # hand-set looks are not in the cache folder's hash, so they go in the name
+            bid += "_" + hashlib.md5(json.dumps(info["look"], sort_keys=True).encode()).hexdigest()[:6]
         standing = self.rb_style == "standing" and float(hm.max()) > 50
         if bid not in self.jobs:
             self.jobs[bid] = (os.path.join(self.dir, bid + ".bin"), hm.astype(np.float32), info, seed, front, self.true_scale, standing, self.climate, self.style)

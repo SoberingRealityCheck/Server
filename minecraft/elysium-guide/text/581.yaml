@@ -1,0 +1,8 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 581
+  title: Everglades
+  text: "A slow sheet of water flowing through sawgrass. The risen sea has taken almost all of it."
+species:
+  "sawgrass": {title: "Sawgrass", text: "A sedge with tiny saw teeth along each blade."}
+  "naturalist:alligator": {title: "American alligator", text: "Digs holes that hold water for other animals in the dry season."}

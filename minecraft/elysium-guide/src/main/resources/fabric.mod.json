@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_guide",
+  "version": "${version}",
+  "name": "Elysium Field Guide",
+  "description": "A book that fills with the ecoregions you visit and the plants and animals you observe through a spyglass.",
+  "authors": [
+    "Elysium pack"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.elysium.guide.ElysiumGuide"
+    ],
+    "client": [
+      "dev.elysium.guide.client.ElysiumGuideClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "fabric-api": "*",
+    "elysium_atlas": "*"
+  },
+  "mixins": [
+    "elysium_guide.mixins.json"
+  ]
+}

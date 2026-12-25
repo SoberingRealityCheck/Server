@@ -285,6 +285,10 @@ mods:
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
   # and shipped as overrides/mods/elysium_tab.jar (both sides).
 
+  # Elysium Fauna is NOT listed here either. It is our own data-only mod
+  # (regional animal skins for Naturalist), built by elysium-fauna/build.py
+  # and shipped as overrides/mods/elysium_fauna.jar (both sides).
+
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"
     url: "https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar"
@@ -554,6 +558,28 @@ mods:
       Batches immediate-mode drawing (HUD, text, item icons, map
       textures) into fewer draw calls. Helps most where the GPU driver
       is the bottleneck, which is the case on macOS's OpenGL-on-Metal.
+
+  - name: "Entity Model Features"
+    file: "entity_model_features-3.3.17-26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/4I1XuqiY/versions/FYTQC7OW/entity_model_features-3.3.17-26.2-fabric.jar"
+    sha512: "ccbe5bd453342ba8072817493de27ecff0173f780b11b7a66028d5a3ce6c3217147a5fd6efaa57b5160f751fd0b40dcfba38c2d0288a081634ce24cf26d68601"
+    env: client
+    reason: >-
+      Custom mob models for resource packs. The machine mobs
+      (client-overrides/resourcepacks/elysium-machines) need it.
+
+
+  - name: "Entity Texture Features"
+    file: "entity_texture_features-7.2.11-26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/BVzZfTc1/versions/CxBQGKxA/entity_texture_features-7.2.11-26.2-fabric.jar"
+    sha512: "4ee04e79f716f2d98d3719273e56d1a21029c408ef0e0b164fdc45e420fd66cf617fbafd4cf36b4c4187f82e3336455881e4ea3e9a2eea4d7c5261dd1944a0ab"
+    env: client
+    reason: >-
+      Required by Entity Model Features. Also lights the lamps and lenses
+      of the machine mobs through its emissive textures.
+
+      Swaps rabbit textures by region (elysium-fauna), which the game has
+      no variants for.
 
   - name: "EntityCulling"
     file: "entityculling-fabric-1.12.3-mc26.2.jar"

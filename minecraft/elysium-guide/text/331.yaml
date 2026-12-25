@@ -1,0 +1,14 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 331
+  title: Blue Ridge
+  text: >-
+    Long blue ridges, one behind another. The haze comes from vapours given off by the trees. Crests carry gnarled
+    chestnut oak and laurel thickets, and the highest southern summits wear dark fir with grey dead spires.
+species:
+  chestnut_oak: {title: Chestnut oak, text: "Holds the dry, windy crests. Its bark is deeply ridged and its acorns are large."}
+  fraser_fir: {title: Fraser fir, text: "Grows only on the highest southern peaks. An introduced insect has killed many, leaving bare grey trunks."}
+  mountain_laurel: {title: Mountain laurel, text: "Evergreen shrub with cups of pink-white flowers in early summer. All of it is poisonous."}
+  flame_azalea: {title: Flame azalea, text: "Orange bloom on open ridges and balds."}
+  "naturalist:black_bear": {title: American black bear, text: "Common in the thickets. Give it room."}
+  "naturalist:deer": {title: White-tailed deer, text: "Browses the gaps and edges."}
