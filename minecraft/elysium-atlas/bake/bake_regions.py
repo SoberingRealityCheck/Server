@@ -125,6 +125,10 @@ def bake(adir, shp, vdir, splits):
     e = np.where((e == -1) & (land | shore), near, e)
     e = np.where(land | shore, e, -1)  # units on atlas land (lakes and rivers included) and the near shore
     del near, dist
+    for new, c in R.CARVE.items():
+        for x0, y0, x1, y1 in c["box"]:
+            e[(e == c["of"]) & (lonw >= x0) & (lonw < x1) & (latw >= y0) & (latw < y1)] = new
+        meta[new] = {**meta[c["of"]], "name": c["name"]}
     # units
     names = []; out = np.zeros((h, w), np.uint16)
     for eid in sorted(int(v) for v in np.unique(e) if v >= 0):

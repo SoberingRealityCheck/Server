@@ -228,3 +228,6 @@
 1399: {phase: warm, winter: mild}   # Florida Flatwoods
 581: {phase: warm, winter: mild}   # Everglades
 612: {phase: warm, winter: mild}   # Mangrove Keys
+1367: {phase: cold, winter: snow}   # Black Hills
+1396: {phase: cold, winter: snow}   # Badlands
+2396: {phase: cold, winter: snow}   # Prairie Potholes

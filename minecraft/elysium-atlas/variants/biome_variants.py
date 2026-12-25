@@ -355,13 +355,14 @@ def fauna_json(fauna, eco):
     return out
 
 
-TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "buttes": (0.0, 2.0)}
+TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "gullies": (0.0, 20.0), "buttes": (0.0, 2.0)}
 
 
 def terrain_table(ecos):
     """Per-region terrain controls (Terrain.java): profile terrain: {roughness: 1.4, cliffs: 1.5}. roughness scales
-    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness; blended over about 64 blocks at
-    region borders. 1 = unchanged. buttes (Buttes.java) is a density instead: 0, the default, is none."""
+    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness, gullies cuts badland relief that many
+    blocks high; blended over about 64 blocks at region borders. 1 = unchanged. buttes (Buttes.java) is a density instead:
+    0, the default, is none."""
     out = {}
     for eid, prof in ecos.items():
         t = prof.get("terrain") or {}

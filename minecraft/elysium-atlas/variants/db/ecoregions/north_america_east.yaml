@@ -39,16 +39,60 @@
 397:
   name: Northern Tallgrass
   resolve: "Northern Tallgrass prairie"
-  tree_cover: 0.04
-  trees: {bur_oak: 2, cottonwood: 1}
-  ground: {big_bluestem: 3, indiangrass: 2, little_bluestem: 1, switchgrass: 1}
-  flowers: {purple_coneflower: 1, black_eyed_susan: 1, wild_bergamot: 1, prairie_crocus: 0.5, sunflower: 0.5}
+  # The bed of glacial Lake Agassiz: dead flat, black soil, tall grass to the horizon, reed marshes and cattail
+  # sloughs, with timber only as a ribbon of oak, cottonwood and willow along the rivers and aspen bluffs.
+  tree_cover: 0.06
+  trees: {bur_oak: 2, plains_cottonwood: 1.5, quaking_aspen: 1.2, white_willow: 0.8}
+  shrubs: {chokecherry: 1}
+  shrub_density: 0.15
+  ground: {big_bluestem: 3, indiangrass: 1.5, switchgrass: 1.2, little_bluestem: 0.6, common_reed: 0.9, cattail: 0.8, softstem_bulrush: 0.5}
+  ground_density: 1.4
+  flowers: {purple_coneflower: 0.8, black_eyed_susan: 1, tall_goldenrod: 1.2, wild_bergamot: 0.8, prairie_crocus: 0.4, sunflower: 0.4}
+  flower_density: 1.6
+  niches:
+    bur_oak: {water: riparian}
+    plains_cottonwood: {water: riparian}
+    white_willow: {water: riparian}
+    common_reed: {water: wet}
+    cattail: {water: wet}
+    softstem_bulrush: {water: wet}
+  clumps:
+    quaking_aspen: {size: 20, share: 0.08, outside: 0.005}
   patches:
-    trees: {size: 40, share: 0.25}
+    trees: {size: 40, share: 0.3, outside: 0.05}
+  terrain: {roughness: 0.6}
   ground_surface:
-    geology: "Lake Agassiz clays and glacial till."
+    geology: "Lake Agassiz clays over glacial till."
     soil: {mud: few}
-  why: "Big bluestem and indiangrass prairie with bur oak groves."
+  micro: {ponds: 0.008, reeds: 0.03, trails: 0.003}
+  pond_radius: [4, 9]
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:duck, weight: 6, group: [3, 6]}
+    - {type: naturalist:deer, weight: 4, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 2, group: [3, 5]}
+    - {type: fox, weight: 2, group: [1, 1]}
+    - {type: frog, weight: 3, group: [2, 4]}
+    - {type: rabbit, weight: 4, group: [1, 3]}
+  rebase:
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Tall grass on an old lake bed, reed marshes, and timber only along the rivers."
 
 395:
   name: Sand Hills
@@ -165,16 +209,56 @@
 386:
   name: Aspen Parkland
   resolve: "Canadian Aspen forests and parklands"
-  tree_cover: 0.3
-  trees: {quaking_aspen: 5, balsam_poplar: 1, bur_oak: 0.5, white_spruce: 0.5}
-  ground: {rough_fescue: 3, western_wheatgrass: 1}
-  flowers: {prairie_crocus: 1, wild_bergamot: 0.5, fireweed: 0.3}
+  # Knob-and-kettle till: round aspen bluffs in rough fescue, a pond in most hollows, silver wolf-willow
+  # thickets, white spruce on the cool slopes.
+  tree_cover: 0.18
+  trees: {quaking_aspen: 6, balsam_poplar: 0.5, bur_oak: 0.1, white_spruce: 0.7}
+  shrubs: {silverberry: 1, chokecherry: 1}
+  shrub_density: 0.25
+  ground: {rough_fescue: 3, western_wheatgrass: 1, needle_and_thread: 0.6, cattail: 0.5, softstem_bulrush: 0.3}
+  flowers: {prairie_crocus: 1, wild_bergamot: 0.6, fireweed: 0.4, black_eyed_susan: 0.3}
+  flower_density: 1.3
+  niches:
+    white_spruce: {slope: steep}
+    cattail: {water: wet}
+    softstem_bulrush: {water: wet}
+  clumps:
+    white_spruce: {size: 20, share: 0.12, outside: 0.02}
   patches:
-    trees: {size: 28, share: 0.35, outside: 0.03}
+    trees: {size: 28, share: 0.3, outside: 0.02}
+  terrain: {roughness: 1.4}
   ground_surface:
     geology: "Glacial till under black chernozem."
     soil: {coarse_dirt: few}
-  why: "Aspen bluffs in rough fescue prairie."
+  micro: {ponds: 0.015, reeds: 0.02, trails: 0.004}
+  pond_radius: [4, 8]
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:deer, weight: 7, group: [2, 4]}
+    - {type: naturalist:duck, weight: 5, group: [3, 6]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+    - {type: fox, weight: 2, group: [1, 1]}
+    - {type: frog, weight: 2, group: [1, 3]}
+    - {type: rabbit, weight: 5, group: [1, 3]}
+  rebase:
+    biomesoplenty:fir_clearing: minecraft:plains
+    biomesoplenty:forested_field: minecraft:plains
+    biomesoplenty:field: minecraft:plains
+    biomesoplenty:highland: minecraft:plains
+    biomesoplenty:coniferous_forest: minecraft:plains
+    terralith:alpine_highlands: minecraft:plains
+    terralith:forested_highlands: minecraft:plains
+    terralith:birch_taiga: minecraft:plains
+    terralith:valley_clearing: minecraft:plains
+    terralith:blooming_valley: minecraft:plains
+    terralith:snowy_maple_forest: minecraft:plains
+    terrestria:hemlock_treeline: minecraft:plains
+    wilderwild:semi_birch_forest: minecraft:plains
+    minecraft:meadow: minecraft:plains
+    minecraft:birch_forest: minecraft:plains
+    minecraft:forest: minecraft:plains
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Aspen groves and ponds scattered through fescue prairie."
 
 343:
   name: Oak Savanna

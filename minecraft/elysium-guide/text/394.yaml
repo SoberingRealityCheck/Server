@@ -1,0 +1,26 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 394
+  title: Montana Valleys
+  text: Wide grass valleys between mountain ranges. The grass is green in early summer and tawny by late summer,
+    and the rivers are lined with cottonwood and willow.
+species:
+  plains_cottonwood:
+    title: Plains cottonwood
+    text: A big, fast-growing poplar of river banks. Its seeds drift on white fluff in early summer.
+  rocky_mountain_juniper:
+    title: Rocky Mountain juniper
+    text: A small, slow-growing evergreen of dry slopes, with blue berry-like cones.
+  big_sagebrush:
+    title: Big sagebrush
+    text: A silver-green shrub with a sharp smell that grows on the dry benches.
+  arrowleaf_balsamroot:
+    title: Arrowleaf balsamroot
+    text: Clumps of large arrow-shaped leaves with yellow sunflower-like blooms in spring.
+  naturalist:deer:
+    title: Deer
+    text: Deer browse the forest edge and open ground, mostly at dawn and dusk.
+  minecraft:cow:
+    title: Cattle
+    text: Range cattle left over from the ranches, now running free.
+departures: []

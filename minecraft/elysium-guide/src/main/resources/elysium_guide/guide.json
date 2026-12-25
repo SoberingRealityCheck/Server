@@ -516,6 +516,73 @@
     }
    ]
   },
+  "361": {
+   "title": "Northern Rockies",
+   "text": "Steep mountains of layered rock, cut by old glaciers. Thick conifer forest fills the valleys and thins into flowering meadows near the treeline.",
+   "species": [
+    {
+     "id": "western_larch",
+     "name": "Western larch",
+     "text": "A conifer that turns gold and drops its needles every autumn, then grows soft new ones in spring.",
+     "latin": "Larix occidentalis",
+     "abundance": 2.5,
+     "wood": [
+      "minecraft:spruce_log"
+     ],
+     "leaves": [
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "western_white_pine",
+     "name": "Western white pine",
+     "text": "A tall, straight pine with soft needles in bundles of five and long hanging cones.",
+     "latin": "Pinus monticola",
+     "abundance": 1.5,
+     "wood": [
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "beargrass",
+     "name": "Beargrass",
+     "text": "Grassy tufts that send up tall plumes of small white flowers. It is a relative of the lilies, not a grass.",
+     "latin": "Xerophyllum tenax",
+     "abundance": 1.6,
+     "blocks": [
+      "minecraft:lily_of_the_valley"
+     ]
+    },
+    {
+     "id": "thinleaf_huckleberry",
+     "name": "Thinleaf huckleberry",
+     "text": "A mountain shrub whose dark berries are a favourite food of bears.",
+     "latin": "Vaccinium membranaceum",
+     "abundance": 1.5,
+     "blocks": [
+      "minecraft:bush",
+      "minecraft:fern"
+     ]
+    },
+    {
+     "id": "naturalist:black_bear",
+     "name": "American black bear",
+     "text": "A forest bear that eats mostly plants, berries and insects.",
+     "entity": "naturalist:black_bear"
+    },
+    {
+     "id": "minecraft:goat",
+     "name": "Mountain goat",
+     "text": "A sure-footed white climber of cliffs and high ledges.",
+     "entity": "minecraft:goat"
+    }
+   ]
+  },
   "363": {
    "title": "Piney Woods",
    "text": "Tall pines stand straight and bare for most of their height, over a floor of brown needles and sandy soil. Sweetgum and oak fill in underneath, ferns and yaupon crowd the gaps, and bald cypress stands in the slow water.",
@@ -776,6 +843,75 @@
      "leaves": [
       "minecraft:jungle_leaves"
      ]
+    }
+   ]
+  },
+  "386": {
+   "title": "Aspen Parkland",
+   "text": "Where prairie meets northern forest: round groves of aspen scattered through grass, with a small pond in many of the hollows.",
+   "species": [
+    {
+     "id": "quaking_aspen",
+     "name": "Quaking aspen",
+     "text": "Its leaves hang on flat stalks and tremble in the slightest breeze. A whole grove can grow from one root system.",
+     "latin": "Populus tremuloides",
+     "abundance": 6,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "silverberry",
+     "name": "Silverberry",
+     "text": "A shrub also called wolf willow. Tiny scales make its leaves look silver.",
+     "latin": "Elaeagnus commutata",
+     "abundance": 1,
+     "wood": [
+      "minecraft:birch_log"
+     ],
+     "leaves": [
+      "minecraft:mangrove_leaves"
+     ]
+    },
+    {
+     "id": "chokecherry",
+     "name": "Chokecherry",
+     "text": "A tall shrub with spikes of white flowers, then dark, very sour fruit.",
+     "latin": "Prunus virginiana",
+     "abundance": 1,
+     "wood": [
+      "minecraft:oak_log"
+     ],
+     "leaves": [
+      "minecraft:dark_oak_leaves"
+     ]
+    },
+    {
+     "id": "prairie_crocus",
+     "name": "Prairie crocus",
+     "text": "A pale purple, furry flower that is one of the first to bloom in spring.",
+     "latin": "Pulsatilla nuttalliana",
+     "abundance": 1,
+     "blocks": [
+      "wilderwild:pasqueflower"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "Deer",
+     "text": "Deer browse the forest edge and open ground, mostly at dawn and dusk.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "naturalist:duck",
+     "name": "Ducks",
+     "text": "Mallards, teal and other ducks nest in the grass and feed in the shallow water.",
+     "entity": "naturalist:duck"
     }
    ]
   },
@@ -1234,6 +1370,77 @@
     }
    ]
   },
+  "394": {
+   "title": "Montana Valleys",
+   "text": "Wide grass valleys between mountain ranges. The grass is green in early summer and tawny by late summer, and the rivers are lined with cottonwood and willow.",
+   "species": [
+    {
+     "id": "plains_cottonwood",
+     "name": "Plains cottonwood",
+     "text": "A big, fast-growing poplar of river banks. Its seeds drift on white fluff in early summer.",
+     "latin": "Populus deltoides subsp. monilifera",
+     "abundance": 2,
+     "wood": [
+      "elysium_flora:thin_birch_log",
+      "minecraft:birch_log",
+      "minecraft:birch_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:birch_leaves"
+     ]
+    },
+    {
+     "id": "rocky_mountain_juniper",
+     "name": "Rocky Mountain juniper",
+     "text": "A small, slow-growing evergreen of dry slopes, with blue berry-like cones.",
+     "latin": "Juniperus scopulorum",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "big_sagebrush",
+     "name": "Big sagebrush",
+     "text": "A silver-green shrub with a sharp smell that grows on the dry benches.",
+     "latin": "Artemisia tridentata",
+     "abundance": 0.8,
+     "blocks": [
+      "elysium_flora:sagebrush",
+      "minecraft:short_dry_grass"
+     ]
+    },
+    {
+     "id": "arrowleaf_balsamroot",
+     "name": "Arrowleaf balsamroot",
+     "text": "Clumps of large arrow-shaped leaves with yellow sunflower-like blooms in spring.",
+     "latin": "Balsamorhiza sagittata",
+     "abundance": 0.8,
+     "blocks": [
+      "minecraft:dandelion",
+      "wilderwild:marigold"
+     ]
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "Deer",
+     "text": "Deer browse the forest edge and open ground, mostly at dawn and dusk.",
+     "entity": "naturalist:deer"
+    },
+    {
+     "id": "minecraft:cow",
+     "name": "Cattle",
+     "text": "Range cattle left over from the ranches, now running free.",
+     "entity": "minecraft:cow"
+    }
+   ]
+  },
   "395": {
    "title": "Sand Hills",
    "text": "The largest dune field in the Americas, held still by grass. Where the grass tears, the wind opens a pale blowout. Groundwater surfaces between the dunes as shallow lakes.",
@@ -1281,6 +1488,61 @@
      "name": "Frog",
      "text": "Lives in the wet meadows between dunes.",
      "entity": "minecraft:frog"
+    }
+   ]
+  },
+  "397": {
+   "title": "Northern Tallgrass",
+   "text": "The flat floor of a huge lake that drained away after the last ice age. Tall grass and reed marsh stretch to the horizon, with trees mostly along the rivers.",
+   "species": [
+    {
+     "id": "big_bluestem",
+     "name": "Big bluestem",
+     "text": "A grass that can grow taller than a person. Its seed head splits into three like a turkey's foot.",
+     "latin": "Andropogon gerardii",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
+     "id": "bur_oak",
+     "name": "Bur oak",
+     "text": "A thick-barked oak that survives prairie fires.",
+     "latin": "Quercus macrocarpa",
+     "abundance": 2,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "cattail",
+     "name": "Broadleaf cattail",
+     "text": "A marsh plant with brown, sausage-shaped seed heads.",
+     "latin": "Typha latifolia",
+     "abundance": 0.8,
+     "blocks": [
+      "biomesoplenty:cattail"
+     ]
+    },
+    {
+     "id": "naturalist:duck",
+     "name": "Ducks",
+     "text": "Mallards, teal and other ducks nest in the grass and feed in the shallow water.",
+     "entity": "naturalist:duck"
+    },
+    {
+     "id": "naturalist:deer",
+     "name": "Deer",
+     "text": "Deer browse the forest edge and open ground, mostly at dawn and dusk.",
+     "entity": "naturalist:deer"
     }
    ]
   },
@@ -1747,6 +2009,118 @@
     }
    ]
   },
+  "1367": {
+   "title": "Black Hills",
+   "text": "An island of forested mountains in the plains. From far off the pine forest looks almost black. Bare granite spires stand near the middle.",
+   "species": [
+    {
+     "id": "ponderosa_pine",
+     "name": "Ponderosa pine",
+     "text": "A long-needled pine with orange-brown plated bark. It makes up most of the forest here.",
+     "latin": "Pinus ponderosa",
+     "abundance": 10,
+     "wood": [
+      "elysium_flora:thin_jungle_log",
+      "terrestria:redwood_log",
+      "terrestria:redwood_wood"
+     ],
+     "leaves": [
+      "biomesoplenty:pine_leaves"
+     ]
+    },
+    {
+     "id": "white_spruce",
+     "name": "White spruce",
+     "text": "A northern tree that survives here in cool, high places, far south of most of its kind.",
+     "latin": "Picea glauca",
+     "abundance": 1.5,
+     "wood": [
+      "minecraft:spruce_log"
+     ],
+     "leaves": [
+      "minecraft:spruce_leaves"
+     ]
+    },
+    {
+     "id": "bur_oak",
+     "name": "Bur oak",
+     "text": "A thick-barked oak of the lower foothills.",
+     "latin": "Quercus macrocarpa",
+     "abundance": 0.6,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "minecraft:goat",
+     "name": "Mountain goat",
+     "text": "A sure-footed climber of the granite. It was brought to these hills by people.",
+     "entity": "minecraft:goat"
+    },
+    {
+     "id": "naturalist:turkey",
+     "name": "Wild turkey",
+     "text": "A large ground bird that roosts in pines at night.",
+     "entity": "naturalist:turkey"
+    }
+   ]
+  },
+  "1396": {
+   "title": "Badlands",
+   "text": "Soft layers of clay, silt and volcanic ash, cut by rain into gullies and sharp ridges. Grass holds on across the flat tops and floors.",
+   "species": [
+    {
+     "id": "western_wheatgrass",
+     "name": "Western wheatgrass",
+     "text": "A blue-green grass that copes with heavy clay soil.",
+     "latin": "Pascopyrum smithii",
+     "abundance": 2,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass"
+     ]
+    },
+    {
+     "id": "rocky_mountain_juniper",
+     "name": "Rocky Mountain juniper",
+     "text": "A small evergreen that clings to the sides of draws.",
+     "latin": "Juniperus scopulorum",
+     "abundance": 4,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
+     ],
+     "leaves": [
+      "wilderwild:cypress_leaves"
+     ]
+    },
+    {
+     "id": "naturalist:vulture",
+     "name": "Turkey vulture",
+     "text": "A soaring scavenger that finds food by smell.",
+     "entity": "naturalist:vulture"
+    },
+    {
+     "id": "naturalist:snake",
+     "name": "Snake",
+     "text": "Snakes warm themselves on bare ground and hide in cracks.",
+     "entity": "naturalist:snake"
+    },
+    {
+     "id": "minecraft:goat",
+     "name": "Bighorn sheep",
+     "text": "Wild sheep that climb the steep clay ridges.",
+     "entity": "minecraft:goat"
+    }
+   ]
+  },
   "1399": {
    "title": "Florida Flatwoods",
    "text": "Low, flat land of sandy soil over limestone, where a few feet of height decide whether a place is pine woods or swamp.",
@@ -1765,6 +2139,55 @@
      "leaves": [
       "minecraft:oak_leaves"
      ]
+    }
+   ]
+  },
+  "2396": {
+   "title": "Prairie Potholes",
+   "text": "Rolling grassland pocked with thousands of small ponds left by melting glacier ice. It is one of the great duck nurseries of North America.",
+   "species": [
+    {
+     "id": "cattail",
+     "name": "Broadleaf cattail",
+     "text": "A marsh plant that rings many of the ponds.",
+     "latin": "Typha latifolia",
+     "abundance": 1,
+     "blocks": [
+      "biomesoplenty:cattail"
+     ]
+    },
+    {
+     "id": "softstem_bulrush",
+     "name": "Softstem bulrush",
+     "text": "Tall, round green stems standing in shallow water.",
+     "latin": "Schoenoplectus tabernaemontani",
+     "abundance": 0.8,
+     "blocks": [
+      "biomesoplenty:reed"
+     ]
+    },
+    {
+     "id": "western_wheatgrass",
+     "name": "Western wheatgrass",
+     "text": "A blue-green grass of the northern plains.",
+     "latin": "Pascopyrum smithii",
+     "abundance": 3,
+     "blocks": [
+      "minecraft:short_dry_grass",
+      "minecraft:short_grass"
+     ]
+    },
+    {
+     "id": "naturalist:duck",
+     "name": "Ducks",
+     "text": "Mallards, teal and other ducks nest in the grass and feed in the shallow water.",
+     "entity": "naturalist:duck"
+    },
+    {
+     "id": "minecraft:frog",
+     "name": "Frog",
+     "text": "Frogs breed in the ponds in spring, and are loud at dusk.",
+     "entity": "minecraft:frog"
     }
    ]
   }

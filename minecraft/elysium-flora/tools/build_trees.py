@@ -1241,6 +1241,27 @@ def dead_limbs(t, strip=1.25, twigs=3):
         p = np.array(p); t.path(p, p + out + np.array((0, 1, 0)), "dead")   # one crooked tip, no candelabra
 
 
+# ---- Northern Rockies (ecoregion 361) --------------------------------------------------------------------------------
+def western_white_pine(form, seed):
+    """Pinus monticola. A tall, straight grey bole, bare far up, under short level limbs set in open tiers with sky
+    between them; the top tiers reach furthest on one side, the flag shape of a ridge pine."""
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    H, base, R = {"young": (13, 3, 2.6), "mature": (26, 10, 4.4), "old": (31, 15, 5.2)}[form]
+    H += int(r.integers(-2, 2)); trunk(t, H - 1, thick=3 if form == "old" else 0)
+    a0 = r.uniform(0, 6.28); y = base; tier = 0
+    while y < H - 3:
+        f = (y - base) / (H - base)
+        for i in range(3):
+            L = R * (1 - .6 * f) * r.uniform(.7, 1.2); pts = limb(t, y, a0 + tier * 1.3 + i * 2.1, L, .6, thin_from=0)
+            t.leaves(pts[2], 1.3, squash=2.2, hole=.1); t.leaves(pts[3], 1.8, squash=2.0, hole=.1)
+        y += 3; tier += 1
+    for y in range(H - 3, H + 1): t.leaves((0, y, 0), 1.6 if y < H - 1 else .9, squash=1.4, hole=.05)
+    return t.finish()
+
+
+SPECIES["western_white_pine"] = western_white_pine
+
+
 def snag(t, keep=.04):
     """A standing dead conifer (balsam woolly adelgid kill): needles gone, grey stem and broken branch stubs."""
     for p in leaf_list(t):
@@ -1366,6 +1387,7 @@ SHAPES = {
     "tulip_tree": ("tall", "leaning", "forked"), "flowering_dogwood": _SHRUB, "chestnut_oak": _OAK,
     "wolf_white_oak": ("leaning", "crooked", "forked"), "pitch_pine": ("leaning", "crooked", "forked"),
     "american_sycamore": ("broad", "leaning", "forked"), "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
+    "western_white_pine": _CONIFER,
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
     "engelmann_spruce": _CONIFER, "ponderosa_pine": ("tall", "leaning", "forked"), "rocky_mountain_aspen": ("tall", "leaning", "crooked"),
     "pinyon_pine": _SHRUB, "utah_juniper": _SHRUB,
