@@ -13,8 +13,12 @@ import net.minecraft.server.level.ServerLevel;
 
 public final class CubicEngine implements Engine {
     @Override public void register() {
-        Cubic.register(TestMod.DIMENSION, (level, folder) ->
-                new HighlandsGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME)));
+        // -Dteton.tiles=<folder> swaps the test terrain for the Grand Teton (experiments/teton-1to1).
+        Cubic.register(TestMod.DIMENSION, (level, folder) -> {
+            var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+            return System.getProperty("teton.tiles") != null ? new TetonGenerator(level.getSeed(), biomes)
+                    : new HighlandsGenerator(level.getSeed(), biomes);
+        });
     }
 
     private static ServerCubeWorld world(ServerLevel level) {

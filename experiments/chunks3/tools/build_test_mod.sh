@@ -12,7 +12,7 @@ if [ "$2" = --stub ]; then
   FILES=$(find $SRC/java -name '*.java' ! -path '*/cubic/*')
 else
   [ -f $HERE/.build/chunks3.jar ] || { echo "no $HERE/.build/chunks3.jar: run $HERE/build.py first"; exit 1; }
-  CP=$CP:$HERE/.build/chunks3.jar; FILES=$(find $SRC/java -name '*.java')
+  CP=$CP:$HERE/.build/chunks3.jar; FILES="$(find $SRC/java -name '*.java') $(find $HERE/../teton-1to1/core/src -name '*.java' ! -path '*/tools/*')"
 fi
 $J/javac --release 25 -proc:none -nowarn -cp "$CP" -d $W $FILES
 cp -r $SRC/resources/. $W/

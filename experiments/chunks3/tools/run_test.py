@@ -20,6 +20,8 @@ FAPI = MC / "cache/fabric-api-0.161.0+26.2.jar"
 BAD = ("MixinApplyError", "InvalidInjectionException", "Mixin apply for mod chunks3", "Mixin apply failed",
        "@Mixin target", "[chunks3/]: Could not")
 ENV = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
+# Extra JVM flags for both game runs, such as -Dchunks3test.teton=DIR.
+JVM = os.environ.get("C3_JVM", "").split()
 
 
 def jars(folder):
@@ -82,7 +84,7 @@ def server_stage(out, mods, stub):
     for check in ("write", "verify"):
         print(f"server boot: {check}")
         log = out / f"server-{check}.log"
-        code = run([JAVA, "-Xmx4G", f"-Dchunks3test.check={check}",
+        code = run([JAVA, "-Xmx4G", *JVM, f"-Dchunks3test.check={check}",
                     f"-Dfabric.gameJarPath={bundle / 'versions/26.2/server-26.2.jar'}", "-cp", classpath,
                     "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"], server, log, 600)
         bad = report(log)
@@ -122,7 +124,7 @@ def client_stage(out, mods, shots_file):
     env = dict(ENV, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="4")
     print("client run")
     log = out / "client.log"
-    code = run(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", JAVA, "-Xmx6G", f"-Dchunks3test.shots={spec}",
+    code = run(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", JAVA, "-Xmx6G", *JVM, f"-Dchunks3test.shots={spec}",
                 "-cp", classpath, "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2",
                 "--accessToken", "0", "--userType", "legacy", "--username", "Camera", "--gameDir", str(client),
                 "--assetsDir", str(MC / "assets"), "--assetIndex", "26.2-32", "--width", "1280", "--height", "720",

@@ -108,7 +108,8 @@ public final class Camera implements ClientModInitializer {
         if (index == -1) {
             TestMod.auditMixins();
             run(server, "gamemode spectator " + who);
-            run(server, "time set noon");
+            run(server, "gamerule minecraft:advance_time false");
+            run(server, "time set " + Integer.getInteger("chunks3test.time", 6000));
             run(server, "weather clear 100000");
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.bobView().set(false);
@@ -150,7 +151,8 @@ public final class Camera implements ClientModInitializer {
         ServerLevel level = server.getLevel(TestMod.DIMENSION);
         if (level == null) throw new IllegalStateException("no level " + TestMod.DIMENSION.identifier());
         int x = shot.get("x").getAsInt(), z = shot.get("z").getAsInt();
-        int y = TestMod.ENGINE.surfaceY(level, x, z) + shot.get("dy").getAsInt();
+        int y = shot.has("y") ? shot.get("y").getAsInt()
+                : TestMod.ENGINE.surfaceY(level, x, z) + shot.get("dy").getAsInt();
         at = new BlockPos(x, y, z);
         run(server, String.format(Locale.ROOT, "execute in %s run tp %s %.1f %d %.1f %d %d", TestMod.DIMENSION.identifier(),
                 mc.player.getGameProfile().name(), x + 0.5, y, z + 0.5, shot.get("yaw").getAsInt(), shot.get("pitch").getAsInt()));
