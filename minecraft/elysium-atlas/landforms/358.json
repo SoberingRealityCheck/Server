@@ -11,24 +11,24 @@
  ],
  "massif": {
   "zoom": [
-   3,
-   4
+   2.5,
+   3.5
   ],
   "radius": [
-   220,
-   420
+   420,
+   620
   ],
   "height": [
-   190,
-   320
+   300,
+   400
   ],
   "tree_line": [
-   125,
-   185
+   150,
+   210
   ],
   "floor": [
-   50,
-   120
+   25,
+   70
   ],
   "prominence": 4,
   "meadows": false,
@@ -38,6 +38,8 @@
    "minecraft:andesite",
    "minecraft:andesite",
    "minecraft:tuff"
-  ]
+  ],
+  "crest": true,
+  "snow_line": 230
  }
 }
