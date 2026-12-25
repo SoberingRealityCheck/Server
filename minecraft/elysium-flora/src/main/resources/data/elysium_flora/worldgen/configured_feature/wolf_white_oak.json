@@ -1,0 +1,163 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/forked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/rare_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/wolf_white_oak/rare_1",
+        "weight": 1
+      }
+    ],
+    "litter": {
+      "block": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "north",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "east",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "south",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "west",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "north",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "east",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "south",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "west",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          }
+        ]
+      },
+      "chance": 0.4
+    }
+  }
+}

@@ -400,6 +400,7 @@ fraser_fir:
   leaf: "#2e5540"
   leaf_note: Flat dark blue-green needles, silver below.
   range: Endemic to the highest southern Appalachian summits.
-  render: 'ref("biomesoplenty:fir_tree_small")'
+  render: 'ref("elysium_flora:fraser_fir")'
+  crown_area: 35
   sapling: biomesoplenty:fir_sapling
-  stand_in: Biomes O' Plenty small fir.
+  stand_in: Elysium model, spruce wood, Biomes O' Plenty fir leaves; about 1 in 7 is a dead grey snag.

@@ -1,6 +1,155 @@
 {
  "core_m": 5000,
  "landmark_bands": {
-  "Texas State Capitol": [[0, 9999, ["granite", "polished_granite", "granite"]]]
+  "Texas State Capitol": [
+   [
+    0,
+    9999,
+    [
+     "granite",
+     "polished_granite",
+     "granite"
+    ]
+   ]
+  ],
+  "Main Building": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "Union Building": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "Goldsmith Hall": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "Robert A. Welch Hall": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "Hogg Memorial Auditorium": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "Sutton Hall": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "Peter T. Flawn Academic Center": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ],
+  "T. S. Painter Hall": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "smooth_sandstone",
+     "sandstone",
+     "calcite"
+    ]
+   ]
+  ]
+ },
+ "heights": {
+  "Mexic-Arte Museum": 9,
+  "Austin Visitor Center": 8,
+  "The Contemporary Austin - Jones Center on Congress Avenue;The Contemporary Austin - Jones Center": 12
+ },
+ "looks": {
+  "Frost Bank Tower": {
+   "glass": "blue"
+  },
+  "The Austonian": {
+   "glass": "blue",
+   "frame": "calcite"
+  },
+  "360 Condominiums": {
+   "glass": "blue",
+   "frame": "calcite"
+  },
+  "One American Center": {
+   "walls": [
+    "polished_granite",
+    "granite"
+   ],
+   "trim": "smooth_stone"
+  },
+  "100 Congress": {
+   "walls": [
+    "polished_granite",
+    "granite"
+   ],
+   "trim": "smooth_stone"
+  },
+  "301 Congress": {
+   "walls": [
+    "polished_granite",
+    "granite"
+   ],
+   "trim": "smooth_stone"
+  }
+ },
+ "landmark_glass": {
+  "Waterline": "blue",
+  "Sixth and Guadalupe": "blue"
  }
 }

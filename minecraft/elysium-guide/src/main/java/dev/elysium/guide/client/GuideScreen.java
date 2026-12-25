@@ -1,0 +1,182 @@
+package dev.elysium.guide.client;
+
+import dev.elysium.guide.Guide;
+import dev.elysium.guide.Progress;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The open book: a contents spread, then one spread per ecoregion. The left page is the land; the right page lists
+ * what has been recorded there, or shows one species. Nothing undiscovered is named.
+ */
+final class GuideScreen extends Screen {
+    private static final int W = 320, H = 224, PAGE = 150, TEXT = 134;
+    private static final int INK = 0xff3a2a1c, SOFT = 0xff80684a, HOVER = 0xff9a4a1c, PAPER = 0xffe8dbb8;
+
+    private record Link(int x, int y, int w, Runnable go) {
+        boolean has(double mx, double my) { return mx >= x && mx < x + w && my >= y - 1 && my < y + 10; }
+    }
+
+    // kept between openings, so the book reopens where it was left
+    private static int chapter;           // 0 = contents
+    private static String species;
+    private static int scroll;
+
+    private final List<Link> links = new ArrayList<>();
+
+    GuideScreen() { super(Component.translatable("item.elysium_guide.guidebook")); }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
+        links.clear();
+        int x = (width - W) / 2, y = (height - H) / 2;
+        g.fill(x, y, x + W, y + H, 0xff34200f);
+        g.fill(x + 2, y + 2, x + W - 2, y + H - 2, 0xff5c3a24);
+        for (int px : new int[]{x + 7, x + W / 2 + 3}) {
+            g.outline(px - 1, y + 6, PAGE + 2, H - 12, 0xffa08a64);
+            g.fill(px, y + 7, px + PAGE, y + H - 7, PAPER);
+        }
+        g.fill(x + W / 2 - 1, y + 7, x + W / 2 + 1, y + H - 7, 0xff786042);
+
+        Progress progress = ElysiumGuideClient.progress();
+        if (progress == null) return;
+        Guide.Chapter c = Guide.CHAPTERS.get(chapter);
+        int left = x + 15, right = x + W / 2 + 11, top = y + 14;
+        if (c == null) contents(g, progress, left, right, top, mx, my);
+        else spread(g, progress, c, left, right, top, mx, my);
+    }
+
+    private static int found(Progress p, Guide.Chapter c, boolean animals) {
+        return (int) c.species().stream().filter(s -> s.animal() == animals && p.species().containsKey(s.id())).count();
+    }
+
+    private static int total(Guide.Chapter c, boolean animals) {
+        return (int) c.species().stream().filter(s -> s.animal() == animals).count();
+    }
+
+    private void contents(GuiGraphicsExtractor g, Progress p, int left, int right, int top, int mx, int my) {
+        g.text(font, Component.translatable("item.elysium_guide.guidebook"), left, top, INK, false);
+        g.fill(left, top + 11, left + TEXT, top + 12, SOFT);
+        wrapped(g, Component.translatable("elysium_guide.intro"), left, top + 18, SOFT, 14);
+
+        List<Guide.Chapter> open = Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco())).toList();
+        g.text(font, Component.translatable("elysium_guide.contents", open.size()), right, top, INK, false);
+        g.fill(right, top + 11, right + TEXT, top + 12, SOFT);
+        int rows = 17;
+        scroll = Math.max(0, Math.min(scroll, open.size() - rows));
+        for (int i = 0; i < rows && i + scroll < open.size(); i++) {
+            Guide.Chapter c = open.get(i + scroll);
+            int n = found(p, c, false) + found(p, c, true), of = c.species().size(), ly = top + 17 + i * 11;
+            String count = n + "/" + of;
+            link(g, clip(c.title(), TEXT - font.width(count) - 4), right, ly, mx, my, () -> { chapter = c.eco(); species = null; });
+            g.text(font, count, right + TEXT - font.width(count), ly, SOFT, false);
+        }
+    }
+
+    private void spread(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int left, int right, int top, int mx, int my) {
+        link(g, "‹ " + Component.translatable("elysium_guide.back").getString(), left, top + 192, mx, my,
+                () -> { chapter = 0; species = null; });
+        g.text(font, clip(c.title(), TEXT), left, top, INK, false);
+        g.fill(left, top + 11, left + TEXT, top + 12, SOFT);
+        photo(g, p, "region_" + c.eco(), left + 3, top + 17, 128, 64);
+        wrapped(g, Component.literal(c.text()), left, top + 88, INK, 11);
+
+        Guide.Species shown = c.species().stream()
+                .filter(s -> s.id().equals(species) && p.species().containsKey(s.id())).findFirst().orElse(null);
+        if (shown != null) page(g, p, shown, right, top, mx, my);
+        else index(g, p, c, right, top, mx, my);
+    }
+
+    private void index(GuiGraphicsExtractor g, Progress p, Guide.Chapter c, int x, int y, int mx, int my) {
+        for (boolean animals : new boolean[]{false, true}) {
+            if (total(c, animals) == 0) continue;
+            String key = animals ? "elysium_guide.fauna" : "elysium_guide.flora";
+            g.text(font, Component.translatable(key, found(p, c, animals), total(c, animals)), x, y, INK, false);
+            g.fill(x, y + 11, x + TEXT, y + 12, SOFT);
+            y += 17;
+            for (Guide.Species s : c.species()) {
+                if (s.animal() != animals || !p.species().containsKey(s.id())) continue;
+                link(g, clip(s.name(), TEXT - 6), x + 6, y, mx, my, () -> species = s.id());
+                y += 11;
+            }
+            y += 8;
+        }
+    }
+
+    private void page(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
+        link(g, "‹ " + Component.translatable("elysium_guide.list").getString(), x, y + 192, mx, my, () -> species = null);
+        g.text(font, clip(s.name(), TEXT), x, y, INK, false);
+        wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
+        photo(g, p, s.id(), x + 27, y + 24, 80, 80);
+        wrapped(g, Component.literal(s.text()), x, y + 111, INK, 9);
+    }
+
+    private void photo(GuiGraphicsExtractor g, Progress p, String key, int x, int y, int w, int h) {
+        g.fill(x - 3, y - 3, x + w + 3, y + h + 3, 0xfffaf4e2);
+        g.outline(x - 3, y - 3, w + 6, h + 6, 0xff96805c);
+        Identifier id = Photos.get(p.id(), key);
+        if (id != null) {
+            g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, w, h, w, h);
+        } else {
+            g.fill(x, y, x + w, y + h, 0xffcfc0a0);
+            g.centeredText(font, Component.translatable("elysium_guide.nophoto"), x + w / 2, y + h / 2 - 4, SOFT);
+        }
+    }
+
+    /** Wrapped text. A passage too long for its space is set smaller, in whole screen pixels where it can be. */
+    private void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int colour, int maxLines) {
+        List<FormattedCharSequence> lines = font.split(text, TEXT);
+        float k = 1;
+        if (lines.size() > maxLines) {
+            int scale = minecraft.getWindow().getGuiScale();
+            k = Math.max(0.66f, (scale - 1f) / scale);
+            lines = font.split(text, (int) (TEXT / k));
+        }
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(k, k);
+        for (int i = 0; i < lines.size() && i * 9 * k < maxLines * 9; i++) g.text(font, lines.get(i), 0, i * 9, colour, false);
+        g.pose().popMatrix();
+    }
+
+    private void link(GuiGraphicsExtractor g, String label, int x, int y, int mx, int my, Runnable go) {
+        Link l = new Link(x, y, font.width(label), go);
+        links.add(l);
+        g.text(font, label, x, y, l.has(mx, my) ? HOVER : INK, false);
+    }
+
+    private String clip(String s, int w) {
+        return font.width(s) <= w ? s : font.plainSubstrByWidth(s, w - font.width("…")) + "…";
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        for (Link l : links) {
+            if (l.has(event.x(), event.y())) {
+                l.go().run();
+                minecraft.player.playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
+                return true;
+            }
+        }
+        return super.mouseClicked(event, twice);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        scroll -= (int) Math.signum(dy);
+        return true;
+    }
+}

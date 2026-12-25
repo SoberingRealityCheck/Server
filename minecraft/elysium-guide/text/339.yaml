@@ -1,0 +1,14 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 339
+  title: Northeast Coastal Forest
+  text: >-
+    Low hills of rubble left at the edge of the ice. Much of this wood was once farmland, so old stone walls run through
+    it, and here and there a huge spreading oak remembers when it stood alone in a field.
+species:
+  wolf_white_oak: {title: Open-grown white oak, text: "Foresters call these wolf trees. Wide low limbs show it grew with no neighbours. Some now stand half dead above the younger wood."}
+  pitch_pine: {title: Pitch pine, text: "Crooked and tough, on sand and rock where few trees thrive. It can sprout again after fire."}
+  eastern_dogwood: {title: Flowering dogwood, text: "Flat layers of leaves under the oaks, white in spring and wine red in autumn."}
+  canada_goldenrod: {title: Canada goldenrod, text: "Fills abandoned fields with yellow in late summer."}
+  "naturalist:deer": {title: White-tailed deer, text: "Very common where woods and clearings mix."}
+  "minecraft:rabbit": {title: Eastern cottontail, text: "Sits still in the grass, then bolts in zigzags."}

@@ -297,13 +297,14 @@ def fauna_json(fauna, eco):
     return out
 
 
-TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "gullies": (0.0, 20.0)}
+TERRAIN_KEYS = {"roughness": (0.2, 3.0), "cliffs": (0.2, 3.0), "gullies": (0.0, 20.0), "buttes": (0.0, 2.0)}
 
 
 def terrain_table(ecos):
     """Per-region terrain controls (Terrain.java): profile terrain: {roughness: 1.4, cliffs: 1.5}. roughness scales
-    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness, gullies cuts badland relief that many blocks high; blended over about 64 blocks at
-    region borders. 1 = unchanged."""
+    Tectonic's roughness and the atlas hills, cliffs scales Tectonic's jaggedness, gullies cuts badland relief that many
+    blocks high; blended over about 64 blocks at region borders. 1 = unchanged. buttes (Buttes.java) is a density instead:
+    0, the default, is none."""
     out = {}
     for eid, prof in ecos.items():
         t = prof.get("terrain") or {}
@@ -389,8 +390,13 @@ def surface_rule(vids, g):
     if g["rock"]:
         rock = block(g["rock"][0]) if len(g["rock"]) == 1 else seq(cond(noise("rock_mix", 0.5), block(g["rock"][1])), block(g["rock"][0]))
     # strata: on 2+ block steps, the top and the exposed face below it take the strata block of their Y row
-    strata = seq(*(cond({"type": "elysium_atlas:y_band", "period": len(g["strata"]), "from": i, "to": i}, block(b))
-                   for i, b in enumerate(g["strata"]))) if g["strata"] else None
+    strata, i = [], 0
+    while i < len(g["strata"]):    # one condition per bed, not per row
+        j = i
+        while j + 1 < len(g["strata"]) and g["strata"][j + 1] == g["strata"][i]: j += 1
+        strata.append(cond({"type": "elysium_atlas:y_band", "period": len(g["strata"]), "from": i, "to": j}, block(g["strata"][i])))
+        i = j + 1
+    strata = seq(*strata) if strata else None
     riser = {"type": "elysium_atlas:rise", "min": 2, "max": 4096}
     top = []
     if g["banks"]:       # river beds and banks (inside the channel counts)
@@ -412,8 +418,11 @@ def surface_rule(vids, g):
     floor = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
     under = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": True, "secondary_depth_range": 0, "surface_type": "floor"}
     dry = {"type": "minecraft:water", "offset": -1, "surface_depth_multiplier": 0, "add_stone_depth": False}
+    # strata_depth paints the beds that far into the ground, so tall cliff faces show them and not bare stone
+    deep = {"type": "minecraft:stone_depth", "offset": g.get("strata_depth", 0), "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
+    faces = cond({"type": "minecraft:not", "invert": floor}, cond(deep, cond(riser, strata))) if strata and g.get("strata_depth") else None
     return cond({"type": "minecraft:biome", "biome_is": sorted(vids)}, cond({"type": "minecraft:above_preliminary_surface"}, seq(
-        cond(floor, cond(dry, seq(*top))) if top else None,
+        cond(floor, cond(dry, seq(*top))) if top else None, faces,
         cond({"type": "minecraft:not", "invert": floor}, cond(under, seq(cond(riser, strata) if strata else None,
                                                                         block(g["subsoil"]) if g["subsoil"] else None))) if g["subsoil"] or strata else None)))
 
@@ -535,6 +544,10 @@ class Flora:
             txt = json.dumps(PLANTS.get(main, ("", ""))[1])
             sort = next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+        elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
+                "state": {"Name": prof.get("wall_block", "minecraft:mossy_cobblestone")}, "length": 22, "raise": True}}
+            pl = place(share * 256 / 18) + tail; feat = f"elysium:{key}"
         elif kind == "trails":
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
@@ -721,8 +734,8 @@ def generate(src, check=False):
                            **{L: {P[p]["name"]: w for p, w in (prof.get(L) or {}).items()} for L in db.LAYERS if prof.get(L)},
                            "latin": {P[p]["name"]: P[p]["latin"] for L in db.LAYERS for p in (prof.get(L) or {}) if "latin" in P[p]}}
         pick = [(a, n) for a, n in counts.items() if (unit, a) not in claims and "ocean" not in a and n >= MIN_CELLS and n / total >= MIN_SHARE]
-        # also: biomes to claim whatever their share (a 15 m window carries detail-level biomes the globe count never saw)
-        pick += [(a, counts.get(a, MIN_CELLS)) for a in prof.get("also", []) if (unit, a) not in claims and a not in dict(pick)]
+        # "also": atlas biomes too rare in the global L0 count to make the cut, but common in places at full detail
+        pick += [(a, max(counts.get(a, 0), MIN_CELLS)) for a in prof.get("also", []) if (unit, a) not in claims and all(a != p for p, _ in pick)]
         if not pick: continue
         # plant list: tree counts follow the profile's cover, varied between atlas biomes by their own tree counts
         rebase = prof.get("rebase", {})
@@ -783,7 +796,7 @@ def generate(src, check=False):
             n_flora += 1
     # Terrestria builds its dune surface in code for terrestria:dunes only, so variants of it came out as grass
     dunes = [v for v, t in table.items() if t["parent"] == "terrestria:dunes"]
-    rules = [surface_rule(dunes, {"rock": [], "outcrops": 0, "soil": {}, "top": "sand", "subsoil": "sand", "strata": [], "ledges": None, "banks": None, "small_outcrops": False})] if dunes else []
+    rules = [surface_rule(dunes, {"rock": [], "outcrops": 0, "soil": {}, "top": "sand", "subsoil": "sand", "strata": [], "strata_depth": 0, "ledges": None, "banks": None, "small_outcrops": False})] if dunes else []
     coasts, ctypes = db.coasts(), db.coast_types()
     for eid in sorted(coasts):   # coast bands first: near the sea they win over the region's rock and soil
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not COAST_SKIP.search(t["parent"])]

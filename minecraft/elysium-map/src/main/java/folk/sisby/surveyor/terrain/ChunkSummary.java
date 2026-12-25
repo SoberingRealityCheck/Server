@@ -146,6 +146,8 @@ public class ChunkSummary {
 
 	/** Air count of a chunk surveyed from afar (dev.elysium.map.FarSurvey), so a real record replaces it. */
 	public static final int SURVEYED = -2;
+	/** What every record received over the network used to be saved with. */
+	private static final int RECEIVED = -1;
 
 	/** A chunk worked out without loading it: one floor per column, in the top layer. */
 	public ChunkSummary(int[] layerHeights, LayerSummary.FloorSummary[] floors) {
@@ -167,7 +169,13 @@ public class ChunkSummary {
 
 	public ChunkSummary(FriendlyByteBuf buf) {
 		this.layers.putAll(buf.readMap(FriendlyByteBuf::readVarInt, b -> b.readByte() == 0 ? null : LayerSummary.fromBuf(buf)));
-		this.airCount = -1;
+		// Whether it is a guess has to survive the trip, or a client would treat guesses as real land.
+		this.airCount = buf.readBoolean() ? SURVEYED : null;
+	}
+
+	/** A far-survey guess, or (RECEIVED) a record saved before the network kept the difference. */
+	public boolean mayBeGuess() {
+		return this.airCount != null && (this.airCount == SURVEYED || this.airCount == RECEIVED);
 	}
 
 	public CompoundTag writeNbt(CompoundTag nbt) {
@@ -197,6 +205,7 @@ public class ChunkSummary {
 				summary.writeBuf(buf);
 			}
 		});
+		buf.writeBoolean(Integer.valueOf(SURVEYED).equals(this.airCount));
 	}
 
 	public void remap(Map<Integer, Integer> biomeRemap, Map<Integer, Integer> blockRemap) {

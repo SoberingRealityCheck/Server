@@ -32,18 +32,26 @@ COLOURS = {
     "andesite": "888889", "polished_andesite": "848685", "diorite": "BCBCBC", "calcite": "DFE0DD",
     "deepslate_bricks": "464646", "polished_deepslate": "484849", "light_gray_concrete": "7D7D73",
     "gray_concrete": "36393D", "white_concrete": "CFD5D6", "smooth_quartz": "ECE6DF", "dripstone_block": "86695A",
-    "tuff_bricks": "62675F",
+    "tuff_bricks": "62675F", "sandstone": "D8CA9B", "smooth_sandstone": "DFD6AA", "white_terracotta": "D1B2A1",
 }
 _RGB = {k: np.array([int(v[i:i + 2], 16) for i in (0, 2, 4)], float) for k, v in COLOURS.items()}
 
 # period guesses: (weight, wall blocks, trim)
-LOW = [(0.40, ["bricks", "granite"], "smooth_stone"), (0.25, ["mud_bricks", "packed_mud", "dripstone_block"], "stone_bricks"),
-       (0.12, ["mud_bricks", "light_gray_terracotta"], "calcite"), (0.10, ["red_terracotta", "bricks"], "calcite"),
-       (0.13, ["light_gray_terracotta", "andesite"], "smooth_stone")]
-MID = [(0.35, ["calcite", "diorite", "polished_diorite"], "smooth_stone"), (0.20, ["mud_bricks", "packed_mud"], "calcite"),
-       (0.25, ["bricks", "granite"], "stone_bricks"), (0.20, ["stone_bricks", "andesite"], "polished_andesite")]
-HIGH = [(0.50, "glass", None), (0.30, ["polished_andesite", "diorite", "calcite"], "smooth_stone"),
-        (0.20, ["polished_deepslate", "gray_concrete"], "light_gray_concrete")]
+LOW = [(0.34, ["bricks", "granite"], "smooth_stone"), (0.18, ["mud_bricks", "packed_mud", "dripstone_block"], "stone_bricks"),
+       (0.10, ["mud_bricks", "light_gray_terracotta"], "calcite"), (0.09, ["red_terracotta", "bricks"], "calcite"),
+       (0.11, ["light_gray_terracotta", "andesite"], "smooth_stone"), (0.12, ["smooth_sandstone", "sandstone"], "smooth_stone"),
+       (0.06, ["white_terracotta", "calcite"], "stone_bricks")]
+MID = [(0.25, ["calcite", "diorite", "polished_diorite"], "smooth_stone"), (0.20, ["smooth_sandstone", "calcite"], "smooth_stone"),
+       (0.17, ["mud_bricks", "packed_mud"], "calcite"), (0.20, ["bricks", "granite"], "stone_bricks"),
+       (0.18, ["stone_bricks", "andesite"], "polished_andesite")]
+# above TOWER_M most towers are curtain wall
+TOWER_M = 50
+TALL = [(0.80, "glass", None), (0.12, ["smooth_sandstone", "calcite"], "smooth_stone"),
+        (0.08, ["polished_andesite", "diorite"], "smooth_stone")]
+# curtain wall tints: (weight, pane, frame)
+GLASS = {"blue": (0.35, "light_blue_stained_glass", "polished_andesite"), "green": (0.20, "cyan_stained_glass", "polished_andesite"),
+         "grey": (0.30, "light_gray_stained_glass", "polished_andesite"), "bronze": (0.15, "brown_stained_glass", "brown_terracotta")}
+GLASS_RGB = {"blue": "6699D8", "green": "4C7F99", "grey": "999999", "bronze": "664C33"}
 MATERIAL = {"brick": (["bricks", "granite"], "smooth_stone"), "stone": (["stone_bricks", "andesite"], "polished_andesite"),
             "concrete": (["light_gray_concrete", "polished_andesite"], "smooth_stone"), "plaster": (["calcite", "diorite"], "smooth_stone"),
             "metal": (["polished_deepslate", "gray_concrete"], "light_gray_concrete"), "glass": ("glass", None)}
@@ -100,18 +108,40 @@ def _table(name, default):
 
 def palette(info, seed, top_m):
     """(walls list or 'glass', trim block)."""
+    look = info.get("look") or {}           # hand-set for one building (cities/<city>.fix.json "looks")
+    if "glass" in look: return "glass", None
+    if "walls" in look: return look["walls"], look.get("trim", "smooth_stone")
     mat = (info.get("material") or "").lower()
     if info.get("colour") and mat != "glass":
         walls = nearest_pair(info["colour"])
         trim = "smooth_stone" if _RGB[walls[0]].mean() < 150 else "stone_bricks"
         return walls, trim
     if mat in MATERIAL: return MATERIAL[mat]
-    table = _table("low", LOW) if top_m <= 25 else _table("mid", MID) if top_m <= 110 else _table("high", HIGH)
+    table = _table("low", LOW) if top_m <= 25 else _table("mid", MID) if top_m <= TOWER_M else _table("tall", TALL)
     r = _h(seed, 11); acc = 0
     for w, walls, trim in table:
         acc += w
         if r < acc: return walls, trim
     return table[-1][1], table[-1][2]
+
+
+def tint(info, seed):
+    """Which of GLASS a curtain wall wears: hand-set, else nearest the mapped colour, else by weight."""
+    name = (info.get("look") or {}).get("glass")
+    if name: return name
+    if info.get("colour"):
+        c = np.array([int(info["colour"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)], float)
+        return min(GLASS_RGB, key=lambda k: float(((np.array([int(GLASS_RGB[k][i:i + 2], 16) for i in (0, 2, 4)]) - c) ** 2).sum()))
+    r = _h(seed, 12); acc = 0
+    for name, (w, _, _) in GLASS.items():
+        acc += w
+        if r < acc: return name
+    return "grey"
+
+
+def pane(x, y, z, seed):
+    """Little glass survives: scattered scraps, a few panes wide and a storey or so tall (Clay's pick)."""
+    return _h(x // 3, y // 3, z // 3, seed, 2) < 0.07 and _h(x, y, z, seed, 3) < 0.9
 
 
 def shops_flat(cls):
@@ -168,8 +198,9 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
     W = [pid(b) for b in walls] if not glass else None
     TRIM = pid(trim) if trim else pid("light_gray_concrete")
     FLOOR = pid("smooth_stone"); INNER = pid("polished_andesite" if not glass else "light_gray_concrete")
-    PANE = pid("light_gray_stained_glass") if glass else None
-    FRAME = pid("polished_andesite") if glass else None
+    _, pane_block, frame_block = GLASS[tint(info, seed)]
+    PANE = pid(pane_block) if glass else None
+    FRAME = pid((info.get("look") or {}).get("frame", frame_block)) if glass else None
     LADDER = None
 
     def wall(x, y, z):
@@ -207,7 +238,7 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
                 elif shell[x, z]:
                     if glass:
                         mull = (x + z) % 3 == 0 or corner[x, z]
-                        b = FRAME if mull else (PANE if _h(x, y, z, seed, 2) < 0.55 else 1)
+                        b = FRAME if mull else (PANE if pane(x, y, z, seed) else 1)
                     elif corner[x, z]:
                         b = wall(x, y, z)
                     else:
