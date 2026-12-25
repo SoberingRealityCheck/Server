@@ -1,0 +1,23 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 397
+  title: Northern Tallgrass
+  text: The flat floor of a huge lake that drained away after the last ice age. Tall grass and reed marsh stretch
+    to the horizon, with trees mostly along the rivers.
+species:
+  big_bluestem:
+    title: Big bluestem
+    text: A grass that can grow taller than a person. Its seed head splits into three like a turkey's foot.
+  bur_oak:
+    title: Bur oak
+    text: A thick-barked oak that survives prairie fires.
+  cattail:
+    title: Broadleaf cattail
+    text: A marsh plant with brown, sausage-shaped seed heads.
+  naturalist:duck:
+    title: Ducks
+    text: Mallards, teal and other ducks nest in the grass and feed in the shallow water.
+  naturalist:deer:
+    title: Deer
+    text: Deer browse the forest edge and open ground, mostly at dawn and dusk.
+departures: []
