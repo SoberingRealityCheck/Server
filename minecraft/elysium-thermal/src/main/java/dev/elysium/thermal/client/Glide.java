@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -259,11 +260,12 @@ public final class Glide {
         return caught;
     }
 
+    /** A vent's draught is wider than its block, so look under the player and a little to each side. */
     private static boolean overVent(LocalPlayer p) {
-        var at = p.blockPosition().mutable();
-        for (int i = 0; i < 50; i++) {
+        var box = p.getBoundingBox().inflate(0.5, 0, 0.5);
+        for (var at : BlockPos.betweenClosed(Mth.floor(box.minX), p.getBlockY() - 50, Mth.floor(box.minZ),
+                Mth.floor(box.maxX), p.getBlockY(), Mth.floor(box.maxZ))) {
             if (p.level().getBlockState(at).is(VENTS)) return true;
-            at.move(0, -1, 0);
         }
         return false;
     }
