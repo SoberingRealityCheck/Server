@@ -77,8 +77,8 @@ def textures():
     frames = []
     for f in range(8):                                  # the crust breathes
         heat = 0.5 + 0.5 * math.sin(2 * math.pi * f / 8)
-        frames.append(cracked(paint(5, CLINKER, 0.6), 5, 7, 1.1 + 0.4 * heat,
-                              lambda t: (255, int(225 - 165 * t + 20 * heat), int(90 - 80 * t))))
+        frames.append(cracked(paint(5, CLINKER, 0.6), 5, 5, 0.75 + 0.3 * heat,
+                              lambda t: (int(250 - 90 * t), int(120 - 90 * t + 30 * heat), int(30 - 20 * t))))
     strip = Image.new("RGB", (N, N * 8))
     for i, im in enumerate(frames):
         strip.paste(im, (0, i * N))

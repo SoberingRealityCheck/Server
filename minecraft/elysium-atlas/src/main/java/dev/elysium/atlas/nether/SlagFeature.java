@@ -139,10 +139,10 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
         if (pour != 0) return;
         // the flats are pale with ash, so that every bench reads against the dark face below it
         double ash = c.layout.noise(c.x / 8.0, c.z / 8.0, 23);
-        c.set(c.top - 1, ash > 0.8 ? SlagBlocks.GLASSY : ash > 0.27 || c.roll(0, 23) < 0.5 ? SlagBlocks.SLAG : SlagBlocks.CLINKER);
+        c.set(c.top - 1, ash > 0.87 ? SlagBlocks.GLASSY : ash > 0.17 || c.roll(0, 23) < 0.6 ? SlagBlocks.SLAG : SlagBlocks.CLINKER);
         // parts of the heap never went out: seams glow in the faces and where the ground has cracked
         double seam = Math.abs(c.layout.noise(c.x / 13.0, c.z / 13.0, 50) - 0.5), alive = c.layout.noise(c.x / 34.0, c.z / 34.0, 51);
-        if (alive > 0.6 && seam < 0.022) {
+        if (alive > 0.66 && seam < 0.018 && c.roll(0, 53) < 0.55) {
             c.set(c.top - 1, SlagBlocks.GLOWING);
             if (c.roll(0, 52) < 0.6) c.set(c.top - 2, SlagBlocks.GLOWING);
         }
