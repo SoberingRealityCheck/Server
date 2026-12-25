@@ -1,0 +1,15 @@
+# Player-facing guidebook text. Species facts checked against web search summaries 2026-12-25.
+region:
+  id: 347
+  title: Pine Barrens
+  text: >-
+    White sand, little soil and frequent fire. Crooked pitch pine stands over scrub oak and huckleberry, with dark
+    cedar swamps along the water.
+species:
+  pitch_pine: {title: Pitch pine, text: "Many of its cones stay sealed with resin until a fire melts it and lets the seeds out."}
+  atlantic_white_cedar: {title: Atlantic white cedar, text: "Narrow dark columns packed close in acid swamps, over beds of peat moss."}
+  bear_oak: {title: Bear oak, text: "A scrub oak seldom much taller than a person. It sprouts again after fire."}
+  black_huckleberry: {title: Black huckleberry, text: "The knee-high shrub under the pines, with dark seedy berries."}
+  sheep_laurel: {title: Sheep laurel, text: "Small pink flowers. The leaves are poisonous to grazing animals."}
+  "naturalist:snake": {title: Snakes, text: "Sun themselves on the warm open sand."}
+  "naturalist:deer": {title: White-tailed deer, text: "Browses the young shoots that follow a fire."}

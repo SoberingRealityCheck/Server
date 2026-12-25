@@ -1,0 +1,15 @@
+# Player-facing guidebook text. Species facts checked against web search summaries 2026-12-25.
+region:
+  id: 338
+  title: New England Forest
+  text: >-
+    Grey granite hills under maple, beech and birch. Spruce and fir take the mountains and the cold coast. In autumn
+    the hardwood slopes turn orange, scarlet and gold around the dark conifers.
+species:
+  northern_red_maple: {title: Red maple, text: "Grows in swamps and on dry ridges alike. Turns scarlet early, often before anything else."}
+  sugar_maple: {title: Sugar maple, text: "The orange of the autumn hills. Its spring sap is boiled into syrup."}
+  northern_paper_birch: {title: Paper birch, text: "White bark that peels in sheets. It comes up first where fire or axes have cleared the ground."}
+  acadian_red_spruce: {title: Red spruce, text: "Dense dark cones of needles. With balsam fir it makes the forest of the heights."}
+  balsam_fir: {title: Balsam fir, text: "A narrow spire with a resinous, winter-holiday smell."}
+  "naturalist:black_bear": {title: American black bear, text: "Shy and a strong climber. Eats berries and nuts more than anything."}
+  "naturalist:deer": {title: White-tailed deer, text: "Raises its white tail as it runs."}

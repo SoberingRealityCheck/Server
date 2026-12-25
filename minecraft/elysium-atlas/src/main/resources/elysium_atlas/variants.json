@@ -1758,9 +1758,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/328/trees_13",
+     "elysium:flora/328/trees_14",
      "elysium:flora/328/shrubs_8",
-     "elysium:flora/328/ground_10",
+     "elysium:flora/328/ground_12",
      "elysium:flora/328/flowers_7"
     ]
    },
@@ -1772,7 +1772,33 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Black cherry, maple and beech on the high plateau, hemlock in the hollows."
+   "why": "An unbroken roof of black cherry, maple and beech over deep valleys, fern to the knee below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 12,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/328/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -1781,9 +1807,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/328/trees_13",
+     "elysium:flora/328/trees_14",
      "elysium:flora/328/shrubs_8",
-     "elysium:flora/328/ground_10",
+     "elysium:flora/328/ground_13",
      "elysium:flora/328/flowers_7"
     ]
    },
@@ -1797,7 +1823,33 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Black cherry, maple and beech on the high plateau, hemlock in the hollows."
+   "why": "An unbroken roof of black cherry, maple and beech over deep valleys, fern to the knee below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 12,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/328/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -1806,9 +1858,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/328/trees_15",
+     "elysium:flora/328/trees_16",
      "elysium:flora/328/shrubs_8",
-     "elysium:flora/328/ground_10",
+     "elysium:flora/328/ground_11",
      "elysium:flora/328/flowers_7"
     ]
    },
@@ -1819,7 +1871,33 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Black cherry, maple and beech on the high plateau, hemlock in the hollows."
+   "why": "An unbroken roof of black cherry, maple and beech over deep valleys, fern to the knee below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 12,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/328/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -1828,9 +1906,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/328/trees_14",
+     "elysium:flora/328/trees_15",
      "elysium:flora/328/shrubs_8",
-     "elysium:flora/328/ground_10",
+     "elysium:flora/328/ground_12",
      "elysium:flora/328/flowers_7"
     ]
    },
@@ -1842,7 +1920,33 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_taiga_vegetation"
    ],
-   "why": "Black cherry, maple and beech on the high plateau, hemlock in the hollows."
+   "why": "An unbroken roof of black cherry, maple and beech over deep valleys, fern to the knee below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 12,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/328/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -1853,7 +1957,7 @@
     "vegetal_decoration": [
      "elysium:flora/328/trees_13",
      "elysium:flora/328/shrubs_7",
-     "elysium:flora/328/ground_11",
+     "elysium:flora/328/ground_13",
      "elysium:flora/328/flowers_7"
     ]
    },
@@ -1866,7 +1970,33 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Black cherry, maple and beech on the high plateau, hemlock in the hollows."
+   "why": "An unbroken roof of black cherry, maple and beech over deep valleys, fern to the knee below.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 12,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 5,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/329/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -3520,7 +3650,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/334/trees_12",
-     "elysium:flora/334/ground_14",
+     "elysium:flora/334/ground_16",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -3533,7 +3663,39 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Maple and beech with hemlock and white pine around the lower lakes."
+   "why": "Sugar maple woodlots on the lake plains, old fields between them and white cedar in the wet hollows.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/334/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -3543,7 +3705,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/334/trees_13",
-     "elysium:flora/334/ground_14",
+     "elysium:flora/334/ground_16",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -3555,7 +3717,39 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Maple and beech with hemlock and white pine around the lower lakes."
+   "why": "Sugar maple woodlots on the lake plains, old fields between them and white cedar in the wet hollows.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/334/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -3564,8 +3758,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_14",
-     "elysium:flora/334/ground_13",
+     "elysium:flora/334/trees_15",
+     "elysium:flora/334/ground_14",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -3576,7 +3770,39 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Maple and beech with hemlock and white pine around the lower lakes."
+   "why": "Sugar maple woodlots on the lake plains, old fields between them and white cedar in the wet hollows.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/334/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -3586,7 +3812,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/334/trees_13",
-     "elysium:flora/334/ground_14",
+     "elysium:flora/334/ground_16",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -3600,7 +3826,39 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Maple and beech with hemlock and white pine around the lower lakes."
+   "why": "Sugar maple woodlots on the lake plains, old fields between them and white cedar in the wet hollows.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/334/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -3610,7 +3868,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/334/trees_14",
-     "elysium:flora/334/ground_13",
+     "elysium:flora/334/ground_15",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -3622,7 +3880,39 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_taiga_vegetation"
    ],
-   "why": "Maple and beech with hemlock and white pine around the lower lakes."
+   "why": "Sugar maple woodlots on the lake plains, old fields between them and white cedar in the wet hollows.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/334/biomesoplenty_wetland": {
    "parent": "biomesoplenty:wetland",
@@ -3631,8 +3921,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/334/trees_11",
-     "elysium:flora/334/ground_14",
+     "elysium:flora/334/trees_12",
+     "elysium:flora/334/ground_16",
      "elysium:flora/334/flowers_7"
     ]
    },
@@ -3647,7 +3937,39 @@
     "biomesoplenty:patch_grass_12",
     "biomesoplenty:patch_watergrass_10"
    ],
-   "why": "Maple and beech with hemlock and white pine around the lower lakes."
+   "why": "Sugar maple woodlots on the lake plains, old fields between them and white cedar in the wet hollows.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/335/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -3656,7 +3978,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/335/trees_20",
+     "elysium:flora/335/trees_17",
      "elysium:flora/335/ground_14",
      "elysium:flora/335/flowers_7"
     ]
@@ -3670,7 +3992,39 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Fir, spruce and birch stands with open bog and heath on the gulf coast lowlands."
+   "why": "Fir, spruce and birch stands with open bog and heath, over red sandstone by the gulf.",
+   "fauna": [
+    {
+     "type": "minecraft:fox",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/335/biomesoplenty_wetland": {
    "parent": "biomesoplenty:wetland",
@@ -3679,7 +4033,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/335/trees_20",
+     "elysium:flora/335/trees_16",
      "elysium:flora/335/ground_14",
      "elysium:flora/335/flowers_7"
     ]
@@ -3695,7 +4049,39 @@
     "biomesoplenty:patch_grass_12",
     "biomesoplenty:patch_watergrass_10"
    ],
-   "why": "Fir, spruce and birch stands with open bog and heath on the gulf coast lowlands."
+   "why": "Fir, spruce and birch stands with open bog and heath, over red sandstone by the gulf.",
+   "fauna": [
+    {
+     "type": "minecraft:fox",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/336/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -4180,8 +4566,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/338/trees_13",
-     "elysium:flora/338/ground_9",
+     "elysium:flora/338/trees_14",
+     "elysium:flora/338/shrubs_8",
+     "elysium:flora/338/ground_12",
      "elysium:flora/338/flowers_7"
     ]
    },
@@ -4194,7 +4581,45 @@
     "biomesoplenty:flower_purple_wildflowers",
     "biomesoplenty:patch_grass_6"
    ],
-   "why": "Maple, beech and birch low, red spruce and balsam fir on the mountains."
+   "why": "Maple, beech and birch below, red spruce and balsam fir on the mountains and the cold coast, granite through all of it.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/338/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -4203,8 +4628,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/338/trees_16",
-     "elysium:flora/338/ground_8",
+     "elysium:flora/338/trees_17",
+     "elysium:flora/338/shrubs_8",
+     "elysium:flora/338/ground_11",
      "elysium:flora/338/flowers_7"
     ]
    },
@@ -4216,7 +4642,45 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_taiga_vegetation"
    ],
-   "why": "Maple, beech and birch low, red spruce and balsam fir on the mountains."
+   "why": "Maple, beech and birch below, red spruce and balsam fir on the mountains and the cold coast, granite through all of it.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/338/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -4225,8 +4689,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/338/trees_14",
-     "elysium:flora/338/ground_9",
+     "elysium:flora/338/trees_15",
+     "elysium:flora/338/shrubs_8",
+     "elysium:flora/338/ground_12",
      "elysium:flora/338/flowers_7"
     ]
    },
@@ -4240,7 +4705,45 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Maple, beech and birch low, red spruce and balsam fir on the mountains."
+   "why": "Maple, beech and birch below, red spruce and balsam fir on the mountains and the cold coast, granite through all of it.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/338/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -4249,8 +4752,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/338/trees_14",
-     "elysium:flora/338/ground_9",
+     "elysium:flora/338/trees_15",
+     "elysium:flora/338/shrubs_8",
+     "elysium:flora/338/ground_11",
      "elysium:flora/338/flowers_7"
     ]
    },
@@ -4262,7 +4766,45 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Maple, beech and birch low, red spruce and balsam fir on the mountains."
+   "why": "Maple, beech and birch below, red spruce and balsam fir on the mountains and the cold coast, granite through all of it.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/338/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -4271,8 +4813,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/338/trees_16",
-     "elysium:flora/338/ground_8",
+     "elysium:flora/338/trees_17",
+     "elysium:flora/338/shrubs_8",
+     "elysium:flora/338/ground_10",
      "elysium:flora/338/flowers_7"
     ]
    },
@@ -4283,7 +4826,45 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Maple, beech and birch low, red spruce and balsam fir on the mountains."
+   "why": "Maple, beech and birch below, red spruce and balsam fir on the mountains and the cold coast, granite through all of it.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "crittersandcompanions:otter",
+     "weight": 1,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/339/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -6336,8 +6917,10 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/347/trees_14",
-     "elysium:flora/347/ground_10"
+     "elysium:flora/347/trees_16",
+     "elysium:flora/347/shrubs_10",
+     "elysium:flora/347/ground_14",
+     "elysium:flora/347/flowers_7"
     ]
    },
    "remove_features": [
@@ -6347,7 +6930,45 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Pitch pine and scrub oak on sterile sand, blueberry below."
+   "why": "Pitch pine and bear oak on sterile white sand, huckleberry below, white cedar in the swamps.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/347/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -6356,8 +6977,10 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/347/trees_12",
-     "elysium:flora/347/ground_11"
+     "elysium:flora/347/trees_14",
+     "elysium:flora/347/shrubs_10",
+     "elysium:flora/347/ground_15",
+     "elysium:flora/347/flowers_7"
     ]
    },
    "remove_features": [
@@ -6370,7 +6993,45 @@
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Pitch pine and scrub oak on sterile sand, blueberry below."
+   "why": "Pitch pine and bear oak on sterile white sand, huckleberry below, white cedar in the swamps.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/347/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -6379,8 +7040,10 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/347/trees_9",
-     "elysium:flora/347/ground_12"
+     "elysium:flora/347/trees_10",
+     "elysium:flora/347/shrubs_8",
+     "elysium:flora/347/ground_16",
+     "elysium:flora/347/flowers_7"
     ]
    },
    "remove_features": [
@@ -6392,7 +7055,45 @@
     "biomesoplenty:patch_grass_12",
     "biomesoplenty:patch_tall_grass_6"
    ],
-   "why": "Pitch pine and scrub oak on sterile sand, blueberry below."
+   "why": "Pitch pine and bear oak on sterile white sand, huckleberry below, white cedar in the swamps.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/347/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -6401,8 +7102,10 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/347/trees_13",
-     "elysium:flora/347/ground_11"
+     "elysium:flora/347/trees_14",
+     "elysium:flora/347/shrubs_10",
+     "elysium:flora/347/ground_15",
+     "elysium:flora/347/flowers_7"
     ]
    },
    "remove_features": [
@@ -6413,7 +7116,45 @@
     "minecraft:patch_firefly_bush_near_water",
     "wilderwild:dark_birch_forest_vegetation"
    ],
-   "why": "Pitch pine and scrub oak on sterile sand, blueberry below."
+   "why": "Pitch pine and bear oak on sterile white sand, huckleberry below, white cedar in the swamps.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/347/mangrove_swamp": {
    "parent": "minecraft:mangrove_swamp",
@@ -6422,8 +7163,10 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/347/trees_14",
-     "elysium:flora/347/ground_10"
+     "elysium:flora/347/trees_15",
+     "elysium:flora/347/shrubs_10",
+     "elysium:flora/347/ground_14",
+     "elysium:flora/347/flowers_7"
     ]
    },
    "remove_features": [
@@ -6433,7 +7176,45 @@
     "minecraft:patch_dead_bush",
     "minecraft:patch_firefly_bush_near_water"
    ],
-   "why": "Pitch pine and scrub oak on sterile sand, blueberry below."
+   "why": "Pitch pine and bear oak on sterile white sand, huckleberry below, white cedar in the swamps.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/348/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",

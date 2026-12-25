@@ -245,10 +245,6 @@ boreal_larch:
   minecraft:jungle_leaves:   {mid_spring: "#80b848", mid_summer: "#62a040", mid_autumn: "#c23a28", mid_winter: bare}          # red maple
   minecraft:dark_oak_leaves: {all: "#3f6a30"}                                                                                # American holly, evergreen
 
-335:  # St Lawrence Lowland: olive heath and bog, russet in autumn, sedge-straw in winter
-  regime: temperate
-  grass:        {mid_spring: "#8e9a50", mid_summer: "#939e44", late_summer: "#9c9a44", mid_autumn: "#a8843e", mid_winter: "#9a9070"}
-
 336:  # Interior Plateau: sunlit summer hardwoods, brighter than the derived colours (Mammoth Cave photo 0)
   regime: temperate
   grass:                   {mid_spring: "#92c452", mid_summer: "#82b448", late_summer: "#7eaa46", mid_autumn: "#a09a58", mid_winter: "#9a9470"}   # also tints sedge and ferns
@@ -315,3 +311,45 @@ boreal_larch:
   minecraft:oak_leaves: {mid_spring: "#a8bc60", mid_summer: "#60782e", mid_autumn: "#8e382c", mid_winter: "#8a6a4a"}
   minecraft:jungle_leaves: {mid_spring: "#b06a50", mid_summer: "#5a8c36", mid_autumn: "#cc3020", mid_winter: bare}
   minecraft:spruce_leaves: {all: "#6a7c36"}
+
+# --- New England and the Northeast: one leaf block per autumn colour
+338:  # New England-Acadian: orange sugar maple, scarlet red maple, gold birch, tan beech, black-green spruce and fir
+  regime: temperate
+  grass: {mid_spring: "#7ea84a", mid_summer: "#67903e", mid_autumn: "#998a44", mid_winter: "#8a8460"}
+  minecraft:jungle_leaves: {mid_spring: "#a6d05c", mid_summer: "#5c9838", early_autumn: "#dca02c", mid_autumn: "#f06818", late_autumn: "#c24a1e", mid_winter: bare}
+  minecraft:dark_oak_leaves: {mid_spring: "#b0604a", mid_summer: "#4f8438", early_autumn: "#c04628", mid_autumn: "#d81c20", late_autumn: "#9a2024", mid_winter: bare}
+  minecraft:birch_leaves: {mid_spring: "#aad45c", mid_summer: "#6e9a40", early_autumn: "#c8c038", mid_autumn: "#f4c624", late_autumn: "#c8a030", mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: "#b0d870", mid_summer: "#64903c", early_autumn: "#a89a38", mid_autumn: "#c89434", late_autumn: "#a8763c", mid_winter: "#c0a878"}
+  minecraft:spruce_leaves: {all: "#33503a"}
+  biomesoplenty:fir_leaves: {all: "#2a4c40"}
+  terrestria:hemlock_leaves: {all: "#2e4a38"}
+328:  # Allegheny: deep even green; a muted gold and amber autumn
+  regime: temperate
+  grass: {mid_spring: "#7cae48", mid_summer: "#689a40", mid_autumn: "#a89440", mid_winter: "#8e8258"}   # also tints the fern carpet
+  minecraft:oak_leaves: {mid_spring: "#a0c858", mid_summer: "#44743a", early_autumn: "#8c8c34", mid_autumn: "#cc9228", late_autumn: "#98602c", mid_winter: "#b09870"}
+  minecraft:jungle_leaves: {mid_spring: "#a0cc58", mid_summer: "#548c38", early_autumn: "#c89c30", mid_autumn: "#e27a20", late_autumn: "#b45a24", mid_winter: bare}
+  minecraft:dark_oak_leaves: {mid_spring: "#a8684c", mid_summer: "#487a34", early_autumn: "#a85a2c", mid_autumn: "#c0322a", late_autumn: "#8a2c26", mid_winter: bare}
+  minecraft:birch_leaves: {mid_spring: "#a8d060", mid_summer: "#6a9440", mid_autumn: "#dcbc34", mid_winter: bare}
+  terrestria:hemlock_leaves: {all: "#27443a"}
+334:  # Great Lakes lowland: orange maple woodlots, straw fields
+  regime: temperate
+  grass: {mid_spring: "#8ab448", mid_summer: "#7ca43e", mid_autumn: "#ac9a48", mid_winter: "#9c9064"}
+  minecraft:jungle_leaves: {mid_spring: "#aad45c", mid_summer: "#66a038", early_autumn: "#e0a830", mid_autumn: "#ee7a1c", late_autumn: "#c4541e", mid_winter: bare}
+  minecraft:dark_oak_leaves: {mid_spring: "#b0604a", mid_summer: "#568a38", early_autumn: "#c04a2a", mid_autumn: "#cc2822", late_autumn: "#962424", mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: "#b4d868", mid_summer: "#709c40", mid_autumn: "#cca038", mid_winter: "#c0a878"}
+  minecraft:spruce_leaves: {all: "#4c6a3c"}
+  terrestria:hemlock_leaves: {all: "#2e4a38"}
+347:  # Pine barrens: olive pitch pine, russet oak, dry sedge
+  regime: temperate
+  grass: {mid_spring: "#8e9c50", mid_summer: "#848e44", mid_autumn: "#a06c3c", mid_winter: "#988a68"}
+  minecraft:spruce_leaves: {all: "#546a34"}
+  minecraft:oak_leaves: {mid_spring: "#a0b860", mid_summer: "#4e6c30", early_autumn: "#7c6a2c", mid_autumn: "#964a2a", late_autumn: "#7e4e30", mid_winter: "#7e5e40"}
+  minecraft:dark_oak_leaves: {mid_spring: "#90b058", mid_summer: "#456830", mid_autumn: "#8a3a26", mid_winter: "#6a4a34"}
+  wilderwild:cypress_leaves: {all: "#2c5446"}
+335:  # St Lawrence: olive heath and bog, russet in autumn, sedge-straw in winter
+  regime: temperate
+  grass: {mid_spring: "#8e9a50", mid_summer: "#939e44", late_summer: "#9c9a44", mid_autumn: "#a8763a", mid_winter: "#9a9070"}
+  minecraft:dark_oak_leaves: {mid_spring: "#b0604a", mid_summer: "#54863a", early_autumn: "#b84a2a", mid_autumn: "#c42a22", late_autumn: "#90282a", mid_winter: bare}
+  minecraft:birch_leaves: {mid_spring: "#a8d070", mid_summer: "#76984a", early_autumn: "#c0b43c", mid_autumn: "#e4bc2c", mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3c563c"}
+  biomesoplenty:fir_leaves: {all: "#2c4c3e"}
