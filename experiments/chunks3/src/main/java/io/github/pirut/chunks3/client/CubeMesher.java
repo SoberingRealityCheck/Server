@@ -3,10 +3,16 @@ package io.github.pirut.chunks3.client;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import io.github.pirut.chunks3.CubeLight;
 import io.github.pirut.chunks3.CubeWorld;
+import io.github.pirut.chunks3.mixin.BufferBuilderAccess;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.nio.ByteBuffer;
+import org.lwjgl.system.MemoryUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,11 +63,13 @@ final class CubeMesher {
     record Snapshot(long key, int version, int cx, int cy, int cz,
                     @Nullable PalettedContainer<BlockState>[] states, @Nullable PalettedContainerRO<Holder<Biome>>[] biomes,
                     @Nullable int[][] tops, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
-                    boolean ambientOcclusion, boolean cutoutLeaves, Map<BlockPos, BlockEntity> blockEntities) {}
+                    boolean ambientOcclusion, boolean cutoutLeaves, Map<BlockPos, BlockEntity> blockEntities,
+                    @Nullable Object2IntMap<BlockState> shaderIds) {}
 
-    record Layer(int index, MeshData mesh, ByteBufferBuilder memory) {}
+    /** {@code extended}: the vertices again in a shader pack's format, or null without a pack. */
+    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended) {}
     record Built(long key, int version, List<Layer> layers, byte[] light) {
-        void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); } }
+        void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
     }
 
     /**
@@ -74,7 +82,12 @@ final class CubeMesher {
     static Built build(Snapshot s) {
         CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, CubeLight.FAST_LIGHT);
         View view = new View(s, field);
-        return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field));
+        NearShaders.skipExtension(true);
+        try {
+            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field));
+        } finally {
+            NearShaders.skipExtension(false);
+        }
     }
 
     private static List<Layer> mesh(Snapshot s, CubeLight.Field field, View view) {
@@ -95,6 +108,8 @@ final class CubeMesher {
         RandomSource random = RandomSource.createThreadLocalInstance(0L);
         List<BlockStateModelPart> parts = new ArrayList<>();
         int x0 = s.cx << 4, y0 = s.cy << 4, z0 = s.cz << 4;
+        // Under a shader pack, which block wrote which vertices of each layer.
+        IntArrayList[] spans = s.shaderIds == null ? null : new IntArrayList[LAYERS.size()];
         BlockModelLighter.enableCaching();
         try {
             for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
@@ -102,7 +117,10 @@ final class CubeMesher {
                 if (state.isAir()) continue;
                 pos.set(x0 + x, y0 + y, z0 + z);
                 FluidState fluid = state.getFluidState();
-                if (!fluid.isEmpty()) fluidRenderer.tesselate(view, pos, fluidOutput, state, fluid);
+                if (!fluid.isEmpty()) {
+                    fluidRenderer.tesselate(view, pos, fluidOutput, state, fluid);
+                    if (spans != null) note(spans, builders, s.shaderIds, fluid.createLegacyBlock(), true, x, y, z);
+                }
                 if (state.getRenderShape() != RenderShape.MODEL) continue;
                 BlockStateModel model = models.get(state);
                 long seed = state.getSeed(pos);
@@ -115,6 +133,7 @@ final class CubeMesher {
                 }
                 blockRenderer.tesselateBlock(ModelBlockRenderer.forceOpaque(s.cutoutLeaves, state) ? opaque : quads,
                         x, y, z, view, pos, state, model, seed);
+                if (spans != null) note(spans, builders, s.shaderIds, state, false, x, y, z);
             }
         } finally {
             BlockModelLighter.clearCache();
@@ -127,7 +146,9 @@ final class CubeMesher {
             if (LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) {
                 mesh.sortQuads(memory[i], VertexSorting.byDistance(s.camX - x0, s.camY - y0, s.camZ - z0));
             }
-            layers.add(new Layer(i, mesh, memory[i]));
+            ByteBuffer extended = spans == null ? null
+                    : NearShaders.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), spans[i]);
+            layers.add(new Layer(i, mesh, memory[i], extended));
         }
         return layers;
     }
@@ -136,9 +157,22 @@ final class CubeMesher {
         int i = layer.ordinal();
         if (builders[i] == null) {
             memory[i] = new ByteBufferBuilder(layer == ChunkSectionLayer.SOLID ? 131072 : 16384);
-            builders[i] = new BufferBuilder(memory[i], PrimitiveTopology.QUADS, layer.vertexFormat());
+            // Not layer.vertexFormat(), which Iris answers with its wider one while the render thread draws the level.
+            builders[i] = new BufferBuilder(memory[i], PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
         }
         return builders[i];
+    }
+
+    /** Marks the vertices each layer gained since the last call as this block's. */
+    private static void note(IntArrayList[] spans, BufferBuilder[] builders, Object2IntMap<BlockState> ids, BlockState state,
+                             boolean fluid, int x, int y, int z) {
+        for (int i = 0; i < builders.length; i++) {
+            if (builders[i] == null) continue;
+            int end = ((BufferBuilderAccess) builders[i]).chunks3$vertices();
+            if (spans[i] == null) spans[i] = new IntArrayList();
+            else if (end == spans[i].getInt(spans[i].size() - NearShaders.SPAN)) continue;
+            NearShaders.span(spans[i], end, ids, state, fluid, x, y, z);
+        }
     }
 
     /**

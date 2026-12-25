@@ -61,6 +61,7 @@
     "CubicLocateMixin"
   ],
   "client": [
+    "BufferBuilderAccess",
     "FrustumAccess",
     "GlCommandEncoderAccess",
     "GlDeviceAccess",

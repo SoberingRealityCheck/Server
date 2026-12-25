@@ -32,19 +32,22 @@ final class CubeBuffer implements AutoCloseable {
     @Nullable GpuBuffer vertices, indices;
     @Nullable IndexType indexType;
     int indexCount;
+    /** Whether the vertices are in a shader pack's wider format. */
+    boolean extended;
 
     CubeBuffer() {
         RenderSystem.assertOnRenderThread();
     }
 
     /** Uploads a mesh (and closes it). */
-    void upload(MeshData mesh) {
+    void upload(MeshData mesh, @Nullable ByteBuffer wide) {
         try (mesh) {
             RenderSystem.assertOnRenderThread();
             MeshData.DrawState state = mesh.drawState();
             if (state.primitiveTopology() != PrimitiveTopology.QUADS) throw new IllegalArgumentException("Cube buffers hold quads, not " + state.primitiveTopology());
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            ByteBuffer vertexData = mesh.vertexBuffer();
+            extended = wide != null;
+            ByteBuffer vertexData = extended ? wide : mesh.vertexBuffer();
             if (vertices == null || vertices.isClosed() || vertices.size() < vertexData.remaining()) {
                 if (vertices != null) vertices.close();
                 vertices = RenderSystem.getDevice().createBuffer(() -> "Chunks3 cube vertices", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, vertexData);

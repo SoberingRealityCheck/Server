@@ -172,6 +172,11 @@ public final class CubicClient {
         if (world == null || camera == null) return;
         LevelFrame.sampler = sampler;
         CubeRenderer renderer = world.renderer();
+        // A shader pack draws the groups again for its shadow map, where only the cubes cast shadows.
+        if (NearShaders.shadowPass()) {
+            renderer.drawShadow(opaque, camera);
+            return;
+        }
         var frustum = camera.getCullFrustum();
         Matrix4f modelView = LevelFrame.modelView, projection = LevelFrame.projection;
         if (opaque) {
