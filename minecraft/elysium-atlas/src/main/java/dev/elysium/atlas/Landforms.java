@@ -40,7 +40,7 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp) {}
     private record Region(Exemplar exemplar, double hills, double upLo, double upHi, double widthLo, double widthHi,
-                          double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock) {}
+                          double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock, boolean mesa) {}
 
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
@@ -79,7 +79,8 @@ final class Landforms {
                 JsonArray up = o.getAsJsonArray("upland"), w = o.getAsJsonArray("valley_width"), bl = o.getAsJsonArray("bluff");
                 byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), up.get(0).getAsDouble(), up.get(1).getAsDouble(),
                         w.get(0).getAsDouble(), w.get(1).getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
-                        bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble(), rock(o.getAsJsonArray("rock"))));
+                        bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble(), rock(o.getAsJsonArray("rock")),
+                        o.has("face") && o.get("face").getAsString().equals("tectonic_mesa")));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -149,6 +150,21 @@ final class Landforms {
             }
     }
 
+    /**
+     * The two-tier mesa profile of Tectonic's region/spade spline (temperature 4 branch), scaled to 0..1.
+     * c is the spline's own coordinate (there, folded ridge noise); lo and hi are its two tier noises.
+     */
+    private static double mesa(double c, double lo, double hi) {
+        double[] at = {0.03, 0.1, 0.3, 0.4, 0.55, 0.6, 0.64};
+        double[] v = {-0.06, 0.01, 0.05, 0.1 + 0.8 * lo, 0.25, 0.25 + 0.2 / 0.15 * hi, 0.5};
+        double[] d = {0.5, 0, 0.8, 0, 1, 0, 0};
+        int i = 0;
+        while (i < at.length - 2 && c > at[i + 1]) i++;
+        double w = at[i + 1] - at[i], t = clamp((c - at[i]) / w), dy = v[i + 1] - v[i];
+        double y = lerp(v[i], v[i + 1], t) + t * (1 - t) * lerp(d[i] * w - dy, -d[i + 1] * w + dy, t);
+        return clamp((y + 0.06) / 0.56);
+    }
+
     double raise(double x, double z, double h) {
         if (byIndex.isEmpty() || h <= atlas.seaLevelY + 1) return h;
         Region r = region(x, z);
@@ -186,6 +202,8 @@ final class Landforms {
             double ledge = Math.max(5, Math.min(8, 6 + 1.5 * noise(x, z, 60, 12)));
             double face = 0.16 * clamp(dr / 7);                          // wooded foot
             for (int k = 0; k < tiers; k++) face += 0.84 / tiers * clamp((dr - 7 - k * (ledge + 3)) / 3);
+            // "face": "tectonic_mesa" swaps our tiers for Tectonic's mesa cross-section, run across the bank
+            if (r.mesa) face = mesa(0.03 + 0.61 * clamp(dr / 30), 0.15 * Math.abs(noise(x, z, 90, 18)), 0.15 * Math.abs(noise(x, z, 90, 19)));
             wall = Math.min(ch * face, cap) * s;
         }
         double up = Math.max(cap * profile, wall);
