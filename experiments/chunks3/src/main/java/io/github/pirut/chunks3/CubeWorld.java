@@ -384,6 +384,6 @@ public abstract class CubeWorld {
         }
         @Override public boolean isRemoved() { return retired || entity.isRemoved(); }
         @Override public BlockPos getPos() { return entity.getBlockPos(); }
-        @Override public String getType() { return String.valueOf(BlockEntityType.getKey(entity.getType())); }
+        @Override public String getType() { return String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType())); }
     }
 }

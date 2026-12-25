@@ -81,7 +81,8 @@ public final class Mc {
 
     /** An entity (with its passengers) from its saved tag, or null. */
     public static net.minecraft.world.entity.Entity loadEntity(net.minecraft.nbt.CompoundTag tag, ServerLevel level) {
-        return net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, level, net.minecraft.world.entity.EntitySpawnReason.LOAD, e -> e);
+        return net.minecraft.world.entity.EntityType.loadEntityRecursive(tag, level,
+                new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.LOAD, false), e -> e);
     }
 
     /** An entity saved as a passenger would be (with its own passengers), or null if it is not saved so. */

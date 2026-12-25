@@ -4,19 +4,17 @@ import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.CubicEvents;
 import io.github.pirut.chunks3.CubicPoiClaims;
 import io.github.pirut.chunks3.CubicSpawns;
-import io.github.pirut.chunks3.fabric.axiom.AxiomCubes;
 import io.github.pirut.chunks3.net.CubePayloads;
 import io.github.pirut.chunks3.portal.CubicTravel;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
-import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -38,18 +36,17 @@ public final class Chunks3Fabric implements ModInitializer {
             @Override public <T extends Entity> void or(EntityType<T> type, SpawnPlacements.SpawnPredicate<T> rule) { SPAWN_RULES.put(type, rule); }
         });
 
-        ServerWorldEvents.LOAD.register((server, level) -> CubicEvents.load(level));
-        ServerWorldEvents.UNLOAD.register((server, level) -> CubicEvents.unload(level));
-        ServerTickEvents.END_WORLD_TICK.register(CubicEvents::tick);
+        ServerLevelEvents.LOAD.register((server, level) -> CubicEvents.load(level));
+        ServerLevelEvents.UNLOAD.register((server, level) -> CubicEvents.unload(level));
+        ServerTickEvents.END_LEVEL_TICK.register(CubicEvents::tick);
         ServerEntityEvents.ENTITY_LOAD.register(CubicPoiClaims::join);
 
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> CubicEvents.commands(dispatcher));
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> FabricPlatform.server = server);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> FabricPlatform.server = null);
-        if (FabricLoader.getInstance().isModLoaded("axiom")) ServerTickEvents.END_SERVER_TICK.register(server -> AxiomCubes.flush(false));
 
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) ->
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) ->
                 CubicTravel.changedDimension(player, from.dimension(), to.dimension()));
 
         Cubic.LOGGER.info("Chunks3 loaded");

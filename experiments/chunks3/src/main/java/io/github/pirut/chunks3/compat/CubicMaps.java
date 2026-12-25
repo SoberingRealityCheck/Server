@@ -225,7 +225,7 @@ public final class CubicMaps {
         int from = Math.min((low >> 4) - BELOW_SURFACE, playerCubeY - AROUND_PLAYER);
         int to = Math.max(high >> 4, playerCubeY + AROUND_PLAYER);
         if (to - from + 1 > MAX_SECTIONS) from = to - MAX_SECTIONS + 1;
-        var biomes = world.client().registryAccess().registryOrThrow(Registries.BIOME);
+        var biomes = world.client().registryAccess().lookupOrThrow(Registries.BIOME);
         LevelChunkSection[] sections = new LevelChunkSection[to - from + 1];
         boolean any = false;
         LevelChunkSection empty = null;

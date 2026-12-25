@@ -51,7 +51,7 @@ public final class CubicPortals {
     private CubicPortals() {}
 
     public static boolean livesInCubic(ServerPlayer player) {
-        return Cubic.isCubic(player.level().dimension()) || player.getTags().contains(HOME_TAG);
+        return Cubic.isCubic(player.level().dimension()) || player.entityTags().contains(HOME_TAG);
     }
 
     @Nullable public static ServerLevel cubicLevel(ServerLevel any) {
@@ -72,7 +72,7 @@ public final class CubicPortals {
         Registry registry = Registry.of(cubic);
         BlockPos found = nearest(cubes, registry, target, SEARCH);
         if (found == null) found = nearest(cubes, registry, target, LINK_SEARCH);
-        boolean home = entity instanceof ServerPlayer player && player.getTags().contains(HOME_TAG);
+        boolean home = entity instanceof ServerPlayer player && player.entityTags().contains(HOME_TAG);
         if (found == null && !home) return null;
 
         BlockUtil.FoundRectangle exit;
@@ -182,7 +182,8 @@ public final class CubicPortals {
 
     /** Every Nether portal block in the cubic world, saved with the dimension. */
     static final class Registry extends SavedData {
-        private static final String NAME = "earthplatform_cubic_portals";
+        private static final net.minecraft.resources.Identifier NAME =
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("chunks3", "cubic_portals");
         final Set<BlockPos> portals = new HashSet<>();
 
         private static final com.mojang.serialization.Codec<Registry> CODEC = com.mojang.serialization.Codec.INT_STREAM.fieldOf("portals").codec()

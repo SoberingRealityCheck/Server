@@ -105,7 +105,7 @@ public final class CubeLight {
 
     /** How much light a block takes on top of the one level every step costs. */
     public static int opacity(BlockState state) {
-        return state.isAir() ? 0 : state.getLightBlock();
+        return state.isAir() ? 0 : state.getLightDampening();
     }
 
     private static void light(Field field, @Nullable int[][] tops, int cy) {

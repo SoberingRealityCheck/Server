@@ -148,7 +148,7 @@ public final class CubicEvents {
         CubeGenerator generator = cubes.generator();
         int ground = generator.surfaceY(spot[0], spot[1]);
         for (int attempt = 0; attempt < 16; attempt++) {
-            int x = spot[0] + level.random.nextInt(radius * 2 + 1) - radius, z = spot[1] + level.random.nextInt(radius * 2 + 1) - radius;
+            int x = spot[0] + level.getRandom().nextInt(radius * 2 + 1) - radius, z = spot[1] + level.getRandom().nextInt(radius * 2 + 1) - radius;
             int y = generator.surfaceY(x, z);
             if (generator.waterY(x, z) < y && Math.abs(y - ground) <= Math.max(2, radius / 2)) return new int[]{x, z};
         }

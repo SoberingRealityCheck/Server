@@ -18,4 +18,10 @@ abstract class CubicBuildHeightMixin {
     private int chunks3$cubicTop(net.minecraft.server.level.ServerLevel level, Operation<Integer> original) {
         return CubicLevel.of(level) != null ? CubeWorld.VANILLA_TOP : original.call(level);
     }
+
+    /** 26.2 also refuses use-item below the level's floor, which is the carrier's. */
+    @WrapOperation(method = "handleUseItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getMinY()I"))
+    private int chunks3$cubicBottom(net.minecraft.server.level.ServerLevel level, Operation<Integer> original) {
+        return CubicLevel.of(level) != null ? CubeWorld.MIN_Y : original.call(level);
+    }
 }

@@ -18,8 +18,7 @@
   },
   "mixins": [
     "${mod_id}.mixins.json",
-    "${mod_id}.fabric.mixins.json",
-    "${mod_id}.axiom.mixins.json"
+    "${mod_id}.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",

@@ -12,8 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Rain stays rain at real mountain heights unless the biome itself is snowy (see CubicWeather). */
 @Mixin(Level.class)
 abstract class CubicWeatherMixin {
-    // 1.21.11 moved the call into precipitationAt; either name finds it.
-    @WrapOperation(method = {"isRainingAt", "precipitationAt"}, at = @At(value = "INVOKE",
+    @WrapOperation(method = "precipitationAt", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
     private Biome.Precipitation chunks3$rain(Biome biome, BlockPos pos, int seaLevel, Operation<Biome.Precipitation> original) {
         return CubicWeather.precipitation((Level) (Object) this, biome, original.call(biome, pos, seaLevel));
