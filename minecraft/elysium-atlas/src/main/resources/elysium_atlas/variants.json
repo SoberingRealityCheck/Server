@@ -35750,7 +35750,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/364/trees_14",
+     "elysium:flora/364/trees_15",
      "elysium:flora/364/shrubs_8",
      "elysium:flora/364/ground_10",
      "elysium:flora/364/flowers_7",
@@ -36083,7 +36083,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/364/trees_14",
+     "elysium:flora/364/trees_15",
      "elysium:flora/364/shrubs_8",
      "elysium:flora/364/ground_10",
      "elysium:flora/364/flowers_7",
@@ -36787,7 +36787,7 @@
     }
    ]
   },
-  "elysium:eco/364/forest_from_wetland": {
+  "elysium:eco/364/forest_from_snowy_coniferous_forest": {
    "parent": "minecraft:forest",
    "regions": [
     "eco:364"
@@ -36795,6 +36795,126 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/364/trees_11",
+     "elysium:flora/364/shrubs_7",
+     "elysium:flora/364/ground_12",
+     "elysium:flora/364/flowers_7",
+     "elysium:micro/364/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/364/boulders",
+     "elysium:micro/364/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Douglas fir forest on glacial plains, with camas prairies on the gravel.",
+   "replaces": [
+    "biomesoplenty:snowy_coniferous_forest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/364/forest_from_snowy_fir_clearing": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:364"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/364/trees_9",
+     "elysium:flora/364/shrubs_6",
+     "elysium:flora/364/ground_13",
+     "elysium:flora/364/flowers_7",
+     "elysium:micro/364/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/364/boulders",
+     "elysium:micro/364/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Douglas fir forest on glacial plains, with camas prairies on the gravel.",
+   "replaces": [
+    "biomesoplenty:snowy_fir_clearing"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/364/forest_from_wetland": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:364"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/364/trees_12",
      "elysium:flora/364/shrubs_7",
      "elysium:flora/364/ground_12",
      "elysium:flora/364/flowers_7",
@@ -37027,6 +37147,66 @@
     }
    ]
   },
+  "elysium:eco/364/forest_from_grove": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:364"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/364/trees_12",
+     "elysium:flora/364/shrubs_7",
+     "elysium:flora/364/ground_12",
+     "elysium:flora/364/flowers_7",
+     "elysium:micro/364/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/364/boulders",
+     "elysium:micro/364/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Douglas fir forest on glacial plains, with camas prairies on the gravel.",
+   "replaces": [
+    "minecraft:grove"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
   "elysium:eco/364/forest_from_meadow": {
    "parent": "minecraft:forest",
    "regions": [
@@ -37119,6 +37299,126 @@
    "why": "Douglas fir forest on glacial plains, with camas prairies on the gravel.",
    "replaces": [
     "minecraft:savanna"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/364/forest_from_snowy_plains": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:364"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/364/trees_8",
+     "elysium:flora/364/shrubs_6",
+     "elysium:flora/364/ground_13",
+     "elysium:flora/364/flowers_7",
+     "elysium:micro/364/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/364/boulders",
+     "elysium:micro/364/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Douglas fir forest on glacial plains, with camas prairies on the gravel.",
+   "replaces": [
+    "minecraft:snowy_plains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/364/forest_from_snowy_taiga": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:364"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/364/trees_11",
+     "elysium:flora/364/shrubs_7",
+     "elysium:flora/364/ground_12",
+     "elysium:flora/364/flowers_7",
+     "elysium:micro/364/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/364/boulders",
+     "elysium:micro/364/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Douglas fir forest on glacial plains, with camas prairies on the gravel.",
+   "replaces": [
+    "minecraft:snowy_taiga"
    ],
    "fauna": [
     {
@@ -38594,7 +38894,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/364/trees_14",
+     "elysium:flora/364/trees_15",
      "elysium:flora/364/shrubs_8",
      "elysium:flora/364/ground_10",
      "elysium:flora/364/flowers_7",
@@ -55366,6 +55666,118 @@
     }
    ]
   },
+  "elysium:eco/403/plains_from_bayou": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_8",
+     "elysium:flora/403/ground_14",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "biomesoplenty:bayou"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/403/plains_from_bog": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_9",
+     "elysium:flora/403/ground_11",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "biomesoplenty:bog"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
   "elysium:eco/403/plains_from_cold_desert": {
    "parent": "minecraft:plains",
    "regions": [
@@ -55534,6 +55946,62 @@
     }
    ]
   },
+  "elysium:eco/403/plains_from_floodplain": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_7",
+     "elysium:flora/403/ground_14",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "biomesoplenty:floodplain"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
   "elysium:eco/403/plains_from_highland": {
    "parent": "minecraft:plains",
    "regions": [
@@ -55646,6 +56114,62 @@
     }
    ]
   },
+  "elysium:eco/403/plains_from_marsh": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_5",
+     "elysium:flora/403/ground_15",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "biomesoplenty:marsh"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
   "elysium:eco/403/plains_from_moor": {
    "parent": "minecraft:plains",
    "regions": [
@@ -55730,6 +56254,118 @@
    "why": "Lone white oaks over grass and blue camas, fir on the hills.",
    "replaces": [
     "biomesoplenty:muskeg"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/403/plains_from_snowy_coniferous_forest": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_9",
+     "elysium:flora/403/ground_12",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "biomesoplenty:snowy_coniferous_forest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/403/plains_from_snowy_fir_clearing": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_7",
+     "elysium:flora/403/ground_14",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "biomesoplenty:snowy_fir_clearing"
    ],
    "fauna": [
     {
@@ -55926,6 +56562,62 @@
     }
    ]
   },
+  "elysium:eco/403/plains_from_grove": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_9",
+     "elysium:flora/403/ground_11",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "minecraft:grove"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
   "elysium:eco/403/plains_from_meadow": {
    "parent": "minecraft:plains",
    "regions": [
@@ -56066,6 +56758,118 @@
    "why": "Lone white oaks over grass and blue camas, fir on the hills.",
    "replaces": [
     "minecraft:savanna_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/403/plains_from_snowy_plains": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_5",
+     "elysium:flora/403/ground_15",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "minecraft:snowy_plains"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 3,
+     "min": 2,
+     "max": 5
+    }
+   ]
+  },
+  "elysium:eco/403/plains_from_snowy_taiga": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:403"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/403/trees_9",
+     "elysium:flora/403/ground_12",
+     "elysium:flora/403/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/403/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Lone white oaks over grass and blue camas, fir on the hills.",
+   "replaces": [
+    "minecraft:snowy_taiga"
    ],
    "fauna": [
     {
@@ -56661,7 +57465,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/403/trees_8",
+     "elysium:flora/403/trees_7",
      "elysium:flora/403/ground_14",
      "elysium:flora/403/flowers_7"
     ],
@@ -57333,7 +58137,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/403/trees_8",
+     "elysium:flora/403/trees_7",
      "elysium:flora/403/ground_14",
      "elysium:flora/403/flowers_7"
     ],
@@ -107238,6 +108042,7 @@
    "minecraft:windswept_gravelly_hills": "elysium:eco/364/forest_from_cold_desert",
    "minecraft:windswept_hills": "elysium:eco/364/forest_from_cold_desert",
    "minecraft:windswept_savanna": "elysium:eco/364/forest_from_savanna",
+   "terralith:alpine_grove": "elysium:eco/364/forest_from_grove",
    "terralith:alpine_highlands": "elysium:eco/364/forest_from_cold_desert",
    "terralith:birch_taiga": "elysium:eco/364/forest",
    "terralith:blooming_plateau": "elysium:eco/364/terrestria_hemlock_treeline",
@@ -107256,6 +108061,7 @@
    "terralith:shield": "elysium:eco/364/biomesoplenty_forested_field",
    "terralith:shield_clearing": "elysium:eco/364/forest_from_cold_desert",
    "terralith:shrubland": "elysium:eco/364/forest_from_dunes",
+   "terralith:siberian_grove": "elysium:eco/364/forest_from_grove",
    "terralith:steppe": "elysium:eco/364/terrestria_hemlock_treeline",
    "terralith:stony_spires": "elysium:eco/364/terralith_haze_mountain",
    "terralith:temperate_highlands": "elysium:eco/364/forest",
@@ -109985,11 +110791,13 @@
    "biomesoplenty:shrubland": "elysium:eco/403/plains_from_dunes",
    "biomesoplenty:tropics": "elysium:eco/403/biomesoplenty_subtropics",
    "biomesoplenty:tundra": "elysium:eco/403/plains_from_cold_desert",
+   "biomesoplenty:wetland": "elysium:eco/403/plains_from_bog",
    "biomesoplenty:woodland": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:birch_forest": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:dark_forest": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:flower_forest": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:forest": "elysium:eco/403/biomesoplenty_subtropics",
+   "minecraft:mangrove_swamp": "elysium:eco/403/plains_from_bog",
    "minecraft:old_growth_birch_forest": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:old_growth_pine_taiga": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/403/biomesoplenty_subtropics",
@@ -109997,10 +110805,12 @@
    "minecraft:sparse_jungle": "elysium:eco/403/plains_from_lush_desert",
    "minecraft:stony_peaks": "elysium:eco/403/plains_from_basalt_cliffs",
    "minecraft:sunflower_plains": "elysium:eco/403/plains_from_dunes",
+   "minecraft:swamp": "elysium:eco/403/plains_from_marsh",
    "minecraft:taiga": "elysium:eco/403/biomesoplenty_subtropics",
    "minecraft:windswept_forest": "elysium:eco/403/plains_from_cold_desert",
    "minecraft:windswept_gravelly_hills": "elysium:eco/403/plains_from_cold_desert",
    "minecraft:windswept_hills": "elysium:eco/403/plains_from_cold_desert",
+   "terralith:alpine_grove": "elysium:eco/403/plains_from_grove",
    "terralith:alpine_highlands": "elysium:eco/403/plains_from_cold_desert",
    "terralith:birch_taiga": "elysium:eco/403/biomesoplenty_subtropics",
    "terralith:blooming_plateau": "elysium:eco/403/biomesoplenty_subtropics",
@@ -110011,18 +110821,22 @@
    "terralith:highlands": "elysium:eco/403/biomesoplenty_subtropics",
    "terralith:hot_shrubland": "elysium:eco/403/plains_from_lush_desert",
    "terralith:lush_valley": "elysium:eco/403/biomesoplenty_subtropics",
+   "terralith:orchid_swamp": "elysium:eco/403/plains_from_marsh",
    "terralith:shield": "elysium:eco/403/biomesoplenty_subtropics",
    "terralith:shield_clearing": "elysium:eco/403/plains_from_cold_desert",
    "terralith:shrubland": "elysium:eco/403/plains_from_dunes",
+   "terralith:siberian_grove": "elysium:eco/403/plains_from_grove",
    "terralith:steppe": "elysium:eco/403/plains_from_dunes",
    "terralith:temperate_highlands": "elysium:eco/403/biomesoplenty_subtropics",
    "terralith:valley_clearing": "elysium:eco/403/plains_from_dunes",
    "terrestria:cypress_forest": "elysium:eco/403/biomesoplenty_subtropics",
+   "terrestria:cypress_swamp": "elysium:eco/403/plains_from_bog",
    "terrestria:dense_woodlands": "elysium:eco/403/plains_from_fractured_savanna",
    "terrestria:hemlock_rainforest": "elysium:eco/403/biomesoplenty_subtropics",
    "terrestria:hemlock_treeline": "elysium:eco/403/biomesoplenty_subtropics",
    "terrestria:outback": "elysium:eco/403/plains_from_lush_desert",
    "wilderwild:birch_taiga": "elysium:eco/403/biomesoplenty_subtropics",
+   "wilderwild:cypress_wetlands": "elysium:eco/403/plains_from_bog",
    "wilderwild:dark_birch_forest": "elysium:eco/403/biomesoplenty_subtropics",
    "wilderwild:dark_taiga": "elysium:eco/403/biomesoplenty_subtropics",
    "wilderwild:dying_forest": "elysium:eco/403/plains_from_cold_desert",
