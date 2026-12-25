@@ -10,6 +10,7 @@ a machine. Needed on client and server. Built jar: `../overrides/mods/elysium_se
 | `AbstractArrow` (shields block it, walls stop it) | which drones exist where (`Posts`) |
 
 - Spared: machines, listed in the `elysium:machines` entity tag. Add new robots there.
+  `elysium:robot_enemies` is the hostile ones among them (no golems), for loot such as the Unstable Core.
 - They need line of sight, pick fights within 32 blocks past their ring and follow 24 further.
 - At most two drones fire at one target at once. A killed drone is replaced after 10 minutes.
 - Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
