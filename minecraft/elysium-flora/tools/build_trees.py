@@ -17,7 +17,12 @@ from pathlib import Path
 import numpy as np
 
 MAX_REACH, MAX_HEIGHT = 15, 34
+WOOD, DEAD, SNAG = ("log", "thin", "dead", "snag"), "elysium_flora:thin_acacia_log", "minecraft:acacia_wood"   # grey bark
+YELLOW = "biomesoplenty:yellow_autumn_leaves"   # second leaf block for bloom and early autumn; its colour is fixed
 DIRS = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
+
+
+WARP = None   # set while a shape variant is being built: species code keeps plain coordinates, placement bends them
 
 
 def noise(p, s):
@@ -31,13 +36,26 @@ class Tree:
         self.bark, self.wood = set(), log.replace("_log", "_wood")   # bark on all faces: limbs, roots and buttresses show no cut ends
         self.blocks_of = {"log": log, "thin": thin, "leaf": leaves}
         self.vox, self.axis, self.link = {}, {}, collections.defaultdict(set)
+        self.tone, self.alt = {}, {}                                 # leaf -> 1 sun, 2 shade, 3 pale (LeafTone); leaf -> second block
         self.seed, self.rng = seed, np.random.default_rng(seed)
 
     def log(self, p, axis="y"):
+        if WARP: p = tuple(int(round(v)) for v in WARP(p))
         self.vox[p] = "log"; self.axis[p] = axis
+        if WARP: self.bark.add(p)
+
+    def mark_bark(self, p):
+        if not WARP: self.bark.add(p)                                 # log() has already marked the bent position
 
     def path(self, a, b, kind):
         """6-connected run of wood from a to b; returns its last block."""
+        if not WARP: return self.run(a, b, kind)
+        a, b = np.array(a, float), np.array(b, float); n = max(1, math.ceil(float(np.linalg.norm(b - a))))
+        pts = [WARP(a + (b - a) * i / n) for i in range(n + 1)]
+        for p, q in zip(pts, pts[1:]): end = self.run(p, q, kind)
+        return end
+
+    def run(self, a, b, kind):
         a, b = np.array(a, float), np.array(b, float); cur = np.round(a).astype(int); end = np.round(b).astype(int)
         prev = tuple(int(v) for v in cur)
         if prev not in self.vox or self.vox[prev] == "leaf": self.put_wood(prev, kind, 1)
@@ -57,7 +75,7 @@ class Tree:
         if kind == "log": self.axis[p] = "xyz"[k]; self.bark.add(p)
 
     def leaves(self, c, r, squash=1.35, hole=0.1):
-        R = math.ceil(r); c = [int(round(v)) for v in c]
+        R = math.ceil(r); c = [int(round(v)) for v in (WARP(c) if WARP else c)]
         for x in range(-R, R + 1):
             for y in range(-R, R + 1):
                 for z in range(-R, R + 1):
@@ -71,8 +89,8 @@ class Tree:
         seen, todo = {(0, 0, 0)}, [(0, 0, 0)]                       # wood joined to the trunk base
         while todo:
             for q in near(todo.pop()):
-                if q not in seen and self.vox.get(q) in ("log", "thin"): seen.add(q); todo.append(q)
-        for p in [p for p, k in self.vox.items() if k != "leaf" and p not in seen]: del self.vox[p]
+                if q not in seen and self.vox.get(q) in WOOD: seen.add(q); todo.append(q)
+        for p in [p for p, k in self.vox.items() if k in WOOD and p not in seen]: del self.vox[p]
         self.dist = {}; todo = collections.deque((p, 0) for p in seen)
         while todo:                                                  # leaf distance to the nearest log
             p, d = todo.popleft()
@@ -84,31 +102,36 @@ class Tree:
 
     def state(self, p):
         k = self.vox[p]
+        if k == "snag": return SNAG, {"axis": "y"}
         if k == "log": return self.wood if p in self.bark else self.blocks_of["log"], {"axis": self.axis[p]}
-        if k == "leaf": return self.blocks_of["leaf"], {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false"}
+        if k == "leaf":
+            tone = {"tone": str(self.tone[p])} if p in self.tone else {}
+            return self.alt.get(p, self.blocks_of["leaf"]), {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false", **tone}
         if k == "moss": return "biomesoplenty:spanish_moss", {}
         joined = {}
         for name, d in DIRS.items():
             q = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
-            joined[name] = "true" if q in self.link[p] and self.vox.get(q) in ("log", "thin") else "false"
-        return self.blocks_of["thin"], {**joined, "waterlogged": "false"}
+            joined[name] = "true" if q in self.link[p] and self.vox.get(q) in WOOD else "false"
+        return DEAD if k == "dead" else self.blocks_of["thin"], {**joined, "waterlogged": "false"}
 
     def stats(self):
         V = self.vox; crown = {(p[0], p[2]) for p, k in V.items() if k == "leaf"}
         xs, ys, zs = zip(*V)
         return {"height": max(ys) + 1, "width": max(max(xs) - min(xs), max(zs) - min(zs)) + 1, "leaves": sum(k == "leaf" for k in V.values()),
-                "wood": sum(k in ("log", "thin") for k in V.values()), "crown_area": len(crown), "clear_trunk": min((p[1] for p, k in V.items() if k == "leaf"), default=0)}
+                "wood": sum(k in WOOD for k in V.values()), "crown_area": len(crown), "clear_trunk": min((p[1] for p, k in V.items() if k == "leaf"), default=0)}
 
 
 # ---- shared parts --------------------------------------------------------------------------------------------------
 def trunk(t, h, thick=0, flare=0):
     """1x1 trunk, or a plus-shaped one below `thick`; `flare` adds root buttresses."""
-    for y in range(h): t.log((0, y, 0))
+    if WARP: t.path((0, 0, 0), (0, h - 1, 0), "log")
+    else:
+        for y in range(h): t.log((0, y, 0))
     for i, (dx, dz) in enumerate([(1, 0), (0, 1), (-1, 0), (0, -1)]):
         top = max(0, thick - int(t.rng.integers(0, 3)) - i) if thick else 0
-        for y in range(top): t.log((dx, y, dz)); t.bark.add((dx, y, dz))
+        for y in range(top): t.log((dx, y, dz)); t.mark_bark((dx, y, dz))
         if flare and noise((dx, 0, dz), t.seed) < .8:
-            q = (dx * (2 if top else 1), 0, dz * (2 if top else 1)); t.log(q); t.bark.add(q)
+            q = (dx * (2 if top else 1), 0, dz * (2 if top else 1)); t.log(q); t.mark_bark(q)
 
 
 def limb(t, y, ang, length, rise, thin_from=.55):
@@ -205,8 +228,8 @@ def ashe_juniper(form, seed):
     broader and more broken with age."""
     t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "wilderwild:cypress_leaves", seed); r = t.rng
     H, R, n = {"young": (5, 2.2, 1), "mature": (9, 2.6, 3), "old": (11, 3.6, 4)}[form]; H += int(r.integers(0, 2))
-    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
-    if form != "young": t.log((0, 1, 0)); t.bark.add((0, 1, 0))
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
+    if form != "young": t.log((0, 1, 0)); t.mark_bark((0, 1, 0))
     a0 = r.uniform(0, 6.28)
     for i in range(n):
         a = a0 + i * 2 * math.pi / n; lean = 0 if n == 1 else R * .55; h = H - 1 - (i * 1.2 if n > 1 else 0)
@@ -266,7 +289,7 @@ def bald_cypress(form, seed):
     trunk(t, H - 2, thick={"young": 2, "mature": 6, "old": 10}[form], flare=form != "young")
     if form == "old":                                                # corner flutes make the butt read as round
         for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-            for y in range(int(r.integers(2, 5))): t.log((dx, y, dz)); t.bark.add((dx, y, dz))
+            for y in range(int(r.integers(2, 5))): t.log((dx, y, dz)); t.mark_bark((dx, y, dz))
     y, i, a0 = base, 0, r.uniform(0, 6.28)
     while y < H - 2:
         f = (y - base) / (H - base); rad = R * ((1 - f) ** .8 if form == "young" else max(.5, (1 - f ** 2.2) * (.75 + .25 * math.sin(3 * f)))) * r.uniform(.8, 1.1)
@@ -414,7 +437,7 @@ def brush_mesquite(form, seed):
     """Prosopis glandulosa. Several crooked dark stems from one root under a low, wide, thin crown that lets the sky through."""
     t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:acacia_leaves", seed); r = t.rng
     H, R, n = {"young": (4, 2.4, 2), "mature": (7, 4.6, 3), "old": (8, 5.8, 4)}[form]; a0 = r.uniform(0, 6.28)
-    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
     for i in range(n):
         a = a0 + i * 2 * math.pi / n + r.uniform(-.4, .4); L = R * r.uniform(.45, .7); h = H - 1 - int(r.integers(0, 2))
         mid = (math.cos(a) * L * .4, h * .55, math.sin(a) * L * .4); tip = (math.cos(a) * L, h, math.sin(a) * L)
@@ -430,7 +453,7 @@ def huisache(form, seed):
     """Vachellia farnesiana. A vase of thin thorny stems from the ground into a dense, round, flat-bottomed crown."""
     t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:mangrove_leaves", seed); r = t.rng
     H, R, n = {"young": (4, 2.2, 3), "mature": (7, 3.8, 5), "old": (9, 4.6, 6)}[form]; a0 = r.uniform(0, 6.28)
-    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
     for i in range(n):
         a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = R * r.uniform(.5, .75)
         tip = (math.cos(a) * L, H - 2 + r.uniform(-.5, .5), math.sin(a) * L)
@@ -458,7 +481,7 @@ def ocotillo(form, seed):
     """Fouquieria splendens. A small spray of thin, unbranched, leaning canes. One small tuft only, so it stays see-through."""
     t = Tree("minecraft:dark_oak_log", "elysium_flora:thin_dark_oak_log", "minecraft:mangrove_leaves", seed); r = t.rng
     H, n = {"young": (2, 3), "mature": (3, 5), "old": (4, 6)}[form]; a0 = r.uniform(0, 6.28)
-    t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
     for i in range(n):
         a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = r.uniform(.9, 1.6) * (H / 3); h = H - int(r.integers(0, 2))
         end = t.path((0, 0, 0), (math.cos(a) * L, h, math.sin(a) * L), "thin")
@@ -547,6 +570,141 @@ def utah_juniper(form, seed):
 SPECIES.update({f.__name__: f for f in (engelmann_spruce, ponderosa_pine, rocky_mountain_aspen, pinyon_pine, utah_juniper)})
 
 
+# ---- accents: the occasional odd tree --------------------------------------------------------------------------------
+# A species in ACCENTS gets two extra "rare" models (about 1 tree in 10, gen_assets.FORM_WEIGHTS): a mature or old tree
+# from its own function with one or two of the edits below. The other models are untouched. See README "Accents".
+def leaf_list(t):
+    return sorted(p for p, k in t.vox.items() if k == "leaf")
+
+
+def heading(p, a):
+    """Angle between the block's compass bearing from the trunk and a, 0..pi."""
+    return abs((math.atan2(p[2], p[0]) - a + math.pi) % (2 * math.pi) - math.pi)
+
+
+def depth_tone(t):
+    """Sunlit top of every leaf column, shaded interior: the crown reads in layers."""
+    top = {}
+    for p in leaf_list(t):
+        if p[1] > top.get((p[0], p[2]), -1): top[(p[0], p[2])] = p[1]
+        if all(t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) for d in DIRS.values()): t.tone[p] = 2
+    for (x, z), y in top.items(): t.tone[(x, y, z)] = 1
+
+
+def turned_limb(t, block=YELLOW, width=1.0, chance=.9):
+    """One side of the upper crown on a second leaf block: a limb that has turned early."""
+    a = t.rng.uniform(-math.pi, math.pi); ys = [p[1] for p in leaf_list(t)]; low = min(ys) + (max(ys) - min(ys)) * .25
+    for p in leaf_list(t):
+        if p[1] >= low and heading(p, a) < width and noise(p, t.seed + 11) < chance: t.alt[p] = block
+
+
+def flower_clumps(t, block=YELLOW, chance=.3, cell=2):
+    """Clumps of a second leaf block over the outside of the crown: bloom or fruit."""
+    for p in leaf_list(t):
+        open_air = any(not t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) for d in DIRS.values())
+        if open_air and noise(tuple(v // cell for v in p), t.seed + 13) < chance: t.alt[p] = block
+
+
+def hanging_moss(t, chance=.3, block="moss"):
+    """Single strands under the crown (Spanish moss)."""
+    for p in leaf_list(t):
+        q = (p[0], p[1] - 1, p[2])
+        if q[1] > 1 and q not in t.vox and noise(q, t.seed + 7) < chance: t.vox[q] = block
+
+
+def dead_limbs(t, strip=1.25, twigs=3):
+    """Stag-headed, as photos of real oaks show it: not new poles, but the tree's own upper limbs on one side gone bare.
+    Their leaves drop, the same wood turns grey, and each end breaks into short forked twigs where its leaf clump was."""
+    ls = leaf_list(t); ys = [p[1] for p in ls]; mid = min(ys) + (max(ys) - min(ys)) * .4
+    wood = sorted(p for p, k in t.vox.items() if k in ("log", "thin"))
+    far = [p for p in wood if p[1] > mid and math.hypot(p[0], p[2]) >= 2]
+    a = max((math.atan2(p[2], p[0]) for p in far), key=lambda a: sum(heading(q, a) < strip for q in far))   # the side with most limb
+    gone = lambda p: p[1] > mid and math.hypot(p[0], p[2]) >= 2 and heading(p, a) < strip
+    bare = [p for p in wood if gone(p)]
+    for p in bare: t.vox[p] = "dead"                                 # all thin: full blocks side by side read as slabs
+    near = np.array(bare, float)
+    for p in leaf_list(t):
+        if gone(p) or np.linalg.norm(near - p, axis=1).min() < 2: del t.vox[p]
+    ends = [p for p in bare if sum(t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) in WOOD for d in DIRS.values()) == 1]
+    for p in sorted(ends, key=lambda p: (-math.hypot(p[0], p[2]) - p[1], p))[:twigs]:
+        out = np.array((int(np.sign(p[0])), 0, 0) if abs(p[0]) >= abs(p[2]) else (0, 0, int(np.sign(p[2]))))
+        p = np.array(p); t.path(p, p + out + np.array((0, 1, 0)), "dead")   # one crooked tip, no candelabra
+
+
+# species -> (form it starts from, the edits)
+ACCENTS = {
+    "bald_cypress": ("mature", [depth_tone, lambda t: hanging_moss(t, .45)]),
+    "plains_cottonwood": ("mature", [turned_limb]),
+    "post_oak": ("old", [dead_limbs]),
+    "huisache": ("old", [flower_clumps]),
+}
+
+
+def rare(species, seed):
+    form, edits = ACCENTS[species]; t = SPECIES[species](form, seed)
+    for edit in edits: edit(t)
+    return t.finish()
+
+
+# ---- shape variants -------------------------------------------------------------------------------------------------
+# Like vanilla's oak, fancy oak and leaning forms: each species in SHAPES gets two models of each listed habit, built by
+# its own function with the coordinates bent. The plain forms stay the most common (gen_assets.FORM_WEIGHTS).
+def bend(y0=2.0, lean=0.0, sway=0.0, height=10.0, wide=1.0, tall=1.0):
+    """A warp. lean: blocks sideways per block of height above y0. sway: S-bend amplitude. wide/tall: scale."""
+    def warp(p):
+        x, y, z = (float(v) for v in p); up = max(0.0, y - y0)
+        dx = lean * up + sway * math.sin(2 * math.pi * min(1.0, up / max(1.0, height - y0)))
+        return np.array((x * wide + dx, y * tall, z * wide))
+    return warp
+
+
+def bent(species, form, seed, warp):
+    global WARP
+    WARP = warp
+    try: return SPECIES[species](form, seed)
+    finally: WARP = None
+
+
+def join(t, other):
+    """Two builds from one root: wood wins over leaves."""
+    for p, k in other.vox.items():
+        if k in WOOD or p not in t.vox:
+            t.vox[p] = k
+            if p in other.axis: t.axis[p] = other.axis[p]
+    for p, q in other.link.items(): t.link[p] |= q
+    t.bark |= other.bark
+    return t.finish()
+
+
+def turned(p):
+    x, y, z = p
+    return np.array((-x, y, -z))
+
+
+def variant(species, habit, seed):
+    form = "mature"; H = max(p[1] for p in SPECIES[species](form, seed).vox) + 1
+    if habit == "tall": return bent(species, form, seed, bend(wide=.8, tall=min(1.2, (MAX_HEIGHT - 2) / H)))
+    if habit == "broad": return bent(species, form, seed, bend(wide=1.3, tall=.8))
+    if habit == "leaning": return bent(species, form, seed, bend(y0=1, lean=min(.3, 6 / H), height=H))
+    if habit == "crooked": return bent(species, form, seed, bend(y0=1, sway=max(1.0, min(1.7, H * .1)), height=H * .8))
+    # forked: two leaders that part a third of the way up. clump: two smaller stems from the ground.
+    y0, lean, wide, tall = (H * .22, .55, .62, 1.0) if habit == "forked" else (0.0, .34, .72, .8)
+    warp = bend(y0=y0, lean=min(lean, 9 / H), height=H, wide=wide, tall=tall)
+    other = bent(species, form, seed + 50, lambda p: turned(warp(turned(turned(p)))))
+    return join(bent(species, form, seed, warp), other)
+
+
+_OAK, _CONIFER, _SHRUB = ("broad", "crooked", "forked"), ("tall", "leaning", "forked"), ("broad", "leaning", "clump")
+SHAPES = {
+    "live_oak": _OAK, "coast_live_oak": _OAK, "sessile_oak": _OAK, "post_oak": _OAK, "blackjack_oak": _OAK,
+    "european_beech": ("tall", "leaning", "forked"), "cedar_elm": ("tall", "crooked", "forked"),
+    "plains_cottonwood": ("broad", "leaning", "forked"),
+    "silver_fir": _CONIFER, "rocky_subalpine_fir": _CONIFER, "loblolly_pine": _CONIFER, "longleaf_pine": _CONIFER,
+    "yellowstone_lodgepole": _CONIFER, "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
+    "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
+}
+
+
 # ---- structure NBT ---------------------------------------------------------------------------------------------------
 def _s(v): b = v.encode(); return struct.pack(">H", len(b)) + b
 def _tag(v):
@@ -578,6 +736,10 @@ def models(species):
     for sp in species:
         for form in FORMS:
             for n in range(3): yield sp, form, n, SPECIES[sp](form, 100 * FORMS.index(form) + n + 1)
+        for habit in SHAPES.get(sp, ()):
+            for n in range(2): yield sp, habit, n, variant(sp, habit, 401 + n)
+        if sp in ACCENTS:
+            for n in range(2): yield sp, "rare", n, rare(sp, 301 + n)
 
 
 if __name__ == "__main__":
