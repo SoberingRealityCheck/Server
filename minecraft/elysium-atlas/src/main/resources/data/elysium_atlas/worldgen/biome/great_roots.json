@@ -1,9 +1,9 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#2a1b0e",
-    "minecraft:visual/fog_start_distance": 24.0,
-    "minecraft:visual/fog_end_distance": 256.0,
-    "minecraft:visual/ambient_light_color": "#7a6038",
+    "minecraft:visual/fog_color": "#4a2d12",
+    "minecraft:visual/fog_start_distance": 48.0,
+    "minecraft:visual/fog_end_distance": 320.0,
+    "minecraft:visual/ambient_light_color": "#b39060",
     "minecraft:visual/ambient_particles": [
       {
         "particle": {

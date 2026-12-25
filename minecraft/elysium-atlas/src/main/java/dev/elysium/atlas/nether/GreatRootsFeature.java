@@ -43,7 +43,10 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
                 RootSystem roots = GreatRoots.get().at(x, z);
                 if (roots == null) continue;
                 any = true;
-                if (roots.open(x, z) > 0.4) ground(level, p, x, z);
+                if (roots.open(x, z) > 0.4) {
+                    ground(level, p, x, z);
+                    ceiling(level, p, (int) roots.roof(x, z), x, z);
+                }
                 if (!roots.column(x, z, column)) continue;
                 for (int y = RootSystem.HEIGHT - 1; y > 0; y--) {          // top down: vines need what they hang from
                     byte m = column[y];
@@ -69,7 +72,7 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
             case RootSystem.BARK -> GreatRootsBlocks.ROOT.defaultBlockState();
             case RootSystem.PALE -> GreatRootsBlocks.HEART.defaultBlockState();
             case RootSystem.RESIN -> Blocks.RESIN_BLOCK.defaultBlockState();
-            case RootSystem.AMBER -> Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+            case RootSystem.AMBER -> Blocks.SHROOMLIGHT.defaultBlockState();
             case RootSystem.SHELF -> Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
             default -> Blocks.AIR.defaultBlockState();
         };
@@ -104,6 +107,23 @@ public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
         p.set(x, y + 1, z);
         if (top == Blocks.MOSS_BLOCK && plant < 0.25) level.setBlock(p, Blocks.MOSS_CARPET.defaultBlockState(), 2);
         else if (top != Blocks.SOUL_SOIL && top != Blocks.MUD && plant < 0.015) level.setBlock(p, Blocks.BROWN_MUSHROOM.defaultBlockState(), 2);
+    }
+
+    /** The rock overhead is bound with roots: mould, hanging threads and clusters of glowing fungus. */
+    private static void ceiling(WorldGenLevel level, BlockPos.MutableBlockPos p, int roof, int x, int z) {
+        for (int y = roof - 4; y < Math.min(RootSystem.HEIGHT - 1, roof + 10); y++) {
+            BlockState there = level.getBlockState(p.set(x, y, z));
+            if (there.isAir()) continue;
+            if (KEEP.contains(there.getBlock()) || there.is(GreatRootsBlocks.ROOT) || there.is(GreatRootsBlocks.HEART) || !level.getBlockState(p.set(x, y - 1, z)).isAir()) return;
+            double patch = Math.sin(x / 8.0 + Math.sin(z / 11.0) * 2) + Math.sin(z / 10.0) + (hash(x, z, 3) - 0.5);
+            double knot = hash(Math.floorDiv(x, 5), Math.floorDiv(z, 5), 4);
+            boolean glow = knot < 0.07 && hash(x, z, 5) < 0.45;
+            Block skin = glow ? Blocks.SHROOMLIGHT : patch > 0.3 ? GreatRootsBlocks.ROOT : patch > -1.1 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT;
+            level.setBlock(p.set(x, y, z), skin.defaultBlockState(), 2);
+            if (skin == Blocks.ROOTED_DIRT && hash(x, z, 6) < 0.3)
+                level.setBlock(p.set(x, y - 1, z), Blocks.HANGING_ROOTS.defaultBlockState(), 2);
+            return;
+        }
     }
 
     private static double hash(int x, int z, int salt) {

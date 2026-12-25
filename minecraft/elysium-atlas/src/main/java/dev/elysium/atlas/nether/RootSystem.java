@@ -304,10 +304,10 @@ public final class RootSystem {
                         case SIDE, MAIN -> {
                             double dy = (y + 0.5 - b.y) / b.ry;
                             if (q + dy * dy < 0.45) out[y] = PALE;
-                            else if (out[y] != PALE) out[y] = Math.sin(ang * 3 + b.along * 0.07 + y * 0.11) > 0.86 ? PALE : BARK;
+                            else if (out[y] != PALE) out[y] = Math.sin(ang * 3 + b.along * 0.025) > 0.93 ? PALE : BARK;
                         }
                         case HEADROOM, HOLLOW -> out[y] = AIR;
-                        case SAP -> out[y] = q < 0.22 && Math.abs(y + 0.5 - b.y) < b.ry * 0.45 && b.r > 1.7 ? AMBER : RESIN;
+                        case SAP -> out[y] = q < 0.4 && Math.abs(y + 0.5 - b.y) < b.ry * 0.7 && b.r > 1.4 ? AMBER : RESIN;
                         case LEDGE -> { if (out[y] == NONE || out[y] == AIR) out[y] = SHELF; }
                         default -> {}
                     }
@@ -320,18 +320,27 @@ public final class RootSystem {
 
     /** What depends on the finished column: the vines under the wood, and the heart's chest and lamps. */
     private void furnish(int bx, int bz, byte[] out) {
-        // vines hang in curtains, with bare stretches between
+        // under the wood: curtains of vine with bare stretches between, and here and there a drop of amber
         double wx = bx + 4 * Math.sin(bz / 6.0), wz = bz + 4 * Math.sin(bx / 7.0);
-        double clump = hash(Math.floorDiv((int) wx, 11), Math.floorDiv((int) wz, 11), 5);
-        if (hash(bx, bz, 1) < (clump < 0.28 ? 0.11 : 0.004)) {
+        double clump = hash(Math.floorDiv((int) wx, 9), Math.floorDiv((int) wz, 9), 5);
+        double roll = hash(bx, bz, 1);
+        boolean drop = roll > 0.9965, vine = roll < (clump < 0.3 ? 0.09 : 0.003);
+        if ((drop || vine) && (bx - x) * (bx - x) + (bz - z) * (bz - z) > 400) {
             int floor = (int) Math.ceil(surface(bx, bz));
             for (int y = 100; y > floor + 6; y--) {
                 if (!wood(out[y]) || wood(out[y - 1]) || out[y - 1] == SHELF) continue;
-                // long enough, now and then, to climb from the ground
-                int len = hash(bx, bz, 2) < 0.3 ? y - floor - 1 : 3 + (int) (hash(bx, bz, 3) * 16);
+                double k = hash(bx, bz, 2);
+                if (drop) {
+                    int len = 2 + (int) (k * 7);
+                    for (int v = y - 1, n = 0; n < len && v > floor && (out[v] == NONE || out[v] == AIR); v--, n++)
+                        out[v] = n >= len - 2 ? AMBER : BARK;
+                    break;
+                }
+                // mostly short; a few reach the ground and can be climbed from it
+                int len = k < 0.07 ? y - floor - 1 : 2 + (int) (Math.pow(hash(bx, bz, 3), 2) * 14);
                 for (int v = y - 1, n = 0; n < len && v > floor && (out[v] == NONE || out[v] == AIR); v--, n++) {
                     boolean tip = n == len - 1 || v - 1 <= floor || !(out[v - 1] == NONE || out[v - 1] == AIR);
-                    boolean lit = hash(bx + v, bz - v, 4) < 0.22;
+                    boolean lit = hash(bx + v, bz - v, 4) < 0.3;
                     out[v] = tip ? (lit ? VINE_TIP_LIT : VINE_TIP) : lit ? VINE_LIT : VINE;
                 }
                 break;
@@ -339,6 +348,9 @@ public final class RootSystem {
         }
         int dx = bx - x, dz = bz - z;
         int floor = heartY - 4;
+        // a seed of light hanging in the heart, and lamps in its walls
+        if (dx * dx + dz * dz <= 2) for (int y = heartY + (dx == 0 && dz == 0 ? 2 : 3); y <= heartY + 4; y++) out[y] = AMBER;
+        if (wood(out[heartY - 1]) && dx * dx + dz * dz < 144 && hash(bx, bz, 6) < 0.12) out[heartY - 1] = AMBER;
         if (dx * dx + dz * dz <= 36 && wood(out[floor])) {
             out[floor] = PALE;
             if (Math.abs(dx) == 4 && Math.abs(dz) == 4) out[floor] = AMBER;

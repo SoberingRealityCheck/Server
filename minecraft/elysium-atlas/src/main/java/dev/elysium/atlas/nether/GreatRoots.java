@@ -53,7 +53,8 @@ public final class GreatRoots {
                 @Override public double ground(int bx, int bz) { return map.ground(bx, bz); }
                 @Override public double floor(int bx, int bz) { return map.floor(bx, bz, Math.max(0, map.ground(bx, bz))); }
             });
-            org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Great root at {} {} radius {}", x, z, radius);
+            org.slf4j.LoggerFactory.getLogger("elysium_atlas").info("Great root at {} {} radius {} heart {} feet {}", x, z, radius, s.heartY,
+                    s.feet.stream().map(java.util.Arrays::toString).toList());
             return s;
         }
         return null;

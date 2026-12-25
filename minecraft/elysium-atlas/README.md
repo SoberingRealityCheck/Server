@@ -511,3 +511,17 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
+
+## Great roots (Nether)
+
+`elysium_atlas:great_roots`. Hangs over Nether coastlines, part over ground and part over lava.
+
+- Shape: `nether/RootSystem.java`, plain Java with no Minecraft classes. A crown from the roof with a hollow heart,
+  4-7 walkable ramps down to the ground, side roots, bridges, overhead limbs, pillars with shelf-fungus stairs,
+  cave-vine ladders, resin pockets. All drawn from a seed per root.
+- Placement: `nether/GreatRoots.java`, at most one per 768-block cell. Clear of star caverns, hanging cities and the line.
+- `nether/NetherGround.java` opens the cavern up to about Y 112 inside a root.
+- `great_root` and `great_root_heartwood` are our own blocks so lava cannot set them alight. Each crafts to
+  4 dark oak planks.
+- The centre, heart height and ramp feet of each root are logged when it is first computed ("Great root at").
+
