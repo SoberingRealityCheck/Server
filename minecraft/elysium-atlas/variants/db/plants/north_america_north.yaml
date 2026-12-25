@@ -1158,14 +1158,6 @@ camas:
   range: Wet spring meadows of the Willamette, Puget prairies and Columbia uplands.
   render: 'flowers("cornflower")'
 
-beargrass:
-  name: Beargrass
-  latin: Xerophyllum tenax
-  form: flower
-  clump: {size: 14, share: 0.3, outside: 0.02}
-  range: High open forest and meadows of the Cascades and Blue Mountains.
-  render: 'flowers("lily_of_the_valley", "short_grass", weights=[1, 2])'
-
 skunk_cabbage:
   name: Western skunk cabbage
   latin: Lysichiton americanus
