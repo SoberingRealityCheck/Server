@@ -22,6 +22,8 @@ type Params = {
 	diskMb?: number;
 	/** Hard stop, counted from the container's start. */
 	maxMinutes?: number;
+	/** Lower goes first when jobs are waiting for a machine. */
+	priority?: number;
 };
 type Spec = Required<Params>;
 
@@ -38,6 +40,7 @@ function parse(p: Params | undefined): Spec {
 		memoryMib: p?.memoryMib ?? 16_384,
 		diskMb: p?.diskMb ?? 16_000,
 		maxMinutes: p?.maxMinutes ?? 20,
+		priority: p?.priority ?? 8,
 	};
 	const inRange = (n: number, max: number) => Number.isFinite(n) && n > 0 && n <= max;
 	if (!inRange(spec.vcpu, 8) || !inRange(spec.memoryMib, 24_576) || !inRange(spec.diskMb, 40_000) || !inRange(spec.maxMinutes, 60)) {
@@ -49,7 +52,12 @@ function parse(p: Params | undefined): Spec {
 /** Core-minutes per minute. 4 GiB of memory counts as one core. */
 const cores = (s: Spec) => Math.max(s.vcpu, s.memoryMib / 4096);
 
-type Day = { day: string; spent: number; running: Record<string, { reserved: number; until: number }> };
+type Day = {
+	day: string;
+	spent: number;
+	running: Record<string, { reserved: number; until: number }>;
+	waiting?: Record<string, { priority: number; seen: number }>;
+};
 
 export class Gate extends DurableObject<Env> {
 	private async load(): Promise<Day> {
@@ -69,18 +77,24 @@ export class Gate extends DurableObject<Env> {
 	async acquire(id: string, spec: Spec): Promise<{ state: "ok" | "wait" | "refused"; why?: string }> {
 		const g = await this.load();
 		if (id in g.running) return { state: "ok" };
-		const limit = Number(this.env.DAILY_CORE_MINUTES);
+		// A one-day raise ends by itself at 00:00 UTC.
+		const limit = Number(g.day === this.env.BOOST_DAY ? this.env.BOOST_CORE_MINUTES : this.env.DAILY_CORE_MINUTES);
+		// Waiting jobs ask every 30 s, so one not heard from is paused or gone.
+		const waiting = Object.fromEntries(Object.entries(g.waiting ?? {}).filter(([k, w]) => k !== id && w.seen > Date.now() - 3 * QUEUE_SECONDS * 1000));
+		const outranked = Object.values(waiting).some((w) => w.priority < spec.priority);
 		const need = Math.ceil(cores(spec) * spec.maxMinutes);
 		const held = Object.values(g.running).reduce((a, r) => a + r.reserved, 0);
 		let out: { state: "ok" | "wait" | "refused"; why?: string };
 		if (g.spent + need > limit) {
 			out = { state: "refused", why: `needs ${need} core-minutes; ${Math.round(g.spent)} of ${limit} spent today (UTC)` };
-		} else if (g.spent + held + need > limit || Object.keys(g.running).length >= Number(this.env.MAX_RUNNING)) {
+		} else if (outranked || g.spent + held + need > limit || Object.keys(g.running).length >= Number(this.env.MAX_RUNNING)) {
+			waiting[id] = { priority: spec.priority, seen: Date.now() };
 			out = { state: "wait" };
 		} else {
 			g.running[id] = { reserved: need, until: Date.now() + (spec.maxMinutes + 3) * MINUTE };
 			out = { state: "ok" };
 		}
+		g.waiting = waiting;
 		await this.ctx.storage.put("gate", g);
 		return out;
 	}

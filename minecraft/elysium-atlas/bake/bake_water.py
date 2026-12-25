@@ -59,7 +59,7 @@ NO_DATA = -32768
 class AtlasSampler:
     def __init__(self, d):
         self.d = d; m = json.load(open(os.path.join(d, "atlas.json")))
-        self.levels = sorted(m["levels"], key=lambda l: l["cell"]); self.tile = m["tile_size"]; self.index = {}
+        self.levels = sorted(m["levels"], key=lambda l: (l["cell"], l["name"] == "auto")); self.tile   # hand boxes beat chosen tiles = m["tile_size"]; self.index = {}
 
     def _level(self, lv):
         """Where a level's tiles are: (first tx, first tz, slot of each tile, tiles). Slot 0 is a tile without data."""

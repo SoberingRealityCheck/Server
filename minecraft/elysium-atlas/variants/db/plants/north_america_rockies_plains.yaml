@@ -1,0 +1,73 @@
+# Northern Rockies and northern plains (361, 394, 397, 386, 1367, 1396, 2396).
+# Schema: see ../README.md. Colours follow the species' usual description; they are not measured from photographs.
+
+western_white_pine:
+  name: Western white pine
+  latin: Pinus monticola
+  form: tree
+  clump: {size: 20, share: 0.35}
+  leaf: "#567a5c"
+  leaf_note: Soft blue-green needles in fives, 5-10 cm.
+  range: Interior wet belt of Idaho and western Montana, and the Cascades and Sierra.
+  look: Tall clean grey trunk, short level limbs in open tiers, long cones at the tips.
+  render: 'ref("elysium_flora:western_white_pine")'
+  crown_area: 70
+  sapling: spruce_sapling
+
+beargrass:
+  name: Beargrass
+  latin: Xerophyllum tenax
+  form: flower
+  clump: {size: 14, share: 0.3, outside: 0.02}
+  range: Subalpine meadows and open forest from Glacier to the Cascades.
+  look: Knee-high tufts topped by white club-shaped plumes.
+  render: 'flowers("lily_of_the_valley")'
+  stand_in: Lily of the valley.
+
+thinleaf_huckleberry:
+  name: Thinleaf huckleberry
+  latin: Vaccinium membranaceum
+  form: shrub_ground
+  clump: {size: 10, share: 0.35}
+  range: Forest understorey and old burns of the northern Rockies.
+  look: Waist-high berry shrub, red in autumn.
+  render: 'flowers("bush", "fern", weights=[3, 1])'
+  stand_in: Vanilla bush.
+
+chokecherry:
+  name: Chokecherry
+  latin: Prunus virginiana
+  form: shrub
+  clump: {size: 10, share: 0.25, outside: 0.05}
+  leaf: "#4f7d34"
+  leaf_note: Dark green oval leaves, yellow to red in autumn.
+  range: Coulees, fence lines and aspen edges across the northern plains.
+  look: Tall thicket with hanging white flower spikes, then dark fruit.
+  render: 'tree("oak_log", "dark_oak_leaves", straight(2, 1, 0), bushf(2, 2, 1))'
+  sapling: oak_sapling
+
+silverberry:
+  name: Silverberry
+  latin: Elaeagnus commutata
+  form: shrub
+  clump: {size: 12, share: 0.3, outside: 0.05}
+  leaf: "#9caf92"
+  leaf_note: Leaves covered in silver scales; the whole thicket reads silver-grey.
+  range: Gravel flats, coulees and prairie edges of the parklands.
+  look: Low silver thickets.
+  render: 'tree("birch_log", "mangrove_leaves", straight(1, 1, 0), bushf(2, 1, 1))'
+  sapling: oak_sapling
+
+rocky_mountain_juniper:
+  name: Rocky Mountain juniper
+  latin: Juniperus scopulorum
+  form: tree
+  niche: {water: dry}
+  leaf: "#6a8268"
+  leaf_note: Blue-grey-green scale leaves.
+  range: Dry breaks, buttes and foothills of the northern Rockies and plains.
+  look: Small ragged juniper in draws and on clay slopes.
+  render: 'ref("elysium_flora:utah_juniper")'
+  crown_area: 25
+  sapling: spruce_sapling
+  stand_in: The Utah juniper model.

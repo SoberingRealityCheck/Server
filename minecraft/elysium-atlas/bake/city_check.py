@@ -34,8 +34,8 @@ def connected_roads(kind):
     return float(np.bincount(lab.ravel())[1:].max() / road.sum()) if n else 0.0
 
 
-def main(work):
-    meta = json.load(open(os.path.join(work, "atlas", "city", "city.json")))
+def main(work, plan=None):
+    meta = json.load(open(os.path.join(plan or os.path.join(work, "atlas", "city"), "city.json")))
     city = json.load(open(os.path.join(work, "city.json")))
     hj = json.load(open(os.path.join(work, "overture", "heights.json")))
     s, checks, fix = meta["stats"], [], {}
@@ -56,7 +56,7 @@ def main(work):
     check("columns clipped by world height", s["ground_clipped"], lambda v: v == 0, lambda v: v < 2000, "ground does not fit under the height limit")
     road = s["kind_share"].get("road", 0.0)
     check("road share", road, lambda v: 0.08 <= v <= 0.45, lambda v: 0.03 <= v <= 0.6, "roads missing or swallowing the blocks")
-    check("streets connected", connected_roads(grid(os.path.join(work, "atlas", "city"), meta)), lambda v: v >= 0.8, lambda v: v >= 0.4, "street network broken up")
+    check("streets connected", connected_roads(grid(plan or os.path.join(work, "atlas", "city"), meta)), lambda v: v >= 0.8, lambda v: v >= 0.4, "street network broken up")
     check("inland water share", s["kind_share"].get("river", 0.0), lambda v: v <= 0.6, lambda v: v <= 0.8, "mostly water: move the centre (override.json)")
     check("drowned by the sea rise", s.get("drowned_share", 0.0), lambda v: v <= 0.5, lambda v: True, "low-lying city: most of it is under water at the profile's sea level")
     check("stepped water levels", s["steps"], lambda v: v <= 6, None, "rivers change level often")

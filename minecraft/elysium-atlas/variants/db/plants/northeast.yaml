@@ -1,0 +1,114 @@
+# New England and the Northeast (338, 328, 334, 347, 335). The new ids leave the plants other regions use unchanged.
+
+northern_red_maple:
+  name: Red maple
+  latin: Acer rubrum
+  form: tree
+  leaf: "#4f8438"
+  leaf_note: Three-lobed leaves with red stalks, one of the first and brightest to turn scarlet.
+  range: Swamps to dry ridges across the Northeast.
+  look: Several steep stems, narrow dense crown.
+  render: 'ref("elysium_flora:northern_red_maple")'
+  crown_area: 103
+  sapling: oak_sapling
+  stand_in: Elysium model, oak wood, dark oak leaves so it can turn apart from sugar maple.
+
+northern_paper_birch:
+  name: Paper birch
+  latin: Betula papyrifera
+  form: tree
+  clump: {size: 18, share: 0.4}
+  leaf: "#6a9a48"
+  leaf_note: Mid-green ovate leaves; yellow in autumn.
+  range: Northern New England, Acadia and the boreal forest.
+  look: White peeling bark, often bent.
+  render: 'ref("elysium_flora:northern_paper_birch")'
+  crown_area: 75
+  sapling: birch_sapling
+
+northern_black_cherry:
+  name: Black cherry
+  latin: Prunus serotina
+  form: tree
+  leaf: "#3e7030"
+  leaf_note: Glossy dark green lance-shaped leaves; yellow-orange in autumn.
+  range: Allegheny plateau, where it grows taller than anywhere else.
+  look: Long dark scaly trunk, small high crown.
+  render: 'ref("elysium_flora:northern_black_cherry")'
+  crown_area: 95
+  sapling: oak_sapling
+  stand_in: Elysium model, cherry wood, oak leaves.
+
+acadian_red_spruce:
+  name: Red spruce
+  latin: Picea rubens
+  form: tree
+  leaf: "#3a5636"
+  leaf_note: Short sharp yellowish-dark green needles.
+  range: Acadia, the northern mountains and coast.
+  look: Dense dark cone with a sharp leader; budworm leaves grey spars.
+  render: 'ref("elysium_flora:acadian_red_spruce")'
+  crown_area: 55
+  sapling: spruce_sapling
+
+atlantic_white_cedar:
+  name: Atlantic white cedar
+  latin: Chamaecyparis thyoides
+  form: tree
+  niche: {water: wet}
+  clump: {size: 20, share: 0.3, outside: 0.02}
+  leaf: "#345c4a"
+  leaf_note: Fine blue-green scale sprays.
+  range: Acid swamps of the coastal plain, above all the New Jersey pine barrens.
+  look: Very narrow dark columns standing close together.
+  render: 'ref("elysium_flora:atlantic_white_cedar")'
+  crown_area: 15
+  sapling: spruce_sapling
+  stand_in: Elysium model, spruce wood, Wilder Wild cypress leaves.
+
+bear_oak:
+  name: Bear oak
+  latin: Quercus ilicifolia
+  form: shrub
+  leaf: "#4a6a30"
+  leaf_note: Small leathery leaves, grey beneath; dull russet in autumn.
+  range: Pine barrens and dry rocky summits of the Northeast.
+  look: Head-high crooked thicket.
+  render: 'ref("elysium_flora:bear_oak")'
+  crown_area: 25
+  sapling: oak_sapling
+
+sheep_laurel:
+  name: Sheep laurel
+  latin: Kalmia angustifolia
+  form: shrub_ground
+  clump: {size: 12, share: 0.3}
+  range: Bogs, barrens and old pastures of the Northeast.
+  render: 'flowers("bush", "pink_tulip", weights=[5, 1])'
+  stand_in: Bush with a few pink flowers.
+
+black_huckleberry:
+  name: Black huckleberry
+  latin: Gaylussacia baccata
+  form: shrub_ground
+  clump: {size: 14, share: 0.5}
+  range: Pine barrens and dry oak woods; the knee-high layer under pitch pine.
+  render: 'flowers("bush")'
+
+sweet_fern:
+  name: Sweet fern
+  latin: Comptonia peregrina
+  form: shrub_ground
+  clump: {size: 10, share: 0.25}
+  range: Sandy barrens, roadsides and old fields.
+  render: 'flowers("fern", "bush", weights=[1, 1])'
+  stand_in: Fern and bush.
+
+bunchberry:
+  name: Bunchberry
+  latin: Cornus canadensis
+  form: flower
+  clump: {size: 10, share: 0.2}
+  range: Floor of the spruce-fir and northern hardwood forests.
+  render: 'flowers("azure_bluet")'
+  stand_in: Azure bluet for the white bracts.

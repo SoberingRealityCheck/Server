@@ -40,9 +40,9 @@ jobs with `--no-wait` and fetch them later with `render.py get JOB_ID`.
 | `commands` | server commands run when the world opens, e.g. a season | |
 | `time` | time of day in ticks. Matcha's days are three times longer than vanilla's, so 17000 is late morning | 17000 |
 | `size` | picture size | `1280x720` |
-| `max_minutes` | the job is stopped here (at most 60) | 20, or 30 with shader or DH |
+| `max_minutes` | the job is stopped here (at most 60) | 18, or 22 with shader or DH (a typical job takes 7 minutes) |
 | `fresh_world` | generate terrain again even if a saved world matches | false |
-| `label` | whose priority this is: `server-check`, `speed`, `variation`, `city` or `sweep` (region sweeps are held first when the day runs short) | |
+| `label` | your place in the queue, first to last: `server-check`, `landforms`, `speed`, `gaps`, `variation`, `ships`, `gunbot`, then anything else | |
 
 Shot fields: `name`, `x`, `z`, then `y` (absolute) or `dy` (above the ground);
 `yaw` and `pitch` (yaw 180 is north, pitch 90 is straight down) or `look`
@@ -70,7 +70,8 @@ commands is much faster. Any change to a mod jar generates a new world.
 ## Limits
 
 - 8 jobs run at once; more wait in a queue.
-- 12000 core-minutes per UTC day (`wrangler.jsonc`), about $18 at most. A job
+- 12000 core-minutes per UTC day (`wrangler.jsonc`), about $18 at most.
+  2026-12-25 only: 24000. A job
   reserves 8 x `max_minutes` while it runs and pays for the minutes it used. A
   refused job is not queued: submit it again after 00:00 UTC.
 - There is no GPU. Shaders run on the CPU.

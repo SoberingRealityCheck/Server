@@ -196,7 +196,7 @@
 403: {phase: mid, winter: summer_dry}   # Willamette Savanna: summer-dry edge of the oceanic belt (Galicia, Willamette, Klamath)
 352: {phase: mid, winter: snow}   # Cascade Forest: continental interior with a full summer
 358: {phase: mid, winter: snow}   # North Cascades: continental interior with a full summer
-354: {phase: mid, winter: snow}   # Eastern Cascades: continental interior with a full summer
+354: {phase: mid, winter: snow, grass: summer_dry}   # Eastern Cascades: continental interior with a full summer
 357: {phase: mid, winter: summer_dry}   # Klamath Mountains: summer-dry edge of the oceanic belt (Galicia, Willamette, Klamath)
 366: {phase: mid, winter: snow, grass: summer_dry}   # Sierra Nevada: Sierra Nevada and Mediterranean mountains: snow, but dry summers on the grass
 356: {phase: cold, winter: snow}   # Great Basin Ranges: short season: green-up in late spring, early autumn
@@ -212,16 +212,25 @@
 324: {phase: tropical, winter: dry}   # Sonoran-Sinaloan Thornforest: monsoon dry forest: dry winter-spring, wet summer
 427: {phase: warm, winter: dry}   # Central Mexican Matorral: hot deserts and thornscrub
 430: {phase: cold, winter: snow}   # Sagebrush Steppe: short season: green-up in late spring, early autumn
-434: {phase: mid, winter: snow}   # Snake-Columbia Steppe: continental interior with a full summer
+434: {phase: mid, winter: snow, grass: summer_dry}   # Snake-Columbia Steppe: continental interior with a full summer
 438: {phase: cold, winter: snow}   # Wyoming Basin: short season: green-up in late spring, early autumn
-398: {phase: mid, winter: snow}   # Palouse: continental interior with a full summer
+398: {phase: mid, winter: snow, grass: summer_dry}   # Palouse: continental interior with a full summer
 394: {phase: mid, winter: snow}   # Montana Valleys: continental interior with a full summer
 361: {phase: cold, winter: snow}   # Northern Rockies: short season: green-up in late spring, early autumn
 367: {phase: cold, winter: snow}   # Middle Rockies: short season: green-up in late spring, early autumn
 368: {phase: cold, winter: snow}   # Wasatch and Uinta: short season: green-up in late spring, early autumn
-348: {phase: mid, winter: snow}   # Blue Mountains: continental interior with a full summer
-362: {phase: mid, winter: snow}   # Okanogan Dry Forest: continental interior with a full summer
+348: {phase: mid, winter: snow, grass: summer_dry}   # Blue Mountains: continental interior with a full summer
+362: {phase: mid, winter: snow, grass: summer_dry}   # Okanogan Dry Forest: continental interior with a full summer
 350: {phase: cold, winter: snow}   # Interior BC Mountains: short season: green-up in late spring, early autumn
 345: {phase: cold, winter: snow}   # Rocky Mountain Foothills: short season: green-up in late spring, early autumn
 355: {phase: mid, winter: snow}   # Fraser Plateau: continental interior with a full summer
 380: {phase: cold, winter: snow}   # Northern Cordillera: short season: green-up in late spring, early autumn
+1399: {phase: warm, winter: mild}   # Florida Flatwoods
+581: {phase: warm, winter: mild}   # Everglades
+612: {phase: warm, winter: mild}   # Mangrove Keys
+1367: {phase: cold, winter: snow}   # Black Hills
+1396: {phase: cold, winter: snow}   # Badlands
+2396: {phase: cold, winter: snow}   # Prairie Potholes
+607: {phase: tropical, winter: dry}   # San Lucan Scrub
+544: {phase: tropical, winter: dry}   # Sierra de la Laguna Dry Forest
+556: {phase: tropical, winter: dry}   # Sierra de la Laguna pine-oak

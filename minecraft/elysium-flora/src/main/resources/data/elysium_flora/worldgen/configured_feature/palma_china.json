@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/palma_china/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palma_china/leaning_1",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -390,13 +390,19 @@ public final class Atlas {
     }
 
     /** Per-biome local relief in blocks at a column (Detail), or 0. Finer levels carry real relief there, so it is damped. */
-    public double hills(int x, int z) { return detail == null ? 0 : hills(x, z, column(x, z)); }
+    public double hills(int x, int z) {
+        if (detail == null && Terrain.gullies(this, x, z) <= 0) return 0;
+        return hills(x, z, column(x, z));
+    }
 
     private double hills(int x, int z, Water.Column c) {
-        if (detail == null) return 0;
+        double g = Terrain.gullies(this, x, z);
+        if (detail == null && g <= 0) return 0;
+        double gullied = g <= 0 ? 0 : Gullies.blocks(x, z, g * c.calm() * Math.max(0, Math.min(1, (c.height() - (seaLevelY + 0.5)) / 3.0)));
+        if (detail == null) return gullied;
         boolean fine = false;      // inside any detail box (a profile may have several of the same cell size)
         for (int i = 0; i < levels.size() - 1 && !fine; i++) fine = levels.get(i).biome(x, z) >= 0;
-        return detail.blocks(this, x, z, c.calm(), c.height(), fine);
+        return gullied + detail.blocks(this, x, z, c.calm(), c.height(), fine);
     }
 
     /**

@@ -1,0 +1,73 @@
+{
+ "core_m": 4400,
+ "landmarks": [
+  "U.S. Steel Tower",
+  "One PPG Place",
+  "Cathedral of Learning",
+  "Allegheny County Courthouse",
+  "Gulf Tower",
+  "Fifth Avenue Place",
+  "BNY Mellon Center",
+  "Pittsburgh Union Station"
+ ],
+ "landmark_bands": {
+  "U.S. Steel Tower": [
+   [
+    0,
+    9999,
+    [
+     "brown_terracotta",
+     "brown_terracotta",
+     "gray_concrete"
+    ]
+   ]
+  ],
+  "One PPG Place": [
+   [
+    0,
+    9999,
+    [
+     "polished_blackstone",
+     "deepslate_tiles",
+     "polished_blackstone_bricks"
+    ]
+   ]
+  ],
+  "Cathedral of Learning": [
+   [
+    0,
+    9999,
+    [
+     "smooth_sandstone",
+     "calcite",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Allegheny County Courthouse": [
+   [
+    0,
+    9999,
+    [
+     "stone_bricks",
+     "andesite",
+     "polished_andesite"
+    ]
+   ]
+  ],
+  "Gulf Tower": [
+   [
+    0,
+    9999,
+    [
+     "diorite",
+     "polished_diorite",
+     "stone_bricks"
+    ]
+   ]
+  ]
+ },
+ "landmark_glass": {
+  "One PPG Place": "grey"
+ }
+}
