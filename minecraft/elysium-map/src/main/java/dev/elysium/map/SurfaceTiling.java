@@ -157,6 +157,8 @@ public final class SurfaceTiling {
 		long[] known = footprints.get(key);
 		if (known != null) return known;
 		if (!city.contains(key)) return null;
+		Chunk chunk = chunks.get(key);
+		if (chunk.guess) return new long[4]; // Nothing built is known here
 		int street = Integer.MAX_VALUE; // the lowest ground close by, so hills don't count as buildings
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
@@ -165,7 +167,7 @@ public final class SurfaceTiling {
 			}
 		}
 		street = Math.max(street, SEA_LEVEL);
-		short[] roofs = chunks.get(key).roofs;
+		short[] roofs = chunk.roofs;
 		long[] mask = new long[4];
 		for (int i = 0; i < 256; i++) {
 			if (roofs[i] >= street + STOREY) mask[i >> 6] |= 1L << (i & 63);

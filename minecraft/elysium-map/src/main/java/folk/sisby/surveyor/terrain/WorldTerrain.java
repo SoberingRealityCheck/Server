@@ -122,7 +122,7 @@ public class WorldTerrain {
 		Map<RegionPos, BitSet> map = this.bitSet((SurveyorExploration) null);
 		map.forEach((regionPos, set) -> set.stream().filter(i -> {
 			ChunkSummary chunk = this.get(regionPos.toChunk(i));
-			return chunk != null && Integer.valueOf(ChunkSummary.SURVEYED).equals(chunk.getAirCount());
+			return chunk != null && chunk.mayBeGuess();
 		}).forEach(set::clear));
 		return map;
 	}
