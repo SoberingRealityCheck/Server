@@ -550,7 +550,7 @@
   resolve: "Great Basin shrub steppe"
   # basin and range: a grey-olive sage sea on pale soil, juniper only where the ranges rise
   tree_cover: 0.03
-  rebase: {terralith:stony_spires: minecraft:plains, terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:blooming_plateau: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains, biomesoplenty:shrubland: minecraft:plains}
+  rebase: {terralith:stony_spires: minecraft:plains, terralith:alpine_highlands: minecraft:plains, terralith:highlands: minecraft:plains, terralith:temperate_highlands: minecraft:plains, terralith:steppe: minecraft:plains, terralith:shrubland: minecraft:plains, terralith:blooming_plateau: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains}
   trees: {utah_juniper: 4, singleleaf_pinyon: 1}
   patches:
     trees: {size: 48, share: 0.3}

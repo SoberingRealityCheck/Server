@@ -35088,10 +35088,9 @@
     }
    ]
   },
-  "elysium:eco/430/plains_from_shrubland": {
-   "parent": "minecraft:plains",
+  "elysium:eco/430/biomesoplenty_shrubland": {
+   "parent": "biomesoplenty:shrubland",
    "regions": [
-    "eco:430",
     "eco:430"
    ],
    "add_features": {
@@ -35106,19 +35105,15 @@
     ]
    },
    "remove_features": [
-    "terralith:plains/patch_grass",
-    "terralith:plains/patch_tall_grass",
-    "minecraft:patch_bush",
-    "minecraft:trees_plains",
-    "minecraft:flower_plains",
-    "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water",
+    "biomesoplenty:trees_shrubland",
+    "biomesoplenty:flower_shrubland",
+    "biomesoplenty:patch_bush_4",
+    "biomesoplenty:patch_lilac_normal",
+    "biomesoplenty:patch_reed_5",
+    "biomesoplenty:patch_grass_6",
     "minecraft:lake_lava_surface"
    ],
    "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
-   "replaces": [
-    "biomesoplenty:shrubland"
-   ],
    "fauna": [
     {
      "type": "minecraft:rabbit",
@@ -35789,6 +35784,69 @@
     "minecraft:lake_lava_surface"
    ],
    "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_shrubland": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_6",
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "terralith:shrubland"
+   ],
    "fauna": [
     {
      "type": "minecraft:rabbit",
