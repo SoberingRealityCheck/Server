@@ -86,6 +86,8 @@ north_america:
   435: {name: Sonoran Desert, coast: {desert: 1.0}, sea: {shallow: "#3ac0c0", sea: "#1e6a98"}}
   324: {name: Sonoran-Sinaloan Thornforest, coast: {desert: 0.5, sandy: 0.5}, sea: {shallow: "#3aa8b0", sea: "#1e6a98"}, note: "mangrove esteros: existing mangrove placement"}
   545: {name: Sinaloan Dry Forest, coast: {sandy: 0.6, marsh: 0.4}, sea: {shallow: "#3aa8b0", sea: "#1e6a98"}}
+  607: {name: San Lucan Scrub, coast: {desert: 0.7, granite: 0.3}, sea: {shallow: "#3ac0c0", sea: "#1e6a98"}}
+  544: {name: Sierra de la Laguna Dry Forest, coast: {desert: 0.6, granite: 0.4}, sea: {shallow: "#3ac0c0", sea: "#1e6a98"}}
 
 asia_east:
   742: {name: Bohai Saline Meadow, coast: {marsh: 1.0}, sea: {shallow: "#7a8a70", sea: "#4a6a6a"}, note: "Panjin red beach: Suaeda seepweed turns the flats crimson in autumn; needs a region-tinted ground plant (ask 15)"}

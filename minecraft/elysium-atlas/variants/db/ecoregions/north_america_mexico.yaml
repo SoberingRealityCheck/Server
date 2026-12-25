@@ -1,0 +1,454 @@
+# Ecoregions: northern Mexico, from the Sonoran desert and Baja California to the two Sierra Madres and the plateau.
+# Keys are RESOLVE Ecoregions 2017 ECO_IDs. Schema: see ../README.md.
+# Desert rule (from 428): bare pale ground, evenly spaced shrubs, one or two giant plants that name the place.
+
+435:
+  name: Sonoran Desert
+  resolve: "Sonoran desert"
+  rebase: {'biomesoplenty:dryland': 'minecraft:desert', 'biomesoplenty:lush_desert': 'minecraft:desert', 'wilderwild:parched_forest': 'minecraft:desert', 'wilderwild:arid_forest': 'minecraft:desert', 'terralith:shrubland': 'minecraft:desert', 'terralith:hot_shrubland': 'minecraft:desert', 'terralith:fractured_savanna': 'minecraft:desert', 'terralith:savanna_slopes': 'minecraft:desert', 'terralith:savanna_badlands': 'minecraft:desert', 'terralith:granite_cliffs': 'minecraft:desert', 'wilderwild:sparse_forest': 'minecraft:desert', 'biomesoplenty:woodland': 'minecraft:desert', 'terralith:highlands': 'minecraft:desert', 'terralith:temperate_highlands': 'minecraft:desert', 'terralith:stony_spires': 'minecraft:desert', 'minecraft:wooded_badlands': 'minecraft:desert', 'terralith:brushland': 'minecraft:desert', 'terralith:tropical_jungle': 'minecraft:desert', 'biomesoplenty:scrubland': 'minecraft:desert', 'minecraft:windswept_savanna': 'minecraft:desert'}
+  also: [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:scrubland, biomesoplenty:woodland, minecraft:windswept_savanna, minecraft:wooded_badlands, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:savanna_badlands, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:arid_forest, wilderwild:parched_forest]
+  # saguaro forest and palo verde on the slopes, creosote flats, ironwood along the washes, bare ranges standing out of the plain
+  tree_cover: 0.09
+  trees: {saguaro: 3.5, palo_verde: 2, ironwood: 1, brush_mesquite: 0.6, organ_pipe: 0.5}
+  shrubs: {bajada_creosote: 6, ocotillo: 1}
+  shrub_density: 1.1
+  ground: {big_galleta: 0.8, brittlebush: 2, creosote_bush: 1.5, white_bursage: 2, dead_brush: 0.5}
+  ground_density: 0.8
+  flowers: {desert_marigold: 2}
+  flower_density: 0.5
+  cactus: {tree_cholla: 2, texas_prickly_pear: 1, barrel_cactus: 1}
+  cactus_density: 1.0
+  niches:
+    saguaro: {elevation: [0, 1200]}
+    ironwood: {water: riparian}
+    brush_mesquite: {water: riparian}
+    organ_pipe: {elevation: [0, 900], slope: any}
+  ground_surface:
+    geology: "Dark granite and volcanic ranges rising out of pale gravel bajadas."
+    rock: [granite, andesite]
+    outcrops: few
+    soil: {gravel: some, coarse_dirt: few}
+    top: sand
+    subsoil: sandstone
+  micro: {boulders: 0.008, trails: 0.004}
+  terrain: {roughness: 0.3, cliffs: 0.3}
+  fauna:
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 5, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: naturalist:boar, weight: 3, group: [3, 5]}   # javelina
+    - {type: rabbit, weight: 4, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Saguaro forest over bursage and brittlebush, ironwood down the washes."
+
+426:
+  name: Baja California Desert
+  resolve: "Baja California desert"
+  rebase: {'biomesoplenty:dryland': 'minecraft:desert', 'wilderwild:parched_forest': 'minecraft:desert', 'terralith:sandstone_valley': 'minecraft:desert', 'terralith:shrubland': 'minecraft:desert', 'wilderwild:arid_forest': 'minecraft:desert', 'terralith:fractured_savanna': 'minecraft:desert', 'terralith:savanna_slopes': 'minecraft:desert', 'terralith:savanna_badlands': 'minecraft:desert', 'biomesoplenty:rocky_shrubland': 'minecraft:desert', 'terralith:highlands': 'minecraft:desert', 'terralith:hot_shrubland': 'minecraft:desert', 'terralith:stony_spires': 'minecraft:desert', 'biomesoplenty:lush_desert': 'minecraft:desert', 'minecraft:savanna_plateau': 'minecraft:desert', 'minecraft:wooded_badlands': 'minecraft:desert', 'terralith:granite_cliffs': 'minecraft:desert', 'wilderwild:sparse_forest': 'minecraft:desert'}
+  also: [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:rocky_shrubland, minecraft:savanna_plateau, minecraft:wooded_badlands, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:sandstone_valley, terralith:savanna_badlands, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:sparse_forest]
+  # cardon and cirio over granite boulder fields, elephant trees, palm oases in the canyon floors
+  tree_cover: 0.08
+  trees: {cardon: 3, boojum: 3, elephant_tree: 1.5, mexican_fan_palm: 1.5, palo_verde: 0.5, organ_pipe: 1}
+  shrubs: {ocotillo: 2, bajada_creosote: 3}
+  shrub_density: 0.9
+  ground: {brittlebush: 1.5, white_bursage: 2.5, big_galleta: 0.5, dead_brush: 0.7}
+  ground_density: 0.7
+  flowers: {desert_marigold: 1}
+  flower_density: 0.3
+  cactus: {tree_cholla: 2, shaws_agave: 1.5, barrel_cactus: 1}
+  cactus_density: 1.0
+  niches:
+    mexican_fan_palm: {water: riparian}
+    boojum: {elevation: [0, 1100]}
+  clumps:
+    mexican_fan_palm: {size: 24, share: 0.5, outside: 0.02}
+    boojum: {size: 48, share: 0.5, outside: 0.1}
+  ground_surface:
+    geology: "Granite boulder fields and flat-topped volcanic mesas, pale sand between."
+    rock: [granite, andesite]
+    outcrops: few
+    soil: {gravel: some, coarse_dirt: few}
+    top: sand
+    subsoil: sandstone
+  micro: {boulders: 0.02, trails: 0.004}
+  terrain: {roughness: 0.35, cliffs: 0.45}
+  fauna:
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 6, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: rabbit, weight: 4, group: [1, 2]}
+    - {type: goat, weight: 1, group: [2, 3]}   # desert bighorn
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Giant cardon and the strange pale cirio among granite boulders."
+
+431:
+  name: Gulf of California Scrub
+  resolve: "Gulf of California xeric scrub"
+  rebase: {'biomesoplenty:dryland': 'minecraft:desert', 'terralith:fractured_savanna': 'minecraft:desert', 'wilderwild:arid_forest': 'minecraft:desert', 'terralith:savanna_badlands': 'minecraft:desert', 'wilderwild:parched_forest': 'minecraft:desert', 'terralith:savanna_slopes': 'minecraft:desert', 'biomesoplenty:lush_desert': 'minecraft:desert', 'terralith:sandstone_valley': 'minecraft:desert', 'minecraft:wooded_badlands': 'minecraft:desert', 'terralith:desert_spires': 'minecraft:desert', 'terralith:granite_cliffs': 'minecraft:desert', 'terralith:stony_spires': 'minecraft:desert'}
+  also: [biomesoplenty:dryland, biomesoplenty:lush_desert, minecraft:wooded_badlands, terralith:desert_spires, terralith:fractured_savanna, terralith:granite_cliffs, terralith:sandstone_valley, terralith:savanna_badlands, terralith:savanna_slopes, terralith:stony_spires, wilderwild:arid_forest, wilderwild:parched_forest]
+  # bare red-brown volcanic slopes dropping into clear water, cardon and cholla, silver brittlebush
+  tree_cover: 0.06
+  trees: {cardon: 2.5, elephant_tree: 1, palo_verde: 1, organ_pipe: 1.5, ironwood: 0.5}
+  shrubs: {ocotillo: 1.5, bajada_creosote: 2}
+  shrub_density: 0.8
+  ground: {brittlebush: 4, white_bursage: 1, big_galleta: 0.5, dead_brush: 0.5}
+  ground_density: 0.7
+  flowers: {desert_marigold: 1}
+  flower_density: 0.4
+  cactus: {tree_cholla: 2, barrel_cactus: 1, texas_prickly_pear: 0.5}
+  cactus_density: 0.8
+  niches:
+    ironwood: {water: riparian}
+  ground_surface:
+    geology: "Red-brown volcanic ridges and coastal gravel."
+    rock: [tuff, andesite]
+    outcrops: some
+    soil: {gravel: some, coarse_dirt: few}
+    top: coarse_dirt
+    subsoil: tuff
+  micro: {boulders: 0.012, trails: 0.003}
+  terrain: {roughness: 0.4, cliffs: 0.6}
+  fauna:
+    - {type: naturalist:lizard, weight: 6, group: [1, 2]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 3, group: [1, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Red volcanic hills, silver brittlebush and cardon above the Sea of Cortez."
+
+324:
+  name: Sonoran-Sinaloan Thornforest
+  resolve: "Sonoran-Sinaloan subtropical dry forest"
+  rebase: {'wilderwild:arid_forest': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'biomesoplenty:lush_desert': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'biomesoplenty:scrubland': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'biomesoplenty:dryland': 'minecraft:savanna', 'biomesoplenty:tropics': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'terralith:highlands': 'minecraft:savanna', 'terralith:sandstone_valley': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'wilderwild:sparse_forest': 'minecraft:savanna'}
+  also: [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:scrubland, biomesoplenty:tropics, biomesoplenty:woodland, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:sandstone_valley, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:sparse_forest]
+  # low crowded thorn forest, columnar cactus standing above it, big green trees only along the rivers
+  tree_cover: 0.55
+  trees: {mauto: 4, torote: 2, palo_santo: 1.5, etcho: 1, organ_pipe: 0.8, pochote: 0.5, ironwood: 0.6, honey_mesquite: 0.8, montezuma_cypress: 1.5}
+  shrubs: {palo_brasil: 1.5, vinorama: 1.5}
+  shrub_density: 2
+  ground: {brittlebush: 1, sideoats_grama: 1, leaf_litter: 1}
+  cactus: {texas_prickly_pear: 1}
+  cactus_density: 0.4
+  niches:
+    montezuma_cypress: {water: wet}
+  ground_surface:
+    geology: "Volcanic hills over river flats."
+    rock: [tuff, andesite]
+    outcrops: few
+    soil: {coarse_dirt: some}
+  micro: {fallen_logs: 0.003, trails: 0.006}
+  terrain: {roughness: 0.3, cliffs: 0.3}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [2, 3]}
+    - {type: naturalist:boar, weight: 3, group: [3, 5]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 3, group: [1, 2]}
+    - {type: parrot, weight: 2, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Thornforest that is bare and grey in spring and solid green after the summer rains."
+
+326:
+  name: Sierra Madre Occidental
+  resolve: "Sierra Madre Occidental pine-oak forests"
+  rebase: {'biomesoplenty:woodland': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'wilderwild:parched_forest': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:hot_shrubland': 'minecraft:forest', 'wilderwild:old_growth_dark_forest': 'minecraft:forest', 'terralith:granite_cliffs': 'minecraft:forest', 'wilderwild:rainforest': 'minecraft:forest', 'terralith:fractured_savanna': 'minecraft:forest', 'terralith:shrubland': 'minecraft:forest', 'wilderwild:semi_birch_forest': 'minecraft:forest', 'wilderwild:sparse_forest': 'minecraft:forest', 'biomesoplenty:tropics': 'minecraft:forest', 'terralith:highlands': 'minecraft:forest', 'wilderwild:dark_birch_forest': 'minecraft:forest', 'minecraft:flower_forest': 'minecraft:forest', 'terrestria:hemlock_treeline': 'minecraft:forest', 'terralith:brushland': 'minecraft:forest', 'terralith:rocky_jungle': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'minecraft:jungle': 'minecraft:forest', 'biomesoplenty:prairie': 'minecraft:forest', 'wilderwild:flower_field': 'minecraft:forest', 'biomesoplenty:rocky_shrubland': 'minecraft:forest', 'minecraft:sparse_jungle': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'wilderwild:arid_forest': 'minecraft:forest', 'biomesoplenty:lush_savanna': 'minecraft:forest', 'minecraft:snowy_slopes': 'minecraft:forest', 'minecraft:frozen_peaks': 'minecraft:forest', 'minecraft:jagged_peaks': 'minecraft:forest', 'minecraft:stony_peaks': 'minecraft:forest', 'minecraft:snowy_plains': 'minecraft:forest', 'minecraft:snowy_taiga': 'minecraft:forest', 'minecraft:grove': 'minecraft:forest', 'minecraft:windswept_hills': 'minecraft:forest', 'biomesoplenty:forested_field': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'terralith:alpine_highlands': 'minecraft:forest', 'terralith:jungle_mountains': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest'}
+  also: [biomesoplenty:forested_field, biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:prairie, biomesoplenty:rocky_shrubland, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:flower_forest, minecraft:forest, minecraft:sparse_jungle, terralith:alpine_highlands, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:highlands, terralith:hot_shrubland, terralith:jungle_mountains, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, terralith:white_cliffs, terrestria:hemlock_treeline, wilderwild:arid_forest, wilderwild:dark_birch_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:semi_birch_forest, wilderwild:sparse_forest]
+  # oak woodland on the slopes, tall pine on the plateaus, rhyolite cliffs, and dry tropical forest at the bottom of the barrancas
+  tree_cover: 0.55
+  trees: {ponderosa_pine: 2.5, durango_pine: 2, mexican_pinyon: 1.5, alligator_juniper: 1.2, arizona_white_oak: 2.5, emory_oak: 1.5, xalapa_madrone: 0.5, douglas_fir: 0.6, quaking_aspen: 0.3, arizona_cypress: 0.5, mauto: 3, pochote: 0.6, organ_pipe: 1, quiote: 0.3}
+  shrubs: {pointleaf_manzanita: 1}
+  ground: {mountain_muhly: 2, sideoats_grama: 1, leaf_litter: 0.8, bracken: 0.3}
+  flowers: {plains_coreopsis: 1}
+  flower_density: 0.5
+  cactus: {parrys_agave: 1, sotol: 1}
+  cactus_density: 0.6
+  niches:
+    mauto: {elevation: [0, 1100]}
+    pochote: {elevation: [0, 1000]}
+    organ_pipe: {elevation: [0, 1100], slope: any}
+    arizona_white_oak: {elevation: [1100, 2500]}
+    emory_oak: {elevation: [1000, 2200]}
+    alligator_juniper: {elevation: [1300, 2600]}
+    mexican_pinyon: {elevation: [1300, 2400]}
+    ponderosa_pine: {elevation: [1900, 2900]}
+    durango_pine: {elevation: [2000, 2900]}
+    douglas_fir: {elevation: [2500, 3300]}
+    quaking_aspen: {elevation: [2500, 3200]}
+    arizona_cypress: {elevation: [1100, 2400], water: riparian}
+    parrys_agave: {elevation: [1100, 2600]}
+    quiote: {elevation: [1100, 2400]}
+  patches:
+    trees: {size: 48, share: 0.75, outside: 0.2}
+  clumps:
+    quaking_aspen: {size: 20, share: 0.2, outside: 0.02}
+  ground_surface:
+    geology: "Rhyolite ignimbrite: pinkish tan cliffs, columns and ledges above deep barrancas."
+    rock: [dripstone_block, granite]
+    outcrops: some
+    strata: [dripstone_block, granite, dripstone_block, white_terracotta, granite, brown_terracotta]
+    ledges: {every: 3, keep: 0.5}
+    soil: {coarse_dirt: some, podzol: few}
+  micro: {boulders: 0.008, fallen_logs: 0.005, trails: 0.005}
+  terrain: {roughness: 0.45, cliffs: 0.85}
+  fauna:
+    - {type: naturalist:deer, weight: 6, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 3, group: [3, 6]}   # Gould's turkey
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+    - {type: wolf, weight: 1, group: [2, 3]}
+    - {type: parrot, weight: 1, group: [3, 5]}   # thick-billed parrot
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Pine and oak over rhyolite cliffs, cut by canyons that are tropical at the bottom."
+
+327:
+  name: Sierra Madre Oriental
+  resolve: "Sierra Madre Oriental pine-oak forests"
+  rebase: {'wilderwild:parched_forest': 'minecraft:forest', 'biomesoplenty:woodland': 'minecraft:forest', 'terralith:fractured_savanna': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:shrubland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'terralith:granite_cliffs': 'minecraft:forest', 'terralith:highlands': 'minecraft:forest', 'terralith:hot_shrubland': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'biomesoplenty:prairie': 'minecraft:forest', 'wilderwild:rainforest': 'minecraft:forest', 'minecraft:jungle': 'minecraft:forest', 'terralith:jungle_mountains': 'minecraft:forest', 'wilderwild:semi_birch_forest': 'minecraft:forest', 'biomesoplenty:pasture': 'minecraft:forest', 'minecraft:stony_peaks': 'minecraft:forest', 'biomesoplenty:old_growth_woodland': 'minecraft:forest', 'biomesoplenty:scrubland': 'minecraft:forest', 'terralith:blooming_plateau': 'minecraft:forest', 'wilderwild:old_growth_dark_forest': 'minecraft:forest', 'biomesoplenty:lush_savanna': 'minecraft:forest', 'wilderwild:arid_forest': 'minecraft:forest', 'terralith:rocky_jungle': 'minecraft:forest', 'terralith:valley_clearing': 'minecraft:forest', 'biomesoplenty:rocky_shrubland': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'wilderwild:dark_birch_forest': 'minecraft:forest', 'wilderwild:flower_field': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'minecraft:snowy_slopes': 'minecraft:forest', 'minecraft:frozen_peaks': 'minecraft:forest', 'minecraft:jagged_peaks': 'minecraft:forest', 'minecraft:snowy_plains': 'minecraft:forest', 'minecraft:snowy_taiga': 'minecraft:forest', 'minecraft:grove': 'minecraft:forest', 'minecraft:windswept_hills': 'minecraft:forest', 'biomesoplenty:dryland': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:tropics': 'minecraft:forest', 'minecraft:savanna_plateau': 'minecraft:forest', 'terralith:alpine_highlands': 'minecraft:forest', 'terralith:brushland': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest'}
+  also: [biomesoplenty:dryland, biomesoplenty:highland, biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:old_growth_woodland, biomesoplenty:pasture, biomesoplenty:prairie, biomesoplenty:rocky_shrubland, biomesoplenty:scrubland, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:jungle, minecraft:meadow, minecraft:savanna_plateau, minecraft:stony_peaks, terralith:alpine_highlands, terralith:arid_highlands, terralith:basalt_cliffs, terralith:blooming_plateau, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:jungle_mountains, terralith:rocky_jungle, terralith:savanna_badlands, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, terralith:white_cliffs, terrestria:dunes, wilderwild:arid_forest, wilderwild:dark_birch_forest, wilderwild:parched_forest, wilderwild:semi_birch_forest]
+  tree_cover: 0.78
+  trees: {alligator_juniper: 1.5, live_oak: 1, loquat_leaf_oak: 2.5, mexican_pinyon: 2, ocote_pine: 2, ponderosa_pine: 0.8, xalapa_madrone: 0.8, douglas_fir: 0.4, montezuma_cypress: 1, quiote: 0.25}
+  shrubs: {agarita: 0.5, pointleaf_manzanita: 1, shin_oak: 1, texas_ebony: 0.5}
+  shrub_density: 1.6
+  ground: {mountain_muhly: 1.5, sideoats_grama: 1.5, leaf_litter: 1, bracken: 0.4}
+  flowers: {indian_blanket: 1}
+  flower_density: 0.5
+  cactus: {maguey: 1, lechuguilla: 1}
+  cactus_density: 0.4
+  niches:
+    live_oak: {elevation: [400, 1800]}
+    loquat_leaf_oak: {elevation: [500, 2300]}
+    montezuma_cypress: {elevation: [0, 1800], water: wet}
+    alligator_juniper: {elevation: [1300, 2900]}
+    mexican_pinyon: {elevation: [1500, 2800]}
+    ocote_pine: {elevation: [1500, 3000]}
+    ponderosa_pine: {elevation: [1700, 3200]}
+    xalapa_madrone: {elevation: [1200, 2800]}
+    douglas_fir: {elevation: [2500, 3400]}
+    texas_ebony: {elevation: [0, 900]}
+    lechuguilla: {elevation: [0, 2000], slope: steep}
+  patches:
+    trees: {size: 48, share: 0.75, outside: 0.2}
+  ground_surface:
+    geology: "Folded grey limestone: hogback ridges and sheer walls."
+    rock: [stone, andesite]
+    outcrops: some
+    ledges: {every: 3, keep: 0.6}
+    soil: {coarse_dirt: few, podzol: few}
+  micro: {boulders: 0.008, fallen_logs: 0.006, trails: 0.005}
+  terrain: {roughness: 0.45, cliffs: 0.85}
+  fauna:
+    - {type: naturalist:deer, weight: 6, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 1]}
+    - {type: naturalist:turkey, weight: 2, group: [3, 5]}
+    - {type: parrot, weight: 1, group: [3, 5]}   # maroon-fronted parrot
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Pine-oak forest under grey limestone walls above Monterrey."
+
+432:
+  name: Meseta Central Matorral
+  resolve: "Meseta Central matorral"
+  rebase: {'terralith:shrubland': 'minecraft:desert', 'wilderwild:parched_forest': 'minecraft:desert', 'biomesoplenty:woodland': 'minecraft:desert', 'biomesoplenty:lush_desert': 'minecraft:desert', 'terralith:fractured_savanna': 'minecraft:desert', 'biomesoplenty:dryland': 'minecraft:desert', 'wilderwild:sparse_forest': 'minecraft:desert', 'wilderwild:arid_forest': 'minecraft:desert', 'terralith:stony_spires': 'minecraft:desert', 'terralith:temperate_highlands': 'minecraft:desert', 'minecraft:forest': 'minecraft:desert', 'biomesoplenty:scrubland': 'minecraft:desert', 'terralith:tropical_jungle': 'minecraft:desert', 'biomesoplenty:prairie': 'minecraft:desert', 'terralith:savanna_slopes': 'minecraft:desert', 'terralith:granite_cliffs': 'minecraft:desert', 'terralith:hot_shrubland': 'minecraft:desert', 'biomesoplenty:pasture': 'minecraft:desert', 'minecraft:savanna': 'minecraft:desert', 'terralith:highlands': 'minecraft:desert', 'terralith:rocky_jungle': 'minecraft:desert', 'wilderwild:rainforest': 'minecraft:desert', 'minecraft:jungle': 'minecraft:desert', 'terrestria:dunes': 'minecraft:desert', 'terralith:savanna_badlands': 'minecraft:desert', 'wilderwild:old_growth_dark_forest': 'minecraft:desert', 'biomesoplenty:old_growth_woodland': 'minecraft:desert', 'minecraft:meadow': 'minecraft:desert', 'minecraft:savanna_plateau': 'minecraft:desert', 'minecraft:stony_peaks': 'minecraft:desert', 'terralith:arid_highlands': 'minecraft:desert', 'terralith:basalt_cliffs': 'minecraft:desert', 'terralith:jungle_mountains': 'minecraft:desert', 'wilderwild:dark_birch_forest': 'minecraft:desert', 'wilderwild:flower_field': 'minecraft:desert', 'wilderwild:semi_birch_forest': 'minecraft:desert'}
+  also: [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:old_growth_woodland, biomesoplenty:pasture, biomesoplenty:prairie, biomesoplenty:scrubland, biomesoplenty:woodland, minecraft:forest, minecraft:meadow, minecraft:savanna, minecraft:savanna_plateau, minecraft:stony_peaks, terralith:arid_highlands, terralith:basalt_cliffs, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:jungle_mountains, terralith:savanna_badlands, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, terrestria:dunes, wilderwild:arid_forest, wilderwild:dark_birch_forest, wilderwild:flower_field, wilderwild:parched_forest, wilderwild:semi_birch_forest, wilderwild:sparse_forest]
+  # palma china standing over creosote and nopal, mesquite in the low ground, pale caliche
+  tree_cover: 0.08
+  trees: {palma_china: 2, brush_mesquite: 1.5, brush_huisache: 1, garambullo: 1, quiote: 0.6}
+  shrubs: {bajada_creosote: 5, one_seed_juniper: 0.5, ocotillo: 0.5}
+  shrub_density: 1.1
+  ground: {blue_grama: 1, tobosa: 1, creosote_bush: 1.5, dead_brush: 0.3}
+  flowers: {desert_marigold: 1}
+  flower_density: 0.4
+  cactus: {texas_prickly_pear: 3, tree_cholla: 1, lechuguilla: 1, maguey: 1}
+  cactus_density: 1.5
+  niches:
+    brush_mesquite: {slope: flat}
+  clumps:
+    palma_china: {size: 48, share: 0.4, outside: 0.05}
+  ground_surface:
+    geology: "Limestone ranges and caliche basins."
+    rock: [stone, andesite]
+    outcrops: few
+    soil: {coarse_dirt: some, gravel: few}
+    top: sand
+    subsoil: sandstone
+  micro: {boulders: 0.005, trails: 0.005}
+  terrain: {roughness: 0.3, cliffs: 0.3}
+  fauna:
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 4, group: [1, 2]}
+    - {type: rabbit, weight: 4, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Tall branching yuccas and nopal over creosote on the high plateau."
+
+427:
+  name: Central Mexican Matorral
+  resolve: "Central Mexican matorral"
+  rebase: {'biomesoplenty:woodland': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'wilderwild:flower_field': 'minecraft:savanna', 'wilderwild:sparse_forest': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna', 'minecraft:plains': 'minecraft:savanna', 'biomesoplenty:subtropics': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'wilderwild:rainforest': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'wilderwild:dark_birch_forest': 'minecraft:savanna', 'wilderwild:semi_birch_forest': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'terralith:highlands': 'minecraft:savanna', 'biomesoplenty:prairie': 'minecraft:savanna'}
+  also: [biomesoplenty:prairie, biomesoplenty:woodland, minecraft:forest, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:sparse_forest]
+  # garambullo and nopal hills, mesquite parkland in the valleys, the plateau a shade greener than the desert north of it
+  tree_cover: 0.14
+  trees: {brush_mesquite: 3, brush_huisache: 1.5, garambullo: 2.5, palma_china: 0.6, quiote: 0.4}
+  shrubs: {one_seed_juniper: 0.5, ocotillo: 0.3}
+  ground: {blue_grama: 2, black_grama: 1, dead_brush: 0.3}
+  flowers: {desert_marigold: 1, indian_blanket: 0.5}
+  flower_density: 0.5
+  cactus: {texas_prickly_pear: 4, tree_cholla: 1, maguey: 2}
+  cactus_density: 1.2
+  niches:
+    brush_mesquite: {slope: flat}
+    garambullo: {slope: any}
+  ground_surface:
+    geology: "Volcanic tuff hills and broad basins."
+    rock: [tuff, andesite]
+    outcrops: few
+    soil: {coarse_dirt: some, sand: few}
+  micro: {boulders: 0.004, trails: 0.006}
+  terrain: {roughness: 0.3, cliffs: 0.25}
+  fauna:
+    - {type: rabbit, weight: 5, group: [1, 2]}
+    - {type: naturalist:lizard, weight: 3, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 1, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Candelabra cactus, prickly pear and maguey with mesquite in the valleys."
+
+436:
+  name: Tamaulipan Matorral
+  resolve: "Tamaulipan matorral"
+  rebase: {'biomesoplenty:lush_desert': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'biomesoplenty:scrubland': 'minecraft:savanna', 'wilderwild:arid_forest': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:sandstone_valley': 'minecraft:savanna', 'terralith:arid_highlands': 'minecraft:savanna', 'minecraft:stony_peaks': 'minecraft:savanna', 'terralith:basalt_cliffs': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'biomesoplenty:highland': 'minecraft:savanna', 'biomesoplenty:prairie': 'minecraft:savanna', 'minecraft:meadow': 'minecraft:savanna', 'terralith:highlands': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna'}
+  also: [biomesoplenty:highland, biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:prairie, biomesoplenty:scrubland, minecraft:meadow, minecraft:stony_peaks, terralith:arid_highlands, terralith:basalt_cliffs, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:sandstone_valley, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, wilderwild:arid_forest]
+  # dense grey-green scrub up to the foot of the mountains, white rocky riverbeds, agave stalks on the ridges
+  tree_cover: 0.3
+  trees: {brush_mesquite: 3, brush_huisache: 2, palma_china: 0.4, quiote: 0.5, montezuma_cypress: 1}
+  shrubs: {texas_ebony: 5, one_seed_juniper: 1}
+  shrub_density: 1.8
+  ground: {curly_mesquite: 2, sideoats_grama: 1, dead_brush: 0.3}
+  flowers: {indian_blanket: 1, texas_lantana: 1}
+  flower_density: 0.5
+  cactus: {texas_prickly_pear: 2, lechuguilla: 0.8, maguey: 0.4}
+  cactus_density: 1.0
+  niches:
+    montezuma_cypress: {water: wet}
+  ground_surface:
+    geology: "Limestone and caliche; white cobble riverbeds."
+    rock: [stone, andesite]
+    outcrops: few
+    soil: {coarse_dirt: some}
+    banks: {blocks: [gravel, andesite], distance: 6}
+  micro: {boulders: 0.005, trails: 0.006}
+  terrain: {roughness: 0.3, cliffs: 0.4}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [2, 3]}
+    - {type: naturalist:boar, weight: 3, group: [3, 5]}
+    - {type: armadillo, weight: 3, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Dense thorn scrub at the foot of the Sierra Madre Oriental."
+
+545:
+  name: Sinaloan Dry Forest
+  resolve: "Sinaloan dry forests"
+  rebase: {'wilderwild:arid_forest': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'biomesoplenty:tropics': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'minecraft:sparse_jungle': 'minecraft:savanna', 'terralith:rocky_jungle': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'terralith:jungle_mountains': 'minecraft:savanna', 'wilderwild:semi_birch_forest': 'minecraft:savanna', 'minecraft:jungle': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'wilderwild:rainforest': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna', 'wilderwild:sparse_forest': 'minecraft:savanna'}
+  also: [biomesoplenty:lush_savanna, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:sparse_jungle, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:hot_shrubland, terralith:rocky_jungle, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:arid_forest, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:sparse_forest]
+  # closed tropical dry forest: lush in the rains, grey and bare in spring, organ pipes standing through it
+  tree_cover: 0.65
+  trees: {mauto: 3, pochote: 2, palo_santo: 2, torote: 1, etcho: 0.6, organ_pipe: 0.5, huisache: 0.8, montezuma_cypress: 1.5}
+  shrubs: {vinorama: 1.5, texas_ebony: 1}
+  shrub_density: 2
+  ground: {sideoats_grama: 2, leaf_litter: 2}
+  flowers: {indian_blanket: 1}
+  flower_density: 0.4
+  niches:
+    montezuma_cypress: {water: wet}
+  ground_surface:
+    geology: "Volcanic tuff and andesite."
+    rock: [tuff, andesite]
+    outcrops: few
+    soil: {coarse_dirt: few, podzol: few}
+  micro: {fallen_logs: 0.005, trails: 0.006}
+  terrain: {roughness: 0.35, cliffs: 0.45}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [2, 3]}
+    - {type: naturalist:boar, weight: 3, group: [3, 5]}
+    - {type: armadillo, weight: 2, group: [1, 2]}
+    - {type: parrot, weight: 3, group: [2, 4]}   # military macaw and Amazon parrots
+    - {type: naturalist:lizard, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Tropical deciduous forest on the Pacific foothills."
+
+# ---- the Cape region at the tip of Baja California ----
+607:
+  name: San Lucan Scrub
+  resolve: "San Lucan xeric scrub"
+  rebase: {'terralith:fractured_savanna': 'minecraft:desert', 'biomesoplenty:dryland': 'minecraft:desert', 'wilderwild:arid_forest': 'minecraft:desert', 'terralith:savanna_slopes': 'minecraft:desert', 'biomesoplenty:lush_desert': 'minecraft:desert', 'minecraft:wooded_badlands': 'minecraft:desert', 'terralith:desert_spires': 'minecraft:desert', 'terralith:granite_cliffs': 'minecraft:desert', 'terralith:savanna_badlands': 'minecraft:desert', 'terralith:stony_spires': 'minecraft:desert', 'wilderwild:parched_forest': 'minecraft:desert'}
+  also: [biomesoplenty:dryland, biomesoplenty:lush_desert, minecraft:wooded_badlands, terralith:desert_spires, terralith:fractured_savanna, terralith:granite_cliffs, terralith:savanna_badlands, terralith:savanna_slopes, terralith:stony_spires, wilderwild:arid_forest, wilderwild:parched_forest]
+  tree_cover: 0.2
+  trees: {cardon: 2, elephant_tree: 0.6, torote: 2, palo_verde: 1, organ_pipe: 1.5, mexican_fan_palm: 0.8}
+  shrubs: {vinorama: 1.5}
+  ground: {brittlebush: 2, sideoats_grama: 1, dead_brush: 0.4}
+  flowers: {desert_marigold: 1}
+  flower_density: 0.4
+  cactus: {tree_cholla: 1, barrel_cactus: 1}
+  cactus_density: 0.7
+  niches:
+    mexican_fan_palm: {water: riparian}
+  ground_surface:
+    geology: "Granite hills and pale sandy washes."
+    rock: [granite, diorite]
+    outcrops: some
+    soil: {sand: some}
+    top: coarse_dirt
+    subsoil: sandstone
+  micro: {boulders: 0.012, trails: 0.004}
+  terrain: {roughness: 0.3, cliffs: 0.35}
+  fauna:
+    - {type: naturalist:lizard, weight: 5, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: rabbit, weight: 3, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Cardon and copal scrub where the desert meets the tropics."
+
+544:
+  name: Sierra de la Laguna Dry Forest
+  resolve: "Sierra de la Laguna dry forests"
+  rebase: {'terralith:fractured_savanna': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'wilderwild:arid_forest': 'minecraft:savanna', 'biomesoplenty:dryland': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'terralith:desert_spires': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna'}
+  also: [biomesoplenty:dryland, biomesoplenty:woodland, terralith:desert_spires, terralith:fractured_savanna, terralith:granite_cliffs, terralith:savanna_slopes, terralith:stony_spires, terralith:temperate_highlands, wilderwild:arid_forest, wilderwild:parched_forest]
+  tree_cover: 0.5
+  trees: {mauto: 3, torote: 2, palo_santo: 1, etcho: 1, organ_pipe: 0.5, mexican_fan_palm: 0.6}
+  shrubs: {vinorama: 2, palo_brasil: 1}
+  shrub_density: 1.8
+  ground: {sideoats_grama: 2, leaf_litter: 1}
+  niches:
+    mexican_fan_palm: {water: riparian}
+  ground_surface:
+    geology: "Granite foothills."
+    rock: [granite, diorite]
+    outcrops: some
+    soil: {coarse_dirt: some}
+  micro: {boulders: 0.008, trails: 0.005}
+  terrain: {roughness: 0.4, cliffs: 0.5}
+  fauna:
+    - {type: naturalist:deer, weight: 3, group: [2, 3]}
+    - {type: naturalist:lizard, weight: 3, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "A dry tropical forest stranded on the Cape mountains."
+
+556:
+  name: Sierra de la Laguna
+  resolve: "Sierra de la Laguna pine-oak forests"
+  rebase: {'wilderwild:parched_forest': 'minecraft:forest', 'terralith:fractured_savanna': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:granite_cliffs': 'minecraft:forest', 'biomesoplenty:woodland': 'minecraft:forest', 'wilderwild:arid_forest': 'minecraft:forest'}
+  also: [terralith:fractured_savanna, terralith:granite_cliffs, terralith:stony_spires, terralith:temperate_highlands, wilderwild:arid_forest, wilderwild:parched_forest]
+  tree_cover: 0.7
+  trees: {mexican_pinyon: 3, emory_oak: 2.5, xalapa_madrone: 1, ponderosa_pine: 0.5}
+  shrubs: {pointleaf_manzanita: 1}
+  ground: {mountain_muhly: 1.5, leaf_litter: 1.5, bracken: 0.3}
+  ground_surface:
+    geology: "Granite domes."
+    rock: [granite, diorite]
+    outcrops: some
+    soil: {podzol: few}
+  micro: {boulders: 0.01, fallen_logs: 0.004, trails: 0.005}
+  terrain: {roughness: 0.45, cliffs: 0.6}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [2, 3]}
+    - {type: rabbit, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "An island of pine and oak above the Cape desert."

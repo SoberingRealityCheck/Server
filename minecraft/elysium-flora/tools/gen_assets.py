@@ -283,6 +283,8 @@ FLOORS = {
     "pinyon_pine": {"soil": podzol(0.15)},
     "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
     "rocky_subalpine_fir": {"soil": podzol(0.4)},
+    "cardon": {}, "organ_pipe": {}, "garambullo": {}, "boojum": {}, "elephant_tree": {}, "mexican_fan_palm": {},   # desert: bare ground
+    "palma_china": {}, "quiote": {},
 }
 
 
