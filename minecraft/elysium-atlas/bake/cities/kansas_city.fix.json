@@ -88,14 +88,6 @@
    ]
   ]
  },
- "landmark_cfg": {
-  "Liberty Memorial": {
-   "collapse": 0.2
-  },
-  "Western Auto Building": {
-   "collapse": 0.35
-  }
- },
  "landmark_glass": {
   "One Kansas City Place": "blue"
  }

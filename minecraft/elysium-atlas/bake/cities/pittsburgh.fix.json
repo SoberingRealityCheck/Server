@@ -67,14 +67,6 @@
    ]
   ]
  },
- "landmark_cfg": {
-  "One PPG Place": {
-   "collapse": 0.35
-  },
-  "Cathedral of Learning": {
-   "collapse": 0.3
-  }
- },
  "landmark_glass": {
   "One PPG Place": "grey"
  }

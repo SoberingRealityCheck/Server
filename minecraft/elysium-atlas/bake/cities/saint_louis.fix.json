@@ -75,15 +75,6 @@
    ]
   ]
  },
- "landmark_cfg": {
-  "Gateway Arch": {
-   "collapse": 0.05,
-   "solid": true
-  },
-  "Old Courthouse": {
-   "collapse": 0.25
-  }
- },
  "landmark_glass": {
   "One US Bank Plaza": "bronze"
  }

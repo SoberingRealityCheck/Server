@@ -75,12 +75,6 @@
    ]
   ]
  },
- "landmark_cfg": {
-  "State Capitol Building": {
-   "collapse": 0.0,
-   "solid": true
-  }
- },
  "landmark_glass": {
   "Wells Fargo Center": "bronze",
   "Republic Plaza Building": "grey"

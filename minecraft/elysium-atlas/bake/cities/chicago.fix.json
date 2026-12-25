@@ -59,11 +59,6 @@
    ]
   ]
  },
- "landmark_cfg": {
-  "Willis Tower": {
-   "collapse": 0.45
-  }
- },
  "landmark_glass": {
   "Willis Tower": "bronze",
   "875 N Michigan": "bronze"
