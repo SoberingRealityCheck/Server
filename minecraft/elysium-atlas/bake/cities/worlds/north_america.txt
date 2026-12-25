@@ -1,0 +1,13 @@
+# every US city so far (city_world.py --list)
+Austin,US
+San Antonio,US
+Dallas,US
+Fort Worth,US
+Houston,US
+El Paso,US
+Denver,US
+Kansas City,US
+Saint Louis,US
+Chicago,US
+Pittsburgh,US
+New York,US
