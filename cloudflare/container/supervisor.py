@@ -304,6 +304,8 @@ def main() -> int:
         sync_allowlist(game)
         # Otherwise the server pulls fast players back after a stutter.
         game.type("gamerule player_movement_check false")
+        # The spawn is in a ruined city, where a random spot nearby can be a tower top.
+        game.type("gamerule respawn_radius 0")
     except TimeoutError as e:
         # Nothing was played, so there is nothing to save.
         game.proc.kill()
