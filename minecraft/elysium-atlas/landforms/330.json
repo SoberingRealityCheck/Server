@@ -1,0 +1,34 @@
+{
+ "exemplar": "piedmont",
+ "boost": 32,
+ "floor": 12,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:diorite"
+ ],
+ "form": {
+  "cell": 800,
+  "chance": 0.6,
+  "radius": [
+   35,
+   85
+  ],
+  "height": [
+   24,
+   60
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.4,
+   0.7
+  ],
+  "top": "dome",
+  "sheer_side": true,
+  "clear_of_streams": 30
+ }
+}

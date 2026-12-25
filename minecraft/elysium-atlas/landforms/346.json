@@ -1,0 +1,49 @@
+{
+ "exemplar": "mogollon",
+ "boost": 50,
+ "hills": 0.7,
+ "floor": 12,
+ "river_width": 1.0,
+ "rock": [
+  "minecraft:sandstone",
+  "minecraft:stone",
+  "minecraft:sandstone",
+  "minecraft:terracotta",
+  "minecraft:smooth_sandstone",
+  "minecraft:tuff"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   14,
+   32
+  ],
+  "share": 0.4,
+  "len": 240,
+  "tiers": [
+   1,
+   2
+  ],
+  "ledge": [
+   4,
+   7
+  ],
+  "talus": 0.3
+ },
+ "beds": {
+  "height": [
+   30,
+   50
+  ],
+  "cliff_share": [
+   0.08,
+   0.14
+  ],
+  "dip": [
+   0.001,
+   0.004
+  ],
+  "wobble": 8,
+  "strength": 0.6
+ }
+}

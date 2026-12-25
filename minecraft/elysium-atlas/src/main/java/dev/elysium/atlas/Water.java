@@ -244,6 +244,53 @@ public final class Water {
         return t * t * (3 - 2 * t);
     }
 
+    /**
+     * Every river and stream segment touching the box, once each, as {x0, z0, x1, z1, halfWidth0, halfWidth1, river}
+     * with river 1 for a river and 0 for a stream. Lake shore edges come too, with no width.
+     */
+    public java.util.List<float[]> segments(double x0, double z0, double x1, double z1) {
+        java.util.List<float[]> out = new java.util.ArrayList<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        int step = whole != null ? Integer.MAX_VALUE : tileBlocks;
+        for (double x = x0; ; x += step) {
+            for (double z = z0; ; z += step) {
+                Part p = part(Math.min(x, x1), Math.min(z, z1));
+                float[] seg = p.seg;
+                for (int s = 0; s < seg.length / SEG; s++) {
+                    int o = s * SEG;
+                    if (Math.max(seg[o], seg[o + 2]) < x0 || Math.min(seg[o], seg[o + 2]) > x1
+                            || Math.max(seg[o + 1], seg[o + 3]) < z0 || Math.min(seg[o + 1], seg[o + 3]) > z1) continue;
+                    long k = (long) Float.floatToIntBits(seg[o] * 31 + seg[o + 1]) << 32 ^ (Float.floatToIntBits(seg[o + 2] * 31 + seg[o + 3]) & 0xffffffffL);
+                    if (seen.add(k)) out.add(new float[]{seg[o], seg[o + 1], seg[o + 2], seg[o + 3], seg[o + 6], seg[o + 7], s < p.riverCount ? 1 : 0});
+                }
+                float[] edge = p.edge;
+                for (int o = 0; o < edge.length; o += 4) {
+                    if (Math.max(edge[o], edge[o + 2]) < x0 || Math.min(edge[o], edge[o + 2]) > x1
+                            || Math.max(edge[o + 1], edge[o + 3]) < z0 || Math.min(edge[o + 1], edge[o + 3]) > z1) continue;
+                    out.add(new float[]{edge[o], edge[o + 1], edge[o + 2], edge[o + 3], 0, 0, 0});
+                }
+                if (z >= z1 || step == Integer.MAX_VALUE) break;
+            }
+            if (x >= x1 || step == Integer.MAX_VALUE) break;
+        }
+        return out;
+    }
+
+    /** Whether a river or stream whose water stands above {@code floor} runs within {@code reach} (at most 24) blocks. */
+    public boolean channelAbove(double x, double z, int floor, double reach) {
+        Part p = part(x, z);
+        float[] seg = p.seg;
+        long rr = p.riverIdx.range(Index.key(Math.floorDiv((int) Math.floor(x), bucket), Math.floorDiv((int) Math.floor(z), bucket)));
+        for (int n = (int) (rr >>> 32), end = (int) rr; n < end; n++) {
+            int o = p.riverIdx.ids[n] * SEG;
+            if (Math.max(seg[o + 4], seg[o + 5]) <= floor) continue;
+            double ax = seg[o], az = seg[o + 1], dx = seg[o + 2] - ax, dz = seg[o + 3] - az, len2 = dx * dx + dz * dz;
+            double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+            if (Math.hypot(x - ax - t * dx, z - az - t * dz) < Math.max(seg[o + 6], seg[o + 7]) + reach) return true;
+        }
+        return false;
+    }
+
     /** Distance from (x, z) to the edge of the nearest river or stream channel in its bucket, negative inside; +inf if none. */
     public double channelEdge(double x, double z) {
         Part p = part(x, z);
@@ -265,7 +312,10 @@ public final class Water {
     }
 
     /** Applies rivers and lakes to the terrain height H at a column. */
-    public Column column(double x, double z, double H) {
+    public Column column(double x, double z, double H) { return column(x, z, H, 1); }
+
+    /** As above, with river and stream channels widen times as wide as baked. */
+    public Column column(double x, double z, double H, double widen) {
         Part p = part(x, z);
         float[] seg = p.seg, edge = p.edge;
         int[] edgeLake = p.edgeLake;
@@ -287,7 +337,7 @@ public final class Water {
                 double len2 = dx * dx + dz * dz;
                 double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
                 double d = Math.hypot(x - ax - t * dx, z - az - t * dz);
-                double hw = seg[o + 6] + t * (seg[o + 7] - seg[o + 6]);
+                double hw = (seg[o + 6] + t * (seg[o + 7] - seg[o + 6])) * widen;
                 double bank = Math.max(BANK_MIN, hw);
                 calm = Math.min(calm, smooth((d - hw) / (bank + CALM_EXTRA)));
                 if (d >= hw + bank) continue;

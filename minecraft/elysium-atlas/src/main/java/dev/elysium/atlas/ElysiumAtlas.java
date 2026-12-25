@@ -36,6 +36,8 @@ public final class ElysiumAtlas implements ModInitializer {
     @Override
     public void onInitialize() {
         TintedBlocks.register();
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
+                .register(CreekFlowPayload.TYPE, CreekFlowPayload.CODEC);
         dev.elysium.atlas.geo.Vents.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
                 new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
@@ -75,6 +77,7 @@ public final class ElysiumAtlas implements ModInitializer {
             Variants.bind(server.registryAccess());
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
+            Atlas.worldSeed = server.getWorldGenSettings().options().seed();
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
                 if (wrong != null) throw new IllegalStateException(wrong);   // singleplayer is stopped earlier, on the world list
