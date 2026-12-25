@@ -1,0 +1,112 @@
+{
+ "exemplar": "eco428",
+ "hills": 1.0,
+ "floor": 8,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:brown_terracotta",
+  "minecraft:terracotta",
+  "minecraft:tuff",
+  "minecraft:smooth_sandstone"
+ ],
+ "wall": {
+  "on": "bends",
+  "height": [
+   30,
+   58
+  ],
+  "share": 0.5,
+  "len": 230,
+  "tiers": [
+   1,
+   2
+  ],
+  "face": "tiers"
+ },
+ "form": [
+  {
+   "cell": 290,
+   "chance": 0.3,
+   "radius": [
+    14,
+    60
+   ],
+   "height": [
+    24,
+    64
+   ],
+   "sides": [
+    0.5,
+    0.7
+   ],
+   "top": "flat",
+   "clear_of_streams": 40
+  },
+  {
+   "cell": 760,
+   "chance": 0.3,
+   "radius": [
+    80,
+    230
+   ],
+   "height": [
+    34,
+    82
+   ],
+   "elongation": [
+    1,
+    2.4
+   ],
+   "sides": [
+    0.55,
+    0.78
+   ],
+   "top": "flat",
+   "clear_of_streams": 45
+  },
+  {
+   "cell": 640,
+   "chance": 0.16,
+   "radius": [
+    16,
+    34
+   ],
+   "height": [
+    46,
+    96
+   ],
+   "elongation": [
+    1,
+    1.5
+   ],
+   "sides": [
+    0.45,
+    0.7
+   ],
+   "top": "point",
+   "clear_of_streams": 30
+  }
+ ],
+ "carve": {
+  "cell": 420,
+  "chance": 0.25,
+  "radius": [
+   20,
+   46
+  ],
+  "depth": [
+   18,
+   40
+  ],
+  "elongation": [
+   3.5,
+   7
+  ],
+  "sides": [
+   0.6,
+   0.85
+  ],
+  "top": "flat",
+  "clear_of_streams": 45
+ }
+}
