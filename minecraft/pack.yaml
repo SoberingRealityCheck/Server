@@ -1007,26 +1007,28 @@ mods:
       The jar is named for 26.1 but Modrinth lists it for 26.2. Sender
       detection can be wrong on some servers.
 
-  - name: "Simple Voice Chat"
-    file: "voicechat-fabric-2.6.24+26.2.jar"
-    url: "https://cdn.modrinth.com/data/9eGKb6K1/versions/Ls232EsW/voicechat-fabric-2.6.24%2B26.2.jar"
-    sha512: "592c66fafdf00d9b9b23f23da8dbfd8bb996c2f639b8d55c2028a9fd55d79a7df67f1d23e1ef11a52919baa6b946a65190f805f884f0d50492db10d8bcd83db0"
-    env: both
-    reason: >-
-      Proximity voice chat. Both sides. The server needs its UDP port
-      open (default 24454) in docker-compose.yml and the host firewall.
-      CAUTION: the only 26.2 build is a beta (2.6.24).
-
-  - name: "Simple Voice Chat Radio"
-    file: "SVC-Radio-2.2.1+26.1.fabric.jar"
-    url: "https://cdn.modrinth.com/data/Ab2GBNpI/versions/SjmcseRA/SVC-Radio-2.2.1%2B26.1.fabric.jar"
-    sha512: "0ac898b9400029abb2931a86c33864bfadceae0cc7ed911bce4dc7ee087e35a24a0713a21cb0d488460ced367d373c06bee5272517dc02c3bb7071ef896dbd93"
-    env: server
-    reason: >-
-      Radio block that streams MP3 stations through voice chat. Server
-      only. CAUTION: built for 26.1.2, not 26.2. Its fabric.mod.json
-      says minecraft >=26.1 so it loads, but nobody has run it on 26.2.
-      If the server crashes at boot, remove this first.
+  # Off for version 6: the live server's Cloudflare hosting has no UDP route to the container, so voice
+  # cannot connect. Uncomment both entries (Radio needs Voice Chat) once the hosting has one.
+  #- name: "Simple Voice Chat"
+  #  file: "voicechat-fabric-2.6.24+26.2.jar"
+  #  url: "https://cdn.modrinth.com/data/9eGKb6K1/versions/Ls232EsW/voicechat-fabric-2.6.24%2B26.2.jar"
+  #  sha512: "592c66fafdf00d9b9b23f23da8dbfd8bb996c2f639b8d55c2028a9fd55d79a7df67f1d23e1ef11a52919baa6b946a65190f805f884f0d50492db10d8bcd83db0"
+  #  env: both
+  #  reason: >-
+  #    Proximity voice chat. Both sides. The server needs its UDP port
+  #    open (default 24454) in docker-compose.yml and the host firewall.
+  #    CAUTION: the only 26.2 build is a beta (2.6.24).
+  #
+  #- name: "Simple Voice Chat Radio"
+  #  file: "SVC-Radio-2.2.1+26.1.fabric.jar"
+  #  url: "https://cdn.modrinth.com/data/Ab2GBNpI/versions/SjmcseRA/SVC-Radio-2.2.1%2B26.1.fabric.jar"
+  #  sha512: "0ac898b9400029abb2931a86c33864bfadceae0cc7ed911bce4dc7ee087e35a24a0713a21cb0d488460ced367d373c06bee5272517dc02c3bb7071ef896dbd93"
+  #  env: server
+  #  reason: >-
+  #    Radio block that streams MP3 stations through voice chat. Server
+  #    only. CAUTION: built for 26.1.2, not 26.2. Its fabric.mod.json
+  #    says minecraft >=26.1 so it loads, but nobody has run it on 26.2.
+  #    If the server crashes at boot, remove this first.
 
   - name: "Reliable Gliders"
     file: "reliable_gliders-2.2.3+26.2-fabric.jar"
