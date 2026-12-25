@@ -13,7 +13,7 @@ rm -rf "$work" && mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$MC_CP" \
   $(find "$here/src/main/java" -name '*.java')
 cp -r "$here"/src/main/resources/. "$work/classes/"
-sed -i.bak 's/\${version}/0.2.1/' "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
+sed -i.bak 's/\${version}/0.3.0/' "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
 cp "$here/LICENSE" "$work/classes/LICENSE_elysium_menu"
 python3 "$here/bake_panorama.py" "$here/shot.png" \
   "$work/classes/assets/elysium_menu/textures/gui/title/background"

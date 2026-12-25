@@ -85,6 +85,13 @@ final class StationSpawners {
         config.putFloat("total_mobs_added_per_player", 1);
         config.putFloat("simultaneous_mobs_added_per_player", 0.5f);
         config.putInt("ticks_between_spawn", 60);
+        // the vanilla default pays out trial keys, and the station has no vault to use them on
+        CompoundTag loot = new CompoundTag();
+        loot.putString("data", "elysium_atlas:spawners/warp_station");
+        loot.putInt("weight", 1);
+        ListTag tables = new ListTag();
+        tables.add(loot);
+        config.put("loot_tables_to_eject", tables);
         CompoundTag tag = new CompoundTag();
         tag.put("normal_config", config);
         tag.put("ominous_config", config.copy());

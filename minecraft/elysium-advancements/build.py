@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "overrides" / "mods" / "elysium_advancements.jar"
 BIOMES = HERE.parent / "elysium-atlas" / "src" / "main" / "resources" / "data" / "elysium" / "worldgen" / "biome"
-VERSION = "0.1.0"
+VERSION = "0.3.0"
 NS = "elysium"
 TAB = "field"  # ids are elysium:field/<key>
 
@@ -49,6 +49,10 @@ REGIONS = {
     "alps": [689],
     "japan": [666, 670, 671, 682, 683, 698, 699],
 }
+
+# Regions the current map does not reach (North America only). Their entries stay written below and are left
+# out of the jar, and out of the grand tour. Empty this set when the world covers them again.
+UNREACHABLE = {"alps", "japan"}
 
 # --- triggers ---------------------------------------------------------------
 
@@ -104,80 +108,181 @@ def region(name):
 # so a guidebook can read them from the player's advancement progress.
 
 ADVANCEMENTS = [
-    ("root", None, "Elysium", "Go for a walk.", "minecraft:mossy_cobblestone", "task", [],
+    ("root", None,
+     "Elysium",
+     "It's quiet now. Stay a while", "minecraft:mossy_cobblestone", "task", [],
      {"tick": crit("tick")}),
 
     # On the trail
-    ("trail/backpack", "root", "Packed for the Trail", "Get a traveler's backpack",
+    ("trail/backpack", "root",
+     "Home on Your Back",
+     "Get a traveler's backpack",
      "travelersbackpack:standard", "task", ["travelersbackpack"],
      {"backpack": crit("inventory_changed", items=[{"items": "#elysium:backpacks"}])}),
-    ("trail/under_the_stars", "trail/backpack", "Under the Stars", "Go to sleep with nothing overhead",
+    ("trail/under_the_stars", "trail/backpack",
+     "Goodnight, Sky",
+     "Sleep under the open sky",
      "travelersbackpack:green_sleeping_bag", "task", ["travelersbackpack"],
      {"slept": crit("slept_in_bed", player=[me(location={"can_see_sky": True})])}),
-    ("trail/atlas", "root", "Paper Trail", "Make a map atlas",
+    ("trail/field_guide", "root",
+     "Dear Diary",
+     "Craft the Field Guide from a book and a feather",
+     "elysium_guide:guidebook", "task", ["elysium_guide"], {"guide": has("elysium_guide:guidebook")}),
+    ("trail/atlas", "root",
+     "Where Was I?",
+     "Craft a map atlas from a book and a compass",
      "elysium_map:atlas", "task", ["elysium_map"], {"atlas": has("elysium_map:atlas")}),
-    ("trail/waystone", "trail/atlas", "Waymarker", "Use a waystone",
+    ("trail/waystone", "trail/atlas",
+     "Old Friends",
+     "Use a waystone",
      "waystones:mossy_andesite_waystone", "task", ["waystones"],
      {"waystone": crit("any_block_use", location=[{"condition": "minecraft:location_check",
                                                    "predicate": {"block": {"blocks": "#waystones:waystones"}}}])}),
-    ("trail/thin_air", "root", "Thin Air", "Stand on a mountain above Y 250",
+    ("trail/thin_air", "root",
+     "Olympian",
+     "Climb until the air gets thin",
      "minecraft:snow_block", "task", [],
-     {"summit": stand(250, {"condition": "minecraft:inverted", "term": IN_CITY})}),
+     {"summit": stand(340, {"condition": "minecraft:inverted", "term": IN_CITY})}),
 
     # Flight
-    ("flight/glider", "root", "Some Assembly Required", "Build a glider",
+    ("flight/glider", "root",
+     "Night Visitors",
+     "Craft a glider from phantom membranes, leather and sticks",
      "reliable_gliders:glider", "task", ["reliable_gliders"],
      {"built": crit("recipe_crafted", recipe_id="reliable_gliders:glider")}),
-    ("flight/first_flight", "flight/glider", "Controlled Fall", "Glide 30 blocks and land",
+    ("flight/first_flight", "flight/glider",
+     "Just a Little Hop",
+     "Glide 30 blocks and land",
      "minecraft:leather_boots", "task", ["reliable_gliders"], {"landed": glide(30)}),
-    ("flight/long_haul", "flight/first_flight", "Long Haul", "Glide 500 blocks without touching down",
-     "minecraft:wind_charge", "goal", ["reliable_gliders"], {"landed": glide(500)}),
+    ("flight/long_haul", "flight/first_flight",
+     "The Long Way Home",
+     "Warm air will carry you a very long way",
+     "minecraft:feather", "goal", ["reliable_gliders"], {"landed": glide(500)}),
+
+    ("flight/core", "flight/glider",
+     "A Warm Pocket",
+     "Get an Unstable Core from a machine",
+     "elysium_thermal:unstable_core", "task", ["elysium_thermal", "reliable_gliders"],
+     {"core": has("elysium_thermal:unstable_core")}),
 
     # Ruins
-    ("ruins/city", "root", "Steel Outlasts Stone", "Walk into a ruined city",
+    ("ruins/city", "root",
+     "Ozymandias",
+     "Go where the towers still stand",
      "minecraft:iron_bars", "task", [], {"entered": crit("location", player=[IN_CITY])}),
-    ("ruins/observation_deck", "ruins/city", "Observation Deck", "Stand in the open on a ruined tower, above Y 200",
+    ("ruins/observation_deck", "ruins/city",
+     "A Seat by the Window",
+     "Stand on a ruined tower above Y 200",
      "minecraft:lightning_rod", "goal", [], {"climbed": stand(200, IN_CITY)}),
 
+    ("ruins/warp_station", "ruins/city",
+     "Gone on Ahead",
+     "Find where they left from",
+     "minecraft:ender_eye", "goal", [],
+     {"console": crit("any_block_use", location=[{"condition": "minecraft:location_check",
+                                                   "predicate": {"block": {"blocks": "minecraft:end_portal_frame"}}}])}),
+
+    # Old world gear. Loaded only once elysium_gear is in the pack.
+    ("gear/carbon", "ruins/city",
+     "Loose Threads",
+     "Get carbon fiber",
+     "elysium_gear:carbon_fiber", "task", ["elysium_gear"], {"carbon": has("elysium_gear:carbon_fiber")}),
+    ("gear/thinking", "gear/carbon",
+     "Still Dreaming",
+     "Something in the cities is still humming",
+     "elysium_gear:thinking_machine", "task", ["elysium_gear"],
+     {"thinking": has("elysium_gear:thinking_machine")}),
+    ("gear/hook", "gear/carbon",
+     "Come Here, You",
+     "Get a grappling hook",
+     "elysium_gear:grappling_hook", "task", ["elysium_gear"], {"hook": has("elysium_gear:grappling_hook")}),
+    ("gear/books", "gear/carbon",
+     "Bedtime Reading",
+     "Get a Force Shield, Longshot or EMP book",
+     "minecraft:enchanted_book", "task", ["elysium_gear"],
+     {"book": crit("inventory_changed", items=[{"items": "minecraft:enchanted_book", "predicates": {
+         "minecraft:stored_enchantments": [{"enchantments": [
+             "elysium_gear:force_shield", "elysium_gear:longshot", "elysium_gear:emp"]}]}}])}),
+    ("gear/carbon_glider", "flight/glider",
+     "Patched with Care",
+     "Upgrade your glider with carbon fiber",
+     "reliable_gliders:glider", "goal", ["elysium_gear", "reliable_gliders"],
+     {"glider": crit("inventory_changed", items=[{"items": "reliable_gliders:glider", "predicates": {
+         "minecraft:custom_data": {"elysium_carbon": True}}}])}),
+    ("gear/pet_drone", "gear/thinking",
+     "A Little Company",
+     "Not every machine has to be an enemy",
+     "elysium_sentry:pet_drone", "goal", ["elysium_gear", "elysium_sentry"],
+     {"drone": has("elysium_sentry:pet_drone")}),
+
     # Through the spyglass
-    ("watch/spyglass", "root", "A Closer Look", "Get a spyglass",
+    ("watch/spyglass", "root",
+     "Argus",
+     "Get a spyglass",
      "minecraft:spyglass", "task", [], {"spyglass": has("minecraft:spyglass")}),
-    ("watch/bird", "watch/spyglass", "Birdwatching", "Watch a bird through a spyglass",
+    ("watch/bird", "watch/spyglass",
+     "Good Morning, Bird",
+     "Observe a bird through a spyglass",
      "minecraft:feather", "task", [], {"bird": spyglass("#elysium:birds")}),
-    ("watch/waterside", "watch/bird", "Water's Edge", "Watch a heron, a duck and a gull",
+    ("watch/waterside", "watch/bird",
+     "Puddle Neighbours",
+     "Observe a heron, a duck and a gull",
      "minecraft:lily_pad", "task", ["birdsandflocks"],
      {k: spyglass(f"#elysium:{k}s") for k in ("heron", "duck", "gull")}),
-    ("watch/owl", "watch/bird", "Night Shift", "Watch an owl",
+    ("watch/owl", "watch/bird",
+     "Who's Up?",
+     "Observe an owl",
      "minecraft:clock", "task", ["birdsandflocks"],
      {"birdsandflocks:dusk_owl": spyglass("birdsandflocks:dusk_owl")}),
-    ("watch/life_list", "watch/waterside", "Life List",
-     "Watch a swift, dove, hoopoe, owl, puffin, penguin, finch, heron, mallard, raven, gull and parakeet",
+    ("watch/life_list", "watch/waterside",
+     "Everyone's Here",
+     "Observe a swift, dove, hoopoe, owl, puffin, penguin, finch, heron, mallard, raven, gull and parakeet",
      "minecraft:writable_book", "challenge", ["birdsandflocks"], {b: spyglass(b) for b in BIRDS_AND_FLOCKS}),
-    ("watch/bear", "watch/spyglass", "Keep Your Distance", "Watch a bear from at least 20 blocks away",
+    ("watch/bear", "watch/spyglass",
+     "Big and Sleepy",
+     "Observe a bear from at least 20 blocks away",
      "minecraft:sweet_berries", "task", [],
      {"bear": spyglass("#elysium:bears", distance={"absolute": {"min": 20}})}),
-    ("watch/whale", "watch/spyglass", "There She Blows", "Watch a whale",
+    ("watch/whale", "watch/spyglass",
+     "A Very Big Sigh",
+     "Watch the open sea for a spout",
      "minecraft:nautilus_shell", "task", ["naturalist"], {"naturalist:whale": spyglass("naturalist:whale")}),
-    ("watch/safari", "watch/bear", "Safari", "Watch an elephant, giraffe, hippo, lion, rhino and zebra",
+    ("watch/safari", "watch/bear",
+     "The Long Grass",
+     "Observe an elephant, giraffe, hippo, lion, rhino and zebra",
      "minecraft:acacia_sapling", "goal", ["naturalist"],
      {f"naturalist:{a}": spyglass(f"naturalist:{a}")
       for a in ("elephant", "giraffe", "hippo", "lion", "rhino", "zebra")}),
 
     # Regions. The hub comes first so all five places show from the start.
-    ("regions/grand_tour", "root", "Grand Tour",
-     "Set foot in the Northeast, Texas, Yellowstone, the Alps and Japan",
-     "minecraft:filled_map", "challenge", [], {r: region(r) for r in REGIONS}),
-    ("regions/northeast", "regions/grand_tour", "Old Colonies", "Set foot in the American Northeast",
+    ("regions/grand_tour", "root",
+     "Postcards",
+     "Visit the Northeast, Texas and Yellowstone",
+     "minecraft:filled_map", "challenge", [], {r: region(r) for r in REGIONS if r not in UNREACHABLE}),
+    ("regions/northeast", "regions/grand_tour",
+     "Sweater Weather",
+     "Red leaves and old stone walls, far to the east",
      "minecraft:pumpkin", "task", [], {"northeast": region("northeast")}),
-    ("regions/texas", "regions/grand_tour", "Bluebonnet Country", "Set foot in Texas",
+    ("regions/texas", "regions/grand_tour",
+     "Roadside Flowers",
+     "Blue flowers along southern roads",
      "minecraft:cornflower", "task", [], {"texas": region("texas")}),
-    ("regions/yellowstone", "regions/grand_tour", "Caldera", "Set foot in Yellowstone country",
+    ("regions/yellowstone", "regions/grand_tour",
+     "Wolf Quest",
+     "Up north, the ground still steams",
      "minecraft:magma_block", "task", [], {"yellowstone": region("yellowstone")}),
-    ("regions/alps", "regions/grand_tour", "Alpenglow", "Set foot in the Alps",
+    ("regions/alps", "regions/grand_tour",
+     "Sugared Peaks",
+     "Snowy peaks across the eastern ocean",
      "minecraft:spruce_sapling", "task", [], {"alps": region("alps")}),
-    ("regions/japan", "regions/grand_tour", "Island Arc", "Set foot in Japan",
+    ("regions/japan", "regions/grand_tour",
+     "Petal Season",
+     "Blossoms on islands at the far side of the world",
      "minecraft:cherry_sapling", "task", [], {"japan": region("japan")}),
 ]
+
+
+ADVANCEMENTS = [a for a in ADVANCEMENTS if a[0] not in {f"regions/{r}" for r in UNREACHABLE}]
 
 
 def optional(ids):

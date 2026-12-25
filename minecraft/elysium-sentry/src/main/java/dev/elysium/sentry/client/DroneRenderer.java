@@ -65,6 +65,12 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
         float t = s.ageInTicks + Math.floorMod(s.look, 97);
         pose.translate(0, 0.05f * Mth.sin(t * 0.11f), 0);
         pose.mulPose(Axis.ZP.rotationDegrees(3 * Mth.sin(t * 0.07f)));
+        // falling: tumble, each its own way and speed
+        if (s.deathTime > 0) {
+            float way = (s.look & 1) == 0 ? 1 : -1, rate = 16 + Math.floorMod(s.look, 13);
+            pose.mulPose(Axis.YP.rotationDegrees(way * rate * s.deathTime));
+            pose.mulPose(Axis.XP.rotationDegrees(rate * 0.4f * s.deathTime));
+        }
     }
 
     /** The model is drawn around y = 16 px, the hitbox is 0.8 tall. */
