@@ -1,7 +1,7 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#6e3c1e",
-    "minecraft:visual/ambient_light_color": "#f2d2b4",
+    "minecraft:visual/fog_color": "#343645",
+    "minecraft:visual/ambient_light_color": "#dcd8e2",
     "minecraft:visual/ambient_particles": [
       {
         "particle": {
@@ -17,16 +17,10 @@
       }
     ],
     "minecraft:audio/ambient_sounds": {
-      "loop": "minecraft:ambient.basalt_deltas.loop",
+      "loop": "elysium_atlas:ambient.slag.loop",
       "additions": {
-        "sound": "minecraft:ambient.basalt_deltas.additions",
-        "tick_chance": 0.004
-      },
-      "mood": {
-        "block_search_extent": 8,
-        "offset": 2.0,
-        "sound": "minecraft:ambient.basalt_deltas.mood",
-        "tick_delay": 6000
+        "sound": "elysium_atlas:ambient.slag.cooling",
+        "tick_chance": 0.008
       }
     },
     "minecraft:audio/background_music": {

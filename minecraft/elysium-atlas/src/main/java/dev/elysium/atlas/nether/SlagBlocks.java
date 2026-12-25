@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -41,10 +42,24 @@ import java.util.function.Function;
 public final class SlagBlocks {
     private SlagBlocks() {}
 
-    public static Block SLAG, CLINKER, RUST, GLASSY, GLOWING, CRUST, SEAMED, PLATE, VENT;
+    public static Block SLAG, CLINKER, RUST, GLASSY, GLOWING, CRUST, SEAMED, PLATE, VENT, COPPER, SULPHUR, TEMPERED, EMBER;
+    /** The works' own voice: furnace rumble, cooling metal, and the rush of a vent. */
+    public static SoundEvent AMBIENT_LOOP, AMBIENT_COOLING, VENT_BLOW;
     public static BlockEntityType<VentEntity> VENT_TYPE;
 
+    private static SoundEvent sound(String name) {
+        Identifier id = Identifier.fromNamespaceAndPath("elysium_atlas", name);
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+    }
+
     public static void register() {
+        AMBIENT_LOOP = sound("ambient.slag.loop");
+        AMBIENT_COOLING = sound("ambient.slag.cooling");
+        VENT_BLOW = sound("block.slag_vent.blow");
+        COPPER = block("copper_slag", Block::new, rock(MapColor.COLOR_CYAN).strength(1.6f, 5f).sound(SoundType.TUFF));
+        SULPHUR = block("sulphur_slag", Block::new, rock(MapColor.COLOR_YELLOW).strength(1f, 3f).sound(SoundType.CALCITE));
+        TEMPERED = block("tempered_slag", Block::new, rock(MapColor.COLOR_PURPLE).strength(2.5f, 6f).sound(SoundType.NETHERITE_BLOCK));
+        EMBER = block("ember_slag", Glowing::new, rock(MapColor.NETHER).strength(1.6f, 5f).sound(SoundType.BASALT).lightLevel(s -> 6).emissiveRendering(s -> true));
         SLAG = block("slag", Block::new, rock(MapColor.STONE).strength(1.4f, 4f).sound(SoundType.TUFF));
         CLINKER = block("clinker_slag", Block::new, rock(MapColor.COLOR_BLACK).strength(1.6f, 5f).sound(SoundType.BASALT));
         RUST = block("rust_slag", Block::new, rock(MapColor.TERRACOTTA_ORANGE).strength(1.2f, 3f).sound(SoundType.TUFF));
@@ -149,7 +164,7 @@ public final class SlagBlocks {
                                 x + r.nextGaussian() * 0.35, pos.getY() + 1 + r.nextDouble() * 2, z + r.nextGaussian() * 0.35, 0, 0.5 + r.nextDouble() * 0.4, 0);
             }
             if (!on) return;
-            if (!level.isClientSide() && beat == 0) level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 0.5f);
+            if (!level.isClientSide() && beat == 0) level.playSound(null, pos, VENT_BLOW, SoundSource.BLOCKS, 0.9f, 0.9f + level.getRandom().nextFloat() * 0.2f);
             AABB column = new AABB(pos.getX() - 0.5, pos.getY() + 1, pos.getZ() - 0.5, pos.getX() + 1.5, pos.getY() + 1 + reach, pos.getZ() + 1.5);
             for (Entity e : level.getEntities((Entity) null, column, e -> !e.isSpectator() && !e.isSteppingCarefully())) {
                 e.fallDistance = 0;
