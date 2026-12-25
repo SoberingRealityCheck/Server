@@ -4,7 +4,7 @@
 # ///
 """Bake an atlas, or cities, on Cloudflare.
 
-    uv run bake.py atlas PROFILE --out DIR [--code ELYSIUM_ATLAS]
+    uv run bake.py atlas PROFILE --out DIR [--code ELYSIUM_ATLAS] [--fresh]
     uv run bake.py city "Chicago" "Paris,FR" --out DIR      each on its own machine
     uv run bake.py fetch JOB_ID --out DIR                   download a finished job again
     uv run bake.py data                                     collect the image's inputs, before a deploy
@@ -12,6 +12,9 @@
 It sends the bake/ and variants/ folders of ELYSIUM_ATLAS (default: this repo's
 minecraft/elysium-atlas) as they are on disk, so nothing has to be committed or
 deployed to try a change. Results stay on R2 for a week.
+
+An atlas bake reuses every piece that has not changed since an earlier bake, by
+any thread, and says which pieces it had to bake. --fresh bakes everything.
 """
 import argparse, gzip, hashlib, io, shutil, subprocess, sys, tarfile, time, urllib.error, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -78,8 +81,8 @@ def fetch(acct: str, job_id: str, info: dict, out: Path) -> None:
     tar.unlink()
 
 
-def bake(acct: str, kind: str, code: str, what: str, out: Path) -> bool:
-    job_id = job.start(acct, {"image": "bake", "cmd": ["python3", "/job/bake_job.py", kind, code, what], **SIZE[kind]})
+def bake(acct: str, kind: str, code: str, what: str, out: Path, *flags: str) -> bool:
+    job_id = job.start(acct, {"image": "bake", "cmd": ["python3", "/job/bake_job.py", kind, code, what, *flags], **SIZE[kind]})
     print(f"{what}: started {job_id}", flush=True)
     end = job.wait(acct, job_id)
     info = end.get("result")
@@ -89,6 +92,8 @@ def bake(acct: str, kind: str, code: str, what: str, out: Path) -> bool:
     fetch(acct, job_id, info, out)
     print(f"{what}: {info['seconds']} s on {info['cores']} cores, {info['bytes'] / 1e6:.0f} MB, steps {info['steps']}, "
           f"largest process {info['largest_process_gib']} GiB -> {out}", flush=True)
+    if "baked" in info:
+        print(f"{what}: {len(info['reused'])} pieces reused; baked: {' '.join(info['baked']) or 'nothing'}", flush=True)
     return True
 
 
@@ -121,6 +126,8 @@ def main() -> int:
         p.add_argument("what", nargs=many)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--code", type=Path, default=HERE.parent / "minecraft/elysium-atlas")
+        if kind == "atlas":
+            p.add_argument("--fresh", action="store_true")
     p = sub.add_parser("fetch")
     p.add_argument("job")
     p.add_argument("--out", type=Path, required=True)
@@ -141,7 +148,7 @@ def main() -> int:
     code = f"{hashlib.sha256(blob).hexdigest()[:16]}.tar.gz"
     r2(acct, f"in/{code}", blob)
     if a.do == "atlas":
-        return 0 if bake(acct, "atlas", code, a.what, a.out) else 1
+        return 0 if bake(acct, "atlas", code, a.what, a.out, *(["fresh"] if a.fresh else [])) else 1
     with ThreadPoolExecutor(len(a.what)) as ex:
         ok = list(ex.map(lambda c: bake(acct, "city", code, c, a.out / c.split(",")[0].lower().replace(" ", "_")), a.what))
     return 0 if all(ok) else 1

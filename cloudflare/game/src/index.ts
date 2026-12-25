@@ -268,6 +268,7 @@ export class World extends DurableObject<Env> {
 					phase: await this.phase(),
 					running: this.container.running,
 					run: await this.get("run", 0),
+					world: this.env.WORLD_NAME,
 					hoursThisMonth: Number((await this.get(`hours:${month()}`, 0)).toFixed(2)),
 					allowed: await this.get("allowed", []),
 					latest: await this.get("latest", null),

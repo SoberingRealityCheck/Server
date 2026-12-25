@@ -46,7 +46,12 @@ def main() -> int:
     acct = account()
     if op == "deploy":
         env = {**os.environ, "CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": acct, "WRANGLER_SEND_METRICS": "false"}
-        return subprocess.run(["npx", "wrangler", "deploy"], cwd=HERE / "game", env=env).returncode
+        code = subprocess.run(["npx", "wrangler", "deploy"], cwd=HERE / "game", env=env).returncode
+        world = re.search(r'"WORLD_NAME": "([^"]+)"', (HERE / "game" / "wrangler.jsonc").read_text())[1]
+        # For a while commands can still reach the old version, and so the old world.
+        while code == 0 and call(acct, "status", []).get("world") != world:
+            time.sleep(5)
+        return code
     out = call(acct, op, args)
     print(out if isinstance(out, str) else json.dumps(out, indent=2))
     return 0

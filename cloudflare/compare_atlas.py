@@ -12,7 +12,7 @@ import gzip, json, os, sys
 from pathlib import Path
 import numpy as np
 
-SCRATCH = {"_l0_cache.npz", "_regions_preview.npy"}
+SCRATCH = {"_l0_cache.npz", "_regions_preview.npy", "_pieces.json"}
 
 
 def files(root: Path) -> set[str]:

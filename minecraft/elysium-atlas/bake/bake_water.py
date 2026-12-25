@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from bake_atlas import ee_fwd, MPB, SEA_Y  # noqa: E402
 from bake_streams import bake_streams  # noqa: E402
+import pieces  # noqa: E402
 
 # ---- frozen parameters (changing any changes terrain: bump the atlas version)
 WATER_FORMAT = 2         # 2: river count after the segment count; segments past it are streams
@@ -80,6 +81,13 @@ class AtlasSampler:
             raw = gzip.open(os.path.join(self.d, lv["dir"], f"{at[n][0]}_{at[n][1]}.bin.gz")).read()
             tiles[n] = np.frombuffer(raw[8:8 + 2 * T * T], "<i2").reshape(T, T); loaded[n] = True
         return tiles[s, j % T, i % T].astype(np.int32)
+
+    def reaches(self, b, margin=64):
+        """Whether any level has tiles in the block box (xmin, zmin, xmax, zmax)."""
+        for lv in self.levels:
+            lo, slot = self._level(lv)[:2]; s = self.tile * lv["cell"]
+            if b[2] + margin >= lo[0] * s and b[0] - margin <= (lo[0] + slot.shape[1]) * s and b[3] + margin >= lo[1] * s and b[1] - margin <= (lo[1] + slot.shape[0]) * s: return True
+        return False
 
     def height(self, x, z):
         x = np.asarray(x, np.float64); z = np.asarray(z, np.float64); res = np.full(x.shape, np.nan)
@@ -143,7 +151,7 @@ def bake_lakes(ne, atlas):
         pb = project(g)
         if not pb.is_valid: pb = pb.buffer(0)
         for p in (pb.geoms if isinstance(pb, MultiPolygon) else [pb]):
-            if p.area < MIN_LAKE_AREA: continue
+            if p.area < MIN_LAKE_AREA or not atlas.reaches(p.bounds): continue      # no terrain under it: dropped below anyway
             lakes.append((name, shapely.geometry.polygon.orient(p, 1.0)))
     # level: the DEM stores either the flat lake surface or (big lakes) bathymetry. Flat interior -> its
     # median; otherwise just under the shore. Never above the low shore points, or the water spills.
@@ -252,8 +260,7 @@ def lake_edges_and_interior(lakes):
     return edges, interior
 
 
-def main():
-    atlas_dir, ne, hydro_npz = sys.argv[1:4]
+def bake(atlas_dir, ne, hydro_npz):
     atlas = AtlasSampler(atlas_dir); hydro = Hydro(hydro_npz)
     lakes = bake_lakes(ne, atlas)
     rivers = bake_rivers(ne, atlas, hydro, lakes)
@@ -273,7 +280,6 @@ def main():
         f.write(struct.pack("<i", len(interior)))
         f.write(np.asarray([(k[0], k[1], v) for k, v in interior.items()], "<i4").reshape(-1, 3).tobytes())
     m = json.load(open(os.path.join(atlas_dir, "atlas.json")))
-    if len(sys.argv) > 4: m["atlas_version"] = sys.argv[4]
     m["water"] = {"file": "water.bin.gz", "format": WATER_FORMAT, "rivers": len(rivers), "streams": len(segs) - len(rivers), "lakes": len(lakes),
                   "sources": "Natural Earth 10m rivers, lakes and Europe supplements; hydro_v2 warm Q and A; streams from the hydro_v2 network"}
     json.dump(m, open(os.path.join(atlas_dir, "atlas.json"), "w"), indent=1)
@@ -284,6 +290,21 @@ def main():
     for l in lakes:
         if l["name"] in ("Lake Geneva", "Bodensee", "Lago di Garda", "Lake Superior"): summary[l["name"]] = {"level": l["level"], "depth": round(l["depth"], 1)}
     print(json.dumps(summary, indent=1))
+
+
+def key(atlas_dir, ne, hydro_npz):
+    log = pieces.read_log(atlas_dir)
+    if not (pieces.WHERE and log): return None
+    return pieces.digest("water", pieces.code("bake_water", "bake_streams", "tile_water", "bake_atlas", "citypatch"), pieces.versions(), shapely.__version__,
+                         shapely.geos_version_string, pieces.settings(P), P.get("snap_rivers"), P.get("city_patches"), P["extent"], os.environ.get("STREAMS_BBOX"),
+                         log["levels"], pieces.files(hydro_npz, *(os.path.join(ne, f) for f in sorted(os.listdir(ne)) if f.endswith(".geojson"))))
+
+
+def main():
+    atlas_dir, ne, hydro_npz = sys.argv[1:4]
+    pieces.step(atlas_dir, "water", key(atlas_dir, ne, hydro_npz), lambda: bake(atlas_dir, ne, hydro_npz), ["water"])
+    if len(sys.argv) > 4:
+        mpath = os.path.join(atlas_dir, "atlas.json"); m = json.load(open(mpath)); m["atlas_version"] = sys.argv[4]; json.dump(m, open(mpath, "w"), indent=1)
 
 
 if __name__ == "__main__":

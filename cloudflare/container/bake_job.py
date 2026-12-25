@@ -1,7 +1,10 @@
 """Runs inside the bake container: fetch the bake code, bake, send the result to R2.
 
-    bake_job.py atlas CODE PROFILE      a whole atlas, without its cities
-    bake_job.py city CODE "Name,CC"     one city (city_batch.py)
+    bake_job.py atlas CODE PROFILE [fresh]    a whole atlas, without its cities
+    bake_job.py city CODE "Name,CC"           one city (city_batch.py)
+
+Pieces of an atlas that have not changed since an earlier bake come from R2
+(bake/pieces.py). "fresh" bakes everything and stores nothing.
 
 The steps and their order are those of a bake by hand. Two things differ, and
 neither changes the output: bake_atlas.py uses every core, and the water and
@@ -14,8 +17,9 @@ FILES = "http://files.internal"      # the Files entrypoint in src/index.ts
 DATA, WORK = Path("/data"), Path("/work")
 CODE = WORK / "elysium-atlas"
 PART = 48 * 2**20                    # bytes per upload
-SCRATCH = ("_l0_cache.npz", "_regions_preview.npy")   # bake leftovers the mod does not read
+SCRATCH = ("_l0_cache.npz", "_regions_preview.npy", "_pieces.json")   # bake leftovers the mod does not read
 steps: dict[str, float] = {}
+pieces: dict[str, list[str]] = {}    # which pieces were reused, and which baked
 
 
 def run(name: str, script: str, *args, **env) -> None:
@@ -54,7 +58,9 @@ def atlas(profile: str) -> Path:
     for p in out.iterdir():
         if p.is_dir():
             (side / p.name).symlink_to(p)
-    shutil.copy(out / "atlas.json", side)
+    for name in ("atlas.json", "_pieces.json"):
+        if (out / name).exists():
+            shutil.copy(out / name, side)
     b = json.loads((out / "atlas.json").read_text())["bounds_blocks"]
     box = ",".join(str(b[k]) for k in ("xmin", "zmin", "xmax", "zmax"))
     together(lambda: run("water", "bake_water.py", out, DATA / "ne", DATA / "exp/atlas/hydro_v2_5km_warm.npz", STREAMS_BBOX=box),
@@ -64,6 +70,10 @@ def atlas(profile: str) -> Path:
     m["regions"] = json.loads((side / "atlas.json").read_text())["regions"]
     (out / "atlas.json").write_text(json.dumps(m, indent=1))
     run("detail", "bake_detail.py", out)
+    if (out / "_pieces.json").exists():
+        logs = [json.loads((d / "_pieces.json").read_text()) for d in (out, side)]
+        for k in ("reused", "baked"):
+            pieces[k] = logs[0][k] + [n for n in logs[1][k] if n == "regions"]
     for name in SCRATCH:
         (out / name).unlink(missing_ok=True)
     return out
@@ -107,10 +117,12 @@ def main() -> None:
     shutil.copytree(DATA / "exp", WORK / "exp", ignore=shutil.ignore_patterns("eco"))
     os.environ.update(ELYSIUM_WORLDGEN_EXPERIMENTS=str(WORK / "exp"), ELYSIUM_RUINS=str(DATA / "ruins"),
                       ELYSIUM_ECOREGIONS_SHP=str(DATA / "exp/eco/Ecoregions2017.shp"))
+    if kind == "atlas" and "fresh" not in sys.argv[4:]:
+        os.environ["ELYSIUM_PIECES"] = f"{FILES}/pieces"
     out = {"atlas": atlas, "city": city}[kind](what)
     sent = send(out)
     peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 2**20
-    result = {"kind": kind, "what": what, "steps": steps, "seconds": round(time.time() - started),
+    result = {"kind": kind, "what": what, "steps": steps, **pieces, "seconds": round(time.time() - started),
               "largest_process_gib": round(peak, 1), "cores": os.cpu_count(), **sent}
     Path("/job/result.json").write_text(json.dumps(result))
 

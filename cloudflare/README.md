@@ -59,6 +59,11 @@ python3 compare_atlas.py ATLAS_A ATLAS_B             # needs numpy; are two atla
 
 - It sends `minecraft/elysium-atlas/bake` and `variants` as they are on disk, so a
   change needs no commit and no deploy. Another checkout: `--code PATH`.
+- **Only what changed is baked.** Each terrain level, the water and the regions are
+  stored on R2 under a hash of everything they are made from, and any thread's bake
+  reuses them (`bake/pieces.py`; the table is in the elysium-atlas README). The end
+  of a bake lists what it had to bake. `--fresh` bakes everything and stores nothing.
+  Pieces expire after 30 days.
 - An atlas bake does not include its cities. Copy a city's `atlas/city` folder into
   the atlas, as with a bake by hand.
 - Results stay on R2 for a week: `bake.py fetch JOB_ID --out DIR`.

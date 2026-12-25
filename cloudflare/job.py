@@ -52,13 +52,14 @@ def account() -> str:
 
 
 def make_bucket(acct: str) -> None:
-    """Create the bucket for job files if it is missing, and let its objects expire after a week."""
+    """Create the bucket for job files if it is missing, and let its objects expire."""
     buckets = f"/accounts/{acct}/r2/buckets"
     if FILES_BUCKET not in {b["name"] for b in api(f"{buckets}?name_contains={FILES_BUCKET}")["buckets"]}:
         api(buckets, {"name": FILES_BUCKET})
-    week = {"type": "Age", "maxAge": 7 * 86400}
+    keep = {"in/": 7, "out/": 7, "pieces/": 30}      # days
     api(f"{buckets}/{FILES_BUCKET}/lifecycle", {"rules": [
-        {"id": "expire", "enabled": True, "conditions": {"prefix": ""}, "deleteObjectsTransition": {"condition": week}}]}, "PUT")
+        {"id": f"expire {p}", "enabled": True, "conditions": {"prefix": p},
+         "deleteObjectsTransition": {"condition": {"type": "Age", "maxAge": days * 86400}}} for p, days in keep.items()]}, "PUT")
 
 
 def start(acct: str, params: dict) -> str:

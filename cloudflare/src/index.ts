@@ -189,6 +189,16 @@ export class Files extends WorkerEntrypoint<Env, { job: string }> {
 			const found = await this.env.FILES.get(`in/${name}`);
 			return found ? new Response(found.body) : new Response("not found", { status: 404 });
 		}
+		// Finished pieces of earlier bakes, shared by all jobs. The name is a hash of
+		// what the piece was made from (see bake/pieces.py), so it never goes stale.
+		if (folder === "pieces" && /^[0-9a-f]{64}$/.test(name)) {
+			if (request.method === "PUT" && request.body) {
+				await this.env.FILES.put(`pieces/${name}`, request.body);
+				return new Response("ok");
+			}
+			const found = request.method === "GET" ? await this.env.FILES.get(`pieces/${name}`) : null;
+			return found ? new Response(found.body) : new Response("not found", { status: 404 });
+		}
 		if (request.method === "PUT" && folder === "out" && request.body) {
 			await this.env.FILES.put(`out/${this.ctx.props.job}/${name}`, request.body);
 			return new Response("ok");
