@@ -100,6 +100,12 @@ def start_client() -> subprocess.Popen:
                             env=env, start_new_session=True)
 
 
+def kill(client: subprocess.Popen) -> None:
+    if client.poll() is None:
+        os.killpg(client.pid, 9)
+    client.wait()
+
+
 def client_lines() -> list[str]:
     return Path("/tmp/client.log").read_text(errors="replace").splitlines()
 
@@ -153,31 +159,70 @@ def problems(lines: list[str]) -> dict:
     return {"lines": sum(found.values()), "kinds": found.most_common(25)}
 
 
-def soak(s: bench.Server, minutes: int) -> dict:
-    """Fly lanes of new land, 320 blocks apart, out and back, at ice boat speed."""
-    began, lane, saves, worst, late = time.time(), 0, [], 0.0, 0
+def chunks_on_disk(root: Path) -> int:
+    """Chunks with a slot in any overworld region file (region headers only)."""
+    total = 0
+    for f in root.rglob("region/r.*.mca"):
+        if "nether" not in f.as_posix() and "the_end" not in f.as_posix() and f.stat().st_size >= 4096:
+            head = f.read_bytes()[:4096]
+            total += sum(head[i:i + 4] != bytes(4) for i in range(0, 4096, 4))
+    return total
+
+
+def soak(s: bench.Server, root: Path, client: subprocess.Popen, minutes: int) -> dict:
+    """Fly lanes of new land, 320 blocks apart, out and back. Each minute, record
+    what the client received and what is on disk. When new chunks stop, keep the
+    evidence (thread dump, client log), then restart the client and carry on."""
+    began, lane, worst, late, timeline, stalls, read = time.time(), 0, 0.0, 0, [], [], 0
+    lane_began, a, b, z = 0.0, X0, X0, Z0
     while time.time() - began < minutes * 60:
-        x1 = X0 + 4000
-        a, b = (X0, x1) if lane % 2 == 0 else (x1, X0)
-        z = Z0 + 320 * lane
-        CONTROL.write_text(f"soak{lane}-wait 0 {a} {a} {Y} {z}")
-        s.send(f"tp Flyer {a} {Y} {z} {-90 if b > a else 90} 25")
-        time.sleep(5)
+        if time.time() - lane_began > 125:  # 4000 blocks at 33 a second
+            a, b = (X0, X0 + 4000) if lane % 2 == 0 else (X0 + 4000, X0)
+            z = Z0 + 320 * lane
+            CONTROL.write_text(f"soak{lane}-wait 0 {a} {a} {Y} {z}")
+            s.send(f"tp Flyer {a} {Y} {z} {-90 if b > a else 90} 25")
+            time.sleep(5)
+            CONTROL.write_text(f"soak{lane} 33 {a} {b} {Y} {z}")
+            lane, lane_began = lane + 1, time.time()
         mark = len(s.lines)
-        CONTROL.write_text(f"soak{lane} 33 {a} {b} {Y} {z}")
-        for _ in range(4):
-            time.sleep(30)
-            worst = max(worst, float(s.ask("tick query", r"Average time per tick: ([\d.]+)", 120)[1]))
-        late += sum("Can't keep up" in l for l in s.lines[mark:])
-        t = time.time()
+        time.sleep(60)
+        said = client_lines()
+        got = sum(int(m[1]) for l in said[read:] if (m := re.search(r"recv=(\d+)", l)))
+        read = len(said)
+        mspt = float(s.ask("tick query", r"Average time per tick: ([\d.]+)", 120)[1])
+        worst = max(worst, mspt)
         s.ask("save-all flush", r"Saved the game", 600)
-        saves.append(round(time.time() - t, 1))
-        lane += 1
-        print("SOAK lane", lane, "mspt", worst, "save", saves[-1], "problems", problems(s.lines)["lines"], flush=True)
+        at = s.ask("data get entity Flyer Pos", r"(has the following entity data: \[.*\]|No entity was found)", 60)[1]
+        row = {"server_has_player_at": at[-60:], "flight": next((l[-110:] for l in reversed(said) if "[FLIGHT]" in l), ""),
+               "minute": round((time.time() - began) / 60, 1), "lane": lane, "received": got,
+               "on_disk": chunks_on_disk(root), "mspt": mspt, "client_alive": client.poll() is None,
+               "online": s.ask("list", r"There are (\d+) of", 60)[1], "problems": problems(s.lines)["lines"]}
+        timeline.append(row)
+        print("SOAK", json.dumps(row), flush=True)
+        late += sum("Can't keep up" in l for l in s.lines[mark:])
+        grew = row["on_disk"] - (timeline[-2]["on_disk"] if len(timeline) > 1 else 0)
+        if grew < 300:
+            start = len(s.lines)
+            s.proc.send_signal(signal.SIGQUIT)
+            time.sleep(10)
+            dump = s.lines[start:]
+            stages, frames = collections.defaultdict(collections.Counter), collections.Counter()
+            perf.read_dump(dump, stages, frames)
+            stall = {"minute": row["minute"], "grew": grew, "client_alive": row["client_alive"], "online": row["online"],
+                     "server_has_player_at": row["server_has_player_at"], "flight": row["flight"],
+                     "server_said": [l[:250] for l in s.lines[mark:start] if "Flyer" in l or "lost connection" in l][:8],
+                     "client_said": [l[:250] for l in said[-400:] if "FLIGHT" not in l and "Surveyor" not in l][-30:],
+                     "busy": {g: dict(c.most_common(4)) for g, c in stages.items()},
+                     "c2me_and_server_threads": [l[:200] for i, l in enumerate(dump) if l.startswith(('"c2me', '"Server thread'))
+                                                 for l in dump[i:i + 8]][:90]}
+            stalls.append(stall)
+            print("STALL", json.dumps(stall), flush=True)
+            if len(stalls) > 4:
+                break
         if s.proc.poll() is not None:
             break
-    return {"minutes": round((time.time() - began) / 60, 1), "lanes": lane, "server_alive": s.proc.poll() is None,
-            "mspt_worst": worst, "cant_keep_up": late, "save_s": saves}
+    return client, {"minutes": round((time.time() - began) / 60, 1), "lanes": lane, "server_alive": s.proc.poll() is None,
+            "mspt_worst": worst, "cant_keep_up": late, "timeline": timeline, "stalls": stalls}
 
 
 def reload(root: Path) -> dict:
@@ -242,15 +287,14 @@ def fly(v: dict) -> dict:
             out["legs"][name] = leg(s, name, speed, a, b)
             print("LEG", v["name"], name, json.dumps(out["legs"][name]), flush=True)
         if os.environ.get("SOAK"):
-            out["soak"] = soak(s, int(os.environ["SOAK"]))
+            client, out["soak"] = soak(s, root, client, int(os.environ["SOAK"]))
         began = time.time()
         s.ask("save-all flush", r"Saved the game", 600)
         out["save_all_flush_s"] = round(time.time() - began, 1)
     except SystemExit as e:
         out["error"] = str(e)[-1500:]
         out["client_log_tail"] = [l[:300] for l in client_lines()[-30:]]
-    os.killpg(client.pid, 9)
-    client.wait()
+    kill(client)
     out["atlas_heights"] = any("reads terrain height from the atlas" in l for l in s.lines)
     out["errors"] = problems(s.lines)
     out["road_log"] = [l[:200] for l in s.lines if "roadweaver" in l.lower()][-25:]
