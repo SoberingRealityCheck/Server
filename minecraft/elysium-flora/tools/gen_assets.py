@@ -291,6 +291,12 @@ FLOORS = {
     "wolf_white_oak": {"litter": leaf_litter(0.4)},
     "pitch_pine": {"soil": podzol(0.4)},
     "american_sycamore": {"litter": leaf_litter(0.25)},
+    "northern_red_maple": {"litter": leaf_litter(0.4)},
+    "northern_paper_birch": {"litter": leaf_litter(0.25)},
+    "northern_black_cherry": {"litter": leaf_litter(0.4)},
+    "acadian_red_spruce": {"soil": podzol(0.6)},                                                         # needle duff
+    "atlantic_white_cedar": {"soil": podzol(0.4)},
+    "bear_oak": {"litter": leaf_litter(0.3)},
 }
 
 
