@@ -1,18 +1,10 @@
 {
- "_": "Per-ecoregion landforms raised at run time (Landforms.java). Lengths are blocks; [lo, hi] is drawn from seeded noise. A landforms.json in the atlas folder replaces this file, for tuning without a new jar.",
+ "_": "Per-ecoregion landforms raised at run time (Landforms.java). Lengths are blocks; [lo, hi] is drawn from seeded noise. \"face\": \"tectonic_mesa\" swaps the tiered bluff face for Tectonic's mesa cross-section. A landforms.json in the atlas folder replaces this file, for tuning without a new jar.",
  "ecoregions": {
   "340": {
    "exemplar": "ozarks",
-   "hills": 0.5,
-   "upland": [
-    22,
-    40
-   ],
-   "valley_width": [
-    190,
-    260
-   ],
-   "floor": 20,
+   "hills": 1.0,
+   "floor": 12,
    "bluff": [
     30,
     44
@@ -28,20 +20,13 @@
     "minecraft:stone",
     "minecraft:dripstone_block",
     "minecraft:andesite"
-   ]
+   ],
+   "face": "tiers"
   },
   "341": {
    "exemplar": "ozarks",
-   "hills": 0.5,
-   "upland": [
-    24,
-    46
-   ],
-   "valley_width": [
-    180,
-    260
-   ],
-   "floor": 18,
+   "hills": 1.0,
+   "floor": 12,
    "bluff": [
     24,
     40
@@ -57,20 +42,13 @@
     "minecraft:stone",
     "minecraft:dripstone_block",
     "minecraft:andesite"
-   ]
+   ],
+   "face": "tiers"
   },
   "336": {
    "exemplar": "ozarks",
-   "hills": 0.35,
-   "upland": [
-    14,
-    28
-   ],
-   "valley_width": [
-    160,
-    240
-   ],
-   "floor": 20,
+   "hills": 1.0,
+   "floor": 12,
    "bluff": [
     24,
     36
@@ -86,7 +64,8 @@
     "minecraft:stone",
     "minecraft:dripstone_block",
     "minecraft:andesite"
-   ]
+   ],
+   "face": "tiers"
   }
  }
 }

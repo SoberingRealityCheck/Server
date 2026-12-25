@@ -31,16 +31,20 @@ import java.util.zip.GZIPInputStream;
 /**
  * Player-sized landforms on top of the atlas, made at run time from the world seed. The atlas keeps the big shapes;
  * here the ground is raised, only ever away from water:
- *   uplands   rise with distance from the nearest river or stream, so every stream sits in its own valley
- *   hollows   the region's own real fine relief (an "exemplar"), enlarged about four times and shuffled
- *   bluffs    tiered walls on the outside of river bends
- * Water levels are baked, and nothing rises within "floor" blocks of a channel, so rivers keep their beds.
+ *
+ *   H = max(atlas + W(a) * m * taper, atlas + bluff)
+ *
+ *   a      real relief of the atlas in a 250-block window, so flat country barely changes and mountains little
+ *   W(a)   boost * a^2 / (a^2 + aHalf^2) * exp(-a / aFade): the height the middle-sized hills get, in blocks
+ *   m      the region's own real height above its nearest stream (an "exemplar"), enlarged four times and shuffled
+ *   taper  0 within "floor" blocks of a channel, so rivers keep their beds and baked water levels, 1 30 blocks on
+ *   bluff  walls on the outside of river bends, in regions that list a bluff height
+ *
  * Settings are per ecoregion (elysium_atlas/landforms.json); a region without an entry is untouched.
  */
 final class Landforms {
-    private record Exemplar(short[] v, int w, int h, double mpp) {}
-    private record Region(Exemplar exemplar, double hills, double upLo, double upHi, double widthLo, double widthHi,
-                          double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock, boolean mesa) {}
+    private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
+    private record Region(Exemplar exemplar, double hills, double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock, boolean mesa) {}
 
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
@@ -50,12 +54,15 @@ final class Landforms {
     /** Fall in blocks over 2 blocks of ground at which a slope shows rock. */
     private static final double STEEP = 3.5;
     /** Real metres per block of the enlarged relief (the atlas itself is 15). */
-    private static final double EXEMPLAR_MPB = 4.0, PATCH = 1400;
+    private static final double EXEMPLAR_MPB = 3.75, PATCH = 1400;
+    private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30;
+    private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
     private static final double[] FAR = {REACH, REACH};
 
     private final Atlas atlas;
     private final Map<Integer, Region> byIndex = new HashMap<>();   // Regions index -> settings
     private final ConcurrentHashMap<Long, Field> fields = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Float> reliefs = new ConcurrentHashMap<>();
 
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
@@ -76,9 +83,8 @@ final class Landforms {
                 String name = o.get("exemplar").getAsString();
                 Exemplar ex = exemplars.get(name);
                 if (ex == null) exemplars.put(name, ex = load(name));
-                JsonArray up = o.getAsJsonArray("upland"), w = o.getAsJsonArray("valley_width"), bl = o.getAsJsonArray("bluff");
-                byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), up.get(0).getAsDouble(), up.get(1).getAsDouble(),
-                        w.get(0).getAsDouble(), w.get(1).getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
+                JsonArray bl = o.getAsJsonArray("bluff");
+                byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
                         bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble(), rock(o.getAsJsonArray("rock")),
                         o.has("face") && o.get("face").getAsString().equals("tectonic_mesa")));
             }
@@ -97,7 +103,9 @@ final class Landforms {
             double mpp = b.getFloat();
             short[] v = new short[w * h];
             b.asShortBuffer().get(v);
-            return new Exemplar(v, w, h, mpp);
+            double mean = 0;
+            for (short value : v) mean += value / 1000.0 / v.length;
+            return new Exemplar(v, w, h, mpp, mean);
         }
     }
 
@@ -177,15 +185,13 @@ final class Landforms {
             }
         if (r == null || weight <= 0) return h;
         double[] f = field(x, z);
-        double floor = r.floor * (1 + 0.35 * noise(x, z, 90, 1));
+        double floor = r.floor * (1 + 0.3 * noise(x, z, 90, 1));
         double d = f[0] - floor, dr = f[1] - floor;
         if (d <= 0) return h;
 
-        double width = lerp(r.widthLo, r.widthHi, unit(x, z, 700, 2)) * (1 + 0.35 * noise(x, z, 90, 3));
-        double t = clamp(d / Math.max(width, 40));
-        double profile = 1 - Math.pow(1 - t, lerp(1.6, 2.4, unit(x, z, 900, 4)));
-        double relief = Math.max(0.5, Math.min(1.25, relief(x, z) / 180.0));
-        double cap = lerp(r.upLo, r.upHi, unit(x, z, 600, 5)) * relief * (1 + 0.15 * noise(x, z, 260, 6));
+        double a = relief(x, z);
+        double height = BOOST * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
+        double hills = height * r.hills * exemplar(r.exemplar, x, z) * smooth(d / RAMP);
 
         // bluffs: outer bends, where the seeded gate is open
         double gate = smooth((r.bluffShare - unit(x, z, 230, 8)) / 0.12 + 0.5);
@@ -196,7 +202,6 @@ final class Landforms {
         double wall = 0;
         if (s > 0) {
             double ch = lerp(r.bluffLo, r.bluffHi, unit(x, z, 180, 9));
-            cap = Math.max(cap, ch * 1.12 * s);                         // ground behind a bluff is at least as high as it
             int tiers = 1 + (noise(x, z, 170, 10) > -0.2 ? 1 : 0) + (noise(x, z, 140, 11) > 0.8 ? 1 : 0);
             dr += 3.5 * noise(x, z, 40, 14) + 1.5 * noise(x, z, 13, 15);   // a ragged wall, not a kerb
             double ledge = Math.max(5, Math.min(8, 6 + 1.5 * noise(x, z, 60, 12)));
@@ -204,24 +209,39 @@ final class Landforms {
             for (int k = 0; k < tiers; k++) face += 0.84 / tiers * clamp((dr - 7 - k * (ledge + 3)) / 3);
             // "face": "tectonic_mesa" swaps our tiers for Tectonic's mesa cross-section, run across the bank
             if (r.mesa) face = mesa(0.03 + 0.61 * clamp(dr / 30), 0.15 * Math.abs(noise(x, z, 90, 18)), 0.15 * Math.abs(noise(x, z, 90, 19)));
-            wall = Math.min(ch * face, cap) * s;
+            wall = ch * face * s;
         }
-        double up = Math.max(cap * profile, wall);
-        double hills = exemplar(r.exemplar, x, z) * r.hills * smooth(d / 60) * (1 - 0.9 * s);
-        double rise = Math.max(up + hills, Math.min(up, 2));
-        return Math.min(h + rise * weight, atlas.topY());
+        return Math.min(h + Math.max(hills, wall) * weight, atlas.topY());
     }
 
-    /** The atlas's local relief in metres, smooth: its cells hold steps, which would show as straight ledges. */
+    /**
+     * The atlas's own relief in blocks within about 250 blocks, on a 64-block lattice, interpolated.
+     */
     private double relief(double x, double z) {
-        double u = x / 128 - 0.5, v = z / 128 - 0.5;
+        double u = x / RELIEF_NODE, v = z / RELIEF_NODE;
         int i = (int) Math.floor(u), j = (int) Math.floor(v);
         double fu = u - i, fv = v - j;
-        return lerp(lerp(atlas.relief((i + 0.5) * 128, (j + 0.5) * 128), atlas.relief((i + 1.5) * 128, (j + 0.5) * 128), fu),
-                lerp(atlas.relief((i + 0.5) * 128, (j + 1.5) * 128), atlas.relief((i + 1.5) * 128, (j + 1.5) * 128), fu), fv);
+        return lerp(lerp(reliefAt(i, j), reliefAt(i + 1, j), fu), lerp(reliefAt(i, j + 1), reliefAt(i + 1, j + 1), fu), fv);
     }
 
-    // ---- the enlarged, shuffled real relief (metres)
+    private double reliefAt(int i, int j) {
+        long key = (long) i << 32 ^ (j & 0xffffffffL);
+        Float known = reliefs.get(key);
+        if (known != null) return known;
+        double lo = Double.POSITIVE_INFINITY, hi = Double.NEGATIVE_INFINITY;
+        for (int a = 0; a <= RELIEF_SAMPLES; a++)
+            for (int b = 0; b <= RELIEF_SAMPLES; b++) {
+                double h = atlas.heightOrOcean(i * RELIEF_NODE + (a - RELIEF_SAMPLES / 2) * RELIEF_STEP,
+                        j * RELIEF_NODE + (b - RELIEF_SAMPLES / 2) * RELIEF_STEP);
+                lo = Math.min(lo, h);
+                hi = Math.max(hi, h);
+            }
+        if (reliefs.size() > 100_000) reliefs.clear();
+        reliefs.put(key, (float) (hi - lo));
+        return hi - lo;
+    }
+
+    // ---- the enlarged, shuffled real relief (1 = the relief within 250 blocks)
 
     /**
      * The exemplar over an endless world: overlapping patches on a jittered grid, each with its own offset, turn and
@@ -229,22 +249,24 @@ final class Landforms {
      */
     private double exemplar(Exemplar e, double x, double z) {
         int cx = (int) Math.floor(x / PATCH), cz = (int) Math.floor(z / PATCH);
-        double sum = 0, w2 = 0;
+        double sum = 0, weights = 0, squares = 0;
         for (int i = cx - 1; i <= cx + 1; i++)
             for (int j = cz - 1; j <= cz + 1; j++) {
                 double px = (i + 0.2 + 0.6 * hash(i, j, 20)) * PATCH, pz = (j + 0.2 + 0.6 * hash(i, j, 21)) * PATCH;
                 double dx = x - px, dz = z - pz, q = 1 - Math.hypot(dx, dz) / (1.15 * PATCH);
                 if (q <= 0) continue;
-                double w = q * q * q;
+                double w = q * q * q * q * q * q;                 // steep, so one patch mostly rules
                 double a = hash(i, j, 22) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a);
                 double mx = hash(i, j, 23) < 0.5 ? -dx : dx;
                 double k = EXEMPLAR_MPB / e.mpp;                        // exemplar pixels per block
                 double r = 1.15 * PATCH * k + 2;                         // offsets keep the whole patch inside the exemplar
                 double u = (mx * c - dz * s) * k + lerp(r, e.w - r, hash(i, j, 24)), v = (mx * s + dz * c) * k + lerp(r, e.h - r, hash(i, j, 25));
-                sum += w * sample(e, u, v);
-                w2 += w * w;
+                sum += w * (sample(e, u, v) - e.mean);
+                weights += w;
+                squares += w * w;
             }
-        return w2 > 0 ? sum / Math.sqrt(w2) : 0;
+        // keeps the spread of the relief where patches overlap, instead of averaging it flat
+        return squares > 0 ? Math.max(0, e.mean + sum / Math.sqrt(squares)) : 0;
     }
 
     private static int mirror(int i, int n) {
@@ -256,7 +278,7 @@ final class Landforms {
         int i = (int) Math.floor(u), j = (int) Math.floor(v);
         double fu = u - i, fv = v - j;
         int i0 = mirror(i, e.w), i1 = mirror(i + 1, e.w), j0 = mirror(j, e.h) * e.w, j1 = mirror(j + 1, e.h) * e.w;
-        return ((e.v[j0 + i0] * (1 - fu) + e.v[j0 + i1] * fu) * (1 - fv) + (e.v[j1 + i0] * (1 - fu) + e.v[j1 + i1] * fu) * fv) / 10.0;
+        return ((e.v[j0 + i0] * (1 - fu) + e.v[j0 + i1] * fu) * (1 - fv) + (e.v[j1 + i0] * (1 - fu) + e.v[j1 + i1] * fu) * fv) / 1000.0;
     }
 
     // ---- distance to water
