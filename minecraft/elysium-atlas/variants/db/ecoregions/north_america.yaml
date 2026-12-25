@@ -537,6 +537,14 @@
     engelmann_spruce: {elevation: [2850, 3500]}
     rocky_subalpine_fir: {elevation: [2900, 3450]}
     big_sagebrush: {elevation: [1300, 2100]}
+  also: [terralith:alpine_highlands, biomesoplenty:highland, biomesoplenty:field, terralith:haze_mountain, minecraft:meadow, terralith:granite_cliffs, terralith:white_cliffs, terralith:forested_highlands, minecraft:snowy_slopes]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
+  rebase:
+    terralith:alpine_highlands: terralith:forested_highlands
+    terralith:haze_mountain: terralith:forested_highlands
+    terralith:granite_cliffs: terralith:forested_highlands
+    terralith:white_cliffs: terralith:forested_highlands
+    minecraft:meadow: biomesoplenty:field
+    minecraft:snowy_slopes: terralith:forested_highlands
   ground_surface:
     geology: "Cream Kaibab limestone and Coconino sandstone rims; black basalt cinders around the San Francisco Peaks."
     rock: [sandstone, smooth_basalt]
@@ -622,6 +630,19 @@
     fremont_cottonwood: {water: riparian}
     coyote_willow: {water: riparian}
     blackbrush: {elevation: [900, 1800]}
+  also: [terralith:granite_cliffs, minecraft:meadow, terralith:alpine_highlands, terralith:forested_highlands, terralith:haze_mountain, terralith:white_cliffs, terralith:fractured_savanna, terralith:savanna_slopes, biomesoplenty:highland, terralith:shield, terralith:snowy_shield]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
+  rebase:
+    terralith:granite_cliffs: terralith:shrubland
+    minecraft:meadow: terralith:shrubland
+    terralith:alpine_highlands: terralith:shrubland
+    terralith:forested_highlands: terralith:shrubland
+    terralith:haze_mountain: terralith:shrubland
+    terralith:white_cliffs: terralith:shrubland
+    terralith:fractured_savanna: terralith:shrubland
+    terralith:savanna_slopes: terralith:shrubland
+    biomesoplenty:highland: terralith:shrubland
+    terralith:shield: terralith:shrubland
+    terralith:snowy_shield: terralith:shrubland
   ground_surface:
     geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
     rock: [terracotta, red_terracotta]
