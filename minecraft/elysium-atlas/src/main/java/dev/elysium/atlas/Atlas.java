@@ -131,8 +131,12 @@ public final class Atlas {
             lenses.add(new Lens(l.get("x").getAsDouble(), l.get("z").getAsDouble(), l.get("inner").getAsDouble(), l.get("outer").getAsDouble(),
                     l.get("datum_m").getAsDouble(), l.get("datum_y").getAsDouble(), l.get("blocks_per_m").getAsDouble(), in, out));
         }
+        if (m.has("patches")) for (JsonElement e : m.getAsJsonArray("patches")) patches.add(CityPatch.of(e.getAsJsonObject()));
         LOG.info("Atlas {} (profile {}) loaded from {}: {} levels, {} biomes, {} regions, {} m/block", version, profileName, dir, levels.size(), palette.size(), regions == null ? 0 : regions.names.size(), metresPerBlock);
     }
+
+    /** City zooms of the bake (atlas.json "patches"); empty for atlases baked before they were written. */
+    private final List<CityPatch> patches = new ArrayList<>();
 
     private static volatile boolean active;
 
@@ -334,13 +338,20 @@ public final class Atlas {
     // ---- Equal Earth, identical to bake_atlas.py
     private static final double A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
 
-    /** Block position for a longitude and latitude. */
+    /** Block position for a longitude and latitude, through the city lenses the terrain was baked with. */
     public double[] toBlock(double lon, double lat) {
+        double[] at = equalEarth(lon, lat);
+        for (CityPatch p : patches) at = p.apply(this, lon, lat, at);
+        return new double[]{at[0] / metresPerBlock, -at[1] / metresPerBlock};
+    }
+
+    /** Equal Earth projection metres, north positive. */
+    double[] equalEarth(double lon, double lat) {
         double lam = Math.toRadians(((lon - lon0 + 180) % 360 + 360) % 360 - 180);
         double th = Math.asin(M * Math.sin(Math.toRadians(lat))), t2 = th * th, t6 = t2 * t2 * t2;
         double x = 2 * Math.sqrt(3) * lam * Math.cos(th) / (3 * (9 * A4 * t6 * t2 + 7 * A3 * t6 + 3 * A2 * t2 + A1));
         double y = th * (A4 * t6 * t2 + A3 * t6 + A2 * t2 + A1);
-        return new double[]{radius * x / metresPerBlock, -radius * y / metresPerBlock};
+        return new double[]{radius * x, radius * y};
     }
 
     /** Longitude and latitude for a block position (NaN outside the globe). */

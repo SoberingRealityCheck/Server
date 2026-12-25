@@ -13,12 +13,13 @@ Also writes, for the variant generator:
 Usage: python3 bake_regions.py ATLAS_DIR ECOREGIONS_SHP VARIANTS_DIR
 (Ecoregions2017.shp from https://storage.googleapis.com/teow2016/Ecoregions2017.zip, CC BY 4.0, RESOLVE.)
 """
-import gzip, json, math, os, struct, sys, time
+import gzip, json, math, os, struct, sys, time, zlib
 import numpy as np
 from scipy import ndimage as ndi
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake_atlas import ee_inv, value_noise, MPB, BOUNDS, LEVELS, P
+import pieces
 
 CELL = LEVELS[0]["cell"]   # blocks (profile): same as L0
 RES = 0.02         # degrees, polygon raster
@@ -63,10 +64,24 @@ def detail_pairs(adir, units, i0, j0):
     return acc
 
 
-def main():
-    adir, shp, vdir = sys.argv[1:4]; t0 = time.time()
-    sys.path.insert(0, vdir); import regions as R
-    splits = R.split_groups()
+def polygons(shp):
+    """(ECO_ID on a global lon/lat raster, ECO_ID -> names). Slow and always the same, so it is a piece of its own."""
+    key = pieces.digest("ecoregion raster", RES, pieces.code("bake_regions"), rasterio_version(), pieces.files(shp, shp[:-3] + "dbf")) if pieces.WHERE else None
+    data = pieces.get(key) if key else None
+    if data is not None:
+        n = int.from_bytes(data[:8], "little"); meta = json.loads(data[8:8 + n])
+        return np.frombuffer(zlib.decompress(data[8 + n:]), np.int16).reshape(int(180 / RES), int(360 / RES)), {int(k): v for k, v in meta.items()}
+    eco, meta = rasterize(shp)
+    if key: h = json.dumps(meta).encode(); pieces.put(key, len(h).to_bytes(8, "little") + h + zlib.compress(eco.tobytes(), 1))
+    return eco, meta
+
+
+def rasterio_version():
+    import rasterio
+    return rasterio.__version__
+
+
+def rasterize(shp):
     import shapefile
     from rasterio import features, transform
     sf = shapefile.Reader(shp, encoding="latin-1"); shapes = []; meta = {}
@@ -76,8 +91,12 @@ def main():
         shapes.append((sr.shape.__geo_interface__, eid))
         meta[eid] = {"name": r["ECO_NAME"], "biome_num": int(r["BIOME_NUM"]), "biome": r["BIOME_NAME"], "realm": r["REALM"]}
     W, H = int(360 / RES), int(180 / RES)
-    eco = features.rasterize(shapes, out_shape=(H, W), transform=transform.from_origin(-180, 90, RES, RES), fill=-1, dtype="int16")
-    print(f"raster {W}x{H}, {len(shapes)} polygons, {time.time() - t0:.0f} s", flush=True)
+    return features.rasterize(shapes, out_shape=(H, W), transform=transform.from_origin(-180, 90, RES, RES), fill=-1, dtype="int16"), meta
+
+
+def bake(adir, shp, vdir, splits):
+    t0 = time.time(); eco, meta = polygons(shp); H, W = eco.shape
+    print(f"raster {W}x{H}, {time.time() - t0:.0f} s", flush=True)
     i0, i1 = int(math.floor(BOUNDS["xmin"] / CELL)), int(math.ceil(BOUNDS["xmax"] / CELL))
     j0, j1 = int(math.floor(BOUNDS["zmin"] / CELL)), int(math.ceil(BOUNDS["zmax"] / CELL))
     w, h = i1 - i0, j1 - j0
@@ -128,6 +147,9 @@ def main():
     m["regions"] = {"file": "regions.bin.gz", "cell": CELL, "names": names,
                     "sources": "RESOLVE Ecoregions 2017 (CC BY 4.0), one unit per ecoregion, splits from variants/regions.py"}
     json.dump(m, open(mpath + ".part", "w"), indent=1); os.replace(mpath + ".part", mpath)
+    if P["extent"] != "globe":   # the variant set is defined by the globe; a window must not overwrite it
+        print(f"{len(names)} units at {CELL} blocks (window: variants/data left as is); {time.time() - t0:.0f} s")
+        np.save(os.path.join(adir, "_regions_preview.npy"), out); return
     # generator data
     stats = {}
     flat_u = out.ravel(); flat_b = l0.ravel(); sel = (flat_u > 0) & land.ravel()   # variants come from land cells only
@@ -141,15 +163,22 @@ def main():
         if b < len(pal):
             d = stats.setdefault(names[u - 1], {}); d[pal[b]] = d.get(pal[b], 0) + int(round(c))
     stats = {u: {b: c for b, c in s.items() if "ocean" not in b} for u, s in stats.items()}   # shore cells add no ocean variants
-    if P["extent"] != "globe":   # the variant set is defined by the globe; a window must not overwrite it
-        print(f"{len(names)} units on {int(sel.sum())} land cells at {CELL} blocks (window: variants/data left as is); {time.time() - t0:.0f} s")
-        np.save(os.path.join(adir, "_regions_preview.npy"), out); return
     os.makedirs(os.path.join(vdir, "data"), exist_ok=True)
     with open(os.path.join(vdir, "data", "ecoregions.json"), "w") as f: json.dump({str(k): meta[k] for k in sorted(meta)}, f, indent=0, ensure_ascii=False)
     with open(os.path.join(vdir, "data", "unit_biomes.json"), "w") as f:
         json.dump({u: dict(sorted(s.items(), key=lambda kv: -kv[1])) for u, s in stats.items()}, f, indent=0)
     print(f"{len(names)} units on {int(sel.sum())} land cells at {CELL} blocks; {time.time() - t0:.0f} s")
     np.save(os.path.join(adir, "_regions_preview.npy"), out)
+
+
+def main():
+    adir, shp, vdir = sys.argv[1:4]
+    sys.path.insert(0, vdir); import regions as R
+    splits = R.split_groups(); log = pieces.read_log(adir); key = None
+    if pieces.WHERE and log and P["extent"] != "globe":      # a globe bake also writes the generator's data, so it always runs
+        key = pieces.digest("regions", pieces.code("bake_regions", "bake_atlas", "placement", "citypatch"), pieces.versions(), rasterio_version(), pieces.settings(P),
+                            P.get("city_patches"), sorted(BOUNDS.items()), sorted(splits.items()), log["levels"][0], pieces.files(shp, shp[:-3] + "dbf"))
+    pieces.step(adir, "regions", key, lambda: bake(adir, shp, vdir, splits), ["regions.bin.gz"])
 
 
 if __name__ == "__main__":

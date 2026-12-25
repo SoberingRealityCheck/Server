@@ -113,4 +113,19 @@ def build(L, cfg, blk, mpb):
                 lab[x, y, z] = pid(pal[int(_hash(x, y, z, 7) * len(pal))])
             elif shell[x, z] and cfg.get("glass") and RB.pane(x, y, z, 7):
                 lab[x, y, z] = pid(RB.GLASS[cfg["glass"]][1])
+    # what rises above the general roofline (a drum and dome, a clock tower) carries the shape too, and only stands if
+    # something under it does: ribs of its skin join the outline, and a ring of piers is stood under its edge inside the building
+    built = lab > 1
+    top = built.shape[1] - 1 - np.argmax(built[:, ::-1, :], axis=1)
+    roof = int(np.median(top[built.any(axis=1)]))
+    high = built.any(axis=1) & (top > roof + 8)
+    if 0 < high.sum() <= 0.25 * built.any(axis=1).sum():          # a crown on a wider body, not the body itself
+        inner = ndi.binary_erosion(built, structure=ndi.generate_binary_structure(3, 1))
+        ix, iy, iz = np.ogrid[:built.shape[0], :built.shape[1], :built.shape[2]]
+        ribs = ((iy - gy) % 4 == 0) | ((ix + iz) % 3 == 0)         # a skeleton of it, so it still breaks open
+        outline |= built & ~inner & (iy > roof) & ribs
+        for x, z in zip(*np.nonzero(high & ~ndi.binary_erosion(high, iterations=1))):
+            for y in range(gy, roof + 1):
+                if lab[x, y, z] == 1: lab[x, y, z] = pid(bands[0][2][int(_hash(x, y, z, 7) * len(bands[0][2]))])
+                outline[x, y, z] = True
     return lab, names, anchor, gy, [float(-x0), float(-z0)], outline

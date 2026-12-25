@@ -1,0 +1,32 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "elysium-render",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// No public address. Jobs are started and read through Cloudflare's API.
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	"containers": [
+		{
+			"class_name": "Renderer",
+			"scheduling_policy": "durable_object",
+			"images": { "render": { "dockerfile": "./image/Dockerfile" } }
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{ "name": "RENDERER", "class_name": "Renderer" },
+			{ "name": "GATE", "class_name": "Gate" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Renderer", "Gate"] }],
+	"workflows": [{ "name": "elysium-render-job", "binding": "RUN", "class_name": "RunRender" }],
+	"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "elysium-render" }],
+	"vars": {
+		// Spending guards. Cloudflare's own limits do not cover Containers.
+		"MAX_RUNNING": "8",
+		// 12000 core-minutes of 8-core machines is about $18 at most (Clay, 2026-12-25).
+		"DAILY_CORE_MINUTES": "12000"
+	}
+}
