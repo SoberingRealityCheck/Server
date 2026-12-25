@@ -72,64 +72,64 @@
     34
    ]
   },
-  "ship_hanging": {
+  "ship_0_reef": {
    "size": [
-    124,
-    229,
-    72
+    96,
+    220,
+    149
    ],
    "anchor": [
-    61,
-    20,
-    36
+    48,
+    25,
+    74
    ]
   },
-  "ship_reef": {
+  "ship_1_flesh": {
    "size": [
-    127,
-    227,
-    72
+    185,
+    243,
+    100
    ],
    "anchor": [
-    55,
-    20,
-    36
+    78,
+    29,
+    49
    ]
   },
-  "ship_null": {
+  "ship_2_mineral": {
    "size": [
-    135,
-    223,
-    72
+    103,
+    228,
+    145
    ],
    "anchor": [
     51,
-    20,
-    36
+    30,
+    76
    ]
   },
-  "ship_flesh": {
+  "ship_3_hanging": {
    "size": [
-    168,
-    201,
-    72
+    99,
+    202,
+    148
    ],
    "anchor": [
-    53,
-    18,
-    36
+    49,
+    22,
+    57
    ]
   },
-  "ship_mineral": {
+  "ship_4_null": {
    "size": [
-    232,
-    121,
-    72
+    176,
+    224,
+    100
    ],
    "anchor": [
-    115,
-    11,
-    36
+    65,
+    19,
+    49
    ]
   }
  },
@@ -183,38 +183,38 @@
    "mode": "pad"
   },
   {
-   "id": "ship_hanging",
-   "lat": 44.7216,
-   "lon": -110.5566,
-   "template": "ship_hanging",
+   "id": "ship_0_reef",
+   "lat": 30.8309,
+   "lon": -98.9889,
+   "template": "ship_0_reef",
    "mode": "pad"
   },
   {
-   "id": "ship_reef",
-   "lat": 28.9983,
-   "lon": -96.94,
-   "template": "ship_reef",
+   "id": "ship_1_flesh",
+   "lat": 47.0974,
+   "lon": -94.4825,
+   "template": "ship_1_flesh",
    "mode": "pad"
   },
   {
-   "id": "ship_null",
-   "lat": 34.8159,
-   "lon": -100.0308,
-   "template": "ship_null",
+   "id": "ship_2_mineral",
+   "lat": 29.746,
+   "lon": -103.0166,
+   "template": "ship_2_mineral",
    "mode": "pad"
   },
   {
-   "id": "ship_flesh",
-   "lat": 31.3222,
-   "lon": -94.4385,
-   "template": "ship_flesh",
+   "id": "ship_3_hanging",
+   "lat": 39.8116,
+   "lon": -97.1771,
+   "template": "ship_3_hanging",
    "mode": "pad"
   },
   {
-   "id": "ship_mineral",
-   "lat": 29.4383,
-   "lon": -103.1342,
-   "template": "ship_mineral",
+   "id": "ship_4_null",
+   "lat": 43.1347,
+   "lon": -98.085,
+   "template": "ship_4_null",
    "mode": "pad"
   }
  ]

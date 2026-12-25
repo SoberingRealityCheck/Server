@@ -1,0 +1,37 @@
+[
+ {
+  "theme": "reef",
+  "seed": 273170,
+  "turn": 3,
+  "lat": 30.8309,
+  "lon": -98.9889
+ },
+ {
+  "theme": "flesh",
+  "seed": 92105,
+  "turn": 2,
+  "lat": 47.0974,
+  "lon": -94.4825
+ },
+ {
+  "theme": "mineral",
+  "seed": 345008,
+  "turn": 3,
+  "lat": 29.746,
+  "lon": -103.0166
+ },
+ {
+  "theme": "hanging",
+  "seed": 268134,
+  "turn": 1,
+  "lat": 39.8116,
+  "lon": -97.1771
+ },
+ {
+  "theme": "null",
+  "seed": 712795,
+  "turn": 2,
+  "lat": 43.1347,
+  "lon": -98.085
+ }
+]

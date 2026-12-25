@@ -7,7 +7,7 @@ Writes src/main/resources/data/elysium_atlas/sites/: one gzipped structure .nbt 
 The shapes come from the ruin code's megastructures.py, weathered by decay.py. Air is dropped, so terrain shows
 through wherever a template has no block. The ships keep their air (hollow inside) and are written as dense volumes. To move or add a site, edit SITES and rerun.
 """
-import argparse, gzip, json, math, os, subprocess, sys, tempfile
+import argparse, glob, gzip, json, math, os, subprocess, sys, tempfile
 import numpy as np
 import nbtlib
 from nbtlib import ByteArray, Compound, Int, List, String
@@ -32,7 +32,8 @@ TEMPLATES = {
     "dish_c": ("dish", 8, dict(DISH, azimuth=300, elevation=35)),
 }
 # Dead alien ships: interior -> (tilt, floor_up). Sealed, dense (.vox), not decayed.
-SHIPS = {"hanging": (0, 30), "reef": (8, 36), "null": (16, 36), "flesh": (35, 36), "mineral": (90, 24)}
+# The dead ships: which, where and from what seed come from ships.json (bake/ship_sites.py writes it by rules).
+SHIPS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ships.json")))
 # mode "channel": centred on the nearest atlas river or stream, base at its bed. mode "pad": ground levelled under it.
 SITES = [
     dict(id="mansfield_dam", lat=30.3925, lon=-97.9075, template="dam", mode="channel"),
@@ -41,12 +42,9 @@ SITES = [
     dict(id="fort_davis_dish", lat=30.6350, lon=-103.9448, template="dish_a", mode="pad"),
     dict(id="fort_davis_dish_2", lat=30.6350, lon=-103.9448, dx=-90, dz=40, template="dish_b", mode="pad"),
     dict(id="fort_davis_dish_3", lat=30.6350, lon=-103.9448, dx=60, dz=95, template="dish_c", mode="pad"),
-    dict(id="ship_hanging", lat=44.7216, lon=-110.5566, template="ship_hanging", mode="pad"),
-    dict(id="ship_reef", lat=28.9983, lon=-96.94, template="ship_reef", mode="pad"),
-    dict(id="ship_null", lat=34.8159, lon=-100.0308, template="ship_null", mode="pad"),
-    dict(id="ship_flesh", lat=31.3222, lon=-94.4385, template="ship_flesh", mode="pad"),
-    dict(id="ship_mineral", lat=29.4383, lon=-103.1342, template="ship_mineral", mode="pad"),
 ]
+SITES += [dict(id=f"ship_{n}_{q['theme']}", lat=q["lat"], lon=q["lon"], template=f"ship_{n}_{q['theme']}", mode="pad")
+          for n, q in enumerate(SHIPS)]
 # The atlas river at Mansfield runs north-west to south-east; the dam crosses it, upstream face to the north-west.
 DAM_TURN = -45.0
 
@@ -67,22 +65,32 @@ def build(name, work):
     return v, gy
 
 
-def build_ship(kind, work):
-    """One ship as a dense volume file; returns its sites.json entry. The anchor is the ground under the entrance."""
-    tilt, floor_up = SHIPS[kind]
-    raw = os.path.join(work, "ship_" + kind + ".nbt")
-    run("megastructures.py", "ship", raw, "--seed", str(tilt), "--set", f"interior={kind}", f"tilt={tilt}", f"floor_up={floor_up}")
-    m = json.load(open(os.path.splitext(raw)[0] + ".sockets.json"))
-    v = Volume.load(raw)
-    pal = List[Compound]([Compound({"Name": String(n), **({"Properties": Compound({k: String(q) for k, q in pr})} if pr else {})})
-                          for n, pr in v.palette])
-    tag = nbtlib.File({"size": List[Int]([Int(s) for s in v.shape]), "palette": pal,
-                       "data": ByteArray(np.frombuffer(v.idx.astype(">u2").tobytes(), np.int8))}, gzipped=True)
-    with open(os.path.join(OUT, f"ship_{kind}.vox"), "wb") as fh:
+def build_ship(name, q, work):
+    """One ship as a dense volume file, turned q['turn'] quarter turns; returns its sites.json entry. The anchor is
+    the ground under the entrance."""
+    if RUINS not in sys.path:
+        sys.path.insert(0, RUINS)
+    import ship_gen
+    v, m = ship_gen.build(q["theme"], q["seed"])
+    k = q["turn"]
+    ex, gy = m["sockets"][0]["pos"][0], int(m["ground_y"])
+    mark = np.zeros((v.shape[0], v.shape[2]), bool)
+    mark[ex, v.shape[2] // 2] = True
+    ax, az = (int(a) for a in np.argwhere(np.rot90(mark, k))[0])
+    idx = np.rot90(v.idx, k, axes=(0, 2))
+    compass = ["east", "south", "west", "north"]                       # one rot90 step moves each to the next
+
+    def turned(props):
+        return {key: compass[(compass.index(val) + k) % 4] if key == "facing" and val in compass else val
+                for key, val in props}
+    pal = List[Compound]([Compound({"Name": String(n), **({"Properties": Compound({a: String(b) for a, b in turned(pr).items()})}
+                                                         if pr else {})}) for n, pr in v.palette])
+    tag = nbtlib.File({"size": List[Int]([Int(s) for s in idx.shape]), "palette": pal,
+                       "data": ByteArray(np.frombuffer(idx.astype(">u2").tobytes(), np.int8))}, gzipped=True)
+    with open(os.path.join(OUT, name + ".vox"), "wb") as fh:
         with gzip.GzipFile(fileobj=fh, mode="wb", mtime=0) as z:        # fixed time: rebuilds are byte-identical
             tag.write(z)
-    ex = m["sockets"][0]["pos"][0]
-    return dict(size=[int(s) for s in v.shape], anchor=[int(ex), int(m["ground_y"]) - 1, v.shape[2] // 2])
+    return dict(size=[int(s) for s in idx.shape], anchor=[ax, gy - 1, az])
 
 
 def abutments(v, seed):
@@ -176,9 +184,12 @@ def main():
                 Image.fromarray((h * 255 // max(1, h.max())).astype(np.uint8).T).save(os.path.join(a.preview, name + ".png"))
             print(name, meta[name])
     with tempfile.TemporaryDirectory() as work:
-        for kind in SHIPS:
-            meta["ship_" + kind] = build_ship(kind, work)
-            print("ship_" + kind, meta["ship_" + kind])
+        for old in glob.glob(os.path.join(OUT, "ship_*.vox")):
+            os.remove(old)
+        for n, q in enumerate(SHIPS):
+            name = f"ship_{n}_{q['theme']}"
+            meta[name] = build_ship(name, q, work)
+            print(name, meta[name])
     with open(os.path.join(OUT, "sites.json"), "w") as fh:
         json.dump(dict(templates=meta, sites=SITES), fh, indent=1)
         fh.write("\n")
