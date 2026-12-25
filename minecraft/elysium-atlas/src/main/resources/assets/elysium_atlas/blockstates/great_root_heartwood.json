@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "elysium_atlas:block/great_root_heartwood_stripped_dark_oak_log",
+        "y": 0,
+        "weight": 4
+      },
+      {
+        "model": "elysium_atlas:block/great_root_heartwood_stripped_dark_oak_log",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "elysium_atlas:block/great_root_heartwood_stripped_spruce_log",
+        "y": 0,
+        "weight": 1
+      },
+      {
+        "model": "elysium_atlas:block/great_root_heartwood_stripped_spruce_log",
+        "y": 180,
+        "weight": 1
+      }
+    ]
+  }
+}

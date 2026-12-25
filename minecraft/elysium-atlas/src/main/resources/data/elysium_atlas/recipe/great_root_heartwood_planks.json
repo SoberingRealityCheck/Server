@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "elysium_atlas:great_root_heartwood"
+  ],
+  "result": {
+    "id": "minecraft:dark_oak_planks",
+    "count": 4
+  }
+}

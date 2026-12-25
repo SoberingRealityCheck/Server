@@ -69,6 +69,9 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.HangingCityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "star_cavern"),
                 new dev.elysium.atlas.nether.StarCavernFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "great_roots"),
+                new dev.elysium.atlas.nether.GreatRootsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.GreatRootsBlocks.register();
         dev.elysium.atlas.nether.StarBirds.register();
         dev.elysium.atlas.nether.Lethe.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
@@ -76,6 +79,7 @@ public final class ElysiumAtlas implements ModInitializer {
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
             Atlas.unload();
+            dev.elysium.atlas.nether.GreatRoots.get().clear();
             Atlas.setActive(on);
             if (on) {
                 checkProfile(server);

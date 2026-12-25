@@ -1,0 +1,112 @@
+package dev.elysium.atlas.nether;
+
+import com.mojang.serialization.Codec;
+import dev.elysium.atlas.Atlas;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.storage.loot.LootTable;
+
+import java.util.Set;
+
+/** elysium_atlas:great_roots. Writes this chunk's columns of a {@link RootSystem} and dresses the ground under it. */
+public final class GreatRootsFeature extends Feature<NoneFeatureConfiguration> {
+    public GreatRootsFeature(Codec<NoneFeatureConfiguration> codec) { super(codec); }
+
+    private static final ResourceKey<LootTable> LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("elysium_atlas", "chests/great_roots"));
+    private static final Set<Block> KEEP = Set.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE,
+            Blocks.NETHER_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHEST, Blocks.SPAWNER, Blocks.OBSIDIAN, Blocks.NETHER_PORTAL);
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+        if (!Atlas.active()) return false;
+        WorldGenLevel level = ctx.level();
+        int x0 = ctx.origin().getX() & ~15, z0 = ctx.origin().getZ() & ~15;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        byte[] column = new byte[RootSystem.HEIGHT];
+        boolean any = false;
+        for (int z = z0; z < z0 + 16; z++)
+            for (int x = x0; x < x0 + 16; x++) {
+                RootSystem roots = GreatRoots.get().at(x, z);
+                if (roots == null) continue;
+                any = true;
+                if (roots.open(x, z) > 0.4) ground(level, p, x, z);
+                if (!roots.column(x, z, column)) continue;
+                for (int y = RootSystem.HEIGHT - 1; y > 0; y--) {          // top down: vines need what they hang from
+                    byte m = column[y];
+                    if (m == RootSystem.NONE) continue;
+                    p.set(x, y, z);
+                    BlockState there = level.getBlockState(p);
+                    if (KEEP.contains(there.getBlock())) continue;
+                    if (m == RootSystem.CHEST) {
+                        level.setBlock(p, Blocks.CHEST.defaultBlockState(), 2);
+                        RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(p.asLong()), p.immutable(), LOOT);
+                    } else if (m >= RootSystem.VINE && m <= RootSystem.VINE_TIP_LIT) {
+                        if (there.isAir()) level.setBlock(p, vine(m), 2);
+                    } else {
+                        level.setBlock(p, state(m), 2);
+                    }
+                }
+            }
+        return any;
+    }
+
+    private static BlockState state(byte m) {
+        return switch (m) {
+            case RootSystem.BARK -> GreatRootsBlocks.ROOT.defaultBlockState();
+            case RootSystem.PALE -> GreatRootsBlocks.HEART.defaultBlockState();
+            case RootSystem.RESIN -> Blocks.RESIN_BLOCK.defaultBlockState();
+            case RootSystem.AMBER -> Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+            case RootSystem.SHELF -> Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState();
+            default -> Blocks.AIR.defaultBlockState();
+        };
+    }
+
+    private static BlockState vine(byte m) {
+        boolean berries = m == RootSystem.VINE_LIT || m == RootSystem.VINE_TIP_LIT;
+        BlockState s = m == RootSystem.VINE_TIP || m == RootSystem.VINE_TIP_LIT
+                ? Blocks.CAVE_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, 25)    // grown: it stays this long
+                : Blocks.CAVE_VINES_PLANT.defaultBlockState();
+        return s.setValue(CaveVines.BERRIES, berries);
+    }
+
+    /** Leaf litter and mould over the dry ground, in patches. */
+    private static void ground(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z) {
+        NetherMap map = NetherMap.get();
+        double g = map.ground(x, z);
+        if (g < 0.5) return;
+        int y = (int) Math.ceil(map.floor(x, z, g)) - 1;
+        if (y < NetherMap.LAVA_Y || !level.getBlockState(p.set(x, y + 1, z)).isAir()) return;
+        BlockState there = level.getBlockState(p.set(x, y, z));
+        if (there.isAir() || KEEP.contains(there.getBlock()) || !there.getFluidState().isEmpty()) return;
+        double r = hash(x, z, 1);
+        double patch = Math.sin(x / 9.0 + Math.sin(z / 13.0) * 2) + Math.sin(z / 11.0 - Math.sin(x / 17.0) * 2)
+                + 0.6 * Math.sin((x + z) / 29.0) + (r - 0.5) * 0.8;
+        Block top = patch > 1.1 ? Blocks.MOSS_BLOCK : patch > 0.2 ? Blocks.ROOTED_DIRT
+                : patch > -0.8 ? Blocks.COARSE_DIRT : patch > -1.5 ? Blocks.MUD : Blocks.SOUL_SOIL;
+        level.setBlock(p, top.defaultBlockState(), 2);
+        for (int d = 1; d <= 2; d++)
+            if (!KEEP.contains(level.getBlockState(p.set(x, y - d, z)).getBlock())) level.setBlock(p, Blocks.DIRT.defaultBlockState(), 2);
+        double plant = hash(x, z, 2);
+        p.set(x, y + 1, z);
+        if (top == Blocks.MOSS_BLOCK && plant < 0.25) level.setBlock(p, Blocks.MOSS_CARPET.defaultBlockState(), 2);
+        else if (top != Blocks.SOUL_SOIL && top != Blocks.MUD && plant < 0.015) level.setBlock(p, Blocks.BROWN_MUSHROOM.defaultBlockState(), 2);
+    }
+
+    private static double hash(int x, int z, int salt) {
+        return (StarCaverns.mix(x * 0x9E3779B97F4A7C15L + z * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L) >>> 11) * 0x1.0p-53;
+    }
+}
