@@ -10,13 +10,19 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The grapple's movement, after Titanfall 2. The rope accelerates you toward the anchor and never sets your speed,
- * so what you already had carries round in a swing. Looking steers it, strafing widens the arc, jump slings you
- * off, and the speed you leave with lasts until you land. Units are blocks and ticks (x20 for blocks per second).
+ * The grapple's movement, after Titanfall 2. Nothing here sets your speed: the rope, your view and your move keys
+ * each add a little acceleration, so the speed you arrive with carries round in a swing. Jump slings you off, and
+ * the speed you leave with lasts until you land. Units are blocks and ticks (x20 for blocks per second).
  */
 final class Reel {
-    private static final double REEL_ACCEL = 0.11, REEL_SPEED = 1.3, KICK = 0.35;
-    private static final double GRAVITY = 0.04, LOOK_PUSH = 0.04, STRAFE_PUSH = 0.025, SIDE_DAMP = 0.985;
+    private static final double REEL_ACCEL = 0.06, REEL_SPEED = 1.0, KICK = 0.12;
+    /** Speed you bring to the rope is added on top of the winch's, so arriving fast means leaving faster. */
+    private static final double MOMENTUM = 1.0;
+    /** The winch builds up over this many ticks after the bite, so the pull starts as a lean, not a yank. */
+    private static final int SPOOL = 8;
+    private static final double GRAVITY = 0.045, LOOK_PUSH = 0.015, SIDE_DAMP = 0.992;
+    /** Acceleration from the move keys: on the rope, and (weaker) flying free after it. */
+    private static final double KEY_PUSH = 0.035, AIR_PUSH = 0.02, JUMP_PUSH = 0.12;
     private static final double TOP_SPEED = 2.2;
     private static final double JUMP_BOOST = 0.42;
     /** How far off your view the anchor may be before the rope lets go: a little past straight to the side. */
@@ -28,16 +34,21 @@ final class Reel {
     private static int current = -1, ticks, stuck, climbing;
     private static boolean attached, jumpWas;
     private static Vec3 velocity = Vec3.ZERO;
+    private static double winch = REEL_SPEED;
     /** Horizontal speed kept after letting go, or null once it is spent. */
     private static Vec3 carried;
+    /** Where the player was a tick ago, and so how fast they are really going (ground friction hides that). */
+    private static Vec3 last, moved = Vec3.ZERO;
 
     static void tick(Minecraft client) {
         LocalPlayer p = client.player;
         if (p == null || client.level == null) {
             attached = false;
-            carried = null;
+            carried = last = null;
             return;
         }
+        moved = last == null || p.position().distanceTo(last) > 2 * TOP_SPEED ? Vec3.ZERO : p.position().subtract(last);
+        last = p.position();
         boolean jump = client.options.keyJump.isDown();
         boolean jumped = jump && !jumpWas;
         jumpWas = jump;
@@ -48,6 +59,9 @@ final class Reel {
             if (e instanceof GrappleHook h && h.owner() == p && (hook == null || h.getId() > hook.getId())) hook = h;
         }
         if (hook != null && hook.getId() > current) {
+            // what you bring with you: the swing you are already on, the sling you are flying from, or your run
+            velocity = attached && ticks > GrappleHook.TRAVEL ? velocity
+                    : carried != null ? new Vec3(carried.x, moved.y, carried.z) : moved;
             current = hook.getId();
             ticks = stuck = climbing = 0;
             attached = true;
@@ -59,7 +73,10 @@ final class Reel {
     }
 
     private static void pull(Minecraft client, LocalPlayer p, GrappleHook hook, boolean jumped) {
-        if (++ticks <= GrappleHook.TRAVEL) return;                  // the hook is still in the air
+        if (++ticks <= GrappleHook.TRAVEL) {                        // the hook is still in the air
+            coast(p);
+            return;
+        }
         Direction ledge = hook.ledge();
         Vec3 gap = hook.position().subtract(p.position().add(0, ledge == null ? 1 : 0, 0));
         double far = gap.length();
@@ -70,7 +87,8 @@ final class Reel {
             return;
         }
         if (ticks == GrappleHook.TRAVEL + 1) {                      // the hook bites: a tug off the ground
-            velocity = p.getDeltaMovement();
+            velocity = new Vec3(velocity.x, p.getDeltaMovement().y, velocity.z);
+            winch = Math.min(TOP_SPEED, REEL_SPEED + MOMENTUM * velocity.horizontalDistance());
             velocity = velocity.add(n.scale(Math.max(0, KICK - velocity.dot(n))));
             if (p.onGround()) velocity = new Vec3(velocity.x, Math.max(velocity.y, 0.3), velocity.z);
             p.playSound(SoundEvents.CHAIN_HIT, 0.6F, 1.3F + p.getRandom().nextFloat() * 0.3F);
@@ -83,7 +101,8 @@ final class Reel {
             return;
         }
         if (jumped) {
-            release(p, new Vec3(velocity.x, Math.max(velocity.y, 0) + JUMP_BOOST, velocity.z), true);
+            release(p, new Vec3(velocity.x, Math.max(velocity.y, 0) + JUMP_BOOST, velocity.z)
+                    .add(wish(p).scale(JUMP_PUSH)), true);
             return;
         }
         if (p.getLookAngle().dot(n) < VIEW_LIMIT) {                 // swung past, or turned away
@@ -103,19 +122,37 @@ final class Reel {
         }
 
         // reel: only ever adds speed toward the anchor, and only up to the winch's own speed
+        double spool = Math.min(1.0, (ticks - GrappleHook.TRAVEL) / (double) SPOOL);
         double toward = velocity.dot(n);
-        Vec3 along = n.scale(toward + Math.clamp(REEL_SPEED - toward, 0, REEL_ACCEL));
+        Vec3 along = n.scale(toward + Math.clamp(winch - toward, 0, REEL_ACCEL * spool));
         // what is left is the swing: it keeps going, slowly bleeding off
         Vec3 across = velocity.subtract(n.scale(toward)).scale(SIDE_DAMP);
-        velocity = along.add(across).add(0, -GRAVITY, 0).add(p.getLookAngle().scale(LOOK_PUSH));
-        var keys = p.input.keyPresses;
-        int side = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
-        if (side != 0) {
-            double yaw = Math.toRadians(p.getYRot());
-            velocity = velocity.add(Math.cos(yaw) * STRAFE_PUSH * side, 0, Math.sin(yaw) * STRAFE_PUSH * side);
-        }
+        velocity = along.add(across).add(0, -GRAVITY, 0)
+                .add(p.getLookAngle().scale(LOOK_PUSH))
+                .add(wish(p).scale(KEY_PUSH));
         if (velocity.length() > TOP_SPEED) velocity = velocity.normalize().scale(TOP_SPEED);
         p.setDeltaMovement(velocity);
+    }
+
+    /** The way the move keys point, flat and relative to where you face; zero with none held. */
+    private static Vec3 wish(LocalPlayer p) {
+        var keys = p.input.keyPresses;
+        int ahead = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
+        int side = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
+        if (ahead == 0 && side == 0) return Vec3.ZERO;
+        double yaw = Math.toRadians(p.getYRot()), sin = Math.sin(yaw), cos = Math.cos(yaw);
+        return new Vec3(-sin * ahead + cos * side, 0, cos * ahead + sin * side).normalize();
+    }
+
+    /** While the hook flies out you keep your speed in the air; on the ground you just keep running. */
+    private static void coast(LocalPlayer p) {
+        if (p.onGround() || p.isInWater() || p.isFallFlying() || gliding(p)) {
+            velocity = moved;
+            return;
+        }
+        if (p.horizontalCollision) collide(p);
+        Vec3 v = p.getDeltaMovement();
+        p.setDeltaMovement(velocity.x, v.y, velocity.z);
     }
 
     /** Up until the feet clear the lip, then a short step onto it. */
@@ -158,11 +195,12 @@ final class Reel {
             carried = null;
             return;
         }
-        // a little air steering: the path bends toward where you look while you hold forward
-        if (p.input.keyPresses.forward()) {
-            double yaw = Math.toRadians(p.getYRot()), speed = carried.length();
-            Vec3 want = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)).scale(speed);
-            carried = carried.lerp(want, 0.04).normalize().scale(speed);
+        // air steering: the keys turn the path, and can brake it, but never add to the speed you left with
+        Vec3 push = wish(p);
+        if (push != Vec3.ZERO) {
+            double speed = carried.length();
+            carried = carried.add(push.scale(AIR_PUSH));
+            if (carried.length() > speed) carried = carried.normalize().scale(speed);
         }
         carried = carried.scale(CARRY_DRAG);
         Vec3 v = p.getDeltaMovement();
