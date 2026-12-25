@@ -374,8 +374,6 @@
   flower_density: 1
   cactus: {eastern_prickly_pear: 1}
   cactus_density: 0.08
-  patches:
-    trees: {size: 64, share: 0.82}
   clumps:
     eastern_red_cedar: {size: 24, share: 0.2}
   niches:
@@ -393,6 +391,12 @@
     wilderwild:old_growth_dark_forest: minecraft:forest
     wilderwild:rainforest: minecraft:forest
   terrain: {cliffs: 1.2}
+  landscape:              # bluegrass meadows and cedar glades among wooded knobs
+    size: 200
+    zones:
+    - {share: 0.18, trees: {cover: 0.02, patch: none}, shrubs: 0.3, ground: 2.4, flowers: 2.0}
+    - {share: 0.17, trees: {cover: 0.35, patch: {size: 20, share: 0.35}}, shrubs: 1.6, ground: 1.2}
+    - {share: 0.65, trees: {cover: 0.93}, shrubs: 1.0, ground: 0.7, flowers: 0.6}
   ground_surface:
     geology: Mississippian and Ordovician limestone karst.
     rock: [stone, andesite]
