@@ -595,12 +595,13 @@
   # sagebrush slopes with dark conifer and pale aspen stands; maple and Gambel oak turn the foothills red
   tree_cover: 0.45
   min_temperature: 0.62   # summer snow only above the highest ground
-  trees: {douglas_fir: 2.5, quaking_aspen: 3, rocky_subalpine_fir: 2, engelmann_spruce: 2, yellowstone_lodgepole: 1, utah_juniper: 1, bigtooth_maple: 1.5}
+  trees: {douglas_fir: 2.5, quaking_aspen: 4, rocky_subalpine_fir: 2, engelmann_spruce: 2, yellowstone_lodgepole: 1, utah_juniper: 1, bigtooth_maple: 1.5}
   patches:
     trees: {size: 52, share: 0.6, outside: 0.05}
   shrubs: {gambel_oak: 2, booth_willow: 0.3}
   shrub_density: 1.8
-  ground: {bluebunch_wheatgrass: 1, mountain_brome: 1.5, big_sagebrush: 2, rabbitbrush: 0.3}
+  ground: {bluebunch_wheatgrass: 1, mountain_brome: 1.5, big_sagebrush: 5, rabbitbrush: 0.3}
+  ground_density: 1.7
   flowers: {lupine: 0.6, indian_paintbrush_west: 0.5, arrowleaf_balsamroot: 0.5}
   flower_density: 0.8
   clumps: {quaking_aspen: {size: 34, share: 0.25, outside: 0.05}}

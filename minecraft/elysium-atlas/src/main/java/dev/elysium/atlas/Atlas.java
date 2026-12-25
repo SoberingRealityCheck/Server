@@ -49,7 +49,33 @@ public final class Atlas {
     private final double eLow, topKnee, topSpan;
     /** Enlarged points of interest with their own height scale (atlas.json "lenses"). */
     private final List<Lens> lenses = new ArrayList<>();
-    private record Lens(double x, double z, double inner, double outer, double datumM, double datumY, double blocksPerM) {}
+    private record Lens(double x, double z, double inner, double outer, double datumM, double datumY, double blocksPerM, double[] in, double[] out) {
+        /** 1 in the lens, fading to 0 over the outer third. */
+        double weight(double px, double pz) {
+            double t = Math.clamp((outer - Math.hypot(px - x, pz - z)) / (outer / 3), 0, 1);
+            return t * t * (3 - 2 * t);
+        }
+    }
+
+    /** Piecewise linear through (from[i], to[i]); unchanged outside the knots, which must start and end on the diagonal. */
+    private static double curve(double v, double[] from, double[] to) {
+        for (int i = 1; i < from.length; i++)
+            if (v >= from[i - 1] && v < from[i]) return to[i - 1] + (to[i] - to[i - 1]) * (v - from[i - 1]) / (from[i] - from[i - 1]);
+        return v;
+    }
+
+    /** Rock beds: resistant ones stand as cliffs, weak ones lie back as benches. Left alone near water, whose levels are baked. */
+    private double bands(double x, double z, double h) {
+        for (Lens l : lenses) {
+            double w = l.weight(x, z);
+            if (w <= 0 || l.in.length == 0) continue;
+            double edge = water != null ? water.channelEdge(x, z) : Double.POSITIVE_INFINITY;
+            w *= Math.clamp((edge - 8) / 24, 0, 1);
+            double m = l.datumM + (h - l.datumY) / l.blocksPerM;
+            h += w * (curve(m, l.in, l.out) - m) * l.blocksPerM;
+        }
+        return h;
+    }
 
     private Atlas(Path dir) throws IOException {
         this.dir = dir;
@@ -96,8 +122,14 @@ public final class Atlas {
         topSpan = v.has("top_span") ? v.get("top_span").getAsDouble() : 120.0;
         if (m.has("lenses")) for (JsonElement e : m.getAsJsonArray("lenses")) {
             JsonObject l = e.getAsJsonObject();
+            JsonArray knots = l.has("bands") ? l.getAsJsonArray("bands") : new JsonArray();
+            double[] in = new double[knots.size()], out = new double[knots.size()];
+            for (int i = 0; i < in.length; i++) {
+                in[i] = knots.get(i).getAsJsonArray().get(0).getAsDouble();
+                out[i] = knots.get(i).getAsJsonArray().get(1).getAsDouble();
+            }
             lenses.add(new Lens(l.get("x").getAsDouble(), l.get("z").getAsDouble(), l.get("inner").getAsDouble(), l.get("outer").getAsDouble(),
-                    l.get("datum_m").getAsDouble(), l.get("datum_y").getAsDouble(), l.get("blocks_per_m").getAsDouble()));
+                    l.get("datum_m").getAsDouble(), l.get("datum_y").getAsDouble(), l.get("blocks_per_m").getAsDouble(), in, out));
         }
         LOG.info("Atlas {} (profile {}) loaded from {}: {} levels, {} biomes, {} regions, {} m/block", version, profileName, dir, levels.size(), palette.size(), regions == null ? 0 : regions.names.size(), metresPerBlock);
     }
@@ -170,7 +202,7 @@ public final class Atlas {
         int slot = ((x & 31) | (z & 31) << 5) & (CACHE - 1);
         Cached c = cache[slot];
         if (c != null && c.x == x && c.z == z) return c.c;
-        double h = heightOrOcean(x, z);
+        double h = bands(x + 0.5, z + 0.5, heightOrOcean(x, z));
         Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
         cache[slot] = new Cached(x, z, col);
         return col;
@@ -277,7 +309,7 @@ public final class Atlas {
         for (Lens l : lenses) {
             double t = Math.clamp((Math.hypot(x - l.x, z - l.z) - l.inner) / Math.max(1, l.outer - l.inner), 0, 1);
             double w = 1 - t * t * (3 - 2 * t);
-            if (w > 0) e = w * Math.max(0, l.datumM + (y - l.datumY) / l.blocksPerM) + (1 - w) * e;
+            if (w > 0) e = w * Math.max(0, curve(l.datumM + (y - l.datumY) / l.blocksPerM, l.out, l.in)) + (1 - w) * e;
         }
         return e;
     }

@@ -304,7 +304,8 @@ def main():
     for q in _PATCHES.specs:
         if "datum_m" not in q: continue
         lenses.append({"x": q["_c"][0] / MPB, "z": -q["_c"][1] / MPB, "inner": q["inner_m"] / q["inner_mpb"], "outer": q["outer_m"] / MPB,
-                       "datum_m": q["datum_m"], "datum_y": q["datum_y"], "blocks_per_m": q.get("vertical_land", 0.5)})
+                       "datum_m": q["datum_m"], "datum_y": q["datum_y"], "blocks_per_m": q.get("vertical_land", 0.5),
+                       "bands": q.get("bands", [])})
     manifest = {
         "format": 1, "atlas_version": ATLAS_VERSION,
         "profile": {"name": P["name"], "hash": P["hash"], "min_y": P["min_y"], "max_y": P["max_y"]},
