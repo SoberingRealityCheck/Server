@@ -11,7 +11,7 @@
 		#Enable material rule compiler?
 		# defaultValue: true
 		#
-		compiler = true
+		compiler = false
 		#Replace biome access in material rule context w/ optimized variant
 		# defaultValue: true
 		#
