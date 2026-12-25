@@ -45,6 +45,8 @@ public final class Atlas {
         return y > seaLevelY && landforms != null && landforms.shapes(x, z);
     }
 
+    public boolean noTree(int x, int z) { return landforms != null && landforms.noTree(x, z); }
+
     /** Optional small streams (dir/creeks), or null. */
     public final Creeks creeks;
     /** The current in those streams, or null. */

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -88,17 +89,17 @@ final class Massifs {
         // the ground between mountains is calmed: real small relief and the region's small hills mostly give way, so
         // that basins read wide and flat. Never toward water, whose baked levels the ground has to keep meeting.
         double calm = share(x, z) * open;
-        if (calm > 0) calm *= smooth((river.at(x, z) - 20) / 120) * smooth((creek(x, z) - 6) / 60);
+        if (calm > 0) calm *= smooth((river.at(x, z) - 15) / 90) * smooth((creek(x, z) - 4) / 40);
         if (up <= 0 && calm <= 0) return shaped;
         double flat = 0;
         if (calm > 0) {
             for (int k = 0; k < 12; k++) {
-                double d = k < 6 ? 40 : 90, t = k * Math.PI / 3 + (k < 6 ? 0 : Math.PI / 6);
+                double d = k < 6 ? 70 : 150, t = k * Math.PI / 3 + (k < 6 ? 0 : Math.PI / 6);
                 flat += atlas.heightOrOcean(x + d * Math.cos(t), z + d * Math.sin(t)) / 12;
             }
             flat = Math.max(atlas.seaLevelY + 2, flat);
         }
-        double out = h + (flat - h) * 0.75 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
+        double out = h + (flat - h) * 0.9 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
         double knee = atlas.topY() - 60;
         if (out > knee) out = knee + 55 * Math.tanh((out - knee) / 55);
         return out;
@@ -115,7 +116,7 @@ final class Massifs {
 
     /** {height the mountains add here, after water has had its say; tree line; floor half-width} */
     private double[] mountain(double x, double z) {
-        double best = 0, tree = 0;
+        double best = 0, top = 0, tree = 0;
         Settings s = null;
         int cx = Math.floorDiv((int) Math.floor(x), GRID), cz = Math.floorDiv((int) Math.floor(z), GRID);
         int span = 3;
@@ -124,14 +125,18 @@ final class Massifs {
                 Summit p = summit(i, j);
                 if (p != null) {
                     double v = massif(p, x, z);
-                    if (v > best) { best = v; s = p.s; }
+                    if (v > top) { top = v; s = p.s; }
+                    best = join(best, v);
                 }
                 for (Ridge r : ridges(i, j)) {
                     double v = ridge(r, x, z);
-                    if (v > best) { best = v; Summit q = summit(i, j); s = q.s; }
+                    if (v > top) { top = v; Summit q = summit(i, j); s = q.s; }
+                    best = join(best, v);
                 }
             }
         if (best <= 0) return new double[]{0, 0};
+        // broad buttresses and gullies across the whole flank, so that no face is one plane
+        best *= 1 + (0.13 * noise(x, z, 210, 103) + 0.06 * noise(x, z, 85, 104)) * smooth(best / 90);
         tree = lerp(s.treeLo, s.treeHi, unit(x, z, 260, 90));
         // the basin floor: rivers keep a wide flat, creeks a narrow one, and the sides climb away from both
         double floor = lerp(s.floorLo, s.floorHi, unit(x, z, 300, 91));
@@ -143,34 +148,44 @@ final class Massifs {
         return new double[]{best * cut, tree, floor};
     }
 
+    /** The larger of two heights, rounded over where they are close. */
+    private static double join(double a, double b) {
+        double k = 0.5 * Math.min(Math.min(a, b), 60);
+        if (k <= 0) return Math.max(a, b);
+        double near = Math.max(0, k - Math.abs(a - b));
+        return Math.max(a, b) + near * near / (4 * k);
+    }
+
     private double massif(Summit p, double x, double z) {
-        double dx = x - p.x, dz = z - p.z, far = REACH_RADII * p.radius * p.stretch;
-        if (Math.abs(dx) >= far || Math.abs(dz) >= far) return 0;
+        double far = REACH_RADII * p.radius * p.stretch;
+        if (Math.abs(x - p.x) >= far || Math.abs(z - p.z) >= far) return 0;
+        // one gentle warp bends the whole mountain; anything sharper folds its contours into thin lips
+        double dx = x - p.x + 60 * noise(x, z, 320, 94) + 16 * noise(x, z, 120, 95);
+        double dz = z - p.z + 60 * noise(x, z, 320, 105) + 16 * noise(x, z, 120, 106);
         double a = dx * p.cos + dz * p.sin, b = -dx * p.sin + dz * p.cos;
         double plain = Math.hypot(a / p.stretch, b) / p.radius;
         if (plain >= REACH_RADII) return 0;
-        double th = Math.atan2(b, a / p.stretch) + 0.6 * noise(x, z, 280, 94);
-        double spur = 0.26 * Math.sin(p.big * th + p.phase1) + 0.10 * Math.sin(p.small * th + p.phase2);
-        double r = Math.hypot(a / p.stretch, b * Math.pow(p.stretch, 0.4)) / p.radius
-                * (1 + 0.16 * noise(x, z, 280, 95) - spur * clamp(Math.hypot(a, b) / (0.35 * p.radius)));
+        double th = Math.atan2(b, a / p.stretch);
+        double spur = 0.2 * Math.sin(p.big * th + p.phase1) + 0.07 * Math.sin(p.small * th + p.phase2);
+        double r = Math.hypot(a / p.stretch, b * Math.pow(p.stretch, 0.4)) / p.radius * (1 - spur * smooth(Math.hypot(a, b) / (0.5 * p.radius)));
         if (r >= 1) return 0;
-        double cone = Math.pow(1 - r, 1.35), dome = smooth(1 - r);
-        // soft at both ends: a hard clamp leaves a crease along a real contour, which reads as a thin curved wall
+        double cone = Math.pow(1 - Math.max(0, Math.sqrt(r * r + 0.03) - 0.17), 1.35), dome = smooth(1 - r);
+        // soft at both ends: a hard clamp leaves a crease along a real contour
         double t = Math.max(0, (atlas.heightOrOcean(p.x + dx / p.zoom, p.z + dz / p.zoom) - p.low) / p.span);
         double real = 1.1 * Math.tanh(t * t / (t + 0.2) / 1.1);
-        double shape = 0.5 * (0.6 * cone + 0.4 * dome) + 0.5 * real * smooth((1 - r) / 0.45);
-        // light lumps near the top only; anything creased reads as thin curved walls from above
-        shape *= 1 + 0.025 * noise(x, z, 90, 96) * smooth((shape - 0.55) / 0.3);
+        double shape = 0.7 * (0.45 * cone + 0.55 * dome) + 0.3 * real * smooth((1 - r) / 0.6);
         return shape * p.height * smooth((REACH_RADII - plain) / 0.5);
     }
 
     private double ridge(Ridge r, double x, double z) {
         double dx = r.x1 - r.x0, dz = r.z1 - r.z0;
-        double px = x + 25 * noise(x, z, 280, 97), pz = z + 25 * noise(x, z, 280, 98);
+        if (Math.abs(x - (r.x0 + r.x1) / 2) > Math.abs(dx) / 2 + r.width + 200 || Math.abs(z - (r.z0 + r.z1) / 2) > Math.abs(dz) / 2 + r.width + 200) return 0;
+        double px = x + 80 * noise(x, z, 380, 97) + 20 * noise(x, z, 130, 107), pz = z + 80 * noise(x, z, 380, 98) + 20 * noise(x, z, 130, 108);
         double t = clamp(((px - r.x0) * dx + (pz - r.z0) * dz) / (dx * dx + dz * dz));
         double d = Math.hypot(px - r.x0 - t * dx, pz - r.z0 - t * dz);
         if (d >= r.width) return 0;
-        return lerp(r.h0, r.h1, t) * (1 - 0.45 * Math.sin(Math.PI * t)) * Math.pow(1 - d / r.width, 1.3);
+        double q = 1 - d / r.width;
+        return lerp(r.h0, r.h1, t) * (1 - 0.45 * Math.sin(Math.PI * t)) * (0.5 * q * q + 0.5 * smooth(q) * q);
     }
 
     /** The ridge from a cell's summit to its nearest neighbour, if that is close. */
@@ -302,9 +317,30 @@ final class Massifs {
         return out;
     }
 
+    /** Ground over 48 blocks, as fall per block: steepness of the whole face, not of one step. */
+    private double steepness(int x, int z) {
+        return Math.hypot(atlas.column(x + 12, z).height() - atlas.column(x - 12, z).height(),
+                atlas.column(x, z + 12).height() - atlas.column(x, z - 12).height()) / 24;
+    }
+
     /**
-     * Bare rock above the tree line and on faces that are steep over 12 blocks (not just one step), so trees only
-     * take on the lower slopes. Runs after the surface rules.
+     * Whether no tree may take here: the open floor of a basin (flat, no mountain on it, a few groves kept), and the
+     * mountain above its tree line (a few stragglers kept).
+     */
+    boolean noTree(int x, int z) {
+        if (byIndex.isEmpty() || !byIndex.containsKey(atlas.regions.at(x, z))) return false;
+        double[] m = mountain(x + 0.5, z + 0.5);
+        double rise = m[0];
+        if (rise < 14 + 6 * noise(x, z, 70, 109))
+            return steepness(x, z) < 0.34 + 0.08 * noise(x, z, 90, 110) && noise(x, z, 75, 111) < 1.0;
+        double line = m[1] > 0 ? m[1] : 125;
+        return rise > line - 15 + 18 * noise(x, z, 30, 99) && noise(x, z, 14, 112) < 1.1;
+    }
+
+    /**
+     * Above the tree line the mountain is rock with grass left on its ledges; in the 50 blocks below it, scree comes
+     * through the soil in patches; lower, only faces that are steep over 24 blocks are bare. Runs after the surface
+     * rules.
      */
     void paint(ChunkAccess chunk) {
         if (byIndex.isEmpty()) return;
@@ -313,23 +349,27 @@ final class Massifs {
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 double[] m = mountain(x + 0.5, z + 0.5);
-                if (m[0] < 25) continue;
+                if (m[0] < 40) continue;
                 Settings s = byIndex.get(atlas.regions.at(x, z));
                 if (s == null || s.rock.length == 0) continue;
-                double slope = Math.hypot(atlas.column(x + 6, z).height() - atlas.column(x - 6, z).height(),
-                        atlas.column(x, z + 6).height() - atlas.column(x, z - 6).height()) / 12;
-                // both edges are ragged: the line wanders, and so does the steepness that bares rock
-                double line = m[1] + 14 * noise(x, z, 30, 99), steep = 1.15 + 0.2 * noise(x, z, 60, 100);
-                if (m[0] < line && slope < steep) continue;
+                double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
+                double patch = 0.5 + 0.3 * noise(x, z, 11, 113), band = (m[0] - (line - 50)) / 50;
+                boolean face = slope > 1.15 + 0.15 * noise(x, z, 60, 100);
+                boolean ledge = slope < 0.55 && noise(x, z, 17, 114) > 0.35;
+                boolean rock = face || (m[0] >= line && !ledge);
+                boolean scree = !rock && m[0] < line && patch < band * 0.8;
+                if (!rock && !scree) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
-                int depth = 4 + (int) Math.min(8, slope * 3);
-                double warp = 4 * noise(x, z, 70, 101) + noise(x, z, 17, 102);
+                int depth = scree ? 1 : 4 + (int) Math.min(8, slope * 3);
+                double warp = 4 * noise(x, z, 70, 101) + 2 * noise(x, z, 17, 102);
                 for (int y = top; y > top - depth; y--) {
                     BlockState old = chunk.getBlockState(p.set(x, y, z));
                     if (old.isAir() || !old.getFluidState().isEmpty()) continue;
                     int bed = (int) Math.floor((y + warp) / 9.0);
                     int pick = (int) Math.floorMod(Atlas.worldSeed ^ (bed * 0x9E3779B97F4A7C15L) >>> 17, (long) s.rock.length);
-                    chunk.setBlockState(p, s.rock[pick], 0);
+                    BlockState put = s.rock[pick];
+                    if (scree) put = patch < band * 0.4 ? Blocks.TUFF.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
+                    chunk.setBlockState(p, put, 0);
                 }
             }
     }

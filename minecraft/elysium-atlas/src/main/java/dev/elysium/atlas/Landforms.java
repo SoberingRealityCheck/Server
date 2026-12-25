@@ -665,6 +665,9 @@ final class Landforms {
         return creek;
     }
 
+    /** Basin floors and mountain tops that stay bare of trees (Massifs). */
+    boolean noTree(int x, int z) { return massifs.noTree(x, z); }
+
     /** Whether the ground at a column may have been reshaped here, so a lava spring would pour down an open face. */
     boolean shapes(double x, double z) {
         return !byIndex.isEmpty() && ruling(x, z) != null && clearance(x, z) > 0;
