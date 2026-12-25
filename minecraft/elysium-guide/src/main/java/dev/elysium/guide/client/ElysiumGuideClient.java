@@ -13,6 +13,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
@@ -22,11 +26,15 @@ import java.util.Set;
 public final class ElysiumGuideClient implements ClientModInitializer {
     private static final int SHOW_DONE = 60, REGION_WAIT = 100;
 
-    private static Net.Focus focus = new Net.Focus("", 0, 1);
+    private static Net.Focus focus = Net.Focus.NONE;
+    private static String doneName = "";
     private static boolean newRecord;
     private static final double CROP = 0.56;          // share of screen height inside the spyglass ring
     private static final int SETTLE = 10, FRAMES = 3; // ticks for the zoom to finish, then frames to draw it
     private static int doneFor, shoot = -1;
+    private static int shootEntity;
+    private static Vec3 shootPoint;
+    private static double shootHalf;          // tangent of half the angle the photograph takes in
     private static String shootKey;
 
     private static int here, waited;
@@ -48,7 +56,13 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             newRecord = p.isNew();
             Progress progress = progress();
             boolean missing = progress != null && !java.nio.file.Files.exists(Photos.file(progress.id(), p.species()));
-            if ((p.isNew() || missing) && shoot < 0) { shootKey = p.species(); frame(p.distance(), p.extent()); }
+            if ((p.isNew() || missing) && shoot < 0) {
+                shootKey = p.species();
+                shootEntity = p.entity();
+                shootPoint = p.point();
+                frame(p.distance(), p.extent());
+            }
+            doneName = p.species();
             doneFor = SHOW_DONE;
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
         });
@@ -56,20 +70,51 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             release(); here = 0;
             if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0; primed = false; announced.clear();
-            focus = new Net.Focus("", 0, 1);
+            focus = Net.Focus.NONE;
         });
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
-        HudElementRegistry.addLast(ElysiumGuide.id("record"), (g, delta) -> hud(g));
+        HudElementRegistry.addLast(ElysiumGuide.id("record"), (g, delta) -> hud(g, delta.getGameTimeDeltaPartialTick(false)));
     }
 
-    /** A shutter moment: hide the HUD and zoom so the subject fills the middle of the screen. */
+    /** A shutter moment: hide the HUD and zoom so the subject, which may be off the crosshair, is in the picture. */
     private static void frame(float distance, float extent) {
         Minecraft mc = Minecraft.getInstance();
-        double half = Math.atan(extent / 2 / Math.max(1, distance) / CROP);
+        shootHalf = extent / 2 / Math.max(1, distance);
+        Vec3 to = shootPoint.subtract(mc.player.getEyePosition()).normalize();
+        double off = Math.acos(Math.max(-1, Math.min(1, to.dot(mc.player.getViewVector(1)))));
+        double half = Math.max(Math.atan(shootHalf / CROP), (off + Math.atan(shootHalf)) * 1.3);
         double fov = Math.toRadians(mc.options.fov().get());
         Shutter.zoom = (float) Math.max(0.1, Math.min(1, 2 * half / fov));
         if (!mc.gui.hud.isHidden()) { mc.gui.hud.toggle(); Shutter.hid = true; }
         shoot = SETTLE;
+    }
+
+    /**
+     * Where a point falls on screen, as fractions of the screen's height from its middle (right and down), followed by
+     * its distance along the view. Null behind the player.
+     */
+    private static double[] project(Vec3 point, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 ahead = mc.player.getViewVector(partial), up = mc.player.getUpVector(partial), right = ahead.cross(up);
+        Vec3 to = point.subtract(mc.player.getEyePosition(partial));
+        double depth = to.dot(ahead);
+        if (depth < 0.1) return null;
+        double half = Math.tan(Math.toRadians(mc.gameRenderer.mainCamera().getFov()) / 2);
+        return new double[]{to.dot(right) / depth / half / 2, -to.dot(up) / depth / half / 2, depth, half};
+    }
+
+    /** The middle of an entity as drawn this frame, else the point the server sent. */
+    private static Vec3 where(int entity, Vec3 point, float partial) {
+        Entity e = entity < 0 ? null : Minecraft.getInstance().level.getEntity(entity);
+        return e == null ? point : e.getPosition(partial).add(0, e.getBbHeight() / 2, 0);
+    }
+
+    /** Takes the photograph around the subject, as large a share of the screen as it now fills. */
+    private static void photograph(Progress progress) {
+        double[] at = project(where(shootEntity, shootPoint, 1), 1);
+        double crop = at == null ? CROP : Math.max(0.15, Math.min(0.95, shootHalf / at[3]));
+        double x = at == null ? 0 : at[0], y = at == null ? 0 : at[1];
+        Photos.take(progress.id(), shootKey, crop, x, 0.5 + y, 192, 192);
     }
 
     private static void release() {
@@ -86,7 +131,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         if (shoot > 0) {
             if (--shoot == 0) mark = Shutter.frames;          // the view has settled; now wait for it to be drawn
         } else if (shoot == 0 && Shutter.frames >= mark + FRAMES) {
-            Photos.take(progress.id(), shootKey, CROP, 0.5, 192, 192);
+            photograph(progress);
             release();
         }
 
@@ -104,7 +149,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static void regionPhoto(Minecraft mc, Progress progress) {
         if (hidden) {                                             // the HUD is off for this shot
             if (Shutter.frames >= mark + FRAMES) {
-                Photos.take(progress.id(), "region_" + here, 0.9, 0.48, 288, 144);
+                Photos.take(progress.id(), "region_" + here, 0.9, 0, 0.48, 288, 144);
                 hidden = false;
                 mc.gui.hud.toggle();
             }
@@ -124,19 +169,47 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         }
     }
 
-    private static void hud(GuiGraphicsExtractor g) {
+    private static void hud(GuiGraphicsExtractor g, float partial) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || (shoot >= 0)) return;           // keep our own text out of the photograph
         int cx = g.guiWidth() / 2, y = g.guiHeight() - 34;
-        boolean scoping = mc.player.isScoping();
-        if (doneFor > 0 && focus.ticks() >= focus.need()) {
+        boolean scoping = mc.player.isScoping(), done = focus.ticks() >= focus.need();
+        if (scoping && !focus.species().isEmpty()) marker(g, partial, done ? 0xffffe29a : 0xd0ffffff);
+        if (doneFor > 0 && !doneName.isEmpty()) {
             String key = newRecord ? "elysium_guide.recorded" : "elysium_guide.known";
-            g.centeredText(mc.font, Component.translatable(key, focus.label()), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
-        } else if (scoping && focus.ticks() > 0 && focus.ticks() < focus.need()) {
-            Component label = focus.label().isEmpty() ? Component.translatable("elysium_guide.observing") : Component.literal(focus.label());
+            g.centeredText(mc.font, Component.translatable(key, name(doneName)), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
+        } else if (scoping && !focus.species().isEmpty()) {
+            Component label = focus.known() ? name(focus.species())
+                    : Component.translatable(focus.animal() ? "elysium_guide.observing.animal" : "elysium_guide.observing.plant");
             g.centeredText(mc.font, label, cx, y - 2, 0xffffffff);
+            if (done) return;
             g.fill(cx - 31, y + 9, cx + 31, y + 13, 0xa0000000);
             g.fill(cx - 30, y + 10, cx - 30 + 60 * focus.ticks() / focus.need(), y + 12, 0xffffe29a);
         }
+    }
+
+    /** Corner brackets around whatever is being observed. */
+    private static void marker(GuiGraphicsExtractor g, float partial, int colour) {
+        double[] at = project(where(focus.entity(), focus.point(), partial), partial);
+        if (at == null) return;
+        int h = g.guiHeight();
+        int x = (int) (g.guiWidth() / 2.0 + at[0] * h), y = (int) (h / 2.0 + at[1] * h);
+        int r = (int) Math.max(6, Math.min(h / 7.0, focus.size() / at[2] / at[3] / 2 * h + 2));
+        int arm = Math.max(3, r / 3);
+        for (int sx : new int[]{-1, 1}) {
+            for (int sy : new int[]{-1, 1}) {
+                int px = x + sx * r, py = y + sy * r;
+                g.fill(Math.min(px, px - sx * arm), py, Math.max(px, px - sx * arm) + 1, py + 1, colour);
+                g.fill(px, Math.min(py, py - sy * arm), px + 1, Math.max(py, py - sy * arm) + 1, colour);
+            }
+        }
+    }
+
+    /** A species' name: its page's, or for an animal without one, the game's name for it. */
+    static Component name(String id) {
+        for (Guide.Chapter c : Guide.CHAPTERS.values())
+            for (Guide.Species s : c.species()) if (s.id().equals(id)) return Component.literal(s.name());
+        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id));
+        return type.map(t -> t.getDescription()).orElse(Component.literal(id));
     }
 }

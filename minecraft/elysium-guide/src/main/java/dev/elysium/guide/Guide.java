@@ -31,7 +31,44 @@ public final class Guide {
         public boolean animal() { return entity != null; }
     }
 
-    public record Chapter(int eco, String title, String text, List<Species> species) {}
+    public record Chapter(int eco, String title, String text, List<Species> species) {
+        /** Every block some plant of this chapter is recognised by. */
+        public Set<String> plantBlocks() {
+            return PLANT_BLOCKS.computeIfAbsent(eco, k -> {
+                Set<String> out = new HashSet<>();
+                for (Species s : species) {
+                    out.addAll(s.blocks());
+                    out.addAll(s.wood());
+                    out.addAll(s.leaves());
+                }
+                return out;
+            });
+        }
+    }
+
+    private static final Map<Integer, Set<String>> PLANT_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A chapter's entry for an animal: the exact skin if it has it, else its animal of that type. */
+    static Species find(Chapter chapter, String skin, String entity) {
+        if (chapter == null) return null;
+        if (skin != null)
+            for (Species s : chapter.species()) if (s.id().equals(skin)) return s;
+        for (Species s : chapter.species()) if (entity.equals(s.entity())) return s;
+        return null;
+    }
+
+    public static boolean listed(String id) {
+        return CHAPTERS.values().stream().anyMatch(c -> c.species().stream().anyMatch(s -> s.id().equals(id)));
+    }
+
+    static boolean listsEntity(String entity) {
+        return CHAPTERS.values().stream().anyMatch(c -> find(c, null, entity) != null);
+    }
+
+    /** An animal no chapter describes. It is recorded under its entity id, and the client names it. */
+    static Species unlisted(String entity) {
+        return new Species(entity, "", "", "", entity, Set.of(), Set.of(), Set.of(), 0);
+    }
 
     public static final Map<Integer, Chapter> CHAPTERS = new LinkedHashMap<>();
     /** Naturalist variant string (elysium_fauna:...) to the skin's species id. */
