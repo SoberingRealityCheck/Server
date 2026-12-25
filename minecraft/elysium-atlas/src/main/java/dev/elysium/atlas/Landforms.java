@@ -4,6 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,13 +40,15 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp) {}
     private record Region(Exemplar exemplar, double hills, double upLo, double upHi, double widthLo, double widthHi,
-                          double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth) {}
+                          double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock) {}
 
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
 
     private static final int TILE = 256, STEP = 4, N = TILE / STEP + 1;
     private static final double REACH = 320, BEND_SIGMA = 90, BEND_REACH = 260, BLUFF_MIN_HALF = 4.5;
+    /** Fall in blocks over 2 blocks of ground at which a slope shows rock. */
+    private static final double STEEP = 3.5;
     /** Real metres per block of the enlarged relief (the atlas itself is 15). */
     private static final double EXEMPLAR_MPB = 4.0, PATCH = 1400;
     private static final double[] FAR = {REACH, REACH};
@@ -70,7 +79,7 @@ final class Landforms {
                 JsonArray up = o.getAsJsonArray("upland"), w = o.getAsJsonArray("valley_width"), bl = o.getAsJsonArray("bluff");
                 byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), up.get(0).getAsDouble(), up.get(1).getAsDouble(),
                         w.get(0).getAsDouble(), w.get(1).getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
-                        bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble()));
+                        bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble(), rock(o.getAsJsonArray("rock"))));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -104,6 +113,42 @@ final class Landforms {
     }
 
     /** The ground h at a column with this region's landforms on it. */
+    private static BlockState[] rock(JsonArray names) {
+        if (names == null) return new BlockState[0];
+        BlockState[] out = new BlockState[names.size()];
+        for (int i = 0; i < out.length; i++)
+            out[i] = BuiltInRegistries.BLOCK.getValue(Identifier.parse(names.get(i).getAsString())).defaultBlockState();
+        return out;
+    }
+
+    /**
+     * Bare rock in wavy horizontal beds wherever the ground falls steeply, in regions that list their rock.
+     * Runs after the surface rules, so it replaces whatever soil they put on the face.
+     */
+    void paint(ChunkAccess chunk) {
+        if (byIndex.isEmpty()) return;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        for (int x = x0; x < x0 + 16; x++)
+            for (int z = z0; z < z0 + 16; z++) {
+                Region r = region(x, z);
+                if (r == null || r.rock.length == 0) continue;
+                int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
+                double h = atlas.column(x, z).height(), low = h;
+                low = Math.min(low, Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()));
+                low = Math.min(low, Math.min(atlas.column(x, z - 2).height(), atlas.column(x, z + 2).height()));
+                if (h - low < STEEP) continue;
+                double warp = 2.5 * noise(x, z, 45, 16) + noise(x, z, 11, 17);
+                for (int y = top; y >= (int) low - 1; y--) {
+                    BlockState old = chunk.getBlockState(p.set(x, y, z));
+                    if (old.isAir() || !old.getFluidState().isEmpty()) continue;
+                    int bed = (int) Math.floor((y + warp) / 3.0);
+                    int pick = (int) Math.floorMod(Atlas.worldSeed ^ (bed * 0x9E3779B97F4A7C15L) >>> 17, (long) r.rock.length);
+                    chunk.setBlockState(p, r.rock[pick], 0);
+                }
+            }
+    }
+
     double raise(double x, double z, double h) {
         if (byIndex.isEmpty() || h <= atlas.seaLevelY + 1) return h;
         Region r = region(x, z);

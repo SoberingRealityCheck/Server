@@ -1,5 +1,6 @@
 package dev.elysium.atlas;
 
+import net.minecraft.world.level.chunk.ChunkAccess;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -218,6 +219,9 @@ public final class Atlas {
         cache[slot] = new Cached(x, z, col);
         return col;
     }
+
+    /** Rock faces on the run-time landforms. */
+    public void paintLandforms(ChunkAccess chunk) { landforms.paint(chunk); }
 
     /** Highest ground anything raised at run time may reach. */
     double topY() { return topKnee + topSpan - 4; }
