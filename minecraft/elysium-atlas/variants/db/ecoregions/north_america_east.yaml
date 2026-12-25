@@ -335,6 +335,7 @@
     wild_columbine: {slope: steep}
   also: [terralith:haze_mountain]   # high ground at full detail
   rebase: {terralith:haze_mountain: minecraft:forest}
+  min_temperature: 0.5   # the rebased high-ground biome is cold enough to snow in summer
   ground_surface:
     geology: "Plateau sandstone over coal-bearing shale; cliff bands along the gorges."
     rock: [stone, sandstone]
@@ -377,6 +378,7 @@
   clumps: {mountain_laurel: {size: 20, share: 0.35}, flame_azalea: {size: 10, share: 0.2}}
   also: [terralith:haze_mountain, terralith:tropical_jungle]   # high ground and coves at full detail
   rebase: {terralith:haze_mountain: minecraft:forest, terralith:tropical_jungle: minecraft:forest}
+  min_temperature: 0.5   # the rebased high-ground biome is cold enough to snow in summer
   ground_surface:
     geology: "Granite and gneiss in the south; sandstone ridges over shale valleys in Pennsylvania."
     rock: [andesite, stone]   # vanilla granite reads salmon pink
@@ -523,6 +525,7 @@
     trees: {size: 88, share: 0.5, outside: 0.04}   # woodlots and wide old fields
   also: [terralith:haze_mountain]   # high ground at full detail
   rebase: {terralith:haze_mountain: minecraft:forest}
+  min_temperature: 0.5   # the rebased high-ground biome is cold enough to snow in summer
   ground_surface:
     geology: "Glacial moraine and outwash sand; gneiss ledges and fieldstone."
     rock: [stone, andesite]
