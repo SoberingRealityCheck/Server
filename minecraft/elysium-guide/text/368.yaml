@@ -1,0 +1,36 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 368
+  title: Wasatch and Uinta
+  text: >-
+    A wall of mountains above the western deserts. Sagebrush and oak cover the foothills, maple fills the canyons, aspen and fir stand above them, and spruce thins out below grey crags.
+species:
+  bigtooth_maple:
+    title: Bigtooth maple
+    text: >-
+      A small maple of the foothill canyons that turns scarlet in autumn.
+  douglas_fir:
+    title: Douglas fir
+    text: >-
+      A tall conifer of cool slopes. Its cones have three-pointed papery tongues between the scales.
+  engelmann_spruce:
+    title: Engelmann spruce
+    text: >-
+      A narrow, dense spire that sheds heavy snow. It grows up to the tree line.
+  quaking_aspen:
+    title: Quaking aspen
+    text: >-
+      The pale groves turn gold in autumn. Many trunks can share one root system.
+  arrowleaf_balsamroot:
+    title: Arrowleaf balsamroot
+    text: >-
+      Big yellow flowers over silvery arrow-shaped leaves, bright on spring slopes.
+  mountain_brome:
+    title: Mountain brome
+    text: >-
+      A soft green grass of mountain meadows.
+  "naturalist:black_bear":
+    title: Black bear
+    text: >-
+      Shy, and fond of berry patches.

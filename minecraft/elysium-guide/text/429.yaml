@@ -1,0 +1,36 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 429
+  title: Canyon Country
+  text: >-
+    Bare red rock in cliffs and benches, cut by rivers far below. Pinyon and juniper stand scattered on the rims, grey brush covers the flats, and the only broad green trees grow beside water.
+species:
+  utah_juniper:
+    title: Utah juniper
+    text: >-
+      A squat, twisted evergreen that can live for centuries. In drought it lets whole limbs die so the rest can live.
+  pinyon_pine:
+    title: Pinyon pine
+    text: >-
+      A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once.
+  fremont_cottonwood:
+    title: Fremont cottonwood
+    text: >-
+      A broad tree of the canyon floor with glossy triangular leaves that turn clear yellow. It marks water you can reach.
+  blackbrush:
+    title: Blackbrush
+    text: >-
+      A dense, dark, low shrub that covers whole benches. It grows very slowly.
+  mormon_tea:
+    title: Mormon tea
+    text: >-
+      A broom of green stems with almost no leaves. The stems do the work of leaves.
+  scarlet_globemallow:
+    title: Scarlet globemallow
+    text: >-
+      Small orange flowers on grey hairy stems, common on disturbed dry ground.
+  "naturalist:lizard":
+    title: Lizard
+    text: >-
+      Basks on warm rock in the morning and slips into cracks when you come near.

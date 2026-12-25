@@ -1,0 +1,34 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 388
+  title: Tallgrass Prairie
+  text: >-
+    Wind carried fine dust off the glacier rivers and piled it into steep loess bluffs. Big bluestem grows taller than a person in the draws between them.
+species:
+  "big_bluestem":
+    title: Big bluestem
+    text: >-
+      Its three-branched seed head gives it the name turkeyfoot. Autumn turns it wine red.
+  "bur_oak":
+    title: Bur oak
+    text: >-
+      Corky bark lets it survive prairie fires, so it stands alone on the bluffs.
+  "purple_coneflower":
+    title: Purple coneflower
+    text: >-
+      A stiff prairie flower that bees and butterflies work all summer.
+  "cattail":
+    title: Cattail
+    text: >-
+      Marks standing water in the sloughs below the bluffs.
+  "minecraft:cow":
+    title: Bison
+    text: >-
+      Herds once grazed the burned ground, where new grass came up first.
+  "naturalist:duck":
+    title: Duck
+    text: >-
+      Prairie wetlands raise a large share of the continent's ducks.
+departures:
+  - Loess Hills relief is only a few blocks at 15 m per block.
+  - Prairie chicken is on the wishlist.

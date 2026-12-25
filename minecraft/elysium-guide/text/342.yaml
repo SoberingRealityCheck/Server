@@ -1,0 +1,15 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 342
+  title: Beech-Maple Forest
+  text: >-
+    Flat country left by the ice. Tall woodlots of sugar maple and beech stand like halls, and between them old farm
+    fields have gone to goldenrod. Boulders sit where glaciers dropped them, and small ponds fill the hollows.
+species:
+  sugar_maple: {title: Sugar maple, text: "Grows straight and dense in shade. Its sap is boiled into syrup in late winter. One limb often turns orange before the rest of the tree."}
+  american_beech: {title: American beech, text: "Smooth grey bark and flat layers of leaves. Young beeches keep their pale dead leaves through winter."}
+  american_sycamore: {title: American sycamore, text: "Its white, patchy bark marks the line of a river from far off. Old ones grow very large."}
+  trillium: {title: White trillium, text: "Three leaves and three white petals. It carpets the floor in spring and can take seven years to flower from seed."}
+  "naturalist:deer": {title: White-tailed deer, text: "Feeds where the woods meet the fields, mostly at dawn and dusk."}
+  "naturalist:turkey": {title: Wild turkey, text: "Walks the woodlots in flocks, scratching the leaves for beech nuts."}
+  "minecraft:fox": {title: Red fox, text: "Hunts mice in the old fields and dens in the banks at the wood edge."}
