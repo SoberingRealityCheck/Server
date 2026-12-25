@@ -1,0 +1,26 @@
+{
+ "exemplar": "ozarks",
+ "boost": 0,
+ "floor": 14,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:calcite",
+  "minecraft:stone"
+ ],
+ "beds": {
+  "height": [
+   10,
+   13
+  ],
+  "cliff_share": [
+   0.3,
+   0.4
+  ],
+  "dip": [
+   0.001,
+   0.003
+  ],
+  "wobble": 6,
+  "strength": 1
+ }
+}
