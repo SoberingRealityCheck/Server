@@ -60109,8 +60109,8 @@
     }
    ]
   },
-  "elysium:eco/391/terralith_hot_shrubland": {
-   "parent": "terralith:hot_shrubland",
+  "elysium:eco/391/savanna_from_hot_shrubland": {
+   "parent": "minecraft:savanna",
    "regions": [
     "eco:391"
    ],
@@ -60130,18 +60130,17 @@
     ]
    },
    "remove_features": [
-    "terralith:shrubland/hot/bushes",
-    "terralith:shrubland/hot/small_trees",
-    "terralith:shrubland/hot/tiny_trees",
-    "terralith:shrubland/hot/cone_trees",
-    "minecraft:patch_tall_grass_2",
-    "minecraft:trees_plains",
-    "minecraft:flower_plains",
-    "minecraft:patch_grass_plain",
+    "minecraft:patch_tall_grass",
+    "minecraft:trees_savanna",
+    "minecraft:flower_warm",
+    "minecraft:patch_grass_savanna",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Edwards Plateau: Ashe juniper brakes and live oak mottes on limestone, clear creeks lined with bald cypress, bluebonnets in spring.",
+   "replaces": [
+    "terralith:hot_shrubland"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -135202,7 +135201,7 @@
    "biomesoplenty:rainforest": "elysium:eco/391/savanna_from_lush_savanna",
    "biomesoplenty:rocky_rainforest": "elysium:eco/391/savanna_from_lush_savanna",
    "biomesoplenty:rocky_shrubland": "elysium:eco/391/wilderwild_flower_field",
-   "biomesoplenty:scrubland": "elysium:eco/391/terralith_hot_shrubland",
+   "biomesoplenty:scrubland": "elysium:eco/391/savanna_from_hot_shrubland",
    "biomesoplenty:shrubland": "elysium:eco/391/terralith_shrubland",
    "biomesoplenty:subtropics": "elysium:eco/391/wilderwild_flower_field",
    "biomesoplenty:tropics": "elysium:eco/391/savanna_from_lush_savanna",
@@ -135232,7 +135231,7 @@
    "terralith:birch_taiga": "elysium:eco/391/wilderwild_flower_field",
    "terralith:blooming_plateau": "elysium:eco/391/wilderwild_flower_field",
    "terralith:blooming_valley": "elysium:eco/391/wilderwild_flower_field",
-   "terralith:brushland": "elysium:eco/391/terralith_hot_shrubland",
+   "terralith:brushland": "elysium:eco/391/savanna_from_hot_shrubland",
    "terralith:cloud_forest": "elysium:eco/391/wilderwild_flower_field",
    "terralith:forested_highlands": "elysium:eco/391/wilderwild_flower_field",
    "terralith:fractured_savanna": "elysium:eco/391/savanna_from_lush_desert",
@@ -135250,7 +135249,7 @@
    "terrestria:dense_woodlands": "elysium:eco/391/wilderwild_flower_field",
    "terrestria:hemlock_rainforest": "elysium:eco/391/wilderwild_flower_field",
    "terrestria:hemlock_treeline": "elysium:eco/391/wilderwild_flower_field",
-   "terrestria:outback": "elysium:eco/391/terralith_hot_shrubland",
+   "terrestria:outback": "elysium:eco/391/savanna_from_hot_shrubland",
    "wilderwild:arid_forest": "elysium:eco/391/savanna_from_lush_desert",
    "wilderwild:arid_savanna": "elysium:eco/391/savanna_from_lush_desert",
    "wilderwild:birch_taiga": "elysium:eco/391/wilderwild_flower_field",
