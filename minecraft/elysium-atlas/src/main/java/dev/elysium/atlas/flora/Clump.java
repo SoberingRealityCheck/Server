@@ -28,8 +28,13 @@ public record Clump(float size, float share, float outside, String key) {
     /** 0 outside a patch, 1 inside. */
     public double membership(long worldSeed, int x, int z) {
         double v = noise(worldSeed ^ mix(key.hashCode()), x / (double) size, z / (double) size);
-        double t = QUANTILES[(int) Math.round(Math.max(0, Math.min(1, 1 - share)) * (QUANTILES.length - 1))];
+        double t = quantile(1 - share);
         return NicheSelectorFeature.smooth((v - t) / EDGE + 0.5);
+    }
+
+    /** The noise value below which a share q of the ground lies. */
+    static double quantile(double q) {
+        return QUANTILES[(int) Math.round(Math.max(0, Math.min(1, q)) * (QUANTILES.length - 1))];
     }
 
     /** Presence at a spot: `outside` between patches, 1 inside. */

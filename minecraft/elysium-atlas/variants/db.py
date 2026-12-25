@@ -183,6 +183,53 @@ def patches(eco):
     return {L: {"outside": 0.1, **c} for L, c in (eco.get("patches") or {}).items()}
 
 
+LAND_LAYERS = ("trees", "shrubs", "ground", "flowers")
+
+
+def landscape(eco, cover):
+    """The large zones a region's vegetation varies over (flora/Landscape.java): {size, zones: [{share, trees: {cover,
+    patch}, shrubs, ground, flowers}], creek: {cover, shrubs}}. Zone trees are a tree cover inside the zone; the other
+    layers are relative amounts, rescaled so their area mean stays 1. A profile without `landscape` gets the shared
+    default, built from its own tree cover; `landscape: none` turns zones off."""
+    L = eco.get("landscape")
+    if L == "none": return None
+    where = f"{eco['name']}: landscape"
+    if L is None: L = default_landscape(cover)
+    if set(L) - {"size", "zones", "creek"} or not L.get("zones"): raise SystemExit(f"{where}: keys are size, zones, creek")
+    size = L.get("size", 200)
+    if not 32 <= size <= 1000: raise SystemExit(f"{where}: size 32-1000 blocks")
+    zones = []
+    for z in L["zones"]:
+        if set(z) - {"share", *LAND_LAYERS} or "share" not in z: raise SystemExit(f"{where}: zone keys are share, {', '.join(LAND_LAYERS)}")
+        t = dict(z.get("trees") or {"cover": cover})
+        if set(t) - {"cover", "patch"} or not 0 <= t.get("cover", -1) <= 1: raise SystemExit(f"{where}: trees is {{cover: 0-1, patch: clump or none}}")
+        if t.get("patch") not in (None, "none"): t["patch"] = {"outside": 0.1, **_check_clump(t["patch"], f"{where}: trees patch")}
+        zones.append({"share": z["share"], "trees": t, **{k: float(z.get(k, 1.0)) for k in LAND_LAYERS[1:]}})
+    if abs(sum(z["share"] for z in zones) - 1) > 1e-6: raise SystemExit(f"{where}: zone shares add up to 1")
+    for k in LAND_LAYERS[1:]:
+        mean = sum(z["share"] * z[k] for z in zones)
+        if mean > 0:
+            for z in zones: z[k] /= mean
+    creek = dict(L.get("creek") or {})
+    if set(creek) - {"cover", "shrubs"}: raise SystemExit(f"{where}: creek is {{cover, shrubs}}")
+    return {"size": size, "zones": zones, "creek": creek}
+
+
+def default_landscape(cover):
+    """The shared default, scaled by the region's real tree cover. Open country (cover 0.3 and below) gets wide breaks,
+    broken growth and woodlots. Closed forest (0.7 and up) stays forest: a few gaps that keep some trees and fill with
+    shrubs and flowers, and thicker stands. Between the two the pattern changes gradually. Each keeps its mean cover."""
+    closed = max(0.0, min(1.0, (cover - 0.3) / 0.4))     # 0 open country, 1 closed forest
+    open_share = 0.12 + 0.31 * (1 - cover) ** 2; dense_share = 0.25; mid_share = 1 - open_share - dense_share
+    bare = cover * (0.15 + 0.35 * closed)
+    dense = min(0.93, cover + min(0.3 - 0.15 * closed, 4 * cover))
+    mid = min(0.95, max(0.0, (cover - open_share * bare - dense_share * dense) / mid_share))
+    return {"size": 200, "creek": {"cover": dense, "shrubs": 1.6}, "zones": [
+        {"share": open_share, "trees": {"cover": bare, "patch": "none"}, "shrubs": 0.3 + 1.5 * closed, "ground": 1.0 + 0.4 * closed, "flowers": 1.4 + 0.6 * closed},
+        {"share": mid_share, "trees": {"cover": mid}, "shrubs": 1.0, "ground": 1.0, "flowers": 1.0},
+        {"share": dense_share, "trees": {"cover": dense}, "shrubs": 1.8 - 0.8 * closed, "ground": 0.6, "flowers": 0.4}]}
+
+
 def surface(eco):
     """ground_surface: {geology: text, rock: [blocks], outcrops: amount, soil: {block: amount}, top: block, subsoil: block}."""
     g = eco.get("ground_surface")
