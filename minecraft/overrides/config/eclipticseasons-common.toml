@@ -5,3 +5,6 @@
 [Crop]
 	EnableSeasonalCrop = false
 	EnableCropHumidityControl = false
+[Season]
+	# Season-change messages and calendars follow the climate of the biome you stand in (hot, cold, wet and dry lines).
+	BiomeBasedLocalCalendar = true
