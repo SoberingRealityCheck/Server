@@ -182,6 +182,13 @@ biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN
 `--jobs N` spreads the L0 strips and the detail boxes over N processes, about 2.5 GB of memory each; the output is
 the same for any N. `cloudflare/bake.py` runs the whole bake on a bigger machine.
 
+**Fine cells on steep land** (`auto_fine` in a profile, `bake/autofine.py`). The base level's 480 m cells cut summits
+off. The bake checks every 1024-block square with a cheap elevation sample and bakes a 60 m tile wherever a coarse
+grid would miss the ground by `min_loss_blocks` or more. That one number sets size against sharpness: estimated between
+125W and 102W, 6 takes the steepest 5% of land (about 55 MB) and 4 takes 17% (about 200 MB). The tiles fade into the
+base level at their outline, and hand-placed boxes rank above them. Only the pack with the atlas in it grows; the slim
+client pack carries none.
+
 **What an edit rebakes.** With `ELYSIUM_PIECES` set (`cloudflare/bake.py` sets it), finished pieces are kept under a
 hash of everything they are made from and reused (`bake/pieces.py`). On `window-na2-all` (30 levels, 8 cores), moving
 one detail box took 4 min against 18 min for a full bake, and all 4,450 files matched the full bake.
@@ -192,6 +199,7 @@ one detail box took 4 min against 18 min for a full bake, and all 4,450 files ma
 | Local relief per biome (`bake/bake_detail.py`), `spawn_lonlat` | nothing: `atlas.json` is rewritten in seconds |
 | Region splits (`variants/regions.py`) | regions |
 | Add, move or resize a detail box | that box, water |
+| Change `auto_fine` | the chosen tiles, the hand boxes, water |
 | Remove a detail box | water |
 | Add or change a city lens | L0, regions, water, the boxes near it |
 | River or lake data and code | water |

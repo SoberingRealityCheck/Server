@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from placement import Placement, Wetland, FORMATION_COVER, value_noise, resolve_grid  # noqa: E402
 import treeline  # noqa: E402
 import pieces  # noqa: E402
+import autofine  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Biome inputs (biome_ids_v1.json, biome_v2_global*) live in the project files, not in this repo.
@@ -231,7 +232,8 @@ class Biomes:
         return out
 
 # ---- one level
-def bake_level(lv, i0, i1, j0, j1, cache, biomes, l0=None, feather=0):
+def bake_level(lv, i0, i1, j0, j1, cache, biomes, l0=None, feather=0, weight=None, under=None):
+    """weight: how much of this level to keep per cell (0: the level below); under: (heights, known) already at this cell size."""
     c = lv["cell"]; t0 = time.time()
     pad = int(math.ceil(3 * CUT_M / 2 / MPB / c)) + 2           # margin for the low-pass and relief
     I = np.arange(i0 - pad, i1 + pad); J = np.arange(j0 - pad, j1 + pad)
@@ -266,7 +268,12 @@ def bake_level(lv, i0, i1, j0, j1, cache, biomes, l0=None, feather=0):
         H, W = y.shape; jj, ii = np.mgrid[0:H, 0:W]
         d = np.minimum(np.minimum(ii, W - 1 - ii), np.minimum(jj, H - 1 - jj)).astype(np.float64)
         w = np.clip(d / feather, 0, 1); w = w * w * (3 - 2 * w)
+        if under is not None: y0 = np.where(under[1], under[0], y0)     # a hand box fades into the chosen fine land, not L0
         y = w * y + (1 - w) * y0
+        sea = y < SEA_Y
+    if weight is not None:
+        g, gi0, gj0, gc = l0
+        y = weight * y + (1 - weight) * cr_sample(g, gi0, gj0, gc, XB, ZB)
         sea = y < SEA_Y
     b = biomes.assign(lon, lat, xm, ym, y, zr, relief, sea, 2 if c <= 8 else 0, expo)
     print(f"{lv['name']}: {y.shape[1]}x{y.shape[0]} cells, sub {sub}, {time.time() - t0:.0f} s, Y {y.min():.0f}..{y.max():.0f}", flush=True)
@@ -312,9 +319,74 @@ def _strip(js, je):
     return bake_level(LEVELS[0], gi0, gi1, js, je, _IN["cache"], _IN["biomes"])
 def _box(lv, key):
     i0, i1, j0, j1 = level_cells(lv)
-    y, r, b = bake_level(lv, i0, i1, j0, j1, _IN["cache"], _IN["biomes"], l0=_IN["l0"], feather=lv["feather_cells"])
+    under = auto_under(lv, i0, i1, j0, j1)
+    y, r, b = bake_level(lv, i0, i1, j0, j1, _IN["cache"], _IN["biomes"], l0=_IN["l0"], feather=lv["feather_cells"], under=under)
     print(lv["name"], "tiles", write_tiles(_IN["out"], lv["name"], i0, j0, y, r, b), flush=True)
     if key: pieces.put(key, pieces.pack(_IN["out"], f"{lv['name']}=_{key}"))
+# ---- fine tiles chosen by steepness (autofine.py)
+AUTO = autofine.level(P)
+def auto_under(lv, i0, i1, j0, j1):
+    """Heights of the chosen fine tiles under a hand box of the same cell size, as (heights, known), or None."""
+    if not AUTO or AUTO["cell"] != lv["cell"]: return None
+    y = np.zeros((j1 - j0, i1 - i0)); known = np.zeros(y.shape, bool)
+    for tz in range(j0 // TILE, j1 // TILE):
+        for tx in range(i0 // TILE, i1 // TILE):
+            p = os.path.join(_IN["out"], autofine.NAME, f"{tx}_{tz}.bin.gz")
+            if not os.path.exists(p): continue
+            with gzip.open(p) as f: h = np.frombuffer(f.read()[8:8 + 2 * TILE * TILE], "<i2").reshape(TILE, TILE)
+            s = (slice(tz * TILE - j0, (tz + 1) * TILE - j0), slice(tx * TILE - i0, (tx + 1) * TILE - i0))
+            y[s] = h / 8.0; known[s] = h != -32768
+    return (y, known) if known.any() else None
+
+def _probe(tx, tz):
+    """Blocks a coarse grid would lose on one fine tile's square of ground."""
+    side = TILE * AUTO["cell"] * MPB
+    x = np.array([tx, tx + 1, tx, tx + 1]) * side; y = -np.array([tz, tz, tz + 1, tz + 1]) * side
+    lon, lat, ok = ee_inv(x, y)
+    if not ok.all() or lon.max() - lon.min() > 90: return 0.0
+    mid = math.radians(float(lat.mean())); px = 40075016.0 * max(math.cos(mid), 0.2) / (2 ** autofine.PROBE_ZOOM * 256)
+    pad = 2000.0; dlat = pad / 111320; dlon = dlat / max(math.cos(mid), 0.2)
+    nx = max(8, int((lon.max() - lon.min() + 2 * dlon) * 111320 * math.cos(mid) / px))
+    ny = max(8, int((lat.max() - lat.min() + 2 * dlat) * 111320 / px))
+    glon, glat = np.meshgrid(np.linspace(lon.min() - dlon, lon.max() + dlon, nx), np.linspace(lat.max() + dlat, lat.min() - dlat, ny))
+    z = terrarium(glon, glat, autofine.PROBE_ZOOM, _IN["cache"]).astype(np.float64) - SEA_RISE
+    return autofine.loss_blocks(z, px, LEVELS[0]["cell_m"], MPB, E_HIGH, max(1, int(pad / px)))
+
+def choose_tiles(jobs):
+    """Every fine tile of the profile whose ground loses at least min_loss_blocks at the base level's cell size."""
+    s = P["auto_fine"]; c = AUTO["cell"]; ext = s.get("within", P["extent"])
+    xmin, xmax, zmin, zmax = box_blocks(ext); side = TILE * c
+    # a windowed base level fades into sea over its last cells; chosen tiles stay clear of that, or they would end in a cliff
+    L0 = LEVELS[0]; rim = L0.get("feather_cells", 0) * L0["cell"]
+    gi0, gi1, gj0, gj1 = level_cells(L0); inner = (gi0 * L0["cell"] + rim, gi1 * L0["cell"] - rim, gj0 * L0["cell"] + rim, gj1 * L0["cell"] - rim)
+    squares = []
+    for tz in range(int(math.floor(zmin / side)), int(math.ceil(zmax / side))):
+        for tx in range(int(math.floor(xmin / side)), int(math.ceil(xmax / side))):
+            if tx * side < inner[0] or (tx + 1) * side > inner[1] or tz * side < inner[2] or (tz + 1) * side > inner[3]: continue
+            if ext != "globe":   # the box of blocks around a lon/lat box is much larger than the box itself
+                lon, lat, _ = ee_inv(np.array([(tx + 0.5) * side * MPB]), np.array([-(tz + 0.5) * side * MPB]))
+                if not (ext[0] <= lon[0] <= ext[1] and ext[2] <= lat[0] <= ext[3]): continue
+            squares.append((tx, tz))
+    loss = list(run_tasks(_probe, squares, jobs)) if squares else []
+    chosen = {sq for sq, v in zip(squares, loss) if v >= s["min_loss_blocks"]}
+    print(f"auto_fine: {len(chosen)} of {len(squares)} tiles lose {s['min_loss_blocks']} blocks or more", flush=True)
+    return chosen
+
+def _auto_piece(group, cluster):
+    tx0, tz0, w = autofine.weights(group, cluster, TILE, AUTO["feather_cells"])
+    i0, j0 = tx0 * TILE, tz0 * TILE; H, W = w.shape
+    y, r, b = bake_level(AUTO, i0, i0 + W, j0, j0 + H, _IN["cache"], _IN["biomes"], l0=_IN["l0"], weight=w)
+    for tx, tz in sorted(group):     # only the chosen tiles of the rectangle are written
+        s = (slice(tz * TILE - j0, (tz + 1) * TILE - j0), slice(tx * TILE - i0, (tx + 1) * TILE - i0))
+        write_tiles(_IN["out"], autofine.NAME, tx * TILE, tz * TILE, y[s], r[s], b[s])
+
+def bake_auto(out, jobs):
+    """The chosen fine tiles, in pieces of at most 36 tiles (about 2.5 GB of memory each)."""
+    d = os.path.join(out, autofine.NAME); shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    tasks = [(piece, group) for group in autofine.clusters(choose_tiles(jobs)) for piece in autofine.split(group, 36)]
+    for _ in run_tasks(_auto_piece, tasks, jobs): pass
+    print("auto tiles", len(os.listdir(d)), flush=True)
+
 def run_tasks(fn, tasks, jobs):
     """Yield fn(*task) in task order, on up to `jobs` processes."""
     if jobs <= 1:
@@ -362,6 +434,15 @@ def under_box(lv, l0):
     part = Y0[max(d, 0):max(e, 0), max(a, 0):max(b, 0)]
     return pieces.digest([a, b, d, e, Y0.shape, c0] if a < 0 or d < 0 or b > Y0.shape[1] or e > Y0.shape[0] else [c0], part.tobytes())
 
+def auto_entry(out):
+    """atlas.json's level for the chosen tiles (none chosen: no level)."""
+    if not AUTO: return []
+    at = [tuple(int(v) for v in f.split(".")[0].split("_")) for f in os.listdir(os.path.join(out, autofine.NAME))]
+    if not at: return []
+    xs, zs = [t[0] for t in at], [t[1] for t in at]
+    return [{"name": autofine.NAME, "cell": AUTO["cell"], "dir": autofine.NAME, "tiles": len(at),
+             "cells": [min(xs) * TILE, min(zs) * TILE, (max(xs) + 1) * TILE, (max(zs) + 1) * TILE]}]
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("cache")
     ap.add_argument("--no-l0", action="store_true")
@@ -389,12 +470,26 @@ def main():
     d = np.load(l0_npz); _IN["l0"] = (d["Y0"], int(d["gi0"]), int(d["gj0"]), c0)
     # detail boxes, snapped to tiles; the biggest start first, so none is left running alone at the end
     def cells(lv): i0, i1, j0, j1 = level_cells(lv); return (i1 - i0) * (j1 - j0)
+    auto_key = None
+    if AUTO:   # before the hand boxes, which fade into these tiles
+        if keep:
+            auto_key = pieces.digest("auto", base, pieces.code("autofine"), P["auto_fine"], P["extent"],
+                                     pieces.digest(_IN["l0"][0].tobytes(), _IN["l0"][1], _IN["l0"][2]))
+        data = pieces.get(auto_key) if auto_key else None
+        if data:
+            shutil.rmtree(os.path.join(a.out, autofine.NAME), ignore_errors=True); pieces.unpack(data, a.out)
+            log["reused"].append(autofine.NAME)
+        else:
+            bake_auto(a.out, a.jobs); log["baked"].append(autofine.NAME)
+            if auto_key: pieces.put(auto_key, pieces.pack(a.out, autofine.NAME))
     todo = [(lv, key) for lv in sorted(detail, key=cells, reverse=True)
-            for key in [level_key(lv, base, under_box(lv, _IN["l0"])) if keep else None] if not reuse(lv, key)]
+            for key in [level_key(lv, base, [under_box(lv, _IN["l0"]), auto_key] if AUTO else under_box(lv, _IN["l0"])) if keep else None]
+            if not reuse(lv, key)]
     for _ in run_tasks(_box, todo, a.jobs): pass
     if keep:
         print(f"levels reused: {len(log['reused'])}, baked: {' '.join(log['baked']) or 'none'}", flush=True)
-        log["levels"] = [[lv["cell"], level_cells(lv), log["levels"][lv["name"]]] for lv in LEVELS]; pieces.write_log(a.out, log)
+        log["levels"] = [[lv["cell"], level_cells(lv), log["levels"][lv["name"]]] for lv in LEVELS] + ([[AUTO["cell"], "auto", auto_key]] if AUTO else [])
+        pieces.write_log(a.out, log)
     boxes = [{"name": lv["name"], "cell": lv["cell"], "dir": lv["name"], "cells": [i0, j0, i1, j1], "region_lonlat": lv["extent"]}
              for lv in detail for i0, i1, j0, j1 in [level_cells(lv)]]
     spawn = P["spawn_lonlat"]; sx, sy = ee_fwd(spawn[0], spawn[1])
@@ -405,6 +500,7 @@ def main():
         lenses.append({"x": q["_c"][0] / MPB, "z": -q["_c"][1] / MPB, "inner": q["inner_m"] / q["inner_mpb"], "outer": q["outer_m"] / MPB,
                        "datum_m": q["datum_m"], "datum_y": q["datum_y"], "blocks_per_m": q.get("vertical_land", 0.5),
                        "bands": q.get("bands", [])})
+    zooms = ", z".join(str(z) for z in sorted({lv["zoom"] for lv in LEVELS + ([AUTO] if AUTO else [])}))
     manifest = {
         "format": 1, "atlas_version": ATLAS_VERSION,
         "profile": {"name": P["name"], "hash": P["hash"], "min_y": P["min_y"], "max_y": P["max_y"]},
@@ -412,10 +508,10 @@ def main():
         "metres_per_block": MPB, "sea_level_y": SEA_Y, "sea_rise_m": SEA_RISE,
         "vertical": {"e_low": E_LOW, "e_high": E_HIGH, "cut_m": CUT_M, "ocean_depth_blocks": OCEAN_DEPTH_BLOCKS, "top_knee": TOP_KNEE, "top_span": TOP_SPAN},
         "lenses": lenses, "patches": _PATCHES.manifest(), "bounds_blocks": BOUNDS, "tile_size": TILE,
-        "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, *boxes],
+        "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, *auto_entry(a.out), *boxes],
         "biome_palette": biomes.palette,
         "spawn": {"x": int(round(sx / MPB)), "z": int(round(-sy / MPB)), "lon": spawn[0], "lat": spawn[1]},
-        "sources": f"Terrarium (Mapzen/AWS open data) z{L0['zoom']} and z{detail[0]['zoom']}; biome_v2 climate and scored placement (placement.py)",
+        "sources": f"Terrarium (Mapzen/AWS open data) z{zooms}; biome_v2 climate and scored placement (placement.py)",
     }
     json.dump(manifest, open(os.path.join(a.out, "atlas.json"), "w"), indent=1)
     print(json.dumps({k: manifest[k] for k in ("spawn", "levels", "profile")}, indent=0), "palette", len(biomes.palette))

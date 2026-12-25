@@ -22,6 +22,12 @@
   26.6,
   47.5
  ],
+ "auto_fine": {
+  "min_loss_blocks": 6,
+  "cell_m": 60,
+  "zoom": 12,
+  "feather_cells": 32
+ },
  "levels": [
   {
    "name": "L0",
