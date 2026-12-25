@@ -4,7 +4,7 @@
  "floor": 12,
  "rock": [
   "minecraft:stone",
-  "minecraft:smooth_sandstone",
+  "minecraft:sandstone",
   "minecraft:stone"
  ],
  "form": {
@@ -61,7 +61,7 @@
     "wobble": 6,
     "strength": 0.85
    },
-   "rock_fall": 2.5,
+   "rock_fall": 3.2,
    "wall": {
     "on": "valley",
     "height": [
