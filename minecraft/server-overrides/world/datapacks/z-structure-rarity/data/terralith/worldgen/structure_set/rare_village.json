@@ -16,7 +16,7 @@
       "other_set": "minecraft:villages",
       "chunk_count": 8
     },
-    "spacing": 92,
-    "separation": 36
+    "spacing": 64,
+    "separation": 25
   }
 }

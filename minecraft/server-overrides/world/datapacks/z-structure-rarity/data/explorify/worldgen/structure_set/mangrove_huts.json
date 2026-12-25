@@ -3,8 +3,8 @@
     "type": "minecraft:random_spread",
     "spread_type": "linear",
     "salt": 2063493658,
-    "spacing": 48,
-    "separation": 19,
+    "spacing": 38,
+    "separation": 15,
     "frequency": 1.0
   },
   "structures": [

@@ -2,8 +2,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 14357618,
-    "separation": 14,
-    "spacing": 54
+    "separation": 11,
+    "spacing": 43
   },
   "structures": [
     {

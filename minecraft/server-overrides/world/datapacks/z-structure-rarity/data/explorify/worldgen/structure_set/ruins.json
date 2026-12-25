@@ -10,7 +10,7 @@
     "salt": 1428017473,
     "frequency": 0.8,
     "spread_type": "linear",
-    "spacing": 82,
-    "separation": 33
+    "spacing": 65,
+    "separation": 26
   }
 }

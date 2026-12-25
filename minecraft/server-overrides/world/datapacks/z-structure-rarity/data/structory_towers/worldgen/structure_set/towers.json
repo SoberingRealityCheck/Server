@@ -59,7 +59,7 @@
     "frequency_reduction_method": "default",
     "frequency": 0.725,
     "spread_type": "triangular",
-    "spacing": 80,
-    "separation": 20
+    "spacing": 60,
+    "separation": 15
   }
 }

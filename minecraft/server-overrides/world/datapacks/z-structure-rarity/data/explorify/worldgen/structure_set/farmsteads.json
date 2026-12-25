@@ -3,8 +3,8 @@
     "type": "minecraft:random_spread",
     "spread_type": "linear",
     "salt": 70128199,
-    "spacing": 65,
-    "separation": 26,
+    "spacing": 51,
+    "separation": 20,
     "frequency": 0.8,
     "exclusion_zone": {
       "other_set": "minecraft:villages",
