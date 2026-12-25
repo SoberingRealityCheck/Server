@@ -164,4 +164,22 @@ public final class ElysiumSurfaceConditions {
             };
         }
     }
+
+    /** True in one unit of the atlas region layer. For rules on biomes no region owns, such as the river along a lake. */
+    public record Region(String name) implements SurfaceRules.ConditionSource {
+        public static final MapCodec<Region> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.STRING.fieldOf("name").forGetter(Region::name)).apply(i, Region::new));
+
+        @Override public MapCodec<Region> codec() { return CODEC; }
+
+        @Override public SurfaceRules.Condition apply(SurfaceRules.Context ctx) {
+            return new PerColumn(ctx) {
+                @Override boolean compute(int x, int z) {
+                    if (!Atlas.active() || Atlas.get().regions == null) return false;
+                    var regions = Atlas.get().regions;
+                    return name.equals(regions.name(regions.at(x + 0.5, z + 0.5)));
+                }
+            };
+        }
+    }
 }

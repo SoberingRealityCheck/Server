@@ -6,9 +6,10 @@
   resolve: "Midwest Canadian Shield forests"
   tree_cover: 0.66
   tree_density: 1.3
+  min_temperature: 0.5   # no summer snow from the atlas's cold biomes
   # black spruce spires and jack pine on thin soil, aspen and birch where it burned, granite showing through
   trees: {black_spruce: 4, jack_pine: 3, white_spruce: 1, quaking_aspen: 1.8, northern_paper_birch: 1.4, balsam_fir: 1, tamarack: 0.8, red_pine: 0.4, eastern_white_pine: 0.25}
-  ground: {forest_mosses: 2, reindeer_lichen: 1.6, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
+  ground: {forest_mosses: 1, reindeer_lichen: 1.2, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
   ground_density: 1.3
   flowers: {fireweed: 0.8}
   flower_density: 0.6
@@ -23,8 +24,8 @@
     trees: {size: 72, share: 0.74, outside: 0.08}
   ground_surface:
     geology: "Bare granite domes of the Canadian Shield, scraped by ice; muskeg in the hollows."
-    rock: [stone, granite]
-    outcrops: many
+    rock: [stone, andesite]
+    outcrops: some
     soil: {podzol: some, coarse_dirt: few}
   micro: {boulders: 0.005, fallen_logs: 0.006, ponds: 0.012, reeds: 0.35}
   pond_bed: minecraft:mud

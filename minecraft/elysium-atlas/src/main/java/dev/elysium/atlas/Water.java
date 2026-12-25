@@ -281,7 +281,8 @@ public final class Water {
                 lake = p.edgeLake[e]; sd = cross >= 0 ? d : -d;
             }
         }
-        return lake < 0 || sd > 0 || best > lakeReach ? null : new double[] {-sd, lakeLevel[lake]};
+        // inside the outline counts as distance 0: the generated waterline lies where terrain meets the surface, often inside it
+        return lake < 0 || best > lakeReach ? null : new double[] {Math.max(0, -sd), lakeLevel[lake]};
     }
 
     /** Applies rivers and lakes to the terrain height H at a column. */

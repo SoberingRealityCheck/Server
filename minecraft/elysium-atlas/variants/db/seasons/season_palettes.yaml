@@ -343,7 +343,7 @@ boreal_larch:
   regime: temperate
   grass: {mid_spring: "#76a84a", mid_summer: "#5e9240", mid_autumn: "#94903e", mid_winter: "#8e865e"}
   minecraft:jungle_leaves: {mid_spring: "#9cc858", mid_summer: "#589036", mid_autumn: "#e0681c", mid_winter: bare}
-  minecraft:dark_oak_leaves: {mid_spring: "#a05a3c", mid_summer: "#4f8438", mid_autumn: "#d81c20", mid_winter: bare}
+  minecraft:dark_oak_leaves: {mid_spring: "#7c9c42", mid_summer: "#4f8438", mid_autumn: "#d81c20", mid_winter: bare}
   minecraft:birch_leaves: {mid_spring: "#b4d464", mid_summer: "#86ac46", mid_autumn: "#ecc424", mid_winter: bare}
   biomesoplenty:pine_leaves: {all: "#3e6a50"}
   minecraft:spruce_leaves: {all: "#3a5c3c"}

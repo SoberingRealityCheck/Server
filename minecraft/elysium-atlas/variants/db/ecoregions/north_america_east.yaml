@@ -179,8 +179,9 @@
 343:
   name: Oak Savanna
   resolve: "Upper Midwest US forest-savanna transition"
-  tree_cover: 0.42
-  tree_density: 1.2
+  tree_cover: 0.3
+  tree_density: 0.95
+  min_temperature: 0.5   # no summer snow from the atlas's cold biomes
   # bur and white oak openings over prairie grass, closed maple-basswood woods on the cool side of the hills
   trees: {bur_oak: 5, white_oak: 2, red_oak: 1, sugar_maple: 1.5, american_basswood: 1, quaking_aspen: 0.8, northern_paper_birch: 0.5, eastern_white_pine: 0.3}
   shrubs: {smooth_sumac: 1, hazel: 0.5}
@@ -196,7 +197,7 @@
     sugar_maple: {size: 48, share: 0.25, outside: 0.02}
     american_basswood: {size: 48, share: 0.25, outside: 0.04}
   patches:
-    trees: {size: 88, share: 0.46, outside: 0.05}
+    trees: {size: 88, share: 0.36, outside: 0.04}
   ground_surface:
     geology: "Glacial drift and kettle lakes; bare sandstone bluffs in the Driftless Area."
     rock: [sandstone]
@@ -220,6 +221,7 @@
   resolve: "Western Great Lakes forests"
   tree_cover: 0.84
   tree_density: 1.4
+  min_temperature: 0.5   # no summer snow from the atlas's cold biomes
   # aspen, birch and maple hardwoods; fir and cedar by the water; pine on sand and rock, white pine over everything
   trees: {sugar_maple: 2, northern_red_maple: 0.8, quaking_aspen: 1.8, northern_paper_birch: 1.6, yellow_birch: 0.6, balsam_fir: 2, eastern_white_pine: 0.9, red_pine: 1.1, jack_pine: 0.7, eastern_hemlock: 0.6, northern_white_cedar: 0.8, black_spruce: 0.8, tamarack: 0.6, white_spruce: 0.6}
   shrubs: {hazel: 1}

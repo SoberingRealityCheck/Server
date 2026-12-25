@@ -453,9 +453,10 @@ def coast_rule(vids, coast, types):
                 cond(floor, cond(dry, cond(near, seq(*by_type))))))
 
 
-def lake_rule(vids, lake, types):
+def lake_rule(eid, vids, lake, types):
     """Shore bands on the big lakes (coasts.yaml key lake): the same band lists as sea coasts, measured from the lake
-    shore. `south` swaps in another mix south of a latitude (Great Lakes dunes against Lake Superior rock)."""
+    shore. `south` swaps in another mix south of a latitude (Great Lakes dunes against Lake Superior rock). The
+    atlas paints the water's edge as minecraft:river, which no region owns, so that biome is tested by region too."""
     def mix_rule(coast):
         by_type, c = [], 0.0
         for t, share in coast.items():
@@ -476,8 +477,9 @@ def lake_rule(vids, lake, types):
         rule = seq(cond({"type": "elysium_atlas:latitude", "min": -90, "max": lake["south"]["latitude"]}, mix_rule(lake["south"]["coast"])), rule)
     floor = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
     dry = {"type": "minecraft:water", "offset": -1, "surface_depth_multiplier": 0, "add_stone_depth": False}
-    return cond({"type": "minecraft:biome", "biome_is": sorted(vids)}, cond({"type": "minecraft:above_preliminary_surface"},
-                cond(floor, cond(dry, rule))))
+    return cond({"type": "minecraft:biome", "biome_is": sorted(vids) + ["minecraft:river"]},
+                cond({"type": "elysium_atlas:region", "name": f"eco:{eid}"},
+                     cond({"type": "minecraft:above_preliminary_surface"}, cond(floor, cond(dry, rule)))))
 
 
 def nest(rules, group=16):
@@ -820,7 +822,7 @@ def generate(src, check=False):
     for eid in sorted(coasts):   # coast bands first: near the sea they win over the region's rock and soil
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not COAST_SKIP.search(t["parent"])]
         if vids and coasts[eid].get("coast"): rules.append(coast_rule(vids, coasts[eid]["coast"], ctypes))
-        if vids and coasts[eid].get("lake"): rules.append(lake_rule(vids, coasts[eid]["lake"], ctypes))
+        if vids and coasts[eid].get("lake"): rules.append(lake_rule(eid, vids, coasts[eid]["lake"], ctypes))
     for eid, g in ((e, g) for e, gs in surfaces.items() for g in gs):
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not NO_SURFACE.search(t["parent"])]
         r = surface_rule(vids, g) if vids else None
