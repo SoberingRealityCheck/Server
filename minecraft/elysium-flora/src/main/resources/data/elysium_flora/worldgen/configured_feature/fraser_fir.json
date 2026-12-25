@@ -39,6 +39,30 @@
         "weight": 1
       },
       {
+        "data": "elysium_flora:tree/fraser_fir/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/fraser_fir/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/fraser_fir/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/fraser_fir/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/fraser_fir/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/fraser_fir/forked_1",
+        "weight": 1
+      },
+      {
         "data": "elysium_flora:tree/fraser_fir/rare_0",
         "weight": 1
       },

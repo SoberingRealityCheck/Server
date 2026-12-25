@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/silver_fir/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/silver_fir/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/silver_fir/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/silver_fir/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/silver_fir/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/silver_fir/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/silver_fir/forked_1",
+        "weight": 1
       }
     ],
     "soil": {

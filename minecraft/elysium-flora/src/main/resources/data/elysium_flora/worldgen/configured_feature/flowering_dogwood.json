@@ -39,6 +39,30 @@
         "weight": 1
       },
       {
+        "data": "elysium_flora:tree/flowering_dogwood/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/flowering_dogwood/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/flowering_dogwood/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/flowering_dogwood/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/flowering_dogwood/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/flowering_dogwood/clump_1",
+        "weight": 1
+      },
+      {
         "data": "elysium_flora:tree/flowering_dogwood/rare_0",
         "weight": 1
       },

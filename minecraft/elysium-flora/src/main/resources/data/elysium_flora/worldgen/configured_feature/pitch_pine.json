@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/pitch_pine/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pitch_pine/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pitch_pine/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pitch_pine/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pitch_pine/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pitch_pine/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pitch_pine/forked_1",
+        "weight": 1
       }
     ],
     "soil": {

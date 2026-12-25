@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.elysium.flora.LeafTone;
 import dev.elysium.flora.client.ToneSource;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,16 +33,16 @@ public abstract class BlockColorsMixin {
         return ToneSource.wrap(sources, state.getValue(LeafTone.TONE));
     }
 
-    /** Sodium reads only what was registered, so leaf registrations carry the tone too. */
+    /**
+     * Sodium reads only what was registered, so leaf registrations carry the tone too. Vanilla registers vines in the
+     * same call as leaves and they have no tone property, so the two are registered separately.
+     */
     @WrapMethod(method = "register")
     private void elysiumFlora$registerTones(List<BlockTintSource> sources, Block[] blocks, Operation<Void> original) {
-        for (Block block : blocks) {
-            if (block instanceof LeavesBlock) {
-                original.call(ToneSource.dynamic(sources), blocks);
-                return;
-            }
-        }
-        original.call(sources, blocks);
+        Block[] leaves = Arrays.stream(blocks).filter(b -> b instanceof LeavesBlock).toArray(Block[]::new);
+        Block[] others = Arrays.stream(blocks).filter(b -> !(b instanceof LeavesBlock)).toArray(Block[]::new);
+        if (leaves.length > 0) original.call(ToneSource.dynamic(sources), leaves);
+        if (others.length > 0) original.call(sources, others);
     }
 
     /** Tone changes the colour, so states that differ only in tone must not share a colour group. */

@@ -37,6 +37,30 @@
       {
         "data": "elysium_flora:tree/american_beech/old_2",
         "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/american_beech/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/american_beech/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/american_beech/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/american_beech/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/american_beech/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/american_beech/clump_1",
+        "weight": 1
       }
     ],
     "soil": {
