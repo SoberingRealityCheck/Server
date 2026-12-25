@@ -11,8 +11,8 @@ DIR/shots/      a render-service job per city (skyline, from above, street): ren
 DIR/atlas/      the atlas (terrain, water, regions), with each city's plan in atlas/cities/<city>/ (copy it to
                 config/elysium_atlas)
 
---base gives the scale, the L0 map and any other detail boxes; its own city patches are dropped, so name every city
-the world should hold. L0 grows to take in a city outside it. Each city gets real roof shapes from public lidar
+--base gives the scale, the L0 map and any other detail boxes. Its patches for listed cities are replaced and its
+others are kept (the Grand Canyon's lens), so name every city the world should hold. L0 grows to take in a city outside it. Each city gets real roof shapes from public lidar
 (city_lidar.py). The atlas is baked on Cloudflare (../../../cloudflare/bake.py), water and regions included; with
 --terrain-only it is baked here without them. Rerunning resumes: finished steps are skipped unless the bake code,
 a city's settings or the profile changed.
@@ -43,6 +43,8 @@ def combine(base, cities):
     for d in cities:
         own = json.load(open(os.path.join(d, "profile.json")))
         patches.append({**own["city_patches"][0], "blend": "turn"}); box = dict(own["levels"][1]); boxes.append(box)
+    names = {s["name"] for s in patches}      # a base patch that is not a listed city (a canyon lens) stays
+    patches += [s for s in p.get("city_patches") or [] if s["name"] not in names]
     outer = citypatch.fit(patches, p["metres_per_block"])
     ext = list(p["extent"])
     for s, box in zip(patches, boxes):     # room around each city: its own box and a margin of open land
