@@ -53,7 +53,8 @@ public final class ElysiumThermalClient implements ClientModInitializer {
         float fade = Math.min(1.0F, (c.life - c.age) / 20.0F);
         double open = Math.min(1.0, c.age / 12.0);
         double spin = c.age * c.twist;
-        int arms = 4, points = Math.max(1, Math.round(9 * fade));
+        // dots per arm follow the height, so a tall column looks as full as a short one
+        int arms = 4, points = Math.max(1, Math.round(c.height / 2.8F * fade));
         for (int arm = 0; arm < arms; arm++) {
             for (int i = 0; i < points; i++) {
                 double t = (i + r.nextDouble()) / points;
@@ -61,7 +62,8 @@ public final class ElysiumThermalClient implements ClientModInitializer {
                 double d = c.radius * open * Math.min(1.0, 0.35 + t * 1.6);
                 double a = spin + arm * Math.PI * 2 / arms + h * 0.32 * Math.signum(c.twist);
                 int blue = r.nextInt(4) == 0 ? 0xBFEFFF : r.nextBoolean() ? 0x3FB4FF : 0x2E7BFF;
-                level.addParticle(new DustParticleOptions(blue, 1.2F + r.nextFloat()),
+                // true = draw past the usual 32 blocks, so the top still shows from the ground
+                level.addParticle(new DustParticleOptions(blue, 1.2F + r.nextFloat()), true, false,
                         c.base.x + Math.cos(a) * d, c.base.y + 0.2 + h, c.base.z + Math.sin(a) * d, 0, 0, 0);
             }
         }

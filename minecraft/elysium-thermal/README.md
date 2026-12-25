@@ -1,10 +1,10 @@
 # elysium-thermal: the Unstable Core
 
-Throw it at any surface and a column of rising air stands there for 2.5 to 3.5 seconds.
+Throw it at any surface and a column of rising air stands there for 5 to 6 seconds.
 
 | | |
 |---|---|
-| Column | radius 2.5-3.5, height 20-29, drawn per throw on the server |
+| Column | radius 2.5-3.5, height 42-56, drawn per throw on the server |
 | Walls | the column stands just off the face, from the floor below |
 | Ceilings | it starts on the floor underneath |
 | Gliders | Reliable Gliders treats a column as an updraft; a carried glider moves into an empty off hand |

@@ -45,9 +45,10 @@ public final class ElysiumThermal implements ModInitializer {
     /** Open a column where a core landed, on any face. */
     static void vent(ServerLevel level, Vec3 hit, Direction face, RandomSource random) {
         float radius = 2.5F + random.nextFloat() * 1.0F;
-        float height = 20.0F + random.nextFloat() * 9.0F;
-        int life = 50 + random.nextInt(21);
-        float strength = 0.8F + random.nextFloat() * 0.2F;
+        float height = 42.0F + random.nextFloat() * 14.0F;
+        // long enough to ride all the way up: a full-height climb takes about 4 seconds
+        int life = 100 + random.nextInt(21);
+        float strength = 0.9F + random.nextFloat() * 0.2F;
         float twist = (random.nextBoolean() ? 1 : -1) * (0.25F + random.nextFloat() * 0.2F);
 
         Vec3 base = hit;
