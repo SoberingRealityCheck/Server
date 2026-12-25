@@ -26,8 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class Massifs {
     private record Settings(double zoomLo, double zoomHi, double radiusLo, double radiusHi, double heightLo, double heightHi,
-                            double treeLo, double treeHi, double floorLo, double floorHi, double prominence, boolean meadows, boolean crest, double snow,
-                            BlockState[] rock) {}
+                            double treeLo, double treeHi, double floorLo, double floorHi, double prominence, double spacing, double crags,
+                            boolean meadows, boolean crest, double snow, BlockState[] rock) {}
     /** One mountain. "low" and "span" scale the real terrain around the summit to 0..1. */
     private record Summit(Settings s, double x, double z, double score, double zoom, double radius, double height,
                           double cos, double sin, double stretch, int big, int small, double phase1, double phase2,
@@ -61,6 +61,8 @@ final class Massifs {
     private final ConcurrentHashMap<Long, Boolean> wet = new ConcurrentHashMap<>();
     private static final int WET_STEP = 32, WET_REACH = 7;
 
+    private int span = 3;
+
     Massifs(Atlas atlas, RiverDistance river, RiverDistance stream) {
         this.atlas = atlas;
         this.river = river;
@@ -73,6 +75,9 @@ final class Massifs {
         JsonObject o = region.getAsJsonObject("massif");
         double[] zoom = range(o, "zoom", 3, 4), radius = range(o, "radius", 230, 460), height = range(o, "height", 150, 300),
                 tree = range(o, "tree_line", 160, 220), floor = range(o, "floor", 60, 150);
+        // one knob for the size of the whole range, so it can be turned down if the base terrain gets taller
+        double k = o.has("scale") ? o.get("scale").getAsDouble() : 1;
+        for (int i = 0; i < 2; i++) { radius[i] *= k; height[i] *= k; tree[i] *= k; floor[i] *= k; }
         BlockState[] rock = new BlockState[0];
         if (o.has("rock")) {
             JsonArray names = o.getAsJsonArray("rock");
@@ -81,10 +86,13 @@ final class Massifs {
                 rock[i] = BuiltInRegistries.BLOCK.getValue(Identifier.parse(names.get(i).getAsString())).defaultBlockState();
         }
         if (atlas.creeks != null) atlas.creeks.raised = (x, z) -> rise(x + 0.5, z + 0.5);
+        span = Math.max(span, (int) Math.ceil(REACH_RADII * radius[1] * 1.9 / GRID));
         byIndex.put(index, new Settings(zoom[0], zoom[1], radius[0], radius[1], height[0], height[1], tree[0], tree[1],
                 floor[0], floor[1], o.has("prominence") ? o.get("prominence").getAsDouble() : 4,
+                o.has("spacing") ? k * o.get("spacing").getAsDouble() : 0.75 * GRID,
+                o.has("crags") ? k * o.get("crags").getAsDouble() : 0,
                 !o.has("meadows") || o.get("meadows").getAsBoolean(),
-                o.has("crest") && o.get("crest").getAsBoolean(), o.has("snow_line") ? o.get("snow_line").getAsDouble() : 1e9, rock));
+                o.has("crest") && o.get("crest").getAsBoolean(), o.has("snow_line") ? k * o.get("snow_line").getAsDouble() : 1e9, rock));
     }
 
     private static double[] range(JsonObject o, String key, double lo, double hi) {
@@ -208,7 +216,6 @@ final class Massifs {
         double best = 0, top = 0, tree = 0;
         Settings s = null;
         int cx = Math.floorDiv((int) Math.floor(x), GRID), cz = Math.floorDiv((int) Math.floor(z), GRID);
-        int span = 3;
         for (int i = cx - span; i <= cx + span; i++)
             for (int j = cz - span; j <= cz + span; j++) {
                 Summit p = summit(i, j);
@@ -230,6 +237,11 @@ final class Massifs {
         // ribs and gullies high up, where no forest hides the face: a summit is never one smooth sheet
         double high = smooth((best - 70) / 60);
         if (high > 0) best += high * (22 * (0.45 - Math.abs(noise(x, z, 85, 120))) + 7 * noise(x, z, 31, 121));
+        // a broad range needs big crests too, or its skyline is one dome: ridged noise, sharp along its zero lines
+        if (s.crags > 0) {
+            double crest = 0.5 - Math.abs(noise(x, z, 330, 124)) + 0.35 * (0.5 - Math.abs(noise(x, z, 140, 125)));
+            best += smooth((best - 90) / 150) * s.crags * crest;
+        }
         // the basin floor: rivers keep a wide flat, creeks a narrow one, and the sides climb away from both
         double floor = lerp(s.floorLo, s.floorHi, unit(x, z, 300, 91));
         double warp = 45 * noise(x, z, 350, 92) + 20 * noise(x, z, 130, 93);
@@ -319,9 +331,10 @@ final class Massifs {
         Summit p = summit(i, j);
         if (p != null) {
             Summit near = null;
-            double nearest = 1.5 * GRID;
-            for (int a = -2; a <= 2; a++)
-                for (int b = -2; b <= 2; b++) {
+            double nearest = Math.max(1.5 * GRID, 1.7 * p.s.spacing);
+            int cells = (int) Math.ceil(nearest / GRID);
+            for (int a = -cells; a <= cells; a++)
+                for (int b = -cells; b <= cells; b++) {
                     if (a == 0 && b == 0) continue;
                     Summit q = summit(i + a, j + b);
                     if (q == null) continue;
@@ -353,11 +366,12 @@ final class Massifs {
     private Summit thinned(int i, int j) {
         Summit p = candidate(i, j);
         if (p == null) return null;
-        for (int a = -1; a <= 1; a++)
-            for (int b = -1; b <= 1; b++) {
+        int near = (int) Math.ceil(p.s.spacing / GRID);
+        for (int a = -near; a <= near; a++)
+            for (int b = -near; b <= near; b++) {
                 if (a == 0 && b == 0) continue;
                 Summit q = candidate(i + a, j + b);
-                if (q != null && q.score > p.score && Math.hypot(q.x - p.x, q.z - p.z) < 0.75 * GRID) return null;
+                if (q != null && q.score > p.score && Math.hypot(q.x - p.x, q.z - p.z) < p.s.spacing) return null;
             }
         return p;
     }
