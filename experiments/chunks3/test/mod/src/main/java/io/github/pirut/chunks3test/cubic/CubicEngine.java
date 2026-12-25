@@ -7,16 +7,19 @@ import io.github.pirut.chunks3.client.ClientCubeWorld;
 import io.github.pirut.chunks3.gen.HighlandsGenerator;
 import io.github.pirut.chunks3test.Engine;
 import io.github.pirut.chunks3test.TestMod;
+import java.nio.file.Files;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 
 public final class CubicEngine implements Engine {
     @Override public void register() {
-        // -Dteton.tiles=<folder> swaps the test terrain for the Grand Teton (experiments/teton-1to1).
+        // Elevation tiles in config/teton_tiles, or -Dteton.tiles=<folder>, swap the test terrain for the Grand Teton.
         Cubic.register(TestMod.DIMENSION, (level, folder) -> {
             var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
-            return System.getProperty("teton.tiles") != null ? new TetonGenerator(level.getSeed(), biomes)
+            return System.getProperty("teton.tiles") != null
+                    || Files.isDirectory(FabricLoader.getInstance().getConfigDir().resolve("teton_tiles")) ? new TetonGenerator(level.getSeed(), biomes)
                     : new HighlandsGenerator(level.getSeed(), biomes);
         });
     }
