@@ -262,11 +262,23 @@ def glow_layer(a):
     out = np.where((lit & (a[..., 3] > 0))[..., None], a, 0).astype(np.uint8)
     return out if lit.any() else None
 
+def spec_map(a):
+    """labPBR _s map, read by Illuminate: red = smoothness, green = reflectance, alpha = glow (255 = none)"""
+    out = np.zeros(a.shape, np.uint8)
+    out[:] = (190, 70, 0, 255)                                  # hull: worn metal that catches the sky
+    for colour, smooth, f0 in ((BRASS, 205, 255), (RUST, 40, 8), (RUST2, 40, 8), (BLACK, 120, 12)):
+        out[(a[..., :3] == colour).all(-1)] = (smooth, f0, 0, 255)
+    for g in GLOW:
+        out[(a[..., :3] == g).all(-1)] = (100, 10, 0, 220)
+    out[a[..., 3] == 0] = (0, 0, 0, 255)
+    return out
+
 def write_tex(rel, a):
-    save(MC / f"{rel}.png", a)
     g = glow_layer(a)
-    if g is not None:
-        save(MC / f"{rel}_e.png", g)
+    for suffix, img in (("", a), ("_e", g)):
+        if img is not None:
+            save(MC / f"{rel}{suffix}.png", img)
+            save(MC / f"{rel}{suffix}_s.png", spec_map(img))
 
 def write_jem(name, model, texture=None, also=()):
     """texture: a path under textures/ to own; None = the atlas goes over the vanilla textures listed in `also`"""
