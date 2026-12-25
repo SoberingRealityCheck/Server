@@ -66,6 +66,11 @@ public final class Creeks {
         });
     }
 
+    /** Half width from which a creek holds its valley through a massif; smaller ones stop where a mountain stands. */
+    static final float MAIN = 3.4f;
+    /** How far a massif raised this spot, or null when no region has massifs. */
+    java.util.function.ToDoubleBiFunction<Integer, Integer> raised;
+
     /** Cuts the creeks crossing one chunk. */
     public void carve(ChunkAccess chunk) {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
@@ -79,6 +84,8 @@ public final class Creeks {
             float reach = Math.max(seg[o + 4], seg[o + 5]) + 1.5f + around;
             if (Math.max(ax, bx) + reach < x0 || Math.min(ax, bx) - reach > x0 + 16
                     || Math.max(az, bz) + reach < z0 || Math.min(az, bz) - reach > z0 + 16) continue;
+            if (raised != null && Math.max(seg[o + 4], seg[o + 5]) < MAIN
+                    && raised.applyAsDouble((int) ((ax + bx) / 2), (int) ((az + bz) / 2)) > 4) continue;
             if (water == null) {
                 water = new int[256]; depth = new int[256]; bank = new int[256]; cap = new int[256];
                 java.util.Arrays.fill(cap, Integer.MAX_VALUE);

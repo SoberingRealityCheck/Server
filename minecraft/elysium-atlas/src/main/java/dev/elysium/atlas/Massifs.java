@@ -79,6 +79,7 @@ final class Massifs {
             for (int i = 0; i < rock.length; i++)
                 rock[i] = BuiltInRegistries.BLOCK.getValue(Identifier.parse(names.get(i).getAsString())).defaultBlockState();
         }
+        if (atlas.creeks != null) atlas.creeks.raised = (x, z) -> rise(x + 0.5, z + 0.5);
         byIndex.put(index, new Settings(zoom[0], zoom[1], radius[0], radius[1], height[0], height[1], tree[0], tree[1],
                 floor[0], floor[1], o.has("prominence") ? o.get("prominence").getAsDouble() : 4,
                 !o.has("meadows") || o.get("meadows").getAsBoolean(), rock));
@@ -398,6 +399,7 @@ final class Massifs {
                 for (int o = 0; o < seg.length; o += Creeks.SEG) {
                     double ax = seg[o], az = seg[o + 1], dx = seg[o + 2] - ax, dz = seg[o + 3] - az, len2 = dx * dx + dz * dz;
                     double half = Math.max(seg[o + 4], seg[o + 5]);
+                    if (half < Creeks.MAIN) continue;   // small creeks give way to the mountain (Creeks.carve drops them)
                     // skip segments that cannot reach this tile
                     double mx = ax + dx / 2 - x0 - CREEK_TILE / 2.0, mz = az + dz / 2 - z0 - CREEK_TILE / 2.0;
                     if (Math.hypot(mx, mz) - Math.sqrt(len2) / 2 > CREEK_REACH + CREEK_TILE) continue;
