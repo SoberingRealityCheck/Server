@@ -1,0 +1,13 @@
+# Flight test image: the server, plus a headless client (elysium-render-base
+# holds the game, Java and software OpenGL). Holds Mojang's game files, so it
+# must not be published.
+FROM elysium-render-base
+ENV PATH="/opt/jdk25/lib/jvm/bin:${PATH}"
+ENV JOB_CMD="[\"python3\", \"/flight/flight.py\"]"
+COPY build/server /server
+COPY build/extra /extra
+COPY build/flight.jar build/pack.mrpack build/runner.py build/options.txt /flight/
+COPY bench.py perf.py flight.py compare.py roadcheck.py /flight/
+COPY run_job.py /job/
+WORKDIR /server
+CMD ["python3", "/job/run_job.py"]
