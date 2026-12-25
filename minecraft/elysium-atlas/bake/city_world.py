@@ -12,8 +12,8 @@ DIR/atlas/      the atlas (terrain, water, regions), with each city's plan in at
                 config/elysium_atlas)
 
 --base gives the scale, the L0 map and any other detail boxes. Its patches for listed cities are replaced and its
-others are kept (the Grand Canyon's lens), so name every city the world should hold. L0 grows to take in a city outside it. Each city gets real roof shapes from public lidar
-(city_lidar.py). The atlas is baked on Cloudflare (../../../cloudflare/bake.py), water and regions included; with
+others are kept (the Grand Canyon's lens), so name every city the world should hold. L0 grows to take in a city outside it. Each city gets roof colours from aerial photos
+(city_aerial.py) and roof shapes from public lidar (city_lidar.py). The atlas is baked on Cloudflare (../../../cloudflare/bake.py), water and regions included; with
 --terrain-only it is baked here without them. Rerunning resumes: finished steps are skipped unless the bake code,
 a city's settings or the profile changed.
 """
@@ -75,13 +75,16 @@ def bake_atlas(work, pj, tiles, ram, cloud):
     return atlas
 
 
-def lidar(d, stamp):
-    """Real roof shapes over the city's core. They depend on where the city is, not on the rest of the bake code."""
-    c = json.load(open(os.path.join(d, "city.json")))
-    key = json.dumps([c["centre"], c["core_m"]]) + "".join(
-        open(os.path.join(HERE, m)).read() for m in ("city_lidar.py", "cities/lidar_states.json"))
-    cmd = [sys.executable, os.path.join(HERE, "city_lidar.py"), os.path.join(d, "overture"), "--city", os.path.join(d, "city.json")]
-    return CB.run("lidar", cmd, d, key)
+def scans(d):
+    """Roof colours from aerial photos and roof shapes from lidar over the city's core. They depend on where the city
+    is, not on the rest of the bake code. Returns what went wrong, if anything: the bake then keeps the map's values."""
+    c = json.load(open(os.path.join(d, "city.json"))); ov, cj = os.path.join(d, "overture"), os.path.join(d, "city.json")
+    wrong = []
+    for step, sources in (("aerial", ("city_aerial.py",)), ("lidar", ("city_lidar.py", "cities/lidar_states.json"))):
+        key = json.dumps([c["centre"], c["core_m"]]) + "".join(open(os.path.join(HERE, m)).read() for m in sources)
+        err = CB.run(step, [sys.executable, os.path.join(HERE, f"city_{step}.py"), ov, "--city", cj], d, key)
+        if err: wrong.append(err)
+    return "; ".join(wrong)
 
 
 def towers(out):
@@ -119,16 +122,16 @@ def main():
     py, script = sys.executable, lambda s: os.path.join(HERE, s)
     ram = {"ELYSIUM_TILE_RAM": os.environ.get("ELYSIUM_TILE_RAM", "6000")}
     with ThreadPoolExecutor(3) as pool:          # lidar is mostly downloading: run it beside the atlas
-        scans = [pool.submit(lidar, d, stamp) for d in dirs]
+        found = [pool.submit(scans, d) for d in dirs]
         atlas = bake_atlas(a.work, pj, tiles, ram, not a.terrain_only)
-        for d, scan in zip(dirs, scans):
-            if scan.result(): print(f"  {os.path.basename(d)}: {scan.result()} (map heights used)", flush=True)
+        for d, scan in zip(dirs, found):
+            if scan.result(): print(f"  {os.path.basename(d)}: {scan.result()} (map values used)", flush=True)
 
     failed, rows = [], []
     for d, patch in zip(dirs, prof["city_patches"]):
         slug, ov, lib, cj = os.path.basename(d), os.path.join(d, "overture"), os.path.join(d, "lib"), os.path.join(d, "city.json")
-        scan = os.path.join(d, ".lidar.done")
-        out = os.path.join(atlas, "cities", slug); key = stamp + open(cj).read() + open(pj).read() + (open(scan).read() if os.path.exists(scan) else "")
+        done = "".join(open(f).read() for f in (os.path.join(d, f".{s}.done") for s in ("aerial", "lidar")) if os.path.exists(f))
+        out = os.path.join(atlas, "cities", slug); key = stamp + open(cj).read() + open(pj).read() + done
         if not os.path.exists(os.path.join(out, "city.json")) and os.path.exists(os.path.join(d, ".city.done")): os.remove(os.path.join(d, ".city.done"))
         print(slug, flush=True)
         for step, cmd in (("landmarks", [py, script("city_assets.py"), lib, "--lc", "unused", "--only", "landmarks", "--overture", ov, "--city", cj, "--profile", pj]),

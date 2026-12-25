@@ -330,7 +330,7 @@ python3 city_world.py --work DIR --base profiles/window-texas-all.json --list ci
 |---|---|
 | setup, per city | centre, street bearing, landmarks, map data |
 | fit | lens rings that do not overlap; a core shrinks if a neighbour is too close |
-| lidar, per city | real roof shapes (`city_lidar.py`), beside the atlas bake |
+| scans, per city | roof colours (`city_aerial.py`) and roof shapes (`city_lidar.py`), beside the atlas bake |
 | atlas, once | terrain, water and regions for the whole world in `DIR/atlas/`, baked on Cloudflare |
 | plan, per city | `DIR/atlas/cities/<city>/`, checked, listed in `DIR/report.md` |
 | shots, per city | `DIR/shots/<city>.json` for the render service (add `"pack"`) |
