@@ -42,7 +42,9 @@ public class TrailFeature extends Feature<TrailFeature.Config> {
             BlockPos ground = new BlockPos(bx, top, bz);
             BlockState g = level.getBlockState(ground);
             // walk down through short plants to the ground block
-            while (!g.isAir() && g.canBeReplaced() && top > level.getMinY()) { ground = ground.below(); g = level.getBlockState(ground); top--; }
+            // walls pass under the canopy, not over it
+            while (top > level.getMinY() && (!g.isAir() && g.canBeReplaced()
+                    || c.raise() && (g.isAir() || g.is(BlockTags.LEAVES)))) { ground = ground.below(); g = level.getBlockState(ground); top--; }
             if (!g.getFluidState().isEmpty()) break;
             if (lastY != Integer.MIN_VALUE && Math.abs(top - lastY) > 1) break;
             if (g.is(Blocks.GRASS_BLOCK) || g.is(Blocks.DIRT) || g.is(Blocks.PODZOL) || g.is(Blocks.COARSE_DIRT) || g.is(Blocks.ROOTED_DIRT)) {

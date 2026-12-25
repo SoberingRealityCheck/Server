@@ -250,6 +250,8 @@
     american_sycamore: {water: riparian}
     rosebay_rhododendron: {slope: any}
     wild_columbine: {slope: steep}
+  also: [terralith:haze_mountain]   # high ground at full detail
+  rebase: {terralith:haze_mountain: minecraft:forest}
   ground_surface:
     geology: "Plateau sandstone over coal-bearing shale; cliff bands along the gorges."
     rock: [stone, sandstone]
@@ -290,6 +292,8 @@
     rosebay_rhododendron: {slope: any}
     flame_azalea: {elevation: [500, 2100]}
   clumps: {mountain_laurel: {size: 20, share: 0.35}, flame_azalea: {size: 10, share: 0.2}}
+  also: [terralith:haze_mountain, terralith:tropical_jungle]   # high ground and coves at full detail
+  rebase: {terralith:haze_mountain: minecraft:forest, terralith:tropical_jungle: minecraft:forest}
   ground_surface:
     geology: "Granite and gneiss in the south; sandstone ridges over shale valleys in Pennsylvania."
     rock: [andesite, stone]   # vanilla granite reads salmon pink
@@ -359,19 +363,22 @@
 339:
   name: Northeast Coastal Forest
   resolve: "Northeast US Coastal forests"
-  tree_cover: 0.68
+  tree_cover: 0.56
   tree_density: 1.2
   # moraine hills: second-growth oak wood around the old field oaks, meadows, pitch pine on the sand
   trees: {red_oak: 2, white_oak: 1.5, wolf_white_oak: 0.5, mockernut_hickory: 1.2, red_maple: 1.5, pitch_pine: 1.2, eastern_dogwood: 1}
-  ground: {leaf_litter: 2, lowbush_blueberry: 1, pennsylvania_sedge: 1, little_bluestem: 0.8}
+  ground: {leaf_litter: 2, lowbush_blueberry: 1, pennsylvania_sedge: 1, little_bluestem: 2}
+  ground_density: 2   # knee-high old-field grass
   flowers: {canada_goldenrod: 2, new_england_aster: 1.2, wild_columbine: 0.3, common_eastern_firefly_bush: 0.4}
-  flower_density: 1.4
+  flower_density: 2.2
   niches:
     pitch_pine: {elevation: [0, 80]}
     common_eastern_firefly_bush: {water: wet}
-  clumps: {canada_goldenrod: {size: 24, share: 0.3}, pitch_pine: {size: 40, share: 0.3}}
+  clumps: {canada_goldenrod: {size: 36, share: 0.35}, pitch_pine: {size: 40, share: 0.3}}
   patches:
-    trees: {size: 56, share: 0.65, outside: 0.08}
+    trees: {size: 88, share: 0.5, outside: 0.04}   # woodlots and wide old fields
+  also: [terralith:haze_mountain]   # high ground at full detail
+  rebase: {terralith:haze_mountain: minecraft:forest}
   ground_surface:
     geology: "Glacial moraine and outwash sand; gneiss ledges and fieldstone."
     rock: [stone, andesite]
