@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/palo_mulato/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

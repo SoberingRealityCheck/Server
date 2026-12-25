@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/ceiba_aesculifolia/leaning_1",
+        "weight": 1
+      }
+    ]
+  }
+}
