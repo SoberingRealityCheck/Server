@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AbstractBoat.class)
 public class CreekBoatMixin {
     /** Added per tick; water drag keeps 0.9 of the speed, so an empty boat settles near 9x this (blocks per tick). */
-    private static final double PUSH = 0.03;
+    private static final double PUSH = 0.018;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void elysium_atlas$current(CallbackInfo ci) {

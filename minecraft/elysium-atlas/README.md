@@ -351,3 +351,14 @@ Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and b
 
 Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
 `python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
+
+## Current in creeks
+
+Creek water is ordinary source blocks. `CreekFlowMixin` answers `FlowingFluid.getFlow` with the downstream direction
+of the creek segment over that column (`CreekFlow`, worked out once per chunk from the creek tiles), so the surface
+draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
+at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
+
+Not done: a remote client of a dedicated server gets no current (it needs the directions sent per chunk), falls at
+one-block steps, spray, sound, drifting leaves, water animals holding position.
+
