@@ -621,6 +621,15 @@
     outcrops: some
     soil: {coarse_dirt: few, gravel: few}
     ledges: {every: 7, keep: 0.5}
+  rebase:   # snowfields in July and bare stone sheets: these parents become summer forest and meadow
+    terralith:snowy_shield: terralith:forested_highlands
+    terrestria:snowy_hemlock_treeline: terrestria:hemlock_treeline
+    biomesoplenty:snowy_coniferous_forest: biomesoplenty:coniferous_forest
+    terralith:alpine_highlands: terralith:forested_highlands
+    terralith:haze_mountain: terralith:forested_highlands
+    terralith:white_cliffs: terralith:temperate_highlands
+    terralith:shield: terralith:valley_clearing
+    terralith:stony_spires: terralith:forested_highlands
   micro: {boulders: 0.004, fallen_logs: 0.004, trails: 0.006}
   terrain: {cliffs: 1.2}
   fauna:   # elk is Naturalist's deer; moose is on the wishlist; the goat is the mountain goat

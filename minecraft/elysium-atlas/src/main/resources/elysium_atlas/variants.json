@@ -14752,8 +14752,8 @@
     }
    ]
   },
-  "elysium:eco/368/terralith_shield": {
-   "parent": "terralith:shield",
+  "elysium:eco/368/terralith_valley_clearing_from_shield": {
+   "parent": "terralith:valley_clearing",
    "regions": [
     "eco:368"
    ],
@@ -14771,18 +14771,16 @@
     ]
    },
    "remove_features": [
-    "terralith:shield/trees",
-    "terralith:shield/trees_birch",
-    "terralith:shield/trees_lark",
-    "minecraft:patch_large_fern",
-    "terralith:forest/vanilla/fallen_tree_spruce",
-    "terralith:forest/vanilla/fallen_tree_oak",
-    "minecraft:flower_default",
-    "terralith:yellowstone/patch_fern",
+    "minecraft:patch_tall_grass_2",
+    "terralith:highlands/steppe/bush",
+    "terralith:highlands/grass",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "terralith:shield"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -14917,8 +14915,8 @@
     }
    ]
   },
-  "elysium:eco/368/terralith_stony_spires": {
-   "parent": "terralith:stony_spires",
+  "elysium:eco/368/terralith_forested_highlands_from_stony_spires": {
+   "parent": "terralith:forested_highlands",
    "regions": [
     "eco:368"
    ],
@@ -14936,12 +14934,24 @@
     ]
    },
    "remove_features": [
-    "terralith:shrubland/bushes",
-    "terralith:spires/oak_tree",
-    "terralith:spires/grass",
+    "minecraft:patch_bush",
+    "terralith:highlands/forest/trees_maple",
+    "terralith:highlands/forest/tall/trees_tall",
+    "terralith:highlands/forest/mid/trees_mid",
+    "terralith:highlands/forest/small/trees_small",
+    "terralith:highlands/forest/tiny/trees_tiny",
+    "terralith:highlands/trees",
+    "terralith:forest/vanilla/fallen_tree_dark_oak",
+    "terralith:highlands/forest/flowers",
+    "terralith:highlands/forest/tall_flowers",
+    "terralith:highlands/forest/grass",
+    "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "terralith:stony_spires"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -15082,8 +15092,8 @@
     }
    ]
   },
-  "elysium:eco/368/biomesoplenty_snowy_coniferous_forest": {
-   "parent": "biomesoplenty:snowy_coniferous_forest",
+  "elysium:eco/368/biomesoplenty_coniferous_forest_from_snowy_coniferous_forest": {
+   "parent": "biomesoplenty:coniferous_forest",
    "regions": [
     "eco:368"
    ],
@@ -15101,12 +15111,15 @@
     ]
    },
    "remove_features": [
-    "biomesoplenty:trees_snowy_coniferous_forest",
-    "biomesoplenty:flower_snowy",
+    "biomesoplenty:trees_coniferous_forest",
+    "biomesoplenty:flower_coniferous_forest",
     "biomesoplenty:patch_fern_2",
     "biomesoplenty:patch_grass_12"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "biomesoplenty:snowy_coniferous_forest"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -15134,8 +15147,8 @@
     }
    ]
   },
-  "elysium:eco/368/terralith_alpine_highlands": {
-   "parent": "terralith:alpine_highlands",
+  "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands": {
+   "parent": "terralith:forested_highlands",
    "regions": [
     "eco:368"
    ],
@@ -15153,14 +15166,24 @@
     ]
    },
    "remove_features": [
-    "terralith:highlands/alpine/grass",
-    "terralith:highlands/alpine/grass_extra",
-    "terralith:brushland/patch_tall_grass",
-    "terralith:highlands/alpine/bushes",
+    "minecraft:patch_bush",
+    "terralith:highlands/forest/trees_maple",
+    "terralith:highlands/forest/tall/trees_tall",
+    "terralith:highlands/forest/mid/trees_mid",
+    "terralith:highlands/forest/small/trees_small",
+    "terralith:highlands/forest/tiny/trees_tiny",
+    "terralith:highlands/trees",
+    "terralith:forest/vanilla/fallen_tree_dark_oak",
+    "terralith:highlands/forest/flowers",
+    "terralith:highlands/forest/tall_flowers",
+    "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "terralith:alpine_highlands"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -15188,8 +15211,8 @@
     }
    ]
   },
-  "elysium:eco/368/terralith_haze_mountain": {
-   "parent": "terralith:haze_mountain",
+  "elysium:eco/368/terralith_forested_highlands_from_haze_mountain": {
+   "parent": "terralith:forested_highlands",
    "regions": [
     "eco:368"
    ],
@@ -15207,20 +15230,24 @@
     ]
    },
    "remove_features": [
-    "terralith:mountains/misty/v_lake",
-    "terralith:mountains/misty/trees_mid",
-    "terralith:mountains/misty/trees_base",
-    "terralith:mountains/misty/trees_top",
-    "terralith:mountains/misty/trees_birch",
-    "terralith:shrubland/small_trees",
-    "terralith:shrubland/cone_trees",
-    "minecraft:trees_windswept_hills",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_badlands",
+    "minecraft:patch_bush",
+    "terralith:highlands/forest/trees_maple",
+    "terralith:highlands/forest/tall/trees_tall",
+    "terralith:highlands/forest/mid/trees_mid",
+    "terralith:highlands/forest/small/trees_small",
+    "terralith:highlands/forest/tiny/trees_tiny",
+    "terralith:highlands/trees",
+    "terralith:forest/vanilla/fallen_tree_dark_oak",
+    "terralith:highlands/forest/flowers",
+    "terralith:highlands/forest/tall_flowers",
+    "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "terralith:haze_mountain"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -15248,8 +15275,8 @@
     }
    ]
   },
-  "elysium:eco/368/terralith_white_cliffs": {
-   "parent": "terralith:white_cliffs",
+  "elysium:eco/368/terralith_temperate_highlands_from_white_cliffs": {
+   "parent": "terralith:temperate_highlands",
    "regions": [
     "eco:368"
    ],
@@ -15267,14 +15294,22 @@
     ]
    },
    "remove_features": [
-    "terralith:cliffs/white/moss_patch",
-    "terralith:cliffs/white/trees_small",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_badlands",
+    "terralith:highlands/temperate/trees_orange",
+    "terralith:highlands/temperate/dark_oak",
+    "terralith:highlands/temperate/cloud_trees",
+    "terralith:highlands/temperate/trees_neg",
+    "terralith:highlands/temperate/trees_pos",
+    "terralith:birch/fallen_tree",
+    "terralith:highlands/temperate/flowers",
+    "terralith:highlands/forest/tall_flowers",
+    "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "terralith:white_cliffs"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -15518,8 +15553,8 @@
     }
    ]
   },
-  "elysium:eco/368/terralith_snowy_shield": {
-   "parent": "terralith:snowy_shield",
+  "elysium:eco/368/terralith_forested_highlands_from_snowy_shield": {
+   "parent": "terralith:forested_highlands",
    "regions": [
     "eco:368"
    ],
@@ -15537,16 +15572,24 @@
     ]
    },
    "remove_features": [
-    "terralith:shield/trees",
-    "terralith:shield/trees_birch",
-    "terralith:shield/trees_lark",
-    "minecraft:patch_large_fern",
-    "minecraft:flower_default",
-    "minecraft:patch_grass_taiga_2",
+    "minecraft:patch_bush",
+    "terralith:highlands/forest/trees_maple",
+    "terralith:highlands/forest/tall/trees_tall",
+    "terralith:highlands/forest/mid/trees_mid",
+    "terralith:highlands/forest/small/trees_small",
+    "terralith:highlands/forest/tiny/trees_tiny",
+    "terralith:highlands/trees",
+    "terralith:forest/vanilla/fallen_tree_dark_oak",
+    "terralith:highlands/forest/flowers",
+    "terralith:highlands/forest/tall_flowers",
+    "terralith:highlands/forest/grass",
     "minecraft:patch_firefly_bush_near_water",
     "minecraft:lake_lava_surface"
    ],
    "why": "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags.",
+   "replaces": [
+    "terralith:snowy_shield"
+   ],
    "fauna": [
     {
      "type": "naturalist:deer",
@@ -63699,7 +63742,7 @@
    "wilderwild:tundra": "elysium:eco/367/biomesoplenty_fir_clearing"
   },
   "eco:368": {
-   "biomesoplenty:crag": "elysium:eco/368/terralith_white_cliffs",
+   "biomesoplenty:crag": "elysium:eco/368/terralith_temperate_highlands_from_white_cliffs",
    "biomesoplenty:dryland": "elysium:eco/368/terralith_highlands",
    "biomesoplenty:lush_savanna": "elysium:eco/368/terralith_highlands",
    "biomesoplenty:mediterranean_forest": "elysium:eco/368/terralith_highlands",
@@ -63713,66 +63756,66 @@
    "biomesoplenty:shrubland": "elysium:eco/368/terralith_highlands",
    "biomesoplenty:subtropics": "elysium:eco/368/biomesoplenty_field",
    "biomesoplenty:tropics": "elysium:eco/368/forest",
-   "biomesoplenty:tundra": "elysium:eco/368/terralith_alpine_highlands",
+   "biomesoplenty:tundra": "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands",
    "biomesoplenty:woodland": "elysium:eco/368/forest",
    "minecraft:birch_forest": "elysium:eco/368/terralith_temperate_highlands",
    "minecraft:dark_forest": "elysium:eco/368/wilderwild_semi_birch_forest",
    "minecraft:flower_forest": "elysium:eco/368/forest",
-   "minecraft:grove": "elysium:eco/368/terralith_snowy_shield",
+   "minecraft:grove": "elysium:eco/368/terralith_forested_highlands_from_snowy_shield",
    "minecraft:jungle": "elysium:eco/368/forest",
    "minecraft:meadow": "elysium:eco/368/biomesoplenty_highland",
    "minecraft:old_growth_birch_forest": "elysium:eco/368/wilderwild_semi_birch_forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/368/terralith_shield",
-   "minecraft:old_growth_spruce_taiga": "elysium:eco/368/terralith_shield",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/368/terralith_valley_clearing_from_shield",
+   "minecraft:old_growth_spruce_taiga": "elysium:eco/368/terralith_valley_clearing_from_shield",
    "minecraft:plains": "elysium:eco/368/terralith_highlands",
    "minecraft:savanna": "elysium:eco/368/terralith_highlands",
    "minecraft:savanna_plateau": "elysium:eco/368/terralith_highlands",
    "minecraft:sparse_jungle": "elysium:eco/368/terralith_highlands",
-   "minecraft:stony_peaks": "elysium:eco/368/terralith_stony_spires",
+   "minecraft:stony_peaks": "elysium:eco/368/terralith_forested_highlands_from_stony_spires",
    "minecraft:sunflower_plains": "elysium:eco/368/terralith_highlands",
    "minecraft:taiga": "elysium:eco/368/terralith_forested_highlands",
-   "minecraft:windswept_forest": "elysium:eco/368/terralith_alpine_highlands",
-   "minecraft:windswept_gravelly_hills": "elysium:eco/368/terralith_alpine_highlands",
-   "minecraft:windswept_hills": "elysium:eco/368/terralith_alpine_highlands",
+   "minecraft:windswept_forest": "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands",
+   "minecraft:windswept_gravelly_hills": "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands",
+   "minecraft:windswept_hills": "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands",
    "minecraft:windswept_savanna": "elysium:eco/368/terralith_highlands",
-   "terralith:alpine_grove": "elysium:eco/368/terralith_snowy_shield",
+   "terralith:alpine_grove": "elysium:eco/368/terralith_forested_highlands_from_snowy_shield",
    "terralith:ancient_sands": "elysium:eco/368/terralith_highlands",
    "terralith:arid_highlands": "elysium:eco/368/terralith_highlands",
    "terralith:ashen_savanna": "elysium:eco/368/biomesoplenty_highland",
-   "terralith:basalt_cliffs": "elysium:eco/368/terralith_stony_spires",
+   "terralith:basalt_cliffs": "elysium:eco/368/terralith_forested_highlands_from_stony_spires",
    "terralith:blooming_plateau": "elysium:eco/368/terralith_highlands",
    "terralith:blooming_valley": "elysium:eco/368/wilderwild_semi_birch_forest",
    "terralith:brushland": "elysium:eco/368/terralith_highlands",
-   "terralith:cloud_forest": "elysium:eco/368/terralith_shield",
-   "terralith:cold_shrubland": "elysium:eco/368/biomesoplenty_snowy_coniferous_forest",
+   "terralith:cloud_forest": "elysium:eco/368/terralith_valley_clearing_from_shield",
+   "terralith:cold_shrubland": "elysium:eco/368/biomesoplenty_coniferous_forest_from_snowy_coniferous_forest",
    "terralith:fractured_savanna": "elysium:eco/368/terralith_temperate_highlands",
-   "terralith:granite_cliffs": "elysium:eco/368/terralith_stony_spires",
+   "terralith:granite_cliffs": "elysium:eco/368/terralith_forested_highlands_from_stony_spires",
    "terralith:hot_shrubland": "elysium:eco/368/terralith_highlands",
    "terralith:jungle_mountains": "elysium:eco/368/forest",
    "terralith:rocky_jungle": "elysium:eco/368/forest",
-   "terralith:rocky_mountains": "elysium:eco/368/terralith_white_cliffs",
-   "terralith:rocky_shrubland": "elysium:eco/368/biomesoplenty_snowy_coniferous_forest",
+   "terralith:rocky_mountains": "elysium:eco/368/terralith_temperate_highlands_from_white_cliffs",
+   "terralith:rocky_shrubland": "elysium:eco/368/biomesoplenty_coniferous_forest_from_snowy_coniferous_forest",
    "terralith:sandstone_valley": "elysium:eco/368/terralith_temperate_highlands",
    "terralith:savanna_slopes": "elysium:eco/368/biomesoplenty_highland",
-   "terralith:shield_clearing": "elysium:eco/368/terralith_alpine_highlands",
+   "terralith:shield_clearing": "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands",
    "terralith:shrubland": "elysium:eco/368/terralith_highlands",
-   "terralith:siberian_grove": "elysium:eco/368/terralith_snowy_shield",
-   "terralith:siberian_taiga": "elysium:eco/368/biomesoplenty_snowy_coniferous_forest",
+   "terralith:siberian_grove": "elysium:eco/368/terralith_forested_highlands_from_snowy_shield",
+   "terralith:siberian_taiga": "elysium:eco/368/biomesoplenty_coniferous_forest_from_snowy_coniferous_forest",
    "terralith:steppe": "elysium:eco/368/terralith_highlands",
    "terralith:valley_clearing": "elysium:eco/368/terralith_highlands",
-   "terralith:windswept_spires": "elysium:eco/368/terralith_white_cliffs",
-   "terralith:wintry_forest": "elysium:eco/368/biomesoplenty_snowy_coniferous_forest",
-   "terralith:wintry_lowlands": "elysium:eco/368/biomesoplenty_snowy_coniferous_forest",
+   "terralith:windswept_spires": "elysium:eco/368/terralith_temperate_highlands_from_white_cliffs",
+   "terralith:wintry_forest": "elysium:eco/368/biomesoplenty_coniferous_forest_from_snowy_coniferous_forest",
+   "terralith:wintry_lowlands": "elysium:eco/368/biomesoplenty_coniferous_forest_from_snowy_coniferous_forest",
    "terrestria:cypress_forest": "elysium:eco/368/wilderwild_semi_birch_forest",
    "terrestria:dense_woodlands": "elysium:eco/368/wilderwild_semi_birch_forest",
    "terrestria:hemlock_rainforest": "elysium:eco/368/wilderwild_semi_birch_forest",
    "terrestria:outback": "elysium:eco/368/terralith_highlands",
    "wilderwild:arid_forest": "elysium:eco/368/terralith_temperate_highlands",
    "wilderwild:arid_savanna": "elysium:eco/368/terralith_highlands",
-   "wilderwild:birch_taiga": "elysium:eco/368/terralith_shield",
+   "wilderwild:birch_taiga": "elysium:eco/368/terralith_valley_clearing_from_shield",
    "wilderwild:dark_birch_forest": "elysium:eco/368/forest",
    "wilderwild:dark_taiga": "elysium:eco/368/wilderwild_semi_birch_forest",
-   "wilderwild:dying_forest": "elysium:eco/368/terralith_alpine_highlands",
+   "wilderwild:dying_forest": "elysium:eco/368/terralith_forested_highlands_from_alpine_highlands",
    "wilderwild:dying_mixed_forest": "elysium:eco/368/terralith_forested_highlands",
    "wilderwild:flower_field": "elysium:eco/368/terralith_highlands",
    "wilderwild:mixed_forest": "elysium:eco/368/biomesoplenty_coniferous_forest",
