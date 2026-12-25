@@ -73,8 +73,8 @@ def deer(base, coat, belly, legs, head, muzzle, antlers, tail, tail_tip, rump=No
 
 
 DEER = {
-    # summer red-tan, cream belly, brown tail with white edge
-    "deer_whitetail_eastern": dict(coat=(160, 98, 54), belly=(226, 205, 168), legs=(148, 96, 58), head=(146, 98, 62),
+    # warm grey-brown, cream belly, brown tail with white edge
+    "deer_whitetail_eastern": dict(coat=(142, 104, 72), belly=(222, 206, 176), legs=(134, 100, 72), head=(130, 100, 74),
                                    muzzle=(196, 170, 138), antlers=(214, 190, 150), tail=(132, 82, 48), tail_tip=(238, 234, 224)),
     # smaller-bodied Hill Country form: paler and greyer, pale eye ring
     "deer_whitetail_texas": dict(coat=(156, 134, 108), belly=(228, 218, 196), legs=(160, 134, 104), head=(142, 122, 100),

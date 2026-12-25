@@ -285,6 +285,10 @@ mods:
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
   # and shipped as overrides/mods/elysium_tab.jar (both sides).
 
+  # Elysium Fauna is NOT listed here either. It is our own data-only mod
+  # (regional animal skins for Naturalist), built by elysium-fauna/build.py
+  # and shipped as overrides/mods/elysium_fauna.jar (both sides).
+
   - name: "Nullscape"
     file: "Nullscape_26.2_v1.2.20.jar"
     url: "https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar"
