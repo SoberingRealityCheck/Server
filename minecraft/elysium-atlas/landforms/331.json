@@ -1,0 +1,36 @@
+{
+ "exemplar": "blueridge",
+ "boost": 50,
+ "hills": 1.0,
+ "floor": 12,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:andesite",
+  "minecraft:stone"
+ ],
+ "form": {
+  "cell": 420,
+  "chance": 0.15,
+  "radius": [
+   20,
+   48
+  ],
+  "height": [
+   14,
+   32
+  ],
+  "elongation": [
+   1.0,
+   1.8
+  ],
+  "sides": [
+   0.2,
+   0.45
+  ],
+  "top": "dome",
+  "clear_of_streams": 30
+ }
+}
