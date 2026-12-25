@@ -36,7 +36,7 @@ jobs with `--no-wait` and fetch them later with `render.py get JOB_ID`.
 | `seed`, `level_type` | the world | `elysium`, the pack's atlas |
 | `shader` | `true` for the pack's Illuminate, or the name of a zip in `shaderpacks/` | off |
 | `shader_options` | `{"OPTION": "value"}` for the shader | |
-| `dh` | Distant Horizons on | off |
+| `dh` | Distant Horizons on (see Limits: no far terrain yet) | off |
 | `commands` | server commands run when the world opens, e.g. a season | |
 | `time` | time of day in ticks. Matcha's days are three times longer than vanilla's, so 17000 is late morning | 17000 |
 | `size` | picture size | `1280x720` |
@@ -62,8 +62,9 @@ commands is much faster. Any change to a mod jar generates a new world.
 - 4000 core-minutes per UTC day (`wrangler.jsonc`). A job reserves
   8 x `max_minutes` while it runs and pays for the minutes it used.
 - There is no GPU. Shaders run on the CPU.
-- Distant Horizons loads, but its distant terrain does not appear: it queues no
-  generation at all (seen with and without chunksmith and zmatcomp).
+- Distant Horizons does not give a far horizon here. With Sodium and Iris (so
+  with any shader) it asks for no terrain at all. Without them it asks, but CPU
+  generation had not reached the picture after 10 minutes. Leave `dh` off.
 - Results are deleted after 14 days. They are private: the pack holds files that
   must not be published.
 

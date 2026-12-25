@@ -336,6 +336,7 @@ public class ElysiumCamera implements ClientModInitializer {
     }
 
     private static void setShaders(boolean on) {
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) return;
         try {
             Object api = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getInstance").invoke(null);
             Object cfg = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getConfig").invoke(api);

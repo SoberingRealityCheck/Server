@@ -37,6 +37,7 @@ HERE = Path(__file__).resolve().parent
 WORK = Path("/work")
 SERVER, CLIENT, OUT = WORK / "server", WORK / "client", WORK / "out"
 PRISTINE = WORK / "pristine"
+OVERLAID = WORK / "overlaid"  # which config files the job brought
 CACHE = MC / "cache"
 STORE_DIR = os.environ.get("STORE_DIR")
 JOB_ID = os.environ.get("JOB_ID", "test")
@@ -174,6 +175,9 @@ def apply_overlay(data: bytes) -> None:
             targets = [CLIENT / p]
         else:
             raise SystemExit(f"overlay folder must be mods, config, datapacks, shaderpacks or resourcepacks: {n}")
+        if top == "config":
+            (OVERLAID / p).parent.mkdir(parents=True, exist_ok=True)
+            (OVERLAID / p).touch()
         for t in targets:
             t.parent.mkdir(parents=True, exist_ok=True)
             t.write_bytes(z.read(n))
@@ -378,7 +382,8 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
     shutil.copyfile(HERE / "options.txt", CLIENT / "options.txt")
     dh = bool(job.get("dh"))
     if dh:
-        shutil.copyfile(HERE / "DistantHorizons.toml", config / "DistantHorizons.toml")
+        if not (OVERLAID / "config" / "DistantHorizons.toml").exists():  # a job may bring its own
+            shutil.copyfile(HERE / "DistantHorizons.toml", config / "DistantHorizons.toml")
         for s in shots:
             s.setdefault("dh", True)
 
@@ -492,7 +497,10 @@ def main() -> int:
                "shots": [f"screenshots/{n}.png" for n in taken], "missing": [s["name"] for s in shots if s["name"] not in taken],
                "timings_s": timings, "seconds": round(time.time() - STARTED, 1), "cpus": os.cpu_count(),
                "camera_log": done.read_text() if done.exists() else None, "files": []}
-    for f in ("contact.jpg", "server.log", "client.log", "shots.json"):
+    dh_config = CLIENT / "config" / "DistantHorizons.toml"
+    if dh_config.exists():
+        shutil.copyfile(dh_config, OUT / "DistantHorizons.toml")
+    for f in ("contact.jpg", "server.log", "client.log", "shots.json", "DistantHorizons.toml"):
         if (OUT / f).exists():
             put(f, (OUT / f).read_bytes())
             result["files"].append(f)
