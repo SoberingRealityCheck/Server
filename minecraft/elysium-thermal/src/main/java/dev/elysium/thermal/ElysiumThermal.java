@@ -36,7 +36,7 @@ public final class ElysiumThermal implements ModInitializer {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM,
                 Identifier.fromNamespaceAndPath("elysium_thermal", "unstable_core"));
         CORE = Registry.register(BuiltInRegistries.ITEM, key,
-                new CoreItem(new Item.Properties().setId(key).stacksTo(16).useCooldown(1.5F)));
+                new CoreItem(new Item.Properties().setId(key).stacksTo(64).useCooldown(1.5F)));
         PayloadTypeRegistry.clientboundPlay().register(Column.TYPE, Column.CODEC);
         ServerTickEvents.END_LEVEL_TICK.register(ElysiumThermal::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> Columns.clear());

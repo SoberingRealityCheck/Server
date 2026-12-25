@@ -10,8 +10,16 @@ Throw it at any surface and a column of rising air stands there for 5 to 6 secon
 | Gliders | Reliable Gliders treats a column as an updraft; a carried glider moves into an empty off hand |
 | Without a glider | you still rise; fall protection is the vanilla wind charge's |
 | Mobs | not lifted |
+| Stack | 64 |
 | Drops | entities in `elysium:robot_enemies`, player kills only, 35% (+8% per Looting level), 1-2 (+0-1 with Looting) |
 
 `elysium-sentry` adds its drone to the same tag. Put new robot enemies there.
+
+## Dive and swoop (prototype)
+
+While gliding, look down to trade height for speed, level out to keep it, look up to trade it back. Drag takes a
+share of every trade, so no sequence of moves gains height. Cruise follows Reliable Gliders' `horizontal_speed`
+(2.45 in this pack, about 11 blocks/s); a dive tops out near 20 blocks/s. Settings and the off switch are in
+`config/elysium_glide.json` (`"enabled": false`), written on first start. Client side only.
 
 Textures and the item model come from `tools/gen_assets.py`. Build with `build.sh`.

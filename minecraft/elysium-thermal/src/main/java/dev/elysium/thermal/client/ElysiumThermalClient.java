@@ -8,9 +8,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class ElysiumThermalClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        Glide.load();
         ClientPlayNetworking.registerGlobalReceiver(Column.TYPE, (column, context) -> {
             ClientLevel level = context.client().level;
             if (level == null) return;
@@ -34,8 +35,22 @@ public final class ElysiumThermalClient implements ClientModInitializer {
         ClientLevel level = client.level;
         if (level == null || client.player == null || client.isPaused() || !level.tickRateManager().runsNormally()) return;
         for (Column c : Columns.in(level)) draw(level, c);
+        Glide.tick(client);
         Columns.lift(client.player);
         Columns.tick(level);
+    }
+
+    /**
+     * A tinted end-rod spark. It lights itself, so it stays blue at night and under shaders, where plain dust
+     * turns black. Made through the particle engine, which also skips the 32-block particle limit.
+     */
+    private static void glow(RandomSource r, int colour, double x, double y, double z) {
+        var spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
+        if (!(spark instanceof SimpleAnimatedParticle tinted)) return;
+        tinted.setColor(colour);
+        tinted.setFadeColor(colour);
+        tinted.setLifetime(6 + r.nextInt(7));
+        tinted.scale(1.3F + r.nextFloat());
     }
 
     private static void burst(ClientLevel level, Column c) {
@@ -61,10 +76,9 @@ public final class ElysiumThermalClient implements ClientModInitializer {
                 double h = t * c.height * open;
                 double d = c.radius * open * Math.min(1.0, 0.35 + t * 1.6);
                 double a = spin + arm * Math.PI * 2 / arms + h * 0.32 * Math.signum(c.twist);
-                int blue = r.nextInt(4) == 0 ? 0xBFEFFF : r.nextBoolean() ? 0x3FB4FF : 0x2E7BFF;
+                int blue = r.nextInt(5) == 0 ? 0x40C8FF : r.nextBoolean() ? 0x0088E8 : 0x005CC0;
                 // true = draw past the usual 32 blocks, so the top still shows from the ground
-                level.addParticle(new DustParticleOptions(blue, 1.2F + r.nextFloat()), true, false,
-                        c.base.x + Math.cos(a) * d, c.base.y + 0.2 + h, c.base.z + Math.sin(a) * d, 0, 0, 0);
+                glow(r, blue, c.base.x + Math.cos(a) * d, c.base.y + 0.2 + h, c.base.z + Math.sin(a) * d);
             }
         }
         // sparks that visibly travel up and out, so the push reads as moving air
