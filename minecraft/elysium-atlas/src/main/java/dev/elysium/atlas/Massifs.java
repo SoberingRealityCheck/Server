@@ -106,7 +106,7 @@ final class Massifs {
         double flat = ground[1];
         double out = h + (flat - h) * 0.9 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
         // a block of roughness, so that gentle slopes do not draw their own contour lines
-        out += 0.4 * noise(x, z, 5, 118) * Math.max(calm, smooth(up / 40));
+        out += 0.6 * noise(x, z, 6, 118) * Math.max(calm, smooth(up / 40));
         double knee = atlas.topY() - 60;
         if (out > knee) out = knee + 55 * Math.tanh((out - knee) / 55);
         return out;
@@ -438,7 +438,7 @@ final class Massifs {
                 double[] m = mountain(x + 0.5, z + 0.5);
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
-                boolean face = slope > 1.45 + 0.15 * noise(x, z, 60, 100);
+                boolean face = slope > 1.0 + 0.15 * noise(x, z, 60, 100);
                 // above the line the granite is whole but for a few broad grassy shelves
                 boolean shelf = slope < 0.5 && noise(x, z, 60, 114) > 0.8;
                 boolean rock = m[0] >= 40 && (face || (m[0] >= line && !shelf));
