@@ -1,7 +1,7 @@
 # elysium-sentry
 
-Flying gun drones that patrol round tall buildings (first: the warp station) and shoot anything alive that is not
-a machine, livestock or a pet. Needed on client and server. Built jar: `../overrides/mods/elysium_sentry.jar`.
+Flying gun drones that patrol round tall buildings (first: the warp station) and shoot players, villagers and
+hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium_sentry.jar`.
 
 | Vanilla part | Ours |
 |---|---|
@@ -9,9 +9,10 @@ a machine, livestock or a pet. Needed on client and server. Built jar: `../overr
 | `HurtByTargetGoal` (alerts others), `NearestAttackableTargetGoal` | warning, then a minigun burst (`Drone.customServerAiStep`) |
 | `AbstractArrow` (shields block it, walls stop it) | which drones exist where (`Posts`) |
 
-- Spared: machines, listed in the `elysium:machines` entity tag. Add new robots there.
-  Farm animals are in `elysium:livestock`; tamed pets are spared too.
-  `elysium:robot_enemies` is the hostile ones among them (no golems), for loot such as the Unstable Core.
+- Unprovoked they shoot players, villagers and hostile mobs (`Drone.isFairGame`). Everything else is left alone,
+  whichever mod it is from, unless it attacks a drone first. `/sentry targets` lists who is on which side.
+- Machines are in the `elysium:machines` tag (add new robots there); `elysium:robot_enemies` is the hostile ones
+  among them, for shared drops. Peaceful mobs the game calls monsters are in `elysium:spared`; tamed pets are safe.
 - They need line of sight, pick fights within 32 blocks past their ring and follow 24 further.
 - At most two drones fire at one target at once. A killed drone is replaced after 10 minutes.
 - Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
@@ -23,4 +24,4 @@ a machine, livestock or a pet. Needed on client and server. Built jar: `../overr
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.
 
-Open: wild animals that are not livestock are still shot.
+Open: predators from mods (sharks, bears, scorpions) are spared like other animals.

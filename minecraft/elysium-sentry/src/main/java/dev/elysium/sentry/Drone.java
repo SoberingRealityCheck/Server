@@ -15,6 +15,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -37,8 +40,8 @@ import java.util.EnumSet;
 
 /**
  * Vanilla parts wherever one exists: flying pathfinding and the stock targeting goals. Our own: how it moves on
- * patrol and in a fight, and the warn-then-burst. Hostile to anything alive that
- * is not another machine ({@code elysium:machines}), livestock ({@code elysium:livestock}) or a pet.
+ * patrol and in a fight, and the warn-then-burst. Picks on players, villagers and hostile mobs; machines
+ * ({@code elysium:machines}) and peaceful creatures are left alone.
  */
 public class Drone extends Monster {
     /** Seeds everything that differs between two drones, on both sides. */
@@ -57,8 +60,8 @@ public class Drone extends Monster {
     private static final float SPREAD = 6f;
     private static final TagKey<EntityType<?>> MACHINES =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "machines"));
-    private static final TagKey<EntityType<?>> LIVESTOCK =
-            TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "livestock"));
+    private static final TagKey<EntityType<?>> SPARED =
+            TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "spared"));
     /** How far past their ring the guards pick fights, and how much further they will follow one. */
     private static final int REACH = 32, LEASH = 24;
 
@@ -127,14 +130,25 @@ public class Drone extends Monster {
 
     static boolean isMachine(Entity e) { return e.getType().builtInRegistryHolder().is(MACHINES); }
 
-    /** Machines, farm animals and anyone's pets are left alone, and rounds pass through them. */
-    static boolean isSpared(Entity e) {
-        return isMachine(e) || e.getType().builtInRegistryHolder().is(LIVESTOCK)
-                || e instanceof TamableAnimal pet && pet.isTame();
+    /**
+     * What a drone picks on unprovoked: players, villagers and anything hostile. A rule, not a list, so creatures
+     * from any mod are covered: everything peaceful is left alone.
+     */
+    static boolean isFairGame(Entity e) {
+        if (isMachine(e) || e instanceof TamableAnimal pet && pet.isTame()) return false;
+        // peaceful things the game files under monsters
+        if (e.getType().builtInRegistryHolder().is(SPARED)) return false;
+        return e instanceof Player || e instanceof AbstractVillager || e instanceof Enemy
+                || e.getType().getCategory() == MobCategory.MONSTER;
+    }
+
+    /** Fair game, or something that has attacked a drone: what may be shot, and what rounds do not pass through. */
+    static boolean mayShoot(Entity e) {
+        return isFairGame(e) || !isMachine(e) && e instanceof LivingEntity l && l.getLastHurtMob() instanceof Drone;
     }
 
     @Override
-    public boolean canAttack(LivingEntity who) { return !isSpared(who) && super.canAttack(who); }
+    public boolean canAttack(LivingEntity who) { return mayShoot(who) && super.canAttack(who); }
 
     private boolean nearPost(LivingEntity who, int past) {
         return foot == null || Math.hypot(who.getX() - foot.getX(), who.getZ() - foot.getZ()) <= ring + past;
@@ -143,9 +157,9 @@ public class Drone extends Monster {
     /** Starts the warning; customServerAiStep does the firing. */
     private void takeAim(LivingEntity target) {
         if (warning > 0 || rounds > 0 || level().getGameTime() < reloaded) return;
-        // never more than a pair on one person at a time, however many are near
+        // a pair on any one target, however many are near: the rest wait their turn until one of the pair is free again
         if (level().getEntitiesOfClass(Drone.class, target.getBoundingBox().inflate(64),
-                k -> k != this && k.charging() && k.aimId() == target.getId()).size() >= 2) return;
+                k -> k != this && (k.charging() || level().getGameTime() < k.reloaded) && k.aimId() == target.getId()).size() >= 2) return;
         warning = WARNING;
         entityData.set(CHARGING, true);
         playSound(ElysiumSentry.CHARGE, 3f, 0.97f + random.nextFloat() * 0.06f);

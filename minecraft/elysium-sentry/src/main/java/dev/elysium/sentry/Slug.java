@@ -56,7 +56,7 @@ public class Slug extends AbstractArrow {
         }
     }
 
-    @Override protected boolean canHitEntity(Entity e) { return !Drone.isSpared(e) && super.canHitEntity(e); }
+    @Override protected boolean canHitEntity(Entity e) { return Drone.mayShoot(e) && super.canHitEntity(e); }
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {

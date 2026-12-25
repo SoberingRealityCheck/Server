@@ -48,7 +48,8 @@ public final class ElysiumSentry implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("sentry")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("post")
+                .then(Commands.literal("targets").executes(c -> Targets.report(c.getSource())))
+                        .then(Commands.literal("post")
                         .then(Commands.argument("radius", IntegerArgumentType.integer(8, 96))
                                 .then(Commands.argument("height", IntegerArgumentType.integer(16, 200)).executes(c -> {
                                     var src = c.getSource();
