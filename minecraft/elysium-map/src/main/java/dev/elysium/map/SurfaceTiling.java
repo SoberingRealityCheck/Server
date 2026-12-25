@@ -59,7 +59,7 @@ public final class SurfaceTiling {
 	private static final Set<String> DRY = Set.of("plains", "sunflower_plains", "meadow", "savanna", "desert", "badlands");
 
 	/** What one chunk holds. water has a bit per column (z * 16 + x) and is null without water. */
-	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess) {
+	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome) {
 	}
 
 	/** Blocks above the streets at which a column counts as a building. */
@@ -79,6 +79,12 @@ public final class SurfaceTiling {
 	private final Long2ObjectMap<long[]> footprints = new Long2ObjectOpenHashMap<>();
 	private final Long2IntOpenHashMap cityCounts = new Long2IntOpenHashMap(); // city chunks per 32 x 32 chunks
 
+	private final PlaceNames places;
+
+	public SurfaceTiling(PlaceNames places) {
+		this.places = places;
+	}
+
 	private static long key(int x, int z) {
 		return ChunkPos.pack(x, z);
 	}
@@ -92,6 +98,7 @@ public final class SurfaceTiling {
 		boolean guess = Integer.valueOf(ChunkSummary.SURVEYED).equals(recorded.getAirCount());
 		Chunk chunk = read(recorded.toSingleLayer(null, null, TOP_Y), terrain.getBiomePalette(pos), terrain.getBlockPalette(pos), guess);
 		chunks.put(key(pos.x(), pos.z()), chunk);
+		places.set(pos, chunk.biome);
 		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
 			cityCounts.addTo(key(pos.x() >> REGION_SHIFT, pos.z() >> REGION_SHIFT), chunk.roofs == null ? -1 : 1);
 		}
@@ -291,7 +298,7 @@ public final class SurfaceTiling {
 	}
 
 	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks, boolean guess) {
-		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess);
+		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null);
 		Registry<Biome> registry = biomes.registry();
 		int[] biomeWeight = new int[biomes.size()];
 		int empty = 0, ravine = 0, lava = 0, swampWater = 0, water = 0, ice = 0, groundCount = 0;
@@ -367,6 +374,6 @@ public final class SurfaceTiling {
 		Arrays.sort(ground, 0, groundCount);
 		// The outer twentieths are left out, so one pit or boulder doesn't make a hill.
 		return new Chunk(look, land, (short) ground[groundCount / 20], (short) ground[groundCount - 1 - groundCount / 20], (short) ground[groundCount / 2],
-			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess);
+			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId);
 	}
 }

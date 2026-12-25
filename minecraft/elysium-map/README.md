@@ -24,9 +24,13 @@ What `dev/elysium/map` adds:
   buildings, the server sends the real record to players who got the guess, and a joining client asks for its guesses
   again. About 190 KB of storage per full circle.
 - `NetherSurvey`: in an atlas world the Nether is the overworld inverted at 200:1. Each chunk is recorded as lava or
-  ground straight from elysium_atlas's Nether map, so the roof, caverns and biomes don't show. Lava is drawn with the
+  ground straight from elysium_atlas's Nether map, so the roof and caverns don't show. Ground of a named biome takes that
+  biome's drawing (`atlas/biome/*.json`), and the Ice Line and hanging cities are drawn over lava too. Lava is drawn with the
   overworld's water linework over a rust wash, ground as bare stipple. `FarSurvey` reveals `netherRevealRadius` (default
   16 chunks, about 770 km of overworld). Chunks are ground from 5 of 16 samples, so river causeways survive.
+- `PlaceNames`, `PlaceLabels`: the ecoregion (or Nether biome) under the cursor heads the page, and from 4 chunks per
+  tile the names are written on the map. Names are read from the biomes' translations.
+- `FarSurvey` samples ground and water every 4 blocks, so rivers show on land nobody has loaded.
 - `AtlasItem`: the atlas.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.
@@ -38,8 +42,8 @@ What `dev/elysium/map` adds:
 
 Known gaps:
 
-- No region names, ruin or city tiles.
-- Streams break where trees hang over them. Surveyed (never loaded) land shows no narrow streams.
+- No ruin tiles.
+- Streams break where trees hang over them.
 - Dense forest and high country still repeat few drawings at 1 chunk per tile.
 - Marsh and lake shores leave some small water scraps.
 

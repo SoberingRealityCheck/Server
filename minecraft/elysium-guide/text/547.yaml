@@ -1,0 +1,12 @@
+region:
+  id: 547
+  title: "Southern Pacific Dry Forest"
+  text: "Thorny dry forest with candelabra cacti on the rocky coastal ranges of Oaxaca."
+species:
+  cascalote: {title: "Cascalote", text: "Its seed pods are rich in tannin and have long been used to tan leather."}
+  tepeguaje: {title: "Tepeguaje", text: "A tree of the pea family with feathery leaves and long, flat pods."}
+  guayacan_coulteri: {title: "Guayacan", text: "A small tree with very hard wood that covers itself in purple-blue flowers."}
+  candelabro_oaxaca: {title: "Oaxacan candelabra cactus", text: "A tree-like cactus whose many upright arms branch from a short trunk."}
+  palo_brasil: {title: "Palo brasil", text: "A small tree with a deeply fluted trunk, yellow flowers and red heartwood used for dye."}
+  "naturalist:lizard": {title: "Spiny-tailed iguana", text: "A large lizard that basks on rocks and hides in crevices and tree holes."}
+  "naturalist:deer": {title: "White-tailed deer", text: "It raises the white underside of its tail when it bolts."}

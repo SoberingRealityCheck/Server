@@ -1,7 +1,10 @@
 package folk.sisby.antique_atlas;
 
 import com.google.common.collect.Multimap;
+import dev.elysium.map.PlaceNames;
 import dev.elysium.map.SurfaceTiling;
+import folk.sisby.surveyor.terrain.ChunkSummary;
+import folk.sisby.surveyor.terrain.LayerSummary;
 import folk.sisby.antique_atlas.gui.AtlasScreen;
 import folk.sisby.antique_atlas.reloader.BiomeTileProviders;
 import folk.sisby.antique_atlas.reloader.MarkerTextures;
@@ -55,7 +58,8 @@ public class WorldAtlasData {
 	protected final Map<UUID, Map<Identifier, Pair<Landmark, MarkerTexture>>> landmarkMarkers = new ConcurrentHashMap<>();
 	protected final Map<Landmark, MarkerTexture> structureMarkers = new ConcurrentHashMap<>();
 
-	protected final SurfaceTiling surface = new SurfaceTiling(); // Overworld only
+	protected final PlaceNames places = new PlaceNames();
+	protected final SurfaceTiling surface = new SurfaceTiling(places); // Overworld only
 	protected final Rect tileScope = new Rect(0, 0, 0, 0);
 	protected final Set<ChunkPos> terrainDequeHash = new HashSet<>();
 	protected final Deque<ChunkPos> terrainDeque = new ConcurrentLinkedDeque<>();
@@ -96,6 +100,7 @@ public class WorldAtlasData {
 				surface.add(summary, pos);
 				continue;
 			}
+			if (summary.dimension() == Level.NETHER) namePlace(summary, pos);
 			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == Level.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
 			if (tile != null) setTile(pos, tile);
 		}
@@ -104,6 +109,18 @@ public class WorldAtlasData {
 			isFinished = true;
 			AntiqueAtlas.LOGGER.info("[Antique Atlas] Finished loading terrain for {} - {} tiles.", summary.dimension(), biomeTiles.size());
 		}
+	}
+
+	private void namePlace(WorldSummary summary, ChunkPos pos) {
+		ChunkSummary chunk = summary.terrain() == null ? null : summary.terrain().get(pos);
+		LayerSummary.Raw layer = chunk == null ? null : chunk.toSingleLayer(null, null, 999);
+		if (layer == null || !layer.exists().get(136)) return;
+		var biomes = summary.terrain().getBiomePalette(pos);
+		places.set(pos, biomes.registry().getKey(biomes.byId(layer.biomes()[136])));
+	}
+
+	public PlaceNames places() {
+		return places;
 	}
 
 	private void setTile(ChunkPos pos, Pair<TerrainTileProvider, TileElevation> tile) {

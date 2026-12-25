@@ -4,6 +4,8 @@ import folk.sisby.surveyor.terrain.ChunkSummary;
 import folk.sisby.surveyor.terrain.LayerSummary;
 import folk.sisby.surveyor.util.RegistryPalette;
 import java.util.Arrays;
+import java.util.Set;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -22,6 +24,27 @@ public final class NetherSurvey {
 	private static final int LAVA_FLOOR = 31, GROUND_FLOOR = 39;
 	// Of 16 samples. Under half, so the rivers, which are narrow causeways through the lava, survive.
 	private static final int GROUND_SAMPLES = 5;
+
+	/** Biomes drawn over lava as well as ground, because what stands there is built over or across the lava. */
+	private static final Set<String> OVER_LAVA = Set.of("ice_line", "hanging_city");
+	private static final Set<String> ATLAS_BIOMES = Set.of("ice_line", "hanging_city", "star_cavern", "spore_field", "great_roots");
+	private static final Set<String> VANILLA_BIOMES = Set.of("nether_wastes", "crimson_forest", "warped_forest", "soul_sand_valley", "basalt_deltas");
+	private static final Set<String> BOP_BIOMES = Set.of("crystalline_chasm", "erupting_inferno", "undergrowth", "visceral_heap", "withered_abyss");
+
+	static boolean isNetherBiome(Identifier biome) {
+		return switch (biome.getNamespace()) {
+			case "minecraft" -> VANILLA_BIOMES.contains(biome.getPath());
+			case "elysium_atlas" -> ATLAS_BIOMES.contains(biome.getPath());
+			case "biomesoplenty" -> BOP_BIOMES.contains(biome.getPath());
+			default -> false;
+		};
+	}
+
+	/** Whether a chunk of this biome gets the biome's own drawing instead of bare ground or lava. */
+	public static boolean drawsBiome(Identifier biome, boolean lava) {
+		if (biome.getNamespace().equals("elysium_atlas") && OVER_LAVA.contains(biome.getPath())) return true;
+		return !lava && isNetherBiome(biome) && !biome.getPath().equals("nether_wastes");
+	}
 
 	private NetherSurvey() {
 	}

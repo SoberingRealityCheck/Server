@@ -25,9 +25,33 @@ import db
 # Features that come from vanilla or another mod, so their blocks are not in our files.
 OTHER_REFS = {
     "minecraft:spruce": ["spruce_log", "spruce_leaves"],
+    "minecraft:birch": ["birch_log", "birch_leaves"],
+    "minecraft:oak": ["oak_log", "oak_leaves"],
     "minecraft:fancy_oak": ["oak_log", "oak_leaves"],
+    "minecraft:fallen_oak_tree": ["oak_log"],
+    "minecraft:cherry": ["cherry_log", "cherry_leaves"],
+    "minecraft:acacia": ["acacia_log", "acacia_leaves"],
+    "minecraft:jungle_tree": ["jungle_log", "jungle_leaves"],
+    "minecraft:mega_jungle_tree": ["jungle_log", "jungle_leaves"],
+    "minecraft:bamboo_no_podzol": ["bamboo"],
+    "terrestria:redwood_tree": ["terrestria:redwood_log", "terrestria:redwood_leaves"],
+    "terrestria:cypress_tree": ["terrestria:cypress_log", "terrestria:cypress_leaves"],
     "terrestria:hemlock_tree": ["terrestria:hemlock_log", "terrestria:hemlock_leaves"],
+    "terrestria:yucca_palm_tree": ["terrestria:yucca_palm_log", "terrestria:yucca_palm_leaves"],
+    "terrestria:saguaro_cactus": ["terrestria:saguaro_cactus"],
+    "biomesoplenty:pine_tree": ["biomesoplenty:pine_log", "biomesoplenty:pine_leaves"],
+    "biomesoplenty:pine_tree_small": ["biomesoplenty:pine_log", "biomesoplenty:pine_leaves"],
+    "biomesoplenty:tall_spruce_tree": ["spruce_log", "spruce_leaves"],
+    "biomesoplenty:fir_tree": ["biomesoplenty:fir_log", "biomesoplenty:fir_leaves"],
+    "biomesoplenty:fir_tree_large": ["biomesoplenty:fir_log", "biomesoplenty:fir_leaves"],
     "biomesoplenty:fir_tree_small": ["biomesoplenty:fir_log", "biomesoplenty:fir_leaves"],
+    "biomesoplenty:willow_tree": ["biomesoplenty:willow_log", "biomesoplenty:willow_leaves"],
+    "biomesoplenty:palm_tree": ["biomesoplenty:palm_log", "biomesoplenty:palm_leaves"],
+    "wilderwild:juniper": ["wilderwild:cypress_log", "wilderwild:cypress_leaves"],
+    "wilderwild:short_birch": ["birch_log", "birch_leaves"],
+    "wilderwild:birch_tree": ["birch_log", "birch_leaves"],
+    "wilderwild:fancy_oak": ["oak_log", "oak_leaves"],
+    "wilderwild:small_windmill_palm": ["wilderwild:palm_log", "wilderwild:palm_fronds"],
 }
 
 

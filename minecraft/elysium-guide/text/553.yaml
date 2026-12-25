@@ -1,0 +1,13 @@
+region:
+  id: 553
+  title: "Chiapas Highlands"
+  text: "Pine and oak highlands on a limestone plateau with red clay, with cloud forest on the peaks."
+species:
+  egg_cone_pine: {title: "Egg-cone pine", text: "Its egg-shaped cones hang on thick stalks and can stay closed on the tree for a long time."}
+  montezuma_pine: {title: "Montezuma pine", text: "A tall pine with long needles, usually in bundles of five."}
+  netleaf_oak: {title: "Netleaf oak", text: "Its thick, cupped leaves have a raised net of veins underneath."}
+  cloud_oak: {title: "Laurel oak", text: "An evergreen oak of cool, misty slopes, with narrow leaves."}
+  sweetgum: {title: "Sweetgum", text: "It has star-shaped leaves and spiky round seed balls."}
+  mexican_cypress: {title: "Mexican cypress", text: "An evergreen with tiny scale-like leaves and small round cones."}
+  "naturalist:deer": {title: "White-tailed deer", text: "It raises the white underside of its tail when it bolts."}
+  "naturalist:boar": {title: "Collared peccary", text: "A pig-like animal with a pale collar that travels in herds. It is not a true pig."}

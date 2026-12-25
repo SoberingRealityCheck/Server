@@ -1,0 +1,13 @@
+region:
+  id: 551
+  title: "Yucatan Dry Forest"
+  text: "Low forest on flat white limestone in the north of the peninsula. It drops its leaves in the dry season."
+species:
+  tzalam: {title: "Tzalam", text: "A tree of the pea family with feathery leaves and flat brown pods."}
+  gumbo_limbo: {title: "Gumbo limbo", text: "Called chaká here. Its smooth reddish bark peels off in thin flakes."}
+  jabin: {title: "Jabín", text: "Crushed parts of this tree stun fish, and have long been used to catch them."}
+  dzidzilche: {title: "Dzidzilché", text: "A small tree with flaking bark whose flowers are an important source of honey."}
+  henequen: {title: "Henequen", text: "An agave grown for the tough fibre in its leaves, used to make rope."}
+  sabal_palm: {title: "Palmetto", text: "A fan palm whose leaves are used to thatch Maya houses."}
+  "naturalist:turkey": {title: "Ocellated turkey", text: "A turkey with a bare blue head dotted with orange warts, found in the Yucatan and nearby."}
+  "minecraft:armadillo": {title: "Nine-banded armadillo", text: "An armoured digger that noses through leaf litter and soil for insects."}

@@ -1,0 +1,29 @@
+region:
+  id: 353
+  title: Southern Rockies
+  text: High granite mountains. Pine and oak cover the foothills, and spruce, fir and aspen grow higher up.
+species:
+  engelmann_spruce:
+    title: Engelmann spruce
+    text: A high-mountain spruce with sharp needles and cones with thin, papery scales.
+  rocky_subalpine_fir:
+    title: Subalpine fir
+    text: A very narrow spire of a tree, common up to the treeline.
+  yellowstone_lodgepole:
+    title: Lodgepole pine
+    text: Many of its cones stay sealed for years until the heat of a fire opens them.
+  quaking_aspen:
+    title: Quaking aspen
+    text: Groves often sprout from one shared root system, so many trunks are one plant.
+  ponderosa_pine:
+    title: Ponderosa pine
+    text: The furrows of its orange bark can smell of vanilla or butterscotch.
+  douglas_fir:
+    title: Rocky Mountain Douglas fir
+    text: Each cone has three-pointed bracts sticking out between its scales.
+  "naturalist:deer":
+    title: Mule deer and elk
+    text: Mule deer have very large ears. Elk are much bigger, with a pale rump.
+  "naturalist:black_bear":
+    title: American black bear
+    text: Its coat is not always black. Many bears in the West are brown or cinnamon.

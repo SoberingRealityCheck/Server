@@ -1,0 +1,12 @@
+region:
+  id: 610
+  title: "Tehuacan Valley"
+  text: "A dry valley of pale limestone and gypsum hills, crowded with many kinds of tall cactus."
+species:
+  tetecho: {title: "Tetecho", text: "A tall column cactus. Its flower buds and fruit are gathered as food."}
+  viejito_columna: {title: "Cotton-top cactus", text: "A single column with a strip of pale wool down one side near the top, usually facing north."}
+  candelabro: {title: "Giant cardon", text: "A massive cactus with many upright arms rising from one trunk."}
+  sotolin: {title: "Ponytail palm", text: "Not a palm. Its swollen base stores water, and long thin leaves hang from the top."}
+  biznaga_burra: {title: "Giant barrel cactus", text: "A huge, ribbed, barrel-shaped cactus with a woolly crown."}
+  "naturalist:vulture": {title: "Vulture", text: "It soars over the valley on rising warm air, looking for carrion."}
+  "naturalist:lizard": {title: "Spiny lizard", text: "A rough-scaled lizard that basks on rocks and darts for cover."}

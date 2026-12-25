@@ -1,0 +1,16 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 327
+  title: Sierra Madre Oriental
+  text: Folded limestone ridges and sheer walls above Monterrey, with dense pine and oak on the slopes
+    that catch cloud from the Gulf.
+species:
+  loquat_leaf_oak:
+    title: Loquat-leaf oak
+    text: An oak with large stiff ribbed leaves.
+  xalapa_madrone:
+    title: Madrone
+    text: Smooth red bark that peels in thin sheets.
+  lechuguilla:
+    title: Lechuguilla
+    text: A small agave with sharp tips that covers steep limestone.

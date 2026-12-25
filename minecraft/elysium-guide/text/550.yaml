@@ -1,0 +1,13 @@
+region:
+  id: 550
+  title: "Veracruz Dry Forest"
+  text: "Dry forest near the Gulf coast on limestone and old lava. Much of it is now open pasture with big scattered trees."
+species:
+  palo_mulato: {title: "Palo mulato", text: "Its smooth reddish bark peels off in thin, papery flakes."}
+  tepeguaje: {title: "Tepeguaje", text: "A tree of the pea family with feathery leaves and long, flat pods."}
+  texas_sabal_palm: {title: "Mexican palmetto", text: "A fan palm whose large leaves are used to thatch roofs."}
+  rosa_morada: {title: "Rosa morada", text: "Its pink trumpet flowers open in the dry season, when the tree has few or no leaves."}
+  parota: {title: "Parota", text: "A broad shade tree whose curled, dark seed pods are shaped like ears."}
+  amate_amarillo: {title: "Rock fig", text: "A fig with yellowish bark whose thick roots spread over bare rock."}
+  "minecraft:armadillo": {title: "Nine-banded armadillo", text: "An armoured digger that noses through leaf litter and soil for insects."}
+  "minecraft:frog": {title: "Frog", text: "Frogs gather at pools to breed when the rains come, and the males call loudly."}
