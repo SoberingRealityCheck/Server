@@ -1,6 +1,12 @@
 package dev.elysium.sentry.client;
 
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.ZipFile;
 
 /** Whether Iris is drawing its shadow map right now. Looked up by name, so Iris stays optional. */
 final class ShaderShadows {
@@ -14,6 +20,35 @@ final class ShaderShadows {
             shadowPass = api.getMethod("isRenderingShadowPass");
         } catch (ReflectiveOperationException e) {
             shadowPass = null;                                      // no Iris, so no shadow pass
+        }
+    }
+
+    /** Present in shader packs whose eyes program turns a marked volume into a spotlight. */
+    private static final String MARKER = "shaders/lib/illuminate/spotlight.txt";
+    private static String asked;
+    private static boolean knows;
+
+    /** Whether the shader in use knows the drones' spotlight volumes. Anything else would draw them as boxes. */
+    static boolean spotlights() {
+        try {
+            if (shadowPass == null || !(boolean) iris.getClass().getMethod("isShaderPackInUse").invoke(iris)) return false;
+            String name = String.valueOf(Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPackName").invoke(null));
+            if (!name.equals(asked)) {                              // looked up once per pack
+                asked = name;
+                knows = marked(FabricLoader.getInstance().getGameDir().resolve("shaderpacks").resolve(name));
+            }
+            return knows;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
+    private static boolean marked(Path pack) {
+        if (Files.isDirectory(pack)) return Files.exists(pack.resolve(MARKER));
+        try (ZipFile zip = new ZipFile(pack.toFile())) {
+            return zip.getEntry(MARKER) != null;
+        } catch (IOException e) {
+            return false;
         }
     }
 

@@ -20,13 +20,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import java.util.ArrayList;
@@ -59,14 +61,11 @@ final class Searchlight {
     private static final Map<Drone, Searchlight> LAMPS = new WeakHashMap<>();
 
     // what makes this lamp this lamp
-    private final float half, warmth, dusk, stiffness, damping, pace, phase, droop;
-    private final boolean loose;
+    private final float half, warmth, dusk, pace, phase;
     private final int stutter;
     private final Random jitter = new Random();
 
-    // where it is pointing, on a soft mount that lags and overshoots
-    private float pitch = 35, pitchSpeed, yawOff, yawOffSpeed;
-    private long stepped = Long.MIN_VALUE, cast = Long.MIN_VALUE;
+    private long cast = Long.MIN_VALUE;
     private double length = REACH;
     private boolean hit;
     private Map<Long, Face[]> faces = new HashMap<>();
@@ -85,16 +84,12 @@ final class Searchlight {
 
     private Searchlight(int look) {
         Random r = new Random(look * 0x9E3779B97F4A7C15L);
-        half = 6.5f + r.nextFloat() * 3.5f;
+        half = 10f + r.nextFloat() * 4f;      // wide enough to take in all of someone it looks at
         warmth = r.nextFloat();
         dusk = (r.nextFloat() - 0.5f) * 0.08f;          // they don't all switch on together
-        stiffness = 0.035f + r.nextFloat() * 0.05f;
-        damping = 0.16f + r.nextFloat() * 0.14f;
         pace = 0.6f + r.nextFloat() * 0.8f;
         phase = r.nextFloat() * 100;
-        droop = 26 + r.nextFloat() * 22;
-        loose = r.nextFloat() < 0.3f;
-        stutter = loose ? 90 + r.nextInt(160) : 500 + r.nextInt(900);
+        stutter = r.nextFloat() < 0.3f ? 90 + r.nextInt(160) : 500 + r.nextInt(900);
     }
 
     static Searchlight of(Drone drone) {
@@ -110,36 +105,6 @@ final class Searchlight {
         return t * t * (3 - 2 * t);
     }
 
-    /** Tilt of the eye part, degrees, down positive. */
-    float tilt() { return Mth.clamp(pitch * 0.6f, -25, 35); }
-
-    /** Where the lamp wants to point, then one tick of the mount chasing it. */
-    private void step(Drone k, Entity target) {
-        long now = k.level().getGameTime();
-        if (now == stepped) return;
-        float wantPitch, wantYaw;
-        float t = (now + phase * 20) * pace;
-        if (target != null) {
-            Vec3 to = target.position().add(0, target.getBbHeight() / 2, 0)
-                    .subtract(k.position().add(0, k.getBbHeight() / 2, 0));
-            wantPitch = (float) Math.toDegrees(-Math.atan2(to.y, Math.hypot(to.x, to.z)));
-            float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
-            wantYaw = Mth.clamp(Mth.wrapDegrees(yaw - k.yBodyRot), -16, 16);   // set in the body: it can only lean
-        } else {
-            wantPitch = droop + 14 * Mth.sin(t * 0.021f) + 7 * Mth.sin(t * 0.057f + phase);
-            wantYaw = 9 * Mth.sin(t * 0.033f + phase * 2);
-        }
-        wantPitch = Mth.clamp(wantPitch, -25, 75);
-        long ticks = stepped == Long.MIN_VALUE ? 1 : Math.min(5, now - stepped);
-        for (long i = 0; i < ticks; i++) {
-            pitchSpeed += (wantPitch - pitch) * stiffness - pitchSpeed * damping;
-            pitch += pitchSpeed;
-            yawOffSpeed += (wantYaw - yawOff) * stiffness - yawOffSpeed * damping;
-            yawOff += yawOffSpeed;
-        }
-        stepped = now;
-    }
-
     /** A slow breathing, and now and then a few ticks where the old lamp nearly goes out. */
     private float flicker(float age) {
         float f = 0.94f + 0.04f * Mth.sin(age * 0.13f * pace + phase) + 0.02f * Mth.sin(age * 0.71f + phase * 3);
@@ -151,22 +116,20 @@ final class Searchlight {
     }
 
     /** This frame's beam, or null by day or far off. */
-    Frame frame(Drone k, Entity target, Vec3 feet, float bodyYaw, float age, double distanceSq) {
-        step(k, target);
+    Frame frame(Drone k, Vec3 feet, float headYaw, float headPitch, float age, double distanceSq) {
         float power = night(k);
         if (power <= 0.01f || distanceSq > SEEN * SEEN || k.isInvisible()) return null;
         if (k.deathTime > 0) power *= Math.max(0, 1 - k.deathTime / 14f) * ((k.deathTime & 2) == 0 ? 1 : 0.3f);
         power *= flicker(age);
 
         Frame f = new Frame();
-        float yaw = bodyYaw + yawOff;
-        f.dir = Vec3.directionFromRotation(pitch, yaw);
-        // the eye sits forward, a little up and to the drone's right on the ball, and tips with the lamp
-        Vec3 ahead = Vec3.directionFromRotation(tilt(), bodyYaw), up = Vec3.directionFromRotation(tilt() - 90, bodyYaw);
-        Vec3 right = Vec3.directionFromRotation(0, bodyYaw + 90);
+        f.dir = Vec3.directionFromRotation(headPitch, headYaw);
+        // the eye sits forward, a little up and to the drone's right on the ball, and turns with the head
+        Vec3 up = Vec3.directionFromRotation(headPitch - 90, headYaw);
+        Vec3 right = Vec3.directionFromRotation(0, headYaw + 90);
         float t = age + Math.floorMod(k.look(), 97);
         f.eye = feet.add(0, 0.65 + 0.05 * Mth.sin(t * 0.11f), 0)
-                .add(ahead.scale(0.82)).add(up.scale(0.31)).add(right.scale(0.375));
+                .add(f.dir.scale(0.82)).add(up.scale(0.31)).add(right.scale(0.375));
         f.power = power;
         f.half = half;
         f.red = 1.0f;
@@ -280,9 +243,56 @@ final class Searchlight {
     /** The space the light takes up, so it is still drawn when its drone is off screen. */
     static AABB reach(AABB body) { return body.inflate(REACH); }
 
-    static void submit(Frame f, Vec3 origin, Vec3 camera, PoseStack pose, SubmitNodeCollector out) {
-        if (!f.patch.isEmpty()) out.submitCustomGeometry(pose, SPOT, (p, v) -> patch(f, origin, camera, p, v));
-        out.submitCustomGeometry(pose, BEAM, (p, v) -> beam(f, origin, camera, p, v));
+    static void submit(Frame f, Vec3 origin, CameraRenderState camera, PoseStack pose, SubmitNodeCollector out) {
+        Vec3 eye = camera.pos;
+        Quaternionf turn = new Quaternionf(camera.orientation);
+        // Illuminate lights whatever is inside a volume we mark out; without it, the block faces are redrawn
+        if (ShaderShadows.spotlights()) out.submitCustomGeometry(pose, BEAM, (p, v) -> volume(f, origin, eye, turn, p, v));
+        else if (!f.patch.isEmpty()) out.submitCustomGeometry(pose, SPOT, (p, v) -> patch(f, origin, eye, p, v));
+        out.submitCustomGeometry(pose, BEAM, (p, v) -> beam(f, origin, eye, p, v));
+    }
+
+    /**
+     * The space the lamp could light, for Illuminate's spotlight (its eyes.fsh). Each vertex carries the lamp: apex
+     * (from the camera) in uv and in red and green, half angle in blue, power as alpha, direction as the normal.
+     * From outside it is a tapering box; with the camera inside, one quad over the whole view.
+     */
+    private static void volume(Frame f, Vec3 origin, Vec3 camera, Quaternionf turn, PoseStack.Pose pose, VertexConsumer out) {
+        double length = REACH, spread = Math.tan(f.half * Mth.DEG_TO_RAD) * 1.05;
+        Vec3 side = f.dir.cross(new Vec3(0, 1, 0)).normalize(), over = side.cross(f.dir);
+        Vec3 rel = camera.subtract(f.eye);
+        double along = rel.dot(f.dir), room = 0.2 + Math.max(0, along) * spread + 0.4;
+        List<Vec3> quads = new ArrayList<>();
+        if (along > -0.6 && along < length + 0.6 && Math.abs(rel.dot(side)) < room && Math.abs(rel.dot(over)) < room) {
+            float[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (float[] c : corners) {
+                Vector3f at = turn.transform(new Vector3f(c[0] * 0.6f, c[1] * 0.4f, -0.15f));
+                quads.add(camera.add(at.x, at.y, at.z));
+            }
+        } else {
+            Vec3[] near = new Vec3[4], far = new Vec3[4];
+            for (int i = 0; i < 4; i++) {
+                Vec3 out2 = side.scale(i == 0 || i == 3 ? -1 : 1).add(over.scale(i < 2 ? -1 : 1));
+                near[i] = f.eye.add(out2.scale(0.2));
+                far[i] = f.eye.add(f.dir.scale(length)).add(out2.scale(0.2 + length * spread));
+            }
+            for (int i = 0; i < 4; i++) {
+                int j = (i + 1) % 4;
+                quads.add(near[i]); quads.add(far[i]); quads.add(far[j]); quads.add(near[j]);
+            }
+            for (int i = 0; i < 4; i++) quads.add(far[i]);
+            for (int i = 3; i >= 0; i--) quads.add(near[i]);
+        }
+        // uv can't reach 1000 otherwise, which is how the shader knows a volume
+        Vec3 apex = f.eye.subtract(camera);
+        int z = (int) Math.round((apex.z + 512) * 64), half = Math.min(255, Math.round(f.half * 16));
+        for (Vec3 at : quads) {
+            out.addVertex(pose, (float) (at.x - origin.x), (float) (at.y - origin.y), (float) (at.z - origin.z))
+                    .setColor(z >> 8 & 255, z & 255, half, Math.round(Math.min(1, f.power) * 255))
+                    .setUv((float) apex.x, (float) apex.y + 1000)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0)
+                    .setNormal(pose, (float) f.dir.x, (float) f.dir.y, (float) f.dir.z);
+        }
     }
 
     private static void patch(Frame f, Vec3 origin, Vec3 camera, PoseStack.Pose pose, VertexConsumer out) {

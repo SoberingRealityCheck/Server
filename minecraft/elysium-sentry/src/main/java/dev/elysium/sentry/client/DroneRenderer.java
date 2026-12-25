@@ -40,8 +40,10 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
         Entity target = k.aimId() < 0 ? null : k.level().getEntity(k.aimId());
         float bodyYaw = Mth.rotLerp(partial, k.yBodyRotO, k.yBodyRot);
         Searchlight lamp = Searchlight.of(k);
-        s.light = lamp.frame(k, target, k.getPosition(partial), bodyYaw, s.ageInTicks, s.distanceToCameraSq);
-        s.eyeTilt = lamp.tilt();
+        float headYaw = Mth.rotLerp(partial, k.yHeadRotO, k.yHeadRot), headPitch = k.getXRot(partial);
+        s.light = lamp.frame(k, k.getPosition(partial), headYaw, headPitch, s.ageInTicks, s.distanceToCameraSq);
+        s.eyeTilt = headPitch;
+        s.eyeTurn = Mth.wrapDegrees(headYaw - bodyYaw);
         for (int i = 0; i < 2; i++) {
             if (target == null) {                       // at rest the pods idle, following the eye a little
                 s.gunYaw[i] = Mth.clamp(s.yRot, -20, 20) * Mth.DEG_TO_RAD;
@@ -68,7 +70,7 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     @Override
     public void submit(DroneState s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
         super.submit(s, pose, out, camera);
-        if (s.light != null && !ShaderShadows.drawing()) Searchlight.submit(s.light, new Vec3(s.x, s.y, s.z), camera.pos, pose, out);
+        if (s.light != null && !ShaderShadows.drawing()) Searchlight.submit(s.light, new Vec3(s.x, s.y, s.z), camera, pose, out);
     }
 
     @Override
