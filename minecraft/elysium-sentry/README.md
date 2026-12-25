@@ -20,14 +20,19 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
 - Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
   across restarts, the drones are). `/summon elysium_sentry:drone` wanders about where it appears.
 - Knobs: `Drone.WARNING`, `Drone.RELOAD`, `Drone.RANGE`, `Drone.REACH`, `Drone.LEASH`, burst size in
-  `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`.
+  `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`, the ranges in `Aim`.
+- Flight and aim (`Aim.java`): body, eye and each gun are sprung, rate-limited parts, and the guns work from a
+  picture of the target a few ticks old. Turn hard and they miss. Rounds leave along the barrel, and the red
+  beams show where each one points. Every drone rolls its own limits from its look seed. Behind cover it
+  searches where it last saw you.
+- Head direction on the client is `yHeadRot` and `xRot` (anything that shines from the eye reads those).
 - Feedback: embers close on the eye while it charges, rounds crack as they pass you, hits throw sparks, under
   half health it smokes, and a kill drops it tumbling for a second before it pops.
-- At night each drone has a faint searchlight out of its eye (`client/Searchlight.java`, client only). It fades in at
-  dusk and out at dawn, lights the block faces it falls on, and differs per drone in width, warmth, sweep and flicker.
-  It works without shaders; Illuminate 0.6.9 is needed to see the beam (older versions cut most of it off). At most
-  6 lamps re-cast their rays in one tick. It does not light mobs or players.
-- One drone costs a standing, unarmoured player about 14 health in 20 s.
+- At night each drone has a faint searchlight that points where its head looks (`client/Searchlight.java`, client
+  only). It fades in at dusk and out at dawn and differs per drone in width, warmth and flicker. Under Illuminate
+  0.6.10 or later it is a real spotlight: players, mobs and blocks inside the cone are lit. Walls only block what is
+  visible on screen. With other shaders or none, only the block faces it hits are redrawn lit.
+- One drone costs a standing, unarmoured player about 12 health in 20 s, or 9 if they keep moving.
 
 ## Pet drone
 

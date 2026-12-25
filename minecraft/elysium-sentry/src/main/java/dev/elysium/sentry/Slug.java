@@ -23,7 +23,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A round: a vanilla arrow flying flat that vanishes on whatever it hits, so walls stop it and shields block it.
+ * A laser bolt: a vanilla arrow flying flat that vanishes on whatever it hits, so walls stop it and shields block it.
  * Its damage type has no knockback and every round counts, ignoring the usual half second of immunity.
  */
 public class Slug extends AbstractArrow {
@@ -31,7 +31,7 @@ public class Slug extends AbstractArrow {
             ResourceKey.create(Registries.DAMAGE_TYPE, ElysiumSentry.id("slug"));
     /** Forty-odd to a burst and the spray misses with many: caught in the open, about two hearts. */
     private static final float HIT = 0.11f;
-    private static final DustParticleOptions TRAIL = new DustParticleOptions(0xffb020, 0.45f);
+    private static final DustParticleOptions TRAIL = new DustParticleOptions(0xff2418, 0.45f);
 
     /** Client only: set once this round has been heard going by. */
     private boolean whizzed;
