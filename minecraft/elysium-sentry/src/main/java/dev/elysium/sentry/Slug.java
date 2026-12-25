@@ -12,7 +12,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -35,11 +34,6 @@ public class Slug extends AbstractArrow {
 
     /** Client only: set once this round has been heard going by. */
     private boolean whizzed;
-
-    /** Set for a pet drone's rounds: they hit this hard, and only hostile mobs. Zero for a guard's. */
-    private float friendly;
-
-    void friendly(float damage) { friendly = damage; }
 
     public Slug(EntityType<? extends Slug> type, Level level) {
         super(type, level);
@@ -85,29 +79,17 @@ public class Slug extends AbstractArrow {
         }
     }
 
-    @Override protected boolean canHitEntity(Entity e) {
-        boolean fair = friendly > 0 ? e instanceof Enemy && !Drone.isMachineFriend(e) : Drone.mayShoot(e);
-        return fair && super.canHitEntity(e);
-    }
+    @Override protected boolean canHitEntity(Entity e) { return Drone.mayShoot(e) && super.canHitEntity(e); }
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         if (!(level() instanceof ServerLevel level)) return;
         Entity e = hit.getEntity();
-        if (friendly > 0) {          // an ordinary hit, credited to the drone, with the usual half second of immunity
-            e.hurtServer(level, new DamageSource(type(level), this, getOwner()), friendly);
-            sparks(level, hit.getLocation());
-            discard();
-            return;
-        }
         e.invulnerableTime = 0;
-        e.hurtServer(level, new DamageSource(type(level), this, getOwner()), HIT);
+        var type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE);
+        e.hurtServer(level, new DamageSource(type, this, getOwner()), HIT);
         if (!(e instanceof Player)) sparks(level, hit.getLocation());    // on a player they would fill the screen
         discard();
-    }
-
-    private static net.minecraft.core.Holder<DamageType> type(ServerLevel level) {
-        return level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE);
     }
 
     private void sparks(ServerLevel level, Vec3 p) {

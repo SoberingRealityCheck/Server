@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.elysium.gear.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "mixins": ["ArrowAccessor", "FloatCounterAccessor", "StunMixin"],
-  "injectors": {"defaultRequire": 1}
-}

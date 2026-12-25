@@ -7,7 +7,6 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
@@ -18,8 +17,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -39,18 +36,13 @@ public final class Glide {
         /** Fastest dive, as a multiple of cruise. */
         public double topRatio = 2.2;
         public double sink = 0.05;
-        /** The carbon fiber glider, as multiples of the plain one: level speed, then dive and climb acceleration. */
-        public double carbonSpeed = 2.0;
-        public double carbonDive = 1.6;
-        /** Degrees of view tilt ignored before a glide starts to dive or climb. */
-        public double deadZone = 12, carbonDeadZone = 6;
         /** How many more glides start with the how-to line above the hotbar. */
         public int hintsLeft = 3;
     }
 
     private static Settings settings = new Settings();
     private static double cruise = 0.2, topSpeed = 0.44;
-    private static Method gliding, updraft, configGet, gliderStack;
+    private static Method gliding, updraft, configGet;
     private static java.lang.reflect.Field speedField;
     private static boolean active;
     private static double speed;
@@ -73,7 +65,6 @@ public final class Glide {
         }
         try {
             gliding = Class.forName("com.evandev.reliable_gliders.api.GlidingState").getMethod("wasGliding", Player.class);
-            gliderStack = Class.forName("com.evandev.reliable_gliders.api.GlidingState").getMethod("getGliderStack", Player.class);
             updraft = Class.forName("com.evandev.reliable_gliders.item.GliderItem").getMethod("hasUpdraft", Player.class);
             Class<?> config = Class.forName("com.evandev.reliable_gliders.config.ModConfig");
             configGet = config.getMethod("get");
@@ -127,17 +118,6 @@ public final class Glide {
         return (float) Mth.clamp((speed - cruise) / (topSpeed - cruise), 0, 1);
     }
 
-    /** The upgraded glider is the same item with a mark that elysium-gear's smithing recipe puts on it. */
-    private static boolean isCarbon(Player p) {
-        try {
-            ItemStack stack = (ItemStack) gliderStack.invoke(null, p);
-            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-            return data != null && data.copyTag().getBooleanOr("elysium_carbon", false);
-        } catch (ReflectiveOperationException e) {
-            return false;
-        }
-    }
-
     private static double gliderSpeed() {
         try {
             Object config = configGet.invoke(null);
@@ -155,14 +135,9 @@ public final class Glide {
         }
         // air control adds its own push on top of ours each tick (about 0.02 times horizontal_speed)
         cruise = settings.cruise > 0 ? settings.cruise : 0.198 * gliderSpeed();
-        boolean carbon = isCarbon(p);
-        // the push doesn't grow with the upgrade, so add back the share of it the multiplier would miss
-        if (carbon) cruise = cruise * settings.carbonSpeed + (settings.carbonSpeed - 1) * 0.02 * gliderSpeed();
-        double gravity = settings.gravity * (carbon ? settings.carbonDive : 1);
-        double deadZone = carbon ? settings.carbonDeadZone : settings.deadZone;
         topSpeed = cruise * Math.max(1.1, settings.topRatio);
         // recovery below cruise is paid by the sink; keep it under that, or slow flight would make free energy
-        double recovery = Math.min(0.03, 3.2 * gravity * settings.sink / (cruise * cruise));
+        double recovery = Math.min(0.03, 3.2 * settings.gravity * settings.sink / (cruise * cruise));
         Vec3 v = p.getDeltaMovement();
         if (!active) {
             active = true;
@@ -184,12 +159,11 @@ public final class Glide {
         } else if (speed > cruise * 0.8) {
             bumped = false;
         }
-        heading += Mth.wrapDegrees(p.getYRot() - heading) * (carbon ? 0.35F : 0.25F);
+        heading += Mth.wrapDegrees(p.getYRot() - heading) * 0.25F;
 
         // the path follows the view: a small dead zone, so looking at the ground ahead stays level
         double pitch = p.getXRot();
-        double climb = Math.toRadians(pitch > deadZone ? -Math.min(pitch - deadZone, 60)
-                : pitch < -deadZone ? Math.min(-pitch - deadZone, 30) : 0);
+        double climb = Math.toRadians(pitch > 12 ? -Math.min(pitch - 12, 60) : pitch < -12 ? Math.min(-pitch - 12, 30) : 0);
         if (climb > 0) climb *= Mth.clamp((speed - cruise * 0.9) / (cruise * 0.5), 0, 1);
         // in rising air the view is free: looking down at the thing you threw must not dive you out of it
         boolean rising = ask(updraft, p);
@@ -197,7 +171,7 @@ public final class Glide {
 
         boolean steering = p.input.keyPresses.forward() || climb < 0;
         double target = steering ? cruise : 0;
-        speed -= gravity * Math.sin(climb);
+        speed -= settings.gravity * Math.sin(climb);
         // above cruise, drag bleeds speed off; below it, the sink pays for picking it back up
         speed += (target - speed) * (speed > target ? settings.drag : recovery);
         speed = Mth.clamp(speed, 0, topSpeed);
