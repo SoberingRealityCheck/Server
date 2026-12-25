@@ -28,4 +28,4 @@ share of every trade, so no sequence of moves gains height. Cruise follows Relia
 (2.45 in this pack, about 11 blocks/s); a dive tops out near 20 blocks/s. Settings and the off switch are in
 `config/elysium_glide.json` (`"enabled": false`), written on first start. Client side only.
 
-Textures and the item model come from `tools/gen_assets.py`. Build with `build.sh`.
+The core is a flat animated charge in the blues of its column, lit at block light 11 so it glows without Illuminate and stays blue with it. Texture and item model come from `tools/gen_assets.py`. Build with `build.sh`.

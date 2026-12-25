@@ -1,5 +1,6 @@
-"""Paint the Unstable Core: a pulsing ember in a broken metal cage. Writes the textures and the 3D model.
-The glow is seeded noise, so another seed gives another core."""
+"""Paint the Unstable Core: a flat charge like the wind and fire charges, with a hot eye and two turning
+arms in the blues of its updraft column. Writes the animated texture and a one-pixel-thick model.
+The grain is seeded noise, so another seed gives another core."""
 import json
 import math
 import random
@@ -8,59 +9,60 @@ from pathlib import Path
 from PIL import Image
 
 OUT = Path(__file__).resolve().parents[1] / "src/main/resources/assets/elysium_thermal"
-FRAMES, SEED = 16, 7
+FRAMES, SEED = 8, 5
+# Outline to eye. The middle three sit between the column's 0x005CC0, 0x0088E8 and 0x40C8FF.
+PALETTE = [(6, 20, 52), (0, 52, 120), (0, 92, 192), (0, 136, 232), (64, 200, 255), (208, 244, 255)]
+# Block light the pixels give themselves. At 15 Illuminate blooms the blue to white.
+GLOW = 11
+TEXTURE = "elysium_thermal:item/unstable_core"
 
 
-def textures():
+def shade(x, y, turn, grain):
+    """Palette index of one pixel, or None outside the disc."""
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > 6.8:
+        return None
+    arm = math.sin(2 * math.atan2(y - 7.5, x - 7.5) - d * 1.05 + turn)
+    if d < 1.6:
+        return 5
+    if d > 5.9:
+        return 1 if arm > 0.1 else 0
+    return max(1, min(5, int(2.0 + 2.2 * arm + (1.4 if d < 3 else 0) + grain * 0.4)))
+
+
+def texture():
     rng = random.Random(SEED)
-    phase = [[rng.random() * math.tau for _ in range(16)] for _ in range(16)]
-    ember = Image.new("RGBA", (16, 16 * FRAMES))
-    spec = Image.new("RGBA", (16, 16 * FRAMES))  # labPBR: alpha below 255 is emission
+    grain = [[rng.random() for _ in range(16)] for _ in range(16)]
+    sheet = Image.new("RGBA", (16, 16 * FRAMES))
     for f in range(FRAMES):
-        pulse = 0.5 + 0.5 * math.sin(math.tau * f / FRAMES)
         for y in range(16):
             for x in range(16):
-                flicker = 0.5 + 0.5 * math.sin(phase[y][x] + math.tau * f / FRAMES * 2)
-                heat = min(1.0, 0.25 + 0.45 * pulse + 0.4 * flicker)
-                ember.putpixel((x, f * 16 + y), (255, int(70 + 170 * heat), int(10 + 150 * heat ** 3), 255))
-                spec.putpixel((x, f * 16 + y), (0, 0, 0, int(120 + 134 * heat)))
-    metal = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            v = 52 + rng.randrange(26) + (18 if y % 5 == 0 else 0)
-            metal.putpixel((x, y), (v, v + 2, v + 8, 255))
-    tex = OUT / "textures/item"
-    ember.save(tex / "core_glow.png")
-    spec.save(tex / "core_glow_s.png")
-    metal.save(tex / "core_metal.png")
-    anim = json.dumps({"animation": {"frametime": 2, "interpolate": True}})
-    (tex / "core_glow.png.mcmeta").write_text(anim)
-    (tex / "core_glow_s.png.mcmeta").write_text(anim)
+                i = shade(x, y, math.tau * f / FRAMES, grain[y][x])
+                if i is not None:
+                    sheet.putpixel((x, f * 16 + y), PALETTE[i] + (255,))
+    path = OUT / "textures/item/unstable_core.png"
+    sheet.save(path)
+    path.with_name(path.name + ".mcmeta").write_text(json.dumps({"animation": {"frametime": 2, "interpolate": True}}))
+    return sheet.crop((0, 0, 16, 16))  # the silhouette is the same in every frame
 
 
-def box(a, b, tex, glow=0):
-    faces = {d: {"texture": tex, "uv": [4, 4, 12, 12]} for d in ("north", "south", "east", "west", "up", "down")}
-    el = {"from": a, "to": b, "faces": faces}
-    if glow:
-        el["light_emission"] = glow
-    return el
-
-
-def model():
-    els = [box([5, 5, 5], [11, 11, 11], "#glow", 15)]
-    for x in (3.5, 11):
-        for z in (3.5, 11):
-            els.append(box([x, 3.5, z], [x + 1.5, 12.5, z + 1.5], "#metal"))
-    for y in (2.5, 12):
-        els.append(box([4, y, 4], [12, y + 1.5, 12], "#metal"))
+def model(sprite):
+    """One cube per pixel, because only a model with its own elements can light itself."""
+    on = {(x, y) for x in range(16) for y in range(16) if sprite.getpixel((x, y))[3]}
+    elements = []
+    for x, y in sorted(on):
+        face = {"texture": "#sprite", "uv": [x, y, x + 1, y + 1]}
+        faces = {"north": face, "south": face}
+        for side, dx, dy in (("west", -1, 0), ("east", 1, 0), ("up", 0, -1), ("down", 0, 1)):
+            if (x + dx, y + dy) not in on:
+                faces[side] = face
+        elements.append({"from": [x, 15 - y, 7.5], "to": [x + 1, 16 - y, 8.5], "light_emission": GLOW, "faces": faces})
     (OUT / "models/item/unstable_core.json").write_text(json.dumps({
-        "parent": "minecraft:block/block",
-        "textures": {"glow": "elysium_thermal:item/core_glow", "metal": "elysium_thermal:item/core_metal",
-                     "particle": "elysium_thermal:item/core_glow"},
-        "display": {"gui": {"rotation": [30, 45, 0], "scale": [0.9, 0.9, 0.9]}},
-        "elements": els,
-    }, indent=1))
+        "parent": "minecraft:item/generated",
+        "gui_light": "front",
+        "textures": {"sprite": TEXTURE, "particle": TEXTURE},
+        "elements": elements,
+    }, separators=(",", ":")))
 
 
-textures()
-model()
+model(texture())
