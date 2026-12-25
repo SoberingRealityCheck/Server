@@ -181,6 +181,7 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import bake_atlas as BA   # reads --profile from argv
         import landmarks as LM
+        import city_lots as CL
         from volume import VOID
         cfgs = {c["name"]: c for c in json.load(open(a.city)).get("landmarks", [])}
         def blk(lon, lat):
@@ -194,7 +195,9 @@ def main():
             lut = np.array([VOID, air] + [v.pid("minecraft:" + n) for n in names], np.uint16)
             v.idx = lut[lab]
             seed = zlib.crc32(L["name"].encode()) & 0xffff
+            panes = CL.panes_of(v)
             st = decay(v, gy, seed, collapse=cfg.get("collapse", LANDMARK_COLLAPSE)) if cfg.get("decay", True) else {}
+            CL.glaze(v, panes)
             trim_top(v)
             bid = "lm_" + "".join(ch if ch.isalnum() else "_" for ch in L["name"].lower()).strip("_")
             save(bid, v, gy, None, "landmark_real", "Overture Maps 3D buildings (OSM contributors, ODbL)", st, t0)

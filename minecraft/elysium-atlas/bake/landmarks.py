@@ -7,7 +7,7 @@ min/max height and its roof shape; the city file only picks which buildings, a h
              `scale` blocks per metre around the building's centroid
   height     1 block per metre (buildings are 1:1 up, like the rest of the city)
   roofs      pyramidal / cone / dome / onion parts shrink toward their centroid as they rise (spires, crowns)
-  fabric     shell = footprint edge; floors every 4 blocks; window openings in the shell (no glass: a ruin);
+  fabric     shell = footprint edge; floors every 4 blocks; window openings in the shell ("glass": a tint leaves patches of panes in them);
              roofs and ledges closed; parts thinner than 5 blocks, or "solid": true, stay solid (spires, the statue)
   palette    "bands": [[from_m, to_m, [block, ...]], ...]; later bands win; blocks picked by a position hash
 """
@@ -15,6 +15,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
+import realbuild as RB
 
 
 def _hash(*a):
@@ -107,4 +108,6 @@ def build(L, cfg, blk, mpb):
                 build_it = floor
             if build_it:
                 lab[x, y, z] = pid(pal[int(_hash(x, y, z, 7) * len(pal))])
+            elif shell[x, z] and cfg.get("glass") and RB.pane(x, y, z, 7):
+                lab[x, y, z] = pid(RB.GLASS[cfg["glass"]][1])
     return lab, names, anchor, gy, [float(-x0), float(-z0)]
