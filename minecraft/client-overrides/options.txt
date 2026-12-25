@@ -1,3 +1,6 @@
 version:4903
 resourcePacks:["vanilla","file/Rain World Music Pack.zip","file/elysium-machines","file/elysium-machine-sounds.zip"]
 onboardAccessibility:false
+skipMultiplayerWarning:true
+joinedFirstServer:true
+tutorialStep:none
