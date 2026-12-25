@@ -41,6 +41,12 @@ _V = P["vertical"]
 E_LOW, E_HIGH, CUT_M = _V["e_low"], _V["e_high"], _V["cut_m"]   # m per m (broad, fine band) and band split in m
 OCEAN_DEPTH_BLOCKS = _V["ocean_depth_blocks"]                     # blocks: soft cap on ocean depth below sea level
 TOP_KNEE, TOP_SPAN = _V["top_knee"], _V["top_span"]               # blocks (Y): soft cap on land height
+# Local boost: extra vertical exaggeration of the fine band only, so hills and valleys stay player-sized at 15 m per block.
+# Relief of a few metres is multiplied by local_gain; the factor falls toward 1 as relief passes local_knee_m, so
+# mountains grow by a roughly fixed amount instead of turning into spikes. It fades out below local_coast_m of elevation.
+LOCAL_GAIN = float(_V.get("local_gain", 1.0))       # factor on small relief (1 = off)
+LOCAL_KNEE = float(_V.get("local_knee_m", 200.0))   # m of fine-band relief where the extra is halved
+LOCAL_COAST = float(_V.get("local_coast_m", 40.0))  # m above sea at which the boost reaches full strength
 TILE = int(P["tile"])                      # cells per tile side
 LEVELS = P["levels"]                       # cell_m (m), cell (blocks, derived), zoom, extent, feather_cells (cells)
 EDGE_OCEAN_Y = SEA_Y - 24.0                # blocks (Y): sea floor a windowed L0 fades into at its edge
@@ -123,8 +129,17 @@ def terrarium(lon, lat, z, cache):
     return out
 
 # ---- vertical transfer
+def local_boost(fine, zr):
+    """Extra metres the local boost adds to the fine band (before E_HIGH)."""
+    if LOCAL_GAIN == 1.0: return 0.0
+    t = np.clip(zr / LOCAL_COAST, 0.0, 1.0)
+    return fine * (LOCAL_GAIN - 1.0) * t * t * (3 - 2 * t) / (1.0 + np.abs(fine) / LOCAL_KNEE)
+
 def to_y(zr, low):
-    E = E_LOW * low + E_HIGH * (zr - low)
+    base = E_LOW * low + E_HIGH * (zr - low)
+    E = base + E_HIGH * local_boost(zr - low, zr)
+    # a boosted valley never takes away more than half a column's height above the sea, so lowlands do not flood flat
+    E = np.where(base > 0, np.maximum(E, 0.5 * base), E)
     land = zr > 0
     yl = SEA_Y + 0.5 + np.maximum(E, 0) / MPB
     yl = np.where(yl > TOP_KNEE, TOP_KNEE + TOP_SPAN * np.tanh((yl - TOP_KNEE) / TOP_SPAN), yl)
@@ -304,7 +319,8 @@ def main():
         "profile": {"name": P["name"], "hash": P["hash"], "min_y": P["min_y"], "max_y": P["max_y"]},
         "projection": {"type": "equal_earth", "lon0": LON0, "radius_m": R},
         "metres_per_block": MPB, "sea_level_y": SEA_Y, "sea_rise_m": SEA_RISE,
-        "vertical": {"e_low": E_LOW, "e_high": E_HIGH, "cut_m": CUT_M, "ocean_depth_blocks": OCEAN_DEPTH_BLOCKS, "top_knee": TOP_KNEE, "top_span": TOP_SPAN},
+        "vertical": {"e_low": E_LOW, "e_high": E_HIGH, "cut_m": CUT_M, "ocean_depth_blocks": OCEAN_DEPTH_BLOCKS, "top_knee": TOP_KNEE, "top_span": TOP_SPAN,
+                     "local_gain": LOCAL_GAIN, "local_knee_m": LOCAL_KNEE, "local_coast_m": LOCAL_COAST},
         "bounds_blocks": BOUNDS, "tile_size": TILE,
         "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, *boxes],
         "biome_palette": biomes.palette,
