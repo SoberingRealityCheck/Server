@@ -1,0 +1,150 @@
+{
+  "minecraft:badlands": [
+    "terralith:savanna_badlands"
+  ],
+  "minecraft:birch_forest": [
+    "terralith:birch_taiga",
+    "wilderwild:birch_taiga",
+    "wilderwild:dark_birch_forest",
+    "wilderwild:semi_birch_forest"
+  ],
+  "minecraft:dark_forest": [
+    "wilderwild:old_growth_dark_forest"
+  ],
+  "minecraft:desert": [
+    "biomesoplenty:lush_desert",
+    "terralith:sandstone_valley",
+    "terrestria:dunes"
+  ],
+  "minecraft:forest": [
+    "biomesoplenty:mediterranean_forest",
+    "biomesoplenty:old_growth_woodland",
+    "biomesoplenty:woodland",
+    "elysium:apennine_beech",
+    "elysium:atlantic_woodland",
+    "elysium:beech_oak_forest",
+    "elysium:holm_oak_forest",
+    "elysium:poplar_wood",
+    "wilderwild:dying_forest",
+    "wilderwild:dying_mixed_forest",
+    "wilderwild:mixed_forest"
+  ],
+  "minecraft:frozen_peaks": [
+    "terralith:glacial_chasm"
+  ],
+  "minecraft:jungle": [
+    "biomesoplenty:subtropics",
+    "biomesoplenty:tropics",
+    "terralith:cloud_forest",
+    "terralith:jungle_mountains",
+    "terralith:rocky_jungle",
+    "terralith:tropical_jungle"
+  ],
+  "minecraft:meadow": [
+    "biomesoplenty:highland",
+    "elysium:hay_meadow",
+    "elysium:tyrolean_meadow",
+    "terralith:blooming_plateau",
+    "terralith:blooming_valley",
+    "terralith:lush_valley",
+    "terralith:valley_clearing",
+    "wilderwild:flower_field"
+  ],
+  "minecraft:plains": [
+    "biomesoplenty:field",
+    "biomesoplenty:forested_field",
+    "biomesoplenty:pasture",
+    "biomesoplenty:prairie",
+    "biomesoplenty:rocky_shrubland",
+    "biomesoplenty:scrubland",
+    "biomesoplenty:shrubland",
+    "elysium:alpine_pasture",
+    "elysium:atlantic_heath",
+    "elysium:atlantic_pasture",
+    "elysium:garrigue",
+    "elysium:maquis",
+    "elysium:po_floodplain",
+    "terralith:brushland",
+    "terralith:cold_shrubland",
+    "terralith:rocky_shrubland",
+    "terralith:shield_clearing",
+    "terralith:shrubland",
+    "terralith:steppe",
+    "wilderwild:sparse_forest",
+    "elysium_atlas:city_park",
+    "elysium_atlas:drowned_city",
+    "elysium_atlas:ruined_city"
+  ],
+  "minecraft:savanna": [
+    "biomesoplenty:dryland",
+    "biomesoplenty:lush_savanna",
+    "terralith:fractured_savanna",
+    "terralith:hot_shrubland",
+    "terralith:savanna_slopes",
+    "wilderwild:arid_forest",
+    "wilderwild:parched_forest"
+  ],
+  "minecraft:snowy_plains": [
+    "biomesoplenty:cold_desert",
+    "biomesoplenty:tundra",
+    "terralith:snowy_badlands",
+    "terralith:snowy_shield",
+    "terralith:wintry_lowlands",
+    "wilderwild:tundra"
+  ],
+  "minecraft:snowy_taiga": [
+    "biomesoplenty:snowy_coniferous_forest",
+    "biomesoplenty:snowy_fir_clearing",
+    "terralith:alpine_grove",
+    "terralith:siberian_taiga",
+    "terralith:snowy_maple_forest",
+    "terralith:wintry_forest",
+    "terrestria:hemlock_treeline",
+    "terrestria:snowy_hemlock_forest",
+    "terrestria:snowy_hemlock_treeline",
+    "wilderwild:snowy_dying_forest",
+    "wilderwild:snowy_dying_mixed_forest",
+    "wilderwild:snowy_old_growth_pine_taiga"
+  ],
+  "minecraft:stony_peaks": [
+    "terralith:rocky_mountains",
+    "terralith:stony_spires",
+    "terralith:windswept_spires"
+  ],
+  "minecraft:swamp": [
+    "biomesoplenty:bayou",
+    "biomesoplenty:bog",
+    "biomesoplenty:marsh",
+    "biomesoplenty:muskeg",
+    "biomesoplenty:wetland",
+    "terralith:ice_marsh",
+    "terralith:orchid_swamp",
+    "terrestria:cypress_swamp",
+    "wilderwild:cypress_wetlands"
+  ],
+  "minecraft:taiga": [
+    "biomesoplenty:coniferous_forest",
+    "biomesoplenty:fir_clearing",
+    "elysium:larch_slopes",
+    "elysium:spruce_fir_slopes",
+    "terralith:shield",
+    "wilderwild:dark_taiga"
+  ],
+  "minecraft:windswept_forest": [
+    "biomesoplenty:rainforest",
+    "elysium:karst_highlands",
+    "terralith:alpine_highlands",
+    "terralith:forested_highlands",
+    "terralith:haze_mountain",
+    "terralith:highlands",
+    "terralith:temperate_highlands",
+    "wilderwild:rainforest",
+    "wilderwild:temperate_rainforest"
+  ],
+  "minecraft:windswept_hills": [
+    "terralith:basalt_cliffs",
+    "terralith:frozen_cliffs",
+    "terralith:granite_cliffs",
+    "terralith:white_cliffs"
+  ]
+}

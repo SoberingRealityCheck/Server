@@ -1,0 +1,6 @@
+{
+  "type": "lithostitched:add_features",
+  "biomes": "minecraft:river",
+  "features": "elysium_atlas:city",
+  "step": "surface_structures"
+}
