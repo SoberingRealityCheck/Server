@@ -158,6 +158,7 @@ def pitched_roof(lab, st, gy, pid, info, seed):
     """Tiled hip roof on each flat top of a low building: rises one block per block in from the eaves, at most 5."""
     tiles = nearest_pair(info["roof_colour"]) if info.get("roof_colour") else STYLE.get("tiles") or ["deepslate_tiles"]
     T = [pid(b) for b in tiles]
+    gone = 0.06 + 0.4 * _h(seed, 62) ** 1.5        # share of tiles fallen in: most roofs lose a little, a few lose a lot
     for s in np.unique(st[st > 0]):
         top = st == s
         if top.sum() < 12: continue
@@ -165,6 +166,8 @@ def pitched_roof(lab, st, gy, pid, info, seed):
         y0 = gy + int(s) * STOREY
         for x, z in zip(*np.nonzero(top)):
             h = min(int(d[x, z]), 5)
+            # holes come in patches a few blocks wide with ragged edges; the eaves hold so the outline still reads
+            if d[x, z] > 1 and 0.75 * _h(x // 3, z // 3, seed, 63) + 0.25 * _h(x, z, seed, 64) < gone: continue
             for y in range(y0 + 1, min(y0 + h + 1, lab.shape[1])):
                 lab[x, y, z] = T[0] if len(T) == 1 or _h(x // 2, y, z // 2, seed, 61) < 0.8 else T[1]
 
