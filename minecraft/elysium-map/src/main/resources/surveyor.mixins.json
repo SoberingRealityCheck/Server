@@ -8,6 +8,7 @@
     "AccessServerPlayerEntity",
     "MixinChunkDataSender",
     "MixinFilledMapItem",
+    "MixinLevelChunk",
     "MixinMinecraftServer",
     "MixinNetherPortal",
     "MixinServerPlayerEntity",
