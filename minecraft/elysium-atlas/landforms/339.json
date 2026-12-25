@@ -1,0 +1,14 @@
+{
+ "exemplar": "njridges",
+ "boost": 22,
+ "hills": 1.0,
+ "floor": 12,
+ "rock": [
+  "minecraft:tuff",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:deepslate",
+  "minecraft:andesite"
+ ]
+}
