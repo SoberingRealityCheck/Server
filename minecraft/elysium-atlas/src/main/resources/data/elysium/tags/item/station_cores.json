@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "elysium_thermal:unstable_core",
+      "required": false
+    }
+  ]
+}

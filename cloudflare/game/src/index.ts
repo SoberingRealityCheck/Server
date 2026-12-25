@@ -5,6 +5,8 @@
  *                                             |
  *   container's supervisor -> Saves (Worker) -+-> R2
  *
+ * Voice chat comes in beside it as UDP, on the same address (see voice.ts).
+ *
  * - World is one object with one name, so there is one place that decides whether
  *   the server runs, and never two servers on one world.
  * - R2 holds the world. The container's disk is empty after every stop.
@@ -15,6 +17,7 @@
 import { DurableObject, WorkerEntrypoint, WorkflowEntrypoint } from "cloudflare:workers";
 import type { WorkflowEvent, WorkflowStep } from "cloudflare:workers";
 import { askLogin, askStatus, kick, PacketReader, statusReply } from "./protocol";
+import { BRIDGE_PORT, openBridge, voiceFlow } from "./voice";
 
 const PORT = 25565;
 const MINUTE = 60_000;
@@ -234,7 +237,7 @@ export class World extends DurableObject<Env> {
 
 	private async motd(): Promise<string> {
 		const phase = await this.phase();
-		if (phase === "asleep") return "Asleep. Join to wake it (about 3 minutes).";
+		if (phase === "asleep") return "Asleep. Join to wake it (about 5 minutes).";
 		if (phase === "stopping") return "Saving and going to sleep.";
 		const minutes = Math.round((Date.now() - (await this.get("startedAt", Date.now()))) / MINUTE);
 		return `Waking up (${minutes} min so far).`;
@@ -247,7 +250,7 @@ export class World extends DurableObject<Env> {
 		if (!allowed.some((a) => a.toLowerCase() === name.toLowerCase())) return "You are not on this server's allowlist.";
 		if ((await this.phase()) === "stopping") return "The server is saving. Try again in a minute.";
 		const refusal = await this.wake();
-		return refusal ?? "Waking the server. Join again in about 3 minutes.";
+		return refusal ?? "Waking the server. Join again in about 5 minutes.";
 	}
 
 	private async relay(player: Socket, first: Uint8Array): Promise<void> {
@@ -257,6 +260,13 @@ export class World extends DurableObject<Env> {
 		await writer.write(first);
 		writer.releaseLock();
 		await pipeBoth(player, server);
+	}
+
+	/** One player's voice packets. Null until the server is up: voice never wakes it. */
+	async voice(packets: ReadableStream<Uint8Array>): Promise<ReadableStream<Uint8Array> | null> {
+		if ((await this.phase()) !== "ready") return null;
+		const bridge = this.container.getTcpPort(BRIDGE_PORT).connect({ hostname: "10.0.0.1", port: BRIDGE_PORT }, SOCKET);
+		return openBridge(bridge, packets);
 	}
 
 	// ---- control, from game.py through Admin -----------------------------------
@@ -420,6 +430,12 @@ async function pipeBoth(a: Socket, b: Socket): Promise<void> {
 
 export default class extends WorkerEntrypoint<Env> {
 	override async connect(player: Socket): Promise<void> {
+		// Spectrum's UDP application is voice chat; its TCP one is the game.
+		// (The generated types do not list `protocol` yet.)
+		if ((player as Socket & { protocol?: string }).protocol === "udp") {
+			await voiceFlow(player, (packets) => world(this.env).voice(packets)).catch((e) => console.log("voice ended:", String(e)));
+			return;
+		}
 		const server = world(this.env).connect({ hostname: "minecraft", port: PORT }, SOCKET);
 		await pipeBoth(player, server).catch((e) => console.log("connection ended:", String(e)));
 	}

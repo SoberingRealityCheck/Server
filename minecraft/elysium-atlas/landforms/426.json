@@ -1,4 +1,34 @@
 {
+ "massif": {
+  "zoom": [
+   3,
+   4
+  ],
+  "radius": [
+   240,
+   420
+  ],
+  "height": [
+   120,
+   220
+  ],
+  "tree_line": [
+   85,
+   100
+  ],
+  "floor": [
+   40,
+   90
+  ],
+  "prominence": 4,
+  "meadows": false,
+  "rock": [
+   "minecraft:brown_terracotta",
+   "minecraft:brown_terracotta",
+   "minecraft:coarse_dirt",
+   "minecraft:terracotta"
+  ]
+ },
  "exemplar": "catavina",
  "boost": 16,
  "floor": 6,

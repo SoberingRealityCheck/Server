@@ -1,0 +1,8 @@
+region: {id: 377, title: Shield Forest, text: "Bare granite scraped by ice, with black spruce and jack pine on thin soil and a lake or bog in every hollow."}
+species:
+  black_spruce: {title: Black spruce, text: "A thin spire with a tight club of growth at the top. It can live in cold wet bog."}
+  jack_pine: {title: Jack pine, text: "Small and crooked. Many of its cones stay shut until the heat of a fire opens them."}
+  reindeer_lichen: {title: Reindeer lichen, text: "Pale, spongy mats on dry rock. It grows only a few millimetres a year."}
+  labrador_tea: {title: Labrador tea, text: "A low bog shrub with leathery leaves that are rusty and furry underneath."}
+  "naturalist:black_bear": {title: Black bear, text: "Fattens on blueberries in late summer before winter sleep."}
+  "minecraft:wolf": {title: Gray wolf, text: "Ranges widely through the forest in family packs."}

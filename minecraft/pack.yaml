@@ -59,6 +59,16 @@ mods:
     env_override: "The client copy serves singleplayer, where Terralith and Tectonic need it to load."
     reason: "Worldgen library required by Terralith and Tectonic"
 
+  - name: "Lootr"
+    file: "lootr-fabric-26.2-1.24.41.124.jar"
+    url: "https://cdn.modrinth.com/data/EltpO5cN/versions/HegkPUoM/lootr-fabric-26.2-1.24.41.124.jar"
+    sha512: "fa6b025000f2d876faa97dc548a2132ae3e1b1a7362d4e45c9d0cc4fa3e6668df75b1c7c32695d442cb9cb7859036331bffe92fe4d60161dbf816f4340a8754b"
+    env: both
+    reason: >-
+      Every player gets their own loot from a container, so the few city
+      stashes (elysium_atlas) are not emptied by whoever gets there first.
+      Applies to vanilla and other mods' loot chests too.
+
   - name: "Global Packs"
     file: "globalpacks-fabric-26.2-26.2.0.jar"
     url: "https://cdn.modrinth.com/data/NRLPy2mk/versions/DqrPrUMp/globalpacks-fabric-26.2-26.2.0.jar"
@@ -269,6 +279,10 @@ mods:
   # entity). It compiles against the Birds and Flocks jar, so rebuild and
   # retest it when that mod is bumped.
 
+  # Elysium Soundscape is NOT listed here either. It is our own client mod
+  # (ruin creaks, echoes and dust, sand gusts), built by elysium-soundscape/build.sh
+  # and shipped as client-overrides/mods/elysium_soundscape.jar.
+
   # Elysium Advancements is NOT listed here either. It is our own data-only
   # mod (the Elysium advancement tab), built by elysium-advancements/build.py
   # and shipped as overrides/mods/elysium_advancements.jar (both sides, so
@@ -279,7 +293,8 @@ mods:
   # title-screen panorama, baked from elysium-menu/shot.png, swaying instead
   # of spinning), built by elysium-menu/build.sh and shipped as
   # client-overrides/mods/elysium_menu.jar. It uses its own texture path, so
-  # Matcha's resource pack cannot cover it.
+  # Matcha's resource pack cannot cover it. The same mod supplies the
+  # title-screen splash lines (elysium-menu/.../texts/splashes.txt).
 
   # Elysium Daylight is NOT listed here either. It is our own one-mixin mod that
   # makes Ecliptic Seasons' day lengths follow Matcha's 72000 tick day (without it
@@ -1010,7 +1025,8 @@ mods:
     env: both
     reason: >-
       Proximity voice chat. Both sides. The server needs its UDP port
-      open (default 24454) in docker-compose.yml and the host firewall.
+      open (default 24454) in docker-compose.yml and the host firewall. On
+      Cloudflare it goes through cloudflare/container/voice_bridge.py.
       CAUTION: the only 26.2 build is a beta (2.6.24).
 
   - name: "Simple Voice Chat Radio"

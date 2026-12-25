@@ -11,9 +11,11 @@ since the last save are read or sent.
 SAVES_URL answers for R2 (the Saves class in game/src/index.ts). It refuses this
 container once a newer one has started.
 """
-import hashlib, json, os, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.error, urllib.request
+import hashlib, json, os, random, re, shutil, signal, socket, subprocess, sys, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import voice_bridge
 
 SERVER = Path(os.environ.get("SERVER_DIR", "/server"))
 RUN = Path(os.environ.get("RUN_DIR", "/run/elysium"))
@@ -216,6 +218,22 @@ def sync_allowlist(game: Game) -> None:
         game.type(f"whitelist add {want[key]}")
 
 
+def warm_up(game: Game) -> None:
+    """Generate one new chunk before anyone can join.
+
+    The first new chunk after a start waits while Minecraft puts the features of
+    every biome in order. With this many biomes that froze the game for 40-90 s,
+    and a player who joined meanwhile was dropped.
+    """
+    # The console stands at the world's spawn. The spot is random because a chunk
+    # that already exists would not be generated.
+    x, z = (random.choice((-1, 1)) * random.randint(4000, 12000) for _ in range(2))
+    chunk, began = f"execute positioned ~{x} ~ ~{z} run forceload", time.time()
+    game.ask(f"{chunk} add ~ ~", SAYS + "Marked chunk", 600)
+    game.type(f"{chunk} remove ~ ~")
+    print(f"first new chunk after {time.time() - began:.0f} s", flush=True)
+
+
 def generating(game: Game) -> bool:
     """Is Chunksmith at work? Its answer is either a progress line or "No tasks"."""
     try:
@@ -295,6 +313,7 @@ def main() -> int:
         print(f"restored {len(store.files)} files in {time.time() - began:.0f} s", flush=True)
     configure()
 
+    voice_bridge.serve()
     game = Game()
     try:
         game.wait(SAYS + r"Done \(", 1100, 0)
@@ -306,6 +325,7 @@ def main() -> int:
         game.type("gamerule player_movement_check false")
         # The spawn is in a ruined city, where a random spot nearby can be a tower top.
         game.type("gamerule respawn_radius 0")
+        warm_up(game)
     except TimeoutError as e:
         # Nothing was played, so there is nothing to save.
         game.proc.kill()

@@ -1,0 +1,57 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#c2c49a",
+    "minecraft:visual/fog_start_distance": 48.0,
+    "minecraft:visual/fog_end_distance": 300.0,
+    "minecraft:visual/ambient_light_color": "#eee6bc",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:spore_blossom_air"
+        },
+        "probability": 0.004
+      }
+    ],
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 300.0,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.meadow"
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.4,
+  "effects": {
+    "water_color": "#3f76e4",
+    "grass_color": "#9cc44e",
+    "foliage_color": "#74ac3c",
+    "dry_foliage_color": "#a58a48"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "elysium_atlas:folded_ground"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {},
+  "temperature": 2.0
+}

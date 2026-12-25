@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elysium_gear:item/carbon_glider_icon_fabric",
+    "layer1": "elysium_gear:item/carbon_glider_icon_frame"
+  }
+}

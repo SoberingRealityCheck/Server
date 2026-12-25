@@ -49,26 +49,102 @@
   "wobble": 12,
   "strength": 1
  },
- "form": {
-  "cell": 230,
-  "chance": 0.45,
+ "form": [
+  {
+   "cell": 230,
+   "chance": 0.45,
+   "radius": [
+    14,
+    70
+   ],
+   "height": [
+    18,
+    52
+   ],
+   "elongation": [
+    1,
+    2.6
+   ],
+   "sides": [
+    0.4,
+    0.65
+   ],
+   "top": "flat",
+   "clear_of_streams": 25
+  },
+  {
+   "cell": 760,
+   "chance": 0.45,
+   "radius": [
+    80,
+    230
+   ],
+   "height": [
+    34,
+    82
+   ],
+   "elongation": [
+    1,
+    2.4
+   ],
+   "sides": [
+    0.55,
+    0.78
+   ],
+   "top": "flat",
+   "clear_of_streams": 45
+  },
+  {
+   "cell": 640,
+   "chance": 0.22,
+   "radius": [
+    16,
+    34
+   ],
+   "height": [
+    46,
+    96
+   ],
+   "elongation": [
+    1,
+    1.5
+   ],
+   "sides": [
+    0.45,
+    0.7
+   ],
+   "top": "point",
+   "clear_of_streams": 30
+  }
+ ],
+ "carve": {
+  "cell": 420,
+  "chance": 0.38,
   "radius": [
-   14,
-   70
+   20,
+   46
   ],
-  "height": [
+  "depth": [
    18,
-   52
+   40
   ],
   "elongation": [
-   1,
-   2.6
+   3.5,
+   7
   ],
   "sides": [
-   0.4,
-   0.65
+   0.6,
+   0.85
   ],
   "top": "flat",
-  "clear_of_streams": 25
+  "clear_of_streams": 45
+ },
+ "incise": {
+  "depth": [
+   20,
+   46
+  ],
+  "width": 0.3,
+  "share": 0.6
  }
 }

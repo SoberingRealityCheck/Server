@@ -47,7 +47,7 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
     private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double rockFall, double boost,
-                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, double[] box, List<Region> overrides) {}
+                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, Incise incise, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa, double[] relief) {}
@@ -63,6 +63,8 @@ final class Landforms {
      */
     private record Blades(double[] bearing, double reach, double wallLo, double wallHi, double wallFrom, double wallTo,
                           double finLo, double finHi, double finFrom, double finTo, double share, double len) {}
+    /** Dry branching canyons, cut where the exemplar's real channels run. "width" is in exemplar relief. */
+    private record Incise(double depthLo, double depthHi, double width, double share, double len) {}
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side, float[] creek) {}
 
@@ -87,8 +89,12 @@ final class Landforms {
     private final List<double[]> listed = new ArrayList<>();         // "keep_clear" of the settings: {x, z, zero, full}
     private volatile double[][] discs;                                // those, plus cities and sites
 
+    /** Whole mountains for regions with a "massif" block (Massifs). */
+    private final Massifs massifs;
+
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
+        massifs = new Massifs(atlas, (x, z) -> field(x, z)[1], (x, z) -> field(x, z)[0]);
         if (atlas.regions == null || atlas.water == null) return;
         try {
             Path local = dir.resolve("landforms.json");
@@ -123,6 +129,7 @@ final class Landforms {
                         overrides.add(region(merged, ex, List.of()));
                     }
                     byIndex.put(i, region(o, ex, overrides));
+                    massifs.add(i, o);
                 } catch (Exception e) {
                     Atlas.LOG.error("landforms: bad settings for {}; that region keeps the old ground", unit, e);
                 }
@@ -222,7 +229,7 @@ final class Landforms {
     private static Region region(JsonObject o, Exemplar ex, List<Region> overrides) {
         return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
                 num(o, "rock_fall", STEEP), num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), forms(o),
-                form(object(o, "carve"), 20), blades(object(o, "blades")),
+                form(object(o, "carve"), 20), blades(object(o, "blades")), incise(object(o, "incise")),
                 o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
     }
 
@@ -298,6 +305,12 @@ final class Landforms {
                 num(o, "share", 0.75), num(o, "len", 260));
     }
 
+    private static Incise incise(JsonObject o) {
+        if (o == null) return null;
+        double[] d = range(o, "depth", 18, 40);
+        return new Incise(d[0], d[1], num(o, "width", 0.28), num(o, "share", 0.6), num(o, "len", 700));
+    }
+
     private static BlockState[] rock(JsonArray names) {
         if (names == null) return new BlockState[0];
         BlockState[] out = new BlockState[names.size()];
@@ -312,6 +325,7 @@ final class Landforms {
      */
     void paint(ChunkAccess chunk) {
         if (byIndex.isEmpty()) return;
+        massifs.paint(chunk);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         for (int x = x0; x < x0 + 16; x++)
@@ -389,13 +403,12 @@ final class Landforms {
     /** The ground h at a column with this region's landforms on it. */
     double raise(double x, double z, double h) {
         if (byIndex.isEmpty() || h <= atlas.seaLevelY + 1) return h;
-        Mix mix = mix(x, z);
-        if (mix.count == 0) return h;
         double weight = clearance(x, z);
         if (weight <= 0) return h;
+        Mix mix = mix(x, z);
         double out = h;
         for (int i = 0; i < mix.count; i++) out += (under(mix.regions[i], x, z, h, weight) - h) * mix.share[i];
-        return out;
+        return massifs.raise(x, z, h, out, weight);
     }
 
     /** One region's ground at a column, with its boxes. */
@@ -508,8 +521,24 @@ final class Landforms {
         // "carve": closed hollows, dry; the same shapes as "form", taken out of the ground
         if (r.carve != null && h < r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight
                 * smooth((r.carve.below - h) / BELOW_FADE);
+        if (r.incise != null) out -= incise(r, x, z) * smooth(d / 40) * weight;
         if (r.beds != null) out += (bedded(r.beds, x, z, out) - out) * smooth(d / RAMP) * weight * r.beds.strength;
         return Math.min(Math.max(out, atlas.seaLevelY + 1), atlas.topY());
+    }
+
+    /**
+     * How deep the dry canyons cut here. The network is the exemplar's own drainage (low height above channel), so it
+     * branches as real canyons do; the walls step down in three benches.
+     */
+    private double incise(Region r, double x, double z) {
+        Incise c = r.incise;
+        double gate = smooth((c.share - unit(x, z, c.len, 90)) / 0.1 + 0.5);
+        if (gate <= 0) return 0;
+        double t = smooth((c.width - exemplar(r.exemplar, x, z)) / (0.7 * c.width));
+        if (t <= 0) return 0;
+        double step = t * 3, k = Math.floor(step);
+        double benched = (k + smooth((step - k - 0.55) / 0.35)) / 3;
+        return lerp(c.depthLo, c.depthHi, unit(x, z, 420, 91)) * benched * gate;
     }
 
     /** The altitude y redrawn as benches and cliffs: monotonic, so drainage keeps its direction. */
@@ -727,6 +756,11 @@ final class Landforms {
             }
         return creek;
     }
+
+    /** Basin floors and mountain tops that stay bare of trees (Massifs). */
+    double massifRise(int x, int z) { return massifs.rise(x + 0.5, z + 0.5); }
+
+    boolean noTree(int x, int z) { return massifs.noTree(x, z); }
 
     /** Whether the ground at a column may have been reshaped here, so a lava spring would pour down an open face. */
     boolean shapes(double x, double z) {

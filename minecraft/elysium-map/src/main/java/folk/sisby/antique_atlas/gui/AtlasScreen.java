@@ -521,7 +521,13 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 			dimX = mult * dimX;
 			dimZ = mult * dimZ;
 			if (playerBookmark.isSelected() && (mapOffsetX != -dimX * getPixelsPerBlock() || mapOffsetY != -dimZ * getPixelsPerBlock())) {
-				setTargetPosition(new ColumnPos((int) dimX, (int) dimZ));
+				// Far away, as after a teleport or a change of dimension, scrolling there would take minutes.
+				if (Math.abs(-dimX * getPixelsPerBlock() - mapOffsetX) > mapWidth || Math.abs(-dimZ * getPixelsPerBlock() - mapOffsetY) > mapHeight) {
+					setMapPosition((int) dimX, (int) dimZ);
+					targetOffsetX = targetOffsetY = null;
+				} else {
+					setTargetPosition(new ColumnPos((int) dimX, (int) dimZ));
+				}
 			}
 		}
 
@@ -654,6 +660,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 		context.enableScissor(getGuiX() + MAP_BORDER_WIDTH, getGuiY() + MAP_BORDER_HEIGHT, getGuiX() + MAP_BORDER_WIDTH + mapWidth, getGuiY() + MAP_BORDER_HEIGHT + mapHeight);
 
 		renderTiles(context, state.is(DELETING_MARKER) ? 0.5f : 1.0f);
+		dev.elysium.map.PlaceLabels.render(this, context, font);
 
 		// Overlay the frame so that edges of the map are smooth:
 		if (fullscreen) {
@@ -780,6 +787,16 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 		if (worldAtlasData.isLoading()) {
 			context.text(font, Component.literal("...").withStyle(ChatFormatting.GRAY), getGuiX() + MAP_BORDER_WIDTH + mapWidth - 10, getGuiY() + MAP_BORDER_HEIGHT + mapHeight - 10, 0xFFFFFFFF, true);
+		}
+
+		// The running head of the page: the place under the cursor, or else where the player stands.
+		if (markerModal.getParent() == null) {
+			dev.elysium.map.PlaceNames.Place place = isMouseOverMap
+				? worldAtlasData.places().at(screenXToWorldX(mouseX) >> 4, screenYToWorldZ(mouseY) >> 4)
+				: dim.equals(player.level().dimension()) ? worldAtlasData.places().at(player.chunkPosition().x(), player.chunkPosition().z()) : null;
+			if (place != null && !Minecraft.getInstance().hasAltDown()) {
+				context.centeredText(font, place.name, getGuiX() + bookWidth / 2, getGuiY() - 11, 0xFFF2E2BC);
+			}
 		}
 
 		if (Minecraft.getInstance().hasAltDown() && !isDragging && isMouseOverMap && markerModal.getParent() == null) {

@@ -1,1 +1,8 @@
-{"item.elysium_thermal.unstable_core": "Unstable Core"}
+{
+  "item.elysium_thermal.unstable_core": "Unstable Core",
+  "tooltip.elysium_thermal.core.1": "Throw it at any surface: hot air vents upward.",
+  "tooltip.elysium_thermal.core.2": "Stand in the column with a glider and ride it.",
+  "tooltip.elysium_thermal.glider.1": "Gliding: look down to dive, level out to keep the speed,",
+  "tooltip.elysium_thermal.glider.2": "look up to trade it back for height.",
+  "hint.elysium_thermal.glide": "Look down to dive. Level out to keep speed. Look up to climb."
+}

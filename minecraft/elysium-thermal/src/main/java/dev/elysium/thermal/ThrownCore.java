@@ -23,6 +23,16 @@ public class ThrownCore extends Snowball {
     @Override
     protected Item getDefaultItem() { return ElysiumThermal.CORE; }
 
+    /** A few blue sparks behind it, so you can follow the throw and see where the column will stand. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (level() instanceof net.minecraft.server.level.ServerLevel level && !isRemoved()) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, getX(), getY(), getZ(),
+                    1 + random.nextInt(2), 0.06, 0.06, 0.06, 0.01);
+        }
+    }
+
     @Override
     protected void onHit(HitResult hit) {
         if (level().isClientSide() || isRemoved()) return;

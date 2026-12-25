@@ -21,6 +21,7 @@ public final class ElysiumThermalClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Glide.load();
+        Tips.register();
         ClientPlayNetworking.registerGlobalReceiver(Column.TYPE, (column, context) -> {
             ClientLevel level = context.client().level;
             if (level == null) return;
@@ -36,6 +37,8 @@ public final class ElysiumThermalClient implements ClientModInitializer {
         if (level == null || client.player == null || client.isPaused() || !level.tickRateManager().runsNormally()) return;
         for (Column c : Columns.in(level)) draw(level, c);
         Glide.tick(client);
+        Streaks.tick(level);
+        Hang.tick(level);
         Columns.lift(client.player);
         Columns.tick(level);
     }
@@ -97,6 +100,16 @@ public final class ElysiumThermalClient implements ClientModInitializer {
             if (ground.isAir()) continue;
             level.addParticle(new BlockParticleOption(ParticleTypes.DUST_PILLAR, ground), x, c.base.y + 0.1, z,
                     0, 0.6 + r.nextDouble() * 0.9, 0);
+        }
+        // the column says when it is about to die: a choke and a last few puffs, a second and a half ahead
+        if (c.life - c.age == 30) {
+            level.playLocalSound(c.base.x, c.base.y + 4, c.base.z, SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS,
+                    2.0F, 0.5F + r.nextFloat() * 0.15F, false);
+        }
+        if (c.life - c.age < 30 && c.age % (3 + r.nextInt(4)) == 0) {
+            double a = r.nextDouble() * Math.PI * 2, d = c.radius * r.nextDouble();
+            level.addParticle(ParticleTypes.SMALL_GUST, c.base.x + Math.cos(a) * d,
+                    c.base.y + 1 + r.nextDouble() * c.height * 0.4, c.base.z + Math.sin(a) * d, 0, 0, 0);
         }
         if (c.age % 8 == 0) {
             level.playLocalSound(c.base.x, c.base.y + 6, c.base.z, SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS,

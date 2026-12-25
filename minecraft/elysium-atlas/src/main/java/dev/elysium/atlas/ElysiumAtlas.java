@@ -63,6 +63,8 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.flora.TrailFeature(dev.elysium.atlas.flora.TrailFeature.Config.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "pond"),
                 new dev.elysium.atlas.flora.PondFeature(dev.elysium.atlas.flora.PondFeature.Config.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "moss_growth"),
+                new dev.elysium.atlas.flora.MossGrowthFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.flora.ScaledCountPlacement.TYPE = Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath(MOD_ID, "scaled_count"), () -> dev.elysium.atlas.flora.ScaledCountPlacement.CODEC);
         dev.elysium.atlas.flora.DrownedPlacement.TYPE = Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,
@@ -71,6 +73,20 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.HangingCityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "star_cavern"),
                 new dev.elysium.atlas.nether.StarCavernFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.SporeBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "spore_field"),
+                new dev.elysium.atlas.nether.SporeFieldFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "great_roots"),
+                new dev.elysium.atlas.nether.GreatRootsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.GreatRootsBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "folded_ground"),
+                new dev.elysium.atlas.nether.FoldedGroundFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "alpha_islands"),
+                new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.AlphaBlocks.register();
+        dev.elysium.atlas.nether.SlagBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
+                new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.StarBirds.register();
         dev.elysium.atlas.nether.Lethe.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
@@ -78,6 +94,11 @@ public final class ElysiumAtlas implements ModInitializer {
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
             Atlas.worldSeed = server.getWorldGenSettings().options().seed();
+            dev.elysium.atlas.nether.GreatRoots.get().clear();
+            Atlas.unload();
+            dev.elysium.atlas.nether.SlagFields.get().clear();
+            dev.elysium.atlas.nether.SlagFeature.clear();
+            Atlas.setActive(on);
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
                 if (wrong != null) throw new IllegalStateException(wrong);   // singleplayer is stopped earlier, on the world list

@@ -68,6 +68,9 @@ public class AntiqueAtlasConfig extends WrappedConfig {
 	@IntegerRange(min = -2, max = 10)
 	public int mapScale = 0;
 
+	@Comment("Draw the overworld as a charcoal sketch of height contours, in place of terrain tiles")
+	public boolean sketchMap = true;
+
 	@Comment("The maximum number of chunks to load onto the map per tick after entering a world")
 	public int chunkTickLimit = 100;
 

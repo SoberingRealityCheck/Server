@@ -1,0 +1,16 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 431
+  title: Gulf of California Scrub
+  text: 'Red volcanic hills drop straight into clear sea. Plants are sparse: silver brittlebush, cholla
+    and tall cardons.'
+species:
+  cardon:
+    title: Cardon
+    text: Many heavy arms rise together from a short trunk.
+  organ_pipe:
+    title: Organ pipe cactus
+    text: A cluster of slim stems from the ground with no main trunk. Its fruit is eaten as pitaya.
+  brittlebush:
+    title: Brittlebush
+    text: Silver leaves reflect the sun. Yellow daisies rise above the mound in spring.

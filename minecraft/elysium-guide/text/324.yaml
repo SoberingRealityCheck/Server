@@ -1,0 +1,16 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 324
+  title: Thornforest
+  text: A low, crowded forest of small thorny trees. It is grey and bare through the dry spring and turns
+    solid green within weeks of the summer rains.
+species:
+  mauto:
+    title: Mauto
+    text: A small spreading tree with feathery leaves that falls bare in the dry season.
+  etcho:
+    title: Etcho
+    text: A branched column cactus that stands above the thorn trees.
+  montezuma_cypress:
+    title: Ahuehuete
+    text: A broad river cypress that keeps its feet near water all year.

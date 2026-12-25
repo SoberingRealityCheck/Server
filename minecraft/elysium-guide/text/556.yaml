@@ -1,0 +1,12 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 556
+  title: Sierra de la Laguna
+  text: A small island of pine and oak on granite peaks, surrounded below by desert.
+species:
+  mexican_pinyon:
+    title: Pinyon pine
+    text: A small rounded pine with edible seeds.
+  xalapa_madrone:
+    title: Madrone
+    text: Red peeling bark and leathery leaves.

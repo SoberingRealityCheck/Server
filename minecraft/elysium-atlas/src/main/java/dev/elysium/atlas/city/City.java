@@ -51,7 +51,7 @@ public final class City {
     public static final int BR_EDGE = 1, BR_PIER = 2, BR_GAP = 4, BR_TOWER = 8, BR_STONE = 16, BR_RIVER = 32;
     public static final int SUB_TUNNEL = 1, SUB_STATION = 2, SUB_STAIR = 3;
 
-    public record Lot(int x0, int z0, int x1, int z1, int template, int rotation, boolean drowned, int baseY, int seed) {
+    public record Lot(int x0, int z0, int x1, int z1, int template, int rotation, boolean drowned, int baseY, int seed, int use) {
         public boolean touches(int bx0, int bz0, int bx1, int bz1) { return x0 <= bx1 && x1 >= bx0 && z0 <= bz1 && z1 >= bz0; }
     }
 
@@ -68,7 +68,7 @@ public final class City {
     public final String name;
     public final int tileSize, x0, z0, x1, z1, seaLevelY;
     /** Tile bytes hold Y + yOffset. */
-    private final int yOffset;
+    final int yOffset;
     private final Path pack;
     public final List<Template> templates = new ArrayList<>();
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
@@ -125,7 +125,7 @@ public final class City {
         return t == EMPTY ? null : t;
     }
 
-    private Tile load(int tx, int tz) {
+    Tile load(int tx, int tz) {
         Path p = dir.resolve("tiles").resolve(tx + "_" + tz + ".bin.gz");
         if (!Files.exists(p)) return EMPTY;
         try (InputStream in = new GZIPInputStream(Files.newInputStream(p), 1 << 16)) {
@@ -143,7 +143,7 @@ public final class City {
                 int a = bb.getInt(), c = bb.getInt(), d = bb.getInt(), e = bb.getInt();
                 int tpl = bb.getShort() & 0xffff, rot = bb.get() & 0xff, flags = bb.get() & 0xff;
                 int base = bb.getShort(), seed = bb.getInt();
-                lots.add(new Lot(a, c, d, e, tpl, rot, (flags & 1) != 0, base, seed));
+                lots.add(new Lot(a, c, d, e, tpl, rot, (flags & 1) != 0, base, seed, flags >> 1));
             }
             return new Tile(k, g, s, f, lots);
         } catch (IOException e) {
@@ -207,15 +207,52 @@ public final class City {
         Template t = templates.get(i);
         StructureTemplate st = new StructureTemplate();
         try {
-            if (t.len() > 0) st.load(blocks, unpack(t));
+            if (t.len() > 0) st.load(blocks, stripLoot(unpack(t)));
             else try (InputStream in = Files.newInputStream(dir.resolve("structures").resolve(t.id() + ".nbt"))) {
-                st.load(blocks, NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()));
+                st.load(blocks, stripLoot(NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap())));
             }
         } catch (IOException e) {
             throw new UncheckedIOException("city template " + t.id() + " in " + dir, e);
         }
         synchronized (loaded) { loaded.put(i, st); }
         return st;
+    }
+
+    private StashPlacer stashes;
+    private long stashSeed;
+
+    /** This city's loot stashes in a world with this seed, worked out on first use. */
+    synchronized StashPlacer stashes(long worldSeed) {
+        if (stashes == null || stashSeed != worldSeed) { stashes = new StashPlacer(this, worldSeed); stashSeed = worldSeed; }
+        return stashes;
+    }
+
+    /**
+     * The ruin decay pass (decay.py) scatters chests through most buildings. Loot is only in the stashes now, so those
+     * chests become air. Its suspicious sand and gravel stay, with a table that exists.
+     */
+    private static CompoundTag stripLoot(CompoundTag tag) {
+        ListTag palette = tag.getListOrEmpty("palette"), blocks = tag.getListOrEmpty("blocks");
+        int air = -1;
+        for (int i = 0; i < blocks.size(); i++) {
+            CompoundTag b = blocks.getCompoundOrEmpty(i);
+            CompoundTag nbt = b.getCompoundOrEmpty("nbt");
+            String table = nbt.getStringOr("LootTable", "");
+            if (!table.startsWith("elysium:")) continue;
+            if (table.startsWith("elysium:archaeology/")) {
+                nbt.putString("LootTable", "elysium_atlas:archaeology/city_rubble");
+                continue;
+            }
+            if (air < 0) {
+                air = palette.size();
+                CompoundTag a = new CompoundTag();
+                a.putString("Name", "minecraft:air");
+                palette.add(a);
+            }
+            b.putInt("state", air);
+            b.remove("nbt");
+        }
+        return tag;
     }
 
     /**

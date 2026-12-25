@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "elysium_atlas:block/great_root_spruce_log",
+        "y": 0,
+        "weight": 3
+      },
+      {
+        "model": "elysium_atlas:block/great_root_spruce_log",
+        "y": 180,
+        "weight": 3
+      },
+      {
+        "model": "elysium_atlas:block/great_root_dark_oak_log",
+        "y": 0,
+        "weight": 2
+      },
+      {
+        "model": "elysium_atlas:block/great_root_dark_oak_log",
+        "y": 180,
+        "weight": 2
+      }
+    ]
+  }
+}
