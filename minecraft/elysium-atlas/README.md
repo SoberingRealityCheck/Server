@@ -525,7 +525,6 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 - **On them:** oak woods and clearings, dandelions, poppies, pumpkins, sugar cane, pigs, sheep, cows, chickens, coal and
   a little iron, waterfalls you can swim up with a stone landing below, and empty copies of early player builds
   (dirt pillar, cobble box, bridge to nowhere, sand pyramid).
-- **Only here in the Nether:** water does not evaporate, and a bed sets your spawn without exploding (no sleeping).
-  No monsters spawn.
+- **Only here in the Nether:** water does not evaporate, and no monsters spawn. Beds still explode.
 - **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
   this biome as a day, telling it apart by its pale blue fog.
