@@ -130,9 +130,9 @@
   tree_cover: 0.85
   tree_density: 1.4   # closed canopy, so the autumn hillside reads as one
   ground_density: 2.5
-  trees: {sugar_maple: 2.5, northern_red_maple: 2, american_beech: 1.2, yellow_birch: 1, northern_paper_birch: 1.5, eastern_hemlock: 0.8, eastern_white_pine: 0.6, acadian_red_spruce: 2.5, balsam_fir: 2, fallen_log: 0.3}
+  trees: {sugar_maple: 2.5, northern_red_maple: 2, american_beech: 1.2, yellow_birch: 1, northern_paper_birch: 1.5, eastern_hemlock: 0.8, eastern_white_pine: 0.6, acadian_red_spruce: 5, balsam_fir: 4, fallen_log: 0.3}
   shrubs: {witch_hazel: 0.6}
-  ground: {forest_mosses: 1.5, christmas_fern: 1, pennsylvania_sedge: 0.7, leaf_litter: 2, lowbush_blueberry: 0.8, sheep_laurel: 0.3}
+  ground: {christmas_fern: 1, pennsylvania_sedge: 0.7, leaf_litter: 2, lowbush_blueberry: 0.8, sheep_laurel: 0.3}
   flowers: {bunchberry: 1, trillium: 0.4, new_england_aster: 0.2}
   niches:
     sugar_maple: {elevation: [0, 800]}
@@ -153,7 +153,8 @@
   ground_surface:
     geology: "Granite and schist under stony till."
     rock: [andesite, stone]   # vanilla granite reads salmon pink; New Hampshire granite is grey
-    outcrops: some
+    outcrops: few
+    outcrop_size: small
     soil: {podzol: some, coarse_dirt: few}
   fauna:
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
@@ -188,7 +189,7 @@
   name: St Lawrence Lowland
   resolve: "Gulf of St. Lawrence lowland forests"
   tree_cover: 0.75
-  trees: {balsam_fir: 3, acadian_red_spruce: 1.5, black_spruce: 2, white_spruce: 1.5, northern_paper_birch: 1.5, northern_red_maple: 1.5, tamarack: 1, northern_white_cedar: 0.5}
+  trees: {balsam_fir: 6, acadian_red_spruce: 5, black_spruce: 4, white_spruce: 3, northern_paper_birch: 1, northern_red_maple: 0.5, tamarack: 1, northern_white_cedar: 0.5}
   ground: {forest_mosses: 1, bluejoint: 1, lowbush_blueberry: 2, labrador_tea: 1.5, sphagnum: 1, sheep_laurel: 0.7}
   ground_density: 3   # region pass r1: still read as lawn; knee-high heath
   flowers: {fireweed: 0.3, bunchberry: 0.5, canada_goldenrod: 0.3}
@@ -369,7 +370,7 @@
   ground_density: 3.5
   trees: {northern_black_cherry: 2.5, sugar_maple: 1.5, american_beech: 2, northern_red_maple: 1, eastern_hemlock: 0.5, yellow_birch: 1, fallen_log: 0.3}
   shrubs: {witch_hazel: 0.8}
-  ground: {hay_scented_fern: 4, leaf_litter: 2, pennsylvania_sedge: 0.5, christmas_fern: 0.7, forest_mosses: 0.5}
+  ground: {hay_scented_fern: 4, leaf_litter: 2, pennsylvania_sedge: 0.5, christmas_fern: 0.7}
   flowers: {trillium: 0.5}
   niches:
     eastern_hemlock: {slope: any}
@@ -445,14 +446,13 @@
 347:
   name: Pine Barrens
   resolve: "Atlantic coastal pine barrens"
-  tree_cover: 0.65
+  tree_cover: 0.45
   tree_density: 1.2
   ground_density: 3
   trees: {pitch_pine: 6, white_oak: 0.7, blackjack_oak: 0.5, atlantic_white_cedar: 1.5}
   shrubs: {bear_oak: 1}
   shrub_density: 2
   ground: {lowbush_blueberry: 1.5, black_huckleberry: 2, sheep_laurel: 0.6, sweet_fern: 0.6, broomsedge: 0.6, pennsylvania_sedge: 0.6}
-  flowers: {wild_bergamot: 0.1}
   niches:
     pitch_pine: {water: dry}
   ground_surface:
