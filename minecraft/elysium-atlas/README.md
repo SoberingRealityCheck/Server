@@ -126,7 +126,9 @@ season (mean of the days above 0.9 C) averages below about 7.5 C, at the cell's 
 noise, plus ridges losing trees lower than hollows. A profile can override any value under `"treeline"`. Lines the
 climate grid gives, against known ones: Wind River 3,190 m (3,100-3,300), Colorado Front Range 3,510 (3,400-3,550),
 Rainier 2,050 (1,900-2,100), Sierra 3,675 (3,300-3,500), White Mountains 3,675 (3,400-3,550), Orizaba 3,770
-(3,900-4,100), Brooks Range 1,265 (600-900), Mount Washington 2,120 (1,350-1,500: wind, which the rule does not know).
+(3,900-4,100), Brooks Range 1,185 (600-900). Where the coldest month is below -7 C, ground standing above the country
+around it needs more summer warmth: Mount Washington 1,430 (1,350-1,500), Katahdin 1,115 (1,050-1,200), Gaspe 1,040
+(900-1,100), Marcy 1,290 (1,350-1,500), Glacier 2,170 (2,000-2,200). These five set or checked the three numbers.
 
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).

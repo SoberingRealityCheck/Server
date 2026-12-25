@@ -163,6 +163,7 @@ class Biomes:
         self.bio = bio[idx]; self.realm = d["realm"][idx]
         self.clim = {k: d[k][idx].astype(np.float32) for k in ("MI", "MAT", "Tcold", "Thot", "elev_wc", "dry_months")}
         self.clim["med"] = d["med"][idx]
+        self.clim["base"] = ndi.uniform_filter(self.clim["elev_wc"], 7, mode="wrap")   # the country around, about 100 km
         self.clim["pnv"] = resolve_grid(ECO_SHP, os.path.join(EXP, "globe", "resolve_biome_10m.npy"))
         self.fcover = np.array([FORMATION_COVER[f] for f in self.form] + [0.0] * (256 - len(self.form)), np.float32)
         self.place = Placement(os.path.join(HERE, "data", "biome_traits.json"))
@@ -186,7 +187,8 @@ class Biomes:
         if land.any():
             r, c = r10[land], c10[land]; cl = {k: v[r, c] for k, v in self.clim.items()}
             dT = -6.5e-3 * ((zr[land] + SEA_RISE) - cl["elev_wc"])            # re-lapse WorldClim to this cell's elevation
-            trees = treeline.factor(cl["MAT"] + dT, cl["Thot"] + dT, expo[land], xm[land], ym[land], TREELINE)
+            drop = treeline.summit_drop(cl["Tcold"] + dT, zr[land] + SEA_RISE, cl["base"], TREELINE)
+            trees = treeline.factor(cl["MAT"] + dT, cl["Thot"] + dT, expo[land], xm[land], ym[land], TREELINE, drop)
             ct = self.place.cell_terms(cl["MAT"] + dT, cl["Thot"] + dT, cl["Tcold"] + dT, cl["MI"], cl["dry_months"],
                                        self.fcover[F[land]], cl["med"], cl["pnv"], trees)
             ct.update({"relief": relief[land].astype(np.float32), "zr": zr[land].astype(np.float32), "realm": self.realm[r, c],
