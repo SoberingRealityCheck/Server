@@ -3,8 +3,8 @@
 
     python3 tools/machine_sounds.py [OUT.zip] [--preview DIR]      default: dist/elysium-machine-sounds.zip
 
-Voices are animal calls processed to sound like machines; the other robot noises are synthesised here. The vanilla sounds are fetched when you run it, from the misode/mcmeta
-mirror of the game assets. The result contains Mojang audio, so never commit it or attach it to a release:
+The voices are synth foghorn chords and the other noises are synthesised here. The vanilla sounds are
+fetched when you run it, from the misode/mcmeta mirror of the game assets. The result contains Mojang audio, so never commit it or attach it to a release:
 this repository is public. Needs numpy and ffmpeg (with libvorbis).
 """
 import argparse, hashlib, json, subprocess, tempfile, urllib.request, zipfile
@@ -80,39 +80,11 @@ def clank(rng, base):
     y[:len(click(rng))] += 1.5 * click(rng)
     return y
 
-def servo(rng, dur, lo, hi):
+def motor(dur, f):
+    """a steady motor with gear ticks"""
     n = int(SR * dur)
-    f = np.interp(t_of(n), [0, dur * .35, dur * .65, dur], [lo, hi, hi * .93, lo * rng.uniform(.9, 1.3)])
-    teeth = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * np.cumsum(f / 9) / SR))   # gear ticks follow the motor speed
-    return tone(f, 0.35) * teeth * env(n, .03, .08)
-
-def chirps(rng, count, base):
-    out = []
-    for _ in range(count):
-        n = int(SR * rng.uniform(.035, .09))
-        out += [tone(np.full(n, base * rng.choice([1, 1.25, 1.5, 2, 2.5])), 0.5) * env(n, .002, .006),
-                np.zeros(int(SR * rng.uniform(.012, .05)))]
-    return np.concatenate(out)
-
-def sweep(rng, dur, f0, f1, ticks=False):
-    n = int(SR * dur)
-    f = f0 * (f1 / f0) ** (t_of(n) / dur)
-    y = tone(f, 0.3) * env(n, .02, .1)
-    if ticks:
-        y *= 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(f / 14) / SR))
-    return y
-
-def ping(dur, f):
-    t = t_of(int(SR * dur))
-    return np.sin(2 * np.pi * f * t) * np.exp(-t / (dur / 4)) * env(len(t), .004, .05)
-
-def stutter(x):
-    """repeat a sliver near the start, like a skipping voice chip"""
-    a, g = int(SR * .05), int(SR * .035)
-    if len(x) < a + g:
-        return x
-    grain = x[a:a + g] * env(g, .003, .003)
-    return np.concatenate([x[:a], grain, grain, grain, x[a:]])
+    teeth = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * f / 9 * t_of(n)))
+    return tone(np.full(n, f), 0.35) * teeth * env(n, .03, .08)
 
 def mix(*layers):
     """(signal, start seconds, level relative to the loudest part of the first layer)"""
@@ -127,36 +99,12 @@ def mix(*layers):
     top = np.abs(out).max()
     return out * min(1.0, 0.97 / (top + 1e-9))
 
-def machine(x, mob, event, rng):
-    low = mob in ("elder_guardian", "ghast")
-    pitch = 0.5 if low else 1.0
-    y = mechanise(x, rng, low)
-    dur = len(x) / SR
-    if event == "attack":                      # the guardian's charge-up is a timing cue: filter only
-        return mix((y, 0, 1))
-    if event == "curse":
-        return mix((y, 0, 1), (ping(.9, 880), 0, .7), (ping(.9, 880), .55, .4))
-    if event.startswith("death"):
-        return mix((y, 0, 1), (clank(rng, 240 * pitch), 0, .5), (sweep(rng, min(1.6, dur + .5), 700 * pitch, 45, True), .08, .45),
-                   (clank(rng, 150 * pitch), min(1.3, dur), .35))
-    if event.startswith(("hurt", "hit", "deflect")):
-        return mix((stutter(y), 0, 1), (clank(rng, rng.uniform(330, 520) * pitch), 0, .6))
-    if event.startswith(("ambient", "idle")):
-        extra = (chirps(rng, int(rng.integers(2, 5)), 700 * pitch) if rng.random() < .5
-                 else servo(rng, rng.uniform(.3, .6), 140 * pitch, 420 * pitch))
-        return mix((y, 0, 1), (extra, rng.uniform(.05, .3), .35))
-    if event in ("shoot", "charge", "warn", "inhale"):
-        whine = sweep(rng, max(.18, min(dur, 1.2) * .6), 250 * pitch, 1500 * pitch)
-        return mix((y, 0, 1), (click(rng), 0, .7), (whine, 0, .3), (click(rng), len(whine) / SR, .6))
-    if event in ("burn", "whirl", "slide"):
-        return mix((y, 0, 1), (servo(rng, max(.3, min(dur, 1.5)), 190, 260), 0, .18))
-    return mix((y, 0, 1), (click(rng), 0, .6), (clank(rng, 420 * pitch), .03, .25))   # open, close, jump, land, flop
-
-# ---------------------------------------------------------------- the voice
-# After the way ARC Raiders' machines are described: animal calls, processed until they sound like a machine
-# trying to say something, over mechanical noise. Every call here is a vanilla animal sound.
-VOICE = dict(blaze="fox", breeze="parrot", guardian="dolphin", elder_guardian="polar_bear",
-             shulker="frog", shulker_bullet="frog", ghast="camel")
+# ---------------------------------------------------------------- the horns
+# Short, steady synth foghorn chords, slightly out of tune with any scale, with some analog-style grit.
+# To tune by ear: ROOT is each mob's note in Hz, CHORDS are pitches in cents above it (100 = one semitone),
+# and the tanh drive in horn() is the amount of crunch.
+ROOT = dict(blaze=147, breeze=196, guardian=131, elder_guardian=73, shulker=165, shulker_bullet=247, ghast=98)
+CHORDS = dict(calm=(0, 655, 1250), call=(0, 345, 1055), pain=(0, 140, 645))
 
 def bandpass(x, lo, hi):
     f = np.fft.rfft(x, len(x) + 2048)
@@ -164,45 +112,56 @@ def bandpass(x, lo, hi):
     f *= 1 / (1 + (lo / (hz + 1e-6)) ** 4) / (1 + (hz / hi) ** 4)
     return np.fft.irfft(f)[:len(x)]
 
-def droid(x, rng, pitch, fall=False):
-    """pitch jumps in steps (or slides down, when dying), then ring modulation and a small speaker"""
-    loud = np.nonzero(np.abs(x) > 0.05 * np.abs(x).max())[0]
-    x = x[loud[0]:loud[0] + int(SR * 1.3)] if len(loud) else x
-    step, pos, rates = int(SR * .07), 0.0, []
-    while pos < len(x) - 1:
-        k = len(rates) / 14
-        semis = -14 * min(k, 1) if fall else rng.choice([-5, -2, 0, 0, 3, 5, 7])
-        rate = pitch * 2 ** (semis / 12)
-        rates.append(np.full(step, rate))
-        pos += rate * step
-    read = np.cumsum(np.concatenate(rates))
-    y = np.interp(read[read < len(x) - 1], np.arange(len(x)), x)
-    y = y * (0.45 + 0.75 * np.sin(2 * np.pi * rng.uniform(190, 320) * pitch * t_of(len(y))))
-    y = np.round(y / (np.abs(y).max() + 1e-9) * 24) / 24
-    y = bandpass(comb(y, rng.uniform(2.0, 3.2), 0.5), 320 * pitch, 5200)
-    return y * env(len(y), .008, .08)
-
-def rotor(rng, dur, pitch):
-    """the hum of something holding itself in the air"""
+def horn(rng, root, chord, dur):
+    """each note is two saws a few cents apart (slow beating), through a horn-shaped filter and clipped"""
     t = t_of(int(SR * dur))
-    saw = sum((2 * ((f * pitch * t) % 1) - 1) for f in (83, 127.5))
-    return bandpass(saw, 60, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * t)) * env(len(t), .08, .15)
+    y = np.zeros(len(t))
+    for i, cents in enumerate(CHORDS[chord]):
+        f = root * 2 ** (cents / 1200)
+        for detune in (-6, 7):
+            ph = f * 2 ** (detune / 1200) * t + rng.random()
+            y += (2 * (ph % 1) - 1) / (1 + .35 * i)
+    y = bandpass(y, root * .8, 1500) + .5 * bandpass(y, 500, 900)       # body plus a nasal honk
+    y += .02 * np.abs(y).max() * rng.standard_normal(len(y))             # hiss, so the clipping has grain
+    y = y / (np.abs(y).max() + 1e-9)
+    y = np.tanh(3.2 * (y + .18)) - np.tanh(3.2 * .18)                    # lopsided clipping: the analog crunch
+    return bandpass(y, 45, 4200) * env(len(t), .025, .09)
 
-def voice(mob, event, rng):
-    """the call to lay over this event, or None"""
-    kind = ("death" if event.startswith("death") else "hurt" if event.startswith(("hurt", "hit", "deflect"))
-            else "ambient" if event.startswith(("ambient", "idle")) else
-            "alert" if event in ("shoot", "warn", "charge", "inhale", "curse") else None)
-    if kind is None:
-        return None
-    sounds = json.loads(fetch("sounds.json").read_text())
-    animal = VOICE[mob]
-    group = next((sounds[k] for k in (f"entity.{animal}.{dict(alert='ambient').get(kind, kind)}", f"entity.{animal}.ambient")
-                  if k in sounds))["sounds"]
-    pick = group[int(rng.integers(len(group)))]
-    src = (pick if isinstance(pick, str) else pick["name"]).split(":")[-1]
-    pitch = dict(elder_guardian=.6, ghast=.7, breeze=1.15, shulker=.9).get(mob, 1.0) * (1.25 if kind == "alert" else 1)
-    return droid(decode(fetch(f"sounds/{src}.ogg")), rng, pitch, fall=kind == "death")
+def call(rng, mob, event):
+    """the horn phrase for this event, or None. Every note holds its pitch."""
+    r, gap = ROOT[mob], np.zeros(int(SR * .07))
+    if event.startswith("death"):              # three steps down, the last one held
+        return np.concatenate([horn(rng, r, "pain", .22), gap, horn(rng, r * .89, "pain", .22), gap,
+                               horn(rng, r * .66, "pain", .8)])
+    if event.startswith(("hurt", "hit", "deflect")):
+        return horn(rng, r * 2 ** (rng.choice([-40, 0, 40]) / 1200), "pain", .2)
+    if event.startswith(("ambient", "idle")):
+        first = horn(rng, r, "calm", rng.uniform(.3, .55))
+        if rng.random() < .5:
+            return first
+        return np.concatenate([first, gap, horn(rng, r * 2 ** (rng.choice([-155, 145]) / 1200), "calm", .25)])
+    if event in ("shoot", "warn", "charge", "inhale", "curse"):     # two identical blasts: take cover
+        blast = horn(rng, r, "call", .16)
+        return np.concatenate([blast, gap, blast])
+    return None
+
+def machine(x, mob, event, rng):
+    low = mob in ("elder_guardian", "ghast")
+    pitch = 0.5 if low else 1.0
+    y = mechanise(x, rng, low)
+    if event == "attack":                      # the guardian's charge-up is a timing cue: filter only
+        return mix((y, 0, 1))
+    blasts = call(rng, mob, event)
+    if blasts is not None:                     # the horn leads and the vanilla sound sits under it
+        knock = clank(rng, rng.uniform(330, 520) * pitch)
+        if event.startswith("death"):
+            return mix((blasts, 0, 1), (y, 0, .5), (knock, 0, .45))
+        if event.startswith(("hurt", "hit", "deflect")):
+            return mix((blasts, .01, 1), (y, 0, .7), (knock, 0, .5))
+        return mix((blasts, .03, 1), (y, 0, .5), (click(rng), 0, .4))
+    if event in ("burn", "whirl", "slide"):
+        return mix((y, 0, 1), (motor(max(.3, min(len(x) / SR, 1.5)), 210 * pitch), 0, .18))
+    return mix((y, 0, 1), (click(rng), 0, .6), (clank(rng, 420 * pitch), .03, .25))   # open, close, jump, land, flop
 
 # ---------------------------------------------------------------- the pack
 def build(out, preview=None):
@@ -226,15 +185,8 @@ def build(out, preview=None):
                     rng = np.random.default_rng(int(hashlib.sha1((key + src).encode()).hexdigest()[:8], 16))
                     x = decode(fetch(f"sounds/{src}.ogg"))
                     y = machine(x, mob, event, rng)
-                    call = voice(mob, event, rng)
-                    if call is not None:               # idle: the call leads. Otherwise it rides on the cue.
-                        if event.startswith(("ambient", "idle")):
-                            hum = rotor(rng, len(call) / SR + .5, .5 if mob in ("elder_guardian", "ghast") else 1)
-                            y = mix((call, .12, 1), (y, 0, .45), (hum, 0, .3))
-                        else:
-                            y = mix((y, 0, 1), (call, .03, .8))
-                        y *= min(1.6, rms(x) / (rms(y) + 1e-9))
-                        y *= min(1.0, .97 / (np.abs(y).max() + 1e-9))
+                    y *= min(1.6, rms(x) / (rms(y) + 1e-9))     # about as loud as vanilla
+                    y *= min(1.0, .85 / (np.abs(y).max() + 1e-9))
                     encode(y, Path(tmp) / "a.ogg")
                     z.write(Path(tmp) / "a.ogg", f"assets/elysium/sounds/{name}.ogg", zipfile.ZIP_STORED)
                     made[key, src] = "elysium:" + name
