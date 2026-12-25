@@ -403,6 +403,19 @@ mods:
       Config library required by Fast Noise, Fast Surface and Material
       Rule Compiler.
 
+  - name: "C2ME"
+    file: "c2me-fabric-mc26.2-0.4.2-alpha.0.79.jar"
+    url: "https://cdn.modrinth.com/data/VSNURh3q/versions/AwlLBKzp/c2me-fabric-mc26.2-0.4.2-alpha.0.79.jar"
+    sha512: "8e6fc2f7fccb3891b38131ad15ade825982530902737dacc7b7d241046d885370835352864e8430d1703522420bcf171c2ab79ee0d2aa74daf41b67b86ace9b2"
+    env: server
+    reason: >-
+      TRIAL (2026-12-25). Generates and loads chunks on several threads.
+      Vanilla runs surface, carvers, features and light one at a time, so
+      an 8-core server sat about 3 cores busy. On 3,249 new atlas chunks:
+      11.7 to 32 chunks a second. Blocks match to 99.96%, the same as two
+      runs without it. Alpha on 26.2; remove it first if chunks look wrong
+      or the server crashes. Server only until tried in singleplayer.
+
   - name: "Fast Noise"
     file: "zfastnoise-1.1.1+26.2.jar"
     url: "https://cdn.modrinth.com/data/OnlVIpq5/versions/WWl1RXk0/zfastnoise-1.1.1%2B26.2.jar"
@@ -414,8 +427,7 @@ mods:
       the October profile). Measured 2026-12-23 together with Fast Surface
       and Material Rule Compiler: the same 841 atlas chunks took 53-59 s
       instead of 61-74 s. The blocks match to 99.96%, the same as two runs
-      of the pack without them. Chosen over C2ME, which was no faster and
-      is still an alpha on 26.2. Not yet checked together with SeedGen's
+      of the pack without them. Not yet checked together with SeedGen's
       distant terrain; if LODs look wrong, remove these three first.
 
   - name: "Fast Surface"
