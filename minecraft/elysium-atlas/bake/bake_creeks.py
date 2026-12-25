@@ -3,8 +3,8 @@
 usage: python3 bake_creeks.py ATLAS_DIR HYDRO_NPZ [--box X0 Z0 X1 Z1] [--qmin M3S] [--cell BLOCKS]
 
 Writes ATLAS/creeks/<tx>_<tz>.bin.gz and touches nothing else: delete the directory to remove the creeks.
-Water levels are baked and never rise downstream. Where the route climbs out of a hollow the creek cuts through the
-rim, and where that cut would be too deep the mod leaves a gap.
+Water levels are baked and never rise downstream. A creek drains a shallow hollow by cutting its rim; a hollow deeper
+than BREACH stays undrained and the mod leaves the creek dry across it.
 The whole window is routed at once on the atlas's own heights (so there are no seams between pieces): every cell
 drains down the steepest route out of the window (priority flood), and carries the runoff of everything above it,
 taken from the 5 km hydrology grid (real climate). A creek is wherever the discharge reaches --qmin.
@@ -16,6 +16,7 @@ import argparse, glob, gzip, json, math, os, time
 import numpy as np
 from numba import njit
 
+BREACH = 2                                  # deepest hollow a creek drains by cutting its rim, blocks
 TILE, SEG_FLOATS = 1024, 8                  # must match Creeks.java
 NODE = 6.0                                  # blocks between nodes of a creek line
 HW_MIN, HW_MAX = 0.7, 3.5                   # half widths in blocks: 1-2 blocks at the head, 7 at most
@@ -164,7 +165,8 @@ def main():
     missing = np.isnan(H); H[missing] = man["sea_level_y"] - 48
     sea = (H < man["sea_level_y"]).ravel()
     print(f"creeks: {nx} x {nz} cells of {cell} blocks, heights read ({time.time() - t0:.0f} s)", flush=True)
-    rec, order = flood(H.ravel().copy(), nz, nx)
+    filled = H.ravel().copy()                   # flood() raises hollows to their spill height in place
+    rec, order = flood(filled, nz, nx)
     km2 = (cell * man["metres_per_block"] / 1000) ** 2
     q = (runoff_field(man, np.load(a.hydro), x0, z0, nx, nz, cell) * np.float32(km2)).ravel()
     q[sea] = 0
@@ -177,9 +179,11 @@ def main():
         i0, j0, i1, j1 = (int(bb[0] - x0) // cell, int(bb[1] - z0) // cell, int(bb[2] - x0) // cell + 1, int(bb[3] - z0) // cell + 1)
         wet.reshape(nz, nx)[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = False
     low = H.ravel().copy(); running_min(low, rec, order, wet)
+    # Follow the filled surface, dipping at most BREACH below it: one deep hollow must not drag the whole creek
+    # downstream of it into a trench. Both terms only fall downstream, so their maximum does too.
+    np.maximum(low, filled - BREACH, out=low)
     cells = np.flatnonzero(wet)
-    cut = H.ravel()[cells] - low[cells]
-    print(f"creeks: {100 * np.mean(cut > 6):.1f}% of creek cells sit more than 6 blocks above the water upstream (gaps)")
+    print(f"creeks: {100 * np.mean(low[cells] - H.ravel()[cells] > 3):.1f}% of creek cells are in deep hollows (gaps)")
     down = rec[cells]; indeg = np.bincount(down[down >= 0], minlength=nz * nx).astype(np.int8)
     print(f"creeks: routed, {len(cells)} creek cells ({time.time() - t0:.0f} s)", flush=True)
 
