@@ -8,7 +8,7 @@ Two materials and what they make. Needed on client and server. Built jar: `../ov
 | Thinking Machine | city prize stashes only | rare material |
 | Glider Upgrade Template | city prize stashes; copy with 4 carbon fiber + phantom membrane (gives 2) | smithing template |
 | Carbon Fiber Glider | smithing: template + glider + carbon fiber | level speed x2, sharper dives (`elysium-thermal`) |
-| Grappling Hook | carbon fiber, tripwire hook, string (diagonal) | 28 blocks. Titanfall 2 style: swings, keeps momentum. Look and strafe steer, jump slings off, sneak drops, climbs over a lip. 400 uses |
+| Grappling Hook | carbon fiber, tripwire hook, string (diagonal) | 28 blocks. Titanfall 2 style: swings, keeps momentum. Move keys and your view push you, incoming speed carries in, jump slings off, sneak drops, climbs over a lip. 400 uses |
 | Force Shield book | book, thinking machine, 2 carbon fiber | chestplate: soaks one hit (and the rest of that second's burst), recharges in 60 s with a chime |
 | Longshot book | book, 3 carbon fiber, string | crossbow: bolts 1.5x faster and further, same damage |
 | EMP book | book, thinking machine, carbon fiber, redstone | crossbow: drones, phantoms, vexes, ghasts, blazes and breezes drop and stop for 1-2 s. Never players |
