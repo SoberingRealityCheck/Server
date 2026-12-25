@@ -54,6 +54,7 @@ def pregenerate() -> dict:
     s.wait(r"Atlas world: spawn set to", 120)
     if FRESH:
         stop(s)
+        (WORLD_SERVER / "mods" / "c2me.jar").unlink()
         return {"fresh": True}
     length = max(v for _, v, _ in LEGS) * SECONDS
     for c in ("cs world minecraft:overworld", "cs shape rectangle", f"cs center {int(X0 + length / 2)} {int(Z0)}",
@@ -152,6 +153,7 @@ def fly(v: dict) -> dict:
             data[section].update(values)
         (root / path).write_text(json.dumps(data, indent=2))
     os.environ["JAVA_TOOL_OPTIONS"] = " ".join(v.get("server_jvm", []))
+    print("VARIANT", v["name"], "c2me jar:", (root / "mods/c2me.jar").exists(), flush=True)
     s = server(root)
     os.environ.pop("JAVA_TOOL_OPTIONS")
     shutil.rmtree(CLIENT, ignore_errors=True)
