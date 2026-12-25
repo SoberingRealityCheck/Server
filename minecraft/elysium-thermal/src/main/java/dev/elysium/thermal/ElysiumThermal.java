@@ -1,5 +1,6 @@
 package dev.elysium.thermal;
 
+import dev.elysium.thermal.mixin.FloatCounterAccessor;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -85,6 +86,7 @@ public final class ElysiumThermal implements ModInitializer {
             // the same fall protection a vanilla wind charge gives: nothing above the launch point hurts
             player.setIgnoreFallDamageFromCurrentImpulse(true, c.base);
             player.fallDistance = 0;
+            ((FloatCounterAccessor) player.connection).elysium$setFloatingTicks(0);
             readyGlider(player);
         }
         Columns.tick(level);
