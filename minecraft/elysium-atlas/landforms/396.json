@@ -4,11 +4,14 @@
  "hills": 1.0,
  "floor": 5,
  "rock": [
+  "minecraft:sandstone",
   "minecraft:white_terracotta",
-  "minecraft:terracotta",
+  "minecraft:sandstone",
   "minecraft:light_gray_terracotta",
-  "minecraft:brown_terracotta",
-  "minecraft:orange_terracotta"
+  "minecraft:smooth_sandstone",
+  "minecraft:terracotta",
+  "minecraft:white_terracotta",
+  "minecraft:sandstone"
  ],
  "form": {
   "cell": 48,

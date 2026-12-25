@@ -11,46 +11,36 @@
   "minecraft:stone",
   "minecraft:diorite"
  ],
- "wall": {
-  "on": "valley",
-  "height": [
-   50,
-   90
+ "massif": {
+  "zoom": [
+   3,
+   4
   ],
-  "share": 0.2,
-  "len": 520,
-  "tiers": [
-   1,
-   2
-  ],
-  "ledge": [
-   4,
-   8
-  ],
-  "talus": 0.14,
-  "floor": 10,
-  "face": "tiers"
- },
- "form": {
-  "cell": 240,
-  "chance": 0.3,
   "radius": [
-   18,
-   62
+   230,
+   460
   ],
   "height": [
-   18,
-   46
+   150,
+   300
   ],
-  "elongation": [
-   1.0,
-   1.8
+  "tree_line": [
+   160,
+   220
   ],
-  "sides": [
-   0.5,
-   0.8
+  "floor": [
+   60,
+   150
   ],
-  "top": "dome",
-  "clear_of_streams": 24
+  "prominence": 4,
+  "rock": [
+   "stone",
+   "andesite",
+   "stone",
+   "stone",
+   "diorite",
+   "stone",
+   "andesite"
+  ]
  }
 }
