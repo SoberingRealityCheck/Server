@@ -105,6 +105,7 @@ public class WorldAtlasData {
 			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == Level.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
 			if (tile != null) setTile(pos, tile);
 		}
+		if (summary.dimension() == Level.OVERWORLD && summary.terrain() != null) surface.lookAround(summary.terrain());
 		surface.update(AntiqueAtlas.CONFIG.chunkTickLimit, this::setTile);
 		if (!isFinished && terrainDeque.isEmpty() && surface.isSettled()) {
 			isFinished = true;
