@@ -280,8 +280,8 @@ final class Searchlight {
                 int j = (i + 1) % 4;
                 quads.add(near[i]); quads.add(far[i]); quads.add(far[j]); quads.add(near[j]);
             }
-            for (int i = 0; i < 4; i++) quads.add(far[i]);
-            for (int i = 3; i >= 0; i--) quads.add(near[i]);
+            for (int i = 3; i >= 0; i--) quads.add(far[i]);      // caps wound outward, like the sides
+            for (int i = 0; i < 4; i++) quads.add(near[i]);
         }
         // uv can't reach 1000 otherwise, which is how the shader knows a volume
         Vec3 apex = f.eye.subtract(camera);
