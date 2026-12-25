@@ -225,12 +225,25 @@ def generating(game: Game) -> bool:
 
 
 def save(game: Game, store: Store, reason: str) -> None:
+    # Chunksmith keeps up to 1,000 chunks waiting to be written, and the flush below
+    # stops the game until they are: over 20 seconds. So pause it, hand the chunks
+    # over with a save that does not wait, and give the disk a moment.
+    paused = generating(game)
     try:
+        if paused:
+            try:
+                game.ask("cs pause", "Chunksmith: drain finished", 60)
+                game.ask("save-all", SAYS + "Saved the game")
+                time.sleep(15)
+            except TimeoutError:
+                pass  # the save only takes longer
         game.ask("save-off", SAYS + "(Automatic saving is now disabled|Saving is already turned off)")
         game.ask("save-all flush", SAYS + "Saved the game")
         now, changed = store.stage()
     finally:
         game.type("save-on")
+        if paused:
+            game.type("cs continue")
     store.upload(now, changed, reason)
 
 
