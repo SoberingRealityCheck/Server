@@ -10,3 +10,4 @@ Kansas City,US
 Saint Louis,US
 Chicago,US
 Pittsburgh,US
+New York,US

@@ -9,13 +9,14 @@ Writes OVERTURE_DIR/lidar.parquet (lon, lat, metres above ground, one row per ~1
 report). A city with no coverage writes only the report, and the bake keeps the map's heights.
 bake_city.py decides building by building whether to believe the lidar (see apply()).
 """
-import argparse, hashlib, io, json, math, multiprocessing, os, re, shutil, struct, sys, time, urllib.request, zipfile
+import argparse, hashlib, io, json, math, multiprocessing, os, random, re, shutil, struct, sys, time, urllib.request, zipfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
 
 INDEX = "https://raw.githubusercontent.com/hobuinc/usgs-lidar/master/boundaries/resources.geojson"
 RES = 1.2          # grid cell and finest point spacing, Web Mercator units (about 1 m on the ground)
 OVER = (1.15, 5.0) # a reading above 1.15 x the mapped height + 5 m is noise, not roof
+SETBACKS = 60.0    # metres: a plain outline this tall gets an invented shape
 TALL = 20.0        # metres: the lidar's shape is used from here up
 STATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cities", "lidar_states.json")   # newer state surveys
 
@@ -269,6 +270,27 @@ def state_scan(s, g, tmp):
     return tuple(np.concatenate(v) for v in out)
 
 
+def setbacks(m, top, was, rng):
+    """A shape for a tall building that no scan or mapped part describes, so it is not a plain extruded outline.
+    m: its cells; top: their heights (changed in place); was: the mapped height, which the highest part keeps."""
+    from scipy import ndimage as ndi
+    depth = ndi.distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1]
+    if depth.max() < 3: return False                     # too slim to cut into
+    pick, step = rng.random(), max(1, round(float(depth.max()) * rng.uniform(0.2, 0.35)))
+    if pick < 0.4:                                       # stepped: each ring in from the wall stands higher
+        low = rng.uniform(0.62, 0.85)
+        top[m & (depth <= step)] = was * low
+        if depth.max() > 2 * step + 1: top[m & (depth > step) & (depth <= 2 * step)] = was * rng.uniform(low + 0.06, 0.94)
+    elif pick < 0.7:                                     # one side stops short
+        zz, xx = np.nonzero(m); angle = rng.randrange(4) * math.pi / 2
+        along = xx * math.cos(angle) + zz * math.sin(angle)
+        cut = along > np.quantile(along, rng.uniform(0.5, 0.75))
+        top[zz[cut], xx[cut]] = was * rng.uniform(0.6, 0.86)
+    else:                                                # a smaller crown on a full shaft
+        top[m & (depth <= step)] = was * rng.uniform(0.86, 0.95)
+    return True
+
+
 def apply(overture, F, X0, Z0, idx, h, known):
     """Put the lidar into the bake's height grid, building by building. idx: building index + 1 per plan cell;
     h: heights in metres (changed in place); known[i]: the map's height, nan when it has none. Returns counts.
@@ -287,12 +309,13 @@ def apply(overture, F, X0, Z0, idx, h, known):
     ok = (x >= 0) & (x < W) & (z >= 0) & (z < H)
     lid = np.zeros(h.shape, np.float32)
     np.maximum.at(lid, (z[ok], x[ok]), t["h"].to_numpy()[ok])
-    n = {"lidar_shape": 0, "lidar_height": 0, "stretched_unfinished": 0, "kept_newer_than_lidar": 0, "kept_no_lidar": 0, "kept_low": 0}
-    tallest = []
+    n = {"lidar_shape": 0, "lidar_height": 0, "stretched_unfinished": 0, "kept_newer_than_lidar": 0, "kept_no_lidar": 0, "kept_low": 0, "setbacks_invented": 0}
+    tallest, outline = [], []
     for i, sl in enumerate(ndi.find_objects(idx)):
         if sl is None: continue
         m = idx[sl] == i + 1; v = lid[sl][m]; got = v[v > 0]
-        if len(got) < 0.5 * len(v): n["kept_no_lidar"] += 1; continue
+        if len(got) < 0.5 * len(v):
+            n["kept_no_lidar"] += 1; outline.append((i, sl, m)); continue
         roof = float(np.percentile(got, 95)); was = float(known[i])
         if np.isfinite(was) and was >= TALL:
             limit = was * OVER[0] + OVER[1]
@@ -303,7 +326,7 @@ def apply(overture, F, X0, Z0, idx, h, known):
                 hs = h[sl]; hs[m] = np.where(v > 0, np.minimum(v, np.percentile(got, 99)), np.median(got)); n["lidar_shape"] += 1
                 continue
             if roof < 0.75 * was:
-                if roof < max(50.0, 0.5 * was): n["kept_newer_than_lidar"] += 1; continue
+                if roof < max(50.0, 0.5 * was): n["kept_newer_than_lidar"] += 1; outline.append((i, sl, m)); continue
                 hs = h[sl]; up = np.minimum(v, np.percentile(got, 99))
                 hs[m] = np.where(v > 0, np.where(up > 0.6 * roof, np.minimum(up * was / roof, was), up), np.median(got))
                 n["stretched_unfinished"] += 1; continue
@@ -312,6 +335,11 @@ def apply(overture, F, X0, Z0, idx, h, known):
             hs = h[sl]; hs[m] = np.where(v > 0, np.minimum(v, np.percentile(got, 99)), np.median(got)); n["lidar_shape"] += 1
         else:
             h[sl][m] = np.median(got); n["lidar_height"] += 1
+    for i, sl, m in outline:                              # seeded by where it stands, so a rebake is the same
+        was, hs = float(known[i]), h[sl]
+        if not (np.isfinite(was) and was >= SETBACKS) or np.ptp(hs[m]) > 2: continue     # parts already shape it
+        cut = setbacks(m, hs, was, random.Random(f"{sl[1].start + X0:.0f},{sl[0].start + Z0:.0f},{was:.0f}"))
+        n["setbacks_invented"] += cut
     tallest.sort(reverse=True)
     n["tallest_checked"] = [{"building": int(i), "map_m": round(a), "lidar_m": round(b)} for a, b, i in tallest[:20]]
     n["tall_within_10pct"] = sum(abs(b / a - 1) <= 0.1 for a, b, _ in tallest); n["tall_compared"] = len(tallest)

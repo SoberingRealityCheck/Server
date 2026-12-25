@@ -208,11 +208,12 @@ def main():
     else: g = find(a.name, a.country)
     fix_path = os.path.join(HERE, "cities", f"{g['slug']}.fix.json")      # committed hand corrections for one city
     fix = json.load(open(fix_path)) if os.path.exists(fix_path) else {}
+    if "lonlat" in fix: g = {**g, "lon": fix["lonlat"][0], "lat": fix["lonlat"][1]}   # the core is centred exactly here
     R = a.core_m or fix.get("core_m") or core_m(g["metro"]); cj = os.path.join(a.work, "centre.json"); key = [g["lon"], g["lat"], R]
     if os.path.exists(cj) and json.load(open(cj))["key"] == key: c = json.load(open(cj))
     else:
         rel = FO.newest_release() if a.release == "newest" else a.release
-        lo, la, n = find_centre(g["lon"], g["lat"], R, rel)
+        lo, la, n = (*fix["lonlat"], 0) if "lonlat" in fix else find_centre(g["lon"], g["lat"], R, rel)
         c = {"key": key, "release": rel, "lonlat": [lo, la], "buildings_seen": n}; json.dump(c, open(cj, "w"))
     lon, lat = c["lonlat"]; bb = [round(v, 5) for v in box(lon, lat, R * 1.1 + 300)]
     if not (os.path.exists(src) and json.load(open(src))["bbox"] == bb):
