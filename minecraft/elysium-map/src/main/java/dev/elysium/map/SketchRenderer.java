@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
  * again when the land under it changes; drawing the map is then a handful of textured quads.
  */
 public final class SketchRenderer {
-	private static final int SHEET = 256, KEPT = 96, REPAINT_MILLIS = 500, AT_ONCE = 3;
+	private static final int SHEET = 256, KEPT = 96, REPAINT_MILLIS = 1500, AT_ONCE = 3;
 
 	private record Key(double scale, long x, long z) {
 	}
@@ -53,10 +53,17 @@ public final class SketchRenderer {
 		long firstZ = Math.floorDiv((long) (top - zeroZ), SHEET), lastZ = Math.floorDiv((long) (top + map.mapHeight() * guiScale - zeroZ), SHEET);
 
 		long now = System.currentTimeMillis();
+		// Blank paper is filled before anything already drawn is drawn again.
 		for (long z = firstZ; z <= lastZ; z++) {
 			for (long x = firstX; x <= lastX; x++) {
 				Sheet sheet = SHEETS.computeIfAbsent(new Key(scale, x, z), k -> new Sheet());
-				if (!sheet.painting && painting < AT_ONCE && now - sheet.paintedAt > REPAINT_MILLIS && stale(surface, sheet, scale, x, z)) {
+				if (sheet.painted < 0 && !sheet.painting && painting < AT_ONCE) paint(surface, sheet, scale, x, z);
+			}
+		}
+		for (long z = firstZ; z <= lastZ; z++) {
+			for (long x = firstX; x <= lastX; x++) {
+				Sheet sheet = SHEETS.computeIfAbsent(new Key(scale, x, z), k -> new Sheet());
+				if (sheet.painted >= 0 && !sheet.painting && painting < AT_ONCE && now - sheet.paintedAt > REPAINT_MILLIS && stale(surface, sheet, scale, x, z)) {
 					paint(surface, sheet, scale, x, z);
 				}
 				if (sheet.id == null) continue;

@@ -268,7 +268,8 @@ public class WorldAtlasData {
 	public Map<Landmark, MarkerTexture> getAllMarkers(int tileChunks) {
 		Map<Landmark, MarkerTexture> map = new HashMap<>();
 		landmarkMarkers.forEach((type, landmarks) -> landmarks.forEach((pos, pair) -> map.put(pair.left(), pair.right())));
-		structureMarkers.forEach((landmark, texture) -> {
+		// The charcoal map draws its own structure marks.
+		if (!(AntiqueAtlas.CONFIG.sketchMap && this == WORLDS.get(Level.OVERWORLD))) structureMarkers.forEach((landmark, texture) -> {
 			if (tileChunks >= texture.nearClip() && tileChunks <= texture.farClip()) map.put(landmark, texture);
 		});
 		return map;

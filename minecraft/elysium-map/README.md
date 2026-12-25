@@ -70,12 +70,17 @@ Code LGPL-3.0-or-later (`LICENSE`). Textures CC BY-NC-SA, see `CREDITS_textures`
 
 ## Charcoal sketch
 
-The overworld is drawn as height contours in charcoal (`SketchPainter`, `SketchRenderer`) instead of terrain tiles.
-Contour lines come from the ground heights each chunk records, wobbled by world position, with shaded slopes and inked
-water. Explored land has a ragged edge. Squares of 256 x 256 screen pixels are painted on a background thread and kept
-as textures; a square is painted again when land under it changes. Structures and zoomed-out city icons are still
-drawn on top, and the Nether still uses tiles. Set `sketchMap = false` in the Antique Atlas config for the old tiles.
+The overworld is drawn in charcoal (`SketchPainter`, `SketchRenderer`) instead of terrain tiles: wobbly height
+contours with shaded slopes, inked water, a ragged explored edge, and small drawings on top.
 
-Pictures: [mountains](pictures/mountains-before-after.jpg), [plains](pictures/plains-before-after.jpg),
+- Trees come from each ecoregion's species in `map_art.json` (`python3 tools/gen_art.py` after region changes):
+  conifer, broadleaf, spreading, palm, cactus, yucca, snag, shrub. Where a chunk has been seen, the share of it under
+  trees sets how thick they stand; elsewhere the region's tree cover does. They thin out as you zoom away.
+- Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station, standing stone).
+  Underground ones are left out. A waystone block open to the sky when its chunk is recorded gets a stone mark.
+- Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
+- The Nether still uses tiles. `sketchMap = false` in the Antique Atlas config brings the old tiles back.
+
+Pictures: [mountains](pictures/mountains-before-after.jpg), [village](pictures/village.jpg),
+[structure marks](pictures/structure-marks.png), [plains](pictures/plains-before-after.jpg),
 [explored edge and city](pictures/edge-and-city.jpg).
-

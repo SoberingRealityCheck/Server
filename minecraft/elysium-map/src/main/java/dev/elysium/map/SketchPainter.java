@@ -52,7 +52,10 @@ public final class SketchPainter {
 	private static final int MARGIN = 48, MASK_CELL = 8, PAD = 8;
 
 	/** Spacing of trees and tufts, and of the marks of structures. */
-	private static final int SCRIBBLE = 24, MARK_CELL = 32;
+	private static final int SCRIBBLE = 24, MARK_CELL = 48;
+	/** Structure marks are drawn larger than trees. */
+	private static final double SIGN = 1.8;
+	private static final float BOLD = 1.5f;
 
 	private final BiFunction<Integer, Integer, Patch> land; // by chunk position, null where unexplored
 	private final double scale;
@@ -539,7 +542,7 @@ public final class SketchPainter {
 			double u = mark.x * scale, v = mark.z * scale;
 			if (mask(u, v) < 0.3f) continue;
 			// A patch of bare paper first, so the mark reads over contours and trees.
-			for (int dy = -5; dy <= 5; dy += 2) stroke(page, u - 6, v + dy, u + 6, v + dy, 4.5f, PAPER, 0.9f);
+			for (int dy = -11; dy <= 11; dy += 3) stroke(page, u - 12, v + dy, u + 12, v + dy, 7f, PAPER, 0.92f);
 			sign(page, mark.sign, u, v, random(mark.x, mark.z));
 		}
 	}
@@ -547,43 +550,43 @@ public final class SketchPainter {
 	private void sign(float[] page, Sign sign, double u, double v, java.util.Random random) {
 		switch (sign) {
 			case RUIN -> {
-				path(page, u, v, 1, 0.95f, 1, random, -7, 8, -7, -6, -4, -4, -2, -9, 1, -3, 3, -5, 4, 0, 4, 8, -7, 8);
-				path(page, u, v, 1, 0.9f, 1, random, -3, 8, -3, 3, 0, 3, 0, 8);
-				path(page, u, v, 1, 0.8f, 1, random, 6, 8, 9, 7, 11, 8);
+				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -7, 8, -7, -6, -4, -4, -2, -9, 1, -3, 3, -5, 4, 0, 4, 8, -7, 8);
+				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -3, 8, -3, 3, 0, 3, 0, 8);
+				path(page, u, v, SIGN, 0.8f * BOLD, 1, random, 6, 8, 9, 7, 11, 8);
 			}
 			case HOUSES -> {
-				path(page, u, v, 1, 0.9f, 1, random, -11, 7, -11, 0, -6, -5, -1, 0, -1, 7, -11, 7);
-				path(page, u, v, 1, 0.9f, 1, random, 1, 9, 1, 3, 6, -2, 11, 3, 11, 9, 1, 9);
-				path(page, u, v, 1, 0.7f, 1, random, -7, 7, -7, 3, -5, 3, -5, 7);
+				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -11, 7, -11, 0, -6, -5, -1, 0, -1, 7, -11, 7);
+				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, 1, 9, 1, 3, 6, -2, 11, 3, 11, 9, 1, 9);
+				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -7, 7, -7, 3, -5, 3, -5, 7);
 			}
 			case TENT -> {
-				path(page, u, v, 1, 0.95f, 1, random, -10, 7, 0, -8, 10, 7, -10, 7);
-				path(page, u, v, 1, 0.7f, 1, random, -3, 7, 0, -2, 3, 7);
-				path(page, u, v, 1, 0.7f, 1, random, -2, -11, 0, -8, 2, -11);
+				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -10, 7, 0, -8, 10, 7, -10, 7);
+				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -3, 7, 0, -2, 3, 7);
+				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -2, -11, 0, -8, 2, -11);
 			}
 			case SHIP -> {
-				path(page, u, v, 1, 0.95f, 1, random, -11, 2, -6, 8, 6, 8, 11, 0, -11, 2);
-				path(page, u, v, 1, 0.8f, 1, random, -1, 2, 1, -11);
-				path(page, u, v, 1, 0.7f, 1, random, 1, -10, 8, -4, 0, -3);
+				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -11, 2, -6, 8, 6, 8, 11, 0, -11, 2);
+				path(page, u, v, SIGN, 0.8f * BOLD, 1, random, -1, 2, 1, -11);
+				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, 1, -10, 8, -4, 0, -3);
 			}
 			case TEMPLE -> {
-				path(page, u, v, 1, 0.95f, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
+				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
 			}
 			case STATION -> {
 				double lastU = 8, lastV = 0;
 				for (int i = 1; i <= 16; i++) {
 					double nu = Math.cos(i * Math.PI / 8) * 8, nv = Math.sin(i * Math.PI / 8) * 8;
-					path(page, u, v, 1, 1.0f, 1, random, lastU, lastV, nu, nv);
+					path(page, u, v, SIGN, 1.0f * BOLD, 1, random, lastU, lastV, nu, nv);
 					lastU = nu;
 					lastV = nv;
 				}
-				path(page, u, v, 1, 0.9f, 1, random, 0, -13, 0, 13);
-				path(page, u, v, 1, 0.9f, 1, random, -13, 0, 13, 0);
+				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, 0, -13, 0, 13);
+				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -13, 0, 13, 0);
 			}
 			case STONE -> {
-				path(page, u, v, 1, 1.0f, 1, random, -5, 8, -4, -5, 0, -9, 4, -5, 5, 8, -5, 8);
-				path(page, u, v, 1, 0.8f, 1, random, 0, -5, 2.5, -1, 0, 3, -2.5, -1, 0, -5);
-				path(page, u, v, 1, 0.7f, 1, random, -9, 9, 9, 9);
+				path(page, u, v, SIGN, 1.0f * BOLD, 1, random, -5, 8, -4, -5, 0, -9, 4, -5, 5, 8, -5, 8);
+				path(page, u, v, SIGN, 0.8f * BOLD, 1, random, 0, -5, 2.5, -1, 0, 3, -2.5, -1, 0, -5);
+				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -9, 9, 9, 9);
 			}
 		}
 	}
