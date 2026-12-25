@@ -310,6 +310,10 @@ public final class Atlas {
         Explored e = explored;
         if (e != null) h += e.correction(x, z)[Explored.HEIGHT];
         Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        if (creeks != null && col.calm() > 0) {
+            double k = creeks.calm(x, z);
+            if (k < col.calm()) col = new Water.Column(col.height(), col.fluid(), k, col.wet(), col.river());
+        }
         cache[slot] = new Cached(x, z, col);
         return col;
     }

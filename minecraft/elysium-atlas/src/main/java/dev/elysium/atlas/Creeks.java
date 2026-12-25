@@ -33,7 +33,11 @@ public final class Creeks {
     private static final float[] NONE = new float[0];
 
     private final Path dir;
+    /** Terrain noise is off this far past a creek's edge and fully back CALM_RAMP further on. */
+    private static final float CALM_FLAT = 3, CALM_RAMP = 18;
+
     private final ConcurrentHashMap<Long, float[]> tiles = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, float[]> calms = new ConcurrentHashMap<>();
 
     /** Height a valley side reaches above the water at its far edge; 0 = no valleys (file creeks/valleys). */
     private final float valleys;
@@ -48,6 +52,48 @@ public final class Creeks {
             Atlas.LOG.error("Creek valley setting {} unreadable, shaping no valleys", f, e);
         }
         valleys = v;
+    }
+
+    /**
+     * 0 on a creek and just beside it, 1 well away: how much of the generator's own terrain noise a column may have.
+     * The creek's water level was baked from the atlas ground, so noise left on here lifts hillsides over the line.
+     */
+    double calm(int x, int z) {
+        long k = (long) (x >> 4) << 32 ^ ((z >> 4) & 0xffffffffL);
+        float[] c = calms.get(k);
+        if (c == null) {
+            if (calms.size() > 16384) calms.clear();
+            calms.put(k, c = calmChunk(x & ~15, z & ~15));
+        }
+        return c.length == 0 ? 1 : c[(z & 15) << 4 | (x & 15)];
+    }
+
+    private float[] calmChunk(int x0, int z0) {
+        float[] seg = tile(Math.floorDiv(x0, TILE), Math.floorDiv(z0, TILE));
+        float[] d = null;                     // distance past the water's edge
+        for (int o = 0; o < seg.length; o += SEG) {
+            float ax = seg[o], az = seg[o + 1], bx = seg[o + 2], bz = seg[o + 3];
+            float reach = Math.max(seg[o + 4], seg[o + 5]) + CALM_FLAT + CALM_RAMP;
+            if (Math.max(ax, bx) + reach < x0 || Math.min(ax, bx) - reach > x0 + 16
+                    || Math.max(az, bz) + reach < z0 || Math.min(az, bz) - reach > z0 + 16) continue;
+            if (d == null) {
+                d = new float[256];
+                java.util.Arrays.fill(d, Float.MAX_VALUE);
+            }
+            double dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
+            for (int i = 0; i < 256; i++) {
+                double x = x0 + (i & 15) + 0.5, z = z0 + (i >> 4) + 0.5;
+                double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+                double out = Math.hypot(x - ax - t * dx, z - az - t * dz) - (seg[o + 4] + t * (seg[o + 5] - seg[o + 4]));
+                d[i] = (float) Math.min(d[i], out);
+            }
+        }
+        if (d == null) return NONE;
+        for (int i = 0; i < 256; i++) {
+            float t = Math.max(0, Math.min(1, (d[i] - CALM_FLAT) / CALM_RAMP));
+            d[i] = t * t * (3 - 2 * t);
+        }
+        return d;
     }
 
     float[] tile(int tx, int tz) {
