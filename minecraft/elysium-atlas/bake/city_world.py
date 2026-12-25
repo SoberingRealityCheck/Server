@@ -152,14 +152,20 @@ def main():
     if failed: raise SystemExit("\n".join(failed))
 
 
-def downtown(plan):
-    """(x, z, ground y) of a city's tallest cluster of lots, read from its plan."""
+def lots_of(plan):
+    """(x0, z0, x1, z1, height, ground y) of every lot in a city's plan."""
     m = json.load(open(os.path.join(plan, "city.json"))); lots = []
     for f in glob.glob(os.path.join(plan, "tiles", "*.bin.gz")):
         b = gzip.open(f).read(); n = struct.unpack_from("<H", b, 6)[0]; at = 8 + 4 * n * n
         for i in range(struct.unpack_from("<I", b, at)[0]):
             x0, z0, x1, z1, t, _, _, base, _ = struct.unpack_from("<iiiiHBBhi", b, at + 4 + 26 * i)
-            s = m["templates"][t]; lots.append(((x0 + x1) // 2, (z0 + z1) // 2, s["size"][1] - s["ground_y"], base))
+            s = m["templates"][t]; lots.append((x0, z0, x1, z1, s["size"][1] - s["ground_y"], base))
+    return lots
+
+
+def downtown(plan):
+    """(x, z, ground y) of a city's tallest cluster of lots."""
+    lots = [((x0 + x1) // 2, (z0 + z1) // 2, h, base) for x0, z0, x1, z1, h, base in lots_of(plan)]
     tall = np.array(sorted(lots, key=lambda v: -v[2])[:400], float)
     score = [(tall[:, 2] ** 2 * np.exp(-((tall[:, 0] - x) ** 2 + (tall[:, 1] - z) ** 2) / 90 ** 2)).sum() for x, z, _, _ in tall]
     x, z, _, y = tall[int(np.argmax(score))]
@@ -205,9 +211,13 @@ def shots(work, slug, plan):
     sx, sz, sy, yaw = street_spot(plan, x, z)
     # stay under the vanilla clouds (y 192) where the ground is low; a high city (Denver) is filmed from above them
     high = lambda dy: g + dy if g > 110 else min(g + dy, 188)
+    lots = np.array(lots_of(plan))
+    def clear(px, pz, y):        # never inside a building: go over any roof within a few blocks of the camera
+        near = (lots[:, 0] - 6 <= px) & (px <= lots[:, 2] + 6) & (lots[:, 1] - 6 <= pz) & (pz <= lots[:, 3] + 6)
+        return int(max([y, *(lots[near, 4] + lots[near, 5] + 6)]))
     job = {"max_minutes": 30, "shots": [
-        {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": high(70), "look": [x, g + 45, z]},
-        {"name": f"{slug}_above", "x": x - 90, "z": z - 90, "y": high(105), "look": [x, g, z]},
+        {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": clear(x + 120, z + 170, high(70)), "look": [x, g + 45, z]},
+        {"name": f"{slug}_above", "x": x - 90, "z": z - 90, "y": clear(x - 90, z - 90, high(105)), "look": [x, g, z]},
         {"name": f"{slug}_street", "x": sx + 0.5, "z": sz + 0.5, "y": sy or g + 3, "yaw": yaw, "pitch": -14}]}
     os.makedirs(os.path.join(work, "shots"), exist_ok=True)
     json.dump(job, open(os.path.join(work, "shots", slug + ".json"), "w"), indent=1)
