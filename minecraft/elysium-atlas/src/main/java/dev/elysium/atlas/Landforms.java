@@ -1,0 +1,306 @@
+package dev.elysium.atlas;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.GZIPInputStream;
+
+/**
+ * Player-sized landforms on top of the atlas, made at run time from the world seed. The atlas keeps the big shapes;
+ * here the ground is raised, only ever away from water:
+ *   uplands   rise with distance from the nearest river or stream, so every stream sits in its own valley
+ *   hollows   the region's own real fine relief (an "exemplar"), enlarged about four times and shuffled
+ *   bluffs    tiered walls on the outside of river bends
+ * Water levels are baked, and nothing rises within "floor" blocks of a channel, so rivers keep their beds.
+ * Settings are per ecoregion (elysium_atlas/landforms.json); a region without an entry is untouched.
+ */
+final class Landforms {
+    private record Exemplar(short[] v, int w, int h, double mpp) {}
+    private record Region(Exemplar exemplar, double hills, double upLo, double upHi, double widthLo, double widthHi,
+                          double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth) {}
+
+    /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
+    private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
+
+    private static final int TILE = 256, STEP = 4, N = TILE / STEP + 1;
+    private static final double REACH = 320, BEND_SIGMA = 90, BEND_REACH = 260, BLUFF_MIN_HALF = 4.5;
+    /** Real metres per block of the enlarged relief (the atlas itself is 15). */
+    private static final double EXEMPLAR_MPB = 4.0, PATCH = 1400;
+    private static final double[] FAR = {REACH, REACH};
+
+    private final Atlas atlas;
+    private final Map<Integer, Region> byIndex = new HashMap<>();   // Regions index -> settings
+    private final ConcurrentHashMap<Long, Field> fields = new ConcurrentHashMap<>();
+
+    Landforms(Atlas atlas, Path dir) {
+        this.atlas = atlas;
+        if (atlas.regions == null || atlas.water == null) return;
+        try {
+            Path local = dir.resolve("landforms.json");
+            JsonObject root;
+            try (Reader r = Files.exists(local) ? Files.newBufferedReader(local)
+                    : new InputStreamReader(Landforms.class.getResourceAsStream("/elysium_atlas/landforms.json"), StandardCharsets.UTF_8)) {
+                root = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("ecoregions");
+            }
+            Map<String, Exemplar> exemplars = new HashMap<>();
+            for (int i = 1; i <= atlas.regions.names.size(); i++) {
+                String unit = atlas.regions.name(i);
+                if (unit == null || !unit.startsWith("eco:")) continue;
+                JsonObject o = root.getAsJsonObject(unit.substring(4).split(":")[0]);
+                if (o == null) continue;
+                String name = o.get("exemplar").getAsString();
+                Exemplar ex = exemplars.get(name);
+                if (ex == null) exemplars.put(name, ex = load(name));
+                JsonArray up = o.getAsJsonArray("upland"), w = o.getAsJsonArray("valley_width"), bl = o.getAsJsonArray("bluff");
+                byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), up.get(0).getAsDouble(), up.get(1).getAsDouble(),
+                        w.get(0).getAsDouble(), w.get(1).getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
+                        bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble()));
+            }
+        } catch (Exception e) {
+            Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
+            byIndex.clear();
+        }
+        if (!byIndex.isEmpty()) Atlas.LOG.info("Landforms on for {} regions", byIndex.size());
+    }
+
+    private static Exemplar load(String name) throws IOException {
+        try (InputStream in = new GZIPInputStream(Landforms.class.getResourceAsStream("/elysium_atlas/exemplar/" + name + ".bin.gz"))) {
+            ByteBuffer b = ByteBuffer.wrap(new DataInputStream(in).readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+            if (b.getInt() != 0x58454C45 /* "ELEX" */) throw new IOException("bad exemplar " + name);
+            int w = b.getShort() & 0xffff, h = b.getShort() & 0xffff;
+            double mpp = b.getFloat();
+            short[] v = new short[w * h];
+            b.asShortBuffer().get(v);
+            return new Exemplar(v, w, h, mpp);
+        }
+    }
+
+    private Region region(double x, double z) {
+        int r = atlas.regions.at((int) Math.floor(x), (int) Math.floor(z));
+        return byIndex.get(r);
+    }
+
+    /** How much wider this region's rivers run than baked. */
+    double riverWidth(int x, int z) {
+        if (byIndex.isEmpty()) return 1;
+        Region r = region(x, z);
+        return r == null ? 1 : r.riverWidth;
+    }
+
+    /** The ground h at a column with this region's landforms on it. */
+    double raise(double x, double z, double h) {
+        if (byIndex.isEmpty() || h <= atlas.seaLevelY + 1) return h;
+        Region r = region(x, z);
+        // fade in across a region border, so it never steps
+        double weight = 0;
+        for (int dx = -64; dx <= 64; dx += 64)
+            for (int dz = -64; dz <= 64; dz += 64) {
+                Region n = region(x + dx, z + dz);
+                if (n != null) { weight += 1.0 / 9; if (r == null) r = n; }
+            }
+        if (r == null || weight <= 0) return h;
+        double[] f = field(x, z);
+        double floor = r.floor * (1 + 0.35 * noise(x, z, 90, 1));
+        double d = f[0] - floor, dr = f[1] - floor;
+        if (d <= 0) return h;
+
+        double width = lerp(r.widthLo, r.widthHi, unit(x, z, 700, 2)) * (1 + 0.35 * noise(x, z, 90, 3));
+        double t = clamp(d / Math.max(width, 40));
+        double profile = 1 - Math.pow(1 - t, lerp(1.6, 2.4, unit(x, z, 900, 4)));
+        double relief = Math.max(0.5, Math.min(1.25, relief(x, z) / 180.0));
+        double cap = lerp(r.upLo, r.upHi, unit(x, z, 600, 5)) * relief * (1 + 0.15 * noise(x, z, 260, 6));
+
+        // bluffs: outer bends, where the seeded gate is open
+        double gate = smooth((r.bluffShare - unit(x, z, 230, 8)) / 0.12 + 0.5);
+        // besides true bends, one bank or the other stands up for a few hundred blocks, so long straight reaches get walls too
+        double bank = smooth((f[3] * noise(x, z, 320, 13) - 0.5) / 0.5);
+        double bluffNear = smooth((Math.max(f[2], bank) * gate - 0.3) / 0.3);
+        double s = bluffNear * (1 - smooth((dr - 30) / 90));
+        double wall = 0;
+        if (s > 0) {
+            double ch = lerp(r.bluffLo, r.bluffHi, unit(x, z, 180, 9));
+            cap = Math.max(cap, ch * 1.12 * s);                         // ground behind a bluff is at least as high as it
+            int tiers = 1 + (noise(x, z, 170, 10) > -0.2 ? 1 : 0) + (noise(x, z, 140, 11) > 0.8 ? 1 : 0);
+            dr += 3.5 * noise(x, z, 40, 14) + 1.5 * noise(x, z, 13, 15);   // a ragged wall, not a kerb
+            double ledge = Math.max(5, Math.min(8, 6 + 1.5 * noise(x, z, 60, 12)));
+            double face = 0.16 * clamp(dr / 7);                          // wooded foot
+            for (int k = 0; k < tiers; k++) face += 0.84 / tiers * clamp((dr - 7 - k * (ledge + 3)) / 3);
+            wall = Math.min(ch * face, cap) * s;
+        }
+        double up = Math.max(cap * profile, wall);
+        double hills = exemplar(r.exemplar, x, z) * r.hills * smooth(d / 60) * (1 - 0.9 * s);
+        double rise = Math.max(up + hills, Math.min(up, 2));
+        return Math.min(h + rise * weight, atlas.topY());
+    }
+
+    /** The atlas's local relief in metres, smooth: its cells hold steps, which would show as straight ledges. */
+    private double relief(double x, double z) {
+        double u = x / 128 - 0.5, v = z / 128 - 0.5;
+        int i = (int) Math.floor(u), j = (int) Math.floor(v);
+        double fu = u - i, fv = v - j;
+        return lerp(lerp(atlas.relief((i + 0.5) * 128, (j + 0.5) * 128), atlas.relief((i + 1.5) * 128, (j + 0.5) * 128), fu),
+                lerp(atlas.relief((i + 0.5) * 128, (j + 1.5) * 128), atlas.relief((i + 1.5) * 128, (j + 1.5) * 128), fu), fv);
+    }
+
+    // ---- the enlarged, shuffled real relief (metres)
+
+    /**
+     * The exemplar over an endless world: overlapping patches on a jittered grid, each with its own offset, turn and
+     * mirror, blended so the strength of the relief does not sag where patches overlap.
+     */
+    private double exemplar(Exemplar e, double x, double z) {
+        int cx = (int) Math.floor(x / PATCH), cz = (int) Math.floor(z / PATCH);
+        double sum = 0, w2 = 0;
+        for (int i = cx - 1; i <= cx + 1; i++)
+            for (int j = cz - 1; j <= cz + 1; j++) {
+                double px = (i + 0.2 + 0.6 * hash(i, j, 20)) * PATCH, pz = (j + 0.2 + 0.6 * hash(i, j, 21)) * PATCH;
+                double dx = x - px, dz = z - pz, q = 1 - Math.hypot(dx, dz) / (1.15 * PATCH);
+                if (q <= 0) continue;
+                double w = q * q * q;
+                double a = hash(i, j, 22) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a);
+                double mx = hash(i, j, 23) < 0.5 ? -dx : dx;
+                double k = EXEMPLAR_MPB / e.mpp;                        // exemplar pixels per block
+                double r = 1.15 * PATCH * k + 2;                         // offsets keep the whole patch inside the exemplar
+                double u = (mx * c - dz * s) * k + lerp(r, e.w - r, hash(i, j, 24)), v = (mx * s + dz * c) * k + lerp(r, e.h - r, hash(i, j, 25));
+                sum += w * sample(e, u, v);
+                w2 += w * w;
+            }
+        return w2 > 0 ? sum / Math.sqrt(w2) : 0;
+    }
+
+    private static int mirror(int i, int n) {
+        int p = Math.floorMod(i, 2 * n - 2);
+        return p < n ? p : 2 * n - 2 - p;
+    }
+
+    private static double sample(Exemplar e, double u, double v) {
+        int i = (int) Math.floor(u), j = (int) Math.floor(v);
+        double fu = u - i, fv = v - j;
+        int i0 = mirror(i, e.w), i1 = mirror(i + 1, e.w), j0 = mirror(j, e.h) * e.w, j1 = mirror(j + 1, e.h) * e.w;
+        return ((e.v[j0 + i0] * (1 - fu) + e.v[j0 + i1] * fu) * (1 - fv) + (e.v[j1 + i0] * (1 - fu) + e.v[j1 + i1] * fu) * fv) / 10.0;
+    }
+
+    // ---- distance to water
+
+    /** {blocks to the nearest channel edge, to the nearest river channel edge, outer-bend score 0..1, river bank -1..1} */
+    private double[] field(double x, double z) {
+        int tx = (int) Math.floor(x / TILE), tz = (int) Math.floor(z / TILE);
+        long key = (long) tx << 32 ^ (tz & 0xffffffffL);
+        Field f = fields.get(key);
+        if (f == null) {
+            if (fields.size() > 4096) fields.clear();
+            fields.put(key, f = build(tx, tz));
+        }
+        double u = (x - tx * (double) TILE) / STEP, v = (z - tz * (double) TILE) / STEP;
+        int i = Math.min(N - 2, (int) u), j = Math.min(N - 2, (int) v);
+        double fu = u - i, fv = v - j;
+        return new double[]{bilinear(f.edge, i, j, fu, fv), bilinear(f.riverEdge, i, j, fu, fv), bilinear(f.outer, i, j, fu, fv), bilinear(f.side, i, j, fu, fv)};
+    }
+
+    private static double bilinear(float[] a, int i, int j, double fu, double fv) {
+        int k = j * N + i;
+        return (a[k] * (1 - fu) + a[k + 1] * fu) * (1 - fv) + (a[k + N] * (1 - fu) + a[k + N + 1] * fu) * fv;
+    }
+
+    private Field build(int tx, int tz) {
+        double x0 = tx * (double) TILE, z0 = tz * (double) TILE;
+        float[] edge = new float[N * N], river = new float[N * N], outer = new float[N * N], side = new float[N * N];
+        java.util.Arrays.fill(edge, (float) FAR[0]);
+        java.util.Arrays.fill(river, (float) FAR[1]);
+        List<float[]> segs = atlas.water.segments(x0 - REACH, z0 - REACH, x0 + TILE + REACH, z0 + TILE + REACH);
+        List<double[]> bendPoints = new ArrayList<>();   // points every 4 blocks along the rivers near the tile
+        for (float[] s : segs) {
+            double ax = s[0], az = s[1], dx = s[2] - ax, dz = s[3] - az, len2 = dx * dx + dz * dz;
+            double widen = riverWidth((int) ax, (int) az), half = Math.max(s[4], s[5]) * widen;
+            boolean main = half >= BLUFF_MIN_HALF;
+            int i0 = Math.max(0, (int) Math.floor((Math.min(ax, ax + dx) - REACH - x0) / STEP));
+            int i1 = Math.min(N - 1, (int) Math.ceil((Math.max(ax, ax + dx) + REACH - x0) / STEP));
+            int j0 = Math.max(0, (int) Math.floor((Math.min(az, az + dz) - REACH - z0) / STEP));
+            int j1 = Math.min(N - 1, (int) Math.ceil((Math.max(az, az + dz) + REACH - z0) / STEP));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++) {
+                    double px = x0 + i * STEP, pz = z0 + j * STEP;
+                    double t = len2 > 0 ? clamp(((px - ax) * dx + (pz - az) * dz) / len2) : 0;
+                    double ex = px - ax - t * dx, ez = pz - az - t * dz;
+                    float d = (float) (Math.sqrt(ex * ex + ez * ez) - half);
+                    int k = j * N + i;
+                    if (d < edge[k]) edge[k] = d;
+                    if (main && d < river[k]) river[k] = d;
+                }
+            if (main) {
+                double len = Math.sqrt(len2);
+                int steps = Math.max(1, (int) Math.round(len / 4));
+                for (int q = 0; q < steps; q++) {
+                    double t = (q + 0.5) / steps, px = ax + t * dx, pz = az + t * dz;
+                    if (px > x0 - BEND_REACH && px < x0 + TILE + BEND_REACH && pz > z0 - BEND_REACH && pz < z0 + TILE + BEND_REACH)
+                        bendPoints.add(new double[]{px, pz, len / steps, dx / len, dz / len});
+                }
+            }
+        }
+        // Outer bends: compare the river length seen from a point with what a straight river at that distance would show.
+        // Less than straight means the river curves away: the outside of the bend.
+        double norm = Math.sqrt(2 * Math.PI) * BEND_SIGMA, two = 2 * BEND_SIGMA * BEND_SIGMA;
+        for (int j = 0; j < N; j++)
+            for (int i = 0; i < N; i++) {
+                int k = j * N + i;
+                if (river[k] > 130) continue;
+                double px = x0 + i * STEP, pz = z0 + j * STEP, seen = 0, near = Double.POSITIVE_INFINITY, across = 0, weights = 0;
+                for (double[] p : bendPoints) {
+                    double ex = px - p[0], ez = pz - p[1], d2 = ex * ex + ez * ez;
+                    if (d2 > BEND_REACH * BEND_REACH) continue;
+                    double g = p[2] * Math.exp(-d2 / two);
+                    seen += g;
+                    // which bank: the side of the river's run here, averaged so meanders and vertices never flip it
+                    across += g * (p[3] * ez - p[4] * ex);
+                    weights += g;
+                    near = Math.min(near, d2);
+                }
+                if (near == Double.POSITIVE_INFINITY) continue;
+                double ratio = seen / (norm * Math.exp(-near / two));
+                outer[k] = (float) clamp((0.97 - ratio) / 0.18);
+                side[k] = (float) Math.tanh(across / weights / 8);
+            }
+        return new Field(edge, river, outer, side);
+    }
+
+    // ---- seeded noise
+
+    /** About zero mean, unit spread. */
+    private double noise(double x, double z, double wavelength, int salt) {
+        return (AtlasLevel.noise(x / wavelength, z / wavelength, seed(salt)) - 0.5) * 4.2;
+    }
+
+    /** 0..1, roughly uniform. */
+    private double unit(double x, double z, double wavelength, int salt) {
+        return clamp(0.5 + 0.3 * noise(x, z, wavelength, salt));
+    }
+
+    private double hash(int i, int j, int salt) {
+        return AtlasLevel.noise(i, j, seed(salt));
+    }
+
+    private static int seed(int salt) {
+        long s = (Atlas.worldSeed + salt) * 0x9E3779B97F4A7C15L;
+        return (int) (s >>> 32);
+    }
+
+    private static double clamp(double t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+    private static double smooth(double t) { t = clamp(t); return t * t * (3 - 2 * t); }
+    private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
+}

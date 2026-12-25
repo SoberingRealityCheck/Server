@@ -45,6 +45,9 @@ public final class Atlas {
     public final Detail detail;
     /** Baked ruined cities beside the atlas (dir/city and dir/cities/*). */
     public final List<dev.elysium.atlas.city.City> cities;
+    private final Landforms landforms;
+    /** The running world's seed, for everything made at run time. Set on server start. */
+    static volatile long worldSeed;
     /** Vertical transfer of the bake (atlas.json "vertical"): broad-scale metres per metre, and the soft cap on height. */
     private final double eLow, topKnee, topSpan;
     /** Enlarged points of interest with their own height scale (atlas.json "lenses"). */
@@ -116,6 +119,7 @@ public final class Atlas {
         } else regions = null;
         detail = m.has("detail") ? new Detail(m.getAsJsonObject("detail"), palette) : null;
         cities = dev.elysium.atlas.city.City.openAll(dir);
+        landforms = new Landforms(this, dir);
         JsonObject v = m.has("vertical") ? m.getAsJsonObject("vertical") : new JsonObject();
         eLow = v.has("e_low") ? v.get("e_low").getAsDouble() : 8.0;
         topKnee = v.has("top_knee") ? v.get("top_knee").getAsDouble() : 400.0;
@@ -209,11 +213,14 @@ public final class Atlas {
         int slot = ((x & 31) | (z & 31) << 5) & (CACHE - 1);
         Cached c = cache[slot];
         if (c != null && c.x == x && c.z == z) return c.c;
-        double h = buttes.raise(x, z, ground(x + 0.5, z + 0.5));
-        Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        double h = landforms.raise(x + 0.5, z + 0.5, buttes.raise(x, z, ground(x + 0.5, z + 0.5)));
+        Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h, landforms.riverWidth(x, z)) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
         cache[slot] = new Cached(x, z, col);
         return col;
     }
+
+    /** Highest ground anything raised at run time may reach. */
+    double topY() { return topKnee + topSpan - 4; }
 
     /** Blocks from the column to the nearest river or stream channel edge (negative inside), or +inf. */
     public double channelEdge(int x, int z) {

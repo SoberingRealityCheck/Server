@@ -73,6 +73,7 @@ public final class ElysiumAtlas implements ModInitializer {
             Variants.bind(server.registryAccess());
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
+            Atlas.worldSeed = server.getWorldGenSettings().options().seed();
             Atlas.setActive(on);
             if (on) checkProfile(server);
         });
