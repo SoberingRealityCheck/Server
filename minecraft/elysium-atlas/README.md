@@ -298,6 +298,13 @@ About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings
 Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
 is not done. Pitched roofs are simple and churches have no dedicated shapes.
 
+### Real roof colours (`bake/city_aerial.py`)
+
+The batch also runs this. It reads USGS NAIP aerial photos (US only, `imagery.nationalmap.gov` must be reachable),
+takes the lit, leafless pixels inside each footprint with the haze removed, and writes `overture/roofs.json` plus
+`aerial.json`. A colour mapped in Overture wins. Walls are not measured. `city_lidar.py` keeps its last result while
+the buildings, area and code are unchanged.
+
 ### Real roof shapes (`bake/city_lidar.py`)
 
 The batch runs it before the bake. It reads public USGS 3DEP point clouds (US only) over buildings that could be
