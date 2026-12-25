@@ -25,6 +25,7 @@ import java.util.zip.GZIPInputStream;
 public final class Creeks {
     static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
     private static final int MAX_CUT = 8;               // blocks of bank a creek may cut through
+    private static final int MAX_SAG = 3;               // blocks the ground may dip below the baked level
     private static final float[] NONE = new float[0];
 
     private final Path dir;
@@ -88,7 +89,7 @@ public final class Creeks {
             if (!chunk.getFluidState(p).isEmpty()) continue;          // already a river, lake or sea
             if (water[i] != Integer.MAX_VALUE) {
                 int top = Math.min(water[i], g);                      // never above the ground it replaces
-                if (g - top > MAX_CUT) continue;
+                if (g - top > MAX_CUT || water[i] - g > MAX_SAG) continue;   // a ridge, or a deep hollow
                 for (int y = g; y > top; y--) chunk.setBlockState(p.setY(y), air, 0);
                 for (int y = top; y > top - depth[i]; y--) chunk.setBlockState(p.setY(y), wet, 0);
                 chunk.setBlockState(p.setY(top - depth[i]), bed, 0);
