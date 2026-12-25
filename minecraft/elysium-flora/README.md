@@ -62,7 +62,7 @@ Then run `build_trees.py --species <it>`, `gen_assets.py`, `build.sh`, and look 
 | `turned_limb` | one side of the upper crown on yellow leaves (a second block) | early autumn limb on cottonwood, aspen, elm |
 | `flower_clumps` | clumps of a second leaf block over the outside | huisache, anything in yellow bloom; pass another `block` for other colours |
 | `hanging_moss` | strands under the crown | bald cypress, live oak, only where Spanish moss grows |
-| `dead_limbs` | two thick dead leaders from the trunk, thinning, one stub each | post oak, live oak, old juniper, after drought or lightning |
+| `dead_limbs` | the tree's own upper limbs on one side go bare and grey, ending in forked twigs | post oak, live oak, old juniper, after drought or lightning |
 
 Also available without the accent system: thin logs for stems and branches (`Tree.path(a, b, "thin")`), a second leaf block (blossom, berries, snow, twigs: set it in a new edit and palette that block for the region), and the `leaf_tones` decorator for plain `minecraft:tree` features (below).
 

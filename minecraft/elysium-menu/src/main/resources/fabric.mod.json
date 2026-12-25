@@ -3,7 +3,7 @@
   "id": "elysium_menu",
   "version": "${version}",
   "name": "Elysium Menu",
-  "description": "Title-screen background: our own panorama, swaying slowly instead of spinning.",
+  "description": "Title screen: the Minecraft Elysium logo over our own panorama, swaying slowly instead of spinning.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "client",

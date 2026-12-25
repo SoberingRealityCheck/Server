@@ -1,0 +1,85 @@
+package dev.elysium.atlas;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Falling out of the End drops you on the Earth below instead of killing you. The End is in orbit, so where
+ * you land depends on the time: the point directly underneath, read from the End's own clock.
+ *
+ * The orbit numbers must match Illuminate's end_earth.glsl, which draws the same point straight down.
+ */
+public final class EndFall implements ModInitializer {
+    /** Ticks per orbit: 25 minutes. */
+    static final long ORBIT = 30_000;
+    /** The track slides one full turn west in this many ticks (13 orbits), so it covers every longitude. */
+    static final long DRIFT = 13 * ORBIT;
+    /** Orbit tilt: the drop point swings between 50 degrees north and south. */
+    static final double TILT = Math.toRadians(50);
+    /** Longitude under the End at clock time 0. */
+    static final double LON0 = -80;
+
+    private static final double CATCH_Y = -32;
+    private static final int DROP_HEIGHT = 200;
+
+    /** {longitude, latitude} in degrees of the point under the End at this time. */
+    static double[] below(long clock) {
+        double u = 2 * Math.PI * Math.floorMod(clock, ORBIT) / ORBIT;
+        double lat = Math.toDegrees(Math.asin(Math.sin(TILT) * Math.sin(u)));
+        double lon = LON0 + Math.toDegrees(Math.atan2(Math.cos(TILT) * Math.sin(u), Math.cos(u)))
+                - 360.0 * Math.floorMod(clock, DRIFT) / DRIFT;
+        return new double[]{((lon + 180) % 360 + 360) % 360 - 180, lat};
+    }
+
+    /** Its own entrypoint in fabric.mod.json, so it can also be packed as a tiny add-on jar for testing. */
+    @Override
+    public void onInitialize() {
+        ServerTickEvents.END_SERVER_TICK.register(EndFall::tick);
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (!Atlas.active()) return;   // no atlas world: leave the void as it is
+        ServerLevel end = server.getLevel(Level.END);
+        if (end == null) return;
+        // copy: teleporting changes the level's player list
+        for (ServerPlayer player : java.util.List.copyOf(end.players())) {
+            if (player.getY() < CATCH_Y && !player.isSpectator() && player.isAlive()) drop(server, end, player);
+        }
+    }
+
+    private static void drop(MinecraftServer server, ServerLevel end, ServerPlayer player) {
+        Atlas atlas = Atlas.get();
+        double[] point = below(end.getDefaultClockTime());
+        double[] block = atlas.toBlock(point[0], point[1]);
+        String where = String.format("%.1f°%s %.1f°%s", Math.abs(point[1]), point[1] < 0 ? "S" : "N",
+                Math.abs(point[0]), point[0] < 0 ? "W" : "E");
+        // A partial atlas (a test window) does not cover the whole globe: land at spawn instead.
+        boolean mapped = !Double.isNaN(atlas.height(block[0], block[1]));
+        int x = mapped ? (int) Math.floor(block[0]) : atlas.spawnX;
+        int z = mapped ? (int) Math.floor(block[1]) : atlas.spawnZ;
+
+        ServerLevel overworld = server.overworld();
+        int ground = overworld.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1;
+        player.stopRiding();
+        player.teleportTo(overworld, x + 0.5, ground + DROP_HEIGHT, z + 0.5, java.util.Set.of(),
+                player.getYRot(), player.getXRot(), true);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        // Slow falling drops about 10 blocks a second; 45 seconds covers the whole way down with room to spare.
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 45 * 20, 0, false, false, true));
+        player.sendSystemMessage(Component.literal(mapped ? "You fell to " + where
+                : "Nothing is mapped under " + where + " yet. You drift back to spawn."));
+        Atlas.LOG.info("End fall: {} over {} -> {} {} {}{}", player.getName().getString(), where, x,
+                ground + DROP_HEIGHT, z, mapped ? "" : " (unmapped, spawn)");
+    }
+}

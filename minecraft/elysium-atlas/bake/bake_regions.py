@@ -24,6 +24,8 @@ CELL = LEVELS[0]["cell"]   # blocks (profile): same as L0
 RES = 0.02         # degrees, polygon raster
 WARP_DEG = 0.12    # degrees: border warp amplitude
 WARP_WAVE_M = 40000.0
+FINE_DEG = 0.02     # degrees: second, short warp, so two ecoregions interfinger in patches instead of meeting on one line
+FINE_WAVE_M = 2500.0
 ROCK_REACH = 40    # cells
 SHORE_CELLS = 24   # cells: units reach this far over the sea, so flat coasts the bake flooded but the game keeps dry have a region
 BAND = 256         # rows per projection band
@@ -86,6 +88,8 @@ def main():
         lon, lat, ok = ee_inv(xm.astype(np.float64), ym.astype(np.float64))
         wl = WARP_DEG * (value_noise(xm, ym, WARP_WAVE_M, 71) + 0.5 * value_noise(xm, ym, WARP_WAVE_M / 3, 72) - 0.75)
         wo = WARP_DEG * (value_noise(xm, ym, WARP_WAVE_M, 73) + 0.5 * value_noise(xm, ym, WARP_WAVE_M / 3, 74) - 0.75) / np.maximum(np.cos(np.radians(lat)), 0.2)
+        wl += FINE_DEG * (value_noise(xm, ym, FINE_WAVE_M, 75) - 0.5) * 2
+        wo += FINE_DEG * (value_noise(xm, ym, FINE_WAVE_M, 76) - 0.5) * 2 / np.maximum(np.cos(np.radians(lat)), 0.2)
         lw = (lon + wo + 180) % 360 - 180; aw = np.clip(lat + wl, -89.999, 89.999)
         r = np.clip(((90 - aw) / RES).astype(int), 0, H - 1); c = np.clip(((lw + 180) / RES).astype(int), 0, W - 1)
         e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw; latw[a:a + J.shape[0]] = aw

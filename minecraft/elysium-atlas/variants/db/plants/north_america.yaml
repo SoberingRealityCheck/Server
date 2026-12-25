@@ -48,7 +48,8 @@ ponderosa_pine:
   leaf_note: Long (12-25 cm) yellowish to grey-green needles in threes.
   range: Mogollon Rim, Rockies, Sierra Madre.
   look: Open park-like pine with orange plated bark.
-  render: 'tree("spruce_log", "spruce_leaves", straight(10, 4, 2), pinef(2, U(4, 5)))'
+  render: 'ref("elysium_flora:ponderosa_pine")'
+  crown_area: 100
   sapling: spruce_sapling
 
 pinyon_pine:
@@ -60,7 +61,8 @@ pinyon_pine:
   leaf_note: Short stiff dark green needles with a bluish cast.
   range: Colorado Plateau, southern Rockies foothills, Trans-Pecos mountains.
   look: Short, round, bushy nut pine.
-  render: 'tree("spruce_log", "spruce_leaves", straight(2, 1, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:pinyon_pine")'
+  crown_area: 24
   sapling: spruce_sapling
 
 ashe_juniper:
@@ -138,7 +140,8 @@ engelmann_spruce:
   leaf: "#41664a"
   leaf_note: Sharp blue-green needles.
   range: Subalpine forest of the Rockies.
-  render: 'ref("spruce")'
+  render: 'ref("elysium_flora:engelmann_spruce")'
+  crown_area: 33
   sapling: spruce_sapling
   stand_in: Vanilla spruce.
 
@@ -397,7 +400,8 @@ quaking_aspen:
   leaf_note: Round bright green leaves on flat stalks; gold in autumn.
   autumn: "#d8b030"
   range: Montane forest of the Rockies and Mogollon Rim.
-  render: 'ref("elysium_flora:quaking_aspen")'
+  render: 'ref("elysium_flora:rocky_mountain_aspen")'
+  crown_area: 31
   sapling: birch_sapling
 
 # ---------------------------------------------------------------- dryland trees and palms
