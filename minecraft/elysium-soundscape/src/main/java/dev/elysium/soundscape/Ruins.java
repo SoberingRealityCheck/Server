@@ -28,8 +28,8 @@ import java.util.List;
 final class Ruins {
     /** One kind of sound: the shortest and mean gap in ticks by day, how night changes the rate, how loud. */
     private enum Voice {
-        CREAK(140, 560, 1.3f, 0.4f), GROAN(400, 1300, 1.8f, 0.45f), CLATTER(300, 1100, 1.1f, 0.35f),
-        RUBBLE(600, 1900, 0.9f, 0.4f), FRAMES(400, 900, 1.3f, 0.3f);
+        CREAK(300, 1700, 1.3f, 0.35f), GROAN(900, 3900, 1.6f, 0.4f), CLATTER(700, 3300, 1.1f, 0.3f),
+        RUBBLE(1400, 5700, 0.9f, 0.35f), FRAMES(600, 1800, 1.3f, 0.25f);
 
         final int min, mean;
         final float night, volume;
@@ -108,7 +108,7 @@ final class Ruins {
         sound(mc, voice.sound, from, volume, pitch, 0);
         if (Soundscape.TRACE) Soundscape.LOG.info("{} at {} volume {} pitch {}", voice, from.toShortString(), volume, pitch);
         // echoes: the same event again off another building, later, duller and weaker
-        int echoes = inside || voice == Voice.FRAMES ? 0 : random.nextInt(3);
+        int echoes = inside || voice == Voice.FRAMES ? 0 : random.nextInt(5) / 3;   // usually none, sometimes one
         int delay = 0;
         for (int i = 0; i < echoes; i++) {
             BlockPos off = source(level, at, false, true);

@@ -249,7 +249,7 @@ jar and puts in the pack. Which side gets it comes from `environment` in
 its `fabric.mod.json`. Use it for data that a mod reads, so players get it
 with no setting to turn on. A resource pack would be a toggle to find.
 
-`elysium-ambience` is data for AmbientSounds. It has two rules and two overrides:
+`elysium-ambience` is data for AmbientSounds. It has three rules and two overrides:
 
 - `leaf-wind`: wind in leaves near trees on the surface. Quiet in clear
   weather (0.2), louder in rain and storms (0.45).
@@ -260,6 +260,8 @@ with no setting to turn on. A resource pack would be a toggle to find.
   river biome tags, not on flowing water, because AmbientSounds can't
   tell flowing water from still. Streams outside river biomes stay silent.
 
+- `ruins`: no sounds, but mutes the other beds by 80% in `ruined_city` and
+  `drowned_city`, so the cities are eerily quiet.
 - `ocean` (override): AmbientSounds' own ocean bed with rivers and streams
   taken out of its biome list, so waves no longer play on a river.
 - `rain` (override): AmbientSounds' own rain loop, with no sounds. Cool
@@ -285,6 +287,7 @@ other sound mods covered the ruined cities.
   Night brings more steel noise; under a roof the timber takes over.
 - In dry biomes under open sky: a sand gust now and then, coloured by the
   ground it crosses.
+- Cities are meant to be eerily quiet: about one faint sound every half minute.
 - Every voice has its own random clock, and busy and quiet spells last one
   to four minutes. Numbers are at the top of `Ruins.java` and in `Grit.java`.
 - No sound may pass for a human voice (Clay's rule).
