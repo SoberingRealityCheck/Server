@@ -19,7 +19,7 @@
 
 Uses the same key as job.py.
 """
-import json, os, subprocess, sys, time, uuid
+import json, os, re, subprocess, sys, time, uuid
 
 from job import ENDED, HERE, TOKEN, account, api
 
