@@ -582,3 +582,17 @@ If `Feature order cycle found` shows up in a log again, this step did not run.
   4 dark oak planks.
 - The centre, heart height and ramp feet of each root are logged when it is first computed ("Great root at").
 
+
+## Folded Ground (0.23.0)
+
+The overworld as the Nether copied it: meadow, woods and cottages with the right shapes, rolled over on themselves,
+under a second meadow that hangs where the sky was. Patches 340 to 520 blocks across, inland on the Nether's big
+landmasses (one per 900 block cell at most).
+
+- `nether/FoldShape` is the whole shape, seeded, plain Java with no game classes, so it can be drawn outside the game.
+  A fold is a curve (breaker, stack, arch, tongue, ribbon) swept along an axis, with turf on one face, so where the
+  curve turns over the turf faces down. Strata follow the sheet; torn ends show them. Each patch has its own lean
+  and its own mix of fold kinds.
+- `nether/FoldedGrounds` places the patches, `nether/FoldedGroundFeature` turns codes into blocks.
+- Utility: the only wood, soil, wheat seeds and glow berries in the Nether, sheep, and reefs of gold and quartz in
+  the hinges of the folds, where real gold gathers (saddle reefs).
