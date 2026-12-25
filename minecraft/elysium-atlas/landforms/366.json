@@ -52,5 +52,35 @@
   ],
   "top": "dome",
   "clear_of_streams": 24
+ },
+ "massif": {
+  "zoom": [
+   3,
+   4
+  ],
+  "radius": [
+   230,
+   460
+  ],
+  "height": [
+   150,
+   300
+  ],
+  "tree_line": [
+   100,
+   150
+  ],
+  "floor": [
+   60,
+   150
+  ],
+  "prominence": 4,
+  "rock": [
+   "minecraft:stone",
+   "minecraft:diorite",
+   "minecraft:stone",
+   "minecraft:andesite",
+   "minecraft:diorite"
+  ]
  }
 }
