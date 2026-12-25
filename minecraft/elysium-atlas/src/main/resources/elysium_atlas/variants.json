@@ -25184,6 +25184,180 @@
     }
    ]
   },
+  "elysium:eco/356/plains_from_meadow": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:meadow"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_windswept_forest": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_12",
+     "elysium:flora/356/shrubs_8",
+     "elysium:flora/356/ground_11",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "minecraft:windswept_forest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/356/plains_from_blooming_plateau": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:356"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
+     "elysium:flora/356/ground_13",
+     "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "replaces": [
+    "terralith:blooming_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
   "elysium:eco/357/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
    "regions": [
@@ -30278,6 +30452,296 @@
    "why": "The tallest forest on Earth, in the fog.",
    "replaces": [
     "wilderwild:temperate_rainforest"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/359/forest_from_haze_mountain": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:359"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/359/trees_15",
+     "elysium:flora/359/ground_9",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "terralith:haze_mountain"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/359/forest_from_stony_spires": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:359"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/359/trees_13",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "terralith:stony_spires"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/359/forest_from_temperate_highlands": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:359"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/359/trees_13",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "terralith:temperate_highlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/359/forest_from_tropical_jungle": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:359"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/359/trees_14",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "terralith:tropical_jungle"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/359/forest_from_hemlock_treeline": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:359"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/359/trees_11",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "The tallest forest on Earth, in the fog.",
+   "replaces": [
+    "terrestria:hemlock_treeline"
    ],
    "fauna": [
     {
@@ -38435,7 +38899,7 @@
     "vegetal_decoration": [
      "elysium:flora/366/trees_10",
      "elysium:flora/366/shrubs_10",
-     "elysium:flora/366/ground_11",
+     "elysium:flora/366/ground_10",
      "elysium:flora/366/flowers_7",
      "elysium:micro/366/fallen_logs"
     ],
@@ -40037,6 +40501,306 @@
    "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
    "replaces": [
     "minecraft:windswept_hills"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_meadow": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "minecraft:meadow"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_blooming_plateau": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:blooming_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_granite_cliffs": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_8",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:granite_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_highlands": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_6",
+     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/ground_12",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:highlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/366/forest_from_tropical_jungle": {
+   "parent": "minecraft:forest",
+   "regions": [
+    "eco:366"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_10",
+     "elysium:flora/366/ground_10",
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:forest_flowers",
+    "terralith:forest/vanilla/trees",
+    "terralith:forest/vanilla/fallen_tree_oak",
+    "terralith:forest/vanilla/flowers",
+    "minecraft:patch_bush",
+    "minecraft:flower_default",
+    "minecraft:patch_grass_forest",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "replaces": [
+    "terralith:tropical_jungle"
    ],
    "fauna": [
     {
@@ -60805,7 +61569,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/422/trees_2",
-     "elysium:flora/422/shrubs_12",
+     "elysium:flora/422/shrubs_11",
      "elysium:flora/422/ground_13",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -60866,7 +61630,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/422/trees_2",
-     "elysium:flora/422/shrubs_12",
+     "elysium:flora/422/shrubs_11",
      "elysium:flora/422/ground_13",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -60931,7 +61695,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/422/trees_2",
-     "elysium:flora/422/shrubs_12",
+     "elysium:flora/422/shrubs_11",
      "elysium:flora/422/ground_13",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -60992,7 +61756,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/422/trees_2",
-     "elysium:flora/422/shrubs_13",
+     "elysium:flora/422/shrubs_12",
      "elysium:flora/422/ground_13",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -61057,7 +61821,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/422/trees_1",
-     "elysium:flora/422/shrubs_11",
+     "elysium:flora/422/shrubs_10",
      "elysium:flora/422/ground_14",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -61121,8 +61885,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_3",
-     "elysium:flora/422/shrubs_13",
+     "elysium:flora/422/trees_2",
+     "elysium:flora/422/shrubs_12",
      "elysium:flora/422/ground_12",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -61186,8 +61950,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_2",
-     "elysium:flora/422/shrubs_12",
+     "elysium:flora/422/trees_1",
+     "elysium:flora/422/shrubs_11",
      "elysium:flora/422/ground_14",
      "elysium:flora/422/flowers_7",
      "elysium:flora/422/cactus_2"
@@ -61305,6 +62069,266 @@
     }
    ]
   },
+  "elysium:eco/422/plains_from_meadow": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:422"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/422/trees_1",
+     "elysium:flora/422/shrubs_10",
+     "elysium:flora/422/ground_14",
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "replaces": [
+    "minecraft:meadow"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/422/plains_from_stony_peaks": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:422"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/422/trees_1",
+     "elysium:flora/422/shrubs_10",
+     "elysium:flora/422/ground_14",
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "replaces": [
+    "minecraft:stony_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/422/plains_from_fractured_savanna": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:422"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/422/trees_2",
+     "elysium:flora/422/shrubs_11",
+     "elysium:flora/422/ground_13",
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "replaces": [
+    "terralith:fractured_savanna"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "elysium:eco/422/plains_from_granite_cliffs": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:422"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/422/trees_1",
+     "elysium:flora/422/shrubs_11",
+     "elysium:flora/422/ground_14",
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "replaces": [
+    "terralith:granite_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
   "elysium:eco/423/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
    "regions": [
@@ -61312,9 +62336,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_7",
-     "elysium:flora/423/shrubs_10",
-     "elysium:flora/423/ground_12",
+     "elysium:flora/423/trees_5",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61372,8 +62396,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_7",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_5",
+     "elysium:flora/423/shrubs_9",
      "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
     ],
@@ -61436,8 +62460,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_8",
-     "elysium:flora/423/shrubs_11",
+     "elysium:flora/423/trees_6",
+     "elysium:flora/423/shrubs_9",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
     ],
@@ -61498,9 +62522,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_7",
-     "elysium:flora/423/shrubs_10",
-     "elysium:flora/423/ground_12",
+     "elysium:flora/423/trees_5",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61558,9 +62582,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_7",
-     "elysium:flora/423/shrubs_10",
-     "elysium:flora/423/ground_12",
+     "elysium:flora/423/trees_5",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61618,9 +62642,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_9",
-     "elysium:flora/423/shrubs_11",
-     "elysium:flora/423/ground_10",
+     "elysium:flora/423/trees_7",
+     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61677,9 +62701,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_7",
-     "elysium:flora/423/shrubs_11",
-     "elysium:flora/423/ground_12",
+     "elysium:flora/423/trees_6",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61737,9 +62761,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_8",
-     "elysium:flora/423/shrubs_11",
-     "elysium:flora/423/ground_11",
+     "elysium:flora/423/trees_6",
+     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61801,9 +62825,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_8",
-     "elysium:flora/423/shrubs_11",
-     "elysium:flora/423/ground_11",
+     "elysium:flora/423/trees_6",
+     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61865,8 +62889,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_8",
-     "elysium:flora/423/shrubs_11",
+     "elysium:flora/423/trees_7",
+     "elysium:flora/423/shrubs_10",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
     ],
@@ -61927,9 +62951,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_8",
-     "elysium:flora/423/shrubs_11",
-     "elysium:flora/423/ground_11",
+     "elysium:flora/423/trees_6",
+     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -61987,9 +63011,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_4",
-     "elysium:flora/423/shrubs_9",
-     "elysium:flora/423/ground_13",
+     "elysium:flora/423/trees_3",
+     "elysium:flora/423/shrubs_8",
+     "elysium:flora/423/ground_14",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -62046,9 +63070,9 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_7",
-     "elysium:flora/423/shrubs_11",
-     "elysium:flora/423/ground_12",
+     "elysium:flora/423/trees_6",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
     ],
     "local_modifications": [
@@ -62110,8 +63134,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_9",
-     "elysium:flora/423/shrubs_11",
+     "elysium:flora/423/trees_7",
+     "elysium:flora/423/shrubs_10",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
     ],
@@ -62167,6 +63191,326 @@
     }
    ]
   },
+  "elysium:eco/423/plains_from_meadow": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:423"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/423/trees_3",
+     "elysium:flora/423/shrubs_7",
+     "elysium:flora/423/ground_14",
+     "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "replaces": [
+    "minecraft:meadow"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/423/plains_from_blooming_plateau": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:423"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/423/trees_3",
+     "elysium:flora/423/shrubs_7",
+     "elysium:flora/423/ground_14",
+     "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "replaces": [
+    "terralith:blooming_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/423/plains_from_granite_cliffs": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:423"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/423/trees_4",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
+     "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "replaces": [
+    "terralith:granite_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/423/plains_from_highlands": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:423"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/423/trees_3",
+     "elysium:flora/423/shrubs_8",
+     "elysium:flora/423/ground_14",
+     "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "replaces": [
+    "terralith:highlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/423/plains_from_hemlock_treeline": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:423"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/423/trees_5",
+     "elysium:flora/423/shrubs_9",
+     "elysium:flora/423/ground_13",
+     "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "replaces": [
+    "terrestria:hemlock_treeline"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
   "elysium:eco/424/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
    "regions": [
@@ -62175,7 +63519,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_14",
+     "elysium:flora/424/shrubs_13",
      "elysium:flora/424/ground_13"
     ],
     "local_modifications": [
@@ -62234,7 +63578,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_2",
-     "elysium:flora/424/shrubs_12",
+     "elysium:flora/424/shrubs_11",
      "elysium:flora/424/ground_14"
     ],
     "local_modifications": [
@@ -62297,7 +63641,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_14",
+     "elysium:flora/424/shrubs_13",
      "elysium:flora/424/ground_13"
     ],
     "local_modifications": [
@@ -62360,7 +63704,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_14",
+     "elysium:flora/424/shrubs_13",
      "elysium:flora/424/ground_13"
     ],
     "local_modifications": [
@@ -62420,7 +63764,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_4",
-     "elysium:flora/424/shrubs_15",
+     "elysium:flora/424/shrubs_14",
      "elysium:flora/424/ground_12"
     ],
     "local_modifications": [
@@ -62483,7 +63827,7 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_14",
+     "elysium:flora/424/shrubs_13",
      "elysium:flora/424/ground_13"
     ],
     "local_modifications": [
@@ -62541,8 +63885,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_4",
-     "elysium:flora/424/shrubs_14",
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_13",
      "elysium:flora/424/ground_12"
     ],
     "local_modifications": [
@@ -62605,8 +63949,8 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_13",
-     "elysium:flora/424/ground_13"
+     "elysium:flora/424/shrubs_12",
+     "elysium:flora/424/ground_14"
     ],
     "local_modifications": [
      "elysium:micro/424/boulders",
@@ -62667,7 +64011,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_2",
+     "elysium:flora/424/trees_1",
      "elysium:flora/424/shrubs_11",
      "elysium:flora/424/ground_14"
     ],
@@ -62723,6 +64067,447 @@
     }
    ]
   },
+  "elysium:eco/424/plains_from_highland": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_1",
+     "elysium:flora/424/shrubs_11",
+     "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "biomesoplenty:highland"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/424/plains_from_stony_peaks": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_1",
+     "elysium:flora/424/shrubs_11",
+     "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "minecraft:stony_peaks"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/424/plains_from_blooming_plateau": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_1",
+     "elysium:flora/424/shrubs_11",
+     "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "terralith:blooming_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/424/plains_from_fractured_savanna": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/ground_13"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "terralith:fractured_savanna"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/424/plains_from_hot_shrubland": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/ground_12"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "terralith:hot_shrubland"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/424/plains_from_savanna_slopes": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_2",
+     "elysium:flora/424/shrubs_12",
+     "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "terralith:savanna_slopes"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/424/plains_from_white_cliffs": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:424"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_12",
+     "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "replaces": [
+    "terralith:white_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
   "elysium:eco/425/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
    "regions": [
@@ -62730,8 +64515,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_7",
-     "elysium:flora/425/shrubs_12",
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
     ],
@@ -62784,8 +64569,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_7",
-     "elysium:flora/425/shrubs_12",
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
     ],
@@ -62838,8 +64623,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_7",
-     "elysium:flora/425/shrubs_12",
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
     ],
@@ -62893,8 +64678,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_6",
-     "elysium:flora/425/shrubs_11",
+     "elysium:flora/425/trees_5",
+     "elysium:flora/425/shrubs_9",
      "elysium:flora/425/ground_13",
      "elysium:flora/425/flowers_7"
     ],
@@ -62948,8 +64733,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_7",
-     "elysium:flora/425/shrubs_12",
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
     ],
@@ -63006,8 +64791,8 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_8",
-     "elysium:flora/425/shrubs_12",
+     "elysium:flora/425/trees_7",
+     "elysium:flora/425/shrubs_11",
      "elysium:flora/425/ground_11",
      "elysium:flora/425/flowers_7"
     ],
@@ -63029,6 +64814,470 @@
    "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
    "replaces": [
     "terralith:stony_spires"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_highland": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_3",
+     "elysium:flora/425/shrubs_8",
+     "elysium:flora/425/ground_14",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "biomesoplenty:highland"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_rocky_shrubland": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
+     "elysium:flora/425/ground_12",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "biomesoplenty:rocky_shrubland"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_woodland": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
+     "elysium:flora/425/ground_12",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "biomesoplenty:woodland"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_meadow": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_3",
+     "elysium:flora/425/shrubs_9",
+     "elysium:flora/425/ground_14",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "minecraft:meadow"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_highlands": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_3",
+     "elysium:flora/425/shrubs_9",
+     "elysium:flora/425/ground_14",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "terralith:highlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_white_cliffs": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_5",
+     "elysium:flora/425/shrubs_10",
+     "elysium:flora/425/ground_13",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "terralith:white_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_flower_field": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_3",
+     "elysium:flora/425/shrubs_9",
+     "elysium:flora/425/ground_14",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "wilderwild:flower_field"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/425/plains_from_parched_forest": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:425"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/425/trees_6",
+     "elysium:flora/425/shrubs_10",
+     "elysium:flora/425/ground_12",
+     "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "replaces": [
+    "wilderwild:parched_forest"
    ],
    "fauna": [
     {
@@ -67501,6 +69750,510 @@
     }
    ]
   },
+  "elysium:eco/430/plains_from_meadow": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_16",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "minecraft:meadow"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_snowy_slopes": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_16",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "minecraft:snowy_slopes"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_windswept_forest": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_5",
+     "elysium:flora/430/ground_14",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "minecraft:windswept_forest"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_windswept_hills": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_4",
+     "elysium:flora/430/ground_16",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "minecraft:windswept_hills"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_rocky_mountains": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_16",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "terralith:rocky_mountains"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_snowy_badlands": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_16",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "terralith:snowy_badlands"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_white_cliffs": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_5",
+     "elysium:flora/430/ground_14",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "terralith:white_cliffs"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
+  "elysium:eco/430/plains_from_windswept_spires": {
+   "parent": "minecraft:plains",
+   "regions": [
+    "eco:430"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/430/trees_5",
+     "elysium:flora/430/ground_15",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
+    ]
+   },
+   "remove_features": [
+    "terralith:plains/patch_grass",
+    "terralith:plains/patch_tall_grass",
+    "minecraft:patch_bush",
+    "minecraft:trees_plains",
+    "minecraft:flower_plains",
+    "minecraft:patch_grass_plain",
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "replaces": [
+    "terralith:windswept_spires"
+   ],
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
+  },
   "elysium:eco/431/biomesoplenty_dryland": {
    "parent": "biomesoplenty:dryland",
    "regions": [
@@ -68772,6 +71525,250 @@
    "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
    "replaces": [
     "terralith:temperate_highlands"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/433/desert_from_lush_desert": {
+   "parent": "minecraft:desert",
+   "regions": [
+    "eco:433"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/433/trees_3",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
+     "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:flower_default",
+    "minecraft:patch_dry_grass_desert",
+    "minecraft:patch_dead_bush_2",
+    "minecraft:patch_cactus_desert",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "replaces": [
+    "biomesoplenty:lush_desert"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/433/desert_from_savanna_plateau": {
+   "parent": "minecraft:desert",
+   "regions": [
+    "eco:433"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/433/trees_3",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
+     "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:flower_default",
+    "minecraft:patch_dry_grass_desert",
+    "minecraft:patch_dead_bush_2",
+    "minecraft:patch_cactus_desert",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "replaces": [
+    "minecraft:savanna_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/433/desert_from_blooming_plateau": {
+   "parent": "minecraft:desert",
+   "regions": [
+    "eco:433"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/433/trees_2",
+     "elysium:flora/433/ground_12",
+     "elysium:flora/433/flowers_3",
+     "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:flower_default",
+    "minecraft:patch_dry_grass_desert",
+    "minecraft:patch_dead_bush_2",
+    "minecraft:patch_cactus_desert",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "replaces": [
+    "terralith:blooming_plateau"
+   ],
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  "elysium:eco/433/desert_from_hemlock_treeline": {
+   "parent": "minecraft:desert",
+   "regions": [
+    "eco:433"
+   ],
+   "add_features": {
+    "vegetal_decoration": [
+     "elysium:flora/433/trees_4",
+     "elysium:flora/433/ground_10",
+     "elysium:flora/433/flowers_3",
+     "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
+    ]
+   },
+   "remove_features": [
+    "minecraft:flower_default",
+    "minecraft:patch_dry_grass_desert",
+    "minecraft:patch_dead_bush_2",
+    "minecraft:patch_cactus_desert",
+    "minecraft:lake_lava_surface"
+   ],
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "replaces": [
+    "terrestria:hemlock_treeline"
    ],
    "fauna": [
     {
@@ -103555,7 +106552,7 @@
    "biomesoplenty:dryland": "elysium:eco/356/plains_from_steppe",
    "biomesoplenty:field": "elysium:eco/356/terrestria_hemlock_treeline",
    "biomesoplenty:forested_field": "elysium:eco/356/terrestria_hemlock_treeline",
-   "biomesoplenty:lush_savanna": "elysium:eco/356/plains_from_highlands",
+   "biomesoplenty:lush_savanna": "elysium:eco/356/plains_from_blooming_plateau",
    "biomesoplenty:mediterranean_forest": "elysium:eco/356/plains_from_highlands",
    "biomesoplenty:old_growth_woodland": "elysium:eco/356/terrestria_hemlock_treeline",
    "biomesoplenty:pasture": "elysium:eco/356/plains_from_steppe",
@@ -103565,48 +106562,45 @@
    "biomesoplenty:shrubland": "elysium:eco/356/plains_from_steppe",
    "biomesoplenty:subtropics": "elysium:eco/356/terrestria_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/356/terrestria_hemlock_treeline",
-   "biomesoplenty:tundra": "elysium:eco/356/plains_from_windswept_hills",
+   "biomesoplenty:tundra": "elysium:eco/356/plains_from_windswept_forest",
    "biomesoplenty:woodland": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:birch_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:dark_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:flower_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "minecraft:jungle": "elysium:eco/356/terrestria_hemlock_treeline",
-   "minecraft:meadow": "elysium:eco/356/plains_from_highland",
    "minecraft:old_growth_birch_forest": "elysium:eco/356/terrestria_hemlock_treeline",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/356/terrestria_hemlock_treeline",
-   "minecraft:old_growth_spruce_taiga": "elysium:eco/356/terrestria_hemlock_treeline",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/356/plains_from_windswept_forest",
+   "minecraft:old_growth_spruce_taiga": "elysium:eco/356/plains_from_windswept_forest",
    "minecraft:plains": "elysium:eco/356/plains_from_highlands",
    "minecraft:savanna": "elysium:eco/356/plains_from_steppe",
    "minecraft:savanna_plateau": "elysium:eco/356/plains_from_steppe",
-   "minecraft:sparse_jungle": "elysium:eco/356/plains_from_highlands",
+   "minecraft:sparse_jungle": "elysium:eco/356/plains_from_blooming_plateau",
    "minecraft:sunflower_plains": "elysium:eco/356/plains_from_highlands",
    "minecraft:taiga": "elysium:eco/356/terrestria_hemlock_treeline",
-   "minecraft:windswept_forest": "elysium:eco/356/plains_from_alpine_highlands",
    "minecraft:windswept_gravelly_hills": "elysium:eco/356/plains_from_windswept_hills",
    "minecraft:windswept_savanna": "elysium:eco/356/plains_from_steppe",
    "terralith:alpine_grove": "elysium:eco/356/plains_from_grove",
    "terralith:ancient_sands": "elysium:eco/356/plains_from_steppe",
    "terralith:arid_highlands": "elysium:eco/356/plains_from_steppe",
-   "terralith:ashen_savanna": "elysium:eco/356/plains_from_highland",
+   "terralith:ashen_savanna": "elysium:eco/356/plains_from_meadow",
    "terralith:basalt_cliffs": "elysium:eco/356/plains_from_stony_peaks",
    "terralith:birch_taiga": "elysium:eco/356/terrestria_hemlock_treeline",
-   "terralith:blooming_plateau": "elysium:eco/356/plains_from_highlands",
    "terralith:blooming_valley": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:brushland": "elysium:eco/356/plains_from_highlands",
-   "terralith:cloud_forest": "elysium:eco/356/terrestria_hemlock_treeline",
+   "terralith:cloud_forest": "elysium:eco/356/plains_from_windswept_forest",
    "terralith:cold_shrubland": "elysium:eco/356/plains_from_snowy_plains",
-   "terralith:forested_highlands": "elysium:eco/356/plains_from_alpine_highlands",
+   "terralith:forested_highlands": "elysium:eco/356/plains_from_windswept_forest",
    "terralith:fractured_savanna": "elysium:eco/356/plains_from_steppe",
    "terralith:granite_cliffs": "elysium:eco/356/plains_from_stony_peaks",
    "terralith:haze_mountain": "elysium:eco/356/plains_from_white_cliffs",
-   "terralith:hot_shrubland": "elysium:eco/356/plains_from_highlands",
+   "terralith:hot_shrubland": "elysium:eco/356/plains_from_blooming_plateau",
    "terralith:jungle_mountains": "elysium:eco/356/terrestria_hemlock_treeline",
-   "terralith:lush_valley": "elysium:eco/356/terrestria_hemlock_treeline",
+   "terralith:lush_valley": "elysium:eco/356/plains_from_windswept_forest",
    "terralith:rocky_jungle": "elysium:eco/356/terrestria_hemlock_treeline",
    "terralith:rocky_shrubland": "elysium:eco/356/plains_from_snowy_plains",
-   "terralith:savanna_slopes": "elysium:eco/356/plains_from_highland",
-   "terralith:shield": "elysium:eco/356/terrestria_hemlock_treeline",
+   "terralith:savanna_slopes": "elysium:eco/356/plains_from_meadow",
+   "terralith:shield": "elysium:eco/356/plains_from_windswept_forest",
    "terralith:shield_clearing": "elysium:eco/356/plains_from_windswept_hills",
    "terralith:shrubland": "elysium:eco/356/plains_from_steppe",
    "terralith:siberian_grove": "elysium:eco/356/plains_from_grove",
@@ -103626,7 +106620,7 @@
    "wilderwild:dark_birch_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "wilderwild:dark_taiga": "elysium:eco/356/terrestria_hemlock_treeline",
    "wilderwild:dying_forest": "elysium:eco/356/plains_from_alpine_highlands",
-   "wilderwild:dying_mixed_forest": "elysium:eco/356/plains_from_alpine_highlands",
+   "wilderwild:dying_mixed_forest": "elysium:eco/356/plains_from_windswept_forest",
    "wilderwild:flower_field": "elysium:eco/356/plains_from_highlands",
    "wilderwild:mixed_forest": "elysium:eco/356/terrestria_hemlock_treeline",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/356/terrestria_hemlock_treeline",
@@ -103810,78 +106804,83 @@
    "wilderwild:tundra": "elysium:eco/358/terrestria_hemlock_treeline"
   },
   "eco:359": {
-   "biomesoplenty:coniferous_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "biomesoplenty:dryland": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "biomesoplenty:field": "elysium:eco/359/forest",
-   "biomesoplenty:fir_clearing": "elysium:eco/359/forest",
-   "biomesoplenty:forested_field": "elysium:eco/359/forest",
+   "biomesoplenty:coniferous_forest": "elysium:eco/359/forest_from_temperate_highlands",
+   "biomesoplenty:crag": "elysium:eco/359/forest_from_stony_spires",
+   "biomesoplenty:dryland": "elysium:eco/359/forest_from_temperate_highlands",
+   "biomesoplenty:field": "elysium:eco/359/forest_from_hemlock_treeline",
+   "biomesoplenty:fir_clearing": "elysium:eco/359/forest_from_hemlock_treeline",
+   "biomesoplenty:forested_field": "elysium:eco/359/forest_from_hemlock_treeline",
    "biomesoplenty:lush_savanna": "elysium:eco/359/forest",
-   "biomesoplenty:mediterranean_forest": "elysium:eco/359/forest",
-   "biomesoplenty:old_growth_woodland": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "biomesoplenty:pasture": "elysium:eco/359/forest",
-   "biomesoplenty:prairie": "elysium:eco/359/forest",
+   "biomesoplenty:mediterranean_forest": "elysium:eco/359/forest_from_hemlock_treeline",
+   "biomesoplenty:old_growth_woodland": "elysium:eco/359/forest_from_temperate_highlands",
+   "biomesoplenty:pasture": "elysium:eco/359/forest_from_hemlock_treeline",
+   "biomesoplenty:prairie": "elysium:eco/359/forest_from_hemlock_treeline",
    "biomesoplenty:rainforest": "elysium:eco/359/wilderwild_old_growth_dark_forest",
    "biomesoplenty:rocky_rainforest": "elysium:eco/359/wilderwild_old_growth_dark_forest",
-   "biomesoplenty:rocky_shrubland": "elysium:eco/359/forest",
+   "biomesoplenty:rocky_shrubland": "elysium:eco/359/forest_from_hemlock_treeline",
    "biomesoplenty:scrubland": "elysium:eco/359/forest",
-   "biomesoplenty:shrubland": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "biomesoplenty:subtropics": "elysium:eco/359/forest",
+   "biomesoplenty:shrubland": "elysium:eco/359/forest_from_hemlock_treeline",
+   "biomesoplenty:subtropics": "elysium:eco/359/forest_from_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/359/wilderwild_old_growth_dark_forest",
-   "biomesoplenty:tundra": "elysium:eco/359/forest",
+   "biomesoplenty:tundra": "elysium:eco/359/forest_from_hemlock_treeline",
    "biomesoplenty:woodland": "elysium:eco/359/forest",
-   "minecraft:birch_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
+   "minecraft:birch_forest": "elysium:eco/359/forest_from_temperate_highlands",
    "minecraft:dark_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
    "minecraft:flower_forest": "elysium:eco/359/forest",
    "minecraft:jungle": "elysium:eco/359/wilderwild_old_growth_dark_forest",
    "minecraft:old_growth_birch_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "minecraft:old_growth_spruce_taiga": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "minecraft:plains": "elysium:eco/359/forest",
-   "minecraft:savanna_plateau": "elysium:eco/359/forest",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/359/forest_from_hemlock_treeline",
+   "minecraft:old_growth_spruce_taiga": "elysium:eco/359/forest_from_temperate_highlands",
+   "minecraft:plains": "elysium:eco/359/forest_from_hemlock_treeline",
+   "minecraft:savanna_plateau": "elysium:eco/359/forest_from_temperate_highlands",
    "minecraft:sparse_jungle": "elysium:eco/359/forest",
-   "minecraft:sunflower_plains": "elysium:eco/359/forest",
-   "minecraft:taiga": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "minecraft:windswept_forest": "elysium:eco/359/forest",
-   "minecraft:windswept_gravelly_hills": "elysium:eco/359/forest",
-   "minecraft:windswept_hills": "elysium:eco/359/forest",
-   "minecraft:windswept_savanna": "elysium:eco/359/forest",
-   "terralith:alpine_highlands": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:birch_taiga": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:blooming_plateau": "elysium:eco/359/forest",
+   "minecraft:stony_peaks": "elysium:eco/359/forest_from_stony_spires",
+   "minecraft:sunflower_plains": "elysium:eco/359/forest_from_hemlock_treeline",
+   "minecraft:taiga": "elysium:eco/359/forest_from_temperate_highlands",
+   "minecraft:windswept_forest": "elysium:eco/359/forest_from_hemlock_treeline",
+   "minecraft:windswept_gravelly_hills": "elysium:eco/359/forest_from_hemlock_treeline",
+   "minecraft:windswept_hills": "elysium:eco/359/forest_from_hemlock_treeline",
+   "minecraft:windswept_savanna": "elysium:eco/359/forest_from_temperate_highlands",
+   "terralith:alpine_highlands": "elysium:eco/359/forest_from_hemlock_treeline",
+   "terralith:basalt_cliffs": "elysium:eco/359/forest_from_stony_spires",
+   "terralith:birch_taiga": "elysium:eco/359/forest_from_temperate_highlands",
+   "terralith:blooming_plateau": "elysium:eco/359/forest_from_hemlock_treeline",
    "terralith:blooming_valley": "elysium:eco/359/wilderwild_semi_birch_forest",
    "terralith:brushland": "elysium:eco/359/forest",
-   "terralith:cloud_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:forested_highlands": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:fractured_savanna": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:highlands": "elysium:eco/359/forest",
+   "terralith:cloud_forest": "elysium:eco/359/forest_from_temperate_highlands",
+   "terralith:forested_highlands": "elysium:eco/359/forest_from_temperate_highlands",
+   "terralith:fractured_savanna": "elysium:eco/359/forest_from_temperate_highlands",
+   "terralith:granite_cliffs": "elysium:eco/359/forest_from_stony_spires",
+   "terralith:highlands": "elysium:eco/359/forest_from_hemlock_treeline",
    "terralith:hot_shrubland": "elysium:eco/359/forest",
    "terralith:jungle_mountains": "elysium:eco/359/wilderwild_old_growth_dark_forest",
-   "terralith:lush_valley": "elysium:eco/359/wilderwild_semi_birch_forest",
+   "terralith:lush_valley": "elysium:eco/359/forest_from_hemlock_treeline",
    "terralith:rocky_jungle": "elysium:eco/359/wilderwild_old_growth_dark_forest",
-   "terralith:sandstone_valley": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:shield": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:shield_clearing": "elysium:eco/359/forest",
-   "terralith:shrubland": "elysium:eco/359/forest",
-   "terralith:steppe": "elysium:eco/359/forest",
-   "terralith:temperate_highlands": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terralith:valley_clearing": "elysium:eco/359/forest",
+   "terralith:rocky_mountains": "elysium:eco/359/forest_from_stony_spires",
+   "terralith:sandstone_valley": "elysium:eco/359/forest_from_temperate_highlands",
+   "terralith:shield": "elysium:eco/359/forest_from_hemlock_treeline",
+   "terralith:shield_clearing": "elysium:eco/359/forest_from_hemlock_treeline",
+   "terralith:shrubland": "elysium:eco/359/forest_from_hemlock_treeline",
+   "terralith:steppe": "elysium:eco/359/forest_from_hemlock_treeline",
+   "terralith:valley_clearing": "elysium:eco/359/forest_from_hemlock_treeline",
+   "terralith:white_cliffs": "elysium:eco/359/forest_from_stony_spires",
+   "terralith:windswept_spires": "elysium:eco/359/forest_from_stony_spires",
    "terrestria:cypress_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
    "terrestria:dense_woodlands": "elysium:eco/359/wilderwild_semi_birch_forest",
    "terrestria:hemlock_rainforest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "terrestria:hemlock_treeline": "elysium:eco/359/forest",
    "terrestria:outback": "elysium:eco/359/forest",
-   "wilderwild:arid_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "wilderwild:birch_taiga": "elysium:eco/359/wilderwild_semi_birch_forest",
+   "wilderwild:arid_forest": "elysium:eco/359/forest_from_temperate_highlands",
+   "wilderwild:birch_taiga": "elysium:eco/359/forest_from_temperate_highlands",
    "wilderwild:dark_birch_forest": "elysium:eco/359/wilderwild_old_growth_dark_forest",
    "wilderwild:dark_taiga": "elysium:eco/359/wilderwild_old_growth_dark_forest",
-   "wilderwild:dying_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "wilderwild:dying_mixed_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "wilderwild:flower_field": "elysium:eco/359/forest",
-   "wilderwild:mixed_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "wilderwild:old_growth_birch_taiga": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "wilderwild:parched_forest": "elysium:eco/359/wilderwild_semi_birch_forest",
-   "wilderwild:sparse_forest": "elysium:eco/359/forest",
-   "wilderwild:tundra": "elysium:eco/359/forest"
+   "wilderwild:dying_forest": "elysium:eco/359/forest_from_hemlock_treeline",
+   "wilderwild:dying_mixed_forest": "elysium:eco/359/forest_from_temperate_highlands",
+   "wilderwild:flower_field": "elysium:eco/359/forest_from_hemlock_treeline",
+   "wilderwild:mixed_forest": "elysium:eco/359/forest_from_temperate_highlands",
+   "wilderwild:old_growth_birch_taiga": "elysium:eco/359/forest_from_temperate_highlands",
+   "wilderwild:parched_forest": "elysium:eco/359/forest_from_temperate_highlands",
+   "wilderwild:sparse_forest": "elysium:eco/359/forest_from_hemlock_treeline",
+   "wilderwild:tundra": "elysium:eco/359/forest_from_hemlock_treeline"
   },
   "eco:360": {
    "biomesoplenty:coniferous_forest": "elysium:eco/360/terralith_forested_highlands",
@@ -104345,16 +107344,17 @@
    "biomesoplenty:dryland": "elysium:eco/366/wilderwild_parched_forest",
    "biomesoplenty:field": "elysium:eco/366/terrestria_hemlock_treeline",
    "biomesoplenty:fir_clearing": "elysium:eco/366/forest_from_windswept_hills",
-   "biomesoplenty:lush_savanna": "elysium:eco/366/wilderwild_sparse_forest",
+   "biomesoplenty:highland": "elysium:eco/366/forest_from_meadow",
+   "biomesoplenty:lush_savanna": "elysium:eco/366/forest_from_blooming_plateau",
    "biomesoplenty:mediterranean_forest": "elysium:eco/366/wilderwild_sparse_forest",
    "biomesoplenty:old_growth_woodland": "elysium:eco/366/forest_from_temperate_highlands",
-   "biomesoplenty:pasture": "elysium:eco/366/wilderwild_parched_forest",
-   "biomesoplenty:prairie": "elysium:eco/366/wilderwild_parched_forest",
+   "biomesoplenty:pasture": "elysium:eco/366/forest_from_highlands",
+   "biomesoplenty:prairie": "elysium:eco/366/forest_from_highlands",
    "biomesoplenty:rainforest": "elysium:eco/366/wilderwild_rainforest",
    "biomesoplenty:rocky_rainforest": "elysium:eco/366/wilderwild_rainforest",
-   "biomesoplenty:rocky_shrubland": "elysium:eco/366/wilderwild_sparse_forest",
+   "biomesoplenty:rocky_shrubland": "elysium:eco/366/forest_from_highlands",
    "biomesoplenty:scrubland": "elysium:eco/366/wilderwild_parched_forest",
-   "biomesoplenty:shrubland": "elysium:eco/366/forest_from_windswept_hills",
+   "biomesoplenty:shrubland": "elysium:eco/366/forest_from_highlands",
    "biomesoplenty:subtropics": "elysium:eco/366/terrestria_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/366/wilderwild_rainforest",
    "biomesoplenty:tundra": "elysium:eco/366/forest_from_windswept_hills",
@@ -104365,11 +107365,11 @@
    "minecraft:old_growth_birch_forest": "elysium:eco/366/wilderwild_semi_birch_forest",
    "minecraft:old_growth_pine_taiga": "elysium:eco/366/forest_from_forested_highlands",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/366/forest_from_forested_highlands",
-   "minecraft:plains": "elysium:eco/366/wilderwild_sparse_forest",
+   "minecraft:plains": "elysium:eco/366/forest_from_highlands",
    "minecraft:savanna": "elysium:eco/366/wilderwild_parched_forest",
    "minecraft:savanna_plateau": "elysium:eco/366/wilderwild_parched_forest",
-   "minecraft:sparse_jungle": "elysium:eco/366/wilderwild_sparse_forest",
-   "minecraft:sunflower_plains": "elysium:eco/366/wilderwild_sparse_forest",
+   "minecraft:sparse_jungle": "elysium:eco/366/forest_from_blooming_plateau",
+   "minecraft:sunflower_plains": "elysium:eco/366/forest_from_highlands",
    "minecraft:taiga": "elysium:eco/366/forest_from_forested_highlands",
    "minecraft:windswept_forest": "elysium:eco/366/forest_from_windswept_hills",
    "minecraft:windswept_gravelly_hills": "elysium:eco/366/forest_from_windswept_hills",
@@ -104378,29 +107378,28 @@
    "terralith:alpine_highlands": "elysium:eco/366/forest_from_windswept_hills",
    "terralith:ancient_sands": "elysium:eco/366/wilderwild_parched_forest",
    "terralith:arid_highlands": "elysium:eco/366/wilderwild_parched_forest",
+   "terralith:ashen_savanna": "elysium:eco/366/forest_from_meadow",
    "terralith:basalt_cliffs": "elysium:eco/366/forest_from_stony_peaks",
    "terralith:birch_taiga": "elysium:eco/366/forest_from_temperate_highlands",
-   "terralith:blooming_plateau": "elysium:eco/366/terrestria_hemlock_treeline",
    "terralith:blooming_valley": "elysium:eco/366/wilderwild_semi_birch_forest",
    "terralith:brushland": "elysium:eco/366/wilderwild_parched_forest",
    "terralith:cloud_forest": "elysium:eco/366/forest_from_forested_highlands",
    "terralith:cold_shrubland": "elysium:eco/366/forest_from_snowy_plains",
    "terralith:fractured_savanna": "elysium:eco/366/wilderwild_parched_forest",
-   "terralith:granite_cliffs": "elysium:eco/366/forest_from_stony_peaks",
-   "terralith:highlands": "elysium:eco/366/terrestria_hemlock_treeline",
    "terralith:hot_shrubland": "elysium:eco/366/wilderwild_sparse_forest",
    "terralith:jungle_mountains": "elysium:eco/366/wilderwild_rainforest",
    "terralith:lush_valley": "elysium:eco/366/biomesoplenty_forested_field",
    "terralith:rocky_jungle": "elysium:eco/366/wilderwild_rainforest",
    "terralith:rocky_shrubland": "elysium:eco/366/forest_from_snowy_plains",
    "terralith:sandstone_valley": "elysium:eco/366/wilderwild_parched_forest",
+   "terralith:savanna_slopes": "elysium:eco/366/forest_from_meadow",
    "terralith:shield": "elysium:eco/366/forest_from_forested_highlands",
    "terralith:shield_clearing": "elysium:eco/366/forest_from_windswept_hills",
-   "terralith:shrubland": "elysium:eco/366/wilderwild_sparse_forest",
+   "terralith:shrubland": "elysium:eco/366/forest_from_highlands",
    "terralith:siberian_grove": "elysium:eco/366/forest_from_grove",
    "terralith:siberian_taiga": "elysium:eco/366/forest_from_snowy_taiga",
-   "terralith:steppe": "elysium:eco/366/wilderwild_sparse_forest",
-   "terralith:valley_clearing": "elysium:eco/366/wilderwild_sparse_forest",
+   "terralith:steppe": "elysium:eco/366/forest_from_highlands",
+   "terralith:valley_clearing": "elysium:eco/366/forest_from_highlands",
    "terralith:wintry_forest": "elysium:eco/366/forest_from_snowy_taiga",
    "terralith:wintry_lowlands": "elysium:eco/366/forest_from_snowy_taiga",
    "terrestria:cypress_forest": "elysium:eco/366/wilderwild_semi_birch_forest",
@@ -104413,7 +107412,7 @@
    "wilderwild:dark_taiga": "elysium:eco/366/wilderwild_dark_birch_forest",
    "wilderwild:dying_forest": "elysium:eco/366/forest_from_forested_highlands",
    "wilderwild:dying_mixed_forest": "elysium:eco/366/forest_from_forested_highlands",
-   "wilderwild:flower_field": "elysium:eco/366/wilderwild_sparse_forest",
+   "wilderwild:flower_field": "elysium:eco/366/forest_from_highlands",
    "wilderwild:mixed_forest": "elysium:eco/366/forest_from_temperate_highlands",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/366/forest_from_forested_highlands",
    "wilderwild:temperate_rainforest": "elysium:eco/366/wilderwild_rainforest",
@@ -107717,7 +110716,7 @@
    "biomesoplenty:field": "elysium:eco/422/plains_from_highlands",
    "biomesoplenty:fir_clearing": "elysium:eco/422/plains_from_highlands",
    "biomesoplenty:forested_field": "elysium:eco/422/wilderwild_sparse_forest",
-   "biomesoplenty:highland": "elysium:eco/422/plains_from_savanna_slopes",
+   "biomesoplenty:highland": "elysium:eco/422/plains_from_meadow",
    "biomesoplenty:lush_savanna": "elysium:eco/422/plains_from_hot_shrubland",
    "biomesoplenty:mediterranean_forest": "elysium:eco/422/wilderwild_sparse_forest",
    "biomesoplenty:old_growth_woodland": "elysium:eco/422/wilderwild_sparse_forest",
@@ -107737,7 +110736,6 @@
    "minecraft:flower_forest": "elysium:eco/422/wilderwild_sparse_forest",
    "minecraft:forest": "elysium:eco/422/wilderwild_sparse_forest",
    "minecraft:jungle": "elysium:eco/422/plains_from_hot_shrubland",
-   "minecraft:meadow": "elysium:eco/422/plains_from_savanna_slopes",
    "minecraft:old_growth_birch_forest": "elysium:eco/422/wilderwild_sparse_forest",
    "minecraft:old_growth_pine_taiga": "elysium:eco/422/wilderwild_sparse_forest",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/422/wilderwild_sparse_forest",
@@ -107745,7 +110743,6 @@
    "minecraft:savanna": "elysium:eco/422/biomesoplenty_dryland",
    "minecraft:savanna_plateau": "elysium:eco/422/biomesoplenty_dryland",
    "minecraft:sparse_jungle": "elysium:eco/422/plains_from_hot_shrubland",
-   "minecraft:stony_peaks": "elysium:eco/422/plains_from_stony_spires",
    "minecraft:sunflower_plains": "elysium:eco/422/plains_from_highlands",
    "minecraft:taiga": "elysium:eco/422/wilderwild_sparse_forest",
    "minecraft:windswept_forest": "elysium:eco/422/plains_from_highlands",
@@ -107756,21 +110753,19 @@
    "terralith:ancient_sands": "elysium:eco/422/biomesoplenty_dryland",
    "terralith:arid_highlands": "elysium:eco/422/biomesoplenty_dryland",
    "terralith:ashen_savanna": "elysium:eco/422/plains_from_savanna_slopes",
-   "terralith:basalt_cliffs": "elysium:eco/422/plains_from_stony_spires",
+   "terralith:basalt_cliffs": "elysium:eco/422/plains_from_stony_peaks",
    "terralith:birch_taiga": "elysium:eco/422/wilderwild_sparse_forest",
    "terralith:blooming_plateau": "elysium:eco/422/plains_from_highlands",
    "terralith:blooming_valley": "elysium:eco/422/wilderwild_sparse_forest",
    "terralith:brushland": "elysium:eco/422/plains_from_hot_shrubland",
    "terralith:cloud_forest": "elysium:eco/422/wilderwild_sparse_forest",
    "terralith:forested_highlands": "elysium:eco/422/wilderwild_sparse_forest",
-   "terralith:fractured_savanna": "elysium:eco/422/biomesoplenty_dryland",
-   "terralith:granite_cliffs": "elysium:eco/422/plains_from_stony_spires",
    "terralith:haze_mountain": "elysium:eco/422/plains_from_stony_spires",
    "terralith:jungle_mountains": "elysium:eco/422/plains_from_hot_shrubland",
    "terralith:lush_valley": "elysium:eco/422/wilderwild_sparse_forest",
    "terralith:rocky_jungle": "elysium:eco/422/plains_from_hot_shrubland",
    "terralith:rocky_mountains": "elysium:eco/422/plains_from_stony_spires",
-   "terralith:sandstone_valley": "elysium:eco/422/biomesoplenty_dryland",
+   "terralith:sandstone_valley": "elysium:eco/422/plains_from_fractured_savanna",
    "terralith:shield": "elysium:eco/422/wilderwild_sparse_forest",
    "terralith:shield_clearing": "elysium:eco/422/plains_from_highlands",
    "terralith:steppe": "elysium:eco/422/plains_from_highlands",
@@ -107783,7 +110778,7 @@
    "terrestria:hemlock_rainforest": "elysium:eco/422/wilderwild_sparse_forest",
    "terrestria:hemlock_treeline": "elysium:eco/422/wilderwild_sparse_forest",
    "terrestria:outback": "elysium:eco/422/plains_from_hot_shrubland",
-   "wilderwild:arid_forest": "elysium:eco/422/biomesoplenty_dryland",
+   "wilderwild:arid_forest": "elysium:eco/422/plains_from_fractured_savanna",
    "wilderwild:arid_savanna": "elysium:eco/422/biomesoplenty_dryland",
    "wilderwild:birch_taiga": "elysium:eco/422/wilderwild_sparse_forest",
    "wilderwild:dark_birch_forest": "elysium:eco/422/wilderwild_sparse_forest",
@@ -107803,9 +110798,10 @@
    "biomesoplenty:coniferous_forest": "elysium:eco/423/plains_from_temperate_highlands",
    "biomesoplenty:crag": "elysium:eco/423/plains_from_stony_spires",
    "biomesoplenty:dryland": "elysium:eco/423/wilderwild_parched_forest",
-   "biomesoplenty:field": "elysium:eco/423/flower_forest",
+   "biomesoplenty:field": "elysium:eco/423/plains_from_hemlock_treeline",
    "biomesoplenty:fir_clearing": "elysium:eco/423/plains_from_rocky_shrubland",
-   "biomesoplenty:forested_field": "elysium:eco/423/forest",
+   "biomesoplenty:forested_field": "elysium:eco/423/plains_from_hemlock_treeline",
+   "biomesoplenty:highland": "elysium:eco/423/plains_from_meadow",
    "biomesoplenty:lush_savanna": "elysium:eco/423/plains_from_shrubland",
    "biomesoplenty:mediterranean_forest": "elysium:eco/423/wilderwild_flower_field",
    "biomesoplenty:old_growth_woodland": "elysium:eco/423/plains_from_temperate_highlands",
@@ -107815,21 +110811,21 @@
    "biomesoplenty:rocky_rainforest": "elysium:eco/423/wilderwild_old_growth_dark_forest",
    "biomesoplenty:scrubland": "elysium:eco/423/plains_from_shrubland",
    "biomesoplenty:shrubland": "elysium:eco/423/plains_from_rocky_shrubland",
-   "biomesoplenty:subtropics": "elysium:eco/423/flower_forest",
+   "biomesoplenty:subtropics": "elysium:eco/423/plains_from_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/423/wilderwild_old_growth_dark_forest",
    "biomesoplenty:tundra": "elysium:eco/423/plains_from_rocky_shrubland",
    "minecraft:birch_forest": "elysium:eco/423/plains_from_temperate_highlands",
    "minecraft:dark_forest": "elysium:eco/423/wilderwild_semi_birch_forest",
    "minecraft:jungle": "elysium:eco/423/wilderwild_old_growth_dark_forest",
    "minecraft:old_growth_birch_forest": "elysium:eco/423/wilderwild_semi_birch_forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/423/wilderwild_semi_birch_forest",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/423/plains_from_hemlock_treeline",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/423/plains_from_temperate_highlands",
-   "minecraft:plains": "elysium:eco/423/wilderwild_flower_field",
+   "minecraft:plains": "elysium:eco/423/plains_from_highlands",
    "minecraft:savanna": "elysium:eco/423/plains_from_shrubland",
    "minecraft:savanna_plateau": "elysium:eco/423/plains_from_shrubland",
    "minecraft:sparse_jungle": "elysium:eco/423/wilderwild_flower_field",
-   "minecraft:stony_peaks": "elysium:eco/423/plains_from_stony_spires",
-   "minecraft:sunflower_plains": "elysium:eco/423/wilderwild_flower_field",
+   "minecraft:stony_peaks": "elysium:eco/423/plains_from_granite_cliffs",
+   "minecraft:sunflower_plains": "elysium:eco/423/plains_from_highlands",
    "minecraft:taiga": "elysium:eco/423/plains_from_temperate_highlands",
    "minecraft:windswept_forest": "elysium:eco/423/plains_from_rocky_shrubland",
    "minecraft:windswept_gravelly_hills": "elysium:eco/423/plains_from_rocky_shrubland",
@@ -107838,33 +110834,31 @@
    "terralith:alpine_highlands": "elysium:eco/423/plains_from_rocky_shrubland",
    "terralith:ancient_sands": "elysium:eco/423/plains_from_shrubland",
    "terralith:arid_highlands": "elysium:eco/423/plains_from_shrubland",
-   "terralith:basalt_cliffs": "elysium:eco/423/plains_from_stony_spires",
+   "terralith:ashen_savanna": "elysium:eco/423/plains_from_meadow",
+   "terralith:basalt_cliffs": "elysium:eco/423/plains_from_granite_cliffs",
    "terralith:birch_taiga": "elysium:eco/423/plains_from_temperate_highlands",
-   "terralith:blooming_plateau": "elysium:eco/423/wilderwild_flower_field",
    "terralith:blooming_valley": "elysium:eco/423/wilderwild_semi_birch_forest",
    "terralith:brushland": "elysium:eco/423/plains_from_shrubland",
    "terralith:cloud_forest": "elysium:eco/423/plains_from_temperate_highlands",
    "terralith:forested_highlands": "elysium:eco/423/plains_from_temperate_highlands",
    "terralith:fractured_savanna": "elysium:eco/423/wilderwild_parched_forest",
-   "terralith:granite_cliffs": "elysium:eco/423/plains_from_stony_spires",
    "terralith:haze_mountain": "elysium:eco/423/plains_from_stony_spires",
-   "terralith:highlands": "elysium:eco/423/wilderwild_flower_field",
    "terralith:hot_shrubland": "elysium:eco/423/plains_from_shrubland",
    "terralith:jungle_mountains": "elysium:eco/423/wilderwild_old_growth_dark_forest",
-   "terralith:lush_valley": "elysium:eco/423/plains_from_rocky_shrubland",
+   "terralith:lush_valley": "elysium:eco/423/plains_from_hemlock_treeline",
    "terralith:rocky_jungle": "elysium:eco/423/wilderwild_old_growth_dark_forest",
    "terralith:rocky_mountains": "elysium:eco/423/plains_from_stony_spires",
    "terralith:sandstone_valley": "elysium:eco/423/wilderwild_parched_forest",
-   "terralith:shield": "elysium:eco/423/wilderwild_semi_birch_forest",
+   "terralith:savanna_slopes": "elysium:eco/423/plains_from_meadow",
+   "terralith:shield": "elysium:eco/423/plains_from_hemlock_treeline",
    "terralith:shield_clearing": "elysium:eco/423/plains_from_rocky_shrubland",
-   "terralith:steppe": "elysium:eco/423/plains_from_shrubland",
-   "terralith:valley_clearing": "elysium:eco/423/plains_from_shrubland",
+   "terralith:steppe": "elysium:eco/423/plains_from_highlands",
+   "terralith:valley_clearing": "elysium:eco/423/plains_from_highlands",
    "terralith:white_cliffs": "elysium:eco/423/plains_from_stony_spires",
    "terralith:windswept_spires": "elysium:eco/423/plains_from_stony_spires",
    "terrestria:cypress_forest": "elysium:eco/423/wilderwild_semi_birch_forest",
    "terrestria:dense_woodlands": "elysium:eco/423/biomesoplenty_woodland",
    "terrestria:hemlock_rainforest": "elysium:eco/423/wilderwild_semi_birch_forest",
-   "terrestria:hemlock_treeline": "elysium:eco/423/wilderwild_sparse_forest",
    "terrestria:outback": "elysium:eco/423/plains_from_shrubland",
    "wilderwild:arid_forest": "elysium:eco/423/wilderwild_parched_forest",
    "wilderwild:arid_savanna": "elysium:eco/423/plains_from_shrubland",
@@ -107876,81 +110870,74 @@
    "wilderwild:mixed_forest": "elysium:eco/423/plains_from_temperate_highlands",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/423/plains_from_temperate_highlands",
    "wilderwild:temperate_rainforest": "elysium:eco/423/wilderwild_old_growth_dark_forest",
-   "wilderwild:tundra": "elysium:eco/423/plains_from_rocky_shrubland"
+   "wilderwild:tundra": "elysium:eco/423/plains_from_highlands"
   },
   "eco:424": {
    "biomesoplenty:coniferous_forest": "elysium:eco/424/terrestria_hemlock_treeline",
-   "biomesoplenty:crag": "elysium:eco/424/plains_from_stony_spires",
-   "biomesoplenty:dryland": "elysium:eco/424/wilderwild_parched_forest",
+   "biomesoplenty:crag": "elysium:eco/424/plains_from_white_cliffs",
+   "biomesoplenty:dryland": "elysium:eco/424/plains_from_fractured_savanna",
    "biomesoplenty:field": "elysium:eco/424/terrestria_hemlock_treeline",
    "biomesoplenty:fir_clearing": "elysium:eco/424/plains_from_rocky_shrubland",
    "biomesoplenty:forested_field": "elysium:eco/424/terrestria_hemlock_treeline",
-   "biomesoplenty:highland": "elysium:eco/424/plains_from_meadow",
-   "biomesoplenty:lush_savanna": "elysium:eco/424/plains_from_shrubland",
+   "biomesoplenty:lush_savanna": "elysium:eco/424/plains_from_hot_shrubland",
    "biomesoplenty:mediterranean_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "biomesoplenty:old_growth_woodland": "elysium:eco/424/wilderwild_sparse_forest",
    "biomesoplenty:pasture": "elysium:eco/424/plains_from_shrubland",
    "biomesoplenty:prairie": "elysium:eco/424/plains_from_shrubland",
-   "biomesoplenty:rainforest": "elysium:eco/424/wilderwild_sparse_forest",
-   "biomesoplenty:rocky_rainforest": "elysium:eco/424/wilderwild_sparse_forest",
-   "biomesoplenty:scrubland": "elysium:eco/424/plains_from_shrubland",
+   "biomesoplenty:rainforest": "elysium:eco/424/plains_from_hot_shrubland",
+   "biomesoplenty:rocky_rainforest": "elysium:eco/424/plains_from_hot_shrubland",
+   "biomesoplenty:scrubland": "elysium:eco/424/plains_from_hot_shrubland",
    "biomesoplenty:shrubland": "elysium:eco/424/plains_from_rocky_shrubland",
    "biomesoplenty:subtropics": "elysium:eco/424/terrestria_hemlock_treeline",
-   "biomesoplenty:tropics": "elysium:eco/424/wilderwild_sparse_forest",
+   "biomesoplenty:tropics": "elysium:eco/424/plains_from_hot_shrubland",
    "biomesoplenty:tundra": "elysium:eco/424/plains_from_rocky_shrubland",
    "biomesoplenty:woodland": "elysium:eco/424/wilderwild_sparse_forest",
    "minecraft:birch_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "minecraft:dark_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "minecraft:flower_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "minecraft:forest": "elysium:eco/424/wilderwild_sparse_forest",
-   "minecraft:jungle": "elysium:eco/424/wilderwild_sparse_forest",
+   "minecraft:jungle": "elysium:eco/424/plains_from_hot_shrubland",
    "minecraft:old_growth_birch_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "minecraft:old_growth_pine_taiga": "elysium:eco/424/terrestria_hemlock_treeline",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/424/terrestria_hemlock_treeline",
    "minecraft:plains": "elysium:eco/424/plains_from_highlands",
-   "minecraft:savanna": "elysium:eco/424/plains_from_shrubland",
-   "minecraft:savanna_plateau": "elysium:eco/424/plains_from_shrubland",
-   "minecraft:sparse_jungle": "elysium:eco/424/wilderwild_sparse_forest",
-   "minecraft:stony_peaks": "elysium:eco/424/plains_from_granite_cliffs",
+   "minecraft:savanna": "elysium:eco/424/plains_from_fractured_savanna",
+   "minecraft:savanna_plateau": "elysium:eco/424/plains_from_fractured_savanna",
+   "minecraft:sparse_jungle": "elysium:eco/424/plains_from_hot_shrubland",
    "minecraft:sunflower_plains": "elysium:eco/424/plains_from_highlands",
    "minecraft:taiga": "elysium:eco/424/terrestria_hemlock_treeline",
    "minecraft:windswept_forest": "elysium:eco/424/plains_from_rocky_shrubland",
    "minecraft:windswept_gravelly_hills": "elysium:eco/424/plains_from_rocky_shrubland",
    "minecraft:windswept_hills": "elysium:eco/424/plains_from_rocky_shrubland",
-   "minecraft:windswept_savanna": "elysium:eco/424/wilderwild_parched_forest",
+   "minecraft:windswept_savanna": "elysium:eco/424/plains_from_fractured_savanna",
    "terralith:alpine_highlands": "elysium:eco/424/plains_from_rocky_shrubland",
-   "terralith:ancient_sands": "elysium:eco/424/plains_from_shrubland",
-   "terralith:arid_highlands": "elysium:eco/424/plains_from_shrubland",
-   "terralith:ashen_savanna": "elysium:eco/424/plains_from_meadow",
-   "terralith:basalt_cliffs": "elysium:eco/424/plains_from_granite_cliffs",
+   "terralith:ancient_sands": "elysium:eco/424/plains_from_fractured_savanna",
+   "terralith:arid_highlands": "elysium:eco/424/plains_from_fractured_savanna",
+   "terralith:ashen_savanna": "elysium:eco/424/plains_from_savanna_slopes",
+   "terralith:basalt_cliffs": "elysium:eco/424/plains_from_stony_peaks",
    "terralith:birch_taiga": "elysium:eco/424/wilderwild_sparse_forest",
-   "terralith:blooming_plateau": "elysium:eco/424/plains_from_highlands",
    "terralith:blooming_valley": "elysium:eco/424/wilderwild_sparse_forest",
-   "terralith:brushland": "elysium:eco/424/plains_from_shrubland",
+   "terralith:brushland": "elysium:eco/424/plains_from_hot_shrubland",
    "terralith:cloud_forest": "elysium:eco/424/terrestria_hemlock_treeline",
    "terralith:forested_highlands": "elysium:eco/424/terrestria_hemlock_treeline",
-   "terralith:fractured_savanna": "elysium:eco/424/wilderwild_parched_forest",
    "terralith:haze_mountain": "elysium:eco/424/plains_from_stony_spires",
-   "terralith:hot_shrubland": "elysium:eco/424/plains_from_shrubland",
-   "terralith:jungle_mountains": "elysium:eco/424/wilderwild_sparse_forest",
+   "terralith:jungle_mountains": "elysium:eco/424/plains_from_hot_shrubland",
    "terralith:lush_valley": "elysium:eco/424/terrestria_hemlock_treeline",
-   "terralith:rocky_jungle": "elysium:eco/424/wilderwild_sparse_forest",
-   "terralith:rocky_mountains": "elysium:eco/424/plains_from_stony_spires",
-   "terralith:sandstone_valley": "elysium:eco/424/wilderwild_parched_forest",
-   "terralith:savanna_slopes": "elysium:eco/424/plains_from_meadow",
+   "terralith:rocky_jungle": "elysium:eco/424/plains_from_hot_shrubland",
+   "terralith:rocky_mountains": "elysium:eco/424/plains_from_white_cliffs",
+   "terralith:sandstone_valley": "elysium:eco/424/plains_from_fractured_savanna",
    "terralith:shield": "elysium:eco/424/terrestria_hemlock_treeline",
    "terralith:shield_clearing": "elysium:eco/424/plains_from_rocky_shrubland",
    "terralith:steppe": "elysium:eco/424/plains_from_highlands",
    "terralith:temperate_highlands": "elysium:eco/424/wilderwild_sparse_forest",
    "terralith:valley_clearing": "elysium:eco/424/plains_from_highlands",
-   "terralith:white_cliffs": "elysium:eco/424/plains_from_stony_spires",
-   "terralith:windswept_spires": "elysium:eco/424/plains_from_stony_spires",
+   "terralith:windswept_spires": "elysium:eco/424/plains_from_white_cliffs",
    "terrestria:cypress_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "terrestria:dense_woodlands": "elysium:eco/424/wilderwild_sparse_forest",
    "terrestria:hemlock_rainforest": "elysium:eco/424/wilderwild_sparse_forest",
-   "terrestria:outback": "elysium:eco/424/plains_from_shrubland",
-   "wilderwild:arid_forest": "elysium:eco/424/wilderwild_parched_forest",
-   "wilderwild:arid_savanna": "elysium:eco/424/plains_from_shrubland",
+   "terrestria:outback": "elysium:eco/424/plains_from_hot_shrubland",
+   "wilderwild:arid_forest": "elysium:eco/424/plains_from_fractured_savanna",
+   "wilderwild:arid_savanna": "elysium:eco/424/plains_from_fractured_savanna",
    "wilderwild:birch_taiga": "elysium:eco/424/terrestria_hemlock_treeline",
    "wilderwild:dark_birch_forest": "elysium:eco/424/wilderwild_sparse_forest",
    "wilderwild:dark_taiga": "elysium:eco/424/wilderwild_sparse_forest",
@@ -107966,90 +110953,86 @@
    "wilderwild:tundra": "elysium:eco/424/plains_from_highlands"
   },
   "eco:425": {
-   "biomesoplenty:coniferous_forest": "elysium:eco/425/flower_forest",
-   "biomesoplenty:crag": "elysium:eco/425/plains_from_stony_spires",
-   "biomesoplenty:dryland": "elysium:eco/425/plains_from_shrubland",
+   "biomesoplenty:coniferous_forest": "elysium:eco/425/plains_from_woodland",
+   "biomesoplenty:crag": "elysium:eco/425/plains_from_white_cliffs",
+   "biomesoplenty:dryland": "elysium:eco/425/plains_from_parched_forest",
    "biomesoplenty:field": "elysium:eco/425/biomesoplenty_subtropics",
-   "biomesoplenty:fir_clearing": "elysium:eco/425/terrestria_hemlock_treeline",
+   "biomesoplenty:fir_clearing": "elysium:eco/425/plains_from_rocky_shrubland",
    "biomesoplenty:forested_field": "elysium:eco/425/terrestria_hemlock_treeline",
    "biomesoplenty:lush_savanna": "elysium:eco/425/plains_from_shrubland",
-   "biomesoplenty:mediterranean_forest": "elysium:eco/425/wilderwild_sparse_forest",
-   "biomesoplenty:old_growth_woodland": "elysium:eco/425/flower_forest",
+   "biomesoplenty:mediterranean_forest": "elysium:eco/425/plains_from_flower_field",
+   "biomesoplenty:old_growth_woodland": "elysium:eco/425/plains_from_woodland",
    "biomesoplenty:pasture": "elysium:eco/425/plains_from_shrubland",
    "biomesoplenty:prairie": "elysium:eco/425/plains_from_shrubland",
-   "biomesoplenty:rainforest": "elysium:eco/425/flower_forest",
-   "biomesoplenty:rocky_rainforest": "elysium:eco/425/flower_forest",
-   "biomesoplenty:rocky_shrubland": "elysium:eco/425/wilderwild_sparse_forest",
+   "biomesoplenty:rainforest": "elysium:eco/425/plains_from_woodland",
+   "biomesoplenty:rocky_rainforest": "elysium:eco/425/plains_from_woodland",
    "biomesoplenty:scrubland": "elysium:eco/425/plains_from_shrubland",
-   "biomesoplenty:shrubland": "elysium:eco/425/plains_from_shrubland",
-   "biomesoplenty:tropics": "elysium:eco/425/flower_forest",
-   "biomesoplenty:tundra": "elysium:eco/425/terrestria_hemlock_treeline",
-   "biomesoplenty:woodland": "elysium:eco/425/flower_forest",
-   "minecraft:birch_forest": "elysium:eco/425/flower_forest",
-   "minecraft:dark_forest": "elysium:eco/425/flower_forest",
-   "minecraft:forest": "elysium:eco/425/flower_forest",
-   "minecraft:jungle": "elysium:eco/425/flower_forest",
-   "minecraft:old_growth_birch_forest": "elysium:eco/425/flower_forest",
+   "biomesoplenty:shrubland": "elysium:eco/425/plains_from_rocky_shrubland",
+   "biomesoplenty:tropics": "elysium:eco/425/plains_from_woodland",
+   "biomesoplenty:tundra": "elysium:eco/425/plains_from_rocky_shrubland",
+   "minecraft:birch_forest": "elysium:eco/425/plains_from_woodland",
+   "minecraft:dark_forest": "elysium:eco/425/plains_from_woodland",
+   "minecraft:forest": "elysium:eco/425/plains_from_woodland",
+   "minecraft:jungle": "elysium:eco/425/plains_from_woodland",
+   "minecraft:old_growth_birch_forest": "elysium:eco/425/plains_from_woodland",
    "minecraft:old_growth_pine_taiga": "elysium:eco/425/terrestria_hemlock_treeline",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/425/terrestria_hemlock_treeline",
-   "minecraft:plains": "elysium:eco/425/plains_from_shrubland",
+   "minecraft:plains": "elysium:eco/425/plains_from_highlands",
    "minecraft:savanna": "elysium:eco/425/plains_from_shrubland",
    "minecraft:savanna_plateau": "elysium:eco/425/plains_from_shrubland",
-   "minecraft:sparse_jungle": "elysium:eco/425/flower_forest",
+   "minecraft:sparse_jungle": "elysium:eco/425/plains_from_flower_field",
    "minecraft:stony_peaks": "elysium:eco/425/plains_from_stony_spires",
-   "minecraft:sunflower_plains": "elysium:eco/425/plains_from_shrubland",
+   "minecraft:sunflower_plains": "elysium:eco/425/plains_from_highlands",
    "minecraft:taiga": "elysium:eco/425/terrestria_hemlock_treeline",
-   "minecraft:windswept_forest": "elysium:eco/425/terrestria_hemlock_treeline",
-   "minecraft:windswept_gravelly_hills": "elysium:eco/425/terrestria_hemlock_treeline",
-   "minecraft:windswept_hills": "elysium:eco/425/terrestria_hemlock_treeline",
-   "minecraft:windswept_savanna": "elysium:eco/425/plains_from_shrubland",
-   "terralith:alpine_highlands": "elysium:eco/425/terrestria_hemlock_treeline",
+   "minecraft:windswept_forest": "elysium:eco/425/plains_from_rocky_shrubland",
+   "minecraft:windswept_gravelly_hills": "elysium:eco/425/plains_from_rocky_shrubland",
+   "minecraft:windswept_hills": "elysium:eco/425/plains_from_rocky_shrubland",
+   "minecraft:windswept_savanna": "elysium:eco/425/plains_from_parched_forest",
+   "terralith:alpine_highlands": "elysium:eco/425/plains_from_rocky_shrubland",
    "terralith:ancient_sands": "elysium:eco/425/plains_from_shrubland",
    "terralith:arid_highlands": "elysium:eco/425/plains_from_shrubland",
+   "terralith:ashen_savanna": "elysium:eco/425/plains_from_meadow",
    "terralith:basalt_cliffs": "elysium:eco/425/plains_from_stony_spires",
-   "terralith:birch_taiga": "elysium:eco/425/flower_forest",
-   "terralith:blooming_plateau": "elysium:eco/425/terrestria_hemlock_treeline",
-   "terralith:blooming_valley": "elysium:eco/425/flower_forest",
+   "terralith:birch_taiga": "elysium:eco/425/plains_from_woodland",
+   "terralith:blooming_plateau": "elysium:eco/425/plains_from_highlands",
+   "terralith:blooming_valley": "elysium:eco/425/plains_from_woodland",
    "terralith:brushland": "elysium:eco/425/plains_from_shrubland",
    "terralith:cloud_forest": "elysium:eco/425/terrestria_hemlock_treeline",
    "terralith:forested_highlands": "elysium:eco/425/terrestria_hemlock_treeline",
-   "terralith:fractured_savanna": "elysium:eco/425/plains_from_shrubland",
+   "terralith:fractured_savanna": "elysium:eco/425/plains_from_parched_forest",
    "terralith:granite_cliffs": "elysium:eco/425/plains_from_stony_spires",
    "terralith:haze_mountain": "elysium:eco/425/plains_from_stony_spires",
-   "terralith:highlands": "elysium:eco/425/plains_from_shrubland",
    "terralith:hot_shrubland": "elysium:eco/425/plains_from_shrubland",
-   "terralith:jungle_mountains": "elysium:eco/425/flower_forest",
+   "terralith:jungle_mountains": "elysium:eco/425/plains_from_woodland",
    "terralith:lush_valley": "elysium:eco/425/terrestria_hemlock_treeline",
-   "terralith:rocky_jungle": "elysium:eco/425/flower_forest",
-   "terralith:rocky_mountains": "elysium:eco/425/plains_from_stony_spires",
-   "terralith:sandstone_valley": "elysium:eco/425/plains_from_shrubland",
+   "terralith:rocky_jungle": "elysium:eco/425/plains_from_woodland",
+   "terralith:rocky_mountains": "elysium:eco/425/plains_from_white_cliffs",
+   "terralith:sandstone_valley": "elysium:eco/425/plains_from_parched_forest",
+   "terralith:savanna_slopes": "elysium:eco/425/plains_from_meadow",
    "terralith:shield": "elysium:eco/425/terrestria_hemlock_treeline",
-   "terralith:shield_clearing": "elysium:eco/425/terrestria_hemlock_treeline",
-   "terralith:steppe": "elysium:eco/425/plains_from_shrubland",
-   "terralith:temperate_highlands": "elysium:eco/425/flower_forest",
-   "terralith:valley_clearing": "elysium:eco/425/plains_from_shrubland",
-   "terralith:white_cliffs": "elysium:eco/425/plains_from_stony_spires",
-   "terralith:windswept_spires": "elysium:eco/425/plains_from_stony_spires",
-   "terrestria:cypress_forest": "elysium:eco/425/flower_forest",
-   "terrestria:dense_woodlands": "elysium:eco/425/flower_forest",
-   "terrestria:hemlock_rainforest": "elysium:eco/425/flower_forest",
+   "terralith:shield_clearing": "elysium:eco/425/plains_from_rocky_shrubland",
+   "terralith:steppe": "elysium:eco/425/plains_from_highlands",
+   "terralith:temperate_highlands": "elysium:eco/425/plains_from_woodland",
+   "terralith:valley_clearing": "elysium:eco/425/plains_from_highlands",
+   "terralith:windswept_spires": "elysium:eco/425/plains_from_white_cliffs",
+   "terrestria:cypress_forest": "elysium:eco/425/plains_from_woodland",
+   "terrestria:dense_woodlands": "elysium:eco/425/plains_from_woodland",
+   "terrestria:hemlock_rainforest": "elysium:eco/425/plains_from_woodland",
    "terrestria:outback": "elysium:eco/425/plains_from_shrubland",
-   "wilderwild:arid_forest": "elysium:eco/425/plains_from_shrubland",
+   "wilderwild:arid_forest": "elysium:eco/425/plains_from_parched_forest",
    "wilderwild:arid_savanna": "elysium:eco/425/plains_from_shrubland",
    "wilderwild:birch_taiga": "elysium:eco/425/terrestria_hemlock_treeline",
    "wilderwild:dark_birch_forest": "elysium:eco/425/flower_forest",
-   "wilderwild:dark_taiga": "elysium:eco/425/flower_forest",
-   "wilderwild:dying_forest": "elysium:eco/425/terrestria_hemlock_treeline",
-   "wilderwild:dying_mixed_forest": "elysium:eco/425/terrestria_hemlock_treeline",
-   "wilderwild:flower_field": "elysium:eco/425/plains_from_shrubland",
-   "wilderwild:mixed_forest": "elysium:eco/425/flower_forest",
+   "wilderwild:dark_taiga": "elysium:eco/425/plains_from_woodland",
+   "wilderwild:dying_forest": "elysium:eco/425/plains_from_rocky_shrubland",
+   "wilderwild:dying_mixed_forest": "elysium:eco/425/plains_from_rocky_shrubland",
+   "wilderwild:mixed_forest": "elysium:eco/425/plains_from_woodland",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/425/terrestria_hemlock_treeline",
    "wilderwild:old_growth_dark_forest": "elysium:eco/425/flower_forest",
-   "wilderwild:parched_forest": "elysium:eco/425/plains_from_shrubland",
    "wilderwild:rainforest": "elysium:eco/425/flower_forest",
-   "wilderwild:semi_birch_forest": "elysium:eco/425/flower_forest",
+   "wilderwild:semi_birch_forest": "elysium:eco/425/plains_from_woodland",
    "wilderwild:temperate_rainforest": "elysium:eco/425/flower_forest",
-   "wilderwild:tundra": "elysium:eco/425/terrestria_hemlock_treeline"
+   "wilderwild:tundra": "elysium:eco/425/plains_from_highlands"
   },
   "eco:426": {
    "biomesoplenty:coniferous_forest": "elysium:eco/426/wilderwild_parched_forest",
@@ -108342,7 +111325,7 @@
   },
   "eco:430": {
    "biomesoplenty:coniferous_forest": "elysium:eco/430/plains_from_temperate_highlands",
-   "biomesoplenty:crag": "elysium:eco/430/plains_from_stony_spires",
+   "biomesoplenty:crag": "elysium:eco/430/plains_from_white_cliffs",
    "biomesoplenty:dryland": "elysium:eco/430/wilderwild_parched_forest",
    "biomesoplenty:field": "elysium:eco/430/terrestria_hemlock_treeline",
    "biomesoplenty:forested_field": "elysium:eco/430/terrestria_hemlock_treeline",
@@ -108354,14 +111337,14 @@
    "biomesoplenty:scrubland": "elysium:eco/430/plains_from_shrubland",
    "biomesoplenty:subtropics": "elysium:eco/430/terrestria_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/430/forest",
-   "biomesoplenty:tundra": "elysium:eco/430/plains_from_alpine_highlands",
+   "biomesoplenty:tundra": "elysium:eco/430/plains_from_windswept_forest",
    "minecraft:birch_forest": "elysium:eco/430/plains_from_temperate_highlands",
    "minecraft:dark_forest": "elysium:eco/430/wilderwild_semi_birch_forest",
    "minecraft:flower_forest": "elysium:eco/430/wilderwild_sparse_forest",
+   "minecraft:grove": "elysium:eco/430/plains_from_snowy_slopes",
    "minecraft:jungle": "elysium:eco/430/forest",
-   "minecraft:meadow": "elysium:eco/430/plains_from_highland",
    "minecraft:old_growth_birch_forest": "elysium:eco/430/wilderwild_semi_birch_forest",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/430/terrestria_hemlock_treeline",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/430/plains_from_windswept_forest",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/430/plains_from_temperate_highlands",
    "minecraft:savanna": "elysium:eco/430/biomesoplenty_prairie",
    "minecraft:savanna_plateau": "elysium:eco/430/biomesoplenty_prairie",
@@ -108369,13 +111352,12 @@
    "minecraft:stony_peaks": "elysium:eco/430/plains_from_stony_spires",
    "minecraft:sunflower_plains": "elysium:eco/430/plains",
    "minecraft:taiga": "elysium:eco/430/plains_from_temperate_highlands",
-   "minecraft:windswept_forest": "elysium:eco/430/plains_from_alpine_highlands",
-   "minecraft:windswept_gravelly_hills": "elysium:eco/430/plains_from_alpine_highlands",
-   "minecraft:windswept_hills": "elysium:eco/430/plains_from_alpine_highlands",
+   "minecraft:windswept_gravelly_hills": "elysium:eco/430/plains_from_windswept_hills",
    "minecraft:windswept_savanna": "elysium:eco/430/wilderwild_parched_forest",
+   "terralith:alpine_grove": "elysium:eco/430/plains_from_snowy_slopes",
    "terralith:ancient_sands": "elysium:eco/430/biomesoplenty_pasture",
    "terralith:arid_highlands": "elysium:eco/430/plains_from_shrubland",
-   "terralith:ashen_savanna": "elysium:eco/430/plains_from_highland",
+   "terralith:ashen_savanna": "elysium:eco/430/plains_from_meadow",
    "terralith:basalt_cliffs": "elysium:eco/430/plains_from_stony_spires",
    "terralith:birch_taiga": "elysium:eco/430/plains_from_temperate_highlands",
    "terralith:blooming_valley": "elysium:eco/430/wilderwild_semi_birch_forest",
@@ -108387,15 +111369,13 @@
    "terralith:haze_mountain": "elysium:eco/430/plains_from_stony_spires",
    "terralith:hot_shrubland": "elysium:eco/430/plains_from_shrubland",
    "terralith:jungle_mountains": "elysium:eco/430/forest",
-   "terralith:lush_valley": "elysium:eco/430/terrestria_hemlock_treeline",
+   "terralith:lush_valley": "elysium:eco/430/plains_from_windswept_forest",
    "terralith:rocky_jungle": "elysium:eco/430/forest",
-   "terralith:rocky_mountains": "elysium:eco/430/plains_from_stony_spires",
    "terralith:sandstone_valley": "elysium:eco/430/wilderwild_parched_forest",
-   "terralith:savanna_slopes": "elysium:eco/430/plains_from_highland",
-   "terralith:shield": "elysium:eco/430/terrestria_hemlock_treeline",
-   "terralith:shield_clearing": "elysium:eco/430/plains_from_alpine_highlands",
-   "terralith:white_cliffs": "elysium:eco/430/plains_from_stony_spires",
-   "terralith:windswept_spires": "elysium:eco/430/plains_from_stony_spires",
+   "terralith:savanna_slopes": "elysium:eco/430/plains_from_meadow",
+   "terralith:shield": "elysium:eco/430/plains_from_windswept_forest",
+   "terralith:shield_clearing": "elysium:eco/430/plains_from_windswept_hills",
+   "terralith:siberian_grove": "elysium:eco/430/plains_from_snowy_slopes",
    "terrestria:cypress_forest": "elysium:eco/430/wilderwild_semi_birch_forest",
    "terrestria:dense_woodlands": "elysium:eco/430/biomesoplenty_woodland",
    "terrestria:hemlock_rainforest": "elysium:eco/430/wilderwild_semi_birch_forest",
@@ -108406,13 +111386,13 @@
    "wilderwild:dark_birch_forest": "elysium:eco/430/forest",
    "wilderwild:dark_taiga": "elysium:eco/430/wilderwild_semi_birch_forest",
    "wilderwild:dying_forest": "elysium:eco/430/plains_from_alpine_highlands",
-   "wilderwild:dying_mixed_forest": "elysium:eco/430/plains_from_alpine_highlands",
+   "wilderwild:dying_mixed_forest": "elysium:eco/430/plains_from_windswept_forest",
    "wilderwild:mixed_forest": "elysium:eco/430/plains_from_temperate_highlands",
    "wilderwild:old_growth_birch_taiga": "elysium:eco/430/plains_from_temperate_highlands",
    "wilderwild:old_growth_dark_forest": "elysium:eco/430/forest",
    "wilderwild:rainforest": "elysium:eco/430/forest",
    "wilderwild:temperate_rainforest": "elysium:eco/430/forest",
-   "wilderwild:tundra": "elysium:eco/430/biomesoplenty_fir_clearing"
+   "wilderwild:tundra": "elysium:eco/430/plains_from_windswept_hills"
   },
   "eco:431": {
    "biomesoplenty:coniferous_forest": "elysium:eco/431/wilderwild_parched_forest",
@@ -108571,20 +111551,20 @@
   "eco:433": {
    "biomesoplenty:coniferous_forest": "elysium:eco/433/desert_from_temperate_highlands",
    "biomesoplenty:crag": "elysium:eco/433/desert_from_stony_spires",
-   "biomesoplenty:field": "elysium:eco/433/desert_from_highlands",
+   "biomesoplenty:field": "elysium:eco/433/desert_from_hemlock_treeline",
    "biomesoplenty:fir_clearing": "elysium:eco/433/desert_from_rocky_shrubland",
-   "biomesoplenty:forested_field": "elysium:eco/433/wilderwild_sparse_forest",
+   "biomesoplenty:forested_field": "elysium:eco/433/desert_from_hemlock_treeline",
    "biomesoplenty:highland": "elysium:eco/433/desert_from_savanna_slopes",
-   "biomesoplenty:lush_savanna": "elysium:eco/433/desert_from_shrubland",
+   "biomesoplenty:lush_savanna": "elysium:eco/433/desert_from_lush_desert",
    "biomesoplenty:mediterranean_forest": "elysium:eco/433/wilderwild_sparse_forest",
    "biomesoplenty:old_growth_woodland": "elysium:eco/433/desert_from_temperate_highlands",
    "biomesoplenty:pasture": "elysium:eco/433/desert_from_shrubland",
    "biomesoplenty:prairie": "elysium:eco/433/desert_from_shrubland",
    "biomesoplenty:rainforest": "elysium:eco/433/wilderwild_sparse_forest",
    "biomesoplenty:rocky_rainforest": "elysium:eco/433/wilderwild_sparse_forest",
-   "biomesoplenty:scrubland": "elysium:eco/433/desert_from_shrubland",
+   "biomesoplenty:scrubland": "elysium:eco/433/desert_from_lush_desert",
    "biomesoplenty:shrubland": "elysium:eco/433/desert_from_rocky_shrubland",
-   "biomesoplenty:subtropics": "elysium:eco/433/wilderwild_sparse_forest",
+   "biomesoplenty:subtropics": "elysium:eco/433/desert_from_hemlock_treeline",
    "biomesoplenty:tropics": "elysium:eco/433/wilderwild_sparse_forest",
    "biomesoplenty:tundra": "elysium:eco/433/desert_from_rocky_shrubland",
    "biomesoplenty:woodland": "elysium:eco/433/wilderwild_sparse_forest",
@@ -108595,38 +111575,36 @@
    "minecraft:jungle": "elysium:eco/433/desert_from_temperate_highlands",
    "minecraft:meadow": "elysium:eco/433/desert_from_savanna_slopes",
    "minecraft:old_growth_birch_forest": "elysium:eco/433/desert_from_temperate_highlands",
-   "minecraft:old_growth_pine_taiga": "elysium:eco/433/desert_from_temperate_highlands",
+   "minecraft:old_growth_pine_taiga": "elysium:eco/433/desert_from_hemlock_treeline",
    "minecraft:old_growth_spruce_taiga": "elysium:eco/433/desert_from_temperate_highlands",
    "minecraft:plains": "elysium:eco/433/desert_from_highlands",
-   "minecraft:savanna": "elysium:eco/433/biomesoplenty_dryland",
-   "minecraft:savanna_plateau": "elysium:eco/433/biomesoplenty_dryland",
-   "minecraft:sparse_jungle": "elysium:eco/433/wilderwild_sparse_forest",
+   "minecraft:savanna": "elysium:eco/433/desert_from_savanna_plateau",
+   "minecraft:sparse_jungle": "elysium:eco/433/desert_from_blooming_plateau",
    "minecraft:stony_peaks": "elysium:eco/433/desert_from_granite_cliffs",
    "minecraft:sunflower_plains": "elysium:eco/433/desert_from_highlands",
    "minecraft:taiga": "elysium:eco/433/desert_from_temperate_highlands",
    "minecraft:windswept_forest": "elysium:eco/433/desert_from_rocky_shrubland",
    "minecraft:windswept_gravelly_hills": "elysium:eco/433/desert_from_rocky_shrubland",
    "minecraft:windswept_hills": "elysium:eco/433/desert_from_rocky_shrubland",
-   "minecraft:windswept_savanna": "elysium:eco/433/biomesoplenty_dryland",
+   "minecraft:windswept_savanna": "elysium:eco/433/desert_from_savanna_plateau",
    "terralith:alpine_highlands": "elysium:eco/433/desert_from_rocky_shrubland",
-   "terralith:ancient_sands": "elysium:eco/433/biomesoplenty_dryland",
-   "terralith:arid_highlands": "elysium:eco/433/biomesoplenty_dryland",
+   "terralith:ancient_sands": "elysium:eco/433/desert_from_savanna_plateau",
+   "terralith:arid_highlands": "elysium:eco/433/desert_from_savanna_plateau",
    "terralith:ashen_savanna": "elysium:eco/433/desert_from_savanna_slopes",
    "terralith:basalt_cliffs": "elysium:eco/433/desert_from_granite_cliffs",
    "terralith:birch_taiga": "elysium:eco/433/desert_from_temperate_highlands",
-   "terralith:blooming_plateau": "elysium:eco/433/desert_from_highlands",
    "terralith:blooming_valley": "elysium:eco/433/desert_from_temperate_highlands",
-   "terralith:brushland": "elysium:eco/433/desert_from_fractured_savanna",
+   "terralith:brushland": "elysium:eco/433/desert_from_lush_desert",
    "terralith:cloud_forest": "elysium:eco/433/desert_from_temperate_highlands",
    "terralith:forested_highlands": "elysium:eco/433/desert_from_temperate_highlands",
    "terralith:haze_mountain": "elysium:eco/433/desert_from_stony_spires",
-   "terralith:hot_shrubland": "elysium:eco/433/desert_from_shrubland",
+   "terralith:hot_shrubland": "elysium:eco/433/desert_from_lush_desert",
    "terralith:jungle_mountains": "elysium:eco/433/desert_from_temperate_highlands",
-   "terralith:lush_valley": "elysium:eco/433/desert_from_rocky_shrubland",
+   "terralith:lush_valley": "elysium:eco/433/desert_from_hemlock_treeline",
    "terralith:rocky_jungle": "elysium:eco/433/desert_from_temperate_highlands",
    "terralith:rocky_mountains": "elysium:eco/433/desert_from_stony_spires",
    "terralith:sandstone_valley": "elysium:eco/433/desert_from_fractured_savanna",
-   "terralith:shield": "elysium:eco/433/desert_from_temperate_highlands",
+   "terralith:shield": "elysium:eco/433/desert_from_hemlock_treeline",
    "terralith:shield_clearing": "elysium:eco/433/desert_from_rocky_shrubland",
    "terralith:steppe": "elysium:eco/433/desert_from_highlands",
    "terralith:valley_clearing": "elysium:eco/433/desert_from_highlands",
@@ -108636,10 +111614,9 @@
    "terrestria:cypress_forest": "elysium:eco/433/desert_from_temperate_highlands",
    "terrestria:dense_woodlands": "elysium:eco/433/desert_from_temperate_highlands",
    "terrestria:hemlock_rainforest": "elysium:eco/433/desert_from_temperate_highlands",
-   "terrestria:hemlock_treeline": "elysium:eco/433/wilderwild_sparse_forest",
-   "terrestria:outback": "elysium:eco/433/desert_from_fractured_savanna",
+   "terrestria:outback": "elysium:eco/433/desert_from_lush_desert",
    "wilderwild:arid_forest": "elysium:eco/433/desert_from_fractured_savanna",
-   "wilderwild:arid_savanna": "elysium:eco/433/biomesoplenty_dryland",
+   "wilderwild:arid_savanna": "elysium:eco/433/desert_from_savanna_plateau",
    "wilderwild:birch_taiga": "elysium:eco/433/desert_from_temperate_highlands",
    "wilderwild:dark_birch_forest": "elysium:eco/433/desert_from_temperate_highlands",
    "wilderwild:dark_taiga": "elysium:eco/433/desert_from_temperate_highlands",

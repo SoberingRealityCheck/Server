@@ -344,12 +344,12 @@ boreal_larch:
 
 423:  # oak woodland
   regime: temperate
-  grass:        {mid_spring: "#8aac44", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  grass:        {mid_spring: "#8aac44", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
   minecraft:acacia_leaves: {mid_spring: "#86a878", mid_summer: "#72906a", mid_autumn: "#a89860", mid_winter: bare}
   minecraft:jungle_leaves: {mid_spring: "#82aa4c", mid_summer: "#6a8a46", mid_autumn: "#a89040", mid_winter: bare}
-  minecraft:oak_leaves: {all: "#46663a"}
-  minecraft:dark_oak_leaves: {all: "#4c6638"}
-  minecraft:azalea_leaves: {all: "#68845a"}
+  minecraft:oak_leaves: {all: "#5c6a3c"}
+  minecraft:dark_oak_leaves: {all: "#62663a"}
+  minecraft:azalea_leaves: {all: "#7a825a"}
 
 359:  # redwood coast: green all year
   regime: temperate
@@ -361,29 +361,29 @@ boreal_larch:
 
 422:  # sage scrub
   regime: temperate
-  grass:        {mid_spring: "#88a84a", mid_summer: "#bca866", late_summer: "#b4a26a", mid_autumn: "#ac9a6a", mid_winter: "#7c9e4a"}
-  minecraft:oak_leaves: {all: "#48663a"}
-  minecraft:dark_oak_leaves: {all: "#56663c"}
-  minecraft:azalea_leaves: {all: "#68845a"}
+  grass:        {mid_spring: "#88a84a", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#ac9a6a", mid_winter: "#7c9e4a"}
+  minecraft:oak_leaves: {all: "#737a4c"}
+  minecraft:dark_oak_leaves: {all: "#666440"}
+  minecraft:azalea_leaves: {all: "#868866"}
 
 424:  # mountain chaparral
   regime: temperate
-  grass:        {mid_spring: "#8ca84e", mid_summer: "#b4a464", late_summer: "#ae9e66", mid_autumn: "#a89868", mid_winter: "#829c50"}
-  minecraft:dark_oak_leaves: {all: "#4a6034"}
-  minecraft:oak_leaves: {all: "#56703c"}
-  biomesoplenty:pine_leaves: {all: "#547040"}
-  minecraft:spruce_leaves: {all: "#5c6e56"}
-  minecraft:azalea_leaves: {all: "#68845a"}
+  grass:        {mid_spring: "#8ca84e", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#a89868", mid_winter: "#829c50"}
+  minecraft:dark_oak_leaves: {all: "#5c5a36"}
+  minecraft:oak_leaves: {all: "#6a7040"}
+  biomesoplenty:pine_leaves: {all: "#5c6a40"}
+  minecraft:spruce_leaves: {all: "#5c6650"}
+  minecraft:azalea_leaves: {all: "#7e805a"}
 
 425:  # Santa Lucia
   regime: temperate
-  grass:        {mid_spring: "#8aac44", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
-  minecraft:oak_leaves: {all: "#46663a"}
+  grass:        {mid_spring: "#8aac44", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  minecraft:oak_leaves: {all: "#606c3c"}
   biomesoplenty:cypress_leaves: {all: "#3e5830"}
   terrestria:redwood_leaves: {all: "#3c603c"}
   minecraft:jungle_leaves: {mid_spring: "#82aa4c", mid_summer: "#6a8a46", mid_autumn: "#a89040", mid_winter: bare}
-  minecraft:dark_oak_leaves: {all: "#4c6638"}
-  minecraft:azalea_leaves: {all: "#68845a"}
+  minecraft:dark_oak_leaves: {all: "#5a6238"}
+  minecraft:azalea_leaves: {all: "#768056"}
 
 
 # Pacific Northwest dry side: bunchgrass cures to straw by midsummer. Colours read from the region reference photos
