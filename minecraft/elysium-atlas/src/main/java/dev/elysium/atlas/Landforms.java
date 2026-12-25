@@ -47,7 +47,7 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
     private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double rockFall, double boost,
-                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, double[] box, List<Region> overrides) {}
+                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, Incise incise, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa, double[] relief) {}
@@ -63,6 +63,8 @@ final class Landforms {
      */
     private record Blades(double[] bearing, double reach, double wallLo, double wallHi, double wallFrom, double wallTo,
                           double finLo, double finHi, double finFrom, double finTo, double share, double len) {}
+    /** Dry branching canyons, cut where the exemplar's real channels run. "width" is in exemplar relief. */
+    private record Incise(double depthLo, double depthHi, double width, double share, double len) {}
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side, float[] creek) {}
 
@@ -227,7 +229,7 @@ final class Landforms {
     private static Region region(JsonObject o, Exemplar ex, List<Region> overrides) {
         return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
                 num(o, "rock_fall", STEEP), num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), forms(o),
-                form(object(o, "carve"), 20), blades(object(o, "blades")),
+                form(object(o, "carve"), 20), blades(object(o, "blades")), incise(object(o, "incise")),
                 o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
     }
 
@@ -301,6 +303,12 @@ final class Landforms {
                 f = range(o, "fin", 16, 36), fa = range(o, "fin_at", 7, 9);
         return new Blades(b, num(o, "reach", 45), w[0], w[1], wa[0], wa[1], f[0], f[1], fa[0], fa[1],
                 num(o, "share", 0.75), num(o, "len", 260));
+    }
+
+    private static Incise incise(JsonObject o) {
+        if (o == null) return null;
+        double[] d = range(o, "depth", 18, 40);
+        return new Incise(d[0], d[1], num(o, "width", 0.28), num(o, "share", 0.6), num(o, "len", 700));
     }
 
     private static BlockState[] rock(JsonArray names) {
@@ -513,8 +521,24 @@ final class Landforms {
         // "carve": closed hollows, dry; the same shapes as "form", taken out of the ground
         if (r.carve != null && h < r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight
                 * smooth((r.carve.below - h) / BELOW_FADE);
+        if (r.incise != null) out -= incise(r, x, z) * smooth(d / 40) * weight;
         if (r.beds != null) out += (bedded(r.beds, x, z, out) - out) * smooth(d / RAMP) * weight * r.beds.strength;
         return Math.min(Math.max(out, atlas.seaLevelY + 1), atlas.topY());
+    }
+
+    /**
+     * How deep the dry canyons cut here. The network is the exemplar's own drainage (low height above channel), so it
+     * branches as real canyons do; the walls step down in three benches.
+     */
+    private double incise(Region r, double x, double z) {
+        Incise c = r.incise;
+        double gate = smooth((c.share - unit(x, z, c.len, 90)) / 0.1 + 0.5);
+        if (gate <= 0) return 0;
+        double t = smooth((c.width - exemplar(r.exemplar, x, z)) / (0.7 * c.width));
+        if (t <= 0) return 0;
+        double step = t * 3, k = Math.floor(step);
+        double benched = (k + smooth((step - k - 0.55) / 0.35)) / 3;
+        return lerp(c.depthLo, c.depthHi, unit(x, z, 420, 91)) * benched * gate;
     }
 
     /** The altitude y redrawn as benches and cliffs: monotonic, so drainage keeps its direction. */

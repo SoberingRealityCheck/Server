@@ -138,5 +138,13 @@
   ],
   "top": "flat",
   "clear_of_streams": 45
+ },
+ "incise": {
+  "depth": [
+   20,
+   46
+  ],
+  "width": 0.3,
+  "share": 0.6
  }
 }
