@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lonely_grave:lonely_grave",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 11,
+    "salt": 135792468
+  }
+}
