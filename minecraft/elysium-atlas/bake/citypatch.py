@@ -89,26 +89,37 @@ def _lens(r, r0, tab):
     return np.where(uu <= 0, r * math.exp(v[0]), np.where(uu >= U, r, r0 * np.exp(vv)))
 
 
-def fit(specs, mpb, gap=0.98, max_anisotropy=7.0):
-    """Set each lens patch's "anisotropy" (in place) so that no two patches' circles overlap; returns {name: outer_m}.
-    A patch with no close neighbour keeps its own anisotropy. Raises ValueError when two cores are too close to share
-    the land between them: shrink one core (inner_m)."""
+def fit(specs, mpb, gap=0.98, max_anisotropy=7.0, min_core_m=500.0):
+    """Make room for every lens patch so that no two patches' circles overlap: set each "anisotropy" (in place), and
+    where two cores are too close to share the land between them, shrink the larger one ("inner_m"). A patch with no
+    close neighbour keeps its own values. Returns {name: outer_m}."""
     span = lambda s, a: math.log(mpb / s["inner_mpb"]) / (1 - 1 / a) + s.get("ramp", 0.25)
-    outer = [s["inner_m"] * math.exp(span(s, s.get("anisotropy", 3.0))) if s.get("ring") == "lens" else s["outer_m"] for s in specs]
-    pairs = sorted((float(np.hypot(*_enu(*b["lonlat"], *a["lonlat"]))), i, j)
-                   for i, a in enumerate(specs) for j, b in enumerate(specs) if i < j)
-    for d, i, j in pairs:                      # nearest first; rings only ever shrink, so earlier pairs stay apart
-        if outer[i] + outer[j] > gap * d:
-            f = gap * d / (outer[i] + outer[j]); outer[i] *= f; outer[j] *= f
-    for s, o in zip(specs, outer):
-        if s.get("ring") != "lens": continue
-        if o >= s["inner_m"] * math.exp(span(s, s.get("anisotropy", 3.0))) * (1 - 1e-9): continue
-        flat = math.log(o / s["inner_m"]) - s.get("ramp", 0.25); k = math.log(mpb / s["inner_mpb"])
-        a = 1 / (1 - k / flat) if flat > k else math.inf
-        if a > max_anisotropy:
-            raise ValueError(f"city patch {s['name']}: no room (ring squash would be {a:.1f}:1); shrink its core or a neighbour's")
-        s["anisotropy"] = a
-    return {s["name"]: o for s, o in zip(specs, outer)}
+    natural = lambda s: s["inner_m"] * math.exp(span(s, s.get("anisotropy", 3.0))) if s.get("ring") == "lens" else s["outer_m"]
+    dist = {(i, j): float(np.hypot(*_enu(*b["lonlat"], *a["lonlat"])))
+            for i, a in enumerate(specs) for j, b in enumerate(specs) if i != j}
+    wanted = [s.get("anisotropy", 3.0) for s in specs]
+    while True:
+        outer = [natural({**s, "anisotropy": a}) for s, a in zip(specs, wanted)]
+        near = [set() for _ in specs]
+        for i, j in sorted(((i, j) for i, j in dist if i < j), key=dist.get):   # nearest first; rings only shrink
+            if outer[i] + outer[j] > gap * dist[i, j]:
+                f = gap * dist[i, j] / (outer[i] + outer[j]); outer[i] *= f; outer[j] *= f
+                near[i].add(j); near[j].add(i)
+        tight = []
+        for i, (s, o) in enumerate(zip(specs, outer)):
+            if s.get("ring") != "lens" or o >= natural(s) * (1 - 1e-9): continue
+            flat = math.log(o / s["inner_m"]) - s.get("ramp", 0.25); k = math.log(mpb / s["inner_mpb"])
+            a = 1 / (1 - k / flat) if flat > k else math.inf
+            s["anisotropy"] = a
+            if a > max_anisotropy: tight.append(i)
+        if not tight: return {s["name"]: o for s, o in zip(specs, outer)}
+        for s, a in zip(specs, wanted):
+            if s.get("ring") == "lens": s["anisotropy"] = a
+        i = tight[0]
+        big = max(near[i] | {i}, key=lambda j: (specs[j]["inner_m"], j))
+        specs[big]["inner_m"] *= 0.97
+        if specs[big]["inner_m"] < min_core_m:
+            raise ValueError(f"city patch {specs[big]['name']}: too close to its neighbour even with a {min_core_m:g} m core")
 
 
 class Patches:

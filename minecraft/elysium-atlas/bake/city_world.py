@@ -1,10 +1,13 @@
 """One world holding several cities, baked from their names.
 
     python3 city_world.py --work DIR --base profiles/window-texas-all.json "Dallas,US" "Fort Worth,US" "Houston,US"
+    python3 city_world.py --work DIR --base profiles/window-texas-all.json --list cities/worlds/texas.txt
 
 DIR/<city>/     what city_setup.py wrote for that city (city.json, map data, ruin library, plan.png, check.json)
 DIR/profile.json  the base profile with one lens patch and one detail box per city (rings fitted so close pairs do
                   not overlap: citypatch.fit)
+DIR/report.md   one line per city: core, ring, buildings, what needs a person
+DIR/shots/      a render-service job per city (skyline, from above, street): render.py run DIR/shots/<city>.json
 DIR/atlas/      the atlas, with each city's plan in atlas/cities/<city>/ (copy it to config/elysium_atlas)
 
 --base gives the scale, the L0 map and any other detail boxes; its own city patches are dropped, so name every city
@@ -12,7 +15,8 @@ the world should hold. L0 grows to take in a city outside it. Water and regions 
 with --profile DIR/profile.json, like any atlas. Rerunning resumes: finished steps are skipped unless the bake code,
 a city's settings or the profile changed.
 """
-import argparse, json, os, shutil, subprocess, sys
+import argparse, glob, gzip, json, os, shutil, struct, subprocess, sys
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -50,9 +54,12 @@ def combine(base, cities):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cities", nargs="+"); ap.add_argument("--work", required=True); ap.add_argument("--base", required=True)
+    ap.add_argument("cities", nargs="*"); ap.add_argument("--list", help='file with one "Name,CC" per line, # comments')
+    ap.add_argument("--work", required=True); ap.add_argument("--base", required=True)
     ap.add_argument("--tiles", help="Terrarium tile cache (default WORK/tiles)")
     a = ap.parse_args()
+    if a.list: a.cities += [s for s in (l.split("#")[0].strip() for l in open(a.list)) if s]
+    if not a.cities: ap.error("no cities")
     os.makedirs(a.work, exist_ok=True)
     tiles, stamp = a.tiles or os.path.join(a.work, "tiles"), CB.code_stamp()
     dirs = []
@@ -60,7 +67,10 @@ def main():
         print(line, flush=True); dirs.append(setup(line, a.work, tiles, stamp))
     prof, outer = combine(a.base, dirs)
     pj = os.path.join(a.work, "profile.json"); json.dump(prof, open(pj, "w"), indent=1)
-    for s in prof["city_patches"]:
+    for d, s in zip(dirs, prof["city_patches"]):      # a core the fit shrank is the city's core from here on
+        cj = os.path.join(d, "city.json"); c = json.load(open(cj))
+        if abs(c["core_m"] - s["inner_m"]) > 1:
+            c["core_m"] = round(s["inner_m"]); json.dump(c, open(cj, "w"), indent=1, ensure_ascii=False)
         print(f"  {s['name']}: core {s['inner_m'] / 1000:g} km, ring to {outer[s['name']] / 1000:.0f} km, squash {s['anisotropy']:.1f}:1", flush=True)
     folds = folding(pj)
     if folds: raise SystemExit(f"the map folds at {folds}: shrink those cores")
@@ -74,8 +84,8 @@ def main():
     err = CB.run("atlas", [py, script("bake_atlas.py"), atlas, tiles, "--profile", pj], a.work, key, ram)
     if err: raise SystemExit(err)
 
-    failed = []
-    for d in dirs:
+    failed, rows = [], []
+    for d, patch in zip(dirs, prof["city_patches"]):
         slug, ov, lib, cj = os.path.basename(d), os.path.join(d, "overture"), os.path.join(d, "lib"), os.path.join(d, "city.json")
         out = os.path.join(atlas, "cities", slug); key = stamp + open(cj).read() + open(pj).read()
         if not os.path.exists(os.path.join(out, "city.json")) and os.path.exists(os.path.join(d, ".city.done")): os.remove(os.path.join(d, ".city.done"))
@@ -84,12 +94,43 @@ def main():
                           ("city", [py, script("bake_city.py"), atlas, lib, tiles, "--city", cj, "--profile", pj, "--overture", ov, "--out", out, "--png", os.path.join(d, "plan.png")])):
             err = CB.run(step, cmd, d, key, ram)
             if err:
-                failed.append(f"{slug}: {err}"); break
+                failed.append(f"{slug}: {err}"); rows.append((patch, "error", "", err)); break
         else:
             r = city_check.main(d, out)
             notes = "; ".join(f"{c['name']} {c['value']}" for c in r["checks"] if c["level"] != "pass")
             print(f"  {r['verdict']} {notes}", flush=True)
+            lots = next(c["value"] for c in r["checks"] if c["name"] == "buildings placed")
+            rows.append((patch, r["verdict"], lots, notes))
+            shots(a.work, slug, out)
+    md = ["| City | Verdict | Core | Ring to | Buildings | Needs attention |", "|---|---|---|---|---|---|"]
+    md += [f"| {p['name']} | {v} | {p['inner_m'] / 1000:.1f} km | {outer[p['name']] / 1000:.0f} km | {n} | {note} |" for p, v, n, note in rows]
+    open(os.path.join(a.work, "report.md"), "w").write("\n".join(md) + "\n")
     if failed: raise SystemExit("\n".join(failed))
+
+
+def downtown(plan):
+    """(x, z, ground y) of a city's tallest cluster of lots, read from its plan."""
+    m = json.load(open(os.path.join(plan, "city.json"))); lots = []
+    for f in glob.glob(os.path.join(plan, "tiles", "*.bin.gz")):
+        b = gzip.open(f).read(); n = struct.unpack_from("<H", b, 6)[0]; at = 8 + 4 * n * n
+        for i in range(struct.unpack_from("<I", b, at)[0]):
+            x0, z0, x1, z1, t, _, _, base, _ = struct.unpack_from("<iiiiHBBhi", b, at + 4 + 26 * i)
+            s = m["templates"][t]; lots.append(((x0 + x1) // 2, (z0 + z1) // 2, s["size"][1] - s["ground_y"], base))
+    tall = np.array(sorted(lots, key=lambda v: -v[2])[:400], float)
+    score = [(tall[:, 2] ** 2 * np.exp(-((tall[:, 0] - x) ** 2 + (tall[:, 1] - z) ** 2) / 90 ** 2)).sum() for x, z, _, _ in tall]
+    x, z, _, y = tall[int(np.argmax(score))]
+    return int(x), int(z), int(y)
+
+
+def shots(work, slug, plan):
+    """A render-service job with the three views every city is reviewed by. "pack" is left to the caller."""
+    x, z, g = downtown(plan)
+    job = {"max_minutes": 30, "shots": [
+        {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": g + 110, "look": [x, g + 55, z]},
+        {"name": f"{slug}_above", "x": x - 110, "z": z - 110, "y": g + 190, "look": [x, g, z]},
+        {"name": f"{slug}_street", "x": x, "z": z + 40, "dy": 2, "yaw": 180, "pitch": -12, "pick": 48, "open": True}]}
+    os.makedirs(os.path.join(work, "shots"), exist_ok=True)
+    json.dump(job, open(os.path.join(work, "shots", slug + ".json"), "w"), indent=1)
 
 
 def folding(pj):
