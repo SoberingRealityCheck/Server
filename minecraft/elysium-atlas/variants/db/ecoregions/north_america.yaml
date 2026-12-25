@@ -501,6 +501,7 @@
   - {type: "naturalist:boar", weight: 4, group: [2, 4]}
   - {type: "naturalist:turkey", weight: 3, group: [3, 5]}
   - {type: "naturalist:snake", weight: 3, group: [1, 1]}
+  also: ["terralith:jungle_mountains"]
   rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
   remove_features: [minecraft:trees_mangrove, minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: Cypress and tupelo standing in black water, live oaks on the levees, grey dead cypress where the sea has got in.
@@ -531,6 +532,7 @@
   - {type: "naturalist:snake", weight: 3, group: [1, 1]}
   - {type: "naturalist:lizard", weight: 3, group: [1, 2]}
   - {type: "naturalist:black_bear", weight: 1, group: [1, 1]}
+  also: ["minecraft:swamp", "wilderwild:old_growth_dark_forest", "wilderwild:dark_birch_forest"]
   rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
   remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: Tall longleaf pine standing far apart over wiregrass and saw palmetto, the ground open and sunlit.
