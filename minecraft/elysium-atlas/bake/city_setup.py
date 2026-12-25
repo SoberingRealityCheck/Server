@@ -226,7 +226,6 @@ def main():
     cfg, rec = pick_landmarks(ov, lon, lat, R, 12 if R >= 5000 else 8 if R >= 3000 else 5, fix.get("looks", {}), fix.get("landmarks", ()))
     with gzip.open(os.path.join(ov, "landmarks.json.gz"), "wt") as f: json.dump(rec, f)
     dat = datum(lon, lat, R, a.tiles or os.path.join(a.work, "tiles"))
-    for l in cfg:
     city = {"looks": fix.get("looks", {}), "name": g["slug"], "title": g["name"], "country": g["country"], "population": g["metro"], "patch": g["slug"], "streets": "overture",
             "centre": [lon, lat], "core_m": R, "grid_bearing_deg": round(b, 1), "gridness": round(gridness, 2), "moved_m": round(math.hypot((lon - g["lon"]) * M_DEG * math.cos(math.radians(lat)), (lat - g["lat"]) * M_DEG)),
             "style": style, "climate": prof, "climate_values": cl, "datum_m": dat[0], "drowned_share": round(float((dat[2] <= 0).mean()), 2), "outer": {"keep_minor": 1.0}, "subway": {"depth_blocks": 14, "source": "overture"},
