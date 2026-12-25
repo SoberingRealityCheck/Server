@@ -596,3 +596,21 @@ landmasses (one per 900 block cell at most).
 - `nether/FoldedGrounds` places the patches, `nether/FoldedGroundFeature` turns codes into blocks.
 - Utility: the only wood, soil, wheat seeds and glow berries in the Nether, sheep, and reefs of gold and quartz in
   the hinges of the folds, where real gold gathers (saddle reefs).
+
+## Alpha Islands
+
+The Nether's first attempt at copying the overworld: floating grass islands in the style of Minecraft's oldest
+terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `AlphaTerrain`,
+`AlphaIslandsFeature`, `AlphaBlocks`).
+
+- **Placement:** at most one field per 480 block cell, radius 85 to 215, only where the field is mostly lava and no
+  hanging city is overhead. Positions and shapes are fixed by coordinates, not by the world seed.
+- **Terrain:** two 3D noises on a 4x8x4 lattice with a third choosing between them. Per field: how broken up it is,
+  how high it rides, 2 to 5 square bites taken out on chunk lines.
+- **On them:** oak woods and clearings, dandelions, poppies, pumpkins, sugar cane, pigs, sheep, cows, chickens, coal and
+  a little iron, waterfalls you can swim up with a stone landing below, and empty copies of early player builds
+  (dirt pillar, cobble box, bridge to nowhere, sand pyramid).
+- **Only here in the Nether:** water does not evaporate, and a bed sets your spawn without exploding (no sleeping).
+  No monsters spawn.
+- **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
+  this biome as a day, telling it apart by its pale blue fog.

@@ -18,5 +18,9 @@
   "block.elysium_atlas.great_root": "Great Root",
   "block.elysium_atlas.great_root_heartwood": "Great Root Heartwood",
   "subtitles.elysium_atlas.roots_creak": "Roots creak",
-  "subtitles.elysium_atlas.roots_groan": "Something old settles"
+  "subtitles.elysium_atlas.roots_groan": "Something old settles",
+  "biome.elysium_atlas.alpha_islands": "Alpha Islands",
+  "block.elysium_atlas.alpha_sky": "Painted Sky",
+  "block.elysium_atlas.alpha_cloud": "Painted Cloud",
+  "block.elysium_atlas.alpha_sun": "Painted Sun"
 }
