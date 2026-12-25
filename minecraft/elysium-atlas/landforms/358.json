@@ -1,0 +1,43 @@
+{
+ "exemplar": "pnw_cascade",
+ "hills": 0.6,
+ "floor": 20,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:tuff"
+ ],
+ "massif": {
+  "zoom": [
+   3,
+   4
+  ],
+  "radius": [
+   220,
+   420
+  ],
+  "height": [
+   190,
+   320
+  ],
+  "tree_line": [
+   125,
+   185
+  ],
+  "floor": [
+   50,
+   120
+  ],
+  "prominence": 4,
+  "meadows": false,
+  "rock": [
+   "minecraft:andesite",
+   "minecraft:stone",
+   "minecraft:andesite",
+   "minecraft:andesite",
+   "minecraft:tuff"
+  ]
+ }
+}

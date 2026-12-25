@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class Massifs {
     private record Settings(double zoomLo, double zoomHi, double radiusLo, double radiusHi, double heightLo, double heightHi,
-                            double treeLo, double treeHi, double floorLo, double floorHi, double prominence, BlockState[] rock) {}
+                            double treeLo, double treeHi, double floorLo, double floorHi, double prominence, boolean meadows, BlockState[] rock) {}
     /** One mountain. "low" and "span" scale the real terrain around the summit to 0..1. */
     private record Summit(Settings s, double x, double z, double score, double zoom, double radius, double height,
                           double cos, double sin, double stretch, int big, int small, double phase1, double phase2,
@@ -80,7 +80,8 @@ final class Massifs {
                 rock[i] = BuiltInRegistries.BLOCK.getValue(Identifier.parse(names.get(i).getAsString())).defaultBlockState();
         }
         byIndex.put(index, new Settings(zoom[0], zoom[1], radius[0], radius[1], height[0], height[1], tree[0], tree[1],
-                floor[0], floor[1], o.has("prominence") ? o.get("prominence").getAsDouble() : 4, rock));
+                floor[0], floor[1], o.has("prominence") ? o.get("prominence").getAsDouble() : 4,
+                !o.has("meadows") || o.get("meadows").getAsBoolean(), rock));
     }
 
     private static double[] range(JsonObject o, String key, double lo, double hi) {
@@ -424,11 +425,13 @@ final class Massifs {
      * mountain above its tree line (a few stragglers kept).
      */
     boolean noTree(int x, int z) {
-        if (byIndex.isEmpty() || !byIndex.containsKey(atlas.regions.at(x, z))) return false;
+        if (byIndex.isEmpty()) return false;
+        Settings s = byIndex.get(atlas.regions.at(x, z));
+        if (s == null) return false;
         double[] m = mountain(x + 0.5, z + 0.5);
         double rise = m[0];
         if (rise < 14 + 6 * noise(x, z, 70, 109))
-            return steepness(x, z) < 0.34 + 0.08 * noise(x, z, 90, 110) && noise(x, z, 75, 111) < 1.0;
+            return s.meadows && steepness(x, z) < 0.34 + 0.08 * noise(x, z, 90, 110) && noise(x, z, 75, 111) < 1.0;
         double line = m[1] > 0 ? m[1] : 125;
         return rise > line - 15 + 18 * noise(x, z, 30, 99) && noise(x, z, 14, 112) < 1.1;
     }
