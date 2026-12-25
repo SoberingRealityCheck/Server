@@ -1,0 +1,171 @@
+package dev.elysium.atlas.nether;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Set;
+import java.util.function.Function;
+
+/** The slag terraces' own blocks. All can be carried home but the crust, which only breaks. */
+public final class SlagBlocks {
+    private SlagBlocks() {}
+
+    public static Block SLAG, CLINKER, RUST, GLASSY, GLOWING, CRUST, SEAMED, PLATE, VENT;
+    public static BlockEntityType<VentEntity> VENT_TYPE;
+
+    public static void register() {
+        SLAG = block("slag", Block::new, rock(MapColor.STONE).strength(1.4f, 4f).sound(SoundType.TUFF));
+        CLINKER = block("clinker_slag", Block::new, rock(MapColor.COLOR_BLACK).strength(1.6f, 5f).sound(SoundType.BASALT));
+        RUST = block("rust_slag", Block::new, rock(MapColor.TERRACOTTA_ORANGE).strength(1.2f, 3f).sound(SoundType.TUFF));
+        GLASSY = block("glassy_slag", Block::new, rock(MapColor.COLOR_BLACK).strength(2.5f, 8f).sound(SoundType.GLASS).friction(0.9f));
+        GLOWING = block("glowing_slag", Glowing::new, rock(MapColor.FIRE).strength(1.6f, 5f).sound(SoundType.BASALT).lightLevel(s -> 11).emissiveRendering(s -> true));
+        CRUST = block("slag_crust", Crust::new, rock(MapColor.TERRACOTTA_GRAY).strength(0.5f).sound(SoundType.TUFF));
+        SEAMED = block("seamed_slag", Block::new, rock(MapColor.STONE).strength(2.5f, 5f).sound(SoundType.NETHER_ORE));
+        PLATE = block("rusted_plate", Block::new, rock(MapColor.TERRACOTTA_BROWN).strength(3f, 6f).sound(SoundType.COPPER));
+        VENT = block("slag_vent", Vent::new, rock(MapColor.COLOR_YELLOW).strength(2f, 6f).sound(SoundType.BASALT).lightLevel(s -> 7));
+        VENT_TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium_atlas", "slag_vent"),
+                new BlockEntityType<>(VentEntity::new, Set.of(VENT)));
+    }
+
+    private static BlockBehaviour.Properties rock(MapColor colour) {
+        return BlockBehaviour.Properties.of().mapColor(colour).requiresCorrectToolForDrops();
+    }
+
+    private static Block block(String name, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties props) {
+        Identifier id = Identifier.fromNamespaceAndPath("elysium_atlas", name);
+        Block b = Registry.register(BuiltInRegistries.BLOCK, id, make.apply(props.setId(ResourceKey.create(Registries.BLOCK, id))));
+        Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(b, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
+        return b;
+    }
+
+    /** Still hot: burns a little underfoot, like magma, unless the walker sneaks. */
+    public static final class Glowing extends Block {
+        Glowing(Properties p) { super(p); }
+
+        @Override
+        public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+            if (level instanceof ServerLevel server && !entity.isSteppingCarefully() && entity instanceof LivingEntity)
+                entity.hurtServer(server, level.damageSources().hotFloor(), 1.0f);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(14) == 0 && level.getBlockState(pos.above()).isAir())
+                level.addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.SMOKE,
+                        pos.getX() + random.nextDouble(), pos.getY() + 1.05, pos.getZ() + random.nextDouble(), 0, 0.02, 0);
+        }
+    }
+
+    /** A skin over a burnt-out hollow. Walk on it and it gives way a moment later; sneak and it holds. */
+    public static final class Crust extends Block {
+        Crust(Properties p) { super(p); }
+
+        @Override
+        public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+            if (level instanceof ServerLevel && !entity.isSteppingCarefully() && entity instanceof LivingEntity
+                    && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.scheduleTick(pos, this, 8);
+                level.playSound(null, pos, SoundEvents.TUFF_BREAK, SoundSource.BLOCKS, 0.8f, 0.6f);
+            }
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            level.destroyBlock(pos, false);
+            for (Direction d : Direction.Plane.HORIZONTAL) {     // the break spreads, unevenly
+                BlockPos next = pos.relative(d);
+                if (level.getBlockState(next).is(this) && random.nextFloat() < 0.4f && !level.getBlockTicks().hasScheduledTick(next, this))
+                    level.scheduleTick(next, this, 3 + random.nextInt(6));
+            }
+        }
+    }
+
+    /** A blowing crack. Its updraft carries whoever steps into it; sneaking drops out of it. */
+    public static final class Vent extends BaseEntityBlock {
+        /** How high it throws: 1 to 3 on the treads (10 to 24 blocks), up to 6 inside a stack (48). */
+        public static final IntegerProperty POWER = IntegerProperty.create("power", 1, 6);
+        private static final MapCodec<Vent> CODEC = simpleCodec(Vent::new);
+        private static final int[] REACH = {10, 16, 24, 30, 38, 48};
+        private static final int CYCLE = 160, BLOWING = 100;
+
+        public Vent(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(POWER, 1));
+        }
+
+        @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(POWER); }
+        @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new VentEntity(pos, state); }
+
+        @Override
+        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+            return createTickerHelper(type, VENT_TYPE, Vent::blow);
+        }
+
+        private static void blow(Level level, BlockPos pos, BlockState state, VentEntity vent) {
+            int power = state.getValue(POWER);
+            // tread vents breathe, each on its own beat; a stack's draught never stops
+            long beat = (level.getGameTime() + (pos.getX() * 31L + pos.getZ() * 17L)) % CYCLE;
+            boolean on = power > 3 || beat < BLOWING;
+            double reach = REACH[power - 1], x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+            if (level.isClientSide()) {
+                RandomSource r = level.getRandom();
+                level.addParticle(ParticleTypes.SMOKE, x + r.nextGaussian() * 0.3, pos.getY() + 1.1, z + r.nextGaussian() * 0.3, 0, 0.1, 0);
+                if (on)
+                    for (int i = 0; i < 2; i++)
+                        level.addParticle(i == 0 || r.nextInt(3) > 0 ? ParticleTypes.CLOUD : ParticleTypes.LAVA,
+                                x + r.nextGaussian() * 0.35, pos.getY() + 1 + r.nextDouble() * 2, z + r.nextGaussian() * 0.35, 0, 0.5 + r.nextDouble() * 0.4, 0);
+            }
+            if (!on) return;
+            if (!level.isClientSide() && beat == 0) level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 0.5f);
+            AABB column = new AABB(pos.getX() - 0.5, pos.getY() + 1, pos.getZ() - 0.5, pos.getX() + 1.5, pos.getY() + 1 + reach, pos.getZ() + 1.5);
+            for (Entity e : level.getEntities((Entity) null, column, e -> !e.isSpectator() && !e.isSteppingCarefully())) {
+                e.fallDistance = 0;
+                // a player moves on its own client, everything else on the server
+                if (e instanceof Player != level.isClientSide()) continue;
+                if (e instanceof Player p && p.getAbilities().flying) continue;
+                Vec3 v = e.getDeltaMovement();
+                // full lift on the way, easing to a hover just under the top of the draught
+                double up = Math.min(Math.min(0.75, v.y + 0.16), Math.max(-0.05, (pos.getY() + reach - 2 - e.getY()) * 0.09));
+                e.setDeltaMovement(v.x, up, v.z);
+            }
+        }
+    }
+
+    /** Only there to tick the vent. */
+    public static final class VentEntity extends BlockEntity {
+        public VentEntity(BlockPos pos, BlockState state) { super(VENT_TYPE, pos, state); }
+    }
+}

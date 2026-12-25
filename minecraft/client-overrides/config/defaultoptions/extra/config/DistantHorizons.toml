@@ -1,0 +1,12 @@
+# Elysium first-run defaults. Default Options copies this only when a player has no
+# DistantHorizons.toml yet, so later changes made in game are kept. DH fills in the rest.
+_version = 6
+
+[common.logging.warning]
+	showGarbageCollectorWarning = false
+	showHighVanillaRenderDistanceWarning = false
+	showModCompatibilityWarningsOnStartup = false
+
+[client.advanced.autoUpdater]
+	# The pack pins the DH version; an in-game update would break server joins.
+	enableAutoUpdater = false

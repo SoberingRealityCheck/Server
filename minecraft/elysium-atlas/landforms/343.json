@@ -1,0 +1,90 @@
+{
+ "exemplar": "driftless",
+ "boost": 18,
+ "floor": 12,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:sandstone",
+  "minecraft:stone"
+ ],
+ "form": {
+  "cell": 260,
+  "chance": 0.3,
+  "radius": [
+   20,
+   38
+  ],
+  "height": [
+   8,
+   15
+  ],
+  "elongation": [
+   2.5,
+   4
+  ],
+  "sides": [
+   0,
+   0.1
+  ],
+  "top": "dome",
+  "clear_of_streams": 20,
+  "bearing": [
+   120,
+   160
+  ]
+ },
+ "overrides": [
+  {
+   "box": [
+    -92.3,
+    -90.2,
+    42.6,
+    44.7
+   ],
+   "boost": 90,
+   "hills": 1.3,
+   "floor": 9,
+   "form": null,
+   "beds": {
+    "height": [
+     13,
+     19
+    ],
+    "cliff_share": [
+     0.2,
+     0.3
+    ],
+    "dip": [
+     0.001,
+     0.003
+    ],
+    "wobble": 6,
+    "strength": 0.85
+   },
+   "rock_fall": 3.2,
+   "wall": {
+    "on": "valley",
+    "height": [
+     16,
+     34
+    ],
+    "share": 0.55,
+    "len": 200,
+    "tiers": [
+     1,
+     2
+    ],
+    "ledge": [
+     4,
+     6
+    ],
+    "talus": 0.4,
+    "floor": 8,
+    "relief": [
+     10,
+     20
+    ]
+   }
+  }
+ ]
+}

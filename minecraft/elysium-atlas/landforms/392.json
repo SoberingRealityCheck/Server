@@ -1,26 +1,27 @@
 {
- "exemplar": "ozarks",
- "boost": 0,
- "floor": 14,
+ "exemplar": "flinthills",
+ "boost": 62,
+ "floor": 12,
+ "rock_fall": 2,
  "rock": [
   "minecraft:stone",
-  "minecraft:calcite",
+  "minecraft:andesite",
   "minecraft:stone"
  ],
  "beds": {
   "height": [
-   10,
-   13
+   9,
+   12
   ],
   "cliff_share": [
-   0.3,
-   0.4
+   0.12,
+   0.18
   ],
   "dip": [
    0.001,
    0.003
   ],
-  "wobble": 6,
+  "wobble": 4,
   "strength": 1
  }
 }

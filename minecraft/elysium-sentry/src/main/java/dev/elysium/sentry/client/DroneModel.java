@@ -23,7 +23,7 @@ import java.util.Random;
 
 /**
  * Built from drone_model.json (tools/gen_model.py). Names drive behaviour: "gun_r" and "gun_l" swivel on their
- * own toward the target, "eye" tips up and down, and parts marked optional are on or off per drone.
+ * own toward the target, "face", "eye" and "sensor" turn with the head, and parts marked optional are on or off per drone.
  */
 public class DroneModel extends EntityModel<DroneState> {
     private record Piece(String name, ModelPart part, boolean optional) {}
@@ -67,7 +67,6 @@ public class DroneModel extends EntityModel<DroneState> {
     public void setupAnim(DroneState s) {
         super.setupAnim(s);
         Random r = new Random(s.look);
-        float pitch = s.xRot * ((float) Math.PI / 180);
         for (Piece p : pieces) {
             p.part().visible = !p.optional() || r.nextFloat() < 0.5f;
             int gun = p.name().equals("gun_r") ? 0 : p.name().equals("gun_l") ? 1 : -1;
@@ -77,7 +76,11 @@ public class DroneModel extends EntityModel<DroneState> {
                 // a shudder while the warning sounds
                 if (s.charging) p.part().xRot += 0.04f * (float) Math.sin(s.ageInTicks * 3 + gun);
             }
-            if (p.name().equals("eye")) p.part().xRot = pitch * 0.4f;
+            // the face turns on the ball, apart from the body
+            if (p.name().equals("face") || p.name().equals("eye") || p.name().equals("sensor")) {
+                p.part().yRot = s.headYaw;
+                p.part().xRot = s.headPitch;
+            }
         }
     }
 }

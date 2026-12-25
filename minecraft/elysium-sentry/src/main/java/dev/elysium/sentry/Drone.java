@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -28,7 +29,9 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -56,14 +59,24 @@ public class Drone extends Monster {
 
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Drone.class, EntityDataSerializers.INT);
 
+    /** Where each gun points, relative to the body, in degrees: yaw and pitch of the right pod, then the left. */
+    private static final EntityDataAccessor<Float>[] GUNS = guns();
+
+    @SuppressWarnings("unchecked")
+    private static EntityDataAccessor<Float>[] guns() {
+        EntityDataAccessor<Float>[] all = new EntityDataAccessor[4];
+        for (int i = 0; i < 4; i++) all[i] = SynchedEntityData.defineId(Drone.class, EntityDataSerializers.FLOAT);
+        return all;
+    }
+
     /** Ticks between the warning sound and the first round. Long enough to raise a shield or get behind something. */
-    private static final int WARNING = 26;
+    public static final int WARNING = 26;
     /** Breathing room after a burst, and how far off a glider can be when it takes aim. */
     private static final int RELOAD = 45;
     private static final float RANGE = 44;
     private static final float SPEED = 3.2f;                       // blocks per tick
-    /** Rounds leave three to a tick; the spread is what makes it a spray and not a beam. */
-    private static final float SPREAD = 6f;
+    /** Rounds leave three to a tick. Most of the miss is the guns lagging, so the spread itself is modest. */
+    private static final float SPREAD = 3.5f;
     private static final TagKey<EntityType<?>> MACHINES =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "machines"));
     private static final TagKey<EntityType<?>> SPARED =
@@ -85,10 +98,20 @@ public class Drone extends Monster {
     private int warning, rounds;
     private long reloaded;                                          // game time before which it cannot start again
 
+    private Aim aim;                                                // server only
+    /** Client only: the last two ticks of each gun angle, and how the body is leaning, for smooth drawing. */
+    private final float[] gunWas = new float[4], gunIs = new float[4];
+    private float bankWas, bank, tiltWas, tilt;
+    private int charged;
+
     public Drone(EntityType<? extends Drone> type, Level level) {
         super(type, level);
         moveControl = new FlyingMoveControl<>(this, 10, true);
         setNoGravity(true);
+        // the eye is ours to turn: vanilla's would level it and swing it back every tick
+        lookControl = new LookControl(this) {
+            @Override public void tick() {}
+        };
     }
 
     public static AttributeSupplier.Builder attributes() {
@@ -123,6 +146,44 @@ public class Drone extends Monster {
         b.define(LOOK, 0);
         b.define(CHARGING, false);
         b.define(TARGET, -1);
+        for (EntityDataAccessor<Float> gun : GUNS) b.define(gun, 0f);
+    }
+
+    /** The body faces exactly where the drone is turned: nothing trails behind it. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override public void clientTick() { yBodyRot = getYRot(); }
+        };
+    }
+
+    public float gunYaw(int i, float partial) { return Mth.lerp(partial, gunWas[i * 2], gunIs[i * 2]); }
+    public float gunPitch(int i, float partial) { return Mth.lerp(partial, gunWas[i * 2 + 1], gunIs[i * 2 + 1]); }
+    /** Degrees it leans into a turn or a sideways drift, right side down. */
+    public float bank(float partial) { return Mth.lerp(partial, bankWas, bank); }
+    /** Degrees it tips its nose down to push forward. */
+    public float tilt(float partial) { return Mth.lerp(partial, tiltWas, tilt); }
+    /** Ticks since it began to take aim. */
+    public int charged() { return charged; }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide()) return;
+        for (int i = 0; i < 4; i++) {
+            gunWas[i] = gunIs[i];
+            gunIs[i] = entityData.get(GUNS[i]);
+        }
+        charged = charging() ? charged + 1 : 0;
+        Vec3 moved = new Vec3(getX() - xo, 0, getZ() - zo);
+        double ahead = moved.dot(Vec3.directionFromRotation(0, getYRot()));
+        double right = moved.dot(Vec3.directionFromRotation(0, getYRot() + 90));
+        float turning = Mth.wrapDegrees(yBodyRot - yBodyRotO);
+        bankWas = bank;
+        tiltWas = tilt;
+        boolean falling = !isAlive();
+        bank += ((falling ? 0 : Mth.clamp((float) (turning * 2.5 + right * 60), -30, 30)) - bank) * 0.2f;
+        tilt += ((falling ? 0 : Mth.clamp((float) ahead * 55, -14, 24)) - tilt) * 0.2f;
     }
 
     @Override
@@ -146,6 +207,9 @@ public class Drone extends Monster {
     }
 
     static boolean isMachine(Entity e) { return e.getType().builtInRegistryHolder().is(MACHINES); }
+
+    /** Hostile by class but not to be shot by a pet: golems' kin and peaceful mobs filed as monsters. */
+    static boolean isMachineFriend(Entity e) { return e.getType().builtInRegistryHolder().is(SPARED); }
 
     /**
      * What a drone picks on unprovoked: players, villagers and anything hostile. A rule, not a list, so creatures
@@ -204,27 +268,34 @@ public class Drone extends Monster {
             clockwise = random.nextBoolean();
             if (look() == 0) entityData.set(LOOK, random.nextInt());
         }
+        wounds(level);
         LivingEntity target = getTarget();
         // don't get led away from the building
         if (target != null && tickCount % 20 == 0 && !nearPost(target, REACH + LEASH)) setTarget(null);
         target = getTarget();
         // it says so when it spots someone and when it gives up, so you always know where you stand
         boolean was = aimId() >= 0;
-        if (was != (target != null)) playSound(target != null ? ElysiumSentry.ALERT : ElysiumSentry.LOST, 1.8f, 1.0f);
+        if (was != (target != null)) playSound(target != null ? ElysiumSentry.ALERT : ElysiumSentry.LOST, 1.8f, getVoicePitch());
+        if (target == null || aimId() != target.getId()) aim().forget();
         entityData.set(TARGET, target == null ? -1 : target.getId());
         if (target == null || !target.isAlive()) {
             warning = rounds = 0;
             entityData.set(CHARGING, false);
+            turnHead(level, null);
+            swingGuns(level);
             return;
         }
-        getLookControl().setLookAt(target, 30, 60);
-        // the ball turns lazily to face them, however it is strafing; the pods don't wait for it
-        float toward = (float) Math.toDegrees(Math.atan2(getX() - target.getX(), target.getZ() - getZ()));
-        setYRot(Mth.approachDegrees(getYRot(), toward, 9));
-        yBodyRot = getYRot();
-        if (distanceTo(target) < RANGE && hasLineOfSight(target)) takeAim(target);
+        boolean sees = hasLineOfSight(target);
+        // behind cover it goes on believing they are where it last saw them
+        if (sees) aim().watch(target.getBoundingBox().getCenter());
+        fly(target);
+        // the eye stays on them while it can see them; once it loses them it searches
+        turnHead(level, sees || position().distanceToSqr(aim().lastSeen() == null ? position() : aim().lastSeen()) > 36
+                ? aim().believed() : null);
+        swingGuns(level);
+        if (sees && distanceTo(target) < RANGE) takeAim(target);
         if (warning > 0) {
-            if (warning % 3 == 0) sight(level, target);
+            gather(level, target);
             // the klaxon sounds twice: once as it takes aim, again halfway to firing
             if (warning == WARNING / 2) playSound(ElysiumSentry.CHARGE, 3f, 1.0f);
             if (--warning == 0) {
@@ -240,37 +311,127 @@ public class Drone extends Monster {
         }
     }
 
-    /** The end of the right (1) or left (-1) pod's barrels: beside the ball, pushed toward the target. */
-    private Vec3 muzzle(LivingEntity target, int side) {
-        Vec3 middle = position().add(0, getBbHeight() / 2, 0);
-        Vec3 out = Vec3.directionFromRotation(0, yBodyRot + 90 * side).scale(PODS);
-        Vec3 pod = middle.add(out);
-        return pod.add(target.getBoundingBox().getCenter().subtract(pod).normalize().scale(1.0));
+    private Aim aim() {
+        if (aim == null) aim = new Aim(look(), getYRot());
+        return aim;
     }
 
-    /** The visible half of the warning: a red aiming line. */
-    private void sight(ServerLevel level, LivingEntity target) {
-        Vec3 from = muzzle(target, warning % 2 == 0 ? 1 : -1), to = target.getBoundingBox().getCenter();
-        Vec3 step = to.subtract(from).normalize();
-        for (double d = 0.5; d < from.distanceTo(to) - 1.5; d += 1.2) {
-            Vec3 p = from.add(step.scale(d));
-            level.sendParticles(new DustParticleOptions(0xff3020, 0.6f), p.x, p.y, p.z, 1, 0, 0, 0, 0);
+    /**
+     * In a fight the body faces where it is flying, leaning toward the target: hardly at all when travelling fast,
+     * wholly when it hangs still, and more while it is trying to shoot.
+     */
+    private void fly(LivingEntity target) {
+        Vec3 seen = aim().lastSeen() != null ? aim().lastSeen() : target.getBoundingBox().getCenter();
+        Vec3 moving = getDeltaMovement().multiply(1, 0, 1);
+        Vec3 toward = seen.subtract(position()).multiply(1, 0, 1).normalize();
+        Vec3 heading = moving.add(toward.scale(charging() ? 0.6 : 0.2));
+        // out of sight and there already: swing about, looking for them
+        float search = !hasLineOfSight(target) && position().distanceToSqr(seen) < 36 ? Mth.sin(tickCount * 0.07f) * 110 : 0;
+        setYRot(aim().face((float) Math.toDegrees(Math.atan2(-heading.x, heading.z)) + search));
+        yBodyRot = getYRot();
+    }
+
+    /** The eye: where the searchlight points, so it is exactly the entity's head yaw and pitch. */
+    private void turnHead(ServerLevel level, Vec3 at) {
+        aim().look(position().add(0, getBbHeight() / 2, 0), at, getYRot(), level.getGameTime());
+        yHeadRot = Mth.wrapDegrees(getYRot() + aim().headYaw());
+        setXRot(aim().headPitch());
+    }
+
+    private void swingGuns(ServerLevel level) {
+        for (int i = 0; i < 2; i++) {
+            aim().track(i, pod(i), getYRot(), level.getGameTime(), SPEED);
+            entityData.set(GUNS[i * 2], aim().yaw(i));
+            entityData.set(GUNS[i * 2 + 1], aim().pitch(i));
         }
     }
 
+    /** The pivot of a gun: 0 is the pod on its left flank, 1 on its right, as the model has them. */
+    private Vec3 pod(int i) {
+        return position().add(0, getBbHeight() / 2, 0)
+                .add(Vec3.directionFromRotation(0, getYRot() + (i == 0 ? -90 : 90)).scale(PODS));
+    }
+
+    /** Which way a barrel really points, on either side. */
+    public Vec3 barrel(int i, float partial) {
+        boolean client = level().isClientSide();
+        float yaw = client ? gunYaw(i, partial) : aim().yaw(i), pitch = client ? gunPitch(i, partial) : aim().pitch(i);
+        float facing = client ? Mth.rotLerp(partial, yBodyRotO, yBodyRot) : getYRot();
+        return Vec3.directionFromRotation(pitch, facing + yaw);
+    }
+
+    /** Embers closing on the eye as it charges: readable from the side, where the aiming line is not. */
+    private void gather(ServerLevel level, LivingEntity target) {
+        Vec3 eye = position().add(0, getBbHeight() / 2, 0)
+                .add(target.getBoundingBox().getCenter().subtract(position()).normalize().scale(0.65));
+        double reach = 0.15 + 0.9 * warning / WARNING;
+        for (int i = 0; i < 2; i++) {
+            double a = random.nextDouble() * Math.PI * 2, b = random.nextDouble() * Math.PI - Math.PI / 2;
+            level.sendParticles(new DustParticleOptions(0xff8020, 0.5f + random.nextFloat() * 0.4f),
+                    eye.x + Math.cos(a) * Math.cos(b) * reach, eye.y + Math.sin(b) * reach,
+                    eye.z + Math.sin(a) * Math.cos(b) * reach, 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** Below half health it smokes and spits sparks, more the worse it is: you can see that the fight is working. */
+    private void wounds(ServerLevel level) {
+        float hurt = 1 - getHealth() / getMaxHealth();
+        if (hurt < 0.5f || random.nextFloat() > (hurt - 0.4f) * 0.7f) return;
+        double y = getY() + getBbHeight() / 2;
+        level.sendParticles(random.nextInt(3) == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
+                getX(), y + 0.3, getZ(), 1 + random.nextInt(2), 0.15, 0.1, 0.15, 0.01);
+        if (random.nextInt(5) == 0) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), y, getZ(), 3 + random.nextInt(4), 0.25, 0.2, 0.25, 0.3);
+            playSound(SoundEvents.REDSTONE_TORCH_BURNOUT, 0.6f, 1.3f + random.nextFloat() * 0.5f);
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean took = super.hurtServer(level, source, amount);
+        if (took) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + getBbHeight() / 2, getZ(),
+                    Math.min(20, 4 + (int) amount + random.nextInt(4)), 0.2, 0.2, 0.2, 0.5);
+        }
+        return took;
+    }
+
+    /** Shot down: the lift cuts out, it is knocked sideways, and it drops spinning until it pops. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level().isClientSide()) return;
+        setNoGravity(false);
+        double a = random.nextDouble() * Math.PI * 2;
+        setDeltaMovement(getDeltaMovement().add(Math.cos(a) * 0.25, 0.1 + random.nextDouble() * 0.15, Math.sin(a) * 0.25));
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (level() instanceof ServerLevel level) {
+            double y = getY() + getBbHeight() / 2;
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), y, getZ(), 1, 0.1, 0.1, 0.1, 0.01);
+            if (deathTime % 3 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), y, getZ(), 4, 0.2, 0.2, 0.2, 0.4);
+            if (deathTime >= 19) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), y, getZ(), 18 + random.nextInt(14), 0.1, 0.1, 0.1, 0.9);
+                level.sendParticles(ParticleTypes.SMALL_FLAME, getX(), y, getZ(), 8 + random.nextInt(8), 0.15, 0.15, 0.15, 0.08);
+                playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.7f + random.nextFloat() * 0.3f);
+            }
+        }
+        super.tickDeath();
+    }
+
+    /** A round leaves along the barrel. A gun that has not caught up misses. */
     private void fire(ServerLevel level, LivingEntity target) {
-        Vec3 from = muzzle(target, rounds % 2 == 0 ? 1 : -1), to = target.getBoundingBox().getCenter();
+        int i = rounds % 2;
+        Vec3 way = barrel(i, 1), from = pod(i).add(way);
         // the pods stick out sideways: in a doorway one of them may be looking at the frame
-        if (indoor && !clear(from, to)) return;
-        // lead the shot: where they will be when the round arrives. A sharp turn still dodges it.
-        double flight = from.distanceTo(to) / SPEED;
-        Vec3 aim = to.add(target.getKnownMovement().scale(flight * 0.8)).subtract(from);
+        if (indoor && !clear(from, from.add(way.scale(Math.max(1, from.distanceTo(target.position()) - 1))))) return;
         Slug slug = new Slug(ElysiumSentry.SLUG, level);
         slug.setOwner(this);
         slug.setPos(from.x, from.y, from.z);
-        slug.shoot(aim.x, aim.y, aim.z, SPEED, SPREAD);
+        slug.shoot(way.x, way.y, way.z, SPEED, SPREAD);
         level.addFreshEntity(slug);
-        level.sendParticles(ParticleTypes.SMALL_FLAME, from.x, from.y, from.z, 2, 0.05, 0.05, 0.05, 0.02);
         if (rounds % 4 == 0) level.sendParticles(ParticleTypes.SMOKE, from.x, from.y, from.z, 1, 0.05, 0.05, 0.05, 0.01);
     }
 
@@ -285,11 +446,17 @@ public class Drone extends Monster {
         return clear(position().add(mid), to.add(mid)) && level().noCollision(this, getBoundingBox().move(to.subtract(position())));
     }
 
-    /** Ease toward a spot: speed up, cruise, slow on arrival, so it flies like a machine and doesn't bob. */
+    /**
+     * Head for a spot: speed up, cruise, brake on arrival. The thrusters can only do so much in a tick, so it
+     * swings wide on corners and sails past a little.
+     */
     private void steer(Vec3 to, double top) {
         Vec3 gap = to.subtract(position());
         double cruise = Math.min(top, 0.02 + gap.length() * 0.08);
-        setDeltaMovement(getDeltaMovement().lerp(gap.normalize().scale(cruise), 0.12));
+        Vec3 push = gap.normalize().scale(cruise).subtract(getDeltaMovement()).scale(0.15);
+        double most = aim().thrust * (indoor ? 1.5 : 1);
+        if (push.length() > most) push = push.normalize().scale(most);
+        setDeltaMovement(getDeltaMovement().add(push));
     }
 
     /**
@@ -318,7 +485,8 @@ public class Drone extends Monster {
                 height = indoor ? 1 + random.nextDouble() * 2 : 3 + random.nextDouble() * 5;
             }
             if (!hasLineOfSight(target)) {
-                if (getNavigation().isDone()) getNavigation().moveTo(target.getX(), target.getEyeY() + 3, target.getZ(), 1);
+                Vec3 last = aim().lastSeen() != null ? aim().lastSeen() : target.position();
+                if (getNavigation().isDone()) getNavigation().moveTo(last.x, last.y + 2, last.z, 1);
                 return;
             }
             getNavigation().stop();
@@ -383,8 +551,7 @@ public class Drone extends Monster {
 
         private void face(float yaw, float rate) {
             setYRot(Mth.approachDegrees(getYRot(), yaw, rate));
-            yBodyRot = yHeadRot = getYRot();
-            setXRot(Mth.approachDegrees(getXRot(), 0, rate));
+            yBodyRot = getYRot();
         }
 
         private Vec3 next() {
@@ -418,13 +585,17 @@ public class Drone extends Monster {
     }
 
     // the move control switches the no-gravity flag off whenever it has no order, which let drones sink to the ground
-    @Override protected double getDefaultGravity() { return 0; }
+    @Override protected double getDefaultGravity() { return isDeadOrDying() ? 0.08 : 0; }
     @Override public boolean causeFallDamage(double distance, float multiplier, DamageSource source) { return false; }
     @Override protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {}
     @Override protected SoundEvent getAmbientSound() { return ElysiumSentry.IDLE; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return ElysiumSentry.HURT; }
     @Override protected SoundEvent getDeathSound() { return ElysiumSentry.DEATH; }
     @Override public int getAmbientSoundInterval() { return 200; }
+    /** Each drone has its own voice, from its look seed, with a little drift from one call to the next. */
+    @Override public float getVoicePitch() {
+        return 0.9f + Math.floorMod(look(), 21) * 0.01f + (random.nextFloat() - 0.5f) * 0.04f;
+    }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {

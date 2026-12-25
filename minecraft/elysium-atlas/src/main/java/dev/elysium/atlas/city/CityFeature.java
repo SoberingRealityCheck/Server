@@ -30,6 +30,8 @@ import net.minecraft.util.RandomSource;
  *   2. surface: weathered street paving, rubble yards, plants
  *   3. ruins: each lot's decayed template, clipped to this chunk; drowned lots flooded to sea level
  *   4. subway: tunnels, stations and stairwells carved last, so they cut through basements
+ *   5. bridges, rivers and quays
+ *   6. loot: the few stashes of this world (Stashes), with the signs that give them away
  * Placed in the city biomes' surface_structures step.
  */
 public final class CityFeature extends Feature<NoneFeatureConfiguration> {
@@ -127,8 +129,6 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
                 for (int y = f; y < f + h; y++) level.setBlock(p.set(x, y, z), wet && y < sea ? WATER : AIR, 2);
                 level.setBlock(p.set(x, f + h, z), wall(x, f + h, z), 2);
                 walls(level, c, p, x, z, f - 1, f + h, wet, sea);
-                if (type == City.SUB_STATION && !wet && hash(x, f, z, 77) < 0.0015)
-                    chest(level, p.set(x, f, z), x, f, z);
             }
         }
         // 5. bridges
@@ -145,6 +145,8 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
                     case City.SEAWALL -> { seawall(level, p, x, z, c.ground(x, z), sea); any = true; }
                     default -> { }
                 }
+        // 6. loot
+        any |= c.stashes(level.getSeed()).place(level, chunkBox);
         return any;
     }
 
@@ -374,12 +376,5 @@ public final class CityFeature extends Feature<NoneFeatureConfiguration> {
         if (w > 0.6) return r < 0.6 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.MOSS_BLOCK.defaultBlockState();
         return r < 0.55 ? Blocks.STONE_BRICKS.defaultBlockState() : r < 0.85 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState()
                 : Blocks.DEEPSLATE_TILES.defaultBlockState();
-    }
-
-    private static void chest(WorldGenLevel level, BlockPos pos, int x, int y, int z) {
-        level.setBlock(pos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("oxidized_copper_chest")).defaultBlockState(), 2);
-        if (level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity be)
-            be.setLootTable(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("elysium", "chests/ruin_basement")), (long) (hash(x, y, z, 8) * Long.MAX_VALUE));
     }
 }
