@@ -53,7 +53,7 @@ steps below the root show from the first visit to the tab; keep the first things
 | Postcards | Visit the Northeast, Texas and Yellowstone | challenge | `elysium:field/regions/grand_tour` |
 | Sweater Weather | Red leaves and old stone walls, far to the east | task | `elysium:field/regions/northeast` |
 | Roadside Flowers | Blue flowers along southern roads | task | `elysium:field/regions/texas` |
-| Bath Steam | Up north, the ground still steams | task | `elysium:field/regions/yellowstone` |
+| Wolf Quest | Up north, the ground still steams | task | `elysium:field/regions/yellowstone` |
 
 ## Notes
 

@@ -268,7 +268,7 @@ ADVANCEMENTS = [
      "Blue flowers along southern roads",
      "minecraft:cornflower", "task", [], {"texas": region("texas")}),
     ("regions/yellowstone", "regions/grand_tour",
-     "Bath Steam",
+     "Wolf Quest",
      "Up north, the ground still steams",
      "minecraft:magma_block", "task", [], {"yellowstone": region("yellowstone")}),
     ("regions/alps", "regions/grand_tour",
