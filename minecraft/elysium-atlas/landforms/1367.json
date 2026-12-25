@@ -1,0 +1,61 @@
+{
+ "exemplar": "wind_river",
+ "hills": 1.0,
+ "floor": 12,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:diorite",
+  "minecraft:stone"
+ ],
+ "beds": {
+  "height": [
+   16,
+   30
+  ],
+  "cliff_share": [
+   0.15,
+   0.3
+  ],
+  "dip": [
+   0.0,
+   0.01
+  ],
+  "wobble": 12,
+  "strength": 0.6
+ },
+ "overrides": [
+  {
+   "box": [
+    -103.62,
+    -103.5,
+    43.82,
+    43.88
+   ],
+   "form": {
+    "cell": 11,
+    "chance": 0.5,
+    "radius": [
+     2.5,
+     4.5
+    ],
+    "height": [
+     24,
+     50
+    ],
+    "elongation": [
+     1,
+     2.2
+    ],
+    "sides": [
+     0.7,
+     0.9
+    ],
+    "top": "point",
+    "clear_of_streams": 8
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "exemplar": "pnw_cascade",
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:tuff"
+ ],
+ "form": {
+  "cell": 380,
+  "chance": 0.5,
+  "radius": [
+   20,
+   55
+  ],
+  "height": [
+   14,
+   40
+  ],
+  "top": "flat",
+  "sides": [
+   0.6,
+   0.8
+  ],
+  "elongation": [
+   1.2,
+   2.4
+  ],
+  "clear_of_streams": 20
+ }
+}
