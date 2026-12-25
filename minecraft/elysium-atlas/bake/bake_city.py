@@ -499,7 +499,7 @@ def main():
     road &= citymask; broadway &= citymask
     kind[citymask] = 3
     kind[park & citymask] = 4
-    kind[road & ~park] = 1
+    kind[road & (~park | auto)] = 1            # real streets cross parks and creek greenbelts; dropping them cuts the city apart
     kind[broadway] = 5
     if auto:
         kind[hiwater] = 9; Gs[hiwater] = level[hiwater]
@@ -601,7 +601,7 @@ def main():
                 front = max(sides, key=lambda k_: int(np.isin(sides[k_], (1, 5)).sum()))
                 seed = h32(a.seed, X0 + xx + x0, Z0 + zz + z0, "rb")
                 bid = f"rb_{X0 + xx + x0}_{Z0 + zz + z0}"
-                e = real_entry(jobs.add(bid, hmz.T, FP.info(dom), seed, front))     # hm is [x, z]
+                e = real_entry(jobs.add(bid, hmz.T, FP.info(dom), seed, front, (X0 + xx + x0, Z0 + zz + z0)))     # hm is [x, z]
                 lots.append((X0 + xx + x0, Z0 + zz + z0, X0 + xx + x1 - 1, Z0 + zz + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
                 kind[gz, gx][pm] = 2
                 n += 1
@@ -626,7 +626,7 @@ def main():
             sides = {"z0": kind[max(z0 - 2, 0), x0:x1], "z1": kind[min(z1 + 1, H - 1), x0:x1], "x0": kind[z0:z1, max(x0 - 2, 0)], "x1": kind[z0:z1, min(x1 + 1, W - 1)]}
             front = max(sides, key=lambda k_: int((sides[k_] == 1).sum()))
             seed = h32(a.seed, X0 + x0, Z0 + z0, "rb")
-            e = real_entry(jobs.add(f"rb_{X0 + x0}_{Z0 + z0}_{li}", hmz.T, FP.info_auto(dom, seed), seed, front))
+            e = real_entry(jobs.add(f"rb_{X0 + x0}_{Z0 + z0}_{li}", hmz.T, FP.info_auto(dom, seed), seed, front, (X0 + x0, Z0 + z0)))
             lots.append((X0 + x0, Z0 + z0, X0 + x1 - 1, Z0 + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
             kind[sl][pm] = 2; nreal += 1
         free[:] = False

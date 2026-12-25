@@ -382,7 +382,7 @@ def main():
         "projection": {"type": "equal_earth", "lon0": LON0, "radius_m": R},
         "metres_per_block": MPB, "sea_level_y": SEA_Y, "sea_rise_m": SEA_RISE,
         "vertical": {"e_low": E_LOW, "e_high": E_HIGH, "cut_m": CUT_M, "ocean_depth_blocks": OCEAN_DEPTH_BLOCKS, "top_knee": TOP_KNEE, "top_span": TOP_SPAN},
-        "lenses": lenses, "bounds_blocks": BOUNDS, "tile_size": TILE,
+        "lenses": lenses, "patches": _PATCHES.manifest(), "bounds_blocks": BOUNDS, "tile_size": TILE,
         "levels": [{"name": "L0", "cell": c0, "dir": "L0"}, *boxes],
         "biome_palette": biomes.palette,
         "spawn": {"x": int(round(sx / MPB)), "z": int(round(-sy / MPB)), "lon": spawn[0], "lat": spawn[1]},
