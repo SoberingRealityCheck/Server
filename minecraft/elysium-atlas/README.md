@@ -330,20 +330,20 @@ python3 city_world.py --work DIR --base profiles/window-texas-all.json --list ci
 |---|---|
 | setup, per city | centre, street bearing, landmarks, map data |
 | fit | lens rings that do not overlap; a core shrinks if a neighbour is too close |
-| atlas, once | terrain for the whole world in `DIR/atlas/` |
+| lidar, per city | real roof shapes (`city_lidar.py`), beside the atlas bake |
+| atlas, once | terrain, water and regions for the whole world in `DIR/atlas/`, baked on Cloudflare |
 | plan, per city | `DIR/atlas/cities/<city>/`, checked, listed in `DIR/report.md` |
 | shots, per city | `DIR/shots/<city>.json` for the render service (add `"pack"`) |
 
 For another state or region: write a list in `cities/worlds/` and a base profile (copy `window-texas-all.json`,
-change `extent` and the detail boxes). Rerunning resumes. Adding a city rebakes the whole atlas (about an hour for
-the Texas world), but changes no terrain outside the new city's ring unless it is close to another city.
+change `extent` and the detail boxes). Rerunning resumes. `--terrain-only` bakes the atlas locally, without water
+and regions. Adding a city rebakes the whole atlas, but changes no terrain outside the new city's ring unless it is close to another city.
 
 Each city keeps its true position. A lens ring changes nothing outside itself, so close pairs get tighter rings until
 the circles are apart (`citypatch.fit`), and the land between them is squashed harder (at most 7:1; a lone city has
 3:1). These patches use `"blend": "turn"`, which turns each city's grid back into the globe without folding the map.
 
-Limits: pitched roofs are simple and churches have no dedicated shapes. Water and regions are baked afterwards with
-`--profile DIR/profile.json`.
+Limits: pitched roofs are simple and churches have no dedicated shapes.
 
 ### Real roof shapes (`bake/city_lidar.py`)
 

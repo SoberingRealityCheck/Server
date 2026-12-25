@@ -4,7 +4,7 @@
 # ///
 """Bake an atlas, or cities, on Cloudflare.
 
-    uv run bake.py atlas PROFILE --out DIR [--code ELYSIUM_ATLAS] [--fresh]
+    uv run bake.py atlas PROFILE --out DIR [--code ELYSIUM_ATLAS] [--fresh]     PROFILE: a name, or a .json file
     uv run bake.py city "Chicago" "Paris,FR" --out DIR      each on its own machine
     uv run bake.py fetch JOB_ID --out DIR                   download a finished job again
     uv run bake.py data                                     collect the image's inputs, before a deploy
@@ -49,7 +49,7 @@ def r2(acct: str, key: str, data: bytes | None = None) -> bytes:
     raise AssertionError
 
 
-def pack(code: Path) -> bytes:
+def pack(code: Path, extra: dict[str, Path] = {}) -> bytes:
     """The bake code as a tar file that is the same bytes for the same files."""
     def clean(i: tarfile.TarInfo) -> tarfile.TarInfo | None:
         i.mtime = i.uid = i.gid = 0
@@ -62,6 +62,8 @@ def pack(code: Path) -> bytes:
             if not (code / folder).is_dir():
                 raise SystemExit(f"{code} has no {folder}/")
             t.add(code / folder, arcname=f"elysium-atlas/{folder}", filter=clean)
+        for name, path in extra.items():
+            t.add(path, arcname=f"elysium-atlas/{name}", filter=clean)
     return gzip.compress(raw.getvalue(), mtime=0)
 
 
@@ -144,7 +146,11 @@ def main() -> int:
         return 0
     if a.do == "atlas" and "--jobs" not in (a.code / "bake/bake_atlas.py").read_text():
         raise SystemExit("This bake_atlas.py has no --jobs option; merge the branch that adds it first")
-    blob = pack(a.code)
+    extra = {}
+    if a.do == "atlas" and a.what.endswith(".json") and Path(a.what).is_file():    # a profile that is not in the code
+        extra = {"bake/profiles/job.json": Path(a.what)}
+        a.what = "profiles/job.json"
+    blob = pack(a.code, extra)
     code = f"{hashlib.sha256(blob).hexdigest()[:16]}.tar.gz"
     r2(acct, f"in/{code}", blob)
     if a.do == "atlas":
