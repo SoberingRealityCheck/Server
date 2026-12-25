@@ -539,6 +539,13 @@ class Flora:
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
             pl = place(share * 256 / 20) + tail; feat = f"elysium:{key}"
+        elif kind == "ponds" and prof.get("pond_shape") == "soft":    # rounded outline, shores level with the ground
+            lo, hi = prof.get("pond_radius", [3, 7])
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:pond", "config": {
+                "bed": {"Name": prof.get("pond_bed", "minecraft:mud")}, "min_radius": lo, "max_radius": hi}}
+            pl = place(share * 256 / 80) + [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+                                            {"type": "minecraft:biome"}]
+            feat = f"elysium:{key}"
         elif kind == "ponds":       # shallow standing water in flat ground (vanilla's lush-cave clay pool, with the region's bed)
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:waterlogged_vegetation_patch", "config": {
                 "depth": 1, "extra_bottom_block_chance": 0.3, "extra_edge_column_chance": 0.5, "surface": "floor", "vertical_range": 3,
