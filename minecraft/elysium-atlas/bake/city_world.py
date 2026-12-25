@@ -166,31 +166,49 @@ def downtown(plan):
     return int(x), int(z), int(y)
 
 
-def street_spot(plan, x, z):
-    """(x, z, y to stand at) of the road column nearest a point, so the street view is never inside a building."""
-    m = json.load(open(os.path.join(plan, "city.json"))); n = m["tile_size"]; best = None
-    for tx in {(x - 64) // n, (x + 64) // n}:
-        for tz in {(z - 64) // n, (z + 64) // n}:
+def street_spot(plan, x, z, reach=96):
+    """(x, z, y to stand at, yaw) near a point: on a road, looking along the longest open run of road from there, so
+    the street view is down a street and not into a wall."""
+    m = json.load(open(os.path.join(plan, "city.json"))); n = m["tile_size"]; side = 2 * reach + 1
+    road = np.zeros((side, side), bool); high = np.zeros((side, side), int); x0, z0 = x - reach, z - reach
+    for tx in range(x0 // n, (x + reach) // n + 1):
+        for tz in range(z0 // n, (z + reach) // n + 1):
             f = os.path.join(plan, "tiles", f"{tx}_{tz}.bin.gz")
             if not os.path.exists(f): continue
             a = np.frombuffer(gzip.open(f).read(), np.uint8, 2 * n * n, 8).reshape(2, n, n)
-            zz, xx = np.nonzero(a[0] == 1)
-            if not len(zz): continue
-            d = np.hypot(tx * n + xx - x, tz * n + zz - z); i = int(np.argmin(d))
-            hit = (float(d[i]), int(tx * n + xx[i]), int(tz * n + zz[i]), int(a[1, zz[i], xx[i]]) - m.get("y_offset", 64) + 1)
-            best = min(best or hit, hit)
-    return best[1:] if best else (x, z, None)
+            ax, bx = max(x0, tx * n), min(x + reach + 1, (tx + 1) * n)
+            az, bz = max(z0, tz * n), min(z + reach + 1, (tz + 1) * n)
+            road[az - z0:bz - z0, ax - x0:bx - x0] = a[0, az - tz * n:bz - tz * n, ax - tx * n:bx - tx * n] == 1
+            high[az - z0:bz - z0, ax - x0:bx - x0] = a[1, az - tz * n:bz - tz * n, ax - tx * n:bx - tx * n]
+    inner = road.copy()                      # stand and look two cells clear of the kerb
+    for axis in (0, 1):
+        for d in (-1, 1): inner &= np.roll(road, d, axis)
+    best = None
+    # rows of the turned array are the direction looked along: north (-z), west (-x), south (+z), east (+x)
+    for k, yaw in enumerate((180, 90, 0, -90)):
+        turned = np.rot90(inner, -k)
+        run = np.zeros(turned.shape, int)
+        for row in range(1, side): run[row] = np.where(turned[row - 1], run[row - 1] + 1, 0)
+        run = np.rot90(np.where(turned, run, -1), k)
+        zz, xx = np.nonzero(run >= 0)
+        if not len(zz): continue
+        score = np.minimum(run[zz, xx], 60) - 0.25 * np.hypot(xx - reach, zz - reach)
+        i = int(np.argmax(score))
+        hit = (float(score[i]), int(x0 + xx[i]), int(z0 + zz[i]), int(high[zz[i], xx[i]]) - m.get("y_offset", 64) + 1, yaw)
+        best = max(best or hit, hit)
+    return best[1:] if best else (x, z, None, 180)
 
 
 def shots(work, slug, plan):
     """A render-service job with the three views every city is reviewed by. "pack" is left to the caller."""
     x, z, g = downtown(plan)
-    sx, sz, sy = street_spot(plan, x, z + 40)
-    high = lambda dy: min(g + dy, 188)          # stay under the vanilla clouds, or they hide the city
+    sx, sz, sy, yaw = street_spot(plan, x, z)
+    # stay under the vanilla clouds (y 192) where the ground is low; a high city (Denver) is filmed from above them
+    high = lambda dy: g + dy if g > 110 else min(g + dy, 188)
     job = {"max_minutes": 30, "shots": [
         {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": high(70), "look": [x, g + 45, z]},
         {"name": f"{slug}_above", "x": x - 90, "z": z - 90, "y": high(105), "look": [x, g, z]},
-        {"name": f"{slug}_street", "x": sx + 0.5, "z": sz + 0.5, "y": sy or g + 3, "yaw": 180, "pitch": -14}]}
+        {"name": f"{slug}_street", "x": sx + 0.5, "z": sz + 0.5, "y": sy or g + 3, "yaw": yaw, "pitch": -14}]}
     os.makedirs(os.path.join(work, "shots"), exist_ok=True)
     json.dump(job, open(os.path.join(work, "shots", slug + ".json"), "w"), indent=1)
 
