@@ -11,12 +11,15 @@ pillaring up them. Needed on client and server. Built jar: `../overrides/mods/el
 
 - Left alone: people on the ground, under a close ceiling, or inside the building's shell.
 - At most two drones fire at one player at once. A killed drone is replaced after 10 minutes.
+- Gliders: a drone takes aim as soon as it has one within 44 blocks, then rests 3 s after the burst. Measured on a
+  test server with four drones: straight glide passes cost 0 to 5 health (of 20), and four rocket climbs cost 0 to 4.
+  So it punishes lingering, not a fast pass.
 - Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
   across restarts, the drones are). `/summon elysium_sentry:drone` guards the ground it appears over.
-- Knobs: `Drone.WARNING`, `Drone.CLIMB`, burst size in `customServerAiStep`, `Slug.HIT`, fire interval in
-  `registerGoals`.
+- Knobs: `Drone.WARNING`, `Drone.CLIMB`, burst size in `customServerAiStep`, `Slug.HIT`, `Drone.RELOAD`,
+  `Drone.GLIDER_RANGE`, fire interval on standing targets in `registerGoals`.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.
 
-Open: not tried against a real elytra glide, under Illuminate, or on an atlas world.
+Open: the metal shine under Illuminate has only been judged by eye in daylight.

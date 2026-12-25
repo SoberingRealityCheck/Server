@@ -4,6 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 
@@ -20,6 +21,8 @@ import java.util.Random;
  */
 public final class Posts {
     public record Post(BlockPos foot, int radius, int height) {}
+
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("elysium_sentry");
 
     /** A lost drone is replaced after this long, so clearing a tower stays cleared for a while. */
     private static final long REPLACE_TICKS = 20 * 60 * 10;
@@ -64,6 +67,13 @@ public final class Posts {
         Random r = new Random(level.getSeed() ^ p.foot().asLong());
         int want = 2 + p.height() / 60 + r.nextInt(2);
         int have = level.getEntities(ElysiumSentry.DRONE, k -> p.foot().equals(k.postFoot())).size();
+        // Only with the whole ring loaded: otherwise drones already there go uncounted and get doubled, or the far
+        // side of the tower is left empty until the replacement timer runs out.
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            BlockPos edge = p.foot().offset((int) (Math.cos(a) * p.radius()), 0, (int) (Math.sin(a) * p.radius()));
+            if (!level.isPositionEntityTicking(edge) || !level.areEntitiesLoaded(ChunkPos.pack(edge))) return 0;
+        }
         int made = 0;
         double turn = r.nextDouble() * Math.PI * 2;
         for (int i = 0; i < want; i++) {
@@ -73,7 +83,7 @@ public final class Posts {
             double a = turn + i * 2.4 + r.nextDouble();
             BlockPos at = p.foot().offset((int) (Math.cos(a) * ring), up, (int) (Math.sin(a) * ring));
             boolean clockwise = r.nextBoolean();
-            if (i < have || !level.isPositionEntityTicking(at)) continue;
+            if (i < have) continue;
             Drone k = ElysiumSentry.DRONE.create(level, EntitySpawnReason.STRUCTURE);
             if (k == null) continue;
             k.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(a), 0);
@@ -82,7 +92,8 @@ public final class Posts {
             level.addFreshEntity(k);
             made++;
         }
-        if (made > 0 || have >= want) FILLED.put(p.foot(), level.getGameTime());
+        if (made > 0) LOG.info("{} drones posted at {} ({} wanted)", made, p.foot().toShortString(), want);
+        if (have + made >= want) FILLED.put(p.foot(), level.getGameTime());
         return made;
     }
 

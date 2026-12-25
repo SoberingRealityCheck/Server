@@ -47,6 +47,9 @@ public class Drone extends Monster implements RangedAttackMob {
 
     /** Ticks between the warning sound and the first round. Long enough to raise a shield or get behind something. */
     private static final int WARNING = 26;
+    /** Breathing room after a burst, and how far off a glider can be when it takes aim. */
+    private static final int RELOAD = 60;
+    private static final float GLIDER_RANGE = 44;
     private static final float SPEED = 2.4f;                       // blocks per tick
     /** How far above the foot of the building someone has to be before the guards care. */
     private static final int CLIMB = 10;
@@ -58,6 +61,7 @@ public class Drone extends Monster implements RangedAttackMob {
     private int ring = 24, up = 20;
     private boolean clockwise;
     private int warning, rounds;
+    private long reloaded;                                          // game time before which it cannot start again
 
     public Drone(EntityType<? extends Drone> type, Level level) {
         super(type, level);
@@ -105,7 +109,7 @@ public class Drone extends Monster implements RangedAttackMob {
         goalSelector.addGoal(5, new Patrol());
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 2, true, false,
                 (target, level) -> climbing(target)));
     }
 
@@ -141,7 +145,7 @@ public class Drone extends Monster implements RangedAttackMob {
     /** RangedAttackGoal calls this when it wants a shot. It only starts the warning; aiStep does the firing. */
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
-        if (warning > 0 || rounds > 0) return;
+        if (warning > 0 || rounds > 0 || level().getGameTime() < reloaded) return;
         // never more than a pair on one person at a time, however many are near
         if (level().getEntitiesOfClass(Drone.class, target.getBoundingBox().inflate(64),
                 k -> k != this && k.charging() && k.aimId() == target.getId()).size() >= 2) return;
@@ -179,6 +183,9 @@ public class Drone extends Monster implements RangedAttackMob {
         }
         getLookControl().setLookAt(target, 30, 60);
         yBodyRot = net.minecraft.util.Mth.approachDegrees(yBodyRot, yHeadRot, 6);    // the ball turns lazily; the pods don't wait for it
+        // RangedAttackGoal waits seconds before its first shot, and a glider is gone by then: take aim at once
+        if (target.isFallFlying() && distanceTo(target) < GLIDER_RANGE && hasLineOfSight(target))
+            performRangedAttack(target, 1);
         if (warning > 0) {
             if (warning % 3 == 0) sight(level, target);
             // the klaxon sounds twice: once as it takes aim, again halfway to firing
@@ -186,7 +193,10 @@ public class Drone extends Monster implements RangedAttackMob {
             if (--warning == 0) rounds = 4 + Math.floorMod(look(), 2) + random.nextInt(2);
         } else if (rounds > 0 && tickCount % 2 == 0) {
             fire(level, target);
-            if (--rounds == 0) entityData.set(CHARGING, false);
+            if (--rounds == 0) {
+                entityData.set(CHARGING, false);
+                reloaded = level.getGameTime() + RELOAD;
+            }
         }
     }
 
