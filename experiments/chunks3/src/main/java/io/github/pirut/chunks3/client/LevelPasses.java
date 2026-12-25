@@ -27,7 +27,6 @@ public final class LevelPasses {
         pass++;
         inFrame = 0;
         drawn = false;
-        FarLod.beginPass();
     }
 
     /** The level is about to be drawn: the frame's first pass goes on, a later one starts afresh. */
@@ -35,7 +34,6 @@ public final class LevelPasses {
         if (!drawn) { drawn = true; return; }
         pass++;
         inFrame++;
-        FarLod.beginPass();
     }
 
     /** Counts up by one for every pass, so a value saved during one pass tells whether it is still under way. */

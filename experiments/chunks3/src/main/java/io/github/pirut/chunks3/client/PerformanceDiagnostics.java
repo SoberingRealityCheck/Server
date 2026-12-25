@@ -52,7 +52,7 @@ public final class PerformanceDiagnostics {
             settings.addProperty("framebuffer_width",mc.gameRenderer.mainRenderTarget().width);settings.addProperty("framebuffer_height",mc.gameRenderer.mainRenderTarget().height);
             settings.addProperty("render_chunks",mc.options.renderDistance().get());settings.addProperty("simulation_chunks",mc.options.simulationDistance().get());
             settings.addProperty("fps_limit",mc.options.framerateLimit().get());settings.addProperty("vsync",mc.options.enableVsync().get());
-            settings.addProperty("shader_pack_active",ShaderBlocks.packInUse());settings.addProperty("own_far_depth",FarLod.active());
+            settings.addProperty("shader_pack_active",ShaderBlocks.packInUse());settings.addProperty("own_far_depth",false);
             settings.addProperty("integrated_server",mc.getSingleplayerServer()!=null);settings.addProperty("screen_open",mc.gui.screen()!=null);
             settings.addProperty("automatic_run_mesher",FarMesher.automaticRuns());record.add("settings",settings);
             Runtime r=Runtime.getRuntime();record.addProperty("heap_used_mib",(r.totalMemory()-r.freeMemory())>>20);record.addProperty("heap_committed_mib",r.totalMemory()>>20);

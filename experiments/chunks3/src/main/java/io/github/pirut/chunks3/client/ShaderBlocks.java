@@ -19,8 +19,6 @@ final class ShaderBlocks {
 
     static boolean packInUse() { return false; }
 
-    /** The pack's Voxy fragment code: always none. */
-    @Nullable static FarShaders.PackPatch voxyPatch() { return null; }
 
     static void begin(BufferBuilder builder, @Nullable Object2IntMap<BlockState> ids, BlockState state, boolean fluid,
                       int x, int y, int z) {}

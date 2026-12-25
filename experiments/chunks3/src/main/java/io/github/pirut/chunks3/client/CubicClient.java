@@ -113,7 +113,6 @@ public final class CubicClient {
         hold();
         ClientCubeWorld world = ClientCubeWorld.current();
         if (world != null) { world.renderer().tick(); world.far().tick(); }
-        PhotonCloudsHook.tick();
         if (world != null && Timings.LOG && ++perfTicks % PERF_TICKS == 0) {
             Runtime runtime = Runtime.getRuntime();
             var camera = Minecraft.getInstance().gameRenderer.mainCamera();
