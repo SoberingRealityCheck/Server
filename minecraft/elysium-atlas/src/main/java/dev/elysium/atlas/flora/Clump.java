@@ -8,16 +8,18 @@ import java.util.Random;
 
 /**
  * Patches on the ground (variants/db: a species' "clump", an ecoregion layer's "patches").
- *   size     typical patch width in blocks
+ *   size     typical patch width in blocks; with size_max, widths range between the two from place to place
  *   share    fraction of the ground inside patches
  *   outside  relative amount outside patches (0 = only in patches, 1 = no patches)
  *   key      names the noise, so each species or layer has its own pattern
  * membership() is 0 outside a patch and 1 inside, with a soft edge. The noise is two octaves of smoothed value noise
- * seeded from the world seed and the key; its quantiles are measured once, so `share` holds for any size.
+ * seeded from the world seed and the key; its quantiles are measured once, so `share` holds for any size. The position
+ * is warped first, so patches come out as irregular shapes with uneven spacing instead of rows of round blobs.
  */
-public record Clump(float size, float share, float outside, String key) {
+public record Clump(float size, float sizeMax, float share, float outside, String key) {
     public static final Codec<Clump> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.FLOAT.fieldOf("size").forGetter(Clump::size),
+            Codec.FLOAT.optionalFieldOf("size_max", 0f).forGetter(Clump::sizeMax),
             Codec.FLOAT.fieldOf("share").forGetter(Clump::share),
             Codec.FLOAT.optionalFieldOf("outside", 0.1f).forGetter(Clump::outside),
             Codec.STRING.fieldOf("key").forGetter(Clump::key)).apply(i, Clump::new));
@@ -27,9 +29,25 @@ public record Clump(float size, float share, float outside, String key) {
 
     /** 0 outside a patch, 1 inside. */
     public double membership(long worldSeed, int x, int z) {
-        double v = noise(worldSeed ^ mix(key.hashCode()), x / (double) size, z / (double) size);
-        double t = QUANTILES[(int) Math.round(Math.max(0, Math.min(1, 1 - share)) * (QUANTILES.length - 1))];
-        return NicheSelectorFeature.smooth((v - t) / EDGE + 0.5);
+        double v = field(worldSeed ^ mix(key.hashCode()), x, z, size, Math.max(size, sizeMax));
+        return NicheSelectorFeature.smooth((v - quantile(1 - share)) / EDGE + 0.5);
+    }
+
+    /**
+     * The noise everything here is cut from: features between lo and hi blocks wide. The position is pushed around by a
+     * second noise (ragged shapes, uneven spacing), and a much slower one picks, place by place, the fine or the broad grain.
+     */
+    static double field(long seed, double x, double z, double lo, double hi) {
+        double wx = x + lo * 0.9 * (value(seed ^ 0x1F123BB5L, x / (lo * 0.8), z / (lo * 0.8)) - 0.5);
+        double wz = z + lo * 0.9 * (value(seed ^ 0x6C8E9CF5L, x / (lo * 0.8), z / (lo * 0.8)) - 0.5);
+        double pick = hi > lo ? NicheSelectorFeature.smooth((value(seed ^ 0x2545F491L, x / (hi * 4), z / (hi * 4)) - 0.5) / 0.2 + 0.5) : 0;
+        double v = pick < 1 ? noise(seed, wx / lo, wz / lo) : 0;
+        return pick > 0 ? v + (noise(seed ^ 0x4F6CDD1DL, wx / hi, wz / hi) - v) * pick : v;
+    }
+
+    /** The noise value below which a share q of the ground lies. */
+    static double quantile(double q) {
+        return QUANTILES[(int) Math.round(Math.max(0, Math.min(1, q)) * (QUANTILES.length - 1))];
     }
 
     /** Presence at a spot: `outside` between patches, 1 inside. */

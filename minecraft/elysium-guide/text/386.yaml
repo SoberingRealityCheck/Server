@@ -1,0 +1,27 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 386
+  title: Aspen Parkland
+  text: 'Where prairie meets northern forest: round groves of aspen scattered through grass, with a small pond in
+    many of the hollows.'
+species:
+  quaking_aspen:
+    title: Quaking aspen
+    text: Its leaves hang on flat stalks and tremble in the slightest breeze. A whole grove can grow from one root
+      system.
+  silverberry:
+    title: Silverberry
+    text: A shrub also called wolf willow. Tiny scales make its leaves look silver.
+  chokecherry:
+    title: Chokecherry
+    text: A tall shrub with spikes of white flowers, then dark, very sour fruit.
+  prairie_crocus:
+    title: Prairie crocus
+    text: A pale purple, furry flower that is one of the first to bloom in spring.
+  naturalist:deer:
+    title: Deer
+    text: Deer browse the forest edge and open ground, mostly at dawn and dusk.
+  naturalist:duck:
+    title: Ducks
+    text: Mallards, teal and other ducks nest in the grass and feed in the shallow water.
+departures: []

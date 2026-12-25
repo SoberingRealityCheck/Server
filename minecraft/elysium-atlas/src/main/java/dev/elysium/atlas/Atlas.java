@@ -49,6 +49,12 @@ public final class Atlas {
     private final double eLow, topKnee, topSpan;
     /** Enlarged points of interest with their own height scale (atlas.json "lenses"). */
     private final List<Lens> lenses = new ArrayList<>();
+    /** Sea level and height scale from tuning.json. */
+    private final Heights heights;
+    /** Everything that changes heights everywhere; a world refuses an atlas where this differs. */
+    public final String compat;
+    private volatile Explored explored;
+    private final int oceanBiome;
     private record Lens(double x, double z, double inner, double outer, double datumM, double datumY, double blocksPerM, double[] in, double[] out) {
         /** 1 in the lens, fading to 0 over the outer third. */
         double weight(double px, double pz) {
@@ -132,7 +138,53 @@ public final class Atlas {
                     l.get("datum_m").getAsDouble(), l.get("datum_y").getAsDouble(), l.get("blocks_per_m").getAsDouble(), in, out));
         }
         if (m.has("patches")) for (JsonElement e : m.getAsJsonArray("patches")) patches.add(CityPatch.of(e.getAsJsonObject()));
+        heights = Heights.read(dir.resolve("tuning.json"), seaLevelY, metresPerBlock, eLow, topKnee, topSpan);
+        compat = sha(metresPerBlock + " " + lon0 + " " + radius + " " + seaLevelY + " " + m.get("sea_rise_m") + " " + tile + " " + profileMaxY + " "
+                + (pr != null ? pr.get("min_y") : null) + " " + m.get("vertical") + heights.fingerprint());
+        oceanBiome = palette.indexOf("minecraft:ocean");
+        if (!heights.identity()) LOG.info("Tuning: {}", heights);
+        if (water != null && !heights.identity()) {
+            water.levels = (x, z, y) -> Math.max(seaLevelY, Math.floor(tuned(x, z, y)));
+            if (heights.rise() > 0) water.drowned = seaLevelY;
+        }
         LOG.info("Atlas {} (profile {}) loaded from {}: {} levels, {} biomes, {} regions, {} m/block", version, profileName, dir, levels.size(), palette.size(), regions == null ? 0 : regions.names.size(), metresPerBlock);
+    }
+
+    private static String sha(String s) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(d, 0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** An atlas that is not the server's (the preview tool). */
+    static Atlas open(Path dir) throws IOException { return new Atlas(dir); }
+
+    /** Reads what a world was built from (its elysium_atlas folder) and, if write, keeps noting new chunks there. */
+    void attach(Path worldDir, boolean write) throws IOException {
+        explored = new Explored(worldDir, this::noted, heights.blend(), write);
+    }
+
+    /** Notes a chunk that is being generated, so a later atlas can be joined to it. */
+    public void noteChunk(int cx, int cz) {
+        Explored e = explored;
+        if (e != null) e.note(cx, cz);
+    }
+
+    /** {chunks on record, those that differ from this atlas}, or null without a world. */
+    int[] exploredChanges() {
+        Explored e = explored;
+        return e == null ? null : e.changes();
+    }
+
+    /** Forgets the loaded atlas, so the next world (singleplayer) reads it afresh. */
+    static synchronized void unload() {
+        Atlas a = instance;
+        instance = null;
+        if (a != null && a.explored != null) a.explored.close();
+        Terrain.reload();
     }
 
     /** City zooms of the bake (atlas.json "patches"); empty for atlases baked before they were written. */
@@ -172,11 +224,26 @@ public final class Atlas {
         return a;
     }
 
+    /** 0 in a baked city (its streets and buildings have absolute heights), rising to 1 256 blocks outside. */
+    private double tunable(double x, double z) {
+        double w = 1;
+        for (var c : cities) {
+            double out = Math.hypot(Math.max(0, Math.max(c.x0 - x, x - c.x1)), Math.max(0, Math.max(c.z0 - z, z - c.z1)));
+            double t = Math.clamp(out / 256, 0, 1);
+            w = Math.min(w, t * t * (3 - 2 * t));
+        }
+        return w;
+    }
+
+    private double tuned(double x, double z, double y) {
+        return heights.identity() ? y : y + tunable(x, z) * (heights.apply(y) - y);
+    }
+
     /** Surface height in blocks (fractional), or NaN outside every level. */
     public double height(double x, double z) {
         for (AtlasLevel l : levels) {
             double h = l.height(x, z);
-            if (!Double.isNaN(h)) return h;
+            if (!Double.isNaN(h)) return tuned(x, z, h);
         }
         return Double.NaN;
     }
@@ -191,7 +258,7 @@ public final class Atlas {
     public int biome(double x, double z) {
         for (AtlasLevel l : levels) {
             int b = l.biome(x, z);
-            if (b >= 0) return b;
+            if (b >= 0) return heights.rise() > 0 && oceanBiome >= 0 && heightOrOcean(x, z) < heights.sea() - 1 ? oceanBiome : b;
         }
         return -1;
     }
@@ -203,13 +270,39 @@ public final class Atlas {
     private record Cached(int x, int z, Water.Column c) {}
     private final ThreadLocal<Cached[]> columns = ThreadLocal.withInitial(() -> new Cached[CACHE]);
 
+    /** The installed atlas's ground at a column, before water and before joining it to explored land. */
+    private double unbent(int x, int z) { return buttes.raise(x, z, ground(x + 0.5, z + 0.5)); }
+
+    /** What Explored keeps of a column: the ground with its local hills, and the relief. */
+    private double[] noted(int x, int z) {
+        double h = unbent(x, z);
+        Water.Column c = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        return new double[]{h + hills(x, z, c) * Terrain.roughness(this, x, z), relief(x, z)};
+    }
+
+    /** The atlas height joined to explored land (no water carved): what continentalness is read from. */
+    double joinedHeight(int x, int z) {
+        Explored e = explored;
+        double h = heightOrOcean(x, z);
+        return e == null ? h : h + e.correction(x, z)[Explored.HEIGHT];
+    }
+
+    /** relief() joined to explored land: it sets how rough Tectonic makes the ground. */
+    double joinedRelief(int x, int z) {
+        Explored e = explored;
+        double r = relief(x, z);
+        return e == null ? r : Math.max(0, r + e.correction(x, z)[Explored.RELIEF]);
+    }
+
     /** Terrain after rivers and lakes are cut in, per block column. Cached per thread: the density functions, fluid picker and biome source all ask for the same columns. */
     public Water.Column column(int x, int z) {
         Cached[] cache = columns.get();
         int slot = ((x & 31) | (z & 31) << 5) & (CACHE - 1);
         Cached c = cache[slot];
         if (c != null && c.x == x && c.z == z) return c.c;
-        double h = buttes.raise(x, z, ground(x + 0.5, z + 0.5));
+        double h = unbent(x, z);
+        Explored e = explored;
+        if (e != null) h += e.correction(x, z)[Explored.HEIGHT];
         Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
         cache[slot] = new Cached(x, z, col);
         return col;
@@ -292,11 +385,18 @@ public final class Atlas {
 
     /** Per-biome local relief in blocks at a column (Detail), or 0. Finer levels carry real relief there, so it is damped. */
     public double hills(int x, int z) {
-        if (detail == null) return 0;
-        Water.Column c = column(x, z);
+        if (detail == null && Terrain.gullies(this, x, z) <= 0) return 0;
+        return hills(x, z, column(x, z));
+    }
+
+    private double hills(int x, int z, Water.Column c) {
+        double g = Terrain.gullies(this, x, z);
+        if (detail == null && g <= 0) return 0;
+        double gullied = g <= 0 ? 0 : Gullies.blocks(x, z, g * c.calm() * Math.max(0, Math.min(1, (c.height() - (seaLevelY + 0.5)) / 3.0)));
+        if (detail == null) return gullied;
         boolean fine = false;      // inside any detail box (a profile may have several of the same cell size)
         for (int i = 0; i < levels.size() - 1 && !fine; i++) fine = levels.get(i).biome(x, z) >= 0;
-        return detail.blocks(this, x, z, c.calm(), c.height(), fine);
+        return gullied + detail.blocks(this, x, z, c.calm(), c.height(), fine);
     }
 
     /**
@@ -305,7 +405,7 @@ public final class Atlas {
      * regional elevation, not the exact height of a summit; that is what treelines and elevation belts follow.
      */
     public double elevationMetres(double y) {
-        double yl = y;
+        double yl = heights.undo(y);
         if (yl > topKnee) yl = topKnee + topSpan * atanh(Math.min(0.999, (yl - topKnee) / topSpan));
         return Math.max(0, (yl - seaLevelY - 0.5) * metresPerBlock / eLow);
     }
@@ -316,7 +416,7 @@ public final class Atlas {
         for (Lens l : lenses) {
             double t = Math.clamp((Math.hypot(x - l.x, z - l.z) - l.inner) / Math.max(1, l.outer - l.inner), 0, 1);
             double w = 1 - t * t * (3 - 2 * t);
-            if (w > 0) e = w * Math.max(0, curve(l.datumM + (y - l.datumY) / l.blocksPerM, l.out, l.in)) + (1 - w) * e;
+            if (w > 0) e = w * Math.max(0, curve(l.datumM + (heights.undo(y) - l.datumY) / l.blocksPerM, l.out, l.in)) + (1 - w) * e;
         }
         return e;
     }

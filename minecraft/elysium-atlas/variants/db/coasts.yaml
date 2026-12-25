@@ -49,6 +49,9 @@ north_america:
   436: {name: Tamaulipan Thornscrub, coast: {sandy: 0.7, desert: 0.3}, sea: {shallow: "#5aa898", sea: "#2f7a88"}}
   337: {name: Mississippi Bottomlands, coast: {marsh: 1.0}, sea: {shallow: "#7a8a6a", sea: "#4a6a64"}, note: "delta: brown water"}
   399: {name: Longleaf Savanna, coast: {white_sand: 0.6, marsh: 0.4}, sea: {shallow: "#4ac0b0", sea: "#2a7a90"}, note: "Florida panhandle quartz sand is near-white; emerald water"}
+  1399: {name: Florida Flatwoods, coast: {white_sand: 0.5, marsh: 0.5}, sea: {shallow: "#4ac0b0", sea: "#2a7a90"}}
+  581: {name: Everglades, coast: {marsh: 1.0}, sea: {shallow: "#6a8a6a", sea: "#3a6a68"}}
+  612: {name: Mangrove Keys, coast: {marsh: 0.6, white_sand: 0.4}, sea: {shallow: "#4ac8b8", sea: "#2a8090"}}
   400: {name: Southern Mixed Woods, coast: {sandy: 0.6, marsh: 0.4}, sea: {shallow: "#5a9a88", sea: "#2f6a80"}}
   393: {name: Mid-Atlantic Coastal Savanna, coast: {marsh: 0.5, sandy: 0.5}, sea: {shallow: "#5a8a78", sea: "#2f5e70"}, note: "Lowcountry spartina marsh, Outer Banks"}
   347: {name: Pine Barrens, coast: {sandy: 1.0}, sea: {shallow: "#4f8a84", sea: "#2c5a70"}}
@@ -86,6 +89,8 @@ north_america:
   435: {name: Sonoran Desert, coast: {desert: 1.0}, sea: {shallow: "#3ac0c0", sea: "#1e6a98"}}
   324: {name: Sonoran-Sinaloan Thornforest, coast: {desert: 0.5, sandy: 0.5}, sea: {shallow: "#3aa8b0", sea: "#1e6a98"}, note: "mangrove esteros: existing mangrove placement"}
   545: {name: Sinaloan Dry Forest, coast: {sandy: 0.6, marsh: 0.4}, sea: {shallow: "#3aa8b0", sea: "#1e6a98"}}
+  607: {name: San Lucan Scrub, coast: {desert: 0.7, granite: 0.3}, sea: {shallow: "#3ac0c0", sea: "#1e6a98"}}
+  544: {name: Sierra de la Laguna Dry Forest, coast: {desert: 0.6, granite: 0.4}, sea: {shallow: "#3ac0c0", sea: "#1e6a98"}}
 
 asia_east:
   742: {name: Bohai Saline Meadow, coast: {marsh: 1.0}, sea: {shallow: "#7a8a70", sea: "#4a6a6a"}, note: "Panjin red beach: Suaeda seepweed turns the flats crimson in autumn; needs a region-tinted ground plant (ask 15)"}

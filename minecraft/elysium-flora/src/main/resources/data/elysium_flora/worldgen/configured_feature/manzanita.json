@@ -1,0 +1,75 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/manzanita/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/clump_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/rare_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/manzanita/rare_1",
+        "weight": 1
+      }
+    ]
+  }
+}

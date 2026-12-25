@@ -13,7 +13,8 @@
   "cut_m": 12000.0,
   "ocean_depth_blocks": 48.0,
   "top_knee": 660.0,
-  "top_span": 100.0
+  "top_span": 100.0,
+  "sea_min_depth_blocks": 2.0
  },
  "tile": 256,
  "extent": [
@@ -22,6 +23,12 @@
   26.6,
   47.5
  ],
+ "auto_fine": {
+  "min_loss_blocks": 6,
+  "cell_m": 60,
+  "zoom": 12,
+  "feather_cells": 32
+ },
  "levels": [
   {
    "name": "L0",

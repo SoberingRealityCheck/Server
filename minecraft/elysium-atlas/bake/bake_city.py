@@ -100,6 +100,10 @@ class Footprints:
             hp = features.rasterize(((pg[i], float(ph[i])) for i in po if ph[i] > 0 and pg[i] is not None),
                                     out_shape=(H, W), fill=0.0, dtype="float32")
             self.h = np.where(hp > 0, hp, self.h)       # a building's parts carry its setbacks
+        import city_lidar                               # real roof shapes, where city_lidar.py found any
+        mapped = np.array([v is not None for v in t["height"].to_pylist()]) | np.isfinite(nf)
+        self.lidar = city_lidar.apply(d, F, X0, Z0, self.idx, self.h, np.where(mapped, h, np.nan))
+        if self.lidar: print("lidar:", json.dumps({k: v for k, v in self.lidar.items() if k != "tallest_checked"}), flush=True)
         self.colour = t["facade_color"].to_pylist(); self.material = t["facade_material"].to_pylist(); self.cls = t["class"].to_pylist()
         self.name = t["name"].to_pylist() if "name" in t.column_names else None
         self.looks = looks or {}
@@ -146,6 +150,14 @@ def load_level(atlas, name, cell):
     for (tx, tz), h in tiles.items():
         g[(tz - min(tzs)) * n:(tz - min(tzs) + 1) * n, (tx - min(txs)) * n:(tx - min(txs) + 1) * n] = h
     return g.astype(np.float64) / 8, min(txs) * n, min(tzs) * n
+
+
+def detail_level(lon, lat):
+    """The detail level the mod samples at this point: finest cells first, then the later one in the profile."""
+    hit = [(l["cell"], -i, l) for i, l in enumerate(BA.LEVELS[1:])
+           if l["extent"][0] <= lon <= l["extent"][1] and l["extent"][2] <= lat <= l["extent"][3]]
+    if not hit: raise SystemExit(f"no detail level covers {lat:.3f}, {lon:.3f}")
+    return min(hit, key=lambda h: h[:2])[2]
 
 
 SF = 1.0   # widths below are tuned at 7.5 m per block; main() sets SF = 7.5 / inner_mpb so they keep their metres
@@ -390,6 +402,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("atlas"); ap.add_argument("library"); ap.add_argument("cache")
     ap.add_argument("--city", required=True); ap.add_argument("--png"); ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--out", help="where the plan goes (default ATLAS_DIR/city; one world with several cities uses ATLAS_DIR/cities/NAME)")
     ap.add_argument("--overture", help="DIR from fetch_overture.py: real roads, parks, bridges and building heights")
     ap.add_argument("--real-buildings", nargs=4, type=float, metavar=("LON0", "LAT0", "LON1", "LAT1"),
                     help="city blocks inside this box get ruins shaped by their real buildings (realbuild.py; needs "
@@ -418,12 +431,12 @@ def main():
     inner, inside = ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.18), a.seed)
     disc = np.hypot(XB - cx, ZB - cz) < R * 0.985      # rivers and lakes keep the full disc, so they are not cut off
     # ---- ground: atlas Y at block resolution (L1 where it covers, as the mod samples it)
-    lv = {l["name"]: l for l in BA.LEVELS}
-    g1, i0, j0 = load_level(a.atlas, "L1", lv["L1"]["cell"])
-    Y = BA.cr_sample(g1, i0, j0, lv["L1"]["cell"], XB, ZB)
+    lv = detail_level(*(C["centre"] if auto else patch["lonlat"]))
+    g1, i0, j0 = load_level(a.atlas, lv["name"], lv["cell"])
+    Y = BA.cr_sample(g1, i0, j0, lv["cell"], XB, ZB)
     # ---- pre-rise ground (old land vs river), Terrarium at the L1 zoom
     lon, lat, _ = BA.ee_inv(XB * BA.MPB, -ZB * BA.MPB)
-    zold = BA.terrarium(lon, lat, lv["L1"]["zoom"], a.cache).astype(np.float64)
+    zold = BA.terrarium(lon, lat, lv["zoom"], a.cache).astype(np.float64)
     old_land = ndi.binary_opening(zold > 0.3, iterations=2)
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
     FP = Footprints(a.overture, F, X0, Z0, W, H, C.get("looks")) if a.real_buildings or auto else None
@@ -895,7 +908,7 @@ def main():
         kind[pm] = 7; Gs[pm] = SEA; citymask[pm] = True; npier = int(ndi.label(pm)[1])
     print(f"seawall {int(wall.sum())} columns, {npier} piers", flush=True)
     # ---- write
-    out = os.path.join(a.atlas, "city"); td = os.path.join(out, "tiles"); sdir = os.path.join(out, "structures")
+    out = a.out or os.path.join(a.atlas, "city"); td = os.path.join(out, "tiles"); sdir = os.path.join(out, "structures")
     shutil.rmtree(out, ignore_errors=True); os.makedirs(td); os.makedirs(sdir)
     # bytes hold Y + off: 64 near sea level; an inland city's own offset, so high ground (Mexico City) fits
     off = 64; gv = np.round(Gs[citymask]) if citymask.any() else np.zeros(1)
@@ -949,10 +962,11 @@ def main():
                       "kind_share": {n_: round(float((kind[q] == v_).mean()), 3) for n_, v_ in (("road", 1), ("lot", 2), ("yard", 3), ("park", 4), ("bridge", 6), ("river", 9))},
                       "building_cells": int((bl & outer).sum()), "building_cells_in_lots": int((bl & (kind == 2)).sum()), "steep_dropped": dropped["steep"], "failed_ruins": len(bad),
                       "ruins_built": len(ruins), "empty_ruins": sum(1 for m_ in ruins if m_["blocks"] < 30), "pak_bytes": pak, "ground_clipped": clipped, "steps": weirs(level, hiwater)})
+    if FP is not None and FP.lidar: stats["lidar"] = FP.lidar
     json.dump({"format": 1, "name": C["name"], "tile_size": TILE, "bounds": [X0, Z0, X1, Z1], "sea_level_y": SEA, "y_offset": off, **({"pack": "structures.pak"} if auto else {}),
                "templates": templates, "credits": credits, "stats": stats,
                "spawn_hint": {"x": int(round(tx_)), "z": int(round(tz_))}}, open(os.path.join(out, "city.json"), "w"), indent=1)
-    print("wrote", out, stats, flush=True)
+    print("wrote", out, {k: v for k, v in stats.items() if k != "lidar"}, flush=True)
     if a.png:
         from PIL import Image
         img = np.zeros((H, W, 3), np.uint8)

@@ -76,6 +76,11 @@ bald_cypress:     {spring: "#a8d070", summer: "#7aa048", autumn: "#a0522d", wint
 tamarack:         {spring: "#a8d070", summer: "#7a9a48", autumn: "#d0a838", winter: bare}
 western_larch:    {spring: "#b0d070", autumn: "#d8a030", winter: bare}
 
+northern_red_maple: {spring: "#b06a50", summer: "#4f8438", early_autumn: "#c04628", autumn: "#d81c20", late_autumn: "#9a2024", winter: bare}
+northern_paper_birch: {spring: "#a8d860", autumn: "#f0c428", late_autumn: "#c8a030", winter: bare}
+northern_black_cherry: {spring: "#a0c858", autumn: "#cc9228", late_autumn: "#98602c", winter: bare}
+bear_oak:         {spring: "#90b058", autumn: "#8a3a26", winter: "#6a4a34"}
+
 # --- East Asia
 japanese_beech:   {spring: "#a8d868", autumn: "#c89a38", late_autumn: "#a07a40", winter: bare}
 konara_oak:       {spring: "#b0c870", autumn: "#b08a3a", winter: bare}
@@ -97,6 +102,9 @@ chinese_scholar_tree: {spring: "#a0c858", autumn: "#c0b040", winter: bare}
 asian_willow:     {spring: "#b0d870", autumn: "#c8c060", winter: bare}
 euphrates_poplar: {spring: "#a0b870", autumn: "#e8b030", winter: bare}                           # Tarim tugai: famous gold October
 sweetgum_formosan: {spring: "#90c858", autumn: "#c8402a", winter: bare}
+chokecherry:      {spring: "#88b848", autumn: "#c0702c", winter: bare}
+silverberry:      {spring: "#a8ba9c", autumn: "#c0b470", winter: bare}
 bigtooth_maple:    {spring: "#90c058", autumn: "#b83a24", late_autumn: "#8a3a28", winter: bare}
 fremont_cottonwood: {spring: "#a0c858", autumn: "#e4bc30", winter: bare}
 coyote_willow:     {spring: "#a8c080", autumn: "#c4a84a", winter: bare}
+vine_maple: {spring: "#a8d070", autumn: "#c8432a", winter: bare}

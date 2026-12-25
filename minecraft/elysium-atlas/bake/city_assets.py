@@ -245,7 +245,8 @@ def main():
         cfgs = {c["name"]: c for c in json.load(open(a.city)).get("landmarks", [])}
         def blk(lon, lat):
             x, y = BA.ee_fwd(np.asarray(lon, np.float64), np.asarray(lat, np.float64)); return x / BA.MPB, -y / BA.MPB
-        mpb = next(p["inner_mpb"] for p in BA.P["city_patches"])
+        C = json.load(open(a.city))
+        mpb = next(p["inner_mpb"] for p in BA.P["city_patches"] if p["name"] == C["patch"])
         for L in json.load(gzip.open(os.path.join(a.overture, "landmarks.json.gz"), "rt")):
             cfg = cfgs[L["name"]]; t0 = time.time()
             lab, names, anchor, gy, anchor_local, outline = LM.build(L, cfg, blk, mpb)

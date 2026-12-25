@@ -1,0 +1,19 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/saw_palmetto/mature_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saw_palmetto/mature_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saw_palmetto/mature_2",
+        "weight": 1
+      }
+    ]
+  }
+}

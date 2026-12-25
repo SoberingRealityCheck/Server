@@ -1,0 +1,19 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/elephant_tree/mature_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/elephant_tree/mature_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/elephant_tree/mature_2",
+        "weight": 1
+      }
+    ]
+  }
+}
