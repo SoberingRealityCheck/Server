@@ -11,10 +11,13 @@
      "latin": "Liriodendron tulipifera",
      "abundance": 3,
      "wood": [
-      "minecraft:oak_log"
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -22,7 +25,7 @@
      "name": "Eastern hemlock",
      "text": "A shade-lover that darkens the steep sides of gorges and keeps the streams cool.",
      "latin": "Tsuga canadensis",
-     "abundance": 0.7,
+     "abundance": 1.5,
      "wood": [
       "terrestria:hemlock_log"
      ],
@@ -98,10 +101,13 @@
      "latin": "Liriodendron tulipifera",
      "abundance": 2,
      "wood": [
-      "minecraft:oak_log"
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
-      "minecraft:oak_leaves"
+      "biomesoplenty:yellow_autumn_leaves",
+      "minecraft:acacia_leaves"
      ]
     },
     {
@@ -123,7 +129,8 @@
      "latin": "Quercus montana",
      "abundance": 3,
      "wood": [
-      "minecraft:oak_log"
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
       "minecraft:oak_leaves"
@@ -134,9 +141,12 @@
      "name": "Fraser fir",
      "text": "Grows only on the highest southern peaks. An introduced insect has killed many, leaving bare grey trunks.",
      "latin": "Abies fraseri",
-     "abundance": 0.5,
+     "abundance": 4,
      "wood": [
-      "biomesoplenty:fir_log"
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_log",
+      "minecraft:spruce_wood"
      ],
      "leaves": [
       "biomesoplenty:fir_leaves"
@@ -147,7 +157,7 @@
      "name": "Mountain laurel",
      "text": "Evergreen shrub with cups of pink-white flowers in early summer. All of it is poisonous.",
      "latin": "Kalmia latifolia",
-     "abundance": 3,
+     "abundance": 3.5,
      "blocks": [
       "minecraft:bush",
       "minecraft:pink_tulip"
@@ -250,7 +260,7 @@
      "name": "Bald cypress",
      "text": "A conifer that drops its needles in winter and stands for centuries with its feet in water.",
      "latin": "Taxodium distichum",
-     "abundance": 4,
+     "abundance": 3,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
@@ -259,34 +269,6 @@
      "leaves": [
       "biomesoplenty:cypress_leaves"
      ]
-    },
-    {
-     "id": "water_tupelo",
-     "name": "Water tupelo",
-     "text": "Its swollen base holds it upright in soft mud.",
-     "latin": "Nyssa aquatica",
-     "abundance": 3,
-     "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_log",
-      "minecraft:mangrove_wood"
-     ],
-     "leaves": [
-      "minecraft:oak_leaves"
-     ]
-    },
-    {
-     "id": "ghost_cypress",
-     "name": "Drowned cypress",
-     "text": "Grey dead trunks left where salt water reached the swamp.",
-     "latin": "Taxodium distichum (salt-killed)",
-     "abundance": 0.8,
-     "wood": [
-      "elysium_flora:thin_acacia_log",
-      "minecraft:acacia_log",
-      "minecraft:acacia_wood"
-     ],
-     "leaves": []
     },
     {
      "id": "naturalist:alligator",
@@ -321,9 +303,10 @@
      "name": "Pitch pine",
      "text": "Crooked and tough, on sand and rock where few trees thrive. It can sprout again after fire.",
      "latin": "Pinus rigida",
-     "abundance": 1,
+     "abundance": 1.2,
      "wood": [
-      "minecraft:spruce_log"
+      "elysium_flora:thin_spruce_log",
+      "minecraft:spruce_wood"
      ],
      "leaves": [
       "minecraft:spruce_leaves"
@@ -378,11 +361,14 @@
      "name": "Sugar maple",
      "text": "Grows straight and dense in shade. Its sap is boiled into syrup in late winter. Its branches often turn orange at different times.",
      "latin": "Acer saccharum",
-     "abundance": 3,
+     "abundance": 4,
      "wood": [
-      "minecraft:oak_log"
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
+      "biomesoplenty:orange_autumn_leaves",
       "minecraft:jungle_leaves"
      ]
     },
@@ -393,7 +379,9 @@
      "latin": "Fagus grandifolia",
      "abundance": 3,
      "wood": [
-      "terrestria:rubber_log"
+      "elysium_flora:thin_acacia_log",
+      "terrestria:cypress_log",
+      "terrestria:cypress_wood"
      ],
      "leaves": [
       "minecraft:oak_leaves"
@@ -419,7 +407,7 @@
      "name": "White trillium",
      "text": "Three leaves and three white petals. It carpets the floor in spring and can take seven years to flower from seed.",
      "latin": "Trillium grandiflorum",
-     "abundance": 1,
+     "abundance": 2,
      "blocks": [
       "minecraft:lily_of_the_valley",
       "minecraft:white_tulip"
@@ -488,6 +476,7 @@
       "minecraft:birch_wood"
      ],
      "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
       "minecraft:birch_leaves"
      ]
     },
@@ -507,7 +496,7 @@
      "name": "Desert marigold",
      "text": "Yellow daisies on long pale stems that flower after rain.",
      "latin": "Baileya multiradiata",
-     "abundance": 1,
+     "abundance": 0.2,
      "blocks": [
       "minecraft:short_dry_grass",
       "wilderwild:marigold"
@@ -672,7 +661,7 @@
      "name": "Douglas fir",
      "text": "A tall conifer of cool slopes. Its cones have three-pointed papery tongues between the scales.",
      "latin": "Pseudotsuga menziesii var. glauca",
-     "abundance": 2,
+     "abundance": 2.5,
      "wood": [
       "minecraft:spruce_log"
      ],
@@ -699,12 +688,13 @@
      "name": "Quaking aspen",
      "text": "The pale groves turn gold in autumn. Many trunks can share one root system.",
      "latin": "Populus tremuloides",
-     "abundance": 3,
+     "abundance": 4,
      "wood": [
       "elysium_flora:thin_birch_log",
       "minecraft:birch_wood"
      ],
      "leaves": [
+      "biomesoplenty:yellow_autumn_leaves",
       "minecraft:birch_leaves"
      ]
     },
@@ -800,7 +790,10 @@
      "latin": "Quercus macrocarpa",
      "abundance": 3,
      "wood": [
-      "minecraft:oak_log"
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
       "minecraft:oak_leaves"
@@ -866,7 +859,7 @@
      "name": "Big bluestem",
      "text": "Its three-branched seed head gives it the name turkeyfoot. Autumn turns it reddish bronze.",
      "latin": "Andropogon gerardii",
-     "abundance": 2.4,
+     "abundance": 3,
      "blocks": [
       "minecraft:short_grass",
       "minecraft:tall_grass"
@@ -879,7 +872,10 @@
      "latin": "Quercus macrocarpa",
      "abundance": 3,
      "wood": [
-      "minecraft:oak_log"
+      "elysium_flora:thin_acacia_log",
+      "elysium_flora:thin_oak_log",
+      "minecraft:oak_log",
+      "minecraft:oak_wood"
      ],
      "leaves": [
       "minecraft:oak_leaves"
@@ -890,7 +886,7 @@
      "name": "Purple coneflower",
      "text": "A stiff prairie flower that bees and butterflies work all summer.",
      "latin": "Echinacea angustifolia",
-     "abundance": 0.8,
+     "abundance": 1.2,
      "blocks": [
       "minecraft:allium"
      ]
@@ -1222,22 +1218,11 @@
    "text": "Salt marsh, barrier sand and pine islands along the Atlantic.",
    "species": [
     {
-     "id": "smooth_cordgrass",
-     "name": "Smooth cordgrass",
-     "text": "The main grass of the salt marsh. It turns gold in autumn.",
-     "latin": "Spartina alterniflora",
-     "abundance": 2.5,
-     "blocks": [
-      "minecraft:short_grass",
-      "minecraft:tall_grass"
-     ]
-    },
-    {
      "id": "loblolly_pine",
      "name": "Loblolly pine",
      "text": "Forms dark islands above the marsh.",
      "latin": "Pinus taeda",
-     "abundance": 4,
+     "abundance": 2,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
@@ -1258,7 +1243,7 @@
      "name": "Prairie sandreed",
      "text": "Long underground stems stitch the sand together.",
      "latin": "Calamovilfa longifolia",
-     "abundance": 2,
+     "abundance": 3,
      "blocks": [
       "minecraft:short_dry_grass",
       "minecraft:tall_grass"
@@ -1269,7 +1254,7 @@
      "name": "Sand sagebrush",
      "text": "A silvery shrub that holds loose slopes.",
      "latin": "Artemisia filifolia",
-     "abundance": 1,
+     "abundance": 0.8,
      "blocks": [
       "minecraft:bush",
       "minecraft:short_dry_grass"
@@ -1308,7 +1293,7 @@
      "name": "Longleaf pine",
      "text": "A young tree spends years as a tuft of grass-like needles, building roots before it shoots up.",
      "latin": "Pinus palustris",
-     "abundance": 8,
+     "abundance": 6,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
@@ -1316,20 +1301,6 @@
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
-     ]
-    },
-    {
-     "id": "saw_palmetto",
-     "name": "Saw palmetto",
-     "text": "A waist-high palm with toothed leaf stalks. Its stems creep along the ground.",
-     "latin": "Serenoa repens",
-     "abundance": 3,
-     "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "minecraft:jungle_leaves"
      ]
     },
     {
@@ -1551,6 +1522,7 @@
      "latin": "Juniperus osteosperma",
      "abundance": 5,
      "wood": [
+      "elysium_flora:thin_acacia_log",
       "elysium_flora:thin_oak_log",
       "minecraft:oak_wood"
      ],
@@ -1563,7 +1535,7 @@
      "name": "Pinyon pine",
      "text": "A small round pine. Every few years a whole district's trees drop a heavy crop of large seeds at once.",
      "latin": "Pinus edulis",
-     "abundance": 5,
+     "abundance": 3,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_wood"
@@ -1689,41 +1661,10 @@
    "text": "A slow sheet of water flowing through sawgrass. The risen sea has taken almost all of it.",
    "species": [
     {
-     "id": "sawgrass",
-     "name": "Sawgrass",
-     "text": "A sedge with tiny saw teeth along each blade.",
-     "latin": "Cladium jamaicense",
-     "abundance": 8,
-     "blocks": [
-      "minecraft:short_grass",
-      "minecraft:tall_grass"
-     ]
-    },
-    {
      "id": "naturalist:alligator",
      "name": "American alligator",
      "text": "Digs holes that hold water for other animals in the dry season.",
      "entity": "naturalist:alligator"
-    }
-   ]
-  },
-  "612": {
-   "title": "Mangrove Keys",
-   "text": "Trees that grow in salt water, holding the shore together with their roots.",
-   "species": [
-    {
-     "id": "red_mangrove",
-     "name": "Red mangrove",
-     "text": "Stands on arched prop roots that let it breathe above the mud.",
-     "latin": "Rhizophora mangle",
-     "abundance": 10,
-     "wood": [
-      "elysium_flora:thin_mangrove_log",
-      "minecraft:mangrove_wood"
-     ],
-     "leaves": [
-      "minecraft:mangrove_leaves"
-     ]
     }
    ]
   },
@@ -1811,24 +1752,11 @@
    "text": "Low, flat land of sandy soil over limestone, where a few feet of height decide whether a place is pine woods or swamp.",
    "species": [
     {
-     "id": "cabbage_palm",
-     "name": "Cabbage palm",
-     "text": "Florida's state tree. It survives fire, storms and salt spray.",
-     "latin": "Sabal palmetto",
-     "abundance": 4,
-     "wood": [
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "minecraft:jungle_leaves"
-     ]
-    },
-    {
      "id": "gulf_live_oak",
      "name": "Southern live oak",
      "text": "Evergreen, wider than it is tall and often hung with Spanish moss.",
      "latin": "Quercus virginiana",
-     "abundance": 3,
+     "abundance": 0,
      "wood": [
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
@@ -1836,20 +1764,6 @@
      ],
      "leaves": [
       "minecraft:oak_leaves"
-     ]
-    },
-    {
-     "id": "saw_palmetto",
-     "name": "Saw palmetto",
-     "text": "Thickets of stiff fans that are hard to walk through.",
-     "latin": "Serenoa repens",
-     "abundance": 1,
-     "wood": [
-      "elysium_flora:thin_jungle_log",
-      "minecraft:jungle_wood"
-     ],
-     "leaves": [
-      "minecraft:jungle_leaves"
      ]
     }
    ]
