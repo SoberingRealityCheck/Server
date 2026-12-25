@@ -2838,18 +2838,18 @@
   },
   "rare_0": {
    "height": 8,
-   "width": 9,
-   "leaves": 32,
-   "wood": 48,
-   "crown_area": 19,
+   "width": 8,
+   "leaves": 58,
+   "wood": 36,
+   "crown_area": 27,
    "clear_trunk": 2
   },
   "rare_1": {
-   "height": 7,
+   "height": 8,
    "width": 9,
-   "leaves": 36,
-   "wood": 43,
-   "crown_area": 21,
+   "leaves": 57,
+   "wood": 33,
+   "crown_area": 29,
    "clear_trunk": 2
   }
  },

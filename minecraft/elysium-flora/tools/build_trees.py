@@ -637,7 +637,7 @@ ACCENTS = {
     "plains_cottonwood": ("mature", [turned_limb]),
     "post_oak": ("old", [dead_limbs]),
     "huisache": ("old", [flower_clumps]),
-    "utah_juniper": ("old", [lambda t: dead_limbs(t, n=2, rise=2)]),        # the bleached snags of canyon rims
+    "utah_juniper": ("old", [dead_limbs]),                                   # the bleached snags of canyon rims
     "rocky_mountain_aspen": ("mature", [turned_limb]),                      # one clone limb turning before the rest
 }
 
