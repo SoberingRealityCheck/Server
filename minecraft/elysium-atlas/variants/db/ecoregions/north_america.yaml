@@ -441,8 +441,8 @@
   resolve: Ozark Highlands mixed forests
   tree_cover: 0.55
   trees:
-    post_oak: 2.5
-    tall_white_oak: 2.5
+    post_oak: 1.5
+    tall_white_oak: 3
     red_oak: 0.6
     tall_hickory: 2
     blackjack_oak_tree: 0.8
@@ -454,6 +454,7 @@
     fallen_log: 0.2
   shrubs:
     witch_hazel: 1
+  shrub_density: 0.5
   ground:
     leaf_litter: 3
     little_bluestem: 1.5
@@ -490,7 +491,7 @@
   ground_surface:
     geology: Cherty dolomite and limestone over red clay; bluffs along the rivers.
     rock: [stone, andesite]
-    outcrops: few
+    outcrops: none
     ledges: {every: 3, keep: 0.5}
     strata: [stone, stone, sandstone, stone, andesite, stone]
     soil:
@@ -520,8 +521,7 @@
   tree_density: 1.1
   trees:
     ozark_shortleaf_pine: 4
-    tall_white_oak: 2.5
-    post_oak: 1
+    tall_white_oak: 3.5
     red_oak: 0.6
     tall_hickory: 1.5
     bluff_cedar: 0.6
@@ -555,10 +555,10 @@
   terrain: {roughness: 1.1, cliffs: 1.2}
   ground_surface:
     geology: Boston Mountains and Ouachita sandstone.
-    rock: [sandstone, stone]
-    outcrops: some
+    rock: [stone, andesite]
+    outcrops: none
     ledges: {every: 4, keep: 0.45}
-    strata: [sandstone, stone, stone, sandstone, stone, andesite]
+    strata: [stone, stone, andesite, stone, sandstone, stone]
     soil:
       gravel: few
       podzol: some

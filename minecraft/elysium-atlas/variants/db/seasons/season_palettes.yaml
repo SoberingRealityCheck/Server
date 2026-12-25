@@ -321,11 +321,11 @@ boreal_larch:
   grass:                   {mid_spring: "#8cb84a", mid_summer: "#8a9e48", late_summer: "#969a4e", mid_autumn: "#b09c58", mid_winter: "#a8986c"}
   minecraft:oak_leaves:    {mid_spring: "#98c84c", mid_summer: "#64923a", late_summer: "#668c38", early_autumn: "#828c34", mid_autumn: "#b4662a", late_autumn: "#8c5030", mid_winter: bare}
   minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#8aa448", mid_autumn: "#b09048", mid_winter: bare}   # sycamore
-  minecraft:spruce_leaves: {all: "#48703c"}   # shortleaf pine
+  minecraft:spruce_leaves: {all: "#5e8c4a"}   # shortleaf pine
 
 341:  # Ozark Mountains: deep blue-green ridges of pine and oak (photos 0, 1, 6)
   regime: temperate
   grass:                   {mid_spring: "#84b44c", mid_summer: "#769a46", late_summer: "#7c9446", mid_autumn: "#a0964e", mid_winter: "#9c9068"}
   minecraft:oak_leaves:    {mid_spring: "#90c24c", mid_summer: "#548638", late_summer: "#548034", early_autumn: "#788a34", mid_autumn: "#b05c2a", late_autumn: "#844c2e", mid_winter: bare}
   minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#8aa448", mid_autumn: "#b09048", mid_winter: bare}
-  minecraft:spruce_leaves: {all: "#44703e"}   # shortleaf pine
+  minecraft:spruce_leaves: {all: "#588848"}   # shortleaf pine

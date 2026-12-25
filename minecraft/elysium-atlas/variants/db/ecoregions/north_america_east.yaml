@@ -353,14 +353,14 @@
     sugar_maple: 1.5
     chestnut_oak: 1
     red_oak: 0.8
-    eastern_redbud: 1.2
+    eastern_redbud: 0.6
     american_sycamore: 1.2
     eastern_red_cedar: 1.2
     fallen_log: 0.25
   shrubs:
     witch_hazel: 1
     pawpaw: 1.5
-  shrub_density: 2
+  shrub_density: 0.6
   ground:
     leaf_litter: 2
     christmas_fern: 1
