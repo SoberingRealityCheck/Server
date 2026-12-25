@@ -281,6 +281,12 @@ mods:
   # client-overrides/mods/elysium_menu.jar. It uses its own texture path, so
   # Matcha's resource pack cannot cover it.
 
+  # Elysium Daylight is NOT listed here either. It is our own one-mixin mod that
+  # makes Ecliptic Seasons' day lengths follow Matcha's 72000 tick day (without it
+  # daylight is 10 of 60 minutes and the sun runs three times too fast), built by
+  # elysium-daylight/build.sh and shipped as overrides/mods/elysium_daylight.jar
+  # (both sides).
+
   # Elysium Creative Tab is NOT listed here either. It is our own mod (one
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
   # and shipped as overrides/mods/elysium_tab.jar (both sides).

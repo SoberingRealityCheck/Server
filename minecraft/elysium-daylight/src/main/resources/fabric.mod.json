@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_daylight",
+  "version": "${version}",
+  "name": "Elysium Daylight",
+  "description": "Makes Ecliptic Seasons' day and night lengths follow the real length of a day (Matcha Flavoured's is three times vanilla's).",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": ["elysium_daylight.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "eclipticseasons": "*"}
+}
