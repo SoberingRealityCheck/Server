@@ -1,0 +1,56 @@
+{
+ "name": "dev-window-sierra",
+ "notes": "Server scale box. Central Valley to the Sierra crest through Yosemite: 385, 423, 366.",
+ "atlas_version": "window-sierra-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -120.7,
+  -119.2,
+  37.35,
+  38.05
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -120.7,
+    -119.2,
+    37.35,
+    38.05
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -120.58,
+    -119.32,
+    37.43,
+    37.97
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -119.75,
+  37.72
+ ],
+ "snap_rivers": true
+}

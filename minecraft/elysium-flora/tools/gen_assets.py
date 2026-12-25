@@ -283,6 +283,12 @@ FLOORS = {
     "pinyon_pine": {"soil": podzol(0.15)},
     "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
     "rocky_subalpine_fir": {"soil": podzol(0.4)},
+    "coast_redwood": {"soil": podzol(0.75), "litter": leaf_litter(0.4)},                                 # deep red duff
+    "giant_sequoia": {"soil": podzol(0.7), "litter": leaf_litter(0.3)},
+    "sugar_pine": {"soil": podzol(0.35), "litter": leaf_litter(0.15)},
+    "blue_oak": {"litter": leaf_litter(0.12)},
+    "valley_oak": {"litter": leaf_litter(0.25)},
+    "monterey_cypress": {"soil": podzol(0.3)},
 }
 
 

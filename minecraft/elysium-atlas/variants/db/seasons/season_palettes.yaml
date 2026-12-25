@@ -303,3 +303,85 @@ boreal_larch:
   minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#86b24a", mid_autumn: "#e8b428", mid_winter: bare}   # aspen
   minecraft:oak_leaves:        {mid_spring: "#8ab04c", mid_summer: "#587f34", mid_autumn: "#c06a2a", mid_winter: bare}   # Gambel oak
   minecraft:jungle_leaves:     {mid_spring: "#90bc50", mid_summer: "#5a923a", mid_autumn: "#b83a24", mid_winter: bare}   # bigtooth maple
+
+# California and the Great Basin (2026-12-25)
+430:  # sagebrush: grey-tan all year
+  regime: temperate
+  grass:        {mid_spring: "#a0a474", mid_summer: "#b0a476", late_summer: "#b4a272", mid_autumn: "#aa9870", mid_winter: "#a09884"}
+  wilderwild:cypress_leaves: {all: "#66724c"}
+  minecraft:spruce_leaves: {all: "#5c6e58"}
+
+356:  # Great Basin ranges
+  regime: temperate
+  grass:        {mid_spring: "#94a460", mid_summer: "#a8a466", late_summer: "#b0a064", mid_autumn: "#a89464", mid_winter: "#a09478"}
+  wilderwild:cypress_leaves: {all: "#66724c"}
+  minecraft:spruce_leaves: {all: "#526650"}
+  biomesoplenty:fir_leaves: {all: "#5c7a6e"}
+  biomesoplenty:pine_leaves: {all: "#48603c"}
+  minecraft:birch_leaves: {mid_spring: "#9cc452", mid_summer: "#74a83e", mid_autumn: "#e8c030", mid_winter: bare}
+  minecraft:azalea_leaves: {all: "#5c7648"}
+
+433:  # Mojave: tan and dusty olive
+  regime: temperate
+  grass:        {mid_spring: "#aaa668", mid_summer: "#c0a874", late_summer: "#bca674", mid_autumn: "#b49e70", mid_winter: "#a8a074"}
+  terrestria:yucca_palm_leaves: {all: "#7c8a54"}
+  wilderwild:cypress_leaves: {all: "#66724c"}
+
+366:  # Sierra: deep conifer green, golden foothills
+  regime: temperate
+  grass:        {mid_spring: "#8aac48", mid_summer: "#a8a854", late_summer: "#b4a45a", mid_autumn: "#aa9a5c", mid_winter: "#8c985c"}
+  biomesoplenty:pine_leaves: {all: "#557040"}
+  biomesoplenty:fir_leaves: {all: "#5a7868"}
+  terrestria:redwood_leaves: {all: "#4e7042"}
+  minecraft:spruce_leaves: {all: "#567440"}
+  minecraft:acacia_leaves: {mid_spring: "#86a478", mid_summer: "#76926c", mid_autumn: "#a89860", mid_winter: bare}
+
+385:  # Central Valley: gold
+  regime: temperate
+  grass:        {mid_spring: "#8aac44", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  minecraft:jungle_leaves: {mid_spring: "#84ac4c", mid_summer: "#6c8e44", mid_autumn: "#a89040", mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: "#94c44a", mid_summer: "#74a83c", mid_autumn: "#dcb434", mid_winter: bare}
+
+423:  # oak woodland
+  regime: temperate
+  grass:        {mid_spring: "#8aac44", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  minecraft:acacia_leaves: {mid_spring: "#86a878", mid_summer: "#72906a", mid_autumn: "#a89860", mid_winter: bare}
+  minecraft:jungle_leaves: {mid_spring: "#82aa4c", mid_summer: "#6a8a46", mid_autumn: "#a89040", mid_winter: bare}
+  minecraft:oak_leaves: {all: "#46663a"}
+  minecraft:dark_oak_leaves: {all: "#4c6638"}
+  minecraft:azalea_leaves: {all: "#68845a"}
+
+359:  # redwood coast: green all year
+  regime: temperate
+  grass:        {mid_spring: "#76ac48", mid_summer: "#86a84a", late_summer: "#9ca254", mid_autumn: "#8c9e50", mid_winter: "#6e9c4c"}
+  terrestria:redwood_leaves: {all: "#3c603c"}
+  biomesoplenty:fir_leaves: {all: "#3c6438"}
+  minecraft:oak_leaves: {mid_spring: "#74ac44", mid_summer: "#548438", mid_autumn: "#a89038", mid_winter: bare}
+  minecraft:jungle_leaves: {mid_spring: "#84b842", mid_summer: "#60943a", mid_autumn: "#d0a832", mid_winter: bare}
+
+422:  # sage scrub
+  regime: temperate
+  grass:        {mid_spring: "#88a84a", mid_summer: "#bca866", late_summer: "#b4a26a", mid_autumn: "#ac9a6a", mid_winter: "#7c9e4a"}
+  minecraft:oak_leaves: {all: "#48663a"}
+  minecraft:dark_oak_leaves: {all: "#56663c"}
+  minecraft:azalea_leaves: {all: "#68845a"}
+
+424:  # mountain chaparral
+  regime: temperate
+  grass:        {mid_spring: "#8ca84e", mid_summer: "#b4a464", late_summer: "#ae9e66", mid_autumn: "#a89868", mid_winter: "#829c50"}
+  minecraft:dark_oak_leaves: {all: "#4a6034"}
+  minecraft:oak_leaves: {all: "#56703c"}
+  biomesoplenty:pine_leaves: {all: "#547040"}
+  minecraft:spruce_leaves: {all: "#5c6e56"}
+  minecraft:azalea_leaves: {all: "#68845a"}
+
+425:  # Santa Lucia
+  regime: temperate
+  grass:        {mid_spring: "#8aac44", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  minecraft:oak_leaves: {all: "#46663a"}
+  biomesoplenty:cypress_leaves: {all: "#3e5830"}
+  terrestria:redwood_leaves: {all: "#3c603c"}
+  minecraft:jungle_leaves: {mid_spring: "#82aa4c", mid_summer: "#6a8a46", mid_autumn: "#a89040", mid_winter: bare}
+  minecraft:dark_oak_leaves: {all: "#4c6638"}
+  minecraft:azalea_leaves: {all: "#68845a"}
+

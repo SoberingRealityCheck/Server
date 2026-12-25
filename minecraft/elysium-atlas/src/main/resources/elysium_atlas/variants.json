@@ -7275,7 +7275,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_17",
+     "elysium:flora/352/trees_16",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -7298,7 +7298,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_19",
+     "elysium:flora/352/trees_18",
      "elysium:flora/352/ground_9",
      "elysium:flora/352/flowers_7"
     ]
@@ -7319,7 +7319,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_18",
+     "elysium:flora/352/trees_16",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -7343,7 +7343,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_17",
+     "elysium:flora/352/trees_15",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -7367,7 +7367,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_13",
+     "elysium:flora/352/trees_12",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -7390,7 +7390,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_18",
+     "elysium:flora/352/trees_17",
      "elysium:flora/352/ground_9",
      "elysium:flora/352/flowers_7"
     ]
@@ -7412,7 +7412,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_15",
+     "elysium:flora/352/trees_14",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -7435,7 +7435,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_19",
+     "elysium:flora/352/trees_18",
      "elysium:flora/352/ground_9",
      "elysium:flora/352/flowers_7"
     ]
@@ -7462,7 +7462,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_18",
+     "elysium:flora/352/trees_17",
      "elysium:flora/352/ground_9",
      "elysium:flora/352/flowers_7"
     ]
@@ -7483,7 +7483,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_19",
+     "elysium:flora/352/trees_18",
      "elysium:flora/352/ground_9",
      "elysium:flora/352/flowers_7"
     ]
@@ -7505,7 +7505,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_17",
+     "elysium:flora/352/trees_16",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -7531,7 +7531,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/352/trees_17",
+     "elysium:flora/352/trees_16",
      "elysium:flora/352/ground_10",
      "elysium:flora/352/flowers_7"
     ]
@@ -9703,9 +9703,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/356/trees_10",
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
      "elysium:flora/356/ground_13",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
@@ -9714,9 +9719,36 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/356/biomesoplenty_highland": {
    "parent": "biomesoplenty:highland",
@@ -9726,16 +9758,48 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
      "elysium:flora/356/ground_13",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_bush_1",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/356/terralith_alpine_highlands": {
    "parent": "terralith:alpine_highlands",
@@ -9744,9 +9808,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/356/trees_15",
+     "elysium:flora/356/trees_14",
+     "elysium:flora/356/shrubs_9",
      "elysium:flora/356/ground_10",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
@@ -9754,9 +9823,36 @@
     "terralith:highlands/alpine/grass_extra",
     "terralith:brushland/patch_tall_grass",
     "terralith:highlands/alpine/bushes",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/356/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -9766,8 +9862,13 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/356/trees_11",
+     "elysium:flora/356/shrubs_8",
      "elysium:flora/356/ground_12",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
@@ -9776,7 +9877,33 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/356/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -9785,9 +9912,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/356/trees_14",
+     "elysium:flora/356/trees_13",
+     "elysium:flora/356/shrubs_8",
      "elysium:flora/356/ground_11",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
@@ -9797,9 +9929,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/356/terralith_steppe": {
    "parent": "terralith:steppe",
@@ -9808,18 +9967,50 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/356/trees_10",
+     "elysium:flora/356/trees_9",
+     "elysium:flora/356/shrubs_7",
      "elysium:flora/356/ground_13",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/356/terralith_white_cliffs": {
    "parent": "terralith:white_cliffs",
@@ -9829,8 +10020,13 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/356/trees_12",
+     "elysium:flora/356/shrubs_8",
      "elysium:flora/356/ground_12",
      "elysium:flora/356/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/356/boulders",
+     "elysium:micro/356/trails"
     ]
    },
    "remove_features": [
@@ -9838,9 +10034,36 @@
     "terralith:cliffs/white/trees_small",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+   "why": "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 3,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/357/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -9849,7 +10072,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_14",
+     "elysium:flora/357/trees_11",
      "elysium:flora/357/shrubs_8",
      "elysium:flora/357/ground_10"
     ]
@@ -9873,7 +10096,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_16",
+     "elysium:flora/357/trees_13",
      "elysium:flora/357/shrubs_8",
      "elysium:flora/357/ground_9"
     ]
@@ -9894,7 +10117,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_13",
+     "elysium:flora/357/trees_10",
      "elysium:flora/357/shrubs_7",
      "elysium:flora/357/ground_10"
     ]
@@ -9918,7 +10141,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_12",
+     "elysium:flora/357/trees_9",
      "elysium:flora/357/shrubs_7",
      "elysium:flora/357/ground_11"
     ]
@@ -9941,7 +10164,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_14",
+     "elysium:flora/357/trees_11",
      "elysium:flora/357/shrubs_8",
      "elysium:flora/357/ground_10"
     ]
@@ -9963,7 +10186,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_14",
+     "elysium:flora/357/trees_10",
      "elysium:flora/357/shrubs_7",
      "elysium:flora/357/ground_10"
     ]
@@ -9986,7 +10209,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_14",
+     "elysium:flora/357/trees_10",
      "elysium:flora/357/shrubs_7",
      "elysium:flora/357/ground_10"
     ]
@@ -10012,7 +10235,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_14",
+     "elysium:flora/357/trees_11",
      "elysium:flora/357/shrubs_8",
      "elysium:flora/357/ground_10"
     ]
@@ -10033,7 +10256,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_16",
+     "elysium:flora/357/trees_13",
      "elysium:flora/357/shrubs_8",
      "elysium:flora/357/ground_9"
     ]
@@ -10060,7 +10283,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/357/trees_14",
+     "elysium:flora/357/trees_10",
      "elysium:flora/357/shrubs_7",
      "elysium:flora/357/ground_10"
     ]
@@ -10387,8 +10610,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/359/trees_19",
-     "elysium:flora/359/ground_9"
+     "elysium:flora/359/trees_17",
+     "elysium:flora/359/ground_9",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
     ]
    },
    "remove_features": [
@@ -10396,9 +10624,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Coast redwood groves in the fog belt, Douglas fir behind them."
+   "why": "The tallest forest on Earth, in the fog.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/359/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -10407,8 +10662,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/359/trees_17",
-     "elysium:flora/359/ground_9"
+     "elysium:flora/359/trees_15",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
     ]
    },
    "remove_features": [
@@ -10419,9 +10679,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Coast redwood groves in the fog belt, Douglas fir behind them."
+   "why": "The tallest forest on Earth, in the fog.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/359/forest": {
    "parent": "minecraft:forest",
@@ -10430,8 +10717,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/359/trees_17",
-     "elysium:flora/359/ground_9"
+     "elysium:flora/359/trees_14",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
     ]
    },
    "remove_features": [
@@ -10442,9 +10734,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Coast redwood groves in the fog belt, Douglas fir behind them."
+   "why": "The tallest forest on Earth, in the fog.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/359/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -10453,8 +10772,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/359/trees_17",
-     "elysium:flora/359/ground_9"
+     "elysium:flora/359/trees_14",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
     ]
    },
    "remove_features": [
@@ -10463,9 +10787,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Coast redwood groves in the fog belt, Douglas fir behind them."
+   "why": "The tallest forest on Earth, in the fog.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/359/wilderwild_temperate_rainforest": {
    "parent": "wilderwild:temperate_rainforest",
@@ -10474,8 +10825,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/359/trees_18",
-     "elysium:flora/359/ground_9"
+     "elysium:flora/359/trees_15",
+     "elysium:flora/359/ground_10",
+     "elysium:flora/359/flowers_7",
+     "elysium:micro/359/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/359/trails"
     ]
    },
    "remove_features": [
@@ -10483,9 +10839,36 @@
     "wilderwild:flower_temperate_rainforest_vanilla",
     "wilderwild:tall_flower_temperate_rainforest_vanilla",
     "minecraft:flower_default",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Coast redwood groves in the fog belt, Douglas fir behind them."
+   "why": "The tallest forest on Earth, in the fog.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/360/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -12687,10 +13070,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_12",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12700,9 +13088,36 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -12711,10 +13126,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_12",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12727,9 +13147,36 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -12738,10 +13185,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_12",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_10",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12752,9 +13204,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -12763,10 +13242,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_14",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_12",
+     "elysium:flora/366/shrubs_10",
      "elysium:flora/366/ground_10",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12774,9 +13258,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/forest": {
    "parent": "minecraft:forest",
@@ -12785,10 +13296,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_11",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12799,9 +13315,36 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terralith_haze_mountain": {
    "parent": "terralith:haze_mountain",
@@ -12810,10 +13353,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_14",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_12",
+     "elysium:flora/366/shrubs_10",
      "elysium:flora/366/ground_10",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12827,9 +13375,36 @@
     "minecraft:trees_windswept_hills",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -12838,18 +13413,50 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_12",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -12858,10 +13465,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_10",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12871,9 +13483,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terralith_forested_highlands": {
    "parent": "terralith:forested_highlands",
@@ -12882,10 +13521,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_11",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12900,9 +13544,36 @@
     "terralith:highlands/forest/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -12911,10 +13582,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_13",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_10",
      "elysium:flora/366/ground_10",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12923,9 +13599,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_birch_forest_vegetation"
+    "wilderwild:dark_birch_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -12934,10 +13637,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_10",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12946,9 +13654,36 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -12957,10 +13692,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_12",
-     "elysium:flora/366/shrubs_8",
+     "elysium:flora/366/trees_10",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12969,9 +13709,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terralith_snowy_shield": {
    "parent": "terralith:snowy_shield",
@@ -12980,10 +13747,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_11",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -12993,9 +13765,36 @@
     "minecraft:patch_large_fern",
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -13004,10 +13803,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_10",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -13016,9 +13820,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -13027,10 +13858,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_11",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_9",
+     "elysium:flora/366/shrubs_9",
      "elysium:flora/366/ground_11",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -13039,9 +13875,36 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/366/terralith_white_cliffs": {
    "parent": "terralith:white_cliffs",
@@ -13050,10 +13913,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/366/trees_9",
-     "elysium:flora/366/shrubs_7",
+     "elysium:flora/366/trees_8",
+     "elysium:flora/366/shrubs_8",
      "elysium:flora/366/ground_12",
-     "elysium:flora/366/flowers_7"
+     "elysium:flora/366/flowers_7",
+     "elysium:micro/366/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/366/boulders",
+     "elysium:micro/366/trails"
     ]
    },
    "remove_features": [
@@ -13061,9 +13929,36 @@
     "terralith:cliffs/white/trees_small",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+   "why": "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/367/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -19178,9 +20073,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/385/trees_8",
+     "elysium:flora/385/trees_2",
+     "elysium:flora/385/shrubs_8",
      "elysium:flora/385/ground_13",
      "elysium:flora/385/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/385/trails"
     ]
    },
    "remove_features": [
@@ -19189,9 +20088,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grassland gone gold, valley oaks scattered and cottonwood along the rivers."
+   "why": "Grassland gone gold, valley oaks standing alone and cottonwoods along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/385/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -19200,9 +20132,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/385/trees_8",
+     "elysium:flora/385/trees_2",
+     "elysium:flora/385/shrubs_8",
      "elysium:flora/385/ground_13",
      "elysium:flora/385/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/385/trails"
     ]
    },
    "remove_features": [
@@ -19213,9 +20149,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grassland gone gold, valley oaks scattered and cottonwood along the rivers."
+   "why": "Grassland gone gold, valley oaks standing alone and cottonwoods along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/385/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -19224,9 +20193,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/385/trees_8",
+     "elysium:flora/385/trees_2",
+     "elysium:flora/385/shrubs_8",
      "elysium:flora/385/ground_13",
      "elysium:flora/385/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/385/trails"
     ]
    },
    "remove_features": [
@@ -19235,9 +20208,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grassland gone gold, valley oaks scattered and cottonwood along the rivers."
+   "why": "Grassland gone gold, valley oaks standing alone and cottonwoods along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/385/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -19246,9 +20252,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/385/trees_9",
+     "elysium:flora/385/trees_3",
+     "elysium:flora/385/shrubs_9",
      "elysium:flora/385/ground_13",
      "elysium:flora/385/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/385/trails"
     ]
    },
    "remove_features": [
@@ -19257,9 +20267,42 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Grassland gone gold, valley oaks scattered and cottonwood along the rivers."
+   "why": "Grassland gone gold, valley oaks standing alone and cottonwoods along the rivers.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 6,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 2,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/386/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -27424,10 +28467,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_5",
+     "elysium:flora/422/trees_2",
      "elysium:flora/422/shrubs_12",
      "elysium:flora/422/ground_13",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27436,9 +28484,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -27447,10 +28528,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_5",
+     "elysium:flora/422/trees_2",
      "elysium:flora/422/shrubs_12",
      "elysium:flora/422/ground_13",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27461,9 +28547,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -27472,10 +28591,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_5",
+     "elysium:flora/422/trees_2",
      "elysium:flora/422/shrubs_12",
      "elysium:flora/422/ground_13",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27484,9 +28608,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/terralith_hot_shrubland": {
    "parent": "terralith:hot_shrubland",
@@ -27495,10 +28652,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_6",
-     "elysium:flora/422/shrubs_12",
+     "elysium:flora/422/trees_2",
+     "elysium:flora/422/shrubs_13",
      "elysium:flora/422/ground_13",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27510,9 +28672,42 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/terralith_savanna_slopes": {
    "parent": "terralith:savanna_slopes",
@@ -27521,10 +28716,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_4",
+     "elysium:flora/422/trees_1",
      "elysium:flora/422/shrubs_11",
      "elysium:flora/422/ground_14",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27534,9 +28734,42 @@
     "minecraft:trees_savanna",
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -27545,18 +28778,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_6",
+     "elysium:flora/422/trees_3",
      "elysium:flora/422/shrubs_13",
      "elysium:flora/422/ground_12",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/biomesoplenty_dryland": {
    "parent": "biomesoplenty:dryland",
@@ -27565,10 +28836,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_4",
-     "elysium:flora/422/shrubs_11",
+     "elysium:flora/422/trees_2",
+     "elysium:flora/422/shrubs_12",
      "elysium:flora/422/ground_14",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27577,9 +28853,42 @@
     "biomesoplenty:trees_dryland",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_dead_bush_4",
-    "biomesoplenty:patch_tiny_cactus"
+    "biomesoplenty:patch_tiny_cactus",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/422/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -27588,10 +28897,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/422/trees_3",
+     "elysium:flora/422/trees_1",
      "elysium:flora/422/shrubs_10",
      "elysium:flora/422/ground_14",
-     "elysium:flora/422/flowers_7"
+     "elysium:flora/422/flowers_7",
+     "elysium:flora/422/cactus_2"
+    ],
+    "local_modifications": [
+     "elysium:micro/422/boulders",
+     "elysium:micro/422/trails"
     ]
    },
    "remove_features": [
@@ -27600,9 +28914,42 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+   "why": "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 8,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 8,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/423/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -27611,10 +28958,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_12",
+     "elysium:flora/423/trees_7",
      "elysium:flora/423/shrubs_10",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27623,9 +28974,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -27634,10 +29018,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_12",
+     "elysium:flora/423/trees_7",
      "elysium:flora/423/shrubs_10",
      "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27648,9 +29036,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/forest": {
    "parent": "minecraft:forest",
@@ -27659,10 +29080,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_14",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_8",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27673,9 +29098,42 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -27684,10 +29142,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_12",
+     "elysium:flora/423/trees_7",
      "elysium:flora/423/shrubs_10",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27696,9 +29158,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/flower_forest": {
    "parent": "minecraft:flower_forest",
@@ -27707,10 +29202,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_12",
+     "elysium:flora/423/trees_7",
      "elysium:flora/423/shrubs_10",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27719,9 +29218,42 @@
     "terralith:forest/vanilla/flowers",
     "minecraft:flower_flower_forest",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -27730,10 +29262,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_15",
+     "elysium:flora/423/trees_9",
      "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_10",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27741,9 +29277,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:old_growth_dark_forest_vegetation"
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -27752,10 +29321,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_13",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_7",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27764,9 +29337,42 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -27775,18 +29381,55 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_14",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_8",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -27795,10 +29438,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_14",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_8",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27811,9 +29458,42 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -27822,10 +29502,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_14",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_8",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27836,9 +29520,42 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -27847,10 +29564,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_14",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_8",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27859,9 +29580,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -27870,10 +29624,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_9",
-     "elysium:flora/423/shrubs_8",
+     "elysium:flora/423/trees_4",
+     "elysium:flora/423/shrubs_9",
      "elysium:flora/423/ground_13",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27881,9 +29639,42 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -27892,19 +29683,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_13",
-     "elysium:flora/423/shrubs_10",
+     "elysium:flora/423/trees_7",
+     "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_12",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/423/terralith_tropical_jungle": {
    "parent": "terralith:tropical_jungle",
@@ -27913,10 +29741,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/423/trees_15",
+     "elysium:flora/423/trees_9",
      "elysium:flora/423/shrubs_11",
      "elysium:flora/423/ground_11",
      "elysium:flora/423/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/423/boulders",
+     "elysium:micro/423/trails"
     ]
    },
    "remove_features": [
@@ -27924,9 +29756,42 @@
     "terralith:coastal/trees_hawaii",
     "minecraft:flower_warm",
     "minecraft:patch_grass_jungle",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+   "why": "Blue oaks over golden grass, the classic California hill.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 8,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -27935,9 +29800,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_5",
-     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_14",
      "elysium:flora/424/ground_13"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
@@ -27946,9 +29815,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -27957,9 +29859,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_11",
+     "elysium:flora/424/trees_2",
+     "elysium:flora/424/shrubs_12",
      "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
@@ -27968,9 +29874,42 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -27979,9 +29918,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_5",
-     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_14",
      "elysium:flora/424/ground_13"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
@@ -27992,9 +29935,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -28003,9 +29979,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_5",
-     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_14",
      "elysium:flora/424/ground_13"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
@@ -28015,9 +29995,42 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -28026,17 +30039,54 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_6",
-     "elysium:flora/424/shrubs_14",
+     "elysium:flora/424/trees_4",
+     "elysium:flora/424/shrubs_15",
      "elysium:flora/424/ground_12"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -28045,9 +30095,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_5",
-     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_14",
      "elysium:flora/424/ground_13"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
@@ -28056,9 +30110,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -28067,18 +30154,55 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_6",
-     "elysium:flora/424/shrubs_13",
+     "elysium:flora/424/trees_4",
+     "elysium:flora/424/shrubs_14",
      "elysium:flora/424/ground_12"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/terralith_granite_cliffs": {
    "parent": "terralith:granite_cliffs",
@@ -28087,18 +30211,55 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_4",
-     "elysium:flora/424/shrubs_12",
+     "elysium:flora/424/trees_3",
+     "elysium:flora/424/shrubs_13",
      "elysium:flora/424/ground_13"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
     "terralith:cliffs/white/trees_small",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/424/meadow": {
    "parent": "minecraft:meadow",
@@ -28107,9 +30268,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/424/trees_3",
-     "elysium:flora/424/shrubs_10",
+     "elysium:flora/424/trees_2",
+     "elysium:flora/424/shrubs_11",
      "elysium:flora/424/ground_14"
+    ],
+    "local_modifications": [
+     "elysium:micro/424/boulders",
+     "elysium:micro/424/trails"
     ]
    },
    "remove_features": [
@@ -28117,9 +30282,42 @@
     "minecraft:flower_meadow",
     "minecraft:trees_meadow",
     "minecraft:wildflowers_meadow",
-    "minecraft:patch_grass_plain"
+    "minecraft:patch_grass_plain",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Dense chamise, manzanita and scrub oak with pines on the ridges."
+   "why": "Chamise, manzanita and scrub oak so thick you follow the trail or not at all.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 4,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/425/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -28128,10 +30326,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_9",
+     "elysium:flora/425/trees_7",
      "elysium:flora/425/shrubs_12",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
     ]
    },
    "remove_features": [
@@ -28140,9 +30342,36 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/425/flower_forest": {
    "parent": "minecraft:flower_forest",
@@ -28151,10 +30380,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_9",
+     "elysium:flora/425/trees_7",
      "elysium:flora/425/shrubs_12",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
     ]
    },
    "remove_features": [
@@ -28163,9 +30396,36 @@
     "terralith:forest/vanilla/flowers",
     "minecraft:flower_flower_forest",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/425/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -28174,10 +30434,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_9",
+     "elysium:flora/425/trees_7",
      "elysium:flora/425/shrubs_12",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
     ]
    },
    "remove_features": [
@@ -28187,9 +30451,36 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/425/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -28198,10 +30489,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_8",
+     "elysium:flora/425/trees_6",
      "elysium:flora/425/shrubs_11",
      "elysium:flora/425/ground_13",
      "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
     ]
    },
    "remove_features": [
@@ -28211,9 +30506,36 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/425/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -28222,10 +30544,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_9",
+     "elysium:flora/425/trees_7",
      "elysium:flora/425/shrubs_12",
      "elysium:flora/425/ground_12",
      "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
     ]
    },
    "remove_features": [
@@ -28236,9 +30562,36 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/425/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -28247,18 +30600,49 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/425/trees_10",
+     "elysium:flora/425/trees_8",
      "elysium:flora/425/shrubs_12",
      "elysium:flora/425/ground_11",
      "elysium:flora/425/flowers_7"
+    ],
+    "local_modifications": [
+     "elysium:micro/425/boulders",
+     "elysium:micro/425/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+   "why": "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 6,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:boar",
+     "weight": 2,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 5,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/426/biomesoplenty_dryland": {
    "parent": "biomesoplenty:dryland",
@@ -30658,8 +33042,12 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30668,9 +33056,42 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_steppe": {
    "parent": "terralith:steppe",
@@ -30680,17 +33101,54 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_valley_clearing": {
    "parent": "terralith:valley_clearing",
@@ -30700,17 +33158,54 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
     "minecraft:patch_tall_grass_2",
     "terralith:highlands/steppe/bush",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_prairie": {
    "parent": "biomesoplenty:prairie",
@@ -30720,8 +33215,12 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30730,9 +33229,42 @@
     "biomesoplenty:flower_coniferous_forest",
     "biomesoplenty:goldenrod",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_24"
+    "biomesoplenty:patch_tall_grass_24",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -30741,18 +33273,55 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_pasture": {
    "parent": "biomesoplenty:pasture",
@@ -30761,16 +33330,53 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_shrubland": {
    "parent": "biomesoplenty:shrubland",
@@ -30779,9 +33385,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_6",
-     "elysium:flora/430/ground_12",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_5",
+     "elysium:flora/430/ground_11",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30790,9 +33400,42 @@
     "biomesoplenty:patch_bush_4",
     "biomesoplenty:patch_lilac_normal",
     "biomesoplenty:patch_reed_5",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -30801,9 +33444,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30816,9 +33463,42 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_highland": {
    "parent": "biomesoplenty:highland",
@@ -30827,17 +33507,54 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:patch_bush_1",
     "biomesoplenty:patch_grass_24",
-    "biomesoplenty:patch_tall_grass_64"
+    "biomesoplenty:patch_tall_grass_64",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/wilderwild_parched_forest": {
    "parent": "wilderwild:parched_forest",
@@ -30846,9 +33563,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
-     "elysium:flora/430/ground_11",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_6",
+     "elysium:flora/430/ground_10",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30857,9 +33578,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_fir_clearing": {
    "parent": "biomesoplenty:fir_clearing",
@@ -30869,8 +33623,12 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/430/trees_5",
-     "elysium:flora/430/ground_13",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/ground_12",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30879,7 +33637,39 @@
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_grass_12"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/biomesoplenty_woodland": {
    "parent": "biomesoplenty:woodland",
@@ -30888,9 +33678,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30899,9 +33693,42 @@
     "biomesoplenty:rose_bush_normal",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_tall_grass_6",
-    "biomesoplenty:trees_woodland"
+    "biomesoplenty:trees_woodland",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_alpine_highlands": {
    "parent": "terralith:alpine_highlands",
@@ -30910,9 +33737,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30920,9 +33751,42 @@
     "terralith:highlands/alpine/grass_extra",
     "terralith:brushland/patch_tall_grass",
     "terralith:highlands/alpine/bushes",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -30931,17 +33795,54 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/forest": {
    "parent": "minecraft:forest",
@@ -30950,9 +33851,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30963,9 +33868,42 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_blooming_plateau": {
    "parent": "terralith:blooming_plateau",
@@ -30974,9 +33912,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -30984,9 +33926,42 @@
     "minecraft:trees_meadow",
     "minecraft:patch_grass_plain",
     "terralith:canyon/blooming/flowers",
-    "terralith:canyon/blooming/flowers_white"
+    "terralith:canyon/blooming/flowers_white",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terrestria_hemlock_treeline": {
    "parent": "terrestria:hemlock_treeline",
@@ -30995,9 +33970,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -31007,9 +33986,42 @@
     "terrestria:sparse_small_hemlock_trees",
     "terrestria:patch_lush_ferns",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/plains": {
    "parent": "minecraft:plains",
@@ -31018,9 +34030,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_3",
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -31030,9 +34046,42 @@
     "minecraft:trees_plains",
     "minecraft:flower_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -31041,9 +34090,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
-     "elysium:flora/430/ground_11",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/trees_6",
+     "elysium:flora/430/ground_10",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -31054,9 +34107,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -31065,9 +34151,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -31076,9 +34166,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -31087,9 +34210,13 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/430/trees_7",
+     "elysium:flora/430/trees_6",
      "elysium:flora/430/ground_10",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -31098,9 +34225,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/430/wilderwild_flower_field": {
    "parent": "wilderwild:flower_field",
@@ -31110,8 +34270,12 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/430/trees_4",
-     "elysium:flora/430/ground_14",
-     "elysium:flora/430/flowers_7"
+     "elysium:flora/430/ground_13",
+     "elysium:flora/430/flowers_3"
+    ],
+    "local_modifications": [
+     "elysium:micro/430/boulders",
+     "elysium:micro/430/trails"
     ]
    },
    "remove_features": [
@@ -31119,9 +34283,42 @@
     "wilderwild:patch_grass_flower_field",
     "wilderwild:trees_flower_field",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+   "why": "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts.",
+   "fauna": [
+    {
+     "type": "minecraft:rabbit",
+     "weight": 10,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:lizard",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    }
+   ]
   },
   "elysium:eco/431/biomesoplenty_dryland": {
    "parent": "biomesoplenty:dryland",
@@ -31706,10 +34903,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_5",
-     "elysium:flora/433/ground_13",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_6",
+     "elysium:flora/433/ground_10",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31718,9 +34919,42 @@
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
     "minecraft:patch_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/biomesoplenty_dryland": {
    "parent": "biomesoplenty:dryland",
@@ -31729,10 +34963,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_4",
-     "elysium:flora/433/ground_14",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_5",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31741,9 +34979,42 @@
     "biomesoplenty:trees_dryland",
     "biomesoplenty:patch_grass_6",
     "biomesoplenty:patch_dead_bush_4",
-    "biomesoplenty:patch_tiny_cactus"
+    "biomesoplenty:patch_tiny_cactus",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_savanna_slopes": {
    "parent": "terralith:savanna_slopes",
@@ -31752,10 +35023,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_3",
-     "elysium:flora/433/ground_14",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_4",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31765,9 +35040,42 @@
     "minecraft:trees_savanna",
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_fractured_savanna": {
    "parent": "terralith:fractured_savanna",
@@ -31776,10 +35084,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_4",
-     "elysium:flora/433/ground_13",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_5",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31791,9 +35103,42 @@
     "minecraft:trees_savanna",
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_savanna_badlands": {
    "parent": "terralith:savanna_badlands",
@@ -31802,10 +35147,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_3",
-     "elysium:flora/433/ground_14",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_4",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31813,9 +35162,42 @@
     "minecraft:trees_savanna",
     "minecraft:flower_warm",
     "minecraft:patch_grass_savanna",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_shrubland": {
    "parent": "terralith:shrubland",
@@ -31824,10 +35206,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_4",
-     "elysium:flora/433/ground_13",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_5",
+     "elysium:flora/433/ground_10",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31838,9 +35224,42 @@
     "minecraft:patch_bush",
     "minecraft:trees_plains",
     "minecraft:patch_grass_plain",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_stony_spires": {
    "parent": "terralith:stony_spires",
@@ -31849,18 +35268,55 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_5",
-     "elysium:flora/433/ground_12",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_7",
+     "elysium:flora/433/ground_10",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
     "terralith:shrubland/bushes",
     "terralith:spires/oak_tree",
-    "terralith:spires/grass"
+    "terralith:spires/grass",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_highlands": {
    "parent": "terralith:highlands",
@@ -31870,9 +35326,13 @@
    "add_features": {
     "vegetal_decoration": [
      "elysium:flora/433/trees_3",
-     "elysium:flora/433/ground_14",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/ground_12",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31881,9 +35341,42 @@
     "terralith:highlands/flowers",
     "terralith:highlands/tall_flowers",
     "terralith:highlands/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/biomesoplenty_rocky_shrubland": {
    "parent": "biomesoplenty:rocky_shrubland",
@@ -31892,19 +35385,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_5",
-     "elysium:flora/433/ground_13",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_6",
+     "elysium:flora/433/ground_10",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
     "biomesoplenty:trees_rocky_shrubland",
     "biomesoplenty:flower_shrubland",
     "biomesoplenty:patch_bush_4",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_granite_cliffs": {
    "parent": "terralith:granite_cliffs",
@@ -31913,19 +35443,56 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_4",
-     "elysium:flora/433/ground_14",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_5",
+     "elysium:flora/433/ground_11",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
     "terralith:cliffs/white/trees_small",
     "minecraft:flower_default",
     "minecraft:patch_grass_badlands",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/wilderwild_sparse_forest": {
    "parent": "wilderwild:sparse_forest",
@@ -31934,10 +35501,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_5",
-     "elysium:flora/433/ground_13",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_6",
+     "elysium:flora/433/ground_10",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31946,9 +35517,42 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_sparse_forest"
+    "wilderwild:trees_sparse_forest",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/433/terralith_temperate_highlands": {
    "parent": "terralith:temperate_highlands",
@@ -31957,10 +35561,14 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/433/trees_6",
-     "elysium:flora/433/ground_12",
-     "elysium:flora/433/flowers_7",
+     "elysium:flora/433/trees_7",
+     "elysium:flora/433/ground_9",
+     "elysium:flora/433/flowers_3",
      "elysium:flora/433/cactus_4"
+    ],
+    "local_modifications": [
+     "elysium:micro/433/boulders",
+     "elysium:micro/433/trails"
     ]
    },
    "remove_features": [
@@ -31973,9 +35581,42 @@
     "terralith:highlands/temperate/flowers",
     "terralith:highlands/forest/tall_flowers",
     "terralith:highlands/forest/grass",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+   "why": "Creosote flats and Joshua tree woodland between bare dark mountains.",
+   "fauna": [
+    {
+     "type": "naturalist:lizard",
+     "weight": 10,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 5,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 6,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "naturalist:vulture",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:goat",
+     "weight": 1,
+     "min": 2,
+     "max": 3
+    }
+   ]
   },
   "elysium:eco/434/terralith_steppe": {
    "parent": "terralith:steppe",

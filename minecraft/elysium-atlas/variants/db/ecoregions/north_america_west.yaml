@@ -70,17 +70,31 @@
 359:
   name: Redwood Coast
   resolve: "Northern California coastal forests"
+  # dark redwood groves with fern floor, grassy bald ridges between
   tree_cover: 0.85
   trees: {coast_redwood: 6, coast_douglas_fir: 2, red_alder: 1, bigleaf_maple: 0.5, fallen_log: 0.3}
-  ground: {sword_fern: 3, salal: 1, forest_mosses: 1, bluejoint: 0.5}
+  patches:
+    trees: {size: 128, share: 0.85}
+  ground: {sword_fern: 4, salal: 1, forest_mosses: 1, bluejoint: 0.5}
+  ground_density: 1.3
+  flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
-    coast_redwood: {elevation: [0, 900]}
+    coast_redwood: {elevation: [0, 750]}
+    red_alder: {water: riparian}
   ground_surface:
-    geology: "Franciscan sandstone and shale."
-    rock: [stone]
+    geology: "Franciscan sandstone, shale and chert."
+    rock: [stone, andesite]
     outcrops: few
-    soil: {coarse_dirt: few}
-  why: "Coast redwood groves in the fog belt, Douglas fir behind them."
+    soil: {podzol: many, coarse_dirt: few}
+  micro: {fallen_logs: 0.02, trails: 0.005}
+  terrain: {roughness: 0.3, cliffs: 0.3}
+  fauna:   # Roosevelt elk stand in as deer; banana slug is on the wishlist
+    - {type: naturalist:deer, weight: 6, group: [3, 5]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 1]}
+    - {type: fox, weight: 2, group: [1, 1]}
+    - {type: naturalist:duck, weight: 2, group: [2, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "The tallest forest on Earth, in the fog."
 
 364:
   name: Puget Lowland
@@ -189,147 +203,259 @@
 366:
   name: Sierra Nevada
   resolve: "Sierra Nevada forests"
+  # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
   tree_cover: 0.55
-  trees: {ponderosa_pine: 3, sugar_pine: 2, white_fir: 2, giant_sequoia: 0.5, lodgepole_pine: 2, blue_oak: 1}
-  shrubs: {manzanita: 1}
-  ground: {purple_needlegrass: 1, wild_oats: 1, bitterbrush: 0.5}
-  flowers: {lupine: 1}
+  trees: {ponderosa_pine: 4, sugar_pine: 1.5, white_fir: 2, giant_sequoia: 1, lodgepole_pine: 3, blue_oak: 1.5}
+  shrubs: {manzanita: 2, chamise: 0.5}
+  shrub_cover: 0.12
+  ground: {purple_needlegrass: 1, idaho_fescue: 1, wild_oats: 1, bitterbrush: 0.5}
+  flowers: {lupine: 1, california_poppy: 0.5}
   niches:
-    blue_oak: {elevation: [0, 900]}
-    ponderosa_pine: {elevation: [600, 2100]}
-    sugar_pine: {elevation: [1000, 2200]}
-    white_fir: {elevation: [1100, 2400]}
-    giant_sequoia: {elevation: [1400, 2100]}
-    lodgepole_pine: {elevation: [2000, 3200]}
-    manzanita: {elevation: [500, 2500]}
-    wild_oats: {elevation: [0, 1200]}
+    blue_oak: {elevation: [0, 800]}
+    ponderosa_pine: {elevation: [700, 2100]}
+    sugar_pine: {elevation: [1100, 2300]}
+    white_fir: {elevation: [1300, 2500]}
+    giant_sequoia: {elevation: [1500, 2200]}
+    lodgepole_pine: {elevation: [2200, 3200]}
+    manzanita: {elevation: [400, 2600]}
+    chamise: {elevation: [0, 1100]}
+    wild_oats: {elevation: [0, 1100]}
+    california_poppy: {elevation: [0, 1000]}
+  clumps: {giant_sequoia: {size: 40, share: 0.1, outside: 0.01}}
   ground_surface:
-    geology: "Sierra Nevada batholith granite."
-    rock: [granite, diorite]
+    geology: "Sierra Nevada batholith: pale granite domes, slabs and talus."
+    rock: [diorite, andesite]
     outcrops: many
-    soil: {gravel: few}
-  why: "Blue oak foothills, pine and fir belt with sequoia groves, lodgepole high up, granite above."
+    soil: {coarse_dirt: some, gravel: few}
+  micro: {boulders: 0.015, trails: 0.005, fallen_logs: 0.004}
+  terrain: {roughness: 0.45, cliffs: 0.7}
+  fauna:   # marmot and pika are on the wishlist
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 2, group: [1, 1]}
+    - {type: rabbit, weight: 4, group: [1, 2]}
+    - {type: fox, weight: 2, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above."
 
 356:
   name: Great Basin Ranges
   resolve: "Great Basin montane forests"
+  # sky islands: pinyon-juniper, aspen in the draws, fir above, bristlecones alone on pale limestone at the top
   tree_cover: 0.3
-  trees: {singleleaf_pinyon: 3, utah_juniper: 2, white_fir: 1, lodgepole_pine: 1}
-  ground: {big_sagebrush: 2, idaho_fescue: 1}
-  flowers: {indian_paintbrush_west: 0.5}
+  trees: {singleleaf_pinyon: 4, utah_juniper: 3, white_fir: 1, quaking_aspen: 1, lodgepole_pine: 0.5, bristlecone_pine: 1.5}
+  shrubs: {manzanita: 0.4}
+  ground: {big_sagebrush: 2, idaho_fescue: 1, rabbitbrush: 0.4}
+  flowers: {indian_paintbrush_west: 0.5, lupine: 0.3}
   niches:
-    singleleaf_pinyon: {elevation: [1500, 2600]}
-    utah_juniper: {elevation: [1400, 2400]}
-    white_fir: {elevation: [2200, 3000]}
-    lodgepole_pine: {elevation: [2600, 3500]}
+    singleleaf_pinyon: {elevation: [1700, 2600]}
+    utah_juniper: {elevation: [1500, 2400]}
+    white_fir: {elevation: [2300, 3000]}
+    quaking_aspen: {elevation: [2100, 3100]}
+    lodgepole_pine: {elevation: [2600, 3200]}
+    bristlecone_pine: {elevation: [2900, 3700]}
+    manzanita: {elevation: [1900, 2800]}
+  clumps: {quaking_aspen: {size: 20, share: 0.25, outside: 0.02}}
   ground_surface:
-    geology: "Limestone and quartzite ranges."
-    rock: [stone, calcite]
-    outcrops: some
-    soil: {gravel: few}
-  why: "Pinyon and juniper on the lower slopes, fir and limber pine above, sagebrush between ranges."
+    geology: "Pale limestone and quartzite ranges with scree and cliff bands."
+    rock: [stone, diorite]
+    outcrops: many
+    soil: {gravel: some, coarse_dirt: some}
+  micro: {boulders: 0.01, trails: 0.004}
+  terrain: {roughness: 0.45, cliffs: 0.6}
+  fauna:
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: rabbit, weight: 6, group: [1, 2]}
+    - {type: goat, weight: 3, group: [2, 4]}
+    - {type: naturalist:vulture, weight: 1, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges."
 
 423:
   name: California Oak Woodland
   resolve: "California interior chaparral and woodlands"
+  # open blue oaks on golden hills, darker live oak in the folds, chaparral on the steep sides
   tree_cover: 0.3
-  shrub_cover: 0.15
-  trees: {blue_oak: 4, valley_oak: 2, coast_live_oak: 2}
-  shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
+  shrub_cover: 0.2
+  trees: {blue_oak: 5, valley_oak: 1.5, coast_live_oak: 1.5}
+  shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1.5}
   ground: {wild_oats: 3, purple_needlegrass: 1}
   flowers: {california_poppy: 2, lupine: 1}
   patches:
-    trees: {size: 32, share: 0.45}
-    shrubs: {size: 24, share: 0.35}
+    trees: {size: 40, share: 0.45}
+    shrubs: {size: 32, share: 0.35}
+  niches:
+    valley_oak: {slope: flat}
   ground_surface:
-    geology: "Sandstone and serpentinite foothills."
+    geology: "Sandstone, shale and green serpentinite foothills."
     rock: [stone, sandstone]
     outcrops: few
-    soil: {coarse_dirt: few}
-  why: "Blue and valley oaks over golden grass, chaparral on the steeper ground."
+    soil: {coarse_dirt: some}
+  micro: {boulders: 0.005, trails: 0.005}
+  terrain: {roughness: 0.3, cliffs: 0.2}
+  fauna:
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 4, group: [2, 4]}
+    - {type: naturalist:boar, weight: 2, group: [2, 3]}
+    - {type: rabbit, weight: 6, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Blue oaks over golden grass, the classic California hill."
 
 422:
   name: Coastal Sage Scrub
   resolve: "California coastal sage and chaparral"
-  tree_cover: 0.08
-  shrub_cover: 0.3
+  # soft grey-green scrub and tan grass, live oaks dark in the canyons
+  tree_cover: 0.1
+  shrub_cover: 0.35
   trees: {coast_live_oak: 2}
-  shrubs: {chamise: 2, scrub_oak: 1}
-  ground: {california_sagebrush: 3, black_sage: 2, wild_oats: 1, purple_needlegrass: 1}
+  shrubs: {chamise: 2, scrub_oak: 1.5, manzanita: 0.4}
+  ground: {california_sagebrush: 3, black_sage: 2, brittlebush: 1, wild_oats: 1.5, purple_needlegrass: 1}
   flowers: {california_poppy: 1, lupine: 1}
+  patches:
+    shrubs: {size: 28, share: 0.55}
   niches:
     coast_live_oak: {water: riparian}
+  cactus: {plains_prickly_pear: 1}
+  cactus_density: 0.15
   ground_surface:
-    geology: "Marine sandstone terraces."
-    rock: [sandstone]
-    outcrops: few
-    soil: {coarse_dirt: some}
-  why: "Soft grey sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
+    geology: "Marine sandstone and siltstone terraces and canyons."
+    rock: [sandstone, stone]
+    outcrops: some
+    soil: {coarse_dirt: many, sand: few}
+  micro: {boulders: 0.005, trails: 0.008}
+  terrain: {roughness: 0.35, cliffs: 0.3}
+  fauna:
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:lizard, weight: 8, group: [1, 2]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:deer, weight: 3, group: [2, 3]}
+    - {type: naturalist:vulture, weight: 1, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
 
 424:
   name: California Mountain Chaparral
   resolve: "California montane chaparral and woodlands"
-  tree_cover: 0.15
-  shrub_cover: 0.4
-  trees: {ponderosa_pine: 2, coast_live_oak: 1}
-  shrubs: {chamise: 2, manzanita: 2, scrub_oak: 2}
-  ground: {ceanothus: 2, purple_needlegrass: 1}
+  # a dense unbroken shrub coat on steep slopes, pale granite showing through, pines only on the high ridges
+  tree_cover: 0.12
+  shrub_cover: 0.55
+  trees: {ponderosa_pine: 2, coast_live_oak: 1, singleleaf_pinyon: 0.5}
+  shrubs: {chamise: 3, manzanita: 2, scrub_oak: 3}
+  ground: {ceanothus: 2, black_sage: 1, purple_needlegrass: 1}
+  niches:
+    ponderosa_pine: {elevation: [1500, 2800]}
+    coast_live_oak: {elevation: [0, 1400]}
+    singleleaf_pinyon: {elevation: [1200, 2400]}
   ground_surface:
-    geology: "Granite of the Transverse and Peninsular Ranges."
-    rock: [granite]
-    outcrops: some
-    soil: {coarse_dirt: some}
-  why: "Dense chamise, manzanita and scrub oak with pines on the ridges."
+    geology: "Crumbling granite and schist of the Transverse and Peninsular Ranges."
+    rock: [diorite, sandstone]
+    outcrops: many
+    soil: {coarse_dirt: many}
+  micro: {boulders: 0.012, trails: 0.004}
+  terrain: {roughness: 0.45, cliffs: 0.5}
+  fauna:
+    - {type: naturalist:deer, weight: 6, group: [2, 3]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+    - {type: rabbit, weight: 6, group: [1, 2]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 4, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Chamise, manzanita and scrub oak so thick you follow the trail or not at all."
 
 425:
   name: Santa Lucia Range
   resolve: "Santa Lucia Montane Chaparral & Woodlands"
+  # Big Sur: cypress on the sea bluffs, redwood in the canyon bottoms, chaparral and grass above
   tree_cover: 0.35
-  trees: {coast_live_oak: 2, coast_redwood: 1, ponderosa_pine: 1}
-  shrubs: {chamise: 1, manzanita: 1}
-  ground: {ceanothus: 1, purple_needlegrass: 1, wild_oats: 1}
-  flowers: {california_poppy: 1}
+  shrub_cover: 0.3
+  trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.5}
+  shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
+  ground: {wild_oats: 2, purple_needlegrass: 2, california_sagebrush: 1.5}
+  flowers: {california_poppy: 1.5, lupine: 1}
   niches:
-    coast_redwood: {water: riparian}
+    monterey_cypress: {elevation: [0, 120]}
+    coast_redwood: {elevation: [0, 700], water: riparian}
+  patches:
+    trees: {size: 40, share: 0.45}
   ground_surface:
-    geology: "Granite and Franciscan rock."
-    rock: [granite, stone]
-    outcrops: some
-    soil: {coarse_dirt: few}
-  why: "Oak woodland and chaparral on the slopes, redwoods in the canyons."
+    geology: "Steep coastal range of granite, marble and Franciscan rock falling into the sea."
+    rock: [stone, andesite]
+    outcrops: many
+    soil: {coarse_dirt: some}
+  micro: {boulders: 0.01, trails: 0.005}
+  terrain: {roughness: 0.45, cliffs: 0.7}
+  fauna:   # condor and sea otter are on the wishlist
+    - {type: naturalist:deer, weight: 6, group: [2, 3]}
+    - {type: naturalist:boar, weight: 2, group: [2, 3]}
+    - {type: rabbit, weight: 5, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 3, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges."
 
 385:
   name: Central Valley
   resolve: "California Central Valley grasslands"
-  tree_cover: 0.08
-  trees: {valley_oak: 3, cottonwood: 1}
-  ground: {wild_oats: 3, purple_needlegrass: 1}
+  # a flat golden floor, huge lone valley oaks, a green ribbon of cottonwood on the water
+  tree_cover: 0.06
+  trees: {valley_oak: 3, fremont_cottonwood: 1.5}
+  shrubs: {coyote_willow: 1}
+  ground: {wild_oats: 3, purple_needlegrass: 1.5}
   flowers: {california_poppy: 2, lupine: 1}
   patches:
-    trees: {size: 40, share: 0.3}
+    trees: {size: 48, share: 0.25}
+    flowers: {size: 40, share: 0.2}
+  niches:
+    fremont_cottonwood: {water: riparian}
+    coyote_willow: {water: riparian}
   ground_surface:
-    geology: "Deep alluvium."
+    geology: "Deep alluvium; flat, with sloughs and levees."
     soil: {coarse_dirt: few}
-  why: "Grassland gone gold, valley oaks scattered and cottonwood along the rivers."
+    banks: {blocks: [mud, coarse_dirt], distance: 4}
+  micro: {trails: 0.005}
+  terrain: {roughness: 0.2, cliffs: 0.2}
+  fauna:   # tule elk stand in as deer
+    - {type: naturalist:deer, weight: 4, group: [3, 6]}
+    - {type: rabbit, weight: 8, group: [1, 3]}
+    - {type: naturalist:duck, weight: 6, group: [2, 4]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Grassland gone gold, valley oaks standing alone and cottonwoods along the rivers."
 
 433:
   name: Mojave Desert
   resolve: "Mojave desert"
-  tree_cover: 0.03
-  trees: {joshua_tree: 2}
-  ground: {creosote_bush: 3, white_bursage: 2, big_galleta: 1, dead_brush: 0.5}
+  # evenly spaced creosote on gravel, Joshua tree woodland on the higher fans, dark ranges, sand in the sinks
+  tree_cover: 0.07
+  trees: {joshua_tree: 5, utah_juniper: 0.3}
+  patches:
+    trees: {size: 64, share: 0.4, outside: 0.04}
+  ground: {creosote_bush: 3, white_bursage: 2, big_galleta: 0.7, mormon_tea: 0.3, dead_brush: 0.5}
+  ground_density: 0.55
   flowers: {desert_marigold: 1}
-  cactus: {tree_cholla: 1, texas_prickly_pear: 1}
+  flower_density: 0.25
+  cactus: {tree_cholla: 1, plains_prickly_pear: 0.6, narrowleaf_yucca: 1}
   cactus_density: 0.4
   niches:
-    joshua_tree: {elevation: [400, 1900]}
+    joshua_tree: {elevation: [700, 1800]}
+    utah_juniper: {elevation: [1500, 2200]}
   ground_surface:
-    geology: "Gravel bajadas, granite and basalt."
-    rock: [stone, smooth_basalt]
-    outcrops: few
-    soil: {gravel: some, sand: some}
+    geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
+    rock: [brown_terracotta, stone]
+    outcrops: some
+    soil: {sand: many, gravel: some, sandstone: few}
     top: coarse_dirt
-  why: "Creosote and bursage flats, Joshua tree woodland on the higher bajadas."
+    banks: {blocks: [sand, sandstone], distance: 6}
+  micro: {boulders: 0.008, trails: 0.003}
+  terrain: {roughness: 0.3, cliffs: 0.4}
+  fauna:   # desert bighorn, tortoise and roadrunner are on the wishlist
+    - {type: naturalist:lizard, weight: 10, group: [1, 2]}
+    - {type: naturalist:snake, weight: 5, group: [1, 1]}
+    - {type: rabbit, weight: 6, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 3, group: [1, 2]}
+    - {type: goat, weight: 1, group: [2, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Creosote flats and Joshua tree woodland between bare dark mountains."
 
 435:
   name: Sonoran Desert
@@ -414,19 +540,35 @@
 430:
   name: Sagebrush Steppe
   resolve: "Great Basin shrub steppe"
-  tree_cover: 0.04
-  trees: {utah_juniper: 1, singleleaf_pinyon: 1}
-  ground: {big_sagebrush: 5, rabbitbrush: 1, bluebunch_wheatgrass: 1, indian_ricegrass: 1, shadscale: 1}
-  flowers: {indian_paintbrush_west: 0.5, lupine: 0.5}
+  # basin and range: a grey-olive sage sea on pale soil, juniper only where the ranges rise
+  tree_cover: 0.03
+  trees: {utah_juniper: 4, singleleaf_pinyon: 1}
+  patches:
+    trees: {size: 48, share: 0.3}
+  ground: {big_sagebrush: 3, shadscale: 1, rabbitbrush: 0.8, indian_ricegrass: 1, dead_brush: 0.3}
+  ground_density: 0.8
+  flowers: {indian_paintbrush_west: 0.3, scarlet_globemallow: 0.3}
+  flower_density: 0.2
   niches:
-    utah_juniper: {elevation: [1500, 2400]}
-    singleleaf_pinyon: {elevation: [1700, 2600]}
+    utah_juniper: {elevation: [1600, 2400]}
+    singleleaf_pinyon: {elevation: [1900, 2600]}
+    shadscale: {elevation: [0, 1700]}
   ground_surface:
-    geology: "Basin fill and volcanic ranges."
-    rock: [stone, smooth_basalt]
-    outcrops: few
-    soil: {coarse_dirt: many}
-  why: "Silver-grey sagebrush in every basin, pinyon and juniper on the range foothills."
+    geology: "Block-faulted ranges of limestone and quartzite between wide alluvial basins with alkali playas."
+    rock: [stone, tuff]
+    outcrops: some
+    soil: {coarse_dirt: many, gravel: some, sand: some}
+    banks: {blocks: [sand, coarse_dirt], distance: 5}
+  micro: {boulders: 0.004, trails: 0.004}
+  terrain: {roughness: 0.3, cliffs: 0.3}
+  fauna:   # pronghorn and sage grouse are on the wishlist
+    - {type: rabbit, weight: 10, group: [1, 3]}
+    - {type: naturalist:deer, weight: 4, group: [2, 4]}
+    - {type: naturalist:snake, weight: 4, group: [1, 1]}
+    - {type: naturalist:lizard, weight: 6, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 2]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts."
 
 434:
   name: Snake-Columbia Steppe
