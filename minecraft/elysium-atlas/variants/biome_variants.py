@@ -538,7 +538,9 @@ class Flora:
         return cid, sapling
 
     def trees(self, eco, layer, plants, niches, clumps, patches, n, moves={}, zoned=None):
-        key = f"flora/{eco}/{layer}_{level(zoned.n * n if zoned else n)}"
+        # zoned layers keep their mean almost exact: rounding it to a level would scale every zone's cover with it
+        mean = round((zoned.n * n) * 20) / 20 if zoned else n
+        key = f"flora/{eco}/{layer}_" + (f"z{round(mean * 100)}" if zoned else f"{level(mean)}")
         if f"data/elysium/worldgen/placed_feature/{key}.json" not in self.files:
             items = []
             for p, w in plants.items():
@@ -546,23 +548,22 @@ class Flora:
                 items.append(({"feature": cid, "placement": [survive(sap)]}, w, niches.get(p), clump_json(clumps.get(p), p)))
             pt = None if zoned else patches.get(layer)
             self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"), zoned and zoned.json)
-            mean = zoned.n * n if zoned else n
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}", "placement": [
-                {"type": "minecraft:count", "count": count_of(LEVELS[level(mean)])}, *scaled(zoned.gain if zoned else patch_gain(pt)), {"type": "minecraft:in_square"},
+                {"type": "minecraft:count", "count": count_of(mean if zoned else LEVELS[level(mean)])}, *scaled(zoned.gain if zoned else patch_gain(pt)), {"type": "minecraft:in_square"},
                 {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
                 # Shrubs go under the canopy (NO_LEAVES); trees stay on OCEAN_FLOOR so they don't sprout inside other crowns.
                 {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES" if layer == "shrubs" else "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]}
         return f"elysium:{key}"
 
     def blocks(self, eco, layer, plants, niches, clumps, patches, n, tries, spread, zoned=None):
-        mean = zoned.n * n if zoned else n
-        key = f"flora/{eco}/{layer}_{level(mean)}"
+        mean = round((zoned.n * n) * 20) / 20 if zoned else n
+        key = f"flora/{eco}/{layer}_" + (f"z{round(mean * 100)}" if zoned else f"{level(mean)}")
         if f"data/elysium/worldgen/placed_feature/{key}.json" not in self.files:
             items = [({"feature": PLANTS[p][1], "placement": []}, w, niches.get(p), clump_json(clumps.get(p), p)) for p, w in plants.items()]
             pt = None if zoned else patches.get(layer)
             self.files[f"data/elysium/worldgen/configured_feature/flora/{eco}/{layer}.json"] = niche_selector(items, clump_json(pt, f"{eco}/{layer}"), zoned and zoned.json)
             self.files[f"data/elysium/worldgen/placed_feature/{key}.json"] = {"feature": f"elysium:flora/{eco}/{layer}",
-                                                                               "placement": scatter(LEVELS[level(mean)] * (zoned.gain if zoned else patch_gain(pt)), tries, spread)}
+                                                                               "placement": scatter((mean if zoned else LEVELS[level(mean)]) * (zoned.gain if zoned else patch_gain(pt)), tries, spread)}
         return f"elysium:{key}"
 
     def micro(self, eco, prof, kind, share):

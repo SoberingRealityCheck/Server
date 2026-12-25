@@ -153,7 +153,7 @@ def uniform(r):
     """Too uniform. Forest (cover over half) only needs some thinner squares (gaps), fewer the more closed it is.
     Anything more open needs a wide spread between squares, or many thinner ones, or plainly both breaks and groves
     (sparse grassland, where the spread is small in absolute terms)."""
-    if r["cover"] > 0.5: return r["thin"] < (0.03 if r["cover"] > 0.7 else 0.1)
+    if r["cover"] > 0.5: return r["thin"] < (0.025 if r["cover"] > 0.7 else 0.1)
     return r["variety"] < MIN_VARIETY and r["thin"] < 0.15 and not (r["open"] >= 0.3 and r["woods"] >= 0.1)
 
 
