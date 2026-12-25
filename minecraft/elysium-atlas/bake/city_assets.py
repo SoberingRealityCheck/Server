@@ -100,9 +100,10 @@ def landmark_collapse(lab):
 WEAR = {1.0: 0.4, 0.5: 0.2}   # by collapse: share of its blocks a landmark loses, about what ordinary lots that high do
 
 
-def ruin_landmark(v, gy, outline, seed, collapse):
+def ruin_landmark(v, gy, outline, seed, collapse, local=1.0):
     """Decay a landmark until it is as worn as its neighbours. Its walls and narrow wings often stand through the
-    normal pass, so breaches are opened first, more each try, until WEAR of it is gone; then the outline goes back."""
+    normal pass, so breaches are opened first, more each try, until WEAR of it is gone; then the outline goes back.
+    local: the neighbourhood's wear (city_lots.surroundings), kept within reason for a landmark."""
     from decay import value_noise
     from volume import VOID
     start, palette = v.idx.copy(), list(v.palette)
@@ -114,14 +115,14 @@ def ruin_landmark(v, gy, outline, seed, collapse):
     for share in (0.0, 0.1, 0.2, 0.3, 0.4):
         v.idx = np.where(built & ~outline & (noise < share), air, start).astype(start.dtype)
         v.block_nbt = {}
-        stats = decay(v, gy, seed, collapse=collapse)
+        stats = decay(v, gy, seed, collapse=collapse * local)
         keep_outline(v, (start, palette), outline, seed)
         growth = [i for i, (n, _) in enumerate(v.palette) if n == "minecraft:air" or
                   any(k in n for k in ("moss_carpet", "vine", "leaves", "grass", "fern", "bush", "lichen"))]
         h = min(start.shape[1], v.idx.shape[1])
         left = built[:, :h] & (v.idx[:, :h] != VOID) & ~np.isin(v.idx[:, :h], growth)
         lost = 1 - left.sum() / max(built.sum(), 1)
-        if lost >= WEAR.get(collapse, 0.0): break
+        if lost >= WEAR.get(collapse, 0.0) * local: break
     stats["lost"] = round(float(lost), 2)
     return stats
 
@@ -256,7 +257,9 @@ def main():
             panes = CL.panes_of(v)
             st = {}
             if cfg.get("decay", True):
-                st = ruin_landmark(v, gy, outline, seed, cfg.get("collapse", landmark_collapse(lab)))
+                ax, az = blk(*anchor)
+                local = min(1.3, max(0.7, CL.surroundings(int(ax), int(az))[0]))
+                st = ruin_landmark(v, gy, outline, seed, cfg.get("collapse", landmark_collapse(lab)), local)
             CL.glaze(v, panes)
             trim_top(v)
             bid = "lm_" + "".join(ch if ch.isalnum() else "_" for ch in L["name"].lower()).strip("_")

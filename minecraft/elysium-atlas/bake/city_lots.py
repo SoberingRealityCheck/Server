@@ -9,7 +9,7 @@ stream, little-endian: u16 nx, ny, nz; u16 palette size; per entry u16 length + 
 u8 bytes per cell (1 or 2); cells in y, z, x order (x fastest), 0 = structure void, else palette index + 1;
 u32 block entity count, each u16 x, y, z, u32 length, uncompressed NBT compound payload.
 """
-import hashlib, heapq, io, json, os, struct, sys, zlib
+import hashlib, heapq, io, json, math, os, struct, sys, zlib
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -91,6 +91,39 @@ def segment(idx, height, free):
 
 
 # ---- ruins
+# Nothing about wear is set per city: it is drawn from seeded fields over the map and from the building itself.
+WEAR = (0.5, 0.75, 1.0, 1.35, 1.8)      # times the usual collapse
+GROWTH = (0.5, 1.0, 1.7)                # times the climate's moss, vines, plants and trees
+GLASS = (0.015, 0.05, 0.14)            # share of glass patches left; averages about 0.07, Clay's "scattered scraps"
+
+
+def surroundings(x, z):
+    """(wear, growth) of the neighbourhood at block x, z: smooth fields a few hundred metres across, with a finer
+    ripple so a street is not uniform. Some quarters are far more ruined or overgrown than the next."""
+    paths()
+    from decay import value_noise
+    n = lambda scale, salt: float(value_noise(x, 0, z, scale, 1, salt))
+    wear = 0.5 * 3.6 ** n(160, 61) * (0.85 + 0.3 * n(45, 62))
+    growth = 0.5 * 3.4 ** n(120, 63) * (0.85 + 0.3 * n(35, 64))
+    return wear, growth
+
+
+def condition(hm, info, seed, pos):
+    """This building's (wear, growth, glass share): its neighbourhood, its kind and its own luck, in steps so that
+    alike small houses can still share a ruin."""
+    import random
+    r = random.Random(seed)
+    wear, growth = surroundings(*pos) if pos else (1.0, 1.0)
+    use = (info.get("cls") or "").lower()
+    if use in ("industrial", "warehouse", "garage", "garages", "shed", "retail", "supermarket"): wear *= 1.25    # light sheds go first
+    elif use in ("church", "cathedral", "civic", "government", "library", "university"): wear *= 0.8             # built to last
+    wear *= r.uniform(0.75, 1.3); growth *= r.uniform(0.75, 1.3)
+    glass = 1 + (wear < 0.8) - (wear > 1.3)                         # sheltered quarters keep more panes
+    if r.random() < 0.15: glass = min(2, max(0, glass + r.choice((-1, 1))))
+    near = lambda v, steps: min(steps, key=lambda q: abs(math.log(v / q)))
+    return near(wear, WEAR), near(growth, GROWTH), GLASS[glass]
+
+
 def pack_volume(v):
     from volume import VOID, state_str
     v.compact(); a = v.idx; q = np.where(a == VOID, 0, a.astype(np.uint32) + 1).transpose(1, 2, 0)
@@ -143,19 +176,26 @@ def glaze(v, panes):
 
 
 def _build(job):
-    path, hm, info, seed, front, true_scale, standing, climate, style = job
+    path, hm, info, seed, front, true_scale, standing, climate, style, (wear, growth, glass) = job
     paths()
     import realbuild as RB, decay as D, city_assets as CA
     from volume import Volume, VOID, parse_state
     RB.STYLE = style
+    RB.GLASS_SHARE = glass
     lab, names, gy = RB.build(hm, info, seed, front, true_scale=true_scale, crown_loss=standing)
     v = Volume(lab.shape, 4903)
     lut = np.array([VOID, v.pid("minecraft:air")] + [v.pid(*parse_state(s)) for s in names], np.uint16); v.idx = lut[lab]
     cfg = dict(D.DEFAULTS)
-    for k in D.COLLAPSE: cfg[k] = cfg[k] * (0.5 if standing else 1.0)   # standing towers keep more; decay.py's skyline and load paths already take the ragged tops
+    # standing towers keep more; decay.py's skyline and load paths already take the ragged tops
+    for k in D.COLLAPSE: cfg[k] = cfg[k] * (min(0.5 * wear, 0.8) if standing else wear)
+    cfg["rubble"] = D.DEFAULTS["rubble"] * (0.6 + 0.8 * ((seed >> 3) % 97) / 96)
     lab_solid = int((v.idx > 1).sum() - (v.idx == VOID).sum())
     panes = panes_of(v)
-    D.Decayer(v, seed & 0xffff, gy, None, climate, cfg, False, False).run(); glaze(v, panes); CA.trim_top(v)
+    dec = D.Decayer(v, seed & 0xffff, gy, None, climate, cfg, False, False)
+    grow = dict(dec.prof)
+    for k in ("moss_top", "vine", "cover_moss", "plant_p", "trees", "lichen"): grow[k] = min(0.9, grow[k] * growth)
+    dec.prof = grow
+    dec.run(); glaze(v, panes); CA.trim_top(v)
     air = {i for i, (n, _) in enumerate(v.palette) if n == "minecraft:air"}
     left = int(((v.idx != VOID) & ~np.isin(v.idx, list(air))).sum())
     meta = {"size": [int(q) for q in v.idx.shape], "ground_y": gy, "blocks": left, "built": lab_solid}
@@ -178,20 +218,22 @@ class Jobs:
         self.climate, self.style, self.rb_style, self.true_scale = climate, style or {}, rb_style, true_scale
         self.jobs = {}; self.shared = 0
 
-    def add(self, bid, hm, info, seed, front):
-        """hm [x, z] metres. Returns the ruin's id: small plain houses share one of a few variants."""
+    def add(self, bid, hm, info, seed, front, pos=None):
+        """hm [x, z] metres; pos: the lot's block (x, z), for its neighbourhood. Returns the ruin's id: small plain houses share one of a few variants."""
         area = int((hm > 0).sum()); top = float(hm.max())
+        state = condition(hm, info, seed, pos)
         if area < 170 and top <= 14 and area > 0.7 * hm.size and self.true_scale:
             s = max(1, int(round(float(np.median(hm[hm > 0])) / 4))); mat = (info.get("colour") or "", info.get("material") or "", info.get("roof") or "")
             nx, nz = hm.shape; var = seed % 6
             bid = f"house_{nx}x{nz}_{s}_{front}_{hashlib.md5(repr(mat).encode()).hexdigest()[:4]}_{var}"
+            bid += f"_w{WEAR.index(state[0])}{GROWTH.index(state[1])}{GLASS.index(state[2])}"
             hm = np.full((nx, nz), s * 4.0); seed = zlib.crc32(bid.encode()); info = {k: info.get(k) for k in ("colour", "material", "roof", "roof_colour", "look")}
             self.shared += bid in self.jobs
         if info.get("look"):      # hand-set looks are not in the cache folder's hash, so they go in the name
             bid += "_" + hashlib.md5(json.dumps(info["look"], sort_keys=True).encode()).hexdigest()[:6]
         standing = self.rb_style == "standing" and float(hm.max()) > 50
         if bid not in self.jobs:
-            self.jobs[bid] = (os.path.join(self.dir, bid + ".bin"), hm.astype(np.float32), info, seed, front, self.true_scale, standing, self.climate, self.style)
+            self.jobs[bid] = (os.path.join(self.dir, bid + ".bin"), hm.astype(np.float32), info, seed, front, self.true_scale, standing, self.climate, self.style, state)
         return bid
 
     def run(self, workers=None):
