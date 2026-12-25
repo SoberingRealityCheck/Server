@@ -41,11 +41,27 @@ public final class SiteFeature extends Feature<NoneFeatureConfiguration> {
             BlockPos pos = new BlockPos(s.x0(), s.y0(), s.z0());
             if (s.channel()) footings(level, s, shape, bx0, bz0);
             else level(level, s, bx0, bz0);
+            if (shape.dense() != null) {
+                volume(level, s, shape.dense(), bx0, bz0);
+                continue;
+            }
             StructurePlaceSettings settings = new StructurePlaceSettings().setBoundingBox(box).setIgnoreEntities(true)
                     .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
             shape.template().placeInWorld(level, pos, pos, settings, RandomSource.create(s.id().hashCode()), 2);
         }
         return any;
+    }
+
+    /** Writes the part of a dense volume inside this chunk. No shape updates: what it holds is already consistent. */
+    private static void volume(WorldGenLevel level, Sites.Site s, Sites.Dense v, int bx0, int bz0) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int y1 = Math.min(v.sy(), level.getMaxY() + 1 - s.y0()), y0 = Math.max(0, level.getMinY() - s.y0());
+        for (int z = Math.max(bz0, s.z0()); z <= Math.min(bz0 + 15, s.z0() + v.sz() - 1); z++)
+            for (int x = Math.max(bx0, s.x0()); x <= Math.min(bx0 + 15, s.x0() + v.sx() - 1); x++)
+                for (int y = y0; y < y1; y++) {
+                    BlockState state = v.at(x - s.x0(), y, z - s.z0());
+                    if (state != null) level.setBlock(p.set(x, s.y0() + y, z), state, 2);
+                }
     }
 
     private static void level(WorldGenLevel level, Sites.Site s, int bx0, int bz0) {

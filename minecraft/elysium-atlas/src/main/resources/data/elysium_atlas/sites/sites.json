@@ -71,6 +71,66 @@
     2,
     34
    ]
+  },
+  "ship_hanging": {
+   "size": [
+    124,
+    229,
+    72
+   ],
+   "anchor": [
+    61,
+    20,
+    36
+   ]
+  },
+  "ship_reef": {
+   "size": [
+    127,
+    227,
+    72
+   ],
+   "anchor": [
+    55,
+    20,
+    36
+   ]
+  },
+  "ship_null": {
+   "size": [
+    135,
+    223,
+    72
+   ],
+   "anchor": [
+    51,
+    20,
+    36
+   ]
+  },
+  "ship_flesh": {
+   "size": [
+    168,
+    201,
+    72
+   ],
+   "anchor": [
+    53,
+    18,
+    36
+   ]
+  },
+  "ship_mineral": {
+   "size": [
+    232,
+    121,
+    72
+   ],
+   "anchor": [
+    115,
+    11,
+    36
+   ]
   }
  },
  "sites": [
@@ -120,6 +180,41 @@
    "dx": 60,
    "dz": 95,
    "template": "dish_c",
+   "mode": "pad"
+  },
+  {
+   "id": "ship_hanging",
+   "lat": 44.7216,
+   "lon": -110.5566,
+   "template": "ship_hanging",
+   "mode": "pad"
+  },
+  {
+   "id": "ship_reef",
+   "lat": 28.9983,
+   "lon": -96.94,
+   "template": "ship_reef",
+   "mode": "pad"
+  },
+  {
+   "id": "ship_null",
+   "lat": 34.8159,
+   "lon": -100.0308,
+   "template": "ship_null",
+   "mode": "pad"
+  },
+  {
+   "id": "ship_flesh",
+   "lat": 31.3222,
+   "lon": -94.4385,
+   "template": "ship_flesh",
+   "mode": "pad"
+  },
+  {
+   "id": "ship_mineral",
+   "lat": 29.4383,
+   "lon": -103.1342,
+   "template": "ship_mineral",
    "mode": "pad"
   }
  ]

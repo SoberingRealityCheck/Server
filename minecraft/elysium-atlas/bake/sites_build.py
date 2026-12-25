@@ -5,10 +5,12 @@
 
 Writes src/main/resources/data/elysium_atlas/sites/: one gzipped structure .nbt per template and sites.json.
 The shapes come from the ruin code's megastructures.py, weathered by decay.py. Air is dropped, so terrain shows
-through wherever a template has no block. To move or add a site, edit SITES and rerun.
+through wherever a template has no block. The ships keep their air (hollow inside) and are written as dense volumes. To move or add a site, edit SITES and rerun.
 """
-import argparse, json, math, os, subprocess, sys, tempfile
+import argparse, gzip, json, math, os, subprocess, sys, tempfile
 import numpy as np
+import nbtlib
+from nbtlib import ByteArray, Compound, Int, List, String
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "src", "main", "resources", "data", "elysium_atlas", "sites")
@@ -29,6 +31,8 @@ TEMPLATES = {
     "dish_b": ("dish", 4, dict(DISH, azimuth=115, elevation=72)),
     "dish_c": ("dish", 8, dict(DISH, azimuth=300, elevation=35)),
 }
+# Dead alien ships: interior -> (tilt, floor_up). Sealed, dense (.vox), not decayed.
+SHIPS = {"hanging": (0, 30), "reef": (8, 36), "null": (16, 36), "flesh": (35, 36), "mineral": (90, 24)}
 # mode "channel": centred on the nearest atlas river or stream, base at its bed. mode "pad": ground levelled under it.
 SITES = [
     dict(id="mansfield_dam", lat=30.3925, lon=-97.9075, template="dam", mode="channel"),
@@ -37,6 +41,11 @@ SITES = [
     dict(id="fort_davis_dish", lat=30.6350, lon=-103.9448, template="dish_a", mode="pad"),
     dict(id="fort_davis_dish_2", lat=30.6350, lon=-103.9448, dx=-90, dz=40, template="dish_b", mode="pad"),
     dict(id="fort_davis_dish_3", lat=30.6350, lon=-103.9448, dx=60, dz=95, template="dish_c", mode="pad"),
+    dict(id="ship_hanging", lat=44.7216, lon=-110.5566, template="ship_hanging", mode="pad"),
+    dict(id="ship_reef", lat=28.9983, lon=-96.94, template="ship_reef", mode="pad"),
+    dict(id="ship_null", lat=34.8159, lon=-100.0308, template="ship_null", mode="pad"),
+    dict(id="ship_flesh", lat=31.3222, lon=-94.4385, template="ship_flesh", mode="pad"),
+    dict(id="ship_mineral", lat=29.4383, lon=-103.1342, template="ship_mineral", mode="pad"),
 ]
 # The atlas river at Mansfield runs north-west to south-east; the dam crosses it, upstream face to the north-west.
 DAM_TURN = -45.0
@@ -56,6 +65,24 @@ def build(name, work):
     v = Volume.load(dec)
     v.idx[v.table(lambda n, p: n in ("minecraft:air", "minecraft:cave_air"))[v.idx]] = VOID
     return v, gy
+
+
+def build_ship(kind, work):
+    """One ship as a dense volume file; returns its sites.json entry. The anchor is the ground under the entrance."""
+    tilt, floor_up = SHIPS[kind]
+    raw = os.path.join(work, "ship_" + kind + ".nbt")
+    run("megastructures.py", "ship", raw, "--seed", str(tilt), "--set", f"interior={kind}", f"tilt={tilt}", f"floor_up={floor_up}")
+    m = json.load(open(os.path.splitext(raw)[0] + ".sockets.json"))
+    v = Volume.load(raw)
+    pal = List[Compound]([Compound({"Name": String(n), **({"Properties": Compound({k: String(q) for k, q in pr})} if pr else {})})
+                          for n, pr in v.palette])
+    tag = nbtlib.File({"size": List[Int]([Int(s) for s in v.shape]), "palette": pal,
+                       "data": ByteArray(np.frombuffer(v.idx.astype(">u2").tobytes(), np.int8))}, gzipped=True)
+    with open(os.path.join(OUT, f"ship_{kind}.vox"), "wb") as fh:
+        with gzip.GzipFile(fileobj=fh, mode="wb", mtime=0) as z:        # fixed time: rebuilds are byte-identical
+            tag.write(z)
+    ex = m["sockets"][0]["pos"][0]
+    return dict(size=[int(s) for s in v.shape], anchor=[int(ex), int(m["ground_y"]) - 1, v.shape[2] // 2])
 
 
 def abutments(v, seed):
@@ -148,6 +175,10 @@ def main():
                 h = np.where((v.idx != VOID).any(axis=1), v.shape[1] - np.argmax((v.idx != VOID)[:, ::-1, :], axis=1), 0)
                 Image.fromarray((h * 255 // max(1, h.max())).astype(np.uint8).T).save(os.path.join(a.preview, name + ".png"))
             print(name, meta[name])
+    with tempfile.TemporaryDirectory() as work:
+        for kind in SHIPS:
+            meta["ship_" + kind] = build_ship(kind, work)
+            print("ship_" + kind, meta["ship_" + kind])
     with open(os.path.join(OUT, "sites.json"), "w") as fh:
         json.dump(dict(templates=meta, sites=SITES), fh, indent=1)
         fh.write("\n")
