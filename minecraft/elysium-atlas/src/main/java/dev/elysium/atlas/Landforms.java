@@ -44,7 +44,7 @@ import java.util.zip.GZIPInputStream;
  */
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
-    private record Region(Exemplar exemplar, double hills, double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock, boolean mesa) {}
+    private record Region(Exemplar exemplar, double hills, double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock, boolean mesa, double boost) {}
 
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
@@ -55,7 +55,7 @@ final class Landforms {
     private static final double STEEP = 3.5;
     /** Real metres per block of the enlarged relief (the atlas itself is 15). */
     private static final double EXEMPLAR_MPB = 3.75, PATCH = 1400;
-    private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30;
+    private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30, PEAK = 1.5;
     private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
     private static final double[] FAR = {REACH, REACH};
 
@@ -86,7 +86,8 @@ final class Landforms {
                 JsonArray bl = o.getAsJsonArray("bluff");
                 byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
                         bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble(), rock(o.getAsJsonArray("rock")),
-                        o.has("face") && o.get("face").getAsString().equals("tectonic_mesa")));
+                        o.has("face") && o.get("face").getAsString().equals("tectonic_mesa"),
+                        o.has("boost") ? o.get("boost").getAsDouble() : BOOST));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -190,8 +191,8 @@ final class Landforms {
         if (d <= 0) return h;
 
         double a = relief(x, z);
-        double height = BOOST * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
-        double hills = height * r.hills * exemplar(r.exemplar, x, z) * smooth(d / RAMP);
+        double height = r.boost * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
+        double hills = height * r.hills * Math.min(PEAK, exemplar(r.exemplar, x, z)) * smooth(d / RAMP);
 
         // bluffs: outer bends, where the seeded gate is open
         double gate = smooth((r.bluffShare - unit(x, z, 230, 8)) / 0.12 + 0.5);
