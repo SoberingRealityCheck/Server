@@ -75,18 +75,18 @@ public final class ElysiumAtlas implements ModInitializer {
             Variants.bind(server.registryAccess());
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
-            Atlas.unload();
-            Atlas.setActive(on);
             if (on) {
-                checkProfile(server);
-                attach(server);
-            }
+                String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
+                if (wrong != null) throw new IllegalStateException(wrong);   // singleplayer is stopped earlier, on the world list
+            } else Atlas.use(null);
+            Atlas.setActive(on);
+            if (on) attach(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Atlas.setActive(false);
-            Atlas.unload();
+            Atlas.use(null);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(
                 Commands.literal("atlas").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -120,31 +120,6 @@ public final class ElysiumAtlas implements ModInitializer {
         return null;
     }
 
-    /**
-     * Before any level loads: refuse a world built with other global settings (scale, sea level, vertical transfer,
-     * tuning), since every new chunk would be at a different height from the old ones. Other differences (areas added
-     * or rebaked) are joined to the explored land instead. -Delysium_atlas.allowProfileChange=true starts anyway.
-     * Worlds stamped before "compat" was recorded are held to the whole profile hash, as they were.
-     */
-    private static void checkProfile(MinecraftServer server) {
-        Atlas a = Atlas.get();
-        Path stamp = server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas.properties");
-        if (!Files.exists(stamp) || Boolean.getBoolean("elysium_atlas.allowProfileChange")) return;
-        Properties p = read(stamp);
-        String was = p.getProperty("compat"), wasHash = p.getProperty("profile_hash");
-        boolean fits = was != null ? was.equals(a.compat) : wasHash == null || a.profileHash == null || wasHash.equals(a.profileHash);
-        if (!fits)
-            throw new IllegalStateException("World was generated with atlas profile " + p.getProperty("profile") + " but the installed atlas (" + a.profileName
-                    + ") differs in scale, sea level, heights or tuning.json. Install the matching atlas or start a new world "
-                    + "(-Delysium_atlas.allowProfileChange=true overrides).");
-    }
-
-    private static Properties read(Path stamp) {
-        Properties p = new Properties();
-        try (var r = Files.newBufferedReader(stamp)) { p.load(r); } catch (IOException e) { throw new UncheckedIOException(e); }
-        return p;
-    }
-
     private static void attach(MinecraftServer server) {
         try {
             Atlas.get().attach(server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas"), true);
@@ -167,7 +142,7 @@ public final class ElysiumAtlas implements ModInitializer {
         Path stamp = server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas.properties");
         try {
             if (Files.exists(stamp)) {
-                Properties p = read(stamp);
+                Properties p = WorldAtlas.read(stamp);
                 String was = p.getProperty("atlas_version");
                 if (!a.version.equals(was) || a.profileHash != null && !a.profileHash.equals(p.getProperty("profile_hash")))
                     Atlas.LOG.info("The atlas has changed since this world was made ({} -> {}). New land meets explored land over a blended "
