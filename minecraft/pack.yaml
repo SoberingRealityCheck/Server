@@ -1134,10 +1134,12 @@ mods:
       in its config; turn the counter off if it says too much. Needs Fabric API. GPL-3.0. New
       (Dec 2026): trial.
 
+  # Held at 1.0.2: 1.0.3's mesh cache drew hanging lanterns and chains invisible
+  # with Sodium 0.9.2. Before bumping, check both show in game.
   - name: "Dangle"
-    file: "dangle-1.0.3+mc26.2.jar"
-    url: "https://cdn.modrinth.com/data/7rM3bCms/versions/yKmdiquC/dangle-1.0.3%2Bmc26.2.jar"
-    sha512: "0edce202da161d44fdfec219d55c39231cb5d81c7614cf85fed14012c956c9a25bcb198f6b52068c08753620ca24039451708b1fdc5ac296b3db894c51b94343"
+    file: "dangle-1.0.2+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/7rM3bCms/versions/6D7KzR8k/dangle-1.0.2%2Bmc26.2.jar"
+    sha512: "037d69a02850c63cfde9d00399847c61b609c8d2ab2812b9e2bcfc65477afaa107eba362ad0a10986a3edded4d006348b349b5d85eec500bfd4452314142141b"
     env: client
     reason: >-
       Blocks hanging from chains (lanterns, bells, barrels) swing with
