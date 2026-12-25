@@ -278,14 +278,16 @@ Untested in game. The river volume and region are guesses. So is the empty
 Our own client mod for the small sounds between the big ones. Nothing in the
 other sound mods covered the ruined cities.
 
-- In `ruined_city` and `drowned_city`: timber creaks, steel groans, loose
-  things knocking, rubble falls and wind moans, from the buildings around
+- In `ruined_city` and `drowned_city`: timber cracks, steel shifts, loose
+  things knocking, rubble falls and faint wind resonating through empty
+  frames, from the buildings around
   you, with one or two quieter echoes, and dust shaken from overhangs.
-  Night brings more groans and moans; under a roof creaks take over.
+  Night brings more steel noise; under a roof the timber takes over.
 - In dry biomes under open sky: a sand gust now and then, coloured by the
   ground it crosses.
 - Every voice has its own random clock, and busy and quiet spells last one
   to four minutes. Numbers are at the top of `Ruins.java` and in `Grit.java`.
+- No sound may pass for a human voice (Clay's rule).
 - The sounds are synthesised by `tools/make_sounds.py`, no samples.
 - Test outside the atlas: `-Delysium.soundscape.force=ruins` (or `arid`) and
   `-Delysium.soundscape.log=true`.

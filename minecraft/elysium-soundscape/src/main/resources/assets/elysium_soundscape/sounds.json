@@ -107,31 +107,6 @@
       }
     ]
   },
-  "moan": {
-    "subtitle": "subtitles.elysium_soundscape.moan",
-    "sounds": [
-      {
-        "name": "elysium_soundscape:moan0",
-        "attenuation_distance": 72
-      },
-      {
-        "name": "elysium_soundscape:moan1",
-        "attenuation_distance": 72
-      },
-      {
-        "name": "elysium_soundscape:moan2",
-        "attenuation_distance": 72
-      },
-      {
-        "name": "elysium_soundscape:moan3",
-        "attenuation_distance": 72
-      },
-      {
-        "name": "elysium_soundscape:moan4",
-        "attenuation_distance": 72
-      }
-    ]
-  },
   "grit": {
     "subtitle": "subtitles.elysium_soundscape.grit",
     "sounds": [
@@ -150,6 +125,31 @@
       {
         "name": "elysium_soundscape:grit3",
         "attenuation_distance": 24
+      }
+    ]
+  },
+  "frames": {
+    "subtitle": "subtitles.elysium_soundscape.frames",
+    "sounds": [
+      {
+        "name": "elysium_soundscape:frames0",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "elysium_soundscape:frames1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "elysium_soundscape:frames2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "elysium_soundscape:frames3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "elysium_soundscape:frames4",
+        "attenuation_distance": 80
       }
     ]
   }

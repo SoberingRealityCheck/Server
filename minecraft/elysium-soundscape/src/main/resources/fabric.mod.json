@@ -3,7 +3,7 @@
   "id": "elysium_soundscape",
   "version": "${version}",
   "name": "Elysium Soundscape",
-  "description": "Client only. Creaks, groans, falling rubble, echoes and dust in the ruined cities; sand gusts over dry ground.",
+  "description": "Client only. Cracking timber, shifting steel, falling rubble, echoes and dust in the ruined cities; sand gusts over dry ground.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "client",

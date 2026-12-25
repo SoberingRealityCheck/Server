@@ -1,10 +1,11 @@
 """Synthesises the ruin and grit sounds (our own, no samples): python3 make_sounds.py
 
-A creak is friction that sticks and slips: a train of clicks whose rate wanders, ringing the object that is being
-strained (a beam rings few, dull modes; sheet steel rings many, long, inharmonic ones). Rubble is a shower of small
-impacts, the moan is wind over an opening (narrow noise whose pitch drifts). Every variant draws its own values from
-ranges, and each gets a tail of decaying noise so it sounds far off among walls. Mono, because Minecraft only places
-mono sounds in the world. Needs numpy and ffmpeg. Seeded, so a rebuild gives the same files.
+Nothing here may pass for a voice (the owner's rule): no long held tone, no gliding pitch and no fast regular pulse,
+which is what vocal cords make. So everything is separate knocks, cracks and grains: timber splits in a few uneven
+snaps, steel shifts with dull inharmonic bangs that ring down, rubble is a shower of small impacts. Every variant
+draws its own values from ranges, and each gets a tail of decaying noise so it sounds far off among walls. Mono,
+because Minecraft only places mono sounds in the world. Needs numpy and ffmpeg. Seeded, so a rebuild gives the same
+files.
 """
 import pathlib, subprocess
 import numpy as np
@@ -61,30 +62,30 @@ def distance(rng, x, tail, wet, top):
     return np.fft.irfft(np.fft.rfft(y) / (1 + (f / (top * 1.6)) ** 4) / (1 + (45 / np.maximum(f, 1)) ** 4), len(y))
 
 
-def slips(rng, seconds, rate_low, rate_high):
-    """Stick-slip clicks: the rate bends over the creak, each click a little early or late."""
+def knocks(rng, seconds, count, length, low, high):
+    """A few short bursts of noise at uneven times, far enough apart to be heard one by one."""
     n = int(RATE * seconds)
     x = np.zeros(n)
-    rate = rate_low * (rate_high / rate_low) ** (0.5 + 0.5 * wander(rng, n, 2.5))
-    loud = np.clip(0.6 + 0.6 * wander(rng, n, 4), 0, 1) * np.sin(np.pi * np.linspace(0, 1, n)) ** 0.5
     at = 0.0
-    while at < n:
-        i = int(at)
-        x[i] = loud[i] * rng.uniform(0.5, 1)
-        at += RATE / rate[i] * rng.uniform(0.85, 1.15)
+    for _ in range(count):
+        i, m = int(at * RATE), int(RATE * span(rng, *length))
+        if i + m >= n:
+            break
+        x[i:i + m] += shaped_noise(rng, m, low, high) * np.exp(-np.arange(m) / (m / 5)) * span(rng, 0.25, 1)
+        at += span(rng, 0.09, 0.6)
     return x
 
 
-def creak(rng):                                          # a timber taking weight
-    x = slips(rng, span(rng, 0.6, 2.2), span(rng, 12, 30), span(rng, 60, 130))
-    x = ring(rng, x, span(rng, 190, 420), [1, 2.3, 3.9, 5.4], span(rng, 0.012, 0.03))
+def creak(rng):                                          # a timber splitting under weight
+    x = knocks(rng, span(rng, 0.8, 2.0), rng.integers(2, 7), (0.006, 0.03), 300, span(rng, 2500, 5000))
+    x = ring(rng, x, span(rng, 190, 420), [1, 2.3, 3.9, 5.4], span(rng, 0.008, 0.018))
     return distance(rng, x / abs(x).max(), span(rng, 1.0, 2.0), rng.uniform(0.25, 0.5), span(rng, 2500, 4500))
 
 
-def groan(rng):                                          # a steel frame or sheet moving
-    x = slips(rng, span(rng, 1.8, 4.5), span(rng, 25, 55), span(rng, 90, 210))
-    x = ring(rng, x, span(rng, 120, 280), [1, 1.58, 2.31, 3.17, 4.63, 6.1], span(rng, 0.15, 0.45))
-    return distance(rng, x / abs(x).max(), span(rng, 2.5, 4.0), rng.uniform(0.5, 0.9), span(rng, 1400, 3000))
+def groan(rng):                                          # a steel frame shifting: one to three dull bangs
+    x = knocks(rng, span(rng, 1.5, 2.5), rng.integers(1, 4), (0.01, 0.05), 60, span(rng, 900, 2500))
+    x = ring(rng, x, span(rng, 90, 210), [1, 1.47, 2.09, 2.56, 3.39, 4.08], span(rng, 0.2, 0.5))
+    return distance(rng, x / abs(x).max(), span(rng, 2.5, 4.0), rng.uniform(0.4, 0.7), span(rng, 1800, 3500))
 
 
 def clatter(rng):                                        # something loose knocking: a few bounces, closer each time
@@ -116,35 +117,40 @@ def rubble(rng):                                         # masonry coming loose 
     return distance(rng, x / abs(x).max(), span(rng, 1.2, 2.5), rng.uniform(0.2, 0.45), span(rng, 3000, 5500))
 
 
-def moan(rng):                                           # wind across a broken window high up
-    seconds = span(rng, 5, 10)
+def frames(rng):                                         # wind through the empty grid of a gutted building
+    seconds = span(rng, 10, 16)
     n = int(RATE * seconds)
     t = np.arange(n) / RATE
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    gust = 0.6 + 0.4 * wander(rng, n, 0.25)
     x = np.zeros(n)
-    for voice in range(rng.integers(1, 4)):
-        base = span(rng, 180, 520) * (1 + 0.5 * voice)
-        f = base * 2 ** (wander(rng, n, 0.5) * rng.uniform(0.08, 0.25))
-        phase = 2 * np.pi * np.cumsum(f) / RATE
-        rough = shaped_noise(rng, n, 1, span(rng, 8, 25))         # multiplies the tone into a narrow band
-        x += np.sin(phase) * (1 + 0.6 * np.clip(rough, -2, 2)) * np.clip(0.5 + wander(rng, n, 0.6), 0, 1) / (1 + voice)
-    x += shaped_noise(rng, n, 150, 900, 0.5) * 0.08
-    x *= np.minimum(1, t / (seconds * 0.3)) * np.minimum(1, (seconds - t) / (seconds * 0.4))
-    return distance(rng, x / abs(x).max(), 2.5, 0.5, 2200)
+    # many openings at once, each a fixed narrow band of the same wind: pitches never move and are not in tune with
+    # each other, and each comes and goes on its own, so there is no melody and no vowel
+    for base in np.geomspace(150, 1600, rng.integers(9, 14)):
+        pitch, width = base * rng.uniform(0.9, 1.1), base * rng.uniform(0.008, 0.02)
+        band = np.fft.irfft(np.exp(-0.5 * ((f - pitch) / width) ** 2 + 2j * np.pi * rng.random(len(f))), n)
+        x += band / band.std() * np.clip(0.3 + wander(rng, n, 0.35), 0, 1) * (150 / base) ** 0.35
+    x = x / x.std() + shaped_noise(rng, n, 200, 2500, 0.6) * 0.6            # the air itself
+    x *= gust * np.minimum(1, t / (seconds * 0.3)) * np.minimum(1, (seconds - t) / (seconds * 0.35))
+    return distance(rng, x / abs(x).max(), 2.0, 0.35, 2800)
 
 
-def grit(rng):                                           # a gust carrying sand over the ground
+def grit(rng):                                           # sand ticking over the ground: many tiny grains
     seconds = span(rng, 2.5, 5)
     n = int(RATE * seconds)
     env = np.sin(np.pi * np.linspace(0, 1, n) ** rng.uniform(0.6, 1.2)) ** 2
-    flutter = 1 + 0.5 * wander(rng, n, 7)
-    hiss = shaped_noise(rng, n, span(rng, 1500, 2800), span(rng, 6000, 9000), 0.2)
-    body = shaped_noise(rng, n, 150, 700, 0.8)
-    return (hiss * flutter + body * 0.6) * env
+    grains = np.zeros(n)
+    at = rng.integers(0, n, int(seconds * span(rng, 400, 900)))
+    np.add.at(grains, at, rng.uniform(-1, 1, len(at)) * rng.uniform(0, 1, len(at)) ** 3)
+    grains = convolve(grains, shaped_noise(rng, 90, span(rng, 1800, 3000), 8000) * np.hanning(90))[:n]
+    hiss = shaped_noise(rng, n, 3000, span(rng, 6000, 9000), 0.2)
+    return (grains / grains.std() + hiss * 0.25) * env * (1 + 0.5 * wander(rng, n, 7))
 
 
 # kind: (maker, variants, loudness of the loudest 400 ms in dB RMS)
 KINDS = {"creak": (creak, 6, -19), "groan": (groan, 6, -18), "clatter": (clatter, 5, -21),
-         "rubble": (rubble, 5, -20), "moan": (moan, 5, -22), "grit": (grit, 4, -27)}
+         "rubble": (rubble, 5, -20),
+         "frames": (frames, 5, -27), "grit": (grit, 4, -27)}
 
 
 def save(name, x, loud_db):

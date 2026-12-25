@@ -19,16 +19,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A ruined city settling: timber creaks, steel groans, loose things knock, masonry slides, wind moans in empty
- * windows. Sounds come from the buildings (tall columns around the player), are answered by one or two quieter
+ * A ruined city settling: timber cracks, steel shifts, loose things knock, masonry slides, and wind resonates faintly in
+ * the empty frames. Nothing here may
+ * sound like a voice (see tools/make_sounds.py). Sounds come from the buildings (tall columns around the player), are answered by one or two quieter
  * echoes off other buildings, and now and then shake a thread of dust loose from something overhead. The mix
  * changes with night and with being under a roof, and slow quiet and busy spells keep it from being even.
  */
 final class Ruins {
     /** One kind of sound: the shortest and mean gap in ticks by day, how night changes the rate, how loud. */
     private enum Voice {
-        CREAK(140, 560, 1.3f, 0.55f), GROAN(400, 1300, 1.8f, 0.6f), CLATTER(300, 1100, 1.1f, 0.45f),
-        RUBBLE(600, 1900, 0.9f, 0.5f), MOAN(300, 1000, 1.7f, 0.4f);
+        CREAK(140, 560, 1.3f, 0.4f), GROAN(400, 1300, 1.8f, 0.45f), CLATTER(300, 1100, 1.1f, 0.35f),
+        RUBBLE(600, 1900, 0.9f, 0.4f), FRAMES(400, 900, 1.3f, 0.3f);
 
         final int min, mean;
         final float night, volume;
@@ -85,7 +86,7 @@ final class Ruins {
         boolean night = level.isDarkOutside(), inside = level.getBrightness(LightLayer.SKY, at.above()) < 4;
         for (Voice v : Voice.values()) {
             float rate = spell * (night ? v.night : 1);
-            if (inside) rate *= v == Voice.MOAN ? 0.2f : v == Voice.CREAK ? 1.5f : 0.7f;
+            if (inside) rate *= v == Voice.FRAMES ? 0.2f : v == Voice.CREAK ? 1.5f : 0.7f;
             next[v.ordinal()] -= 1;
             if (next[v.ordinal()] > 0) continue;
             next[v.ordinal()] = Soundscape.wait(random, v.min, Math.max(v.min + 20, (int) (v.mean / rate)));
@@ -98,14 +99,16 @@ final class Ruins {
     }
 
     private void play(Minecraft mc, ClientLevel level, BlockPos at, Voice voice, boolean inside) {
-        BlockPos from = source(level, at, inside, voice == Voice.GROAN || voice == Voice.MOAN);
+        BlockPos from = source(level, at, inside, voice == Voice.GROAN || voice == Voice.FRAMES);
         if (from == null) return;                            // open ground: nothing here to make the noise
         float volume = voice.volume * (0.7f + random.nextFloat() * 0.45f);
         float pitch = 0.82f + random.nextFloat() * 0.34f;
+        // the wind is louder the higher you stand: faint in the street, up to half as much again 60 blocks up
+        if (voice == Voice.FRAMES) volume *= 1 + 0.5f * Math.max(0, Math.min(1, (at.getY() - 64) / 60f));
         sound(mc, voice.sound, from, volume, pitch, 0);
         if (Soundscape.TRACE) Soundscape.LOG.info("{} at {} volume {} pitch {}", voice, from.toShortString(), volume, pitch);
-        // echoes: the same event again off another building, later, duller and weaker (not for the long moan)
-        int echoes = inside || voice == Voice.MOAN ? 0 : random.nextInt(3);
+        // echoes: the same event again off another building, later, duller and weaker
+        int echoes = inside || voice == Voice.FRAMES ? 0 : random.nextInt(3);
         int delay = 0;
         for (int i = 0; i < echoes; i++) {
             BlockPos off = source(level, at, false, true);
