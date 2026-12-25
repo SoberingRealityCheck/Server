@@ -12,6 +12,18 @@ where an evergreen and a deciduous species share a leaf block, the evergreen mov
 """
 import json, os
 import yaml
+
+
+class _Strict(yaml.SafeLoader):
+    """SafeLoader that refuses a repeated key: plain yaml keeps only the last one and says nothing."""
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for k, _ in node.value:
+            if k.tag != "tag:yaml.org,2002:merge":
+                key = self.construct_object(k, deep=deep)
+                if key in seen: raise SystemExit(f"duplicate key {key!r} at {k.start_mark}")
+                seen.add(key)
+        return super().construct_mapping(node, deep=deep)
 import db
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +59,7 @@ _c = {}
 
 def _load():
     if not _c:
-        y = lambda n: yaml.safe_load(open(os.path.join(SD, n))) or {}
+        y = lambda n: yaml.load(open(os.path.join(SD, n)), Loader=_Strict) or {}
         sp = y("species_phenology.yaml"); sp.pop("evergreen_flag_fixes", None)   # applied in db/plants
         _c.update(species=sp, special=sp.pop("special", {}), grass=y("grass_phenology.yaml"), climate=y("region_climate.yaml"),
                   hand=y("season_palettes.yaml"),
