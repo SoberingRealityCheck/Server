@@ -13,9 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 
 public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     /** Paint wear sheets written by gen_model.py. */
@@ -39,9 +36,6 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
         s.charging = k.charging();
         Entity target = k.aimId() < 0 ? null : k.level().getEntity(k.aimId());
         float bodyYaw = Mth.rotLerp(partial, k.yBodyRotO, k.yBodyRot);
-        Searchlight lamp = Searchlight.of(k);
-        s.light = lamp.frame(k, target, k.getPosition(partial), bodyYaw, s.ageInTicks, s.distanceToCameraSq);
-        s.eyeTilt = lamp.tilt();
         for (int i = 0; i < 2; i++) {
             if (target == null) {                       // at rest the pods idle, following the eye a little
                 s.gunYaw[i] = Mth.clamp(s.yRot, -20, 20) * Mth.DEG_TO_RAD;
@@ -57,18 +51,6 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
             s.gunYaw[i] = Mth.clamp(Mth.wrapDegrees(yaw - bodyYaw), -110, 110) * Mth.DEG_TO_RAD;
             s.gunPitch[i] = (float) -Math.atan2(to.y, Math.hypot(to.x, to.z));
         }
-    }
-
-    /** The light reaches far past the drone, so the drone alone being off screen must not put it out. */
-    @Override
-    protected AABB getBoundingBoxForCulling(Drone k) {
-        return Searchlight.reach(super.getBoundingBoxForCulling(k));
-    }
-
-    @Override
-    public void submit(DroneState s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
-        super.submit(s, pose, out, camera);
-        if (s.light != null && !ShaderShadows.drawing()) Searchlight.submit(s.light, new Vec3(s.x, s.y, s.z), camera.pos, pose, out);
     }
 
     @Override
