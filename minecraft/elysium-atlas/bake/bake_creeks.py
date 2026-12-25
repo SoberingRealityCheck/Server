@@ -17,6 +17,7 @@ import numpy as np
 from numba import njit
 
 BREACH = 2                                  # deepest hollow a creek drains by cutting its rim, blocks
+VALLEY_REACH = 20                           # blocks past the water that a valley can lower; must match Creeks.java
 TILE, SEG_FLOATS = 1024, 8                  # must match Creeks.java
 NODE = 6.0                                  # blocks between nodes of a creek line
 HW_MIN, HW_MAX = 0.7, 3.5                   # half widths in blocks: 1-2 blocks at the head, 7 at most
@@ -155,6 +156,9 @@ def main():
     ap.add_argument("atlas"); ap.add_argument("hydro")
     ap.add_argument("--box", type=int, nargs=4); ap.add_argument("--qmin", type=float, default=0.02)
     ap.add_argument("--cell", type=int, default=8)
+    ap.add_argument("--valleys", type=float, default=0, metavar="DEPTH",
+                    help="also shape valleys: the ground may stand at most DEPTH blocks above the water at the far edge "
+                         "of the valley, less nearer the creek (try 14; 0 = off)")
     a = ap.parse_args(); t0 = time.time()
     man = json.load(open(f"{a.atlas}/atlas.json")); cell = a.cell
     b = man["bounds_blocks"]
@@ -176,7 +180,9 @@ def main():
     for f in glob.glob(f"{a.atlas}/city*/**/city.json", recursive=True):
         c = json.load(open(f)); bb = c.get("bounds") or c.get("bbox")
         if not bb: print(f"creeks: no bounds in {f}; not masked"); continue
-        i0, j0, i1, j1 = (int(bb[0] - x0) // cell, int(bb[1] - z0) // cell, int(bb[2] - x0) // cell + 1, int(bb[3] - z0) // cell + 1)
+        m = VALLEY_REACH + 8                                    # so that no valley reaches into the city
+        i0, j0 = int(bb[0] - m - x0) // cell, int(bb[1] - m - z0) // cell
+        i1, j1 = int(bb[2] + m - x0) // cell + 1, int(bb[3] + m - z0) // cell + 1
         wet.reshape(nz, nx)[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = False
     low = H.ravel().copy(); running_min(low, rec, order, wet)
     # Follow the filled surface, dipping at most BREACH below it: one deep hollow must not drag the whole creek
@@ -211,12 +217,15 @@ def main():
         level = np.floor(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), low[ids])) - 2
         for k in range(len(c) - 1):
             seg = (c[k, 0], c[k, 1], c[k + 1, 0], c[k + 1, 1], hw[k], hw[k + 1], level[k], level[k + 1]); count += 1
-            r = HW_MAX + 2
+            r = HW_MAX + 2 + VALLEY_REACH
             for tx in range(int((min(seg[0], seg[2]) - r) // TILE), int((max(seg[0], seg[2]) + r) // TILE) + 1):
                 for tz in range(int((min(seg[1], seg[3]) - r) // TILE), int((max(seg[1], seg[3]) + r) // TILE) + 1):
                     tiles.setdefault((tx, tz), []).append(seg)
     out = f"{a.atlas}/creeks"; os.makedirs(out, exist_ok=True)
     for f in glob.glob(f"{out}/*.bin.gz"): os.remove(f)
+    if os.path.exists(f"{out}/valleys"): os.remove(f"{out}/valleys")
+    if a.valleys > 0:
+        with open(f"{out}/valleys", "w") as fh: fh.write(f"{a.valleys}\n")
     size = 0
     for (tx, tz), segs in tiles.items():
         p = f"{out}/{tx}_{tz}.bin.gz"

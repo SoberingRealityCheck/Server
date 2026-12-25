@@ -238,6 +238,21 @@ public final class Water {
         return t * t * (3 - 2 * t);
     }
 
+    /** Whether a river or stream whose water stands above {@code floor} runs within {@code reach} (at most 24) blocks. */
+    public boolean channelAbove(double x, double z, int floor, double reach) {
+        Part p = part(x, z);
+        float[] seg = p.seg;
+        long rr = p.riverIdx.range(Index.key(Math.floorDiv((int) Math.floor(x), bucket), Math.floorDiv((int) Math.floor(z), bucket)));
+        for (int n = (int) (rr >>> 32), end = (int) rr; n < end; n++) {
+            int o = p.riverIdx.ids[n] * SEG;
+            if (Math.max(seg[o + 4], seg[o + 5]) <= floor) continue;
+            double ax = seg[o], az = seg[o + 1], dx = seg[o + 2] - ax, dz = seg[o + 3] - az, len2 = dx * dx + dz * dz;
+            double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+            if (Math.hypot(x - ax - t * dx, z - az - t * dz) < Math.max(seg[o + 6], seg[o + 7]) + reach) return true;
+        }
+        return false;
+    }
+
     /** Distance from (x, z) to the edge of the nearest river or stream channel in its bucket, negative inside; +inf if none. */
     public double channelEdge(double x, double z) {
         Part p = part(x, z);

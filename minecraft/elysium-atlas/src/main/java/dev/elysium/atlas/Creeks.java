@@ -25,13 +25,28 @@ import java.util.zip.GZIPInputStream;
 public final class Creeks {
     private static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
     private static final int MAX_CUT = 8;               // blocks of bank a creek may cut through
+    private static final int MAX_BANK = 16;             // tallest wall raised to hold water on a slope
     private static final int MAX_SAG = 3;               // blocks the ground may dip below the baked level
+    private static final int VALLEY_REACH = 20;         // as in bake_creeks.py
     private static final float[] NONE = new float[0];
 
     private final Path dir;
     private final ConcurrentHashMap<Long, float[]> tiles = new ConcurrentHashMap<>();
 
-    Creeks(Path dir) { this.dir = dir; }
+    /** Height a valley side reaches above the water at its far edge; 0 = no valleys (file creeks/valleys). */
+    private final float valleys;
+
+    Creeks(Path dir) {
+        this.dir = dir;
+        float v = 0;
+        Path f = dir.resolve("valleys");
+        try {
+            if (Files.exists(f)) v = Float.parseFloat(Files.readString(f).trim());
+        } catch (IOException | NumberFormatException e) {
+            Atlas.LOG.error("Creek valley setting {} unreadable, shaping no valleys", f, e);
+        }
+        valleys = v;
+    }
 
     private float[] tile(int tx, int tz) {
         return tiles.computeIfAbsent((long) tx << 32 ^ (tz & 0xffffffffL), k -> {
@@ -54,14 +69,18 @@ public final class Creeks {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         float[] seg = tile(Math.floorDiv(x0, TILE), Math.floorDiv(z0, TILE));
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        int[] water = null, depth = null, bank = null;
+        int[] water = null, depth = null, bank = null, cap = null, keep = null;
+        float around = valleys > 0 ? VALLEY_REACH : 0;
         for (int o = 0; o < seg.length; o += SEG) {
             float ax = seg[o], az = seg[o + 1], bx = seg[o + 2], bz = seg[o + 3];
-            float reach = Math.max(seg[o + 4], seg[o + 5]) + 1.5f;
+            float reach = Math.max(seg[o + 4], seg[o + 5]) + 1.5f + around;
             if (Math.max(ax, bx) + reach < x0 || Math.min(ax, bx) - reach > x0 + 16
                     || Math.max(az, bz) + reach < z0 || Math.min(az, bz) - reach > z0 + 16) continue;
             if (water == null) {
-                water = new int[256]; depth = new int[256]; bank = new int[256];
+                water = new int[256]; depth = new int[256]; bank = new int[256]; cap = new int[256];
+                java.util.Arrays.fill(cap, Integer.MAX_VALUE);
+                keep = new int[256];
+                java.util.Arrays.fill(keep, Integer.MIN_VALUE);
                 java.util.Arrays.fill(water, Integer.MAX_VALUE);
                 java.util.Arrays.fill(bank, Integer.MIN_VALUE);
             }
@@ -77,9 +96,19 @@ public final class Creeks {
                     water[i] = Math.min(water[i], level);
                     depth[i] = Math.max(depth[i], hw >= 2 ? 2 : 1);
                 } else if (d <= hw + 1.5) bank[i] = Math.max(bank[i], level);
+                if (d <= hw + 4) keep[i] = Math.max(keep[i], level);      // a higher creek keeps its side
+                if (valleys > 0 && d < hw + VALLEY_REACH) {
+                    // a U-shaped side: flat beside the water, steeper further out; bigger creeks open wider
+                    double e = Math.max(0, d - hw - 1) / (VALLEY_REACH * (0.5 + 0.5 * hw / 3.5));
+                    if (e < 1) cap[i] = Math.min(cap[i], (int) Math.round(level + 1 + valleys * e * e));
+                }
             }
         }
         if (water == null) return;
+        if (valleys > 0) {
+            for (int i = 0; i < 256; i++) cap[i] = Math.max(cap[i], keep[i]);
+            shape(chunk, cap, water);
+        }
         BlockState wet = Blocks.WATER.defaultBlockState(), bed = Blocks.GRAVEL.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
         for (int i = 0; i < 256; i++) {
             if (water[i] == Integer.MAX_VALUE && bank[i] == Integer.MIN_VALUE) continue;
@@ -88,15 +117,61 @@ public final class Creeks {
             p.set(x0 + x, g + 1, z0 + z);
             if (!chunk.getFluidState(p).isEmpty()) continue;          // already a river, lake or sea
             if (water[i] != Integer.MAX_VALUE) {
-                int top = Math.min(water[i], g);                      // never above the ground it replaces
-                if (g - top > MAX_CUT || water[i] - g > MAX_SAG) continue;   // a ridge, or a deep hollow
+                if (g - water[i] > MAX_CUT || water[i] - g > MAX_SAG) continue;   // a ridge, or a deep hollow
+                // Where the ground dips a little the water still stands at its level, so the surface has no steps.
+                int top = water[i], floor = Math.min(g, top - depth[i]);
                 for (int y = g; y > top; y--) chunk.setBlockState(p.setY(y), air, 0);
-                for (int y = top; y > top - depth[i]; y--) chunk.setBlockState(p.setY(y), wet, 0);
-                chunk.setBlockState(p.setY(top - depth[i]), bed, 0);
-            } else if (g < bank[i] && bank[i] - g <= 3) {             // hold the water where the ground drops away
+                for (int y = top; y > floor; y--) chunk.setBlockState(p.setY(y), wet, 0);
+                chunk.setBlockState(p.setY(floor), bed, 0);
+            } else if (g < bank[i] && bank[i] - g <= MAX_BANK) {      // hold the water where the ground drops away
                 BlockState soil = chunk.getBlockState(p.setY(g));
-                for (int y = g + 1; y <= bank[i]; y++) chunk.setBlockState(p.setY(y), soil, 0);
+                for (int y = g + 1; y <= bank[i]; y++)
+                    chunk.setBlockState(p.setY(y), y > bank[i] - 2 ? soil : Blocks.STONE.defaultBlockState(), 0);
             }
         }
+    }
+
+    /** Lowers the ground to the valley profile, keeping its two top blocks on the new surface. */
+    private static void shape(ChunkAccess chunk, int[] cap, int[] water) {
+        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        boolean[] fluid = new boolean[256];
+        for (int i = 0; i < 256; i++) {
+            p.set(x0 + (i & 15), chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, i & 15, i >> 4) + 1, z0 + (i >> 4));
+            fluid[i] = !chunk.getFluidState(p).isEmpty();
+        }
+        for (int i = 0; i < 256; i++) {
+            if (cap[i] == Integer.MAX_VALUE || water[i] != Integer.MAX_VALUE || nearFluid(fluid, i & 15, i >> 4)) continue;
+            int x = i & 15, z = i >> 4;
+            int g = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+            if (g <= cap[i] || besideAtlasWater(x0 + x, g, z0 + z, cap[i])) continue;
+            BlockState surface = chunk.getBlockState(p.set(x0 + x, g, z0 + z)), under = chunk.getBlockState(p.setY(g - 1));
+            for (int y = g; y > cap[i]; y--) chunk.setBlockState(p.setY(y), Blocks.AIR.defaultBlockState(), 0);
+            if (!chunk.getBlockState(p.setY(cap[i])).isAir()) chunk.setBlockState(p, surface, 0);
+            if (!chunk.getBlockState(p.setY(cap[i] - 1)).isAir()) chunk.setBlockState(p, under, 0);
+        }
+    }
+
+    /**
+     * Whether lowering this column to {@code floor} could let out a river, stream or lake of the atlas: a higher channel
+     * within 24 blocks, or water within about 8. Asked of the atlas rather than of the chunk, so that the answer does
+     * not stop at chunk borders.
+     */
+    private static boolean besideAtlasWater(int x, int g, int z, int floor) {
+        Water w = Atlas.get().water;
+        if (w == null) return false;
+        if (w.channelAbove(x + 0.5, z + 0.5, floor, 24)) return true;
+        for (int dx = -8; dx <= 8; dx += 8)
+            for (int dz = -8; dz <= 8; dz += 8)
+                if (w.column(x + dx + 0.5, z + dz + 0.5, g).fluid() != Water.NO_FLUID) return true;
+        return false;
+    }
+
+    /** Rivers and lakes keep their banks: nothing within 3 blocks of water is lowered (as far as this chunk shows). */
+    private static boolean nearFluid(boolean[] fluid, int x, int z) {
+        for (int dz = Math.max(0, z - 3); dz <= Math.min(15, z + 3); dz++)
+            for (int dx = Math.max(0, x - 3); dx <= Math.min(15, x + 3); dx++)
+                if (fluid[dz << 4 | dx]) return true;
+        return false;
     }
 }
