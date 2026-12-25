@@ -1875,6 +1875,15 @@
   "elysium_fauna:wolf/rocky_grey": "A large grey wolf that hunts elk in packs. Wolves were returned to Yellowstone in the 1990s.",
   "elysium_fauna:wolf/rocky_black": "A grey wolf with a black coat. The colour is common in Yellowstone and rare in most other places.",
   "elysium_fauna:rabbit/jackrabbit": "Not a rabbit but a hare, with very long ears that help it shed heat. It escapes by running fast and zigzagging.",
-  "elysium_fauna:rabbit/cottontail": "A small rabbit with a white puff of a tail. It hides in brush and rocks and feeds at dawn and dusk."
+  "elysium_fauna:rabbit/cottontail": "A small rabbit with a white puff of a tail. It hides in brush and rocks and feeds at dawn and dusk.",
+  "elysium_fauna:snake/western_diamondback": "A heavy rattlesnake with diamond blotches on its back and black and white bands on its tail. It usually warns with its rattle. Give it room: the bite is dangerous.",
+  "elysium_fauna:snake/prairie_rattlesnake": "A slimmer, greenish or grey-brown rattlesnake of open grassland, marked with rounded blotches down its back. It is venomous.",
+  "elysium_fauna:snake/bullsnake": "A large snake with no venom. When cornered it hisses loudly and shakes its tail, and is often mistaken for a rattlesnake.",
+  "elysium_fauna:snake/texas_coral_snake": "A slender, secretive snake ringed in red, yellow and black. Its venom is strong, so look and do not touch.",
+  "elysium_fauna:lizard/collared_lizard": "A big-headed lizard with a black collar that basks on rocks and waits for prey. It can run on its hind legs.",
+  "elysium_fauna:lizard/horned_lizard": "A flat, spiny lizard that lives largely on harvester ants. When hard pressed it can squirt blood from its eyes.",
+  "elysium_fauna:lizard/whiptail": "A small, quick lizard with pale stripes and a very long tail. It hunts insects by day and darts for cover.",
+  "elysium_fauna:duck/mottled_duck": "A brown duck of coastal marshes and prairies, like a dark hen mallard with a buff head. It stays on the Gulf Coast to nest.",
+  "elysium_fauna:duck/whistling_duck": "A long-legged chestnut duck with a black belly and pink bill. Its call is a high whistle, and it often perches in trees."
  }
 }
