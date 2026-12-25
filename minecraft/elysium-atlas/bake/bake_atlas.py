@@ -72,7 +72,7 @@ _PATCHES = citypatch.Patches(P.get("city_patches"), ee_fwd, ee_inv, MPB)
 def _near_a_patch(x, y):
     """Points any patch could have moved. inv handles every patch at once, so each point must be converted only once."""
     m = np.zeros(x.shape, bool)
-    for s in _PATCHES.specs: m |= np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+    for s in _PATCHES.specs: m |= np.hypot(x - s["_c"][0], y - s["_c"][1]) < 2 * s["outer_m"]
     return m
 
 
@@ -428,7 +428,7 @@ def level_key(lv, base, under=None):
     near = []
     for q in _PATCHES.specs:   # a patch far away changes nothing here; 3 is generous, for the projection's shear
         px, pz = q["_c"][0], -q["_c"][1]
-        if math.hypot(max(x0 - px, px - x1, 0), max(z0 - pz, pz - z1, 0)) < 3 * max(q["_reach"], q["outer_m"]):
+        if math.hypot(max(x0 - px, px - x1, 0), max(z0 - pz, pz - z1, 0)) < 3 * q["outer_m"]:
             near.append({k: v for k, v in q.items() if k != "name"})
     own = {k: v for k, v in lv.items() if k not in ("name", "extent", "notes")}
     return pieces.digest("level", base, own, cells, near, under)
