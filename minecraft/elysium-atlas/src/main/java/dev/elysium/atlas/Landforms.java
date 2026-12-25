@@ -47,7 +47,7 @@ import java.util.zip.GZIPInputStream;
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
     private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double rockFall, double boost,
-                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, Incise incise, double[] box, List<Region> overrides) {}
+                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, Incise incise, Tableland.Settings tableland, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa, double[] relief) {}
@@ -92,8 +92,11 @@ final class Landforms {
     /** Whole mountains for regions with a "massif" block (Massifs). */
     private final Massifs massifs;
 
+    final Tableland tableland;
+
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
+        tableland = new Tableland(atlas);
         massifs = new Massifs(atlas, (x, z) -> field(x, z)[1], (x, z) -> field(x, z)[0]);
         if (atlas.regions == null || atlas.water == null) return;
         try {
@@ -230,6 +233,7 @@ final class Landforms {
         return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
                 num(o, "rock_fall", STEEP), num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), forms(o),
                 form(object(o, "carve"), 20), blades(object(o, "blades")), incise(object(o, "incise")),
+                Tableland.parse(object(o, "tableland")),
                 o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
     }
 
@@ -331,12 +335,23 @@ final class Landforms {
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 Region r = ruling(x, z);
-                if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5) continue;
+                if (r == null || r.rock.length == 0 && r.tableland == null || clearance(x, z) < 0.5) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double h = atlas.column(x, z).height(), low = h;
                 low = Math.min(low, Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()));
                 low = Math.min(low, Math.min(atlas.column(x, z - 2).height(), atlas.column(x, z + 2).height()));
                 boolean bare = bare(r, x, z, h);
+                if (r.tableland != null) {   // beds by altitude; the gorge rims are bare pale rock even where level
+                    double above = h - tableland.bench(r.tableland, x, z);
+                    boolean rim = above < 1.5 && above > -3 && h - low > 0.6;
+                    if (!bare && !rim && h - low < 1.6) continue;
+                    for (int y = top; y >= (int) Math.min(low - 1, top - 1); y--) {
+                        BlockState old = chunk.getBlockState(p.set(x, y, z));
+                        if (old.isAir() || !old.getFluidState().isEmpty()) continue;
+                        chunk.setBlockState(p, tableland.rock(r.tableland, x, z, y), 0);
+                    }
+                    continue;
+                }
                 if (!bare && h - low < r.rockFall) continue;
                 double warp = 2.5 * noise(x, z, 45, 16) + noise(x, z, 11, 17);
                 for (int y = top; y >= (h - low < r.rockFall ? top - 1 : (int) low - 1); y--) {
@@ -478,6 +493,13 @@ final class Landforms {
         double wet = smooth((f[4] - CREEK_FLAT) / CREEK_RAMP);
         if (wet <= 0) return h;
         weight *= wet;
+
+        if (r.tableland != null) {
+            // gives way to real valleys and mountains: only ground near the bench level is redrawn
+            double t = tableland.height(r.tableland, x, z, (u, v) -> exemplar(r.exemplar, u, v));
+            double near = smooth((110 - Math.abs(h - tableland.bench(r.tableland, x, z))) / 50);
+            h = lerp(h, t, smooth(d / 70) * near * weight);
+        }
 
         double a = relief(x, z);
         double height = r.boost * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
