@@ -1,0 +1,24 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 1396
+  title: Badlands
+  text: Soft layers of clay, silt and volcanic ash, cut by rain into gullies and sharp ridges. Grass holds on across
+    the flat tops and floors.
+species:
+  western_wheatgrass:
+    title: Western wheatgrass
+    text: A blue-green grass that copes with heavy clay soil.
+  rocky_mountain_juniper:
+    title: Rocky Mountain juniper
+    text: A small evergreen that clings to the sides of draws.
+  naturalist:vulture:
+    title: Turkey vulture
+    text: A soaring scavenger that finds food by smell.
+  naturalist:snake:
+    title: Snake
+    text: Snakes warm themselves on bare ground and hide in cracks.
+  minecraft:goat:
+    title: Bighorn sheep
+    text: Wild sheep that climb the steep clay ridges.
+departures:
+- Bighorn sheep are the vanilla goat.

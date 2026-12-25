@@ -1,0 +1,14 @@
+# Player-facing guidebook text. Species facts checked against web search summaries 2026-12-25.
+region:
+  id: 328
+  title: Allegheny Highlands
+  text: >-
+    A high plateau cut by deep, narrow valleys, under one unbroken roof of hardwoods. Fern fills the floor where deer
+    have eaten everything else.
+species:
+  northern_black_cherry: {title: Black cherry, text: "Long dark trunks with flaky bark. This plateau grew them taller and finer than anywhere."}
+  american_beech: {title: American beech, text: "Smooth grey bark. Pale dead leaves cling to the young ones all winter."}
+  hay_scented_fern: {title: Hay-scented fern, text: "Smells of cut hay when crushed. Deer leave it alone, so it spreads in carpets and shades out tree seedlings."}
+  witch_hazel: {title: Witch hazel, text: "Flowers in late autumn with thin yellow petals, after its leaves turn."}
+  "naturalist:deer": {title: White-tailed deer, text: "So common here that they decide what grows on the forest floor."}
+  "naturalist:turkey": {title: Wild turkey, text: "Flocks scratch through the leaf litter for nuts and seeds."}

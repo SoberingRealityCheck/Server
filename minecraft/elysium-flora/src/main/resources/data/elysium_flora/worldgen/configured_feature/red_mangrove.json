@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/red_mangrove/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/red_mangrove/clump_1",
+        "weight": 1
+      }
+    ]
+  }
+}

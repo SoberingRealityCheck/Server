@@ -13,6 +13,7 @@ import java.util.Map;
  * Per-region terrain controls (elysium_atlas/terrain.json, from the profiles' "terrain" key).
  * roughness: a factor on Tectonic's roughness and the atlas hills in that region (1 = unchanged).
  * cliffs: a factor on Tectonic's jaggedness (sharp peaks and steep faces) in that region (1 = unchanged).
+ * gullies: height in blocks of badland relief cut into that region (Gullies; 0 = none).
  * buttes: how thickly flat-topped buttes and mesas stand on open ground there (0, the default, is none).
  * Each is averaged over a 3x3 grid of region lookups 32 blocks apart, so it ramps over about 64 blocks at a
  * region border instead of stepping.
@@ -40,10 +41,11 @@ public final class Terrain {
         }
         int n = a.regions == null ? 0 : a.regions.names.size();
         double[] t = new double[n + 1];
-        java.util.Arrays.fill(t, key.equals("buttes") ? 0.0 : 1.0);
+        double none = key.equals("gullies") || key.equals("buttes") ? 0.0 : 1.0;
+        java.util.Arrays.fill(t, none);
         for (int r = 1; r <= n; r++) {
             String unit = a.regions.name(r);
-            if (unit != null && unit.startsWith("eco:")) t[r] = byEco.getOrDefault(unit.substring(4).split(":")[0], t[r]);
+            if (unit != null && unit.startsWith("eco:")) t[r] = byEco.getOrDefault(unit.substring(4).split(":")[0], none);
         }
         if (!byEco.isEmpty()) Atlas.LOG.info("Regional terrain: {} set for {} ecoregions", key, byEco.size());
         TABLES.put(key, t);
@@ -53,10 +55,11 @@ public final class Terrain {
     public static double roughness(Atlas a, int x, int z) { return factor(a, "roughness", x, z); }
     public static double cliffs(Atlas a, int x, int z) { return factor(a, "cliffs", x, z); }
 
+    public static double gullies(Atlas a, int x, int z) { return factor(a, "gullies", x, z); }
     public static double buttes(Atlas a, int x, int z) { return factor(a, "buttes", x, z); }
 
     private static double factor(Atlas a, String key, int x, int z) {
-        double none = key.equals("buttes") ? 0.0 : 1.0;
+        double none = key.equals("gullies") || key.equals("buttes") ? 0.0 : 1.0;
         if (a.regions == null) return none;
         double[] t = table(a, key);
         double sum = 0;

@@ -1,0 +1,56 @@
+{
+ "name": "dev-window-se-valley",
+ "notes": "Mississippi bottomlands (337) around Vicksburg, above the raised sea.",
+ "atlas_version": "window-se-valley-2",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0,
+  "sea_min_depth_blocks": 2.0
+ },
+ "tile": 256,
+ "extent": [
+  -91.6,
+  -90.4,
+  31.6,
+  32.8
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -91.6,
+    -90.4,
+    31.6,
+    32.8
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -91.44999999999999,
+    -90.55000000000001,
+    31.75,
+    32.65
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -91.1,
+  32.3
+ ]
+}

@@ -5080,5 +5080,23 @@
 "biome_num": 13,
 "biome": "Deserts & Xeric Shrublands",
 "realm": "Palearctic"
+},
+"1367": {
+"name": "Black Hills",
+"biome_num": 5,
+"biome": "Temperate Conifer Forests",
+"realm": "Nearctic"
+},
+"1396": {
+"name": "Badlands",
+"biome_num": 8,
+"biome": "Temperate Grasslands, Savannas & Shrublands",
+"realm": "Nearctic"
+},
+"2396": {
+"name": "Prairie Potholes",
+"biome_num": 8,
+"biome": "Temperate Grasslands, Savannas & Shrublands",
+"realm": "Nearctic"
 }
 }
