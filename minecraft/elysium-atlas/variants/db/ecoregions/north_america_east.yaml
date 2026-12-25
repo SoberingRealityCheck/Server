@@ -71,12 +71,14 @@
   terrain: {roughness: 1.8}
   ground_surface:
     geology: "Stabilised dune sand; blowouts where the grass has torn."
-    rock: [sand, sandstone]
+    rock: [sand]
+    top: grass_block          # the parents' coarse dirt patches would otherwise show brown through the dunes
     outcrops: few
     subsoil: sand
   micro: {ponds: 0.022, reeds: 0.04, trails: 0.008}
   pond_radius: [6, 13]
   pond_bed: minecraft:sand
+  pond_shape: soft
   trail_block: minecraft:sand
   fauna:   # sandhill cranes, pronghorn and grouse are on the wishlist
     - {type: naturalist:duck, weight: 6, group: [3, 6]}
