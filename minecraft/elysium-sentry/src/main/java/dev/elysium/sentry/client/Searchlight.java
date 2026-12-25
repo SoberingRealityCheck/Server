@@ -84,7 +84,7 @@ final class Searchlight {
 
     private Searchlight(int look) {
         Random r = new Random(look * 0x9E3779B97F4A7C15L);
-        half = 10f + r.nextFloat() * 4f;      // wide enough to take in all of someone it looks at
+        half = 8f + r.nextFloat() * 3f;       // narrow, with a soft edge
         warmth = r.nextFloat();
         dusk = (r.nextFloat() - 0.5f) * 0.08f;          // they don't all switch on together
         pace = 0.6f + r.nextFloat() * 0.8f;
@@ -247,14 +247,16 @@ final class Searchlight {
         Vec3 eye = camera.pos;
         Quaternionf turn = new Quaternionf(camera.orientation);
         // Illuminate lights whatever is inside a volume we mark out; without it, the block faces are redrawn
-        if (ShaderShadows.spotlights()) out.submitCustomGeometry(pose, BEAM, (p, v) -> volume(f, origin, eye, turn, p, v));
+        boolean spot = ShaderShadows.spotlights();
+        if (spot) out.submitCustomGeometry(pose, BEAM, (p, v) -> volume(f, origin, eye, turn, p, v));
         else if (!f.patch.isEmpty()) out.submitCustomGeometry(pose, SPOT, (p, v) -> patch(f, origin, eye, p, v));
-        out.submitCustomGeometry(pose, BEAM, (p, v) -> beam(f, origin, eye, p, v));
+        out.submitCustomGeometry(pose, BEAM, (p, v) -> beam(f, origin, eye, !spot, p, v));
     }
 
     /**
      * The space the lamp could light, for Illuminate's spotlight (its eyes.fsh). Each vertex carries the lamp: apex
-     * (from the camera) in uv and in red and green, half angle in blue, power as alpha, direction as the normal.
+     * (from the camera) in uv and in red and green, half angle in blue, power as alpha.
+     * The direction is packed into uv with x and y.
      * From outside it is a tapering box; with the camera inside, one quad over the whole view.
      */
     private static void volume(Frame f, Vec3 origin, Vec3 camera, Quaternionf turn, PoseStack.Pose pose, VertexConsumer out) {
@@ -283,16 +285,24 @@ final class Searchlight {
             for (int i = 3; i >= 0; i--) quads.add(far[i]);      // caps wound outward, like the sides
             for (int i = 0; i < 4; i++) quads.add(near[i]);
         }
-        // uv can't reach 1000 otherwise, which is how the shader knows a volume
+        // Iris replaces vertex normals with each face's own, so the aim can't travel there. Each uv float carries
+        // a position (1/16 block, 14 bits) and an angle (10 bits). A large v is how the shader knows a volume.
         Vec3 apex = f.eye.subtract(camera);
         int z = (int) Math.round((apex.z + 512) * 64), half = Math.min(255, Math.round(f.half * 16));
+        double yaw = Math.atan2(f.dir.x, f.dir.z) / (2 * Math.PI) + 0.5;
+        double pitch = Math.asin(Mth.clamp(f.dir.y, -1, 1)) / Math.PI + 0.5;
+        float u = packed(apex.x, yaw), v = packed(apex.y, pitch);
         for (Vec3 at : quads) {
             out.addVertex(pose, (float) (at.x - origin.x), (float) (at.y - origin.y), (float) (at.z - origin.z))
                     .setColor(z >> 8 & 255, z & 255, half, Math.round(Math.min(1, f.power) * 255))
-                    .setUv((float) apex.x, (float) apex.y + 1000)
+                    .setUv(u, v)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0)
-                    .setNormal(pose, (float) f.dir.x, (float) f.dir.y, (float) f.dir.z);
+                    .setNormal(pose, 0, 1, 0);
         }
+    }
+
+    private static float packed(double position, double angle) {
+        return (float) (Mth.clamp(Math.round((position + 512) * 16), 0, 16383) * 1024 + Math.round(angle * 1023));
     }
 
     private static void patch(Frame f, Vec3 origin, Vec3 camera, PoseStack.Pose pose, VertexConsumer out) {
@@ -325,7 +335,7 @@ final class Searchlight {
         }
     }
 
-    private static void beam(Frame f, Vec3 origin, Vec3 camera, PoseStack.Pose pose, VertexConsumer out) {
+    private static void beam(Frame f, Vec3 origin, Vec3 camera, boolean ribbon, PoseStack.Pose pose, VertexConsumer out) {
         double spread = Math.tan(f.half * Mth.DEG_TO_RAD);
         int cuts = 10;
         Vec3[] mid = new Vec3[cuts + 1], wide = new Vec3[cuts + 1];
@@ -343,7 +353,7 @@ final class Searchlight {
             double fall = f.hit ? 1 - 0.75 * k : (1 - k) * (1 - k);
             alpha[i] = (float) (0.17 * f.power * fall * Mth.clamp(sine * 1.6, 0, 1) * inside);
         }
-        for (int i = 0; i < cuts; i++) {
+        for (int i = 0; ribbon && i < cuts; i++) {
             corner(out, pose, mid[i].subtract(wide[i]), origin, f, alpha[i], 0, 0.5f);
             corner(out, pose, mid[i].add(wide[i]), origin, f, alpha[i], 1, 0.5f);
             corner(out, pose, mid[i + 1].add(wide[i + 1]), origin, f, alpha[i + 1], 1, 0.5f);
