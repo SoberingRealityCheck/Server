@@ -141,7 +141,7 @@ def tint(info, seed):
 
 def pane(x, y, z, seed):
     """Surviving glass comes in patches, a few panes wide and a storey or so tall."""
-    return _h(x // 3, y // 3, z // 3, seed, 2) < 0.45 and _h(x, y, z, seed, 3) < 0.9
+    return _h(x // 3, y // 3, z // 3, seed, 2) < 0.8 and _h(x, y, z, seed, 3) < 0.9
 
 
 def shops_flat(cls):
