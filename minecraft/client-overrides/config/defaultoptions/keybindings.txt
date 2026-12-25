@@ -1,0 +1,10 @@
+key_key.push_to_talk:key.keyboard.left.alt
+key_key.mute_microphone:key.keyboard.unknown
+key_key.disable_voice_chat:key.keyboard.unknown
+key_key.hide_icons:key.keyboard.unknown
+key_key.liminalia.replay_last_title:key.keyboard.unknown
+key_iris.keybind.reload:key.keyboard.unknown
+key_keys.eclipticseasons.main/debug:key.keyboard.unknown
+key_keys.eclipticseasons.main/debug_1:key.keyboard.unknown
+key_key.livingwind.open_settings:key.keyboard.unknown
+key_key.presencefootsteps.settings:key.keyboard.unknown
