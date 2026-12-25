@@ -592,26 +592,58 @@
 368:
   name: Wasatch and Uinta
   resolve: "Wasatch and Uinta montane forests"
-  tree_cover: 0.5
-  trees: {douglas_fir: 2, quaking_aspen: 3, subalpine_fir: 2, engelmann_spruce: 2, utah_juniper: 1, lodgepole_pine: 1}
-  shrubs: {gambel_oak: 2}
-  ground: {bluebunch_wheatgrass: 1, big_sagebrush: 1}
-  flowers: {lupine: 0.5, indian_paintbrush_west: 0.5}
+  # sagebrush slopes with dark conifer and pale aspen stands; maple and Gambel oak turn the foothills red
+  tree_cover: 0.45
+  min_temperature: 0.62   # summer snow only above the highest ground
+  trees: {douglas_fir: 2.5, quaking_aspen: 4, rocky_subalpine_fir: 2, engelmann_spruce: 2, yellowstone_lodgepole: 1, utah_juniper: 1, bigtooth_maple: 1.5}
+  patches:
+    trees: {size: 52, share: 0.6, outside: 0.05}
+  shrubs: {gambel_oak: 2, booth_willow: 0.3}
+  shrub_density: 1.8
+  ground: {bluebunch_wheatgrass: 1, mountain_brome: 1.5, big_sagebrush: 5, rabbitbrush: 0.3}
+  ground_density: 1.7
+  flowers: {lupine: 0.6, indian_paintbrush_west: 0.5, arrowleaf_balsamroot: 0.5}
+  flower_density: 0.8
+  clumps: {quaking_aspen: {size: 34, share: 0.25, outside: 0.05}}
   niches:
-    gambel_oak: {elevation: [1500, 2400]}
     utah_juniper: {elevation: [1300, 2100]}
-    douglas_fir: {elevation: [1900, 2800]}
-    quaking_aspen: {elevation: [2000, 3000]}
-    lodgepole_pine: {elevation: [2400, 3100]}
+    bigtooth_maple: {elevation: [1500, 2450]}
+    gambel_oak: {elevation: [1500, 2450]}
+    douglas_fir: {elevation: [1900, 2850]}
+    quaking_aspen: {elevation: [2050, 3000]}
+    yellowstone_lodgepole: {elevation: [2500, 3100]}
     engelmann_spruce: {elevation: [2600, 3350]}
-    subalpine_fir: {elevation: [2700, 3400]}
-    big_sagebrush: {elevation: [1300, 2500]}
+    rocky_subalpine_fir: {elevation: [2700, 3400]}
+    big_sagebrush: {elevation: [1300, 2800]}
+    booth_willow: {water: riparian}
+  also: [minecraft:windswept_forest, terrestria:snowy_hemlock_treeline, minecraft:grove, minecraft:snowy_slopes, wilderwild:dark_birch_forest]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
   ground_surface:
-    geology: "Wasatch limestone and Uinta quartzite."
-    rock: [calcite, stone]
+    geology: "Grey limestone and pinkish quartzite; long scree slopes below the Wasatch Front crest."
+    rock: [stone, andesite]
     outcrops: some
-    soil: {gravel: few}
-  why: "Gambel oak and maple foothills, aspen and Douglas fir, spruce-fir on the Uinta crest."
+    soil: {coarse_dirt: few, gravel: few}
+    ledges: {every: 7, keep: 0.5}
+  rebase:   # snowfields in July and bare stone sheets: these parents become summer forest and meadow
+    minecraft:windswept_forest: terralith:forested_highlands
+    minecraft:grove: terralith:forested_highlands
+    minecraft:snowy_slopes: terralith:forested_highlands
+    terralith:snowy_shield: terralith:forested_highlands
+    terrestria:snowy_hemlock_treeline: terrestria:hemlock_treeline
+    biomesoplenty:snowy_coniferous_forest: biomesoplenty:coniferous_forest
+    terralith:alpine_highlands: terralith:forested_highlands
+    terralith:haze_mountain: terralith:forested_highlands
+    terralith:white_cliffs: terralith:temperate_highlands
+    terralith:shield: terralith:valley_clearing
+    terralith:stony_spires: terralith:forested_highlands
+  micro: {boulders: 0.004, fallen_logs: 0.004, trails: 0.006}
+  terrain: {cliffs: 1.2}
+  fauna:   # elk is Naturalist's deer; moose is on the wishlist; the goat is the mountain goat
+    - {type: naturalist:deer, weight: 10, group: [2, 5]}
+    - {type: goat, weight: 3, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 1, group: [1, 1]}
+    - {type: rabbit, weight: 4, group: [1, 3]}
+  remove_features: ["minecraft:lake_lava_surface"]
+  why: "Sagebrush and oak-maple foothills, aspen and Douglas fir above, spruce-fir under grey crags."
 
 348:
   name: Blue Mountains

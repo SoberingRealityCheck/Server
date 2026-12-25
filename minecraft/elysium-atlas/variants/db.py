@@ -190,7 +190,7 @@ def surface(eco, key="ground_surface"):
     g = eco.get(key)
     if not g: return None
     where = f"{eco['name']}: ground_surface"
-    if set(g) - {"geology", "rock", "outcrops", "outcrop_size", "soil", "top", "subsoil", "strata", "ledges", "banks", "latitude"}:
+    if set(g) - {"geology", "rock", "outcrops", "outcrop_size", "soil", "top", "subsoil", "strata", "strata_depth", "ledges", "banks", "latitude"}:
         raise SystemExit(f"{where}: unknown key")
     if g.get("outcrops", "none") not in AMOUNTS: raise SystemExit(f"{where}: outcrops is one of {list(AMOUNTS)}")
     if g.get("outcrop_size", "large") not in ("large", "small"): raise SystemExit(f"{where}: outcrop_size is large or small")
@@ -208,6 +208,7 @@ def surface(eco, key="ground_surface"):
             "subsoil": render._id(g["subsoil"]) if g.get("subsoil") else None,
             "small_outcrops": g.get("outcrop_size") == "small",
             "strata": [render._id(b) for b in (g.get("strata") or [])],
+            "strata_depth": int(g.get("strata_depth", 0)),
             "ledges": {"every": ledges.get("every", 3), "keep": ledges.get("keep", 1.0)} if ledges else None,
             "banks": {"blocks": [render._id(b) for b in banks["blocks"]], "distance": banks.get("distance", 2)} if banks else None}
 

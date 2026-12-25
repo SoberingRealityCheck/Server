@@ -294,3 +294,26 @@ boreal_larch:
 387:  # Prairie-Forest Border
   regime: temperate
   grass:        {mid_spring: "#7cae48", mid_summer: "#699c3c", late_summer: "#829e40", mid_autumn: "#a89048", mid_winter: "#998a64"}
+
+429:  # Canyon Country: straw and grey-tan grass, dusty evergreens, cottonwood gold on the rivers
+  regime: temperate
+  grass:        {mid_spring: "#a4a874", mid_summer: "#b4a878", mid_autumn: "#b89c6c", mid_winter: "#ac9a80"}
+  wilderwild:cypress_leaves:   {all: "#68744a"}                                        # Utah juniper
+  minecraft:spruce_leaves:     {all: "#4a6248"}                                        # pinyon
+  minecraft:birch_leaves:      {mid_spring: "#a4c85a", mid_summer: "#74a63c", mid_autumn: "#e4bc30", mid_winter: bare}   # Fremont cottonwood
+
+346:  # Arizona Highlands: grey-green pine, monsoon-green parks, aspen gold
+  regime: temperate
+  grass:        {mid_spring: "#9aa866", mid_summer: "#90a857", mid_autumn: "#b4a060", mid_winter: "#a89878"}
+  biomesoplenty:pine_leaves:   {all: "#728e56"}                                        # ponderosa
+  minecraft:spruce_leaves:     {all: "#56785a"}                                        # fir, spruce, pinyon
+  minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#82ae48", mid_autumn: "#e8b428", mid_winter: bare}
+  minecraft:oak_leaves:        {mid_spring: "#8ab04c", mid_summer: "#5e8a38", mid_autumn: "#b0702c", mid_winter: bare}   # Gambel oak
+
+368:  # Wasatch and Uinta: short season; red maple and orange oak foothills, gold aspen
+  regime: temperate
+  grass:        {mid_spring: "#8ca65c", mid_summer: "#98a460", mid_autumn: "#ac985c", mid_winter: "#a09a80"}
+  minecraft:spruce_leaves:     {all: "#52765a"}
+  minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#86b24a", mid_autumn: "#e8b428", mid_winter: bare}   # aspen
+  minecraft:oak_leaves:        {mid_spring: "#8ab04c", mid_summer: "#587f34", mid_autumn: "#c06a2a", mid_winter: bare}   # Gambel oak
+  minecraft:jungle_leaves:     {mid_spring: "#90bc50", mid_summer: "#5a923a", mid_autumn: "#b83a24", mid_winter: bare}   # bigtooth maple

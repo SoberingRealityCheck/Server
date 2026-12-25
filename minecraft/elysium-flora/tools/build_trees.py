@@ -661,6 +661,9 @@ ACCENTS = {
     "post_oak": ("old", [dead_limbs]),
     "huisache": ("old", [flower_clumps]),
     "bur_oak": ("old", [dead_limbs]),            # stag-headed after drought or lightning
+
+    "utah_juniper": ("old", [dead_limbs]),                                   # the bleached snags of canyon rims
+    "rocky_mountain_aspen": ("mature", [turned_limb]),                      # one clone limb turning before the rest
 }
 
 
@@ -726,6 +729,8 @@ SHAPES = {
     "silver_fir": _CONIFER, "rocky_subalpine_fir": _CONIFER, "loblolly_pine": _CONIFER, "longleaf_pine": _CONIFER,
     "yellowstone_lodgepole": _CONIFER, "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
+    "engelmann_spruce": _CONIFER, "ponderosa_pine": ("tall", "leaning", "forked"), "rocky_mountain_aspen": ("tall", "leaning", "crooked"),
+    "pinyon_pine": _SHRUB, "utah_juniper": _SHRUB,
 }
 
 
