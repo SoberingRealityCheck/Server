@@ -13,7 +13,8 @@
   "cut_m": 12000.0,
   "ocean_depth_blocks": 48.0,
   "top_knee": 660.0,
-  "top_span": 100.0
+  "top_span": 100.0,
+  "sea_min_depth_blocks": 2.0
  },
  "tile": 256,
  "extent": [
