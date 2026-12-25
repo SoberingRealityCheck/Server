@@ -1,0 +1,9 @@
+[package]
+name = "elysium-tiles"
+version = "0.1.0"
+edition = "2024"
+
+# Downloads are done by the `curl` program, so no HTTP crate is needed.
+[dependencies]
+flate2 = "1"    # gzip, for the output tiles
+tiff = "0.11"   # reads the USGS GeoTIFFs
