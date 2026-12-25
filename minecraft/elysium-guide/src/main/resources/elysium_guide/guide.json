@@ -22,7 +22,7 @@
      "name": "Eastern hemlock",
      "text": "A shade-lover that darkens the steep sides of gorges and keeps the streams cool.",
      "latin": "Tsuga canadensis",
-     "abundance": 1.5,
+     "abundance": 0.7,
      "wood": [
       "terrestria:hemlock_log"
      ],
@@ -134,7 +134,7 @@
      "name": "Fraser fir",
      "text": "Grows only on the highest southern peaks. An introduced insect has killed many, leaving bare grey trunks.",
      "latin": "Abies fraseri",
-     "abundance": 4,
+     "abundance": 0.5,
      "wood": [
       "biomesoplenty:fir_log"
      ],
@@ -147,7 +147,7 @@
      "name": "Mountain laurel",
      "text": "Evergreen shrub with cups of pink-white flowers in early summer. All of it is poisonous.",
      "latin": "Kalmia latifolia",
-     "abundance": 3.5,
+     "abundance": 3,
      "blocks": [
       "minecraft:bush",
       "minecraft:pink_tulip"
@@ -250,7 +250,7 @@
      "name": "Bald cypress",
      "text": "A conifer that drops its needles in winter and stands for centuries with its feet in water.",
      "latin": "Taxodium distichum",
-     "abundance": 3,
+     "abundance": 4,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
@@ -259,6 +259,34 @@
      "leaves": [
       "biomesoplenty:cypress_leaves"
      ]
+    },
+    {
+     "id": "water_tupelo",
+     "name": "Water tupelo",
+     "text": "Its swollen base holds it upright in soft mud.",
+     "latin": "Nyssa aquatica",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_mangrove_log",
+      "minecraft:mangrove_log",
+      "minecraft:mangrove_wood"
+     ],
+     "leaves": [
+      "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "ghost_cypress",
+     "name": "Drowned cypress",
+     "text": "Grey dead trunks left where salt water reached the swamp.",
+     "latin": "Taxodium distichum (salt-killed)",
+     "abundance": 0.8,
+     "wood": [
+      "elysium_flora:thin_acacia_log",
+      "minecraft:acacia_log",
+      "minecraft:acacia_wood"
+     ],
+     "leaves": []
     },
     {
      "id": "naturalist:alligator",
@@ -293,7 +321,7 @@
      "name": "Pitch pine",
      "text": "Crooked and tough, on sand and rock where few trees thrive. It can sprout again after fire.",
      "latin": "Pinus rigida",
-     "abundance": 1.2,
+     "abundance": 1,
      "wood": [
       "minecraft:spruce_log"
      ],
@@ -350,7 +378,7 @@
      "name": "Sugar maple",
      "text": "Grows straight and dense in shade. Its sap is boiled into syrup in late winter. Its branches often turn orange at different times.",
      "latin": "Acer saccharum",
-     "abundance": 4,
+     "abundance": 3,
      "wood": [
       "minecraft:oak_log"
      ],
@@ -391,7 +419,7 @@
      "name": "White trillium",
      "text": "Three leaves and three white petals. It carpets the floor in spring and can take seven years to flower from seed.",
      "latin": "Trillium grandiflorum",
-     "abundance": 2,
+     "abundance": 1,
      "blocks": [
       "minecraft:lily_of_the_valley",
       "minecraft:white_tulip"
@@ -1194,11 +1222,22 @@
    "text": "Salt marsh, barrier sand and pine islands along the Atlantic.",
    "species": [
     {
+     "id": "smooth_cordgrass",
+     "name": "Smooth cordgrass",
+     "text": "The main grass of the salt marsh. It turns gold in autumn.",
+     "latin": "Spartina alterniflora",
+     "abundance": 2.5,
+     "blocks": [
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
      "id": "loblolly_pine",
      "name": "Loblolly pine",
      "text": "Forms dark islands above the marsh.",
      "latin": "Pinus taeda",
-     "abundance": 2,
+     "abundance": 4,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
@@ -1269,7 +1308,7 @@
      "name": "Longleaf pine",
      "text": "A young tree spends years as a tuft of grass-like needles, building roots before it shoots up.",
      "latin": "Pinus palustris",
-     "abundance": 6,
+     "abundance": 8,
      "wood": [
       "elysium_flora:thin_spruce_log",
       "minecraft:spruce_log",
@@ -1277,6 +1316,20 @@
      ],
      "leaves": [
       "biomesoplenty:pine_leaves"
+     ]
+    },
+    {
+     "id": "saw_palmetto",
+     "name": "Saw palmetto",
+     "text": "A waist-high palm with toothed leaf stalks. Its stems creep along the ground.",
+     "latin": "Serenoa repens",
+     "abundance": 3,
+     "wood": [
+      "elysium_flora:thin_jungle_log",
+      "minecraft:jungle_wood"
+     ],
+     "leaves": [
+      "minecraft:jungle_leaves"
      ]
     },
     {
@@ -1636,10 +1689,41 @@
    "text": "A slow sheet of water flowing through sawgrass. The risen sea has taken almost all of it.",
    "species": [
     {
+     "id": "sawgrass",
+     "name": "Sawgrass",
+     "text": "A sedge with tiny saw teeth along each blade.",
+     "latin": "Cladium jamaicense",
+     "abundance": 8,
+     "blocks": [
+      "minecraft:short_grass",
+      "minecraft:tall_grass"
+     ]
+    },
+    {
      "id": "naturalist:alligator",
      "name": "American alligator",
      "text": "Digs holes that hold water for other animals in the dry season.",
      "entity": "naturalist:alligator"
+    }
+   ]
+  },
+  "612": {
+   "title": "Mangrove Keys",
+   "text": "Trees that grow in salt water, holding the shore together with their roots.",
+   "species": [
+    {
+     "id": "red_mangrove",
+     "name": "Red mangrove",
+     "text": "Stands on arched prop roots that let it breathe above the mud.",
+     "latin": "Rhizophora mangle",
+     "abundance": 10,
+     "wood": [
+      "elysium_flora:thin_mangrove_log",
+      "minecraft:mangrove_wood"
+     ],
+     "leaves": [
+      "minecraft:mangrove_leaves"
+     ]
     }
    ]
   },
@@ -1727,11 +1811,24 @@
    "text": "Low, flat land of sandy soil over limestone, where a few feet of height decide whether a place is pine woods or swamp.",
    "species": [
     {
+     "id": "cabbage_palm",
+     "name": "Cabbage palm",
+     "text": "Florida's state tree. It survives fire, storms and salt spray.",
+     "latin": "Sabal palmetto",
+     "abundance": 4,
+     "wood": [
+      "minecraft:jungle_wood"
+     ],
+     "leaves": [
+      "minecraft:jungle_leaves"
+     ]
+    },
+    {
      "id": "gulf_live_oak",
      "name": "Southern live oak",
      "text": "Evergreen, wider than it is tall and often hung with Spanish moss.",
      "latin": "Quercus virginiana",
-     "abundance": 0,
+     "abundance": 3,
      "wood": [
       "elysium_flora:thin_oak_log",
       "minecraft:oak_log",
@@ -1739,6 +1836,20 @@
      ],
      "leaves": [
       "minecraft:oak_leaves"
+     ]
+    },
+    {
+     "id": "saw_palmetto",
+     "name": "Saw palmetto",
+     "text": "Thickets of stiff fans that are hard to walk through.",
+     "latin": "Serenoa repens",
+     "abundance": 1,
+     "wood": [
+      "elysium_flora:thin_jungle_log",
+      "minecraft:jungle_wood"
+     ],
+     "leaves": [
+      "minecraft:jungle_leaves"
      ]
     }
    ]
@@ -1753,6 +1864,17 @@
   "elysium_fauna:turkey/rio_grande": "A turkey of brush and river bottoms on the southern plains, with tan tips to its tail.",
   "elysium_fauna:turkey/merriams": "A mountain turkey of pine forest, with nearly white tips to its tail.",
   "elysium_fauna:vulture/turkey_vulture": "A dark soaring bird with a bare red head. It holds its wings in a shallow V and finds carrion by smell.",
-  "elysium_fauna:vulture/black_vulture": "A stocky black vulture with a bare grey head and white patches near its wing tips. It often gathers in groups."
+  "elysium_fauna:vulture/black_vulture": "A stocky black vulture with a bare grey head and white patches near its wing tips. It often gathers in groups.",
+  "elysium_fauna:black_bear/black": "The common bear of North American forests. It climbs well and eats mostly plants, with insects and some meat.",
+  "elysium_fauna:black_bear/cinnamon": "A black bear with a reddish brown coat, common in the western mountains.",
+  "elysium_fauna:boar/feral_hog": "A pig gone wild. It roots up wet ground in search of food, and it has spread far across the southern states.",
+  "elysium_fauna:boar/javelina": "A small pig-like animal of the desert brush, not a true pig. It moves in herds and eats prickly pear.",
+  "elysium_fauna:cow/longhorn": "Hardy cattle descended from animals the Spanish brought. Their horns can span more than the length of a person.",
+  "elysium_fauna:cow/hereford": "Red beef cattle with white faces, bred in England and common on western ranches.",
+  "elysium_fauna:pig/red_wattle": "A large red pig with two wattles hanging from its neck. It is a rare old American breed.",
+  "elysium_fauna:wolf/rocky_grey": "A large grey wolf that hunts elk in packs. Wolves were returned to Yellowstone in the 1990s.",
+  "elysium_fauna:wolf/rocky_black": "A grey wolf with a black coat. The colour is common in Yellowstone and rare in most other places.",
+  "elysium_fauna:rabbit/jackrabbit": "Not a rabbit but a hare, with very long ears that help it shed heat. It escapes by running fast and zigzagging.",
+  "elysium_fauna:rabbit/cottontail": "A small rabbit with a white puff of a tail. It hides in brush and rocks and feeds at dawn and dusk."
  }
 }

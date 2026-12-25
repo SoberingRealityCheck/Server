@@ -3,7 +3,8 @@
   "package": "dev.elysium.guide.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "FovMixin"
+    "FovMixin",
+    "FrameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

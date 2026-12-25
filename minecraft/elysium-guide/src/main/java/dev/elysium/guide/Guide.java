@@ -95,7 +95,7 @@ public final class Guide {
             if (all.has("species")) all = all.getAsJsonObject("species");
             for (Map.Entry<String, JsonElement> e : all.entrySet()) {
                 JsonArray variants = e.getValue().getAsJsonObject().getAsJsonArray("variants");
-                if (variants != null) for (JsonElement v : variants) SKINS.put(v.getAsString(), e.getKey());
+                if (variants != null) for (JsonElement v : variants) SKINS.put(v.getAsString(), e.getKey());   // rabbits have none
             }
             return all;
         } catch (Exception e) {
