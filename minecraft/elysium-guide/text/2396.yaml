@@ -17,7 +17,7 @@ species:
   naturalist:duck:
     title: Ducks
     text: Mallards, teal and other ducks nest in the grass and feed in the shallow water.
-  frog:
+  minecraft:frog:
     title: Frog
     text: Frogs breed in the ponds in spring, and are loud at dusk.
 departures: []
