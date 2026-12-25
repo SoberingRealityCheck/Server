@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    {"id": "elysium_sentry:drone", "required": false},
     "minecraft:blaze",
     "minecraft:breeze",
     "minecraft:guardian",
