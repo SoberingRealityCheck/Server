@@ -109,7 +109,10 @@ def client_stage(out, mods, shots_file):
         sys.exit("xvfb-run missing: apt-get install -y xvfb")
     client = out / "client"
     shutil.rmtree(client, ignore_errors=True)
-    install_mods(client, mods)
+    # C3_CLIENT_MODS: extra jars for the client only; C3_CLIENT_FILES: a folder copied into its game directory.
+    install_mods(client, mods + os.environ.get("C3_CLIENT_MODS", "").split())
+    if os.environ.get("C3_CLIENT_FILES"):
+        shutil.copytree(os.environ["C3_CLIENT_FILES"], client, dirs_exist_ok=True)
     shutil.copytree(world, client / "saves/c3test", ignore=shutil.ignore_patterns("session.lock"))
     (client / "options.txt").write_text(
         "version:4903\nrenderDistance:10\nsimulationDistance:6\nmaxFps:30\nenableVsync:false\nrenderClouds:\"false\"\n"
