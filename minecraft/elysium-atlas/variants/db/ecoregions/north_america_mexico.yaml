@@ -26,7 +26,7 @@
     organ_pipe: {elevation: [0, 900], slope: any}
   ground_surface:
     geology: "Dark granite and volcanic ranges rising out of pale gravel bajadas."
-    rock: [granite, andesite]
+    rock: [andesite, stone]
     outcrops: few
     soil: {gravel: some, coarse_dirt: few}
     top: sand
@@ -67,7 +67,7 @@
     boojum: {size: 48, share: 0.5, outside: 0.1}
   ground_surface:
     geology: "Granite boulder fields and flat-topped volcanic mesas, pale sand between."
-    rock: [granite, andesite]
+    rock: [andesite, stone]
     outcrops: few
     soil: {gravel: some, coarse_dirt: few}
     top: sand
@@ -186,9 +186,9 @@
     quaking_aspen: {size: 20, share: 0.2, outside: 0.02}
   ground_surface:
     geology: "Rhyolite ignimbrite: pinkish tan cliffs, columns and ledges above deep barrancas."
-    rock: [dripstone_block, granite]
+    rock: [dripstone_block, andesite]
     outcrops: some
-    strata: [dripstone_block, granite, dripstone_block, white_terracotta, granite, brown_terracotta]
+    strata: [dripstone_block, andesite, dripstone_block, white_terracotta, andesite, brown_terracotta]
     ledges: {every: 3, keep: 0.5}
     soil: {coarse_dirt: some, podzol: few}
   micro: {boulders: 0.008, fallen_logs: 0.005, trails: 0.005}
@@ -402,7 +402,7 @@
     mexican_fan_palm: {water: riparian}
   ground_surface:
     geology: "Granite hills and pale sandy washes."
-    rock: [granite, diorite]
+    rock: [andesite, stone]
     outcrops: some
     soil: {sand: some}
     top: coarse_dirt
@@ -431,7 +431,7 @@
     mexican_fan_palm: {water: riparian}
   ground_surface:
     geology: "Granite foothills."
-    rock: [granite, diorite]
+    rock: [andesite, stone]
     outcrops: some
     soil: {coarse_dirt: some}
   micro: {boulders: 0.008, trails: 0.005}
@@ -455,7 +455,7 @@
   ground: {mountain_muhly: 1.5, leaf_litter: 1.5, bracken: 0.3}
   ground_surface:
     geology: "Granite domes."
-    rock: [granite, diorite]
+    rock: [andesite, stone]
     outcrops: some
     soil: {podzol: few}
   micro: {boulders: 0.01, fallen_logs: 0.004, trails: 0.005}
