@@ -128,7 +128,7 @@ def shots(work, slug, plan):
     job = {"max_minutes": 30, "shots": [
         {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": g + 110, "look": [x, g + 55, z]},
         {"name": f"{slug}_above", "x": x - 110, "z": z - 110, "y": g + 190, "look": [x, g, z]},
-        {"name": f"{slug}_street", "x": x, "z": z + 40, "dy": 2, "yaw": 180, "pitch": -12, "pick": 48, "open": True}]}
+        {"name": f"{slug}_street", "x": x, "z": z + 40, "y": g + 3, "yaw": 180, "pitch": -12}]}
     os.makedirs(os.path.join(work, "shots"), exist_ok=True)
     json.dump(job, open(os.path.join(work, "shots", slug + ".json"), "w"), indent=1)
 
