@@ -42,6 +42,7 @@ jobs with `--no-wait` and fetch them later with `render.py get JOB_ID`.
 | `size` | picture size | `1280x720` |
 | `max_minutes` | the job is stopped here (at most 60) | 20, or 30 with shader or DH |
 | `fresh_world` | generate terrain again even if a saved world matches | false |
+| `label` | whose priority this is: `server-check`, `speed`, `variation`, `city` or `sweep` (region sweeps are held first when the day runs short) | |
 
 Shot fields: `name`, `x`, `z`, then `y` (absolute) or `dy` (above the ground);
 `yaw` and `pitch` (yaw 180 is north, pitch 90 is straight down) or `look`

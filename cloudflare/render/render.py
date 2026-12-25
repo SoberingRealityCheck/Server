@@ -110,7 +110,7 @@ def overlay(files: dict, base: Path) -> bytes:
 def submit(job_file: Path) -> str:
     job = json.loads(job_file.read_text())
     known = {"pack", "files", "remove", "seed", "level_type", "shader", "shader_options", "dh", "dh_wait_s",
-             "commands", "time", "survey", "shots", "size", "load_radius", "settle_frames", "max_minutes", "vcpu", "fresh_world"}
+             "commands", "time", "survey", "shots", "size", "load_radius", "settle_frames", "max_minutes", "vcpu", "fresh_world", "label"}
     if extra := set(job) - known:
         raise SystemExit(f"unknown job fields: {sorted(extra)}")
     if not job.get("shots") and not job.get("survey"):
