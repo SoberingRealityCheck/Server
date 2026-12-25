@@ -17,13 +17,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** elysium_atlas:nether. The delegate's biomes, except along the frozen transit line under big cities, and in the star caverns far inland. */
+/** elysium_atlas:nether. The delegate's biomes, except along the frozen transit line under big cities, and in the star caverns and patches of folded ground far inland. */
 public final class NetherBiomeSource extends BiomeSource {
     public static final MapCodec<NetherBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BiomeSource.CODEC.fieldOf("delegate").forGetter(s -> s.delegate),
             Biome.CODEC.fieldOf("ice_line").forGetter(s -> s.iceLine),
             Biome.CODEC.fieldOf("hanging_city").forGetter(s -> s.hangingCity),
             Biome.CODEC.fieldOf("star_cavern").forGetter(s -> s.starCavern),
+            Biome.CODEC.fieldOf("folded_ground").forGetter(s -> s.foldedGround),
             RegistryOps.retrieveGetter(Registries.BIOME)
     ).apply(i, NetherBiomeSource::new));
 
@@ -37,11 +38,11 @@ public final class NetherBiomeSource extends BiomeSource {
     private static final double BOP_SHARE = 0.4;
 
     private final BiomeSource delegate;
-    private final Holder<Biome> iceLine, hangingCity, starCavern;
+    private final Holder<Biome> iceLine, hangingCity, starCavern, foldedGround;
 
     private final List<Holder<Biome>> extra;
 
-    public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity, Holder<Biome> starCavern, HolderGetter<Biome> biomes) {
+    public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity, Holder<Biome> starCavern, Holder<Biome> foldedGround, HolderGetter<Biome> biomes) {
         this.extra = BOP.stream()
                 .map(n -> biomes.get(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("biomesoplenty", n))))
                 .flatMap(Optional::stream).<Holder<Biome>>map(h -> h).toList();
@@ -49,6 +50,7 @@ public final class NetherBiomeSource extends BiomeSource {
         this.iceLine = iceLine;
         this.hangingCity = hangingCity;
         this.starCavern = starCavern;
+        this.foldedGround = foldedGround;
     }
 
     @Override
@@ -56,7 +58,7 @@ public final class NetherBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity, starCavern), extra.stream())).distinct();
+        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity, starCavern, foldedGround), extra.stream())).distinct();
     }
 
     @Override
@@ -65,6 +67,7 @@ public final class NetherBiomeSource extends BiomeSource {
         if (qy < 16 && Atlas.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
         if (Atlas.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
         if (Atlas.active() && StarCaverns.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return starCavern;
+        if (Atlas.active() && FoldedGrounds.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return foldedGround;
         if (Atlas.active() && !extra.isEmpty()) {
             Holder<Biome> patch = patch((qx << 2) + 2, (qz << 2) + 2);
             if (patch != null) return patch;

@@ -511,3 +511,17 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
+
+## Folded Ground (0.23.0)
+
+The overworld as the Nether copied it: meadow, woods and cottages with the right shapes, rolled over on themselves,
+under a second meadow that hangs where the sky was. Patches 340 to 520 blocks across, inland on the Nether's big
+landmasses (one per 900 block cell at most).
+
+- `nether/FoldShape` is the whole shape, seeded, plain Java with no game classes, so it can be drawn outside the game.
+  A fold is a curve (breaker, stack, arch, tongue, ribbon) swept along an axis, with turf on one face, so where the
+  curve turns over the turf faces down. Strata follow the sheet; torn ends show them. Each patch has its own lean
+  and its own mix of fold kinds.
+- `nether/FoldedGrounds` places the patches, `nether/FoldedGroundFeature` turns codes into blocks.
+- Utility: the only wood, soil, wheat seeds and glow berries in the Nether, sheep, and reefs of gold and quartz in
+  the hinges of the folds, where real gold gathers (saddle reefs).
