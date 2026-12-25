@@ -41,10 +41,10 @@ SEASONAL_TEMP = 0.4   # vanilla cools 0.00125 per block above y 80; 0.4 keeps su
 MIN_SHARE = 0.003                   # atlas biome share of a unit that gets a variant
 MIN_CELLS = 12
 # Mod biomes that paint orange sand, or coarse dirt and bare granite. Outside deserts (WWF biome 13) they are rebuilt
-# on savanna, however rare, unless the region's own `rebase` says otherwise.
+# on plains, however rare (savanna gets Terralith's dirt-path ribbons), unless the region's own `rebase` says otherwise.
 DESERT = 13
-BARE_OUTSIDE_DESERT = {"biomesoplenty:lush_desert": "minecraft:savanna", "biomesoplenty:lush_savanna": "minecraft:savanna",
-                       "terralith:hot_shrubland": "minecraft:savanna"}
+BARE_OUTSIDE_DESERT = {"biomesoplenty:lush_desert": "minecraft:plains", "biomesoplenty:lush_savanna": "minecraft:plains",
+                       "terralith:hot_shrubland": "minecraft:plains"}
 TREES_PER_CHUNK_AT_FULL_COVER = 12.0
 TREE_COUNT_CAP = 30.0                # parent tree counts above this are attempts thinned by filters (Terralith dark forest: 155)
 # default tree and shrub cover by WWF habitat type (Ecoregions 2017 BIOME_NUM), when a profile gives none
