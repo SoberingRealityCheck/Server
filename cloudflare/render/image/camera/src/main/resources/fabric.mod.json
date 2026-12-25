@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_camera",
+  "version": "${version}",
+  "name": "Elysium Camera",
+  "description": "Dev tool for the render loop. Reads a shot list, moves the camera, waits for chunks to finish drawing, saves screenshots, quits. Inert unless -Delysium.camera.shots is set. Never ship it in the pack.",
+  "authors": [
+    "Elysium pack"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.elysium.camera.ElysiumCamera"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "fabric-api": "*",
+    "minecraft": "~26.2"
+  },
+  "mixins": [
+    "elysium_camera.mixins.json"
+  ]
+}
