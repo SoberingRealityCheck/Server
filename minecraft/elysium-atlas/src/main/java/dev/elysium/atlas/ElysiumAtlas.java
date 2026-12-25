@@ -74,6 +74,7 @@ public final class ElysiumAtlas implements ModInitializer {
             if (on) checkProfile(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Atlas.setActive(false));
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(
                 Commands.literal("atlas").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
