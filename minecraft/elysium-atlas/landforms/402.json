@@ -1,0 +1,32 @@
+{
+ "exemplar": "paloduro",
+ "hills": 0.25,
+ "floor": 8,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:red_terracotta",
+  "minecraft:terracotta",
+  "minecraft:orange_terracotta",
+  "minecraft:smooth_sandstone",
+  "minecraft:brown_terracotta",
+  "minecraft:terracotta"
+ ],
+ "wall": {
+  "on": "bends",
+  "height": [
+   31,
+   50
+  ],
+  "share": 0.14,
+  "len": 420,
+  "tiers": [
+   2,
+   3
+  ],
+  "face": "tiers",
+  "relief": [
+   14,
+   21
+  ]
+ }
+}
