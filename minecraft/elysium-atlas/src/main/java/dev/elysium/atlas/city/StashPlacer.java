@@ -125,9 +125,9 @@ final class StashPlacer {
         Map<BlockPos, BlockState> cells = new HashMap<>();
         for (var info : ((dev.elysium.atlas.mixin.StructureTemplateAccessor) st).elysium$palettes().get(0).blocks())
             cells.put(StructureTemplate.calculateRelativePosition(settings, info.pos()).offset(pos), info.state());
-        // most stashes are hidden; the rest lie where luck put them, so a look from above still pays now and then
+        // most stashes are hidden; the rest sit under open sky where the building allows, so a look from above pays now and then
         boolean hidden = Stashes.unit(Stashes.mix(s.seed, 33)) >= IN_PLAIN_SIGHT;
-        // the container: air over a full block; hidden ones want a roof, a corner and, below a tower's top, to be low
+        // the container: air over a full block; hidden ones want a roof, a corner and, below a tower's top, to be low; the others want open sky
         BlockPos best = null;
         double bestScore = -1e9, level = Stashes.unit(Stashes.mix(s.seed, 30)) * 10;
         boolean sheltered = false;
@@ -142,13 +142,16 @@ final class StashPlacer {
             }
             for (int up = 2; up <= 6 && roof == 0; up++) if (solid(cells.get(p.above(up)))) roof = 1;
             boolean cover = roof == 1 && walls >= 2;
+            boolean sky = true;
+            for (int up = 2; up <= 64 && sky; up++) sky = !solid(cells.get(p.above(up)));
             int y = p.getY() - l.baseY();
             double height = switch (s.kind) {
                 case TOP -> 0.5 * y;
                 case DEEP -> -1.5 * y;
                 default -> hidden ? -1.2 * y : -0.8 * Math.abs(y - level);
             };
-            double score = 3 * Math.min(walls, 2) + 4 * roof - (open == 0 ? 6 : 0) + height + (hidden && cover ? 12 : 0)
+            double score = 3 * Math.min(walls, 2) - (open == 0 ? 6 : 0) + height
+                    + (hidden ? 4 * roof + (cover ? 12 : 0) : sky ? 30 : 0)
                     + 5 * Stashes.unit(Stashes.mix(s.seed, p.getX(), p.getY(), p.getZ()));
             if (score > bestScore || score == bestScore && best != null && p.compareTo(best) < 0) {
                 best = p; bestScore = score; sheltered = cover;
