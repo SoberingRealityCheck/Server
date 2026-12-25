@@ -10,75 +10,78 @@
  ],
  "form": [
   {
-   "cell": 120,
-   "chance": 0.65,
+   "cell": 105,
+   "chance": 0.6,
    "radius": [
-    16,
-    38
+    12,
+    30
    ],
    "height": [
-    11,
+    10,
     24
    ],
    "elongation": [
-    2,
+    1.8,
     3.5
    ],
    "sides": [
-    0.15,
-    0.4
+    0.25,
+    0.55
    ],
    "top": "dome",
    "clear_of_streams": 20,
    "bearing": [
     40,
     62
-   ]
+   ],
+   "bare": 0.65
   },
   {
-   "cell": 520,
+   "cell": 480,
    "chance": 0.45,
    "radius": [
     50,
-    130
+    120
    ],
    "height": [
-    28,
-    52
+    34,
+    62
    ],
    "elongation": [
     1.5,
     2.8
    ],
    "sides": [
-    0.5,
-    0.65
+    0.65,
+    0.85
    ],
    "top": "flat",
    "clear_of_streams": 20,
-   "sheer_side": true
+   "sheer_side": true,
+   "bare": 0.3
   }
  ],
  "carve": {
-  "cell": 560,
-  "chance": 0.4,
+  "cell": 420,
+  "chance": 0.6,
   "radius": [
-   12,
-   20
+   13,
+   22
   ],
   "depth": [
-   20,
-   34
+   26,
+   44
   ],
   "elongation": [
    8,
    14
   ],
   "sides": [
-   0.7,
-   0.9
+   0.8,
+   0.95
   ],
   "top": "flat",
-  "clear_of_streams": 30
+  "clear_of_streams": 30,
+  "bare": 0.85
  }
 }

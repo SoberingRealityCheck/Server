@@ -32,26 +32,27 @@
    "bearing": [
     20,
     55
-   ]
+   ],
+   "bare": 0.35
   },
   {
-   "cell": 520,
-   "chance": 0.25,
+   "cell": 440,
+   "chance": 0.4,
    "radius": [
-    25,
-    60
+    35,
+    75
    ],
    "height": [
-    20,
-    34
+    34,
+    54
    ],
    "elongation": [
-    1.5,
-    3
+    2,
+    3.5
    ],
    "sides": [
-    0.5,
-    0.75
+    0.65,
+    0.85
    ],
    "top": "flat",
    "clear_of_streams": 20,
@@ -59,29 +60,35 @@
     60,
     90
    ],
-   "sheer_side": true
+   "sheer_side": true,
+   "bare": 0.3
   }
  ],
  "carve": {
-  "cell": 190,
-  "chance": 0.4,
+  "cell": 300,
+  "chance": 0.5,
   "radius": [
-   10,
-   24
+   11,
+   22
   ],
   "depth": [
-   5,
-   11
+   16,
+   30
   ],
   "elongation": [
-   1,
-   1.8
+   4,
+   9
   ],
   "sides": [
-   0.2,
-   0.5
+   0.7,
+   0.9
   ],
-  "top": "dome",
-  "clear_of_streams": 30
+  "top": "flat",
+  "clear_of_streams": 30,
+  "bearing": [
+   0,
+   60
+  ],
+  "bare": 0.75
  }
 }
