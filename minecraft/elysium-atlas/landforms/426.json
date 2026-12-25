@@ -4,9 +4,9 @@
  "floor": 6,
  "rock": [
   "minecraft:brown_terracotta",
-  "minecraft:granite",
-  "minecraft:terracotta",
-  "minecraft:granite"
+  "minecraft:coarse_dirt",
+  "minecraft:brown_terracotta",
+  "minecraft:terracotta"
  ],
  "rock_fall": 2.5,
  "form": [
