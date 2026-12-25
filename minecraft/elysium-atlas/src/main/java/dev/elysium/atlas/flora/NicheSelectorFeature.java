@@ -123,13 +123,28 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         return a == null ? 0 : 1 - a.column(p.getX(), p.getZ()).calm();
     }
 
-    /** -1 on a rise, +1 in a hollow, from the atlas ground around the spot (the broad shape, not single blocks). */
+    private static final int SHELTER_CELL = 4, SHELTER_SLOTS = 64;      // 64 x 64 cells of 4 blocks
+    private record Shelter(Atlas atlas, int cx, int cz, double value) {}
+    private static final ThreadLocal<Shelter[]> SHELTER = ThreadLocal.withInitial(() -> new Shelter[SHELTER_SLOTS * SHELTER_SLOTS]);
+
+    /**
+     * -1 on a rise, +1 in a hollow, from the atlas ground around the spot (the broad shape, not single blocks). It takes
+     * five atlas heights and barely changes over a few blocks, and every plant attempt asks: one value per 4-block cell,
+     * kept per thread.
+     */
     private static double shelter(BlockPos p) {
         Atlas a = Atlas.active() ? Atlas.get() : null;
         if (a == null) return 0;
-        int x = p.getX(), z = p.getZ(), r = 40;
+        int cx = Math.floorDiv(p.getX(), SHELTER_CELL), cz = Math.floorDiv(p.getZ(), SHELTER_CELL);
+        Shelter[] cache = SHELTER.get();
+        int slot = (cx & (SHELTER_SLOTS - 1)) * SHELTER_SLOTS + (cz & (SHELTER_SLOTS - 1));
+        Shelter c = cache[slot];
+        if (c != null && c.atlas() == a && c.cx() == cx && c.cz() == cz) return c.value();
+        int x = cx * SHELTER_CELL + SHELTER_CELL / 2, z = cz * SHELTER_CELL + SHELTER_CELL / 2, r = 40;
         double around = (a.heightOrOcean(x + r, z) + a.heightOrOcean(x - r, z) + a.heightOrOcean(x, z + r) + a.heightOrOcean(x, z - r)) / 4;
-        return Math.max(-1, Math.min(1, (around - a.heightOrOcean(x, z)) / 3));
+        double value = Math.max(-1, Math.min(1, (around - a.heightOrOcean(x, z)) / 3));
+        cache[slot] = new Shelter(a, cx, cz, value);
+        return value;
     }
 
     @Override

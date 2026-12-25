@@ -209,7 +209,7 @@ def landscape(eco, cover):
     if L == "none": return None
     where = f"{eco['name']}: landscape"
     if L is None: L = default_landscape(cover)
-    if set(L) - {"size", "zones", "creek"} or not L.get("zones"): raise SystemExit(f"{where}: keys are size, zones, creek")
+    if set(L) - {"size", "zones", "creek", "stands"} or not L.get("zones"): raise SystemExit(f"{where}: keys are size, zones, creek, stands")
     size = span(L.get("size", [120, 300]), 0.7, 1.5)
     if not 32 <= size[0] <= size[1] <= 1000: raise SystemExit(f"{where}: size 32-1000 blocks")
     zones = []
@@ -228,7 +228,34 @@ def landscape(eco, cover):
             for z in zones: z[k] /= mean
     creek = dict(L.get("creek") or {})
     if set(creek) - {"cover", "shrubs"}: raise SystemExit(f"{where}: creek is {{cover, shrubs}}")
-    return {"size": size, "zones": zones, "creek": creek}
+    st = L.get("stands", default_stands(cover))
+    return {"size": size, "zones": zones, "creek": creek, "stands": None if st in (None, "none") else _stands(st, f"{where}: stands")}
+
+
+def _stands(st, where):
+    """{spacing, chance, kinds: {name: {weight, radius, stretch, cover, shrubs, ground, flowers, logs}}}: scattered
+    spots laid over the zones. cover is the tree cover inside; shrubs, ground and flowers are amounts relative to the
+    region's mean; logs is fallen trunks per chunk inside."""
+    if set(st) - {"spacing", "chance", "kinds"} or not st.get("kinds"): raise SystemExit(f"{where}: keys are spacing, chance, kinds")
+    spacing, kinds = float(st.get("spacing", 150)), []
+    for name, k in st["kinds"].items():
+        if set(k) - {"weight", "radius", "stretch", "cover", "shrubs", "ground", "flowers", "logs"} or "cover" not in k:
+            raise SystemExit(f"{where}: {name}: keys are weight, radius, stretch, cover, shrubs, ground, flowers, logs")
+        radius, stretch = span(k.get("radius", [10, 30])), span(k.get("stretch", [1.0, 1.8]), top=6)
+        if radius[1] * stretch[1] ** 0.5 * 1.4 > spacing: raise SystemExit(f"{where}: {name} is too big for spacing {spacing}")
+        kinds.append({"name": name, "weight": float(k.get("weight", 1)), "radius": radius, "stretch": stretch,
+                      "cover": float(k["cover"]), **{x: float(k.get(x, 1.0)) for x in LAND_LAYERS[1:]}, "logs": float(k.get("logs", 0))})
+    return {"spacing": spacing, "chance": float(st.get("chance", 0.4)), "kinds": kinds}
+
+
+def default_stands(cover):
+    """Forest gets clearings, blowdowns and thickets, more often the more closed it is; open country gets none."""
+    closed = max(0.0, min(1.0, (cover - 0.3) / 0.4))
+    if closed == 0: return None
+    return {"spacing": 150, "chance": round(0.25 + 0.35 * closed, 3), "kinds": {
+        "clearing": {"weight": 4, "radius": [18, 42], "stretch": [1.0, 1.7], "cover": 0.0, "shrubs": 0.6, "ground": 1.8, "flowers": 3.0},
+        "blowdown": {"weight": 3, "radius": [9, 20], "stretch": [2.5, 4.0], "cover": cover * 0.12, "shrubs": 2.5, "ground": 1.2, "flowers": 1.2, "logs": 5},
+        "thicket": {"weight": 3, "radius": [16, 40], "stretch": [1.0, 2.0], "cover": min(0.95, cover + 0.3), "shrubs": 0.4, "ground": 0.3, "flowers": 0.1}}}
 
 
 def default_landscape(cover):

@@ -73,7 +73,9 @@
   # open tallgrass; the timber is in the creek bottoms, with a few cedar elm mottes on the prairie
   trees: {cedar_elm: 3, pecan: 2, cottonwood: 1, eastern_red_cedar: 0.3}
   shrubs: {roughleaf_dogwood: 1}
-  ground: {little_bluestem: 2, big_bluestem: 2, indiangrass: 1.5, switchgrass: 1}
+  # the photos show it grazed: short tawny turf, the tall bunchgrasses only here and there
+  ground: {curly_mesquite: 3, sideoats_grama: 2, little_bluestem: 1.5, indiangrass: 0.25, big_bluestem: 0.2, switchgrass: 0.1}
+  ground_density: 0.8
   flowers: {texas_bluebonnet: 4, texas_paintbrush: 2, winecup: 1, plains_coreopsis: 2, antelope_horn_milkweed: 0.5, tall_goldenrod: 0.5}
   flower_density: 2
   rebase:
@@ -91,7 +93,7 @@
     rock: [smooth_stone]
     outcrops: none
     banks: {blocks: [diorite, coarse_dirt], distance: 1}
-    soil: {coarse_dirt: few}
+    soil: {coarse_dirt: some}
   micro: {trails: 0.006}
   niches:
     pecan: {water: riparian}

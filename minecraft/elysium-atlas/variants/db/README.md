@@ -121,6 +121,10 @@ landscape:
 `python3 variants/variety.py [ids]` (after `biome_variants.py`) measures how much tree cover differs from place to
 place and fails on a region that is the same everywhere. `--ref REV` measures an older commit.
 
+`stands` scatters single clearings, blowdowns and thickets over the zones: `{spacing, chance, kinds: {name: {weight,
+radius: [lo, hi], stretch: [lo, hi], cover, shrubs, ground, flowers, logs}}}`. Regions over 30% tree cover get a default
+set, more often the more closed they are; `stands: none` turns it off.
+
 ## Clumping
 
 Plants grow in patches. A clump is `{size, share, outside}`: patches about `size` blocks across cover `share` of

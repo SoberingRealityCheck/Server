@@ -111,7 +111,38 @@ def zones(land, x, z):
             p = p + (zone["density_max"] - p) * np.clip((t - 0.5) * 1.8 + 0.5, 0, 1)
         if "patch" in zone: p = p * clump(zone["patch"], x, z)
         d = d + (above - nxt) * p; above = nxt
+    if "stands" in land: d = stands(land["stands"], s ^ 0x14057B7E, x, z, d)
     return np.minimum(d, 1)
+
+
+def stands(st, s, x, z, d):
+    """Landscape.Stands.apply."""
+    sp = st["spacing"]; total = sum(k["weight"] for k in st["kinds"]); d = np.array(d, dtype=float)
+    u64 = lambda v: np.uint64(v & M64)
+    for i in range(int(x.min() // sp) - 1, int(x.max() // sp) + 2):
+        for j in range(int(z.min() // sp) - 1, int(z.max() // sp) + 2):
+            h = int(mix(u64(s ^ (i * 0x9E3779B97F4A7C15 + j * 0xC2B2AE3D27D4EB4F))))
+            draw = lambda n: (int(mix(u64(h + n * 0x632BE59BD9B4E019))) >> 11) * 2.0 ** -53
+            if draw(0) >= st["chance"]: continue
+            pick = draw(1) * total; n = 0
+            while n < len(st["kinds"]) - 1:
+                pick -= st["kinds"][n]["weight"]
+                if pick < 0: break
+                n += 1
+            k = st["kinds"][n]
+            px, pz = (i + draw(2)) * sp, (j + draw(3)) * sp
+            r = k["radius"] + (k["radius_max"] - k["radius"]) * draw(4)
+            e = math.sqrt(k["stretch"] + (k["stretch_max"] - k["stretch"]) * draw(5))
+            reach = r * e * 1.6
+            near = (np.abs(x - px) < reach) & (np.abs(z - pz) < reach)
+            if not near.any(): continue
+            dx, dz = x[near] - px, z[near] - pz
+            a = 6.3 * float(value(s ^ 0x5851F42D, np.float64(px / 1500), np.float64(pz / 1500))) + 0.7 * (draw(6) - 0.5)
+            u, v = dx * math.cos(a) + dz * math.sin(a), dz * math.cos(a) - dx * math.sin(a)
+            ragged = 1 + 0.7 * (value(h, x[near] / (r * 0.6), z[near] / (r * 0.6)) - 0.5)
+            m = smooth((1 - np.hypot(u / (r * e), v * e / r) / ragged) / 0.25 + 0.5)
+            d[near] += m * (k["density"] - d[near])
+    return d
 
 
 def load(path, ref):
