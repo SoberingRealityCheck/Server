@@ -3,7 +3,7 @@
   "minVersion": "0.8.0",
   "compatibilityLevel": "JAVA_25",
   "package": "dev.elysium.atlas.mixin",
-  "mixins": ["NoiseBasedChunkGeneratorMixin", "CreekFlowMixin", "CreekBoatMixin", "CreekItemMixin", "CreekSendMixin", "NoiseBasedAquiferMixin", "BiomeAccessor", "HolderReferenceMixin", "HolderSetDirectMixin", "TagLoaderMixin", "SurfaceContextAccessor", "DimensionTypeMixin", "PortalForcerMixin", "NetherPortalBlockMixin", "StrongholdMixin", "EyeOfEnderMixin", "StructureTemplateAccessor", "StructurePaletteInvoker", "SpringFeatureMixin", "FeatureSorterMixin"],
+  "mixins": ["RegionRainMixin", "NoiseBasedChunkGeneratorMixin", "CreekFlowMixin", "CreekBoatMixin", "CreekItemMixin", "CreekSendMixin", "NoiseBasedAquiferMixin", "BiomeAccessor", "HolderReferenceMixin", "HolderSetDirectMixin", "TagLoaderMixin", "SurfaceContextAccessor", "DimensionTypeMixin", "PortalForcerMixin", "NetherPortalBlockMixin", "StrongholdMixin", "EyeOfEnderMixin", "StructureTemplateAccessor", "StructurePaletteInvoker", "SpringFeatureMixin", "FeatureSorterMixin"],
   "injectors": {
     "defaultRequire": 1
   },
