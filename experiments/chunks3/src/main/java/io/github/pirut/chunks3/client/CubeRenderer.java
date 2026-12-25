@@ -1,25 +1,24 @@
 package io.github.pirut.chunks3.client;
 
-import io.github.pirut.chunks3.Cubic;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 import net.minecraft.client.renderer.DynamicUniforms;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.TextureFilteringMethod;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.pirut.chunks3.util.NamedThreads;
 import io.github.pirut.chunks3.Cube;
 import io.github.pirut.chunks3.CubeKey;
@@ -42,7 +41,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
@@ -76,12 +74,6 @@ public final class CubeRenderer {
     private final Long2IntOpenHashMap dirtySince = new Long2IntOpenHashMap();
     private final Long2IntOpenHashMap versions = new Long2IntOpenHashMap();
     private final LongOpenHashSet building = new LongOpenHashSet();
-    /**
-     * Cubes being meshed when a shader pack came or went. Iris picks the vertex format when the
-     * mesher starts a buffer, so these come back in the old one: drawn with the new one, their
-     * vertices turned into huge dark slabs across the view. They are thrown away and meshed again.
-     */
-    private final LongOpenHashSet staleBuilds = new LongOpenHashSet();
     /** Cubes whose current contents have a mesh (or need none), so far terrain can leave them out. */
     private final LongOpenHashSet compiled = new LongOpenHashSet();
     private final OwnedResultQueue<CubeMesher.Built> built = new OwnedResultQueue<>(CubeMesher.Built::free);
@@ -96,8 +88,8 @@ public final class CubeRenderer {
     private static final int RETIRE_TICKS = 100;
     private final List<Mesh> visible = new ArrayList<>();
     private int ticks, drawnFrame = -1, frame;
-    /** The level passes (see {@link LevelPasses}) this renderer last culled for, drew the opaque layers in and drew the translucent ones in. */
-    private int culledPass = -1, opaquePass = -1, translucentPass = -1;
+    /** The level passes (see {@link LevelPasses}) this renderer last culled for, and drew the translucent layers in. */
+    private int culledPass = -1, translucentPass = -1;
     /** How long the last frame took, so meshing and uploads keep pace however low the frame rate goes. */
     private long frameStart = System.nanoTime(), frameNanos = 16_000_000L;
     private boolean closed;
@@ -154,16 +146,6 @@ public final class CubeRenderer {
         }
     }
 
-    /** Rebuilds every mesh, as when a shader pack comes or goes and changes the vertex format and block ids. */
-    void remeshAll() {
-        for (long key : meshes.keySet()) markDirty(key);
-        for (long key : building) { markDirty(key); staleBuilds.add(key); }
-        // Retiring meshes are in the old format too, and nothing remeshes them.
-        for (Mesh mesh : retiring.values()) mesh.close();
-        retiring.clear();
-        retireBy.clear();
-    }
-
     void cubeArrived(long key) { markAround(CubeKey.x(key), CubeKey.y(key), CubeKey.z(key), false); }
 
     void drop(long key) {
@@ -205,7 +187,7 @@ public final class CubeRenderer {
     void blockChanged(BlockPos pos, BlockState old, BlockState state) {
         int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
         boolean lighting = old.getLightEmission() != state.getLightEmission()
-                || old.getLightBlock() != state.getLightBlock();
+                || old.getLightDampening() != state.getLightDampening();
         if (lighting) { markAround(cx, cy, cz, true); return; }
         markDirty(CubeKey.pack(cx, cy, cz));
         int lx = pos.getX() & 15, ly = pos.getY() & 15, lz = pos.getZ() & 15;
@@ -307,18 +289,6 @@ public final class CubeRenderer {
         compiledVersion++;
     }
 
-    /**
-     * Block entity model data for the cube, gathered on the client thread the way vanilla's chunk
-     * compiler gets it. Together with the cube's block entities (handed to the mesher's view, as
-     * vanilla's render region does), connected and multiblock models such as Immersive Engineering's
-     * formed machines draw the right parts.
-     */
-    private static Map<BlockPos, Object> modelData(Cube cube) {
-        if (cube.blockEntities().isEmpty()) return Map.of();
-        // NeoForge 21.11's models read their model data from the level (the mesher's view) themselves.
-        return Map.of();
-    }
-
     @SuppressWarnings("unchecked")
     private void submit(long key, Vec3 camera) {
         Cube center = world.cube(key);
@@ -344,8 +314,8 @@ public final class CubeRenderer {
         int version = versions.get(key);
         CubeMesher.Snapshot snapshot = new CubeMesher.Snapshot(key, version, x, y, z, states, biomes, tops,
                 (float) camera.x, (float) camera.y, (float) camera.z,
-                world.client().dimensionType().cardinalLightType() == net.minecraft.world.level.dimension.DimensionType.CardinalLightType.NETHER,
-                ShaderBlocks.ids(), modelData(center),
+                world.client().cardinalLighting(), Minecraft.getInstance().options.ambientOcclusion().get(),
+                Minecraft.getInstance().options.cutoutLeaves().get(),
                 center.blockEntities().isEmpty() ? Map.of() : new HashMap<>(center.blockEntities()));
         building.add(key);
         POOL.execute(() -> {
@@ -371,8 +341,7 @@ public final class CubeRenderer {
             CubeMesher.Built result = built.poll();
             if (result == null) return;
             building.remove(result.key());
-            boolean stale = staleBuilds.remove(result.key());
-            if (stale || closed || world.cube(result.key()) == null || result.version() < 0) { result.free(); continue; }
+            if (closed || world.cube(result.key()) == null || result.version() < 0) { result.free(); continue; }
             if (result.light() != null) light.put(result.key(), result.light());
             compiled.add(result.key());
             compiledVersion++;
@@ -449,55 +418,25 @@ public final class CubeRenderer {
     }
 
     public void drawOpaque(Camera camera, Frustum frustum, Matrix4f modelView, Matrix4f projection) {
-        opaquePass = LevelPasses.current();
         prepare(camera, frustum);
         long start = System.nanoTime();
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             var type = CubeMesher.LAYERS.get(i);
-            if (type == CubeMesher.TRANSLUCENT || type == CubeMesher.TRIPWIRE) continue;
+            if (type == ChunkSectionLayer.TRANSLUCENT) continue;
             draw(i, camera.position(), modelView, projection, false);
         }
         Timings.CUBE_DRAW.since(start);
     }
 
     public void drawTranslucent(Camera camera, Frustum frustum, Matrix4f modelView, Matrix4f projection) {
-        // Called at two stages so it draws whichever comes; once per pass, not once per frame, or a
-        // second eye got no water or glass.
+        // Once per pass, not once per frame, or a second eye got no water or glass.
         if (translucentPass == LevelPasses.current()) return;
         translucentPass = LevelPasses.current();
         prepare(camera, frustum);
-        draw(CubeMesher.LAYERS.indexOf(CubeMesher.TRANSLUCENT), camera.position(), modelView, projection, true);
-        draw(CubeMesher.LAYERS.indexOf(CubeMesher.TRIPWIRE), camera.position(), modelView, projection, true);
-    }
-
-    /** Whether the opaque layers are drawn in this pass of the level already. */
-    public boolean drewOpaqueThisPass() { return opaquePass == LevelPasses.current(); }
-
-    /**
-     * Draws the opaque layers of every mesh inside a shader pack's shadow map into it, so near
-     * terrain casts shadows; not limited to the view, since what lies outside it still shades what
-     * is in it.
-     */
-    public void drawShadow(Camera camera, Matrix4f modelView, Matrix4f projection) {
-        upload();
-        Vec3 position = camera.position();
-        Frustum shadow = new Frustum(modelView, projection);
-        shadow.prepare(position.x, position.y, position.z);
-        List<Mesh> all = new ArrayList<>(meshes.size());
-        for (Mesh mesh : meshes.values()) if (shadow.isVisible(mesh.box)) all.add(mesh);
-        for (Mesh mesh : retiring.values()) if (shadow.isVisible(mesh.box)) all.add(mesh);
-        for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
-            var type = CubeMesher.LAYERS.get(i);
-            if (type == CubeMesher.TRANSLUCENT || type == CubeMesher.TRIPWIRE) continue;
-            draw(i, all, camera.position(), modelView, projection, false);
-        }
+        draw(ChunkSectionLayer.TRANSLUCENT.ordinal(), camera.position(), modelView, projection, true);
     }
 
     private void draw(int layer, Vec3 camera, Matrix4f modelView, Matrix4f projection, boolean backToFront) {
-        draw(layer, visible, camera, modelView, projection, backToFront);
-    }
-
-    private void draw(int layer, List<Mesh> visible, Vec3 camera, Matrix4f modelView, Matrix4f projection, boolean backToFront) {
         boolean any = false;
         for (Mesh mesh : visible) if (mesh.buffers[layer] != null && mesh.buffers[layer].indexCount > 0) { any = true; break; }
         if (!any) return;
@@ -513,61 +452,63 @@ public final class CubeRenderer {
             CubeBuffer buffer = mesh.buffers[layer];
             if (buffer == null || buffer.vertices == null || buffer.indexCount == 0) continue;
             int slot = infos.size();
-            infos.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(modelView), mesh.x, mesh.y, mesh.z, 1.0F, width, height));
+            infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
             if (buffer.indices == null) sequential = Math.max(sequential, buffer.indexCount);
-            draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, buffer.indexCount,
+            draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, buffer.indexCount, 0,
                     (slices, uploader) -> uploader.upload("ChunkSection", slices[slot])));
         }
         GpuBufferSlice[] slices = RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
-        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer quadIndices = sequential == 0 ? null : quads.getBuffer(sequential);
-        RenderTarget target = (type == ChunkSectionLayer.TRANSLUCENT ? ChunkSectionLayerGroup.TRANSLUCENT
-                : type == ChunkSectionLayer.TRIPWIRE ? ChunkSectionLayerGroup.TRIPWIRE : ChunkSectionLayerGroup.OPAQUE).outputTarget();
+        RenderTarget target = (type == ChunkSectionLayer.TRANSLUCENT ? ChunkSectionLayerGroup.TRANSLUCENT : ChunkSectionLayerGroup.OPAQUE).outputTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Chunks3 cubes " + type.label(),
-                target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
-            pass.bindTexture("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            pass.bindTexture("Sampler2", minecraft.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setPipeline(type.pipeline());
-            pass.bindTexture("Sampler0", atlas, sampler());
+            // The sampler the game drew its own sections of this group with.
+            pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
             pass.drawMultipleIndexed(draws, quadIndices, sequential == 0 ? null : quads.type(), List.of("ChunkSection"), slices);
         }
     }
 
-    private GpuSampler sampler;
-    private int samplerAnisotropy;
-
-    /** The block atlas sampler the game's own sections draw with. */
-    private GpuSampler sampler() {
-        Minecraft minecraft = Minecraft.getInstance();
-        int anisotropy = minecraft.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC ? minecraft.options.maxAnisotropyValue() : 1;
-        if (sampler == null || samplerAnisotropy != anisotropy) {
-            if (sampler != null) sampler.close();
-            sampler = RenderSystem.getDevice().createSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR,
-                    anisotropy, OptionalDouble.empty());
-            samplerAnisotropy = anisotropy;
-        }
-        return sampler;
-    }
-
-    /** Block entities with their own renderers (chests, signs, beds...) near the camera, drawn with the game's own. */
-    public void extractBlockEntities(List<BlockEntityRenderState> into, @javax.annotation.Nullable Frustum frustum, float partialTick) {
+    /**
+     * Block entities with their own renderers (chests, signs, beds...), added to those the game draws with its own,
+     * with their break animation.
+     */
+    void extractBlockEntities(List<BlockEntityRenderState> into, Camera camera, float partialTick) {
         BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+        Frustum frustum = camera.getCullFrustum();
+        Vec3 eye = camera.position();
         for (Cube cube : world.cubes()) {
             if (cube.blockEntities().isEmpty()) continue;
             for (BlockEntity entity : cube.blockEntities().values()) {
-                if (frustum != null && !frustum.isVisible(new AABB(entity.getBlockPos()).inflate(1.0))) continue;
-                BlockEntityRenderState state = dispatcher.tryExtractRenderState(entity, partialTick, null);
+                BlockEntityRenderer<BlockEntity, BlockEntityRenderState> renderer = dispatcher.getRenderer(entity);
+                if (renderer == null) continue;
+                boolean offScreen = renderer.shouldRenderOffScreen();
+                BlockPos pos = entity.getBlockPos();
+                if (!offScreen && !frustum.isVisible(new AABB(pos).inflate(1.0))) continue;
+                BlockEntityRenderState state = dispatcher.tryExtractRenderState(entity, partialTick, crumbling(pos, eye), offScreen);
                 if (state != null) into.add(state);
             }
         }
     }
 
-    /** From 1.21.5 the cubes' block entities are drawn with the game's own (see {@link #extractBlockEntities}). */
-    public void drawBlockEntities(Camera camera, Frustum frustum, PoseStack pose, float partialTick) {}
+    /** The crack overlay of a block being broken, as vanilla makes it for its own block entities. */
+    @javax.annotation.Nullable
+    private ModelFeatureRenderer.CrumblingOverlay crumbling(BlockPos pos, Vec3 eye) {
+        var progress = world.client().destructionProgress().get(pos.asLong());
+        if (progress == null || progress.isEmpty()) return null;
+        BlockDestructionProgress last = progress.last();
+        // The key is BlockPos.asLong, whose Y wraps: check the real position.
+        if (!last.getPos().equals(pos)) return null;
+        PoseStack pose = new PoseStack();
+        pose.translate(pos.getX() - eye.x, pos.getY() - eye.y, pos.getZ() - eye.z);
+        return new ModelFeatureRenderer.CrumblingOverlay(last.getProgress(), pose.last());
+    }
 
     void close() {
         closed = true;
-        if (sampler != null) { sampler.close(); sampler = null; }
         built.close();
         for (Mesh mesh : meshes.values()) mesh.close();
         meshes.clear();

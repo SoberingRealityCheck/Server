@@ -9,11 +9,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The cubes and far terrain draw just after the game's own sections of each group, on either loader. */
+/** The cubes and far terrain draw just after the game's own sections of each group. */
 @Mixin(ChunkSectionsToRender.class)
 abstract class CubicSectionGroupMixin {
     @Inject(method = "renderGroup", at = @At("TAIL"))
     private void chunks3$afterGroup(ChunkSectionLayerGroup group, GpuSampler sampler, CallbackInfo info) {
-        CubicClient.afterSectionGroup(group == ChunkSectionLayerGroup.OPAQUE, group == ChunkSectionLayerGroup.TRANSLUCENT);
+        CubicClient.afterSectionGroup(group == ChunkSectionLayerGroup.OPAQUE, sampler);
     }
 }

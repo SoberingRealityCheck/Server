@@ -63,6 +63,10 @@
   "client": [
     "FrustumAccess",
     "GlCommandEncoderAccess",
+    "GlDeviceAccess",
+    "GpuDeviceAccess",
+    "CubicLevelExtractMixin",
+    "CubicProjectionMixin",
     "CubicLevelFrameMixin",
     "CubicSectionGroupMixin",
     "CubicFogMixin",
@@ -71,7 +75,6 @@
     "CubicFarPlaneMixin",
     "CubicLevelPassMixin",
     "CubicWorldThumbnailMixin",
-    "CubicLightmapTextureMixin",
     "CubicRainRenderMixin",
     "CubicVoidFogMixin",
     "GuiOverlayAccess",

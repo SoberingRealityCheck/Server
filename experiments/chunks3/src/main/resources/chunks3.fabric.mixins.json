@@ -15,8 +15,6 @@
     "ClientRespawnMixin",
     "CubicOpenWorldMixin",
     "DebugScreenMixin",
-    "FogRendererHooksMixin",
-    "LevelRendererStagesMixin",
     "MinecraftHooksMixin",
     "SpriteContentsAccess"
   ],
