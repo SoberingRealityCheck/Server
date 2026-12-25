@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.cache/
+.dev.vars*
+container/build/
+worker-configuration.d.ts
+__pycache__/

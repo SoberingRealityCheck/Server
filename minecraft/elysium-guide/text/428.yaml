@@ -1,0 +1,23 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 428
+  title: Chihuahuan Desert
+  text: >-
+    Gravel flats and pale soil below banded limestone and volcanic mountains. Creosote bushes stand evenly spaced, with ocotillo, yucca and agaves on the slopes and a thin green line along water.
+species:
+  bajada_creosote:
+    title: Creosote bush
+    text: >-
+      A resinous olive-green shrub that survives long droughts. The desert smells of it after rain.
+  ocotillo:
+    title: Ocotillo
+    text: >-
+      A spray of spiny bare canes that grows leaves within days of rain and tips them with red flowers in spring.
+  lechuguilla:
+    title: Lechuguilla
+    text: >-
+      A small agave with stiff, sharp leaves, found almost only in this desert.
+  sotol:
+    title: Sotol
+    text: >-
+      A rosette of narrow toothed leaves that sends up a tall flower stalk.

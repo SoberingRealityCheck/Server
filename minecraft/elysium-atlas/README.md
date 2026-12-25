@@ -123,6 +123,26 @@ each type in the wrong vegetation family; flooded grasslands are exempt, the wat
 
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).
+`--jobs N` spreads the L0 strips and the detail boxes over N processes, about 2.5 GB of memory each; the output is
+the same for any N. `cloudflare/bake.py` runs the whole bake on a bigger machine.
+
+**What an edit rebakes.** With `ELYSIUM_PIECES` set (`cloudflare/bake.py` sets it), finished pieces are kept under a
+hash of everything they are made from and reused (`bake/pieces.py`). On `window-na2-all` (30 levels, 8 cores), moving
+one detail box took 4 min against 18 min for a full bake, and all 4,450 files matched the full bake.
+
+| Edit | Rebakes |
+|---|---|
+| Plants, colours, seasons, ecoregion profiles (`variants/db`), Java code | nothing: rebuild the mod jar |
+| Local relief per biome (`bake/bake_detail.py`), `spawn_lonlat` | nothing: `atlas.json` is rewritten in seconds |
+| Region splits (`variants/regions.py`) | regions |
+| Add, move or resize a detail box | that box, water |
+| Remove a detail box | water |
+| Add or change a city lens | L0, regions, water, the boxes near it |
+| River or lake data and code | water |
+| Vertical settings, sea level, `biome_traits.json`, `placement.py`, `bake_atlas.py`, a new profile setting | everything |
+
+Water is one piece because a river's level depends on its whole course. Any change to the profile still changes its
+hash, so an existing world refuses the new atlas (see Scale profiles).
 
 **Scale profiles.** Every number that depends on scale lives in `bake/profiles/NAME.json` (`bake/profile.py`):
 metres per block, sea level, world height, the vertical transfer, and each level's cell size (in metres; blocks
