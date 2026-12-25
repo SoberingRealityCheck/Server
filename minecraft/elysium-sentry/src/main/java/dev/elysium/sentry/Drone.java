@@ -148,7 +148,7 @@ public class Drone extends Monster {
                 k -> k != this && k.charging() && k.aimId() == target.getId()).size() >= 2) return;
         warning = WARNING;
         entityData.set(CHARGING, true);
-        playSound(ElysiumSentry.CHARGE, 2.5f, 0.97f + random.nextFloat() * 0.06f);
+        playSound(ElysiumSentry.CHARGE, 3f, 0.97f + random.nextFloat() * 0.06f);
     }
 
     @Override
@@ -189,10 +189,10 @@ public class Drone extends Monster {
         if (warning > 0) {
             if (warning % 3 == 0) sight(level, target);
             // the klaxon sounds twice: once as it takes aim, again halfway to firing
-            if (warning == WARNING / 2) playSound(ElysiumSentry.CHARGE, 2.5f, 1.0f);
+            if (warning == WARNING / 2) playSound(ElysiumSentry.CHARGE, 3f, 1.0f);
             if (--warning == 0) {
                 rounds = 40 + Math.floorMod(look(), 7) + random.nextInt(6);
-                playSound(ElysiumSentry.FIRE, 2.5f, 0.94f + random.nextFloat() * 0.1f);    // one sound for the whole burst
+                playSound(ElysiumSentry.FIRE, 3f, 0.94f + random.nextFloat() * 0.1f);    // one sound for the whole burst
             }
         } else if (rounds > 0) {
             for (int i = 0; i < 3 && rounds > 0; i++, rounds--) fire(level, target);
