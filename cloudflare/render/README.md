@@ -62,6 +62,8 @@ commands is much faster. Any change to a mod jar generates a new world.
 - 4000 core-minutes per UTC day (`wrangler.jsonc`). A job reserves
   8 x `max_minutes` while it runs and pays for the minutes it used.
 - There is no GPU. Shaders run on the CPU.
+- Distant Horizons loads, but its distant terrain does not appear: it queues no
+  generation at all (seen with and without chunksmith and zmatcomp).
 - Results are deleted after 14 days. They are private: the pack holds files that
   must not be published.
 
