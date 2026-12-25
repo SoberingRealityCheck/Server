@@ -542,14 +542,19 @@ def red_mangrove(form, seed):
 
 
 def ghost_cypress(form, seed):
-    """A bald cypress killed by salt water: flared grey stem, broken top, two or three stubs, no leaves."""
+    """A bald cypress killed by salt water: flared grey stem that thins to a broken top, with a few limbs that leave the
+    trunk thick, rise, and thin outward."""
     t = Tree("minecraft:acacia_log", "elysium_flora:thin_acacia_log", "minecraft:spruce_leaves", seed); r = t.rng
-    H = {"young": 7, "mature": 12, "old": 17}[form] + int(r.integers(-1, 3))
-    trunk(t, H - 3, thick={"young": 0, "mature": 2, "old": 4}[form], flare=form != "young")
-    t.path((0, H - 4, 0), (0, H - 1, 0), "thin")
-    for i in range(int(r.integers(2, 4))):
-        y = int(r.integers(H // 2, H - 1)); a = r.uniform(0, 6.28); e = (math.cos(a) * 2.5, y + 1, math.sin(a) * 2.5)
-        t.path((0, y, 0), e, "thin")
+    H = {"young": 8, "mature": 13, "old": 18}[form] + int(r.integers(-1, 3)); full = int(H * .65)
+    trunk(t, full, thick={"young": 0, "mature": 0, "old": 3}[form], flare=form == "old")
+    for y in range(full): t.mark_bark((0, y, 0))
+    t.path((0, full - 1, 0), (0, H - 1, 0), "thin")
+    a0 = r.uniform(0, 6.28); n = {"young": 2, "mature": 3, "old": 4}[form]
+    for i in range(n):
+        y = int(H * .45 + (H * .4) * i / n); a = a0 + i * 2.4; L = {"young": 2.2, "mature": 3.5, "old": 4.6}[form] * (1 - .35 * i / n)
+        c, sn = math.cos(a), math.sin(a)
+        mid = (c * L * .5, y + 1, sn * L * .5); tip = (c * L, y + 1 + L * .35, sn * L)
+        t.path((0, y, 0), mid, "snag"); t.path(mid, tip, "thin")
     return t.finish()
 
 
@@ -560,8 +565,8 @@ def saw_palmetto(form, seed):
     t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
     for i in range(n):
         a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = out * r.uniform(.7, 1.2); y = int(r.integers(0, 2))
-        end = t.path((0, 0, 0), (math.cos(a) * L, y, math.sin(a) * L), "thin"); t.leaves((end[0], end[1] + 1, end[2]), 1.0, squash=1, hole=.1)
-    t.leaves((0, 1, 0), 1.2, squash=1.3, hole=0)
+        end = t.path((0, 0, 0), (math.cos(a) * L, y, math.sin(a) * L), "thin"); t.leaves((end[0], end[1] + 1, end[2]), .8, squash=1.6, hole=.35)
+    t.leaves((0, 1, 0), .8, squash=1.3, hole=.2)
     return t.finish()
 
 
@@ -747,6 +752,25 @@ def rare(species, seed):
     return t.finish()
 
 
+# ---- moss-hung trees of the Southeast --------------------------------------------------------------------------------
+def mossy(t, chance=.42, long=.45):
+    """Spanish moss under the whole crown, some strands two or three blocks long."""
+    hanging_moss(t, chance)
+    for p in sorted(p for p, k in t.vox.items() if k == "moss"):
+        for d in (1, 2):
+            q = (p[0], p[1] - d, p[2])
+            if q[1] <= 1 or q in t.vox or noise(q, t.seed + 17) >= long / d: break
+            t.vox[q] = "moss"
+    return t
+
+
+def mossy_live_oak(form, seed): return mossy(coast_live_oak(form, seed))
+def mossy_cypress(form, seed): return mossy(bald_cypress(form, seed), .3, .3)
+
+
+SPECIES.update({f.__name__: f for f in (mossy_live_oak, mossy_cypress)})
+
+
 # ---- shape variants -------------------------------------------------------------------------------------------------
 # Like vanilla's oak, fancy oak and leaning forms: each species in SHAPES gets two models of each listed habit, built by
 # its own function with the coordinates bent. The plain forms stay the most common (gen_assets.FORM_WEIGHTS).
@@ -804,7 +828,8 @@ SHAPES = {
     "yellowstone_lodgepole": _CONIFER, "bald_cypress": _CONIFER, "eastern_red_cedar": ("tall", "broad", "leaning"),
     "ashe_juniper": _SHRUB, "brush_mesquite": _SHRUB,
     "water_tupelo": ("tall", "leaning", "clump"), "slash_pine": _CONIFER, "red_mangrove": _SHRUB, "ghost_cypress": _CONIFER,
-    "saw_palmetto": _SHRUB, "cabbage_palm": ("tall", "leaning", "crooked"), "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
+    "saw_palmetto": _SHRUB, "cabbage_palm": ("tall", "leaning", "crooked"),
+    "mossy_live_oak": _OAK, "mossy_cypress": _CONIFER, "huisache": _SHRUB, "sabal_palm": ("tall", "leaning", "crooked"),
 }
 
 

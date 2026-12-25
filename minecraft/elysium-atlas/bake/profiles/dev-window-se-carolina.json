@@ -1,7 +1,7 @@
 {
  "name": "dev-window-se-carolina",
  "notes": "Piedmont (330) and Mid-Atlantic coast (393), North Carolina. Server scale; outside the box is ocean.",
- "atlas_version": "window-se-carolina-1",
+ "atlas_version": "window-se-carolina-2",
  "metres_per_block": 15.0,
  "sea_level_y": 63,
  "min_y": -64,
@@ -13,7 +13,8 @@
   "cut_m": 12000.0,
   "ocean_depth_blocks": 48.0,
   "top_knee": 660.0,
-  "top_span": 100.0
+  "top_span": 100.0,
+  "sea_min_depth_blocks": 2.0
  },
  "tile": 256,
  "extent": [

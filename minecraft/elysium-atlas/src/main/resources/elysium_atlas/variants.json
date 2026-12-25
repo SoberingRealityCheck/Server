@@ -3616,7 +3616,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_12",
+     "elysium:flora/337/trees_10",
      "elysium:flora/337/shrubs_10",
      "elysium:flora/337/ground_14",
      "elysium:flora/337/flowers_5",
@@ -3686,7 +3686,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_14",
+     "elysium:flora/337/trees_13",
      "elysium:flora/337/shrubs_12",
      "elysium:flora/337/ground_12",
      "elysium:flora/337/flowers_5",
@@ -3756,7 +3756,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_16",
+     "elysium:flora/337/trees_14",
      "elysium:flora/337/shrubs_13",
      "elysium:flora/337/ground_11",
      "elysium:flora/337/flowers_5",
@@ -3826,7 +3826,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_12",
+     "elysium:flora/337/trees_11",
      "elysium:flora/337/shrubs_11",
      "elysium:flora/337/ground_13",
      "elysium:flora/337/flowers_5",
@@ -3896,7 +3896,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_9",
+     "elysium:flora/337/trees_8",
      "elysium:flora/337/shrubs_9",
      "elysium:flora/337/ground_14",
      "elysium:flora/337/flowers_5",
@@ -3966,7 +3966,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_10",
+     "elysium:flora/337/trees_9",
      "elysium:flora/337/shrubs_10",
      "elysium:flora/337/ground_14",
      "elysium:flora/337/flowers_5",
@@ -4036,7 +4036,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_16",
+     "elysium:flora/337/trees_14",
      "elysium:flora/337/shrubs_13",
      "elysium:flora/337/ground_11",
      "elysium:flora/337/flowers_5",
@@ -4106,7 +4106,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_13",
+     "elysium:flora/337/trees_11",
      "elysium:flora/337/shrubs_11",
      "elysium:flora/337/ground_13",
      "elysium:flora/337/flowers_5",
@@ -4173,7 +4173,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_15",
+     "elysium:flora/337/trees_13",
      "elysium:flora/337/shrubs_12",
      "elysium:flora/337/ground_12",
      "elysium:flora/337/flowers_5",
@@ -4243,7 +4243,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_11",
+     "elysium:flora/337/trees_10",
      "elysium:flora/337/shrubs_10",
      "elysium:flora/337/ground_14",
      "elysium:flora/337/flowers_5",
@@ -4313,7 +4313,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_9",
+     "elysium:flora/337/trees_8",
      "elysium:flora/337/shrubs_9",
      "elysium:flora/337/ground_14",
      "elysium:flora/337/flowers_5",
@@ -4379,7 +4379,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_11",
+     "elysium:flora/337/trees_10",
      "elysium:flora/337/shrubs_10",
      "elysium:flora/337/ground_14",
      "elysium:flora/337/flowers_5",
@@ -4449,7 +4449,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/337/trees_16",
+     "elysium:flora/337/trees_14",
      "elysium:flora/337/shrubs_12",
      "elysium:flora/337/ground_11",
      "elysium:flora/337/flowers_5",
@@ -4465,7 +4465,8 @@
     "minecraft:patch_grass_normal",
     "minecraft:patch_dead_bush",
     "minecraft:patch_firefly_bush_near_water",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "minecraft:trees_mangrove"
    ],
    "why": "Cypress and tupelo standing in black water, live oaks on the levees, grey dead cypress where the sea has got in.",
    "fauna": [

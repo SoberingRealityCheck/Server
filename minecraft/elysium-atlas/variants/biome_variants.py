@@ -696,6 +696,10 @@ def generate(src, check=False):
             season_out[eid] = {"tropical": tropical, "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
                                                                for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
+        if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
+            k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))
+            g_hex, f_hex, leaf_hex = up(g_hex), up(f_hex), {b: up(h) for b, h in leaf_hex.items()}
+            spal = {b: [v if v == "bare" else up(v) for v in vs] for b, vs in spal.items()}
         niches = db.niches(prof); clumps = db.clumps(prof); patches = db.patches(prof)
         if db.surface(prof): surfaces[eid] = db.surface(prof)
         grass, foliage = rgb(g_hex), rgb(f_hex)

@@ -470,10 +470,11 @@
   why: "Boston and Ouachita Mountains: oak-hickory with more shortleaf pine on the ridges."
 
 337:
+  lighten: 0.16
   name: Mississippi Bottomlands
   resolve: Mississippi lowland forests
   tree_cover: 0.66
-  trees: {bald_cypress: 4, water_tupelo: 3, sweetgum: 2, pecan: 1, cottonwood: 1, live_oak_mossy: 1.5, ghost_cypress: 0.8}
+  trees: {bald_cypress: 2, mossy_cypress: 2.5, water_tupelo: 3, sweetgum: 2, pecan: 1, cottonwood: 1, mossy_live_oak: 2, ghost_cypress: 0.8}
   shrubs: {saw_palmetto: 1}
   shrub_density: 3
   ground: {leaf_litter: 0.5, christmas_fern: 0.5, common_reed: 1.5, eastern_woodland_sedge: 1.5, switchgrass: 1}
@@ -482,6 +483,7 @@
   flower_density: 0.6
   niches:
     bald_cypress: {water: any}
+    mossy_cypress: {water: any}
     water_tupelo: {water: any}
     pecan: {water: any}
     virginia_iris: {water: any}
@@ -500,14 +502,15 @@
   - {type: "naturalist:turkey", weight: 3, group: [3, 5]}
   - {type: "naturalist:snake", weight: 3, group: [1, 1]}
   rebase: {"minecraft:swamp": minecraft:plains, "minecraft:sparse_jungle": minecraft:plains, "minecraft:jungle": minecraft:plains, "minecraft:forest": minecraft:plains, "wilderwild:rainforest": minecraft:plains, "wilderwild:old_growth_dark_forest": minecraft:plains, "wilderwild:dark_birch_forest": minecraft:plains, "wilderwild:sparse_forest": minecraft:plains, "biomesoplenty:subtropics": minecraft:plains, "biomesoplenty:lush_savanna": minecraft:plains, "biomesoplenty:bayou": minecraft:plains, "terralith:orchid_swamp": minecraft:plains, "terralith:tropical_jungle": minecraft:plains, "terralith:rocky_jungle": minecraft:plains, "terralith:jungle_mountains": minecraft:plains, "terralith:fractured_savanna": minecraft:plains, "wilderwild:arid_forest": minecraft:plains}
-  remove_features: [minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  remove_features: [minecraft:trees_mangrove, minecraft:lake_lava_surface, "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
   why: Cypress and tupelo standing in black water, live oaks on the levees, grey dead cypress where the sea has got in.
 
 399:
+  lighten: 0.16
   name: Longleaf Savanna
   resolve: Southeast US conifer savannas
   tree_cover: 0.24
-  trees: {longleaf_pine: 8, slash_pine: 1, southern_red_oak: 0.6, gulf_live_oak: 0.4}
+  trees: {longleaf_pine: 8, slash_pine: 1, southern_red_oak: 0.6, mossy_live_oak: 0.4}
   shrubs: {saw_palmetto: 3}
   shrub_density: 3
   ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4}
@@ -518,7 +521,7 @@
     shrubs: {size: 30, share: 0.5, outside: 0.1}
   ground_surface:
     geology: Coastal plain sand over red clay.
-    soil: {sand: some, coarse_dirt: few}
+    soil: {podzol: many, sand: some}
     subsoil: sand
   micro: {trails: 0.005, fallen_logs: 0.004}
   fauna:
@@ -730,10 +733,11 @@
   why: "Meseta Central scrub: nopal, mesquite and thorn shrubs on the high plateau."
 
 1399:
+  lighten: 0.16
   name: Florida Flatwoods
   resolve: Southeast US conifer savannas
   tree_cover: 0.45
-  trees: {cabbage_palm: 4, slash_pine: 3, gulf_live_oak: 3, longleaf_pine: 1, bald_cypress: 1}
+  trees: {cabbage_palm: 4, slash_pine: 3, mossy_live_oak: 3, longleaf_pine: 1, bald_cypress: 1}
   shrubs: {saw_palmetto: 1}
   shrub_density: 7
   ground: {wiregrass: 3, sawgrass: 1, bracken: 1, leaf_litter: 0.4}
@@ -749,7 +753,7 @@
     shrubs: {size: 26, share: 0.6, outside: 0.1}
   ground_surface:
     geology: White quartz sand over limestone.
-    soil: {sand: some, mud: few}
+    soil: {podzol: some, sand: some, mud: few}
     subsoil: sand
   micro: {ponds: 0.06, trails: 0.005}
   fauna:
@@ -765,6 +769,7 @@
   why: Palms, pine and mossy live oak over thickets of saw palmetto on white sand.
 
 581:
+  lighten: 0.16
   name: Everglades
   resolve: Everglades flooded grasslands
   tree_cover: 0.12
@@ -794,6 +799,7 @@
   why: A river of sawgrass, with tree islands of palm and cypress and the dead trunks the salt left.
 
 612:
+  lighten: 0.16
   name: Mangrove Keys
   resolve: Bahamian-Antillean mangroves
   tree_cover: 0.75

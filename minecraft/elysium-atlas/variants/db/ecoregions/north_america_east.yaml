@@ -263,6 +263,7 @@
   why: "Oak on the ridges, cove hardwoods below, rhododendron thickets, spruce-fir on the highest peaks."
 
 330:
+  lighten: 0.16
   name: Piedmont
   resolve: "Appalachian Piedmont forests"
   tree_cover: 0.8
@@ -275,8 +276,8 @@
   ground_surface:
     geology: "Weathered granite and schist; red clay."
     rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered Piedmont granite is grey
-    outcrops: few
-    soil: {coarse_dirt: few}
+    outcrops: none
+    soil: {coarse_dirt: few, podzol: some}
     subsoil: coarse_dirt
   patches:
     trees: {size: 64, share: 0.8, outside: 0.15}
@@ -351,10 +352,11 @@
   why: "Pitch pine and scrub oak on sterile sand, blueberry below."
 
 393:
+  lighten: 0.16
   name: Mid-Atlantic Coastal Savanna
   resolve: Mid-Atlantic US coastal savannas
   tree_cover: 0.35
-  trees: {loblolly_pine: 4, longleaf_pine: 2, bald_cypress: 1, gulf_live_oak: 0.5}
+  trees: {loblolly_pine: 4, longleaf_pine: 2, bald_cypress: 1, mossy_live_oak: 0.5}
   ground: {smooth_cordgrass: 2.5, wiregrass: 1.5, broomsedge: 1, common_reed: 1, sea_oats: 0.3}
   ground_density: 2.4
   flowers: {black_eyed_susan: 0.5, virginia_iris: 0.3}
@@ -366,7 +368,7 @@
     trees: {size: 40, share: 0.4, outside: 0.03}
   ground_surface:
     geology: Coastal plain sand and salt marsh mud.
-    soil: {sand: some, mud: some}
+    soil: {mud: some, sand: few}
     subsoil: sand
   micro: {ponds: 0.07, trails: 0.004}
   fauna:

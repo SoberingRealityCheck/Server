@@ -40,6 +40,7 @@ SEA_RISE = float(P["sea_rise_m"])          # m: warm branch (placeholder until t
 _V = P["vertical"]
 E_LOW, E_HIGH, CUT_M = _V["e_low"], _V["e_high"], _V["cut_m"]   # m per m (broad, fine band) and band split in m
 OCEAN_DEPTH_BLOCKS = _V["ocean_depth_blocks"]                     # blocks: soft cap on ocean depth below sea level
+SEA_MIN_DEPTH = float(_V.get("sea_min_depth_blocks", 0.0))   # blocks: push every sea floor this much lower, so drowned flats hold water in game
 TOP_KNEE, TOP_SPAN = _V["top_knee"], _V["top_span"]               # blocks (Y): soft cap on land height
 TILE = int(P["tile"])                      # cells per tile side
 LEVELS = P["levels"]                       # cell_m (m), cell (blocks, derived), zoom, extent, feather_cells (cells)
@@ -128,7 +129,7 @@ def to_y(zr, low):
     land = zr > 0
     yl = SEA_Y + 0.5 + np.maximum(E, 0) / MPB
     yl = np.where(yl > TOP_KNEE, TOP_KNEE + TOP_SPAN * np.tanh((yl - TOP_KNEE) / TOP_SPAN), yl)
-    ys = SEA_Y - 0.5 - OCEAN_DEPTH_BLOCKS * np.tanh(np.maximum(-E, 0) / MPB / OCEAN_DEPTH_BLOCKS)
+    ys = SEA_Y - 0.5 - SEA_MIN_DEPTH - OCEAN_DEPTH_BLOCKS * np.tanh(np.maximum(-E, 0) / MPB / OCEAN_DEPTH_BLOCKS)
     return np.where(land, yl, ys)
 
 # ---- Catmull-Rom, identical to AtlasLevel.sample() in the mod

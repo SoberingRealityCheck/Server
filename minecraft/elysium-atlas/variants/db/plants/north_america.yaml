@@ -1023,3 +1023,30 @@ smooth_cordgrass:
   form: grass
   colour: "#8a9c48"
   render: 'flowers(("tall_grass", {"half": "lower"}), "short_grass", weights=[3, 1])'
+mossy_live_oak:
+  name: Southern live oak
+  latin: Quercus virginiana
+  form: tree
+  evergreen: true
+  leaf: "#5f7a44"
+  leaf_note: Leathery evergreen leaves, mid to dark green, hung with grey Spanish moss.
+  range: Texas coast and the South.
+  look: Low, very wide crown on a short trunk, draped with moss.
+  render: 'ref("elysium_flora:mossy_live_oak")'
+  crown_area: 245
+  sapling: oak_sapling
+mossy_cypress:
+  name: Bald cypress
+  latin: Taxodium distichum
+  form: tree
+  clump: {size: 12, share: 0.4}
+  niche: {water: wet}
+  leaf: "#6a9a4a"
+  leaf_note: Soft, flat, light green needles; deciduous, rusty orange in autumn.
+  autumn: "#a8662a"
+  range: Swamps and rivers of the Gulf coast and the Mississippi valley, Hill Country rivers.
+  look: Buttressed swamp conifer.
+  render: 'ref("elysium_flora:mossy_cypress")'
+  crown_area: 100
+  sapling: wilderwild:cypress_sapling
+  stand_in: Elysium model, spruce wood under Biomes O' Plenty cypress leaves.

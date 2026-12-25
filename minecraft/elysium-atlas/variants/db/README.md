@@ -65,6 +65,7 @@ uses an existing vanilla or flora-mod feature.
     soil: {gravel: few}              # up to three patch blocks, each none | few | some | many
     top: coarse_dirt                 # optional: the top block everywhere else (deserts: bare soil, no grass)
     subsoil: calcite                 # optional: replaces the dirt under the top block
+  lighten: 0.16                      # optional: brighten this region's grass and leaf colours by this share
   why: "One line on what the region is."
 ```
 
