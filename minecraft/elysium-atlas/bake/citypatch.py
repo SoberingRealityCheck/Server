@@ -141,10 +141,12 @@ class Patches:
             if s.get("ring") == "lens":
                 s["_lens"] = lens_table(k, s.get("anisotropy", 3.0), s.get("ramp", 0.25))
                 s["outer_m"] = s["inner_m"] * math.exp(s["_lens"][2])
+                s["_reach"] = 1.2 * s["outer_m"]       # projection metres beyond which a point is certainly unaffected
                 continue
             L = s["outer_m"] - s["inner_m"]; D = s["outer_m"] - k * s["inner_m"]
             if D <= 0 or (k * L / D) ** 2 + (L / D) ** 2 > 9:
                 raise SystemExit(f"city patch {s['name']}: zoom not monotone; widen outer_m or reduce the zoom")
+            s["_reach"] = 2.5 * s["outer_m"] * max(1.0, mpb / s["inner_mpb"])
 
     def __bool__(self):
         return bool(self.specs)

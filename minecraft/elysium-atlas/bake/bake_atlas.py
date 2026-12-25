@@ -69,23 +69,28 @@ import citypatch  # noqa: E402
 _PATCHES = citypatch.Patches(P.get("city_patches"), ee_fwd, ee_inv, MPB)
 
 
+def _near_a_patch(x, y):
+    """Points any patch could have moved. inv handles every patch at once, so each point must be converted only once."""
+    m = np.zeros(x.shape, bool)
+    for s in _PATCHES.specs: m |= np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+    return m
+
+
 def plain_m(x, y):
     """Atlas projection metres -> plain Equal Earth metres (the hydro grids' frame); they differ inside city patches."""
     x = np.array(x, np.float64); y = np.array(y, np.float64)
-    for s in _PATCHES.specs:
-        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
-        if m.any():
-            lon, lat, _ = _PATCHES.inv(x[m], y[m]); x[m], y[m] = _PATCHES.ee_fwd0(lon, lat)
+    m = _near_a_patch(x, y)
+    if m.any():
+        lon, lat, _ = _PATCHES.inv(x[m], y[m]); x[m], y[m] = _PATCHES.ee_fwd0(lon, lat)
     return x, y
 
 
 def atlas_m(x, y):
     """Plain Equal Earth metres -> atlas projection metres: the reverse of plain_m."""
     x = np.array(x, np.float64); y = np.array(y, np.float64)
-    for s in _PATCHES.specs:
-        m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
-        if m.any():
-            lon, lat, _ = _PATCHES.ee_inv0(x[m].copy(), y[m].copy()); x[m], y[m] = _PATCHES.fwd(lon, lat)
+    m = _near_a_patch(x, y)
+    if m.any():
+        lon, lat, _ = _PATCHES.ee_inv0(x[m].copy(), y[m].copy()); x[m], y[m] = _PATCHES.fwd(lon, lat)
     return x, y
 
 
