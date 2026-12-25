@@ -132,7 +132,7 @@
   cactus: {texas_prickly_pear: 1}
   flower_density: 2
   cactus_density: 0.4
-  rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains, biomesoplenty:lush_desert: minecraft:savanna, biomesoplenty:lush_savanna: minecraft:savanna, terralith:hot_shrubland: minecraft:savanna}
+  rebase: {minecraft:birch_forest: minecraft:savanna, minecraft:forest: minecraft:savanna, minecraft:sunflower_plains: minecraft:plains}
   niches:
     plateau_live_oak: {slope: flat}                 # mottes on the level divides and valley floors
     bald_cypress: {water: riparian}         # the line of big trees along every clear creek
