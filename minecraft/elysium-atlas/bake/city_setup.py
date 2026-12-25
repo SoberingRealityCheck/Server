@@ -143,7 +143,7 @@ def pick_landmarks(d, lon, lat, R, n, looks={}, must=()):
         if top > 50 and h > 2.5 * top: h = top      # footprint height typed in feet (One Kansas City Place, 654)
         lang = q["name_langs"] or 0
         if not wanted and np_ < 3 and h < 100 and civ < 3 and lang < 5: continue
-        cand.append((3 * math.log2(1 + lang) + 1.5 * math.log2(1 + np_) + h / 60 + (civ if np_ or area[i] > 1500 else civ / 2) + (1000 if wanted else 0), i))
+        cand.append((3 * math.log2(1 + lang) + 1.5 * math.log2(1 + np_) + h / 60 + (civ if np_ or area[i] > 1500 else civ / 2) + (1000 + h if wanted else 0), i))      # of two with a wanted name, the taller
         tall[i] = h
     cand.sort(key=lambda v: (-v[0], rows[v[1]]["id"])); seen, cfg, rec = set(), [], []
     def rings(w):
