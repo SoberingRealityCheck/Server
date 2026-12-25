@@ -568,6 +568,7 @@ mods:
       Custom mob models for resource packs. The machine mobs
       (client-overrides/resourcepacks/elysium-machines) need it.
 
+
   - name: "Entity Texture Features"
     file: "entity_texture_features-7.2.11-26.2-fabric.jar"
     url: "https://cdn.modrinth.com/data/BVzZfTc1/versions/CxBQGKxA/entity_texture_features-7.2.11-26.2-fabric.jar"
@@ -576,6 +577,9 @@ mods:
     reason: >-
       Required by Entity Model Features. Also lights the lamps and lenses
       of the machine mobs through its emissive textures.
+
+      Swaps rabbit textures by region (elysium-fauna), which the game has
+      no variants for.
 
   - name: "EntityCulling"
     file: "entityculling-fabric-1.12.3-mc26.2.jar"

@@ -20,17 +20,84 @@ TEX = HERE / "textures"
 OUT = HERE.parent / "overrides/mods/elysium_fauna.jar"
 DEFAULT = {"deer": ("naturalist:entity/deer/deer", "naturalist:entity/deer/deer_baby"),
            "turkey": ("naturalist:entity/turkey", None),
-           "vulture": ("naturalist:entity/vulture", "naturalist:entity/vulture/vulture_baby")}
+           "vulture": ("naturalist:entity/vulture", "naturalist:entity/vulture/vulture_baby"),
+           "black_bear": ("naturalist:entity/black_bear/black_bear", "naturalist:entity/black_bear/black_bear_baby"),
+           "boar": ("naturalist:entity/boar", "naturalist:entity/boar_baby")}
+VANILLA = {"cow", "pig", "wolf"}  # Minecraft's own data-driven variants: by biome, no weights
+# rabbits have no variants in the game, so Entity Texture Features swaps their textures by biome
+RABBIT_BASES = ["brown", "salt", "black", "white", "white_splotched", "gold", "toast"]
+
+
+def tag(files, path, ecos, biomes, skin):
+    ids = []
+    for eco in ecos:
+        found = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
+        if not found: raise ValueError(f"{skin}: no biomes for ecoregion {eco}")
+        ids += found
+    files[f"data/{NS}/tags/worldgen/biome/{path}.json"] = {"values": [{"id": i, "required": False} for i in ids]}
+    return ids
+
+
+def texture(files, name):
+    """Copy textures/<name>.png into the jar and return its asset id."""
+    f = TEX / f"{name}.png"
+    if not f.is_file(): raise ValueError(f"no texture {name}.png")
+    files[f"assets/{NS}/textures/entity/skins/{name}.png"] = f.read_bytes()
+    return f"{NS}:entity/skins/{name}"
+
+
+def vanilla_variant(files, species, skin, s, biomes):
+    tag(files, f"skins/{species}/{skin}", [str(e) for e in s["range"]], biomes, skin)
+    # priority 2 beats Minecraft's own picks (0 and 1); the bison (10) still wins where it lives
+    when = [{"priority": 2, "condition": {"type": "minecraft:biome", "biomes": f"#{NS}:skins/{species}/{skin}"}}]
+    name = s["texture"]
+    if species == "wolf":
+        v = {"assets": {k: texture(files, name + x) for k, x in (("wild", ""), ("tame", "_tame"), ("angry", "_angry"))},
+             "baby_assets": {k: texture(files, name + x + "_baby") for k, x in (("wild", ""), ("tame", "_tame"), ("angry", "_angry"))}}
+    else:
+        v = {"asset_id": texture(files, name), "baby_asset_id": texture(files, name + "_baby")}
+    v["spawn_conditions"] = when
+    files[f"data/{NS}/{species}_variant/{skin}.json"] = v
+
+
+def rabbit_rules(files, entries, biomes):
+    """One properties file per rabbit texture: our skins are choices 2, 3, ... where their biomes match."""
+    rules = []
+    for n, (skin, s) in enumerate(entries.items(), 1):
+        ids = []
+        for eco in s["range"]:
+            found = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
+            if not found: raise ValueError(f"{skin}: no biomes for ecoregion {eco}")
+            ids += found
+        rules.append(f"textures.{n}={n + 1}\nbiomes.{n}={' '.join(ids)}\n")
+    root = "assets/minecraft/optifine/random/entity/rabbit"
+    for base in RABBIT_BASES:
+        for age in ("", "_baby"):
+            files[f"{root}/rabbit_{base}{age}.properties"] = "".join(rules).encode()
+            for n, s in enumerate(entries.values(), 1):
+                texture(files, s["texture"] + age)
+                files[f"{root}/rabbit_{base}{age}{n + 1}.png"] = (TEX / f"{s['texture']}{age}.png").read_bytes()
 
 
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.1.0", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.2.0", "name": "Elysium Fauna",
         "description": "Regional animal skins (data and textures only).", "environment": "*",
         "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "minecraft": "~26.2"}}}
     index = {}
     for species, entries in skins.items():
+        if species == "rabbit" or species in VANILLA:
+            if species == "rabbit": rabbit_rules(files, entries, biomes)
+            for skin, s in entries.items():
+                if species in VANILLA: vanilla_variant(files, species, skin, s, biomes)
+                index[f"{NS}:{species}/{skin}"] = {
+                    "entity": f"minecraft:{species}", "name": s["name"], "latin": s["latin"],
+                    "texture": f"{NS}:textures/entity/skins/{s['texture']}.png",
+                    "regions": {str(e): int(w) for e, w in s["range"].items()},
+                    # empty for rabbits: there is no saved variant, only the region
+                    "variants": [f"{NS}:{skin}"] if species in VANILLA else []}
+            continue
         if species not in DEFAULT: raise ValueError(f"unknown species {species}")
         for skin, s in entries.items():
             tex = s.get("texture")
