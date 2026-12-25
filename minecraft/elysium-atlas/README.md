@@ -227,8 +227,20 @@ Needs: Python with numpy, scipy, pillow, shapely, pyproj, pyarrow and rasterio; 
 (`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, for decay.py); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
 
-Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
-is not done. Pitched roofs are simple and churches have no dedicated shapes.
+### Several cities in one world
+
+```
+python3 city_world.py --work DIR --base profiles/window-texas-all.json "Austin,US" "Dallas,US" "Fort Worth,US"
+```
+
+One atlas with every city in `atlas/cities/<city>/`. Each city keeps its true position and core scale. A lens ring
+changes nothing outside itself, so close pairs get tighter rings until the circles are apart (`citypatch.fit`), and
+the land between them is squashed harder (6:1 between Dallas and Fort Worth, 3:1 for a lone city). Cores closer than
+about 11 times the sum of their radii do not fit: set a smaller `core_m` in `cities/<city>.fix.json`. These patches
+use `"blend": "turn"`, which turns each city's grid back into the globe without folding the map.
+
+Limits: pitched roofs are simple and churches have no dedicated shapes. Water and regions are baked afterwards with
+`--profile DIR/profile.json`.
 
 ## Regional biome variants
 

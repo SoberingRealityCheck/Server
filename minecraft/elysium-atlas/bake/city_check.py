@@ -34,8 +34,8 @@ def connected_roads(kind):
     return float(np.bincount(lab.ravel())[1:].max() / road.sum()) if n else 0.0
 
 
-def main(work):
-    meta = json.load(open(os.path.join(work, "atlas", "city", "city.json")))
+def main(work, plan=None):
+    meta = json.load(open(os.path.join(plan or os.path.join(work, "atlas", "city"), "city.json")))
     city = json.load(open(os.path.join(work, "city.json")))
     hj = json.load(open(os.path.join(work, "overture", "heights.json")))
     s, checks, fix = meta["stats"], [], {}
