@@ -18,15 +18,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -34,6 +37,7 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -60,6 +64,8 @@ public final class SeasonalSpawns implements ModInitializer {
     private static final String CONFIG_FOLDER = "elysium-seasonal-spawns";
 
     private static volatile Rules rules = Rules.EMPTY;
+    /** Null when there is no density.properties. Then nothing is thinned. */
+    private static volatile Density density;
 
     // Server thread only. Both are cleared on every reload.
     private static final Map<Identifier, Set<String>> GROUPS_OF_BIOME = new HashMap<>();
@@ -101,11 +107,6 @@ public final class SeasonalSpawns implements ModInitializer {
         }
     }
 
-    /** Called by LocalMobCapCalculatorMixin. -1 means "use the game's own cap". */
-    public static double capFor(net.minecraft.server.level.ServerPlayer player) {
-        return CapacityTable.capFor(player, rules);
-    }
-
     // ---- loading -------------------------------------------------------
 
     /** Returns true if the files loaded. On any mistake it logs every one and keeps the old rules. */
@@ -128,6 +129,9 @@ public final class SeasonalSpawns implements ModInitializer {
             result.errors().forEach(LOGGER::error);
             return false;
         }
+        if (!loadDensity(dir)) {
+            return false;
+        }
         rules = result.rules();
         GROUPS_OF_BIOME.clear();
         ID_OF_TYPE.clear();
@@ -142,18 +146,19 @@ public final class SeasonalSpawns implements ModInitializer {
      * Which mob categories the rules may veto. Everything that is an animal, not a monster.
      * MONSTER and MISC (villagers, iron golems and the like) are left out on purpose.
      * Rules go by entity id, so an animal is covered whatever category its mod picked.
-     * The creature CAP (CapacityTable) is a separate thing and stays CREATURE only.
+     * The biome-by-biome creature cap (CapacityTable) is a separate thing and stays CREATURE only.
      */
     public static boolean covers(MobCategory category) {
-        return switch (category) {
-            case CREATURE, AMBIENT, WATER_CREATURE, WATER_AMBIENT, UNDERGROUND_WATER_CREATURE, AXOLOTLS -> true;
-            default -> false;
-        };
+        return category != MobCategory.MONSTER && category != MobCategory.MISC;
     }
 
     /** Called by the mixin. True means go ahead with the spawn. */
     public static boolean allows(ServerLevel level, BlockPos pos, EntityType<?> type, MobCategory category,
                                  RandomSource random) {
+        Density.Patch patch = patchAt(level, pos, category);
+        if (patch != null && patch.quiet()) {
+            return false;
+        }
         double chance = chanceAt(level, pos, type) * weightFactorAt(level, pos, type, category);
         if (chance >= 1.0) {
             return true;
@@ -161,6 +166,67 @@ public final class SeasonalSpawns implements ModInitializer {
         boolean ok = random.nextDouble() < chance;
         STATS.computeIfAbsent(idOf(type), k -> new long[2])[ok ? 0 : 1]++;
         return ok;
+    }
+
+    // ---- density -------------------------------------------------------
+
+    /**
+     * Density thins the peaceful mobs of the Overworld. Unlike covers() it takes in the
+     * categories that mods add, and leaves out only monsters and MISC. Other dimensions
+     * are left alone: striders are how players cross the Nether's lava.
+     */
+    private static Density densityFor(ServerLevel level, MobCategory category) {
+        boolean thinned = category != MobCategory.MONSTER && category != MobCategory.MISC
+                && level.dimension() == Level.OVERWORLD;
+        return thinned ? density : null;
+    }
+
+    private static Density.Patch patchAt(ServerLevel level, BlockPos pos, MobCategory category) {
+        Density current = densityFor(level, category);
+        return current == null ? null
+                : current.patch(level.getSeed(), category.getName(), pos.getX(), pos.getZ(), level.getGameTime());
+    }
+
+    /** Called by NaturalSpawnerMixin. The listed group size, cut to what this patch allows. */
+    public static int groupSize(ServerLevel level, BlockPos pos, MobCategory category, int listed) {
+        Density.Patch patch = patchAt(level, pos, category);
+        return patch == null ? listed : Math.min(listed, patch.groupLimit());
+    }
+
+    /**
+     * Called by LocalMobCapCalculatorMixin: how many of a category this player's area may
+     * hold, or -1 to use the game's own cap. A thinned cap never drops under 1.
+     */
+    public static double capFor(ServerPlayer player, MobCategory category) {
+        double cap = category == MobCategory.CREATURE ? CapacityTable.capFor(player, rules) : -1;
+        Density current = densityFor(player.level(), category);
+        if (current == null) {
+            return cap;
+        }
+        double base = cap < 0 ? category.getMaxInstancesPerChunk() : cap;
+        return Math.max(1, base * current.category(category.getName()).scale());
+    }
+
+    private static boolean loadDensity(Path dir) {
+        Path file = dir.resolve("density.properties");
+        if (!Files.exists(file)) {
+            density = null;
+            return true;
+        }
+        Properties properties = new Properties();
+        try (Reader in = Files.newBufferedReader(file)) {
+            properties.load(in);
+        } catch (IOException e) {
+            LOGGER.error("Could not read {}: {}", file, e.toString());
+            return false;
+        }
+        Density.Result result = Density.parse(properties);
+        if (!result.errors().isEmpty()) {
+            result.errors().forEach(error -> LOGGER.error("density.properties: {}", error));
+            return false;
+        }
+        density = result.density();
+        return true;
     }
 
     /**

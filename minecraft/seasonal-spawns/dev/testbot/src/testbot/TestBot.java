@@ -48,10 +48,10 @@ import java.util.TreeMap;
 
 /**
  * DEV ONLY. Not part of the pack. Logs a fake player in on a headless server so the
- * real natural-spawn loop runs, then counts the land animals around it.
+ * real natural-spawn loop runs, then counts the mobs around it.
  *
  *   /testbot join <name> <x> <z>   put a creative player on the surface at x, z
- *   /testbot count                 land animals within 128 blocks of each bot, by type
+ *   /testbot count                 mobs within 128 blocks of each bot, by category and type
  *   /testbot leave                 remove all bots
  *
  * The bot has no network. FakeConnection records what the server sends. Each tick we
@@ -206,12 +206,12 @@ public final class TestBot implements ModInitializer {
             ServerPlayer p = e.getValue().player();
             ServerLevel level = p.level();
             BlockPos pos = p.blockPosition();
-            var mobs = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(128, 512, 128),
-                    m -> m.getType().getCategory() == MobCategory.CREATURE
-                            && !m.isPersistenceRequired() && !m.requiresCustomPersistence());
-            Map<String, Integer> by = new TreeMap<>();
+            // Every mob by vanilla category, kept animals included, so no spawn source is missed.
+            var mobs = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(128, 512, 128));
+            Map<String, Map<String, Integer>> by = new TreeMap<>();
             for (Mob m : mobs) {
-                by.merge(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString(), 1, Integer::sum);
+                by.computeIfAbsent(m.getType().getCategory().getName(), k -> new TreeMap<>())
+                        .merge(BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString(), 1, Integer::sum);
             }
             int cx = pos.getX() >> 4;
             int cz = pos.getZ() >> 4;
@@ -227,7 +227,7 @@ public final class TestBot implements ModInitializer {
                     }
                 }
             }
-            out.add(String.format("%s at %d,%d: %d counted animals %s (tickCount %d, chunks within 8: %d loaded, %d entity-ticking of 289, dim %s)",
+            out.add(String.format("%s at %d,%d: %d mobs %s (tickCount %d, chunks within 8: %d loaded, %d entity-ticking of 289, dim %s)",
                     e.getKey(), pos.getX(), pos.getZ(), mobs.size(), by, p.tickCount, loaded, ticking,
                     level.dimension().identifier()));
         }

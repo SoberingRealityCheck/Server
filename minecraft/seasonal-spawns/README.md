@@ -7,13 +7,16 @@ bats, fish and other water animals. It does not cover monsters. You set the
 numbers in plain text files, and every number has a reason written next
 to it.
 
-It does two separate things:
+It does three separate things:
 
 1. **Which animals spawn.** A per-animal chance by season and biome
    (`*.rules`). Bears are barred in winter.
 2. **How many animals the area holds.** A per-player cap that depends on
    biome and season (`capacity.rules`). A winter taiga holds fewer animals
    than a summer forest.
+
+3. **How often you meet any of them.** A scale on every peaceful cap, plus
+   quiet and lively patches of ground (`density.properties`). See "Density".
 
 It is a small server-side Fabric mod. It needs Ecliptic Seasons for the
 calendar. It works with Respawning Animals, which is what makes animals
@@ -105,6 +108,39 @@ shows the cap at your feet and the count of animals the game sees.
 
 To turn the whole feature off, delete `capacity.rules`. The game's own cap
 then applies everywhere.
+
+## Density
+
+`density.properties` thins every peaceful category in the Overworld, the
+ones mods add too (glares, crabs, jellyfish). Monsters, MISC mobs and other
+dimensions are left alone.
+
+- **Scale.** Each player's cap for a category is multiplied by `scale`. For
+  land animals that is the biome cap above, times `scale`. Never under 1.
+- **Quiet patches.** The ground is cut into irregular patches about 160
+  blocks apart. A share of them (`quiet`) spawns nothing. Each category has its
+  own patches, and each patch redraws after 20 to 50 minutes.
+- **Group size.** A lively patch cuts groups to 2, 3 or 4.
+
+Patches come from the world seed, position and game time. Animals already
+there stay until they despawn as usual. Delete the file to turn it all off.
+
+Counted on a test server (7 sites, atlas `window-na5-cities`, summer, a fake
+player standing still, mean of 3 readings, all 7 sites added, 2026-12-25):
+
+| | day before | day after | night before | night after |
+|---|---|---|---|---|
+| Monsters | 490 | 493 | 497 | 493 |
+| Bats and bugs (ambient) | 106 | 35 | 105 | 40 |
+| Glares | 30 | 6 | 30 | 6 |
+| Land animals | 23 | 16 | 21 | 17 |
+| Fish (water_ambient) | 22 | 0.3 | 25 | 2 |
+| Everything else peaceful, pigeons aside | 71 | 30 | 69 | 29 |
+
+Limits: land animals were already held down by where they can stand, so a
+standing count moves less than the number met while walking, which was not
+measured. There is one water site and its fish sat in a quiet patch, so the
+fish figure is one draw, not an average.
 
 ## Edit the rules
 
@@ -305,7 +341,8 @@ count < cap ?   (the game's count, read through MobCountsAccessor)
 ```
 
 The spawn hook is one `@Inject` on `NaturalSpawner.getRandomSpawnMobAt`, at
-its return. The cap hook is one `@WrapOperation` on the
+its return. Group size wraps the `minCount` and `maxCount` reads in
+`spawnCategoryForPosition`. The cap hook is one `@WrapOperation` on the
 `MobCounts.canSpawn` call inside `LocalMobCapCalculator.canSpawn`. The
 rules and cap math (`Rules`, `RuleParser`, `Capacity`, `Table`) have no
 Minecraft in them, so they are tested with strings and no mocks.
@@ -314,6 +351,7 @@ Files:
 
 | File | Job |
 |---|---|
+| `.../Density.java` | Quiet patches, group sizes and cap scales. No Minecraft. |
 | `src/elysium/seasonalspawns/Rules.java` | The rule data and `chance()`. |
 | `.../RuleParser.java` | Text in, `Rules` out, or a list of `file:line: message`. |
 | `.../Capacity.java` | The cap math: weight sum, fraction, cap. No Minecraft. |
@@ -453,6 +491,8 @@ Not tested:
   player variable by type. A Minecraft update that reshapes either stops
   the server at startup, loudly. The cap hook is forced to load at server
   start (`verifyCapHook`) so it cannot hide until the first player joins.
+- Respawning Animals only churns land animals. The density scale also covers
+  the categories vanilla already despawns.
 - The cap is worked out per player and cached for 100 ticks (5 seconds).
   A season change takes up to 5 seconds to show in the cap.
 - The cap reads each sample spot at the surface, and skips spots in chunks
