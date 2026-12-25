@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -99,6 +100,9 @@ public class TemplateTreeFeature extends Feature<TemplateTreeFeature.Config> {
             BlockState old = level.getBlockState(pos);
             // Wood may grow through leaves. Leaves only fill space, so neighbouring crowns meet instead of overwriting.
             if (!free(old) || (!wood && old.is(BlockTags.LEAVES))) continue;
+            // standing in water: blocks that can hold it do, or each thin limb leaves an air pocket
+            if (state.hasProperty(BlockStateProperties.WATERLOGGED) && old.getFluidState().is(Fluids.WATER)
+                    && old.getFluidState().isSource()) state = state.setValue(BlockStateProperties.WATERLOGGED, true);
             level.setBlock(pos, state, FLAGS);
             if (wood && b.pos().getY() == 0) root(level, pos, state);
         }

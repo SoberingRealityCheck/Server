@@ -1,0 +1,66 @@
+{
+ "landmarks": [
+  "Willis Tower",
+  "875 N Michigan",
+  "Trump International Hotel & Tower Chicago",
+  "Aon Center",
+  "Wrigley Building",
+  "Tribune Tower",
+  "St. Regis Chicago",
+  "Chicago Union Station",
+  "311 South Wacker Drive",
+  "Chase Tower",
+  "NEMA Chicago",
+  "Franklin Center North Tower"
+ ],
+ "landmark_bands": {
+  "Willis Tower": [
+   [
+    0,
+    9999,
+    [
+     "polished_blackstone",
+     "deepslate_tiles",
+     "polished_blackstone_bricks"
+    ]
+   ]
+  ],
+  "875 N Michigan": [
+   [
+    0,
+    9999,
+    [
+     "polished_blackstone",
+     "deepslate_tiles",
+     "polished_blackstone_bricks"
+    ]
+   ]
+  ],
+  "Wrigley Building": [
+   [
+    0,
+    9999,
+    [
+     "calcite",
+     "smooth_quartz",
+     "diorite"
+    ]
+   ]
+  ],
+  "Tribune Tower": [
+   [
+    0,
+    9999,
+    [
+     "diorite",
+     "calcite",
+     "stone_bricks"
+    ]
+   ]
+  ]
+ },
+ "landmark_glass": {
+  "Willis Tower": "bronze",
+  "875 N Michigan": "bronze"
+ }
+}

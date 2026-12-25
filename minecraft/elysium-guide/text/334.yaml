@@ -1,0 +1,12 @@
+# Player-facing guidebook text. Species facts checked against web search summaries 2026-12-25.
+region:
+  id: 334
+  title: Great Lakes Lowland
+  text: >-
+    Flat and rolling lake plains. Woodlots of sugar maple stand among old fields, with white cedar in the wet hollows.
+species:
+  sugar_maple: {title: Sugar maple, text: "The commonest tree of the lake plains, orange in autumn."}
+  northern_white_cedar: {title: Northern white cedar, text: "Flat sprays of scales. It likes wet ground over limestone."}
+  canada_goldenrod: {title: Canada goldenrod, text: "Fills abandoned fields with yellow in late summer."}
+  "naturalist:turkey": {title: Wild turkey, text: "Feeds in the open fields and roosts in the woodlots."}
+  "minecraft:fox": {title: Red fox, text: "Hunts voles along the field edges."}

@@ -1,0 +1,6 @@
+{
+ "type": "lithostitched:add_features",
+ "biomes": "elysium:eco/337/mangrove_swamp",
+ "features": "elysium_atlas:drowned_cypress",
+ "step": "top_layer_modification"
+}

@@ -157,6 +157,14 @@ def load_level(atlas, name, cell):
     return g.astype(np.float64) / 8, min(txs) * n, min(tzs) * n
 
 
+def detail_level(lon, lat):
+    """The detail level the mod samples at this point: finest cells first, then the later one in the profile."""
+    hit = [(l["cell"], -i, l) for i, l in enumerate(BA.LEVELS[1:])
+           if l["extent"][0] <= lon <= l["extent"][1] and l["extent"][2] <= lat <= l["extent"][3]]
+    if not hit: raise SystemExit(f"no detail level covers {lat:.3f}, {lon:.3f}")
+    return min(hit, key=lambda h: h[:2])[2]
+
+
 SF = 1.0   # widths below are tuned at 7.5 m per block; main() sets SF = 7.5 / inner_mpb so they keep their metres
 ROAD_W = {"motorway": 6, "trunk": 6, "primary": 5, "secondary": 5, "tertiary": 4,
           "residential": 3, "unclassified": 3, "living_street": 3, "pedestrian": 3}
@@ -399,6 +407,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("atlas"); ap.add_argument("library"); ap.add_argument("cache")
     ap.add_argument("--city", required=True); ap.add_argument("--png"); ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--out", help="where the plan goes (default ATLAS_DIR/city; one world with several cities uses ATLAS_DIR/cities/NAME)")
     ap.add_argument("--overture", help="DIR from fetch_overture.py: real roads, parks, bridges and building heights")
     ap.add_argument("--real-buildings", nargs=4, type=float, metavar=("LON0", "LAT0", "LON1", "LAT1"),
                     help="city blocks inside this box get ruins shaped by their real buildings (realbuild.py; needs "
@@ -427,12 +436,12 @@ def main():
     inner, inside = ragged_disc(XB, ZB, cx, cz, R, edge.get("depth", 0.18), a.seed)
     disc = np.hypot(XB - cx, ZB - cz) < R * 0.985      # rivers and lakes keep the full disc, so they are not cut off
     # ---- ground: atlas Y at block resolution (L1 where it covers, as the mod samples it)
-    lv = {l["name"]: l for l in BA.LEVELS}
-    g1, i0, j0 = load_level(a.atlas, "L1", lv["L1"]["cell"])
-    Y = BA.cr_sample(g1, i0, j0, lv["L1"]["cell"], XB, ZB)
+    lv = detail_level(*(C["centre"] if auto else patch["lonlat"]))
+    g1, i0, j0 = load_level(a.atlas, lv["name"], lv["cell"])
+    Y = BA.cr_sample(g1, i0, j0, lv["cell"], XB, ZB)
     # ---- pre-rise ground (old land vs river), Terrarium at the L1 zoom
     lon, lat, _ = BA.ee_inv(XB * BA.MPB, -ZB * BA.MPB)
-    zold = BA.terrarium(lon, lat, lv["L1"]["zoom"], a.cache).astype(np.float64)
+    zold = BA.terrarium(lon, lat, lv["zoom"], a.cache).astype(np.float64)
     old_land = ndi.binary_opening(zold > 0.3, iterations=2)
     OV = Overture(a.overture, F, X0, Z0, W, H) if a.overture else None
     FP = Footprints(a.overture, F, X0, Z0, W, H, C.get("looks")) if a.real_buildings or auto else None
@@ -904,7 +913,7 @@ def main():
         kind[pm] = 7; Gs[pm] = SEA; citymask[pm] = True; npier = int(ndi.label(pm)[1])
     print(f"seawall {int(wall.sum())} columns, {npier} piers", flush=True)
     # ---- write
-    out = os.path.join(a.atlas, "city"); td = os.path.join(out, "tiles"); sdir = os.path.join(out, "structures")
+    out = a.out or os.path.join(a.atlas, "city"); td = os.path.join(out, "tiles"); sdir = os.path.join(out, "structures")
     shutil.rmtree(out, ignore_errors=True); os.makedirs(td); os.makedirs(sdir)
     # bytes hold Y + off: 64 near sea level; an inland city's own offset, so high ground (Mexico City) fits
     off = 64; gv = np.round(Gs[citymask]) if citymask.any() else np.zeros(1)

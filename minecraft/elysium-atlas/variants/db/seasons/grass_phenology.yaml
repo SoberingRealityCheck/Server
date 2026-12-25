@@ -27,6 +27,8 @@ buffalograss: {type: c4, spring: "#a0a06a", summer: "#9ba86a", early_autumn: "#9
 cogon_grass: {type: c4, spring: "#989f60", summer: "#8aa654", early_autumn: "#8aa654", autumn: "#b0a060", late_autumn: "#b09669", winter: "#b0a080"}
 curly_mesquite: {type: c4, spring: "#9fa065", summer: "#98a85e", early_autumn: "#98a85e", autumn: "#b0905a", late_autumn: "#b09669", winter: "#b0a080"}
 gulf_cordgrass: {type: c4, spring: "#969e63", summer: "#86a45a", early_autumn: "#86a45a", autumn: "#b0905a", late_autumn: "#b09669", winter: "#b0a080"}
+sawgrass: {type: c4, spring: "#a0a45a", summer: "#a3a25a", early_autumn: "#a89c58", autumn: "#b09a5a", late_autumn: "#b09669", winter: "#b0a070"}
+smooth_cordgrass: {type: c4, spring: "#8a9a50", summer: "#8a9c48", early_autumn: "#9c9c48", autumn: "#c0a048", late_autumn: "#b89660", winter: "#b0a078"}
 indiangrass: {type: c4, spring: "#919d61", summer: "#7aa055", early_autumn: "#7aa055", autumn: "#c09040", late_autumn: "#b09669", winter: "#b89a6a"}
 little_bluestem: {type: c4, spring: "#98a063", summer: "#8aa85a", early_autumn: "#8aa85a", autumn: "#b0603a", late_autumn: "#a8684a", winter: "#a87a5a"}
 miscanthus: {type: c4, spring: "#939c61", summer: "#7e9e56", early_autumn: "#7e9e56", autumn: "#b8b090", late_autumn: "#c0b898", winter: "#c0b498"}

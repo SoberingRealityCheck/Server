@@ -31,6 +31,8 @@ import zipfile
 from pathlib import Path
 
 API = "https://api.cloudflare.com/client/v4"
+# Who goes first when jobs wait for a machine; unlisted labels go last (8).
+PRIORITY = {"server-check": 1, "landforms": 2, "speed": 3, "priority": 4, "gaps": 4, "variation": 5, "ships": 6, "gunbot": 7}
 HERE = Path(__file__).resolve().parent
 TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN") or "cfut_placeholder"
 BUCKET, WORKFLOW = "elysium-render", "elysium-render-job"
@@ -116,11 +118,11 @@ def submit(job_file: Path) -> str:
     if not job.get("shots") and not job.get("survey"):
         raise SystemExit("the job needs 'shots' or 'survey'")
     job_id = f"job-{time.strftime('%m%d-%H%M%S', time.gmtime())}-{uuid.uuid4().hex[:4]}"
-    job.setdefault("max_minutes", 30 if job.get("shader") or job.get("dh") else 20)
+    job.setdefault("max_minutes", 22 if job.get("shader") or job.get("dh") else 18)
     if files := job.pop("files", None):
         job["overlay"] = f"in/{job_id}/overlay.zip"
         upload(job["overlay"], overlay(files, job_file.parent))
-    params = {"maxMinutes": job["max_minutes"]}
+    params = {"maxMinutes": job["max_minutes"], "priority": PRIORITY.get(job.get("label"), 8)}
     if "vcpu" in job:
         params["vcpu"] = job.pop("vcpu")
     upload(f"in/{job_id}/job.json", json.dumps(job).encode())

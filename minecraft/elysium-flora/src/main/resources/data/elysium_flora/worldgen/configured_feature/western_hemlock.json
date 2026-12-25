@@ -1,0 +1,79 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/western_hemlock/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/western_hemlock/forked_1",
+        "weight": 1
+      }
+    ],
+    "soil": {
+      "block": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "minecraft:podzol",
+          "Properties": {
+            "snowy": "false"
+          }
+        }
+      },
+      "chance": 0.55
+    }
+  }
+}

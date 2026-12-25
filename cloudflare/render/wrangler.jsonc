@@ -27,6 +27,9 @@
 		// Spending guards. Cloudflare's own limits do not cover Containers.
 		"MAX_RUNNING": "8",
 		// 12000 core-minutes of 8-core machines is about $18 at most (Clay, 2026-12-25).
-		"DAILY_CORE_MINUTES": "12000"
+		"DAILY_CORE_MINUTES": "12000",
+		// One UTC day with a higher cap (Clay, 2026-12-25: "double the screenshot budget for tonight").
+		"BOOST_DAY": "2026-12-25",
+		"BOOST_CORE_MINUTES": "24000"
 	}
 }

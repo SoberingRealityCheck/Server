@@ -1,0 +1,28 @@
+# Player-facing guidebook text. `departures` is never shown to players.
+region:
+  id: 361
+  title: Northern Rockies
+  text: Steep mountains of layered rock, cut by old glaciers. Thick conifer forest fills the valleys and thins into
+    flowering meadows near the treeline.
+species:
+  western_larch:
+    title: Western larch
+    text: A conifer that turns gold and drops its needles every autumn, then grows soft new ones in spring.
+  western_white_pine:
+    title: Western white pine
+    text: A tall, straight pine with soft needles in bundles of five and long hanging cones.
+  beargrass:
+    title: Beargrass
+    text: Grassy tufts that send up tall plumes of small white flowers. It is a relative of the lilies, not a grass.
+  thinleaf_huckleberry:
+    title: Thinleaf huckleberry
+    text: A mountain shrub whose dark berries are a favourite food of bears.
+  naturalist:black_bear:
+    title: American black bear
+    text: A forest bear that eats mostly plants, berries and insects.
+  minecraft:goat:
+    title: Mountain goat
+    text: A sure-footed white climber of cliffs and high ledges.
+departures:
+- Mountain goats use the vanilla goat.
+- Beargrass is drawn with lily of the valley.

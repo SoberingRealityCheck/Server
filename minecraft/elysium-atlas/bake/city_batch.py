@@ -56,6 +56,8 @@ def bake(name, country, d, tiles, core, stamp):
     ram = {"ELYSIUM_TILE_RAM": os.environ.get("ELYSIUM_TILE_RAM", "6000")}
     if not os.path.exists(os.path.join(d, ".atlas.done")) or open(os.path.join(d, ".atlas.done")).read() != key:
         shutil.rmtree(atlas, ignore_errors=True)
+    if not os.path.exists(os.path.join(d, ".landmarks.done")) or open(os.path.join(d, ".landmarks.done")).read() != key:
+        shutil.rmtree(lib, ignore_errors=True)      # city_assets adds to a library, so an old pick would stay in
     for step, cmd in (("aerial", [py, script("city_aerial.py"), ov, "--city", cj]),
                       ("lidar", [py, script("city_lidar.py"), ov, "--city", cj]),
                       ("atlas", [py, script("bake_atlas.py"), atlas, tiles, "--profile", pj]),

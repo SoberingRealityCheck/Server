@@ -94,13 +94,13 @@ def rasterize(shp):
     return features.rasterize(shapes, out_shape=(H, W), transform=transform.from_origin(-180, 90, RES, RES), fill=-1, dtype="int16"), meta
 
 
-def bake(adir, shp, vdir, splits):
+def bake(adir, shp, vdir, splits, carve):
     t0 = time.time(); eco, meta = polygons(shp); H, W = eco.shape
     print(f"raster {W}x{H}, {time.time() - t0:.0f} s", flush=True)
     i0, i1 = int(math.floor(BOUNDS["xmin"] / CELL)), int(math.ceil(BOUNDS["xmax"] / CELL))
     j0, j1 = int(math.floor(BOUNDS["zmin"] / CELL)), int(math.ceil(BOUNDS["zmax"] / CELL))
     w, h = i1 - i0, j1 - j0
-    e = np.full((h, w), -1, np.int16); lonw = np.zeros((h, w), np.float32)
+    e = np.full((h, w), -1, np.int16); lonw = np.zeros((h, w), np.float32); latw = np.zeros((h, w), np.float32)
     for a in range(0, h, BAND):
         J, I = np.mgrid[j0 + a:j0 + min(a + BAND, h), i0:i1]
         xm = (I + 0.5) * CELL * MPB; ym = -(J + 0.5) * CELL * MPB
@@ -111,7 +111,7 @@ def bake(adir, shp, vdir, splits):
         wo += FINE_DEG * (value_noise(xm, ym, FINE_WAVE_M, 76) - 0.5) * 2 / np.maximum(np.cos(np.radians(lat)), 0.2)
         lw = (lon + wo + 180) % 360 - 180; aw = np.clip(lat + wl, -89.999, 89.999)
         r = np.clip(((90 - aw) / RES).astype(int), 0, H - 1); c = np.clip(((lw + 180) / RES).astype(int), 0, W - 1)
-        e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw
+        e[a:a + J.shape[0]] = np.where(ok, eco[r, c], -1); lonw[a:a + J.shape[0]] = lw; latw[a:a + J.shape[0]] = aw
     del eco
     print(f"grid {w}x{h}, {time.time() - t0:.0f} s", flush=True)
     l0, pal = load_l0(adir, i0, j0, w, h)
@@ -125,13 +125,17 @@ def bake(adir, shp, vdir, splits):
     e = np.where((e == -1) & (land | shore), near, e)
     e = np.where(land | shore, e, -1)  # units on atlas land (lakes and rivers included) and the near shore
     del near, dist
+    for new, c in carve.items():
+        for x0, y0, x1, y1 in c["box"]:
+            e[(e == c["of"]) & (lonw >= x0) & (lonw < x1) & (latw >= y0) & (latw < y1)] = new
+        meta[new] = {**meta[c["of"]], "name": c["name"]}
     # units
     names = []; out = np.zeros((h, w), np.uint16)
     for eid in sorted(int(v) for v in np.unique(e) if v >= 0):
         m = e == eid
         if eid in splits:
-            for g, lo_a, lo_b in splits[eid]:
-                names.append(f"eco:{eid}:{g}"); out[m & (lonw >= lo_a) & (lonw < lo_b)] = len(names)
+            for g, lo_a, lo_b, la_a, la_b in splits[eid]:
+                names.append(f"eco:{eid}:{g}"); out[m & (lonw >= lo_a) & (lonw < lo_b) & (latw >= la_a) & (latw < la_b)] = len(names)
             left = m & (out == 0)
             if left.any(): names.append(f"eco:{eid}"); out[left] = len(names)
         else:
@@ -173,8 +177,8 @@ def main():
     splits = R.split_groups(); log = pieces.read_log(adir); key = None
     if pieces.WHERE and log and P["extent"] != "globe":      # a globe bake also writes the generator's data, so it always runs
         key = pieces.digest("regions", pieces.code("bake_regions", "bake_atlas", "placement", "citypatch"), pieces.versions(), rasterio_version(), pieces.settings(P),
-                            P.get("city_patches"), sorted(BOUNDS.items()), sorted(splits.items()), log["levels"][0], pieces.files(shp, shp[:-3] + "dbf"))
-    pieces.step(adir, "regions", key, lambda: bake(adir, shp, vdir, splits), ["regions.bin.gz"])
+                            P.get("city_patches"), sorted(BOUNDS.items()), sorted(splits.items()), sorted(R.CARVE.items()), log["levels"][0], pieces.files(shp, shp[:-3] + "dbf"))
+    pieces.step(adir, "regions", key, lambda: bake(adir, shp, vdir, splits, R.CARVE), ["regions.bin.gz"])
 
 
 if __name__ == "__main__":
