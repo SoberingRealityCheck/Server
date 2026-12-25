@@ -76,6 +76,11 @@ bald_cypress:     {spring: "#a8d070", summer: "#7aa048", autumn: "#a0522d", wint
 tamarack:         {spring: "#a8d070", summer: "#7a9a48", autumn: "#d0a838", winter: bare}
 western_larch:    {spring: "#b0d070", autumn: "#d8a030", winter: bare}
 
+northern_red_maple: {spring: "#b06a50", summer: "#4f8438", early_autumn: "#c04628", autumn: "#d81c20", late_autumn: "#9a2024", winter: bare}
+northern_paper_birch: {spring: "#a8d860", autumn: "#f0c428", late_autumn: "#c8a030", winter: bare}
+northern_black_cherry: {spring: "#a0c858", autumn: "#cc9228", late_autumn: "#98602c", winter: bare}
+bear_oak:         {spring: "#90b058", autumn: "#8a3a26", winter: "#6a4a34"}
+
 # --- East Asia
 japanese_beech:   {spring: "#a8d868", autumn: "#c89a38", late_autumn: "#a07a40", winter: bare}
 konara_oak:       {spring: "#b0c870", autumn: "#b08a3a", winter: bare}

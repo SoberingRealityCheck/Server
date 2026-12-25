@@ -1,0 +1,151 @@
+{
+ "name": "dev-window-newengland",
+ "notes": "Server scale (15 m per block) over New England and the Northeast: ecoregions 338, 328, 334, 347, 335, with fine boxes for review shots (and 339, 342, 329 boxes for the autumn check).",
+ "atlas_version": "window-newengland-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -80.6,
+  -62.5,
+  39.0,
+  47.6
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -80.6,
+    -62.5,
+    39.0,
+    47.6
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -71.675,
+    -71.225,
+    44.0,
+    44.3
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -68.575,
+    -68.125,
+    44.23,
+    44.53
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -77.725,
+    -77.275,
+    41.55,
+    41.85
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L4",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -76.975,
+    -76.525,
+    42.55,
+    42.85
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L5",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -74.775,
+    -74.325,
+    39.65,
+    39.95
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L6",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -63.525,
+    -63.075,
+    46.2,
+    46.5
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L7",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -74.525,
+    -74.075,
+    40.95,
+    41.25
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L8",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -80.125,
+    -79.675,
+    42.05,
+    42.35
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L9",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -79.525,
+    -79.075,
+    40.05,
+    40.35
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -71.45,
+  44.15
+ ]
+}
