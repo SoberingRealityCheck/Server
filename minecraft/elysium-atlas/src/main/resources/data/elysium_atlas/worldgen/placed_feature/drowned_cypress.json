@@ -1,0 +1,30 @@
+{
+ "feature": "elysium_flora:ghost_cypress",
+ "placement": [
+  {
+   "type": "minecraft:count",
+   "count": 1
+  },
+  {
+   "type": "minecraft:in_square"
+  },
+  {
+   "type": "minecraft:heightmap",
+   "heightmap": "OCEAN_FLOOR_WG"
+  },
+  {
+   "type": "elysium_atlas:drowned",
+   "ecoregions": [
+    "337",
+    "393",
+    "399",
+    "581",
+    "612"
+   ],
+   "max_depth": 5,
+   "reach": 512,
+   "patch": 56,
+   "share": 0.4
+  }
+ ]
+}

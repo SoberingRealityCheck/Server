@@ -92,7 +92,7 @@ class Placement:
         self.ids = [n.id for n in self.niches]
 
     @staticmethod
-    def cell_terms(MAT, Thot, Tcold, MI, dry_months, formation_cover, med, pnv=None):
+    def cell_terms(MAT, Thot, Tcold, MI, dry_months, formation_cover, med, pnv=None, trees=None):
         theta = theta_of_mat(MAT); mu = mu_of_mi(MI); dry_months = np.asarray(dry_months, np.float32)
         cover = np.clip((MI - 0.45) / 0.7, 0, 1) * np.clip((Thot - 9.0) / 5.0, 0, 1)
         trop = Tcold >= 15
@@ -102,6 +102,7 @@ class Placement:
             pc = np.array([0.0] + [PNV_COVER[k] for k in range(1, 15)] + [0.0] * 241, np.float32)[pnv]
             cover = np.where(pnv > 0, (1 - W_PNV) * cover + W_PNV * pc, cover)
         cover = np.where(med, np.maximum(cover, 0.35), cover)    # summer-dry: sclerophyll scrub and woodland, not open grass
+        if trees is not None: cover = cover * trees    # above the tree line no prior makes a forest (treeline.py)
         snow = ((Tcold < -6) & (MAT < 3) & (Thot < 16)) | ((Tcold < -15) & (MAT < -3)) | (Thot < 6)   # snow lies most of the year
         wm = np.clip((theta - 0.1) / 0.3, 0.2, 1.0)    # moisture matters little where it is too cold to evaporate
         conifer = np.clip((theta - 0.45) / 0.2, 0, 1) * (1 - np.clip((mu - 0.85) / 0.15, 0, 1))   # warm and not very wet: broadleaf

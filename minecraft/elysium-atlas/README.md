@@ -168,10 +168,26 @@ place (sakura, redwoods, lavender, Bryce, Yosemite, bamboo) are left to the ecor
 through `rebase`. `bake/placement_check.py` compares the result with RESOLVE biome types (rule: under 40% of
 each type in the wrong vegetation family; flooded grasslands are exempt, the water mask has no seasonal floods).
 
+**Tree line** (`bake/treeline.py`). The cover maps above ignore elevation, so woody cover is faded out where the growing
+season (mean of the days above 0.9 C) averages below about 7.5 C, at the cell's real height. The edge is ragged: seeded
+noise, plus ridges losing trees lower than hollows. A profile can override any value under `"treeline"`. Lines the
+climate grid gives, against known ones: Wind River 3,190 m (3,100-3,300), Colorado Front Range 3,510 (3,400-3,550),
+Rainier 2,050 (1,900-2,100), Sierra 3,675 (3,300-3,500), White Mountains 3,675 (3,400-3,550), Orizaba 3,770
+(3,900-4,100), Brooks Range 1,185 (600-900). Where the coldest month is below -7 C, ground standing above the country
+around it needs more summer warmth: Mount Washington 1,430 (1,350-1,500), Katahdin 1,115 (1,050-1,200), Gaspe 1,040
+(900-1,100), Marcy 1,290 (1,350-1,500), Glacier 2,170 (2,000-2,200). These five set or checked the three numbers.
+
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).
 `--jobs N` spreads the L0 strips and the detail boxes over N processes, about 2.5 GB of memory each; the output is
 the same for any N. `cloudflare/bake.py` runs the whole bake on a bigger machine.
+
+**Fine cells on steep land** (`auto_fine` in a profile, `bake/autofine.py`). The base level's 480 m cells cut summits
+off. The bake checks every 1024-block square with a cheap elevation sample and bakes a 60 m tile wherever a coarse
+grid would miss the ground by `min_loss_blocks` or more. That one number sets size against sharpness: estimated between
+125W and 102W, 6 takes the steepest 5% of land (about 55 MB) and 4 takes 17% (about 200 MB). The tiles fade into the
+base level at their outline, and hand-placed boxes rank above them. Only the pack with the atlas in it grows; the slim
+client pack carries none.
 
 **What an edit rebakes.** With `ELYSIUM_PIECES` set (`cloudflare/bake.py` sets it), finished pieces are kept under a
 hash of everything they are made from and reused (`bake/pieces.py`). On `window-na2-all` (30 levels, 8 cores), moving
@@ -183,6 +199,7 @@ one detail box took 4 min against 18 min for a full bake, and all 4,450 files ma
 | Local relief per biome (`bake/bake_detail.py`), `spawn_lonlat` | nothing: `atlas.json` is rewritten in seconds |
 | Region splits (`variants/regions.py`) | regions |
 | Add, move or resize a detail box | that box, water |
+| Change `auto_fine` | the chosen tiles, the hand boxes, water |
 | Remove a detail box | water |
 | Add or change a city lens | L0, regions, water, the boxes near it |
 | River or lake data and code | water |
@@ -288,15 +305,45 @@ Each city gets its own folder in DIR with `atlas/` (copy it to `config/elysium_a
 To correct a city by hand, put the keys to change in `DIR/<city>/override.json` and rerun.
 A correction worth keeping, such as a landmark's real colour or a wider core (`core_m`), goes in `bake/cities/<city>.fix.json` (`austin.fix.json`).
 
+A fix file (`cities/<slug>.fix.json`, slug as in `cities/gazetteer.json.gz`) is optional. Keys: `core_m`;
+`landmarks` (names as mapped in Overture, kept even when the ranking would miss them, if inside the core);
+`landmark_bands`, `landmark_glass`, `landmark_cfg` (`collapse`, `solid`, `decay` per building).
+
+Adding a city: run it with no fix file, read `report.md` and `plan.png`, then add only what is missing.
+
 Each city has a frayed rim instead of a circle: `"edge": {"depth": 0.18, "band": 0.12}` in `override.json` sets how far
 bays cut in and how wide the thinning rim is, as shares of the city radius.
 
-Needs: Python with numpy, scipy, pillow, shapely, pyproj, pyarrow and rasterio; the worldgen-experiments data
-(`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, for decay.py); network access to S3 and source.coop.
+Needs: `pip install -r requirements-city.txt`; the worldgen-experiments data
+(`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, the ruins folder that holds `code/decay.py`); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
 
-Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
-is not done. Pitched roofs are simple and churches have no dedicated shapes.
+### Several cities in one world
+
+This is the repeatable pipeline: a list of names in, one world out, nothing tuned by hand.
+
+```
+python3 city_world.py --work DIR --base profiles/window-texas-all.json --list cities/worlds/texas.txt
+```
+
+| Step | Result |
+|---|---|
+| setup, per city | centre, street bearing, landmarks, map data |
+| fit | lens rings that do not overlap; a core shrinks if a neighbour is too close |
+| atlas, once | terrain for the whole world in `DIR/atlas/` |
+| plan, per city | `DIR/atlas/cities/<city>/`, checked, listed in `DIR/report.md` |
+| shots, per city | `DIR/shots/<city>.json` for the render service (add `"pack"`) |
+
+For another state or region: write a list in `cities/worlds/` and a base profile (copy `window-texas-all.json`,
+change `extent` and the detail boxes). Rerunning resumes. Adding a city rebakes the whole atlas (about an hour for
+the Texas world), but changes no terrain outside the new city's ring unless it is close to another city.
+
+Each city keeps its true position. A lens ring changes nothing outside itself, so close pairs get tighter rings until
+the circles are apart (`citypatch.fit`), and the land between them is squashed harder (at most 7:1; a lone city has
+3:1). These patches use `"blend": "turn"`, which turns each city's grid back into the globe without folding the map.
+
+Limits: pitched roofs are simple and churches have no dedicated shapes. Water and regions are baked afterwards with
+`--profile DIR/profile.json`.
 
 ### Real roof shapes (`bake/city_lidar.py`)
 

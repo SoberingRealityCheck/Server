@@ -99,6 +99,54 @@
     ],
     "face": "tiers"
    }
+  },
+  "391": {
+   "exemplar": "hillcountry",
+   "boost": 50,
+   "hills": 1.0,
+   "floor": 8,
+   "river_width": 1.2,
+   "rock": [
+    "minecraft:calcite",
+    "minecraft:stone",
+    "minecraft:diorite",
+    "minecraft:smooth_sandstone",
+    "minecraft:stone",
+    "minecraft:andesite"
+   ],
+   "wall": {
+    "on": "bends",
+    "height": [
+     18,
+     31
+    ],
+    "share": 0.27,
+    "len": 230,
+    "tiers": [
+     1,
+     2
+    ],
+    "face": "tiers"
+   },
+   "beds": {
+    "height": [
+     5,
+     8
+    ],
+    "cliff_share": [
+     0.18,
+     0.28
+    ],
+    "strength": 0.88
+   }
   }
- }
+ },
+ "keep_clear": [
+  {
+   "x": -652095,
+   "z": -254906,
+   "zero": 400,
+   "full": 600
+  }
+ ]
 }
