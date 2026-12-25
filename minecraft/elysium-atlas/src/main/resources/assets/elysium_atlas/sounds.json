@@ -1,0 +1,58 @@
+{
+  "ambient.slag.loop": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:slag_terraces/loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.slag.cooling": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:slag_terraces/tick0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/clank0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/crumble0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/tick1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/clank1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/crumble1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/tick2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/clank2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/crumble2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "block.slag_vent.blow": {
+    "subtitle": "subtitles.elysium_atlas.slag_vent",
+    "sounds": [
+      "elysium_atlas:slag_terraces/blow0",
+      "elysium_atlas:slag_terraces/blow1",
+      "elysium_atlas:slag_terraces/blow2"
+    ]
+  }
+}

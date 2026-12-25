@@ -107,6 +107,25 @@ def textures():
             elif d < 7:
                 top.putpixel((x, y), (206, 170, 62))     # sulphur round the lip
     out["slag_vent_top"] = top
+    # copper slag: a green-blue glass full of bubbles
+    copper = paint(11, [(18, 70, 72), (26, 98, 92), (40, 128, 112), (62, 156, 132), (104, 188, 158)], 0.45, pits=5, pit=(10, 40, 46))
+    out["copper_slag"] = cracked(copper, 11, 5, 0.6, lambda t: (20, 56, 60))
+    # sulphur bloom over dark rock
+    sulphur = paint(12, [(78, 66, 44), (132, 112, 40), (188, 160, 44), (218, 194, 62), (236, 222, 120)], 0.6, pits=4, pit=(60, 46, 30))
+    out["sulphur_slag"] = sulphur
+    # heat-tempered skin: dark iron blooming into the oxide colours in soft patches, straw inside blue
+    rng = random.Random(13)
+    big, small = field(rng, 8), field(rng, 4)
+    oxide = [(46, 40, 46), (54, 46, 58), (58, 66, 104), (66, 96, 136), (92, 70, 122), (126, 70, 82), (160, 108, 66), (178, 148, 92)]
+    tempered = Image.new("RGB", (N, N))
+    for y in range(N):
+        for x in range(N):
+            v = 0.7 * big(x, y) + 0.3 * small(x, y)
+            c = oxide[max(0, min(len(oxide) - 1, int((v - 0.2) / 0.6 * len(oxide))))]
+            j = rng.randint(-8, 8)
+            tempered.putpixel((x, y), tuple(max(0, min(255, k + j)) for k in c))
+    out["tempered_slag"] = tempered
+    out["ember_slag"] = cracked(paint(14, CLINKER, 0.6), 14, 6, 0.8, lambda t: (int(170 - 90 * t), int(44 - 24 * t), int(22 - 8 * t)))
     return out
 
 
@@ -121,7 +140,8 @@ def main():
     for name, im in textures().items():
         im.save(tex / f"{name}.png")
     write(tex / "glowing_slag.png.mcmeta", {"animation": {"frametime": 12, "interpolate": True}})
-    blocks = ["slag", "clinker_slag", "rust_slag", "glassy_slag", "glowing_slag", "slag_crust", "seamed_slag", "rusted_plate", "slag_vent"]
+    blocks = ["slag", "clinker_slag", "rust_slag", "glassy_slag", "glowing_slag", "slag_crust", "seamed_slag", "rusted_plate", "slag_vent",
+              "copper_slag", "sulphur_slag", "tempered_slag", "ember_slag"]
     for name in blocks:
         ref = f"elysium_atlas:block/{name}"
         turned = [{"model": ref, "x": x, "y": y} for x in (0, 180) for y in (0, 90, 180, 270)]   # hides the repeat

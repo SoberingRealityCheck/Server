@@ -46,6 +46,10 @@ public final class SlagLayout {
     public final Map<Long, Rail> railAt = new HashMap<>();
     public final Map<Long, Integer> pours = new HashMap<>();
     public Yard yard;
+    /** What the works smelted, which colours its slag: 0 copper, 1 iron, 2 sulphurous ore. */
+    public final int metal;
+    /** The layer of the heap that never cooled. */
+    public final int hotLayer;
 
     private final long salt;
     private final int[] benches;
@@ -59,6 +63,8 @@ public final class SlagLayout {
         this.salt = StarCaverns.mix(worldSeed ^ (f.x() * 0x9E3779B97F4A7C15L) ^ (f.z() * 0xC2B2AE3D27D4EB4FL));
         Random r = new Random(salt);
         plan = Plan.values()[r.nextInt(3)];
+        metal = (int) ((salt >>> 20) % 3);
+        hotLayer = (int) ((salt >>> 40) % 5);
         // bench heights: uneven risers from the toe up
         List<Integer> levels = new ArrayList<>();
         for (int y = 33; y < 110; y += 4 + r.nextInt(4)) levels.add(y);

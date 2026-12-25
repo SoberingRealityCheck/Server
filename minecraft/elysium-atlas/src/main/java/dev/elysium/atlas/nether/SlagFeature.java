@@ -140,11 +140,18 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
         // the flats are pale with ash, so that every bench reads against the dark face below it
         double ash = c.layout.noise(c.x / 8.0, c.z / 8.0, 23);
         c.set(c.top - 1, ash > 0.87 ? SlagBlocks.GLASSY : ash > 0.17 || c.roll(0, 23) < 0.6 ? SlagBlocks.SLAG : SlagBlocks.CLINKER);
+        double stain = c.layout.noise(c.x / 19.0, c.z / 19.0, 57);
+        if (stain > 0.72 && c.roll(0, 58) < (stain - 0.72) * 4)
+            c.set(c.top - 1, c.layout.metal == 0 ? SlagBlocks.COPPER : c.layout.metal == 1 ? SlagBlocks.TEMPERED : SlagBlocks.SULPHUR);
+        for (SlagLayout.Vent v : c.layout.vents) {               // sulphur crusts the ground round every vent
+            double d = Math.hypot(c.x - v.x(), c.z - v.z()) + 3 * (c.layout.noise(c.x / 3.0, c.z / 3.0, 59) - 0.5);
+            if (d < 3.5 && c.roll(0, 60) < 1.1 - d / 4) c.set(c.top - 1, SlagBlocks.SULPHUR);
+        }
         // parts of the heap never went out: seams glow in the faces and where the ground has cracked
         double seam = Math.abs(c.layout.noise(c.x / 13.0, c.z / 13.0, 50) - 0.5), alive = c.layout.noise(c.x / 34.0, c.z / 34.0, 51);
         if (alive > 0.66 && seam < 0.018 && c.roll(0, 53) < 0.55) {
             c.set(c.top - 1, SlagBlocks.GLOWING);
-            if (c.roll(0, 52) < 0.6) c.set(c.top - 2, SlagBlocks.GLOWING);
+            c.set(c.top - 2, SlagBlocks.EMBER);
         }
     }
 
@@ -152,14 +159,25 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
     private static BlockState stratum(Column c, int y, int pour) {
         if (pour != 0 && y >= c.top - 5) {
             double r = c.roll(y, 24);
-            if (pour == SlagLayout.POUR_HOT && (y == c.top - 1 ? r < 0.8 : r < 0.3)) return SlagBlocks.GLOWING.defaultBlockState();
-            return (r < 0.85 ? SlagBlocks.GLASSY : SlagBlocks.CLINKER).defaultBlockState();
+            if (pour == SlagLayout.POUR_HOT)
+                return (r < 0.55 ? SlagBlocks.GLOWING : r < 0.85 ? SlagBlocks.EMBER : SlagBlocks.GLASSY).defaultBlockState();
+            // cold runs keep the colours they were quenched with
+            double skin = c.layout.noise(c.x / 5.0, c.z / 5.0 + y / 3.0, 54);
+            return (skin > 0.55 ? SlagBlocks.TEMPERED : r < 0.85 ? SlagBlocks.GLASSY : SlagBlocks.CLINKER).defaultBlockState();
         }
         double dip = 0.11 * ((c.x - c.layout.field.x()) * Math.cos(c.layout.field.phase()) + (c.z - c.layout.field.z()) * Math.sin(c.layout.field.phase()));
         int band = (int) Math.floor((y + dip + 7 * c.layout.noise(c.x / 29.0, c.z / 29.0, 25)) / 2.0);
         if (c.layout.noise(c.x / 3.0 + y * 1.7, c.z / 3.0 - y * 2.3, 26) > 0.83 && c.roll(y, 27) < 0.35) return SlagBlocks.SEAMED.defaultBlockState();
         double kind = c.layout.value(band, 0, 28) + 0.25 * (c.layout.noise(c.x / 6.0, c.z / 6.0 + y, 29) - 0.5);
-        return (kind < 0.26 ? SlagBlocks.SLAG : kind < 0.82 ? SlagBlocks.CLINKER : SlagBlocks.RUST).defaultBlockState();
+        // one layer in five is still alight inside, and shows as a broken red line along the faces
+        if (Math.floorMod(band, 5) == c.layout.hotLayer && c.layout.noise(c.x / 21.0, c.z / 21.0, 55) > 0.55) {
+            double heat = c.layout.noise(c.x / 3.0, c.z / 3.0 + y, 56);
+            if (heat > 0.42) return (heat > 0.66 ? SlagBlocks.GLOWING : SlagBlocks.EMBER).defaultBlockState();
+        }
+        Block colour = switch (c.layout.metal) { case 0 -> SlagBlocks.COPPER; case 1 -> SlagBlocks.TEMPERED; default -> SlagBlocks.SULPHUR; };
+        // the colour of what was smelted runs through some layers, with a trace of the others
+        if (kind > 0.43 && kind < 0.57) return colour.defaultBlockState();
+        return (kind < 0.26 ? SlagBlocks.SLAG : kind < 0.76 ? SlagBlocks.CLINKER : SlagBlocks.RUST).defaultBlockState();
     }
 
     private static void spill(Column c) {
@@ -280,7 +298,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
             if (d > rad) continue;
             int y = base + h;
             boolean shell = d > rad - 1.1 || h == 1;
-            if (shell) { if (h == 1 || c.roll(y, 41) > 0.08) c.set(y, h == R + 3 || h == 2 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : SlagBlocks.PLATE.defaultBlockState()); }
+            if (shell) { if (h == 1 || c.roll(y, 41) > 0.08) c.set(y, h == R + 3 || h == 2 ? SlagBlocks.TEMPERED.defaultBlockState() : SlagBlocks.PLATE.defaultBlockState()); }
             else if (metal != null && h <= 3 + (int) (c.roll(0, 42) * 2)) c.set(y, h <= 3 ? metal : SlagBlocks.CLINKER.defaultBlockState());
             else c.air(y);
         }
@@ -290,7 +308,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState brick(Column c, int y, double angle) {
         double r = c.roll(y, 43), soot = c.layout.noise(angle * 2.5, y / 5.0, 44);
-        if (y % 9 == 0) return SlagBlocks.PLATE.defaultBlockState();                   // iron hoops
+        if (y % 9 == 0) return SlagBlocks.TEMPERED.defaultBlockState();                // iron hoops, blued by the heat
         return (soot > 0.66 ? (r < 0.6 ? Blocks.NETHER_BRICKS : Blocks.CRACKED_NETHER_BRICKS)
                 : soot < 0.3 ? Blocks.MUD_BRICKS : r < 0.08 ? Blocks.GRANITE : Blocks.BRICKS).defaultBlockState();
     }
