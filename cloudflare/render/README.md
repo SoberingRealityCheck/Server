@@ -60,6 +60,9 @@ commands is much faster. Any change to a mod jar generates a new world.
 
 - Put many shots in one job. Every job pays about 2.5 minutes to start.
 - Leave `dh` off.
+- Set `max_minutes` close to what the job needs: it is reserved while the job runs.
+- Don't terminate a running job. It keeps its slot and is charged the full
+  `max_minutes`.
 - Change only cameras, shader, time or commands where you can, so the saved world
   is reused.
 
