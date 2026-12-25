@@ -61,9 +61,10 @@ coast_redwood:
   leaf_note: Flat dark green needles in two ranks.
   range: Fog belt of northern California and southwestern Oregon.
   look: The tallest trees on Earth; red fibrous bark.
-  render: 'ref("terrestria:redwood_tree")'
+  render: 'ref("elysium_flora:coast_redwood")'
   sapling: terrestria:redwood_sapling
-  stand_in: Terrestria redwood.
+  stand_in: Signature tree model (elysium_flora).
+  crown_area: 66
 
 giant_sequoia:
   name: Giant sequoia
@@ -74,9 +75,10 @@ giant_sequoia:
   leaf_note: Awl-shaped blue-green scale leaves.
   range: Groves on the western slope of the Sierra Nevada, 1,400-2,000 m.
   look: Enormous red trunk.
-  render: 'ref("terrestria:mega_redwood_tree")'
+  render: 'ref("elysium_flora:giant_sequoia")'
   sapling: terrestria:redwood_sapling
-  stand_in: Terrestria mega redwood.
+  stand_in: Signature tree model (elysium_flora).
+  crown_area: 153
 
 sugar_pine:
   name: Sugar pine
@@ -86,8 +88,10 @@ sugar_pine:
   leaf_note: Blue-green needles in fives.
   range: Sierra Nevada, Klamath and southern Cascades.
   look: Tallest pine; long level branches with very long cones.
-  render: 'tree("spruce_log", "spruce_leaves", straight(14, 4, 2), pinef(2, U(4, 6)))'
+  render: 'ref("elysium_flora:sugar_pine")'
   sapling: spruce_sapling
+  crown_area: 152
+  stand_in: Signature tree model (elysium_flora).
 
 lodgepole_pine:
   name: Lodgepole pine
@@ -165,8 +169,10 @@ valley_oak:
   leaf_note: Deeply lobed dull green leaves, paler below.
   range: Valley floors and foothills of California.
   look: Huge spreading crown on deep soils.
-  render: 'tree("oak_log", "oak_leaves", fancy(6, 3, 2), fancyf(2, 4, 4), size=FANCY_SIZE)'
+  render: 'ref("elysium_flora:valley_oak")'
   sapling: oak_sapling
+  crown_area: 163
+  stand_in: Signature tree model (elysium_flora).
 
 blue_oak:
   name: Blue oak
@@ -176,8 +182,10 @@ blue_oak:
   leaf: "#7d9a7a"
   leaf_note: Small blue-grey leaves.
   range: Dry foothills around the Central Valley.
-  render: 'tree("oak_log", "dark_oak_leaves", forking(3, 1, 1), blob(2, 2, 0))'
+  render: 'ref("elysium_flora:blue_oak")'
   sapling: oak_sapling
+  crown_area: 74
+  stand_in: Signature tree model (elysium_flora).
 
 coast_live_oak:
   name: Coast live oak
@@ -188,8 +196,10 @@ coast_live_oak:
   leaf: "#3e6830"
   leaf_note: Holly-like, convex, glossy dark green leaves.
   range: California coast ranges and valleys.
-  render: 'tree("oak_log", "oak_leaves", forking(3, 1, 1), acaciaf(3))'
+  render: 'ref("elysium_flora:coast_live_oak")'
   sapling: oak_sapling
+  crown_area: 248
+  stand_in: Signature tree model (elysium_flora).
 
 pacific_madrone:
   name: Pacific madrone
@@ -212,8 +222,10 @@ singleleaf_pinyon:
   leaf: "#6a7d6a"
   leaf_note: Single stout grey-green needles.
   range: Great Basin ranges, Mojave mountains.
-  render: 'tree("spruce_log", "spruce_leaves", straight(2, 1, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:pinyon_pine")'
   sapling: spruce_sapling
+  crown_area: 26
+  stand_in: Signature tree model (elysium_flora).
 
 utah_juniper:
   name: Utah juniper
@@ -248,9 +260,10 @@ manzanita:
   leaf_note: Stiff upright grey-green leaves.
   range: Chaparral and pine forest edges of California and Oregon.
   look: Smooth twisting red bark.
-  render: 'tree("acacia_log", "dark_oak_leaves", straight(1, 1, 0), bushf(2, 1, 0))'
+  render: 'ref("elysium_flora:manzanita")'
   sapling: oak_sapling
-  stand_in: Acacia log for the red bark.
+  stand_in: Signature tree model (elysium_flora).
+  crown_area: 28
 
 scrub_oak:
   name: Scrub oak
@@ -267,7 +280,7 @@ california_sagebrush:
   latin: Artemisia californica
   form: shrub_ground
   range: Coastal sage scrub of southern and central California.
-  render: 'flowers("bush", "short_dry_grass", weights=[3, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "short_dry_grass", weights=[3, 1])'
 
 black_sage:
   name: Black sage
@@ -336,9 +349,10 @@ joshua_tree:
   leaf: "#7a8a5a"
   leaf_note: Stiff dagger leaves, grey-green.
   range: Mojave desert, 400-1,800 m.
-  render: 'ref("terrestria:yucca_palm_tree")'
+  render: 'ref("elysium_flora:joshua_tree")'
   sapling: terrestria:yucca_palm_sapling
-  stand_in: Terrestria yucca palm.
+  stand_in: Signature tree model (elysium_flora).
+  crown_area: 37
 
 saguaro:
   name: Saguaro
@@ -986,6 +1000,34 @@ water_sedge:
   colour_note: Fresh green wet meadows along the Madison and Yellowstone rivers.
   range: Wet meadows across the north.
   render: 'flowers(("tall_grass", {"half": "lower"}))'
+
+bristlecone_pine:
+  name: Great Basin bristlecone pine
+  latin: Pinus longaeva
+  form: tree
+  niche: {water: dry}
+  leaf: "#4a5e3a"
+  leaf_note: Short dense dark needles in fives on mostly dead wood.
+  range: High limestone ridges of the Great Basin and White Mountains, 2,900-3,600 m.
+  look: Twisted silver-grey trunks thousands of years old.
+  render: 'ref("elysium_flora:bristlecone_pine")'
+  crown_area: 14
+  sapling: spruce_sapling
+  stand_in: Signature tree model (elysium_flora).
+
+monterey_cypress:
+  name: Monterey cypress
+  latin: Hesperocyparis macrocarpa
+  evergreen: true
+  form: tree
+  leaf: "#3c5432"
+  leaf_note: Dense dark green scale leaves in flat wind-shorn shelves.
+  range: Native only to the bluffs of the Monterey peninsula.
+  look: Leaning grey trunks, flat crowns swept by the sea wind.
+  render: 'ref("elysium_flora:monterey_cypress")'
+  crown_area: 53
+  sapling: spruce_sapling
+  stand_in: Signature tree model (elysium_flora).
 
 # ---- eastern forests, 2026-12-24 (342, 329, 331, 339)
 
