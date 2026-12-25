@@ -436,9 +436,10 @@ are mid wet at midsummer. Without Ecliptic the palettes show mid summer.
 Ecliptic Seasons runs one rain timer for the whole overworld. `RegionRain` decides which regions take part in each
 rain: per day-long window (24000 ticks) a variant region is wet or dry, wet with the chance in
 `region_rain.json` for that month (`bake/region_rain.py`). `RegionRainMixin` gates `Level.precipitationAt` on both
-sides and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
-borders. Server and client compute the same answer from game time and biome. Regions without variant biomes rain
-as before. Snow depth is still Ecliptic's and builds up wherever the world timer is raining.
+sides (region looked up from `ecoregions.bin`) and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
+borders. Server and client compute the same answer from game time and position. It only acts in worlds with variant
+biomes. Ecliptic's snow depth is per biome: a sitting-out region's variant biomes stop taking the parent's
+weather, so snow stays frozen there; biomes without a region still build it up.
 
 ## Distant Horizons SeedGen
 

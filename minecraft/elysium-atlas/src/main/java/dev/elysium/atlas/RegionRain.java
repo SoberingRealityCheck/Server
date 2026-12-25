@@ -5,31 +5,35 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Regional rain. Ecliptic Seasons runs one rain timer for the whole overworld, so this decides which regions take
  * part in each rain: in a day-long window a region is wet or dry, wet with the chance its climate gives that month
- * (bake/region_rain.py, the same climate map as the Illuminate sky). Both sides work it out from the synced game
- * time and biome, so players agree without any packets. Only variant biomes (elysium:eco/ID/...) carry a region;
- * everywhere else rains as before.
+ * (bake/region_rain.py, the same climate map as the Illuminate sky, so the two agree). Both sides work it out from
+ * the synced game time and the position, so players agree without any packets. Only in atlas worlds, known by their
+ * variant biomes (elysium:eco/ID/...).
  */
 public final class RegionRain {
     private static final long WINDOW = 24000;
+    private static final double WORLD_METRES_PER_BLOCK = 15;
     /** By ecoregion id, January first. */
     private static final Map<Integer, float[]> TABLE = load();
-    private static final Map<ResourceKey<Biome>, Integer> REGIONS = new ConcurrentHashMap<>();
+    private static final Grid GRID = Grid.load();
+    private static final Set<Level> ATLAS = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     private static final Method SOLAR_TERM = findSolarTerm();
 
@@ -40,11 +44,48 @@ public final class RegionRain {
 
     /** Whether the world's current rain, if any, reaches this position. */
     public static boolean reaches(Level level, BlockPos pos) {
-        int region = level.getBiome(pos).unwrapKey().map(RegionRain::region).orElse(-1);
+        if (!level.dimension().equals(Level.OVERWORLD) || !isAtlas(level, pos)) return true;
+        return takesPart(level, GRID.at(pos.getX(), pos.getZ()));
+    }
+
+    /** Whether an ecoregion is taking part in rain during this window; true for regions with no data. */
+    public static boolean takesPart(Level level, int region) {
         float[] months = TABLE.get(region);
         if (months == null) return true;
         float share = atTerm(months, solarTerm(level));
         return roll(region, level.getGameTime() / WINDOW) < share;
+    }
+
+    /** Remembered once any position asked about had a variant biome. */
+    private static boolean isAtlas(Level level, BlockPos pos) {
+        if (ATLAS.contains(level)) return true;
+        boolean variant = level.getBiome(pos).unwrapKey()
+                .map(k -> k.identifier().getNamespace().equals("elysium") && k.identifier().getPath().startsWith("eco/"))
+                .orElse(false);
+        if (variant) ATLAS.add(level);
+        return variant;
+    }
+
+    /** data/ecoregions.bin of Illuminate: header, then ids plus 1 on square cells, rows north to south. */
+    private record Grid(int cell, int i0, int j0, int w, int h, ByteBuffer ids) {
+        static Grid load() {
+            try (InputStream in = RegionRain.class.getResourceAsStream("/elysium_atlas/ecoregions.bin")) {
+                if (in == null) throw new IllegalStateException("ecoregions.bin is missing");
+                ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+                // the header's cell is in blocks of mpb metres; the world is 15 m a block
+                int cell = (int) Math.round((b.getShort(6) & 0xFFFF) * b.getFloat(24) / WORLD_METRES_PER_BLOCK);
+                return new Grid(cell, b.getInt(8), b.getInt(12), b.getInt(16), b.getInt(20), b.position(28));
+            } catch (IOException e) {
+                throw new IllegalStateException("ecoregions.bin", e);
+            }
+        }
+
+        /** The ecoregion id, -1 at sea or off the map. */
+        int at(int x, int z) {
+            int i = Math.floorDiv(x, cell) - i0, j = Math.floorDiv(z, cell) - j0;
+            if (i < 0 || j < 0 || i >= w || j >= h) return -1;
+            return (ids.getShort(28 + 2 * (j * w + i)) & 0xFFFF) - 1;
+        }
     }
 
     /** Ecliptic's term by reflection, so the build needs no Ecliptic jar; -1 without it. */
@@ -64,14 +105,6 @@ public final class RegionRain {
         } catch (ReflectiveOperationException e) {
             return null;
         }
-    }
-
-    private static int region(ResourceKey<Biome> key) {
-        return REGIONS.computeIfAbsent(key, k -> {
-            String[] path = k.identifier().getPath().split("/");
-            boolean variant = k.identifier().getNamespace().equals("elysium") && path.length > 2 && path[0].equals("eco");
-            return variant ? Integer.parseInt(path[1]) : -1;
-        });
     }
 
     /** @param solarTerm 0 = beginning of spring (early February), two per month; 24 = none */

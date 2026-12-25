@@ -8,13 +8,15 @@ on the texels of data/ecoregions.bin), so clouds and rain agree. Writes
 src/main/resources/elysium_atlas/region_rain.json: ecoregion id -> 12 numbers
 (January first), the chance that the region takes part in one of the world's
 rains. A number above 1 counts as 1, so no place gets rain more often than
-without this.
+without this. Also copies data/ecoregions.bin next to it, so the game can find
+the region at any position.
 
 The rule: a region's yearly level is sqrt(yearly rain / 1000 mm), never above 1.
 The months then follow the region's own wet and dry season around that level.
 """
 import json
 import os
+import shutil
 import struct
 import sys
 
@@ -46,6 +48,7 @@ def main():
             continue
         mine = land & (eco == code)
         table[str(int(code) - 1)] = [round(float(v), 3) for v in factors(rain[:, mine].mean(1))]
+    shutil.copyfile(os.path.join(data, "ecoregions.bin"), os.path.join(os.path.dirname(OUT), "ecoregions.bin"))
     with open(OUT, "w") as f:
         f.write("{\n" + ",\n".join(f'"{k}": {json.dumps(v)}' for k, v in sorted(table.items(), key=lambda kv: int(kv[0]))) + "\n}\n")
     print(f"wrote {len(table)} ecoregions")
