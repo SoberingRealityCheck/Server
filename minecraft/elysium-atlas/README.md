@@ -325,6 +325,23 @@ Needs: `pip install -r requirements-city.txt`; the worldgen-experiments data
 (`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, the ruins folder that holds `code/decay.py`); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
 
+### City loot
+
+A city holds a few stashes, not a chest in every building (`city/Stashes.java`, `city/StashPlacer.java`). Nothing is
+baked: they follow from the plan and the world seed, so plans baked earlier work. The chests the decay pass put in
+ruin templates are removed as the templates load.
+
+- **Where:** the city is cut into squares (272 to 352 blocks, drawn per city); 38 to 52 % of them hold one stash,
+  taller and drowned buildings more likely. Subway stations have their own sparser squares. One or two extra stashes
+  hold a prize, high in one of the tallest buildings or under water. Density is the constants at the top of `Stashes`.
+- **Signs:** an orange wall banner on the building, a scrap of orange carpet beside the container.
+- **Containers:** barrels, chests and copper chests of every age. Lootr (in `pack.yaml`) gives each player their own.
+- **Contents:** `python3 loot_tables.py` writes them. Mostly curiosities (discs, paintings, sherds, notes) with
+  everyday things by building use and some Matcha preserves. Nothing that skips Matcha's progression.
+- **Building use:** new bakes record it in each lot's flags; older plans guess from the building's shape.
+- **Old-world materials:** the tables draw from the item tags `elysium_atlas:old_world_common`, `old_world_rare`
+  (prize stashes) and `old_world_template` (prize stashes). They are empty until the mod that makes the items adds to them.
+
 ### Several cities in one world
 
 This is the repeatable pipeline: a list of names in, one world out, nothing tuned by hand.
