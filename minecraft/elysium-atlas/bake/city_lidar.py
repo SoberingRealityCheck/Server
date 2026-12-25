@@ -9,12 +9,13 @@ Writes OVERTURE_DIR/lidar.parquet (lon, lat, metres above ground, one row per ~1
 report). A city with no coverage writes only the report, and the bake keeps the map's heights.
 bake_city.py decides building by building whether to believe the lidar (see apply()).
 """
-import argparse, io, json, math, os, re, shutil, struct, sys, time, urllib.request, zipfile
-from concurrent.futures import ThreadPoolExecutor
+import argparse, hashlib, io, json, math, multiprocessing, os, re, shutil, struct, sys, time, urllib.request, zipfile
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import numpy as np
 
 INDEX = "https://raw.githubusercontent.com/hobuinc/usgs-lidar/master/boundaries/resources.geojson"
 RES = 1.2          # grid cell and finest point spacing, Web Mercator units (about 1 m on the ground)
+OVER = (1.15, 5.0) # a reading above 1.15 x the mapped height + 5 m is noise, not roof
 TALL = 20.0        # metres: the lidar's shape is used from here up
 STATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cities", "lidar_states.json")   # newer state surveys
 
@@ -109,6 +110,10 @@ def fetch(overture, centre, radius):
     G = 4        # ground is gathered on a grid this many cells wide
     ground = np.full((H // G + 1, W // G + 1), np.inf, np.float32)
     keys = nodes(base, ept, shapely.box(*b.T))
+    # some surveys file the roofs of tall towers as "high noise" (class 18): keep those up to the mapped height
+    cap = features.rasterize(((p, float(v)) for v, p in sorted(zip(np.nan_to_num(mapped) * OVER[0] + OVER[1], local), key=lambda t: t[0])),
+                             out_shape=(H, W), fill=0, dtype="float32")
+    noisy = []
     print(f"{name}: {len(g)} buildings, {len(keys)} tiles to read", flush=True)
 
     def read(k):
@@ -120,7 +125,11 @@ def fetch(overture, centre, radius):
             for las in pool.map(read, keys[n:n + 32]):
                 x = ((np.asarray(las.x) - X0) / RES).astype(int); y = ((np.asarray(las.y) - Y0) / RES).astype(int)
                 z = np.asarray(las.z, np.float32); c = np.asarray(las.classification)
-                ok = (x >= 0) & (x < W) & (y >= 0) & (y < H) & (c != 7) & (c != 18)
+                inside = (x >= 0) & (x < W) & (y >= 0) & (y < H)
+                hi = np.flatnonzero(inside & (c == 18))
+                hi = hi[mask[y[hi], x[hi]]]
+                noisy.append((x[hi], y[hi], z[hi]))
+                ok = inside & (c != 7) & (c != 18)
                 x, y, z, c = x[ok], y[ok], z[ok], c[ok]; points += len(z)
                 gr = c == 2
                 np.minimum.at(ground, (y[gr] // G, x[gr] // G), z[gr])
@@ -130,6 +139,10 @@ def fetch(overture, centre, radius):
     seen = np.isfinite(ground)
     if not seen.any(): return {"source": name, "why": "no ground points"}
     ground = ground[tuple(ndi.distance_transform_edt(~seen, return_distances=False, return_indices=True))]
+    if noisy:
+        x, y, z = (np.concatenate(v) for v in zip(*noisy))
+        keep = z - ground[y // G, x // G] <= cap[y, x]
+        np.maximum.at(top, (y[keep], x[keep]), z[keep])
     yy, xx = np.nonzero(mask & np.isfinite(top))
     hgt = top[yy, xx] - ground[yy // G, xx // G]
     keep = (hgt > 2) & (hgt < 700)
@@ -187,12 +200,45 @@ class Remote(io.RawIOBase):
         b[:len(data)] = data; self.pos += len(data); return len(data)
 
 
-def state_scan(s, g, tmp):
-    """(lon, lat, metres above ground, building number + 1) over footprints g (Web Mercator) from a Texas StratMap
-    survey: zips per USGS quarter quad, LAZ tiles inside, in state-plane units."""
+def state_tile(job):
+    """One tile of a state survey: (lon, lat, metres above ground, building number + 1) over the footprints."""
     import laspy, shapely
     from pyproj import Transformer
     from scipy import ndimage as ndi
+    url, member, (mx, nx, my, ny), gs, epsg, z_to_m, tmp = job
+    with zipfile.ZipFile(io.BufferedReader(Remote(url), 1 << 20)).open(member) as f, open(tmp, "wb") as o: shutil.copyfileobj(f, o, 1 << 23)
+    pt = shapely.STRtree(gs); b = shapely.bounds(gs)
+    G = 8.0; ground = np.full((int((my - ny) / G) + 2, int((mx - nx) / G) + 2), np.inf, np.float32); got = []
+    with laspy.open(tmp) as r:
+        for p in r.chunk_iterator(1_000_000):
+            x, y = np.asarray(p.x), np.asarray(p.y); zz = np.asarray(p.z, np.float32); c = np.asarray(p.classification)
+            gr = c == 2
+            np.minimum.at(ground, (((y[gr] - ny) / G).astype(int), ((x[gr] - nx) / G).astype(int)), zz[gr])
+            near = (c != 7) & (c != 18) & (x >= b[:, 0].min()) & (x <= b[:, 2].max()) & (y >= b[:, 1].min()) & (y <= b[:, 3].max())
+            x, y, zz = x[near], y[near], zz[near]
+            i, j = pt.query(shapely.points(x, y), predicate="within")
+            got.append((x[i], y[i], zz[i], j + 1))
+    os.remove(tmp)
+    none = (np.empty(0), np.empty(0), np.empty(0), np.empty(0, int))
+    seen = np.isfinite(ground)
+    if not seen.any() or not got: return none
+    ground = ground[tuple(ndi.distance_transform_edt(~seen, return_distances=False, return_indices=True))]
+    x, y, zz, own = (np.concatenate(v) for v in zip(*got))
+    h = (zz - ground[((y - ny) / G).astype(int), ((x - nx) / G).astype(int)]) * z_to_m
+    ok = (h > 2) & (h < 700)
+    if not ok.any(): return none
+    # the highest return of each 2 ft of roof is plenty
+    order = np.argsort(-h[ok]); _, first = np.unique(np.c_[(x[ok][order] / 2).astype(np.int64), (y[ok][order] / 2).astype(np.int64)], axis=0, return_index=True)
+    keep = order[first]
+    lo, la = Transformer.from_crs(epsg, 4326, always_xy=True).transform(x[ok][keep], y[ok][keep])
+    return lo, la, h[ok][keep], own[ok][keep]
+
+
+def state_scan(s, g, tmp):
+    """(lon, lat, metres above ground, building number + 1) over footprints g (Web Mercator) from a Texas StratMap
+    survey: zips per USGS quarter quad, LAZ tiles inside, in state-plane units."""
+    import shapely
+    from pyproj import Transformer
     to_state = Transformer.from_crs(3857, s["epsg"], always_xy=True)
     gs = shapely.transform(g, lambda q: np.c_[to_state.transform(q[:, 0], q[:, 1])])
     cen = shapely.get_coordinates(shapely.centroid(g)); clon, clat = lonlat(cen[:, 0], cen[:, 1])
@@ -201,39 +247,24 @@ def state_scan(s, g, tmp):
         la0, lo0 = math.floor(la), math.floor(-lo)
         col, row = (lo + lo0 + 1) * 8, (la0 + 1 - la) * 8
         quads.add(f"{la0:02d}{lo0:02d}{int(row) * 8 + int(col) + 1:02d}{1 + int(col % 1 >= .5) + 2 * int(row % 1 >= .5)}")
-    pt = shapely.STRtree(gs); b = shapely.bounds(gs)
-    out = [[] for _ in range(4)]
+    b = shapely.bounds(gs)
+    jobs = []
     for quad in sorted(quads):
-        z = zipfile.ZipFile(io.BufferedReader(Remote(s["zip"].format(quad=quad)), 1 << 20))
+        url = s["zip"].format(quad=quad)
+        z = zipfile.ZipFile(io.BufferedReader(Remote(url), 1 << 20))
         for member in z.namelist():
             if not member.endswith(".laz"): continue
             with z.open(member) as f: head = f.read(227)
             mx, nx, my, ny = struct.unpack("<4d", head[179:211])
-            if not ((b[:, 2] >= nx) & (b[:, 0] <= mx) & (b[:, 3] >= ny) & (b[:, 1] <= my)).any(): continue
-            print(f"  newer survey: {member}", flush=True)
-            with z.open(member) as f, open(tmp, "wb") as o: shutil.copyfileobj(f, o, 1 << 23)
-            G = 8.0; ground = np.full((int((my - ny) / G) + 2, int((mx - nx) / G) + 2), np.inf, np.float32); got = []
-            with laspy.open(tmp) as r:
-                for p in r.chunk_iterator(2_000_000):
-                    x, y = np.asarray(p.x), np.asarray(p.y); zz = np.asarray(p.z, np.float32); c = np.asarray(p.classification)
-                    gr = c == 2
-                    np.minimum.at(ground, (((y[gr] - ny) / G).astype(int), ((x[gr] - nx) / G).astype(int)), zz[gr])
-                    near = (c != 7) & (c != 18) & (x >= b[:, 0].min()) & (x <= b[:, 2].max()) & (y >= b[:, 1].min()) & (y <= b[:, 3].max())
-                    x, y, zz = x[near], y[near], zz[near]
-                    i, j = pt.query(shapely.points(x, y), predicate="within")
-                    got.append((x[i], y[i], zz[i], j + 1))
-            os.remove(tmp)
-            seen = np.isfinite(ground)
-            if not seen.any(): continue
-            ground = ground[tuple(ndi.distance_transform_edt(~seen, return_distances=False, return_indices=True))]
-            x, y, zz, own = (np.concatenate(v) for v in zip(*got))
-            h = (zz - ground[((y - ny) / G).astype(int), ((x - nx) / G).astype(int)]) * s["z_to_m"]
-            ok = (h > 2) & (h < 700)
-            # the highest return of each 2 ft of roof is plenty
-            order = np.argsort(-h[ok]); _, first = np.unique(np.c_[(x[ok][order] / 2).astype(np.int64), (y[ok][order] / 2).astype(np.int64)], axis=0, return_index=True)
-            keep = order[first]
-            lo, la = Transformer.from_crs(s["epsg"], 4326, always_xy=True).transform(x[ok][keep], y[ok][keep])
-            for v, a in zip(out, (lo, la, h[ok][keep], own[ok][keep])): v.append(a)
+            if ((b[:, 2] >= nx) & (b[:, 0] <= mx) & (b[:, 3] >= ny) & (b[:, 1] <= my)).any():
+                jobs.append((url, member, (mx, nx, my, ny), gs, s["epsg"], s["z_to_m"], f"{tmp}.{len(jobs)}.laz"))
+    print(f"  newer survey: {len(jobs)} tiles", flush=True)
+    out = [[] for _ in range(4)]
+    # spawned, not forked: the LAZ reader's threads are already running here, and a forked worker would hang on them
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1), mp_context=multiprocessing.get_context("spawn")) as pool:
+        for job, got in zip(jobs, pool.map(state_tile, jobs)):
+            print(f"  newer survey: {job[1]}", flush=True)
+            for v, part in zip(out, got): v.append(part)
     if not out[0]: return np.empty(0), np.empty(0), np.empty(0), np.empty(0, int)
     return tuple(np.concatenate(v) for v in out)
 
@@ -264,7 +295,13 @@ def apply(overture, F, X0, Z0, idx, h, known):
         if len(got) < 0.5 * len(v): n["kept_no_lidar"] += 1; continue
         roof = float(np.percentile(got, 95)); was = float(known[i])
         if np.isfinite(was) and was >= TALL:
+            limit = was * OVER[0] + OVER[1]
+            if roof > limit and np.median(got) <= limit:          # stray returns above the roof, not a wrong map
+                v = np.where(v <= limit, v, 0); got = v[v > 0]; roof = float(np.percentile(got, 95))
             tallest.append((was, roof, i))
+            if was > 450 and TALL <= roof < 0.5 * was:       # no unfinished tower is this tall: a mast, or a wrong tag
+                hs = h[sl]; hs[m] = np.where(v > 0, np.minimum(v, np.percentile(got, 99)), np.median(got)); n["lidar_shape"] += 1
+                continue
             if roof < 0.75 * was:
                 if roof < max(50.0, 0.5 * was): n["kept_newer_than_lidar"] += 1; continue
                 hs = h[sl]; up = np.minimum(v, np.percentile(got, 99))
@@ -287,11 +324,18 @@ def main():
     ap.add_argument("--radius", type=float, help="metres round the centre (default: the city's core_m)")
     a = ap.parse_args()
     C = json.load(open(a.city))
-    out = os.path.join(a.overture, "lidar.parquet")
+    out = os.path.join(a.overture, "lidar.parquet"); report = os.path.join(a.overture, "lidar.json")
+    # the same buildings, area and surveys give the same answer: keep it instead of downloading it all again
+    h = hashlib.sha1(json.dumps([C["centre"], a.radius or C["core_m"], RES, TALL]).encode())
+    for f in (os.path.join(a.overture, "footprints.parquet"), STATES, os.path.abspath(__file__)): h.update(open(f, "rb").read())
+    key = h.hexdigest()
+    if os.path.exists(out) and os.path.exists(report) and json.load(open(report)).get("key") == key:
+        print("lidar: nothing changed, keeping", out); return
     if os.path.exists(out): os.remove(out)
     try: rep = fetch(a.overture, C["centre"], a.radius or C["core_m"])
     except (OSError, ValueError) as e: rep = {"source": None, "why": f"{type(e).__name__}: {e}"}     # the map's heights still bake
-    json.dump(rep, open(os.path.join(a.overture, "lidar.json"), "w"), indent=1)
+    if rep.get("source") and "why" not in rep and "why" not in (rep.get("newer_survey") or {}): rep["key"] = key      # a failed run is tried again
+    json.dump(rep, open(report, "w"), indent=1)
     print(json.dumps(rep, indent=1))
 
 
