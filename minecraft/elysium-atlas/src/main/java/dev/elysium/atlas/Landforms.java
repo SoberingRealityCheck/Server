@@ -91,10 +91,12 @@ final class Landforms {
 
     /** Whole mountains for regions with a "massif" block (Massifs). */
     private final Massifs massifs;
+    private final Ranges ranges;
 
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
         massifs = new Massifs(atlas, (x, z) -> field(x, z)[1], (x, z) -> field(x, z)[0]);
+        ranges = new Ranges(atlas, (x, z) -> field(x, z)[1]);
         if (atlas.regions == null || atlas.water == null) return;
         try {
             Path local = dir.resolve("landforms.json");
@@ -130,6 +132,7 @@ final class Landforms {
                     }
                     byIndex.put(i, region(o, ex, overrides));
                     massifs.add(i, o);
+                    ranges.add(i, o);
                 } catch (Exception e) {
                     Atlas.LOG.error("landforms: bad settings for {}; that region keeps the old ground", unit, e);
                 }
@@ -138,6 +141,7 @@ final class Landforms {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
             byIndex.clear();
         }
+        if (!ranges.isEmpty() && atlas.creeks != null) atlas.creeks.raised = (x, z) -> ranges.clearsCreeks(x + 0.5, z + 0.5) ? 100 : massifRise(x, z);   // small creeks give way
         if (!byIndex.isEmpty()) Atlas.LOG.info("Landforms on for {} regions", byIndex.size());
     }
 
@@ -326,6 +330,7 @@ final class Landforms {
     void paint(ChunkAccess chunk) {
         if (byIndex.isEmpty()) return;
         massifs.paint(chunk);
+        ranges.paint(chunk);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         for (int x = x0; x < x0 + 16; x++)
@@ -408,7 +413,7 @@ final class Landforms {
         Mix mix = mix(x, z);
         double out = h;
         for (int i = 0; i < mix.count; i++) out += (under(mix.regions[i], x, z, h, weight) - h) * mix.share[i];
-        return massifs.raise(x, z, h, out, weight);
+        return ranges.raise(x, z, h, massifs.raise(x, z, h, out, weight), weight);
     }
 
     /** One region's ground at a column, with its boxes. */
@@ -758,7 +763,7 @@ final class Landforms {
     }
 
     /** Basin floors and mountain tops that stay bare of trees (Massifs). */
-    double massifRise(int x, int z) { return massifs.rise(x + 0.5, z + 0.5); }
+    double massifRise(int x, int z) { return massifs.rise(x + 0.5, z + 0.5) + ranges.rise(x + 0.5, z + 0.5); }
 
     boolean noTree(int x, int z) { return massifs.noTree(x, z); }
 

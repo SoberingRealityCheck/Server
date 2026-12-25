@@ -1,117 +1,47 @@
 {
- "massif": {
-  "zoom": [
-   3,
-   4
-  ],
-  "radius": [
-   240,
-   420
-  ],
-  "height": [
-   120,
-   220
-  ],
-  "tree_line": [
-   85,
-   100
-  ],
-  "floor": [
-   40,
-   90
-  ],
-  "prominence": 4,
-  "meadows": false,
-  "rock": [
-   "minecraft:brown_terracotta",
-   "minecraft:brown_terracotta",
-   "minecraft:coarse_dirt",
-   "minecraft:terracotta"
-  ]
- },
  "exemplar": "catavina",
- "boost": 16,
+ "boost": 4,
  "floor": 6,
  "rock": [
   "minecraft:brown_terracotta",
   "minecraft:coarse_dirt",
-  "minecraft:brown_terracotta",
   "minecraft:terracotta"
  ],
  "rock_fall": 2.5,
- "form": [
-  {
-   "cell": 40,
-   "chance": 0.38,
-   "radius": [
-    4,
-    10
-   ],
-   "height": [
-    4,
-    12
-   ],
-   "elongation": [
-    1,
-    1.8
-   ],
-   "sides": [
-    0.5,
-    0.8
-   ],
-   "top": "dome",
-   "clear_of_streams": 6,
-   "bare": 0.8
-  },
-  {
-   "cell": 520,
-   "chance": 0.55,
-   "radius": [
-    40,
-    85
-   ],
-   "height": [
-    36,
-    68
-   ],
-   "elongation": [
-    2.2,
-    4
-   ],
-   "sides": [
-    0.15,
-    0.4
-   ],
-   "top": "point",
-   "clear_of_streams": 20,
-   "bearing": [
-    125,
-    155
-   ],
-   "bare": 0.85
-  },
-  {
-   "cell": 440,
-   "chance": 0.4,
-   "radius": [
-    30,
-    80
-   ],
-   "height": [
-    18,
-    32
-   ],
-   "elongation": [
-    1,
-    1.8
-   ],
-   "sides": [
-    0.75,
-    0.9
-   ],
-   "top": "flat",
-   "clear_of_streams": 20,
-   "bare": 0.55
-  }
- ]
+ "range": {
+  "cell": 2400,
+  "chance": 0.85,
+  "length": [
+   1300,
+   2200
+  ],
+  "height": [
+   170,
+   240
+  ],
+  "bearing": [
+   115,
+   160
+  ],
+  "front": [
+   330,
+   440
+  ],
+  "back": [
+   300,
+   440
+  ],
+  "crag": 1,
+  "plain": 0.95,
+  "bare": 0.9,
+  "rock": [
+   "minecraft:brown_terracotta",
+   "minecraft:gray_terracotta",
+   "minecraft:brown_terracotta",
+   "minecraft:deepslate",
+   "minecraft:brown_terracotta",
+   "minecraft:coarse_dirt",
+   "minecraft:terracotta"
+  ]
+ }
 }
