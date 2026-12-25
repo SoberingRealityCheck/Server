@@ -192,6 +192,8 @@ public final class Atlas {
         Terrain.reload();
     }
 
+    List<CityPatch> cityPatches() { return patches; }
+
     /** City zooms of the bake (atlas.json "patches"); empty for atlases baked before they were written. */
     private final List<CityPatch> patches = new ArrayList<>();
 

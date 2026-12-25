@@ -1,6 +1,7 @@
 package dev.elysium.atlas;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -40,6 +41,7 @@ import java.util.zip.GZIPInputStream;
  *   taper  0 within "floor" blocks of a channel, so rivers keep their beds and baked water levels, 1 30 blocks on
  *   bluff  walls on the outside of river bends, in regions that list a bluff height
  *
+ * Nothing is raised near cities, built sites or lake shores, or inside the "keep_clear" discs of the settings.
  * Settings are per ecoregion (elysium_atlas/landforms.json); a region without an entry is untouched.
  */
 final class Landforms {
@@ -56,6 +58,7 @@ final class Landforms {
     /** Real metres per block of the enlarged relief (the atlas itself is 15). */
     private static final double EXEMPLAR_MPB = 3.75, PATCH = 1400;
     private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30, PEAK = 1.5;
+    private static final double SITE_CLEAR = 120;
     private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
     private static final double[] FAR = {REACH, REACH};
 
@@ -63,6 +66,8 @@ final class Landforms {
     private final Map<Integer, Region> byIndex = new HashMap<>();   // Regions index -> settings
     private final ConcurrentHashMap<Long, Field> fields = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Float> reliefs = new ConcurrentHashMap<>();
+    private final List<double[]> listed = new ArrayList<>();         // "keep_clear" of the settings: {x, z, zero, full}
+    private volatile double[][] discs;                                // those, plus cities and sites
 
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
@@ -72,7 +77,12 @@ final class Landforms {
             JsonObject root;
             try (Reader r = Files.exists(local) ? Files.newBufferedReader(local)
                     : new InputStreamReader(Landforms.class.getResourceAsStream("/elysium_atlas/landforms.json"), StandardCharsets.UTF_8)) {
-                root = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("ecoregions");
+                JsonObject all = JsonParser.parseReader(r).getAsJsonObject();
+                root = all.getAsJsonObject("ecoregions");
+                if (all.has("keep_clear")) for (JsonElement e : all.getAsJsonArray("keep_clear")) {
+                    JsonObject o = e.getAsJsonObject();
+                    listed.add(new double[]{o.get("x").getAsDouble(), o.get("z").getAsDouble(), o.get("zero").getAsDouble(), o.get("full").getAsDouble()});
+                }
             }
             Map<String, Exemplar> exemplars = new HashMap<>();
             for (int i = 1; i <= atlas.regions.names.size(); i++) {
@@ -119,10 +129,45 @@ final class Landforms {
     double riverWidth(int x, int z) {
         if (byIndex.isEmpty()) return 1;
         Region r = region(x, z);
-        return r == null ? 1 : r.riverWidth;
+        return r == null ? 1 : 1 + (r.riverWidth - 1) * clearance(x, z);
     }
 
-    /** The ground h at a column with this region's landforms on it. */
+    /**
+     * 0 where nothing may be raised, 1 in open country: city lenses (their real-scale core), built sites and the
+     * listed discs. Built on first use, because the atlas reads its city lenses after making this.
+     */
+    private double clearance(double x, double z) {
+        double[][] all = discs;
+        if (all == null) discs = all = discs();
+        double open = 1;
+        for (double[] c : all) {
+            double dx = x - c[0], dz = z - c[1];
+            if (Math.abs(dx) >= c[3] || Math.abs(dz) >= c[3]) continue;
+            open = Math.min(open, smooth((Math.sqrt(dx * dx + dz * dz) - c[2]) / (c[3] - c[2])));
+        }
+        return open;
+    }
+
+    private double[][] discs() {
+        List<double[]> all = new ArrayList<>(listed);
+        for (CityPatch p : atlas.cityPatches()) {
+            double[] at = atlas.toBlock(p.lon(), p.lat());
+            double core = p.inner() / p.innerMpb();
+            all.add(new double[]{at[0], at[1], core, core * 1.3});
+        }
+        // read directly: Sites.of places its sites from terrain columns, which would come back here
+        try (Reader r = new InputStreamReader(Landforms.class.getResourceAsStream("/data/elysium_atlas/sites/sites.json"), StandardCharsets.UTF_8)) {
+            for (JsonElement e : JsonParser.parseReader(r).getAsJsonObject().getAsJsonArray("sites")) {
+                JsonObject o = e.getAsJsonObject();
+                double[] at = atlas.toBlock(o.get("lon").getAsDouble(), o.get("lat").getAsDouble());
+                all.add(new double[]{at[0], at[1], SITE_CLEAR, SITE_CLEAR + 100});
+            }
+        } catch (IOException e) {
+            Atlas.LOG.warn("cannot read sites.json; sites not kept clear", e);
+        }
+        return all.toArray(new double[0][]);
+    }
+
     private static BlockState[] rock(JsonArray names) {
         if (names == null) return new BlockState[0];
         BlockState[] out = new BlockState[names.size()];
@@ -142,7 +187,7 @@ final class Landforms {
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 Region r = region(x, z);
-                if (r == null || r.rock.length == 0) continue;
+                if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double h = atlas.column(x, z).height(), low = h;
                 low = Math.min(low, Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()));
@@ -174,6 +219,7 @@ final class Landforms {
         return clamp((y + 0.06) / 0.56);
     }
 
+    /** The ground h at a column with this region's landforms on it. */
     double raise(double x, double z, double h) {
         if (byIndex.isEmpty() || h <= atlas.seaLevelY + 1) return h;
         Region r = region(x, z);
@@ -185,6 +231,8 @@ final class Landforms {
                 if (n != null) { weight += 1.0 / 9; if (r == null) r = n; }
             }
         if (r == null || weight <= 0) return h;
+        weight *= clearance(x, z);
+        if (weight <= 0) return h;
         double[] f = field(x, z);
         double floor = r.floor * (1 + 0.3 * noise(x, z, 90, 1));
         double d = f[0] - floor, dr = f[1] - floor;
@@ -313,7 +361,8 @@ final class Landforms {
         List<double[]> bendPoints = new ArrayList<>();   // points every 4 blocks along the rivers near the tile
         for (float[] s : segs) {
             double ax = s[0], az = s[1], dx = s[2] - ax, dz = s[3] - az, len2 = dx * dx + dz * dz;
-            double widen = riverWidth((int) ax, (int) az), half = Math.max(s[4], s[5]) * widen;
+            Region at = region(ax, az);                            // not clearance: bends must not move with it
+            double widen = at == null ? 1 : at.riverWidth, half = Math.max(s[4], s[5]) * widen;
             boolean main = half >= BLUFF_MIN_HALF;
             int i0 = Math.max(0, (int) Math.floor((Math.min(ax, ax + dx) - REACH - x0) / STEP));
             int i1 = Math.min(N - 1, (int) Math.ceil((Math.max(ax, ax + dx) + REACH - x0) / STEP));

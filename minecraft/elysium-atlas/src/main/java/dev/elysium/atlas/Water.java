@@ -246,7 +246,7 @@ public final class Water {
 
     /**
      * Every river and stream segment touching the box, once each, as {x0, z0, x1, z1, halfWidth0, halfWidth1, river}
-     * with river 1 for a river and 0 for a stream.
+     * with river 1 for a river and 0 for a stream. Lake shore edges come too, with no width.
      */
     public java.util.List<float[]> segments(double x0, double z0, double x1, double z1) {
         java.util.List<float[]> out = new java.util.ArrayList<>();
@@ -262,6 +262,12 @@ public final class Water {
                             || Math.max(seg[o + 1], seg[o + 3]) < z0 || Math.min(seg[o + 1], seg[o + 3]) > z1) continue;
                     long k = (long) Float.floatToIntBits(seg[o] * 31 + seg[o + 1]) << 32 ^ (Float.floatToIntBits(seg[o + 2] * 31 + seg[o + 3]) & 0xffffffffL);
                     if (seen.add(k)) out.add(new float[]{seg[o], seg[o + 1], seg[o + 2], seg[o + 3], seg[o + 6], seg[o + 7], s < p.riverCount ? 1 : 0});
+                }
+                float[] edge = p.edge;
+                for (int o = 0; o < edge.length; o += 4) {
+                    if (Math.max(edge[o], edge[o + 2]) < x0 || Math.min(edge[o], edge[o + 2]) > x1
+                            || Math.max(edge[o + 1], edge[o + 3]) < z0 || Math.min(edge[o + 1], edge[o + 3]) > z1) continue;
+                    out.add(new float[]{edge[o], edge[o + 1], edge[o + 2], edge[o + 3], 0, 0, 0});
                 }
                 if (z >= z1 || step == Integer.MAX_VALUE) break;
             }
