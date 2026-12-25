@@ -206,13 +206,22 @@ public final class Atlas {
         return p != null ? Path.of(p) : FabricLoader.getInstance().getConfigDir().resolve("elysium_atlas");
     }
 
+    /** The map picked for the world being opened (see WorldAtlas), or null for the default folder. */
+    private static volatile Path chosen;
+
+    /** Makes dir (null: the default folder) the next atlas read, and forgets the loaded one. */
+    static synchronized void use(Path dir) {
+        unload();
+        chosen = dir;
+    }
+
     public static Atlas get() {
         Atlas a = instance;
         if (a == null) {
             synchronized (Atlas.class) {
                 a = instance;
                 if (a == null) {
-                    Path d = defaultDir();
+                    Path d = chosen != null ? chosen : defaultDir();
                     try {
                         instance = a = new Atlas(d);
                     } catch (IOException e) {

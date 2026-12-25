@@ -30,6 +30,13 @@ different order).
 Freeze this jar, Tectonic, Lithostitched and Terralith for the life of the world. Any change to them
 changes terrain in chunks not yet generated and leaves seams. The atlas itself can change; see below.
 
+## More than one map
+
+`config/elysium_atlas/` is the default. Other baked maps can sit beside it, one folder each, in
+`config/elysium_atlas_maps/<any name>/` (same contents). A world records its map's profile and opens with
+that map if it is installed. The maps must share the world height in `config/tectonic.json`.
+If no installed map fits, singleplayer says so and returns to the world list; a dedicated server refuses to start.
+
 ## Changing the atlas of a world that exists
 
 Minecraft never regenerates a saved chunk, so the damage a new atlas can do is a cliff where new chunks
