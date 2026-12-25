@@ -1,0 +1,64 @@
+# Regional animal skins: which look an animal gets where. Read by build.py.
+# Painted textures come from make_skins.py. Applies to species with Naturalist's data-driven variants.
+#
+# <species>:
+#   <skin>:   unique across species
+#     name:    common name, shown to players
+#     latin:   the animal it is painted from
+#     texture: a painted skin (make_skins.py); left out = Naturalist's own texture
+#     range:   {RESOLVE ecoregion id: weight}
+#
+# Weights are relative among the skins of one species in one region, chosen once when the animal spawns.
+# To thin a skin out toward the edge of its range, give it a lower weight there beside its neighbour.
+# A region listed by no skin keeps Naturalist's own look.
+# Whether the species spawns at all, and how often, is the region's `fauna` list in elysium-atlas/variants/db/ecoregions/*.yaml.
+
+deer:
+  whitetail_eastern:
+    name: Virginia white-tailed deer
+    latin: Odocoileus virginianus virginianus
+    texture: deer_whitetail_eastern
+    range: {363: 10, 332: 10, 384: 10, 390: 6, 401: 3}
+  whitetail_texas:
+    name: Texas white-tailed deer
+    latin: Odocoileus virginianus texanus
+    texture: deer_whitetail_texas
+    range: {391: 10, 437: 10, 401: 7, 390: 4, 389: 7}
+  mule:
+    name: Mule deer
+    latin: Odocoileus hemionus
+    texture: deer_mule
+    range: {389: 3, 402: 10, 396: 10, 353: 7, 367: 5}
+  elk:
+    name: Elk
+    latin: Cervus canadensis
+    texture: deer_elk
+    range: {367: 7, 353: 4}
+
+turkey:
+  eastern:
+    name: Eastern wild turkey
+    latin: Meleagris gallopavo silvestris
+    texture: turkey_eastern
+    range: {363: 10, 332: 10, 384: 10}
+  rio_grande:
+    name: Rio Grande wild turkey
+    latin: Meleagris gallopavo intermedia
+    texture: turkey_rio_grande
+    range: {391: 10, 390: 10, 389: 10, 437: 10, 401: 10}
+  merriams:
+    name: Merriam's wild turkey
+    latin: Meleagris gallopavo merriami
+    texture: turkey_merriams
+    range: {353: 10, 367: 10, 396: 10}
+
+vulture:
+  turkey_vulture:       # Naturalist's texture already has the red head
+    name: Turkey vulture
+    latin: Cathartes aura
+    range: {363: 6, 332: 7, 384: 6, 401: 7}
+  black_vulture:
+    name: Black vulture
+    latin: Coragyps atratus
+    texture: vulture_black
+    range: {363: 4, 332: 3, 384: 4, 401: 3}
