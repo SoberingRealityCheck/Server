@@ -6,6 +6,8 @@ import net.minecraft.world.phys.Vec3;
 public class DroneState extends LivingEntityRenderState {
     int look;
     boolean charging;
+    /** This frame's searchlight (null by day). */
+    Searchlight.Frame light;
     /** Per gun pod: its angles against the leaning body, in radians. */
     final float[] gunYaw = new float[2], gunPitch = new float[2];
     /** The body's lean in degrees: right side down, and nose down. */

@@ -20,6 +20,9 @@ import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 
 public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     /** Paint wear sheets written by gen_model.py. */
@@ -48,9 +51,12 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
         float bodyYaw = Mth.rotLerp(partial, k.yBodyRotO, k.yBodyRot);
         Quaternionf lean = new Quaternionf(Axis.ZP.rotationDegrees(-s.bank)).mul(Axis.XP.rotationDegrees(-s.tilt))
                 .conjugate();
+        float headYaw = Mth.rotLerp(partial, k.yHeadRotO, k.yHeadRot);
+        s.light = Searchlight.of(k).frame(k, k.getPosition(partial), headYaw, k.getXRot(partial), s.ageInTicks,
+                s.distanceToCameraSq);
         // the eye looks exactly where the head does, which is where a lamp on it shines
-        Vector3f eye = leaning(lean, Mth.wrapDegrees(Mth.rotLerp(partial, k.yHeadRotO, k.yHeadRot) - bodyYaw),
-                Mth.lerp(partial, k.xRotO, k.getXRot()));
+        Vector3f eye = leaning(lean, Mth.wrapDegrees(headYaw - bodyYaw),
+                k.getXRot(partial));
         s.headYaw = eye.x;
         s.headPitch = eye.y;
         for (int i = 0; i < 2; i++) {
@@ -84,6 +90,7 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     public void submit(DroneState s, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
         super.submit(s, pose, out, camera);
         if (ShaderShadows.drawing()) return;
+        if (s.light != null) Searchlight.submit(s.light, new Vec3(s.x, s.y, s.z), camera, pose, out);
         float ready = Mth.clamp(s.charged / (float) Drone.WARNING, 0, 1);
         // a hair while it lines up, firming as the burst comes due, thin again while it fires
         float width = s.charged > Drone.WARNING ? 0.01f : 0.008f + 0.012f * ready;
@@ -116,7 +123,8 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     @Override
     protected AABB getBoundingBoxForCulling(Drone k) {
         AABB box = super.getBoundingBoxForCulling(k);
-        return k.charging() ? box.inflate(BEAM_REACH) : box;       // the beams reach far past the drone
+        // lasers and searchlight reach far past the drone, so it being off screen must not put them out
+        return Searchlight.reach(k.charging() ? box.inflate(BEAM_REACH) : box);
     }
 
     @Override

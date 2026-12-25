@@ -41,6 +41,11 @@ to deploy; one per player. It hovers by your shoulder and fires one weak round (
 hostile mob that is fighting you. Right-click with carbon fiber to patch it; sneak right-click with an empty hand to
 pack it away. A lethal hit turns it back into a downed item in your inventory: repair it on an anvil with carbon
 fiber. Knobs: `PetDrone.DAMAGE`, `PetDrone.RANGE`, health in `PetDrone.attributes`.
+- At night each drone has a faint searchlight that points where its head looks (`client/Searchlight.java`, client
+  only). It fades in at dusk and out at dawn and differs per drone in width, warmth and flicker. Under Illuminate
+  0.6.10 or later it is a real spotlight: players, mobs and blocks inside the cone are lit. Walls only block what is
+  visible on screen. With other shaders or none, only the block faces it hits are redrawn lit.
+- One drone costs a standing, unarmoured player about 12 health in 20 s, or 9 if they keep moving.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds, several takes per event from seeded ranges (`--seed` for a new
