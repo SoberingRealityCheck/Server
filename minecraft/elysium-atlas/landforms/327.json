@@ -3,9 +3,9 @@
  "boost": 6,
  "floor": 8,
  "rock": [
-  "minecraft:stone",
+  "minecraft:white_terracotta",
   "minecraft:diorite",
-  "minecraft:andesite"
+  "minecraft:white_terracotta"
  ],
  "rock_fall": 2.5,
  "range": {
@@ -39,13 +39,13 @@
   "plain": 0.85,
   "bare": 0.15,
   "rock": [
-   "minecraft:calcite",
-   "minecraft:diorite",
-   "minecraft:granite",
-   "minecraft:diorite",
+   "minecraft:white_terracotta",
    "minecraft:white_terracotta",
    "minecraft:diorite",
-   "minecraft:andesite"
+   "minecraft:white_terracotta",
+   "minecraft:white_terracotta",
+   "minecraft:mushroom_stem",
+   "minecraft:white_terracotta"
   ]
  }
 }
