@@ -11,6 +11,9 @@ Profile key "city_patches": list of
   optional "ring": "lens" (with "anisotropy" A, "ramp"): instead of the Hermite zoom, a log-log lens whose ring
   squashes radially at most A times the tangential scale; outer_m is then derived (inner_m * (k^(A/(A-1))) and a
   little more for the ramps). Needed for strong zooms (k = 6 for 2.5 m per block in a 15 m world).
+  optional "blend": "turn" (with "ring": "lens" only): hand the map back to the globe by turning and reshaping it gradually instead of averaging
+  the two positions. Averaging folds the map when the ring is tight and the two orientations differ a lot (Dallas,
+  whose street grid is 45 degrees off). Worlds baked with the default keep their terrain.
 inner_mpb may be finer than the profile scale: the city footprint is interpretive (Clay, 2026-10-28), and 1:1
 buildings need room between streets.
 
@@ -18,6 +21,11 @@ Forward map F(lon, lat) -> projection metres (x, y), with blocks = (x / MPB, -y 
   inner(lon, lat) = c + (MPB / inner_mpb) * Rot(local ENU metres)
   F = w(r) * inner + (1 - w(r)) * equal_earth,  w = 1 inside inner_m, smoothstep to 0 at outer_m (r = real distance)
 The inverse is solved by Newton iteration. check() verifies the map does not fold (Jacobian det > 0).
+
+Several cities: each patch changes nothing beyond its outer_m, so patches whose circles do not overlap are
+independent. fit() tightens the lens rings of close pairs (Dallas and Fort Worth, Austin and San Antonio) until the
+circles are apart: the cities keep their true positions and full core scale, and the land between them is squashed
+harder.
 """
 import math
 import numpy as np
@@ -81,23 +89,62 @@ def _lens(r, r0, tab):
     return np.where(uu <= 0, r * math.exp(v[0]), np.where(uu >= U, r, r0 * np.exp(vv)))
 
 
+def fit(specs, mpb, gap=0.98, max_anisotropy=7.0, min_core_m=500.0):
+    """Make room for every lens patch so that no two patches' circles overlap: set each "anisotropy" (in place), and
+    where two cores are too close to share the land between them, shrink the larger one ("inner_m"). A patch with no
+    close neighbour keeps its own values. Returns {name: outer_m}."""
+    span = lambda s, a: math.log(mpb / s["inner_mpb"]) / (1 - 1 / a) + s.get("ramp", 0.25)
+    natural = lambda s: s["inner_m"] * math.exp(span(s, s.get("anisotropy", 3.0))) if s.get("ring") == "lens" else s["outer_m"]
+    dist = {(i, j): float(np.hypot(*_enu(*b["lonlat"], *a["lonlat"])))
+            for i, a in enumerate(specs) for j, b in enumerate(specs) if i != j}
+    wanted = [s.get("anisotropy", 3.0) for s in specs]
+    while True:
+        outer = [natural({**s, "anisotropy": a}) for s, a in zip(specs, wanted)]
+        near = [set() for _ in specs]
+        for i, j in sorted(((i, j) for i, j in dist if i < j), key=dist.get):   # nearest first; rings only shrink
+            if outer[i] + outer[j] > gap * dist[i, j]:
+                f = gap * dist[i, j] / (outer[i] + outer[j]); outer[i] *= f; outer[j] *= f
+                near[i].add(j); near[j].add(i)
+        tight = []
+        for i, (s, o) in enumerate(zip(specs, outer)):
+            if s.get("ring") != "lens" or o >= natural(s) * (1 - 1e-9): continue
+            flat = math.log(o / s["inner_m"]) - s.get("ramp", 0.25); k = math.log(mpb / s["inner_mpb"])
+            a = 1 / (1 - k / flat) if flat > k else math.inf
+            s["anisotropy"] = a
+            if a > max_anisotropy: tight.append(i)
+        if not tight: return {s["name"]: o for s, o in zip(specs, outer)}
+        for s, a in zip(specs, wanted):
+            if s.get("ring") == "lens": s["anisotropy"] = a
+        i = tight[0]
+        big = max(near[i] | {i}, key=lambda j: (specs[j]["inner_m"], j))
+        specs[big]["inner_m"] *= 0.97
+        if specs[big]["inner_m"] < min_core_m:
+            raise ValueError(f"city patch {specs[big]['name']}: too close to its neighbour even with a {min_core_m:g} m core")
+
+
 class Patches:
     def __init__(self, specs, ee_fwd, ee_inv, mpb):
         self.specs = list(specs or []); self.ee_fwd0 = ee_fwd; self.ee_inv0 = ee_inv; self.mpb = mpb
         for s in self.specs:
             cx, cy = ee_fwd(np.array(s["lonlat"][0], np.float64), np.array(s["lonlat"][1], np.float64))
             s["_c"] = (float(cx), float(cy))
-            # projection-metre radius beyond which a point is certainly unaffected (generous)
             k = mpb / s["inner_mpb"]
+            if s.get("blend") == "turn":
+                # the globe's own local map at the centre, split into a turn and a stretch: J = Rot(phi) V diag(l) V^T
+                (lo, la), d = s["lonlat"], 1.0
+                lon_, lat_ = _enu_inv(np.array([d, -d, 0, 0]), np.array([0, 0, d, -d]), lo, la)
+                px, py = ee_fwd(lon_, lat_)
+                J = np.array([[px[0] - px[1], px[2] - px[3]], [py[0] - py[1], py[2] - py[3]]]) / (2 * d)
+                U, l, Vt = np.linalg.svd(J); R = U @ Vt
+                b = math.radians(s["grid_bearing_deg"]); phi = math.atan2(R[1, 0], R[0, 0])
+                s["_turn"] = (J, phi, (b - phi + math.pi) % (2 * math.pi) - math.pi, l, Vt.T)
             if s.get("ring") == "lens":
                 s["_lens"] = lens_table(k, s.get("anisotropy", 3.0), s.get("ramp", 0.25))
                 s["outer_m"] = s["inner_m"] * math.exp(s["_lens"][2])
-                s["_reach"] = 1.2 * s["outer_m"]
                 continue
             L = s["outer_m"] - s["inner_m"]; D = s["outer_m"] - k * s["inner_m"]
             if D <= 0 or (k * L / D) ** 2 + (L / D) ** 2 > 9:
                 raise SystemExit(f"city patch {s['name']}: zoom not monotone; widen outer_m or reduce the zoom")
-            s["_reach"] = 2.5 * s["outer_m"] * max(1.0, mpb / s["inner_mpb"])
 
     def __bool__(self):
         return bool(self.specs)
@@ -129,9 +176,13 @@ class Patches:
             m = S > 0
             if not np.any(m): continue
             k = self.mpb / s["inner_mpb"]
-            zr = _lens(r[m], s["inner_m"], s["_lens"]) if "_lens" in s else _zoom(r[m], s["inner_m"], s["outer_m"], k)
-            q = zr / np.maximum(r[m], 1e-9)
+            zr = np.zeros(r.shape)
+            zr[m] = _lens(r[m], s["inner_m"], s["_lens"]) if "_lens" in s else _zoom(r[m], s["inner_m"], s["outer_m"], k)
+            q = zr[m] / np.maximum(r[m], 1e-9)
             e2, n2 = e[m] * q, n[m] * q
+            if "_turn" in s:
+                x[m], y[m] = self._turned(s, e2, n2)
+                continue
             lo2, la2 = _enu_inv(e2, n2, *s["lonlat"])
             ox, oy = self.ee_fwd0(lo2, la2)
             b = math.radians(s["grid_bearing_deg"])
@@ -140,6 +191,45 @@ class Patches:
             w = S[m]
             x[m] = w * (s["_c"][0] + u) + (1 - w) * ox; y[m] = w * (s["_c"][1] + v) + (1 - w) * oy
         return x, y
+
+    def _turned(self, s, e, n):
+        """The "turn" blend: zoomed city metres (e, n) -> projection metres. It depends only on the zoomed point, so
+        the whole patch is this gentle map after the radial zoom, and however hard the ring squashes it cannot fold the
+        map through the zoom. Weighted by the log of the zoomed radius, from the core's rim (all turn) to outer_m (none)."""
+        lo = math.log(self.mpb / s["inner_mpb"] * s["inner_m"])
+        t = np.clip((np.log(np.maximum(np.hypot(e, n), 1e-9)) - lo) / (math.log(s["outer_m"]) - lo), 0, 1)
+        w = 1 - t * t * (3 - 2 * t)
+        J, phi, turn, l, V = s["_turn"]
+        a, b = V[0, 0] * e + V[1, 0] * n, V[0, 1] * e + V[1, 1] * n      # along the stretch axes
+        a, b = a * l[0] ** (1 - w), b * l[1] ** (1 - w)
+        sx, sy = V[0, 0] * a + V[0, 1] * b, V[1, 0] * a + V[1, 1] * b
+        th = phi + w * turn
+        ox, oy = self.ee_fwd0(*_enu_inv(e, n, *s["lonlat"]))
+        x = s["_c"][0] + np.cos(th) * sx - np.sin(th) * sy + (1 - w) * (ox - s["_c"][0] - J[0, 0] * e - J[0, 1] * n)
+        y = s["_c"][1] + np.sin(th) * sx + np.cos(th) * sy + (1 - w) * (oy - s["_c"][1] - J[1, 0] * e - J[1, 1] * n)
+        return x, y
+
+    def _turned_inv(self, s, tx, ty):
+        """lon, lat of projection points inside a "turn" patch: Newton on the gentle part, then the radial zoom undone
+        from its table (Newton through a hard squash does not converge)."""
+        dx, dy = tx - s["_c"][0], ty - s["_c"][1]; b = math.radians(s["grid_bearing_deg"])
+        e, n = dx * math.cos(b) + dy * math.sin(b), -dx * math.sin(b) + dy * math.cos(b)
+        for _ in range(60):
+            fx, fy = self._turned(s, e, n)
+            rx, ry = fx - tx, fy - ty
+            if np.max(np.hypot(rx, ry)) < 1e-3: break
+            d = 1.0
+            ax, ay = self._turned(s, e + d, n); bx, by = self._turned(s, e, n + d)
+            j11, j21, j12, j22 = (ax - fx) / d, (ay - fy) / d, (bx - fx) / d, (by - fy) / d
+            det = j11 * j22 - j12 * j21
+            de, dn = (j22 * rx - j12 * ry) / det, (-j21 * rx + j11 * ry) / det
+            f = np.minimum(1, 0.2 * (np.hypot(e, n) + 1000) / np.maximum(np.hypot(de, dn), 1e-12))
+            e, n = e - f * de, n - f * dn
+        rho = np.hypot(e, n)
+        rs = np.r_[0.0, np.geomspace(1.0, s["outer_m"], 200000)]
+        r = np.where(rho < s["outer_m"], np.interp(rho, _lens(rs, s["inner_m"], s["_lens"]), rs), rho)
+        q = r / np.maximum(rho, 1e-9)
+        return _enu_inv(e * q, n * q, *s["lonlat"])
 
     # ---- inverse (projection metres -> lon, lat, ok)
     def inv(self, x, y):
@@ -160,10 +250,16 @@ class Patches:
     def _inv(self, x, y):
         lon, lat, ok = self.ee_inv0(x.copy(), y.copy())
         lon = np.array(lon, np.float64); lat = np.array(lat, np.float64); ok = np.array(ok)
+        globe = lon.copy(), lat.copy()
         for s in self.specs:
-            m = np.hypot(x - s["_c"][0], y - s["_c"][1]) < s["_reach"]
+            # A patch maps its circle onto the globe's image of that circle (identity on the rim), so a point is this
+            # patch's exactly when its plain Equal Earth inverse lies inside outer_m. No neighbour is ever touched.
+            m = np.hypot(*_enu(*globe, *s["lonlat"])) < s["outer_m"]
             if not np.any(m): continue
             tx, ty = x[m], y[m]
+            if "_turn" in s:
+                lon[m], lat[m] = self._turned_inv(s, tx, ty); ok[m] = True
+                continue
             # initial guess: inner inverse (exact inside the inner disc), else the globe inverse
             k = self.mpb / s["inner_mpb"]; b = math.radians(s["grid_bearing_deg"])
             u = (tx - s["_c"][0]) / k; v = (ty - s["_c"][1]) / k

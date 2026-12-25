@@ -295,8 +295,32 @@ Needs: Python with numpy, scipy, pillow, shapely, pyproj, pyarrow and rasterio; 
 (`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, for decay.py); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
 
-Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
-is not done. Pitched roofs are simple and churches have no dedicated shapes.
+### Several cities in one world
+
+This is the repeatable pipeline: a list of names in, one world out, nothing tuned by hand.
+
+```
+python3 city_world.py --work DIR --base profiles/window-texas-all.json --list cities/worlds/texas.txt
+```
+
+| Step | Result |
+|---|---|
+| setup, per city | centre, street bearing, landmarks, map data |
+| fit | lens rings that do not overlap; a core shrinks if a neighbour is too close |
+| atlas, once | terrain for the whole world in `DIR/atlas/` |
+| plan, per city | `DIR/atlas/cities/<city>/`, checked, listed in `DIR/report.md` |
+| shots, per city | `DIR/shots/<city>.json` for the render service (add `"pack"`) |
+
+For another state or region: write a list in `cities/worlds/` and a base profile (copy `window-texas-all.json`,
+change `extent` and the detail boxes). Rerunning resumes. Adding a city rebakes the whole atlas (about an hour for
+the Texas world), but changes no terrain outside the new city's ring unless it is close to another city.
+
+Each city keeps its true position. A lens ring changes nothing outside itself, so close pairs get tighter rings until
+the circles are apart (`citypatch.fit`), and the land between them is squashed harder (at most 7:1; a lone city has
+3:1). These patches use `"blend": "turn"`, which turns each city's grid back into the globe without folding the map.
+
+Limits: pitched roofs are simple and churches have no dedicated shapes. Water and regions are baked afterwards with
+`--profile DIR/profile.json`.
 
 ### Real roof shapes (`bake/city_lidar.py`)
 
