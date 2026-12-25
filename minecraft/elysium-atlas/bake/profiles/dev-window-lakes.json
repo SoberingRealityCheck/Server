@@ -1,0 +1,91 @@
+{
+ "name": "dev-window-lakes",
+ "notes": "Server scale window over the western and upper Great Lakes (ecoregions 343, 344, 377): Lake Superior's north shore, the Upper Peninsula's Lake Michigan dunes, the Baraboo Hills and a Canadian Shield box.",
+ "atlas_version": "window-lakes-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -93.0,
+  -85.5,
+  43.0,
+  51.0
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -93.0,
+    -85.5,
+    43.0,
+    51.0
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -91.15,
+    -90.55,
+    47.4,
+    47.9
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -86.2,
+    -85.6,
+    45.85,
+    46.3
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -90.0,
+    -89.4,
+    43.2,
+    43.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L4",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -92.3,
+    -91.7,
+    50.4,
+    50.85
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -90.85,
+  47.65
+ ]
+}

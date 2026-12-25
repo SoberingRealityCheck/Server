@@ -4,18 +4,41 @@
 377:
   name: Shield Forest
   resolve: "Midwest Canadian Shield forests"
-  tree_cover: 0.6
-  trees: {black_spruce: 3, jack_pine: 3, white_spruce: 1, quaking_aspen: 2, paper_birch: 1, balsam_fir: 1, tamarack: 0.5}
-  ground: {forest_mosses: 2, reindeer_lichen: 1, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
-  flowers: {fireweed: 0.5}
+  tree_cover: 0.66
+  tree_density: 1.3
+  # black spruce spires and jack pine on thin soil, aspen and birch where it burned, granite showing through
+  trees: {black_spruce: 4, jack_pine: 3, white_spruce: 1, quaking_aspen: 1.8, northern_paper_birch: 1.4, balsam_fir: 1, tamarack: 0.8, red_pine: 0.4, eastern_white_pine: 0.25}
+  ground: {forest_mosses: 2, reindeer_lichen: 1.6, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
+  ground_density: 1.3
+  flowers: {fireweed: 0.8}
+  flower_density: 0.6
   niches:
     black_spruce: {water: any}
+    jack_pine: {water: dry}
+  clumps:
+    black_spruce: {size: 40, share: 0.5, outside: 0.08}
+    jack_pine: {size: 40, share: 0.3, outside: 0.05}
+    quaking_aspen: {size: 28, share: 0.25, outside: 0.03}
+  patches:
+    trees: {size: 72, share: 0.74, outside: 0.08}
   ground_surface:
-    geology: "Canadian Shield granite."
-    rock: [granite, stone]
-    outcrops: some
-    soil: {podzol: some}
-  why: "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+    geology: "Bare granite domes of the Canadian Shield, scraped by ice; muskeg in the hollows."
+    rock: [stone, granite]
+    outcrops: many
+    soil: {podzol: some, coarse_dirt: few}
+  micro: {boulders: 0.005, fallen_logs: 0.006, ponds: 0.012, reeds: 0.35}
+  pond_bed: minecraft:mud
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:black_bear, weight: 4, group: [1, 1]}
+    - {type: wolf, weight: 3, group: [3, 5]}
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: naturalist:duck, weight: 4, group: [2, 4]}
+    - {type: fox, weight: 3, group: [1, 2]}
+    - {type: rabbit, weight: 4, group: [2, 3]}
+    - {type: frog, weight: 2, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Narrow black spruce and ragged jack pine on pink-grey granite, lakes in every hollow."
 
 374:
   name: Labrador Taiga
