@@ -45,12 +45,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 
 /**
  * DEV ONLY. Not part of the pack. Logs a fake player in on a headless server so the
  * real natural-spawn loop runs, then counts the mobs around it.
  *
  *   /testbot join <name> <x> <z>   put a creative player on the surface at x, z
+ *   /testbot walk <name> <dx> <dz> <blocks>   walk that way, logging each land animal met
  *   /testbot count                 mobs within 128 blocks of each bot, by category and type
  *   /testbot leave                 remove all bots
  *
@@ -128,6 +130,15 @@ public final class TestBot implements ModInitializer {
                                                 return 0;
                                             }
                                         })))))
+                .then(Commands.literal("walk").then(Commands.argument("name", StringArgumentType.word())
+                        .then(Commands.argument("dx", IntegerArgumentType.integer(-1, 1))
+                                .then(Commands.argument("dz", IntegerArgumentType.integer(-1, 1))
+                                        .then(Commands.argument("blocks", IntegerArgumentType.integer(1))
+                                                .executes(c -> say(c.getSource(), walk(
+                                                        StringArgumentType.getString(c, "name"),
+                                                        IntegerArgumentType.getInteger(c, "dx"),
+                                                        IntegerArgumentType.getInteger(c, "dz"),
+                                                        IntegerArgumentType.getInteger(c, "blocks")))))))))
                 .then(Commands.literal("count").executes(c -> say(c.getSource(), count())))
                 .then(Commands.literal("leave").executes(c -> say(c.getSource(), leave(c.getSource().getServer()))))));
     }
@@ -156,19 +167,86 @@ public final class TestBot implements ModInitializer {
         return List.of("Bot " + name + " at " + x + ", " + (y + 1) + ", " + z);
     }
 
+    /** A walking pace in blocks per tick (4.3 blocks a second). */
+    private static final double STRIDE = 0.215;
+    /** A land animal this close (horizontally) counts as met. */
+    private static final double SIGHT = 48;
+
+    private static final class Walk {
+        final double dx;
+        final double dz;
+        final double length;
+        double walked;
+        int ticks;
+        final Set<UUID> met = new HashSet<>();
+
+        Walk(double dx, double dz, double length) {
+            this.dx = dx;
+            this.dz = dz;
+            this.length = length;
+        }
+    }
+
+    private static final Map<String, Walk> WALKS = new LinkedHashMap<>();
+
+    private static List<String> walk(String name, int dx, int dz, int blocks) {
+        double norm = Math.max(1e-9, Math.hypot(dx, dz));
+        WALKS.put(name, new Walk(dx / norm, dz / norm, blocks));
+        return List.of(name + " walks " + blocks + " blocks");
+    }
+
+    /**
+     * One step for a walking bot, then note any land animal met for the first time. The bot
+     * waits while the ground 64 blocks ahead is not yet ticking, so a slow world generator
+     * does not make the country look empty.
+     */
+    private static void step(String name, ServerPlayer player, Walk walk) {
+        if (walk.walked >= walk.length) {
+            return;
+        }
+        ServerLevel level = player.level();
+        BlockPos ahead = BlockPos.containing(player.getX() + walk.dx * 64, 64, player.getZ() + walk.dz * 64);
+        if (!level.getChunkSource().hasChunk(ahead.getX() >> 4, ahead.getZ() >> 4)
+                || !level.isPositionEntityTicking(ahead)) {
+            return;
+        }
+        double x = player.getX() + walk.dx * STRIDE;
+        double z = player.getZ() + walk.dz * STRIDE;
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+        player.snapTo(x, y + 1, z);
+        walk.walked += STRIDE;
+        walk.ticks++;
+        if (walk.ticks % 20 != 0) {
+            return;
+        }
+        for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(SIGHT, 64, SIGHT),
+                m -> m.getType().getCategory() == MobCategory.CREATURE)) {
+            if (walk.met.add(m.getUUID())) {
+                System.out.printf("[testbot] meet %s %d %s %s%n", name, (int) walk.walked,
+                        BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()),
+                        level.getBiome(m.blockPosition()).getRegisteredName());
+            }
+        }
+        if (walk.ticks % 1200 == 0 || walk.walked >= walk.length) {
+            System.out.printf("[testbot] walked %s %d of %d%n", name, (int) walk.walked, (int) walk.length);
+        }
+    }
+
     private static List<String> leave(MinecraftServer server) {
         for (Bot b : BOTS.values()) {
             server.getPlayerList().remove(b.player());
         }
         int n = BOTS.size();
         BOTS.clear();
+        WALKS.clear();
         LOADED.clear();
         return List.of("Removed " + n + " bots");
     }
 
     /** Tick each bot's listener, then answer what the server sent it. */
     private static void drain(MinecraftServer server) {
-        for (Bot b : BOTS.values()) {
+        for (Map.Entry<String, Bot> entry : BOTS.entrySet()) {
+            Bot b = entry.getValue();
             var conn = b.player().connection;
             if (conn == null) {
                 continue;
@@ -187,6 +265,10 @@ public final class TestBot implements ModInitializer {
             }
             try {
                 conn.tick();
+                Walk walk = WALKS.get(entry.getKey());
+                if (walk != null) {
+                    step(entry.getKey(), b.player(), walk);
+                }
                 // A real client sends movement packets, and each one makes the server re-centre the
                 // chunks it loads and sends. The bot never moves, so do that part by hand.
                 b.player().level().getChunkSource().move(b.player());

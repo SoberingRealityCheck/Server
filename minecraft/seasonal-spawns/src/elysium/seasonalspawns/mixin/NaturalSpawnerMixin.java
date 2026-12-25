@@ -7,6 +7,8 @@ import elysium.seasonalspawns.SeasonalSpawns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
@@ -77,5 +79,33 @@ abstract class NaturalSpawnerMixin {
             @Local(argsOnly = true) MobCategory category, @Local(argsOnly = true) ServerLevel level,
             @Local(argsOnly = true) BlockPos start) {
         return SeasonalSpawns.groupSize(level, start, category, original.call(data));
+    }
+
+    // ---- animals placed with a new chunk -------------------------------
+
+    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/MobSpawnSettings;getCreatureProbability()F"))
+    private static float elysium$quietChunk(
+            MobSpawnSettings settings, Operation<Float> original,
+            @Local(argsOnly = true) ServerLevelAccessor level, @Local(argsOnly = true) ChunkPos chunk) {
+        return SeasonalSpawns.generationChance(level.getLevel(), chunk, original.call(settings));
+    }
+
+    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/MobSpawnSettings$SpawnerData;minCount()I"))
+    private static int elysium$smallerGeneratedMin(
+            MobSpawnSettings.SpawnerData data, Operation<Integer> original,
+            @Local(argsOnly = true) ServerLevelAccessor level, @Local(argsOnly = true) ChunkPos chunk) {
+        return SeasonalSpawns.groupSize(
+                level.getLevel(), chunk.getMiddleBlockPosition(0), MobCategory.CREATURE, original.call(data));
+    }
+
+    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/MobSpawnSettings$SpawnerData;maxCount()I"))
+    private static int elysium$smallerGeneratedMax(
+            MobSpawnSettings.SpawnerData data, Operation<Integer> original,
+            @Local(argsOnly = true) ServerLevelAccessor level, @Local(argsOnly = true) ChunkPos chunk) {
+        return SeasonalSpawns.groupSize(
+                level.getLevel(), chunk.getMiddleBlockPosition(0), MobCategory.CREATURE, original.call(data));
     }
 }

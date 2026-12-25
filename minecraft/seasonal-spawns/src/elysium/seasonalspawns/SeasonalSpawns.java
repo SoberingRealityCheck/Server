@@ -23,6 +23,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import org.slf4j.Logger;
@@ -191,6 +192,16 @@ public final class SeasonalSpawns implements ModInitializer {
     public static int groupSize(ServerLevel level, BlockPos pos, MobCategory category, int listed) {
         Density.Patch patch = patchAt(level, pos, category);
         return patch == null ? listed : Math.min(listed, patch.groupLimit());
+    }
+
+    /**
+     * Called by NaturalSpawnerMixin for the animals the game places as it creates a chunk.
+     * They never pass through the spawn tick, so the patches have to be applied here too.
+     * A quiet patch places nothing. Runs on world generation threads; Density has no state.
+     */
+    public static float generationChance(ServerLevel level, ChunkPos chunk, float listed) {
+        Density.Patch patch = patchAt(level, chunk.getMiddleBlockPosition(0), MobCategory.CREATURE);
+        return patch != null && patch.quiet() ? 0 : listed;
     }
 
     /**
