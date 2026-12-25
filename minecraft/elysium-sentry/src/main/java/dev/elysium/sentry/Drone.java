@@ -1,6 +1,11 @@
 package dev.elysium.sentry;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Mth;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,30 +20,26 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
 /**
- * Vanilla parts wherever one exists: the wither's flying movement and pathfinding, RangedAttackGoal to close in and
- * shoot, the stock targeting goals. Our own: who counts as climbing, the ring patrol, and the warn-then-burst.
+ * Vanilla parts wherever one exists: flying pathfinding and the stock targeting goals. Our own: how it moves on
+ * patrol and in a fight, and the warn-then-burst. Hostile to anything alive that
+ * is not another machine (the {@code elysium:machines} entity tag, for every mod of ours to share).
  */
-public class Drone extends Monster implements RangedAttackMob {
+public class Drone extends Monster {
     /** Seeds everything that differs between two drones, on both sides. */
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(Drone.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(Drone.class, EntityDataSerializers.BOOLEAN);
@@ -48,11 +49,13 @@ public class Drone extends Monster implements RangedAttackMob {
     /** Ticks between the warning sound and the first round. Long enough to raise a shield or get behind something. */
     private static final int WARNING = 26;
     /** Breathing room after a burst, and how far off a glider can be when it takes aim. */
-    private static final int RELOAD = 60;
-    private static final float GLIDER_RANGE = 44;
-    private static final float SPEED = 2.4f;                       // blocks per tick
-    /** How far above the foot of the building someone has to be before the guards care. */
-    private static final int CLIMB = 10;
+    private static final int RELOAD = 45;
+    private static final float RANGE = 44;
+    private static final float SPEED = 1.8f;                       // blocks per tick; slow enough to see coming
+    private static final TagKey<EntityType<?>> MACHINES =
+            TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "machines"));
+    /** How far past their ring the guards pick fights, and how much further they will follow one. */
+    private static final int REACH = 32, LEASH = 24;
 
     /** Blocks from the middle of the ball to each gun pod; matches gen_model.py. */
     public static final float PODS = 0.8f;
@@ -60,6 +63,7 @@ public class Drone extends Monster implements RangedAttackMob {
     private BlockPos foot;
     private int ring = 24, up = 20;
     private boolean clockwise;
+    private boolean roam;                                           // no building: wander about where it started
     private int warning, rounds;
     private long reloaded;                                          // game time before which it cannot start again
 
@@ -105,46 +109,28 @@ public class Drone extends Monster implements RangedAttackMob {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 80, 110, 30));
+        goalSelector.addGoal(2, new Engage());
         goalSelector.addGoal(5, new Patrol());
-        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        // hit one and the others nearby come too, as with any mob
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, Drone.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 2, true, false,
-                (target, level) -> climbing(target)));
+                (target, level) -> nearPost(target, REACH)));
+        // everything else is checked rarely: there is a lot of it
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 40, true, false,
+                (target, level) -> !(target instanceof Player) && nearPost(target, REACH)));
     }
 
-    /**
-     * Outside and off the ground: either gliding or well up, with nothing between them and open air. Someone walking
-     * the grounds, or climbing inside, is left alone.
-     */
-    private boolean climbing(LivingEntity who) {
-        if (foot == null) return false;
-        if (Math.hypot(who.getX() - foot.getX(), who.getZ() - foot.getZ()) > ring + 32) return false;
-        int ground = foot.getY();
-        return (who.isFallFlying() || who.getY() - ground >= CLIMB) && exposed(who);
-    }
+    static boolean isMachine(Entity e) { return e.getType().builtInRegistryHolder().is(MACHINES); }
 
-    /**
-     * A ceiling close overhead is cover. So is the building's own shell: from anywhere inside it, a line pointing
-     * away from the middle of the building hits a wall before it reaches the ring the drones fly. (Open sky is no
-     * test here: a tower's crown shades its own walls from a long way up.)
-     */
-    private boolean exposed(LivingEntity who) {
-        Vec3 eye = who.getEyePosition();
-        if (!clear(who, eye, eye.add(0, 6, 0))) return false;
-        Vec3 out = new Vec3(eye.x - foot.getX() - 0.5, 0, eye.z - foot.getZ() - 0.5);
-        double reach = Math.max(4, ring - out.length());
-        return clear(who, eye, eye.add(out.normalize().scale(reach)));
-    }
-
-    private boolean clear(LivingEntity who, Vec3 from, Vec3 to) {
-        return level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who))
-                .getType() == HitResult.Type.MISS;
-    }
-
-    /** RangedAttackGoal calls this when it wants a shot. It only starts the warning; aiStep does the firing. */
     @Override
-    public void performRangedAttack(LivingEntity target, float power) {
+    public boolean canAttack(LivingEntity who) { return !isMachine(who) && super.canAttack(who); }
+
+    private boolean nearPost(LivingEntity who, int past) {
+        return foot == null || Math.hypot(who.getX() - foot.getX(), who.getZ() - foot.getZ()) <= ring + past;
+    }
+
+    /** Starts the warning; customServerAiStep does the firing. */
+    private void takeAim(LivingEntity target) {
         if (warning > 0 || rounds > 0 || level().getGameTime() < reloaded) return;
         // never more than a pair on one person at a time, however many are near
         if (level().getEntitiesOfClass(Drone.class, target.getBoundingBox().inflate(64),
@@ -164,13 +150,15 @@ public class Drone extends Monster implements RangedAttackMob {
                 floor.move(0, -1, 0);
             foot = floor.above().immutable();
             ring = 14;
+            roam = true;
+            setPersistenceRequired();
             up = Math.max(6, getBlockY() - foot.getY());
             clockwise = random.nextBoolean();
             if (look() == 0) entityData.set(LOOK, random.nextInt());
         }
         LivingEntity target = getTarget();
-        // Vanilla keeps a target once it has one; let go when they stop climbing, unless they are shooting back.
-        if (target != null && tickCount % 20 == 0 && target != getLastHurtByMob() && !climbing(target)) setTarget(null);
+        // don't get led away from the building
+        if (target != null && tickCount % 20 == 0 && !nearPost(target, REACH + LEASH)) setTarget(null);
         target = getTarget();
         // it says so when it spots someone and when it gives up, so you always know where you stand
         boolean was = aimId() >= 0;
@@ -182,10 +170,11 @@ public class Drone extends Monster implements RangedAttackMob {
             return;
         }
         getLookControl().setLookAt(target, 30, 60);
-        yBodyRot = net.minecraft.util.Mth.approachDegrees(yBodyRot, yHeadRot, 6);    // the ball turns lazily; the pods don't wait for it
-        // RangedAttackGoal waits seconds before its first shot, and a glider is gone by then: take aim at once
-        if (target.isFallFlying() && distanceTo(target) < GLIDER_RANGE && hasLineOfSight(target))
-            performRangedAttack(target, 1);
+        // the ball turns lazily to face them, however it is strafing; the pods don't wait for it
+        float toward = (float) Math.toDegrees(Math.atan2(getX() - target.getX(), target.getZ() - getZ()));
+        setYRot(Mth.approachDegrees(getYRot(), toward, 9));
+        yBodyRot = getYRot();
+        if (distanceTo(target) < RANGE && hasLineOfSight(target)) takeAim(target);
         if (warning > 0) {
             if (warning % 3 == 0) sight(level, target);
             // the klaxon sounds twice: once as it takes aim, again halfway to firing
@@ -195,7 +184,7 @@ public class Drone extends Monster implements RangedAttackMob {
             fire(level, target);
             if (--rounds == 0) {
                 entityData.set(CHARGING, false);
-                reloaded = level.getGameTime() + RELOAD;
+                reloaded = level.getGameTime() + RELOAD + random.nextInt(30);
             }
         }
     }
@@ -228,25 +217,121 @@ public class Drone extends Monster implements RangedAttackMob {
         slug.setPos(from.x, from.y, from.z);
         slug.shoot(aim.x, aim.y, aim.z, SPEED, 1.6f);
         level.addFreshEntity(slug);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, from.x, from.y, from.z, 6, 0.06, 0.06, 0.06, 0.03);
         level.sendParticles(ParticleTypes.SMOKE, from.x, from.y, from.z, 2, 0.05, 0.05, 0.05, 0.01);
         playSound(ElysiumSentry.FIRE, 1.8f, 0.9f + random.nextFloat() * 0.2f);
     }
 
-    /** Circle the building at this drone's own height and distance, bobbing a little. */
-    private class Patrol extends Goal {
-        Patrol() { setFlags(EnumSet.of(Flag.MOVE)); }
+    /** Ease toward a spot: speed up, cruise, slow on arrival, so it flies like a machine and doesn't bob. */
+    private void steer(Vec3 to, double top) {
+        Vec3 gap = to.subtract(position());
+        double cruise = Math.min(top, 0.02 + gap.length() * 0.08);
+        setDeltaMovement(getDeltaMovement().lerp(gap.normalize().scale(cruise), 0.12));
+    }
 
-        @Override public boolean canUse() { return foot != null && getTarget() == null; }
+    /**
+     * In a fight: hang above and off to one side of the target, shifting round it now and then. Never settles to the
+     * ground, never crowds, and never goes far from the building. Out of sight, it finds a way there.
+     */
+    private class Engage extends Goal {
+        private double bearing, out, height;
+        private int shift;
+
+        Engage() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        @Override public boolean canUse() { return getTarget() != null && getTarget().isAlive(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { shift = 0; }
+        @Override public void stop() { getNavigation().stop(); }
 
         @Override
         public void tick() {
-            if (tickCount % 10 != 0 && !getNavigation().isDone()) return;
-            double a = Math.atan2(getZ() - foot.getZ(), getX() - foot.getX()) + (clockwise ? 0.35 : -0.35);
-            double y = foot.getY() + up + 2.5 * Math.sin(tickCount * 0.02 + look());
-            getMoveControl().setWantedPosition(foot.getX() + Math.cos(a) * ring, y, foot.getZ() + Math.sin(a) * ring, 0.45);
+            LivingEntity target = getTarget();
+            if (target == null) return;
+            if (--shift <= 0) {
+                shift = 30 + random.nextInt(50);
+                bearing = Math.atan2(getZ() - target.getZ(), getX() - target.getX()) + random.nextDouble() * 1.6 - 0.8;
+                out = 7 + random.nextDouble() * 6;
+                height = 3 + random.nextDouble() * 5;
+            }
+            if (!hasLineOfSight(target)) {
+                if (getNavigation().isDone()) getNavigation().moveTo(target.getX(), target.getEyeY() + 3, target.getZ(), 1);
+                return;
+            }
+            getNavigation().stop();
+            Vec3 to = target.position().add(Math.cos(bearing) * out, height, Math.sin(bearing) * out);
+            if (foot != null) {                                     // the leash
+                Vec3 from = new Vec3(to.x - foot.getX() - 0.5, 0, to.z - foot.getZ() - 0.5);
+                double far = ring + LEASH;
+                if (from.length() > far) to = to.subtract(from.scale(1 - far / from.length()));
+            }
+            if (horizontalCollision) shift = 0;
+            steer(to, 0.45);
         }
     }
 
+    /**
+     * Fly to a spot, hang there looking about, pick the next. Round a building that means working along the ring at
+     * changing heights, mostly one way, sometimes doubling back; without one it means drifting about where it started.
+     */
+    private class Patrol extends Goal {
+        private Vec3 to;
+        private int pause, patience;
+        private float glance;
+
+        Patrol() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        @Override public boolean canUse() { return foot != null && getTarget() == null; }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void start() { to = null; pause = 0; getNavigation().stop(); }
+
+        @Override
+        public void tick() {
+            if (pause > 0) {
+                // hold still and swing the eye to a new bearing now and then
+                setDeltaMovement(getDeltaMovement().scale(0.8));
+                if (--pause % 25 == 0) glance = getYRot() + random.nextInt(181) - 90;
+                face(glance, 4);
+                return;
+            }
+            if (to == null) {
+                to = next();
+                patience = 240;
+            }
+            Vec3 gap = to.subtract(position());
+            if (gap.length() < 1.5 || --patience <= 0 || horizontalCollision) {
+                if (patience > 0 && !horizontalCollision) pause = random.nextInt(3) == 0 ? 60 + random.nextInt(60) : random.nextInt(25);
+                glance = getYRot();
+                to = null;
+                return;
+            }
+            steer(to, 0.4);
+            face((float) Math.toDegrees(Math.atan2(-gap.x, gap.z)), 8);
+        }
+
+        private void face(float yaw, float rate) {
+            setYRot(Mth.approachDegrees(getYRot(), yaw, rate));
+            yBodyRot = yHeadRot = getYRot();
+            setXRot(Mth.approachDegrees(getXRot(), 0, rate));
+        }
+
+        private Vec3 next() {
+            Vec3 middle = Vec3.atBottomCenterOf(foot);
+            if (roam) {
+                double a = random.nextDouble() * Math.PI * 2, out = random.nextDouble() * ring;
+                return middle.add(Math.cos(a) * out, Math.max(4, up + random.nextInt(9) - 4), Math.sin(a) * out);
+            }
+            if (random.nextInt(6) == 0) clockwise = !clockwise;
+            // short legs: a long chord would cut in through the building
+            double a = Math.atan2(getZ() - middle.z, getX() - middle.x) + (clockwise ? 1 : -1) * (0.35 + random.nextDouble() * 0.6);
+            double out = ring + random.nextInt(9) - 4;
+            return new Vec3(middle.x + Math.cos(a) * out, foot.getY() + Math.max(8, up + random.nextInt(25) - 12),
+                    middle.z + Math.sin(a) * out);
+        }
+    }
+
+    // the move control switches the no-gravity flag off whenever it has no order, which let drones sink to the ground
+    @Override protected double getDefaultGravity() { return 0; }
     @Override public boolean causeFallDamage(double distance, float multiplier, DamageSource source) { return false; }
     @Override protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {}
     @Override protected SoundEvent getAmbientSound() { return ElysiumSentry.IDLE; }
@@ -263,6 +348,7 @@ public class Drone extends Monster implements RangedAttackMob {
         out.putInt("Ring", ring);
         out.putInt("Up", up);
         out.putBoolean("Clockwise", clockwise);
+        out.putBoolean("Roam", roam);
     }
 
     @Override
@@ -273,5 +359,6 @@ public class Drone extends Monster implements RangedAttackMob {
         ring = in.getIntOr("Ring", ring);
         up = in.getIntOr("Up", up);
         clockwise = in.getBooleanOr("Clockwise", false);
+        roam = in.getBooleanOr("Roam", ring == 14);
     }
 }

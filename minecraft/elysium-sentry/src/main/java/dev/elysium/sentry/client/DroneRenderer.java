@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
     /** Paint wear sheets written by gen_model.py. */
     private static final int WEARS = 8;
+    private static final float TOE_IN = 2.5f;
     private static final RenderType GLOW = RenderTypes.eyes(ElysiumSentry.id("textures/entity/drone_glow.png"));
 
     public DroneRenderer(EntityRendererProvider.Context context) {
@@ -41,8 +42,10 @@ public class DroneRenderer extends MobRenderer<Drone, DroneState, DroneModel> {
                 s.gunPitch[i] = 8 * Mth.DEG_TO_RAD;
                 continue;
             }
+            // "gun_r" sits at model +x, which is the drone's own left (vanilla's right arm is at -x). Aimed from a
+            // wider base than the real one, so the barrels visibly toe in: a lot up close, hardly at all far off.
             Vec3 pod = k.getPosition(partial).add(0, k.getBbHeight() / 2, 0)
-                    .add(Vec3.directionFromRotation(0, bodyYaw + (i == 0 ? 90 : -90)).scale(Drone.PODS));
+                    .add(Vec3.directionFromRotation(0, bodyYaw + (i == 0 ? -90 : 90)).scale(Drone.PODS * TOE_IN));
             Vec3 to = target.getPosition(partial).add(0, target.getBbHeight() / 2, 0).subtract(pod);
             float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
             s.gunYaw[i] = Mth.clamp(Mth.wrapDegrees(yaw - bodyYaw), -110, 110) * Mth.DEG_TO_RAD;
