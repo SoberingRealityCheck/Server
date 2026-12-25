@@ -29,32 +29,35 @@
  },
  "massif": {
   "zoom": [
-   3,
-   4
+   5,
+   7
   ],
   "radius": [
-   230,
-   440
+   520,
+   900
   ],
   "height": [
-   140,
-   280
+   260,
+   430
   ],
   "tree_line": [
-   150,
-   215
+   190,
+   270
   ],
   "floor": [
-   70,
-   160
+   90,
+   200
   ],
-  "prominence": 4,
+  "prominence": 6,
   "rock": [
    "minecraft:andesite",
    "minecraft:stone",
    "minecraft:granite",
    "minecraft:andesite",
    "minecraft:tuff"
-  ]
+  ],
+  "spacing": 1000,
+  "scale": 1.0,
+  "crags": 80
  }
 }
