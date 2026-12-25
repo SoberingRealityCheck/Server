@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** elysium_atlas:nether. The delegate's biomes, except along the frozen transit line under big cities, in the star caverns far inland, in the spore fields, and under the great roots on the coasts, and in patches of folded ground. Also alpha islands. */
+/** elysium_atlas:nether. The delegate's biomes, except along the frozen transit line under big cities, in the star caverns far inland, in the spore fields, and under the great roots on the coasts, and in patches of folded ground. Also alpha islands. Also slag terraces. */
 public final class NetherBiomeSource extends BiomeSource {
     public static final MapCodec<NetherBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BiomeSource.CODEC.fieldOf("delegate").forGetter(s -> s.delegate),
@@ -28,6 +28,7 @@ public final class NetherBiomeSource extends BiomeSource {
             Biome.CODEC.fieldOf("great_roots").forGetter(s -> s.greatRoots),
             Biome.CODEC.fieldOf("folded_ground").forGetter(s -> s.foldedGround),
             Biome.CODEC.fieldOf("alpha_islands").forGetter(s -> s.alphaIslands),
+            Biome.CODEC.fieldOf("slag_terraces").forGetter(s -> s.slag),
             RegistryOps.retrieveGetter(Registries.BIOME)
     ).apply(i, NetherBiomeSource::new));
 
@@ -41,11 +42,11 @@ public final class NetherBiomeSource extends BiomeSource {
     private static final double BOP_SHARE = 0.4;
 
     private final BiomeSource delegate;
-    private final Holder<Biome> iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands;
+    private final Holder<Biome> iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag;
 
     private final List<Holder<Biome>> extra;
 
-    public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity, Holder<Biome> starCavern, Holder<Biome> sporeField, Holder<Biome> greatRoots, Holder<Biome> foldedGround, Holder<Biome> alphaIslands, HolderGetter<Biome> biomes) {
+    public NetherBiomeSource(BiomeSource delegate, Holder<Biome> iceLine, Holder<Biome> hangingCity, Holder<Biome> starCavern, Holder<Biome> sporeField, Holder<Biome> greatRoots, Holder<Biome> foldedGround, Holder<Biome> alphaIslands, Holder<Biome> slag, HolderGetter<Biome> biomes) {
         this.extra = BOP.stream()
                 .map(n -> biomes.get(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("biomesoplenty", n))))
                 .flatMap(Optional::stream).<Holder<Biome>>map(h -> h).toList();
@@ -57,6 +58,7 @@ public final class NetherBiomeSource extends BiomeSource {
         this.greatRoots = greatRoots;
         this.foldedGround = foldedGround;
         this.alphaIslands = alphaIslands;
+        this.slag = slag;
     }
 
     @Override
@@ -64,13 +66,16 @@ public final class NetherBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands), extra.stream())).distinct();
+        return Stream.concat(delegate.possibleBiomes().stream(), Stream.concat(Stream.of(iceLine, hangingCity, starCavern, sporeField, greatRoots, foldedGround, alphaIslands, slag), extra.stream())).distinct();
     }
 
     @Override
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
         // only below Y 64, so the roof keeps its own biomes
         if (qy < 16 && Atlas.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
+        // the heaps' air reaches the roof, except where a city hangs there
+        if (Atlas.active() && SlagFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null
+                && (qy < 16 || HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) == null)) return slag;
         if (Atlas.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
         if (Atlas.active() && StarCaverns.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return starCavern;
         if (Atlas.active() && SporeFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return sporeField;

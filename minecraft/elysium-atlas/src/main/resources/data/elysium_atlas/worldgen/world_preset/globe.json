@@ -19,7 +19,7 @@
       "generator": {
         "type": "minecraft:noise",
         "settings": "minecraft:nether",
-        "biome_source": { "type": "elysium_atlas:nether", "ice_line": "elysium_atlas:ice_line", "hanging_city": "elysium_atlas:hanging_city", "star_cavern": "elysium_atlas:star_cavern", "spore_field": "elysium_atlas:spore_field", "great_roots": "elysium_atlas:great_roots", "folded_ground": "elysium_atlas:folded_ground", "alpha_islands": "elysium_atlas:alpha_islands", "delegate": { "type": "minecraft:multi_noise", "preset": "minecraft:nether" } }
+        "biome_source": { "type": "elysium_atlas:nether", "ice_line": "elysium_atlas:ice_line", "hanging_city": "elysium_atlas:hanging_city", "star_cavern": "elysium_atlas:star_cavern", "spore_field": "elysium_atlas:spore_field", "great_roots": "elysium_atlas:great_roots", "folded_ground": "elysium_atlas:folded_ground", "alpha_islands": "elysium_atlas:alpha_islands", "slag_terraces": "elysium_atlas:slag_terraces", "delegate": { "type": "minecraft:multi_noise", "preset": "minecraft:nether" } }
       }
     },
     "minecraft:the_end": {

@@ -82,6 +82,9 @@ public final class ElysiumAtlas implements ModInitializer {
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "alpha_islands"),
                 new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.AlphaBlocks.register();
+        dev.elysium.atlas.nether.SlagBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
+                new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.StarBirds.register();
         dev.elysium.atlas.nether.Lethe.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
@@ -90,6 +93,10 @@ public final class ElysiumAtlas implements ModInitializer {
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
             Atlas.worldSeed = server.getWorldGenSettings().options().seed();
             dev.elysium.atlas.nether.GreatRoots.get().clear();
+            Atlas.unload();
+            dev.elysium.atlas.nether.SlagFields.get().clear();
+            dev.elysium.atlas.nether.SlagFeature.clear();
+            Atlas.setActive(on);
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
                 if (wrong != null) throw new IllegalStateException(wrong);   // singleplayer is stopped earlier, on the world list
