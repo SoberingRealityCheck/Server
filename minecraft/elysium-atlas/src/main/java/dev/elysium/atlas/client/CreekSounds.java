@@ -22,14 +22,16 @@ import java.util.Map;
 
 /**
  * The sound of the creeks near the listener. Twice a second the creek water around the player is gathered into
- * patches; the nearest few each get one looping voice at their middle (a trickle for level water, a rush for steps,
+ * patches; the nearest few each get a looping voice (in two layers) at their middle (a trickle for level water, a rush for steps,
  * louder the wider the creek or the taller the step). Voices fade in and out, and there are never more than
  * {@link #VOICES} of each kind, so a long creek does not stack up. Rides the Ambient volume slider. The same pass
  * notes where water falls, and throws spray off those steps every tick.
  */
 public final class CreekSounds {
     private static final int REACH = 24, PATCH = 12, VOICES = 3;
-    private static final SoundEvent TRICKLE = event("water.trickle"), FALL = event("water.fall");
+    // each sound is two loops of unlike lengths, so what is heard does not come round (tools/make_water_sounds.py)
+    private static final SoundEvent[] TRICKLE = {event("water.trickle"), event("water.trickle_bed")};
+    private static final SoundEvent[] FALL = {event("water.fall"), event("water.fall_bed")};
     private static final int SPRAY = 24;                 // most droplets a tick
     private static final Map<Long, Voice> PLAYING = new HashMap<>();
     /** The stepping columns near the player: the top of the falling water there, and how far it drops. */
@@ -63,15 +65,19 @@ public final class CreekSounds {
             near.sort(Comparator.comparingDouble(e -> e.getValue().distance));
             for (var e : near.subList(0, Math.min(VOICES, near.size()))) {
                 Patch p = e.getValue();
-                Voice v = PLAYING.get(e.getKey());
-                if (v == null) {
-                    v = new Voice(falls ? FALL : TRICKLE, e.getKey());
+                float target = falls ? 0.45f + 0.18f * Math.min(p.drop, 4) : 0.2f + 0.35f * Math.min(1, p.columns / 64f);
+                for (int layer = 0; layer < 2; layer++) {
+                    long id = e.getKey() * 2 + layer;
+                    Voice v = PLAYING.get(id);
+                    if (v == null) {
+                        v = new Voice((falls ? FALL : TRICKLE)[layer], id);
+                        v.place(p);
+                        PLAYING.put(id, v);
+                        mc.getSoundManager().play(v);
+                    }
                     v.place(p);
-                    PLAYING.put(e.getKey(), v);
-                    mc.getSoundManager().play(v);
+                    v.target = target;
                 }
-                v.place(p);
-                v.target = falls ? 0.45f + 0.18f * Math.min(p.drop, 4) : 0.2f + 0.35f * Math.min(1, p.columns / 64f);
             }
         }
     }
