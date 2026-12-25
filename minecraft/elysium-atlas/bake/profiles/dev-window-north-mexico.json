@@ -1,0 +1,175 @@
+{
+ "name": "dev-window-north-mexico",
+ "notes": "Northern Mexico ecoregions (324 326 327 426 427 431 432 435 436 545 607 544 556). Server scale (15 m per block); outside the box is ocean. Fine boxes are the review sites.",
+ "atlas_version": "window-north-mexico-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -117.6,
+  -97.6,
+  21.6,
+  32.8
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -117.6,
+    -97.6,
+    21.6,
+    32.8
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -112.9,
+    -112.6,
+    31.825,
+    32.075
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -114.87,
+    -114.57,
+    29.605,
+    29.855
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -112.0,
+    -111.7,
+    26.525,
+    26.775
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L4",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -109.19,
+    -108.89,
+    27.135,
+    27.385
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L5",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -108.0,
+    -107.7,
+    27.375,
+    27.625
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L6",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -100.64,
+    -100.34,
+    25.385,
+    25.635
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L7",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -101.35,
+    -101.05,
+    23.375,
+    23.625
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L8",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -101.65,
+    -101.35,
+    22.175,
+    22.425
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L9",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -99.84,
+    -99.54,
+    24.685,
+    24.935
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L10",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -106.25,
+    -105.95,
+    23.525,
+    23.775
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L11",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -110.05,
+    -109.65,
+    23.2,
+    23.7
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -107.85,
+  27.5
+ ]
+}

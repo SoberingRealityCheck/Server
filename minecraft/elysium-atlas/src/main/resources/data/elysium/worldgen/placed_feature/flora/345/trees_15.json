@@ -1,1 +1,5 @@
+<<<<<<<< HEAD:minecraft/elysium-atlas/src/main/resources/data/elysium/worldgen/placed_feature/flora/345/trees_15.json
 {"feature":"elysium:flora/345/trees","placement":[{"type":"minecraft:count","count":10},{"type":"minecraft:in_square"},{"type":"minecraft:surface_water_depth_filter","max_water_depth":0},{"type":"minecraft:heightmap","heightmap":"OCEAN_FLOOR"},{"type":"minecraft:biome"}]}
+========
+{"feature":"elysium:flora/556/trees","placement":[{"type":"minecraft:count","count":15},{"type":"minecraft:in_square"},{"type":"minecraft:surface_water_depth_filter","max_water_depth":0},{"type":"minecraft:heightmap","heightmap":"OCEAN_FLOOR"},{"type":"minecraft:biome"}]}
+>>>>>>>> origin/claude/project-thread-as7o13:minecraft/elysium-atlas/src/main/resources/data/elysium/worldgen/placed_feature/flora/556/trees_17.json

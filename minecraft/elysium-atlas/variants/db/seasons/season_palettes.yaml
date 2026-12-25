@@ -475,3 +475,39 @@ boreal_larch:
 348:
   regime: temperate
   grass: {mid_spring: "#7ea654", mid_summer: "#9aa464", late_summer: "#aea468", mid_autumn: "#a89a6c", mid_winter: "#8e8e70"}
+
+# ---- northern Mexico ----
+435:  # Sonoran: ochre flats most of the year, a green flush after the summer and winter rains
+  regime: warm
+  grass:        {mid_spring: "#a8ac68", mid_summer: "#b4a878", late_summer: "#9aac5c", mid_autumn: "#b4a878", mid_winter: "#aca880"}
+  minecraft:acacia_leaves:   {all: "#aac470"}                                   # palo verde
+  minecraft:dark_oak_leaves: {all: "#a8c098"}                                   # ironwood: grey-green
+426:  # Baja desert: pale and grey-olive, little change
+  regime: warm
+  grass:        {mid_spring: "#aaac78", mid_summer: "#bcae86", mid_autumn: "#b6ac84", mid_winter: "#a8aa7c"}
+431:  # Gulf of California
+  regime: warm
+  grass:        {mid_spring: "#a4a870", mid_summer: "#b6a680", mid_autumn: "#b0a67c", mid_winter: "#a8a876"}
+327:  # Sierra Madre Oriental: evergreen pine-oak, grass green with the summer rains
+  regime: tropical
+  grass:        {mid_wet: "#8cac50", mid_dry: "#b8a870"}
+432:  # Meseta Central
+  regime: warm
+  grass:        {mid_spring: "#aca874", mid_summer: "#a4ac60", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
+427:  # Central Mexican matorral: a shade greener in the rains
+  regime: warm
+  grass:        {mid_spring: "#aaa66c", mid_summer: "#90a850", mid_autumn: "#aca060", mid_winter: "#b6a478"}
+436:  # Tamaulipan matorral
+  regime: warm
+  grass:        {mid_spring: "#989a68", mid_summer: "#8e9460", mid_autumn: "#9c9664", mid_winter: "#aea078"}
+607:
+  regime: tropical
+  grass:        {mid_wet: "#90ac50", mid_dry: "#bca878"}
+544:
+  regime: tropical
+  grass:        {mid_wet: "#80ac48", mid_dry: "#b0a068"}
+  minecraft:acacia_leaves:   {early_wet: "#8a9a50", mid_wet: "#72a83a", late_wet: "#78a03a", early_dry: "#9a9448", mid_dry: "#8e7c5a", late_dry: bare}
+  minecraft:birch_leaves:    {mid_wet: "#8ab840", early_dry: "#c0a840", mid_dry: bare}
+556:
+  regime: tropical
+  grass:        {mid_wet: "#94ac58", mid_dry: "#bcac74"}

@@ -231,3 +231,6 @@
 1367: {phase: cold, winter: snow}   # Black Hills
 1396: {phase: cold, winter: snow}   # Badlands
 2396: {phase: cold, winter: snow}   # Prairie Potholes
+607: {phase: tropical, winter: dry}   # San Lucan Scrub
+544: {phase: tropical, winter: dry}   # Sierra de la Laguna Dry Forest
+556: {phase: tropical, winter: dry}   # Sierra de la Laguna pine-oak

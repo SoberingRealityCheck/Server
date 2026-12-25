@@ -416,24 +416,6 @@
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Tamaulipan mezquital: mesquite, huisache and thorn brush with prickly pear."
 
-436:
-  name: Tamaulipan Thornscrub
-  resolve: "Tamaulipan matorral"
-  tree_cover: 0.25
-  trees: {honey_mesquite: 3, huisache: 2}
-  shrubs: {texas_ebony: 5, one_seed_juniper: 1}
-  ground: {curly_mesquite: 2, sideoats_grama: 1}
-  flowers: {indian_blanket: 1, texas_lantana: 1}
-  cactus: {texas_prickly_pear: 2, lechuguilla: 0.5}
-  flower_density: 0.5
-  cactus_density: 1.2
-  ground_surface:
-    geology: "Limestone and caliche."
-    rock: [calcite]
-    outcrops: few
-    soil: {coarse_dirt: some}
-  why: "Dense evergreen thornscrub at the foot of the Sierra Madre Oriental."
-
 388:
   name: Tallgrass Prairie
   resolve: "Central Tallgrass prairie"
@@ -814,97 +796,6 @@
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Colorado Plateau: cliffs and benches of red rock, sparse pinyon-juniper and blackbrush, green only along the rivers."
-
-326:
-  name: Sierra Madre Occidental
-  resolve: "Sierra Madre Occidental pine-oak forests"
-  tree_cover: 0.45
-  trees: {ponderosa_pine: 2, arizona_white_oak: 2.5, emory_oak: 2, alligator_juniper: 2, mexican_pinyon: 2.5, arizona_cypress: 0.5, douglas_fir: 0.5}
-  shrubs: {pointleaf_manzanita: 1}
-  ground: {mountain_muhly: 2, sideoats_grama: 1}
-  flowers: {plains_coreopsis: 1}
-  flower_density: 0.5
-  cactus: {parrys_agave: 1}
-  niches:
-    arizona_white_oak: {elevation: [1200, 2500]}
-    emory_oak: {elevation: [1100, 2300]}
-    alligator_juniper: {elevation: [1300, 2600]}
-    mexican_pinyon: {elevation: [1300, 2500]}
-    arizona_cypress: {elevation: [1200, 2400], water: riparian}
-    ponderosa_pine: {elevation: [1900, 3000]}
-    douglas_fir: {elevation: [2400, 3200]}
-    pointleaf_manzanita: {elevation: [1300, 2800]}
-    parrys_agave: {elevation: [1200, 2600]}
-  ground_surface:
-    geology: "Rhyolite ignimbrite (tuff), weathering pinkish tan into columns and ledges."
-    rock: [dripstone_block, granite]
-    outcrops: some
-    soil: {coarse_dirt: few}
-  why: "Low Madrean pine-oak-juniper woodland with tall pines higher up, over rhyolite and the barrancas."
-
-327:
-  name: Sierra Madre Oriental
-  resolve: "Sierra Madre Oriental pine-oak forests"
-  tree_cover: 0.8
-  trees: {ponderosa_pine: 0.8, ocote_pine: 1.5, mexican_pinyon: 2, loquat_leaf_oak: 2.5, live_oak: 1, alligator_juniper: 1.5, xalapa_madrone: 0.7}
-  shrubs: {shin_oak: 1, pointleaf_manzanita: 1, agarita: 0.5, texas_ebony: 0.5}
-  shrub_density: 1.6
-  ground: {mountain_muhly: 1.5, sideoats_grama: 1.5}
-  flowers: {indian_blanket: 1}
-  flower_density: 0.5
-  patches:
-    trees: {size: 48, share: 0.75, outside: 0.2}   # closed woodland with rocky and grassy openings
-  niches:
-    loquat_leaf_oak: {elevation: [500, 2300]}
-    live_oak: {elevation: [400, 1800]}
-    alligator_juniper: {elevation: [1300, 2900]}
-    mexican_pinyon: {elevation: [1500, 2800]}
-    xalapa_madrone: {elevation: [1200, 2800]}
-    ocote_pine: {elevation: [1500, 3000]}
-    ponderosa_pine: {elevation: [1700, 3200]}
-    texas_ebony: {elevation: [0, 900]}
-  ground_surface:
-    geology: "Folded grey limestone."
-    rock: [stone, calcite]
-    outcrops: some
-    soil: {coarse_dirt: few}
-  why: "Pine-oak and juniper on the limestone ranges above Monterrey."
-
-545:
-  name: Sinaloan Dry Forest
-  resolve: "Sinaloan dry forests"
-  tree_cover: 0.35
-  trees: {huisache: 3, honey_mesquite: 2}
-  shrubs: {texas_ebony: 3}
-  ground: {sideoats_grama: 3}
-  flowers: {indian_blanket: 1}
-  cactus: {tree_cholla: 1}
-  flower_density: 0.5
-  cactus_density: 0.4
-  ground_surface:
-    geology: "Volcanic tuff and andesite."
-    rock: [tuff, andesite]
-    outcrops: few
-    soil: {coarse_dirt: few}
-  why: "Tropical deciduous forest with columnar cacti on the Pacific slope."
-
-432:
-  name: Mexican Plateau Matorral
-  resolve: "Meseta Central matorral"
-  tree_cover: 0.08
-  trees: {honey_mesquite: 2, huisache: 1}
-  shrubs: {texas_ebony: 2, one_seed_juniper: 1}
-  ground: {creosote_bush: 3, blue_grama: 1, tobosa: 1}
-  flowers: {desert_marigold: 1}
-  cactus: {texas_prickly_pear: 3, tree_cholla: 1, lechuguilla: 1}
-  flower_density: 0.4
-  cactus_density: 1.5
-  ground_surface:
-    geology: "Volcanic tuff and limestone."
-    rock: [tuff, calcite]
-    outcrops: few
-    soil: {coarse_dirt: some}
-  why: "Meseta Central scrub: nopal, mesquite and thorn shrubs on the high plateau."
 
 1399:
   lighten: 0.16
