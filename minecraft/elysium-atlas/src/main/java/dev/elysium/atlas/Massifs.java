@@ -105,6 +105,8 @@ final class Massifs {
         if (up <= 0 && calm <= 0) return shaped;
         double flat = ground[1];
         double out = h + (flat - h) * 0.9 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
+        // a block of roughness, so that gentle slopes do not draw their own contour lines
+        out += 0.4 * noise(x, z, 5, 118) * Math.max(calm, smooth(up / 40));
         double knee = atlas.topY() - 60;
         if (out > knee) out = knee + 55 * Math.tanh((out - knee) / 55);
         return out;
@@ -112,15 +114,14 @@ final class Massifs {
 
     /** {share of mountain regions around, level the basin floor tends to} */
     private double[] ground(double x, double z) {
-        double share = share(x, z), flat = 0;
-        if (share > 0) {
-            for (int k = 0; k < 12; k++) {
-                double d = k < 6 ? 70 : 150, t = k * Math.PI / 3 + (k < 6 ? 0 : Math.PI / 6);
-                flat += atlas.heightOrOcean(x + d * Math.cos(t), z + d * Math.sin(t)) / 12;
-            }
-            flat = Math.max(atlas.seaLevelY + 2, flat);
+        // the level is found even where the share is nothing: these are interpolated, and a zero there once cut a
+        // straight trench 30 blocks deep along the edge of mountain country
+        double flat = 0;
+        for (int k = 0; k < 12; k++) {
+            double d = k < 6 ? 70 : 150, t = k * Math.PI / 3 + (k < 6 ? 0 : Math.PI / 6);
+            flat += atlas.heightOrOcean(x + d * Math.cos(t), z + d * Math.sin(t)) / 12;
         }
-        return new double[]{share, flat};
+        return new double[]{share(x, z), Math.max(atlas.seaLevelY + 2, flat)};
     }
 
     /** Blocks to the nearest open water, to the nearest 32-block sample, capped at 224. */
@@ -251,6 +252,10 @@ final class Massifs {
         double t = Math.max(0, (atlas.heightOrOcean(p.x + dx / p.zoom, p.z + dz / p.zoom) - p.low) / p.span);
         double real = 1.1 * Math.tanh(t * t / (t + 0.2) / 1.1);
         double shape = 0.7 * (0.45 * cone + 0.55 * dome) + 0.3 * real * smooth((1 - r) / 0.6);
+        // a broken summit block standing off centre, so the top is a peak and never a table
+        double hx = a / p.radius - 0.09 * Math.cos(p.phase1), hz = b / p.radius - 0.09 * Math.sin(p.phase1);
+        double horn = Math.max(0, 1 - Math.hypot(hx, hz) / 0.34);
+        shape += 0.2 * Math.pow(horn, 1.5) * (1 + 0.3 * noise(x, z, 45, 119));
         return shape * p.height * smooth((REACH_RADII - plain) / 0.5);
     }
 
@@ -425,30 +430,32 @@ final class Massifs {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
-                double[] m = mountain(x + 0.5, z + 0.5);
-                if (m[0] < 40) continue;
                 Settings s = byIndex.get(atlas.regions.at(x, z));
                 if (s == null || s.rock.length == 0) continue;
-                double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
-                double patch = 0.5 + 0.3 * noise(x, z, 11, 113), band = (m[0] - (line - 50)) / 50;
-                boolean face = slope > 1.45 + 0.15 * noise(x, z, 60, 100);
-                boolean ledge = slope < 0.55 && noise(x, z, 17, 114) > 0.35;
-                boolean rock = face || (m[0] >= line && !ledge);
-                boolean scree = !rock && m[0] < line && patch < band * 0.8;
-                if (!rock && !scree) continue;
+                double[] m = mountain(x + 0.5, z + 0.5);
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
-                int depth = scree ? 1 : 4 + (int) Math.min(8, slope * 3);
-                for (int y = top; y > top - depth; y--) {
-                    BlockState old = chunk.getBlockState(p.set(x, y, z));
-                    if (old.isAir() || !old.getFluidState().isEmpty()) continue;
-                    // blotches, not level beds: the list runs from the lightest rock to the darkest, and the middle of it
-                    // is the common colour. Narrow dark streaks run down the faces.
-                    double blot = unit(x + 0.8 * y, z - 0.8 * y, 29, 101) + 0.25 * noise(x - y, z + y, 9, 102);
-                    int pick = (int) (clamp(blot) * (s.rock.length - 1e-6));
-                    if (face && noise(x, z, 6, 116) > 0.75) pick = s.rock.length - 1;
-                    BlockState put = s.rock[pick];
-                    if (scree) put = patch < band * 0.4 ? Blocks.TUFF.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
-                    chunk.setBlockState(p, put, 0);
+                double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
+                boolean face = slope > 1.45 + 0.15 * noise(x, z, 60, 100);
+                // above the line the granite is whole but for a few broad grassy shelves
+                boolean shelf = slope < 0.5 && noise(x, z, 60, 114) > 0.8;
+                boolean rock = m[0] >= 40 && (face || (m[0] >= line && !shelf));
+                boolean scree = !rock && m[0] >= line - 22 + 14 * noise(x, z, 30, 113) && m[0] >= 40;
+                if (rock || scree) {
+                    int depth = scree ? 1 : 4 + (int) Math.min(8, slope * 3);
+                    for (int y = top; y > top - depth; y--) {
+                        BlockState old = chunk.getBlockState(p.set(x, y, z));
+                        if (old.isAir() || !old.getFluidState().isEmpty()) continue;
+                        // broad blotches, not level beds or speckle: the list's middle is the common colour
+                        double blot = unit(x + 0.8 * y, z - 0.8 * y, 70, 101);
+                        int pick = (int) (clamp(blot) * (s.rock.length - 1e-6));
+                        chunk.setBlockState(p, scree ? Blocks.ANDESITE.defaultBlockState() : s.rock[pick], 0);
+                    }
+                } else {
+                    // whole meadow: the region's scattered patches of rock and bare soil give way
+                    BlockState old = chunk.getBlockState(p.set(x, top, z));
+                    if (old.is(Blocks.COARSE_DIRT) || old.is(Blocks.GRAVEL) || old.is(Blocks.DIORITE) || old.is(Blocks.ANDESITE)
+                            || old.is(Blocks.STONE) || old.is(Blocks.PODZOL))
+                        chunk.setBlockState(p, Blocks.GRASS_BLOCK.defaultBlockState(), 0);
                 }
             }
     }

@@ -35,11 +35,9 @@
   "prominence": 4,
   "rock": [
    "diorite",
-   "stone",
-   "stone",
-   "stone",
-   "stone",
-   "andesite"
+   "diorite",
+   "diorite",
+   "stone"
   ]
  }
 }
