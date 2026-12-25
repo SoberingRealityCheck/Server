@@ -104,6 +104,7 @@
       {
         "name": "minecraft:rainworld/kayava",
         "stream": true,
+        "volume": 0.944,
         "weight": 3
       },
       {
@@ -137,6 +138,7 @@
       {
         "name": "minecraft:rainworld/threat-metropolis_night",
         "stream": true,
+        "volume": 0.042,
         "weight": 1
       }
     ]
@@ -157,16 +159,19 @@
       {
         "name": "minecraft:rainworld/underhang",
         "stream": true,
+        "volume": 0.708,
         "weight": 1
       },
       {
         "name": "minecraft:rainworld/fading_light",
         "stream": true,
+        "volume": 0.596,
         "weight": 1
       },
       {
         "name": "minecraft:rainworld/skywhale_ride",
         "stream": true,
+        "volume": 0.394,
         "weight": 1
       },
       {
@@ -177,6 +182,7 @@
       {
         "name": "minecraft:rainworld/ponder",
         "stream": true,
+        "volume": 0.507,
         "weight": 1
       }
     ]
@@ -340,26 +346,31 @@
       {
         "name": "minecraft:rainworld/freq_shift",
         "stream": true,
+        "volume": 0.513,
         "weight": 8
       },
       {
         "name": "minecraft:rainworld/big_moth",
         "stream": true,
+        "volume": 0.733,
         "weight": 8
       },
       {
         "name": "minecraft:rainworld/lovely_arps",
         "stream": true,
+        "volume": 0.589,
         "weight": 7
       },
       {
         "name": "minecraft:rainworld/wind_chimes",
         "stream": true,
+        "volume": 0.422,
         "weight": 7
       },
       {
         "name": "minecraft:rainworld/light_beams",
         "stream": true,
+        "volume": 0.417,
         "weight": 7
       }
     ]
@@ -400,6 +411,7 @@
       {
         "name": "minecraft:rainworld/the_captain",
         "stream": true,
+        "volume": 0.703,
         "weight": 6
       }
     ]
@@ -443,26 +455,31 @@
       {
         "name": "minecraft:rainworld/downpour",
         "stream": true,
+        "volume": 0.244,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/lantern_mice",
         "stream": true,
+        "volume": 0.817,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/silicon",
         "stream": true,
+        "volume": 0.565,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/the_coast",
         "stream": true,
+        "volume": 0.419,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/lonesound",
         "stream": true,
+        "volume": 0.605,
         "weight": 1
       }
     ]
@@ -578,11 +595,13 @@
       {
         "name": "minecraft:rainworld/garbage_worms",
         "stream": true,
+        "volume": 0.789,
         "weight": 9
       },
       {
         "name": "minecraft:rainworld/lovely_arps",
         "stream": true,
+        "volume": 0.509,
         "weight": 8
       },
       {
@@ -654,11 +673,13 @@
       {
         "name": "minecraft:rainworld/garbage_worms",
         "stream": true,
+        "volume": 0.88,
         "weight": 5
       },
       {
         "name": "minecraft:rainworld/lovely_arps",
         "stream": true,
+        "volume": 0.568,
         "weight": 5
       },
       {
@@ -739,11 +760,13 @@
       {
         "name": "minecraft:rainworld/garbage_worms",
         "stream": true,
+        "volume": 0.87,
         "weight": 5
       },
       {
         "name": "minecraft:rainworld/lovely_arps",
         "stream": true,
+        "volume": 0.562,
         "weight": 5
       },
       {
@@ -811,11 +834,13 @@
       {
         "name": "minecraft:rainworld/wandering_cut",
         "stream": true,
+        "volume": 0.353,
         "weight": 4
       },
       {
         "name": "minecraft:rainworld/metal_canopy",
         "stream": true,
+        "volume": 0.606,
         "weight": 3
       },
       {
@@ -826,6 +851,7 @@
       {
         "name": "minecraft:rainworld/garbage_city_shuffle",
         "stream": true,
+        "volume": 0.493,
         "weight": 3
       }
     ]
@@ -888,11 +914,13 @@
       {
         "name": "minecraft:rainworld/wandering_cut",
         "stream": true,
+        "volume": 0.353,
         "weight": 4
       },
       {
         "name": "minecraft:rainworld/metal_canopy",
         "stream": true,
+        "volume": 0.606,
         "weight": 3
       },
       {
@@ -903,6 +931,7 @@
       {
         "name": "minecraft:rainworld/garbage_city_shuffle",
         "stream": true,
+        "volume": 0.493,
         "weight": 3
       }
     ]
@@ -965,11 +994,13 @@
       {
         "name": "minecraft:rainworld/wandering_cut",
         "stream": true,
+        "volume": 0.353,
         "weight": 4
       },
       {
         "name": "minecraft:rainworld/metal_canopy",
         "stream": true,
+        "volume": 0.606,
         "weight": 3
       },
       {
@@ -980,6 +1011,7 @@
       {
         "name": "minecraft:rainworld/garbage_city_shuffle",
         "stream": true,
+        "volume": 0.493,
         "weight": 3
       }
     ]
@@ -1014,26 +1046,31 @@
       {
         "name": "minecraft:rainworld/all_thats_left",
         "stream": true,
+        "volume": 0.817,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/nest_in_metal",
         "stream": true,
+        "volume": 0.465,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/bell_of_gesture",
         "stream": true,
+        "volume": 0.492,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/bio_bop",
         "stream": true,
+        "volume": 0.533,
         "weight": 1
       },
       {
         "name": "minecraft:rainworld/cup_and_handle",
         "stream": true,
+        "volume": 0.449,
         "weight": 1
       }
     ]
@@ -1133,16 +1170,19 @@
       {
         "name": "minecraft:rainworld/swaying_fronds",
         "stream": true,
+        "volume": 0.87,
         "weight": 7
       },
       {
         "name": "minecraft:rainworld/the_wet_moist",
         "stream": true,
+        "volume": 0.831,
         "weight": 7
       },
       {
         "name": "minecraft:rainworld/cup_and_handle",
         "stream": true,
+        "volume": 0.305,
         "weight": 7
       }
     ]
@@ -1198,31 +1238,37 @@
       {
         "name": "minecraft:rainworld/bio-engineering",
         "stream": true,
+        "volume": 0.541,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/onto_a_new_dawn",
         "stream": true,
+        "volume": 0.714,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/ambient_arp",
         "stream": true,
+        "volume": 0.278,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/rain",
         "stream": true,
+        "volume": 0.666,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/urban_jungle",
         "stream": true,
+        "volume": 0.415,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/wind_chimes",
         "stream": true,
+        "volume": 0.274,
         "weight": 1
       }
     ]
@@ -1295,31 +1341,37 @@
       {
         "name": "minecraft:rainworld/bio-engineering",
         "stream": true,
+        "volume": 0.583,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/onto_a_new_dawn",
         "stream": true,
+        "volume": 0.769,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/ambient_arp",
         "stream": true,
+        "volume": 0.299,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/rain",
         "stream": true,
+        "volume": 0.718,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/urban_jungle",
         "stream": true,
+        "volume": 0.448,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/wind_chimes",
         "stream": true,
+        "volume": 0.296,
         "weight": 2
       }
     ]
@@ -1385,6 +1437,7 @@
       {
         "name": "minecraft:rainworld/raindeer_ride",
         "stream": true,
+        "volume": 0.585,
         "weight": 4
       },
       {
@@ -1395,11 +1448,13 @@
       {
         "name": "minecraft:rainworld/evening_at_peace",
         "stream": true,
+        "volume": 0.321,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/come_and_go",
         "stream": true,
+        "volume": 0.419,
         "weight": 3
       }
     ]
@@ -1466,16 +1521,19 @@
       {
         "name": "minecraft:rainworld/trusted_component",
         "stream": true,
+        "volume": 0.331,
         "weight": 5
       },
       {
         "name": "minecraft:rainworld/chilblain_grace",
         "stream": true,
+        "volume": 0.668,
         "weight": 5
       },
       {
         "name": "minecraft:rainworld/sheer_ice_torrent",
         "stream": true,
+        "volume": 0.257,
         "weight": 5
       }
     ]
@@ -1524,16 +1582,19 @@
       {
         "name": "minecraft:rainworld/trusted_component",
         "stream": true,
+        "volume": 0.312,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/chilblain_grace",
         "stream": true,
+        "volume": 0.63,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/sheer_ice_torrent",
         "stream": true,
+        "volume": 0.242,
         "weight": 3
       }
     ]
@@ -1709,6 +1770,7 @@
       {
         "name": "minecraft:rainworld/flicker",
         "stream": true,
+        "volume": 0.752,
         "weight": 1
       },
       {
@@ -1801,6 +1863,7 @@
       {
         "name": "minecraft:rainworld/lack_of_comfort",
         "stream": true,
+        "volume": 0.638,
         "weight": 5
       },
       {
@@ -1816,6 +1879,7 @@
       {
         "name": "minecraft:rainworld/afterhours",
         "stream": true,
+        "volume": 0.536,
         "weight": 4
       }
     ]
@@ -1893,11 +1957,13 @@
       {
         "name": "minecraft:rainworld/lack_of_comfort",
         "stream": true,
+        "volume": 0.638,
         "weight": 5
       },
       {
         "name": "minecraft:rainworld/freq_shift",
         "stream": true,
+        "volume": 0.691,
         "weight": 4
       },
       {
@@ -1995,6 +2061,7 @@
       {
         "name": "minecraft:rainworld/emotion_thread",
         "stream": true,
+        "volume": 0.993,
         "weight": 5
       },
       {
@@ -2037,6 +2104,7 @@
       {
         "name": "minecraft:rainworld/black_moonlight",
         "stream": true,
+        "volume": 0.562,
         "weight": 2
       },
       {
@@ -2047,11 +2115,13 @@
       {
         "name": "minecraft:rainworld/random_fate",
         "stream": true,
+        "volume": 0.881,
         "weight": 2
       },
       {
         "name": "minecraft:rainworld/grumblebum",
         "stream": true,
+        "volume": 0.813,
         "weight": 2
       }
     ]
@@ -2089,6 +2159,7 @@
       {
         "name": "minecraft:rainworld/fading_light",
         "stream": true,
+        "volume": 0.776,
         "weight": 4
       },
       {
@@ -2126,21 +2197,25 @@
       {
         "name": "minecraft:rainworld/underhang",
         "stream": true,
+        "volume": 0.923,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/stone_heads",
         "stream": true,
+        "volume": 0.794,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/efflorescence",
         "stream": true,
+        "volume": 0.376,
         "weight": 3
       },
       {
         "name": "minecraft:rainworld/light_of_hope",
         "stream": true,
+        "volume": 0.684,
         "weight": 2
       }
     ]
@@ -2173,16 +2248,19 @@
       {
         "name": "minecraft:rainworld/ferrous_forest",
         "stream": true,
+        "volume": 0.813,
         "weight": 4
       },
       {
         "name": "minecraft:rainworld/deep_energy",
         "stream": true,
+        "volume": 0.32,
         "weight": 4
       },
       {
         "name": "minecraft:rainworld/orange_lizard",
         "stream": true,
+        "volume": 0.452,
         "weight": 3
       }
     ]
@@ -2196,15 +2274,18 @@
       },
       {
         "name": "minecraft:rainworld/albino",
-        "stream": true
+        "stream": true,
+        "volume": 0.733
       },
       {
         "name": "minecraft:rainworld/old_growth",
-        "stream": true
+        "stream": true,
+        "volume": 0.484
       },
       {
         "name": "minecraft:rainworld/lost_city",
-        "stream": true
+        "stream": true,
+        "volume": 0.822
       }
     ]
   }
