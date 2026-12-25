@@ -3,7 +3,7 @@
   "minVersion": "0.8.0",
   "compatibilityLevel": "JAVA_25",
   "package": "dev.elysium.atlas.mixin.compat",
-  "mixins": ["SeedGenWaterMixin", "JeiWorldGenSyncMixin", "FrozenLibStructureStatusMixin", "EclipticSyncLimitMixin", "EclipticVariantWeatherMixin", "EclipticBiomeTableMixin", "EclipticDrySnowMixin"],
+  "mixins": ["SeedGenWaterMixin", "JeiWorldGenSyncMixin", "FrozenLibStructureStatusMixin", "EclipticSyncLimitMixin", "EclipticVariantWeatherMixin", "EclipticBiomeTableMixin"],
   "injectors": {
     "defaultRequire": 0
   }

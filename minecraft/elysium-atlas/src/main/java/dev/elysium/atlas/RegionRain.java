@@ -29,7 +29,6 @@ import java.util.WeakHashMap;
  */
 public final class RegionRain {
     private static final long WINDOW = 24000;
-    private static final float DRY_SEASON = 0.5f;
     private static final double WORLD_METRES_PER_BLOCK = 15;
     /** By ecoregion id, January first. */
     private static final Map<Integer, float[]> TABLE = load();
@@ -47,18 +46,6 @@ public final class RegionRain {
     public static boolean reaches(Level level, BlockPos pos) {
         if (!level.dimension().equals(Level.OVERWORLD) || !isAtlas(level, pos)) return true;
         return takesPart(level, GRID.at(pos.getX(), pos.getZ()));
-    }
-
-    /**
-     * Ecliptic keeps snow depth per biome, and a biome with no region (river, cave, shore) spans dry and wet country,
-     * so it piles up there on every storm. Where the region is in its dry season, don't show that cover: otherwise
-     * white patches sit in bare ground. Variant biomes hold their own depth and are left to it.
-     */
-    public static boolean hidesSnow(Level level, BlockPos pos) {
-        if (!level.dimension().equals(Level.OVERWORLD)) return false;
-        float[] months = TABLE.get(GRID.at(pos.getX(), pos.getZ()));
-        if (months == null || atTerm(months, solarTerm(level)) >= DRY_SEASON) return false;
-        return isAtlas(level, pos) && !isVariant(level, pos);
     }
 
     /** Whether an ecoregion is taking part in rain during this window; true for regions with no data. */

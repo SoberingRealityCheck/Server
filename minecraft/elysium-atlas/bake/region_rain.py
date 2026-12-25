@@ -12,7 +12,7 @@ without this. Also copies data/ecoregions.bin next to it, so the game can find
 the region at any position.
 
 The rule: a region's yearly level is sqrt(yearly rain / 1000 mm), never above 1.
-The months then follow the region's own wet and dry season around that level.
+The months then follow the region's own wet and dry season around that level, never below FLOOR (0.35).
 """
 import json
 import os
@@ -23,14 +23,16 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Dry months still storm sometimes: New Mexico in January gets real snow.
+FLOOR = 0.35
 OUT = os.path.join(HERE, "..", "src", "main", "resources", "elysium_atlas", "region_rain.json")
 
 
 def factors(rain):
-    """rain: 12 monthly totals in mm -> 12 shares whose mean is <= 1."""
+    """rain: 12 monthly totals in mm -> 12 shares, none below FLOOR."""
     level = np.clip(np.sqrt(rain.sum() / 1000.0), 0.35, 1.0)
     shape = np.clip(rain / max(rain.mean(), 1.0), 0.25, 2.0)
-    return level * shape / shape.mean()
+    return np.maximum(level * shape / shape.mean(), FLOOR)
 
 
 def main():
