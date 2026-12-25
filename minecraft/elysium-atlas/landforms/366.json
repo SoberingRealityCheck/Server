@@ -34,11 +34,10 @@
   ],
   "prominence": 4,
   "rock": [
-   "stone",
-   "andesite",
-   "stone",
-   "stone",
    "diorite",
+   "stone",
+   "stone",
+   "stone",
    "stone",
    "andesite"
   ]

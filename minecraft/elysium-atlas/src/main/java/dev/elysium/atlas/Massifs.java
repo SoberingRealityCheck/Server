@@ -49,6 +49,15 @@ final class Massifs {
     private final ConcurrentHashMap<Long, Cell> chosen = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Ridge[]> ridges = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, float[]> creeks = new ConcurrentHashMap<>();
+    // the slow fields, kept on coarse lattices and read back bilinearly: mountains every 4 blocks, the calmed
+    // ground every 16. Both change over tens of blocks at the sharpest, and each is a pure function of position.
+    private final ConcurrentHashMap<Long, float[]> mountains = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, float[]> grounds = new ConcurrentHashMap<>();
+    private static final int TILE_CELLS = 16;
+    // lakes are carved after the ground is raised, and would cut a mountain standing on one into a wall
+    private final ConcurrentHashMap<Long, float[]> shores = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Boolean> wet = new ConcurrentHashMap<>();
+    private static final int WET_STEP = 32, WET_REACH = 7;
 
     Massifs(Atlas atlas, RiverDistance river) {
         this.atlas = atlas;
@@ -88,20 +97,79 @@ final class Massifs {
         double up = mountain(x, z)[0] * open;
         // the ground between mountains is calmed: real small relief and the region's small hills mostly give way, so
         // that basins read wide and flat. Never toward water, whose baked levels the ground has to keep meeting.
-        double calm = share(x, z) * open;
-        if (calm > 0) calm *= smooth((river.at(x, z) - 15) / 90) * smooth((creek(x, z) - 4) / 40);
+        double[] ground = read(grounds, x, z, 16, 2, this::ground);
+        double calm = ground[0] * open;
+        if (calm > 0) calm *= smooth((river.at(x, z) - 15) / 90) * smooth((creek(x, z) - 4) / 40)
+                * smooth((read(shores, x, z, 16, 1, this::shore)[0] - 40) / 90);
         if (up <= 0 && calm <= 0) return shaped;
-        double flat = 0;
-        if (calm > 0) {
+        double flat = ground[1];
+        double out = h + (flat - h) * 0.9 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
+        double knee = atlas.topY() - 60;
+        if (out > knee) out = knee + 55 * Math.tanh((out - knee) / 55);
+        return out;
+    }
+
+    /** {share of mountain regions around, level the basin floor tends to} */
+    private double[] ground(double x, double z) {
+        double share = share(x, z), flat = 0;
+        if (share > 0) {
             for (int k = 0; k < 12; k++) {
                 double d = k < 6 ? 70 : 150, t = k * Math.PI / 3 + (k < 6 ? 0 : Math.PI / 6);
                 flat += atlas.heightOrOcean(x + d * Math.cos(t), z + d * Math.sin(t)) / 12;
             }
             flat = Math.max(atlas.seaLevelY + 2, flat);
         }
-        double out = h + (flat - h) * 0.9 * calm + (shaped - h) * (1 - 0.7 * Math.max(calm, smooth(up / 60))) + up;
-        double knee = atlas.topY() - 60;
-        if (out > knee) out = knee + 55 * Math.tanh((out - knee) / 55);
+        return new double[]{share, flat};
+    }
+
+    /** Blocks to the nearest open water, to the nearest 32-block sample, capped at 224. */
+    private double[] shore(double x, double z) {
+        int cx = Math.floorDiv((int) Math.floor(x), WET_STEP), cz = Math.floorDiv((int) Math.floor(z), WET_STEP);
+        double best = WET_STEP * WET_REACH;
+        for (int i = cx - WET_REACH; i <= cx + WET_REACH; i++)
+            for (int j = cz - WET_REACH; j <= cz + WET_REACH; j++) {
+                double d = Math.hypot(x - i * (double) WET_STEP, z - j * (double) WET_STEP);
+                if (d < best && wetAt(i, j)) best = d;
+            }
+        return new double[]{best};
+    }
+
+    private boolean wetAt(int i, int j) {
+        Boolean known = wet.get(key(i, j));
+        if (known != null) return known;
+        double x = i * (double) WET_STEP + 0.5, z = j * (double) WET_STEP + 0.5;
+        boolean is = atlas.water != null && atlas.water.column(x, z, atlas.ground(x, z)).wet();
+        if (wet.size() > 400_000) wet.clear();
+        wet.put(key(i, j), is);
+        return is;
+    }
+
+    private interface Field { double[] at(double x, double z); }
+
+    /** A field read bilinearly from a lattice that is filled a tile at a time. */
+    private static double[] read(ConcurrentHashMap<Long, float[]> tiles, double x, double z, int step, int channels, Field field) {
+        int size = TILE_CELLS * step, n = TILE_CELLS + 1;
+        int tx = Math.floorDiv((int) Math.floor(x), size), tz = Math.floorDiv((int) Math.floor(z), size);
+        long key = key(tx, tz);
+        float[] t = tiles.get(key);
+        if (t == null) {
+            t = new float[n * n * channels];
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++) {
+                    double[] v = field.at(tx * (double) size + i * step, tz * (double) size + j * step);
+                    for (int c = 0; c < channels; c++) t[(j * n + i) * channels + c] = (float) v[c];
+                }
+            if (tiles.size() > 4096) tiles.clear();
+            tiles.put(key, t);
+        }
+        double u = (x - tx * (double) size) / step, v = (z - tz * (double) size) / step;
+        int i = Math.min(TILE_CELLS - 1, (int) u), j = Math.min(TILE_CELLS - 1, (int) v);
+        double fu = u - i, fv = v - j;
+        double[] out = new double[channels];
+        for (int c = 0; c < channels; c++) {
+            int k = (j * n + i) * channels + c;
+            out[c] = lerp(lerp(t[k], t[k + channels], fu), lerp(t[k + n * channels], t[k + (n + 1) * channels], fu), fv);
+        }
         return out;
     }
 
@@ -116,6 +184,10 @@ final class Massifs {
 
     /** {height the mountains add here, after water has had its say; tree line; floor half-width} */
     private double[] mountain(double x, double z) {
+        return read(mountains, x, z, 4, 3, this::mountainExact);
+    }
+
+    private double[] mountainExact(double x, double z) {
         double best = 0, top = 0, tree = 0;
         Settings s = null;
         int cx = Math.floorDiv((int) Math.floor(x), GRID), cz = Math.floorDiv((int) Math.floor(z), GRID);
@@ -134,7 +206,7 @@ final class Massifs {
                     best = join(best, v);
                 }
             }
-        if (best <= 0) return new double[]{0, 0};
+        if (best <= 0) return new double[]{0, 190, 100};
         // broad buttresses and gullies across the whole flank, so that no face is one plane
         best *= 1 + (0.06 * noise(x, z, 300, 103) + 0.02 * noise(x, z, 140, 104)) * smooth(best / 90);
         tree = lerp(s.treeLo, s.treeHi, unit(x, z, 260, 90));
@@ -145,6 +217,8 @@ final class Massifs {
         double cut = smooth((dr - floor) / 170);
         double dc = creek(x, z);
         cut = Math.min(cut, smooth((dc - 6) / (30 + 0.8 * best)));
+        double lake = read(shores, x, z, 16, 1, this::shore)[0];
+        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + 1.2 * best)));
         return new double[]{best * cut, tree, floor};
     }
 
@@ -255,7 +329,7 @@ final class Massifs {
             }
         Summit out = null;
         Settings s = byIndex.get(atlas.regions.at((int) bx, (int) bz));
-        if (s != null && best >= s.prominence && atlas.heightOrOcean(bx, bz) > atlas.seaLevelY + 8 && river.at(bx, bz) > 150) {
+        if (s != null && best >= s.prominence && atlas.heightOrOcean(bx, bz) > atlas.seaLevelY + 8 && river.at(bx, bz) > 150 && shore(bx, bz)[0] >= WET_STEP * WET_REACH) {
             double zoom = lerp(s.zoomLo, s.zoomHi, hash(i, j, 70)), radius = lerp(s.radiusLo, s.radiusHi, hash(i, j, 71));
             // the grain turns slowly over the map, so neighbouring mountains line up into ranges
             double bearing = 3 * unit(bx, bz, 6000, 72) + 0.6 * (hash(i, j, 73) - 0.5);
@@ -361,13 +435,14 @@ final class Massifs {
                 if (!rock && !scree) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 int depth = scree ? 1 : 4 + (int) Math.min(8, slope * 3);
-                double warp = 11 * noise(x, z, 90, 101) + 4 * noise(x, z, 23, 102);
                 for (int y = top; y > top - depth; y--) {
                     BlockState old = chunk.getBlockState(p.set(x, y, z));
                     if (old.isAir() || !old.getFluidState().isEmpty()) continue;
-                    // uneven beds, broken by blotches, so the rock does not read as ruled stripes
-                    int bed = (int) Math.floor((y + warp) / 7.0) + (noise(x + y, z - y, 13, 115) > 0.7 ? 1 : 0);
-                    int pick = (int) Math.floorMod(Atlas.worldSeed ^ (bed * 0x9E3779B97F4A7C15L) >>> 17, (long) s.rock.length);
+                    // blotches, not level beds: the list runs from the lightest rock to the darkest, and the middle of it
+                    // is the common colour. Narrow dark streaks run down the faces.
+                    double blot = unit(x + 0.8 * y, z - 0.8 * y, 29, 101) + 0.25 * noise(x - y, z + y, 9, 102);
+                    int pick = (int) (clamp(blot) * (s.rock.length - 1e-6));
+                    if (face && noise(x, z, 6, 116) > 0.75) pick = s.rock.length - 1;
                     BlockState put = s.rock[pick];
                     if (scree) put = patch < band * 0.4 ? Blocks.TUFF.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
                     chunk.setBlockState(p, put, 0);
