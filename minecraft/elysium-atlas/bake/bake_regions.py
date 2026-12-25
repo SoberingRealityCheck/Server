@@ -94,7 +94,7 @@ def rasterize(shp):
     return features.rasterize(shapes, out_shape=(H, W), transform=transform.from_origin(-180, 90, RES, RES), fill=-1, dtype="int16"), meta
 
 
-def bake(adir, shp, vdir, splits):
+def bake(adir, shp, vdir, splits, carve):
     t0 = time.time(); eco, meta = polygons(shp); H, W = eco.shape
     print(f"raster {W}x{H}, {time.time() - t0:.0f} s", flush=True)
     i0, i1 = int(math.floor(BOUNDS["xmin"] / CELL)), int(math.ceil(BOUNDS["xmax"] / CELL))
@@ -125,7 +125,7 @@ def bake(adir, shp, vdir, splits):
     e = np.where((e == -1) & (land | shore), near, e)
     e = np.where(land | shore, e, -1)  # units on atlas land (lakes and rivers included) and the near shore
     del near, dist
-    for new, c in R.CARVE.items():
+    for new, c in carve.items():
         for x0, y0, x1, y1 in c["box"]:
             e[(e == c["of"]) & (lonw >= x0) & (lonw < x1) & (latw >= y0) & (latw < y1)] = new
         meta[new] = {**meta[c["of"]], "name": c["name"]}
@@ -177,8 +177,8 @@ def main():
     splits = R.split_groups(); log = pieces.read_log(adir); key = None
     if pieces.WHERE and log and P["extent"] != "globe":      # a globe bake also writes the generator's data, so it always runs
         key = pieces.digest("regions", pieces.code("bake_regions", "bake_atlas", "placement", "citypatch"), pieces.versions(), rasterio_version(), pieces.settings(P),
-                            P.get("city_patches"), sorted(BOUNDS.items()), sorted(splits.items()), log["levels"][0], pieces.files(shp, shp[:-3] + "dbf"))
-    pieces.step(adir, "regions", key, lambda: bake(adir, shp, vdir, splits), ["regions.bin.gz"])
+                            P.get("city_patches"), sorted(BOUNDS.items()), sorted(splits.items()), sorted(R.CARVE.items()), log["levels"][0], pieces.files(shp, shp[:-3] + "dbf"))
+    pieces.step(adir, "regions", key, lambda: bake(adir, shp, vdir, splits, R.CARVE), ["regions.bin.gz"])
 
 
 if __name__ == "__main__":
