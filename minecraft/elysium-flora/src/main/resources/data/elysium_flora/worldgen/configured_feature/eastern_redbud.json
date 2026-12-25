@@ -1,0 +1,163 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/eastern_redbud/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/clump_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/rare_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/eastern_redbud/rare_1",
+        "weight": 1
+      }
+    ],
+    "litter": {
+      "block": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "north",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "east",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "south",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "west",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "north",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "east",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "south",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "Name": "minecraft:leaf_litter",
+              "Properties": {
+                "facing": "west",
+                "segment_amount": "4"
+              }
+            },
+            "weight": 4
+          }
+        ]
+      },
+      "chance": 0.15
+    }
+  }
+}
