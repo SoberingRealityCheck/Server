@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Paint the regional animal skins (skins.yaml) over Naturalist's textures, keeping their shading.
+"""Paint the regional animal skins (skins.yaml) over Naturalist's and Minecraft's textures, keeping their shading.
 
-usage: make_skins.py NATURALIST_JAR   (needs Pillow)
+usage: make_skins.py NATURALIST_JAR MINECRAFT_CLIENT_JAR   (needs Pillow)
 """
 import io, sys, zipfile
 from pathlib import Path
@@ -112,7 +112,8 @@ def turkey(base, tips, body, wing_bar=None):
 
 TURKEY = {
     "turkey_eastern": dict(tips=(150, 78, 36), body=(46, 36, 30)),
-    "turkey_rio_grande": dict(tips=(208, 164, 100), body=(62, 48, 34)),
+    # a little stronger than life, so it reads apart from the Eastern at play distance
+    "turkey_rio_grande": dict(tips=(240, 204, 138), body=(108, 80, 48), wing_bar=(176, 146, 104)),
     "turkey_merriams": dict(tips=(240, 234, 214), body=(28, 30, 36), wing_bar=(190, 188, 180)),
 }
 
@@ -135,20 +136,135 @@ def vulture_black(base):
     return img
 
 
-def main(jar):
-    z = zipfile.ZipFile(jar)
-    load = lambda n: Image.open(io.BytesIO(z.read(f"assets/naturalist/textures/entity/{n}.png"))).convert("RGBA")
+def everything(img): return [(0, 0, img.width, img.height)]
+
+
+def recolour(base, choose):
+    """choose(pixel) -> (colour, mean lightness of the pixels it stands for), or None to leave the pixel."""
+    img = base.copy()
+    for x, y, p in list(pixels(img, (0, 0, img.width, img.height))):
+        c = choose(p)
+        if c:
+            k = min(1.7, max(0.5, 1 + (lum(p) / c[1] - 1) * 0.8))
+            img.putpixel((x, y), tuple(min(255, round(v * k)) for v in c[0]) + (p[3],))
+    return img
+
+
+def noise(x, y):
+    """A fixed pseudo-random number in 0..1 for a pixel or cell."""
+    return ((x * 374761393 + y * 668265263) ^ (x * y * 2246822519 + 3266489917)) % 1009 / 1009
+
+
+def cinnamon_bear(base):
+    """The brown colour phase of the black bear, common in the West; the muzzle stays as it is."""
+    return recolour(base, lambda p: ((140, 82, 46), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
+
+
+def feral_hog(base):
+    """Black hog blotched with grey-brown, from the Boar."""
+    img = recolour(base, lambda p: ((50, 44, 42), 60) if 25 < lum(p) < 110 and p[0] < 140 else None)
+    for x, y, p in list(pixels(img, (0, 0, 64, 64))):
+        if lum(p) < 70 and noise((x + y // 2) // 3, y // 2) < 0.14:
+            img.putpixel((x, y), (min(255, p[0] + 52), min(255, p[1] + 36), min(255, p[2] + 24), p[3]))
+    return img
+
+
+def javelina(base):
+    """Collared peccary: grizzled grey with a pale collar, no long tusks."""
+    img = recolour(base, lambda p: ((104, 100, 96), 60) if 25 < lum(p) < 110 and p[0] < 140 else None)
+    img = recolour(img, lambda p: ((120, 114, 106), 210) if lum(p) > 170 and p[0] > p[2] + 40 else None)  # tusks
+    body = box(0, 0, 10, 16, 9)
+    for name in ("right", "front", "left", "back"):
+        x, y, w, h = body[name]
+        tint(img, [(x, y + 2, w, 2)], (214, 204, 184), keep=lambda p: False, contrast=0.4)
+    return img
+
+
+def longhorn(base):
+    """Texas Longhorn: rust-red with cream blotches."""
+    return recolour(base, lambda p: None if p[0] > p[2] + 50 and lum(p) > 130 else
+                    ((232, 214, 182), 165) if lum(p) > 110 else ((158, 82, 42), 55) if lum(p) > 30 else None)
+
+
+def hereford(base):
+    """Hereford: solid deep red with a white face."""
+    img = base.copy()
+    for x, y, p in list(pixels(base, (0, 0, base.width, base.height))):
+        if lum(p) > 30 and not (p[0] > p[2] + 50 and lum(p) > 130):  # not the eyes, hooves or pink
+            k = 0.93 + 0.14 * noise(x, y // 2)
+            img.putpixel((x, y), (round(126 * k), round(52 * k), round(32 * k), p[3]))
+    head = box(0, 0, 8, 8, 6)
+    tint(img, list(head.values()), (232, 226, 214), contrast=0.25,
+         keep=lambda p: lum(p) < 35)
+    return img
+
+
+def red_wattle(base):
+    """Red Wattle, a Texas heritage pig."""
+    return recolour(base, lambda p: ((150, 76, 48), 160) if lum(p) > 80 and p[0] > p[2] + 20 else None)
+
+
+def rocky_wolf(base):
+    """Grizzled grey-tan wolf of the northern Rockies (the black phase is Minecraft's own black wolf)."""
+    img = recolour(base, lambda p: ((98, 94, 88), 205) if lum(p) > 110 else None)
+    for x, y, p in list(pixels(img, (0, 0, img.width, img.height))):
+        if noise(x, y // 2) < 0.16 and 90 < lum(p) < 180:
+            img.putpixel((x, y), (round(p[0] * 0.8), round(p[1] * 0.8), round(p[2] * 0.8), p[3]))
+    return img
+
+
+def rabbit(base, coat, ear_tip=None, tail=None):
+    img = recolour(base, lambda p: (coat, 140) if lum(p) > 45 else None)
+    if ear_tip:
+        for u in (26, 32):
+            ear = box(u, 0, 2, 5, 1)
+            tint(img, [ear["top"]] + [(x, y, w, 2) for x, y, w, h in (ear[n] for n in ("right", "front", "left", "back"))],
+                 ear_tip, keep=lambda p: False, contrast=0.3)
+    if tail:
+        tint(img, list(box(20, 16, 4, 4, 4).values()), tail, keep=lambda p: False, contrast=0.3)
+    return img
+
+
+RABBIT = {
+    "rabbit_jack": dict(coat=(164, 146, 120), ear_tip=(28, 24, 22), tail=(52, 44, 38)),  # black-tailed jackrabbit
+    "rabbit_cottontail": dict(coat=(128, 102, 78), tail=(242, 240, 234)),
+}
+
+
+def main(naturalist, client):
+    z, mc = zipfile.ZipFile(naturalist), zipfile.ZipFile(client)
+    png = lambda jar, path: Image.open(io.BytesIO(jar.read(path))).convert("RGBA")
+    load = lambda n: png(z, f"assets/naturalist/textures/entity/{n}.png")
+    vanilla = lambda n: png(mc, f"assets/minecraft/textures/entity/{n}.png")
     OUT.mkdir(parents=True, exist_ok=True)
+    save = lambda img, name: img.save(OUT / f"{name}.png")
     for name, kw in DEER.items():
-        deer(load("deer/deer"), **kw).save(OUT / f"{name}.png")
+        save(deer(load("deer/deer"), **kw), name)
         fawn = load("deer/deer_baby")
         tint(fawn, [(0, 0, 32, 32)], kw["coat"], keep=lambda p: lum(p) < 35 or lum(p) > 215)
-        fawn.save(OUT / f"{name}_baby.png")
+        save(fawn, f"{name}_baby")
     for name, kw in TURKEY.items():
-        turkey(load("turkey"), **kw).save(OUT / f"{name}.png")
-    vulture_black(load("vulture")).save(OUT / "vulture_black.png")
+        save(turkey(load("turkey"), **kw), name)
+    save(vulture_black(load("vulture")), "vulture_black")
+    save(cinnamon_bear(load("black_bear/black_bear")), "black_bear_cinnamon")
+    save(cinnamon_bear(load("black_bear/black_bear_baby")), "black_bear_cinnamon_baby")
+    save(feral_hog(load("boar")), "boar_feral")
+    save(javelina(load("boar")), "boar_javelina")
+    for name, paint, src in (("cow_longhorn", longhorn, "cow/cow_temperate"), ("cow_hereford", hereford, "cow/cow_temperate"),
+                             ("pig_red_wattle", red_wattle, "pig/pig_temperate")):
+        save(paint(vanilla(src)), name)
+        save(paint(vanilla(src + "_baby")), f"{name}_baby")
+    for name, src in (("wolf_rocky", "wolf/wolf"), ("wolf_black", "wolf/wolf_black")):
+        for state in ("", "_angry", "_tame"):
+            for age in ("", "_baby"):
+                img = vanilla(src + state + age)
+                save(rocky_wolf(img) if name == "wolf_rocky" else img, name + state + age)
+    for name, kw in RABBIT.items():
+        save(rabbit(vanilla("rabbit/rabbit_brown"), **kw), name)
+        baby = vanilla("rabbit/rabbit_brown_baby")
+        save(recolour(baby, lambda p: (kw["coat"], 140) if lum(p) > 45 else None), f"{name}_baby")
     print(f"wrote {len(list(OUT.glob('*.png')))} textures to {OUT}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

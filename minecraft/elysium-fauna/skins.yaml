@@ -8,6 +8,9 @@
 #     texture: a painted skin (make_skins.py); left out = Naturalist's own texture
 #     range:   {RESOLVE ecoregion id: weight}
 #
+# Cow, pig and wolf use Minecraft's variants: weights are ignored (equal chance among matching skins).
+# Rabbit has none and is swapped on the client by Entity Texture Features.
+#
 # Weights are relative among the skins of one species in one region, chosen once when the animal spawns.
 # To thin a skin out toward the edge of its range, give it a lower weight there beside its neighbour.
 # A region listed by no skin keeps Naturalist's own look.
@@ -62,3 +65,69 @@ vulture:
     latin: Coragyps atratus
     texture: vulture_black
     range: {363: 4, 332: 3, 384: 4, 401: 3}
+
+black_bear:
+  black:                # Naturalist's texture is the black phase
+    name: American black bear
+    latin: Ursus americanus
+    range: {363: 10, 367: 7, 353: 4}
+  cinnamon:
+    name: Cinnamon black bear
+    latin: Ursus americanus cinnamomum
+    texture: black_bear_cinnamon
+    range: {367: 3, 353: 6}
+
+boar:
+  feral_hog:
+    name: Feral hog
+    latin: Sus scrofa
+    texture: boar_feral
+    range: {363: 10, 332: 10, 390: 10}
+  javelina:             # the wishlist animal, on the boar's model
+    name: Javelina (collared peccary)
+    latin: Pecari tajacu
+    texture: boar_javelina
+    range: {437: 10}
+
+cow:
+  longhorn:
+    name: Texas Longhorn
+    latin: Bos taurus
+    texture: cow_longhorn
+    range: {363: 1, 332: 1, 401: 1, 391: 1, 390: 1, 437: 1, 428: 1, 384: 1}
+  hereford:
+    name: Hereford
+    latin: Bos taurus
+    texture: cow_hereford
+    range: {389: 1, 402: 1, 396: 1}
+
+pig:
+  red_wattle:
+    name: Red Wattle pig
+    latin: Sus domesticus
+    texture: pig_red_wattle
+    range: {363: 1, 332: 1, 401: 1, 391: 1, 390: 1, 437: 1, 428: 1, 384: 1}
+
+wolf:
+  rocky_grey:
+    name: Northern Rocky Mountain wolf
+    latin: Canis lupus occidentalis
+    texture: wolf_rocky
+    range: {367: 1}
+  rocky_black:          # about half of Yellowstone's wolves are black
+    name: Black-phase Rocky Mountain wolf
+    latin: Canis lupus occidentalis
+    texture: wolf_black
+    range: {367: 1}
+
+rabbit:
+  jackrabbit:
+    name: Black-tailed jackrabbit
+    latin: Lepus californicus
+    texture: rabbit_jack
+    range: {401: 10, 389: 10, 402: 10, 438: 10}
+  cottontail:
+    name: Mountain cottontail
+    latin: Sylvilagus nuttallii
+    texture: rabbit_cottontail
+    range: {353: 10, 396: 10}

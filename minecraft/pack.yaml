@@ -559,6 +559,15 @@ mods:
       textures) into fewer draw calls. Helps most where the GPU driver
       is the bottleneck, which is the case on macOS's OpenGL-on-Metal.
 
+  - name: "Entity Texture Features"
+    file: "entity_texture_features-7.2.11-26.2-fabric.jar"
+    url: "https://cdn.modrinth.com/data/BVzZfTc1/versions/CxBQGKxA/entity_texture_features-7.2.11-26.2-fabric.jar"
+    sha512: "4ee04e79f716f2d98d3719273e56d1a21029c408ef0e0b164fdc45e420fd66cf617fbafd4cf36b4c4187f82e3336455881e4ea3e9a2eea4d7c5261dd1944a0ab"
+    env: client
+    reason: >-
+      Swaps rabbit textures by region (elysium-fauna), which the game has
+      no variants for.
+
   - name: "EntityCulling"
     file: "entityculling-fabric-1.12.3-mc26.2.jar"
     url: "https://cdn.modrinth.com/data/NNAgCjsB/versions/Ninn8CgH/entityculling-fabric-1.12.3-mc26.2.jar"
