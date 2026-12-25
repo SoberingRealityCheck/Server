@@ -1,0 +1,27 @@
+# The Nether's spore fields. Not an ecoregion: `blocks` names what the spyglass recognises.
+region:
+  id: 9001
+  title: Spore Fields
+  text: >-
+    A vault under the Nether's rock, far from the lava, where one web of mycelium feeds mushrooms as tall as towers.
+    Its glowing threads run from foot to foot across the floor. Nothing here is hunting.
+species:
+  "minecraft:mooshroom":
+    title: Mooshroom
+    text: >-
+      Cattle that went below and never left. They graze the mycelium and can be milked for stew.
+  spore_spring_cap:
+    title: Spring cap
+    blocks: ["elysium_atlas:spring_cap"]
+    text: >-
+      A rubbery button. Jump on it to reach high ledges, and fall on it from any height without harm.
+  spore_launch_puff:
+    title: Launch puff
+    blocks: ["elysium_atlas:launch_puff"]
+    text: >-
+      Step on one and it bursts, throwing you up to drift down slowly. It swells again in a few seconds. Sneak to pass.
+  spore_glow_gill:
+    title: Glow gill
+    blocks: ["elysium_atlas:glow_gill"]
+    text: >-
+      The lamps of the fields, hanging under the great caps. They can be carried home.

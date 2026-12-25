@@ -38,5 +38,45 @@
         "attenuation_distance": 36
       }
     ]
+  },
+  "ambient.spore_field.loop": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:spore_field/loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.spore_field.chime": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:spore_field/chime0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "block.launch_puff.burst": {
+    "subtitle": "subtitles.elysium_atlas.launch_puff",
+    "sounds": [
+      "elysium_atlas:spore_field/burst0",
+      "elysium_atlas:spore_field/burst1",
+      "elysium_atlas:spore_field/burst2"
+    ]
   }
 }
