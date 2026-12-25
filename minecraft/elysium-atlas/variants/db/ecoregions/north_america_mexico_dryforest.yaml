@@ -6,18 +6,18 @@
   min_temperature: 0.6   # no summer snow from the atlas biome's temperature
   rebase: {'biomesoplenty:dryland': 'minecraft:savanna', 'biomesoplenty:lush_desert': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'biomesoplenty:prairie': 'minecraft:savanna', 'biomesoplenty:scrubland': 'minecraft:savanna', 'biomesoplenty:tropics': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna', 'minecraft:jungle': 'minecraft:savanna', 'minecraft:sparse_jungle': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'terralith:highlands': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:jungle_mountains': 'minecraft:savanna', 'terralith:rocky_jungle': 'minecraft:savanna', 'terralith:sandstone_valley': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'wilderwild:arid_forest': 'minecraft:savanna', 'wilderwild:flower_field': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'wilderwild:sparse_forest': 'minecraft:savanna'}
   also: [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:prairie, biomesoplenty:scrubland, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:jungle, minecraft:sparse_jungle, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:highlands, terralith:hot_shrubland, terralith:jungle_mountains, terralith:rocky_jungle, terralith:sandstone_valley, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:arid_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:sparse_forest]
-  # grassy volcanic hills dotted with cazahuate, copal and tree cactus; mesquite on the flats
+  # grassy volcanic hills dotted with cazahuate, copal and tree cactus; huisache on the flats
   tree_cover: 0.3
-  trees: {cazahuate: 4, copal_bursera: 2, tepeguaje: 1.5, brush_mesquite: 1.2, pitayo_queretaro: 0.8, garambullo: 0.7, pochote_ceiba: 0.3}
+  trees: {cazahuate: 4, copal_bursera: 2, tepeguaje: 1.5, huisache: 1.2, pitayo_queretaro: 0.8, garambullo: 0.7, pochote_ceiba: 0.3}
   shrubs: {palo_dulce: 2, brush_huisache: 0.6}
   shrub_density: 1.4
   ground: {curly_grass_hilaria: 2, sideoats_grama: 1.5, dead_brush: 0.2}
   flowers: {mexican_sunflower: 1.5, garden_cosmos: 2, cempasuchil_wild: 1}
   flower_density: 0.9
-  cactus: {texas_prickly_pear: 2, maguey: 1}
-  cactus_density: 0.6
+  cactus: {maguey: 1}
+  cactus_density: 0.3
   niches:
-    brush_mesquite: {slope: flat}
+    huisache: {slope: flat}
     garambullo: {slope: any}
   landscape:
     size: [90, 320]
@@ -100,8 +100,6 @@
   ground_density: 0.7
   flowers: {sulphur_cosmos: 1, mexican_sunflower: 0.6}
   flower_density: 0.3
-  cactus: {texas_prickly_pear: 1, maguey: 0.3}
-  cactus_density: 0.5
   niches:
     gigante_mezcala: {slope: any}
     amate_amarillo: {slope: steep}
@@ -144,8 +142,6 @@
   ground: {slender_grama: 1.5, sixweeks_threeawn: 1, leaf_litter: 1}
   flowers: {sulphur_cosmos: 1}
   flower_density: 0.3
-  cactus: {texas_prickly_pear: 1}
-  cactus_density: 0.5
   niches:
     parota: {slope: flat}
     candelabro_oaxaca: {slope: any}
@@ -182,7 +178,7 @@
   # green rolling Gulf lowland: red-barked gumbo-limbo, big figs and parotas, palms, grassy openings
   tree_cover: 0.55
   trees: {palo_mulato: 4, rosa_morada: 1, parota: 0.9, amate_amarillo: 0.9, tepeguaje: 2, texas_sabal_palm: 1.2, pochote_ceiba: 0.4, candelabro_oaxaca: 0.2}
-  shrubs: {roughleaf_dogwood: 0.5, texas_ebony: 0.6, cacaloxochitl: 0.4, croton_scrub: 1}
+  shrubs: {texas_ebony: 0.6, cacaloxochitl: 0.4, croton_scrub: 1}
   shrub_density: 1.4
   ground: {lasiacis: 2.5, slender_grama: 1.5, leaf_litter: 0.6}
   flowers: {scarlet_dahlia: 1, sulphur_cosmos: 0.5}
@@ -228,8 +224,6 @@
   ground: {slender_grama: 1.5, sideoats_grama: 1, sixweeks_threeawn: 0.7, leaf_litter: 0.8}
   flowers: {scarlet_dahlia: 0.6, cempasuchil_wild: 1, mexican_sunflower: 1}
   flower_density: 0.5
-  cactus: {maguey: 1, texas_prickly_pear: 0.5}
-  cactus_density: 0.4
   niches:
     parota: {water: riparian}
     cacaloxochitl: {slope: any}

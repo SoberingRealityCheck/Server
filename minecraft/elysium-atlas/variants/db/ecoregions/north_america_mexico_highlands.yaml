@@ -9,7 +9,7 @@
   also: [biomesoplenty:forested_field, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:subtropics, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:grove, minecraft:jungle, minecraft:meadow, terralith:blooming_plateau, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:hot_shrubland, terralith:jungle_mountains, terralith:rocky_jungle, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, terrestria:hemlock_treeline, wilderwild:arid_forest, wilderwild:dark_birch_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:semi_birch_forest, wilderwild:sparse_forest]
   # oak and pine on the lower cones, dark oyamel fir above, Hartweg pine and tussock grass to the treeline
   tree_cover: 0.66
-  trees: {oyamel: 3, oyamel_monarch: 0.2, hartweg_pine: 2.2, montezuma_pine: 2.5, ocote_pine: 1.5, netleaf_oak: 2, loquat_leaf_oak: 1.2, xalapa_madrone: 0.6, mexican_cypress: 0.5, andean_alder: 0.6, alligator_juniper: 0.4, montezuma_cypress: 0.4, quiote: 0.2}
+  trees: {oyamel: 3, oyamel_monarch: 0.2, hartweg_pine: 2.2, montezuma_pine: 2.5, ocote_pine: 1.5, netleaf_oak: 2, bigleaf_oak: 1.2, xalapa_madrone: 0.6, mexican_cypress: 0.5, andean_alder: 0.6, alligator_juniper: 0.4, montezuma_cypress: 0.4, quiote: 0.2}
   shrubs: {escobilla: 2, highland_senecio: 1.5, pointleaf_manzanita: 0.5}
   shrub_density: 1.3
   ground: {zacaton: 2.5, toluca_fescue: 1, mountain_muhly: 1.5, forest_brome: 1.2, leaf_litter: 0.8, bracken: 0.3, forest_mosses: 0.4}
@@ -24,7 +24,7 @@
     montezuma_pine: {elevation: [2200, 3150]}
     ocote_pine: {elevation: [1500, 2700]}
     netleaf_oak: {elevation: [2000, 2900]}
-    loquat_leaf_oak: {elevation: [1300, 2500]}
+    bigleaf_oak: {elevation: [1300, 2200]}
     xalapa_madrone: {elevation: [1500, 2900]}
     mexican_cypress: {elevation: [1800, 3000]}
     andean_alder: {elevation: [1500, 3200], water: wet}
@@ -179,23 +179,23 @@
   min_temperature: 0.6   # no summer snow from the atlas biome's temperature
   rebase: {'biomesoplenty:lush_desert': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna', 'minecraft:frozen_peaks': 'minecraft:savanna', 'minecraft:grove': 'minecraft:savanna', 'minecraft:jagged_peaks': 'minecraft:savanna', 'minecraft:snowy_plains': 'minecraft:savanna', 'minecraft:snowy_slopes': 'minecraft:savanna', 'minecraft:snowy_taiga': 'minecraft:savanna', 'minecraft:stony_peaks': 'minecraft:savanna', 'minecraft:windswept_hills': 'minecraft:savanna', 'terralith:arid_highlands': 'minecraft:savanna', 'terralith:blooming_plateau': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'terralith:highlands': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:rocky_jungle': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'wilderwild:dark_birch_forest': 'minecraft:savanna', 'wilderwild:flower_field': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'wilderwild:rainforest': 'minecraft:savanna', 'wilderwild:semi_birch_forest': 'minecraft:savanna'}
   also: [biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:woodland, minecraft:forest, minecraft:stony_peaks, terralith:arid_highlands, terralith:blooming_plateau, terralith:haze_mountain, terralith:highlands, terralith:hot_shrubland, terralith:rocky_jungle, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, wilderwild:dark_birch_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:semi_birch_forest]
-  # forests of column cacti on pale limestone slopes, ponytail palms and yuccas, mesquite along the dry river
+  # forests of column cacti on pale limestone slopes, ponytail palms and yuccas, huisache along the dry river
   tree_cover: 0.16
-  trees: {tetecho: 3.5, viejito_columna: 1.2, candelabro: 1.2, sotolin: 1, izote: 1, manteco: 1.5, torote: 1.5, garambullo: 1.5, brush_mesquite: 1, montezuma_cypress: 0.3}
-  shrubs: {ocotillo: 1, pointleaf_manzanita: 0.2}
+  trees: {tetecho: 3.5, viejito_columna: 1.2, candelabro: 1.2, sotolin: 1, izote: 1, manteco: 1.5, torote: 1.5, garambullo: 1.5, huisache: 1, montezuma_cypress: 0.3}
+  shrubs: {palo_dulce: 1, pointleaf_manzanita: 0.2}
   shrub_density: 0.9
   ground: {sideoats_grama: 1.5, blue_grama: 1, dead_brush: 1}
   ground_density: 0.8
   flowers: {pericon: 1}
   flower_density: 0.3
-  cactus: {maguey: 1, pichomel: 1.5, texas_prickly_pear: 1.5, biznaga_burra: 1}
+  cactus: {maguey: 1, pichomel: 1.5, biznaga_burra: 1}
   cactus_density: 1.2
   niches:
     tetecho: {elevation: [600, 2000], slope: any}
     viejito_columna: {elevation: [600, 1900], slope: any}
     candelabro: {elevation: [500, 1900]}
     sotolin: {elevation: [900, 2500], slope: any}
-    brush_mesquite: {slope: flat}
+    huisache: {slope: flat}
     montezuma_cypress: {water: wet}
   clumps:
     tetecho: {size: 36, share: 0.4, outside: 0.1}
@@ -241,8 +241,6 @@
   ground: {forest_brome: 1.8, mountain_muhly: 1.5, leaf_litter: 1.3, bracken: 0.7, chain_fern: 0.3}
   flowers: {pericon: 1, garden_dahlia: 1, mountain_salvia: 0.6, volcano_lupine: 0.3}
   flower_density: 0.7
-  cactus: {maguey: 1}
-  cactus_density: 0.15
   niches:
     egg_cone_pine: {elevation: [500, 1900]}
     montezuma_pine: {elevation: [1900, 3200]}
@@ -254,7 +252,6 @@
     tree_fern: {elevation: [800, 2400], water: riparian}
     andean_alder: {elevation: [1200, 3000], water: wet}
     volcano_lupine: {elevation: [2800, 4100]}
-    maguey: {elevation: [1000, 2500], slope: any}
   patches:
     trees: {size: 48, share: 0.72, outside: 0.2}
   landscape:
