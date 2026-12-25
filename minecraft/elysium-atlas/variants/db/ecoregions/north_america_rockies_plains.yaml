@@ -4,6 +4,7 @@
   name: Black Hills
   resolve: "South Central Rockies forests"
   # A dark island of ponderosa pine over granite needles, white spruce in the cool canyons, oak and birch at the foot.
+  min_temperature: 0.62
   tree_cover: 0.62
   trees: {ponderosa_pine: 10, white_spruce: 1.5, quaking_aspen: 1, paper_birch: 0.6, bur_oak: 0.6}
   shrubs: {chokecherry: 1}
@@ -21,9 +22,9 @@
   terrain: {roughness: 1.6}
   ground_surface:
     geology: "A granite core ringed by limestone and red siltstone."
-    rock: [granite, stone]
-    outcrops: many
+    outcrops: some
     soil: {podzol: few}
+  micro_rock: minecraft:granite
   micro: {boulders: 0.006, fallen_logs: 0.004, trails: 0.006}
   fauna:
     - {type: naturalist:deer, weight: 8, group: [2, 5]}
@@ -46,7 +47,7 @@
   niches:
     plains_cottonwood: {water: riparian}
     rocky_mountain_juniper: {water: dry, slope: steep}
-  terrain: {roughness: 3.0}
+  terrain: {gullies: 11}
   ground_surface:
     geology: "White River and Fort Union beds: ash, clay and siltstone cut into gullies."
     rock: [white_terracotta, light_gray_terracotta]

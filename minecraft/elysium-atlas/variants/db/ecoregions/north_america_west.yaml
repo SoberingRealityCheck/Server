@@ -502,6 +502,7 @@
   # Broad grass valleys between ranges: fescue and wheatgrass, sagebrush on the benches, a thick ribbon of
   # cottonwood and willow on the rivers, Douglas fir and juniper only on the breaks.
   tree_cover: 0.07
+  tree_density: 2.5
   trees: {plains_cottonwood: 2, douglas_fir: 1, ponderosa_pine: 0.6, rocky_mountain_juniper: 1, quaking_aspen: 0.5}
   shrubs: {booth_willow: 1.5, chokecherry: 0.4}
   shrub_density: 0.2
@@ -558,6 +559,7 @@
   resolve: "Northern Rockies conifer forests"
   # Glacier and the Idaho panhandle: cedar-hemlock in the wet valley floors, larch, white pine and Douglas fir on
   # the slopes, spruce-fir thinning into beargrass meadows under bare banded rock.
+  min_temperature: 0.45
   tree_cover: 0.66
   trees: {douglas_fir: 3, western_larch: 2.5, lodgepole_pine: 2, western_white_pine: 1.5, western_red_cedar: 1.2, western_hemlock: 1, engelmann_spruce: 1.2, subalpine_fir: 1.2, ponderosa_pine: 0.8, quaking_aspen: 0.3}
   shrubs: {booth_willow: 1}
