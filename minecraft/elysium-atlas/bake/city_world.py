@@ -122,13 +122,31 @@ def downtown(plan):
     return int(x), int(z), int(y)
 
 
+def street_spot(plan, x, z):
+    """(x, z, y to stand at) of the road column nearest a point, so the street view is never inside a building."""
+    m = json.load(open(os.path.join(plan, "city.json"))); n = m["tile_size"]; best = None
+    for tx in {(x - 64) // n, (x + 64) // n}:
+        for tz in {(z - 64) // n, (z + 64) // n}:
+            f = os.path.join(plan, "tiles", f"{tx}_{tz}.bin.gz")
+            if not os.path.exists(f): continue
+            a = np.frombuffer(gzip.open(f).read(), np.uint8, 2 * n * n, 8).reshape(2, n, n)
+            zz, xx = np.nonzero(a[0] == 1)
+            if not len(zz): continue
+            d = np.hypot(tx * n + xx - x, tz * n + zz - z); i = int(np.argmin(d))
+            hit = (float(d[i]), int(tx * n + xx[i]), int(tz * n + zz[i]), int(a[1, zz[i], xx[i]]) - m.get("y_offset", 64) + 1)
+            best = min(best or hit, hit)
+    return best[1:] if best else (x, z, None)
+
+
 def shots(work, slug, plan):
     """A render-service job with the three views every city is reviewed by. "pack" is left to the caller."""
     x, z, g = downtown(plan)
+    sx, sz, sy = street_spot(plan, x, z + 40)
+    high = lambda dy: min(g + dy, 188)          # stay under the vanilla clouds, or they hide the city
     job = {"max_minutes": 30, "shots": [
-        {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": g + 110, "look": [x, g + 55, z]},
-        {"name": f"{slug}_above", "x": x - 110, "z": z - 110, "y": g + 190, "look": [x, g, z]},
-        {"name": f"{slug}_street", "x": x, "z": z + 40, "y": g + 3, "yaw": 180, "pitch": -12}]}
+        {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": high(70), "look": [x, g + 45, z]},
+        {"name": f"{slug}_above", "x": x - 90, "z": z - 90, "y": high(105), "look": [x, g, z]},
+        {"name": f"{slug}_street", "x": sx + 0.5, "z": sz + 0.5, "y": sy or g + 3, "yaw": 180, "pitch": -14}]}
     os.makedirs(os.path.join(work, "shots"), exist_ok=True)
     json.dump(job, open(os.path.join(work, "shots", slug + ".json"), "w"), indent=1)
 
