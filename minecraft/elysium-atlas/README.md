@@ -121,6 +121,13 @@ place (sakura, redwoods, lavender, Bryce, Yosemite, bamboo) are left to the ecor
 through `rebase`. `bake/placement_check.py` compares the result with RESOLVE biome types (rule: under 40% of
 each type in the wrong vegetation family; flooded grasslands are exempt, the water mask has no seasonal floods).
 
+**Tree line** (`bake/treeline.py`). The cover maps above ignore elevation, so woody cover is faded out where the growing
+season (mean of the days above 0.9 C) averages below about 7.5 C, at the cell's real height. The edge is ragged: seeded
+noise, plus ridges losing trees lower than hollows. A profile can override any value under `"treeline"`. Lines the
+climate grid gives, against known ones: Wind River 3,190 m (3,100-3,300), Colorado Front Range 3,510 (3,400-3,550),
+Rainier 2,050 (1,900-2,100), Sierra 3,675 (3,300-3,500), White Mountains 3,675 (3,400-3,550), Orizaba 3,770
+(3,900-4,100), Brooks Range 1,265 (600-900), Mount Washington 2,120 (1,350-1,500: wind, which the rule does not know).
+
 `bake/bake_atlas.py OUT TILE_CACHE --profile NAME` builds it from Terrarium elevation tiles and the
 biome layers in the project's worldgen-experiments folder (set `ELYSIUM_WORLDGEN_EXPERIMENTS` to its path).
 `--jobs N` spreads the L0 strips and the detail boxes over N processes, about 2.5 GB of memory each; the output is
