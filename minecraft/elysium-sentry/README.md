@@ -30,6 +30,14 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
   half health it smokes, and a kill drops it tumbling for a second before it pops.
 - One drone costs a standing, unarmoured player about 12 health in 20 s, or 9 if they keep moving.
 
+## Pet drone
+
+Crafted from 4 carbon fiber, 3 thinking machines (both from `elysium-gear`) and a redstone block. Use it on a block
+to deploy; one per player. It hovers by your shoulder and fires one weak round (2 damage) every 1.25-2 s at a
+hostile mob that is fighting you. Right-click with carbon fiber to patch it; sneak right-click with an empty hand to
+pack it away. A lethal hit turns it back into a downed item in your inventory: repair it on an anvil with carbon
+fiber. Knobs: `PetDrone.DAMAGE`, `PetDrone.RANGE`, health in `PetDrone.attributes`.
+
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.
 

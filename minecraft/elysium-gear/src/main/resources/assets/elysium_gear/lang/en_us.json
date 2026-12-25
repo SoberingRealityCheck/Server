@@ -1,0 +1,15 @@
+{
+  "item.elysium_gear.carbon_fiber": "Carbon Fiber",
+  "item.elysium_gear.thinking_machine": "Thinking Machine",
+  "item.elysium_gear.glider_upgrade_template": "Glider Upgrade Template",
+  "item.elysium_gear.glider_upgrade_template.applies_to": "Glider",
+  "item.elysium_gear.glider_upgrade_template.ingredients": "Carbon Fiber",
+  "item.elysium_gear.glider_upgrade_template.base_slot": "Add a glider",
+  "item.elysium_gear.glider_upgrade_template.addition_slot": "Add carbon fiber",
+  "item.elysium_gear.carbon_glider": "Carbon Fiber Glider",
+  "item.elysium_gear.grappling_hook": "Grappling Hook",
+  "entity.elysium_gear.hook": "Grappling Hook",
+  "enchantment.elysium_gear.force_shield": "Force Shield",
+  "enchantment.elysium_gear.longshot": "Longshot",
+  "enchantment.elysium_gear.emp": "EMP"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "elysium_gear:thinking_machine",
+    "elysium_gear:carbon_fiber",
+    "elysium_gear:carbon_fiber"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "elysium_gear:force_shield": 1
+      }
+    }
+  }
+}
