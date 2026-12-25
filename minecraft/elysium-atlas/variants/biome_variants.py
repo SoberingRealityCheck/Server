@@ -535,6 +535,10 @@ class Flora:
             txt = json.dumps(PLANTS.get(main, ("", ""))[1])
             sort = next((t for t in ("birch", "spruce", "jungle") if f"{t}_log" in txt or (PLANTS.get(main, ("",))[0] == "ref" and t in txt)), "oak")
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+        elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
+            self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
+                "state": {"Name": prof.get("wall_block", "minecraft:mossy_cobblestone")}, "length": 22, "raise": True}}
+            pl = place(share * 256 / 18) + tail; feat = f"elysium:{key}"
         elif kind == "trails":
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("trail_block", "minecraft:coarse_dirt")}, "length": 24}}
@@ -721,6 +725,8 @@ def generate(src, check=False):
                            **{L: {P[p]["name"]: w for p, w in (prof.get(L) or {}).items()} for L in db.LAYERS if prof.get(L)},
                            "latin": {P[p]["name"]: P[p]["latin"] for L in db.LAYERS for p in (prof.get(L) or {}) if "latin" in P[p]}}
         pick = [(a, n) for a, n in counts.items() if (unit, a) not in claims and "ocean" not in a and n >= MIN_CELLS and n / total >= MIN_SHARE]
+        # "also": atlas biomes too rare in the global L0 count to make the cut, but common in places at full detail
+        pick += [(a, max(counts.get(a, 0), MIN_CELLS)) for a in prof.get("also", []) if (unit, a) not in claims and all(a != p for p, _ in pick)]
         if not pick: continue
         # plant list: tree counts follow the profile's cover, varied between atlas biomes by their own tree counts
         rebase = prof.get("rebase", {})

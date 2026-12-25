@@ -271,14 +271,33 @@
 342:
   name: Beech-Maple Forest
   resolve: "Southern Great Lakes forests"
-  tree_cover: 0.7
-  trees: {sugar_maple: 3, american_beech: 3, red_oak: 1, white_oak: 1, american_basswood: 1, tulip_tree: 0.5}
-  ground: {leaf_litter: 2, pennsylvania_sedge: 1, christmas_fern: 0.5}
-  flowers: {trillium: 1, new_england_aster: 0.3}
+  tree_cover: 0.72
+  tree_density: 1.5
+  # flat glacial till: tall straight woodlots, with old farm fields gone to goldenrod between them
+  trees: {sugar_maple: 4, american_beech: 3, american_basswood: 1, red_oak: 0.6, american_sycamore: 1, tulip_tree: 0.3}
+  shrubs: {witch_hazel: 0.6}
+  ground: {leaf_litter: 2.5, pennsylvania_sedge: 1.2, christmas_fern: 0.5}
+  ground_density: 1.5
+  flowers: {trillium: 2, canada_goldenrod: 2, new_england_aster: 1, wild_geranium: 0.6, virginia_bluebells: 0.8, common_eastern_firefly_bush: 0.4}
+  flower_density: 1.6
+  niches:
+    american_sycamore: {water: riparian}
+    virginia_bluebells: {water: riparian}
+    common_eastern_firefly_bush: {water: wet}
+  clumps: {trillium: {size: 20, share: 0.3}, canada_goldenrod: {size: 24, share: 0.3}}
+  patches:
+    trees: {size: 72, share: 0.68, outside: 0.04}   # woodlots with straight edges of open field
   ground_surface:
-    geology: "Glacial till."
-    soil: {gravel: few}
-  why: "Sugar maple and beech on rich glacial soils, spring wildflowers before the canopy closes."
+    geology: "Glacial till over limestone; flat, with erratic boulders and kettle ponds."
+    soil: {podzol: some, coarse_dirt: few}
+  micro: {boulders: 0.002, fallen_logs: 0.004, ponds: 0.008, trails: 0.006}
+  pond_bed: minecraft:mud
+  fauna:
+    - {type: naturalist:deer, weight: 10, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 6, group: [3, 6]}
+    - {type: fox, weight: 3, group: [1, 2]}
+    - {type: naturalist:duck, weight: 3, group: [2, 4]}
+  why: "Sugar maple and beech in tall woodlots on glacial plains, old fields full of goldenrod between them."
 
 334:
   name: Great Lakes Lowland
@@ -299,51 +318,77 @@
 329:
   name: Appalachian Cove Forest
   resolve: "Appalachian mixed mesophytic forests"
-  tree_cover: 0.9
-  trees: {tulip_tree: 3, sugar_maple: 2, american_beech: 2, american_basswood: 1, white_oak: 1, red_oak: 1, eastern_hemlock: 0.7, yellow_birch: 0.5, fallen_log: 0.3}
+  tree_cover: 0.93
+  tree_density: 1.7
+  # deep dissected plateau: tulip tree columns over a layered forest, hemlock in the gorges, sandstone rims
+  trees: {tulip_tree: 3, sugar_maple: 1.5, american_beech: 1.2, american_basswood: 1, red_oak: 0.6, eastern_hemlock: 1.5, american_sycamore: 1.5, eastern_dogwood: 1.2, fallen_log: 0.3}
   shrubs: {rosebay_rhododendron: 1}
   shrub_density: 2
-  ground: {leaf_litter: 2, christmas_fern: 1, pennsylvania_sedge: 0.5}
-  ground_density: 2   # litter and ferns under the closed canopy, not a lawn
-  # christmas_fern also here: the ground layer is very thin under closed canopy, flower_density is the knob for a fern floor
-  flowers: {christmas_fern: 2, trillium: 1, flowering_dogwood: 0.5}
+  ground: {leaf_litter: 2, christmas_fern: 1.5, pennsylvania_sedge: 0.5}
+  ground_density: 2.5
+  flowers: {christmas_fern: 2, trillium: 1, wild_geranium: 0.6, wild_columbine: 0.4}
   flower_density: 2
   niches:
-    rosebay_rhododendron: {slope: any}   # thickets fill the coves and stream sides, not only scarps
+    eastern_hemlock: {slope: steep}
+    american_sycamore: {water: riparian}
+    rosebay_rhododendron: {slope: any}
+    wild_columbine: {slope: steep}
+  also: [terralith:haze_mountain]   # high ground at full detail
+  rebase: {terralith:haze_mountain: minecraft:forest}
   ground_surface:
-    geology: "Plateau sandstone and coal-bearing shale."
+    geology: "Plateau sandstone over coal-bearing shale; cliff bands along the gorges."
     rock: [stone, sandstone]
-    outcrops: few
-    soil: {podzol: many, coarse_dirt: few}   # dark leaf-mould floor between the ferns
-  why: "The richest temperate hardwood forest on Earth: tulip tree, maple, beech and basswood in the coves."
+    outcrops: some
+    ledges: {every: 4, keep: 0.4}
+    strata: [sandstone, stone, stone, sandstone, stone, andesite]
+    soil: {podzol: many, coarse_dirt: few}
+    banks: {blocks: [stone, andesite], distance: 1}
+  micro: {boulders: 0.008, fallen_logs: 0.006, trails: 0.004}
+  micro_rock: minecraft:mossy_cobblestone
+  fauna:
+    - {type: naturalist:deer, weight: 8, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 2]}
+    - {type: naturalist:turkey, weight: 5, group: [3, 6]}
+    - {type: crittersandcompanions:otter, weight: 2, group: [1, 2]}
+  why: "The richest temperate hardwood forest on Earth: tulip tree columns in the coves, hemlock and rhododendron in the gorges."
 
 331:
   name: Blue Ridge
   resolve: "Appalachian-Blue Ridge forests"
-  tree_cover: 0.8
+  tree_cover: 0.82
   tree_density: 1.8   # closed canopy: the ridges are unbroken forest, not scattered crowns on lawn
-  shrub_density: 1.5
-  ground_density: 2.5   # litter and ferns under the canopy, not a lawn
-  trees: {chestnut_oak: 3, red_oak: 2, tulip_tree: 2, red_maple: 1, eastern_hemlock: 1, pitch_pine: 0.5, eastern_white_pine: 0.5, yellow_birch: 0.5, fraser_fir: 0.5, red_spruce: 0.5}
+  shrub_density: 1.8
+  ground_density: 2.5
+  trees: {chestnut_oak: 3, red_oak: 1.5, red_maple: 1, tulip_tree: 1, eastern_hemlock: 0.8, pitch_pine: 0.8, eastern_white_pine: 0.4, yellow_birch: 0.6, fraser_fir: 4, red_spruce: 2}
   shrubs: {rosebay_rhododendron: 1.5}
-  ground: {leaf_litter: 3, mountain_laurel: 1, pennsylvania_sedge: 1, christmas_fern: 1, hay_scented_fern: 1}
-  flowers: {christmas_fern: 1.5, flowering_dogwood: 0.5, trillium: 0.5}   # fern also here: the ground layer is thin under canopy
+  ground: {leaf_litter: 3, mountain_laurel: 1.5, pennsylvania_sedge: 1, hay_scented_fern: 1}
+  flowers: {mountain_laurel: 2, flame_azalea: 1, christmas_fern: 1}
   flower_density: 1.5
   niches:
-    fraser_fir: {elevation: [1500, 2100]}
-    red_spruce: {elevation: [1400, 2100]}
-    yellow_birch: {elevation: [900, 1800]}
-    tulip_tree: {elevation: [0, 1200]}
-    chestnut_oak: {elevation: [300, 1400]}
-    pitch_pine: {elevation: [300, 1300]}
-    rosebay_rhododendron: {slope: any}   # thickets in coves and along streams, not only on scarps
+    fraser_fir: {elevation: [1300, 2100]}
+    red_spruce: {elevation: [1200, 2100]}
+    yellow_birch: {elevation: [700, 1800]}
+    tulip_tree: {elevation: [0, 800], slope: flat}
+    chestnut_oak: {elevation: [0, 1300]}
+    red_oak: {elevation: [0, 1400]}
+    pitch_pine: {elevation: [0, 1200], slope: steep}
+    rosebay_rhododendron: {slope: any}
+    flame_azalea: {elevation: [500, 2100]}
+  clumps: {mountain_laurel: {size: 20, share: 0.35}, flame_azalea: {size: 10, share: 0.2}}
+  also: [terralith:haze_mountain, terralith:tropical_jungle]   # high ground and coves at full detail
+  rebase: {terralith:haze_mountain: minecraft:forest, terralith:tropical_jungle: minecraft:forest}
   ground_surface:
-    geology: "Granite and gneiss."
-    rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered gneiss is grey
+    geology: "Granite and gneiss in the south; sandstone ridges over shale valleys in Pennsylvania."
+    rock: [andesite, stone]   # vanilla granite reads salmon pink
     outcrops: few
-    outcrop_size: small
-    soil: {podzol: many, coarse_dirt: few}   # brown leaf mould between the grass
-  why: "Oak on the ridges, cove hardwoods below, rhododendron thickets, spruce-fir on the highest peaks."
+    soil: {podzol: many, coarse_dirt: few}
+  micro: {boulders: 0.008, fallen_logs: 0.004, trails: 0.006}
+  fauna:
+    - {type: naturalist:black_bear, weight: 4, group: [1, 2]}
+    - {type: naturalist:deer, weight: 7, group: [2, 3]}
+    - {type: naturalist:turkey, weight: 4, group: [3, 5]}
+    - {type: fox, weight: 3, group: [1, 2]}
+  why: "Long blue ridges: chestnut oak and laurel on the crests, spruce and fir with grey dead spires on the highest peaks."
 
 330:
   name: Piedmont
@@ -401,15 +446,37 @@
 339:
   name: Northeast Coastal Forest
   resolve: "Northeast US Coastal forests"
-  tree_cover: 0.7
-  trees: {white_oak: 2, red_oak: 2, chestnut_oak: 1, red_maple: 1, pitch_pine: 1, mockernut_hickory: 1}
-  ground: {leaf_litter: 2, lowbush_blueberry: 1, pennsylvania_sedge: 1}
-  flowers: {flowering_dogwood: 0.5}
+  tree_cover: 0.56
+  tree_density: 1.2
+  # moraine hills: second-growth oak wood around the old field oaks, meadows, pitch pine on the sand
+  trees: {red_oak: 2, white_oak: 1.5, wolf_white_oak: 0.5, mockernut_hickory: 1.2, red_maple: 1.5, pitch_pine: 1.2, eastern_dogwood: 1}
+  ground: {leaf_litter: 2, lowbush_blueberry: 1, pennsylvania_sedge: 1, little_bluestem: 2}
+  ground_density: 2   # knee-high old-field grass
+  flowers: {canada_goldenrod: 2, new_england_aster: 1.2, wild_columbine: 0.3, common_eastern_firefly_bush: 0.4}
+  flower_density: 2.2
+  niches:
+    pitch_pine: {elevation: [0, 80]}
+    common_eastern_firefly_bush: {water: wet}
+  clumps: {canada_goldenrod: {size: 36, share: 0.35}, pitch_pine: {size: 40, share: 0.3}}
+  patches:
+    trees: {size: 88, share: 0.5, outside: 0.04}   # woodlots and wide old fields
+  also: [terralith:haze_mountain]   # high ground at full detail
+  rebase: {terralith:haze_mountain: minecraft:forest}
   ground_surface:
-    geology: "Glacial moraine and outwash sand."
-    soil: {gravel: few}
+    geology: "Glacial moraine and outwash sand; gneiss ledges and fieldstone."
+    rock: [stone, andesite]
+    outcrops: none   # flat grey patches read as paving in the old fields
+    outcrop_size: small
+    soil: {coarse_dirt: few, podzol: few}
     subsoil: sand
-  why: "Oak forest with pitch pine on the sandy coastal plain."
+  micro: {walls: 0.012, boulders: 0.004, fallen_logs: 0.005, trails: 0.006, ponds: 0.004}
+  wall_block: minecraft:mossy_cobblestone
+  fauna:
+    - {type: naturalist:deer, weight: 10, group: [2, 4]}
+    - {type: rabbit, weight: 6, group: [1, 3]}
+    - {type: naturalist:turkey, weight: 4, group: [3, 5]}
+    - {type: fox, weight: 3, group: [1, 2]}
+  why: "Oak and hickory on glacial hills, old stone walls running through woods that were once farms."
 
 347:
   name: Pine Barrens

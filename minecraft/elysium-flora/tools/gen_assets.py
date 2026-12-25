@@ -284,6 +284,14 @@ FLOORS = {
     "pinyon_pine": {"soil": podzol(0.15)},
     "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
     "rocky_subalpine_fir": {"soil": podzol(0.4)},
+    "sugar_maple": {"litter": leaf_litter(0.45)},
+    "american_beech": {"soil": podzol(0.25), "litter": leaf_litter(0.7)},
+    "tulip_tree": {"litter": leaf_litter(0.3)},
+    "chestnut_oak": {"litter": leaf_litter(0.55)},                                                        # tough leaves, slow to rot
+    "fraser_fir": {"soil": podzol(0.6)},
+    "wolf_white_oak": {"litter": leaf_litter(0.4)},
+    "pitch_pine": {"soil": podzol(0.4)},
+    "american_sycamore": {"litter": leaf_litter(0.25)},
 }
 
 
