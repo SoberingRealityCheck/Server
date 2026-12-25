@@ -1,7 +1,7 @@
 region:
   id: 610
   title: "Tehuacan Valley"
-  text: "A dry valley of pale limestone and gypsum hills, crowded with many kinds of tall cactus."
+  text: "A dry valley with limestone hills and some gypsum soils, crowded with many kinds of tall cactus."
 species:
   tetecho: {title: "Tetecho", text: "A tall column cactus. Its flower buds and fruit are gathered as food."}
   viejito_columna: {title: "Cotton-top cactus", text: "A single column with a strip of pale wool down one side near the top, usually facing north."}

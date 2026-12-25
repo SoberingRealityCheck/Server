@@ -1,7 +1,7 @@
 region:
   id: 514
   title: Veracruz Rainforest
-  text: Wet rainforest on the Gulf slope and the volcanic Tuxtla mountains.
+  text: Wet tropical forest on the Gulf plain, below the Sierra Madre.
 species:
   ramon:
     title: Ramón (breadnut)
@@ -20,7 +20,7 @@ species:
     text: Its dried unripe berries are the spice called allspice.
   xate_palm:
     title: Parlour palm
-    text: A knee-high palm of the forest floor, grown around the world as a house plant.
+    text: A small palm of the forest floor, grown around the world as a house plant.
   "naturalist:boar":
     title: Peccaries
     text: Pig-like animals that travel the forest floor in groups.

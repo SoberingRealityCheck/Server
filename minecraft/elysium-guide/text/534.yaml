@@ -1,7 +1,7 @@
 region:
   id: 534
   title: "Jalisco Dry Forest"
-  text: "Dry forest in deep ravines of volcanic tuff and granite near the Pacific. In the dry season the trees are bare, and some bloom."
+  text: "Dry forest on lowlands and foothills near the Pacific, from Nayarit to Michoacán. In the dry season many trees are bare, and some bloom."
 species:
   rosa_morada: {title: "Rosa morada", text: "Its pink trumpet flowers open in the dry season, when the tree has few or no leaves."}
   mauto: {title: "Mauto", text: "A tree of the pea family with fine, feathery leaves and flat seed pods."}

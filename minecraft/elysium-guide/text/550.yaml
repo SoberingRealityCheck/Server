@@ -1,7 +1,7 @@
 region:
   id: 550
   title: "Veracruz Dry Forest"
-  text: "Dry forest near the Gulf coast on limestone and old lava. Much of it is now open pasture with big scattered trees."
+  text: "Dry forest in central Veracruz near the Gulf, on limy soils and old lava. Much of it has been cleared for cattle or turned to scrub."
 species:
   palo_mulato: {title: "Palo mulato", text: "Its smooth reddish bark peels off in thin, papery flakes."}
   tepeguaje: {title: "Tepeguaje", text: "A tree of the pea family with feathery leaves and long, flat pods."}

@@ -1,7 +1,7 @@
 region:
   id: 613
   title: "Caribbean Mangroves"
-  text: "Mangrove swamp in bands behind lagoons of the Caribbean and Gulf, rooted in mud, shell sand and limestone."
+  text: "Mangrove swamps in lagoons, river deltas and low shores on the Gulf and Caribbean, from Mexico south to Panama."
 species:
   red_mangrove: {title: "Red mangrove", text: "Arching prop roots hold it up in the water at the edge of the lagoon."}
   black_mangrove: {title: "Black mangrove", text: "Pencil-like breathing roots stick up from the mud around it."}

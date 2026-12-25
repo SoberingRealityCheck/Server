@@ -458,7 +458,7 @@
   },
   "333": {
    "title": "Boreal Transition",
-   "text": "Cool forest on granite and old sediments, where the northern spruce and fir woods mix with southern trees.",
+   "text": "Cool forest on the granite of the Canadian Shield, where northern conifer woods meet southern leafy trees.",
    "species": [
     {
      "id": "balsam_fir",
@@ -1819,7 +1819,7 @@
   },
   "353": {
    "title": "Southern Rockies",
-   "text": "High granite mountains. Pine and oak cover the foothills, and spruce, fir and aspen grow higher up.",
+   "text": "High mountains. Pine and oak cover the foothills, and spruce, fir and aspen grow higher up.",
    "species": [
     {
      "id": "engelmann_spruce",
@@ -1851,7 +1851,7 @@
     {
      "id": "yellowstone_lodgepole",
      "name": "Lodgepole pine",
-     "text": "Many of its cones stay sealed for years until the heat of a fire opens them.",
+     "text": "Many trees hold cones sealed for years, until the heat of a fire opens them.",
      "latin": "Pinus contorta var. latifolia",
      "abundance": 2.5,
      "wood": [
@@ -4916,7 +4916,7 @@
   },
   "514": {
    "title": "Veracruz Rainforest",
-   "text": "Wet rainforest on the Gulf slope and the volcanic Tuxtla mountains.",
+   "text": "Wet tropical forest on the Gulf plain, below the Sierra Madre.",
    "species": [
     {
      "id": "ramon",
@@ -4990,7 +4990,7 @@
     {
      "id": "xate_palm",
      "name": "Parlour palm",
-     "text": "A knee-high palm of the forest floor, grown around the world as a house plant.",
+     "text": "A small palm of the forest floor, grown around the world as a house plant.",
      "latin": "Chamaedorea elegans",
      "abundance": 3,
      "wood": [
@@ -5411,7 +5411,7 @@
   },
   "534": {
    "title": "Jalisco Dry Forest",
-   "text": "Dry forest in deep ravines of volcanic tuff and granite near the Pacific. In the dry season the trees are bare, and some bloom.",
+   "text": "Dry forest on lowlands and foothills near the Pacific, from Nayarit to Michoacán. In the dry season many trees are bare, and some bloom.",
    "species": [
     {
      "id": "rosa_morada",
@@ -5567,7 +5567,7 @@
   },
   "547": {
    "title": "Southern Pacific Dry Forest",
-   "text": "Thorny dry forest with candelabra cacti on the rocky coastal ranges of Oaxaca.",
+   "text": "Dry forest on lowlands and foothills along the Pacific in Guerrero, Oaxaca and Chiapas. Most trees drop their leaves in the dry winter.",
    "species": [
     {
      "id": "cascalote",
@@ -5647,7 +5647,7 @@
   },
   "550": {
    "title": "Veracruz Dry Forest",
-   "text": "Dry forest near the Gulf coast on limestone and old lava. Much of it is now open pasture with big scattered trees.",
+   "text": "Dry forest in central Veracruz near the Gulf, on limy soils and old lava. Much of it has been cleared for cattle or turned to scrub.",
    "species": [
     {
      "id": "palo_mulato",
@@ -5754,7 +5754,7 @@
   },
   "551": {
    "title": "Yucatan Dry Forest",
-   "text": "Low forest on flat white limestone in the north of the peninsula. It drops its leaves in the dry season.",
+   "text": "Low forest on flat limestone in the north of the peninsula. It drops its leaves in the dry season.",
    "species": [
     {
      "id": "tzalam",
@@ -5847,12 +5847,12 @@
   },
   "553": {
    "title": "Chiapas Highlands",
-   "text": "Pine and oak highlands on a limestone plateau with red clay, with cloud forest on the peaks.",
+   "text": "Pine and oak highlands on a limestone plateau with some red clay soils, with cloud forest on the wet north and east slopes.",
    "species": [
     {
      "id": "egg_cone_pine",
      "name": "Egg-cone pine",
-     "text": "Its egg-shaped cones hang on thick stalks and can stay closed on the tree for a long time.",
+     "text": "Its egg-shaped cones hang on stalks and can stay closed on the tree for a long time.",
      "latin": "Pinus oocarpa",
      "abundance": 3,
      "wood": [
@@ -5898,7 +5898,7 @@
     {
      "id": "cloud_oak",
      "name": "Laurel oak",
-     "text": "An evergreen oak of cool, misty slopes, with narrow leaves.",
+     "text": "An oak of cool, misty slopes, with narrow leaves.",
      "latin": "Quercus laurina",
      "abundance": 1.8,
      "wood": [
@@ -5986,7 +5986,7 @@
   },
   "557": {
    "title": "Sierra Madre de Oaxaca",
-   "text": "Steep limestone and schist mountains in Oaxaca. Pine and oak forest on the wet side is often wrapped in cloud.",
+   "text": "Steep, largely limestone mountains, mostly in Oaxaca. Humid air from the Gulf feeds cloud forest among the pines and oaks.",
    "species": [
     {
      "id": "weeping_pine",
@@ -6006,7 +6006,7 @@
     {
      "id": "cloud_oak",
      "name": "Laurel oak",
-     "text": "An evergreen oak of cool, misty slopes, with narrow leaves.",
+     "text": "An oak of cool, misty slopes, with narrow leaves.",
      "latin": "Quercus laurina",
      "abundance": 3,
      "wood": [
@@ -6092,7 +6092,7 @@
     {
      "id": "egg_cone_pine",
      "name": "Egg-cone pine",
-     "text": "Its egg-shaped cones hang on thick stalks and can stay closed on the tree for a long time.",
+     "text": "Its egg-shaped cones hang on stalks and can stay closed on the tree for a long time.",
      "latin": "Pinus oocarpa",
      "abundance": 2.2,
      "wood": [
@@ -6123,7 +6123,7 @@
     {
      "id": "cloud_oak",
      "name": "Laurel oak",
-     "text": "An evergreen oak of cool, misty slopes, with narrow leaves.",
+     "text": "An oak of cool, misty slopes, with narrow leaves.",
      "latin": "Quercus laurina",
      "abundance": 1.8,
      "wood": [
@@ -6307,7 +6307,7 @@
   },
   "610": {
    "title": "Tehuacan Valley",
-   "text": "A dry valley of pale limestone and gypsum hills, crowded with many kinds of tall cactus.",
+   "text": "A dry valley with limestone hills and some gypsum soils, crowded with many kinds of tall cactus.",
    "species": [
     {
      "id": "tetecho",
@@ -6402,7 +6402,7 @@
   },
   "613": {
    "title": "Caribbean Mangroves",
-   "text": "Mangrove swamp in bands behind lagoons of the Caribbean and Gulf, rooted in mud, shell sand and limestone.",
+   "text": "Mangrove swamps in lagoons, river deltas and low shores on the Gulf and Caribbean, from Mexico south to Panama.",
    "species": [
     {
      "id": "red_mangrove",

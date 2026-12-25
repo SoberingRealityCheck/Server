@@ -1,7 +1,7 @@
 region:
   id: 547
   title: "Southern Pacific Dry Forest"
-  text: "Thorny dry forest with candelabra cacti on the rocky coastal ranges of Oaxaca."
+  text: "Dry forest on lowlands and foothills along the Pacific in Guerrero, Oaxaca and Chiapas. Most trees drop their leaves in the dry winter."
 species:
   cascalote: {title: "Cascalote", text: "Its seed pods are rich in tannin and have long been used to tan leather."}
   tepeguaje: {title: "Tepeguaje", text: "A tree of the pea family with feathery leaves and long, flat pods."}

@@ -1,7 +1,7 @@
 region:
   id: 353
   title: Southern Rockies
-  text: High granite mountains. Pine and oak cover the foothills, and spruce, fir and aspen grow higher up.
+  text: High mountains. Pine and oak cover the foothills, and spruce, fir and aspen grow higher up.
 species:
   engelmann_spruce:
     title: Engelmann spruce
@@ -11,7 +11,7 @@ species:
     text: A very narrow spire of a tree, common up to the treeline.
   yellowstone_lodgepole:
     title: Lodgepole pine
-    text: Many of its cones stay sealed for years until the heat of a fire opens them.
+    text: Many trees hold cones sealed for years, until the heat of a fire opens them.
   quaking_aspen:
     title: Quaking aspen
     text: Groves often sprout from one shared root system, so many trunks are one plant.
