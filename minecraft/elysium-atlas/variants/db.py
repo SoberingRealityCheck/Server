@@ -265,9 +265,13 @@ def coasts():
     for group, regions in _yaml(os.path.join(DB, "coasts.yaml")).items():
         for eid, e in regions.items():
             where = f"coasts.yaml:{group}:{eid}"
-            for t, sh in e["coast"].items():
-                if t not in T: raise SystemExit(f"{where}: unknown coast type {t}")
-            if abs(sum(e["coast"].values()) - 1) > 0.02: raise SystemExit(f"{where}: coast shares must add up to 1")
+            lake = e.get("lake") or {}
+            mixes = [m for m in (e.get("coast"), lake.get("coast"), (lake.get("south") or {}).get("coast")) if m is not None]
+            if not mixes: raise SystemExit(f"{where}: needs coast or lake")
+            for mix in mixes:
+                for t in mix:
+                    if t not in T: raise SystemExit(f"{where}: unknown coast type {t}")
+                if abs(sum(mix.values()) - 1) > 0.02: raise SystemExit(f"{where}: coast shares must add up to 1")
             out[int(eid)] = e
     _cache["coasts"] = out
     return out

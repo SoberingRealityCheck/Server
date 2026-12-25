@@ -676,8 +676,10 @@ black_spruce:
   leaf_note: Short dull dark blue-green needles.
   range: Bogs and permafrost across the boreal forest.
   look: Thin spindly spire with a club of branches at the top.
-  render: 'tree("spruce_log", "spruce_leaves", straight(6, 3, 0), sprucef(1, U(0, 1), U(1, 2)))'
+  render: 'ref("elysium_flora:black_spruce")'
   sapling: spruce_sapling
+  crown_area: 9
+  stand_in: Elysium model.
 
 balsam_fir:
   name: Balsam fir
@@ -698,8 +700,10 @@ jack_pine:
   leaf: "#6a8a48"
   leaf_note: Short twisted yellow-green needles in twos.
   range: Sandy and rocky ground of the Canadian Shield, after fire.
-  render: 'tree("spruce_log", "spruce_leaves", straight(7, 3, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:jack_pine")'
   sapling: spruce_sapling
+  crown_area: 28
+  stand_in: Elysium model.
 
 tamarack:
   name: Tamarack
@@ -864,8 +868,10 @@ eastern_white_pine:
   leaf_note: Soft slender blue-green needles in fives.
   range: Great Lakes, New England, Appalachians.
   look: Tall, layered, plume-like crown above the hardwoods.
-  render: 'tree("spruce_log", "spruce_leaves", straight(13, 4, 2), pinef(2, U(4, 6)))'
+  render: 'ref("elysium_flora:eastern_white_pine")'
   sapling: spruce_sapling
+  crown_area: 63
+  stand_in: Elysium model.
 
 red_pine:
   name: Red pine
@@ -875,8 +881,10 @@ red_pine:
   leaf: "#3e6a38"
   leaf_note: Long dark green needles in twos.
   range: Sandy plains of the Great Lakes.
-  render: 'tree("spruce_log", "spruce_leaves", straight(10, 3, 0), blob(2, 3, 0))'
+  render: 'ref("elysium_flora:red_pine")'
   sapling: spruce_sapling
+  crown_area: 67
+  stand_in: Elysium model.
 
 pitch_pine:
   name: Pitch pine
@@ -1064,3 +1072,56 @@ eastern_dogwood:
   render: 'ref("elysium_flora:flowering_dogwood")'
   crown_area: 39
   sapling: oak_sapling
+
+# ---------------------------------------------------------------- Great Lakes (also used by New England)
+northern_paper_birch:
+  name: Paper birch
+  latin: Betula papyrifera
+  form: tree
+  clump: {size: 18, share: 0.4}
+  leaf: "#6a9a48"
+  leaf_note: Mid-green ovate leaves; yellow in autumn.
+  range: Boreal forest and northern hardwoods.
+  look: Chalk-white stem, small open crown.
+  render: 'ref("elysium_flora:northern_paper_birch")'
+  crown_area: 63
+  sapling: birch_sapling
+  stand_in: Elysium model.
+
+northern_red_maple:
+  name: Red maple
+  latin: Acer rubrum
+  form: tree
+  leaf: "#4f8438"
+  leaf_note: Three-lobed leaves with red stalks; scarlet in autumn.
+  autumn: "#d81c20"
+  range: Wet to dry ground across the whole East.
+  render: 'ref("elysium_flora:northern_red_maple")'
+  crown_area: 83
+  sapling: oak_sapling
+  stand_in: Elysium model, dark oak leaves.
+
+american_beachgrass:
+  name: American beachgrass
+  latin: Ammophila breviligulata
+  form: herb
+  clump: {size: 10, share: 0.5}
+  range: Foredunes of the Great Lakes and the Atlantic coast; holds the sand.
+  render: 'flowers("biomesoplenty:dune_grass")'
+  stand_in: Biomes O' Plenty dune grass, which only stands on sand.
+
+wild_blue_lupine:
+  name: Wild blue lupine
+  latin: Lupinus perennis
+  form: flower
+  clump: {size: 16, share: 0.3}
+  range: Sandy oak savanna and barrens of the Great Lakes; food of the Karner blue.
+  render: 'flowers("cornflower", "allium", weights=[3, 1])'
+  stand_in: Cornflower and allium.
+
+beaked_hazel:
+  name: Beaked hazel
+  latin: Corylus cornuta
+  form: shrub_ground
+  range: Northwoods understorey.
+  render: 'flowers("bush")'

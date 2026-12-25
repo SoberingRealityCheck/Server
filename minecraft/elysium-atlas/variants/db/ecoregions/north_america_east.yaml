@@ -179,33 +179,87 @@
 343:
   name: Oak Savanna
   resolve: "Upper Midwest US forest-savanna transition"
-  tree_cover: 0.4
-  trees: {bur_oak: 3, white_oak: 2, red_oak: 1, american_basswood: 1, sugar_maple: 1}
-  ground: {pennsylvania_sedge: 2, big_bluestem: 1, little_bluestem: 1}
-  flowers: {wild_bergamot: 1, purple_coneflower: 0.5, black_eyed_susan: 0.5, new_england_aster: 0.5}
+  tree_cover: 0.42
+  tree_density: 1.2
+  # bur and white oak openings over prairie grass, closed maple-basswood woods on the cool side of the hills
+  trees: {bur_oak: 5, white_oak: 2, red_oak: 1, sugar_maple: 1.5, american_basswood: 1, quaking_aspen: 0.8, northern_paper_birch: 0.5, eastern_white_pine: 0.3}
+  shrubs: {smooth_sumac: 1, hazel: 0.5}
+  shrub_density: 0.6
+  ground: {pennsylvania_sedge: 2, big_bluestem: 1.5, little_bluestem: 1.5, indiangrass: 0.5, leaf_litter: 0.6, american_beachgrass: 0.6}
+  ground_density: 1.3
+  flowers: {wild_blue_lupine: 2, wild_bergamot: 1.5, black_eyed_susan: 1, purple_coneflower: 0.7, butterfly_milkweed: 0.4, prairie_crocus: 0.3, wild_columbine: 0.4, new_england_aster: 0.8, virginia_iris: 0.4}
+  flower_density: 1.6
+  niches:
+    eastern_white_pine: {slope: steep}
+    sugar_maple: {water: any}
+  clumps:
+    sugar_maple: {size: 48, share: 0.25, outside: 0.02}
+    american_basswood: {size: 48, share: 0.25, outside: 0.04}
   patches:
-    trees: {size: 40, share: 0.5}
+    trees: {size: 88, share: 0.46, outside: 0.05}
   ground_surface:
-    geology: "Glacial drift; driftless sandstone bluffs."
+    geology: "Glacial drift and kettle lakes; bare sandstone bluffs in the Driftless Area."
     rock: [sandstone]
     outcrops: few
     soil: {coarse_dirt: few}
-  why: "Bur and white oak savanna between prairie and the northern hardwoods."
+  micro: {boulders: 0.001, fallen_logs: 0.002, ponds: 0.008, reeds: 0.3, trails: 0.006}
+  pond_bed: minecraft:mud
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:deer, weight: 10, group: [2, 4]}
+    - {type: naturalist:turkey, weight: 6, group: [3, 6]}
+    - {type: naturalist:duck, weight: 5, group: [2, 5]}
+    - {type: fox, weight: 3, group: [1, 2]}
+    - {type: rabbit, weight: 3, group: [2, 3]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground."
 
 344:
   name: Northwoods
   resolve: "Western Great Lakes forests"
-  tree_cover: 0.75
-  trees: {sugar_maple: 2, quaking_aspen: 2, paper_birch: 2, balsam_fir: 2, eastern_white_pine: 1, red_pine: 1, jack_pine: 1, eastern_hemlock: 1, yellow_birch: 1, northern_white_cedar: 0.5, black_spruce: 0.5, tamarack: 0.5}
-  ground: {pennsylvania_sedge: 1, bracken: 1, lowbush_blueberry: 1, forest_mosses: 0.5}
-  flowers: {trillium: 0.5, fireweed: 0.3}
+  tree_cover: 0.84
+  tree_density: 1.4
+  # aspen, birch and maple hardwoods; fir and cedar by the water; pine on sand and rock, white pine over everything
+  trees: {sugar_maple: 2, northern_red_maple: 0.8, quaking_aspen: 1.8, northern_paper_birch: 1.6, yellow_birch: 0.6, balsam_fir: 2, eastern_white_pine: 0.9, red_pine: 1.1, jack_pine: 0.7, eastern_hemlock: 0.6, northern_white_cedar: 0.8, black_spruce: 0.8, tamarack: 0.6, white_spruce: 0.6}
+  shrubs: {hazel: 1}
+  shrub_density: 0.5
+  ground: {leaf_litter: 1.6, pennsylvania_sedge: 1.2, bracken: 1.4, lowbush_blueberry: 0.9, forest_mosses: 1, beaked_hazel: 0.4, american_beachgrass: 0.6}
+  ground_density: 1.4
+  flowers: {trillium: 1, fireweed: 0.4, wild_columbine: 0.4, virginia_iris: 0.4}
+  flower_density: 0.8
+  niches:
+    black_spruce: {water: wet}
+    tamarack: {water: wet}
+    jack_pine: {water: dry}
+    red_pine: {water: dry}
+    northern_white_cedar: {water: wet}
+  clumps:
+    red_pine: {size: 56, share: 0.18, outside: 0.01}
+    jack_pine: {size: 40, share: 0.15, outside: 0.02}
+    quaking_aspen: {size: 32, share: 0.35, outside: 0.05}
+    balsam_fir: {size: 24, share: 0.4}
+  patches:
+    trees: {size: 112, share: 0.84, outside: 0.05}
   ground_surface:
-    geology: "Canadian Shield granite under glacial sand."
-    rock: [granite]
+    geology: "Canadian Shield granite and basalt under glacial sand; countless lakes."
+    rock: [stone, andesite]
     outcrops: few
-    soil: {podzol: few}
+    soil: {podzol: some, coarse_dirt: few}
     subsoil: sand
-  why: "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+  micro: {boulders: 0.003, fallen_logs: 0.006, ponds: 0.011, reeds: 0.35, trails: 0.004}
+  pond_bed: minecraft:mud
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:deer, weight: 9, group: [2, 4]}
+    - {type: naturalist:black_bear, weight: 3, group: [1, 1]}
+    - {type: naturalist:duck, weight: 4, group: [2, 4]}
+    - {type: wolf, weight: 2, group: [3, 5]}
+    - {type: fox, weight: 2, group: [1, 2]}
+    - {type: rabbit, weight: 3, group: [2, 3]}
+    - {type: frog, weight: 2, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy."
 
 338:
   name: New England Forest

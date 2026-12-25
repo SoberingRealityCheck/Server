@@ -258,6 +258,32 @@ public final class Water {
         return best;
     }
 
+    /**
+     * Where a column stands against a big lake (one at least minDepth deep, so large in area): {distance outside its
+     * shore in blocks, lake water level}, or null when it is in the water or further than the indexed reach.
+     */
+    public double[] lakeShore(double x, double z, double minDepth) {
+        Part p = part(x, z);
+        float[] edge = p.edge;
+        long er = p.edgeIdx.range(Index.key(Math.floorDiv((int) Math.floor(x), bucket), Math.floorDiv((int) Math.floor(z), bucket)));
+        double best = Double.POSITIVE_INFINITY, bestFacing = -1, sd = 0;
+        int lake = -1;
+        for (int n = (int) (er >>> 32), end = (int) er; er != 0 && n < end; n++) {
+            int e = p.edgeIdx.ids[n], o = e * 4;
+            if (lakeDepth[p.edgeLake[e]] < minDepth) continue;
+            double ax = edge[o], az = edge[o + 1], dx = edge[o + 2] - ax, dz = edge[o + 3] - az;
+            double len2 = dx * dx + dz * dz;
+            double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+            double d = Math.hypot(x - ax - t * dx, z - az - t * dz);
+            double cross = len2 > 0 ? (dx * (z - az) - dz * (x - ax)) / Math.sqrt(len2) : 0;
+            if (d < best - 1e-6 || (d < best + 1e-6 && Math.abs(cross) > bestFacing)) {
+                best = Math.min(best, d); bestFacing = Math.abs(cross);
+                lake = p.edgeLake[e]; sd = cross >= 0 ? d : -d;
+            }
+        }
+        return lake < 0 || sd > 0 || best > lakeReach ? null : new double[] {-sd, lakeLevel[lake]};
+    }
+
     /** Applies rivers and lakes to the terrain height H at a column. */
     public Column column(double x, double z, double H) {
         Part p = part(x, z);

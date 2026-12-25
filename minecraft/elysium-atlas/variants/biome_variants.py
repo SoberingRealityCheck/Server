@@ -425,6 +425,7 @@ def between(name, lo, hi):
 
 
 COAST_SKIP = re.compile(r"ocean|river|lake")
+LAKE_MIN_DEPTH = 30   # bake_water.lake_depth grows with area: 30 is a lake of about 9 km2 at 15 m per block
 
 
 def coast_rule(vids, coast, types):
@@ -450,6 +451,33 @@ def coast_rule(vids, coast, types):
     near = {"type": "elysium_atlas:sea_distance", "min": 0, "max": max(sum(w for w, _ in types[t]["bands"]) for t in coast)}
     return cond({"type": "minecraft:biome", "biome_is": sorted(vids)}, cond({"type": "minecraft:above_preliminary_surface"},
                 cond(floor, cond(dry, cond(near, seq(*by_type))))))
+
+
+def lake_rule(vids, lake, types):
+    """Shore bands on the big lakes (coasts.yaml key lake): the same band lists as sea coasts, measured from the lake
+    shore. `south` swaps in another mix south of a latitude (Great Lakes dunes against Lake Superior rock)."""
+    def mix_rule(coast):
+        by_type, c = [], 0.0
+        for t, share in coast.items():
+            spec = types[t]; bands, d = [], 0.0
+            for w, mix in spec["bands"]:
+                tot = sum(mix.values()); picks, m = [], 0.0
+                for b, x in mix.items():
+                    lo, m = m, m + x / tot
+                    if b != "grass": picks.append(cond(between("coast_mix", lo, m), block(b)) if (lo, m) != (0.0, 1.0) else block(b))
+                if picks: bands.append(cond({"type": "elysium_atlas:lake_distance", "min": d, "max": d + w, "min_depth": LAKE_MIN_DEPTH,
+                                             "above": spec["low"] or 6}, seq(*picks)))
+                d += w
+            lo, c = c, c + share
+            by_type.append(cond(between("coast", lo, c), seq(*bands)) if len(coast) > 1 else seq(*bands))
+        return seq(*by_type)
+    rule = mix_rule(lake["coast"])
+    if lake.get("south"):
+        rule = seq(cond({"type": "elysium_atlas:latitude", "min": -90, "max": lake["south"]["latitude"]}, mix_rule(lake["south"]["coast"])), rule)
+    floor = {"type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": False, "secondary_depth_range": 0, "surface_type": "floor"}
+    dry = {"type": "minecraft:water", "offset": -1, "surface_depth_multiplier": 0, "add_stone_depth": False}
+    return cond({"type": "minecraft:biome", "biome_is": sorted(vids)}, cond({"type": "minecraft:above_preliminary_surface"},
+                cond(floor, cond(dry, rule))))
 
 
 def nest(rules, group=16):
@@ -791,7 +819,8 @@ def generate(src, check=False):
     coasts, ctypes = db.coasts(), db.coast_types()
     for eid in sorted(coasts):   # coast bands first: near the sea they win over the region's rock and soil
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not COAST_SKIP.search(t["parent"])]
-        if vids: rules.append(coast_rule(vids, coasts[eid]["coast"], ctypes))
+        if vids and coasts[eid].get("coast"): rules.append(coast_rule(vids, coasts[eid]["coast"], ctypes))
+        if vids and coasts[eid].get("lake"): rules.append(lake_rule(vids, coasts[eid]["lake"], ctypes))
     for eid, g in ((e, g) for e, gs in surfaces.items() for g in gs):
         vids = [v for v, t in table.items() if v.startswith(f"elysium:eco/{eid}/") and not NO_SURFACE.search(t["parent"])]
         r = surface_rule(vids, g) if vids else None

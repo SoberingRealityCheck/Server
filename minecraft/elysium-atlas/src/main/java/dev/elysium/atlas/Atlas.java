@@ -185,6 +185,10 @@ public final class Atlas {
      * (which reads flat coastal plains as sea). Lattice points are shared between chunks and cached; chunks with no low
      * atlas ground within reach skip the fine pass.
      */
+    public double[] lakeShore(int x, int z, double minDepth) {
+        return water == null ? null : water.lakeShore(x + 0.5, z + 0.5, minDepth);
+    }
+
     public float seaDistance(int x, int z, net.minecraft.world.level.levelgen.RandomState rs) {
         int cx = x >> 4, cz = z >> 4;
         long k = (long) cx << 32 ^ (cz & 0xffffffffL);

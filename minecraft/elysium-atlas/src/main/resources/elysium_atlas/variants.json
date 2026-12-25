@@ -3423,7 +3423,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/333/trees_18",
+     "elysium:flora/333/trees_17",
      "elysium:flora/333/shrubs_8",
      "elysium:flora/333/ground_11",
      "elysium:flora/333/flowers_7"
@@ -3447,7 +3447,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/333/trees_20",
+     "elysium:flora/333/trees_19",
      "elysium:flora/333/shrubs_8",
      "elysium:flora/333/ground_10",
      "elysium:flora/333/flowers_7"
@@ -3493,7 +3493,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/333/trees_17",
+     "elysium:flora/333/trees_16",
      "elysium:flora/333/shrubs_8",
      "elysium:flora/333/ground_11",
      "elysium:flora/333/flowers_7"
@@ -4203,7 +4203,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/338/trees_16",
+     "elysium:flora/338/trees_15",
      "elysium:flora/338/ground_8",
      "elysium:flora/338/flowers_7"
     ]
@@ -5329,9 +5329,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_9",
-     "elysium:flora/343/ground_12",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_10",
+     "elysium:flora/343/shrubs_6",
+     "elysium:flora/343/ground_13",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5341,9 +5349,48 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -5352,9 +5399,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_9",
-     "elysium:flora/343/ground_12",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_10",
+     "elysium:flora/343/shrubs_6",
+     "elysium:flora/343/ground_13",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5363,9 +5418,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_birch_forest_vegetation"
+    "wilderwild:dark_birch_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -5374,9 +5468,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_10",
-     "elysium:flora/343/ground_11",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_11",
+     "elysium:flora/343/shrubs_7",
+     "elysium:flora/343/ground_12",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5385,9 +5487,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_taiga_vegetation"
+    "wilderwild:dark_taiga_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -5396,9 +5537,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_9",
-     "elysium:flora/343/ground_12",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_10",
+     "elysium:flora/343/shrubs_6",
+     "elysium:flora/343/ground_13",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5409,9 +5558,51 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface",
+    "wilderwild:rainforest_trees",
+    "wilderwild:flower_rainforest_vanilla",
+    "wilderwild:tall_flower_rainforest_vanilla"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -5420,9 +5611,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_10",
+     "elysium:flora/343/trees_12",
+     "elysium:flora/343/shrubs_7",
      "elysium:flora/343/ground_11",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5430,9 +5629,49 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/biomesoplenty_wetland": {
    "parent": "biomesoplenty:wetland",
@@ -5441,9 +5680,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_8",
-     "elysium:flora/343/ground_12",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_9",
+     "elysium:flora/343/shrubs_6",
+     "elysium:flora/343/ground_13",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5455,9 +5702,48 @@
     "biomesoplenty:patch_fern_8",
     "biomesoplenty:patch_reed_5",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_watergrass_10"
+    "biomesoplenty:patch_watergrass_10",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/wilderwild_semi_birch_forest": {
    "parent": "wilderwild:semi_birch_forest",
@@ -5466,9 +5752,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_9",
-     "elysium:flora/343/ground_12",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_10",
+     "elysium:flora/343/shrubs_6",
+     "elysium:flora/343/ground_13",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5477,9 +5771,48 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:trees_semi_birch_and_oak"
+    "wilderwild:trees_semi_birch_and_oak",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/biomesoplenty_subtropics": {
    "parent": "biomesoplenty:subtropics",
@@ -5488,9 +5821,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_6",
-     "elysium:flora/343/ground_13",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_7",
+     "elysium:flora/343/shrubs_5",
+     "elysium:flora/343/ground_14",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5500,9 +5841,48 @@
     "biomesoplenty:patch_blue_hydrangea_extra",
     "biomesoplenty:patch_sprouts_1",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_tall_grass_6"
+    "biomesoplenty:patch_tall_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/343/forest": {
    "parent": "minecraft:forest",
@@ -5511,9 +5891,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/343/trees_9",
-     "elysium:flora/343/ground_12",
-     "elysium:flora/343/flowers_7"
+     "elysium:flora/343/trees_10",
+     "elysium:flora/343/shrubs_6",
+     "elysium:flora/343/ground_13",
+     "elysium:flora/343/flowers_8",
+     "elysium:micro/343/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/343/boulders",
+     "elysium:micro/343/ponds",
+     "elysium:micro/343/reeds",
+     "elysium:micro/343/trails"
     ]
    },
    "remove_features": [
@@ -5524,9 +5912,48 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Bur and white oak savanna between prairie and the northern hardwoods."
+   "why": "Wide-crowned bur oaks standing apart in prairie grass, maple woods behind them, marshes in the low ground.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 10,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:turkey",
+     "weight": 6,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 5,
+     "min": 2,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "naturalist:snake",
+     "weight": 1,
+     "min": 1,
+     "max": 1
+    }
+   ]
   },
   "elysium:eco/344/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -5535,9 +5962,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/344/trees_15",
+     "elysium:flora/344/trees_17",
+     "elysium:flora/344/shrubs_6",
      "elysium:flora/344/ground_10",
-     "elysium:flora/344/flowers_7"
+     "elysium:flora/344/flowers_6",
+     "elysium:micro/344/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/344/boulders",
+     "elysium:micro/344/ponds",
+     "elysium:micro/344/reeds",
+     "elysium:micro/344/trails"
     ]
    },
    "remove_features": [
@@ -5547,9 +5982,54 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+   "why": "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 9,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/344/wilderwild_dark_birch_forest": {
    "parent": "wilderwild:dark_birch_forest",
@@ -5558,9 +6038,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/344/trees_16",
-     "elysium:flora/344/ground_9",
-     "elysium:flora/344/flowers_7"
+     "elysium:flora/344/trees_18",
+     "elysium:flora/344/shrubs_6",
+     "elysium:flora/344/ground_10",
+     "elysium:flora/344/flowers_6",
+     "elysium:micro/344/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/344/boulders",
+     "elysium:micro/344/ponds",
+     "elysium:micro/344/reeds",
+     "elysium:micro/344/trails"
     ]
    },
    "remove_features": [
@@ -5569,9 +6057,54 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_birch_forest_vegetation"
+    "wilderwild:dark_birch_forest_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+   "why": "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 9,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/344/wilderwild_dark_taiga": {
    "parent": "wilderwild:dark_taiga",
@@ -5580,9 +6113,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/344/trees_17",
+     "elysium:flora/344/trees_20",
+     "elysium:flora/344/shrubs_6",
      "elysium:flora/344/ground_9",
-     "elysium:flora/344/flowers_7"
+     "elysium:flora/344/flowers_6",
+     "elysium:micro/344/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/344/boulders",
+     "elysium:micro/344/ponds",
+     "elysium:micro/344/reeds",
+     "elysium:micro/344/trails"
     ]
    },
    "remove_features": [
@@ -5591,9 +6132,54 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
     "minecraft:patch_firefly_bush_near_water",
-    "wilderwild:dark_taiga_vegetation"
+    "wilderwild:dark_taiga_vegetation",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+   "why": "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 9,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/344/wilderwild_rainforest": {
    "parent": "wilderwild:rainforest",
@@ -5602,9 +6188,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/344/trees_15",
-     "elysium:flora/344/ground_9",
-     "elysium:flora/344/flowers_7"
+     "elysium:flora/344/trees_18",
+     "elysium:flora/344/shrubs_6",
+     "elysium:flora/344/ground_10",
+     "elysium:flora/344/flowers_6",
+     "elysium:micro/344/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/344/boulders",
+     "elysium:micro/344/ponds",
+     "elysium:micro/344/reeds",
+     "elysium:micro/344/trails"
     ]
    },
    "remove_features": [
@@ -5615,9 +6209,57 @@
     "minecraft:patch_bush",
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface",
+    "wilderwild:rainforest_trees",
+    "wilderwild:flower_rainforest_vanilla",
+    "wilderwild:tall_flower_rainforest_vanilla"
    ],
-   "why": "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+   "why": "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 9,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/344/wilderwild_old_growth_dark_forest": {
    "parent": "wilderwild:old_growth_dark_forest",
@@ -5626,9 +6268,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/344/trees_17",
-     "elysium:flora/344/ground_8",
-     "elysium:flora/344/flowers_7"
+     "elysium:flora/344/trees_20",
+     "elysium:flora/344/shrubs_6",
+     "elysium:flora/344/ground_9",
+     "elysium:flora/344/flowers_6",
+     "elysium:micro/344/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/344/boulders",
+     "elysium:micro/344/ponds",
+     "elysium:micro/344/reeds",
+     "elysium:micro/344/trails"
     ]
    },
    "remove_features": [
@@ -5636,9 +6286,55 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_forest",
     "minecraft:patch_firefly_bush_near_water",
+    "wilderwild:old_growth_dark_forest_vegetation",
+    "minecraft:lake_lava_surface",
     "wilderwild:old_growth_dark_forest_vegetation"
    ],
-   "why": "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+   "why": "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 9,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/344/biomesoplenty_wetland": {
    "parent": "biomesoplenty:wetland",
@@ -5647,9 +6343,17 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/344/trees_14",
+     "elysium:flora/344/trees_17",
+     "elysium:flora/344/shrubs_6",
      "elysium:flora/344/ground_10",
-     "elysium:flora/344/flowers_7"
+     "elysium:flora/344/flowers_6",
+     "elysium:micro/344/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/344/boulders",
+     "elysium:micro/344/ponds",
+     "elysium:micro/344/reeds",
+     "elysium:micro/344/trails"
     ]
    },
    "remove_features": [
@@ -5661,9 +6365,54 @@
     "biomesoplenty:patch_fern_8",
     "biomesoplenty:patch_reed_5",
     "biomesoplenty:patch_grass_12",
-    "biomesoplenty:patch_watergrass_10"
+    "biomesoplenty:patch_watergrass_10",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Pine, aspen, birch and maple around countless lakes; bogs of spruce and tamarack."
+   "why": "A closed sweep of pine, fir, aspen, birch and maple broken by lakes, with old white pines standing above the canopy.",
+   "fauna": [
+    {
+     "type": "naturalist:deer",
+     "weight": 9,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "naturalist:black_bear",
+     "weight": 3,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 2,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 2,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 3,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/345/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -15728,7 +16477,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/370/trees_17",
+     "elysium:flora/370/trees_16",
      "elysium:flora/370/ground_10"
     ]
    },
@@ -15750,7 +16499,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/370/trees_17",
+     "elysium:flora/370/trees_16",
      "elysium:flora/370/ground_10"
     ]
    },
@@ -15772,7 +16521,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/370/trees_16",
+     "elysium:flora/370/trees_15",
      "elysium:flora/370/ground_11"
     ]
    },
@@ -15815,7 +16564,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/370/trees_17",
+     "elysium:flora/370/trees_16",
      "elysium:flora/370/ground_10"
     ]
    },
@@ -16021,7 +16770,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/372/trees_15",
+     "elysium:flora/372/trees_14",
      "elysium:flora/372/ground_12"
     ]
    },
@@ -16149,7 +16898,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/372/trees_16",
+     "elysium:flora/372/trees_15",
      "elysium:flora/372/ground_11"
     ]
    },
@@ -16194,7 +16943,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/372/trees_12",
+     "elysium:flora/372/trees_11",
      "elysium:flora/372/ground_13"
     ]
    },
@@ -16212,7 +16961,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/372/trees_16",
+     "elysium:flora/372/trees_15",
      "elysium:flora/372/ground_11"
     ]
    },
@@ -16456,7 +17205,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/374/trees_17",
+     "elysium:flora/374/trees_16",
      "elysium:flora/374/ground_12",
      "elysium:flora/374/flowers_7"
     ]
@@ -16528,7 +17277,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/374/trees_19",
+     "elysium:flora/374/trees_18",
      "elysium:flora/374/ground_10",
      "elysium:flora/374/flowers_7"
     ]
@@ -16571,7 +17320,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/374/trees_15",
+     "elysium:flora/374/trees_14",
      "elysium:flora/374/ground_13",
      "elysium:flora/374/flowers_7"
     ]
@@ -17107,7 +17856,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/376/trees_16",
+     "elysium:flora/376/trees_15",
      "elysium:flora/376/ground_10",
      "elysium:flora/376/flowers_7"
     ]
@@ -17200,9 +17949,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/377/trees_16",
+     "elysium:flora/377/trees_18",
      "elysium:flora/377/ground_11",
-     "elysium:flora/377/flowers_7"
+     "elysium:flora/377/flowers_5",
+     "elysium:micro/377/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/377/boulders",
+     "elysium:micro/377/ponds",
+     "elysium:micro/377/reeds"
     ]
    },
    "remove_features": [
@@ -17214,9 +17969,54 @@
     "terralith:forest/vanilla/fallen_tree_oak",
     "minecraft:flower_default",
     "terralith:yellowstone/patch_fern",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+   "why": "Narrow black spruce and ragged jack pine on pink-grey granite, lakes in every hollow.",
+   "fauna": [
+    {
+     "type": "naturalist:black_bear",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/377/biomesoplenty_forested_field": {
    "parent": "biomesoplenty:forested_field",
@@ -17225,9 +18025,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/377/trees_16",
-     "elysium:flora/377/ground_10",
-     "elysium:flora/377/flowers_7"
+     "elysium:flora/377/trees_18",
+     "elysium:flora/377/ground_11",
+     "elysium:flora/377/flowers_5",
+     "elysium:micro/377/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/377/boulders",
+     "elysium:micro/377/ponds",
+     "elysium:micro/377/reeds"
     ]
    },
    "remove_features": [
@@ -17237,9 +18043,54 @@
     "biomesoplenty:trees_field_forest",
     "biomesoplenty:patch_sprouts_15",
     "biomesoplenty:flower_purple_wildflowers",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+   "why": "Narrow black spruce and ragged jack pine on pink-grey granite, lakes in every hollow.",
+   "fauna": [
+    {
+     "type": "naturalist:black_bear",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/377/old_growth_pine_taiga": {
    "parent": "minecraft:old_growth_pine_taiga",
@@ -17248,9 +18099,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/377/trees_17",
-     "elysium:flora/377/ground_10",
-     "elysium:flora/377/flowers_7"
+     "elysium:flora/377/trees_19",
+     "elysium:flora/377/ground_11",
+     "elysium:flora/377/flowers_5",
+     "elysium:micro/377/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/377/boulders",
+     "elysium:micro/377/ponds",
+     "elysium:micro/377/reeds"
     ]
    },
    "remove_features": [
@@ -17260,9 +18117,54 @@
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga",
     "minecraft:patch_dead_bush",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+   "why": "Narrow black spruce and ragged jack pine on pink-grey granite, lakes in every hollow.",
+   "fauna": [
+    {
+     "type": "naturalist:black_bear",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/377/terralith_lush_valley": {
    "parent": "terralith:lush_valley",
@@ -17271,9 +18173,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/377/trees_16",
+     "elysium:flora/377/trees_18",
      "elysium:flora/377/ground_11",
-     "elysium:flora/377/flowers_7"
+     "elysium:flora/377/flowers_5",
+     "elysium:micro/377/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/377/boulders",
+     "elysium:micro/377/ponds",
+     "elysium:micro/377/reeds"
     ]
    },
    "remove_features": [
@@ -17283,9 +18191,54 @@
     "minecraft:patch_large_fern",
     "minecraft:flower_default",
     "minecraft:patch_grass_taiga_2",
-    "minecraft:patch_firefly_bush_near_water"
+    "minecraft:patch_firefly_bush_near_water",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+   "why": "Narrow black spruce and ragged jack pine on pink-grey granite, lakes in every hollow.",
+   "fauna": [
+    {
+     "type": "naturalist:black_bear",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/377/biomesoplenty_bog": {
    "parent": "biomesoplenty:bog",
@@ -17294,9 +18247,15 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/377/trees_17",
-     "elysium:flora/377/ground_10",
-     "elysium:flora/377/flowers_7"
+     "elysium:flora/377/trees_19",
+     "elysium:flora/377/ground_11",
+     "elysium:flora/377/flowers_5",
+     "elysium:micro/377/fallen_logs"
+    ],
+    "local_modifications": [
+     "elysium:micro/377/boulders",
+     "elysium:micro/377/ponds",
+     "elysium:micro/377/reeds"
     ]
    },
    "remove_features": [
@@ -17306,9 +18265,54 @@
     "biomesoplenty:patch_bush_4",
     "biomesoplenty:patch_fern_4",
     "biomesoplenty:patch_reed_10",
-    "biomesoplenty:patch_grass_6"
+    "biomesoplenty:patch_grass_6",
+    "minecraft:lake_lava_surface"
    ],
-   "why": "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+   "why": "Narrow black spruce and ragged jack pine on pink-grey granite, lakes in every hollow.",
+   "fauna": [
+    {
+     "type": "naturalist:black_bear",
+     "weight": 4,
+     "min": 1,
+     "max": 1
+    },
+    {
+     "type": "minecraft:wolf",
+     "weight": 3,
+     "min": 3,
+     "max": 5
+    },
+    {
+     "type": "naturalist:deer",
+     "weight": 3,
+     "min": 1,
+     "max": 3
+    },
+    {
+     "type": "naturalist:duck",
+     "weight": 4,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:fox",
+     "weight": 3,
+     "min": 1,
+     "max": 2
+    },
+    {
+     "type": "minecraft:rabbit",
+     "weight": 4,
+     "min": 2,
+     "max": 3
+    },
+    {
+     "type": "minecraft:frog",
+     "weight": 2,
+     "min": 2,
+     "max": 4
+    }
+   ]
   },
   "elysium:eco/378/terralith_lush_valley": {
    "parent": "terralith:lush_valley",
@@ -17388,7 +18392,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/378/trees_15",
+     "elysium:flora/378/trees_14",
      "elysium:flora/378/ground_11",
      "elysium:flora/378/flowers_7"
     ]
@@ -17431,7 +18435,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/378/trees_16",
+     "elysium:flora/378/trees_15",
      "elysium:flora/378/ground_11",
      "elysium:flora/378/flowers_7"
     ]
@@ -17476,7 +18480,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/378/trees_13",
+     "elysium:flora/378/trees_12",
      "elysium:flora/378/ground_12",
      "elysium:flora/378/flowers_7"
     ]
@@ -17549,7 +18553,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_16",
+     "elysium:flora/379/trees_15",
      "elysium:flora/379/ground_12",
      "elysium:flora/379/flowers_7"
     ]
@@ -17573,7 +18577,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_16",
+     "elysium:flora/379/trees_15",
      "elysium:flora/379/ground_12",
      "elysium:flora/379/flowers_7"
     ]
@@ -17597,7 +18601,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_14",
+     "elysium:flora/379/trees_13",
      "elysium:flora/379/ground_13",
      "elysium:flora/379/flowers_7"
     ]
@@ -17617,7 +18621,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_15",
+     "elysium:flora/379/trees_14",
      "elysium:flora/379/ground_13",
      "elysium:flora/379/flowers_7"
     ]
@@ -17685,7 +18689,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_15",
+     "elysium:flora/379/trees_14",
      "elysium:flora/379/ground_13",
      "elysium:flora/379/flowers_7"
     ]
@@ -17708,7 +18712,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_14",
+     "elysium:flora/379/trees_13",
      "elysium:flora/379/ground_13",
      "elysium:flora/379/flowers_7"
     ]
@@ -17730,7 +18734,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/379/trees_15",
+     "elysium:flora/379/trees_14",
      "elysium:flora/379/ground_13",
      "elysium:flora/379/flowers_7"
     ]
@@ -17980,7 +18984,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/381/trees_15",
+     "elysium:flora/381/trees_14",
      "elysium:flora/381/ground_12"
     ]
    },
@@ -18048,7 +19052,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/381/trees_15",
+     "elysium:flora/381/trees_14",
      "elysium:flora/381/ground_12"
     ]
    },
@@ -18072,7 +19076,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/381/trees_15",
+     "elysium:flora/381/trees_14",
      "elysium:flora/381/ground_12"
     ]
    },
@@ -18091,7 +19095,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/381/trees_14",
+     "elysium:flora/381/trees_13",
      "elysium:flora/381/ground_12"
     ]
    },
@@ -18134,7 +19138,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/382/trees_17",
+     "elysium:flora/382/trees_16",
      "elysium:flora/382/ground_12",
      "elysium:flora/382/flowers_7"
     ]
@@ -18157,7 +19161,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/382/trees_17",
+     "elysium:flora/382/trees_16",
      "elysium:flora/382/ground_12",
      "elysium:flora/382/flowers_7"
     ]
@@ -18205,7 +19209,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/382/trees_17",
+     "elysium:flora/382/trees_16",
      "elysium:flora/382/ground_12",
      "elysium:flora/382/flowers_7"
     ]
@@ -18248,7 +19252,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/382/trees_16",
+     "elysium:flora/382/trees_15",
      "elysium:flora/382/ground_13",
      "elysium:flora/382/flowers_7"
     ]
@@ -18312,7 +19316,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/382/trees_18",
+     "elysium:flora/382/trees_17",
      "elysium:flora/382/ground_11",
      "elysium:flora/382/flowers_7"
     ]
@@ -18336,7 +19340,7 @@
    ],
    "add_features": {
     "vegetal_decoration": [
-     "elysium:flora/382/trees_18",
+     "elysium:flora/382/trees_17",
      "elysium:flora/382/ground_11",
      "elysium:flora/382/flowers_7"
     ]

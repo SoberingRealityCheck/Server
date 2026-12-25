@@ -44,6 +44,11 @@ europe:
   735: {name: Pontic Steppe, coast: {marsh: 0.5, sandy: 0.5}, sea: {shallow: "#5a8a78", sea: "#3a6070"}, note: "limans, sand spits of the Azov Sea"}
 
 north_america:
+  342: {name: Beech-Maple Forest, lake: {coast: {lake_dunes: 0.85, lake_cobble: 0.15}}, note: "Lake Michigan and Huron dunes"}
+  387: {name: Prairie-Forest Border, lake: {coast: {lake_dunes: 0.5, lake_cobble: 0.5}}, note: "Lake Michigan's western shore"}
+  343: {name: Oak Savanna, lake: {coast: {lake_cobble: 0.4, lake_dunes: 0.6}}, note: "Lake Michigan's Wisconsin shore"}
+  344: {name: Northwoods, lake: {coast: {lake_bedrock: 0.55, lake_cobble: 0.3, lake_sandstone: 0.15}, south: {latitude: 46.2, coast: {lake_dunes: 0.85, lake_cobble: 0.15}}}, note: "Superior's basalt and sandstone shore; dunes on lakes Michigan and Huron"}
+  377: {name: Shield Forest, lake: {coast: {lake_bedrock: 0.8, lake_cobble: 0.2}}, note: "bare granite to the water"}
   384: {name: Gulf Coast Prairie, coast: {sandy: 0.5, marsh: 0.5}, sea: {shallow: "#6a9a84", sea: "#3f7a74"}, note: "Galveston, Matagorda barrier islands; turbid green-brown Gulf"}
   437: {name: Brush Country, coast: {sandy: 1.0}, sea: {shallow: "#5aa898", sea: "#2f7a88"}, note: "Padre Island: long barrier, hypersaline Laguna Madre behind"}
   436: {name: Tamaulipan Thornscrub, coast: {sandy: 0.7, desert: 0.3}, sea: {shallow: "#5aa898", sea: "#2f7a88"}}

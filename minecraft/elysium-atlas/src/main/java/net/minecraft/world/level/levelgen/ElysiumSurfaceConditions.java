@@ -21,6 +21,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  *     (inside it counts): river beds and banks.</li>
  * <li>{@code elysium_atlas:sea_distance} {min, max}: the horizontal distance in blocks to the atlas sea is in [min, max)
  *     (looked up to Atlas.SEA_REACH): coast bands at every atlas level.</li>
+ * <li>{@code elysium_atlas:lake_distance} {min, max, min_depth, above}: the distance in blocks outside the shore of a
+ *     lake at least min_depth deep is in [min, max), and the block is at most {@code above} blocks over its water:
+ *     beaches and dunes on the big lakes.</li>
  * </ul>
  */
 public final class ElysiumSurfaceConditions {
@@ -130,6 +133,33 @@ public final class ElysiumSurfaceConditions {
                     if (!Atlas.active()) return false;
                     float d = Atlas.get().seaDistance(x, z, a.elysium$randomState());
                     return d >= min && d < max;
+                }
+            };
+        }
+    }
+
+    public record LakeDistance(double min, double max, double minDepth, int above) implements SurfaceRules.ConditionSource {
+        public static final MapCodec<LakeDistance> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.DOUBLE.fieldOf("min").forGetter(LakeDistance::min), Codec.DOUBLE.fieldOf("max").forGetter(LakeDistance::max),
+                Codec.DOUBLE.fieldOf("min_depth").forGetter(LakeDistance::minDepth), Codec.INT.fieldOf("above").forGetter(LakeDistance::above)).apply(i, LakeDistance::new));
+
+        @Override public MapCodec<LakeDistance> codec() { return CODEC; }
+
+        @Override public SurfaceRules.Condition apply(SurfaceRules.Context ctx) {
+            SurfaceContextAccessor a = at(ctx);
+            return new SurfaceRules.Condition() {
+                private long last = Long.MIN_VALUE;
+                private double top = Double.NEGATIVE_INFINITY;
+
+                @Override public boolean test() {
+                    int x = a.elysium$blockX(), z = a.elysium$blockZ();
+                    long k = (long) x << 32 ^ (z & 0xffffffffL);
+                    if (k != last) {
+                        last = k;
+                        double[] s = Atlas.active() ? Atlas.get().lakeShore(x, z, minDepth) : null;
+                        top = s != null && s[0] >= min && s[0] < max ? s[1] + above : Double.NEGATIVE_INFINITY;
+                    }
+                    return a.elysium$blockY() <= top;
                 }
             };
         }
