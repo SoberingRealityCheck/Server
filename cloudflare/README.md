@@ -31,6 +31,12 @@ uv run game.py            # lists every command
   `elysium-game-saves`. All saves of the last 24 hours are kept, then one a day for
   30 days. `game.py saves` lists them and `game.py rollback KEY` goes back to one.
   After a crash the last finished save is used.
+- **Worlds.** `WORLD_NAME` in `game/wrangler.jsonc` picks the live world. A new
+  name starts an empty one with its own saves and allowlist.
+- **Location.** Cloudflare fixes a world's data centre when its name is first used,
+  and takes a region only as a hint. `game.py place NAME wnam` creates a name and
+  shows where it landed; repeat with new names until one lands close to the
+  players, then deploy with that name. `game.py where` shows the live one.
 - **Not saved:** datapacks (they come with the image) and the Distant Horizons
   database (the server rebuilds it).
 - **Updates.** A deploy does not stop a running server, but it can disconnect

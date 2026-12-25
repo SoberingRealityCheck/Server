@@ -32,6 +32,18 @@ type Save = { key: string; at: number; run: number; files: number; bytes: number
 type Manifest = { files: Record<string, { size: number; chunks: string[] }> };
 
 const blobKey = (hash: string) => `blobs/${hash}`;
+
+/**
+ * The object for the current world. Cloudflare picks its data centre the first
+ * time a name is used and never moves it, so the hint matters only then.
+ */
+function world(env: Env, name: string = env.WORLD_NAME, hint: string = env.LOCATION) {
+	return env.WORLD.getByName(name, { locationHint: hint as DurableObjectLocationHint });
+}
+
+/** Each world's saves live under its own name, so tidying one never touches another. */
+const inWorld = (env: Env, key: string) => `${env.WORLD_NAME}/${key}`;
+
 const month = () => new Date().toISOString().slice(0, 7);
 
 export class World extends DurableObject<Env> {
@@ -82,7 +94,9 @@ export class World extends DurableObject<Env> {
 		if (this.container.running) return null;
 		this.container.start({
 			image,
-			instance: { vcpu: 4, memoryMib: 16_384, diskMb: 30_000 },
+			// CPU is billed on use. The spare cores keep a chunk generation run from
+			// starving players: on 4 cores a run held the CPU at 97%.
+			instance: { vcpu: 8, memoryMib: 16_384, diskMb: 30_000 },
 			enableInternet: true, // Mojang checks who is joining
 			env: { HEAP: this.env.HEAP, SEED: this.env.SEED, RESTORE: save?.key ?? "", ALLOWED: allowed.join(",") },
 		});
@@ -170,21 +184,21 @@ export class World extends DurableObject<Env> {
 
 		const used = new Set<string>();
 		for (const s of keep) {
-			const m = await (await this.env.SAVES.get(s.key))?.json<Manifest>();
+			const m = await (await this.env.SAVES.get(inWorld(this.env, s.key)))?.json<Manifest>();
 			// Without its list a save's chunks look unused, so touch nothing.
 			if (!m) throw new Error(`Save ${s.key} has no manifest; not tidying`);
-			for (const f of Object.values(m.files)) for (const c of f.chunks) used.add(blobKey(c));
+			for (const f of Object.values(m.files)) for (const c of f.chunks) used.add(inWorld(this.env, blobKey(c)));
 		}
 		let cursor: string | undefined;
 		do {
-			const page = await this.env.SAVES.list({ prefix: "blobs/", cursor });
+			const page = await this.env.SAVES.list({ prefix: inWorld(this.env, "blobs/"), cursor });
 			if (this.container.running) return; // someone joined; finish another day
 			const unused = page.objects.filter((o) => !used.has(o.key)).map((o) => o.key);
 			if (unused.length) await this.env.SAVES.delete(unused);
 			cursor = page.truncated ? page.cursor : undefined;
 		} while (cursor);
 		for (const [id, s] of drop) {
-			await this.env.SAVES.delete(s.key);
+			await this.env.SAVES.delete(inWorld(this.env, s.key));
 			await this.ctx.storage.delete(id);
 		}
 	}
@@ -280,6 +294,16 @@ export class World extends DurableObject<Env> {
 				return this.console(args.join(" "));
 			case "log":
 				return this.exec(["tail", "-n", args[0] ?? "60", "/run/elysium/server.log"]);
+			case "where": {
+				// Cloudflare names its data centres after airports.
+				const trace = "https://www.cloudflare.com/cdn-cgi/trace";
+				const here = await (await fetch(trace)).text();
+				const there = this.container.running
+					? await this.exec(["python3", "-c", `import os, urllib.request as u; print(u.urlopen("${trace}").read().decode(), "cores=%d" % os.cpu_count())`])
+					: "";
+				const colo = (text: string) => /colo=(\w+)/.exec(text)?.[1] ?? null;
+				return { object: colo(here), container: colo(there), cores: /cores=(\d+)/.exec(there)?.[1] ?? null };
+			}
 			case "saves":
 				return [...(await this.saves()).values()].reverse();
 			case "rollback": {
@@ -313,7 +337,7 @@ export class World extends DurableObject<Env> {
  */
 export class Saves extends WorkerEntrypoint<Env, { run: number }> {
 	override async fetch(request: Request): Promise<Response> {
-		const world = this.env.WORLD.getByName("elysium");
+		const owner = world(this.env);
 		const { run } = this.ctx.props;
 		const [, kind, id = ""] = new URL(request.url).pathname.split("/");
 		const route = `${request.method} ${kind}`;
@@ -321,21 +345,21 @@ export class Saves extends WorkerEntrypoint<Env, { run: number }> {
 		if (route === "PUT blobs" && /^[0-9a-f]{64}$/.test(id)) {
 			if (!request.body) return new Response("no body", { status: 400 });
 			// R2 rejects the upload if the bytes do not match the name.
-			await this.env.SAVES.put(blobKey(id), request.body, { sha256: id });
+			await this.env.SAVES.put(inWorld(this.env, blobKey(id)), request.body, { sha256: id });
 			return new Response("ok");
 		}
-		if (route === "GET blobs" && /^[0-9a-f]{64}$/.test(id)) return found(await this.env.SAVES.get(blobKey(id)));
-		if (route === "GET manifests" && /^[\w.-]+$/.test(id)) return found(await this.env.SAVES.get(`manifests/${id}`));
+		if (route === "GET blobs" && /^[0-9a-f]{64}$/.test(id)) return found(await this.env.SAVES.get(inWorld(this.env, blobKey(id))));
+		if (route === "GET manifests" && /^[\w.-]+$/.test(id)) return found(await this.env.SAVES.get(inWorld(this.env, `manifests/${id}`)));
 		if (route === "POST commit") {
 			const { reason, files } = await request.json<Manifest & { reason: string }>();
 			const key = `manifests/${new Date().toISOString().replace(/[:.]/g, "-")}-run${run}.json`;
-			await this.env.SAVES.put(key, JSON.stringify({ files } satisfies Manifest));
+			await this.env.SAVES.put(inWorld(this.env, key), JSON.stringify({ files } satisfies Manifest));
 			const all = Object.values(files);
-			const ok = await world.commit(run, { key, reason, files: all.length, bytes: all.reduce((n, f) => n + f.size, 0) });
+			const ok = await owner.commit(run, { key, reason, files: all.length, bytes: all.reduce((n, f) => n + f.size, 0) });
 			return ok ? new Response(key) : new Response("this run is over", { status: 409 });
 		}
 		if (route === "POST phase" && (id === "ready" || id === "stopping")) {
-			return (await world.report(run, id)) ? new Response("ok") : new Response("this run is over", { status: 409 });
+			return (await owner.report(run, id)) ? new Response("ok") : new Response("this run is over", { status: 409 });
 		}
 		return new Response("not found", { status: 404 });
 	}
@@ -349,7 +373,12 @@ export class Admin extends WorkflowEntrypoint<Env, { op: string; args?: string[]
 		const { op, args = [] } = event.payload;
 		// Not retried: "console" may not be safe to run twice.
 		return step.do(op, { retries: { limit: 0, delay: 0 } }, async () => {
-			const out = op === "probe" ? await this.probe(args[0]) : await this.env.WORLD.getByName("elysium").admin(op, args);
+			const out =
+				op === "probe"
+					? await this.probe(args[0])
+					: op === "place"
+						? await world(this.env, args[0], args[1]).admin("where", [])
+						: await world(this.env).admin(op, args);
 			return JSON.stringify(out);
 		});
 	}
@@ -390,8 +419,8 @@ async function pipeBoth(a: Socket, b: Socket): Promise<void> {
 
 export default class extends WorkerEntrypoint<Env> {
 	override async connect(player: Socket): Promise<void> {
-		const world = this.env.WORLD.getByName("elysium").connect({ hostname: "minecraft", port: PORT }, SOCKET);
-		await pipeBoth(player, world).catch((e) => console.log("connection ended:", String(e)));
+		const server = world(this.env).connect({ hostname: "minecraft", port: PORT }, SOCKET);
+		await pipeBoth(player, server).catch((e) => console.log("connection ended:", String(e)));
 	}
 
 	override fetch(): Response {
