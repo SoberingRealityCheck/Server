@@ -278,16 +278,16 @@ boreal_larch:
 # Central prairies (2026-12-24), hand-set from the region photos.
 388:  # Tallgrass Prairie (loess bluffs)
   regime: temperate
-  grass:        {mid_spring: "#8cac4a", mid_summer: "#74a240", late_summer: "#86a244", mid_autumn: "#b08448", mid_winter: "#a89068"}
+  grass:        {mid_spring: "#8ea654", mid_summer: "#87a04e", late_summer: "#94a450", mid_autumn: "#c09a58", mid_winter: "#c0aa7c"}
 392:  # Flint Hills
   regime: temperate
-  grass:        {mid_spring: "#88b83e", mid_summer: "#80a844", late_summer: "#98a648", mid_autumn: "#b07440", mid_winter: "#b09468"}
+  grass:        {mid_spring: "#8cae4c", mid_summer: "#90a652", late_summer: "#a0a854", mid_autumn: "#bc8a4c", mid_winter: "#c4ac7c"}
 395:  # Sand Hills
   regime: temperate
-  grass:        {mid_spring: "#b0b86c", mid_summer: "#c2b86a", late_summer: "#ccac58", mid_autumn: "#c49448", mid_winter: "#bca874"}
+  grass:        {mid_spring: "#aab474", mid_summer: "#b2b276", late_summer: "#c4b064", mid_autumn: "#c8a058", mid_winter: "#ccbc8c"}
 387:  # Prairie-Forest Border
   regime: temperate
-  grass:        {mid_spring: "#7cae48", mid_summer: "#699c3c", late_summer: "#829e40", mid_autumn: "#a89048", mid_winter: "#998a64"}
+  grass:        {mid_spring: "#7ca850", mid_summer: "#719848", late_summer: "#879c48", mid_autumn: "#b09a54", mid_winter: "#ac9c74"}
 
 # Northern Rockies and plains, hand-set from the region photos.
 361:  # Northern Rockies: green meadows, larch gold in autumn
