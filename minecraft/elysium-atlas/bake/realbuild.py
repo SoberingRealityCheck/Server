@@ -200,7 +200,10 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
         return names.index(n) + 2
     W = [pid(b) for b in walls] if not glass else None
     TRIM = pid(trim) if trim else pid("light_gray_concrete")
-    FLOOR = pid("smooth_stone"); INNER = pid("polished_andesite" if not glass else "light_gray_concrete")
+    FLOOR = pid("smooth_stone")
+    # the open roof deck wears the roof's own colour where one is known, as a patchy mix of the two nearest blocks
+    DECK = [pid(b) for b in nearest_pair(info["roof_colour"])] if info.get("roof_colour") else [FLOOR]
+    INNER = pid("polished_andesite" if not glass else "light_gray_concrete")
     _, pane_block, frame_block = GLASS[tint(info, seed)]
     PANE = pid(pane_block) if glass else None
     FRAME = pid((info.get("look") or {}).get("frame", frame_block)) if glass else None
@@ -269,7 +272,8 @@ def build(hm, info, seed, front=None, true_scale=False, crown_loss=False):
         if rm.any():
             y = gy + (s + 1) * STOREY
             edge = rm & shell
-            lab[:, y, :][rm] = FLOOR
+            for x, z in zip(*np.nonzero(rm)):
+                lab[x, y, z] = DECK[0] if len(DECK) == 1 or _h(x // 3, z // 3, seed, 62) < 0.7 else DECK[1]
             lab[:, y, :][edge] = TRIM
             lab[:, y + 1, :][edge] = TRIM if not glass else FRAME
             if shaft and rm[shaft]: lab[shaft[0], y, shaft[1]] = LADDER
