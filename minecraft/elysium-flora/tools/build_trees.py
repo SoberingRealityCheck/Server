@@ -571,7 +571,8 @@ def chestnut_oak(form, seed):
         L = R * (1.15 if math.cos(a - wind) > 0 else .65) * r.uniform(.8, 1.1)
         root = (top[0] * y / (H - 4), y, top[2] * y / (H - 4))
         tip = (root[0] + math.cos(a) * L, y + r.uniform(1, 3), root[2] + math.sin(a) * L); t.path(root, tip, "thin")
-        t.leaves(tip, 1.8 if form == "young" else r.uniform(2.2, 2.9), squash=1.5, hole=.12)
+        t.leaves(tip, 2.0 if form == "young" else r.uniform(2.6, 3.3), squash=1.3, hole=.08)
+        t.leaves(tuple((u + v) / 2 for u, v in zip(root, tip)), 1.6 if form == "young" else 2.2, squash=1.3, hole=.1)   # hides the limb
     t.leaves((top[0], H - 2, top[2]), 2.0 if form == "young" else 2.8, squash=1.4, hole=.1); t.path(top, (top[0], H - 3, top[2]), "thin")
     return t.finish()
 
@@ -630,8 +631,8 @@ def american_sycamore(form, seed):
         a = a0 + i * 2 * math.pi / n; L = R * r.uniform(.6, 1.0)
         mid = (math.cos(a) * L * .45, fork + (H - fork) * .45, math.sin(a) * L * .45)
         tip = (math.cos(a) * L, H - 3 - r.uniform(0, 4), math.sin(a) * L)
-        t.path((0, fork, 0), mid, "log" if form != "young" else "thin"); t.path(mid, tip, "thin")
-        t.leaves(tip, r.uniform(2.3, 3.0), squash=1.3, hole=.18)
+        t.path((0, fork, 0), mid, "thin"); t.path(mid, tip, "thin")
+        t.leaves(tip, r.uniform(2.8, 3.5), squash=1.15, hole=.12); t.leaves(mid, 2.1, squash=1.3, hole=.2)
         side = (mid[0] + math.cos(a + 1.3) * 3, mid[1] + 3, mid[2] + math.sin(a + 1.3) * 3); t.path(mid, side, "thin"); t.leaves(side, 2.0, squash=1.5, hole=.2)
     t.path((0, fork, 0), (0, H - 3, 0), "thin"); t.leaves((0, H - 3, 0), 2.6, squash=1.2, hole=.14)
     return t.finish()

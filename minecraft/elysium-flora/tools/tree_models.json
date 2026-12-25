@@ -3068,123 +3068,123 @@
  "chestnut_oak": {
   "young_0": {
    "height": 8,
-   "width": 7,
-   "leaves": 40,
+   "width": 9,
+   "leaves": 92,
    "wood": 24,
-   "crown_area": 32,
-   "clear_trunk": 5
+   "crown_area": 41,
+   "clear_trunk": 3
   },
   "young_1": {
    "height": 9,
-   "width": 7,
-   "leaves": 47,
+   "width": 9,
+   "leaves": 90,
    "wood": 20,
-   "crown_area": 27,
-   "clear_trunk": 5
+   "crown_area": 34,
+   "clear_trunk": 3
   },
   "young_2": {
    "height": 9,
-   "width": 7,
-   "leaves": 51,
+   "width": 8,
+   "leaves": 96,
    "wood": 20,
-   "crown_area": 28,
+   "crown_area": 34,
    "clear_trunk": 3
   },
   "mature_0": {
    "height": 15,
-   "width": 13,
-   "leaves": 312,
+   "width": 15,
+   "leaves": 538,
    "wood": 58,
-   "crown_area": 113,
-   "clear_trunk": 6
+   "crown_area": 146,
+   "clear_trunk": 5
   },
   "mature_1": {
    "height": 16,
-   "width": 15,
-   "leaves": 326,
+   "width": 16,
+   "leaves": 589,
    "wood": 64,
-   "crown_area": 133,
-   "clear_trunk": 6
+   "crown_area": 155,
+   "clear_trunk": 5
   },
   "mature_2": {
    "height": 16,
-   "width": 13,
-   "leaves": 266,
+   "width": 14,
+   "leaves": 501,
    "wood": 60,
-   "crown_area": 109,
-   "clear_trunk": 7
+   "crown_area": 124,
+   "clear_trunk": 5
   },
   "old_0": {
    "height": 16,
    "width": 15,
-   "leaves": 397,
+   "leaves": 717,
    "wood": 77,
-   "crown_area": 148,
-   "clear_trunk": 7
+   "crown_area": 185,
+   "clear_trunk": 6
   },
   "old_1": {
    "height": 17,
    "width": 16,
-   "leaves": 334,
+   "leaves": 665,
    "wood": 85,
-   "crown_area": 150,
-   "clear_trunk": 7
+   "crown_area": 189,
+   "clear_trunk": 6
   },
   "old_2": {
    "height": 17,
-   "width": 16,
-   "leaves": 363,
+   "width": 18,
+   "leaves": 668,
    "wood": 83,
-   "crown_area": 139,
-   "clear_trunk": 7
+   "crown_area": 180,
+   "clear_trunk": 6
   },
   "broad_0": {
    "height": 13,
-   "width": 16,
-   "leaves": 277,
+   "width": 17,
+   "leaves": 549,
    "wood": 68,
-   "crown_area": 112,
-   "clear_trunk": 5
+   "crown_area": 162,
+   "clear_trunk": 4
   },
   "broad_1": {
    "height": 14,
-   "width": 17,
-   "leaves": 282,
+   "width": 18,
+   "leaves": 564,
    "wood": 66,
-   "crown_area": 120,
-   "clear_trunk": 5
+   "crown_area": 164,
+   "clear_trunk": 4
   },
   "crooked_0": {
    "height": 16,
-   "width": 15,
-   "leaves": 276,
+   "width": 16,
+   "leaves": 533,
    "wood": 68,
-   "crown_area": 108,
-   "clear_trunk": 7
+   "crown_area": 149,
+   "clear_trunk": 5
   },
   "crooked_1": {
    "height": 16,
-   "width": 14,
-   "leaves": 268,
+   "width": 15,
+   "leaves": 537,
    "wood": 67,
-   "crown_area": 106,
-   "clear_trunk": 7
+   "crown_area": 139,
+   "clear_trunk": 5
   },
   "forked_0": {
    "height": 17,
-   "width": 18,
-   "leaves": 492,
+   "width": 19,
+   "leaves": 759,
    "wood": 92,
-   "crown_area": 127,
-   "clear_trunk": 6
+   "crown_area": 157,
+   "clear_trunk": 5
   },
   "forked_1": {
    "height": 17,
-   "width": 19,
-   "leaves": 451,
+   "width": 20,
+   "leaves": 752,
    "wood": 100,
-   "crown_area": 143,
-   "clear_trunk": 7
+   "crown_area": 158,
+   "clear_trunk": 5
   }
  },
  "fraser_fir": {
@@ -3588,123 +3588,123 @@
  "american_sycamore": {
   "young_0": {
    "height": 13,
-   "width": 10,
-   "leaves": 151,
+   "width": 11,
+   "leaves": 227,
    "wood": 35,
-   "crown_area": 56,
-   "clear_trunk": 4
+   "crown_area": 67,
+   "clear_trunk": 3
   },
   "young_1": {
    "height": 13,
    "width": 10,
-   "leaves": 104,
+   "leaves": 189,
    "wood": 36,
-   "crown_area": 48,
-   "clear_trunk": 8
+   "crown_area": 62,
+   "clear_trunk": 7
   },
   "young_2": {
    "height": 13,
    "width": 9,
-   "leaves": 137,
+   "leaves": 189,
    "wood": 33,
-   "crown_area": 54,
-   "clear_trunk": 7
+   "crown_area": 59,
+   "clear_trunk": 6
   },
   "mature_0": {
    "height": 22,
-   "width": 14,
-   "leaves": 289,
+   "width": 16,
+   "leaves": 494,
    "wood": 105,
-   "crown_area": 120,
-   "clear_trunk": 13
+   "crown_area": 141,
+   "clear_trunk": 12
   },
   "mature_1": {
    "height": 23,
-   "width": 15,
-   "leaves": 322,
+   "width": 16,
+   "leaves": 588,
    "wood": 117,
-   "crown_area": 140,
-   "clear_trunk": 14
+   "crown_area": 159,
+   "clear_trunk": 13
   },
   "mature_2": {
    "height": 23,
-   "width": 14,
-   "leaves": 262,
+   "width": 15,
+   "leaves": 476,
    "wood": 133,
-   "crown_area": 122,
-   "clear_trunk": 15
+   "crown_area": 151,
+   "clear_trunk": 13
   },
   "old_0": {
    "height": 26,
    "width": 16,
-   "leaves": 340,
+   "leaves": 621,
    "wood": 168,
-   "crown_area": 147,
-   "clear_trunk": 17
+   "crown_area": 178,
+   "clear_trunk": 14
   },
   "old_1": {
    "height": 26,
-   "width": 15,
-   "leaves": 401,
+   "width": 17,
+   "leaves": 741,
    "wood": 170,
-   "crown_area": 156,
-   "clear_trunk": 17
+   "crown_area": 202,
+   "clear_trunk": 14
   },
   "old_2": {
    "height": 26,
-   "width": 16,
-   "leaves": 422,
+   "width": 18,
+   "leaves": 827,
    "wood": 169,
-   "crown_area": 159,
-   "clear_trunk": 17
+   "crown_area": 203,
+   "clear_trunk": 14
   },
   "broad_0": {
    "height": 19,
-   "width": 17,
-   "leaves": 300,
+   "width": 18,
+   "leaves": 580,
    "wood": 127,
-   "crown_area": 142,
-   "clear_trunk": 12
+   "crown_area": 205,
+   "clear_trunk": 10
   },
   "broad_1": {
    "height": 20,
-   "width": 19,
-   "leaves": 287,
+   "width": 20,
+   "leaves": 555,
    "wood": 131,
-   "crown_area": 147,
-   "clear_trunk": 13
+   "crown_area": 211,
+   "clear_trunk": 10
   },
   "leaning_0": {
    "height": 23,
-   "width": 14,
-   "leaves": 294,
+   "width": 15,
+   "leaves": 568,
    "wood": 134,
-   "crown_area": 134,
-   "clear_trunk": 15
+   "crown_area": 170,
+   "clear_trunk": 13
   },
   "leaning_1": {
    "height": 24,
-   "width": 15,
-   "leaves": 317,
+   "width": 16,
+   "leaves": 564,
    "wood": 139,
-   "crown_area": 132,
-   "clear_trunk": 16
+   "crown_area": 160,
+   "clear_trunk": 13
   },
   "forked_0": {
    "height": 24,
-   "width": 20,
-   "leaves": 473,
+   "width": 21,
+   "leaves": 784,
    "wood": 210,
-   "crown_area": 159,
-   "clear_trunk": 15
+   "crown_area": 189,
+   "clear_trunk": 13
   },
   "forked_1": {
    "height": 24,
-   "width": 21,
-   "leaves": 494,
+   "width": 22,
+   "leaves": 799,
    "wood": 222,
-   "crown_area": 162,
-   "clear_trunk": 16
+   "crown_area": 193,
+   "clear_trunk": 13
   }
  }
 }
