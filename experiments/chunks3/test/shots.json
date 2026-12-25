@@ -1,0 +1,8 @@
+[
+  {"name": "near_eye",     "x": 8,    "z": 8,    "dy": 3,   "yaw": 0,   "pitch": 8},
+  {"name": "near_above",   "x": 8,    "z": 8,    "dy": 48,  "yaw": 180, "pitch": 35},
+  {"name": "far_north",    "x": 8,    "z": 8,    "dy": 180, "yaw": 180, "pitch": 12},
+  {"name": "far_east",     "x": 8,    "z": 8,    "dy": 180, "yaw": -90, "pitch": 12},
+  {"name": "far_top_down", "x": 8,    "z": 8,    "dy": 400, "yaw": 180, "pitch": 90},
+  {"name": "away_eye",     "x": 1000, "z": -700, "dy": 3,   "yaw": 90,  "pitch": 8}
+]
