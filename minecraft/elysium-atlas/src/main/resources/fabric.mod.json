@@ -11,7 +11,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.elysium.atlas.ElysiumAtlas"
+      "dev.elysium.atlas.ElysiumAtlas", "dev.elysium.atlas.EndFall"
     ],
     "client": [
       "dev.elysium.atlas.client.ElysiumAtlasClient"

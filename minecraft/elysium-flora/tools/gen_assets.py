@@ -277,6 +277,10 @@ FLOORS = {
     "eastern_red_cedar": {"soil": podzol(0.6)},
     "coast_live_oak": {"litter": leaf_litter(0.3)},                                                      # 384
     "brush_mesquite": {"litter": leaf_litter(0.08)},                                                     # 437
+    "engelmann_spruce": {"soil": podzol(0.55)},                                                          # 353: dark needle duff
+    "ponderosa_pine": {"soil": podzol(0.2)},                                                             # open stand, grass comes through
+    "rocky_mountain_aspen": {"litter": leaf_litter(0.3)},
+    "pinyon_pine": {"soil": podzol(0.15)},
     "yellowstone_lodgepole": {"soil": podzol(0.35)},                                                     # 367: needle duff
     "rocky_subalpine_fir": {"soil": podzol(0.4)},
     "sugar_maple": {"litter": leaf_litter(0.45)},

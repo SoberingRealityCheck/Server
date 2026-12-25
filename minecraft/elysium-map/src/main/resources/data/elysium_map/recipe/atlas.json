@@ -1,0 +1,6 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": ["minecraft:book", "minecraft:compass"],
+	"result": {"id": "elysium_map:atlas"}
+}
