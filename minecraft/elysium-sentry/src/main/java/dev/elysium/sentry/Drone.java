@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -37,7 +38,7 @@ import java.util.EnumSet;
 /**
  * Vanilla parts wherever one exists: flying pathfinding and the stock targeting goals. Our own: how it moves on
  * patrol and in a fight, and the warn-then-burst. Hostile to anything alive that
- * is not another machine (the {@code elysium:machines} entity tag, for every mod of ours to share).
+ * is not another machine ({@code elysium:machines}), livestock ({@code elysium:livestock}) or a pet.
  */
 public class Drone extends Monster {
     /** Seeds everything that differs between two drones, on both sides. */
@@ -51,9 +52,13 @@ public class Drone extends Monster {
     /** Breathing room after a burst, and how far off a glider can be when it takes aim. */
     private static final int RELOAD = 45;
     private static final float RANGE = 44;
-    private static final float SPEED = 1.8f;                       // blocks per tick; slow enough to see coming
+    private static final float SPEED = 3.2f;                       // blocks per tick
+    /** Rounds leave three to a tick; the spread is what makes it a spray and not a beam. */
+    private static final float SPREAD = 6f;
     private static final TagKey<EntityType<?>> MACHINES =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "machines"));
+    private static final TagKey<EntityType<?>> LIVESTOCK =
+            TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("elysium", "livestock"));
     /** How far past their ring the guards pick fights, and how much further they will follow one. */
     private static final int REACH = 32, LEASH = 24;
 
@@ -122,8 +127,14 @@ public class Drone extends Monster {
 
     static boolean isMachine(Entity e) { return e.getType().builtInRegistryHolder().is(MACHINES); }
 
+    /** Machines, farm animals and anyone's pets are left alone, and rounds pass through them. */
+    static boolean isSpared(Entity e) {
+        return isMachine(e) || e.getType().builtInRegistryHolder().is(LIVESTOCK)
+                || e instanceof TamableAnimal pet && pet.isTame();
+    }
+
     @Override
-    public boolean canAttack(LivingEntity who) { return !isMachine(who) && super.canAttack(who); }
+    public boolean canAttack(LivingEntity who) { return !isSpared(who) && super.canAttack(who); }
 
     private boolean nearPost(LivingEntity who, int past) {
         return foot == null || Math.hypot(who.getX() - foot.getX(), who.getZ() - foot.getZ()) <= ring + past;
@@ -179,10 +190,13 @@ public class Drone extends Monster {
             if (warning % 3 == 0) sight(level, target);
             // the klaxon sounds twice: once as it takes aim, again halfway to firing
             if (warning == WARNING / 2) playSound(ElysiumSentry.CHARGE, 2.5f, 1.0f);
-            if (--warning == 0) rounds = 4 + Math.floorMod(look(), 2) + random.nextInt(2);
-        } else if (rounds > 0 && tickCount % 2 == 0) {
-            fire(level, target);
-            if (--rounds == 0) {
+            if (--warning == 0) {
+                rounds = 40 + Math.floorMod(look(), 7) + random.nextInt(6);
+                playSound(ElysiumSentry.FIRE, 2.5f, 0.94f + random.nextFloat() * 0.1f);    // one sound for the whole burst
+            }
+        } else if (rounds > 0) {
+            for (int i = 0; i < 3 && rounds > 0; i++, rounds--) fire(level, target);
+            if (rounds == 0) {
                 entityData.set(CHARGING, false);
                 reloaded = level.getGameTime() + RELOAD + random.nextInt(30);
             }
@@ -215,11 +229,10 @@ public class Drone extends Monster {
         Slug slug = new Slug(ElysiumSentry.SLUG, level);
         slug.setOwner(this);
         slug.setPos(from.x, from.y, from.z);
-        slug.shoot(aim.x, aim.y, aim.z, SPEED, 1.6f);
+        slug.shoot(aim.x, aim.y, aim.z, SPEED, SPREAD);
         level.addFreshEntity(slug);
-        level.sendParticles(ParticleTypes.SMALL_FLAME, from.x, from.y, from.z, 6, 0.06, 0.06, 0.06, 0.03);
-        level.sendParticles(ParticleTypes.SMOKE, from.x, from.y, from.z, 2, 0.05, 0.05, 0.05, 0.01);
-        playSound(ElysiumSentry.FIRE, 1.8f, 0.9f + random.nextFloat() * 0.2f);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, from.x, from.y, from.z, 2, 0.05, 0.05, 0.05, 0.02);
+        if (rounds % 4 == 0) level.sendParticles(ParticleTypes.SMOKE, from.x, from.y, from.z, 1, 0.05, 0.05, 0.05, 0.01);
     }
 
     /** Ease toward a spot: speed up, cruise, slow on arrival, so it flies like a machine and doesn't bob. */

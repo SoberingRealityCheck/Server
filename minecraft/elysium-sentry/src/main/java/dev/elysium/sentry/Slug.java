@@ -11,6 +11,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,9 +27,9 @@ import net.minecraft.world.phys.Vec3;
 public class Slug extends AbstractArrow {
     private static final ResourceKey<DamageType> DAMAGE =
             ResourceKey.create(Registries.DAMAGE_TYPE, ElysiumSentry.id("slug"));
-    /** A whole burst caught standing in the open costs about two hearts before armour. */
-    private static final float HIT = 0.8f;
-    private static final DustParticleOptions TRAIL = new DustParticleOptions(0xffb020, 0.8f);
+    /** Forty-odd to a burst and the spray misses with many: caught in the open, about two hearts. */
+    private static final float HIT = 0.11f;
+    private static final DustParticleOptions TRAIL = new DustParticleOptions(0xffb020, 0.45f);
 
     public Slug(EntityType<? extends Slug> type, Level level) {
         super(type, level);
@@ -44,18 +45,18 @@ public class Slug extends AbstractArrow {
         Vec3 from = position();
         super.tick();
         if (!level().isClientSide()) {
-            if (tickCount > 60) discard();
+            if (tickCount > 40) discard();
             return;
         }
         // a short trail of vanilla particles: these show under any shader, whatever it does to the tracer itself
         Vec3 step = position().subtract(from);
-        for (int i = 0; i < 4; i++) {
-            Vec3 p = from.add(step.scale(i / 4.0));
+        for (int i = 0; i < 2; i++) {
+            Vec3 p = from.add(step.scale(i / 2.0));
             level().addParticle(TRAIL, p.x, p.y, p.z, 0, 0, 0);
         }
     }
 
-    @Override protected boolean canHitEntity(Entity e) { return !Drone.isMachine(e) && super.canHitEntity(e); }
+    @Override protected boolean canHitEntity(Entity e) { return !Drone.isSpared(e) && super.canHitEntity(e); }
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
@@ -64,13 +65,13 @@ public class Slug extends AbstractArrow {
         e.invulnerableTime = 0;
         var type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE);
         e.hurtServer(level, new DamageSource(type, this, getOwner()), HIT);
-        sparks(level, hit.getLocation());
+        if (!(e instanceof Player)) sparks(level, hit.getLocation());    // on a player they would fill the screen
         discard();
     }
 
     private void sparks(ServerLevel level, Vec3 p) {
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 6, 0.08, 0.08, 0.08, 0.4);
-        level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 4, 0.1, 0.1, 0.1, 0.2);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.4);
+        level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.2);
     }
 
     @Override
@@ -78,7 +79,7 @@ public class Slug extends AbstractArrow {
         if (!(level() instanceof ServerLevel level)) return;
         Vec3 p = hit.getLocation();
         sparks(level, p);
-        playSound(getDefaultHitGroundSoundEvent(), 0.5f, 1.6f);
+        if (random.nextInt(5) == 0) playSound(getDefaultHitGroundSoundEvent(), 0.4f, 1.6f);    // thirty at once is a din
         discard();
     }
 }

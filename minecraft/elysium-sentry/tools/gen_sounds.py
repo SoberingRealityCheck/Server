@@ -31,9 +31,18 @@ def noise(sec, decay, low=1):
 def gap(sec): return np.zeros(int(sec * SR))
 
 def fire():
-    n = noise(.16, .025, 2)
-    thump = np.sin(2 * np.pi * 90 * t(.16)) * np.exp(-t(.16) / .04)
-    return np.tanh(n * 2 + thump * 2)
+    """one whole minigun burst: reports too close together to count, over a buzzing drone, then the tail"""
+    sec, rate = .85, 62
+    x = np.zeros(int((sec + .35) * SR))
+    for i in range(int(sec * rate)):
+        shot = np.tanh(noise(.05, .007, 3) * 2.5 + np.sin(2 * np.pi * 120 * t(.05)) * np.exp(-t(.05) / .012) * 2)
+        at = int((i / rate + rng.uniform(-.001, .001)) * SR) if i else 0
+        x[at:at + len(shot)] += shot * rng.uniform(.75, 1)
+    buzz = horn(rate, sec, 4) + horn(rate * 2, sec, 2) * .5
+    x[:len(buzz)] += buzz * .8
+    tail = noise(.35, .11, 40) * 2.5
+    x[int(sec * SR):int(sec * SR) + len(tail)] += tail[:len(x) - int(sec * SR)]
+    return np.tanh(x * .9)
 
 def hurt():
     ring = sum(np.sin(2 * np.pi * f * t(.2)) for f in (420, 1130, 1790)) * np.exp(-t(.2) / .04)

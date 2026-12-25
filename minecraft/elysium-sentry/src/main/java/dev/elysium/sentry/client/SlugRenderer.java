@@ -28,7 +28,7 @@ public class SlugRenderer extends EntityRenderer<Slug, SlugRenderer.State> {
     public SlugRenderer(EntityRendererProvider.Context context) {
         super(context);
         MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -1.5f, -9, 3, 3, 18),
+        mesh.getRoot().addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 0).addBox(-0.75f, -0.75f, -10, 1.5f, 1.5f, 20),
                 PartPose.ZERO);
         model = new Model.Simple(LayerDefinition.create(mesh, 32, 16).bakeRoot(), id -> TRACER);
     }
