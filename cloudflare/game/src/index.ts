@@ -234,7 +234,7 @@ export class World extends DurableObject<Env> {
 
 	private async motd(): Promise<string> {
 		const phase = await this.phase();
-		if (phase === "asleep") return "Asleep. Join to wake it (about 3 minutes).";
+		if (phase === "asleep") return "Asleep. Join to wake it (about 5 minutes).";
 		if (phase === "stopping") return "Saving and going to sleep.";
 		const minutes = Math.round((Date.now() - (await this.get("startedAt", Date.now()))) / MINUTE);
 		return `Waking up (${minutes} min so far).`;
@@ -247,7 +247,7 @@ export class World extends DurableObject<Env> {
 		if (!allowed.some((a) => a.toLowerCase() === name.toLowerCase())) return "You are not on this server's allowlist.";
 		if ((await this.phase()) === "stopping") return "The server is saving. Try again in a minute.";
 		const refusal = await this.wake();
-		return refusal ?? "Waking the server. Join again in about 3 minutes.";
+		return refusal ?? "Waking the server. Join again in about 5 minutes.";
 	}
 
 	private async relay(player: Socket, first: Uint8Array): Promise<void> {
