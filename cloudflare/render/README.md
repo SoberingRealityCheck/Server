@@ -40,7 +40,7 @@ jobs with `--no-wait` and fetch them later with `render.py get JOB_ID`.
 | `commands` | server commands run when the world opens, e.g. a season | |
 | `time` | time of day in ticks. Matcha's days are three times longer than vanilla's, so 17000 is late morning | 17000 |
 | `size` | picture size | `1280x720` |
-| `max_minutes` | the job is stopped here (at most 60) | 20, or 30 with shader or DH |
+| `max_minutes` | the job is stopped here (at most 60) | 18, or 22 with shader or DH (a typical job takes 7 minutes) |
 | `fresh_world` | generate terrain again even if a saved world matches | false |
 | `label` | whose priority this is: `server-check`, `speed`, `variation`, `city` or `sweep` (region sweeps are held first when the day runs short) | |
 
