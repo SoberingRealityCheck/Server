@@ -1,0 +1,75 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/bluff_cedar/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/forked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/rare_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/bluff_cedar/rare_1",
+        "weight": 1
+      }
+    ]
+  }
+}

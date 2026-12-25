@@ -1,0 +1,79 @@
+{
+ "name": "dev-window-interior",
+ "notes": "Server scale (15 m per block) over the Ozarks, Ouachitas and Interior Plateau (ecoregions 340, 341, 336), with a detail box in each.",
+ "atlas_version": "window-int-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0
+ },
+ "tile": 256,
+ "extent": [
+  -94.6,
+  -85.4,
+  34.4,
+  39.0
+ ],
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -94.6,
+    -85.4,
+    34.4,
+    39.0
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -91.65,
+    -91.05,
+    36.95,
+    37.35
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -94.0,
+    -93.35,
+    34.95,
+    35.45
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -86.4,
+    -85.8,
+    37.0,
+    37.4
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -91.35,
+  37.15
+ ]
+}

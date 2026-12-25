@@ -957,6 +957,86 @@ sotol:
   clump: {size: 12, share: 0.35, outside: 0.1}
   render: 'flowers("terrestria:agave", "tall_dry_grass", weights=[2, 1])'
 
+ozark_shortleaf_pine:
+  name: Shortleaf pine
+  latin: Pinus echinata
+  form: tree
+  leaf: "#527f3a"
+  leaf_note: Slender dark yellow-green needles in twos and threes, 7-13 cm.
+  range: Ouachita and Ozark ridges; the only pine native to Missouri.
+  look: Tall clear trunk with a short open crown.
+  render: 'ref("elysium_flora:ozark_shortleaf_pine")'
+  crown_area: 70
+  sapling: spruce_sapling
+
+eastern_redbud:
+  name: Eastern redbud
+  latin: Cercis canadensis
+  form: tree
+  leaf: "#5f8f3c"
+  leaf_note: Heart-shaped mid green leaves, yellow in autumn.
+  range: Woodland edges and bluffs across the eastern half.
+  look: Small spreading tree with pink bloom in early spring.
+  render: 'ref("elysium_flora:eastern_redbud")'
+  crown_area: 55
+  sapling: oak_sapling
+
+bluff_cedar:
+  name: Bluff red cedar
+  latin: Juniperus virginiana
+  form: tree
+  leaf: "#4c6a3a"
+  leaf_note: Dark green scale leaves.
+  range: Dolomite and limestone bluffs; some Ozark trees are several centuries old.
+  look: Short twisted ancient cedar leaning from the rock.
+  render: 'ref("elysium_flora:bluff_cedar")'
+  crown_area: 37
+  sapling: spruce_sapling
+
+eastern_prickly_pear:
+  name: Eastern prickly pear
+  latin: Opuntia humifusa
+  form: succulent
+  niche: {water: dry}
+  range: Glades and sandy barrens of the eastern half.
+  look: Low spreading pads with yellow flowers.
+  render: 'flowers(("wilderwild:prickly_pear", {"age": "0"}), ("wilderwild:prickly_pear", {"age": "1"}), weights=[3, 1])'
+
+pawpaw:
+  name: Pawpaw
+  latin: Asimina triloba
+  form: shrub
+  leaf: "#679a3e"
+  leaf_note: Very large drooping leaves, clear yellow in autumn.
+  range: Shaded creek bottoms and lower slopes.
+  look: Thickets of small trunks under big leaves.
+  niche: {water: riparian}
+  clump: {size: 14, share: 0.3}
+  render: 'tree("oak_log", "oak_leaves", straight(2, 1, 0), bushf(2, 2, 0))'
+  sapling: oak_sapling
+
+tall_white_oak:
+  name: White oak
+  latin: Quercus alba
+  form: tree
+  leaf: deep_green
+  leaf_note: Deep green lobed leaves, wine red to brown in autumn.
+  range: Dry and moist upland woods across the eastern half.
+  look: Forest-grown oak with a long clear trunk and a high rounded crown.
+  render: 'tree("oak_log", "oak_leaves", straight(8, 3, 1), blob(3, 3, 0))'
+  sapling: oak_sapling
+
+tall_hickory:
+  name: Mockernut hickory
+  latin: Carya tomentosa
+  form: tree
+  leaf: mid_green
+  leaf_note: Compound leaves, clear gold in autumn.
+  range: Upland oak woods across the eastern half.
+  look: Straight narrow hickory with its crown held high.
+  render: 'tree("oak_log", "oak_leaves", straight(9, 3, 2), blob(2, 4, 0))'
+  sapling: oak_sapling
+
 # Central prairies (388, 392, 395, 387)
 cattail:
   name: Broadleaf cattail
