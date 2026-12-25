@@ -198,7 +198,7 @@ final class Trees {
     private static boolean fits(Surface surface, Tree kind, int h, int water) {
         int depth = water == DRY ? 0 : water - h;
         int deepest = kind == Tree.MANGROVE ? 5 : surface.biome().is(Biomes.SWAMP) ? 2 : 0;
-        return depth <= deepest && surface.top().is(BlockTags.DIRT);
+        return depth <= deepest && surface.top().is(BlockTags.SUBSTRATE_OVERWORLD);
     }
 
     /**
@@ -221,7 +221,7 @@ final class Trees {
                 int h = gen.surfaceY(x, z), water = gen.waterY(x, z);
                 if (water != DRY) continue;
                 Surface surface = gen.coverAt(x, z, h, water);
-                if (surface.broadleaf() != Tree.SEQUOIA || surface.trees() <= 0 || !surface.top().is(BlockTags.DIRT)) continue;
+                if (surface.broadleaf() != Tree.SEQUOIA || surface.trees() <= 0 || !surface.top().is(BlockTags.SUBSTRATE_OVERWORLD)) continue;
                 int foot = h;
                 for (int i = 0; i < 8; i++) {
                     double angle = i * Math.PI / 4;
@@ -293,7 +293,7 @@ final class Trees {
 
     /** Whether an added tree takes root in a column's top: where its sapling would survive, else on soil as vanilla's trees. */
     private boolean roots(Added tree, BlockState top) {
-        if (tree.survives == null) return top.is(BlockTags.DIRT);
+        if (tree.survives == null) return top.is(BlockTags.SUBSTRATE_OVERWORLD);
         return rootings.computeIfAbsent(new Rooting(tree.survives, top), k -> survives(k.survives(), k.top()));
     }
 
@@ -306,7 +306,7 @@ final class Trees {
     }
 
     private static BlockState under(BlockState top) {
-        return top.is(BlockTags.DIRT) && !top.is(Blocks.MUD) && !top.is(Blocks.MOSS_BLOCK) ? Blocks.DIRT.defaultBlockState() : top;
+        return top.is(BlockTags.SUBSTRATE_OVERWORLD) && !top.is(Blocks.MUD) && !top.is(Blocks.MOSS_BLOCK) ? Blocks.DIRT.defaultBlockState() : top;
     }
 
     /**
@@ -324,7 +324,7 @@ final class Trees {
             String namespace = placed.unwrapKey().map(k -> k.identifier().getNamespace()).orElse("");
             if (namespace.equals("minecraft") || namespace.equals(Cubic.MOD_ID)) continue;
             ConfiguredFeature<?, ?> feature = placed.value().feature().value();
-            if (feature.getFeatures().noneMatch(Trees::treeLike)) continue;
+            if (placed.value().getFeatures().map(Holder::value).noneMatch(Trees::treeLike)) continue;
             Added tree = added(placed.value());
             if (tree != null && tree.perChunk > 0 && shapes(tree.feature, tree.soil).length > 0) found.add(tree);
         }
@@ -382,7 +382,7 @@ final class Trees {
     }
 
     private static float mean(JsonElement count, RandomSource random) {
-        IntProvider provider = IntProvider.CODEC.parse(JsonOps.INSTANCE, count).getOrThrow();
+        IntProvider provider = net.minecraft.util.valueproviders.IntProviders.CODEC.parse(JsonOps.INSTANCE, count).getOrThrow();
         long sum = 0;
         for (int i = 0; i < 256; i++) sum += provider.sample(random);
         return sum / 256f;
@@ -438,7 +438,7 @@ final class Trees {
     private Pick home(Tree family) {
         if (family == Tree.AZALEA) {
             for (Holder<PlacedFeature> placed : vegetation(Biomes.LUSH_CAVES))
-                if (placed.value().feature().value().config() instanceof RootSystemConfiguration roots) return pick(roots.treeFeature.value().feature());
+                if (placed.value().feature().value().config() instanceof RootSystemConfiguration roots) return pick(roots.treeFeature().value().feature());
         }
         ResourceKey<Biome> home = HOME.getOrDefault(family, Biomes.PLAINS);
         for (Holder<Biome> biome : gen.biomeIds) {
@@ -467,13 +467,13 @@ final class Trees {
     private static Pick pick(Holder<ConfiguredFeature<?, ?>> feature) {
         FeatureConfiguration config = feature.value().config();
         if (config instanceof RandomFeatureConfiguration selector) {
-            float[] chances = new float[selector.features.size()];
+            float[] chances = new float[selector.features().size()];
             ConfiguredFeature<?, ?>[] trees = new ConfiguredFeature<?, ?>[chances.length];
             for (int i = 0; i < chances.length; i++) {
-                chances[i] = selector.features.get(i).chance;
-                trees[i] = tree(selector.features.get(i).feature.value().feature());
+                chances[i] = selector.features().get(i).chance();
+                trees[i] = tree(selector.features().get(i).feature().value().feature());
             }
-            return new Pick(chances, trees, tree(selector.defaultFeature.value().feature()));
+            return new Pick(chances, trees, tree(selector.defaultFeature().value().feature()));
         }
         if (config instanceof RandomBooleanFeatureConfiguration either)
             return new Pick(new float[]{0.5f}, new ConfiguredFeature<?, ?>[]{tree(either.featureTrue.value().feature())}, tree(either.featureFalse.value().feature()));

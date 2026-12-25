@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
-import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -101,7 +101,7 @@ final class Vegetation {
      */
     static void bees(LevelChunkSection section, int x0, int y0, int z0, List<CompoundTag> blockEntities) {
         if (!section.maybeHas(state -> state.is(Blocks.BEE_NEST))) return;
-        String id = BlockEntityType.getKey(BlockEntityType.BEEHIVE).toString();
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(net.minecraft.world.level.block.entity.BlockEntityTypes.BEEHIVE).toString();
         for (int i = 0; i < 4096; i++) {
             int lx = i & 15, lz = i >> 4 & 15, ly = i >> 8;
             if (!section.getBlockState(lx, ly, lz).is(Blocks.BEE_NEST)) continue;
@@ -146,7 +146,7 @@ final class Vegetation {
                 stalk = CACTUS;
                 stalkHeight = 1 + (int) Math.floorMod(r >>> 20, 3);
             }
-        } else if ((top == COARSE_DIRT || top.is(Blocks.LIGHT_GRAY_TERRACOTTA)) && (biome.is(Biomes.SAVANNA) || biome.is(Biomes.WINDSWEPT_SAVANNA)
+        } else if ((top == COARSE_DIRT || top.is(Blocks.DYED_TERRACOTTA.lightGray())) && (biome.is(Biomes.SAVANNA) || biome.is(Biomes.WINDSWEPT_SAVANNA)
                 || biome.is(Biomes.DESERT) || biome.is(Biomes.BADLANDS))) {
             // Dry scrub on bare dirt: sagebrush and saltbush stand-ins, with a few tufts of grass.
             if (roll < s.grass() / 5) plant = state(Blocks.DEAD_BUSH);
@@ -181,8 +181,8 @@ final class Vegetation {
             if (snowy && stalk == null && !(plant != null && plant.is(Blocks.SWEET_BERRY_BUSH)) && roll >= s.grass() / 3) plant = SNOW;
         }
         if (snowy && plant == null && stalk == null && !top.is(Blocks.POWDER_SNOW) && !top.is(Blocks.ICE) && !top.is(Blocks.PACKED_ICE)) plant = SNOW;
-        if (plant == SNOW && top.hasProperty(SnowyDirtBlock.SNOWY) && h >= y0 && h <= y0 + 15 && section.getBlockState(lx, h - y0, lz) == top)
-            section.setBlockState(lx, h - y0, lz, top.setValue(SnowyDirtBlock.SNOWY, true), false);
+        if (plant == SNOW && top.hasProperty(SnowyBlock.SNOWY) && h >= y0 && h <= y0 + 15 && section.getBlockState(lx, h - y0, lz) == top)
+            section.setBlockState(lx, h - y0, lz, top.setValue(SnowyBlock.SNOWY, true), false);
         int y = h + 1;
         if (stalk != null) {
             for (int k = 0; k < stalkHeight; k++) {

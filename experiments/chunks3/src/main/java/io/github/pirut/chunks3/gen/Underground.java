@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
@@ -522,8 +522,8 @@ final class Underground {
         if (n > 1 && (ly + n * step < 0 || ly + n * step > 15 || !section.getBlockState(lx, ly + n * step, lz).isAir())) n--;
         for (int i = 0; i < n; i++) {
             int fromTip = n - 1 - i;
-            DripstoneThickness thickness = fromTip == 0 ? DripstoneThickness.TIP : fromTip == 1 ? DripstoneThickness.FRUSTUM
-                    : i == 0 ? DripstoneThickness.BASE : DripstoneThickness.MIDDLE;
+            SpeleothemThickness thickness = fromTip == 0 ? SpeleothemThickness.TIP : fromTip == 1 ? SpeleothemThickness.FRUSTUM
+                    : i == 0 ? SpeleothemThickness.BASE : SpeleothemThickness.MIDDLE;
             section.setBlockState(lx, ly + i * step, lz, Blocks.POINTED_DRIPSTONE.defaultBlockState()
                     .setValue(PointedDripstoneBlock.TIP_DIRECTION, direction).setValue(PointedDripstoneBlock.THICKNESS, thickness), false);
         }

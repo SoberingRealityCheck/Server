@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleOptions;
@@ -102,7 +101,7 @@ final class StructureLevel implements WorldGenLevel {
         this.biomes = new BiomeManager(this, BiomeManager.obfuscateSeed(seed));
         var biomeRegistry = level.registryAccess().lookupOrThrow(Registries.BIOME);
         this.scratch = new ProtoChunk(ChunkPos.ZERO, UpgradeData.EMPTY, net.minecraft.world.level.LevelHeightAccessor.create(0, 16), net.minecraft.world.level.chunk.PalettedContainerFactory.create(level.registryAccess()), null) {
-            @Override public void markPosForPostprocessing(BlockPos pos) { postProcess.add(key(real(pos))); }
+            @Override public void markPosForPostProcessing(BlockPos pos) { postProcess.add(key(real(pos))); }
         };
         this.light = new LevelLightEngine(new net.minecraft.world.level.chunk.LightChunkGetter() {
             @Override public net.minecraft.world.level.chunk.LightChunk getChunkForLighting(int x, int z) { return null; }
@@ -221,7 +220,6 @@ final class StructureLevel implements WorldGenLevel {
     @Override public BiomeManager getBiomeManager() { return biomes; }
     @Override public Holder<Biome> getUncachedNoiseBiome(int qx, int qy, int qz) { return terrain.biome(qx << 2, (qy << 2) + shift, qz << 2); }
     @Override public Holder<Biome> getNoiseBiome(int qx, int qy, int qz) { return getUncachedNoiseBiome(qx, qy, qz); }
-    @Override public float getShade(Direction direction, boolean shade) { return 1; }
     @Override public LevelLightEngine getLightEngine() { return light; }
     @Override public int getSkyDarken() { return 0; }
     @Override public int getMinY() { return minY; }
@@ -237,7 +235,7 @@ final class StructureLevel implements WorldGenLevel {
     @Override public FeatureFlagSet enabledFeatures() { return level.enabledFeatures(); }
     @Override public LevelData getLevelData() { return level.getLevelData(); }
     @Override public DifficultyInstance getCurrentDifficultyAt(BlockPos pos) {
-        return new DifficultyInstance(level.getDifficulty(), level.getDayTime(), 0L, level.getMoonBrightness(pos));
+        return new DifficultyInstance(level.getDifficulty(), level.getOverworldClockTime(), 0L, level.getMoonBrightness(pos));
     }
     @Override public MinecraftServer getServer() { return level.getServer(); }
     @Override public ChunkSource getChunkSource() { return level.getChunkSource(); }

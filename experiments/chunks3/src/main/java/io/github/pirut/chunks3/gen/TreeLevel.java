@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleOptions;
@@ -112,7 +111,6 @@ final class TreeLevel implements WorldGenLevel {
     @Override public BiomeManager getBiomeManager() { return biomes; }
     @Override public Holder<Biome> getUncachedNoiseBiome(int qx, int qy, int qz) { return biome; }
     @Override public Holder<Biome> getNoiseBiome(int qx, int qy, int qz) { return biome; }
-    @Override public float getShade(Direction direction, boolean shade) { return 1; }
     @Override public LevelLightEngine getLightEngine() { return light; }
     @Override public int getSkyDarken() { return 0; }
     @Override public int getMinY() { return -64; }
