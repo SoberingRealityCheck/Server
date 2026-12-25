@@ -157,7 +157,7 @@ def noise(x, y):
 
 def cinnamon_bear(base):
     """The brown colour phase of the black bear, common in the West; the muzzle stays as it is."""
-    return recolour(base, lambda p: ((140, 82, 46), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
+    return recolour(base, lambda p: ((104, 76, 60), 30) if lum(p) < 75 and max(p[:3]) - min(p[:3]) < 30 and lum(p) > 6 else None)
 
 
 def feral_hog(base):
@@ -180,28 +180,112 @@ def javelina(base):
     return img
 
 
+# Minecraft's CowModel: the body lies on its side, so its "front" face is the belly, "back" the spine,
+# "top" the chest and "bottom" the rump; on the flanks columns run from back to belly
+COW_HEAD, COW_MUZZLE, COW_BODY, COW_LEG = box(0, 0, 8, 8, 6), box(1, 33, 6, 3, 1), box(18, 4, 12, 18, 10), box(0, 16, 4, 12, 4)
+# shaders push colour hard, so coats are painted duller than they look in photos
+PINK = lambda p: p[0] > p[2] + 50 and lum(p) > 130  # udder, ears
+EYE = lambda p: lum(p) < 35
+
+
 def longhorn(base):
-    """Texas Longhorn: rust-red with cream blotches."""
-    return recolour(base, lambda p: None if p[0] > p[2] + 50 and lum(p) > 130 else
-                    ((232, 214, 182), 165) if lum(p) > 110 else ((158, 82, 42), 55) if lum(p) > 30 else None)
-
-
-def hereford(base):
-    """Hereford: solid deep red with a white face."""
-    img = base.copy()
-    for x, y, p in list(pixels(base, (0, 0, base.width, base.height))):
-        if lum(p) > 30 and not (p[0] > p[2] + 50 and lum(p) > 130):  # not the eyes, hooves or pink
-            k = 0.93 + 0.14 * noise(x, y // 2)
-            img.putpixel((x, y), (round(126 * k), round(52 * k), round(32 * k), p[3]))
-    head = box(0, 0, 8, 8, 6)
-    tint(img, list(head.values()), (232, 226, 214), contrast=0.25,
-         keep=lambda p: lum(p) < 35)
+    """Texas Longhorn: dull red-brown and cream patches, freckled where they meet."""
+    img = recolour(base, lambda p: None if PINK(p) else ((206, 196, 176), 165) if lum(p) > 110
+                   else ((124, 84, 64), 55) if lum(p) > 30 else None)
+    body = [r for r in COW_BODY.values()]
+    for r in body:
+        for x, y, p in list(pixels(img, r)):
+            n = noise(x, y)
+            if lum(p) > 150 and n < 0.20: img.putpixel((x, y), (142, 100, 78, 255))
+            elif lum(p) <= 150 and n > 0.88: img.putpixel((x, y), (198, 186, 164, 255))
     return img
 
 
+def hereford(base):
+    """Hereford: dark mahogany with a white face, crest, chest, belly and socks."""
+    calf = base.getpixel(COW_BODY["front"][:2])[3] == 0  # the calf has its own, smaller model
+    img = base.copy()
+    red, white = (82, 46, 38), (216, 208, 194)
+    tint(img, [(0, 0, *img.size)], red, keep=lambda p: EYE(p) or PINK(p), contrast=0.45)
+
+    def paint(rect, test, colour=white):
+        x0, y0 = rect[:2]
+        for x, y, p in list(pixels(base, rect)):
+            if test(x - x0, y - y0):
+                k = 1 + 0.08 * (noise(x, y) - 0.5)
+                img.putpixel((x, y), tuple(min(255, round(c * k)) for c in colour) + (p[3],))
+
+    everywhere = lambda x, y: True
+    if calf:  # BabyCowModel: head, muzzle, upright body, four legs
+        head = box(0, 18, 6, 6, 5)
+        paint(head["front"], everywhere)
+        paint(head["top"], everywhere)
+        paint(head["bottom"], everywhere)
+        paint(box(0, 0, 8, 6, 12)["bottom"], everywhere)
+        for u, v in ((22, 18), (34, 18), (22, 27), (34, 27)):
+            leg = box(u, v, 3, 6, 3)
+            for f in ("front", "back", "right", "left"): paint(leg[f], lambda x, y: 3 <= y <= 4)
+        ex, ey = head["front"][:2]
+        for x, y, p in list(pixels(base, head["front"])):
+            if EYE(p): img.putpixel((x, y), (34, 26, 24, 255))
+        tint(img, list(box(12, 29, 4, 3, 1).values()), (184, 150, 140), keep=EYE, contrast=0.4)
+        return img
+    paint(COW_HEAD["front"], everywhere)
+    paint(COW_HEAD["top"], lambda x, y: 1 <= x <= 6)
+    paint(COW_HEAD["right"], lambda x, y: x >= 4 or (y >= 6 and x >= 2))
+    paint(COW_HEAD["left"], lambda x, y: x <= 1 or (y >= 6 and x <= 3))
+    paint(COW_HEAD["bottom"], everywhere)
+    paint(COW_BODY["top"], lambda x, y: 2 <= x <= 9)                      # chest
+    paint(COW_BODY["front"], lambda x, y: 2 <= x <= 9 or y < 5)           # belly
+    paint(COW_BODY["right"], lambda x, y: x >= 9 - (y % 5 == 2))
+    paint(COW_BODY["left"], lambda x, y: x <= (y % 5 == 2))
+    paint(COW_BODY["back"], lambda x, y: y < 5 and 4 <= x <= 7)           # crest over the shoulders
+    for f in ("front", "back", "right", "left"):
+        paint(COW_LEG[f], lambda x, y: 8 <= y <= 10)
+        paint(COW_LEG[f], lambda x, y: y == 11, (52, 44, 40))
+    # face: dark eyes with a red patch above, pale pink-grey muzzle
+    ex, ey = COW_HEAD["front"][:2]
+    for x in (0, 1, 6, 7):
+        img.putpixel((ex + x, ey + 3), ((34, 26, 24) if x in (1, 6) else (120, 84, 72)) + (255,))
+        img.putpixel((ex + x, ey + 2), red + (255,))
+    tint(img, list(COW_MUZZLE.values()), (184, 150, 140), keep=EYE, contrast=0.4)
+    return img
+
+
+# Minecraft's PigModel, laid out like the cow's
+PIG_HEAD, PIG_SNOUT, PIG_BODY, PIG_LEG = box(0, 0, 8, 8, 8), box(16, 16, 4, 3, 1), box(28, 8, 10, 16, 8), box(0, 16, 4, 6, 4)
+
+
 def red_wattle(base):
-    """Red Wattle, a Texas heritage pig."""
-    return recolour(base, lambda p: ((150, 76, 48), 160) if lum(p) > 80 and p[0] > p[2] + 20 else None)
+    """Red Wattle, a Texas heritage pig: brick-brown with darker patches, dark hooves and two neck wattles."""
+    img = base.copy()
+    tint(img, [(0, 0, *img.size)], (134, 88, 68), keep=lambda p: EYE(p) or (min(p[:3]) > 225), contrast=1.3)
+    if img.width == 32:  # the piglet: same coat, a few darker patches
+        for x, y, p in list(pixels(img, (0, 0, 32, 32))):
+            if lum(p) > 40 and noise(x // 2 + 3, y // 2) < 0.14:
+                img.putpixel((x, y), (round(p[0] * 0.66), round(p[1] * 0.64), round(p[2] * 0.64), p[3]))
+        return img
+    for part in (PIG_BODY, PIG_HEAD):
+        for name, rect in part.items():
+            if part is PIG_HEAD and name == "front": continue
+            for x, y, p in list(pixels(img, rect)):
+                if noise(x // 2 + 3, (y + x // 3) // 2) < 0.17:
+                    img.putpixel((x, y), (round(p[0] * 0.64), round(p[1] * 0.62), round(p[2] * 0.62), p[3]))
+    for f in ("front", "back", "right", "left"):
+        x, y, w, h = PIG_LEG[f]
+        tint(img, [(x, y + h - 2, w, 2)], (56, 40, 36), keep=lambda p: False, contrast=0.4)
+    tint(img, list(PIG_SNOUT.values()), (164, 116, 104), keep=lambda p: lum(p) < 110, contrast=0.6)
+    # wattles: a pale tassel with its shadow, low on each side of the jaw
+    for face, columns in (("right", (5, 4)), ("left", (2, 3)), ("front", (0, 1))):
+        x0, y0 = PIG_HEAD[face][:2]
+        for dy in (4, 5, 6, 7):
+            img.putpixel((x0 + columns[0], y0 + dy), (190, 140, 118, 255))
+            img.putpixel((x0 + columns[1], y0 + dy), (64, 40, 34, 255))
+    x0, y0 = PIG_HEAD["front"][:2]
+    for dy in (4, 5, 6, 7):
+        img.putpixel((x0 + 7, y0 + dy), (190, 140, 118, 255))
+        img.putpixel((x0 + 6, y0 + dy), (64, 40, 34, 255))
+    return img
 
 
 def rocky_wolf(base):
@@ -228,6 +312,136 @@ def rabbit(base, coat, ear_tip=None, tail=None):
 RABBIT = {
     "rabbit_jack": dict(coat=(164, 146, 120), ear_tip=(28, 24, 22), tail=(52, 44, 38)),  # black-tailed jackrabbit
     "rabbit_cottontail": dict(coat=(128, 102, 78), tail=(242, 240, 234)),
+}
+
+
+# Naturalist 2.0.6 SnakeModel: the body and tail boxes (their length runs along d), the head, and the neck
+SNAKE_BODY = [box(13, 16, 4, 3, 6), box(32, 11, 4, 3, 6), box(48, 7, 2, 2, 6)]
+SNAKE_HEAD = [box(21, 0, 4, 2, 6), box(12, 46, 6, 2, 6), box(0, 0, 4, 2, 6), box(37, 46, 6, 2, 6)]
+SNAKE_SKULL = box(31, 21, 6, 2, 6)  # the top of the head
+# LizardModel and LizardTailModel
+LIZARD_BODY, LIZARD_TAIL, LIZARD_NECK = box(0, 0, 6, 4, 10), box(28, 35, 3, 3, 10), box(8, 19, 6, 2, 6)
+LONE_TAIL = box(0, 0, 3, 3, 10)
+
+
+def dab(img, rect, colour, test):
+    """Paint `colour` on the opaque pixels of rect where test(column, row), counted from its corner."""
+    x0, y0 = rect[:2]
+    for x, y, p in list(pixels(img, rect)):
+        if test(x - x0, y - y0): img.putpixel((x, y), colour + (p[3],))
+
+
+def along(b, colour, top, side):
+    """A pattern down a box: top(across, along) on its back, side(along, down) on both flanks."""
+    yield b["top"], colour, top
+    for f in ("right", "left"): yield b[f], colour, side
+
+
+def snake(base, coat, blotch, edge=None, spacing=3, bands=None, diamond=False):
+    # recolour all but the eyes and the pink tongue, keeping the shading
+    img = base.copy()
+    tint(img, [(0, 0, *img.size)], coat, keep=lambda p: lum(p) < 35 or p[2] > p[1] + 15, contrast=0.5)
+    for b in SNAKE_BODY:
+        mid = b["top"][2] // 2
+        if diamond:  # a dark diamond with a pale rim
+            d = lambda x, y: abs(x - mid + 0.5) + abs(y % spacing - 1)
+            jobs = list(along(b, blotch, lambda x, y: d(x, y) <= 1, lambda x, y: x % spacing == 1 and y == 0))
+            jobs += [(b["top"], edge, lambda x, y: d(x, y) == 1.5)]
+        else:        # a row of blotches down the back, small spots on the flanks
+            jobs = list(along(b, blotch, lambda x, y: 0 < x < b["top"][2] - 1 and y % spacing < spacing - 1,
+                              lambda x, y: x % spacing == 0 and y == 1))
+            if b["top"][2] <= 2: jobs.append((b["top"], blotch, lambda x, y: y % spacing == 0))
+        for r, c, test in jobs: dab(img, r, c, test)
+    for h in SNAKE_HEAD:  # two stripes back through the eyes
+        dab(img, h["top"], blotch, lambda x, y: x in (0, h["top"][2] - 1) and y > 1)
+    top = SNAKE_SKULL["top"]  # a dark patch between the eyes, splitting into two stripes down the neck
+    dab(img, top, blotch, lambda x, y: (x in (1, 4) and y < 4) or (x in (2, 3) and y in (1, 2, 4)))
+    if edge:
+        dab(img, top, edge, lambda x, y: x in (0, 5) and y < 4)
+    if bands:  # black and white rings before the rattle
+        b = SNAKE_BODY[2]
+        for f, r in b.items():
+            if f in ("front", "back"): continue
+            for k, c in enumerate(bands):
+                dab(img, r, c, lambda x, y: (y if f in ("top", "bottom") else x) % 2 == k)
+    return img
+
+
+SNAKE = {
+    "snake_diamondback": dict(coat=(128, 112, 96), blotch=(48, 36, 30), edge=(206, 192, 162), diamond=True,
+                              spacing=3, bands=((28, 24, 22), (232, 228, 216))),
+    "snake_prairie": dict(coat=(148, 146, 98), blotch=(84, 74, 46), spacing=3),
+    "snake_bullsnake": dict(coat=(214, 176, 92), blotch=(70, 46, 28), spacing=2),
+}
+
+
+def lizard(base, coat, legs=None, collar=None, spots=None, stripes=None, blotches=None, tail=None):
+    img = base.copy()
+    eyes = lambda p: lum(p) < 35 or p[0] > p[1] + 90
+    tint(img, [(0, 0, *img.size)], coat, keep=eyes, contrast=0.5)
+    lone = img.width == 32  # the dropped tail has its own small texture
+    boxes = [LONE_TAIL] if lone else [LIZARD_BODY, LIZARD_TAIL]
+    if tail:
+        tint(img, list((LONE_TAIL if lone else LIZARD_TAIL).values()), tail, contrast=0.5)
+    if legs and not lone:
+        tint(img, [(0, 19, 8, 3)], legs, contrast=0.4)
+    for b in boxes:
+        if spots:
+            for r in (b["top"], b["right"], b["left"]): dab(img, r, spots, lambda x, y: (x * 2 + y * 3) % 5 == 0)
+        if stripes:
+            dab(img, b["top"], stripes, lambda x, y: x in (0, b["top"][2] - 2 if b["top"][2] > 3 else 2))
+            for f in ("right", "left"): dab(img, b[f], stripes, lambda x, y: y == 1)
+        if blotches:
+            dab(img, b["top"], blotches, lambda x, y: y % 3 == 1 and x != b["top"][2] // 2)
+    if collar and not lone:  # two black rings behind the head
+        for f, r in LIZARD_NECK.items():
+            if f in ("front", "back"): continue
+            dab(img, r, collar, lambda x, y: (y if f in ("top", "bottom") else x) in (1, 3))
+    return img
+
+
+LIZARD = {
+    "lizard_collared": dict(coat=(70, 122, 120), legs=(160, 146, 80), collar=(20, 20, 22), spots=(178, 196, 164),
+                            tail=(150, 150, 96)),
+    "lizard_horned": dict(coat=(142, 112, 86), blotches=(66, 46, 36), spots=(188, 172, 144)),
+    "lizard_whiptail": dict(coat=(62, 52, 40), stripes=(222, 208, 140), tail=(96, 122, 132)),
+}
+
+# Naturalist 2.0.6 DuckModel
+DUCK_BODY, DUCK_TAIL, DUCK_NECK = box(0, 0, 6, 4, 7), box(27, 5, 4, 2, 3), box(52, 11, 3, 8, 3)
+DUCK_BILL, DUCK_WING = box(26, 0, 3, 1, 3), box(42, 0, 1, 4, 6)
+
+
+def duck(base, body, head, bill, crown=None, belly=None, wing_patch=None, scallop=None, neck=None):
+    img = base.copy()
+    eyes = lambda p: lum(p) < 35
+    tint(img, faces(DUCK_BODY) + faces(DUCK_TAIL) + faces(DUCK_WING), body, keep=eyes, contrast=0.4)
+    tint(img, faces(DUCK_NECK), head, keep=eyes, contrast=0.3)
+    tint(img, faces(DUCK_BILL), bill, keep=eyes, contrast=0.2)
+    if neck:  # the lower neck differs from the face
+        for f in ("front", "back", "right", "left"):
+            dab(img, DUCK_NECK[f], neck, lambda x, y: y > 4)
+    if crown:
+        dab(img, DUCK_NECK["top"], crown, lambda x, y: True)
+        for f in ("front", "back", "right", "left"): dab(img, DUCK_NECK[f], crown, lambda x, y: y == 0)
+    if scallop:
+        for r in (DUCK_BODY["top"], DUCK_BODY["right"], DUCK_BODY["left"], DUCK_BODY["front"]):
+            dab(img, r, scallop, lambda x, y: (x + 2 * y) % 4 == 0)
+    if belly:
+        dab(img, DUCK_BODY["bottom"], belly, lambda x, y: True)
+        for f in ("right", "left", "front", "back"): dab(img, DUCK_BODY[f], belly, lambda x, y: y > 1)
+    if wing_patch:
+        for f in ("right", "left"): dab(img, DUCK_WING[f], wing_patch, lambda x, y: y == 1)
+    return img
+
+
+DUCK = {
+    # mottled duck: dark scalloped brown, buff head with a dark cap, yellow bill, purple wing patch
+    "duck_mottled": dict(body=(88, 66, 48), head=(184, 150, 108), bill=(234, 190, 48), crown=(70, 52, 38),
+                         scallop=(150, 116, 80), wing_patch=(84, 70, 150)),
+    # black-bellied whistling duck: chestnut, grey face, red-orange bill, black belly, white wing stripe
+    "duck_whistling": dict(body=(98, 62, 46), head=(146, 142, 138), bill=(212, 92, 66), crown=(94, 58, 40),
+                           neck=(104, 62, 44), belly=(22, 20, 20), wing_patch=(240, 238, 232)),
 }
 
 
@@ -263,6 +477,13 @@ def main(naturalist, client):
         save(rabbit(vanilla("rabbit/rabbit_brown"), **kw), name)
         baby = vanilla("rabbit/rabbit_brown_baby")
         save(recolour(baby, lambda p: (kw["coat"], 140) if lum(p) > 45 else None), f"{name}_baby")
+    for name, kw in SNAKE.items():
+        save(snake(load("snake/rattle_snake"), **kw), name)
+    for name, kw in LIZARD.items():
+        save(lizard(load("lizard/brown"), **kw), name)
+        save(lizard(load("lizard/brown_tail"), **kw), f"{name}_tail")
+    for name, kw in DUCK.items():
+        save(duck(load("duck/duck"), **kw), name)
     print(f"wrote {len(list(OUT.glob('*.png')))} textures to {OUT}")
 
 
