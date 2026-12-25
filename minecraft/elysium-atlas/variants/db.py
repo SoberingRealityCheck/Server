@@ -15,6 +15,7 @@
 """
 import ast, glob, json, os, re
 import yaml
+import seasons
 import render
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +37,7 @@ def evaluate(text, where):
 
 
 def _yaml(path):
-    with open(path) as f: return yaml.safe_load(f) or {}
+    with open(path) as f: return yaml.load(f, Loader=seasons._Strict) or {}
 
 
 _cache = {}
