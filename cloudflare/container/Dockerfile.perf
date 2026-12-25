@@ -1,0 +1,13 @@
+# Worldgen profiling image. Build context: container/, after assemble.py.
+# build/extra holds mods that only some variants use.
+FROM eclipse-temurin:25-jre-noble AS java
+
+FROM python:3.13-slim-trixie
+COPY --from=java /opt/java/openjdk /opt/java
+ENV PATH="/opt/java/bin:${PATH}"
+COPY build/server /server
+COPY build/extra /extra
+COPY run_job.py bench.py perf.py compare.py /job/
+ENV JOB_CMD="[\"python3\", \"/job/perf.py\"]"
+WORKDIR /server
+CMD ["python3", "/job/run_job.py"]

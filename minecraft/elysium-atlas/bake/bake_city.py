@@ -109,10 +109,15 @@ class Footprints:
         self.looks = looks or {}
         self.roof = t["roof_shape"].to_pylist() if "roof_shape" in t.column_names else None
         self.roof_colour = t["roof_color"].to_pylist() if "roof_color" in t.column_names else None
+        aerial = os.path.join(d, "roofs.json")           # roof colours city_aerial.py measured; a mapped one wins
+        if os.path.exists(aerial) and "id" in t.column_names:
+            seen = json.load(open(aerial)); mine = self.roof_colour or [None] * len(h)
+            self.roof_colour = [m or seen.get(b) for m, b in zip(mine, t["id"].to_pylist())]
         print(f"footprints: {len(ok)} buildings, {int((self.idx > 0).sum())} pixels", flush=True)
 
     def info(self, i):
         q = {"colour": self.colour[i], "material": self.material[i], "cls": self.cls[i]}
+        if self.roof_colour: q["roof_colour"] = self.roof_colour[i]
         look = self.looks.get(self.name[i]) if self.name else None
         if look: q["look"] = look
         return q

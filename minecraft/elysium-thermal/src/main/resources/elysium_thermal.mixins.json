@@ -1,0 +1,1 @@
+{"required": true, "package": "dev.elysium.thermal.mixin", "compatibilityLevel": "JAVA_25", "mixins": ["FloatCounterAccessor", "GliderMixin"], "injectors": {"defaultRequire": 1}, "client": ["ViewMixin"]}

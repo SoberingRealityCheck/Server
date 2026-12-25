@@ -337,20 +337,27 @@ python3 city_world.py --work DIR --base profiles/window-texas-all.json --list ci
 |---|---|
 | setup, per city | centre, street bearing, landmarks, map data |
 | fit | lens rings that do not overlap; a core shrinks if a neighbour is too close |
-| atlas, once | terrain for the whole world in `DIR/atlas/` |
+| scans, per city | roof colours (`city_aerial.py`) and roof shapes (`city_lidar.py`), beside the atlas bake |
+| atlas, once | terrain, water and regions for the whole world in `DIR/atlas/`, baked on Cloudflare |
 | plan, per city | `DIR/atlas/cities/<city>/`, checked, listed in `DIR/report.md` |
 | shots, per city | `DIR/shots/<city>.json` for the render service (add `"pack"`) |
 
 For another state or region: write a list in `cities/worlds/` and a base profile (copy `window-texas-all.json`,
-change `extent` and the detail boxes). Rerunning resumes. Adding a city rebakes the whole atlas (about an hour for
-the Texas world), but changes no terrain outside the new city's ring unless it is close to another city.
+change `extent` and the detail boxes). Rerunning resumes. `--terrain-only` bakes the atlas locally, without water
+and regions. Adding a city rebakes the whole atlas, but changes no terrain outside the new city's ring unless it is close to another city.
 
 Each city keeps its true position. A lens ring changes nothing outside itself, so close pairs get tighter rings until
 the circles are apart (`citypatch.fit`), and the land between them is squashed harder (at most 7:1; a lone city has
 3:1). These patches use `"blend": "turn"`, which turns each city's grid back into the globe without folding the map.
 
-Limits: pitched roofs are simple and churches have no dedicated shapes. Water and regions are baked afterwards with
-`--profile DIR/profile.json`.
+Limits: pitched roofs are simple and churches have no dedicated shapes.
+
+### Real roof colours (`bake/city_aerial.py`)
+
+The batch also runs this. It reads USGS NAIP aerial photos (US only, `imagery.nationalmap.gov` must be reachable),
+takes the lit, leafless pixels inside each footprint with the haze removed, and writes `overture/roofs.json` plus
+`aerial.json`. A colour mapped in Overture wins. Walls are not measured. `city_lidar.py` keeps its last result while
+the buildings, area and code are unchanged.
 
 ### Real roof shapes (`bake/city_lidar.py`)
 
@@ -480,6 +487,24 @@ Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and b
 
 Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
 `python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
+
+## Current in creeks
+
+Creek water is ordinary source blocks. `CreekFlowMixin` answers `FlowingFluid.getFlow` with the downstream direction
+of the creek segment over that column (`CreekFlow`, worked out once per chunk from the creek tiles), so the surface
+draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
+at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
+
+On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
+with creeks), so the client needs this jar too but no bake.
+
+The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays two separate
+sounds (our own, made by `tools/make_water_sounds.py`): `water.stream` from level water only and `water.waterfall` from
+steps only, each with its own position, range (20 and 36 blocks) and subtitle, at most three of each, on the Ambient
+slider. Each has a second `_bed` event for its background layer; a resource pack replaces either sound by overriding
+its two events. It also throws splash particles off each step.
+
+Not done: drifting leaves, water animals holding position, the larger streams and rivers.
 
 ## Frozen transit line (0.17.0)
 

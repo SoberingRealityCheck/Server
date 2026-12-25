@@ -4,11 +4,13 @@
       {
         "name": "minecraft:rainworld/garbage_worms",
         "stream": true,
+        "volume": 0.92,
         "weight": 8
       },
       {
         "name": "minecraft:rainworld/lovely_arps",
         "stream": true,
+        "volume": 0.6,
         "weight": 7
       },
       {

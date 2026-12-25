@@ -1,5 +1,6 @@
 package dev.elysium.atlas;
 
+import net.minecraft.world.level.chunk.ChunkAccess;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -39,12 +40,24 @@ public final class Atlas {
     public final List<AtlasLevel> levels = new ArrayList<>();
     /** Rivers and lakes, or null for an atlas baked without water. */
     public final Water water;
+    /** Above sea level in a region with landforms, where lava springs would spill down the new faces. */
+    public boolean noLavaSpring(int x, int y, int z) {
+        return y > seaLevelY && landforms != null && landforms.shapes(x, z);
+    }
+
+    /** Optional small streams (dir/creeks), or null. */
+    public final Creeks creeks;
+    /** The current in those streams, or null. */
+    public final CreekFlow creekFlow;
     /** Region layer that picks biome variants, or null. */
     public final Regions regions;
     /** Per-biome local relief, or null for an atlas baked without a detail table. */
     public final Detail detail;
     /** Baked ruined cities beside the atlas (dir/city and dir/cities/*). */
     public final List<dev.elysium.atlas.city.City> cities;
+    private final Landforms landforms;
+    /** The running world's seed, for everything made at run time. Set on server start. */
+    static volatile long worldSeed;
     /** Vertical transfer of the bake (atlas.json "vertical"): broad-scale metres per metre, and the soft cap on height. */
     private final double eLow, topKnee, topSpan;
     /** Enlarged points of interest with their own height scale (atlas.json "lenses"). */
@@ -114,6 +127,8 @@ public final class Atlas {
         }
         levels.sort((a, c) -> Integer.compare(a.cell, c.cell));
         water = m.has("water") ? new Water(dir.resolve(m.getAsJsonObject("water").get("file").getAsString())) : null;
+        creeks = Files.isDirectory(dir.resolve("creeks")) ? new Creeks(dir.resolve("creeks")) : null;
+        creekFlow = creeks == null ? null : new CreekFlow(creeks);
         if (m.has("regions")) {
             JsonObject rg = m.getAsJsonObject("regions");
             List<String> names = new ArrayList<>();
@@ -122,6 +137,7 @@ public final class Atlas {
         } else regions = null;
         detail = m.has("detail") ? new Detail(m.getAsJsonObject("detail"), palette) : null;
         cities = dev.elysium.atlas.city.City.openAll(dir);
+        landforms = new Landforms(this, dir);
         JsonObject v = m.has("vertical") ? m.getAsJsonObject("vertical") : new JsonObject();
         eLow = v.has("e_low") ? v.get("e_low").getAsDouble() : 8.0;
         topKnee = v.has("top_knee") ? v.get("top_knee").getAsDouble() : 400.0;
@@ -186,6 +202,8 @@ public final class Atlas {
         if (a != null && a.explored != null) a.explored.close();
         Terrain.reload();
     }
+
+    List<CityPatch> cityPatches() { return patches; }
 
     /** City zooms of the bake (atlas.json "patches"); empty for atlases baked before they were written. */
     private final List<CityPatch> patches = new ArrayList<>();
@@ -280,12 +298,12 @@ public final class Atlas {
     private final ThreadLocal<Cached[]> columns = ThreadLocal.withInitial(() -> new Cached[CACHE]);
 
     /** The installed atlas's ground at a column, before water and before joining it to explored land. */
-    private double unbent(int x, int z) { return buttes.raise(x, z, ground(x + 0.5, z + 0.5)); }
+    private double unbent(int x, int z) { return landforms.raise(x + 0.5, z + 0.5, buttes.raise(x, z, ground(x + 0.5, z + 0.5))); }
 
     /** What Explored keeps of a column: the ground with its local hills, and the relief. */
     private double[] noted(int x, int z) {
         double h = unbent(x, z);
-        Water.Column c = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        Water.Column c = water != null ? water.column(x + 0.5, z + 0.5, h, landforms.riverWidth(x, z)) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
         return new double[]{h + hills(x, z, c) * Terrain.roughness(this, x, z), relief(x, z)};
     }
 
@@ -312,10 +330,20 @@ public final class Atlas {
         double h = unbent(x, z);
         Explored e = explored;
         if (e != null) h += e.correction(x, z)[Explored.HEIGHT];
-        Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h, landforms.riverWidth(x, z)) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        if (creeks != null && col.calm() > 0) {
+            double k = creeks.calm(x, z);
+            if (k < col.calm()) col = new Water.Column(col.height(), col.fluid(), k, col.wet(), col.river());
+        }
         cache[slot] = new Cached(x, z, col);
         return col;
     }
+
+    /** Rock faces on the run-time landforms. */
+    public void paintLandforms(ChunkAccess chunk) { landforms.paint(chunk); }
+
+    /** Highest ground anything raised at run time may reach. */
+    double topY() { return topKnee + topSpan - 4; }
 
     /** Blocks from the column to the nearest river or stream channel edge (negative inside), or +inf. */
     public double channelEdge(int x, int z) {

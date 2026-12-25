@@ -1,0 +1,38 @@
+{
+ "exemplar": "michoacan",
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:andesite",
+  "minecraft:tuff",
+  "minecraft:stone",
+  "minecraft:basalt",
+  "minecraft:andesite"
+ ],
+ "boost": 28,
+ "form": {
+  "cell": 380,
+  "chance": 0.35,
+  "radius": [
+   36,
+   110
+  ],
+  "height": [
+   22,
+   58
+  ],
+  "elongation": [
+   1,
+   1.3
+  ],
+  "sides": [
+   0.1,
+   0.35
+  ],
+  "top": "point",
+  "sheer_side": false,
+  "clear_of_streams": 20
+ }
+}
