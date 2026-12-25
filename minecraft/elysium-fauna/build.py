@@ -22,7 +22,12 @@ DEFAULT = {"deer": ("naturalist:entity/deer/deer", "naturalist:entity/deer/deer_
            "turkey": ("naturalist:entity/turkey", None),
            "vulture": ("naturalist:entity/vulture", "naturalist:entity/vulture/vulture_baby"),
            "black_bear": ("naturalist:entity/black_bear/black_bear", "naturalist:entity/black_bear/black_bear_baby"),
-           "boar": ("naturalist:entity/boar", "naturalist:entity/boar_baby")}
+           "boar": ("naturalist:entity/boar", "naturalist:entity/boar_baby"),
+           "snake": ("naturalist:entity/snake/green_snake", None),
+           "lizard": ("naturalist:entity/lizard/brown", None),
+           "duck": ("naturalist:entity/duck/duck", "naturalist:entity/duck/duck_baby")}
+# Naturalist has its own biome picks for these (rattlesnake, coral snake, gecko); priority 1 replaces them
+OVERRIDE = {"snake", "lizard"}
 VANILLA = {"cow", "pig", "wolf"}  # Minecraft's own data-driven variants: by biome, no weights
 # rabbits have no variants in the game, so Entity Texture Features swaps their textures by biome
 RABBIT_BASES = ["brown", "salt", "black", "white", "white_splotched", "gold", "toast"]
@@ -82,7 +87,7 @@ def rabbit_rules(files, entries, biomes):
 def build(skins, biomes):
     """{path in the jar: json or bytes}. biomes: ids of every regional variant biome."""
     files = {"fabric.mod.json": {
-        "schemaVersion": 1, "id": NS, "version": "0.2.0", "name": "Elysium Fauna",
+        "schemaVersion": 1, "id": NS, "version": "0.3.0", "name": "Elysium Fauna",
         "description": "Regional animal skins (data and textures only).", "environment": "*",
         "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "naturalist": "*", "minecraft": "~26.2"}}}
     index = {}
@@ -101,7 +106,9 @@ def build(skins, biomes):
         if species not in DEFAULT: raise ValueError(f"unknown species {species}")
         for skin, s in entries.items():
             tex = s.get("texture")
-            if tex:
+            if tex and tex.startswith("naturalist:"):  # one of Naturalist's own, by name
+                adult, baby = tex, None
+            elif tex:
                 if not (TEX / f"{tex}.png").is_file(): raise ValueError(f"{species}/{skin}: no texture {tex}.png")
                 adult = f"{NS}:entity/skins/{tex}"
                 for f in (f"{tex}.png", f"{tex}_baby.png"):
@@ -117,13 +124,20 @@ def build(skins, biomes):
                 ids = sorted(b for b in biomes if b.startswith(f"elysium:eco/{eco}/"))
                 if not ids: raise ValueError(f"{species}/{skin}: no biomes for ecoregion {eco}")
                 name = f"{skin}/{eco}"
+                # Naturalist only rattles and envenoms a snake whose id path is exactly "rattlesnake"
+                vid = f"{NS}.{skin}.{eco}:rattlesnake" if s.get("rattles") else f"{NS}:{name}"
+                vns, vpath = vid.split(":")
                 files[f"data/{NS}/tags/worldgen/biome/skins/{species}/{name}.json"] = {
                     "values": [{"id": i, "required": False} for i in ids]}
                 v = {"texture": adult, "biomes": f"#{NS}:skins/{species}/{name}", "weight": int(w)}
                 if baby: v["baby_texture"] = baby
-                files[f"data/{NS}/naturalist/{species}_variant/{name}.json"] = v
+                if species in OVERRIDE: v["priority"] = 1
+                files[f"data/{vns}/naturalist/{species}_variant/{vpath}.json"] = v
+                if species == "lizard":  # the dropped tail looks up the lizard's id in its own registry
+                    files[f"data/{vns}/naturalist/lizard_tail_variant/{vpath}.json"] = {
+                        "texture": texture(files, f"{tex}_tail")}
                 entry["regions"][eco] = int(w)
-                entry["variants"].append(f"{NS}:{name}")
+                entry["variants"].append(vid)
     files[f"data/{NS}/species.json"] = index
     return files
 

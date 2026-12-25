@@ -131,3 +131,56 @@ rabbit:
     latin: Sylvilagus nuttallii
     texture: rabbit_cottontail
     range: {353: 10, 396: 10}
+
+snake:
+  western_diamondback:
+    name: Western diamond-backed rattlesnake
+    latin: Crotalus atrox
+    texture: snake_diamondback
+    rattles: true
+    range: {428: 10, 437: 10, 389: 7}
+  prairie_rattlesnake:
+    name: Prairie rattlesnake
+    latin: Crotalus viridis
+    texture: snake_prairie
+    rattles: true
+    range: {402: 10, 396: 10, 438: 6, 389: 3, 428: 2}
+  bullsnake:
+    name: Bullsnake
+    latin: Pituophis catenifer sayi
+    texture: snake_bullsnake
+    range: {402: 7, 396: 7, 438: 4, 389: 5, 428: 4, 437: 5}
+  texas_coral_snake:
+    name: Texas coral snake
+    latin: Micrurus tener
+    texture: naturalist:entity/snake/coral_snake
+    range: {437: 1}
+
+lizard:
+  collared_lizard:
+    name: Eastern collared lizard
+    latin: Crotaphytus collaris
+    texture: lizard_collared
+    range: {402: 4, 428: 6}
+  horned_lizard:
+    name: Texas horned lizard
+    latin: Phrynosoma cornutum
+    texture: lizard_horned
+    range: {402: 6, 428: 4}
+  whiptail:
+    name: Little striped whiptail
+    latin: Aspidoscelis inornatus
+    texture: lizard_whiptail
+    range: {402: 3, 428: 5}
+
+duck:
+  mottled_duck:
+    name: Mottled duck
+    latin: Anas fulvigula
+    texture: duck_mottled
+    range: {384: 10}
+  whistling_duck:
+    name: Black-bellied whistling duck
+    latin: Dendrocygna autumnalis
+    texture: duck_whistling
+    range: {384: 6}
