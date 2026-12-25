@@ -1,0 +1,118 @@
+package dev.elysium.guide;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+
+/**
+ * The book's contents, the same on server and client: chapters and plant species from guide.json
+ * (tools/gen_guide.py), with animals overlaid by the regional skins of elysium_fauna when that mod is present.
+ */
+public final class Guide {
+    /** One entry of a chapter. Plants have blocks; animals have an entity type id. */
+    public record Species(String id, String name, String latin, String text, String entity,
+                          Set<String> wood, Set<String> leaves, Set<String> blocks, double abundance) {
+        public boolean animal() { return entity != null; }
+    }
+
+    public record Chapter(int eco, String title, String text, List<Species> species) {}
+
+    public static final Map<Integer, Chapter> CHAPTERS = new LinkedHashMap<>();
+    /** Naturalist variant string (elysium_fauna:...) to the skin's species id. */
+    public static final Map<String, String> SKINS = new LinkedHashMap<>();
+
+    public static void load() {
+        try (InputStream in = Guide.class.getResourceAsStream("/elysium_guide/guide.json")) {
+            JsonObject book = parse(new InputStreamReader(in, StandardCharsets.UTF_8));
+            JsonObject regions = book.getAsJsonObject("regions"), skinText = book.getAsJsonObject("skins");
+            JsonObject skins = skins();
+            for (Map.Entry<String, JsonElement> e : regions.entrySet()) {
+                int eco = Integer.parseInt(e.getKey());
+                JsonObject r = e.getValue().getAsJsonObject();
+                List<Species> list = new ArrayList<>();
+                for (JsonElement el : r.getAsJsonArray("species")) {
+                    JsonObject s = el.getAsJsonObject();
+                    list.add(new Species(str(s, "id"), str(s, "name"), str(s, "latin"), str(s, "text"),
+                            s.has("entity") ? str(s, "entity") : null, set(s, "wood"), set(s, "leaves"), set(s, "blocks"),
+                            s.has("abundance") ? s.get("abundance").getAsDouble() : 0));
+                }
+                overlaySkins(eco, list, skins, skinText);
+                CHAPTERS.put(eco, new Chapter(eco, str(r, "title"), str(r, "text"), List.copyOf(list)));
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_guide: cannot read guide.json", e);
+        }
+    }
+
+    /**
+     * Regional skins take over the plain animal of their type. A skin the region's writer described keeps that text;
+     * another skin of the same type stands in for the undescribed animal, with its own general text.
+     */
+    private static void overlaySkins(int eco, List<Species> list, JsonObject skins, JsonObject skinText) {
+        List<Species> written = new ArrayList<>(list);
+        Set<String> taken = new HashSet<>();                  // entity types a skin now covers
+        List<Species> add = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> e : skins.entrySet()) {
+            JsonObject s = e.getValue().getAsJsonObject();
+            JsonObject regions = s.getAsJsonObject("regions");
+            if (regions == null || !regions.has(Integer.toString(eco))) continue;
+            String entity = str(s, "entity"), name = str(s, "name"), text = str(skinText, e.getKey());
+            for (Species old : written)
+                if (entity.equals(old.entity()) && plain(name).contains(plain(old.name()))) text = old.text();
+            taken.add(entity);
+            add.add(new Species(e.getKey(), name, str(s, "latin"), text, entity, Set.of(), Set.of(), Set.of(), 0));
+        }
+        list.removeIf(old -> old.entity() != null && taken.contains(old.entity()));
+        list.addAll(add);
+    }
+
+    /** "Rio Grande wild turkey" is still the "Wild turkey" the chapter's writer described. */
+    private static String plain(String name) { return name.toLowerCase(Locale.ROOT).replace("wild ", ""); }
+
+    private static JsonObject skins() {
+        var mod = FabricLoader.getInstance().getModContainer("elysium_fauna");
+        if (mod.isEmpty()) return new JsonObject();
+        Path file = mod.get().findPath("data/elysium_fauna/species.json").orElse(null);
+        if (file == null) return new JsonObject();
+        try (Reader in = Files.newBufferedReader(file)) {
+            JsonObject all = parse(in);
+            if (all.has("species")) all = all.getAsJsonObject("species");
+            for (Map.Entry<String, JsonElement> e : all.entrySet()) {
+                JsonArray variants = e.getValue().getAsJsonObject().getAsJsonArray("variants");
+                if (variants != null) for (JsonElement v : variants) SKINS.put(v.getAsString(), e.getKey());
+            }
+            return all;
+        } catch (Exception e) {
+            ElysiumGuide.LOG.warn("cannot read elysium_fauna's species list; animals keep their plain names", e);
+            return new JsonObject();
+        }
+    }
+
+    private static JsonObject parse(Reader in) { return JsonParser.parseReader(in).getAsJsonObject(); }
+
+    private static String str(JsonObject o, String key) { return o.has(key) ? o.get(key).getAsString() : ""; }
+
+    private static Set<String> set(JsonObject o, String key) {
+        Set<String> out = new HashSet<>();
+        if (o.has(key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(e.getAsString());
+        return out;
+    }
+
+    private Guide() {}
+}

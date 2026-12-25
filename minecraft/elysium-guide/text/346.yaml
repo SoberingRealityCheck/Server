@@ -1,0 +1,36 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 346
+  title: Arizona Highlands
+  text: >-
+    High, dry pine country above the desert. Tall ponderosa pines stand well apart over grass, Gambel oak fills the gaps, and aspen and spruce climb the highest peaks.
+species:
+  ponderosa_pine:
+    title: Ponderosa pine
+    text: >-
+      A tall pine with orange plates of bark that smell faintly of vanilla. Old stands grew open because small fires ran through them often.
+  gambel_oak:
+    title: Gambel oak
+    text: >-
+      A small deciduous oak that grows in clumps sprouting from shared roots.
+  quaking_aspen:
+    title: Quaking aspen
+    text: >-
+      White-barked trunks and leaves that tremble in the lightest wind. A grove is often a single plant.
+  arizona_fescue:
+    title: Arizona fescue
+    text: >-
+      Blue-green bunches of fine grass that cure to straw.
+  desert_marigold:
+    title: Desert marigold
+    text: >-
+      Yellow daisies on long pale stems that flower after rain.
+  "naturalist:turkey":
+    title: Wild turkey
+    text: >-
+      Walks the pine parks in small flocks and roosts in the trees at night.
+  "naturalist:black_bear":
+    title: Black bear
+    text: >-
+      Eats acorns and berries in autumn. It usually leaves first.

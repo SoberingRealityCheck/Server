@@ -1,0 +1,21 @@
+# Text for elysium_fauna's regional skins, used when a region's own page has none. Keys are its species ids.
+# From general knowledge; still needs a source check, like the region pages.
+"elysium_fauna:deer/whitetail_eastern": >-
+  The deer of the eastern woods. It is reddish in summer and grey-brown in winter, and raises the white underside of
+  its tail when it bolts.
+"elysium_fauna:deer/whitetail_texas": >-
+  A smaller, paler white-tailed deer of dry brush and oak country. When startled it lifts its tail like a white flag.
+"elysium_fauna:deer/mule": >-
+  A western deer with very large ears and a black-tipped tail. It flees in stiff bounds, landing on all four feet.
+"elysium_fauna:deer/elk": >-
+  A very large deer with a pale rump and a dark neck. In autumn the males bugle, and their calls carry across valleys.
+"elysium_fauna:turkey/eastern": >-
+  The turkey of eastern forests, with chestnut tail tips. It walks in flocks and roosts in trees at night.
+"elysium_fauna:turkey/rio_grande": >-
+  A turkey of brush and river bottoms on the southern plains, with tan tips to its tail.
+"elysium_fauna:turkey/merriams": >-
+  A mountain turkey of pine forest, with nearly white tips to its tail.
+"elysium_fauna:vulture/turkey_vulture": >-
+  A dark soaring bird with a bare red head. It holds its wings in a shallow V and finds carrion by smell.
+"elysium_fauna:vulture/black_vulture": >-
+  A stocky black vulture with a bare grey head and white patches near its wing tips. It often gathers in groups.

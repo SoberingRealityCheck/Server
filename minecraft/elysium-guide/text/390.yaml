@@ -1,0 +1,38 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 390
+  title: Cross Timbers
+  text: >-
+    A rough belt of low, crooked oak woods on sandstone hills, between the eastern forests and the open plains. Early travellers called it a cast iron forest because the tangled branches were so hard to get through.
+species:
+  post_oak:
+    title: Post oak
+    text: >-
+      A tough oak with thick, cross-shaped leaves. It grows slowly on poor sandy ground, and even small trees can be centuries old.
+  blackjack_oak_tree:
+    title: Blackjack oak
+    text: >-
+      A scrubby, black-barked oak whose lower limbs droop to the ground. Its broad leaves hang on, brown, through much of winter.
+  eastern_red_cedar:
+    title: Eastern red cedar
+    text: >-
+      A dark juniper that spreads into old fields and gaps in the oaks.
+  little_bluestem:
+    title: Little bluestem
+    text: >-
+      A bunchgrass that fills the openings and turns copper in autumn.
+  "naturalist:deer":
+    title: White-tailed deer
+    text: >-
+      Comes to the edges of woods and creeks at dawn and dusk. It raises its white tail when it runs.
+  "naturalist:turkey":
+    title: Wild turkey
+    text: >-
+      Flocks scratch through the leaf litter for acorns.
+  "minecraft:armadillo":
+    title: Nine-banded armadillo
+    text: >-
+      An armoured digger that noses through soft soil for insects.
+departures:
+  - Cedar elm, cottonwood and pecan use shared models or simple shapes.

@@ -1,0 +1,14 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 332
+  title: Post Oak Savanna
+  text: >-
+    Sandy ground with stands of short, crooked oaks and open grass between them. Yaupon holly crowds under the
+    trees, and in places a stray patch of pines grows far from the rest.
+species:
+  post_oak: {title: Post oak, text: "A tough, slow oak with stiff leaves shaped roughly like a cross. It holds its brown leaves through much of the winter."}
+  blackjack_oak: {title: Blackjack oak, text: "A small scrubby oak with broad, club-shaped leaves, at home on poor soil."}
+  yaupon: {title: Yaupon holly, text: "An evergreen thicket shrub. Its leaves contain caffeine and can be brewed into tea."}
+  little_bluestem: {title: Little bluestem, text: "A bunchgrass that turns copper-orange in autumn."}
+  "naturalist:turkey": {title: Wild turkey, text: "Moves in flocks through the open oak woods, eating acorns and insects."}
+departures: []

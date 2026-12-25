@@ -1,0 +1,23 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 437
+  title: Brush Country
+  text: >-
+    A dense, thorny scrub on sandy soil over white caliche. Mesquite and huisache close over ebony and cenizo, with bare openings and thickets of prickly pear.
+species:
+  brush_mesquite:
+    title: Honey mesquite
+    text: >-
+      A thorny tree with many crooked stems and deep roots. Its bean pods feed deer, javelinas and people.
+  texas_ebony:
+    title: Texas ebony
+    text: >-
+      A dark, dense evergreen with tiny leaflets and hard wood.
+  cenizo:
+    title: Cenizo
+    text: >-
+      A silver-grey shrub that bursts into purple flower after rain, so it is also called barometer bush.
+  texas_prickly_pear:
+    title: Texas prickly pear
+    text: >-
+      A cactus of flat jointed pads. Its yellow flowers become purple fruit.

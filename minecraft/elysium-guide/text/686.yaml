@@ -1,0 +1,48 @@
+# Player-facing guidebook text. Keys match the plant database, region ids and entity ids.
+# `departures` is never shown to players. Facts are from general knowledge and still need a source check.
+region:
+  id: 686
+  title: Beech Hills of the Jura
+  text: >-
+    Grey trunks stand like pillars, and the ground beneath them is copper with old leaves. Little else grows here,
+    because a beech wood keeps almost all the light for itself. Climb and the firs thicken. Step out from the trees and
+    you are in hay meadow, bright with daisies, with grey rock breaking through the slope.
+species:
+  european_beech:
+    title: European beech
+    text: >-
+      Smooth grey bark, even on the oldest trees. Its crown casts such deep shade that few plants can live under it.
+      The leaves turn copper in autumn, and young beeches hold theirs, dry and rattling, until spring.
+  silver_fir:
+    title: Silver fir
+    text: >-
+      A straight, dark tree of cool slopes, often mixed with beech. Turn a needle over to see two pale lines beneath it.
+      Its cones stand upright on the branch and fall apart there, so you rarely find a whole one on the ground.
+  sessile_oak:
+    title: Sessile oak
+    text: >-
+      Heavy crooked limbs and a broken crown that lets the sun through, so grass grows beneath it. The acorns sit directly
+      on the twig with almost no stalk, which is what sessile means. Look for it on the lower hills.
+  wood_anemone:
+    title: Wood anemone
+    text: >-
+      A small white star that carpets the woods in early spring. It flowers, sets seed and dies back before the beech
+      leaves close overhead. Large patches spread very slowly, so a wide carpet usually means an old wood.
+  "naturalist:deer":
+    title: Roe deer
+    text: >-
+      A small, shy deer of the wood's edge. It feeds in the meadows at dawn and dusk and slips back under the trees by day.
+      When alarmed it barks, much like a dog.
+  "naturalist:boar":
+    title: Wild boar
+    text: >-
+      Boar travel in family groups and turn over the forest floor for roots, acorns and beech nuts. Freshly churned soil
+      means they passed not long ago. The piglets are striped.
+  "minecraft:fox":
+    title: Red fox
+    text: >-
+      At home in woods, meadows and ruins alike. A fox hunts mice by ear, then leaps and comes down on them from above.
+      It buries what it cannot finish and returns for it later.
+departures:
+  - The deer still uses Naturalist's own texture. A roe deer texture is on the species wishlist.
+  - Wood anemone is drawn with Biomes O' Plenty white petals all year.
