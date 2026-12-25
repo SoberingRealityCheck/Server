@@ -25,6 +25,7 @@ import java.util.zip.GZIPInputStream;
  */
 public final class Creeks {
     static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
+    private static final int PACKED = 0x324B4345;       // "ECK2"; as in bake_creeks.py
     private static final int MAX_CUT = 8;               // blocks of bank a creek may cut through
     private static final int MAX_FALL = 4;              // tallest step filled with falling water
     private static final int MAX_BANK = 16;             // tallest wall raised to hold water on a slope
@@ -96,13 +97,37 @@ public final class Creeks {
         return d;
     }
 
+    /** Decodes bake_creeks.py's encode(): 8 columns of zigzag int32 in byte planes, mostly steps between segments. */
+    static float[] unpack(ByteBuffer b) {
+        int n = b.getInt(4);
+        int[][] c = new int[SEG][n];
+        for (int col = 0; col < SEG; col++) {
+            int at = 8 + col * 4 * n;
+            for (int i = 0; i < n; i++) {
+                int v = (b.get(at + i) & 255) | (b.get(at + n + i) & 255) << 8
+                        | (b.get(at + 2 * n + i) & 255) << 16 | (b.get(at + 3 * n + i) & 255) << 24;
+                c[col][i] = v >>> 1 ^ -(v & 1);
+            }
+        }
+        float[] s = new float[n * SEG];
+        int x = 0, z = 0, hw = 0, level = 0;                 // where the segment before ended
+        for (int i = 0, o = 0; i < n; i++, o += SEG) {
+            x += c[0][i]; z += c[1][i]; hw += c[4][i]; level += c[6][i];
+            s[o] = x / 4f; s[o + 1] = z / 4f; s[o + 4] = hw / 16f; s[o + 6] = level;
+            x += c[2][i]; z += c[3][i]; hw += c[5][i]; level += c[7][i];
+            s[o + 2] = x / 4f; s[o + 3] = z / 4f; s[o + 5] = hw / 16f; s[o + 7] = level;
+        }
+        return s;
+    }
+
     float[] tile(int tx, int tz) {
         return tiles.computeIfAbsent((long) tx << 32 ^ (tz & 0xffffffffL), k -> {
             Path f = dir.resolve(tx + "_" + tz + ".bin.gz");
             if (!Files.exists(f)) return NONE;
             try (InputStream in = new GZIPInputStream(Files.newInputStream(f))) {
                 ByteBuffer b = ByteBuffer.wrap(new DataInputStream(in).readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
-                float[] s = new float[b.remaining() / 4];
+                if (b.remaining() >= 8 && b.getInt(0) == PACKED) return unpack(b);
+                float[] s = new float[b.remaining() / 4];   // atlases baked before the packed form
                 b.asFloatBuffer().get(s);
                 return s;
             } catch (IOException e) {

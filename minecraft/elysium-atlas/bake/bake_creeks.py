@@ -1,6 +1,7 @@
 """Optional step: small streams for a baked atlas, carved by the mod's Creeks class.
 
 usage: python3 bake_creeks.py ATLAS_DIR HYDRO_NPZ [--box X0 Z0 X1 Z1] [--qmin M3S] [--cell BLOCKS]
+       python3 bake_creeks.py --repack ATLAS_DIR      (old raw tiles to the packed form)
 
 Writes ATLAS/creeks/<tx>_<tz>.bin.gz and touches nothing else: delete the directory to remove the creeks.
 Water levels are baked and never rise downstream. A creek drains a shallow hollow by cutting its rim; a hollow deeper
@@ -12,7 +13,7 @@ Limits: rivers entering the window bring no water into this pass; city patches a
 catchment areas are distorted.
 Needs numpy and numba.
 """
-import argparse, glob, gzip, json, math, os, struct, time
+import argparse, glob, gzip, json, math, os, struct, sys, time
 import numpy as np
 from numba import njit
 
@@ -303,7 +304,40 @@ def route(a, man, hydro, box):
     blocks.append(block[:used])
     return np.concatenate(blocks)
 
+PACKED = 0x324B4345                           # "ECK2"; must match Creeks.java
+SCALE = np.array([4, 4, 4, 4, 16, 16, 1, 1], np.float32)
+
+
+def encode(segs):
+    """A tile's segments as bytes. Exact, and about a quarter the size after gzip: the coordinates are whole quarter
+    blocks, and a segment mostly starts where the one before it ended, so differences are small. Layout: magic, count,
+    then 8 columns of zigzag int32, each split into its 4 byte planes."""
+    q = np.rint(segs * SCALE).astype(np.int64)
+    assert np.array_equal(q.astype(np.float32) / SCALE, segs), "creek values are not on the grid"
+    x0, z0, x1, z1, h0, h1, l0, l1 = q.T
+    def step(start, end): return start - np.r_[0, end[:-1]]
+    cols = [step(x0, x1), step(z0, z1), x1 - x0, z1 - z0, step(h0, h1), h1 - h0, step(l0, l1), l1 - l0]
+    out = [struct.pack("<ii", PACKED, len(segs))]
+    for c in cols:
+        out.append(((c << 1) ^ (c >> 63)).astype("<u4").view(np.uint8).reshape(-1, 4).T.tobytes())
+    return b"".join(out)
+
+
+def repack(atlas):
+    """Rewrite an atlas's creek tiles from the old raw floats to the packed form."""
+    before = after = 0
+    for f in glob.glob(f"{atlas}/creeks/*.bin.gz"):
+        raw = gzip.open(f).read()
+        if raw[:4] == struct.pack("<i", PACKED): continue
+        before += os.path.getsize(f)
+        with gzip.GzipFile(f, "wb", compresslevel=6, mtime=0) as fh:
+            fh.write(encode(np.frombuffer(raw, "<f4").reshape(-1, SEG_FLOATS)))
+        after += os.path.getsize(f)
+    print(f"creeks: repacked {before / 1e6:.1f} MB to {after / 1e6:.1f} MB")
+
+
 def main():
+    if sys.argv[1:2] == ["--repack"]: return repack(sys.argv[2])
     ap = argparse.ArgumentParser()
     ap.add_argument("atlas"); ap.add_argument("hydro")
     ap.add_argument("--box", type=int, nargs=4); ap.add_argument("--qmin", type=float, default=0.02)
@@ -357,7 +391,7 @@ def main():
     for s0, s1 in zip(starts, np.r_[starts[1:], len(keys)]):
         tx, tz = int(keys[s0] >> 32), int(keys[s0] & 0xffffffff) - (1 << 31)
         p = f"{out}/{tx}_{tz}.bin.gz"
-        with gzip.GzipFile(p, "wb", compresslevel=6, mtime=0) as fh: fh.write(segs[ids[s0:s1]].astype("<f4").tobytes())
+        with gzip.GzipFile(p, "wb", compresslevel=6, mtime=0) as fh: fh.write(encode(segs[ids[s0:s1]].astype("<f4")))
         size += os.path.getsize(p)
     print(f"creeks: {count} segments in {len(starts)} tiles, {size / 1e6:.1f} MB ({time.time() - t0:.0f} s)")
 
