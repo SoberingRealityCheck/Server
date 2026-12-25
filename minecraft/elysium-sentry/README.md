@@ -20,10 +20,15 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
 - Posts: warp stations from `elysium_atlas` automatically; `/sentry post <radius> <height>` elsewhere (not saved
   across restarts, the drones are). `/summon elysium_sentry:drone` wanders about where it appears.
 - Knobs: `Drone.WARNING`, `Drone.RELOAD`, `Drone.RANGE`, `Drone.REACH`, `Drone.LEASH`, burst size in
-  `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`.
+  `customServerAiStep`, `Drone.SPREAD`, `Slug.HIT`, the ranges in `Aim`.
+- Flight and aim (`Aim.java`): body, eye and each gun are sprung, rate-limited parts, and the guns work from a
+  picture of the target a few ticks old. Turn hard and they miss. Rounds leave along the barrel, and the red
+  beams show where each one points. Every drone rolls its own limits from its look seed. Behind cover it
+  searches where it last saw you.
+- Head direction on the client is `yHeadRot` and `xRot` (anything that shines from the eye reads those).
 - Feedback: embers close on the eye while it charges, rounds crack as they pass you, hits throw sparks, under
   half health it smokes, and a kill drops it tumbling for a second before it pops.
-- One drone costs a standing, unarmoured player about 14 health in 20 s.
+- One drone costs a standing, unarmoured player about 12 health in 20 s, or 9 if they keep moving.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds; credits in `CREDITS.md`.

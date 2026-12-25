@@ -230,7 +230,7 @@ def specular_of(sheet):
 
 def export(parts, wears=WEARS):
     ASSETS.joinpath("textures/entity").mkdir(parents=True, exist_ok=True)
-    slug = np.zeros((16, 32, 4), np.uint8); slug[..., :3] = (255, 190, 80); slug[..., 3] = 255
+    slug = np.zeros((16, 32, 4), np.uint8); slug[..., :3] = (255, 34, 22); slug[..., 3] = 255
     Image.fromarray(slug).save(ASSETS / "textures/entity/slug.png")
     for i in range(wears):
         sheet = unwrap(parts, i)
