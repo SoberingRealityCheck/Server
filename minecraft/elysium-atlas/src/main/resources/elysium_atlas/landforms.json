@@ -1,15 +1,10 @@
 {
- "_": "Per-ecoregion landforms raised at run time (Landforms.java). Lengths are blocks; [lo, hi] is drawn from seeded noise. \"face\": \"tectonic_mesa\" swaps the tiered bluff face for Tectonic's mesa cross-section. A landforms.json in the atlas folder replaces this file, for tuning without a new jar.",
+ "_": "Per-ecoregion landforms raised at run time (Landforms.java). Lengths are blocks; [lo, hi] is drawn from seeded noise. \"wall\".face \"tectonic_mesa\" swaps the tiered bluff face for Tectonic's mesa cross-section. A landforms.json in the atlas folder replaces this file, for tuning without a new jar.",
  "ecoregions": {
   "340": {
    "exemplar": "ozarks",
    "hills": 1.0,
    "floor": 12,
-   "bluff": [
-    30,
-    44
-   ],
-   "bluff_share": 0.65,
    "river_width": 1.3,
    "rock": [
     "minecraft:stone",
@@ -21,17 +16,28 @@
     "minecraft:dripstone_block",
     "minecraft:andesite"
    ],
-   "face": "tiers"
+   "wall": {
+    "on": "bends",
+    "height": [
+     30,
+     44
+    ],
+    "share": 0.65,
+    "tiers": [
+     1,
+     3
+    ],
+    "ledge": [
+     5,
+     8
+    ],
+    "face": "tiers"
+   }
   },
   "341": {
    "exemplar": "ozarks",
    "hills": 1.0,
    "floor": 12,
-   "bluff": [
-    24,
-    40
-   ],
-   "bluff_share": 0.35,
    "river_width": 1.2,
    "rock": [
     "minecraft:stone",
@@ -43,17 +49,28 @@
     "minecraft:dripstone_block",
     "minecraft:andesite"
    ],
-   "face": "tiers"
+   "wall": {
+    "on": "bends",
+    "height": [
+     24,
+     40
+    ],
+    "share": 0.35,
+    "tiers": [
+     1,
+     3
+    ],
+    "ledge": [
+     5,
+     8
+    ],
+    "face": "tiers"
+   }
   },
   "336": {
    "exemplar": "ozarks",
    "hills": 1.0,
    "floor": 12,
-   "bluff": [
-    24,
-    36
-   ],
-   "bluff_share": 0.4,
    "river_width": 1.2,
    "rock": [
     "minecraft:stone",
@@ -65,7 +82,23 @@
     "minecraft:dripstone_block",
     "minecraft:andesite"
    ],
-   "face": "tiers"
+   "wall": {
+    "on": "bends",
+    "height": [
+     24,
+     36
+    ],
+    "share": 0.4,
+    "tiers": [
+     1,
+     3
+    ],
+    "ledge": [
+     5,
+     8
+    ],
+    "face": "tiers"
+   }
   }
  }
 }

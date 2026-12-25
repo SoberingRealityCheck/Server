@@ -46,8 +46,16 @@ import java.util.zip.GZIPInputStream;
  */
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
-    private record Region(Exemplar exemplar, double hills, double floor, double bluffLo, double bluffHi, double bluffShare, double riverWidth, BlockState[] rock, boolean mesa, double boost) {}
-
+    private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double boost,
+                          Wall wall, Beds beds, Form form, double[] box) {}
+    /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
+    private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
+                        double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa) {}
+    /** Cliffs and benches at fixed altitudes: rock beds of "height", of which "cliffShare" is sheer. */
+    private record Beds(double lo, double hi, double shareLo, double shareHi, double dipLo, double dipHi, double wobble, double strength) {}
+    /** Standalone rock on a jittered grid: mesas, buttes, domes, knobs. */
+    private record Form(double cell, double chance, double radiusLo, double radiusHi, double heightLo, double heightHi,
+                        double elongLo, double elongHi, double sidesLo, double sidesHi, int top, boolean sheerSide, double clear) {}
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side) {}
 
@@ -93,11 +101,9 @@ final class Landforms {
                 String name = o.get("exemplar").getAsString();
                 Exemplar ex = exemplars.get(name);
                 if (ex == null) exemplars.put(name, ex = load(name));
-                JsonArray bl = o.getAsJsonArray("bluff");
-                byIndex.put(i, new Region(ex, o.get("hills").getAsDouble(), o.get("floor").getAsDouble(), bl.get(0).getAsDouble(),
-                        bl.get(1).getAsDouble(), o.get("bluff_share").getAsDouble(), o.get("river_width").getAsDouble(), rock(o.getAsJsonArray("rock")),
-                        o.has("face") && o.get("face").getAsString().equals("tectonic_mesa"),
-                        o.has("boost") ? o.get("boost").getAsDouble() : BOOST));
+                byIndex.put(i, new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1),
+                        rock(o.getAsJsonArray("rock")), num(o, "boost", BOOST), wall(o), beds(o.getAsJsonObject("beds")),
+                        form(o.getAsJsonObject("form")), o.has("box") ? numbers(o.getAsJsonArray("box")) : null));
             }
         } catch (Exception e) {
             Atlas.LOG.warn("cannot read landforms.json; landforms off", e);
@@ -148,6 +154,15 @@ final class Landforms {
         return open;
     }
 
+    /** 1 inside the region's lon/lat "box" [lon0, lon1, lat0, lat1], fading to 0 over 200 blocks; 1 without one. */
+    private double inside(double[] box, double x, double z) {
+        if (box == null) return 1;
+        double[] a = atlas.toBlock(box[0], box[2]), b = atlas.toBlock(box[1], box[3]);
+        double d = Math.min(Math.min(x - Math.min(a[0], b[0]), Math.max(a[0], b[0]) - x),
+                Math.min(z - Math.min(a[1], b[1]), Math.max(a[1], b[1]) - z));
+        return smooth(d / 200);
+    }
+
     private double[][] discs() {
         List<double[]> all = new ArrayList<>(listed);
         for (CityPatch p : atlas.cityPatches()) {
@@ -166,6 +181,47 @@ final class Landforms {
             Atlas.LOG.warn("cannot read sites.json; sites not kept clear", e);
         }
         return all.toArray(new double[0][]);
+    }
+
+    private static double num(JsonObject o, String key, double or) { return o.has(key) ? o.get(key).getAsDouble() : or; }
+
+    private static double[] numbers(JsonArray a) {
+        double[] out = new double[a.size()];
+        for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
+        return out;
+    }
+
+    /** [lo, hi], or one number for both, or the default. */
+    private static double[] range(JsonObject o, String key, double lo, double hi) {
+        if (!o.has(key)) return new double[]{lo, hi};
+        if (o.get(key).isJsonArray()) return numbers(o.getAsJsonArray(key));
+        double v = o.get(key).getAsDouble();
+        return new double[]{v, v};
+    }
+
+    private static Wall wall(JsonObject region) {
+        JsonObject o = region.getAsJsonObject("wall");
+        if (o == null) return null;
+        double[] h = range(o, "height", 30, 44), t = range(o, "tiers", 1, 3), l = range(o, "ledge", 5, 8);
+        return new Wall("valley".equals(o.has("on") ? o.get("on").getAsString() : ""), h[0], h[1], num(o, "share", 0.65),
+                num(o, "len", 230), t[0], t[1], l[0], l[1], num(o, "talus", 0.16), num(o, "floor", 0),
+                o.has("face") && o.get("face").getAsString().equals("tectonic_mesa"));
+    }
+
+    private static Beds beds(JsonObject o) {
+        if (o == null) return null;
+        double[] h = range(o, "height", 18, 34), c = range(o, "cliff_share", 0.16, 0.26), d = range(o, "dip", 0.002, 0.008);
+        return new Beds(h[0], h[1], c[0], c[1], d[0], d[1], num(o, "wobble", 12), num(o, "strength", 1));
+    }
+
+    private static Form form(JsonObject o) {
+        if (o == null) return null;
+        double[] r = range(o, "radius", 14, 60), h = range(o, "height", 16, 48), e = range(o, "elongation", 1, 2.2),
+                c = range(o, "sides", 0.4, 0.7);
+        String top = o.has("top") ? o.get("top").getAsString() : "flat";
+        return new Form(num(o, "cell", 230), num(o, "chance", 0.4), r[0], r[1], h[0], h[1], e[0], e[1], c[0], c[1],
+                top.equals("dome") ? 1 : top.equals("point") ? 2 : 0, o.has("sheer_side") && o.get("sheer_side").getAsBoolean(),
+                num(o, "clear_of_streams", 20));
     }
 
     private static BlockState[] rock(JsonArray names) {
@@ -231,7 +287,7 @@ final class Landforms {
                 if (n != null) { weight += 1.0 / 9; if (r == null) r = n; }
             }
         if (r == null || weight <= 0) return h;
-        weight *= clearance(x, z);
+        weight *= clearance(x, z) * inside(r.box, x, z);
         if (weight <= 0) return h;
         double[] f = field(x, z);
         double floor = r.floor * (1 + 0.3 * noise(x, z, 90, 1));
@@ -242,25 +298,72 @@ final class Landforms {
         double height = r.boost * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
         double hills = height * r.hills * Math.min(PEAK, exemplar(r.exemplar, x, z)) * smooth(d / RAMP);
 
-        // bluffs: outer bends, where the seeded gate is open
-        double gate = smooth((r.bluffShare - unit(x, z, 230, 8)) / 0.12 + 0.5);
-        // besides true bends, one bank or the other stands up for a few hundred blocks, so long straight reaches get walls too
-        double bank = smooth((f[3] * noise(x, z, 320, 13) - 0.5) / 0.5);
-        double bluffNear = smooth((Math.max(f[2], bank) * gate - 0.3) / 0.3);
-        double s = bluffNear * (1 - smooth((dr - 30) / 90));
         double wall = 0;
+        Wall w = r.wall;
+        double s = 0;
+        if (w != null) {
+            dr -= w.floor;
+            double gate = smooth((w.share - unit(x, z, w.len, 8)) / 0.12 + 0.5);
+            // "bends": outer bends, and one bank or the other for a few hundred blocks, so straight reaches get walls too
+            double bank = smooth((f[3] * noise(x, z, 320, 13) - 0.5) / 0.5);
+            double at = w.valley ? gate : Math.max(f[2], bank) * gate;
+            s = dr > -12 ? smooth((at - 0.3) / 0.3) * (1 - smooth((dr - 30) / 90)) : 0;
+        }
         if (s > 0) {
-            double ch = lerp(r.bluffLo, r.bluffHi, unit(x, z, 180, 9));
-            int tiers = 1 + (noise(x, z, 170, 10) > -0.2 ? 1 : 0) + (noise(x, z, 140, 11) > 0.8 ? 1 : 0);
+            double ch = lerp(w.lo, w.hi, unit(x, z, 180, 9));
+            double tn = noise(x, z, 170, 10), t2 = noise(x, z, 140, 11);
+            double share = clamp(0.5 + 0.3 * tn + (t2 > 0.8 ? 0.3 : 0));
+            int tiers = (int) Math.round(lerp(w.tiersLo, w.tiersHi, share));
+            tiers = Math.max(1, tiers);
             dr += 3.5 * noise(x, z, 40, 14) + 1.5 * noise(x, z, 13, 15);   // a ragged wall, not a kerb
-            double ledge = Math.max(5, Math.min(8, 6 + 1.5 * noise(x, z, 60, 12)));
-            double face = 0.16 * clamp(dr / 7);                          // wooded foot
-            for (int k = 0; k < tiers; k++) face += 0.84 / tiers * clamp((dr - 7 - k * (ledge + 3)) / 3);
+            double ledge = lerp(w.ledgeLo, w.ledgeHi, unit(x, z, 60, 12));
+            double face = w.talus * clamp(dr / 7);                           // wooded foot
+            for (int k = 0; k < tiers; k++) face += (1 - w.talus) / tiers * clamp((dr - 7 - k * (ledge + 3)) / 3);
             // "face": "tectonic_mesa" swaps our tiers for Tectonic's mesa cross-section, run across the bank
-            if (r.mesa) face = mesa(0.03 + 0.61 * clamp(dr / 30), 0.15 * Math.abs(noise(x, z, 90, 18)), 0.15 * Math.abs(noise(x, z, 90, 19)));
+            if (w.mesa) face = mesa(0.03 + 0.61 * clamp(dr / 30), 0.15 * Math.abs(noise(x, z, 90, 18)), 0.15 * Math.abs(noise(x, z, 90, 19)));
             wall = ch * face * s;
         }
-        return Math.min(h + Math.max(hills, wall) * weight, atlas.topY());
+        double rise = Math.max(hills, wall);
+        if (r.form != null) rise = Math.max(rise, hills * 0.3 + form(r.form, x, z) * smooth(d / Math.max(1, r.form.clear)));
+        double out = h + rise * weight;
+        if (r.beds != null) out += (bedded(r.beds, x, z, out) - out) * smooth(d / RAMP) * weight * r.beds.strength;
+        return Math.min(Math.max(out, atlas.seaLevelY + 1), atlas.topY());
+    }
+
+    /** The altitude y redrawn as benches and cliffs: monotonic, so drainage keeps its direction. */
+    private double bedded(Beds b, double x, double z, double y) {
+        double bed = lerp(b.lo, b.hi, hash(0, 0, 30)), cliff = lerp(b.shareLo, b.shareHi, unit(x, z, 500, 31));
+        double turn = hash(1, 0, 32) * 2 * Math.PI, dip = lerp(b.dipLo, b.dipHi, hash(0, 1, 33));
+        double shift = dip * (x * Math.cos(turn) + z * Math.sin(turn))
+                + b.wobble * (noise(x, z, 220, 34) * 0.7 + noise(x, z, 47, 35) * 0.3);
+        double t = (y + shift) / bed, k = Math.floor(t), f = t - k;
+        double g = f < 1 - cliff ? 0.3 * f / (1 - cliff) : 0.3 + 0.7 * (f - (1 - cliff)) / cliff;
+        return (k + g) * bed - shift;
+    }
+
+    /** Height of the tallest standalone form here, above the ground it stands on. */
+    private double form(Form f, double x, double z) {
+        int cx = (int) Math.floor(x / f.cell), cz = (int) Math.floor(z / f.cell);
+        double best = 0, ragged = 0.12 * noise(x, z, 23, 40) + 0.06 * noise(x, z, 9, 41);
+        for (int i = cx - 1; i <= cx + 1; i++)
+            for (int j = cz - 1; j <= cz + 1; j++) {
+                if (hash(i, j, 42) >= f.chance) continue;
+                double dx = x - (i + 0.2 + 0.6 * hash(i, j, 43)) * f.cell, dz = z - (j + 0.2 + 0.6 * hash(i, j, 44)) * f.cell;
+                double turn = hash(i, j, 45) * 2 * Math.PI, c = Math.cos(turn), sn = Math.sin(turn);
+                double long_ = lerp(f.elongLo, f.elongHi, hash(i, j, 46)), radius = lerp(f.radiusLo, f.radiusHi, hash(i, j, 47));
+                double u = (dx * c + dz * sn) / (radius * Math.sqrt(long_)), v = (dz * c - dx * sn) / (radius / Math.sqrt(long_));
+                if (f.sheerSide && v > 0) v /= 2.4;                      // one face sheer, the other a ramp
+                double q = Math.hypot(u, v) + ragged;
+                if (q >= 1.8) continue;
+                double top = lerp(f.heightLo, f.heightHi, hash(i, j, 48)), sheer = lerp(f.sidesLo, f.sidesHi, hash(i, j, 49));
+                // a talus apron outside the edge, then the sheer part, then the chosen top
+                double apron = (1 - sheer) * clamp((1.8 - q) / 0.8);
+                double step = sheer * clamp((1.02 - q) * radius / 3);
+                double cap = f.top == 1 ? Math.sqrt(Math.max(0, 1 - q * q)) : f.top == 2 ? clamp(1 - q) : 0;
+                double body = f.top == 0 ? apron + step : (1 - sheer) * clamp((1.8 - q) / 0.8) * 0.5 + step * 0.5 + cap * (sheer + (1 - sheer) * 0.5);
+                best = Math.max(best, top * Math.min(1, body));
+            }
+        return best;
     }
 
     /**
