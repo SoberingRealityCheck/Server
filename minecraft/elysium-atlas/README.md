@@ -250,6 +250,13 @@ About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings
 Limits: each city is its own window world. Putting many cities on the globe, including shared lenses for close pairs,
 is not done. Pitched roofs are simple and churches have no dedicated shapes.
 
+### Real roof shapes (`bake/city_lidar.py`)
+
+The batch runs it before the bake. It reads public USGS 3DEP point clouds (US only) over buildings that could be
+20 m or taller, and writes `overture/lidar.parquet` plus `lidar.json`. Buildings built since that flight are looked
+up in a newer state survey where one is listed in `bake/cities/lidar_states.json` (Texas StratMap layout only, so
+far). `bake_city.py` uses lidar per building and keeps the map outline where the lidar misses or reads far lower.
+
 ## Regional biome variants
 
 A variant is a child of an existing biome, used in some pack regions: `elysium:larch_slopes` is
