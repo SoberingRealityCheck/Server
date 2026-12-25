@@ -7,7 +7,7 @@ ENV JOB_CMD="[\"python3\", \"/flight/flight.py\"]"
 COPY build/server /server
 COPY build/extra /extra
 COPY build/flight.jar build/pack.mrpack build/runner.py build/options.txt /flight/
-COPY bench.py perf.py flight.py /flight/
+COPY bench.py perf.py flight.py compare.py roadcheck.py /flight/
 COPY run_job.py /job/
 WORKDIR /server
 CMD ["python3", "/job/run_job.py"]

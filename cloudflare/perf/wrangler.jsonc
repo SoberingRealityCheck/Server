@@ -27,6 +27,6 @@
 		// Spending guard. Cloudflare's own spending limits do not cover
 		// Containers, so the cap lives here: core-minutes per UTC day, all jobs.
 		// 1000 core-minutes at 4 GiB per core costs about $1.80 at most.
-		"DAILY_CORE_MINUTES": "2000"
+		"DAILY_CORE_MINUTES": "4000"
 	}
 }

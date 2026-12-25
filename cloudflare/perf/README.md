@@ -27,4 +27,12 @@ Start a job through the `elysium-perf-job` workflow with parameters like:
          "VARIANTS": "[{\"name\": \"base\"}, {\"name\": \"c2me\", \"mods\": [\"c2me.jar\"]}]"}}
 ```
 
+To compare a mod change on one machine, put each jar in `container/build/extra/`
+under the file name the pack already uses, and list it in that variant's `mods`
+(it overwrites the pack's copy). Set `FRESH=1` for new land. Also:
+
+- `SETTLE=300` hovers first so the road planner can finish something.
+- `SOAK=45` flies new land for that long, then restarts and re-reads the world.
+- Every flight ends with `container/roadcheck.py`: were planned roads built.
+
 The image holds Mojang's game files, so it must not be published.

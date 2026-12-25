@@ -3,6 +3,10 @@ headless client in one container; the client flies straight over land that was
 generated beforehand, at ice boat speed and then at elytra speed.
 
 Env: VARIANTS (as perf.py, plus "server_jvm"), X0, Z0, SECONDS.
+SETTLE=n (with FRESH): hover at the start for n seconds first, so the road
+planner has finished something before the player flies into new land.
+SOAK=minutes: instead of the two legs, keep flying over new land for that long,
+saving as it goes, then restart the server on the same world and fly back.
 
 Per leg it reports "ahead": chunks of unbroken terrain in front of the player as
 the client sees it (the server's view distance is 10), and what the server was
@@ -13,7 +17,7 @@ import collections, json, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, "/flight")
-import bench, perf, runner  # noqa: E402
+import bench, perf, roadcheck, runner  # noqa: E402
 
 X0, Z0 = float(os.environ["X0"]), float(os.environ["Z0"])
 SECONDS = int(os.environ.get("SECONDS", "45"))
@@ -140,6 +144,56 @@ def leg(s: bench.Server, name: str, speed: float, x0: float, x1: float) -> dict:
     }
 
 
+def problems(lines: list[str]) -> dict:
+    """Server errors, each kind counted once. Mixin probes for mods that are not installed are noise."""
+    found: collections.Counter = collections.Counter()
+    for l in lines:
+        if ("/ERROR]" in l or "/FATAL]" in l or "Exception" in l) and "Error loading class" not in l:
+            found[re.sub(r"\d+", "N", l[11:220])] += 1
+    return {"lines": sum(found.values()), "kinds": found.most_common(25)}
+
+
+def soak(s: bench.Server, minutes: int) -> dict:
+    """Fly lanes of new land, 320 blocks apart, out and back, at ice boat speed."""
+    began, lane, saves, worst, late = time.time(), 0, [], 0.0, 0
+    while time.time() - began < minutes * 60:
+        x1 = X0 + 4000
+        a, b = (X0, x1) if lane % 2 == 0 else (x1, X0)
+        z = Z0 + 320 * lane
+        CONTROL.write_text(f"soak{lane}-wait 0 {a} {a} {Y} {z}")
+        s.send(f"tp Flyer {a} {Y} {z} {-90 if b > a else 90} 25")
+        time.sleep(5)
+        mark = len(s.lines)
+        CONTROL.write_text(f"soak{lane} 33 {a} {b} {Y} {z}")
+        for _ in range(4):
+            time.sleep(30)
+            worst = max(worst, float(s.ask("tick query", r"Average time per tick: ([\d.]+)", 120)[1]))
+        late += sum("Can't keep up" in l for l in s.lines[mark:])
+        t = time.time()
+        s.ask("save-all flush", r"Saved the game", 600)
+        saves.append(round(time.time() - t, 1))
+        lane += 1
+        print("SOAK lane", lane, "mspt", worst, "save", saves[-1], "problems", problems(s.lines)["lines"], flush=True)
+        if s.proc.poll() is not None:
+            break
+    return {"minutes": round((time.time() - began) / 60, 1), "lanes": lane, "server_alive": s.proc.poll() is None,
+            "mspt_worst": worst, "cant_keep_up": late, "save_s": saves}
+
+
+def reload(root: Path) -> dict:
+    """Read every saved chunk, then start the server on the world again and load some of them."""
+    saved = sum(1 for _ in roadcheck.chunks(root))  # raises on a chunk that cannot be decoded
+    s = server(root)
+    for x in range(int(X0), int(X0) + 4000, 400):
+        s.send(f"forceload add {x} {int(Z0)} {x + 100} {int(Z0) + 100}")
+        time.sleep(5)
+        s.send("forceload remove all")
+    s.ask("save-all flush", r"Saved the game", 600)
+    out = {"chunks_saved": saved, "problems": problems(s.lines)}
+    stop(s)
+    return out
+
+
 def fly(v: dict) -> dict:
     root = Path("/tmp/run") / v["name"]
     shutil.copytree(WORLD_SERVER, root)
@@ -169,8 +223,16 @@ def fly(v: dict) -> dict:
         time.sleep(3)
         print("\n".join(l[:200] for l in s.lines[start:] if "Gamerule" in l or "gamerule" in l or "Unknown" in l or "<--" in l), flush=True)
         time.sleep(20)
+        if settle := int(os.environ.get("SETTLE", "0")):
+            CONTROL.write_text(f"settle 0 {X0} {X0} {Y} {Z0}")
+            s.send(f"tp Flyer {X0} {Y} {Z0} -90 25")
+            out["roads_by_minute"] = []
+            for _ in range(settle // 60):
+                time.sleep(60)
+                out["roads_by_minute"].append(sum(1 for _ in root.rglob("roadweaver/**/roads/*.nbt")))
+                print("SETTLE roads", out["roads_by_minute"], flush=True)
         length = 0.0
-        for name, speed, direction in LEGS:
+        for name, speed, direction in [] if os.environ.get("SOAK") else LEGS:
             d = speed * SECONDS
             if FRESH:
                 a, b = X0, X0 + direction * d
@@ -179,6 +241,8 @@ def fly(v: dict) -> dict:
                 length = d
             out["legs"][name] = leg(s, name, speed, a, b)
             print("LEG", v["name"], name, json.dumps(out["legs"][name]), flush=True)
+        if os.environ.get("SOAK"):
+            out["soak"] = soak(s, int(os.environ["SOAK"]))
         began = time.time()
         s.ask("save-all flush", r"Saved the game", 600)
         out["save_all_flush_s"] = round(time.time() - began, 1)
@@ -187,7 +251,14 @@ def fly(v: dict) -> dict:
         out["client_log_tail"] = [l[:300] for l in client_lines()[-30:]]
     os.killpg(client.pid, 9)
     client.wait()
+    out["atlas_heights"] = any("reads terrain height from the atlas" in l for l in s.lines)
+    out["errors"] = problems(s.lines)
+    out["road_log"] = [l[:200] for l in s.lines if "roadweaver" in l.lower()][-25:]
     stop(s)
+    if os.environ.get("SOAK"):
+        out["restart"] = reload(root)
+    out["roads"] = roadcheck.check(root)
+    print("ROADS", v["name"], json.dumps(out["roads"]), flush=True)
     shutil.rmtree(root)
     return out
 
