@@ -501,6 +501,7 @@
   resolve: "Montana Valley and Foothill grasslands"
   # Broad grass valleys between ranges: fescue and wheatgrass, sagebrush on the benches, a thick ribbon of
   # cottonwood and willow on the rivers, Douglas fir and juniper only on the breaks.
+  also: [terralith:stony_spires]
   tree_cover: 0.07
   tree_density: 2.5
   trees: {plains_cottonwood: 2, douglas_fir: 1, ponderosa_pine: 0.6, rocky_mountain_juniper: 1, quaking_aspen: 0.5}
@@ -535,6 +536,7 @@
     - {type: rabbit, weight: 5, group: [1, 3]}
     - {type: naturalist:snake, weight: 1, group: [1, 1]}
   rebase:
+    terralith:stony_spires: minecraft:plains
     biomesoplenty:fir_clearing: minecraft:plains
     biomesoplenty:forested_field: minecraft:plains
     biomesoplenty:field: minecraft:plains

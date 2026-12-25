@@ -211,8 +211,8 @@
   resolve: "Canadian Aspen forests and parklands"
   # Knob-and-kettle till: round aspen bluffs in rough fescue, a pond in most hollows, silver wolf-willow
   # thickets, white spruce on the cool slopes.
-  tree_cover: 0.3
-  trees: {quaking_aspen: 6, balsam_poplar: 1, bur_oak: 0.4, white_spruce: 0.7}
+  tree_cover: 0.18
+  trees: {quaking_aspen: 6, balsam_poplar: 0.5, bur_oak: 0.1, white_spruce: 0.7}
   shrubs: {silverberry: 1, chokecherry: 1}
   shrub_density: 0.25
   ground: {rough_fescue: 3, western_wheatgrass: 1, needle_and_thread: 0.6, cattail: 0.5, softstem_bulrush: 0.3}
@@ -225,7 +225,7 @@
   clumps:
     white_spruce: {size: 20, share: 0.12, outside: 0.02}
   patches:
-    trees: {size: 28, share: 0.35, outside: 0.03}
+    trees: {size: 28, share: 0.3, outside: 0.02}
   terrain: {roughness: 1.4}
   ground_surface:
     geology: "Glacial till under black chernozem."

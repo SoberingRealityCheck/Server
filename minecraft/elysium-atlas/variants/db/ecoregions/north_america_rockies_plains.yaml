@@ -5,6 +5,7 @@
   resolve: "South Central Rockies forests"
   # A dark island of ponderosa pine over granite needles, white spruce in the cool canyons, oak and birch at the foot.
   min_temperature: 0.62
+  also: [terralith:highlands, terralith:steppe, terralith:valley_clearing, wilderwild:sparse_forest]
   tree_cover: 0.62
   trees: {ponderosa_pine: 10, white_spruce: 1.5, quaking_aspen: 1, paper_birch: 0.6, bur_oak: 0.6}
   shrubs: {chokecherry: 1}
@@ -31,6 +32,11 @@
     - {type: minecraft:cow, weight: 4, group: [3, 7]}
     - {type: goat, weight: 2, group: [2, 3]}
     - {type: naturalist:turkey, weight: 3, group: [3, 5]}
+  rebase:
+    terralith:highlands: minecraft:forest
+    terralith:steppe: minecraft:forest
+    terralith:valley_clearing: minecraft:forest
+    wilderwild:sparse_forest: minecraft:forest
   remove_features: ["minecraft:lake_lava_surface"]
   why: "Ponderosa forest and granite spires rising out of the plains."
 
@@ -53,6 +59,8 @@
     rock: [white_terracotta, light_gray_terracotta]
     strata: [white_terracotta, white_terracotta, light_gray_terracotta, white_terracotta, terracotta, light_gray_terracotta, white_terracotta, orange_terracotta, light_gray_terracotta]
     outcrops: many
+    ledges: {every: 2, keep: 0.85}
+    subsoil: light_gray_terracotta
     soil: {packed_mud: some, coarse_dirt: some}
   micro: {trails: 0.006}
   fauna:

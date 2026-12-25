@@ -304,10 +304,10 @@ boreal_larch:
   grass:        {mid_spring: "#8cae50", early_summer: "#92ac52", mid_summer: "#b0a85c", late_summer: "#c0a458", mid_autumn: "#b89656", mid_winter: "#a8966e"}
 397:  # Northern Tallgrass
   regime: temperate
-  grass:        {mid_spring: "#7cae44", mid_summer: "#689c3a", late_summer: "#88a040", mid_autumn: "#b48c48", mid_winter: "#ac9670"}
+  grass:        {mid_spring: "#7cae44", early_summer: "#7c9844", mid_summer: "#7c9844", late_summer: "#88a040", mid_autumn: "#b48c48", mid_winter: "#ac9670"}
 386:  # Aspen Parkland
   regime: temperate
-  grass:        {mid_spring: "#80ac4a", mid_summer: "#70a042", late_summer: "#90a248", mid_autumn: "#bc9c4a", mid_winter: "#a69670"}
+  grass:        {mid_spring: "#80ac4a", early_summer: "#88964e", mid_summer: "#88964e", late_summer: "#90a248", mid_autumn: "#bc9c4a", mid_winter: "#a69670"}
 1367:  # Black Hills
   regime: temperate
   grass:        {mid_spring: "#84a84a", mid_summer: "#8c9e4a", late_summer: "#a8a052", mid_autumn: "#ac9052", mid_winter: "#988a6a"}
@@ -317,4 +317,4 @@ boreal_larch:
   grass:        {mid_spring: "#98ac64", mid_summer: "#aca868", late_summer: "#bca864", mid_autumn: "#b49862", mid_winter: "#b0a484"}
 2396:  # Prairie Potholes
   regime: temperate
-  grass:        {mid_spring: "#88ac50", mid_summer: "#88a44a", late_summer: "#aca852", mid_autumn: "#bc9a56", mid_winter: "#b0a078"}
+  grass:        {mid_spring: "#88ac50", early_summer: "#929c50", mid_summer: "#929c50", late_summer: "#aca852", mid_autumn: "#bc9a56", mid_winter: "#b0a078"}
