@@ -1113,19 +1113,19 @@
    "clear_trunk": 5
   },
   "rare_0": {
-   "height": 18,
+   "height": 17,
    "width": 16,
-   "leaves": 254,
-   "wood": 134,
-   "crown_area": 115,
+   "leaves": 215,
+   "wood": 118,
+   "crown_area": 99,
    "clear_trunk": 6
   },
   "rare_1": {
    "height": 19,
    "width": 15,
-   "leaves": 299,
-   "wood": 136,
-   "crown_area": 120,
+   "leaves": 252,
+   "wood": 119,
+   "crown_area": 102,
    "clear_trunk": 6
   }
  },
@@ -3022,18 +3022,18 @@
   },
   "rare_0": {
    "height": 17,
-   "width": 21,
-   "leaves": 661,
-   "wood": 202,
-   "crown_area": 246,
+   "width": 20,
+   "leaves": 540,
+   "wood": 183,
+   "crown_area": 203,
    "clear_trunk": 5
   },
   "rare_1": {
    "height": 19,
-   "width": 24,
-   "leaves": 683,
-   "wood": 210,
-   "crown_area": 260,
+   "width": 23,
+   "leaves": 533,
+   "wood": 191,
+   "crown_area": 201,
    "clear_trunk": 5
   }
  }
