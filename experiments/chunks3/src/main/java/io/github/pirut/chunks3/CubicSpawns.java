@@ -5,6 +5,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -27,13 +28,13 @@ public final class CubicSpawns {
     }
 
     public static void placements(Rules rules) {
-        rules.or(EntityType.BAT, CubicSpawns::bat);
-        surfaceWater(rules, EntityType.COD);
-        surfaceWater(rules, EntityType.SALMON);
-        surfaceWater(rules, EntityType.PUFFERFISH);
-        surfaceWater(rules, EntityType.TROPICAL_FISH);
-        surfaceWater(rules, EntityType.SQUID);
-        surfaceWater(rules, EntityType.DOLPHIN);
+        rules.or(EntityTypes.BAT, CubicSpawns::bat);
+        surfaceWater(rules, EntityTypes.COD);
+        surfaceWater(rules, EntityTypes.SALMON);
+        surfaceWater(rules, EntityTypes.PUFFERFISH);
+        surfaceWater(rules, EntityTypes.TROPICAL_FISH);
+        surfaceWater(rules, EntityTypes.SQUID);
+        surfaceWater(rules, EntityTypes.DOLPHIN);
     }
 
     private static <T extends Mob> void surfaceWater(Rules rules, EntityType<T> type) {
