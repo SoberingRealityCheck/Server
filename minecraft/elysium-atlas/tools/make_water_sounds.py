@@ -49,9 +49,12 @@ def save(name, x, rms_db, quality=8):
 
 
 rng = np.random.default_rng(1)
-# Each sound is two layers of unlike lengths (no common factor), played together: the pair only lines up again after
-# many minutes, so no run of plips comes round with the same background twice.
-save("trickle", bubbles(rng, 37, 90, 350, 1800, 0.012) * swell(rng, 37, 0.3), -20.8)
-save("trickle_bed", noise(rng, 23, 500, 3500, 0.7), -30.9, 6)
-save("fall", bubbles(rng, 29, 420, 250, 2500, 0.010), -21.1)
-save("fall_bed", noise(rng, 19, 120, 5000, 0.6) * swell(rng, 19, 0.2), -17.4, 6)
+# Two sounds with their own character, so they can be told apart where a creek runs into a fall:
+#   stream    - sparse, higher, separate plips over very little hiss: light and tinkling
+#   waterfall - a deep steady roar with a mass of small splashes under it
+# Each is two layers of unlike lengths (no common factor), played together: the pair only lines up again after many
+# minutes, so no run of plips comes round with the same background twice.
+save("stream", bubbles(rng, 37, 55, 500, 2400, 0.016) * swell(rng, 37, 0.3), -21)
+save("stream_bed", noise(rng, 23, 1200, 4500, 0.7), -36, 6)
+save("waterfall", bubbles(rng, 29, 700, 180, 1800, 0.006), -25)
+save("waterfall_bed", noise(rng, 19, 60, 2600, 0.9) * swell(rng, 19, 0.1), -19, 6)
