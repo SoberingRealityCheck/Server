@@ -363,6 +363,15 @@ FLOORS = {
     "wolf_white_oak": {"litter": leaf_litter(0.4)},
     "pitch_pine": {"soil": podzol(0.4)},
     "american_sycamore": {"litter": leaf_litter(0.25)},
+    "coast_douglas_fir": {"soil": podzol(0.45), "litter": leaf_litter(0.2)},                             # Pacific Northwest
+    "western_hemlock": {"soil": podzol(0.55)},
+    "western_red_cedar": {"soil": podzol(0.6), "litter": leaf_litter(0.2)},
+    "sitka_spruce": {"soil": podzol(0.4)},
+    "bigleaf_maple": {"litter": leaf_litter(0.45)},
+    "red_alder": {"litter": leaf_litter(0.15)},
+    "oregon_white_oak": {"litter": leaf_litter(0.2)},
+    "western_larch": {"soil": podzol(0.25)},
+    "interior_douglas_fir": {"soil": podzol(0.25)},
 }
 
 

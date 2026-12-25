@@ -849,6 +849,8 @@ def generate(src, check=False):
             m = raw[a] / norm
             vid = f"elysium:eco/{eid}/{base_id.split(':')[1] if base_id.startswith('minecraft:') else base_id.replace(':', '_')}"
             if a != base_id: vid += f"_from_{a.split(':')[1]}"
+            if vid in table and table[vid].get("replaces", [base_id]) != [a]:     # two mods' biomes with one name
+                vid += "_" + a.split(":")[0]
             claim(vid, unit, a)
             if vid in table:          # an ecoregion split into several units (regions.py groups) shares one variant
                 table[vid]["regions"].append(unit); continue
