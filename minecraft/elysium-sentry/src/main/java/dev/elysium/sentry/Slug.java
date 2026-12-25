@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -31,6 +32,9 @@ public class Slug extends AbstractArrow {
     private static final float HIT = 0.11f;
     private static final DustParticleOptions TRAIL = new DustParticleOptions(0xffb020, 0.45f);
 
+    /** Client only: set once this round has been heard going by. */
+    private boolean whizzed;
+
     public Slug(EntityType<? extends Slug> type, Level level) {
         super(type, level);
         pickup = Pickup.DISALLOWED;
@@ -48,11 +52,30 @@ public class Slug extends AbstractArrow {
             if (tickCount > 40) discard();
             return;
         }
+        whiz(from, position());
         // a short trail of vanilla particles: these show under any shader, whatever it does to the tracer itself
         Vec3 step = position().subtract(from);
         for (int i = 0; i < 2; i++) {
             Vec3 p = from.add(step.scale(i / 2.0));
             level().addParticle(TRAIL, p.x, p.y, p.z, 0, 0, 0);
+        }
+    }
+
+    /**
+     * A round passing close cracks by your ear, so fire from behind is noticed. Only some rounds sound, or a
+     * burst would be a roar.
+     */
+    private void whiz(Vec3 from, Vec3 to) {
+        if (whizzed || getId() % 3 != 0 || tickCount < 2) return;
+        for (Player p : level().players()) {
+            if (!p.isLocalPlayer()) continue;
+            Vec3 ear = p.getEyePosition(), path = to.subtract(from);
+            double t = Math.clamp(ear.subtract(from).dot(path) / Math.max(1e-6, path.lengthSqr()), 0, 1);
+            Vec3 near = from.add(path.scale(t));
+            if (near.distanceToSqr(ear) > 6) continue;
+            whizzed = true;
+            level().playLocalSound(near.x, near.y, near.z, SoundEvents.ARROW_SHOOT, SoundSource.HOSTILE,
+                    0.35f, 1.8f + random.nextFloat() * 0.2f, false);
         }
     }
 

@@ -130,8 +130,13 @@ ADVANCEMENTS = [
      {"built": crit("recipe_crafted", recipe_id="reliable_gliders:glider")}),
     ("flight/first_flight", "flight/glider", "Controlled Fall", "Glide 30 blocks and land",
      "minecraft:leather_boots", "task", ["reliable_gliders"], {"landed": glide(30)}),
-    ("flight/long_haul", "flight/first_flight", "Long Haul", "Glide 500 blocks without touching down",
-     "minecraft:wind_charge", "goal", ["reliable_gliders"], {"landed": glide(500)}),
+    ("flight/long_haul", "flight/first_flight", "Long Haul", "Glide 500 blocks without touching down. An Unstable Core can get you high enough",
+     "elysium_thermal:unstable_core", "goal", ["elysium_thermal", "reliable_gliders"], {"landed": glide(500)}),
+
+    ("flight/core", "flight/glider", "Bottled Weather",
+     "Machines drop Unstable Cores. Throw one at the ground and open your glider in the rising air",
+     "elysium_thermal:unstable_core", "task", ["elysium_thermal", "reliable_gliders"],
+     {"core": has("elysium_thermal:unstable_core")}),
 
     # Ruins
     ("ruins/city", "root", "Steel Outlasts Stone", "Walk into a ruined city",

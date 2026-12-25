@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -204,6 +205,7 @@ public class Drone extends Monster {
             clockwise = random.nextBoolean();
             if (look() == 0) entityData.set(LOOK, random.nextInt());
         }
+        wounds(level);
         LivingEntity target = getTarget();
         // don't get led away from the building
         if (target != null && tickCount % 20 == 0 && !nearPost(target, REACH + LEASH)) setTarget(null);
@@ -225,6 +227,7 @@ public class Drone extends Monster {
         if (distanceTo(target) < RANGE && hasLineOfSight(target)) takeAim(target);
         if (warning > 0) {
             if (warning % 3 == 0) sight(level, target);
+            gather(level, target);
             // the klaxon sounds twice: once as it takes aim, again halfway to firing
             if (warning == WARNING / 2) playSound(ElysiumSentry.CHARGE, 3f, 1.0f);
             if (--warning == 0) {
@@ -246,6 +249,67 @@ public class Drone extends Monster {
         Vec3 out = Vec3.directionFromRotation(0, yBodyRot + 90 * side).scale(PODS);
         Vec3 pod = middle.add(out);
         return pod.add(target.getBoundingBox().getCenter().subtract(pod).normalize().scale(1.0));
+    }
+
+    /** Embers closing on the eye as it charges: readable from the side, where the aiming line is not. */
+    private void gather(ServerLevel level, LivingEntity target) {
+        Vec3 eye = position().add(0, getBbHeight() / 2, 0)
+                .add(target.getBoundingBox().getCenter().subtract(position()).normalize().scale(0.65));
+        double reach = 0.15 + 0.9 * warning / WARNING;
+        for (int i = 0; i < 2; i++) {
+            double a = random.nextDouble() * Math.PI * 2, b = random.nextDouble() * Math.PI - Math.PI / 2;
+            level.sendParticles(new DustParticleOptions(0xff8020, 0.5f + random.nextFloat() * 0.4f),
+                    eye.x + Math.cos(a) * Math.cos(b) * reach, eye.y + Math.sin(b) * reach,
+                    eye.z + Math.sin(a) * Math.cos(b) * reach, 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** Below half health it smokes and spits sparks, more the worse it is: you can see that the fight is working. */
+    private void wounds(ServerLevel level) {
+        float hurt = 1 - getHealth() / getMaxHealth();
+        if (hurt < 0.5f || random.nextFloat() > (hurt - 0.4f) * 0.7f) return;
+        double y = getY() + getBbHeight() / 2;
+        level.sendParticles(random.nextInt(3) == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
+                getX(), y + 0.3, getZ(), 1 + random.nextInt(2), 0.15, 0.1, 0.15, 0.01);
+        if (random.nextInt(5) == 0) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), y, getZ(), 3 + random.nextInt(4), 0.25, 0.2, 0.25, 0.3);
+            playSound(SoundEvents.REDSTONE_TORCH_BURNOUT, 0.6f, 1.3f + random.nextFloat() * 0.5f);
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean took = super.hurtServer(level, source, amount);
+        if (took) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + getBbHeight() / 2, getZ(),
+                    Math.min(20, 4 + (int) amount + random.nextInt(4)), 0.2, 0.2, 0.2, 0.5);
+        }
+        return took;
+    }
+
+    /** Shot down: the lift cuts out, it is knocked sideways, and it drops spinning until it pops. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level().isClientSide()) return;
+        setNoGravity(false);
+        double a = random.nextDouble() * Math.PI * 2;
+        setDeltaMovement(getDeltaMovement().add(Math.cos(a) * 0.25, 0.1 + random.nextDouble() * 0.15, Math.sin(a) * 0.25));
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (level() instanceof ServerLevel level) {
+            double y = getY() + getBbHeight() / 2;
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), y, getZ(), 1, 0.1, 0.1, 0.1, 0.01);
+            if (deathTime % 3 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), y, getZ(), 4, 0.2, 0.2, 0.2, 0.4);
+            if (deathTime >= 19) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), y, getZ(), 18 + random.nextInt(14), 0.1, 0.1, 0.1, 0.9);
+                level.sendParticles(ParticleTypes.SMALL_FLAME, getX(), y, getZ(), 8 + random.nextInt(8), 0.15, 0.15, 0.15, 0.08);
+                playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.7f + random.nextFloat() * 0.3f);
+            }
+        }
+        super.tickDeath();
     }
 
     /** The visible half of the warning: a red aiming line. */
@@ -418,7 +482,7 @@ public class Drone extends Monster {
     }
 
     // the move control switches the no-gravity flag off whenever it has no order, which let drones sink to the ground
-    @Override protected double getDefaultGravity() { return 0; }
+    @Override protected double getDefaultGravity() { return isDeadOrDying() ? 0.08 : 0; }
     @Override public boolean causeFallDamage(double distance, float multiplier, DamageSource source) { return false; }
     @Override protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {}
     @Override protected SoundEvent getAmbientSound() { return ElysiumSentry.IDLE; }
