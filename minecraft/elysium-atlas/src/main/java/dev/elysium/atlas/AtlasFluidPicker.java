@@ -25,10 +25,19 @@ public record AtlasFluidPicker(Aquifer.FluidPicker base, NoiseGeneratorSettings 
         return base.computeFluid(x, y, z);
     }
 
-    /** Water for an open (non-solid) block of an atlas river or lake, or null to let the aquifer decide. */
+    /** How far above a lake or river surface the aquifer is kept out of the channel. */
+    private static final int CLEAR_ABOVE = 8;
+
+    /**
+     * Water for an open (non-solid) block of an atlas river or lake, air just above its surface, or null to let the
+     * aquifer decide. Deciding the air too keeps the aquifer from building a stone barrier there, which the surface
+     * rules then turf: thin grass sheets floating on the water.
+     */
     public BlockState atlasWater(int x, int y, int z) {
         if (!Atlas.active() || settings != atlasSettings) return null;
         Water.Column c = Atlas.get().column(x, z);
-        return c.fluid() != Water.NO_FLUID && y < c.fluid() && y >= c.height() - BELOW_BED ? Blocks.WATER.defaultBlockState() : null;
+        if (c.fluid() == Water.NO_FLUID) return null;
+        if (y < c.fluid()) return y >= c.height() - BELOW_BED ? Blocks.WATER.defaultBlockState() : null;
+        return c.wet() && y < c.fluid() + CLEAR_ABOVE ? Blocks.AIR.defaultBlockState() : null;
     }
 }
