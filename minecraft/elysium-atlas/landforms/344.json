@@ -1,0 +1,87 @@
+{
+ "exemplar": "porcupine",
+ "boost": 18,
+ "floor": 12,
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff"
+ ],
+ "form": [
+  {
+   "cell": 210,
+   "chance": 0.45,
+   "radius": [
+    18,
+    36
+   ],
+   "height": [
+    13,
+    24
+   ],
+   "elongation": [
+    2.5,
+    4
+   ],
+   "sides": [
+    0,
+    0.15
+   ],
+   "top": "dome",
+   "clear_of_streams": 20,
+   "bearing": [
+    20,
+    55
+   ]
+  },
+  {
+   "cell": 520,
+   "chance": 0.25,
+   "radius": [
+    25,
+    60
+   ],
+   "height": [
+    20,
+    34
+   ],
+   "elongation": [
+    1.5,
+    3
+   ],
+   "sides": [
+    0.5,
+    0.75
+   ],
+   "top": "flat",
+   "clear_of_streams": 20,
+   "bearing": [
+    60,
+    90
+   ],
+   "sheer_side": true
+  }
+ ],
+ "carve": {
+  "cell": 190,
+  "chance": 0.4,
+  "radius": [
+   10,
+   24
+  ],
+  "depth": [
+   5,
+   11
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.2,
+   0.5
+  ],
+  "top": "dome",
+  "clear_of_streams": 30
+ }
+}

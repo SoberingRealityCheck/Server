@@ -46,8 +46,8 @@ import java.util.zip.GZIPInputStream;
  */
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
-    private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double boost,
-                          Wall wall, Beds beds, Form form, Form carve, double[] box, List<Region> overrides) {}
+    private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double rockFall, double boost,
+                          Wall wall, Beds beds, Form[] forms, Form carve, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa, double[] relief) {}
@@ -214,9 +214,20 @@ final class Landforms {
 
     private static Region region(JsonObject o, Exemplar ex, List<Region> overrides) {
         return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
-                num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), form(object(o, "form"), 0),
+                num(o, "rock_fall", STEEP), num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), forms(o),
                 form(object(o, "carve"), 20),
                 o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
+    }
+
+    /** "form" is one kind of standalone rock, or a list of kinds, each on its own grid. */
+    private static Form[] forms(JsonObject region) {
+        JsonElement e = region.get("form");
+        if (e == null || e.isJsonNull()) return new Form[0];
+        if (!e.isJsonArray()) return new Form[]{form(e.getAsJsonObject(), 0)};
+        JsonArray list = e.getAsJsonArray();
+        Form[] out = new Form[list.size()];
+        for (int i = 0; i < out.length; i++) out[i] = form(list.get(i).getAsJsonObject(), 100 * i);   // 20 is "carve"
+        return out;
     }
 
     private static JsonObject object(JsonObject o, String key) {
@@ -296,7 +307,7 @@ final class Landforms {
                 double h = atlas.column(x, z).height(), low = h;
                 low = Math.min(low, Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()));
                 low = Math.min(low, Math.min(atlas.column(x, z - 2).height(), atlas.column(x, z + 2).height()));
-                if (h - low < STEEP) continue;
+                if (h - low < r.rockFall) continue;
                 double warp = 2.5 * noise(x, z, 45, 16) + noise(x, z, 11, 17);
                 for (int y = top; y >= (int) low - 1; y--) {
                     BlockState old = chunk.getBlockState(p.set(x, y, z));
@@ -435,10 +446,11 @@ final class Landforms {
             wall = ch * face * s;
         }
         double rise = Math.max(hills, wall);
-        if (r.form != null && h < r.form.below)
-            // "below" fades out: a hard limit would slice a cone into a cliff where the ground crosses it
-            rise = Math.max(rise, hills * 0.3 + form(r.form, x, z) * smooth(d / Math.max(1, r.form.clear))
-                    * smooth((r.form.below - h) / BELOW_FADE));
+        for (Form f2 : r.forms)
+            if (h < f2.below)
+                // "below" fades out: a hard limit would slice a cone into a cliff where the ground crosses it
+                rise = Math.max(rise, hills * 0.3 + form(f2, x, z) * smooth(d / Math.max(1, f2.clear))
+                        * smooth((f2.below - h) / BELOW_FADE));
         double out = h + rise * weight;
         // "carve": closed hollows, dry; the same shapes as "form", taken out of the ground
         if (r.carve != null && h < r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight

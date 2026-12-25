@@ -1,0 +1,84 @@
+{
+ "exemplar": "shield",
+ "boost": 13,
+ "floor": 10,
+ "rock": [
+  "minecraft:tuff",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:andesite"
+ ],
+ "form": [
+  {
+   "cell": 120,
+   "chance": 0.65,
+   "radius": [
+    16,
+    38
+   ],
+   "height": [
+    11,
+    24
+   ],
+   "elongation": [
+    2,
+    3.5
+   ],
+   "sides": [
+    0.15,
+    0.4
+   ],
+   "top": "dome",
+   "clear_of_streams": 20,
+   "bearing": [
+    40,
+    62
+   ]
+  },
+  {
+   "cell": 520,
+   "chance": 0.45,
+   "radius": [
+    50,
+    130
+   ],
+   "height": [
+    28,
+    52
+   ],
+   "elongation": [
+    1.5,
+    2.8
+   ],
+   "sides": [
+    0.5,
+    0.65
+   ],
+   "top": "flat",
+   "clear_of_streams": 20,
+   "sheer_side": true
+  }
+ ],
+ "carve": {
+  "cell": 560,
+  "chance": 0.4,
+  "radius": [
+   12,
+   20
+  ],
+  "depth": [
+   20,
+   34
+  ],
+  "elongation": [
+   8,
+   14
+  ],
+  "sides": [
+   0.7,
+   0.9
+  ],
+  "top": "flat",
+  "clear_of_streams": 30
+ }
+}

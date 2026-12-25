@@ -1,0 +1,81 @@
+{
+ "exemplar": "loess",
+ "boost": 6,
+ "floor": 10,
+ "form": [
+  {
+   "cell": 78,
+   "chance": 0.8,
+   "radius": [
+    14,
+    30
+   ],
+   "height": [
+    7,
+    16
+   ],
+   "elongation": [
+    2,
+    3.5
+   ],
+   "sides": [
+    0,
+    0.05
+   ],
+   "top": "dome",
+   "clear_of_streams": 20,
+   "bearing": [
+    72,
+    108
+   ]
+  },
+  {
+   "cell": 300,
+   "chance": 0.45,
+   "radius": [
+    35,
+    65
+   ],
+   "height": [
+    16,
+    30
+   ],
+   "elongation": [
+    2.5,
+    4
+   ],
+   "sides": [
+    0,
+    0.05
+   ],
+   "top": "dome",
+   "clear_of_streams": 20,
+   "bearing": [
+    75,
+    100
+   ]
+  }
+ ],
+ "carve": {
+  "cell": 120,
+  "chance": 0.3,
+  "radius": [
+   5,
+   12
+  ],
+  "depth": [
+   3,
+   7
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.2,
+   0.5
+  ],
+  "top": "dome",
+  "clear_of_streams": 30
+ }
+}

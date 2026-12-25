@@ -1,0 +1,89 @@
+{
+ "exemplar": "huasteca",
+ "boost": 18,
+ "floor": 8,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:diorite",
+  "minecraft:andesite",
+  "minecraft:stone"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   28,
+   56
+  ],
+  "share": 0.8,
+  "len": 300,
+  "tiers": [
+   1,
+   1
+  ],
+  "ledge": [
+   3,
+   5
+  ],
+  "talus": 0.25,
+  "floor": 6,
+  "relief": [
+   12,
+   26
+  ]
+ },
+ "form": [
+  {
+   "cell": 190,
+   "chance": 0.55,
+   "radius": [
+    18,
+    30
+   ],
+   "height": [
+    24,
+    58
+   ],
+   "elongation": [
+    5,
+    9
+   ],
+   "sides": [
+    0.6,
+    0.85
+   ],
+   "top": "point",
+   "clear_of_streams": 20,
+   "bearing": [
+    118,
+    142
+   ]
+  },
+  {
+   "cell": 420,
+   "chance": 0.45,
+   "radius": [
+    50,
+    85
+   ],
+   "height": [
+    22,
+    44
+   ],
+   "elongation": [
+    4,
+    7
+   ],
+   "sides": [
+    0.35,
+    0.55
+   ],
+   "top": "flat",
+   "clear_of_streams": 20,
+   "bearing": [
+    118,
+    142
+   ],
+   "sheer_side": true
+  }
+ ]
+}
