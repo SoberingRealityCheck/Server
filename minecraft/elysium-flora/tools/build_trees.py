@@ -816,7 +816,7 @@ SPECIES.update({f.__name__: f for f in (sugar_maple, american_beech, tulip_tree,
 # ---- Ozarks and interior hardwoods (ecoregions 336, 340, 341) -------------------------------------------------------
 def ozark_shortleaf_pine(form, seed):
     """Pinus echinata. A straight, clean bole with a short, open, oval crown high up: the pine of the Ouachita ridges."""
-    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "minecraft:spruce_leaves", seed); r = t.rng
+    t = Tree("minecraft:spruce_log", "elysium_flora:thin_spruce_log", "biomesoplenty:pine_leaves", seed); r = t.rng
     H, base, R = {"young": (10, 4, 2.4), "mature": (20, 12, 3.8), "old": (25, 15, 4.6)}[form]
     H += int(r.integers(-1, 2)); trunk(t, H - 2, thick=3 if form == "old" else 0)
     n = {"young": 5, "mature": 7, "old": 9}[form]; a0 = r.uniform(0, 6.28)
