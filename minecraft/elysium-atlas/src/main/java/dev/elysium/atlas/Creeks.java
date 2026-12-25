@@ -14,26 +14,23 @@ import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.IntBinaryOperator;
 import java.util.zip.GZIPInputStream;
 
 /**
  * Optional small streams (bake/bake_creeks.py, ATLAS/creeks/). Unlike rivers ({@link Water}), which shape the
  * density field and so cannot be narrower than its 4-block cells, a creek is cut block by block after surface
- * rules, so it can be one block wide. The bake stores only where the water runs; the level comes from the
- * generator's own ground at each segment end, so relief added on top of the atlas cannot leave it dry or perched.
+ * rules, so it can be one block wide. The bake stores where the water runs and its level, which never rises
+ * downstream.
  */
 public final class Creeks {
-    static final int TILE = 1024, SEG = 6;      // x0 z0 x1 z1 halfWidth0 halfWidth1
-    private static final int MAX_CUT = 5;               // blocks of bank a creek may cut through
+    static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
+    private static final int MAX_CUT = 8;               // blocks of bank a creek may cut through
     private static final float[] NONE = new float[0];
 
     private final Path dir;
     private final ConcurrentHashMap<Long, float[]> tiles = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Long, Integer> nodes = new ConcurrentHashMap<>();
 
     Creeks(Path dir) { this.dir = dir; }
-
 
     float[] tile(int tx, int tz) {
         return tiles.computeIfAbsent((long) tx << 32 ^ (tz & 0xffffffffL), k -> {
@@ -51,24 +48,8 @@ public final class Creeks {
         });
     }
 
-    /** Water level (Y of the top water block) at a segment end: one below the generator's ground there. */
-    private int node(float x, float z, IntBinaryOperator ground) {
-        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
-        long k = (long) bx << 32 ^ (bz & 0xffffffffL);
-        Integer v = nodes.get(k);
-        if (v == null) {
-            if (nodes.size() > 1 << 17) nodes.clear();
-            v = ground.applyAsInt(bx, bz) - 1;
-            nodes.put(k, v);
-        }
-        return v;
-    }
-
-    /**
-     * Cuts the creeks crossing one chunk. {@code ground} answers the Y of the top solid block the generator would
-     * build at any column; it must not depend on which chunks exist.
-     */
-    public void carve(ChunkAccess chunk, IntBinaryOperator ground) {
+    /** Cuts the creeks crossing one chunk. */
+    public void carve(ChunkAccess chunk) {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         float[] seg = tile(Math.floorDiv(x0, TILE), Math.floorDiv(z0, TILE));
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -83,7 +64,7 @@ public final class Creeks {
                 java.util.Arrays.fill(water, Integer.MAX_VALUE);
                 java.util.Arrays.fill(bank, Integer.MIN_VALUE);
             }
-            int la = node(ax, az, ground), lb = node(bx, bz, ground);
+            float la = seg[o + 6], lb = seg[o + 7];
             double dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
             for (int i = 0; i < 256; i++) {
                 double x = x0 + (i & 15) + 0.5, z = z0 + (i >> 4) + 0.5;

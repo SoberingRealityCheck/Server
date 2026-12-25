@@ -3,6 +3,8 @@
 usage: python3 bake_creeks.py ATLAS_DIR HYDRO_NPZ [--box X0 Z0 X1 Z1] [--qmin M3S] [--cell BLOCKS]
 
 Writes ATLAS/creeks/<tx>_<tz>.bin.gz and touches nothing else: delete the directory to remove the creeks.
+Water levels are baked and never rise downstream. Where the route climbs out of a hollow the creek cuts through the
+rim, and where that cut would be too deep the mod leaves a gap.
 The whole window is routed at once on the atlas's own heights (so there are no seams between pieces): every cell
 drains down the steepest route out of the window (priority flood), and carries the runoff of everything above it,
 taken from the 5 km hydrology grid (real climate). A creek is wherever the discharge reaches --qmin.
@@ -14,7 +16,7 @@ import argparse, glob, gzip, json, math, os, time
 import numpy as np
 from numba import njit
 
-TILE, SEG_FLOATS = 1024, 6                  # must match Creeks.java
+TILE, SEG_FLOATS = 1024, 8                  # must match Creeks.java
 NODE = 6.0                                  # blocks between nodes of a creek line
 HW_MIN, HW_MAX = 0.7, 3.5                   # half widths in blocks: 1-2 blocks at the head, 7 at most
 EE = (1.340264, -0.081106, 0.000893, 0.003796)
@@ -115,6 +117,14 @@ def accumulate(q, rec, order):
         if rec[c] >= 0: q[rec[c]] += q[c]
 
 
+@njit(cache=False)
+def running_min(m, rec, order, wet):
+    """Lowest ground met on the way down to each creek cell, so water levels can only fall downstream."""
+    for i in range(len(order) - 1, -1, -1):
+        c = order[i]; r = rec[c]
+        if wet[c] and r >= 0 and m[c] < m[r]: m[r] = m[c]
+
+
 def runoff_field(man, hydro, x0, z0, nx, nz, cell):
     """Runoff (m3/s per km2) for each flow cell, from mean upstream discharge per area on the 5 km grid."""
     Q, A = hydro["Q"], hydro["A"]; r = Q / np.maximum(A, 1)
@@ -166,7 +176,10 @@ def main():
         if not bb: print(f"creeks: no bounds in {f}; not masked"); continue
         i0, j0, i1, j1 = (int(bb[0] - x0) // cell, int(bb[1] - z0) // cell, int(bb[2] - x0) // cell + 1, int(bb[3] - z0) // cell + 1)
         wet.reshape(nz, nx)[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = False
+    low = H.ravel().copy(); running_min(low, rec, order, wet)
     cells = np.flatnonzero(wet)
+    cut = H.ravel()[cells] - low[cells]
+    print(f"creeks: {100 * np.mean(cut > 6):.1f}% of creek cells sit more than 6 blocks above the water upstream (gaps)")
     down = rec[cells]; indeg = np.bincount(down[down >= 0], minlength=nz * nx).astype(np.int8)
     print(f"creeks: routed, {len(cells)} creek cells ({time.time() - t0:.0f} s)", flush=True)
 
@@ -190,8 +203,10 @@ def main():
         at = np.linspace(0, L[-1], max(2, int(L[-1] / NODE) + 1))
         c = np.column_stack([np.interp(at, L, c[:, 0]), np.interp(at, L, c[:, 1])])
         hw = np.clip(0.5 + 2.5 * np.sqrt(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), q[ids])), HW_MIN, HW_MAX)
+        # two below the atlas ground: the generator's own relief sits within about two blocks of it
+        level = np.floor(np.interp(at / L[-1], np.linspace(0, 1, len(ids)), low[ids])) - 2
         for k in range(len(c) - 1):
-            seg = (c[k, 0], c[k, 1], c[k + 1, 0], c[k + 1, 1], hw[k], hw[k + 1]); count += 1
+            seg = (c[k, 0], c[k, 1], c[k + 1, 0], c[k + 1, 1], hw[k], hw[k + 1], level[k], level[k + 1]); count += 1
             r = HW_MAX + 2
             for tx in range(int((min(seg[0], seg[2]) - r) // TILE), int((max(seg[0], seg[2]) + r) // TILE) + 1):
                 for tz in range(int((min(seg[1], seg[3]) - r) // TILE), int((max(seg[1], seg[3]) + r) // TILE) + 1):
