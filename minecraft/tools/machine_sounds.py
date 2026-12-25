@@ -130,9 +130,6 @@ def horn(rng, root, chord, dur):
 def call(rng, mob, event):
     """the horn phrase for this event, or None. Every note holds its pitch."""
     r, gap = ROOT[mob], np.zeros(int(SR * .07))
-    if event.startswith("death"):              # three steps down, the last one held
-        return np.concatenate([horn(rng, r, "pain", .22), gap, horn(rng, r * .89, "pain", .22), gap,
-                               horn(rng, r * .66, "pain", .8)])
     if event.startswith(("hurt", "hit", "deflect")):
         return horn(rng, r * 2 ** (rng.choice([-40, 0, 40]) / 1200), "pain", .2)
     if event.startswith(("ambient", "idle")):
@@ -145,17 +142,38 @@ def call(rng, mob, event):
         return np.concatenate([blast, gap, blast])
     return None
 
+def wreck(x, y, rng, mob):
+    """dying is breaking, so no long tones: a horn blip cut off dead, a thump, torn metal, sparks, falling parts"""
+    size = dict(elder_guardian=.6, ghast=.65, guardian=.85, shulker_bullet=1.6).get(mob, 1.0)   # lower is bigger
+    blip = horn(rng, ROOT[mob], "pain", .09)
+    blip[-200:] *= np.linspace(1, 0, 200)                                   # power gone, no tail
+    t = t_of(int(SR * .25))
+    thump = np.tanh(3 * np.sin(2 * np.pi * 62 * size * t) * np.exp(-t / .06) + rng.standard_normal(len(t)) * np.exp(-t / .025))
+    sparks = np.zeros(int(SR * .3))
+    for _ in range(14):
+        i = int(len(sparks) * rng.random() ** 2 * .9)                       # most of them right away
+        c = click(rng)[:len(sparks) - i]
+        sparks[i:i + len(c)] += c * rng.uniform(.3, 1)
+    body = y[:int(SR * .3)]
+    body = body * env(len(body), .002, .18)
+    parts = [(thump, .06, 1), (blip, 0, .8), (body, 0, .6), (clank(rng, 250 * size), .07, .7), (sparks, .09, .55)]
+    for _ in range(3):
+        parts.append((clank(rng, rng.uniform(420, 900) * size)[:int(SR * .12)] * env(int(SR * .12), .001, .05),
+                      rng.uniform(.18, .5), rng.uniform(.15, .35)))
+    first = parts.pop(1)                                                    # mix() sets levels against the blip
+    return mix(first, *parts)
+
 def machine(x, mob, event, rng):
     low = mob in ("elder_guardian", "ghast")
     pitch = 0.5 if low else 1.0
     y = mechanise(x, rng, low)
     if event == "attack":                      # the guardian's charge-up is a timing cue: filter only
         return mix((y, 0, 1))
+    if event.startswith("death"):
+        return wreck(x, y, rng, mob)
     blasts = call(rng, mob, event)
     if blasts is not None:                     # the horn leads and the vanilla sound sits under it
         knock = clank(rng, rng.uniform(330, 520) * pitch)
-        if event.startswith("death"):
-            return mix((blasts, 0, 1), (y, 0, .5), (knock, 0, .45))
         if event.startswith(("hurt", "hit", "deflect")):
             return mix((blasts, .01, 1), (y, 0, .7), (knock, 0, .5))
         return mix((blasts, .03, 1), (y, 0, .5), (click(rng), 0, .4))
