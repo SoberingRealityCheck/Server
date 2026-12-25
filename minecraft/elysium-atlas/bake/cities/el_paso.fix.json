@@ -1,0 +1,26 @@
+{
+ "landmark_bands": {
+  "El Paso Union Depot": [
+   [
+    0,
+    9999,
+    [
+     "bricks",
+     "bricks",
+     "smooth_sandstone"
+    ]
+   ]
+  ],
+  "Saint Patrick Cathedral": [
+   [
+    0,
+    9999,
+    [
+     "mud_bricks",
+     "bricks",
+     "smooth_sandstone"
+    ]
+   ]
+  ]
+ }
+}

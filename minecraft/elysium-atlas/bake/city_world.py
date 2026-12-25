@@ -67,7 +67,8 @@ def main():
 
     py, script = sys.executable, lambda s: os.path.join(HERE, s)
     atlas = os.path.join(a.work, "atlas"); ram = {"ELYSIUM_TILE_RAM": os.environ.get("ELYSIUM_TILE_RAM", "6000")}
-    key = stamp + open(pj).read(); done = os.path.join(a.work, ".atlas.done")
+    # the terrain depends only on the profile and the terrain code: correcting a city's colours must not rebake it
+    key = open(pj).read() + "".join(open(script(m)).read() for m in ("bake_atlas.py", "citypatch.py", "placement.py")); done = os.path.join(a.work, ".atlas.done")
     if not os.path.exists(done) or open(done).read() != key: shutil.rmtree(atlas, ignore_errors=True)
     print("atlas", flush=True)
     err = CB.run("atlas", [py, script("bake_atlas.py"), atlas, tiles, "--profile", pj], a.work, key, ram)

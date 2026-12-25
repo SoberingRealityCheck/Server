@@ -1,3 +1,58 @@
 {
- "core_m": 3000
+ "core_m": 3000,
+ "landmark_bands": {
+  "Reunion Tower": [
+   [
+    0,
+    140,
+    [
+     "light_gray_concrete",
+     "light_gray_concrete",
+     "smooth_stone"
+    ]
+   ],
+   [
+    140,
+    9999,
+    [
+     "light_gray_stained_glass",
+     "iron_block",
+     "polished_andesite"
+    ]
+   ]
+  ],
+  "Bank of America Plaza": [
+   [
+    0,
+    9999,
+    [
+     "green_stained_glass",
+     "green_stained_glass",
+     "dark_prismarine"
+    ]
+   ]
+  ],
+  "Fountain Place": [
+   [
+    0,
+    9999,
+    [
+     "cyan_stained_glass",
+     "green_stained_glass",
+     "dark_prismarine"
+    ]
+   ]
+  ],
+  "Dallas County Courthouse": [
+   [
+    0,
+    9999,
+    [
+     "granite",
+     "bricks",
+     "polished_granite"
+    ]
+   ]
+  ]
+ }
 }
