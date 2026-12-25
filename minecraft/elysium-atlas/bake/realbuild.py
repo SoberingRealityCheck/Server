@@ -139,9 +139,12 @@ def tint(info, seed):
     return "grey"
 
 
+GLASS_SHARE = 0.07   # share of glass patches left (Clay's pick); city_lots varies it around this per building
+
+
 def pane(x, y, z, seed):
     """Little glass survives: scattered scraps, a few panes wide and a storey or so tall (Clay's pick)."""
-    return _h(x // 3, y // 3, z // 3, seed, 2) < 0.07 and _h(x, y, z, seed, 3) < 0.9
+    return _h(x // 3, y // 3, z // 3, seed, 2) < GLASS_SHARE and _h(x, y, z, seed, 3) < 0.9
 
 
 def shops_flat(cls):

@@ -102,6 +102,18 @@ class Patches:
     def __bool__(self):
         return bool(self.specs)
 
+    def manifest(self):
+        """atlas.json "patches": what the mod needs to put a longitude and latitude where fwd puts it."""
+        out = []
+        for s in self.specs:
+            d = {k: s[k] for k in ("lonlat", "grid_bearing_deg", "inner_m", "outer_m", "inner_mpb")}
+            d["x"], d["y"] = s["_c"]
+            if "_lens" in s:
+                u, v, U = s["_lens"]; i = np.unique(np.r_[np.arange(0, len(u), 10), len(u) - 1])
+                d["lens_u"], d["lens_v"] = u[i].round(7).tolist(), v[i].round(7).tolist()
+            out.append(d)
+        return out
+
     # ---- forward
     def fwd(self, lon, lat):
         """Two smooth, injective steps per patch: (1) a radial zoom rho(r) (k = MPB / inner_mpb inside inner_m, 1 beyond
