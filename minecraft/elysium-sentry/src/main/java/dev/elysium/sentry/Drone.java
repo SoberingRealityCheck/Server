@@ -272,7 +272,7 @@ public class Drone extends Monster {
         target = getTarget();
         // it says so when it spots someone and when it gives up, so you always know where you stand
         boolean was = aimId() >= 0;
-        if (was != (target != null)) playSound(target != null ? ElysiumSentry.ALERT : ElysiumSentry.LOST, 1.8f, 1.0f);
+        if (was != (target != null)) playSound(target != null ? ElysiumSentry.ALERT : ElysiumSentry.LOST, 1.8f, getVoicePitch());
         if (target == null || aimId() != target.getId()) aim().forget();
         entityData.set(TARGET, target == null ? -1 : target.getId());
         if (target == null || !target.isAlive()) {
@@ -589,6 +589,10 @@ public class Drone extends Monster {
     @Override protected SoundEvent getHurtSound(DamageSource source) { return ElysiumSentry.HURT; }
     @Override protected SoundEvent getDeathSound() { return ElysiumSentry.DEATH; }
     @Override public int getAmbientSoundInterval() { return 200; }
+    /** Each drone has its own voice, from its look seed, with a little drift from one call to the next. */
+    @Override public float getVoicePitch() {
+        return 0.9f + Math.floorMod(look(), 21) * 0.01f + (random.nextFloat() - 0.5f) * 0.04f;
+    }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {

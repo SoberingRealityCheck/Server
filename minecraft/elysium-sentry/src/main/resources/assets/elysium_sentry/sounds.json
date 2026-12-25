@@ -2,28 +2,68 @@
   "charge": {
     "subtitle": "subtitles.elysium_sentry.charge",
     "sounds": [
-      "elysium_sentry:05-klaxon"
+      "elysium_sentry:charge_0",
+      "elysium_sentry:charge_1",
+      "elysium_sentry:charge_2",
+      "elysium_sentry:charge_3",
+      "elysium_sentry:charge_4"
     ]
   },
   "alert": {
     "subtitle": "subtitles.elysium_sentry.alert",
     "sounds": [
-      "elysium_sentry:01-activation"
+      "elysium_sentry:alert_0",
+      "elysium_sentry:alert_1",
+      "elysium_sentry:alert_2",
+      "elysium_sentry:alert_3",
+      "elysium_sentry:alert_4",
+      "elysium_sentry:alert_5",
+      "elysium_sentry:alert_6"
     ]
   },
   "lost": {
     "subtitle": "subtitles.elysium_sentry.lost",
     "sounds": [
-      "elysium_sentry:07-confirmation"
+      "elysium_sentry:lost_0",
+      "elysium_sentry:lost_1",
+      "elysium_sentry:lost_2",
+      "elysium_sentry:lost_3",
+      "elysium_sentry:lost_4",
+      "elysium_sentry:lost_5"
     ]
   },
   "idle": {
     "subtitle": "subtitles.elysium_sentry.idle",
     "sounds": [
-      "elysium_sentry:04-blip",
-      "elysium_sentry:06-blip",
-      "elysium_sentry:03-processing-data",
-      "elysium_sentry:08-data-transmission"
+      "elysium_sentry:idle_0",
+      "elysium_sentry:idle_1",
+      "elysium_sentry:idle_2",
+      "elysium_sentry:idle_3",
+      "elysium_sentry:idle_4",
+      "elysium_sentry:idle_5",
+      "elysium_sentry:idle_6",
+      "elysium_sentry:idle_7",
+      "elysium_sentry:idle_8",
+      "elysium_sentry:idle_9",
+      "elysium_sentry:idle_10",
+      "elysium_sentry:idle_11",
+      "elysium_sentry:idle_12",
+      "elysium_sentry:idle_13",
+      "elysium_sentry:idle_14",
+      "elysium_sentry:idle_15"
+    ]
+  },
+  "thrust": {
+    "subtitle": "subtitles.elysium_sentry.thrust",
+    "sounds": [
+      "elysium_sentry:thrust_0",
+      "elysium_sentry:thrust_1",
+      "elysium_sentry:thrust_2",
+      "elysium_sentry:thrust_3",
+      "elysium_sentry:thrust_4",
+      "elysium_sentry:thrust_5",
+      "elysium_sentry:thrust_6",
+      "elysium_sentry:thrust_7"
     ]
   },
   "fire": {
