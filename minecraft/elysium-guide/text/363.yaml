@@ -3,7 +3,7 @@ region:
   id: 363
   title: Piney Woods
   text: >-
-    Tall pines stand straight and bare for most of their height, over a floor of brown needles and red clay.
+    Tall pines stand straight and bare for most of their height, over a floor of brown needles and sandy soil.
     Sweetgum and oak fill in underneath, ferns and yaupon crowd the gaps, and bald cypress stands in the slow water.
 species:
   loblolly_pine: {title: Loblolly pine, text: "The fast-growing pine of the southern lowlands. It drops its lower branches as it rises, leaving a long straight trunk."}

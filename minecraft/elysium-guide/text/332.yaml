@@ -6,7 +6,7 @@ region:
     Sandy ground with stands of short, crooked oaks and open grass between them. Yaupon holly crowds under the
     trees, and in places a stray patch of pines grows far from the rest.
 species:
-  post_oak: {title: Post oak, text: "A tough, slow oak with stiff leaves shaped roughly like a cross. It holds its brown leaves through much of the winter."}
+  post_oak: {title: Post oak, text: "A tough, slow oak with stiff leaves shaped roughly like a cross."}
   blackjack_oak: {title: Blackjack oak, text: "A small scrubby oak with broad, club-shaped leaves, at home on poor soil."}
   yaupon: {title: Yaupon holly, text: "An evergreen thicket shrub. Its leaves contain caffeine and can be brewed into tea."}
   little_bluestem: {title: Little bluestem, text: "A bunchgrass that turns copper-orange in autumn."}

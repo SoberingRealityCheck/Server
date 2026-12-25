@@ -1,6 +1,7 @@
 package dev.elysium.guide;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -15,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** Works out which recorded species a player is looking at through a spyglass. */
@@ -50,10 +52,14 @@ final class Spyglass {
         return null;
     }
 
-    /** Naturalist's variant name, read by reflection so the guide runs without Naturalist. */
+    /** The regional skin an animal wears: Naturalist's variant name, or the vanilla variant of cows, pigs and wolves. */
     private static String variant(Entity e) {
+        for (var type : List.of(DataComponents.COW_VARIANT, DataComponents.PIG_VARIANT, DataComponents.WOLF_VARIANT)) {
+            var holder = e.get(type);
+            if (holder != null) return holder.unwrapKey().map(k -> k.identifier().toString()).orElse(null);
+        }
         try {
-            Method m = e.getClass().getMethod("getVariantString");
+            Method m = e.getClass().getMethod("getVariantString");     // by reflection: the guide runs without Naturalist
             return (String) m.invoke(e);
         } catch (ReflectiveOperationException ex) {
             return null;
@@ -79,7 +85,7 @@ final class Spyglass {
             if (s.blocks().contains(target)) {
                 score = 1;
             } else if (s.wood().contains(target) || s.leaves().contains(target)) {
-                if (around == null) around = around(level, pos);
+                if (around == null) around = around(level, pos, target);
                 boolean wood = s.wood().stream().anyMatch(around::contains);
                 boolean leaves = s.leaves().stream().anyMatch(around::contains);
                 score = wood && leaves ? 3 : leaves ? 2 : 0;          // bare wood is a fence post or a house
@@ -106,9 +112,11 @@ final class Spyglass {
         return Math.min(48, Math.max(6, 2 * Math.max(up, down) + 3));
     }
 
-    private static Set<String> around(Level level, BlockPos pos) {
+    /** The blocks near the one in view. A tall tree's bare trunk can be far below its crown, so wood looks higher. */
+    private static Set<String> around(Level level, BlockPos pos, String target) {
+        int up = target.endsWith("_leaves") ? 6 : 24;
         Set<String> out = new HashSet<>();
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -6, -3), pos.offset(3, 6, 3)))
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -6, -3), pos.offset(3, up, 3)))
             if (level.isLoaded(p)) out.add(id(level, p));
         return out;
     }

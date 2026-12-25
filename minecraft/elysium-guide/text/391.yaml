@@ -11,7 +11,7 @@ species:
   ashe_juniper:
     title: Ashe juniper
     text: >-
-      A dense, many-stemmed evergreen that people here call cedar. It grows on rock where little else can. Its bark peels
+      A dense, many-stemmed evergreen that people here call cedar. It thrives on thin, rocky ground. Its bark peels
       in shaggy strips, and its blue berries feed birds through the winter. In midwinter it sheds pollen in brown clouds.
   plateau_live_oak:
     title: Plateau live oak
@@ -41,7 +41,7 @@ species:
     title: Wild turkey
     text: >-
       Moves in flocks through open woods, feeding on seeds, acorns and insects. At dusk it flies up into trees to sleep,
-      often in the big cypresses by the water.
+      often in big trees by the water.
 departures:
   - The deer still uses Naturalist's own texture.
   - Live oak leaves do not turn over in spring beyond a lighter tint.

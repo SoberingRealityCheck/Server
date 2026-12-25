@@ -2,7 +2,7 @@
 region:
   id: 1399
   title: Florida Flatwoods
-  text: "Low, flat land of white sand over limestone, where a few feet of height decide whether a place is pine woods or swamp."
+  text: "Low, flat land of sandy soil over limestone, where a few feet of height decide whether a place is pine woods or swamp."
 species:
   "cabbage_palm": {title: "Cabbage palm", text: "Florida's state tree. It survives fire, storms and salt spray."}
   "gulf_live_oak": {title: "Southern live oak", text: "Evergreen, wider than it is tall and often hung with Spanish moss."}

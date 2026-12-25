@@ -3,7 +3,7 @@ region:
   id: 387
   title: Prairie-Forest Border
   text: >-
-    Prairie and forest traded this ground for thousands of years, with fire deciding the line. Oak woods end abruptly against tall grass, and rivers cut limestone bluffs.
+    Prairie and forest traded this ground for thousands of years, with fire deciding the line. Oak woods thin into tall grass, and rivers cut limestone bluffs.
 species:
   "bur_oak":
     title: Bur oak
@@ -16,7 +16,7 @@ species:
   "smooth_sumac":
     title: Smooth sumac
     text: >-
-      Forms low thickets at the wood edge and turns scarlet first.
+      Forms low thickets at the wood edge and turns scarlet early.
   "new_england_aster":
     title: New England aster
     text: >-

@@ -25,11 +25,13 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static Net.Focus focus = new Net.Focus("", 0, 1);
     private static boolean newRecord;
     private static final double CROP = 0.56;          // share of screen height inside the spyglass ring
-    private static final int SETTLE = 10;             // ticks for the view to finish zooming
+    private static final int SETTLE = 10, FRAMES = 3; // ticks for the zoom to finish, then frames to draw it
     private static int doneFor, shoot = -1;
     private static String shootKey;
 
-    private static int here, waited, hidden = -1;
+    private static int here, waited;
+    private static boolean hidden;
+    private static long mark;
     private static final Set<Integer> announced = new HashSet<>();
     private static boolean primed;
 
@@ -52,7 +54,8 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            release(); here = 0; doneFor = 0; primed = false; announced.clear();
+            release(); here = 0;
+            if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0; primed = false; announced.clear();
             focus = new Net.Focus("", 0, 1);
         });
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
@@ -80,9 +83,11 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         Progress progress = progress();
         if (progress == null) return;
 
-        if (shoot >= 0) {
-            if (shoot == 1) Photos.take(progress.id(), shootKey, CROP, 0.5, 192, 192);
-            if (shoot-- == 0) release();
+        if (shoot > 0) {
+            if (--shoot == 0) mark = Shutter.frames;          // the view has settled; now wait for it to be drawn
+        } else if (shoot == 0 && Shutter.frames >= mark + FRAMES) {
+            Photos.take(progress.id(), shootKey, CROP, 0.5, 192, 192);
+            release();
         }
 
         // announce regions as they are added, but not the ones already known on joining
@@ -97,9 +102,12 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     /** Once in a new region, wait for a quiet moment in daylight under open sky, then photograph the view. */
     private static void regionPhoto(Minecraft mc, Progress progress) {
-        if (hidden >= 0) {                                        // the HUD is off for this shot
-            if (--hidden == 0) Photos.take(progress.id(), "region_" + here, 0.9, 0.48, 288, 144);
-            if (hidden < 0) mc.gui.hud.toggle();
+        if (hidden) {                                             // the HUD is off for this shot
+            if (Shutter.frames >= mark + FRAMES) {
+                Photos.take(progress.id(), "region_" + here, 0.9, 0.48, 288, 144);
+                hidden = false;
+                mc.gui.hud.toggle();
+            }
             return;
         }
         if (here == 0 || !progress.regions().contains(here) || Photos.get(progress.id(), "region_" + here) != null) return;
@@ -111,7 +119,8 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         if (waited >= REGION_WAIT) {
             waited = 0;
             mc.gui.hud.toggle();
-            hidden = 3;
+            hidden = true;
+            mark = Shutter.frames;
         }
     }
 
