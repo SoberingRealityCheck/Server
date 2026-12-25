@@ -1,0 +1,5 @@
+<<<<<<< HEAD:minecraft/elysium-atlas/src/main/resources/data/elysium/worldgen/placed_feature/flora/368/shrubs_7.json
+{"feature":"elysium:flora/368/shrubs","placement":[{"type":"minecraft:count","count":1},{"type":"elysium_atlas:scaled_count","factor":1.6},{"type":"minecraft:in_square"},{"type":"minecraft:surface_water_depth_filter","max_water_depth":0},{"type":"minecraft:heightmap","heightmap":"MOTION_BLOCKING_NO_LEAVES"},{"type":"minecraft:biome"}]}
+=======
+{"feature":"elysium:flora/387/shrubs","placement":[{"type":"minecraft:count","count":1},{"type":"minecraft:in_square"},{"type":"minecraft:surface_water_depth_filter","max_water_depth":0},{"type":"minecraft:heightmap","heightmap":"MOTION_BLOCKING_NO_LEAVES"},{"type":"minecraft:biome"}]}
+>>>>>>> origin/master:minecraft/elysium-atlas/src/main/resources/data/elysium/worldgen/placed_feature/flora/387/shrubs_7.json

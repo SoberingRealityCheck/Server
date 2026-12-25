@@ -43,6 +43,7 @@ southern_red_oak: {spring: "#a8c060", autumn: "#8a4a2a", winter: "#7a5a3a"}
 post_oak:         {spring: "#a0c060", autumn: "#8a5a30", winter: "#7a5a3a"}
 blackjack_oak:    {spring: "#90b058", autumn: "#7a3a28", winter: "#6a4a34"}
 bur_oak:          {spring: "#a0c060", autumn: "#9a7a40", winter: bare}
+smooth_sumac:     {spring: "#8ab048", summer: "#6c9c3a", early_autumn: "#b8502a", autumn: "#a8281e", winter: bare}
 chestnut_oak:     {spring: "#a8c060", autumn: "#a06a30", winter: "#7a5a3a"}
 shin_oak:         {spring: "#90b858", autumn: "#8a6a3a", winter: "#7a5a3a"}
 scrub_oak:        {spring: "#90b858", autumn: "#9a6a34", winter: "#7a5a3a"}
@@ -96,3 +97,6 @@ chinese_scholar_tree: {spring: "#a0c858", autumn: "#c0b040", winter: bare}
 asian_willow:     {spring: "#b0d870", autumn: "#c8c060", winter: bare}
 euphrates_poplar: {spring: "#a0b870", autumn: "#e8b030", winter: bare}                           # Tarim tugai: famous gold October
 sweetgum_formosan: {spring: "#90c858", autumn: "#c8402a", winter: bare}
+bigtooth_maple:    {spring: "#90c058", autumn: "#b83a24", late_autumn: "#8a3a28", winter: bare}
+fremont_cottonwood: {spring: "#a0c858", autumn: "#e4bc30", winter: bare}
+coyote_willow:     {spring: "#a8c080", autumn: "#c4a84a", winter: bare}

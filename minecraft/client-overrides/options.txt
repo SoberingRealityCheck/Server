@@ -1,2 +1,2 @@
 version:4903
-resourcePacks:["vanilla","file/Rain World Music Pack.zip","file/elysium-rain-world-mix"]
+resourcePacks:["vanilla","file/Rain World Music Pack.zip","file/elysium-rain-world-mix","file/elysium-machines","file/elysium-machine-sounds.zip"]

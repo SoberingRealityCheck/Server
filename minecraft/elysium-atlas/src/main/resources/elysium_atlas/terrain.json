@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 {"generated_by":"variants/biome_variants.py (profile key terrain)","ecoregions":{"340":{"roughness":1.15,"cliffs":1.3},"341":{"roughness":1.1,"cliffs":1.2},"336":{"cliffs":1.2}}}
+=======
+{"generated_by":"variants/biome_variants.py (profile key terrain)","ecoregions":{"388":{"roughness":2.2},"392":{"roughness":1.4},"346":{"roughness":0.5,"cliffs":0.7},"429":{"roughness":0.35,"cliffs":0.6,"buttes":1.0},"395":{"roughness":1.8},"368":{"cliffs":1.2}}}
+>>>>>>> origin/master
