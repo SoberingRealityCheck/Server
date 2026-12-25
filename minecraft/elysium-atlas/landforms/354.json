@@ -1,0 +1,33 @@
+{
+ "exemplar": "pnw_cascade",
+ "rock": [
+  "minecraft:basalt",
+  "minecraft:basalt",
+  "minecraft:tuff",
+  "minecraft:smooth_basalt",
+  "minecraft:andesite"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   24,
+   46
+  ],
+  "share": 0.5,
+  "len": 300,
+  "tiers": [
+   1,
+   3
+  ],
+  "ledge": [
+   3,
+   9
+  ],
+  "talus": 0.42,
+  "floor": 16,
+  "relief": [
+   14,
+   21
+  ]
+ }
+}
