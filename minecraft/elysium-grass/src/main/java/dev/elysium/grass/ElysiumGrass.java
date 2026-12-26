@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -39,7 +40,7 @@ public final class ElysiumGrass implements ClientModInitializer {
             if (context.state().getBlock() instanceof LeavesBlock) {
                 Material.Baked[] fans = new Material.Baked[4];
                 for (int i = 0; i < fans.length; i++) fans[i] = sprite(context, "twigs_" + i);
-                return new Twigs(model, fans);
+                return new Twigs(model, context.state(), fans);
             }
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
@@ -65,6 +66,8 @@ public final class ElysiumGrass implements ClientModInitializer {
                 GrassModel.farTint((BlockState) ask[0], (Holder<Biome>) ask[1], (Integer) ask[2]));
         // and, where blossom is over, which leaf to draw instead
         FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) Blossom::far);
+        // and whether a crown is bare here now, or in leaf and so drawn as usual
+        FabricLoader.getInstance().getObjectShare().put("chunks3:near_model", (BiFunction<BlockStateModel, Holder<Biome>, BlockStateModel>) Twigs::near);
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);

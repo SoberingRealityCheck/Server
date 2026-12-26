@@ -31,10 +31,12 @@ final class Twigs extends WrapperBlockStateModel {
     private static final int WHITE = 0xFFF4F8FF, BARK = 0xFF756B60;
     private static BiFunction<BlockState, Holder<Biome>, Float> bare;
 
+    private final BlockState state;
     private final Material.Baked[] fans;
 
-    Twigs(BlockStateModel wrapped, Material.Baked[] fans) {
+    Twigs(BlockStateModel wrapped, BlockState state, Material.Baked[] fans) {
         super(wrapped);
+        this.state = state;
         this.fans = fans;
     }
 
@@ -43,6 +45,11 @@ final class Twigs extends WrapperBlockStateModel {
     static float bare(BlockState state, Holder<Biome> biome) {
         if (bare == null) bare = (BiFunction<BlockState, Holder<Biome>, Float>) FabricLoader.getInstance().getObjectShare().get("elysium_atlas:bare");
         return bare != null && biome != null && ElysiumGrass.settings.on ? bare.apply(state, biome) : 0F;
+    }
+
+    /** Chunks3 asks this for each block of leaves. The usual model where the tree is in leaf is faster, and gets its snow. */
+    static BlockStateModel near(BlockStateModel model, Holder<Biome> biome) {
+        return model instanceof Twigs twigs && bare(twigs.state, biome) <= 0F ? twigs.wrapped : model;
     }
 
     @Override
