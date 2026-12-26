@@ -25,6 +25,8 @@ final class Settings {
     int stems = 0;
     /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
     boolean plants = true;
+    /** Draw wildflowers as stalks or leaves outside the months they bloom in. The blocks stay. */
+    boolean bloom = true;
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 

@@ -183,6 +183,8 @@ mid summer (mid wet) is the ranges above: `straw` (-1 no dead grass, 0 as in sum
 `seed_heads` (0-3) as multipliers. They follow from the region's phase, winter class, palette and grasses, so a change to
 those carries over once `regions.py` is run. To change single steps, name them: `seasons: {height: {mid_autumn: 1.2}}`.
 
+A new wildflower needs its months in `db/seasons/bloom.yaml`; `regions.py` stops without them.
+
 After a change run `python3 minecraft/elysium-grass/tools/regions.py`, which writes the mod's `regions.json`. With
 `--check` it writes nothing and fails on a missing region, an unknown key, a reversed range, a value outside the limits
 or a `regions.json` that is out of date. The biome generator does not read this key.
