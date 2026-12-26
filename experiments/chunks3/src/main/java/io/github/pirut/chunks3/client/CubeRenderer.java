@@ -427,6 +427,7 @@ public final class CubeRenderer {
      * camera sees, since what lies outside the view still shades what is in it.
      */
     void drawShadow(boolean opaque, Camera camera) {
+        long start = System.nanoTime();
         checkShaderPack();
         Frustum frustum = NearShaders.shadowFrustum();
         Vec3 position = camera.position();
@@ -437,6 +438,7 @@ public final class CubeRenderer {
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false);
         }
+        Timings.CUBE_SHADOW.since(start);
     }
 
     private void see(Mesh mesh, Frustum frustum, Vec3 position) {
