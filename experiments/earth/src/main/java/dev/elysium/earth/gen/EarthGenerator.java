@@ -263,6 +263,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
         if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
+        if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         height = gates.level(x, z, sites.level(x, z, height));
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
@@ -280,6 +281,21 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double dLat = 1500 / 111_000.0, dLon = dLat / Math.max(0.1, Math.cos(Math.toRadians(at[1])));
         for (int n = 0; n < 9; n++) if (regions.id(at[0] + (n % 3 - 1) * dLon, at[1] + (n / 3 - 1) * dLat) != 0) return false;
         return true;
+    }
+
+    /**
+     * Low lumps on hillsides. Smooth ground crosses each whole metre along one long line, which in blocks reads as a farm
+     * terrace; half a metre of unevenness breaks the line into ragged patches. None on flats, nor on cliffs, which have crags.
+     */
+    private double lumps(int level, int x, int z) {
+        double slope = tangent(level, x + 0.5, z + 0.5, 4);
+        double much = Math.clamp((slope - 0.03) / 0.08, 0, 1) * Math.clamp((1.1 - slope) / 0.4, 0, 1);
+        if (much == 0) return 0;
+        // Areas that shape their own ground have lumps of their own.
+        double[] at = lonLat(x, z);
+        for (AreaRule rule : RULES) if (rule.shapes() && rule.covers(at[0], at[1], 0)) return 0;
+        // Steeper ground needs more of it to move a step by the same few blocks.
+        return much * ((1 + 1.2 * slope) * (0.7 * noise.at(x, z, 9, 54) + 0.5 * noise.at(x, z, 3.5, 55)) + 1.6 * slope * noise.at(x, z, 21, 56));
     }
 
     /** What the first area rule with a say makes of a height; the water's edge is left alone. */
@@ -425,7 +441,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (noise.even(x, z, 34, 16) * 0.7 + noise.even(x, z, 7, 17) * 0.3 < turf) top = Blocks.GRASS_BLOCK.defaultBlockState();
         }
         // Soil patches are smaller than a far voxel, where they would only speckle.
-        if (top == null) top = region.top(x, z, voxel > 2 ? null : noise);
+        if (top == null) {
+            // Turf wears through here and there: broad stretches with hardly a patch, others with many, more where it is
+            // steep or shaded and few in open grass. Deserts have their soils all over.
+            double worn = 1;
+            if (!region.desert() && voxel <= 2) {
+                double stretch = noise.even(x, z, 170, 53);
+                worn = 1.7 * stretch * stretch * (covers.kind(level, x, z) == CoverTiles.GRASS ? 0.5 : 1) * (0.7 + Math.min(1, steep / 25));
+            }
+            top = region.top(x, z, voxel > 2 ? null : noise, worn);
+        }
         // Needle litter lies under trees, not out in the open.
         if (top.is(Blocks.PODZOL) && covers.trees(level, x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
