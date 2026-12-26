@@ -49,6 +49,7 @@ ponderosa_pine:
   range: Mogollon Rim, Rockies, Sierra Madre.
   look: Open park-like pine with orange plated bark.
   render: 'ref("elysium_flora:ponderosa_pine")'
+  fallen_log: {terrestria:redwood_log: 1, minecraft:acacia_log: 2}      # cinnamon plates that weather to silver grey
   crown_area: 100
   sapling: spruce_sapling
 

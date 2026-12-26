@@ -27,6 +27,8 @@ FOLIAGE_DEFAULT = 0x48B518
 REDWOOD_BARK = 0.65      # share of Terrestria's maroon that redwood bark keeps: real bark is grey-brown
 CACTUS_GREEN = 0.5, (1.27, 1.06, 1.15)   # share of Terrestria's bright green that columnar cacti keep, then red, green and blue gains: photos show olive grey
 MOSS_GREEN = 0.35, (1.06, 1.0, 0.92)   # the same for hanging moss: Spanish moss and lace lichen are silver green, and the mod's green turns turquoise in shade
+AZALEA_GREEN = 0.55, (0.80, 0.92, 0.88)   # share of vanilla azalea's yellow green that stays, then red, green and blue gains
+CONES = 6; CONE_BROWN = (84, 76, 52)   # one in so many of the mod's cone pixels stays, in a dull brown
 GREY_MEAN = 0.566        # vanilla oak_leaves texture mean, so a retextured leaf is as bright as an oak under the same tint
 
 # vanilla leaves with greyscale textures and fixed tints: species colour = the fixed tint
@@ -47,6 +49,8 @@ EVERGREEN = ["minecraft:spruce_leaves", "minecraft:mangrove_leaves", "biomesople
 # the mod's tinted copies of untinted ground blocks: coloured per region like leaves, never seasonal (moss, lichen)
 TINTED = ["elysium_atlas:tinted_moss_carpet", "elysium_atlas:tinted_moss_block"]
 EVERGREEN += TINTED
+# shrubs of elysium_flora with a neutral texture, coloured by the season palettes; the colour here is for regions without one
+SHRUBS = {"elysium_flora:rabbitbrush": 0xA2B45C}
 GREY = 0.15               # mean HSV saturation under which a texture counts as greyscale (tinted by its own mod)
 # mod leaves (model parent minecraft:block/leaves, so tint index 0 is already there): pre-coloured textures are
 # made greyscale; greyscale ones are kept and only take the regional tint
@@ -76,7 +80,7 @@ def main():
             except KeyError: pass
         return None
     table = {}
-    for b, c in VANILLA.items():
+    for b, c in {**VANILLA, **SHRUBS}.items():
         table[b] = offset((((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255))
     for b in FOLLOW: table[b] = list(CHARACTER.get(b, (0.0, 1.0, 1.0)))
     n_grey = 0
@@ -123,12 +127,26 @@ def main():
         bark[..., :3] = grey + (bark[..., :3] - grey) * REDWOOD_BARK
         dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(bark, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
-    for name in ("saguaro_cactus", "saguaro_cactus_top"):
-        stem = np.asarray(Image.open(io.BytesIO(read(f"assets/terrestria/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
+    for mod, name in (("terrestria", "saguaro_cactus"), ("terrestria", "saguaro_cactus_top"), ("minecraft", "cactus_side"), ("minecraft", "cactus_top")):
+        stem = np.asarray(Image.open(io.BytesIO(read(f"assets/{mod}/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
         grey = stem[..., :3].mean(-1, keepdims=True)
         stem[..., :3] = (grey + (stem[..., :3] - grey) * CACTUS_GREEN[0]) * (1.1 if name.endswith("top") else CACTUS_GREEN[1])
-        dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        dst = os.path.join(PACK, "assets", mod, "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(stem, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
+    # Biomes O' Plenty draws brown cones over a sixth of every block of pine needles, which read as red berries on green
+    cones = np.asarray(Image.open(io.BytesIO(read("assets/biomesoplenty/textures/block/pine_leaves_overlay.png"))).convert("RGBA")).copy()
+    row, col = np.nonzero(cones[..., 3]); drop = (row * 7 + col * 3) % CONES != 0
+    cones[row[drop], col[drop]] = 0; cones[..., :3] = np.where(cones[..., 3:] > 0, CONE_BROWN, 0)
+    dst = os.path.join(PACK, "assets", "biomesoplenty", "textures", "block", "pine_leaves_overlay.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+    Image.fromarray(cones, "RGBA").save(dst)
+    # azaleas stand in for rhododendrons, whose leathery leaves are dark; vanilla's yellow green glows lime in the sun
+    for name in ("azalea_plant", "azalea_side", "azalea_top", "flowering_azalea_side", "flowering_azalea_top"):
+        bush = np.asarray(Image.open(io.BytesIO(read(f"assets/minecraft/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
+        leaf = bush[..., 1] >= bush[..., [0, 2]].max(-1); grey = bush[..., :3].mean(-1, keepdims=True)
+        dark = (grey + (bush[..., :3] - grey) * AZALEA_GREEN[0]) * AZALEA_GREEN[1]
+        bush[..., :3] = np.where(leaf[..., None], dark, bush[..., :3])
+        dst = os.path.join(PACK, "assets", "minecraft", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        Image.fromarray(np.clip(bush, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
     for name in ("spanish_moss", "spanish_moss_plant"):
         strand = np.asarray(Image.open(io.BytesIO(read(f"assets/biomesoplenty/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
         grey = strand[..., :3].mean(-1, keepdims=True)

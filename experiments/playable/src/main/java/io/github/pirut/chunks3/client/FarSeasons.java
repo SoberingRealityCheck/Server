@@ -26,8 +26,9 @@ public final class FarSeasons {
         return look((FarLooks) looks, (FarFaces) faces, state, biome, textured);
     }
 
-    public static boolean tinted(Object faces, BlockState state, int side) {
-        return ((FarFaces) faces).face(state, Direction.from3DDataValue(side)).tint() != -1;
+    /** Whether a look can change with the season: tinted blocks, and leaves, since blossom gives way to them. */
+    public static boolean changes(Object faces, BlockState state, int side) {
+        return state.getBlock() instanceof LeavesBlock || ((FarFaces) faces).face(state, Direction.from3DDataValue(side)).tint() != -1;
     }
 
     public static void forgetTints(Object faces) { ((FarFacesAccess) faces).elysium$tints().clear(); }
@@ -48,6 +49,7 @@ public final class FarSeasons {
      */
     public static void write(int[] data, int at, Object from, BlockState state, int side, Holder<Biome> biome, int band) {
         FarFaces faces = (FarFaces) from;
+        state = FarFaces.shown(state, biome);
         FarFaces.Face face = faces.face(state, Direction.from3DDataValue(side));
         int tint = faces.tint(state, biome, face) & 0xFFFFFF;
         float cover = band == Integer.MIN_VALUE ? 0 : SeasonView.cover(biome, band * BAND + BAND / 2);

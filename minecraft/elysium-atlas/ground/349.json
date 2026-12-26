@@ -1,5 +1,6 @@
 {
  "name": "British Columbia coast mountains",
+ "trees_per_chunk": 2.5,
  "scree": [
   36,
   42
@@ -44,10 +45,11 @@
   "minecraft:andesite"
  ],
  "alpine": {
-  "rock_share": 0.55,
+  "rock_share": 0.3,
   "blocks": [
-   "minecraft:gravel",
    "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:gravel",
    "minecraft:andesite"
   ]
  },

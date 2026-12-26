@@ -11,8 +11,7 @@ import java.nio.file.Path;
  */
 final class SeaLevel {
     /** The one number to change. The map tiles know the reach of any sea from 0 to {@link #HIGHEST}. */
-    // 12 is the plan. It waits for map tiles that know which land floods: with older ones a raised sea stands as a wall at the shore.
-    static final int NEW_WORLDS = 0;
+    static final int NEW_WORLDS = 12;
     static final int HIGHEST = 70;
 
     private SeaLevel() {}

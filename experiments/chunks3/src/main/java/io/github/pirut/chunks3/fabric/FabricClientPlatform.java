@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.pirut.chunks3.fabric.mixin.SpriteContentsAccess;
 import io.github.pirut.chunks3.platform.ClientPlatform;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
@@ -67,6 +68,13 @@ public final class FabricClientPlatform implements ClientPlatform {
     @SuppressWarnings("unchecked")
     private static int ask(Function<?, ?> mod, BlockState state, Holder<Biome> biome, int tint) {
         return ((Function<Object[], Integer>) mod).apply(new Object[] {state, biome, tint});
+    }
+
+    /** Another mod's answer: a function of a block state and a biome holder left in the ObjectShare as {@code chunks3:far_state}. */
+    @SuppressWarnings("unchecked")
+    @Override public BlockState farState(BlockState state, Holder<Biome> biome) {
+        return FabricLoader.getInstance().getObjectShare().get("chunks3:far_state") instanceof BiFunction<?, ?, ?> mod
+                ? ((BiFunction<BlockState, Holder<Biome>, BlockState>) mod).apply(state, biome) : state;
     }
 
     /** Another mod's answer: a predicate of the state left in the ObjectShare as {@code chunks3:no_shadow}. */

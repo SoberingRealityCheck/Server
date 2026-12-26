@@ -314,6 +314,9 @@ rabbitbrush:
   name: Rubber rabbitbrush
   latin: Ericameria nauseosa
   form: shrub_ground
+  evergreen: false
+  leaf: "#a2b45c"
+  leaf_note: Yellow-green twigs; the year's colours are in seasons/species_phenology.yaml.
   range: Disturbed ground across the interior West; yellow in autumn.
   render: 'flowers("elysium_flora:rabbitbrush", "short_dry_grass", weights=[12, 1])'
 
@@ -684,8 +687,8 @@ sword_fern:
   name: Western sword fern
   latin: Polystichum munitum
   form: fern
-  range: Pacific coast forest floor.
-  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[3, 1])'
+  range: Pacific coast forest floor, waist high in old growth.
+  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[1, 2])'
 
 salal:
   name: Salal
