@@ -24,6 +24,8 @@ public final class Land {
         public double nearest;
         /** In a stream bed that is dry for at least part of the year. */
         public boolean wash;
+        /** On the bed of a pond that is dry here now: metres below its full height, 0 where the depth is not known. Else NaN. */
+        public double bed;
         /** Under the raised sea, but land today: a drowned street or wood. */
         public boolean drowned;
         /** The surface as it is today, with the sea at 0: the ground, or the water where there is water today. */
@@ -49,7 +51,14 @@ public final class Land {
     /** The sea's height in whole metres above today's. */
     public final int sea;
 
-    public Land(TileSource source, int sea) { this.source = source; this.sea = sea; }
+    private final Ponds ponds;
+
+    /** @param climate how dry a place is, for its ponds; it must not ask this land anything */
+    public Land(TileSource source, int sea, long seed, Ponds.Climate climate) {
+        this.source = source;
+        this.sea = sea;
+        ponds = new Ponds(seed, climate, this::tile);
+    }
 
     /** Ground and water at a block position, from tiles of {@code level} or coarser. */
     public void at(int level, double x, double z, Sample out) {
@@ -66,6 +75,7 @@ public final class Land {
         out.level = level;
         out.wash = false;
         out.drowned = false;
+        out.bed = Double.NaN;
         if (here == null) { out.ground = -4000; out.water = out.nearest = sea; out.bank = -1e6; out.today = 0; return; }
         int spacing = 1 << 2 * level;
         int col = (int) Math.floor(px) - tx * SIZE, row = (int) Math.floor(pz) - tz * SIZE;
@@ -90,9 +100,10 @@ public final class Land {
             if (sea > 0 && out.water == sea && !out.drowned && out.ground > -1) out.ground -= Math.max(1, Math.min(depth, 45));
             // What was land has no bed to invent: it lies as it did, under at least one block of water.
             if (out.ground > out.water - 1) out.ground = out.water - (out.drowned ? 1 : Math.max(1, Math.min(depth, 45)));
-        } else if (!Double.isNaN(out.nearest) && out.bank < 1.6 * spacing) {
+        } else {
             // Banks hold their water in.
-            if (out.ground < out.nearest) out.ground = out.nearest;
+            if (!Double.isNaN(out.nearest) && out.bank < 1.6 * spacing && out.ground < out.nearest) out.ground = out.nearest;
+            if (here.tile.wetAt(col, row) == EarthTile.POND) out.bed = here.tile.fullAt(col, row) - here.tile.groundAt(col, row);
         }
     }
 
@@ -221,7 +232,7 @@ public final class Land {
         boolean wet = false;
         for (int n = 0; n < 9; n++) {
             around[n] = n == 4 ? tile : tile(tile.level, tile.tx + n % 3 - 1, tile.tz + n / 3 - 1);
-            wet |= around[n] != null && around[n].water != null;
+            wet |= around[n] != null && (around[n].water != null || around[n].wetAtTimes());
         }
         if (!wet) return new Prepared(tile, null, null);
         int m = REACH + 2, w = SIZE + 2 * m;
@@ -239,8 +250,9 @@ public final class Land {
             any |= is; dry |= !is;
             level[j * w + i] = is ? (short) Math.clamp(Math.round((metres - tile.offset) / tile.scale), -32767, 32767) : EarthTile.DRY;
         }
+        if (any && tile.level < 2) RiverLevels.even(level, w, tile.scale, tile.offset, tile.spacing());
+        any |= ponds.fill(tile, around, level, w, m);
         if (!any) return new Prepared(tile, null, null);
-        if (tile.level < 2) RiverLevels.even(level, w, tile.scale, tile.offset, tile.spacing());
         float[] toWater = new float[w * w], toLand = new float[w * w];
         Arrays.fill(toWater, REACH); Arrays.fill(toLand, REACH);
         short[] near = level.clone();

@@ -29,15 +29,15 @@
   "at": [
    [
     42,
-    3150
+    3080
    ],
    [
     44.5,
-    2980
+    2900
    ],
    [
     47,
-    2550
+    2500
    ]
   ],
   "blend": 220,
@@ -90,7 +90,9 @@
    "shrubs": 1.3
   }
  },
- "sources": [],
- "guesses": "all heights and limits (general knowledge, unsourced)",
+ "sources": [
+  "https://pubs.usgs.gov/pp/0729e/report.pdf"
+ ],
+ "guesses": "tree line 2900 m at 44.5 N, inside the published 9200-9800 ft for the Absarokas; other latitudes are a guess; snow heights, slope limits, meadows, rock patches, facing are guesses",
  "trees_per_chunk": 7.5
 }

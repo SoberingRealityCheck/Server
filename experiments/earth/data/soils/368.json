@@ -1,0 +1,23 @@
+{
+ "about": "Soil and rock by bedrock, drawn from general knowledge of the region's geology, not from a soil survey. Anchors are longitude, latitude and reach in km; a place takes the province whose anchor is nearest for its reach.",
+ "provinces": [
+  {
+   "name": "Pink cliffs",
+   "anchors": [
+    [-112.17, 37.6, 12],
+    [-112.25, 37.47, 10],
+    [-112.31, 37.745, 8],
+    [-111.9, 37.72, 12],
+    [-112.845, 37.635, 8]
+   ],
+   "top": "elysium_flora:red_earth",
+   "under": "elysium_flora:red_earth",
+   "soil": {"terracotta": 0.16, "elysium_flora:desert_earth": 0.1, "grass_block": 0.2},
+   "wash": ["elysium_flora:red_earth", "elysium_flora:desert_earth", "gravel"],
+   "scree": ["orange_terracotta", "elysium_flora:red_earth", "terracotta"],
+   "strata": ["orange_terracotta", "orange_terracotta", "orange_terracotta", "terracotta", "terracotta", "orange_terracotta", "orange_terracotta", "orange_terracotta", "orange_terracotta", "elysium_flora:red_rock", "orange_terracotta", "orange_terracotta", "white_terracotta", "terracotta", "orange_terracotta", "orange_terracotta", "orange_terracotta", "elysium_flora:red_rock", "terracotta", "terracotta"],
+   "bed": 2,
+   "boulders": 0
+  }
+ ]
+}
