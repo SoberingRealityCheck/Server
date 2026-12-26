@@ -70,7 +70,8 @@ public final class FarSeasons {
 
     /**
      * Writes a look afresh at {@code at}: its tint, and with a band (else MIN_VALUE) its snow. Up to half covered the ground
-     * pales, then it is snow with some ground showing through.
+     * pales, then it is snow with some ground showing through. Leaves are that from the start: a tint only darkens, and cannot make
+     * their dark texture pale.
      */
     public static void write(int[] data, int at, Object from, BlockState state, int side, Holder<Biome> biome, int band) {
         FarFaces faces = (FarFaces) from;
@@ -84,7 +85,7 @@ public final class FarSeasons {
             cover *= mix(1, TWIGS, gone);
             tint = mix(tint, BARK, 0.8F * gone);
         }
-        if (cover >= 0.5F) {
+        if (cover >= (state.getBlock() instanceof LeavesBlock ? 0.1F : 0.5F)) {
             FarFaces.Face snow = faces.face(Blocks.SNOW_BLOCK.defaultBlockState(), Direction.UP);
             int ground = FarMesher.multiply(face.rgb(), tint);
             face = snow;
