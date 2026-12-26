@@ -169,7 +169,7 @@ public final class Mind {
             BlockState under = built(x, y - 1, z);
             if (under == null || !under.canOcclude()) return state;
             double q = noise.hash(x + 131L * y, z, 5);
-            return q < 0.008 ? SHRIEKER : q < 0.05 ? SENSOR : state;
+            return q < 0.002 ? SHRIEKER : q < 0.035 ? SENSOR : state;
         }
         if (!state.canOcclude() || state == DIM || state == LIT || state == BRIGHT || taken(x, y, z) <= 0) return state;
         // Only what shows.
