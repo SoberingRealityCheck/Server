@@ -58,6 +58,7 @@ final class Sway extends WrapperBlockStateModel {
             draw(out, level, pos, state, random, cull, root);
             return;
         }
+        if (drift.hides(state)) return;
         within[0] = true;
         out.pushTransform(quad -> drift.settle(quad, state, level, pos, floor, frosted));
         try {
