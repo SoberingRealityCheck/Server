@@ -38,7 +38,7 @@ final class GateHall {
             PLATE = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), COBBLED = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), BLACK = Blocks.POLISHED_BLACKSTONE.defaultBlockState(),
             COPPER = named("waxed_oxidized_cut_copper"), GRATE = named("waxed_oxidized_copper_grate"),
             ROD = named("waxed_oxidized_lightning_rod"), TUFF = Blocks.TUFF.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(),
-            DIRT = Blocks.COARSE_DIRT.defaultBlockState(), SHARD = Blocks.OBSIDIAN.defaultBlockState(), WEEPING = Blocks.CRYING_OBSIDIAN.defaultBlockState();
+            DIRT = Blocks.COARSE_DIRT.defaultBlockState(), SOUL = Blocks.SOUL_SOIL.defaultBlockState(), SHARD = Blocks.OBSIDIAN.defaultBlockState(), WEEPING = Blocks.CRYING_OBSIDIAN.defaultBlockState();
 
     /** The copper family has no constants of its own. */
     private static BlockState named(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
@@ -163,14 +163,17 @@ final class GateHall {
         double[] way = onSpur(px, pz);
         if (way != null && way[0] < SPUR) {
             // The line that fed the machine still lies in the paving.
-            if (way[0] < 0.6 && noise.even(px, pz, 14, 218) < 0.8) return COPPER;
+            if (way[0] < 0.5 && noise.even(px, pz, 14, 218) < 0.85) return noise.even(px, pz, 7, 221) < 0.3 ? COPPER : BLACK;
             if (way[0] < SPUR - 1.1 * noise.even(px, pz, 11, 219)) return mix < 0.3 ? CRACKED : mix < 0.6 ? TILES : mix < 0.85 ? COBBLED : GRAVEL;
         }
         // Dead ground, whole near the hall, then in long bays and islands until the living closes over it.
         double dead = 1 - (d - radius) / (DEAD - radius) + 0.3 * noise.at(px, pz, 90, 213) + 0.14 * noise.at(px, pz, 21, 220);
-        if (dead < 0.42 + 0.12 * noise.hash(px, pz, 214)) return null;
-        if (natural != null && natural.is(BlockTags.SAND)) return mix < 0.4 ? GRAVEL : mix < 0.55 ? TUFF : null;
-        return mix < 0.3 ? GRAVEL : mix < 0.42 ? TUFF : DIRT;
+        if (dead < 0.42 + 0.06 * noise.hash(px, pz, 214)) return null;
+        // The Nether's own soil about the hall, thinning out to plain dead earth, in patches some blocks wide.
+        double patch = noise.even(px, pz, 13, 222);
+        if (patch < 1.5 * (dead - 0.45)) return SOUL;
+        if (patch > 0.86) return GRAVEL;
+        return natural != null && (natural.is(BlockTags.SAND) || natural.is(BlockTags.TERRACOTTA)) ? patch < 0.6 ? natural : GRAVEL : DIRT;
     }
 
     double trees(int px, int pz) {

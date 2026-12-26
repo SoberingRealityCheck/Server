@@ -263,8 +263,8 @@ final class OldRoads {
             double wind = 0.9 * noise.hash(0, 0, 73) - 0.45, u = x * Math.cos(wind) + z * Math.sin(wind), v = z * Math.cos(wind) - x * Math.sin(wind);
             if (0.5 + 0.8 * noise.at(u / 3, v, 14, 74) + 0.12 * noise.at(x, z, 5, 91) < d.dust() * (0.04 + 0.5 * wear)) return earth;
         }
-        // A copper line in the middle, in longer and longer pieces towards the gate.
-        if (leads > 0 && voxel <= 2 && off < 0.5 + 0.25 * voxel && noise.even(p.x, p.z, 48, 92) < 0.3 + 0.65 * leads) return new Trace(COPPER, GRAVEL, 0);
+        // The lid of a buried line in the middle, in longer and longer pieces towards the gate; here and there it is off and copper shows.
+        if (leads > 0 && voxel == 1 && off < 0.5 && noise.even(p.x, p.z, 48, 92) < 0.3 + 0.65 * leads) return new Trace(noise.even(p.x, p.z, 7, 93) < 0.12 + 0.15 * leads ? COPPER : LID, GRAVEL, 0);
         if (voxel > 2) return new Trace(paving(x, z, d), GRAVEL, 0);
         // The slab breaks to plates some blocks wide, which go one by one where it is worst.
         double broken = Math.clamp((wear - 0.3) / 0.6 + 0.2 * d.frost(), 0, 1);
@@ -293,7 +293,7 @@ final class OldRoads {
     }
 
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
-    private static final BlockState COPPER = named("waxed_oxidized_cut_copper");
+    private static final BlockState COPPER = named("waxed_oxidized_copper"), LID = Blocks.DEEPSLATE_TILES.defaultBlockState();
     private static BlockState named(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
 
     /** Asphalt in broad sheets of one shade: bleached by the sun in dry country, darker where it is damp. */
