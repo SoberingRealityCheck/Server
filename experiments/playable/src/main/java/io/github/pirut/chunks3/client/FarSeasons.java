@@ -2,6 +2,7 @@ package io.github.pirut.chunks3.client;
 
 import dev.elysium.earth.compat.SeasonView;
 import dev.elysium.earth.mixin.compat.seasons.ecliptic.FarFacesAccess;
+import io.github.pirut.chunks3.far.Far;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -37,7 +38,7 @@ public final class FarSeasons {
                 || !state.isSolidRender() && !(state.getBlock() instanceof LeavesBlock)) return -1;
         FarColumnMesh column = (FarColumnMesh) mesh;
         var job = column.job;
-        int y = job.bottom() + (column.tops[cell] + 1) * column.v;
+        int y = (job.bottom() * Far.SIZE + column.tops[cell] + 1) * column.v;
         return ((SnowyLooks) (Object) job.looks()).elysium$snowy(job.faces(), state, biome, job.textured(), Math.floorDiv(y, BAND));
     }
 
