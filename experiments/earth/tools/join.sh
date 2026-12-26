@@ -14,7 +14,8 @@ for c in "$@"; do
   git merge --no-ff --no-commit "$c" >/dev/null 2>&1 || true
   [ -f "$(git rev-parse --git-path MERGE_HEAD)" ] || { echo "$c: git could not start the merge"; exit 1; }
   # Back to ours, and without the generated files that only theirs has.
-  git diff --name-only -z HEAD -- "${made[@]}" | while IFS= read -r -d '' f; do
+  # (A jar changed on both sides keeps our bytes and so shows no difference, only a conflict.)
+  { git diff --name-only -z HEAD -- "${made[@]}"; git diff --name-only -z --diff-filter=U -- "${made[@]}"; } | sort -zu | while IFS= read -r -d '' f; do
     if git cat-file -e "HEAD:$f" 2>/dev/null; then git checkout -q HEAD -- "$f"; else git rm -qf --ignore-unmatch -- "$f"; fi
   done
   git diff --name-only -z --diff-filter=U -- "$flora" | while IFS= read -r -d '' f; do
