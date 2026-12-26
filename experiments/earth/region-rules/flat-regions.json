@@ -1,0 +1,353 @@
+{
+ "_": "Rock and slope rules by ecoregion id. See README.md.",
+ "ecoregions": {
+  "327": {
+   "name": "Sierra Madre Oriental",
+   "photo": "327/cand_01",
+   "rock": {
+    "blocks": {
+     "minecraft:white_terracotta": 5,
+     "minecraft:diorite": 1,
+     "minecraft:mushroom_stem": 1
+    },
+    "streak_m": [
+     4,
+     18
+    ],
+    "bed_m": [
+     8,
+     40
+    ],
+    "dip_deg": [
+     20,
+     70
+    ]
+   },
+   "bare_deg": [
+    52,
+    62
+   ],
+   "talus": {
+    "deg": [
+     30,
+     45
+    ],
+    "blocks": {
+     "minecraft:diorite": 1,
+     "minecraft:andesite": 1
+    },
+    "share": [
+     0.15,
+     0.35
+    ]
+   },
+   "cliff_scrub": {
+    "blocks": {
+     "minecraft:moss_block": 1
+    },
+    "leaves": [
+     "minecraft:oak_leaves",
+     "minecraft:azalea_leaves"
+    ],
+    "share_at_foot": [
+     0.45,
+     0.6
+    ],
+    "fades_above_m": [
+     200,
+     400
+    ],
+    "patch_m": [
+     5,
+     65
+    ]
+   },
+   "colour": "Illuminate grade 327 (rose light, violet shade) makes this rock pink; the blocks alone render grey-pink.",
+   "status": "seen in game at 15 m per block"
+  },
+  "343": {
+   "name": "Oak Savanna (Driftless bluffs)",
+   "photo": null,
+   "rock": {
+    "blocks": {
+     "minecraft:smooth_sandstone": 3,
+     "minecraft:sandstone": 3,
+     "minecraft:stone": 1
+    },
+    "bed_m": [
+     1,
+     5
+    ],
+    "dip_deg": [
+     0,
+     2
+    ]
+   },
+   "bare_deg": [
+    55,
+    65
+   ],
+   "talus": {
+    "deg": [
+     32,
+     45
+    ],
+    "blocks": {
+     "minecraft:coarse_dirt": 1
+    },
+    "share": [
+     0.1,
+     0.25
+    ]
+   },
+   "status": "block mix not seen in game"
+  },
+  "344": {
+   "name": "Northwoods",
+   "photo": "344/cand_07",
+   "rock": {
+    "blocks": {
+     "minecraft:tuff": 3,
+     "minecraft:andesite": 3,
+     "minecraft:stone": 1
+    },
+    "streak_m": [
+     3,
+     8
+    ],
+    "bed_m": [
+     10,
+     40
+    ],
+    "dip_deg": [
+     5,
+     20
+    ]
+   },
+   "bare_deg": [
+    50,
+    60
+   ],
+   "level_rock": {
+    "share": [
+     0.02,
+     0.06
+    ],
+    "patch_m": [
+     8,
+     40
+    ],
+    "where": "ridge tops"
+   },
+   "status": "block mix not seen in game"
+  },
+  "377": {
+   "name": "Shield Forest (Lake Superior diabase)",
+   "photo": "377/cand_02",
+   "rock": {
+    "blocks": {
+     "minecraft:tuff": 4,
+     "minecraft:andesite": 2,
+     "minecraft:stone": 1
+    },
+    "streak_m": [
+     1,
+     3
+    ]
+   },
+   "bare_deg": [
+    50,
+    58
+   ],
+   "talus": {
+    "deg": [
+     28,
+     42
+    ],
+    "blocks": {
+     "minecraft:tuff": 2,
+     "minecraft:andesite": 1,
+     "minecraft:cobbled_deepslate": 1
+    },
+    "share": [
+     0.5,
+     0.8
+    ]
+   },
+   "level_rock": {
+    "share": [
+     0.05,
+     0.15
+    ],
+    "patch_m": [
+     6,
+     30
+    ],
+    "where": "ridge tops"
+   },
+   "note": "Narrow vertical columns above a bare boulder slope; trees stand to the rim.",
+   "status": "block mix not seen in game"
+  },
+  "388": {
+   "name": "Tallgrass Prairie (Loess Hills)",
+   "photo": null,
+   "rock": {
+    "blocks": {
+     "minecraft:coarse_dirt": 3,
+     "minecraft:packed_mud": 2
+    }
+   },
+   "bare_deg": [
+    48,
+    58
+   ],
+   "steps": {
+    "height_m": [
+     1,
+     2
+    ],
+    "deg": [
+     25,
+     45
+    ]
+   },
+   "note": "Soil bluffs, not rock: thin grassy steps follow the contour on steep sides.",
+   "status": "blocks seen in game at 15 m per block; steps not built"
+  },
+  "392": {
+   "name": "Flint Hills",
+   "photo": null,
+   "rock": {
+    "blocks": {
+     "minecraft:stone": 3,
+     "minecraft:andesite": 2
+    },
+    "bed_m": [
+     1,
+     3
+    ],
+    "dip_deg": [
+     0,
+     0.3
+    ]
+   },
+   "bare_deg": [
+    30,
+    42
+   ],
+   "ledges": {
+    "every_m": [
+     8,
+     20
+    ],
+    "height_m": [
+     1,
+     3
+    ],
+    "keep": [
+     0.6,
+     0.85
+    ]
+   },
+   "note": "Pale ledges at the same altitude round every hill, grass between them.",
+   "status": "blocks seen in game at 15 m per block"
+  },
+  "395": {
+   "name": "Sand Hills",
+   "photo": null,
+   "rock": {
+    "blocks": {
+     "minecraft:sand": 1
+    }
+   },
+   "bare_deg": [
+    28,
+    34
+   ],
+   "blowouts": {
+    "share": [
+     0.02,
+     0.06
+    ],
+    "patch_m": [
+     15,
+     60
+    ],
+    "where": "dune crests and windward slopes"
+   },
+   "note": "Grass over sand; bare sand only where the slope is too steep to hold it or the grass has torn.",
+   "status": "soil seen in game at 15 m per block"
+  },
+  "402": {
+   "name": "High Plains",
+   "photo": null,
+   "rock": {
+    "blocks": {
+     "minecraft:red_terracotta": 3,
+     "minecraft:terracotta": 3,
+     "minecraft:orange_terracotta": 2,
+     "minecraft:brown_terracotta": 1,
+     "minecraft:smooth_sandstone": 0.5
+    },
+    "bed_m": [
+     2,
+     9
+    ],
+    "dip_deg": [
+     0,
+     0.4
+    ]
+   },
+   "bare_deg": [
+    32,
+    44
+   ],
+   "note": "Level red beds with rare pale bands, capped by a pale rim.",
+   "status": "blocks seen in game at 15 m per block"
+  },
+  "426": {
+   "name": "Baja California Desert",
+   "photo": "426/cand_00",
+   "rock": {
+    "blocks": {
+     "minecraft:brown_terracotta": 5,
+     "minecraft:gray_terracotta": 1.5,
+     "minecraft:coarse_dirt": 1.5,
+     "minecraft:terracotta": 1
+    },
+    "streak_m": [
+     10,
+     45
+    ],
+    "bed_m": [
+     15,
+     60
+    ],
+    "dip_deg": [
+     0,
+     6
+    ]
+   },
+   "bare_deg": [
+    18,
+    28
+   ],
+   "talus": {
+    "deg": [
+     10,
+     25
+    ],
+    "blocks": {
+     "minecraft:coarse_dirt": 2,
+     "minecraft:brown_terracotta": 1
+    },
+    "share": [
+     0.4,
+     0.7
+    ]
+   },
+   "note": "Dark volcanic ridge on a pale plain: the lightness contrast between ridge and plain carries the view. Keep plants in stands; far terrain turns evenly scattered shrubs into solid green.",
+   "status": "plant layout and rock not yet seen in game together"
+  }
+ }
+}
