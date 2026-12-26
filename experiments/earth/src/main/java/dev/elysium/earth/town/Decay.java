@@ -24,6 +24,9 @@ public record Decay(double plants, double moss, double climbers, double roots, d
     private static final int WEST = -180, EAST = -48, SOUTH = 5, NORTH = 85, FORCES = 8, CELLS = 6, SHORE = 40;
     private static final byte[] CLIMATE = read("decay.gz"), SEA = read("shore.gz");
 
+    /** Paving under the sea: bare, with nothing that grows on land and no drifting sand. */
+    static final Decay DROWNED = new Decay(0, 0, 0, 0, 0, 0, 0, 0, 1);
+
     /** What it does to how much still stands: dry air keeps ruins, water in any form takes them down. */
     public double toll() { return 0.18 * frost + 0.14 * salt + 0.16 * roots + 0.08 * moss - 0.34 * dust - 0.08 * cold; }
 

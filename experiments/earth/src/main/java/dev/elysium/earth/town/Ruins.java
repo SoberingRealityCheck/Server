@@ -573,10 +573,9 @@ final class Ruins {
     // Ground -------------------------------------------------------------------------------------
 
     /** What covers the ground of a town: streets, walks, tracks, yards. Null leaves it to the land. */
-    /** @param drowned the climate to use in place of the tile's own, or null */
-    BlockState cover(Tile t, int x, int z, int voxel, Decay drowned) {
+    BlockState cover(Tile t, int x, int z, int voxel, boolean drowned) {
         if (t.level < 0) return null;
-        Decay decay = drowned != null ? drowned : t.decay;
+        Decay decay = drowned ? Decay.DROWNED : t.decay;
         int at = t.at(x, z);
         if (t.who != null && t.who[at] != 0) return voxel > 1 ? t.building(at).state == Building.State.FOOTINGS ? COBBLE : null : null;
         int way = t.way == null ? 0 : t.way[at];

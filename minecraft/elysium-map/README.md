@@ -32,6 +32,8 @@ What `dev/elysium/map` adds:
   tile the names are written on the map. Names are read from the biomes' translations.
 - `FarSurvey` samples ground and water every 4 blocks, so rivers show on land nobody has loaded.
 - `AtlasItem`: the atlas.
+- Marks from `elysium_atlas` (`MapMarks` there): woken gates and warp towers. They show whether or not the land under them is
+  explored; that mod only sends what everyone may know. Drawings: its `tools/map_marks.py`.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.
 - `SurfaceTiling`: hills from the relief of each 4 x 4 chunk cell. Mountain drawings only on ridges and summits.

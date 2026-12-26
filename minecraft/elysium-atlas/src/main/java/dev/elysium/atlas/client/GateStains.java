@@ -9,11 +9,12 @@ import org.joml.Vector4f;
 
 /**
  * The gates whose stain a shader pack may draw in the sky, nearest four, for Iris uniforms elysium_gate_0 to _3 (from the
- * camera, and strength) and elysium_gate_looks. A gate keeps its slot while it is among them, and comes and goes over seconds.
+ * camera, and strength) and elysium_gate_looks. A gate keeps its slot while it is among them, and comes and goes over
+ * seconds; the stain of one just woken takes a little longer to clear.
  */
 public final class GateStains {
     private static final int SLOTS = 4;
-    private static final float EASE = 1 / 80F;
+    private static final float EASE = 1 / 80F, CLEARS = 1 / 200F;
 
     private static volatile List<GateSky.Stain> known = List.of();
     private static final GateSky.Stain[] slot = new GateSky.Stain[SLOTS];
@@ -36,7 +37,7 @@ public final class GateStains {
         for (int i = 0; i < SLOTS; i++) {
             float target = 0;
             if (slot[i] != null && wanted.contains(slot[i])) target = (float) Math.clamp((GateSky.SEEN - away(slot[i], eye)) / 15_000, 0, 1);
-            strength[i] += Math.clamp(target - strength[i], -EASE, EASE);
+            strength[i] += Math.clamp(target - strength[i], slot[i] == null || known.contains(slot[i]) ? -EASE : -CLEARS, EASE);
             if (strength[i] > 0 || target > 0) continue;
             slot[i] = null;
             for (GateSky.Stain s : wanted) if (!java.util.Arrays.asList(slot).contains(s)) { slot[i] = s; break; }

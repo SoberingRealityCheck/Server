@@ -44,7 +44,7 @@ fi
 #   ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.2/minecraft-merged-deobf-26.2.jar
 client="${MC_CLIENT_JAR:-$work/mc-merged.jar}"
 if [ ! -f "$client" ]; then echo "Need the 26.2 client classes: set MC_CLIENT_JAR or copy the jar to $work/mc-merged.jar" >&2; exit 1; fi
-cp_list="$client:$work/loader.jar:$work/mixin.jar:$work/mixinextras.jar:$work/iris.jar:$work/mc/META-INF/versions/26.2/server-26.2.jar"
+cp_list="$client:$work/loader.jar:$work/mixin.jar:$work/mixinextras.jar:$work/iris.jar:$here/../overrides/mods/elysium_map.jar:$work/mc/META-INF/versions/26.2/server-26.2.jar"
 for j in $(find "$work/fapi" "$work/mc/META-INF/libraries" -name '*.jar'); do
   cp_list="$cp_list:$j"
 done

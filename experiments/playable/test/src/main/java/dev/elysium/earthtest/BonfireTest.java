@@ -108,9 +108,7 @@ public final class BonfireTest extends SurvivalTest {
             goTo(new BlockPos(first[0].x(), on(() -> cubes().generator().surfaceY(first[0].x(), first[0].z())) + 2, first[0].z()));
             BlockPos tear = on(() -> gates.tear(first[0]));
             goTo(tear.south(4));
-            var part = on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
-                    net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
-            use(tear, part);
+            for (int ash = 0; ash < 12 && !on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN)); ash++) use(tear, new ItemStack(Items.GLOWSTONE_DUST));
             check("woken", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN)), at(tear));
             Gates.Gate next = sleeping(fire);
             check("another is nearest asleep", !next.equals(first[0]), next);

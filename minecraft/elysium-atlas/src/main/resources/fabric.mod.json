@@ -34,6 +34,7 @@
     "nullscape": "*"
   },
   "recommends": {
-    "terralith": "*"
+    "terralith": "*",
+    "elysium_map": "*"
   }
 }

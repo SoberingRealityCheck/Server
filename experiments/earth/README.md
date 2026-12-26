@@ -57,7 +57,8 @@ station, or in the Nether to the halt of the gate nearest to it. It gives no dis
 Four things lead to a gate, none of them written down: a side road from the nearest highway to the hall's ramp; the highways
 within 2.6 km, which have lasted better the nearer they come and carry a thin line of dark stone with a little gold in the middle, in longer and longer
 pieces; ribs 62 to 125 blocks high in dead ground reaching some 380 blocks every way; and a stain in the sky from up to 80 km
-(`GateSky` in the atlas mod sends each player the gates about them, `GateStains` hands the nearest four to Iris as uniforms
+while nobody has woken the gate; then it clears for everyone and `MapMarks` puts the gate on the shared map
+(`GateSky` in the atlas mod sends each player the sleeping gates about them, `GateStains` hands the nearest four to Iris as uniforms
 `elysium_gate_0`..`3` and `elysium_gate_looks`, Illuminate draws it). `Gates.nearestAsleep` answers which gate is nearest that
 nobody has woken.
 

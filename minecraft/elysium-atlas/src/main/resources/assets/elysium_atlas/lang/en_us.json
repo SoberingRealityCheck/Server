@@ -40,6 +40,8 @@
   "block.elysium_atlas.tempered_slag": "Tempered Slag",
   "block.elysium_atlas.ember_slag": "Ember Slag",
   "subtitles.elysium_atlas.slag_vent": "Vent blows",
+  "map.elysium_atlas.gate": "Gate",
+  "map.elysium_atlas.warp_tower": "Warp tower",
   "block.elysium_atlas.tear": "Tear",
   "block.elysium_atlas.tear.asleep": "It stirs, and settles. The hearths around it are cold.",
   "block.elysium_atlas.tear.wakes": "The tear opens. It will not close again.",
