@@ -90,89 +90,258 @@ def collar(s, at, along, half, anchor):
         s.poly([p(-2, side * (half + 1)), p(2, side * (half + 1)), p(2, side * (half + 5)), p(-2, side * (half + 5))], 6)
 
 
-def scene_curse():
-    """Fifth of six: it is bound and bowed; the curse goes down from it to the Earth, and the dead stand up.
+CX = PW / 2
 
-    Laid out on circles and straight lines, the same left and right: the ring, four identical clamps on it,
-    the creature held at the centre, and the curse falling as even rays."""
-    s = Scene()
-    cx, cy = PW / 2, 48
-    def both(pts):
-        return [pts, [(2 * cx - x, y) for x, y in pts]]
-    def at(r, deg):                                                  # 0 is straight up, turning to the right
-        a = math.radians(deg)
-        return (cx + r * math.sin(a), cy - r * math.cos(a))
-    # frame: a square field with a stepped border and a boss in each upper corner
-    for inset, depth in ((3, 4), (8, 2)):
+
+def both(pts):
+    return [pts, [(2 * CX - x, y) for x, y in pts]]
+
+
+def at(cy, r, deg, cx=CX):
+    """A point on a circle; 0 is straight up, turning to the right."""
+    a = math.radians(deg)
+    return (cx + r * math.sin(a), cy - r * math.cos(a))
+
+
+def frame(s, ornate=1):
+    """A square field with a stepped border; ornate 0 is a single plain fillet."""
+    for inset, depth in ((3, 4), (8, 2))[:1 + (ornate > 0)]:
         for x0, y0, x1, y1 in ((inset, inset, PW - inset, inset), (inset, inset, inset, PH - 1), (PW - inset, inset, PW - inset, PH - 1)):
             s.stroke([(x0, y0), (x1, y1)], 2.6, 2.6, depth)
-    for x in (18, PW - 18):
-        s.poly([(x, 10), (x + 9, 19), (x, 28), (x - 9, 19)], 3)
-        s.poly([(x, 15), (x + 4, 19), (x, 23), (x - 4, 19)], 5)
-    # the ring it is held on: one true circle, in two bands, with ticks
-    for r, w, depth in ((45, 4, 4), (38, 2, 2)):
-        s.stroke([at(r, d) for d in range(0, 361, 3)], w, w, depth) if False else None
-        for d in range(0, 360, 3):
-            s.stroke([at(r, d), at(r, d + 3)], w, w, depth)
-    for d in range(0, 360, 15):
-        s.stroke([at(39, d), at(44, d)], 1.6, 1.6, 3)
-    # wings: four straight blades a side, fanned, each a separate step deeper than the next
+    if ornate:
+        for x in (18, PW - 18):
+            s.poly([(x, 10), (x + 9, 19), (x, 28), (x - 9, 19)], 3)
+            s.poly([(x, 15), (x + 4, 19), (x, 23), (x - 4, 19)], 5)
+    if ornate > 1:
+        for x in range(30, PW - 29, 8):
+            s.poly([(x - 3, 9), (x + 3, 9), (x, 15)], 3)
+
+
+def circle(s, cy, r, w, depth, gaps=()):
+    for d in range(0, 360, 3):
+        if not any(lo <= d < hi for lo, hi in gaps):
+            s.stroke([at(cy, r, d), at(cy, r, d + 3)], w, w, depth)
+
+
+def ring(s, cy, r=45, gaps=(), ticks=15):
+    """The ring it is held on: one true circle, in two bands, with ticks."""
+    circle(s, cy, r, 4, 4, gaps)
+    circle(s, cy, r - 7, 2, 2, gaps)
+    for d in range(0, 360, ticks):
+        if not any(lo <= d < hi for lo, hi in gaps):
+            s.stroke([at(cy, r - 6, d), at(cy, r - 1, d)], 1.6, 1.6, 3)
+
+
+def creature(s, cy, k=1.0, bow=1.0, spread=1.0, shut=True):
+    """It: a kite of a body, four straight blades a side, legs folded under, a horned head.
+
+    k is its size, bow how far the head hangs (0 raised, 1 over its breast), spread how open the wings are."""
+    def p(x, y):
+        return (CX + x * k, cy + y * k)
     s.groove = True
-    for i, (tip, half) in enumerate(((38, 6), (62, 6), (86, 6), (110, 5))):
-        length = 43 - i * 3
+    for i, tip in enumerate((38, 62, 86, 110)):
+        length, half = 43 - i * 3, 6 if i < 3 else 5
+        tip = 20 + (tip - 20) * spread
         for side in (1, -1):
-            root = (cx + side * 7, cy - 2)
-            end, lo, hi = at(length, side * tip), at(length - 9, side * (tip - half)), at(length - 9, side * (tip + half))
-            s.poly([root, lo, end, hi], 2 + (i % 2))
-            s.stroke([root, end], 1.6, 1.2, 4 + (i % 2))             # its spar
-    # the body: a tall kite, and the legs folded under it
-    s.poly([(cx, cy - 26), (cx + 14, cy - 6), (cx, cy + 14), (cx - 14, cy - 6)], 5)
-    for pts in both([(cx - 9, cy + 1), (cx - 24, cy + 14), (cx - 17, cy + 26), (cx - 13, cy + 22), (cx - 17, cy + 15), (cx - 5, cy + 8)]):
-        s.poly(pts, 4)
-    for k in range(4):                                               # spine plates, a column of chevrons
-        y = cy - 22 + k * 6
-        s.poly([(cx, y), (cx + 6 - k * 0.4, y + 5), (cx, y + 3), (cx - 6 + k * 0.4, y + 5)], 6)
-    # the head, bowed over its own breast: seen from the crown, so it is all hung low
-    s.poly([(cx - 10, cy + 6), (cx + 10, cy + 6), (cx + 12, cy + 16), (cx + 5, cy + 22), (cx + 3, cy + 33),
-            (cx - 3, cy + 33), (cx - 5, cy + 22), (cx - 12, cy + 16)], 6)
-    for pts in both([(cx - 8, cy + 8), (cx - 22, cy + 3), (cx - 25, cy - 9), (cx - 18, cy - 1), (cx - 7, cy + 3)]):
-        s.poly(pts, 6)                                               # horns
+            def w(r, deg):
+                a = math.radians(side * deg)
+                return p(r * math.sin(a), -r * math.cos(a))
+            s.poly([p(side * 7, -2), w(length - 9, tip - half), w(length, tip), w(length - 9, tip + half)], 2 + (i % 2))
+            s.stroke([p(side * 7, -2), w(length, tip)], 1.6, 1.2, 4 + (i % 2))
+    s.poly([p(0, -26), p(14, -6), p(0, 14), p(-14, -6)], 5)
+    for side in (1, -1):
+        s.poly([p(side * x, y) for x, y in ((9, 1), (24, 14), (17, 26), (13, 22), (17, 15), (5, 8))], 4)
+    for n in range(4):
+        y = -22 + n * 6
+        s.poly([p(0, y), p(6 - n * 0.4, y + 5), p(0, y + 3), p(-6 + n * 0.4, y + 5)], 6)
+    hy = -44 + 50 * bow                       # the crown of the head
+    if bow < 0.6:
+        s.stroke([p(0, -20), p(0, hy + 20)], 8 * k, 7 * k, 4)
+    s.poly([p(x, hy + y) for x, y in ((-10, 0), (10, 0), (12, 10), (5, 16), (3, 27), (-3, 27), (-5, 16), (-12, 10))], 6)
+    for side in (1, -1):
+        s.poly([p(side * x, hy + y) for x, y in ((8, 2), (22, -3), (25, -15), (18, -7), (7, -3))], 6)
     s.groove = False
-    for pts in both([(cx - 10, cy + 14), (cx - 3, cy + 17), (cx - 3, cy + 19), (cx - 9, cy + 17)]):
-        s.cut(pts, 1)                                                # shut eyes
-    s.cut([(cx - 1, cy + 20), (cx + 1, cy + 20), (cx + 1, cy + 31), (cx - 1, cy + 31)], 3)
-    # the clamps: the one shape, four times, gripping the wings from the ring
+    for side in (1, -1):
+        eye = ((10, 8), (3, 11), (3, 13), (9, 11)) if shut else ((10, 6), (3, 10), (3, 14), (9, 12))
+        s.cut([p(side * x, hy + y) for x, y in eye], 1)
+    s.cut([p(-1, hy + 14), p(1, hy + 14), p(1, hy + 25), p(-1, hy + 25)], 3)
+
+
+def clamps(s, cy, grip, anchor, angles=(50, -50, 98, -98)):
+    """The one shape, the same size in every panel."""
     s.groove = True
-    for d in (50, -50, 98, -98):
-        c, along = at(36, d), at(1, d)
-        collar(s, c, (along[0] - cx, along[1] - cy), 3, at(45, d))
+    for d in angles:
+        c, a = at(cy, grip, d), at(cy, anchor, d)
+        collar(s, c, (c[0] - CX, c[1] - cy), 3, a)
     s.groove = False
-    # the Earth
-    r = 300
-    def ground(x):
-        return 107 + (r - math.sqrt(r * r - (x - cx) ** 2))
-    arc = [(x, ground(x)) for x in range(9, PW - 8, 3)]
+
+
+def ground(x, top=107):
+    return top + (300 - math.sqrt(300 * 300 - (x - CX) ** 2))
+
+
+def earth(s, top=107):
+    arc = [(x, ground(x, top)) for x in range(9, PW - 8, 3)]
     s.poly(arc + [(PW - 10, PH - 1), (9, PH - 1)], 2)
     s.stroke(arc, 3, 3, 4)
-    # the curse: a drop-shaped seed under the head, and straight rays from it, even as a sunburst
-    s.poly([(cx, cy + 37), (cx + 4, cy + 42), (cx, cy + 47), (cx - 4, cy + 42)], 4, gold=True)
-    ends = (-56, -34, -12, 12, 34, 56)
-    for rr in (17, 27, 37):                                         # it goes down and out in even rings
-        arc_at = [(cx + rr * 1.55 * math.sin(math.radians(d)), cy + 40 - rr * 0.8 * math.cos(math.radians(d))) for d in range(104, 257, 4)]
-        for p, q in zip(arc_at, arc_at[1:]):
-            s.stroke([p, q], 1.3, 1.3, 3, gold=True)
-    # the dead: evenly spaced under the rings, straight-backed, arms raised square
-    s.groove = True
-    for dx in ends:
-        x = cx + dx
-        y, tall = ground(x) + 1, 14 - abs(dx) / 11
-        s.poly([(x - 4, y), (x + 4, y), (x + 1.8, y - tall), (x - 1.8, y - tall)], 5)
-        s.poly([(x, y - tall - 6), (x + 3, y - tall - 3), (x, y - tall), (x - 3, y - tall - 3)], 6)
-        for side in (-1, 1):
+
+
+def figure(s, x, y, tall, arms="up", look=0):
+    """A person: a straight robe and a diamond head. look turns the head aside."""
+    s.poly([(x - 4, y), (x + 4, y), (x + 1.8, y - tall), (x - 1.8, y - tall)], 5)
+    h = x + look * 3
+    s.poly([(h, y - tall - 6), (h + 3, y - tall - 3), (h, y - tall), (h - 3, y - tall - 3)], 6)
+    for side in (-1, 1):
+        if arms == "up":
             s.stroke([(x, y - tall + 3), (x + side * 6, y - tall + 3)], 1.8, 1.8, 4)
             s.stroke([(x + side * 6, y - tall + 3), (x + side * 6, y - tall - 4)], 1.8, 1.8, 4)
+    if arms == "pull":
+        s.stroke([(x, y - tall + 3), (x + (6 if x < CX else -6), y - tall - 3)], 1.8, 1.8, 4)
+
+
+def tower(s, x, y, tall, w=4.5, lean=0.0, lit=True):
+    """A city spire in three setbacks; fallen ones lean, dead ones have no windows."""
+    for i, (frac, half) in enumerate(((0.5, w), (0.8, w * 0.65), (1.0, w * 0.35))):
+        top, dx = y - tall * frac, lean * tall * frac
+        s.poly([(x - half, y), (x + half, y), (x + half + dx, top), (x - half + dx, top)], 3 + i)
+    s.stroke([(x + lean * tall, y - tall), (x + lean * tall * 1.2, y - tall * 1.2)], 1.6, 1.0, 4)
+    if lit:
+        for j in range(1, 4):
+            h = y - tall * j * 0.13
+            s.cut([(x - 1, h - 2), (x + 1, h - 2), (x + 1, h), (x - 1, h)], 1)
+
+
+def scene_tear():
+    """First: a rent in the world, and the creature whole and free beyond it."""
+    s = Scene()
+    frame(s)
+    cy = 60
+    pts = []
+    for i in range(24):                                   # the torn edge: long and short teeth
+        x, y = at(0, (58, 47)[i % 2], i * 15, 0)
+        pts.append((CX + x * 1.2, cy + y))
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        s.stroke([a, b], 3, 3, 4)
+    for i in range(0, 24, 2):
+        x, y = pts[i]
+        s.stroke([(x, y), (CX + (x - CX) * 1.3, cy + (y - cy) * 1.3)], 3, 1, 2)
+    creature(s, cy + 8, k=1.0, bow=0.0, spread=1.15, shut=False)
+    return s
+
+
+def scene_catching():
+    """Second: figures and machines draw it through; the clamps close."""
+    s = Scene()
+    frame(s)
+    cy = 46
+    creature(s, cy, k=0.94, bow=0.35, spread=1.05, shut=False)
+    clamps(s, cy, 34, 66, angles=(52, -52, 100, -100))
+    for side in (-1, 1):
+        for x in (20, 48):                                # lines hauled from below
+            px = CX + side * (CX - x)
+            s.stroke([(px, PH - 26), (CX + side * 24, cy + 6 + x / 4)], 1.8, 1.8, 3)
+    earth(s, 112)
+    s.groove = True
+    for side in (-1, 1):
+        for x in (20, 34, 48, 62):
+            px = CX + side * (CX - x)
+            figure(s, px, ground(px, 112) + 1, 13, "pull")
+        mx = CX + side * 68                               # a hauling machine: a square on four legs
+        s.poly([(mx - 7, 66), (mx + 7, 66), (mx + 7, 78), (mx - 7, 78)], 4)
+        s.poly([(mx - 3, 69), (mx + 3, 69), (mx + 3, 75), (mx - 3, 75)], 6)
+        for dx in (-7, 7):
+            s.stroke([(mx + dx, 77), (mx + dx * 1.6, 88)], 2, 2, 4)
     s.groove = False
     return s
+
+
+def scene_harness():
+    """Third, the proud one: bound on the ring above the Earth, its strength running down to the cities."""
+    s = Scene()
+    frame(s, ornate=2)
+    cy = 46
+    for d in range(-120, 121, 12):                        # a sunburst behind all of it
+        s.stroke([at(cy, 47, d), at(cy, 53 if d % 24 else 62, d)], 2, 1, 2)
+    ring(s, cy, 45, ticks=10)
+    creature(s, cy, k=0.82, bow=0.6, spread=1.0)
+    clamps(s, cy, 34, 45)
+    earth(s, 108)
+    for x, y in ((30, 90), (62, 88), (100, 88), (132, 90)):
+        s.stroke([at(cy, 45, 180 + (CX - x) * 0.5), (x, y)], 1.6, 1.6, 4)
+    s.groove = True
+    for x, tall in zip((16, 30, 45, 62, 81, 100, 117, 132, 146), (15, 20, 16, 23, 17, 23, 16, 20, 15)):
+        tower(s, x, ground(x, 108) + 1, tall)
+    s.groove = False
+    return s
+
+
+def scene_lash():
+    """Fourth: it strains, the ring breaks, the cities go dark."""
+    s = Scene()
+    frame(s)
+    cy = 50
+    ring(s, cy, 45, gaps=((24, 42), (318, 336), (150, 210)))
+    for r, d, size in ((55, 33, 6), (52, -33, 6), (58, 24, 3), (56, -42, 3), (50, 164, 5), (54, 196, 4)):
+        x, y = at(cy, r, d)                               # pieces thrown off
+        s.poly([(x, y - size), (x + size, y), (x - 1, y + size * 0.6), (x - size * 0.6, y - 1)], 4)
+    creature(s, cy, k=0.79, bow=0.25, spread=1.3, shut=False)
+    clamps(s, cy, 34, 45)
+    for side in (-1, 1):                                  # jagged strokes where it pulls
+        for d in (20, 74, 122):
+            a, b, c = at(cy, 48, side * d), at(cy, 55, side * (d + 5)), at(cy, 63, side * (d - 2))
+            s.stroke([a, b], 2.2, 2.0, 3)
+            s.stroke([b, c], 2.0, 0.8, 3)
+    earth(s, 112)
+    s.groove = True
+    for x, tall, lean in zip((18, 36, 56, 78, 104, 126, 144), (13, 17, 11, 9, 14, 16, 12),
+                             (-0.5, 0.15, 0.8, -0.9, -0.2, 0.55, 0.3)):
+        tower(s, x, ground(x, 112) + 1, tall, lean=lean, lit=False)
+    s.groove = False
+    return s
+
+
+def scene_curse():
+    """Fifth: it is bound and bowed; the curse goes down from it to the Earth, and the dead stand up."""
+    s = Scene()
+    cy = 48
+    frame(s)
+    ring(s, cy)
+    creature(s, cy, k=0.76, bow=1.0)
+    clamps(s, cy, 34, 45)
+    earth(s)
+    s.poly([(CX, cy + 33), (CX + 4, cy + 39), (CX, cy + 45), (CX - 4, cy + 39)], 4, gold=True)
+    for rr in (17, 27, 37):                               # it goes down and out in even rings
+        arc_at = [(CX + rr * 1.55 * math.sin(math.radians(d)), cy + 40 - rr * 0.8 * math.cos(math.radians(d)))
+                  for d in range(104, 257, 4)]
+        for p, q in zip(arc_at, arc_at[1:]):
+            s.stroke([p, q], 1.3, 1.3, 3, gold=True)
+    s.groove = True
+    for dx in (-56, -34, -12, 12, 34, 56):
+        figure(s, CX + dx, ground(CX + dx) + 1, 14 - abs(dx) / 11)
+    s.groove = False
+    return s
+
+
+def scene_leaving():
+    """Sixth, cut plain and spare: the builders file out through a doorway. It stays. One looks back."""
+    s = Scene()
+    frame(s, ornate=0)
+    cy = 38
+    circle(s, cy, 30, 2, 2)
+    creature(s, cy, k=0.52, bow=1.0, spread=0.7)
+    clamps(s, cy, 22, 30)
+    s.stroke([(12, 104), (PW - 12, 104)], 3, 3, 3)
+    x0 = 124                                              # the door: a pointed arch and nothing beyond
+    for a, b in (((x0, 104), (x0, 82)), ((x0 + 22, 104), (x0 + 22, 82)), ((x0, 82), (x0 + 11, 68)), ((x0 + 22, 82), (x0 + 11, 68))):
+        s.stroke([a, b], 4, 4, 4)
+    s.groove = True
+    for i, x in enumerate((38, 58, 78, 96, 112, 127)):
+        figure(s, x, 103, 16, arms="down", look=-1 if i == 1 else 1)
+    s.groove = False
+    return s
+
+
+SCENES = (scene_tear, scene_catching, scene_harness, scene_lash, scene_curse, scene_leaving)
 
 
 # ---- cutting ------------------------------------------------------------------------------------------------
@@ -254,8 +423,16 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")
     ap.add_argument("--preview")
+    ap.add_argument("--scene", type=int, default=5, help="1 to 6, read upward")
+    ap.add_argument("--sheet", help="draw all six previews into one picture")
     a = ap.parse_args()
-    s = scene_curse()
+    if a.sheet:
+        sheet = Image.new("RGB", (PW * 9 + 24, PH * 6 + 12), "black")
+        for i, scene in enumerate(SCENES):
+            shade(scene(), a.sheet)
+            sheet.paste(Image.open(a.sheet).resize((PW * 3, PH * 3)), ((i % 3) * (PW * 3 + 12), (i // 3) * (PH * 3 + 12)))
+        sheet.save(a.sheet)
+    s = SCENES[a.scene - 1]()
     if a.preview:
         shade(s, a.preview)
     lines = ["execute in minecraft:the_end run forceload add 370 -32 600 32", "sleep 25"]
