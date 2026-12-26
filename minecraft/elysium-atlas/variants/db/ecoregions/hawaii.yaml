@@ -1,0 +1,170 @@
+# Ecoregions: the main Hawaiian islands. Schema: ../README.md. Belts follow the native vegetation: naupaka and hala at the
+# shore, wiliwili and pili grass leeward, ohia and hapuu in the rain, koa above, mamane and bare cinder on the summits.
+# Each flank is thin on the globe map, so every region claims the same atlas biomes (`also`).
+623:
+  name: Hawaiian Rainforest
+  resolve: "Hawai'i tropical moist forests"
+  min_temperature: 0.7
+  rebase: &to_jungle {'minecraft:sparse_jungle': 'minecraft:jungle', 'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:haze_mountain': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'terralith:shrubland': 'minecraft:jungle', 'terralith:savanna_slopes': 'minecraft:jungle', 'terralith:forested_highlands': 'minecraft:jungle', 'terralith:white_cliffs': 'minecraft:jungle', 'biomesoplenty:lush_savanna': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:highland': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:temperate_rainforest': 'minecraft:jungle', 'wilderwild:sparse_forest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle', 'terrestria:hemlock_treeline': 'minecraft:jungle', 'terrestria:snowy_hemlock_treeline': 'minecraft:jungle', 'minecraft:stony_peaks': 'minecraft:jungle', 'minecraft:meadow': 'minecraft:jungle', 'minecraft:flower_forest': 'minecraft:jungle', 'minecraft:grove': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle'}
+  also: &atlas_biomes [minecraft:jungle, minecraft:sparse_jungle, terralith:tropical_jungle, terralith:rocky_jungle, terralith:jungle_mountains, terralith:haze_mountain, terralith:granite_cliffs, terralith:stony_spires, terralith:temperate_highlands, terralith:fractured_savanna, terralith:hot_shrubland, terralith:brushland, terralith:shrubland, terralith:savanna_slopes, terralith:forested_highlands, terralith:white_cliffs, biomesoplenty:lush_savanna, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:highland, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:sparse_forest, wilderwild:old_growth_dark_forest, terrestria:hemlock_treeline, terrestria:snowy_hemlock_treeline, minecraft:stony_peaks, minecraft:meadow, minecraft:flower_forest, minecraft:grove, minecraft:forest]
+  tree_cover: 0.75
+  trees: {hi_ohia: 6, hi_tall_ohia: 2.5, hi_koa: 2.5, hi_old_koa: 0.5, hi_hapuu: 4, hi_olapa: 1.5, hi_kawau: 1, hi_loulu: 0.6, hi_kukui: 1.5, hi_hala: 1.8, hi_coconut: 0.4}
+  tree_density: 1.05
+  shrubs: {hi_kanawao: 2.5, hi_mamaki: 1.5, hi_naupaka: 1}
+  shrub_density: 1.8
+  ground: {hi_ohe: 2.5, hi_uluhe: 3, hi_amau: 1.2, forest_mosses: 1.8, leaf_litter: 0.6}
+  ground_density: 1.8
+  flowers: {hi_kokio_keokeo: 1, hi_kokio_ula: 0.6}
+  flower_density: 0.35
+  niches:
+    hi_ohia: {elevation: [100, 2100]}
+    hi_tall_ohia: {elevation: [300, 1600]}
+    hi_hapuu: {elevation: [300, 1750]}
+    hi_koa: {elevation: [500, 2050]}
+    hi_old_koa: {elevation: [900, 1900], slope: flat}
+    hi_loulu: {elevation: [100, 1000]}
+  landscape:   # broken ohia canopy over tree ferns, uluhe slopes with hardly a tree, closed gulch forest
+    size: [90, 290]
+    zones:
+    - {share: 0.17, trees: {cover: [0.05, 0.25], patch: none}, shrubs: 0.8, ground: 2.2, flowers: 1.5}
+    - {share: 0.48, trees: {cover: [0.72, 0.86]}, ground: 1.0}
+    - {share: 0.35, trees: {cover: [0.88, 0.95]}, shrubs: 1.2, ground: 0.7}
+    creek: {cover: 0.9, shrubs: 2.0}
+  ground_surface:
+    geology: "Shield basalt cut by deep valleys; ash soils, mossy boulders, fresh flows near Kilauea."
+    rock: [smooth_basalt, basalt]
+    outcrops: few
+    soil: {"terrestria:andisol": some, moss_block: some, podzol: few}
+    subsoil: tuff
+  micro: {boulders: 0.008, fallen_logs: 0.008, trails: 0.002}
+  fauna:
+    - {type: naturalist:bird, weight: 8, group: [2, 4]}   # honeycreepers
+    - {type: naturalist:boar, weight: 3, group: [2, 4]}   # feral pigs (puaa)
+  remove_features: &strays [minecraft:lake_lava_surface, minecraft:patch_melon, minecraft:patch_pumpkin]
+  why: "Grey-green ohia over hapuu tree ferns and uluhe thickets, koa above, hala and kukui toward the sea."
+
+636:
+  name: Hawaiian Dry Forest
+  resolve: "Hawai'i tropical dry forests"
+  min_temperature: 0.7
+  rebase: &to_savanna {'minecraft:jungle': 'minecraft:savanna', 'minecraft:sparse_jungle': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'terralith:rocky_jungle': 'minecraft:savanna', 'terralith:jungle_mountains': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:forested_highlands': 'minecraft:savanna', 'terralith:white_cliffs': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'biomesoplenty:rainforest': 'minecraft:savanna', 'biomesoplenty:rocky_rainforest': 'minecraft:savanna', 'biomesoplenty:highland': 'minecraft:savanna', 'wilderwild:rainforest': 'minecraft:savanna', 'wilderwild:temperate_rainforest': 'minecraft:savanna', 'wilderwild:sparse_forest': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna', 'terrestria:hemlock_treeline': 'minecraft:savanna', 'terrestria:snowy_hemlock_treeline': 'minecraft:savanna', 'minecraft:stony_peaks': 'minecraft:savanna', 'minecraft:meadow': 'minecraft:savanna', 'minecraft:flower_forest': 'minecraft:savanna', 'minecraft:grove': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna'}
+  also: *atlas_biomes
+  tree_cover: 0.38
+  trees: {hi_wiliwili: 3, hi_lama: 3, hi_alahee: 1.5, hi_naio: 2, hi_ohia: 2.5, hi_koa: 2, hi_mamane: 2.5, hi_iliahi: 0.7}
+  shrubs: {hi_aalii: 3, hi_kului: 1.5, hi_pukiawe: 1, hi_naupaka: 0.6}
+  shrub_density: 2.0
+  ground: {hi_pili: 4, hi_hairgrass: 1, dead_brush: 0.2, hi_amau: 0.3}
+  ground_density: 1.2
+  flowers: {hi_ilima: 1.5, hi_mao_hau_hele: 0.6}
+  flower_density: 0.4
+  niches:   # wiliwili and lama low, ohia and koa in the fog belt, mamane and naio above
+    hi_ohia: {elevation: [450, 1900]}
+    hi_koa: {elevation: [600, 1900]}
+    hi_naio: {elevation: [0, 2700]}
+    hi_pili: {elevation: [0, 900]}
+    hi_hairgrass: {elevation: [1100, 3000]}
+  landscape:   # park woodland on old flows, open grass, groves in deeper soil
+    size: [90, 300]
+    zones:
+    - {share: 0.37, trees: {cover: [0.02, 0.14], patch: none}, shrubs: 0.8, ground: 1.4, flowers: 1.4}
+    - {share: 0.39, trees: {cover: [0.3, 0.5], patch: {size: [14, 36], share: 0.5}}, shrubs: 1.2, ground: 1.0}
+    - {share: 0.24, trees: {cover: [0.7, 0.88]}, shrubs: 1.0, ground: 0.4, flowers: 0.4}
+    creek: {cover: 0.75, shrubs: 1.6}
+  ground_surface:
+    geology: "Leeward aa and pahoehoe flows with thin red-brown soil between."
+    rock: [smooth_basalt, basalt]
+    outcrops: many
+    soil: {coarse_dirt: some, "terrestria:andisol": some, gravel: few}
+    subsoil: tuff
+  micro: {boulders: 0.014, trails: 0.003}
+  fauna:
+    - {type: goat, weight: 4, group: [2, 5]}   # feral goats
+    - {type: naturalist:bird, weight: 5, group: [2, 4]}   # nene and forest birds
+    - {type: naturalist:boar, weight: 1, group: [1, 3]}
+  remove_features: *strays
+  why: "Orange-barked wiliwili and dark lama among black lava and tawny pili grass, ohia and mamane higher up."
+
+639:
+  name: Hawaiian High Shrublands
+  resolve: "Hawai'i tropical high shrublands"
+  min_temperature: 0.5   # summit cold comes from the season mod, not from the atlas biome
+  rebase: &to_plains {'minecraft:jungle': 'minecraft:plains', 'minecraft:sparse_jungle': 'minecraft:plains', 'terralith:tropical_jungle': 'minecraft:plains', 'terralith:rocky_jungle': 'minecraft:plains', 'terralith:jungle_mountains': 'minecraft:plains', 'terralith:haze_mountain': 'minecraft:plains', 'terralith:granite_cliffs': 'minecraft:plains', 'terralith:stony_spires': 'minecraft:plains', 'terralith:temperate_highlands': 'minecraft:plains', 'terralith:fractured_savanna': 'minecraft:plains', 'terralith:hot_shrubland': 'minecraft:plains', 'terralith:brushland': 'minecraft:plains', 'terralith:shrubland': 'minecraft:plains', 'terralith:savanna_slopes': 'minecraft:plains', 'terralith:forested_highlands': 'minecraft:plains', 'terralith:white_cliffs': 'minecraft:plains', 'biomesoplenty:lush_savanna': 'minecraft:plains', 'biomesoplenty:rainforest': 'minecraft:plains', 'biomesoplenty:rocky_rainforest': 'minecraft:plains', 'biomesoplenty:highland': 'minecraft:plains', 'wilderwild:rainforest': 'minecraft:plains', 'wilderwild:temperate_rainforest': 'minecraft:plains', 'wilderwild:sparse_forest': 'minecraft:plains', 'wilderwild:old_growth_dark_forest': 'minecraft:plains', 'terrestria:hemlock_treeline': 'minecraft:plains', 'terrestria:snowy_hemlock_treeline': 'minecraft:plains', 'minecraft:stony_peaks': 'minecraft:plains', 'minecraft:meadow': 'minecraft:plains', 'minecraft:flower_forest': 'minecraft:plains', 'minecraft:grove': 'minecraft:plains', 'minecraft:forest': 'minecraft:plains'}
+  also: *atlas_biomes
+  tree_cover: 0.07
+  trees: {hi_mamane: 4, hi_naio: 1.5, hi_ohia: 1}
+  shrubs: {hi_pukiawe: 4, hi_scrub_ohia: 1.2, hi_aalii: 1.5}
+  shrub_cover: 0.12
+  shrub_density: 0.9
+  ground: {hi_mountain_pili: 2, hi_hairgrass: 2.5, hi_ohelo: 2}
+  ground_density: 0.45
+  flowers: {hi_nehe: 0.2}
+  flower_density: 0.05
+  cactus: {hi_silversword: 1}
+  cactus_density: 0.2
+  niches:
+    hi_mamane: {elevation: [1700, 2900]}
+    hi_naio: {elevation: [1500, 2700]}
+    hi_ohia: {elevation: [1200, 2300]}
+    hi_scrub_ohia: {elevation: [1200, 2500]}
+    hi_mountain_pili: {elevation: [1500, 3700]}
+    hi_nehe: {elevation: [1000, 1800]}
+  landscape:   # bare flows and cinder, shrub pockets, a last open mamane wood
+    size: [110, 380]
+    zones:
+    - {share: 0.6, trees: {cover: [0.0, 0.01], patch: none}, shrubs: 0.25, ground: 0.4, flowers: 0.5}
+    - {share: 0.28, trees: {cover: [0.05, 0.15], patch: none}, shrubs: 1.8, ground: 1.6}
+    - {share: 0.12, trees: {cover: [0.25, 0.42]}, shrubs: 2.0, ground: 2.4}
+    creek: {cover: 0.1, shrubs: 1.5}
+  ground_surface:
+    geology: "Bare lava flows, black and rust-red cinder of Mauna Loa, Mauna Kea and Haleakala."
+    rock: [smooth_basalt, basalt]
+    outcrops: many
+    soil: {"biomesoplenty:black_sand": many, red_sand: some, gravel: some}
+    top: coarse_dirt
+    subsoil: tuff
+  micro: {boulders: 0.02}
+  micro_rock: minecraft:smooth_basalt
+  fauna:
+    - {type: naturalist:bird, weight: 5, group: [2, 4]}   # nene
+    - {type: goat, weight: 2, group: [2, 4]}
+  remove_features: *strays
+  why: "Naked basalt and black and red cinder with silverswords, pukiawe tufts and a thin mamane treeline."
+
+640:
+  name: Hawaiian Low Shrublands
+  resolve: "Hawai'i tropical low shrublands"
+  min_temperature: 0.8
+  rebase: *to_savanna
+  also: *atlas_biomes
+  tree_cover: 0.08
+  trees: {hi_wiliwili: 2, hi_naio: 2, hi_alahee: 1, hi_coconut: 1}
+  shrubs: {hi_aalii: 4, hi_naupaka: 4, hi_mao: 2}
+  shrub_cover: 0.25
+  shrub_density: 1.2
+  ground: {hi_pili: 5, cb_seashore_dropseed: 0.8, dead_brush: 0.3}
+  ground_density: 1.3
+  flowers: {hi_ilima: 3, hi_nehe: 1.2}
+  flower_density: 0.8
+  niches:
+    hi_naio: {elevation: [0, 600]}
+    cb_seashore_dropseed: {elevation: [0, 30]}
+  landscape:   # tawny grass slopes, shrub drifts, eroded red ground
+    size: [100, 320]
+    zones:
+    - {share: 0.55, trees: {cover: [0.0, 0.02], patch: none}, shrubs: 0.4, ground: 1.2, flowers: 1.2}
+    - {share: 0.32, trees: {cover: [0.03, 0.12], patch: none}, shrubs: 1.6, ground: 0.9, flowers: 1.0}
+    - {share: 0.13, trees: {cover: [0.3, 0.5]}, shrubs: 1.8, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.35, shrubs: 1.8}
+  ground_surface:
+    geology: "Old weathered shield slopes of Lanai, Kahoolawe and west Molokai: red hardpan over basalt."
+    rock: [basalt, smooth_basalt]
+    outcrops: few
+    soil: {packed_mud: some, terracotta: some, coarse_dirt: some}
+  micro: {boulders: 0.012, trails: 0.005}
+  terrain: {roughness: 0.6, cliffs: 0.6}
+  fauna:
+    - {type: goat, weight: 3, group: [2, 5]}
+    - {type: naturalist:deer, weight: 2, group: [2, 5]}   # axis deer
+    - {type: naturalist:bird, weight: 4, group: [2, 4]}
+  remove_features: *strays
+  why: "Dry leeward slopes of golden pili grass and aalii over eroded red earth, naupaka along the beach."
