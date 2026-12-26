@@ -6,13 +6,19 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
+import dev.elysium.atlas.bonfire.Bonfire;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The gates between a true-scale overworld and its Nether: tears that stand at fixed places, asleep until somebody wakes
- * one with a part of the old world, and open for everyone from then on. Each has its own halt in the Nether, so where a
+ * one with an offering of Estus, and open for everyone from then on. Each has its own halt in the Nether, so where a
  * gate leads never depends on what stands nearby. In a world with gates obsidian frames do not light, and there are no
  * ruined portals.
  */
@@ -38,8 +44,12 @@ public final class Gates {
         Gate at(int x, int z);
         /** The gates with halts in a box of Nether columns, bounds included. */
         List<Gate> halts(int x0, int z0, int x1, int z1);
-        /** The gates beside warp stations. */
-        List<Gate> besideStations();
+        /** The gates in a box of the overworld. */
+        List<Gate> about(int x0, int z0, int x1, int z1);
+        /** About how high the ground at a gate is. May read maps: not for the server thread. */
+        int height(Gate gate);
+        /** For each warp station the gate nearest to it, some kilometres off. */
+        List<Gate> nearStations();
         /** The lowest block of a gate's tear, or null while its land is not known. */
         BlockPos tear(Gate gate);
         /** Where a traveller steps out beside the tear, with the land there loaded, or null if it can't be had for now. */
@@ -79,15 +89,93 @@ public final class Gates {
         return known != null && known.contains(gate.key());
     }
 
+    /** How far {@link #nearestAsleep} looks. */
+    private static final int FAR = 1_000_000;
+
+    /**
+     * The nearest gate nobody has woken yet, or null in a world without gates or where none is within 1,000 km. Call it on
+     * the server thread; the search runs on another, as it may read maps never opened before. The answer names the gate's
+     * place to within some 200 blocks; {@link World#tear} knows the exact one once somebody has come near.
+     */
+    public static CompletableFuture<Gate> nearestAsleep(MinecraftServer server, int x, int z) {
+        World w = world;
+        if (w == null) return CompletableFuture.completedFuture(null);
+        Set<Long> known = Record.of(server).awake;
+        return CompletableFuture.supplyAsync(() -> {
+            for (long reach = 30_000; ; reach = Math.min(FAR, reach * 2)) {
+                Gate best = null;
+                double least = reach;
+                for (Gate g : w.about((int) Math.max(Integer.MIN_VALUE, x - reach), (int) Math.max(Integer.MIN_VALUE, z - reach), (int) Math.min(Integer.MAX_VALUE, x + reach), (int) Math.min(Integer.MAX_VALUE, z + reach))) {
+                    double d = Math.hypot((double) g.x - x, (double) g.z - z);
+                    if (d <= least && !known.contains(g.key())) { least = d; best = g; }
+                }
+                if (best != null || reach == FAR) return best;
+            }
+        }, Util.backgroundExecutor());
+    }
+
+    /** How far about a tear its hearths stand, and how far below and above its lowest block. */
+    private static final int HEARTHS = 12, BELOW = 3, ABOVE = 5;
+
+    /** The sleeping tear, lowest block, whose hearths these are, or null. */
+    private static BlockPos sleeper(ServerLevel level, BlockPos near) {
+        Gate gate = of(level, near);
+        BlockPos tear = gate == null ? null : level.dimension() == Level.NETHER ? haltTear(gate) : world.tear(gate);
+        if (tear == null || Math.abs(tear.getX() - near.getX()) > HEARTHS || Math.abs(tear.getZ() - near.getZ()) > HEARTHS || near.getY() < tear.getY() - BELOW || near.getY() > tear.getY() + 16) return null;
+        BlockState state = level.getBlockState(tear);
+        return state.is(TearBlock.TEAR) && !state.getValue(TearBlock.OPEN) ? tear : null;
+    }
+
+    /** The campfires about a tear that are not kindled yet, whoever set them there. */
+    private static List<BlockPos> cold(ServerLevel level, BlockPos tear) {
+        List<BlockPos> found = new java.util.ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(tear.offset(-HEARTHS, -BELOW, -HEARTHS), tear.offset(HEARTHS, ABOVE, HEARTHS)))
+            if (level.getBlockState(p).is(Blocks.CAMPFIRE)) found.add(p.immutable());
+        return found;
+    }
+
+    /**
+     * Takes one measure of Estus held out to a sleeping tear or to a hearth of its: the nearest cold hearth burns, and with
+     * the last of them the gate wakes. With no hearth left standing the tear takes it itself, so a gate can always be woken.
+     *
+     * @return whether anything here takes an offering
+     */
+    public static boolean offer(ServerLevel level, BlockPos at) {
+        BlockPos tear = sleeper(level, at);
+        if (tear == null) return false;
+        BlockPos hearth = cold(level, tear).stream().min(java.util.Comparator.comparingDouble(p -> p.distSqr(at))).orElse(null);
+        if (hearth == null) wake(level, tear, of(level, tear));
+        else Bonfire.kindle(level, hearth, level.getBlockState(hearth));
+        return true;
+    }
+
+    /** A campfire was kindled: if it was a sleeping gate's last cold hearth, the gate wakes. */
+    public static void kindled(ServerLevel level, BlockPos fire) {
+        BlockPos tear = world == null ? null : sleeper(level, fire);
+        if (tear != null && cold(level, tear).isEmpty()) wake(level, tear, of(level, tear));
+    }
+
+    /** The fire of a whole gate: a burst about the tear, and sparks far up between the ribs, seen from outside. */
+    private static void flare(ServerLevel level, BlockPos tear) {
+        Bonfire.flare(level, Vec3.atCenterOf(tear), 3);
+        double x = tear.getX() + 0.5, y = tear.getY(), z = tear.getZ() + 0.5;
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(x, y, z) > 160 * 160) continue;
+            level.sendParticles(player, Bonfire.EMBER, true, true, x, y + 30, z, 300, 5, 16, 5, 0);
+        }
+        level.playSound(null, tear, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0f, 0.7f);
+    }
+
     /** Opens the gate for good, beginning with the tear at hand. */
     static void wake(ServerLevel level, BlockPos tear, Gate gate) {
         Record record = Record.of(level.getServer());
         if (record.awake.add(gate.key())) record.setDirty();
         awake = record.awake;
         open(level, tear);
+        flare(level, tear);
     }
 
-    /** Opens a tear block and all that hang together with it. */
+    /** Opens a tear block and all that hang together with it, and sets its hearths burning. */
     static void open(ServerLevel level, BlockPos from) {
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(from));
         Set<BlockPos> seen = new HashSet<>(next);
@@ -101,12 +189,14 @@ public final class Gates {
                 if (seen.add(beside)) next.add(beside);
             }
         }
+        for (BlockPos hearth : cold(level, from)) level.setBlock(hearth, Bonfire.burning(level.getBlockState(hearth)), 2);
     }
 
     /** Opens tears that were written asleep though their gate was woken from the other side. */
     public static void tick(MinecraftServer server) {
         World w = world;
         if (w == null || server.getTickCount() % 20 != 0) return;
+        GateSky.tick(server, w);
         if (awake == null) awake = Record.of(server).awake;
         if (awake.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {

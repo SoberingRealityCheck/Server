@@ -107,7 +107,7 @@ public final class TownView {
                     for (int y = 0; y < 16; y++) {
                         BlockState s = c[y];
                         if (s == null && (cy << 4) + y <= GROUND) {
-                            s = (cy << 4) + y == GROUND ? towns.cover((cx << 4) + x, (cz << 4) + z, 1) : Blocks.DIRT.defaultBlockState();
+                            s = (cy << 4) + y == GROUND ? towns.cover((cx << 4) + x, (cz << 4) + z, 1, false) : Blocks.DIRT.defaultBlockState();
                             if (s == null) s = LAND;
                         }
                         out[(y * 16 + z) * 16 + x] = s == null || s.isAir() ? 0 : colour(s);

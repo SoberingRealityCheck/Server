@@ -34,8 +34,9 @@ final class FarLooks {
 
     /** The id of a block's look on one side, in a biome. */
     synchronized int id(FarFaces faces, BlockState state, Direction direction, Holder<Biome> biome, boolean textured) {
-        FarFaces.Face face = faces.face(state, direction);
-        int tint = faces.tint(state, biome, face);
+        BlockState shown = FarFaces.shown(state, biome);
+        FarFaces.Face face = faces.face(shown, direction);
+        int tint = faces.tint(shown, biome, face);
         Key key = new Key(state, direction.get3DDataValue(), tint, textured);
         int id = ids.getOrDefault(key, -1);
         if (id >= 0) return id;
