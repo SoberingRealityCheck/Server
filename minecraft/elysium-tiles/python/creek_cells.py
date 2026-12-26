@@ -15,7 +15,9 @@ little endian: 'CRK1', u32 number of lines, then per line:
 import argparse
 import collections
 import concurrent.futures as futures
+import functools
 import gzip
+import itertools
 import os
 import pickle
 import struct
@@ -37,7 +39,7 @@ DRY_AT_TIMES = (46003, 46007)
 # How much a kilometre of each kind adds to the streams below it. 55800 is the middle line of a wide river or a lake.
 FEEDS = {46000: 1, 46006: 1, 55800: 1, 33400: 1, 46003: 0.25, 46007: 0.05}
 WIDEST = 15  # metres; wider ones have a drawn outline
-ROUNDS = 6  # how many watersheds down the count is carried
+ROUNDS = 2  # how many watersheds down the count is carried; by then a stream is wide enough to have an outline
 
 
 def width(fed_by):
@@ -124,10 +126,10 @@ def cut(line, wide):
                     yield (cx, cz), head + points[0].tobytes() + np.diff(points, axis=0).astype("<i2").tobytes()
 
 
-def cut_watershed(path, arriving):
+def cut_watershed(path, table):
     with open(path, "rb") as file:
         network, (owner, shapes) = pickle.load(file), pickle.load(file)
-    fed, _ = count_feeds(*network, arriving)
+    fed, _ = count_feeds(*network, arrivals(table))
     cells = collections.defaultdict(list)
     for line, shape in zip(owner, shapely.from_wkb(shapes)):
         for cell, data in cut(shape, width(fed[line])):
@@ -135,25 +137,37 @@ def cut_watershed(path, arriving):
     return dict(cells)
 
 
-def outflow(path, arriving):
+def outflow(path, table):
     with open(path, "rb") as file:
-        starts, ends, feeds = pickle.load(file)
-    return count_feeds(starts, ends, feeds, arriving)[1], set(starts)
+        network = pickle.load(file)
+    return count_feeds(*network, arrivals(table))[1]
+
+
+@functools.lru_cache(1)
+def arrivals(table):
+    """What leaves all watersheds, by point. Each round writes a new file, and each worker reads it once."""
+    with open(table, "rb") as file:
+        return pickle.load(file)
 
 
 def make_packs(out, workers):
     paths = sorted(f"{out}/lines/{name}" for name in os.listdir(f"{out}/lines") if name.endswith(".pickle"))
-    arriving = [{} for _ in paths]
+
+    def save(number, arriving):
+        with open(f"{out}/arriving_{number}.pickle", "wb") as file:
+            pickle.dump(arriving, file)
+        return itertools.repeat(file.name)
+
     with futures.ProcessPoolExecutor(workers) as pool:
-        for _ in range(ROUNDS):
-            results = list(pool.map(outflow, paths, arriving, chunksize=8))
+        table = save(0, {})
+        for number in range(1, ROUNDS + 1):
             everywhere = collections.defaultdict(float)
-            for leaving, _ in results:
+            for leaving in pool.map(outflow, paths, table, chunksize=8):
                 for point, km in leaving.items():
                     everywhere[point] += km
-            arriving = [{point: everywhere[point] for point in starts if point in everywhere} for _, starts in results]
+            table = save(number, dict(everywhere))
         packs = collections.defaultdict(lambda: collections.defaultdict(list))
-        for cells in pool.map(cut_watershed, paths, arriving, chunksize=4):
+        for cells in pool.map(cut_watershed, paths, table, chunksize=4):
             for (cx, cz), lines in cells.items():
                 packs[cx // SIDE, cz // SIDE][cx, cz] += lines
     os.makedirs(f"{out}/creeks", exist_ok=True)
