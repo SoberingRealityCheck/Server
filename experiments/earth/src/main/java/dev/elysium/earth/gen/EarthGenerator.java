@@ -487,7 +487,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (under == null) under = region.under();
         // Highways run between towns; inside them the town lays the streets.
         OldRoads.Place way = voxel > 32 || towns.covers(x, z) ? null : roads.place(x, z);
-        OldRoads.Trace road = way == null || roads.slid(way, slopeAt(level, way)) > 0.4 ? null : roads.at(way, x, z, voxel, top, corner.decay);
+        OldRoads.Trace road = way == null || roads.slid(way, slopeAt(level, way)) > 0.4 ? null : roads.at(way, x, z, voxel, top, corner.decay, gates.leads(x, z));
         if (road != null) {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();

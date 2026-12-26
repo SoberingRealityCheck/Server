@@ -42,6 +42,8 @@ public final class Gates {
         List<Gate> halts(int x0, int z0, int x1, int z1);
         /** The gates in a box of the overworld. */
         List<Gate> about(int x0, int z0, int x1, int z1);
+        /** About how high the ground at a gate is. May read maps: not for the server thread. */
+        int height(Gate gate);
         /** The gates beside warp stations. */
         List<Gate> besideStations();
         /** The lowest block of a gate's tear, or null while its land is not known. */
@@ -136,6 +138,7 @@ public final class Gates {
     public static void tick(MinecraftServer server) {
         World w = world;
         if (w == null || server.getTickCount() % 20 != 0) return;
+        GateSky.tick(server, w);
         if (awake == null) awake = Record.of(server).awake;
         if (awake.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {

@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleBinaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,11 +25,11 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * A containment hall that the old world built around a tear, long after both were left alone: a stepped pit with ramps
  * down into it, what stands of a ring wall, high ribs that lean in over the middle, cooling rods, cable runs to the
  * machine that held the tear, and ground about it where nothing much grows. Everything is drawn by the seed: how wide and
- * deep, how many ribs and which have snapped, where the wall is gone and which way the tear stands.
+ * deep, how many ribs and how high, which have snapped, where the wall is gone and which way the tear stands.
  */
 final class GateHall {
     /** The pit with its level rim, the ground that slopes back to the land's own, and the dead ground around. */
-    static final int LAND = 42, SKIRT = 34, DEAD = 104;
+    static final int LAND = 42, SKIRT = 34, DEAD = 380;
     /** Blocks from the middle that anything built can reach. */
     static final int WIDE = 48;
     private static final int FLOOR = 9, TREADS = 4;
@@ -51,21 +52,67 @@ final class GateHall {
     private final BlockPos tear;
 
     private record Block(int x, int y, int z, BlockState state) {}
+    /** The road that branches off a highway to the hall: its middle line every few blocks, as x height z; empty where no highway is near. */
+    private final double[][] spur;
+    private static final double SPUR = 2.8, SPUR_BANK = 6;
+    private int west = Integer.MAX_VALUE, east = Integer.MIN_VALUE, north = Integer.MAX_VALUE, south = Integer.MIN_VALUE;
     private volatile Map<Long, List<Block>> cubes;
     private List<CompoundTag> spawners;
     private Long2IntOpenHashMap roofs;
     private int highest;
 
-    GateHall(Gates.Gate gate, int x, int z, int base, long seed, Noise noise) {
+    /** @param road the nearest place on a highway as x z, or null
+     *  @param land height of the natural ground */
+    GateHall(Gates.Gate gate, int x, int z, int base, long seed, Noise noise, double[] road, DoubleBinaryOperator land) {
         this.x = x; this.z = z; this.base = base; this.seed = seed; this.noise = noise;
         RandomSource r = RandomSource.create(seed);
         radius = 26 + r.nextInt(8);
         depth = 12 + r.nextInt(radius - FLOOR - 11);
         ramps = new double[2 + r.nextInt(2)];
-        double first = r.nextDouble() * 2 * Math.PI;
-        for (int i = 0; i < ramps.length; i++) ramps[i] = first + 2 * Math.PI * (i + 0.5 * (r.nextDouble() - 0.5)) / ramps.length;
+        double first = road != null ? Math.atan2(road[1] - z, road[0] - x) : r.nextDouble() * 2 * Math.PI;
+        for (int i = 0; i < ramps.length; i++) ramps[i] = first + 2 * Math.PI * (i + (i == 0 && road != null ? 0 : 0.5 * (r.nextDouble() - 0.5))) / ramps.length;
         axis = r.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
         tear = new BlockPos(x, base - depth + 1, z);
+        spur = road == null ? new double[0][] : spur(road, land, r);
+    }
+
+    /** From the ramp out to the highway in one easy bend, running evenly up and down. */
+    private double[][] spur(double[] road, DoubleBinaryOperator land, RandomSource r) {
+        double dx = road[0] - x, dz = road[1] - z, far = Math.hypot(dx, dz), bend = (r.nextBoolean() ? 1 : -1) * (0.08 + 0.2 * r.nextDouble());
+        if (far < LAND + 10) return new double[0][];
+        double ax = x + dx / far * radius, az = z + dz / far * radius, mx = x + dx * 0.55 - dz * bend, mz = z + dz * 0.55 + dx * bend;
+        int count = (int) (far / 5) + 2;
+        double[][] line = new double[count][];
+        double[] raw = new double[count];
+        for (int i = 0; i < count; i++) {
+            double t = i / (count - 1.0), px = (1 - t) * (1 - t) * ax + 2 * t * (1 - t) * mx + t * t * road[0], pz = (1 - t) * (1 - t) * az + 2 * t * (1 - t) * mz + t * t * road[1];
+            line[i] = new double[]{px, 0, pz};
+            raw[i] = ground((int) px, (int) pz, land.applyAsDouble(px, pz));
+            int margin = (int) (SPUR + SPUR_BANK) + 2;
+            west = Math.min(west, (int) px - margin); east = Math.max(east, (int) px + margin);
+            north = Math.min(north, (int) pz - margin); south = Math.max(south, (int) pz + margin);
+        }
+        for (int i = 0; i < count; i++) {
+            double sum = 0;
+            int reach = Math.min(4, Math.min(i, count - 1 - i));
+            for (int k = i - reach; k <= i + reach; k++) sum += raw[k];
+            line[i][1] = sum / (2 * reach + 1);
+        }
+        return line;
+    }
+
+    /** Blocks from the spur's middle, its height there and blocks along it, or null when a column is not on it. */
+    private double[] onSpur(int px, int pz) {
+        // Null while the spur itself is being laid out.
+        if (spur == null || px < west || px > east || pz < north || pz > south) return null;
+        double best = SPUR + SPUR_BANK, height = 0, along = -1;
+        for (int i = 0; i + 1 < spur.length; i++) {
+            double[] a = spur[i], b = spur[i + 1];
+            double dx = b[0] - a[0], dz = b[2] - a[2], t = Math.clamp(((px + 0.5 - a[0]) * dx + (pz + 0.5 - a[2]) * dz) / Math.max(1e-6, dx * dx + dz * dz), 0, 1);
+            double d = Math.hypot(px + 0.5 - a[0] - t * dx, pz + 0.5 - a[2] - t * dz);
+            if (d < best) { best = d; height = a[1] + t * (b[1] - a[1]); along = (i + t) * 5; }
+        }
+        return along < 0 ? null : new double[]{best, height, along};
     }
 
     double distance(int px, int pz) { return Math.hypot(px - x, pz - z); }
@@ -78,13 +125,22 @@ final class GateHall {
     /** The dug ground: a flat floor, treads or a ramp up to the rim, and past it an easy slope to the land's own height. */
     double ground(int px, int pz, double natural) {
         double d = distance(px, pz);
+        double[] way = d < LAND ? null : onSpur(px, pz);
+        if (way != null) {
+            double t = Math.clamp(1 - (way[0] - SPUR) / SPUR_BANK, 0, 1), bare = skirt(d, natural);
+            return bare + t * t * (3 - 2 * t) * (way[1] - bare);
+        }
+        return d < LAND ? dug(px, pz, d) : skirt(d, natural);
+    }
+
+    private double skirt(double d, double natural) {
         if (d >= LAND + SKIRT) return natural;
         if (d >= LAND) {
             double t = (d - LAND) / SKIRT;
             t = t * t * (3 - 2 * t);
             return base * (1 - t) + natural * t;
         }
-        return dug(px, pz, d);
+        return base;
     }
 
     private int dug(int px, int pz) { return (int) Math.round(dug(px, pz, distance(px, pz))); }
@@ -104,16 +160,22 @@ final class GateHall {
         if (d >= DEAD) return null;
         double mix = 0.6 * noise.even(px, pz, 6, 211) + 0.4 * noise.hash(px, pz, 212);
         if (d < radius + 3) return mix < 0.22 ? CRACKED : mix < 0.45 ? TILES : mix < 0.62 ? COBBLED : mix < 0.8 ? TUFF : GRAVEL;
-        // Dead ground, ragged where it gives way to the living.
-        double dead = 1 - (d - radius) / (DEAD - radius) + 0.35 * noise.at(px, pz, 23, 213);
-        if (dead < 0.45 + 0.35 * noise.hash(px, pz, 214)) return null;
+        double[] way = onSpur(px, pz);
+        if (way != null && way[0] < SPUR) {
+            // The line that fed the machine still lies in the paving.
+            if (way[0] < 0.6 && noise.even(px, pz, 14, 218) < 0.8) return COPPER;
+            if (way[0] < SPUR - 1.1 * noise.even(px, pz, 11, 219)) return mix < 0.3 ? CRACKED : mix < 0.6 ? TILES : mix < 0.85 ? COBBLED : GRAVEL;
+        }
+        // Dead ground, whole near the hall, then in long bays and islands until the living closes over it.
+        double dead = 1 - (d - radius) / (DEAD - radius) + 0.3 * noise.at(px, pz, 90, 213) + 0.14 * noise.at(px, pz, 21, 220);
+        if (dead < 0.42 + 0.12 * noise.hash(px, pz, 214)) return null;
         if (natural != null && natural.is(BlockTags.SAND)) return mix < 0.4 ? GRAVEL : mix < 0.55 ? TUFF : null;
         return mix < 0.3 ? GRAVEL : mix < 0.42 ? TUFF : DIRT;
     }
 
     double trees(int px, int pz) {
         double d = distance(px, pz);
-        return d < LAND + 14 ? 0 : d >= DEAD ? 1 : 0.7 * (d - LAND - 14) / (DEAD - LAND - 14);
+        return d < LAND + 14 ? 0 : d >= DEAD ? 1 : Math.pow((d - LAND - 14) / (DEAD - LAND - 14), 1.5);
     }
 
     // Building -----------------------------------------------------------------------------------
@@ -185,17 +247,18 @@ final class GateHall {
 
     /** A curved arm from the rim up and in over the pit. Some have snapped, and the rest of those lies on the ground. */
     private void rib(Pile pile, RandomSource r, double turn) {
-        double foot = radius + 6.5, tip = 5 + r.nextInt(8), high = 34 + r.nextInt(24), bend = 1.8 + r.nextDouble(), twist = (r.nextDouble() - 0.5) * 0.35;
+        // High enough to stand above the woods from some kilometres away.
+        double foot = radius + 7.5, tip = 5 + r.nextInt(8), high = 62 + r.nextInt(64), bend = 1.8 + r.nextDouble(), twist = (r.nextDouble() - 0.5) * 0.35;
         double[] collars = new double[1 + r.nextInt(3)];
         for (int i = 0; i < collars.length; i++) collars[i] = 0.12 + 0.8 * r.nextDouble();
         double end = r.nextInt(3) == 0 ? 0.3 + 0.4 * r.nextDouble() : 1;
-        for (double t = -0.06; t <= end; t += 0.012) {
+        for (double t = -0.05; t <= end; t += 0.007) {
             double u = Math.max(0, t), out = foot - (foot - tip) * Math.pow(u, bend), a = turn + twist * u;
-            double thick = 2.3 - 1.3 * u - (end < 1 && t > end - 0.05 ? 0.6 * r.nextDouble() : 0);
+            double thick = 3.7 - 2.2 * u - (end < 1 && t > end - 0.05 ? 0.6 * r.nextDouble() : 0);
             pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick, r, TILES, TILES, PLATE, CRACKED, BLACK);
             // A few collars, and streaks where the plating has come away from the pipes beneath.
             boolean collar = false;
-            for (double c : collars) collar |= Math.abs(u - c) < 0.008;
+            for (double c : collars) collar |= Math.abs(u - c) < 0.006;
             if (!collar && noise.at(u * 60 + 40 * turn, 9 * turn, 5, 217) > 0.55)
                 pile.ball(x + 0.5 + (out - thick * 0.6) * Math.cos(a), base + 1 + high * t, z + 0.5 + (out - thick * 0.6) * Math.sin(a), 0.8, r, COPPER, GRATE);
             if (collar) pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick + 0.35, r, COPPER);
@@ -203,7 +266,7 @@ final class GateHall {
         if (end == 1) return;
         // Where the broken part came down, outside the wall.
         double at = turn + 0.25 + 0.2 * r.nextDouble(), way = at + 1.2 + 0.7 * r.nextDouble();
-        int length = 5 + r.nextInt(5);
+        int length = 7 + r.nextInt(7);
         double px = x + (radius + 7) * Math.cos(at), pz = z + (radius + 7) * Math.sin(at);
         for (double s = 0; s < length; s += 0.5) {
             double qx = px + s * Math.cos(way), qz = pz + s * Math.sin(way);

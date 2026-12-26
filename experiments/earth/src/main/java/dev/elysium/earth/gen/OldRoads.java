@@ -13,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -218,15 +220,32 @@ final class OldRoads {
         return Math.clamp(1.35 * stretch - 0.36 + 0.16 * d.green() + 0.1 * d.frost() + 0.12 * d.roots() - 0.1 * d.dust() + 0.05 * p.kind, 0, 1);
     }
 
+    /** The nearest place on a highway's middle line as x z, or null if none is within {@code reach} blocks. */
+    double[] nearest(int x, int z, int reach) {
+        double best = reach;
+        double[] found = null;
+        for (int tz = Math.floorDiv(z - reach, TILE); tz <= Math.floorDiv(z + reach, TILE); tz++) for (int tx = Math.floorDiv(x - reach, TILE); tx <= Math.floorDiv(x + reach, TILE); tx++) {
+            int[] p = tile(tx, tz).pieces;
+            double px = x - (double) tx * TILE, pz = z - (double) tz * TILE;
+            for (int k = 0; k < p.length; k += PIECE) {
+                double dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = dx * dx + dz * dz, t = len == 0 ? 0 : Math.clamp(((px - p[k]) * dx + (pz - p[k + 1]) * dz) / len, 0, 1);
+                double cx = p[k] + t * dx, cz = p[k + 1] + t * dz, d = Math.hypot(px - cx, pz - cz);
+                if (d < best) { best = d; found = new double[]{(double) tx * TILE + cx, (double) tz * TILE + cz}; }
+            }
+        }
+        return found;
+    }
+
     /** What a road does to a column. {@code top} is null where the natural ground shows; {@code trees} thins the woods. */
     record Trace(BlockState top, BlockState under, double trees) {}
 
     /**
      * @param voxel width of the blocks being drawn
      * @param natural the ground that would be here without the road
+     * @param leads how near a gate to the Nether is, 0..1: the road has lasted better there, and the line that fed the gate shows in it
      */
-    Trace at(Place p, int x, int z, int voxel, BlockState natural, Decay d) {
-        double off = p.off(), half = p.half, wear = wear(p, d), green = d.green();
+    Trace at(Place p, int x, int z, int voxel, BlockState natural, Decay d, double leads) {
+        double off = p.off(), half = p.half, wear = wear(p, d) * (1 - 0.6 * leads), green = d.green();
         if (off > half) {
             if (voxel > 4 && off < voxel * 0.45) off = 0;
             else return off > half + VERGE ? null : new Trace(null, null, 0.35 + 0.65 * (off - half) / VERGE);
@@ -243,6 +262,8 @@ final class OldRoads {
             double wind = 0.9 * noise.hash(0, 0, 73) - 0.45, u = x * Math.cos(wind) + z * Math.sin(wind), v = z * Math.cos(wind) - x * Math.sin(wind);
             if (0.5 + 0.8 * noise.at(u / 3, v, 14, 74) + 0.12 * noise.at(x, z, 5, 91) < d.dust() * (0.1 + 0.55 * wear)) return earth;
         }
+        // A copper line in the middle, in longer and longer pieces towards the gate.
+        if (leads > 0 && voxel <= 2 && off < 0.5 + 0.25 * voxel && noise.even(p.x, p.z, 48, 92) < 0.3 + 0.65 * leads) return new Trace(COPPER, GRAVEL, 0);
         if (voxel > 2) return new Trace(paving(x, z, d), GRAVEL, 0);
         // The slab breaks to plates some blocks wide, which go one by one where it is worst.
         double broken = Math.clamp((wear - 0.3) / 0.6 + 0.2 * d.frost(), 0, 1);
@@ -271,7 +292,8 @@ final class OldRoads {
     }
 
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState(), ANDESITE = Blocks.ANDESITE.defaultBlockState();
-    private static final BlockState DARK = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("gray_concrete_powder")).defaultBlockState();
+    private static final BlockState DARK = named("gray_concrete_powder"), COPPER = named("waxed_oxidized_cut_copper");
+    private static BlockState named(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
 
     /** Asphalt as the towns' streets have it, in broad sheets of one shade: bleached by the sun in dry country, darker where it is damp. */
     private BlockState paving(int x, int z, Decay d) {

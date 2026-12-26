@@ -137,6 +137,9 @@ public final class TravelTest extends SurvivalTest {
             BlockPos spawn = on(() -> level().getRespawnData().pos());
             double first = all.stream().mapToDouble(g -> Math.hypot(g.x() - spawn.getX(), g.z() - spawn.getZ())).min().orElse(1e9);
             check("one a walk from the spawn", first < 3500, (int) first + " blocks");
+            before = System.currentTimeMillis();
+            Gates.Gate told = on(() -> Gates.nearestAsleep(server, spawn.getX(), spawn.getZ())).get(30, java.util.concurrent.TimeUnit.SECONDS);
+            check("a fire can ask for the nearest asleep", told != null && told.equals(nearest(gates, spawn)), told + " in " + (System.currentTimeMillis() - before) + " ms");
             check("no ruined portals", on(() -> cubes().generator().locate(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.RuinedPortalStructure, HOME.getX(), HOME.getZ(), 100)) == null, "");
         });
 
@@ -170,6 +173,7 @@ public final class TravelTest extends SurvivalTest {
             ItemStack part = part();
             use(level(), tear, part);
             check("an old world part wakes it", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), part);
+            check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
             step(level(), tear);
             check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
             BlockPos there = on(player::blockPosition);

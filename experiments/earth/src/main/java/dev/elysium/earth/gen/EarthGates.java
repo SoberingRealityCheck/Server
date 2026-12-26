@@ -46,7 +46,7 @@ public final class EarthGates implements Built, Gates.World {
     /** Nearest that two gates may stand. */
     private static final int CLOSE = 12_000;
     /** How far a hall may move from its gate's place to find good ground, and all it can touch from its own middle. */
-    private static final int SEEK = 420, REACH = 120;
+    private static final int SEEK = 420, REACH = GateHall.DEAD + 10;
     /** Pixels of this tile level tell how the ground lies: coarse, so that a far view needs no fine tiles for it. */
     private static final int COARSE = 2;
     private static final int REGION = 1024;
@@ -99,6 +99,15 @@ public final class EarthGates implements Built, Gates.World {
         for (int n = 0; n < 60; n++) {
             double turn = r.nextDouble() * 2 * Math.PI, far = 1500 + r.nextInt(1500);
             int x = arrival[0] + (int) (far * Math.cos(turn)), z = arrival[1] + (int) (far * Math.sin(turn));
+            // Beside a highway if there is one about, so that a road leads there.
+            double[] on = n < 40 ? roads.nearest(x, z, 1200) : null;
+            if (n < 40 && on == null) continue;
+            if (on != null) {
+                double off = 120 + r.nextInt(130), way = r.nextDouble() * 2 * Math.PI;
+                x = (int) (on[0] + off * Math.cos(way)); z = (int) (on[1] + off * Math.sin(way));
+                double walk = Math.hypot(x - arrival[0], z - arrival[1]);
+                if (walk < 1100 || walk > 3300) continue;
+            }
             if (n < 59 && !dry(x, z)) continue;
             addApart(new Placed(x, z, SEEK, 0, 0, 0));
             break;
@@ -213,6 +222,8 @@ public final class EarthGates implements Built, Gates.World {
         return near(x0 * s, z0 * s, (x1 + 1) * s - 1, (z1 + 1) * s - 1, 0).stream().map(p -> p.gate).toList();
     }
 
+    @Override public int height(Gates.Gate gate) { return (int) land.surface(COARSE, gate.x(), gate.z()); }
+
     @Override public List<Gates.Gate> besideStations() { return beside.stream().map(p -> p.gate).toList(); }
 
     @Override public List<Gates.Gate> about(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }
@@ -244,7 +255,7 @@ public final class EarthGates implements Built, Gates.World {
             double score = wet * 60 + ruins * 40 + (h[44] - h[4]) + off / 60;
             if (score < least) { least = score; bx = x; bz = z; base = (int) Math.round(h[24]); }
         }
-        return p.hall = new GateHall(p.gate, bx, bz, base, r.nextLong(), noise);
+        return p.hall = new GateHall(p.gate, bx, bz, base, r.nextLong(), noise, roads.nearest(bx, bz, 700), (x, z) -> land.surface(0, x, z));
     }
 
     /** The hall whose pit or rim a column lies on: there the land is dry, whatever the map says. */
@@ -266,6 +277,21 @@ public final class EarthGates implements Built, Gates.World {
             if (state != null) return state;
         }
         return null;
+    }
+
+    /** How far along a highway a gate makes itself felt. */
+    private static final int LEADS = 2600;
+    private final ThreadLocal<Region> leading = new ThreadLocal<>();
+
+    /** How strongly the highways here lead to a gate, from 0 where none is near to 1 beside one. */
+    double leads(int x, int z) {
+        int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);
+        Region known = leading.get();
+        if (known == null || known.i != i || known.j != j)
+            leading.set(known = new Region(i, j, near((long) i * REGION, (long) j * REGION, (i + 1L) * REGION - 1, (j + 1L) * REGION - 1, LEADS)));
+        double most = 0;
+        for (Placed p : known.gates) most = Math.max(most, 1 - Math.hypot(p.gate.x() - x, p.gate.z() - z) / LEADS);
+        return most;
     }
 
     /** The share of trees that still stand near a hall. */
