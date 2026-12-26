@@ -46,9 +46,9 @@ public final class KindledCampfireBlock extends CampfireBlock {
         };
     }
 
-    /** About six embers a second, seen as far off as the smoke is. */
+    /** About nine embers a second, seen as far off as the smoke is. */
     private static void shed(Level level, BlockPos pos, int lean, RandomSource random) {
-        if (random.nextFloat() >= 0.3f) return;
+        if (random.nextFloat() >= 0.45f) return;
         Vec3 way = Bonfire.toward(lean);
         level.addAlwaysVisibleParticle(Bonfire.EMBER, true,
                 pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.45, pos.getY() + 0.55 + random.nextDouble() * 0.35,
