@@ -315,7 +315,7 @@ rabbitbrush:
   latin: Ericameria nauseosa
   form: shrub_ground
   range: Disturbed ground across the interior West; yellow in autumn.
-  render: 'flowers("elysium_flora:rabbitbrush", ("biomesoplenty:goldenrod", {"half": "lower"}), "short_dry_grass", weights=[12, 1, 2])'
+  render: 'flowers("elysium_flora:rabbitbrush", "short_dry_grass", weights=[12, 1])'
 
 shadscale:
   name: Shadscale
