@@ -15,7 +15,7 @@ use the ecoregion's own soil.
 | `alpine` | ground above the tree line; `rock_share` is bare rock even on gentle slopes |
 | `snow` | summer snow that lingers: none below `from`, all shady ground at `full`; `north` lowers it on north faces |
 | `wet` | ground within `distance` of water and less than `rise` above it |
-| `meadow`, `bald` | open patches on gentle ground above `above`, covering `share` of it |
+| `meadow`, `bald` | open patches on gentle ground above `above`, covering `share` of it, with their own `blocks` if given |
 | `slabs` | bare rock on gentler ground: fades in over 400 m above `above`, and from `min_slope` to 18 degrees steeper, where it covers `share` |
 | `playa` | blocks for dry lake beds; the caller says where they are, from the real outlines (NHD waterbody type 361) |
 | `facing` | tree and shrub multipliers on north and south faces steeper than `min_slope` |
