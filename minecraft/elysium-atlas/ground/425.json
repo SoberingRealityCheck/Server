@@ -2,6 +2,7 @@
  "name": "Santa Lucia Range",
  "scree": [36, 42],
  "rock": [42, 50],
+ "soil_holds": 50,
  "rocks": {
   "layout": "patches",
   "size": 1200,

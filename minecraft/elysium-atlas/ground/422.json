@@ -2,6 +2,7 @@
  "name": "Coastal Sage Scrub",
  "scree": [35, 41],
  "rock": [41, 49],
+ "soil_holds": 48,
  "rocks": {
   "layout": "beds",
   "thickness": [4, 18],
