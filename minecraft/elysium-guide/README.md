@@ -3,6 +3,9 @@
 The Field Guide: a book (craft: book + feather) that fills in as you play.
 
 - **Ecoregions:** standing in one for 5 seconds opens its chapter.
+- **Titles:** the first time a player ever settles in an ecoregion (or a Nether biome), its name comes up on screen, once.
+  The server keeps the list with the player (`elysium_guide:welcomed`). Liminalia draws the title: `client/Titles.java` and
+  the `Title*Mixin`s replace its own per-biome timing, and our words for the dimensions are in the lang file.
 - **Plants and animals:** hold a spyglass on one for 1.5 seconds to record it. A species recorded once counts in every
   chapter that lists it. Unrecorded species are never named; each list shows a count such as 2/4.
 - **Aiming** is forgiving: an animal counts within about 2 degrees of the crosshair beyond its own size, a plant if any
