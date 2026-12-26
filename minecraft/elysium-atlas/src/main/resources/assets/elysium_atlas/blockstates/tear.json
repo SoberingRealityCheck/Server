@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x,open=false": {
+      "model": "elysium_atlas:block/tear_asleep_ns"
+    },
+    "axis=x,open=true": {
+      "model": "elysium_atlas:block/tear_ns"
+    },
+    "axis=z,open=false": {
+      "model": "elysium_atlas:block/tear_asleep_ew"
+    },
+    "axis=z,open=true": {
+      "model": "elysium_atlas:block/tear_ew"
+    }
+  }
+}

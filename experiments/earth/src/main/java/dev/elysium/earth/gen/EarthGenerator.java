@@ -7,6 +7,7 @@ import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.GroundRules;
 import dev.elysium.atlas.flora.Ground;
 import dev.elysium.atlas.flora.NicheSelectorFeature;
+import dev.elysium.atlas.gate.Gates;
 import dev.elysium.atlas.nether.NetherMap;
 import dev.elysium.atlas.nether.PortalMemory;
 import dev.elysium.atlas.site.Sites;
@@ -82,9 +83,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles,
                 level.holderLookup(Registries.BLOCK));
         Ground.LEVELS.put(level, made);
-        NetherMap.use(new EarthNether());
+        NetherMap.use(made.nether);
         CubicPortals.remember(PortalMemory::origin);
         Sites.use(made.sites);
+        Gates.use(made.gates);
         EndFall.use(made.new Below());
         CreekFlow.earth(level.dimension(), made::flow);
         return made;
@@ -98,6 +100,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final Noise noise;
     private final EarthSites sites;
     private final OldRoads roads;
+    private final EarthNether nether = new EarthNether();
+    private final EarthGates gates;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -118,7 +122,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         townLand = new TownLand();
         towns = new Towns(tiles, townLand, seed);
         add(towns);
+        gates = new EarthGates(land, noise, roads, nether, () -> towns, sites.spots(), arrival(), seed);
+        add(gates);
     }
+
+    /** Where the gates to the Nether stand. */
+    public EarthGates gates() { return gates; }
 
     /** Where a fall out of the End comes down. */
     private final class Below implements EndFall.Earth {
@@ -229,14 +238,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // Buildings stand on level ground; yards slope to it within a few blocks by themselves, as the floor is at middling height.
         if (voxel > 4 || out[1] != DRY) return;
         int floor = towns.floor(x, z);
-        if (floor != Towns.NOTHING) out[0] = floor;
+        if (floor != Towns.NOTHING && !gates.dug(x, z)) out[0] = floor;
     }
 
     private void natural(int level, int voxel, int x, int z, int[] out) {
         Land.Sample s = samples.get();
         double cx = x + 0.5, cz = z + 0.5;
         land.at(level, cx, cz, s);
-        if (!Double.isNaN(s.water)) {
+        if (!Double.isNaN(s.water) && !gates.dug(x, z)) {
             out[1] = (int) Math.round(s.water);
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
             return;
@@ -250,10 +259,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
         if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
-        height = sites.level(x, z, height);
+        height = gates.level(x, z, sites.level(x, z, height));
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
-        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
+        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !gates.dug(x, z)) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
     }
@@ -419,11 +428,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState town = towns.cover(x, z, voxel, region.desert());
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
+        BlockState dead = gates.ground(x, z, top);
+        if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? region.under() : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
+        trees *= gates.trees(x, z);
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
-    /** Warp stations hold the End portals; see {@link EarthSites}. */
-    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS); }
+    /** Warp stations hold the End portals ({@link EarthSites}), and gates lead to the Nether ({@link EarthGates}). */
+    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS); }
 
     /** Fewer structures on the surface than vanilla's grids give (data/structures.json), and none where a site stands. */
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
@@ -622,7 +634,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // Woods have moved into the towns since the map was made: groves where nobody mows any more, open
         // ground between them, and nowhere so thick that small ruins are lost to sight.
         double inside = towns.inside(x, z);
-        if (inside > 1 && !Double.isNaN(real)) real = Math.max(Math.min(real, 0.4), townLand.growth(x, z) * 0.55 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
+        if (inside > 1 && !Double.isNaN(real)) real = Math.max(Math.min(real, 0.15), townLand.growth(x, z) * 0.55 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
         return Double.isNaN(real) ? usual * usualTries(pick) / tries(pick) : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
     }
 
