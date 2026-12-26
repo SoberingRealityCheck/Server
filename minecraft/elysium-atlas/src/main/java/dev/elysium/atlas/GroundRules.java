@@ -189,8 +189,16 @@ public final class GroundRules {
         return new double[] {1 + (num(side, "trees") - 1) * strength, 1 + (num(side, "shrubs") - 1) * strength};
     }
 
-    /** Whether glaciers feed this region's lakes and rivers and turn them pale turquoise. */
-    public boolean glacialWater() { return rules.has("glacial_water") && rules.get("glacial_water").getAsBoolean(); }
+    /**
+     * What this region's lakes and rivers look like: "glacial" (pale turquoise from rock flour), "clear" (blue), "muddy" (brown with
+     * silt), "black" (dark tea, from peat and fallen leaves), or "" for the usual green of silt and algae.
+     */
+    public String water() {
+        if (rules.has("water")) return rules.get("water").getAsString();
+        return flag("glacial_water") ? "glacial" : flag("clear_water") ? "clear" : "";  // the older spelling
+    }
+
+    private boolean flag(String name) { return rules.has(name) && rules.get(name).getAsBoolean(); }
 
     private static double shift(JsonObject o, double north) {
         return north > 0 ? num(o, "north") * north : num(o, "south") * -north;

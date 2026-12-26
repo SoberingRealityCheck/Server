@@ -625,6 +625,8 @@
   ground: {leaf_litter: 2, broomsedge: 1, christmas_fern: 0.5, mountain_laurel: 0.4}
   flowers: {flowering_dogwood: 1}
   clumps: {loblolly_pine: {size: 32, share: 0.35, outside: 0.2}}   # old-field pine stands inside the hardwoods
+  # Old fields and roadsides: broomsedge, orange-tan from autumn to spring. The default under 0.8 tree cover was none at all.
+  grass: {cover: [0.30, 0.55], height: [0.35, 0.62], patchy: [0.35, 0.60]}
   ground_surface:
     geology: "Weathered granite and schist; red clay."
     rock: [andesite, stone]   # vanilla granite reads salmon pink; weathered Piedmont granite is grey

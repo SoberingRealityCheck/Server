@@ -24,6 +24,10 @@ public final class Land {
         public double nearest;
         /** In a stream bed that is dry for at least part of the year. */
         public boolean wash;
+        /** Under the raised sea, but land today: a drowned street or wood. */
+        public boolean drowned;
+        /** The surface as it is today, with the sea at 0: the ground, or the water where there is water today. */
+        public double today;
         /** The level that answered. */
         public int level;
     }
@@ -42,7 +46,10 @@ public final class Land {
     private final TileCache<EarthTile> tiles = new TileCache<>(KEPT * 2);
     private final TileCache<Prepared> prepared = new TileCache<>(KEPT);
 
-    public Land(TileSource source) { this.source = source; }
+    /** The sea's height in whole metres above today's. */
+    public final int sea;
+
+    public Land(TileSource source, int sea) { this.source = source; this.sea = sea; }
 
     /** Ground and water at a block position, from tiles of {@code level} or coarser. */
     public void at(int level, double x, double z, Sample out) {
@@ -58,10 +65,12 @@ public final class Land {
         }
         out.level = level;
         out.wash = false;
-        if (here == null) { out.ground = -4000; out.water = 0; out.bank = -1e6; out.nearest = 0; return; }
+        out.drowned = false;
+        if (here == null) { out.ground = -4000; out.water = out.nearest = sea; out.bank = -1e6; out.today = 0; return; }
         int spacing = 1 << 2 * level;
         int col = (int) Math.floor(px) - tx * SIZE, row = (int) Math.floor(pz) - tz * SIZE;
         out.wash = here.tile.washAt(col, row);
+        out.drowned = here.tile.drownedAt(col, row);
         out.water = Double.NaN;
         out.nearest = Double.NaN;
         out.bank = REACH * spacing;
@@ -73,10 +82,14 @@ public final class Land {
             if (out.bank < 0) out.water = out.nearest;
         }
         out.ground = ground(level, tx, tz, px, pz, level > 0);
+        out.today = Double.isNaN(out.water) || out.drowned ? out.ground : out.water == sea ? Math.max(0, out.ground) : out.water;
         if (!Double.isNaN(out.water)) {
             // The bed: kept where it is surveyed, else sloping down from the bank, more gently in shallow edges.
             double away = -out.bank, depth = Math.min(0.6 + 0.22 * away, 6 + 0.12 * away);
-            if (out.ground > out.water - 1) out.ground = out.water - Math.max(1, Math.min(depth, 45));
+            // Under a raised sea, today's water without surveyed depth would lie flat at its old surface.
+            if (sea > 0 && out.water == sea && !out.drowned && out.ground > -1) out.ground -= Math.max(1, Math.min(depth, 45));
+            // What was land has no bed to invent: it lies as it did, under at least one block of water.
+            if (out.ground > out.water - 1) out.ground = out.water - (out.drowned ? 1 : Math.max(1, Math.min(depth, 45)));
         } else if (!Double.isNaN(out.nearest) && out.bank < 1.6 * spacing) {
             // Banks hold their water in.
             if (out.ground < out.nearest) out.ground = out.nearest;
@@ -188,7 +201,7 @@ public final class Land {
             byte[] file;
             try {
                 file = source.read(level, tx, tz);
-                return file == null ? null : EarthTile.read(file);
+                return file == null ? null : EarthTile.read(file, sea);
             } catch (IOException failure) {
                 throw new TileSource.Missing("elevation tile " + level + "/" + tx + "_" + tz, failure);
             }

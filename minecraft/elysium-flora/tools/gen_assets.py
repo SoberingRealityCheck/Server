@@ -156,7 +156,7 @@ def sage_texture(seed):
         for y in range(15, 7, -1):
             x = round(7.5 + (top - 7.5) * (15 - y) / 7)
             img[y][x] = wood[(x + y) % 2]
-    leaf = [(74, 86, 48, 255), (96, 112, 62, 255), (119, 136, 78, 255), (145, 161, 100, 255)]     # fitted to Jemez photos through the shader
+    leaf = [(82, 85, 58, 255), (106, 110, 76, 255), (130, 134, 95, 255), (156, 159, 118, 255)]     # as red as it is green, like the photos (Jemez, Steens Mountain)
     clumps = [(3, 10, 3), (12, 10, 3), (7, 7, 4), (10, 6, 3), (4, 6, 2), (8, 11, 3), (13, 8, 2), (2, 12, 2)]
     for cx, cy, r in clumps:
         for y in range(16):
@@ -168,16 +168,17 @@ def sage_texture(seed):
 
 
 def rabbit_texture(seed):
-    """A tight mound of thin upright yellow-green twigs, with a few tufts of small yellow flowers at the tips."""
+    """A tight mound of thin upright twigs. The atlas tints it by season (variants/db/seasons/species_phenology.yaml): green in
+    summer, gold in bloom, straw after. The tips take the tint as it is, the foot is darker and stays greener."""
     rng = random.Random(seed * 7)
     img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
-    twig = [(74, 88, 36, 255), (101, 122, 48, 255), (127, 150, 62, 255), (152, 172, 82, 255)]
+    twig = [(118, 134, 104, 255), (160, 178, 146, 255), (206, 216, 192, 255), (244, 246, 236, 255)]
     for _ in range(30):
         lean = rng.uniform(-1, 1); root = 7.5 + lean * 1.6; length = rng.uniform(6.5, 13.5) * (1 - .25 * lean * lean)
         for k in range(int(length)):
             x, y = round(root + lean * k * .62), 15 - k
             if 0 <= x < 16 and y >= 0: img[y][x] = twig[max(0, min(3, int(k / 13 * 3.2 + rng.uniform(-.5, 1.1))))]
-        if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (206, 186, 74, 255)
+        if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (255, 255, 250, 255)
     return img
 
 
@@ -215,20 +216,33 @@ def red_rock_texture(seed):
     return img
 
 
-def desert_earth_texture(seed):
+def desert_earth_texture(seed, base=(150, 130, 105), stones=(15, 21)):
     """Tan gravelly desert floor: pale soil under a loose scatter of small stones, each lit from one side."""
     rng = random.Random(seed)
     waves = [(rng.randint(-2, 2), rng.randint(1, 3), rng.uniform(0, 6.28)) for _ in range(4)]      # whole waves, so it tiles
     k = [[sum(math.sin((a * x + b * y) * math.pi / 8 + p) for a, b, p in waves) * 1.8 + rng.uniform(-6, 6) for x in range(16)] for y in range(16)]
-    for _ in range(rng.randint(15, 21)):
+    for _ in range(rng.randint(*stones)):
         x, y, wide, tone = rng.randrange(16), rng.randrange(16), rng.random() < .45, rng.uniform(-14, 16)
         for dx in range(1 + wide):
             k[y][(x + dx) % 16] = tone + 9
             k[(y + 1) % 16][(x + dx) % 16] = tone - 17
-    return [[tuple(max(0, min(255, round(c + v * s))) for c, s in ((150, 1), (130, .95), (105, .85))) + (255,) for v in row] for row in k]
+    return [[tuple(max(0, min(255, round(c + v * s))) for c, s in zip(base, (1, .95, .85))) + (255,) for v in row] for row in k]
 
 
-def weathered_granite_texture(seed):
+def stony_desert_texture(seed): return desert_earth_texture(seed, (126, 107, 86), (22, 30))       # brown Sonoran slopes
+
+
+def granite_sand_texture(seed):
+    """Rotted granite: pale grey grit, the floor of Baja's boulder fields."""
+    rng = random.Random(seed)
+    k = [[rng.uniform(-8, 8) + (13 if rng.random() < .1 else -20 if rng.random() < .08 else 0) for x in range(16)] for y in range(16)]
+    return [[tuple(max(0, min(255, round(c + v * s))) for c, s in ((184, 1), (174, 1), (152, .95))) + (255,) for v in row] for row in k]
+
+
+def pale_granite_texture(seed): return weathered_granite_texture(seed, (178, 172, 156), .4)
+
+
+def weathered_granite_texture(seed, base=(176, 157, 132), rust=1.0):
     """Desert granite: tan, coarse-grained, with pale feldspar, a few dark mica flecks and a soft rusty bloom."""
     rng = random.Random(seed)
     waves = [(rng.randint(-1, 1), rng.randint(1, 2), rng.uniform(0, 6.28)) for _ in range(3)]      # whole waves, so it tiles
@@ -240,7 +254,7 @@ def weathered_granite_texture(seed):
             k, r = bloom * 1.5 + rng.uniform(-6, 6), rng.random()
             if r < .13: k += 15
             elif r > .93: k -= 30
-            row.append(tuple(max(0, min(255, round(c + k * s + bloom * w))) for c, s, w in ((176, 1, 1), (157, 1, 0), (132, 1, -1.5))) + (255,))
+            row.append(tuple(max(0, min(255, round(c + k * s + bloom * w))) for c, s, w in zip(base, (1, 1, 1), (rust, 0, -1.5 * rust))) + (255,))
         img.append(row)
     return img
 
@@ -261,6 +275,9 @@ def salt_crust_texture(seed):
     return img
 
 
+GROUND_TAGS = {}
+
+
 def ground(n, texture, seed, count, tags):
     """A full block of soil or rock with a few textures, turned at random, that drops itself."""
     variants = []
@@ -274,15 +291,15 @@ def ground(n, texture, seed, count, tags):
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{n}",
         "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{n}"}],
                    "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    for t in tags:          # several blocks share a tag: add to what this run has written
-        path = RES / f"data/minecraft/tags/block/{t}.json"
-        values = json.loads(path.read_text())["values"] if path.exists() else []
-        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": values + [f"{NS}:{n}"]})
+    for t in tags:          # several blocks share a tag, made afresh in every run
+        GROUND_TAGS.setdefault(t, []).append(f"{NS}:{n}")
+        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": GROUND_TAGS[t]})
 
 
-def shrub(name, texture):
+def shrub(name, texture, tint=None):
+    """tint: the colour of the item, for a texture that the atlas tints by region and season."""
     def plane(a, b, facing, angle=None):
-        e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#sage"} for f in facing}}
+        e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#sage", **({"tintindex": 0} if tint else {})} for f in facing}}
         if angle: e["rotation"] = {"origin": [8, 8, 8], "axis": "y", "angle": angle, "rescale": True}
         return e
     elements = [plane([0.8, 0, 8], [15.2, 16, 8], ("north", "south"), 45), plane([8, 0, 0.8], [8, 16, 15.2], ("west", "east"), 45),
@@ -296,7 +313,8 @@ def shrub(name, texture):
         variants += [{"model": f"{NS}:block/{name}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
     write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variants}})
     write(f"assets/{NS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}_0"}})
-    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
+    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}",
+                                                       **({"tints": [{"type": "minecraft:constant", "value": tint - (1 << 24)}]} if tint else {})}})
     shears = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
     write(f"data/{NS}/loot_table/blocks/{name}.json", {
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",
@@ -530,16 +548,21 @@ def main():
         for log in (f"{wood}_log", f"stripped_{wood}_log"):
             ids.append(thin_log(log, planks, lang))
     tags(ids)
-    for name, texture in (("sagebrush", sage_texture), ("rabbitbrush", rabbit_texture)):
-        shrub(name, texture)
+    for name, texture, tint in (("sagebrush", sage_texture, None), ("rabbitbrush", rabbit_texture, 0xA2B45C)):
+        shrub(name, texture, tint)
         lang[f"block.{NS}.{name}"] = name.title()
     ground("red_earth", red_earth_texture, 31, 2, ("dirt", "mineable/shovel"))       # dirt: trees and dry plants grow on it
     ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
-    ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "mineable/shovel"))
+    ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "sand", "mineable/shovel"))       # sand: cacti stand on it
+    ground("stony_desert", stony_desert_texture, 171, 3, ("dirt", "sand", "mineable/shovel"))
     ground("salt_crust", salt_crust_texture, 91, 3, ("mineable/shovel",))
     ground("weathered_granite", weathered_granite_texture, 111, 3, ("mineable/pickaxe",))
+    ground("granite_sand", granite_sand_texture, 131, 3, ("dirt", "sand", "mineable/shovel"))
+    ground("pale_granite", pale_granite_texture, 151, 3, ("mineable/pickaxe",))
     lang[f"block.{NS}.weathered_granite"] = "Weathered Granite"
+    lang[f"block.{NS}.granite_sand"] = "Granite Sand"; lang[f"block.{NS}.pale_granite"] = "Pale Granite"
     lang[f"block.{NS}.desert_earth"] = "Desert Earth"; lang[f"block.{NS}.salt_crust"] = "Salt Crust"
+    lang[f"block.{NS}.stony_desert"] = "Stony Desert"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))

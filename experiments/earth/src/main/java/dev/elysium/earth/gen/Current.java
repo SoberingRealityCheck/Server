@@ -60,7 +60,7 @@ final class Current {
             int i = row * WIDTH + col, c = col - MARGIN, r = row - MARGIN;
             EarthTile from = around[(r < 0 ? 0 : r < SIZE ? 3 : 6) + (c < 0 ? 0 : c < SIZE ? 1 : 2)];
             double metres = from == null ? Double.NaN : from.waterAt(c & SIZE - 1, r & SIZE - 1);
-            if (Double.isNaN(metres)) { step[i] = FAR; continue; }
+            if (Double.isNaN(metres) || metres == land.sea) { step[i] = FAR; continue; }
             step[i] = (int) Math.round(metres * 8);
             if (count == wetPixels.length) wetPixels = Arrays.copyOf(wetPixels, count * 2);
             wetPixels[count++] = i;

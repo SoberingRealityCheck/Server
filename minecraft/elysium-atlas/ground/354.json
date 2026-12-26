@@ -1,0 +1,84 @@
+{
+ "name": "Eastern Cascades",
+ "scree": [
+  35,
+  41
+ ],
+ "rock": [
+  42,
+  50
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 900,
+  "joint": 35,
+  "blocks": [
+   "minecraft:basalt",
+   "minecraft:smooth_basalt",
+   "minecraft:tuff",
+   "minecraft:andesite"
+  ]
+ },
+ "tree_line": {
+  "at": [
+   [
+    42,
+    2300
+   ],
+   [
+    45,
+    2050
+   ],
+   [
+    48,
+    1950
+   ]
+  ],
+  "blend": 250,
+  "north": -150,
+  "south": 150
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:basalt",
+  "minecraft:coarse_dirt"
+ ],
+ "alpine": {
+  "rock_share": 0.5,
+  "blocks": [
+   "minecraft:gravel",
+   "minecraft:grass_block",
+   "minecraft:tuff"
+  ]
+ },
+ "snow": {
+  "from": 2200,
+  "full": 2900,
+  "north": -250,
+  "max_slope": 48
+ },
+ "wet": {
+  "distance": 30,
+  "rise": 3,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:gravel"
+  ],
+  "trees": 1.1,
+  "shrubs": 1.2
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.2,
+   "shrubs": 1
+  },
+  "south": {
+   "trees": 0.65,
+   "shrubs": 1.1
+  }
+ },
+ "sources": [],
+ "guesses": "everything here, tree lines included, is estimated from general knowledge and photos",
+ "trees_per_chunk": 1.7
+}

@@ -1,0 +1,36 @@
+{
+ "name": "Arizona and New Mexico mountains",
+ "trees_per_chunk": 2.6,
+ "scree": [34, 42],
+ "rock": [42, 53],
+ "rocks": {
+  "layout": "patches",
+  "size": 260,
+  "joint": 60,
+  "blocks": ["minecraft:sandstone", "minecraft:andesite"]
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:gravel"],
+ "tree_line": {
+  "at": [[32, 3600], [35.3, 3480], [36.5, 3480]],
+  "blend": 220,
+  "north": -80,
+  "south": 80
+ },
+ "alpine": {
+  "rock_share": 0.4,
+  "blocks": ["minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:gravel"]
+ },
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.3,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 0.6,
+   "shrubs": 1.4
+  }
+ },
+ "sources": [],
+ "guesses": "tree spacing and slopes are estimated from photos of Flagstaff, the White Mountains and the Mogollon Rim; the tree line follows the San Francisco Peaks, about 3,500 m"
+}
