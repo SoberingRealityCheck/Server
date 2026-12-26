@@ -105,6 +105,7 @@ public final class Towns implements Built {
         houses(t, block.houses());
         if (level == 0) edges(t);
         ways(t, block);
+        t.ready();
         return t;
     }
 
