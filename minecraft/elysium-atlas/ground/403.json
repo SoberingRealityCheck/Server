@@ -1,5 +1,6 @@
 {
  "name": "Willamette Valley",
+ "trees_per_chunk": 2.5,
  "scree": [
   42,
   48

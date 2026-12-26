@@ -7,8 +7,9 @@
   tree_cover: 0.85
   trees: {western_hemlock: 4, western_red_cedar: 3, coast_douglas_fir: 2, sitka_spruce: 1.5, red_alder: 1}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {salal: 2, sword_fern: 2, forest_mosses: 2, red_huckleberry: 0.6, bluejoint: 0.3}
-  ground_density: 2
+  ground_density: 4
   flowers: {fireweed: 0.5, skunk_cabbage: 0.4}
   niches:
     coast_douglas_fir: {elevation: [0, 900]}
@@ -40,15 +41,17 @@
   tree_cover: 0.88
   trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 0.8, red_alder: 1.5}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
-  ground_density: 2.5
+  ground_density: 12
+  flower_density: 0.4
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
   niches:
     sitka_spruce: {elevation: [0, 500]}
     bigleaf_maple: {elevation: [0, 500]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
-  grass: {cover: [0.40, 0.65], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
+  grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
   ground_surface:
     geology: Coast Range sandstone and basalt.
     rock: [stone, smooth_basalt]
@@ -141,8 +144,9 @@
   tree_cover: 0.7
   trees: {coast_douglas_fir: 5, western_red_cedar: 2, western_hemlock: 2, red_alder: 2, bigleaf_maple: 1, oregon_white_oak: 0.4}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {salal: 2, sword_fern: 2, bluejoint: 1, oregon_grape: 0.6, idaho_fescue: 0.4}
-  ground_density: 1.5
+  ground_density: 3
   flowers: {camas: 0.5, lupine: 0.3}
   patches:
     trees: {size: 96, share: 0.75, outside: 0.05}
@@ -201,8 +205,9 @@
   tree_cover: 0.75
   trees: {coast_douglas_fir: 4, western_hemlock: 3, western_red_cedar: 1, white_fir: 1, lodgepole_pine: 1, sugar_pine: 0.3, subalpine_fir: 1}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {salal: 1, sword_fern: 1, forest_mosses: 1, bluejoint: 1, oregon_grape: 0.6}
-  ground_density: 1.5
+  ground_density: 2.5
   flowers: {beargrass: 1, pacific_rhododendron: 0.5, lupine: 0.5, fireweed: 0.3}
   niches:
     coast_douglas_fir: {elevation: [0, 1500]}
@@ -242,7 +247,9 @@
   tree_density: 1.7
   trees: {western_hemlock: 3, coast_douglas_fir: 3, western_red_cedar: 1, white_fir: 1, subalpine_fir: 2, lodgepole_pine: 1, western_larch: 0.6}
   shrubs: {vine_maple: 0.6}
+  shrub_density: 0.35
   ground: {bluejoint: 1, forest_mosses: 1, salal: 1, sword_fern: 1}
+  ground_density: 2
   flowers: {lupine: 0.8, beargrass: 0.4, indian_paintbrush_west: 0.4, fireweed: 0.4}
   niches:
     coast_douglas_fir: {elevation: [0, 1300]}

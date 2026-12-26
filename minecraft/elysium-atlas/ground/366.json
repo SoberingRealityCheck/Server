@@ -1,5 +1,6 @@
 {
  "name": "Sierra Nevada",
+ "trees_per_chunk": 2.6,
  "clear_water": true,
  "scree": [32, 38],
  "rock": [38, 46],
