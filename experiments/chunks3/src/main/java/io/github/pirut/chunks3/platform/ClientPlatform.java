@@ -11,7 +11,9 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
@@ -41,6 +43,9 @@ public interface ClientPlatform {
         /** Draws the block at x, y, z of the mesh. */
         void paint(int x, int y, int z, BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model, long seed);
     }
+
+    /** The colour multiplier far terrain shows a tinted block with in a biome, where a mod draws the near one in its own colour. */
+    int farTint(BlockState state, Holder<Biome> biome, int tint);
 
     /** A sprite's pixels as loaded, before mipmaps. */
     NativeImage originalImage(SpriteContents contents);

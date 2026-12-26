@@ -17,11 +17,14 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** The grass block's own model, with tufts standing on it. Runs on the chunk building threads. */
 final class GrassModel extends WrapperBlockStateModel {
@@ -124,6 +127,22 @@ final class GrassModel extends WrapperBlockStateModel {
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, 1F, stalks);
     }
 
+    /** The tint that gives a vanilla block top the colour of a whole field of this biome's grass, seen from afar. */
+    static int farTint(BlockState state, Holder<Biome> biome, int tint) {
+        if (!state.is(Blocks.GRASS_BLOCK) || state.getValue(BlockStateProperties.SNOWY)) return tint;
+        Region region = biome.unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
+        if (region.cover() <= 0F) return tint;
+        int r = 0, g = 0, b = 0;
+        for (int i = 0; i < 64; i++) { // the average over a few of the field's sweeps
+            Meadow m = Meadow.at((i & 7) * 23, (i >> 3) * 23, tint, region);
+            int one = shade(tint, m.light(), 0.18F * m.bleach(), m.dry(), 0F);
+            r += one >> 16 & 255;
+            g += one >> 8 & 255;
+            b += one & 255;
+        }
+        return r / 64 << 16 | g / 64 << 8 | b / 64;
+    }
+
     /** Whose grass grows here. Looked up a few blocks off, so two regions' grass mingles where they meet. */
     private static Region region(BlockAndTintGetter level, BlockPos pos) {
         FabricBlockGetter biomes = (FabricBlockGetter) level;
@@ -159,9 +178,10 @@ final class GrassModel extends WrapperBlockStateModel {
         if (!open(level, beside, level.getBlockState(beside))) return;
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
         // On a single step even the shortest blades reach the ground, and the
-        // rest goes under it. On a cliff or a bank it is only a fringe.
-        boolean step = level.getBlockState(beside.below()).is(Blocks.GRASS_BLOCK);
-        float drop = step ? 1.7F : Meadow.lerp(0.45F, 0.85F, Meadow.hash(x + y * 7, z, 1100 + side.get2DDataValue()));
+        // rest goes under it, or stops at bare rock. On a cliff or a bank it is only a fringe.
+        BlockState floor = level.getBlockState(beside.below());
+        boolean grass = floor.is(Blocks.GRASS_BLOCK), step = grass || floor.isSolidRender();
+        float drop = grass ? 1.7F : step ? 1.2F : Meadow.lerp(0.45F, 0.85F, Meadow.hash(x + y * 7, z, 1100 + side.get2DDataValue()));
         float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx; // r: to the right, seen from outside
         int light = light(level, beside);
         float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);

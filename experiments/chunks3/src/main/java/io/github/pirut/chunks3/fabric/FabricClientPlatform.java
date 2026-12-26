@@ -7,6 +7,7 @@ import io.github.pirut.chunks3.platform.ClientPlatform;
 import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -16,7 +17,9 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
@@ -52,6 +55,17 @@ public final class FabricClientPlatform implements ClientPlatform {
             for (int v = 0; v < 4; v++) quad.buffer(v, layer);
         });
         return (x, y, z, level, pos, state, model, seed) -> blocks.tesselateBlock(out, x, y, z, level, pos, state, model, seed);
+    }
+
+    /** Another mod's answer: a function of {state, biome holder, RGB tint} left in the ObjectShare as {@code chunks3:far_tint}. */
+    @Override public int farTint(BlockState state, Holder<Biome> biome, int tint) {
+        return FabricLoader.getInstance().getObjectShare().get("chunks3:far_tint") instanceof Function<?, ?> mod
+                ? ask(mod, state, biome, tint) : tint;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int ask(Function<?, ?> mod, BlockState state, Holder<Biome> biome, int tint) {
+        return ((Function<Object[], Integer>) mod).apply(new Object[] {state, biome, tint});
     }
 
     @Override public NativeImage originalImage(SpriteContents contents) { return ((SpriteContentsAccess) contents).chunks3$originalImage(); }
