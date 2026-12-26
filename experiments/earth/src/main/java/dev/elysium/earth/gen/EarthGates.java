@@ -215,8 +215,7 @@ public final class EarthGates implements Built, Gates.World {
 
     @Override public List<Gates.Gate> besideStations() { return beside.stream().map(p -> p.gate).toList(); }
 
-    /** Every gate in a box, for maps and tests. */
-    public List<Gates.Gate> within(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }
+    @Override public List<Gates.Gate> about(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }
 
     // The hall's ground --------------------------------------------------------------------------
 

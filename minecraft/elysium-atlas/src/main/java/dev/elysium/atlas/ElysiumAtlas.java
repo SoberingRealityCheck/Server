@@ -87,6 +87,7 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.AlphaBlocks.register();
         dev.elysium.atlas.gate.TearBlock.register();
+        dev.elysium.atlas.bonfire.Bonfire.register();
         dev.elysium.atlas.nether.SlagBlocks.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
                 new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
