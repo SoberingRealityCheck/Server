@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class Ranges {
     private record Settings(int cell, double chance, double[] length, double[] height, double[] bearing, double[] front,
-                            double[] back, double[] gap, double crag, double plain, double bare, double strength, BlockState[] rock) {}
+                            double[] back, double[] gap, double crag, double plain, double bare, double scrub, double strength, BlockState[] rock) {}
     /** A spine: middle, unit direction along it, and its drawn sizes. */
     private record Range(Settings s, double x, double z, double ax, double az, double half, double height, double front,
                          double back, double gap, int salt) {}
@@ -62,7 +64,7 @@ final class Ranges {
         Settings s = new Settings(o.has("cell") ? o.get("cell").getAsInt() : 2400, num(o, "chance", 0.8),
                 range(o, "length", 1200, 2200), range(o, "height", 150, 240), range(o, "bearing", 0, 180),
                 range(o, "front", 220, 340), range(o, "back", 260, 420), range(o, "gap", 0, 0),
-                num(o, "crag", 1), num(o, "plain", 0.9), num(o, "bare", 0.5), num(o, "strength", 1), rock);
+                num(o, "crag", 1), num(o, "plain", 0.9), num(o, "bare", 0.5), num(o, "scrub", 0), num(o, "strength", 1), rock);
         byIndex.put(index, s);
         kinds.add(s);
     }
@@ -228,6 +230,13 @@ final class Ranges {
         return kinds.isEmpty() ? 0 : kinds.get(0).plain;
     }
 
+    /** Whether this column belongs to a range that paints itself. */
+    boolean paints(int x, int z) {
+        if (byIndex.isEmpty()) return false;
+        Settings s = byIndex.get(atlas.regions.at(x, z));
+        return s != null && s.rock.length > 0 && rise(x + 0.5, z + 0.5) >= 6;
+    }
+
     /** Rock on the steep faces, and on the share "bare" of the rest of a range. Runs after the surface rules. */
     void paint(ChunkAccess chunk) {
         if (byIndex.isEmpty()) return;
@@ -242,6 +251,12 @@ final class Ranges {
                 double h = atlas.column(x, z).height();
                 double low = Math.min(Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()),
                         Math.min(atlas.column(x, z - 2).height(), atlas.column(x, z + 2).height()));
+                // a range is a height field: any gap under its surface is a cave breaking through the wall
+                int base = (int) (h - up);
+                for (int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15); y > base; y--) {
+                    BlockState old = chunk.getBlockState(p.set(x, y, z));
+                    if (old.isAir() || !old.getFluidState().isEmpty()) chunk.setBlockState(p, s.rock[0], 0);
+                }
                 boolean face = h - low >= (s.gap[1] > 0 ? 3.4 : 2.4);
                 boolean bare = noise(x, z, 23, 16) * 0.5 + noise(x, z, 71, 17) * 0.5 + 0.5 < s.bare * smooth((up - 6) / 40);
                 if (!face && !bare) continue;
@@ -254,9 +269,22 @@ final class Ranges {
                     if (old.isAir() || !old.getFluidState().isEmpty()) continue;
                     double bed = noise(y * 7.0, (x + z) * 0.2, 41, 20);
                     int pick = (int) Math.floorMod((long) Math.floor((streak * 1.3 + bed + 3) * s.rock.length / 2.0), (long) s.rock.length);
-                    chunk.setBlockState(p, s.rock[pick], 0);
+                    chunk.setBlockState(p, scrub(s, x, y, z, (y - base) / s.height[s.height.length - 1]) ? Blocks.MOSS_BLOCK.defaultBlockState() : s.rock[pick], 0);
+                }
+                if (scrub(s, x, top, z, (top - base) / s.height[s.height.length - 1]) && noise(x, z, 3, 23) > 0.1) {
+                    BlockState leaf = (noise(x, z, 37, 24) > 0 ? Blocks.OAK_LEAVES : Blocks.AZALEA_LEAVES).defaultBlockState()
+                            .setValue(LeavesBlock.PERSISTENT, true);
+                    int tall = noise(x, z, 5, 25) > 0.25 ? 2 : 1;
+                    for (int y = top + 1; y <= top + tall; y++)
+                        if (chunk.getBlockState(p.set(x, y, z)).isAir()) chunk.setBlockState(p, leaf, 0);
                 }
             }
+    }
+
+    /** Patches of scrub clinging to a range: thick near the foot, thinning to nothing under the crest. */
+    private boolean scrub(Settings s, int x, int y, int z, double up) {
+        double v = 0.5 + 0.2 * noise(y * 1.7, x + z, 19, 21) + 0.2 * noise(x, z, 67, 22) + 0.35 * noise(y, x - z, 5, 26);
+        return v < s.scrub * (1.2 - up);
     }
 
     // ---- seeded noise

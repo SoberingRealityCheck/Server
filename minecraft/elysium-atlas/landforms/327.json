@@ -38,6 +38,7 @@
   "crag": 1.2,
   "plain": 0.85,
   "bare": 0.15,
+  "scrub": 0.5,
   "rock": [
    "minecraft:white_terracotta",
    "minecraft:white_terracotta",

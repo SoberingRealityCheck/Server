@@ -336,7 +336,7 @@ final class Landforms {
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 Region r = ruling(x, z);
-                if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5) continue;
+                if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5 || ranges.paints(x, z)) continue;   // a range keeps its own rock and scrub
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double h = atlas.column(x, z).height(), low = h;
                 low = Math.min(low, Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()));
