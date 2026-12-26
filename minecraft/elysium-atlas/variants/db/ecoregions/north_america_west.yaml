@@ -104,8 +104,11 @@
   trees: {coast_redwood: 6, coast_douglas_fir: 2, red_alder: 1, bigleaf_maple: 0.5, fallen_log: 0.3}
   patches:
     trees: {size: 128, share: 0.85}
-  ground: {sword_fern: 4, salal: 1, forest_mosses: 1, bluejoint: 0.5}
-  ground_density: 1.3
+  tree_density: 0.6   # at full density the groves are too dark to see
+  shrubs: {vine_maple: 1}
+  shrub_cover: 0.12
+  ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
+  ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
     coast_redwood: {elevation: [0, 750]}
@@ -159,6 +162,8 @@
   trees: {oregon_white_oak: 6, coast_douglas_fir: 2, bigleaf_maple: 0.8, pacific_madrone: 0.4}
   ground: {idaho_fescue: 2, wild_oats: 1.5, bluejoint: 0.5}
   ground_density: 1.5
+  # Grass: dense meadow grass, tan through the dry summer.
+  grass: {cover: [0.70, 0.95], height: [0.40, 0.65], lean: [0.10, 0.28], straw: [0.45, 0.70], seed_heads: [0.05, 0.15], patchy: [0.10, 0.30]}
   flowers: {camas: 2, lupine: 0.8, california_poppy: 0.2}
   flower_density: 1
   patches:
@@ -222,7 +227,8 @@
   name: North Cascades
   micro_rock: minecraft:andesite
   resolve: "North Cascades conifer forests"
-  tree_cover: 0.65
+  tree_cover: 0.95
+  tree_density: 1.7
   trees: {western_hemlock: 3, coast_douglas_fir: 3, western_red_cedar: 1, white_fir: 1, subalpine_fir: 2, lodgepole_pine: 1, western_larch: 0.6}
   shrubs: {vine_maple: 0.6}
   ground: {bluejoint: 1, forest_mosses: 1, salal: 1, sword_fern: 1}
@@ -319,10 +325,11 @@
   micro_rock: minecraft:diorite
   resolve: "Sierra Nevada forests"
   # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
-  tree_cover: 0.55
+  tree_cover: 0.85
+  tree_density: 1.7
   rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest, minecraft:snowy_slopes: minecraft:forest, minecraft:frozen_peaks: minecraft:forest, minecraft:jagged_peaks: minecraft:forest, minecraft:stony_peaks: minecraft:forest, minecraft:snowy_plains: minecraft:forest, minecraft:snowy_taiga: minecraft:forest, minecraft:grove: minecraft:forest, terrestria:snowy_hemlock_treeline: minecraft:forest, terralith:snowy_badlands: minecraft:forest, terralith:windswept_spires: minecraft:forest, terralith:glacial_chasm: minecraft:forest, terralith:frozen_cliffs: minecraft:forest, terralith:rocky_mountains: minecraft:forest, minecraft:windswept_hills: minecraft:forest, minecraft:meadow: minecraft:forest, terralith:blooming_plateau: minecraft:forest, terralith:granite_cliffs: minecraft:forest, terralith:highlands: minecraft:forest, terralith:tropical_jungle: minecraft:forest}
   also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills, minecraft:meadow, terralith:blooming_plateau, terralith:granite_cliffs, terralith:highlands, terralith:tropical_jungle]
-  min_temperature: 0.5   # summer snow only on the highest ground; atlas detail biomes here are often snowy
+  min_temperature: 0.75  # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {ponderosa_pine: 4, sugar_pine: 1.5, white_fir: 2, giant_sequoia: 1, lodgepole_pine: 3, blue_oak: 1.5}
   shrubs: {manzanita: 2, chamise: 0.5}
   shrub_cover: 0.12
@@ -343,9 +350,9 @@
   ground_surface:
     geology: "Sierra Nevada batholith: pale granite domes, slabs and talus."
     rock: [diorite, andesite]
-    outcrops: some
+    outcrops: few
     soil: {gravel: some, coarse_dirt: few}   # decomposed granite is grey; coarse dirt grades to orange
-  micro: {boulders: 0.015, trails: 0.005, fallen_logs: 0.004}
+  micro: {boulders: 0.004, trails: 0.005, fallen_logs: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.7}
   fauna:   # marmot and pika are on the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
@@ -403,6 +410,8 @@
   trees: {blue_oak: 5, valley_oak: 1.5, coast_live_oak: 1.5}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1.5}
   ground: {wild_oats: 3, purple_needlegrass: 1}
+  # Grass: smooth golden oat hills under scattered oaks.
+  grass: {cover: [0.65, 0.90], height: [0.35, 0.58], lean: [0.12, 0.32], straw: [0.75, 0.95], seed_heads: [0.05, 0.15], patchy: [0.10, 0.30]}
   flowers: {california_poppy: 2, lupine: 1}
   patches:
     trees: {size: 40, share: 0.45}
@@ -534,6 +543,8 @@
   trees: {valley_oak: 3, fremont_cottonwood: 1.5}
   shrubs: {coyote_willow: 1}
   ground: {wild_oats: 3, purple_needlegrass: 1.5}
+  # Grass: blond wild oats all summer, worn to bare soil in places; green only after the winter rain.
+  grass: {cover: [0.60, 0.90], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.80, 0.95], seed_heads: [0.05, 0.15], patchy: [0.10, 0.35]}
   flowers: {california_poppy: 2, lupine: 1}
   patches:
     trees: {size: 48, share: 0.25}
@@ -578,9 +589,10 @@
     utah_juniper: {elevation: [1500, 2200]}
   ground_surface:
     geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
-    rock: [brown_terracotta, stone]
+    rock: [dripstone_block, tuff]   # brown terracotta grades to maroon
     outcrops: some
-    soil: {sand: many, coarse_dirt: few, gravel: few}
+    top: elysium_flora:desert_earth   # tan desert floor; vanilla terracottas read pink here
+    soil: {gravel: some, dripstone_block: few, coarse_dirt: few}   # dripstone in patches only: over a flat it tiles into stripes; photos: hue 16 to 24, low saturation; rooted dirt and packed mud read orange, sand white or lemon
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
@@ -606,6 +618,8 @@
     trees: {size: 48, share: 0.3}
   ground: {big_sagebrush: 3, shadscale: 1, rabbitbrush: 0.8, indian_ricegrass: 1, dead_brush: 0.3}
   ground_density: 1.5
+  # Grass: single tufts on bare grey soil between the sagebrush.
+  grass: {cover: [0.08, 0.22], height: [0.22, 0.42], lean: [0.08, 0.22], straw: [0.50, 0.75], seed_heads: [0.02, 0.10], patchy: [0.75, 0.95]}
   flowers: {indian_paintbrush_west: 0.3, scarlet_globemallow: 0.3}
   flower_density: 0.2
   niches:
@@ -636,6 +650,8 @@
   trees: {western_juniper: 1}
   ground: {big_sagebrush: 3, rabbitbrush: 0.8, bitterbrush: 0.8, bluebunch_wheatgrass: 2, idaho_fescue: 1, dead_brush: 0.3}
   ground_density: 1.5
+  # Grass: pale bunchgrass scattered between sagebrush.
+  grass: {cover: [0.18, 0.40], height: [0.25, 0.45], lean: [0.08, 0.24], straw: [0.55, 0.80], seed_heads: [0.02, 0.10], patchy: [0.60, 0.85]}
   flowers: {arrowleaf_balsamroot: 0.6, lupine: 0.3}
   flower_density: 0.3
   patches:
@@ -668,6 +684,8 @@
   # sagebrush to the horizon with bare tan soil between; junipers on the breaks, cottonwoods on the creeks
   trees: {utah_juniper: 3, plains_cottonwood: 1}
   ground: {big_sagebrush: 5, rabbitbrush: 1, western_wheatgrass: 1.5, needle_and_thread: 1, shadscale: 0.5}
+  # Grass: low, wind-combed wheatgrass with bare soil and sage between.
+  grass: {cover: [0.15, 0.35], height: [0.20, 0.38], lean: [0.12, 0.32], straw: [0.35, 0.60], seed_heads: [0.02, 0.10], patchy: [0.55, 0.80]}
   flowers: {indian_paintbrush_west: 0.5}
   flower_density: 0.4
   niches:
@@ -707,6 +725,8 @@
   trees: {ponderosa_pine: 1}
   ground: {bluebunch_wheatgrass: 3, idaho_fescue: 3}
   ground_density: 2
+  # Grass: fine bunchgrass over smooth loess hills, green in spring and pale gold from July.
+  grass: {cover: [0.65, 0.90], height: [0.35, 0.58], lean: [0.14, 0.34], straw: [0.55, 0.80], seed_heads: [0.03, 0.12], patchy: [0.20, 0.45]}
   flowers: {arrowleaf_balsamroot: 1, lupine: 0.6, camas: 0.4}
   patches:
     trees: {size: 40, share: 0.12, outside: 0.01}
@@ -741,6 +761,8 @@
   shrubs: {booth_willow: 1.5, chokecherry: 0.4}
   shrub_density: 0.2
   ground: {rough_fescue: 2, bluebunch_wheatgrass: 2, idaho_fescue: 1, needle_and_thread: 1, big_sagebrush: 0.8}
+  # Grass: even, shin-high fescue on smooth foothills, green in June and tan by August.
+  grass: {cover: [0.60, 0.85], height: [0.30, 0.52], lean: [0.10, 0.28], straw: [0.35, 0.60], seed_heads: [0.05, 0.15], patchy: [0.25, 0.45]}
   flowers: {arrowleaf_balsamroot: 0.8, lupine: 0.5, prairie_crocus: 0.3}
   niches:
     plains_cottonwood: {water: riparian}

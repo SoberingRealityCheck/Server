@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "particle": "elysium_atlas:block/tear_asleep",
+    "tear": "elysium_atlas:block/tear_asleep"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "shade": false,
+      "light_emission": 5,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ],
+          "texture": "#tear"
+        },
+        "south": {
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ],
+          "texture": "#tear"
+        }
+      }
+    }
+  ]
+}

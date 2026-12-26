@@ -96,6 +96,8 @@ public class Drone extends Monster {
     private boolean spawned;                                        // came out of a trial spawner
     /** How far above the floor a ceiling still counts as being indoors, and the patrol's reach in a room. */
     private static final int CEILING = 9, ROOM = 8;
+    /** How far below a drone summoned by hand looks for a floor. */
+    private static final int DROP = 128;
     private int warning, rounds;
     private long reloaded;                                          // game time before which it cannot start again
 
@@ -263,9 +265,13 @@ public class Drone extends Monster {
         if (foot == null) {                                   // summoned by hand: guard the ground underneath
             // the first floor below, not the heightmap: that would be the top of whatever hangs overhead
             BlockPos.MutableBlockPos floor = blockPosition().mutable();
-            while (floor.getY() > level.getMinY() && level.getBlockState(floor).getCollisionShape(level, floor).isEmpty())
+            // over a deep drop there may be none in reach: then it guards the air it was put in
+            int down = 0;
+            while (down < DROP && level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) {
                 floor.move(0, -1, 0);
-            foot = floor.above().immutable();
+                down++;
+            }
+            foot = down < DROP ? floor.above().immutable() : blockPosition().below(20);
             ring = 14;
             roam = true;
             setPersistenceRequired();
@@ -666,7 +672,7 @@ public class Drone extends Monster {
         super.addAdditionalSaveData(out);
         out.putInt("Look", look());
         if (foot == null) return;
-        out.putLong("Foot", foot.asLong());
+        out.store("Post", BlockPos.CODEC, foot);
         out.putInt("Ring", ring);
         out.putInt("Up", up);
         out.putBoolean("Clockwise", clockwise);
@@ -679,7 +685,8 @@ public class Drone extends Monster {
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
         entityData.set(LOOK, in.getIntOr("Look", random.nextInt()));
-        foot = in.getLong("Foot").map(BlockPos::of).orElse(null);
+        // "Foot" is the older form, a packed long, which cannot hold heights past 2047
+        foot = in.read("Post", BlockPos.CODEC).or(() -> in.getLong("Foot").map(BlockPos::of)).orElse(null);
         ring = in.getIntOr("Ring", ring);
         up = in.getIntOr("Up", up);
         clockwise = in.getBooleanOr("Clockwise", false);

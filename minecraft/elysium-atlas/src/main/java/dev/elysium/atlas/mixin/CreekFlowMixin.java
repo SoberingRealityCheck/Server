@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +25,21 @@ public class CreekFlowMixin {
     private void elysium_atlas$creekFlow(BlockGetter level, BlockPos pos, FluidState state, CallbackInfoReturnable<Vec3> cir) {
         if (!state.isSource() || !state.is(FluidTags.WATER)) return;
         Vec3 flow = CreekFlow.at(level, pos.getX(), pos.getZ());
-        if (flow != null) cir.setReturnValue(elysium_atlas$aroundBanks(level, pos, flow));
+        if (flow == null) return;
+        // Only things in the water are steered around banks. The renderer, which asks with its own copy of the blocks,
+        // draws the true heading, or the surface would break into squares along a creek's edge.
+        cir.setReturnValue(level instanceof Level ? elysium_atlas$aroundBanks(level, pos, flow) : elysium_atlas$drawn(flow));
+    }
+
+    /**
+     * Illuminate reads the current off the way the flowing texture is turned. Still water's texture lies as if it ran
+     * due south, so a current that close to south is drawn slightly beside it.
+     */
+    @Unique
+    private static Vec3 elysium_atlas$drawn(Vec3 flow) {
+        double least = 0.035;
+        if (flow.z < 0 || Math.abs(flow.x) >= least) return flow;
+        return new Vec3(flow.x < 0 ? -least : least, 0, Math.sqrt(1 - least * least));
     }
 
     /** Water here, or one step down: a small fall must not count as a wall. */

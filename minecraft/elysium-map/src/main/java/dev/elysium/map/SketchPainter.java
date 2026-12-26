@@ -61,14 +61,16 @@ public final class SketchPainter {
 	private final double scale;
 	private final long originX, originZ;
 	private final int size;
+	private final boolean tall;
 
 	private final Grid heights, broad, water;
 	private final float[] maskNodes;
 	private final long maskX, maskZ;
 	private final int maskSide;
 
-	private SketchPainter(BiFunction<Integer, Integer, Patch> land, double scale, long originX, long originZ, int size) {
+	private SketchPainter(BiFunction<Integer, Integer, Patch> land, double scale, long originX, long originZ, int size, boolean tall) {
 		this.land = land;
+		this.tall = tall;
 		this.scale = scale;
 		this.originX = originX;
 		this.originZ = originZ;
@@ -85,10 +87,10 @@ public final class SketchPainter {
 
 	/**
 	 * Paints the square whose top left is at pixel (originX, originZ) of the world, as straight-alpha ARGB rows.
-	 * Returns null if nothing there has been explored.
+	 * {@code tall} is for land at its true height, thousands of blocks high. Returns null if nothing there has been explored.
 	 */
-	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Iterable<Mark> marks, double scale, long originX, long originZ, int size) {
-		SketchPainter painter = new SketchPainter(land, scale, originX, originZ, size);
+	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Iterable<Mark> marks, double scale, long originX, long originZ, int size, boolean tall) {
+		SketchPainter painter = new SketchPainter(land, scale, originX, originZ, size, tall);
 		for (float node : painter.maskNodes) {
 			if (node > 0) return painter.paint(marks);
 		}
@@ -132,7 +134,7 @@ public final class SketchPainter {
 			}
 		}
 		// Unexplored ground continues what is next to it, so the edge of the map is not a cliff.
-		for (int pass = 0; pass < 6; pass++) {
+		for (int pass = 0; pass < (tall ? width : 6) && (pass < 6 || anyNaN(values)); pass++) {
 			float[] before = values.clone();
 			for (int i = 0; i < values.length; i++) {
 				if (!Float.isNaN(before[i])) continue;
@@ -154,6 +156,11 @@ public final class SketchPainter {
 		median(values, width);
 		for (int pass = 0; pass < 4; pass++) blur(values, width); // smooths hummocks a few blocks across
 		return grid;
+	}
+
+	private static boolean anyNaN(float[] values) {
+		for (float value : values) if (Float.isNaN(value)) return true;
+		return false;
 	}
 
 	private Grid waterGrid(int spacing) {
@@ -280,6 +287,8 @@ public final class SketchPainter {
 	/** Blocks of height between contour lines: more when zoomed out. */
 	private int interval() {
 		if (scale >= 1) return 6;
+		// Zooming out must not pack a real mountain's lines into black: the same slope keeps the same gaps.
+		if (tall) return (int) Math.round(6 / scale);
 		return scale >= 0.5 ? 8 : scale >= 0.25 ? 12 : scale >= 0.125 ? 16 : scale >= 0.0625 ? 24 : 32;
 	}
 

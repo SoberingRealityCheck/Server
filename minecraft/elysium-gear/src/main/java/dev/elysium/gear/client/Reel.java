@@ -25,6 +25,12 @@ final class Reel {
     private static final double KEY_PUSH = 0.035, AIR_PUSH = 0.02, JUMP_PUSH = 0.12;
     private static final double TOP_SPEED = 2.2;
     private static final double JUMP_BOOST = 0.42;
+    /**
+     * The reward for timing: jump while swinging upward with more than SLING_FROM speed and the excess is thrown
+     * skyward too, up to SLING_TOP. Slow or early releases get the plain hop. An open glider turns it into height:
+     * about 6 blocks from 0.75 up, 18 from 1.45.
+     */
+    private static final double SLING_FROM = 1.0, SLING = 2.2, SLING_TIMED = 0.4, SLING_TOP = 1.5;
     /** How far off your view the anchor may be before the rope lets go: a little past straight to the side. */
     private static final double VIEW_LIMIT = Math.cos(Math.toRadians(110));
     /** Ticks you stick to a wall you have reeled right into. */
@@ -101,7 +107,10 @@ final class Reel {
             return;
         }
         if (jumped) {
-            release(p, new Vec3(velocity.x, Math.max(velocity.y, 0) + JUMP_BOOST, velocity.z)
+            double timing = Math.clamp(velocity.y / SLING_TIMED, 0, 1);
+            double up = Math.max(velocity.y, 0) + JUMP_BOOST;
+            up = Math.max(up, Math.min(SLING_TOP, up + SLING * timing * Math.max(0, velocity.length() - SLING_FROM)));
+            release(p, new Vec3(velocity.x, up, velocity.z)
                     .add(wish(p).scale(JUMP_PUSH)), true);
             return;
         }

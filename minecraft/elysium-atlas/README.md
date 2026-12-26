@@ -474,6 +474,16 @@ block with deciduous species in a region, the evergreen is moved to an evergreen
 (`<plant>__<block>` features). Cherry leaves stay untinted. The season comes from Ecliptic Seasons, two solar terms to a subseason; tropical regions
 are mid wet at midsummer. Without Ecliptic the palettes show mid summer.
 
+## Regional rain
+
+Ecliptic Seasons runs one rain timer for the whole overworld. `RegionRain` decides which regions take part in each
+rain: per day-long window (24000 ticks) a variant region is wet or dry, wet with the chance in
+`region_rain.json` for that month (`bake/region_rain.py`). `RegionRainMixin` gates `Level.precipitationAt` on both
+sides (region looked up from `ecoregions.bin`) and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
+borders. Server and client compute the same answer from game time and position. It only acts in worlds with variant
+biomes. Ecliptic's snow depth is per biome: a sitting-out region's variant biomes stop taking the parent's
+weather, so snow stays frozen there. Biomes without a region (rivers, caves, shores) build it up on every storm.
+
 ## Distant Horizons SeedGen
 
 SeedGen (0.9.1) draws LODs from the world's density functions and biome source, so atlas terrain and
@@ -622,7 +632,6 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 - **On them:** oak woods and clearings, dandelions, poppies, pumpkins, sugar cane, pigs, sheep, cows, chickens, coal and
   a little iron, waterfalls you can swim up with a stone landing below, and empty copies of early player builds
   (dirt pillar, cobble box, bridge to nowhere, sand pyramid).
-- **Only here in the Nether:** water does not evaporate, and a bed sets your spawn without exploding (no sleeping).
-  No monsters spawn.
+- **Only here in the Nether:** water does not evaporate, and no monsters spawn. Beds still explode.
 - **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
   this biome as a day, telling it apart by its pale blue fog.

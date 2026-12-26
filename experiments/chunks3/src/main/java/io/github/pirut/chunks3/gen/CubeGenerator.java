@@ -40,6 +40,8 @@ public interface CubeGenerator {
     default String structuresAt(int x, int y, int z) { return ""; }
     /** The biome generated at a block, worked out without generating its cube, or null if unknown. */
     default @javax.annotation.Nullable net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome(int x, int y, int z) { return null; }
+    /** Called on the server thread just before a player gets the first cube of a column, to send along what else the client needs. */
+    default void columnSent(net.minecraft.server.level.ServerPlayer player, int cubeX, int cubeZ) {}
     /** Called once the server level the cubes are for exists, before any cube generates there. */
     default void attach(ServerLevel level) {}
     /** Generated ground height (top solid block) for a column. */

@@ -68,13 +68,13 @@ public final class LayeredRock implements AreaRule {
                 slick.get("from").getAsDouble(), slick.get("share").getAsDouble(), soils, shares, blocks(o.getAsJsonArray("talus")), block(o.get("under").getAsString()), salt);
     }
 
-    private static BlockState block(String name) { return Regions.block(name.indexOf(':') < 0 ? "minecraft:" + name : name); }
-    private static BlockState[] blocks(JsonArray names) {
+    static BlockState block(String name) { return Regions.block(name.indexOf(':') < 0 ? "minecraft:" + name : name); }
+    static BlockState[] blocks(JsonArray names) {
         BlockState[] out = new BlockState[names.size()];
         for (int i = 0; i < out.length; i++) out[i] = block(names.get(i).getAsString());
         return out;
     }
-    private static double[] numbers(JsonArray a) {
+    static double[] numbers(JsonArray a) {
         double[] out = new double[a.size()];
         for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
         return out;

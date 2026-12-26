@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "id": "elysium_grass_bench", "version": "1.0.0", "name": "Elysium Grass frame rate test", "environment": "client", "entrypoints": {"client": ["dev.elysium.grass.GrassBench"]}, "depends": {"elysium_grass": "*"}}

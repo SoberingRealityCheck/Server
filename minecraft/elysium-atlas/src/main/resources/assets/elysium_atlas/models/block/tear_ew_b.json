@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "particle": "elysium_atlas:block/tear",
+    "tear": "elysium_atlas:block/tear"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        0
+      ],
+      "to": [
+        10,
+        16,
+        16
+      ],
+      "shade": false,
+      "light_emission": 11,
+      "faces": {
+        "east": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#tear"
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#tear"
+        }
+      }
+    }
+  ]
+}

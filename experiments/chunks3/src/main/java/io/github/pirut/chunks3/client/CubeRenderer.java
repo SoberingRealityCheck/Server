@@ -202,6 +202,9 @@ public final class CubeRenderer {
         if (lz == 0) markDirty(CubeKey.pack(cx, cy, cz - 1)); else if (lz == 15) markDirty(CubeKey.pack(cx, cy, cz + 1));
     }
 
+    /** Meshes a cube again though its blocks are the same, as for a model that draws by distance. */
+    public void refresh(int cx, int cy, int cz) { markDirty(CubeKey.pack(cx, cy, cz)); }
+
     void topsChanged(int cubeX, int cubeZ, int[] old, int[] now) {
         if (old == null) { firstTops(cubeX, cubeZ); return; }
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
@@ -424,6 +427,7 @@ public final class CubeRenderer {
      * camera sees, since what lies outside the view still shades what is in it.
      */
     void drawShadow(boolean opaque, Camera camera) {
+        long start = System.nanoTime();
         checkShaderPack();
         Frustum frustum = NearShaders.shadowFrustum();
         Vec3 position = camera.position();
@@ -434,6 +438,7 @@ public final class CubeRenderer {
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false);
         }
+        Timings.CUBE_SHADOW.since(start);
     }
 
     private void see(Mesh mesh, Frustum frustum, Vec3 position) {

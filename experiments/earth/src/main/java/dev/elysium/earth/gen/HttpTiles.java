@@ -1,10 +1,13 @@
 package dev.elysium.earth.gen;
 
+import com.google.gson.JsonParser;
+import io.github.pirut.chunks3.util.DataWaits;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -47,11 +50,41 @@ final class HttpTiles implements TileSource {
         @Override public int compareTo(Job other) { return rank != other.rank ? Integer.compare(rank, other.rank) : Long.compare(number, other.number); }
     }
 
-    HttpTiles(Path root, String base, String token) {
+    /** @param own whether the folder is only this class's cache, which it may clear */
+    HttpTiles(Path root, String base, String token, boolean own) {
         folder = new Folder(root);
         this.base = base.replaceAll("/+$", "");
         this.token = token;
         ((ThreadPoolExecutor) workers).allowCoreThreadTimeOut(true);
+        if (own) dropOutdated(root);
+    }
+
+    /** The service numbers its map and counts up when all tiles are remade; tiles kept from another number are deleted. */
+    private void dropOutdated(Path root) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/v1/version")).timeout(Duration.ofSeconds(8))
+                .header("Authorization", "Bearer " + token).header("User-Agent", "elysium-earth").build();
+        try {
+            HttpResponse<String> answer = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (answer.statusCode() != 200) return;
+            String now = JsonParser.parseString(answer.body()).getAsJsonObject().get("version").getAsString();
+            Path note = root.resolve("version");
+            if (Files.exists(note) && Files.readString(note).strip().equals(now)) return;
+            int dropped = 0;
+            for (int level = 0; level < 5; level++) {
+                Path folder = root.resolve(String.valueOf(level));
+                if (!Files.isDirectory(folder)) continue;
+                try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.{elt,elc}")) {
+                    for (Path file : files) { Files.delete(file); dropped++; }
+                }
+            }
+            Files.createDirectories(root);
+            Files.writeString(note, now);
+            if (dropped > 0) Regions.LOGGER.info("Earth: the map has changed to version {}; dropped {} kept tiles", now, dropped);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+        } catch (IOException | RuntimeException failure) {
+            Regions.LOGGER.warn("Earth: could not ask for the map's version ({}). Keeping the tiles that are here.", failure.toString());
+        }
     }
 
     @Override public byte[] read(int level, int tx, int tz) throws IOException {
@@ -63,11 +96,66 @@ final class HttpTiles implements TileSource {
 
     @Override public byte[] cover(int level, int tx, int tz) throws IOException { return get(level, tx, tz, ".elc"); }
 
+    // Town files: pieces of them, each kept as a file of its own --------------------------------
+
+    private final ConcurrentHashMap<String, CompletableFuture<byte[]>> pieces = new ConcurrentHashMap<>();
+    /** Where in which bundle a cell's town file lies: {bundle, offset}. Null until the list is here. */
+    private volatile java.util.Map<Long, int[]> towns;
+
+    @Override public byte[] town(int cx, int cz, int from, int length) throws IOException {
+        byte[] whole = folder.town(cx, cz, from, length);
+        if (whole != null) return whole;
+        java.util.Map<Long, int[]> cells = towns;
+        if (cells == null) {
+            // A service without the list has no town files yet: then there are no towns until the next start, and the land is made.
+            java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("bundles.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            cells = new java.util.HashMap<>();
+            while (list.remaining() >= 16) cells.put((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL, new int[]{list.getInt(), list.getInt()});
+            towns = cells;
+        }
+        int[] at = cells.get((long) cx << 32 | cz & 0xFFFFFFFFL);
+        return at == null ? null : piece(at[0] + ".bin", at[1] + from, length);
+    }
+
+    private byte[] piece(String name, int from, int length) throws IOException {
+        Path file = folder.root().resolve(TOWNS + "/pieces/" + name + "." + from);
+        if (Files.exists(file)) return Files.readAllBytes(file);
+        CompletableFuture<byte[]> mine = new CompletableFuture<>(), known = pieces.putIfAbsent(file.toString(), mine);
+        if (known == null) {
+            known = mine;
+            workers.execute(new Job(4, order.getAndIncrement(), () -> {
+                try {
+                    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + "/data/" + TOWNS + "/" + name)).timeout(Duration.ofSeconds(60))
+                            .header("Authorization", "Bearer " + token).header("User-Agent", "elysium-earth");
+                    if (length > 0) request.header("Range", "bytes=" + from + "-" + (from + length - 1));
+                    HttpResponse<byte[]> answer = client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+                    if (answer.statusCode() == 404 && length == 0) { mine.complete(new byte[0]); complain(name, new IOException("the service has no towns")); return; }
+                    if (answer.statusCode() != (length > 0 ? 206 : 200) || length > 0 && answer.body().length != length) throw new IOException("status " + answer.statusCode());
+                    keep(file, answer.body());
+                    mine.complete(answer.body());
+                } catch (Throwable failure) {
+                    mine.completeExceptionally(failure);
+                    complain(name, failure);
+                } finally {
+                    pieces.remove(file.toString(), mine);
+                }
+            }));
+        }
+        try {
+            return DataWaits.get(known, io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException | ExecutionException late) {
+            throw new Missing("town file " + name + " is still on its way", late);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+            throw new Missing("stopped", stopped);
+        }
+    }
+
     private byte[] get(int level, int tx, int tz, String type) throws IOException {
         byte[] file = folder.file(level, tx, tz, type);
         if (file != null) return file;
         try {
-            return want(level, tx, tz, type, 0).get(PATIENCE_MS, TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
+            return DataWaits.get(want(level, tx, tz, type, 0), io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("tile " + name(level, tx, tz, type) + " is still on its way", late);
         } catch (InterruptedException stopped) {

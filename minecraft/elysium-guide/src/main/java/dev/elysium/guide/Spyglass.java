@@ -6,51 +6,113 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-/** Works out which recorded species a player is looking at through a spyglass. */
+/**
+ * Works out which species a player is looking at through a spyglass. Aiming is forgiving: an animal counts if it is
+ * within a few degrees of the crosshair beyond its own size, a plant if any of a bundle of rays passes through it, and
+ * only solid blocks hide things. Grass, flowers and leaves in front are looked through.
+ */
 final class Spyglass {
-    static final double RANGE = 96;
+    static final double RANGE = 128;
+    /** How far off the crosshair an animal's edge may be, and how much further for the one already being watched. */
+    private static final double AIM = Math.toRadians(2.2), STICK = Math.toRadians(1.2);
+    /** Rings of plant rays around the crosshair, eight to a ring after the middle one. */
+    private static final double[] RINGS = {0, Math.toRadians(0.8), Math.toRadians(1.8)};
 
-    /** distance to the target and the height (blocks) a photograph should take in, centred on the crosshair. */
-    record Sighting(Guide.Species species, int eco, float distance, float extent) {}
+    /**
+     * A thing in view. entity is its network id, or -1 for a plant. point and size (half its width, blocks) place the
+     * on-screen marker; extent is the height in blocks a photograph should take in around the point.
+     */
+    record Sighting(Guide.Species species, int eco, float distance, float extent, int entity, Vec3 point, float size) {}
 
-    static Sighting look(ServerPlayer player, Progress progress) {
+    static Sighting look(ServerPlayer player, Progress progress, Sighting held) {
         Level level = player.level();
-        Vec3 from = player.getEyePosition(), to = from.add(player.getViewVector(1).scale(RANGE));
-        HitResult block = player.pick(RANGE, 1, false);
-        double limit = block.getType() == HitResult.Type.MISS ? RANGE * RANGE : block.getLocation().distanceToSqr(from);
-        EntityHitResult mob = ProjectileUtil.getEntityHitResult(player, from, to,
-                new AABB(from, to).inflate(1), e -> e instanceof LivingEntity && !e.isSpectator() && !e.isInvisible(), limit);
-        if (mob != null) return animal(level, mob.getEntity(), (float) from.distanceTo(mob.getLocation()));
-        if (block instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) return plant(level, hit.getBlockPos(), progress, (float) Math.sqrt(limit));
-        return null;
+        Vec3 from = player.getEyePosition(), aim = player.getViewVector(1);
+
+        Entity animal = null;
+        double off = Double.MAX_VALUE;
+        double best = Double.MAX_VALUE;
+        for (Entity e : level.getEntities(player, new AABB(from, from.add(aim.scale(RANGE))).inflate(8), Spyglass::wildlife)) {
+            AABB box = e.getBoundingBox();
+            Vec3 to = box.getCenter().subtract(from);
+            double d = to.length();
+            if (d < 0.5 || d > RANGE) continue;
+            double angle = Math.acos(Math.max(-1, Math.min(1, aim.dot(to) / d)));
+            double outside = Math.max(0, angle - Math.atan(0.5 * Math.max(box.getXsize(), box.getYsize()) / d));
+            boolean same = held != null && held.entity() == e.getId();
+            if (outside > AIM + (same ? STICK : 0)) continue;
+            double score = outside + 0.15 * angle - (same ? STICK : 0);
+            if (score >= best || !visible(level, from, e)) continue;
+            animal = e;
+            best = score;
+            off = outside;
+        }
+
+        Sighting seenAnimal = animal == null ? null : animal(player, animal);
+        if (seenAnimal != null && off == 0) return seenAnimal;
+        Sighting plant = plant(player, progress, from, aim, held);
+        if (seenAnimal == null) return plant;
+        // A plant squarely under the crosshair that is still unrecorded beats an animal already recorded off to one side.
+        if (plant != null && progress.species().containsKey(seenAnimal.species().id())
+                && !progress.species().containsKey(plant.species().id())) return plant;
+        return seenAnimal;
     }
 
-    private static Sighting animal(Level level, Entity e, float distance) {
-        float extent = (float) Math.max(e.getBbWidth(), e.getBbHeight()) * 1.8f + 0.5f;
-        int eco = Regions.at(level, e.getX(), e.getZ());
-        Guide.Chapter chapter = Guide.CHAPTERS.get(eco);
-        if (chapter == null) return null;
-        String type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
-        String skin = Guide.SKINS.get(variant(e));
-        for (Guide.Species s : chapter.species())        // the exact skin first
-            if (skin != null && s.id().equals(skin)) return new Sighting(s, eco, distance, extent);
-        for (Guide.Species s : chapter.species())        // then the region's animal of this type
-            if (type.equals(s.entity())) return new Sighting(s, eco, distance, extent);
-        return null;
+    /** Animals of any mod: anything alive that is not a monster, plus whatever a chapter lists. */
+    private static boolean wildlife(Entity e) {
+        if (!(e instanceof LivingEntity) || !e.isAlive() || e.isSpectator() || e.isInvisible()) return false;
+        MobCategory category = e.getType().getCategory();
+        // Some fish count as monsters to the spawner.
+        return category != MobCategory.MONSTER && category != MobCategory.MISC || e instanceof Animal || e instanceof WaterAnimal
+                || Guide.listsEntity(type(e));
     }
+
+    private static boolean visible(Level level, Vec3 from, Entity e) {
+        AABB box = e.getBoundingBox();
+        Vec3 centre = box.getCenter();
+        return clear(level, from, centre) || clear(level, from, e.getEyePosition())
+                || clear(level, from, new Vec3(centre.x, box.maxY, centre.z));
+    }
+
+    private static boolean clear(Level level, Vec3 from, Vec3 to) {
+        return BlockGetter.traverseBlocks(from, to, level, (l, pos) ->
+                !l.isLoaded(pos) || l.getBlockState(pos).isSolidRender() ? Boolean.FALSE : null, l -> Boolean.TRUE);
+    }
+
+    private static Sighting animal(ServerPlayer player, Entity e) {
+        Level level = player.level();
+        AABB box = e.getBoundingBox();
+        double size = Math.max(box.getXsize(), box.getYsize());
+        float extent = (float) size * 1.8f + 0.5f;
+        float distance = (float) player.getEyePosition().distanceTo(box.getCenter());
+        int eco = Regions.at(level, e.getX(), e.getZ());
+        if (eco == 0) eco = Regions.at(level, player.getX(), player.getZ());
+        String type = type(e), skin = Guide.SKINS.get(variant(e));
+
+        Guide.Species s = Guide.find(Guide.CHAPTERS.get(eco), skin, type);           // the region's page first
+        if (s == null)
+            for (Guide.Chapter c : Guide.CHAPTERS.values()) if ((s = Guide.find(c, skin, type)) != null) break;
+        if (s == null) s = Guide.unlisted(type);                                    // no page: still worth recording
+        return new Sighting(s, eco, distance, extent, e.getId(), box.getCenter(), (float) size / 2);
+    }
+
+    private static String type(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
 
     /** The regional skin an animal wears: Naturalist's variant name, or the vanilla variant of cows, pigs and wolves. */
     private static String variant(Entity e) {
@@ -66,37 +128,98 @@ final class Spyglass {
         }
     }
 
+    // ---- plants
+
+    private record Found(Guide.Species species, int eco, BlockPos pos, double score) {}
+
+    /** One look's memory, so a tree crossed by many rays is only examined once. */
+    private static final class Search {
+        final Level level;
+        final Progress progress;
+        final Sighting held;
+        final int here;
+        final Set<BlockPos> seen = new HashSet<>();
+        final Map<String, Set<String>> around = new HashMap<>();
+        Found best;
+
+        Search(Level level, Progress progress, Sighting held, int here) {
+            this.level = level;
+            this.progress = progress;
+            this.held = held;
+            this.here = here;
+        }
+    }
+
+    private static Sighting plant(ServerPlayer player, Progress progress, Vec3 from, Vec3 aim, Sighting held) {
+        Level level = player.level();
+        Search search = new Search(level, progress, held, Regions.at(level, player.getX(), player.getZ()));
+        Vec3 right = aim.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
+        Vec3 up = right.cross(aim);
+        for (int ring = 0; ring < RINGS.length; ring++) {
+            for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
+                double turn = i * Math.PI / 4, spread = Math.tan(RINGS[ring]);
+                Vec3 dir = aim.add(right.scale(Math.cos(turn) * spread)).add(up.scale(Math.sin(turn) * spread)).normalize();
+                ray(search, from, from.add(dir.scale(RANGE)), ring);
+            }
+        }
+        Found f = search.best;
+        if (f == null) return null;
+        Guide.Species s = f.species();
+        boolean tree = !s.wood().isEmpty() || !s.leaves().isEmpty();
+        float extent = tree ? treeExtent(level, f.pos(), s) : 2.5f;
+        Vec3 point = Vec3.atCenterOf(f.pos()).add(0, tree ? 0 : -0.15, 0);      // flowers sit low in their block
+        return new Sighting(s, f.eco(), (float) from.distanceTo(point), extent, -1, point, tree ? 1.2f : 0.45f);
+    }
+
+    private static void ray(Search search, Vec3 from, Vec3 to, int ring) {
+        int[] hits = {0};
+        BlockGetter.traverseBlocks(from, to, search.level, (level, pos) -> {
+            if (!level.isLoaded(pos)) return Boolean.TRUE;
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir()) return null;
+            if (consider(search, pos.immutable(), ring, hits[0])) hits[0]++;
+            if (!state.isSolidRender()) return hits[0] >= 3 ? Boolean.TRUE : null;
+            // Solid ground ends the ray. From far off the crosshair easily lands just under a small plant.
+            consider(search, pos.above(), ring, hits[0]);
+            return Boolean.TRUE;
+        }, level -> Boolean.TRUE);
+    }
+
     /**
-     * Candidates are the region's plants built from the block in view. A tree must also have its own wood and
-     * leaves around that block, so a bare leaf or log is matched by the whole tree. Ties go to a species the
-     * player has not recorded, then to the commoner one.
+     * Matches one block against the region's plants. A tree must also have its own wood and leaves around the block, so a
+     * bare leaf or log is matched by the whole tree. Ties go to a species not yet recorded, then to the commoner one.
      */
-    private static Sighting plant(Level level, BlockPos pos, Progress progress, float distance) {
+    private static boolean consider(Search search, BlockPos pos, int ring, int depth) {
+        Level level = search.level;
+        if (!level.isLoaded(pos) || level.getBlockState(pos).isAir()) return false;
         int eco = Regions.at(level, pos.getX(), pos.getZ());
+        if (eco == 0) eco = search.here;
         Guide.Chapter chapter = Guide.CHAPTERS.get(eco);
-        if (chapter == null) return null;
         String target = id(level, pos);
-        Set<String> around = null;
-        Guide.Species best = null;
-        double bestScore = 0;
+        if (chapter == null || !chapter.plantBlocks().contains(target) || !search.seen.add(pos)) return false;
+        boolean matched = false;
         for (Guide.Species s : chapter.species()) {
             if (s.animal()) continue;
-            double score;
+            int strength;
             if (s.blocks().contains(target)) {
-                score = 1;
+                strength = 1;
             } else if (s.wood().contains(target) || s.leaves().contains(target)) {
-                if (around == null) around = around(level, pos, target);
+                // one survey per 4-block cube and block is enough
+                Set<String> around = search.around.computeIfAbsent(
+                        target + (pos.getX() >> 2) + "," + (pos.getY() >> 2) + "," + (pos.getZ() >> 2), k -> around(level, pos, target));
                 boolean wood = s.wood().stream().anyMatch(around::contains);
                 boolean leaves = s.leaves().stream().anyMatch(around::contains);
-                score = wood && leaves ? 3 : leaves ? 2 : 0;          // bare wood is a fence post or a house
+                strength = wood && leaves ? 3 : leaves ? 2 : 0;          // bare wood is a fence post or a house
             } else continue;
-            if (score == 0) continue;
-            score += (progress.species().containsKey(s.id()) ? 0 : 0.5) + Math.min(s.abundance(), 100) / 1000;
-            if (score > bestScore) { best = s; bestScore = score; }
+            if (strength == 0) continue;
+            matched = true;
+            double score = ring * 2 + depth * 0.3 - strength * 0.1 - Math.min(s.abundance(), 100) / 1000
+                    + (search.progress.species().containsKey(s.id()) ? 1 : 0)
+                    - (search.held != null && search.held.species().id().equals(s.id()) ? 1.5 : 0);
+            if (search.best == null || score < search.best.score()) search.best = new Found(s, eco, pos, score);
         }
-        if (best == null) return null;
-        float extent = best.wood().isEmpty() && best.leaves().isEmpty() ? 2.5f : treeExtent(level, pos, best);
-        return new Sighting(best, eco, distance, extent);
+        return matched;
     }
 
     /** Twice the longer reach from the block in view to the top or foot of the tree around it. */
@@ -121,8 +244,10 @@ final class Spyglass {
         return out;
     }
 
+    private static final Map<Block, String> IDS = new HashMap<>();
+
     private static String id(Level level, BlockPos pos) {
-        return BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
+        return IDS.computeIfAbsent(level.getBlockState(pos).getBlock(), b -> BuiltInRegistries.BLOCK.getKey(b).toString());
     }
 
     private Spyglass() {}

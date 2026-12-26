@@ -16,7 +16,7 @@ import java.util.Random;
 
 /**
  * Where guards live. A post is a building: its foot, how far out the drones circle and how high it goes. The atlas
- * mod's warp stations are posts on their own; {@code /sentry post} adds others (lost on restart, the drones are not).
+ * mod's warp stations are posts on their own, and so are some tall ruins of the 1:1 world's towns; {@code /sentry post} adds others (lost on restart, the drones are not).
  * How many drones, their heights, headings and looks all come from the world seed and the post's position.
  */
 public final class Posts {
@@ -45,10 +45,11 @@ public final class Posts {
             MANUAL.clear();
             FILLED.clear();
             stations = null;
+            towns = true;
         }
         if (level.getGameTime() % 40 != 0) return;
         if (stations == null) stations = atlasStations();
-        for (List<Post> list : List.of(stations, MANUAL))
+        for (List<Post> list : List.of(stations, MANUAL, towers(level)))
             for (Post p : list) {
                 Long last = FILLED.get(p.foot());
                 if (last != null && level.getGameTime() - last < REPLACE_TICKS) continue;
@@ -96,6 +97,34 @@ public final class Posts {
         if (have + made >= want) FILLED.put(p.foot(), level.getGameTime());
         return made;
     }
+
+    /**
+     * Guarded ruins near the players of a 1:1 world, by reflection so this mod runs without its generator:
+     * Ground.LEVELS.get(level).towns().guarded(x, z), one int[]{x, y, z, radius, height} a building.
+     */
+    private static List<Post> towers(ServerLevel level) {
+        if (!towns || level.players().isEmpty()) return List.of();
+        List<Post> out = new ArrayList<>();
+        try {
+            Object ground = ((Map<?, ?>) Class.forName("dev.elysium.atlas.flora.Ground").getField("LEVELS").get(null)).get(level);
+            if (ground == null) return out;
+            Object made = ground.getClass().getMethod("towns").invoke(ground);
+            var guarded = made.getClass().getMethod("guarded", int.class, int.class);
+            java.util.Set<Long> asked = new java.util.HashSet<>();
+            for (ServerPlayer p : level.players()) for (int i = 0; i < 4; i++) {
+                int x = p.getBlockX() + (i % 2 == 0 ? -200 : 200), z = p.getBlockZ() + (i < 2 ? -200 : 200);
+                if (!asked.add((long) (x >> 11) << 32 | (z >> 11) & 0xFFFFFFFFL)) continue;
+                for (Object g : (List<?>) guarded.invoke(made, x, z)) {
+                    int[] a = (int[]) g;
+                    out.add(new Post(new BlockPos(a[0], a[1], a[2]), a[3], a[4]));
+                }
+            }
+        } catch (ReflectiveOperationException absent) {
+            towns = false;                                          // no 1:1 generator here
+        }
+        return out;
+    }
+    private static boolean towns = true;
 
     /** elysium_atlas Sites.stations(), by reflection so this mod runs without the atlas. */
     private static List<Post> atlasStations() {

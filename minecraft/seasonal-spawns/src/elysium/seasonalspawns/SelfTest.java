@@ -1,6 +1,8 @@
 package elysium.seasonalspawns;
 
 import java.util.List;
+import java.util.Properties;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -75,6 +77,7 @@ public final class SelfTest {
 
         capacityChecks();
         weightChecks();
+        densityChecks();
 
         System.out.println(checks + " checks, " + failed + " failed");
         if (failed > 0) {
@@ -143,6 +146,47 @@ public final class SelfTest {
                 why = x
                 """)));
         check("bad weights and empty sections are errors", bad.errors().size() == 3, bad.errors().toString());
+    }
+
+    private static void densityChecks() {
+        Properties file = new Properties();
+        file.putAll(Map.of("patch.blocks", "160", "patch.minutes", "20-50", "group.max", "2-4",
+                "default.scale", "0.35", "default.quiet", "0.6", "creature.scale", "0.5", "creature.quiet", "0.55"));
+        Density.Result good = Density.parse(file);
+        check("density settings parse", good.errors().isEmpty(), good.errors().toString());
+        Density density = good.density();
+        near("a category with its own lines", 0.5, density.category("creature").scale());
+        near("a category without them uses default", 0.35, density.category("friendsandfoes:glares").scale());
+
+        int quiet = 0;
+        int total = 0;
+        int smallest = Integer.MAX_VALUE;
+        int largest = 0;
+        int differBetweenSeeds = 0;
+        int changedLater = 0;
+        for (int x = -20000; x < 20000; x += 400) {
+            for (int z = -20000; z < 20000; z += 400) {
+                Density.Patch here = density.patch(1, "creature", x, z, 0);
+                check("same inputs, same patch", here.equals(density.patch(1, "creature", x, z, 0)), x + " " + z);
+                quiet += here.quiet() ? 1 : 0;
+                total++;
+                smallest = Math.min(smallest, here.groupLimit());
+                largest = Math.max(largest, here.groupLimit());
+                differBetweenSeeds += here.equals(density.patch(2, "creature", x, z, 0)) ? 0 : 1;
+                changedLater += here.equals(density.patch(1, "creature", x, z, 20L * 60 * 60)) ? 0 : 1;
+            }
+        }
+        double share = (double) quiet / total;
+        check("quiet share is near the setting", Math.abs(share - 0.55) < 0.03, String.valueOf(share));
+        check("groups cover the range", smallest == 2 && largest == 4, smallest + " to " + largest);
+        check("another seed gives other patches", differBetweenSeeds > total / 3, differBetweenSeeds + "/" + total);
+        check("patches change within an hour", changedLater > total / 3, changedLater + "/" + total);
+
+        file.setProperty("group.max", "4-2");
+        file.setProperty("creature.quiet", "2");
+        file.setProperty("typo", "1");
+        Density.Result bad = Density.parse(file);
+        check("every mistake is reported", bad.errors().size() == 3 && bad.density() == null, bad.errors().toString());
     }
 
     private static void capacityChecks() {

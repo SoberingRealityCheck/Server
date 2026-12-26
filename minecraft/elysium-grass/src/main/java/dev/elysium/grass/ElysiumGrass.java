@@ -1,0 +1,61 @@
+package dev.elysium.grass;
+
+import java.util.function.Function;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class ElysiumGrass implements ClientModInitializer {
+    static final Logger LOG = LoggerFactory.getLogger("elysium_grass");
+    static Settings settings;
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void onInitializeClient() {
+        settings = Settings.load();
+        ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
+            if (Sway.moves(context.state())) return new Sway(model, context.state());
+            if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
+            Material.Baked[] blades = new Material.Baked[4];
+            for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
+            return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"), sprite(context, "stems"),
+                    context.baker().materials().get(new Material(Identifier.withDefaultNamespace("block/snow")), () -> "elysium_grass"));
+        }));
+        ClientCommandRegistrationCallback.EVENT.register((commands, context) -> commands.register(ClientCommands.literal("grass").executes(c -> {
+            settings.on = !settings.on;
+            settings.save();
+            c.getSource().getClient().levelExtractor.allChanged();
+            Rings.redraw();
+            c.getSource().sendFeedback(Component.literal(settings.on ? "Tall grass is on" : "Tall grass is off"));
+            return 1;
+        })));
+        // the camera is settled by then, and no render pass is open yet
+        LevelExtractionEvents.END_EXTRACTION.register(context -> {
+            Wind.update();
+            WindBuffer.upload();
+        });
+        // Chunks3 draws the land past the loaded cubes itself, and asks what colour a field is
+        if (settings.density > 0F) FabricLoader.getInstance().getObjectShare().put("chunks3:far_tint", (Function<Object[], Integer>) ask ->
+                GrassModel.farTint((BlockState) ask[0], (Holder<Biome>) ask[1], (Integer) ask[2]));
+        if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
+    }
+
+    private static Material.Baked sprite(ModelModifier.AfterBakeBlock.Context context, String name) {
+        return context.baker().materials().get(new Material(Identifier.fromNamespaceAndPath("elysium_grass", "block/" + name)), () -> "elysium_grass");
+    }
+}

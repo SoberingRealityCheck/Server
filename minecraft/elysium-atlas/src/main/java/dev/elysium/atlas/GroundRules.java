@@ -36,7 +36,9 @@ public final class GroundRules {
     public Ground at(double x, double z, double latitude, double height, double slope, double facing,
                      double waterDistance, double aboveWater, boolean playa) {
         if (playa && rules.has("playa")) {
-            return new Ground(pick(strings(rules, "playa"), x, z, 200, 11), null, 0, 0, Kind.PLAYA);
+            // Salt and earth meet in tongues and crumbs, never along a smooth line.
+            double east = 9 * noise(x, z, 16, 14) + 5 * noise(x, z, 4, 15), south = 9 * noise(x, z, 16, 16) + 5 * noise(x, z, 4, 17);
+            return new Ground(pick(strings(rules, "playa"), x + east, z + south, 200, 11), null, 0, 0, Kind.PLAYA);
         }
         double steep = smooth(slope / 15);
         double north = Math.cos(Math.toRadians(facing)) * steep;
@@ -109,16 +111,7 @@ public final class GroundRules {
     /** Rock at a point, also for cliff faces and below ground. */
     public String rockAt(double x, double y, double z) {
         if (rocks.get("layout").getAsString().equals("beds")) {
-            JsonArray t = rocks.getAsJsonArray("thickness");
-            double low = t.get(0).getAsDouble();
-            double high = t.get(1).getAsDouble();
-            double depth = y + x * Math.tan(Math.toRadians(num(rocks, "dip"))) + 40 * noise(x, z, 900, 20);
-            // Thickness varies from bed to bed: each period holds two beds split at a seeded height.
-            double period = low + high;
-            long index = (long) Math.floor(depth / period);
-            double split = low + (high - low) * hash(index, 0, 21);
-            long bed = 2 * index + (depth - index * period > split ? 1 : 0);
-            return rockBlocks[(int) (hash(bed, 1, 22) * rockBlocks.length)];
+            return bed(rocks, rockBlocks, x, y, z);
         }
         double joint = num(rocks, "joint");
         // Cracks: thin, nearly vertical lines in two directions, broken up along their length.
@@ -126,12 +119,64 @@ public final class GroundRules {
         if (Math.abs(a) < 0.03 && noise(x, y, joint, 24) > 0) {
             return rockBlocks[rockBlocks.length - 1];
         }
+        if (rocks.has("stains")) {
+            // Keyed on x and z only, so on a wall each stain runs down the face; how many there are changes over the wall.
+            JsonObject s = rocks.getAsJsonObject("stains");
+            double width = num(s, "width");
+            if (unit(x, z, width, 30) < num(s, "share") * (0.4 + 1.2 * unit(x + 0.4 * y, z - 0.4 * y, 18 * width, 31))) {
+                return pick(strings(s, "blocks"), x, z, 2.5 * width, 32);
+            }
+        }
         double size = num(rocks, "size");
         // Two rocks meet in a band where they mix, not along a line.
         double mixed = 1.5 * noise(x + 0.5 * y, z - 0.3 * y, size, 25) + 0.16 * noise(x + y, z - y, size / 14, 26)
                 + 0.14 * noise(x + 0.7 * y, z + 0.7 * y, 6, 27);
         double body = 0.5 + 0.5 * Math.max(-0.999, Math.min(0.998, mixed));
         return rockBlocks[(int) (body * rockBlocks.length)];
+    }
+
+    /** Tilted, warped layers of the blocks, in seeded order and thickness. */
+    private String bed(JsonObject layers, String[] blocks, double x, double y, double z) {
+        JsonArray t = layers.getAsJsonArray("thickness");
+        double low = t.get(0).getAsDouble();
+        double high = t.get(1).getAsDouble();
+        double depth = y + x * Math.tan(Math.toRadians(num(layers, "dip"))) + 40 * noise(x, z, 900, 20);
+        // Thickness varies from bed to bed: each period holds two beds split at a seeded height.
+        double period = low + high;
+        long index = (long) Math.floor(depth / period);
+        double split = low + (high - low) * hash(index, 0, 21);
+        long bed = 2 * index + (depth - index * period > split ? 1 : 0);
+        return blocks[(int) (hash(bed, 1, 22) * blocks.length)];
+    }
+
+    /**
+     * The slope to judge ground by where satellites see plants, in degrees. Soft hills stay covered on slopes that would
+     * be bare elsewhere, up to {@code soil_holds}. Hard rock has no such key: maps call many granite walls grass.
+     */
+    public double plantedSlope(double slope) {
+        if (!rules.has("soil_holds")) return slope;
+        double holds = num(rules, "soil_holds");
+        double gentle = Math.min(slope, rules.getAsJsonArray("scree").get(0).getAsDouble() - 6);
+        return gentle + (slope - gentle) * smooth((slope - holds) / 6);
+    }
+
+    /** Trees tried per 16 x 16 blocks in a full wood. */
+    public double treesPerChunk(double usual) { return rules.has("trees_per_chunk") ? num(rules, "trees_per_chunk") : usual; }
+
+    public boolean hasPlaya() { return rules.has("playa"); }
+    public boolean hasBadlands() { return rules.has("badlands"); }
+
+    /**
+     * Soft banded sediment where low hills are cut into close gullies, else null.
+     *
+     * @param gullied how much steeper the ground is close up than over about 250 m, in degrees
+     * @param broad   fall from here to 125 m away, in degrees, on the steeper sides: large on a mountain and its crest, small in badlands
+     */
+    public String badlands(double x, double y, double z, double gullied, double broad) {
+        JsonObject b = rules.getAsJsonObject("badlands");
+        double share = ramp(b.getAsJsonArray("gullied"), gullied + 1.5 * noise(x, z, 90, 28)) * (1 - smooth((broad - num(b, "max_slope")) / 5));
+        if (b.has("below")) share *= 1 - smooth((y - num(b, "below")) / 100);
+        return share > unit(x, z, 25, 29) ? bed(b, strings(b, "blocks"), x, y, z) : null;
     }
 
     private double[] facingCover(double slope, double north) {
@@ -143,6 +188,9 @@ public final class GroundRules {
         double strength = Math.min(1, 1.4 * Math.abs(north));
         return new double[] {1 + (num(side, "trees") - 1) * strength, 1 + (num(side, "shrubs") - 1) * strength};
     }
+
+    /** Whether glaciers feed this region's lakes and rivers and turn them pale turquoise. */
+    public boolean glacialWater() { return rules.has("glacial_water") && rules.get("glacial_water").getAsBoolean(); }
 
     private static double shift(JsonObject o, double north) {
         return north > 0 ? num(o, "north") * north : num(o, "south") * -north;

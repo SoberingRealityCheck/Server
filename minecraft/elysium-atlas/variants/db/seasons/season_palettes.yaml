@@ -251,7 +251,8 @@ boreal_larch:
 
 402:  # High Plains
   regime: temperate
-  grass:        {mid_spring: "#a0a862", mid_summer: "#c8b678", mid_autumn: "#bc9c64", mid_winter: "#bca880"}   # shortgrass cures to straw
+  # blue grama: straw most of the year, up slowly in spring, green for a month or two with the summer rains
+  grass:        {mid_spring: "#b0a868", mid_summer: "#b6ae6c", late_summer: "#98a458", early_autumn: "#a0a65c", mid_autumn: "#bc9c64", mid_winter: "#bca880"}
   minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#9cb866", mid_autumn: "#a0a050", mid_winter: bare}
   wilderwild:cypress_leaves:   {all: "#5a7444"}
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
@@ -363,7 +364,7 @@ boreal_larch:
 
 366:  # Sierra: deep conifer green, golden foothills
   regime: temperate
-  grass:        {mid_spring: "#8aac48", mid_summer: "#a8a854", late_summer: "#b4a45a", mid_autumn: "#aa9a5c", mid_winter: "#8c985c"}
+  grass:        {mid_spring: "#8aac48", mid_summer: "#a4a466", late_summer: "#aa9e70", mid_autumn: "#aa9a5c", mid_winter: "#8c985c"}
   biomesoplenty:pine_leaves: {all: "#557040"}
   biomesoplenty:fir_leaves: {all: "#5a7868"}
   terrestria:redwood_leaves: {all: "#4e7042"}
@@ -562,3 +563,31 @@ boreal_larch:
   minecraft:oak_leaves: {mid_spring: "#a0b860", mid_summer: "#4e6c30", early_autumn: "#7c6a2c", mid_autumn: "#964a2a", late_autumn: "#7e4e30", mid_winter: "#7e5e40"}
   minecraft:dark_oak_leaves: {mid_spring: "#90b058", mid_summer: "#456830", mid_autumn: "#8a3a26", mid_winter: "#6a4a34"}
   wilderwild:cypress_leaves: {all: "#2c5446"}
+
+# Great Lakes and northwoods (2026-12-25), hand-set from the region photos.
+343:  # Oak savanna: yellow-green grass, dark bur oak, gold to russet autumn
+  regime: temperate
+  grass: {mid_spring: "#88b644", mid_summer: "#74a23c", late_summer: "#8a9e40", mid_autumn: "#b09448", mid_winter: "#a89468"}
+  minecraft:oak_leaves: {mid_spring: "#9cbc50", mid_summer: "#4e7c2e", mid_autumn: "#a8622c", mid_winter: "#8e6c46"}
+  minecraft:jungle_leaves: {mid_spring: "#a6d05c", mid_summer: "#609c38", mid_autumn: "#e07a20", mid_winter: bare}
+  minecraft:birch_leaves: {mid_spring: "#b0cc60", mid_summer: "#80aa44", mid_autumn: "#e4c030", mid_winter: bare}
+  minecraft:acacia_leaves: {mid_spring: "#9cc450", mid_summer: "#6c9c3a", mid_autumn: "#c4301c", mid_winter: bare}
+
+344:  # Northwoods: blue-green pines against light aspen; scarlet, orange and gold autumn
+  regime: temperate
+  grass: {mid_spring: "#76a84a", mid_summer: "#5e9240", mid_autumn: "#94903e", mid_winter: "#8e865e"}
+  minecraft:jungle_leaves: {mid_spring: "#9cc858", mid_summer: "#589036", mid_autumn: "#e0681c", mid_winter: bare}
+  minecraft:dark_oak_leaves: {mid_spring: "#7c9c42", mid_summer: "#4f8438", mid_autumn: "#d81c20", mid_winter: bare}
+  minecraft:birch_leaves: {mid_spring: "#b4d464", mid_summer: "#86ac46", mid_autumn: "#ecc424", mid_winter: bare}
+  biomesoplenty:pine_leaves: {all: "#3e6a50"}
+  minecraft:spruce_leaves: {all: "#3a5c3c"}
+  biomesoplenty:fir_leaves: {all: "#2a4e38"}
+  terrestria:hemlock_leaves: {all: "#32523c"}
+
+377:  # Shield: dull dark spruce, yellow-green jack pine, pale lichen; short gold autumn
+  regime: boreal
+  grass: {mid_spring: "#849c56", mid_summer: "#6c8a48", mid_autumn: "#9a8a44", mid_winter: "#8c8664"}
+  minecraft:birch_leaves: {mid_spring: "#a8c860", mid_summer: "#7ea444", mid_autumn: "#e0b828", mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3c5a3c"}
+  biomesoplenty:pine_leaves: {all: "#486c4c"}
+  biomesoplenty:fir_leaves: {all: "#2c4c38"}

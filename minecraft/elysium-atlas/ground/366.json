@@ -6,7 +6,12 @@
   "layout": "patches",
   "size": 900,
   "joint": 70,
-  "blocks": ["minecraft:diorite", "minecraft:diorite", "minecraft:stone", "minecraft:diorite", "minecraft:andesite"]
+  "blocks": ["minecraft:diorite", "minecraft:andesite", "minecraft:diorite", "minecraft:stone", "minecraft:diorite", "minecraft:andesite"],
+  "stains": {
+   "width": 8,
+   "share": 0.45,
+   "blocks": ["minecraft:andesite", "minecraft:stone", "minecraft:tuff"]
+  }
  },
  "tree_line": {
   "at": [

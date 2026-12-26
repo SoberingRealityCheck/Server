@@ -61,7 +61,8 @@ final class FarFaces {
             int color = key.index == -2
                     ? fluidTint(state, view)
                     : blockTint(state, view, key.index);
-            return color == -1 ? 0xFFFFFF : color & 0xFFFFFF;
+            if (color == -1) return 0xFFFFFF;
+            return key.index < 0 || biome == null ? color & 0xFFFFFF : ClientPlatform.INSTANCE.farTint(state, biome, color & 0xFFFFFF) & 0xFFFFFF;
         });
     }
 
