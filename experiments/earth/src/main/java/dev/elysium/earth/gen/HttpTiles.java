@@ -1,6 +1,7 @@
 package dev.elysium.earth.gen;
 
 import com.google.gson.JsonParser;
+import io.github.pirut.chunks3.util.DataWaits;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -141,7 +142,7 @@ final class HttpTiles implements TileSource {
             }));
         }
         try {
-            return known.get(io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS);
+            return DataWaits.get(known, io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS);
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("town file " + name + " is still on its way", late);
         } catch (InterruptedException stopped) {
@@ -154,7 +155,7 @@ final class HttpTiles implements TileSource {
         byte[] file = folder.file(level, tx, tz, type);
         if (file != null) return file;
         try {
-            return want(level, tx, tz, type, 0).get(io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
+            return DataWaits.get(want(level, tx, tz, type, 0), io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("tile " + name(level, tx, tz, type) + " is still on its way", late);
         } catch (InterruptedException stopped) {

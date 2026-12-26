@@ -1,5 +1,6 @@
 package dev.elysium.earth.gen;
 
+import io.github.pirut.chunks3.util.DataWaits;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -36,7 +37,7 @@ public final class TileCache<T> {
         }
         T value;
         try {
-            value = future.join();
+            value = DataWaits.join(future);
         } catch (CompletionException failure) {
             throw failure.getCause() instanceof RuntimeException cause ? cause : failure;
         }

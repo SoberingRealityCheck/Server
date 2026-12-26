@@ -37,6 +37,8 @@ public final class PlayCamera implements ClientModInitializer {
     private long since, measuring;
     private boolean asked, done;
     private String last = "";
+    /** Where the player is on the way to: a place whose map has to be downloaded first takes the teleport a while. */
+    private int[] going;
 
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -73,10 +75,16 @@ public final class PlayCamera implements ClientModInitializer {
             measuring = 0;
             if (step >= places.length) { end(game, true); return; }
             String[] place = places[step++].split(",");
+            going = new int[]{Integer.parseInt(place[1]), Integer.parseInt(place[2])};
             server.execute(() -> go(server, place));
             since = System.nanoTime();
             ticks = still = 0;
             return;
+        }
+        if (going != null) {
+            if (Math.abs(game.player.getBlockX() - going[0]) > 32 || Math.abs(game.player.getBlockZ() - going[1]) > 32) return;
+            SurvivalTest.log("at " + label() + " after " + millis() + " ms");
+            going = null;
         }
         ticks++;
         int waiting = cubes.renderer().pendingCount();
