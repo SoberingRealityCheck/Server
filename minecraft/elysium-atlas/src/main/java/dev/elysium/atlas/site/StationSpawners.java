@@ -60,7 +60,7 @@ public final class StationSpawners {
                 JsonArray at = spots.get(i).getAsJsonArray();
                 int total = draw(r, g, "total"), atOnce = draw(r, g, "at_once");
                 out.add(new Spawner(new BlockPos(s.x0() + at.get(0).getAsInt(), s.y0() + at.get(1).getAsInt(), s.z0() + at.get(2).getAsInt()),
-                        tag(g.get("mob").getAsString(), total, atOnce)));
+                        tag(g.get("mob").getAsString(), total, atOnce, "elysium_atlas:spawners/warp_station")));
             }
         }
         return out;
@@ -78,7 +78,8 @@ public final class StationSpawners {
         return FabricLoader.getInstance().isModLoaded("elysium_sentry") ? "elysium_sentry:drone" : "minecraft:breeze";
     }
 
-    private static CompoundTag tag(String mob, int total, int atOnce) {
+    /** What a trial spawner holds: a wave of one kind of mob, and the loot table it pays out from. */
+    public static CompoundTag tag(String mob, int total, int atOnce, String table) {
         CompoundTag entity = new CompoundTag();
         entity.putString("id", entity(mob));
         CompoundTag data = new CompoundTag();
@@ -98,7 +99,7 @@ public final class StationSpawners {
         config.putInt("ticks_between_spawn", 60);
         // the vanilla default pays out trial keys, and the station has no vault to use them on
         CompoundTag loot = new CompoundTag();
-        loot.putString("data", "elysium_atlas:spawners/warp_station");
+        loot.putString("data", table);
         loot.putInt("weight", 1);
         ListTag tables = new ListTag();
         tables.add(loot);

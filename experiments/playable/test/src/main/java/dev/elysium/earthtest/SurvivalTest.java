@@ -13,6 +13,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandSource;
+import dev.elysium.atlas.gate.Gates;
+import dev.elysium.atlas.gate.TearBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
@@ -47,7 +49,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.join") == null && System.getProperty("earthtest.travel") == null; }
+    boolean wanted() { return !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -365,18 +367,36 @@ public class SurvivalTest implements ModInitializer {
                 level().setBlockAndUpdate(p, Blocks.FIRE.defaultBlockState());
                 return null;
             });
-            check("obsidian frame lights", until(20, () -> level().getBlockState(p.above()).is(Blocks.NETHER_PORTAL)), at(p.above()));
-            on(() -> player.teleportTo(level(), p.getX() + 0.5, p.getY(), p.getZ() + 0.5, java.util.Set.of(), 0, 0, true));
+            ticks(20);
+            check("an obsidian frame stays dark", !on(() -> level().getBlockState(p.above()).is(Blocks.NETHER_PORTAL)), at(p.above()));
+            set(p, Blocks.AIR);
+        });
+
+        section("the first gate", () -> {
+            Gates.Gate g = firstGate();
+            goTo(new BlockPos(g.x(), on(() -> cubes().generator().surfaceY(g.x(), g.z())) + 1, g.z()));
+            BlockPos tear = on(() -> Gates.world().tear(g));
+            goTo(tear);
+            BlockPos beside = on(() -> level().getBlockState(tear).getValue(TearBlock.AXIS)) == net.minecraft.core.Direction.Axis.X ? tear.south(4) : tear.east(4);
+            goTo(beside);
+            run("gamemode survival");
+            on(() -> {
+                var part = level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(
+                        net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next();
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(part, 2));
+                return player.gameMode.useItemOn(player, level(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(tear), net.minecraft.core.Direction.SOUTH, tear, false));
+            });
+            check("a part of the old world wakes it and is used up", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && player.getMainHandItem().getCount() == 1), at(tear));
+            run("gamemode creative");
+            on(() -> player.teleportTo(level(), tear.getX() + 0.5, tear.getY(), tear.getZ() + 0.5, java.util.Set.of(), 0, 0, true));
             check("goes to the Nether", untilMoved(Level.NETHER), on(() -> player.level().dimension().identifier() + " " + player.blockPosition()));
             check("stands clear in the Nether", on(() -> !player.isInWall()), "");
-            ticks(20);
             BlockPos other = on(player::blockPosition);
-            // Step out and in again, as a player would.
-            on(() -> { player.teleportTo(player.level(), other.getX() + 0.5, other.getY() + 40, other.getZ() + 0.5, java.util.Set.of(), 0, 0, true); return null; });
             ticks(400);
-            on(() -> { player.teleportTo(player.level(), other.getX() + 0.5, other.getY(), other.getZ() + 0.5, java.util.Set.of(), 0, 0, true); return null; });
+            on(() -> { player.teleportTo(player.level(), other.getX() + 0.5, other.getY(), other.getZ() - 2.5, java.util.Set.of(), 0, 0, true); return null; });
             check("comes back to the Earth", untilMoved(Level.OVERWORLD), on(() -> player.level().dimension().identifier().toString()));
-            check("arrives at the same portal", on(() -> player.blockPosition().closerThan(p, 6)), on(player::blockPosition) + " portal " + p);
+            check("arrives at the same gate", on(() -> player.blockPosition().closerThan(beside, 6)), on(player::blockPosition) + " gate " + beside);
         });
 
         section("things to find again", () -> {
@@ -415,10 +435,17 @@ public class SurvivalTest implements ModInitializer {
         ticks(20);
     }
 
+    /** The gate near the spawn. */
+    private Gates.Gate firstGate() {
+        BlockPos spawn = on(() -> level().getRespawnData().pos());
+        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().within(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
+    }
+
     void reload() throws Exception {
         String[] saved = java.nio.file.Files.readString(java.nio.file.Path.of("earthtest.txt")).trim().split(" ");
         BlockPos pad = new BlockPos(Integer.parseInt(saved[0]), Integer.parseInt(saved[1]), Integer.parseInt(saved[2]));
         section("after a restart", () -> {
+            check("the gate is still awake", until(100, () -> Gates.isAwake(firstGate())), "");
             player = join("Tester");
             run("gamemode creative");
             goTo(pad);

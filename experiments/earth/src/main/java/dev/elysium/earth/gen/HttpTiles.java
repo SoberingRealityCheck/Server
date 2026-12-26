@@ -108,7 +108,7 @@ final class HttpTiles implements TileSource {
         java.util.Map<Long, int[]> cells = towns;
         if (cells == null) {
             // A service without the list has no town files yet: then there are no towns until the next start, and the land is made.
-            java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("cells.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("bundles.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
             cells = new java.util.HashMap<>();
             while (list.remaining() >= 16) cells.put((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL, new int[]{list.getInt(), list.getInt()});
             towns = cells;

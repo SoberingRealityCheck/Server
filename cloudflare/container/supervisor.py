@@ -272,7 +272,7 @@ def save(game: Game, store: Store, reason: str) -> None:
 
 
 class Console(threading.Thread):
-    """Lets `supervisor.py send` reach the server. Also holds "stay-awake"."""
+    """Lets `supervisor.py send` reach the server. Also holds "stay-awake" and "threads"."""
 
     def __init__(self, game: Game) -> None:
         super().__init__(daemon=True)
@@ -296,6 +296,11 @@ class Console(threading.Thread):
             self.awake_until = time.time() + 60 * int(m[1])
             return f"staying awake for {m[1]} minutes\n"
         mark = self.game.end()
+        if command == "threads":  # what a server that does not answer is doing
+            self.game.proc.send_signal(signal.SIGQUIT)
+            time.sleep(2)
+            dump = "\n".join(self.game.since(mark))
+            return dump[dump.find('"Server thread"'):][:6000] + "\n"
         self.game.type(command)
         time.sleep(2)  # the console does not say when an answer is complete
         return "\n".join(self.game.since(mark)) + "\n"

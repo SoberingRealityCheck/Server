@@ -50,8 +50,7 @@ public final class PlayCamera implements ClientModInitializer {
         if (!asked && game.gui.screen() instanceof TitleScreen title) {
             asked = true;
             SurvivalTest.log("making world " + name);
-            var settings = new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
-            game.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261226L, true, false), WorldPresets::createNormalWorldDimensions, title);
+            make(game, title, name);
             since = System.nanoTime();
             return;
         }
@@ -97,6 +96,12 @@ public final class PlayCamera implements ClientModInitializer {
         SurvivalTest.log((still < 40 ? "NOT DONE " : "loaded ") + label() + " after " + millis() + " ms at " + game.player.blockPosition().toShortString() + ", " + now);
         frame = 0;
         measuring = System.nanoTime();
+    }
+
+    /** A new creative world of the default kind, as the title screen makes one. */
+    static void make(Minecraft game, TitleScreen title, String name) {
+        var settings = new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
+        game.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261226L, true, false), WorldPresets::createNormalWorldDimensions, title);
     }
 
     private String label() { return step == 0 ? "start" : places[step - 1].split(",")[0]; }
