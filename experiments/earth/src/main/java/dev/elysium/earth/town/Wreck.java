@@ -181,19 +181,21 @@ final class Wreck {
             Wreck shape = new Wreck(b, How.FELL, stump, List.of());
             List<Length> lengths = new ArrayList<>();
             double x = b.cx + a[0] * f, y = b.base + h, z = b.cz + a[1] * f;
-            while (h < end - 4 && lengths.size() < 4) {
+            while (h < end - 4 && lengths.size() < 3) {
                 double left = end - h, best = -1e9, at = left;
-                // The highest thing in its way, seen from here, holds it up.
-                for (double d = 8; d < left; d += 3) for (int k = -1; k <= 1; k++) {
-                    double px = x + a[0] * d - a[1] * k * 0.7 * s, pz = z + a[1] * d + a[0] * k * 0.7 * s, top = land.ground(1, px, pz) + 0.7 * around.height(px, pz), up = Math.atan2(top - y, d);
-                    if (up > best + 0.01) { best = up; at = d / Math.cos(up); }
-                }
-                // A first length held up level would look like a low hall: it goes another way.
-                if (best > 0.35 || best < -1.1 || lengths.isEmpty() && Math.abs(best) < 0.13) { lengths.clear(); break; }
-                // On open ground it breaks somewhere all the same.
-                if (lengths.isEmpty() && at > 0.75 * left) { at = left * (0.45 + 0.25 * b.roll(160)); best = -Math.asin(Math.clamp((y - land.ground(1, x + a[0] * at, z + a[1] * at)) / at, 0, 0.8)); }
-                at = Math.max(at, 16);
-                if (left - at < 9 || lengths.size() == 3) at = left;
+                if (lengths.isEmpty()) {
+                    // The highest thing in its way, seen from the break, holds it up and breaks its back.
+                    boolean held = false;
+                    for (double d = 16; d < left; d += 3) for (int k = -1; k <= 1; k++) {
+                        double px = x + a[0] * d - a[1] * k * 0.7 * s, pz = z + a[1] * d + a[0] * k * 0.7 * s, tall = around.height(px, pz), up = Math.atan2(land.ground(1, px, pz) + 0.7 * tall - y, d);
+                        if (up > best + 0.01) { best = up; at = d / Math.cos(up); held = tall > 0; }
+                    }
+                    // On open ground it breaks somewhere all the same.
+                    if (!held || at > 0.75 * left) { at = left * (0.45 + 0.25 * b.roll(160)); if (!held) best = down(land, x + a[0] * at, y, z + a[1] * at, at); }
+                    // One held up level would look like a low hall: it goes another way.
+                    if (best > 0.35 || best < -1.1 || best > -0.22 && best < 0.13) break;
+                } else best = down(land, x + a[0] * left, y, z + a[1] * left, left);
+                if (left - at < 9) at = left;
                 int m = lengths.size();
                 Length l = shape.length(quarter, x, y, z, h, h + at, Math.PI / 2 - best, 0.22 * (b.roll(170 + m) - 0.5), (b.roll(49) < 0.5 ? -1 : 1) * (0.1 + 0.25 * b.roll(180 + m)));
                 lengths.add(l);
@@ -203,6 +205,9 @@ final class Wreck {
         }
         return folded(b, land);
     }
+
+    /** The slope on which a length comes down to the ground from its near end, through anything in between. */
+    private static double down(Towns.Land land, double x, double y, double z, double length) { return -Math.asin(Math.clamp((y - land.ground(1, x, z)) / length, -0.2, 0.85)); }
 
     /** How much is left of a length there, from its lower side up in metres: it has crumbled towards the far end. */
     double left(double f, double s, double h, Length l, Noise noise) {
