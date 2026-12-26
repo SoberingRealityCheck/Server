@@ -21,7 +21,7 @@
  "scree_blocks": ["minecraft:gravel", "minecraft:andesite", "minecraft:cobblestone"],
  "alpine": {
   "rock_share": 0.55,
-  "blocks": ["minecraft:coarse_dirt", "minecraft:gravel", "minecraft:grass_block"]
+  "blocks": ["minecraft:gravel", "minecraft:gravel", "minecraft:grass_block"]
  },
  "snow": {
   "from": 3300,

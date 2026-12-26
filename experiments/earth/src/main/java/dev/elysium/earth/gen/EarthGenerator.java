@@ -309,19 +309,25 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** No giant mushrooms, which come with the dark forest biomes some regions build on. */
     @Override protected boolean grows(BlockState state) { return !(state.getBlock() instanceof HugeMushroomBlock); }
 
-    private enum Layer { DEADWOOD, SHRUBS, OTHER }
+    private enum Layer { DEADWOOD, SHRUBS, BOULDERS, OTHER }
 
-    /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows. */
+    /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows,
+     * where boulders are few too. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
         Layer layer = layers.computeIfAbsent(feature, f -> {
             String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
             return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
-                    : path.contains("/shrubs") ? Layer.SHRUBS : Layer.OTHER;
+                    : path.contains("/shrubs") ? Layer.SHRUBS : path.contains("boulders") ? Layer.BOULDERS : Layer.OTHER;
         });
         if (layer == Layer.OTHER) return true;
-        long mix = mix(cx, layer == Layer.SHRUBS ? 0x53485242L : 0x4C4F47L, cz);
-        double woods = covers.trees((cx << 4) + 8, (cz << 4) + 8);
-        double chance = layer == Layer.SHRUBS ? shrubs((cx << 4) + 8, (cz << 4) + 8, woods) : Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
+        int x = (cx << 4) + 8, z = (cz << 4) + 8;
+        double woods = covers.trees(x, z);
+        double chance = switch (layer) {
+            case SHRUBS -> shrubs(x, z, woods);
+            case BOULDERS -> meadow(x, z, woods) ? 0.08 : 1;
+            default -> Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
+        };
+        long mix = mix(cx, 0x4C4F47L + layer.ordinal(), cz);
         return Math.floorMod(mix, 1000) < 1000 * chance;
     }
 
@@ -336,7 +342,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double[] g = gradient(0, x + 0.5, z + 0.5, 4);
         double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
         double chance = region.rules.at(x, z, at[1], ground, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))), facing, bank, above, false).shrubs();
-        return woods < 0.15 && covers.kind(x, z) == CoverTiles.GRASS ? 0.12 * chance : chance;
+        return meadow(x, z, woods) ? 0.12 * chance : chance;
+    }
+
+    /** Open grass on gentle ground, as satellites see it. */
+    private boolean meadow(int x, int z, double woods) {
+        if (!(woods < 0.15) || covers.kind(x, z) != CoverTiles.GRASS) return false;
+        double[] g = gradient(0, x + 0.5, z + 0.5, 8);
+        return Math.hypot(g[0], g[1]) < 0.12;
     }
     private final ConcurrentHashMap<Holder<PlacedFeature>, Layer> layers = new ConcurrentHashMap<>();
 
