@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,6 +40,8 @@ public final class Gates {
         Gate at(int x, int z);
         /** The gates with halts in a box of Nether columns, bounds included. */
         List<Gate> halts(int x0, int z0, int x1, int z1);
+        /** The gates in a box of the overworld. */
+        List<Gate> about(int x0, int z0, int x1, int z1);
         /** The gates beside warp stations. */
         List<Gate> besideStations();
         /** The lowest block of a gate's tear, or null while its land is not known. */
@@ -77,6 +81,31 @@ public final class Gates {
     public static boolean isAwake(Gate gate) {
         Set<Long> known = awake;
         return known != null && known.contains(gate.key());
+    }
+
+    /** How far {@link #nearestAsleep} looks. */
+    private static final int FAR = 1_000_000;
+
+    /**
+     * The nearest gate nobody has woken yet, or null in a world without gates or where none is within 1,000 km. Call it on
+     * the server thread; the search runs on another, as it may read maps never opened before. The answer names the gate's
+     * place to within some 200 blocks; {@link World#tear} knows the exact one once somebody has come near.
+     */
+    public static CompletableFuture<Gate> nearestAsleep(MinecraftServer server, int x, int z) {
+        World w = world;
+        if (w == null) return CompletableFuture.completedFuture(null);
+        Set<Long> known = Record.of(server).awake;
+        return CompletableFuture.supplyAsync(() -> {
+            for (long reach = 30_000; ; reach = Math.min(FAR, reach * 2)) {
+                Gate best = null;
+                double least = reach;
+                for (Gate g : w.about((int) Math.max(Integer.MIN_VALUE, x - reach), (int) Math.max(Integer.MIN_VALUE, z - reach), (int) Math.min(Integer.MAX_VALUE, x + reach), (int) Math.min(Integer.MAX_VALUE, z + reach))) {
+                    double d = Math.hypot((double) g.x - x, (double) g.z - z);
+                    if (d <= least && !known.contains(g.key())) { least = d; best = g; }
+                }
+                if (best != null || reach == FAR) return best;
+            }
+        }, Util.backgroundExecutor());
     }
 
     /** Opens the gate for good, beginning with the tear at hand. */

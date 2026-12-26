@@ -1,0 +1,123 @@
+package dev.elysium.earthtest;
+
+import dev.elysium.atlas.bonfire.Bonfire;
+import dev.elysium.atlas.bonfire.KindledCampfireBlock;
+import dev.elysium.atlas.gate.Gates;
+import dev.elysium.atlas.gate.TearBlock;
+import java.util.Comparator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The bonfire: -Dearthtest.bonfire=true. A campfire is kindled by a stand-in player near the spawn, its embers are held
+ * against the nearest sleeping gate, that gate is woken, and they must turn to the next.
+ */
+public final class BonfireTest extends SurvivalTest {
+    @Override public void onInitialize() {
+        if (System.getProperty("earthtest") == null || !Boolean.getBoolean("earthtest.bonfire")) return;
+        start(this::bonfire);
+    }
+    @Override boolean wanted() { return true; }
+
+    private void use(BlockPos on, ItemStack stack) {
+        on(() -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            return player.gameMode.useItemOn(player, level(), stack, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(on), Direction.UP, on, false));
+        });
+    }
+
+    /** The lean a fire at {@code at} ought to have towards a gate. */
+    private int sector(BlockPos at, Gates.Gate g) {
+        return on(() -> {
+            BlockPos tear = Gates.world().tear(g);
+            double dx = (tear != null ? tear.getX() : g.x()) - at.getX(), dz = (tear != null ? tear.getZ() : g.z()) - at.getZ();
+            return Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 8)), 16) + 1;
+        });
+    }
+
+    private Gates.Gate sleeping(BlockPos at) {
+        long before = System.currentTimeMillis();
+        var found = on(() -> Gates.nearestAsleep(server, at.getX(), at.getZ()));
+        Gates.Gate g = found.join();
+        log("nearest sleeping gate " + g + " at " + (g == null ? -1 : (int) Math.hypot(g.x() - at.getX(), g.z() - at.getZ())) + " blocks, found in " + (System.currentTimeMillis() - before) + " ms");
+        return g;
+    }
+
+    private int lean(BlockPos at) { return at(at).getOptionalValue(KindledCampfireBlock.LEAN).orElse(-1); }
+
+    private void bonfire() {
+        player = join("Keeper");
+        run("gamemode survival");
+        BlockPos spawn = on(() -> level().getRespawnData().pos());
+        BlockPos fire = new BlockPos(spawn.getX() + 12, on(() -> cubes().generator().surfaceY(spawn.getX() + 12, spawn.getZ())) + 2, spawn.getZ());
+        goTo(fire.offset(0, 0, 3));
+        pad(fire, 5, 6);
+
+        section("kindling", () -> {
+            set(fire, Blocks.CAMPFIRE);
+            ticks(5);
+            use(fire, new ItemStack(Items.BEEF));
+            check("beef goes on the fire", on(() -> ((CampfireBlockEntity) level().getBlockEntity(fire)).getItems().stream().anyMatch(s -> s.is(Items.BEEF))), at(fire));
+            use(fire, new ItemStack(Items.STICK));
+            check("a stick does nothing", at(fire).is(Blocks.CAMPFIRE), at(fire));
+            set(fire.east(2), Blocks.SOUL_CAMPFIRE);
+            use(fire.east(2), new ItemStack(Items.GLOWSTONE_DUST, 1));
+            check("a soul fire will not take it", at(fire.east(2)).is(Blocks.SOUL_CAMPFIRE), at(fire.east(2)));
+            use(fire, new ItemStack(Items.GLOWSTONE_DUST, 3));
+            check("Estus Ash kindles it", at(fire).is(Bonfire.KINDLED) && at(fire).getValue(CampfireBlock.LIT), at(fire));
+            check("one is used up", on(() -> player.getMainHandItem().getCount()) == 2, on(() -> player.getMainHandItem()));
+            check("the beef still cooks", on(() -> level().getBlockEntity(fire) instanceof CampfireBlockEntity c && c.getItems().stream().anyMatch(s -> s.is(Items.BEEF))), "");
+            check("nothing was thrown out", about(ItemEntity.class, 8, i -> i.getItem().is(Items.BEEF)).isEmpty(), "");
+            check("still a campfire to the game", at(fire).is(net.minecraft.tags.BlockTags.CAMPFIRES), "");
+        });
+
+        Gates.Gate[] first = new Gates.Gate[1];
+        section("the embers lean", () -> {
+            first[0] = sleeping(fire);
+            int want = sector(fire, first[0]);
+            check("towards the nearest sleeping gate", until(200, () -> level().getBlockState(fire).getValue(KindledCampfireBlock.LEAN) != 0) && lean(fire) == want, "lean " + lean(fire) + ", want " + want);
+            ticks(660);
+            check("the beef is cooked", !about(ItemEntity.class, 8, i -> i.getItem().is(Items.COOKED_BEEF)).isEmpty() || on(() -> player.getInventory().hasAnyMatching(s -> s.is(Items.COOKED_BEEF))), "");
+        });
+
+        section("out and relit", () -> {
+            BlockState lit = at(fire);
+            on(() -> level().setBlockAndUpdate(fire, lit.setValue(CampfireBlock.LIT, false)));
+            ticks(10);
+            use(fire, new ItemStack(Items.FLINT_AND_STEEL));
+            check("flint and steel light it again, still kindled", at(fire).is(Bonfire.KINDLED) && at(fire).getValue(CampfireBlock.LIT), at(fire));
+            var drops = on(() -> Block.getDrops(level().getBlockState(fire), level(), fire, level().getBlockEntity(fire)));
+            check("broken, it gives back a campfire", drops.size() == 1 && drops.getFirst().is(Items.CAMPFIRE), drops);
+        });
+
+        section("the gate wakes", () -> {
+            var gates = ((dev.elysium.earth.gen.EarthGenerator) on(() -> cubes().generator())).gates();
+            goTo(new BlockPos(first[0].x(), on(() -> cubes().generator().surfaceY(first[0].x(), first[0].z())) + 2, first[0].z()));
+            BlockPos tear = on(() -> gates.tear(first[0]));
+            goTo(tear.south(4));
+            var part = on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
+                    net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
+            use(tear, part);
+            check("woken", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN)), at(tear));
+            Gates.Gate next = sleeping(fire);
+            check("another is nearest asleep", !next.equals(first[0]), next);
+            goTo(fire.offset(0, 0, 3));
+            int want = sector(fire, next);
+            boolean turned = until(260, () -> level().getBlockState(fire).getValue(KindledCampfireBlock.LEAN) == want);
+            check("the embers turn to it", turned, "lean " + lean(fire) + ", want " + want);
+        });
+    }
+}
