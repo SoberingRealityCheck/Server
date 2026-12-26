@@ -24,9 +24,11 @@ final class Ruins {
             STEEL = Palette.block("polished_deepslate"), SHADE = Palette.block("deepslate_tiles"), TUFF = Palette.block("tuff"), MUD = Blocks.MUD.defaultBlockState(), SAND = Blocks.SAND.defaultBlockState(),
             BARS = Palette.block("iron_bars"), PARAPET = Palette.block("andesite_wall"), PLANKS = Palette.block("spruce_planks"),
             LICHEN = Palette.block("pale_moss_block"), DEAD = Blocks.DEAD_BUSH.defaultBlockState(), ROOTED = Palette.block("rooted_dirt"), TRUNK = Palette.block("jungle_wood"), TANGLE = Palette.block("mangrove_roots"),
+            KELP = Palette.block("dried_kelp_block"), BARNACLE = Palette.block("dead_brain_coral_block"), WEEDY = Palette.block("prismarine"),
             KUDZU = leaves("oak_leaves"), CROWN = leaves("jungle_leaves");
     private static final BlockState[] RUST = {Palette.block("brown_terracotta"), Palette.block("granite"), Palette.block("terracotta"), Palette.block("brown_terracotta")},
             SOOT = {Palette.block("polished_blackstone_bricks"), Palette.block("deepslate_tiles"), Palette.block("black_terracotta")},
+            CORAL = {Palette.block("brain_coral_block"), Palette.block("horn_coral_block"), Palette.block("tube_coral_block"), Palette.block("fire_coral_block")},
             SCOURED = {Palette.block("smooth_sandstone"), Palette.block("sandstone"), Palette.block("packed_mud")};
     private static BlockState leaves(String name) { return Palette.block(name).setValue(LeavesBlock.PERSISTENT, true); }
     private static final BlockState[] ASPHALT = {Palette.block("gray_concrete_powder"), TUFF, Palette.block("andesite"), TUFF, Palette.block("cyan_terracotta"), Palette.block("andesite")};
@@ -76,6 +78,13 @@ final class Ruins {
     private BlockState weather(BlockState s, Building b, int x, int y, int z) {
         Decay d = b.decay;
         int r = y - b.base, a = x + z;
+        if (b.tide != Integer.MIN_VALUE && y <= b.tide + 3) {
+            // The sea's marks: weed and barnacles between the tides, and growth of its own below, coral where it is never cold.
+            double line = y - b.tide - 1.6 * noise.at(x, z, 9, 185), q = noise.even(a, y, 4, 186);
+            if (line > 0) return line < 2.2 && q < 0.6 ? q < 0.35 ? KELP : BARNACLE : s;
+            if (d.roots() > 0.3 && q < 0.3 * d.roots()) return CORAL[(int) (noise.even(a, y, 7, 187) * CORAL.length)];
+            return q < 0.45 ? noise.hash(a, y, 188) < 0.5 ? WEEDY : MOSSY : q < 0.62 ? BARNACLE : s;
+        }
         if (b.burnt && noise.even(a, y, 5, 160) < 0.62) return SOOT[(int) (noise.hash(a, y, 161) * SOOT.length)];
         // Rust runs down: narrow and long.
         if (d.salt() > 0.03 && noise.even(a, y / 5.0, 2.4, 162) < 0.42 * d.salt()) return RUST[(int) (noise.hash(a >> 1, y >> 2, 163) * RUST.length)];
