@@ -27,7 +27,7 @@ FOLIAGE_DEFAULT = 0x48B518
 REDWOOD_BARK = 0.65      # share of Terrestria's maroon that redwood bark keeps: real bark is grey-brown
 CACTUS_GREEN = 0.5, (1.27, 1.06, 1.15)   # share of Terrestria's bright green that columnar cacti keep, then red, green and blue gains: photos show olive grey
 MOSS_GREEN = 0.35, (1.06, 1.0, 0.92)   # the same for hanging moss: Spanish moss and lace lichen are silver green, and the mod's green turns turquoise in shade
-AZALEA_GREEN = 0.55, (0.62, 0.72, 0.72)   # share of vanilla azalea's yellow green that stays, then red, green and blue gains
+AZALEA_GREEN = 0.55, (0.80, 0.92, 0.88)   # share of vanilla azalea's yellow green that stays, then red, green and blue gains
 CONES = 6; CONE_BROWN = (84, 76, 52)   # one in so many of the mod's cone pixels stays, in a dull brown
 GREY_MEAN = 0.566        # vanilla oak_leaves texture mean, so a retextured leaf is as bright as an oak under the same tint
 
