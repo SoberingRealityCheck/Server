@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -109,14 +110,24 @@ final class Region {
         return treeline[i] * (1 - t) + treeline[j] * t;
     }
 
-    /** The everyday soil: patches of bare earth in the region's own shares, on its usual top. */
+    /** The everyday soil: patches of bare earth in the region's own shares, on its usual top; without noise, the top alone. */
     BlockState top(double x, double z, Noise noise) {
-        double at = soils.isEmpty() ? 1 : noise.even(x, z, 26, 31);
+        double at = soils.isEmpty() || noise == null ? 1 : noise.even(x, z, 11, 31);
         for (Soil soil : soils) if ((at -= soil.share) < 0) return soil.block;
         return top;
     }
 
     BlockState under() { return under; }
+
+    /** Whether its everyday ground is bare earth rather than turf. */
+    boolean desert() { return !top.is(Blocks.GRASS_BLOCK); }
+
+    /** What lies on its barest ground: its own dry earth, or gravel where it has none. */
+    BlockState bare() {
+        if (desert()) return top;
+        for (Soil soil : soils) if (soil.block.is(Blocks.COARSE_DIRT) || soil.block.is(BlockTags.SAND) || soil.block.is(BlockTags.TERRACOTTA)) return soil.block;
+        return Blocks.GRAVEL.defaultBlockState();
+    }
 
     /** Beds where the region's rock is layered, else null: each a few metres thick, gently warped. */
     BlockState bed(double x, double y, double z, Noise noise) {

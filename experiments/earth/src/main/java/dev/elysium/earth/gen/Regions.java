@@ -71,11 +71,13 @@ final class Regions {
         Holder<Biome> plains = biomes.getOrThrow(Biomes.PLAINS);
         int[] missing = new int[1];
         java.util.function.Function<Integer, Holder<Biome>> table = i -> biomes.get(ResourceKey.create(Registries.BIOME, Identifier.parse(names.get(i).getAsString())))
-                .map(h -> (Holder<Biome>) h).orElseGet(() -> { missing[0]++; return plains; });
+                .map(h -> (Holder<Biome>) h).orElseGet(() -> { if (missing[0]++ < 5) LOGGER.warn("No biome {}", names.get(i).getAsString()); return plains; });
         for (String id : all.getAsJsonObject("units").keySet()) {
             String own = optional("ground/" + id + ".json");
             regions.put(Integer.parseInt(id), new Region(Integer.parseInt(id), all.getAsJsonObject("units").getAsJsonObject(id), table, own, seed));
         }
+        for (var e : JsonParser.parseString(text("standins.json")).getAsJsonObject().entrySet())
+            if (!e.getKey().startsWith("_")) for (JsonElement id : e.getValue().getAsJsonArray()) regions.putIfAbsent(id.getAsInt(), regions.get(Integer.parseInt(e.getKey())));
         for (JsonElement e : JsonParser.parseString(text("belts.json")).getAsJsonArray()) {
             JsonObject b = e.getAsJsonObject();
             JsonArray lat = b.getAsJsonArray("latitude");

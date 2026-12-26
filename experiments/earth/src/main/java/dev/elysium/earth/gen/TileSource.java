@@ -23,7 +23,7 @@ public interface TileSource {
             return file(level, tx, tz, ".elt");
         }
         @Override public byte[] cover(int level, int tx, int tz) throws IOException { return file(level, tx, tz, ".elc"); }
-        private byte[] file(int level, int tx, int tz, String type) throws IOException {
+        byte[] file(int level, int tx, int tz, String type) throws IOException {
             Path file = root.resolve(level + "/" + tx + "_" + tz + type);
             return Files.exists(file) ? Files.readAllBytes(file) : null;
         }

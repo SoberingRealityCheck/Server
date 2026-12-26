@@ -357,7 +357,6 @@ final class FarGpu {
         GL20C.glUniform1fv(program.location("earth_FadeTicks"), fadeTicks);
         packDone();
         if (pack != null) {
-            GL20C.glUniform1i(program.location("earth_GameDepth"), FarLod.GAME_DEPTH_UNIT);
             for (int i = 0; i < packed.length; i++) if (packed[i] == program) applied = packUniforms[i];
             if (applied != null) applied.apply();
         }

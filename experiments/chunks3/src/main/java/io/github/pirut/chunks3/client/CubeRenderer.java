@@ -317,6 +317,18 @@ public final class CubeRenderer {
             int[] column = world.columnTops(x + dx, z + dz);
             tops[(dz + 1) * 3 + (dx + 1)] = column == null ? null : column.clone();
         }
+        // Past the edge of the loaded cubes the ground carries on at the height it has here. Read as open sky, daylight
+        // came in sideways there and lit lake beds in a pale band around the player.
+        int[] own = tops[4];
+        if (own != null) for (int i = 0; i < 9; i++) {
+            if (tops[i] != null) continue;
+            int[] column = new int[256];
+            for (int c = 0; c < 256; c++) {
+                int cx = i % 3 == 0 ? 0 : i % 3 == 2 ? 15 : c & 15, cz = i / 3 == 0 ? 0 : i / 3 == 2 ? 15 : c >> 4;
+                column[c] = own[cz << 4 | cx];
+            }
+            tops[i] = column;
+        }
         int version = versions.get(key);
         CubeMesher.Snapshot snapshot = new CubeMesher.Snapshot(key, version, x, y, z, states, biomes, tops,
                 (float) camera.x, (float) camera.y, (float) camera.z,
