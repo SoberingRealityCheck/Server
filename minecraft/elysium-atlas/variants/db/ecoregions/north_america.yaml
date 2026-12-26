@@ -142,6 +142,7 @@
   niches:
     plateau_live_oak: {slope: flat}                 # mottes on the level divides and valley floors
     bald_cypress: {water: riparian}         # the line of big trees along every clear creek
+    cedar_elm: {water: riparian}            # creek bottoms; on the uplands its big crown hid the juniper
   ground_surface:
     geology: "Edwards limestone, thin rocky soils; bedded ledges, stepped scarps, white gravel bars in the creeks."
     rock: [stone, andesite]   # diorite and smooth stone read as white squares on the ledges
@@ -170,8 +171,9 @@
   tree_density: 1.0
   # dense stands of stunted post and blackjack oak on sandstone hills, red cedar among them, prairie openings between
   trees: {post_oak: 2.5, post_oak_scrub: 2.5, blackjack_oak_tree: 5, eastern_red_cedar: 1.5, cedar_elm: 0.7, plains_cottonwood: 0.4, pecan: 0.4}
-  shrubs: {blackjack_oak: 2, agarita: 0.5}
-  shrub_density: 0.6
+  # brush among the oaks and out on the slopes: blackjack sprouts, juniper, agarita
+  shrubs: {blackjack_oak: 2, ashe_juniper_shrub: 1.5, agarita: 0.5}
+  shrub_density: 2
   ground: { little_bluestem: 4, indiangrass: 1.5, sideoats_grama: 1}
   # Grass: shaggy little bluestem in the openings, pale and pinkish seed heads.
   grass: {cover: [0.70, 0.95], height: [0.64, 0.93], lean: [0.12, 0.32], straw: [0.30, 0.50], seed_heads: [0.30, 0.50], patchy: [0.15, 0.35]}
@@ -193,6 +195,7 @@
     pecan: {water: riparian}
   patches:
     trees: {size: 34, share: 0.6, outside: 0.04}
+    shrubs: {size: 26, share: 0.45, outside: 0.08}
   ground_surface:
     geology: "Sandstone and limestone ridges over red sandy soil; white gravel roads and ledges."
     rock: [stone]
