@@ -1,9 +1,12 @@
 package dev.elysium.grass;
 
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,6 +18,26 @@ import net.minecraft.world.level.block.state.BlockState;
 record Drift(int x, int z, float sunk, float leanX, float leanZ, float frost) {
     /** Snow depth from which plants are in it as far as they go. At the edge of a patch they are only dusted. */
     private static final float DEEP = 25F;
+
+    /** Plants whose colour is in the texture itself, each with the textures it has and ours with snow on them (tools/frost.py). */
+    static final Map<String, Map<String, String>> FROSTED = Map.of("elysium_flora:sagebrush",
+            Map.of("elysium_flora:block/sagebrush_0", "elysium_grass:block/frost_sagebrush_0", "elysium_flora:block/sagebrush_1", "elysium_grass:block/frost_sagebrush_1"));
+
+    /** A texture and the one that takes its place in snow. */
+    record Frosted(TextureAtlasSprite plain, TextureAtlasSprite snowy) {
+        /** Shows the snowy texture if the quad shows the plain one. */
+        boolean swap(MutableQuadView quad) {
+            float u = 0F, v = 0F;
+            for (int i = 0; i < 4; i++) {
+                u += quad.u(i) / 4F;
+                v += quad.v(i) / 4F;
+            }
+            if (u < plain.getU0() || u > plain.getU1() || v < plain.getV0() || v > plain.getV1()) return false;
+            float across = (snowy.getU1() - snowy.getU0()) / (plain.getU1() - plain.getU0()), down = (snowy.getV1() - snowy.getV0()) / (plain.getV1() - plain.getV0());
+            for (int i = 0; i < 4; i++) quad.uv(i, snowy.getU0() + (quad.u(i) - plain.getU0()) * across, snowy.getV0() + (quad.v(i) - plain.getV0()) * down);
+            return true;
+        }
+    }
 
     /** Or null where the ground under the plant has no snow. */
     static Drift at(BlockAndTintGetter level, BlockPos root) {
@@ -30,7 +53,8 @@ record Drift(int x, int z, float sunk, float leanX, float leanZ, float frost) {
     }
 
     /** Moves one of the plant's quads into the snow and whitens it towards the top, as far as its texture is a grey one to be tinted. */
-    boolean settle(MutableQuadView quad, BlockState state, BlockAndTintGetter level, BlockPos pos, float floor) {
+    boolean settle(MutableQuadView quad, BlockState state, BlockAndTintGetter level, BlockPos pos, float floor, List<Frosted> frosted) {
+        for (Frosted one : frosted) if (one.swap(quad)) break;
         BlockTintSource source = quad.tintIndex() < 0 ? null : Minecraft.getInstance().getBlockColors().getTintSource(state, quad.tintIndex());
         int tint = source == null ? 0xFFFFFF : source.colorInWorld(state, level, pos);
         for (int v = 0; v < 4; v++) {
