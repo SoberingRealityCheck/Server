@@ -34,6 +34,8 @@ public final class Towns implements Built {
         int surfaceY(int x, int z);
         int waterY(int x, int z);
         boolean wet(double x, double z);
+        /** The water's surface from the map alone, or {@link Integer#MIN_VALUE}. {@link #waterY} would wait for the very tile that asks. */
+        int tide(double x, double z);
         Decay decay(double x, double z);
         /** The bare earth of desert country, which the wind carries into its ruins; null where turf covers the ground. */
         BlockState soil(int level, double x, double z);
@@ -242,7 +244,7 @@ public final class Towns implements Built {
         b.base = (int) Math.round(at[(n + 1) / 2]);
         b.decay = land.decay(b.cx, b.cz);
         b.soil = land.soil(level, b.cx, b.cz);
-        if (b.decay.salt() > 0.02) b.tide = land.waterY((int) Math.floor(b.cx), (int) Math.floor(b.cz));
+        if (b.decay.salt() > 0.02) b.tide = land.tide(b.cx, b.cz);
         // Fire takes whole quarters and jumps a house here and there.
         b.burnt = b.decay.fire() > 0 && 0.8 * noise.even(b.cx, b.cz, 380, 6) + 0.2 * b.roll(41) < 0.5 * b.decay.fire();
         b.growth = Math.clamp(b.decay.green() * (0.75 + 0.5 * noise.even(b.cx, b.cz, 240, 4)), 0, 1);

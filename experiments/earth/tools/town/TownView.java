@@ -30,6 +30,7 @@ public final class TownView {
             public int surfaceY(int x, int z) { return GROUND; }
             public int waterY(int x, int z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
+            public int tide(double x, double z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }
             public BlockState soil(int level, double x, double z) { return decay(x, z).dust() > 0.45 ? Blocks.SAND.defaultBlockState() : null; }
         }, Long.getLong("seed", 1));
