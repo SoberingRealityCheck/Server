@@ -11,7 +11,7 @@
   # saguaro forest and palo verde on the slopes, creosote flats, ironwood along the washes, bare ranges standing out of the plain
   tree_cover: 0.09
   trees: {saguaro: 3.5, palo_verde: 2, ironwood: 1, brush_mesquite: 0.6, organ_pipe: 0.5}
-  shrubs: {bajada_creosote: 6, ocotillo: 0.5}
+  shrubs: {jojoba: 6, bajada_creosote: 3, ocotillo: 0.5}   # density follows the best-suited shrub: jojoba fills the uplands, and "steep" leaves a tenth of it on the low flats
   shrub_density: 5
   ground: {big_galleta: 0.8, brittlebush: 2, creosote_bush: 1.5, white_bursage: 2, dead_brush: 0.5}
   ground_density: 4
@@ -22,6 +22,9 @@
   niches:
     saguaro: {elevation: [0, 1200]}
     ironwood: {water: riparian}
+    jojoba: {elevation: [600, 1400]}
+    bajada_creosote: {slope: steep}
+    ocotillo: {slope: steep}
     brush_mesquite: {water: riparian}
     organ_pipe: {elevation: [0, 900], slope: any}
   ground_surface:
