@@ -49,6 +49,7 @@ public final class Bonfire {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("ember"), EMBER);
         ReturnBone.register();
         Rest.register();
+        Travel.register();
     }
 
     /** Whether this is a campfire that would take what is held out to it. */
@@ -56,22 +57,33 @@ public final class Bonfire {
         return state.is(Blocks.CAMPFIRE) && state.getValue(CampfireBlock.LIT) && stack.is(KINDLING);
     }
 
+    /** A fire on a moving ship cannot be a bonfire: a ship is a camp and never a hearth. */
+    public static boolean aboard(Level level, BlockPos pos) { return Ships.aboard(level, pos); }
+
     /** Turns a lit campfire into a bonfire, keeping whatever was cooking on it. */
     public static void kindle(ServerLevel level, BlockPos pos, BlockState campfire) {
+        swap(level, pos, burning(campfire));
+        flare(level, Vec3.atCenterOf(pos), 1);
+        point(level, pos);
+        Gates.kindled(level, pos);
+    }
+
+    /** A bonfire built into a ship goes back to being a campfire, still burning if it was. */
+    static void unkindle(ServerLevel level, BlockPos pos, BlockState kindled) {
+        swap(level, pos, Blocks.CAMPFIRE.withPropertiesOf(kindled));
+    }
+
+    private static void swap(ServerLevel level, BlockPos pos, BlockState next) {
         BlockEntity before = level.getBlockEntity(pos);
         CompoundTag cooking = before == null ? null : before.saveWithoutMetadata(level.registryAccess());
         level.removeBlockEntity(pos);   // first, or changing the block would throw the food on the ground
-        BlockState kindled = burning(campfire);
-        level.setBlock(pos, kindled, Block.UPDATE_ALL);
+        level.setBlock(pos, next, Block.UPDATE_ALL);
         BlockEntity after = level.getBlockEntity(pos);
         if (after != null && cooking != null) {
             after.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), cooking));
             after.setChanged();
-            level.sendBlockUpdated(pos, kindled, kindled, Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(pos, next, next, Block.UPDATE_CLIENTS);
         }
-        flare(level, Vec3.atCenterOf(pos), 1);
-        point(level, pos);
-        Gates.kindled(level, pos);
     }
 
     /** The bonfire a campfire becomes, whether it was lit or cold. */

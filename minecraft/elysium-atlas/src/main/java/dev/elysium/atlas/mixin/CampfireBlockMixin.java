@@ -36,9 +36,10 @@ public abstract class CampfireBlockMixin {
             result.setReturnValue(InteractionResult.SUCCESS_SERVER);
             return;
         }
-        if (!Bonfire.takes(state, stack)) return;
+        if (!Bonfire.takes(state, stack) || Bonfire.aboard(level, pos)) return;
         if (level instanceof net.minecraft.server.level.ServerLevel server) {
             Bonfire.kindle(server, pos, state);
+            if (player instanceof net.minecraft.server.level.ServerPlayer kindler) dev.elysium.atlas.bonfire.Travel.add(kindler, server, pos);
             stack.consume(1, player);
             result.setReturnValue(InteractionResult.SUCCESS_SERVER);
         } else {

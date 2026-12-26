@@ -654,6 +654,10 @@ nearest gate nobody has woken. Nothing in the game says so.
 - `bonfire/ReturnBone.java`: a bone held to a kindled fire with one Estus Ash in the inventory is charred and tied to
   that fire. Holding use for 10 s goes there (damage stops it) and burns it out. One bone per player; sneak-use on
   another burning kindled fire ties it there.
+- `bonfire/Travel.java`: once the dragon has been slain, sneak and use an empty hand on a bonfire to pick another one
+  you kindled, for one Stabilized Estus (tag `elysium_atlas:travel_fare`). Fires kindled before 0.27.0's travel was added
+  are not on the list.
+- `bonfire/Ships.java`: no bonfire aboard a Create Aeronautics ship; one built into a ship becomes a plain campfire.
 - `tools/estus_items.py` draws the three Estus items and the two bones (pack `elysium-estus`).
 - Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
 - `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
