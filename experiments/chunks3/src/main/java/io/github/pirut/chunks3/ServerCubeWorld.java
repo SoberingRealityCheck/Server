@@ -728,6 +728,7 @@ public final class ServerCubeWorld extends CubeWorld {
     private int sendCube(Watcher watcher, Cube cube) {
         if (watcher.columns.add(CubeKey.column(cube.x, cube.z))) {
             Platform.INSTANCE.sendToPlayer(watcher.player, new CubePayloads.ColumnTops(cube.x, cube.z, topsFor(cube.x, cube.z).clone()));
+            generator.columnSent(watcher.player, cube.x, cube.z);
         }
         CubePayloads.CubeData data = data(cube);
         Platform.INSTANCE.sendToPlayer(watcher.player, data);
