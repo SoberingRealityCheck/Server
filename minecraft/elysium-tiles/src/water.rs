@@ -1,0 +1,300 @@
+//! Lakes, rivers and sea: where they are, and how high their surface is.
+//!
+//! In the US the outlines are USGS polygons, cut into cells by `python/water_cells.py`. Elsewhere
+//! they come from the land cover map. Heights come from the ground data: USGS survey maps have no
+//! lake beds, only the flat surface of the water.
+
+use crate::cache::Cache;
+use crate::cover;
+use crate::heights::{Ground, Heights, WORLD_DETAIL, Window};
+use std::collections::VecDeque;
+use std::io::Read;
+use std::sync::Arc;
+
+const LAKE: u8 = 1;
+const RIVER: u8 = 2;
+const SEA: u8 = 3;
+/// How far a lake may spread past its drawn outline over ground that is just as flat, in pixels.
+pub const SPREAD: u32 = 24;
+/// Radius for evening out a river's surface where the source is coarse, in pixels.
+pub const EVEN: usize = 8;
+
+/// Cells come in bundles of this many each way.
+const PACK: i32 = 16;
+
+struct Polygon {
+    kind: u8,
+    samples: Vec<(i32, i32)>, // points well inside a lake, in quarter blocks
+    rings: Vec<Vec<(i32, i32)>>,
+}
+
+pub struct Water {
+    packs: Cache<(u8, i32, i32), Option<Arc<Vec<u8>>>>,
+    cells: Cache<(u8, i32, i32), Option<Arc<Vec<Polygon>>>>,
+    levels: Cache<(i32, i32, u32), f32>,
+}
+
+impl Water {
+    pub fn new() -> Water {
+        Water { packs: Cache::new(24), cells: Cache::new(400), levels: Cache::new(20_000) }
+    }
+
+    fn cell(&self, h: &Heights, zoom: u8, cx: i32, cz: i32) -> Result<Option<Arc<Vec<Polygon>>>, String> {
+        self.cells.get(&(zoom, cx, cz), || {
+            let Some(pack) = self.pack(h, zoom, cx.div_euclid(PACK), cz.div_euclid(PACK))? else {
+                return Ok(None);
+            };
+            let Some(packed) = find_in_pack(&pack, cx, cz) else { return Ok(None) };
+            let mut bytes = Vec::new();
+            flate2::read::GzDecoder::new(packed).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+            Ok(Some(Arc::new(parse(&bytes).ok_or("damaged water cell")?)))
+        })
+    }
+
+    fn pack(&self, h: &Heights, zoom: u8, px: i32, pz: i32) -> Result<Option<Arc<Vec<u8>>>, String> {
+        self.packs.get(&(zoom, px, pz), || {
+            Ok(h.web.own(&format!("water/{zoom}/{px}_{pz}.wpk"))?.map(Arc::new))
+        })
+    }
+
+    /// A lake's surface: the middle one of the ground heights at its sample points.
+    fn level(&self, h: &Heights, lake: &Polygon, spacing: f64) -> Result<f32, String> {
+        let Some(&(x, z)) = lake.samples.first() else { return Ok(f32::NAN) };
+        // Close up, both fine levels must agree; far off, the coarse source is enough.
+        let spacing = spacing.max(4.0);
+        self.levels.get(&(x, z, spacing as u32), || {
+            let blocks: Vec<_> =
+                lake.samples.iter().map(|p| (p.0 as f64 / 4.0, p.1 as f64 / 4.0)).collect();
+            let mut heights = h.points(&blocks, spacing)?;
+            heights.retain(|h| !h.is_nan());
+            heights.sort_by(f32::total_cmp);
+            Ok(heights.get(heights.len() / 2).copied().unwrap_or(f32::NAN))
+        })
+    }
+
+    /// The water surface (NaN where dry). Also fits the ground to it: sea floor in, lake edges flat.
+    pub fn surface(&self, h: &Heights, w: &Window, ground: &mut Ground) -> Result<Vec<f32>, String> {
+        let (zoom, cell_size) = if w.spacing <= 16.0 { (0, 8192.0) } else { (1, 131_072.0) };
+        let n = w.size * w.size;
+        let mut kinds = vec![0u8; n];
+        let mut water = vec![f32::NAN; n];
+        let mut unmapped = vec![false; n];
+
+        let reach = w.size as f64 * w.spacing;
+        let span = |from: f64| (from / cell_size).floor() as i32..=((from + reach) / cell_size).floor() as i32;
+        for cz in span(w.z0) {
+            for cx in span(w.x0) {
+                let Some(cell) = self.cell(h, zoom, cx, cz)? else {
+                    let pixels = |c: i32, from: f64| {
+                        let p = |c: f64| ((c * cell_size - from) / w.spacing).round().clamp(0.0, w.size as f64) as usize;
+                        p(c as f64)..p(c as f64 + 1.0)
+                    };
+                    for row in pixels(cz, w.z0) {
+                        unmapped[row * w.size..][pixels(cx, w.x0)].fill(true);
+                    }
+                    continue;
+                };
+                for polygon in cell.iter() {
+                    let mut inside = Vec::new();
+                    fill(&polygon.rings, w, |i| inside.push(i));
+                    if inside.is_empty() {
+                        continue;
+                    }
+                    let level = if polygon.kind == LAKE { self.level(h, polygon, w.spacing)? } else { f32::NAN };
+                    for i in inside {
+                        // Where shapes overlap, a lake beats a river, and a river beats the sea.
+                        if kinds[i] == 0 || polygon.kind < kinds[i] {
+                            kinds[i] = polygon.kind;
+                            water[i] = level;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Outside the US there are no outlines, so ask the land cover map.
+        for i in 0..n {
+            unmapped[i] |= ground.detail[i] == WORLD_DETAIL;
+        }
+        if unmapped.contains(&true) {
+            for (i, share) in cover::water_share(h, w)?.into_iter().enumerate() {
+                if unmapped[i] && kinds[i] == 0 && share > 0.5 {
+                    kinds[i] = if ground.heights[i] < 0.5 { SEA } else { RIVER };
+                }
+            }
+        }
+        // Open sea far from land is on no map at all; there the ground is the sea floor, or exactly 0.
+        let maybe_sea: Vec<bool> = std::iter::zip(&ground.heights, &ground.detail)
+            .map(|(&h, &d)| h.abs() < 0.05 || (d == WORLD_DETAIL && h < 0.0))
+            .collect();
+        if kinds.contains(&SEA) || maybe_sea.contains(&true) {
+            let floor = h.world(w)?;
+            for i in 0..n {
+                if kinds[i] == 0 && maybe_sea[i] && floor[i] < -0.5 {
+                    kinds[i] = SEA;
+                }
+                if kinds[i] == SEA {
+                    if ground.heights[i] > 2.0 {
+                        kinds[i] = 0; // a cliff or pier the outline cut through
+                        continue;
+                    }
+                    water[i] = 0.0;
+                    ground.heights[i] = if floor[i] < -0.5 { floor[i] } else { 0.0 };
+                }
+            }
+        }
+
+        // Rivers slope, so their surface is the ground itself, evened out where the source is coarse.
+        if kinds.contains(&RIVER) {
+            let even = if w.spacing < 10.0 && ground.detail.iter().any(|&d| d > 1) {
+                average(&ground.heights, w.size, EVEN, |i| kinds[i] == RIVER)
+            } else {
+                ground.heights.clone()
+            };
+            for i in 0..n {
+                if kinds[i] != RIVER {
+                    continue;
+                }
+                let level = if ground.detail[i] > 1 { even[i] } else { ground.heights[i] };
+                if ground.heights[i] > level + 2.0 {
+                    continue; // a bank, not water
+                }
+                water[i] = level;
+                ground.heights[i] = level;
+            }
+        }
+
+        let mut shore = VecDeque::new();
+        for i in 0..n {
+            if kinds[i] == LAKE {
+                if water[i].is_nan() {
+                    water[i] = ground.heights[i];
+                }
+                if ground.heights[i] > water[i] + 1.5 {
+                    water[i] = f32::NAN; // the outline is off here: this is a bank
+                    kinds[i] = 0;
+                } else {
+                    ground.heights[i] = ground.heights[i].min(water[i]);
+                    shore.push_back((i, 0));
+                }
+            }
+        }
+        // Outlines are a few metres off. Let the lake spread over ground at the same height.
+        while let Some((i, steps)) = shore.pop_front() {
+            if steps == SPREAD {
+                continue;
+            }
+            let (c, r) = (i % w.size, i / w.size);
+            let around = [
+                (c > 0).then(|| i - 1),
+                (c + 1 < w.size).then(|| i + 1),
+                (r > 0).then(|| i - w.size),
+                (r + 1 < w.size).then(|| i + w.size),
+            ];
+            for j in around.into_iter().flatten() {
+                if kinds[j] == 0 && (ground.heights[j] - water[i]).abs() < 0.15 {
+                    kinds[j] = LAKE;
+                    water[j] = water[i];
+                    ground.heights[j] = ground.heights[j].min(water[i]);
+                    shore.push_back((j, steps + 1));
+                }
+            }
+        }
+        Ok(water)
+    }
+}
+
+/// A cell's bytes inside its pack; the layout is in `python/water_pack.py`.
+fn find_in_pack(pack: &[u8], cx: i32, cz: i32) -> Option<&[u8]> {
+    let count = u32::from_le_bytes(pack.get(4..8)?.try_into().ok()?) as usize;
+    let mut wanted = cx.to_le_bytes().to_vec();
+    wanted.extend(cz.to_le_bytes());
+    let entry = pack.get(8..8 + 16 * count)?.chunks_exact(16).find(|e| e[..8] == wanted)?;
+    let number = |b: &[u8]| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize;
+    let (start, length) = (number(&entry[8..]), number(&entry[12..]));
+    pack.get(start..start + length)
+}
+
+/// Read a cell file; the layout is in `python/water_cells.py`. `None` if it is damaged.
+fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
+    let mut rest = bytes.strip_prefix(b"WCL1")?;
+    let mut take = |n: usize| -> Option<&[u8]> {
+        let (head, tail) = rest.split_at_checked(n)?;
+        rest = tail;
+        Some(head)
+    };
+    let int = |b: &[u8]| i32::from_le_bytes([b[0], b[1], b[2], b[3]]);
+    let points = |b: &[u8]| b.chunks_exact(8).map(|p| (int(p), int(&p[4..]))).collect::<Vec<_>>();
+    let count = int(take(4)?);
+    let mut out = Vec::new();
+    for _ in 0..count {
+        let head = take(4)?;
+        let (kind, samples, rings) = (head[0], head[1] as usize, u16::from_le_bytes([head[2], head[3]]));
+        let samples = points(take(samples * 8)?);
+        let mut polygon = Polygon { kind, samples, rings: Vec::new() };
+        for _ in 0..rings {
+            let n = int(take(4)?) as usize;
+            polygon.rings.push(points(take(n * 8)?));
+        }
+        out.push(polygon);
+    }
+    Some(out)
+}
+
+/// Call `paint` for every pixel whose centre is inside the rings (a ring inside a ring is a hole).
+fn fill(rings: &[Vec<(i32, i32)>], w: &Window, mut paint: impl FnMut(usize)) {
+    // Each row collects the places where an edge crosses it; pixels lie between pairs of crossings.
+    let mut rows: Vec<Vec<f64>> = vec![Vec::new(); w.size];
+    let place = |p: (i32, i32)| {
+        ((p.0 as f64 / 4.0 - w.x0) / w.spacing - 0.5, (p.1 as f64 / 4.0 - w.z0) / w.spacing - 0.5)
+    };
+    for ring in rings {
+        for k in 0..ring.len() {
+            let (a, b) = (place(ring[k]), place(ring[(k + 1) % ring.len()]));
+            let (low, high) = if a.1 < b.1 { (a, b) } else { (b, a) };
+            let from = low.1.ceil().max(0.0) as usize;
+            let to = high.1.ceil().clamp(0.0, w.size as f64) as usize;
+            for row in from..to {
+                rows[row].push(low.0 + (high.0 - low.0) * (row as f64 - low.1) / (high.1 - low.1));
+            }
+        }
+    }
+    for (row, crossings) in rows.iter_mut().enumerate() {
+        crossings.sort_by(f64::total_cmp);
+        for pair in crossings.chunks_exact(2) {
+            let from = pair[0].ceil().max(0.0) as usize;
+            let to = pair[1].ceil().clamp(0.0, w.size as f64) as usize;
+            for col in from..to {
+                paint(row * w.size + col);
+            }
+        }
+    }
+}
+
+/// Mean over a (2 * reach + 1) square, counting only pixels that are `in_use`.
+pub fn average(values: &[f32], size: usize, reach: usize, in_use: impl Fn(usize) -> bool) -> Vec<f32> {
+    // sums[r][c] = total of everything above and left of (c, r), so any square is four look-ups.
+    let wide = size + 1;
+    let mut sums = vec![(0.0f64, 0.0f64); wide * wide];
+    for r in 0..size {
+        let mut line = (0.0, 0.0);
+        for c in 0..size {
+            let i = r * size + c;
+            if in_use(i) {
+                line = (line.0 + values[i] as f64, line.1 + 1.0);
+            }
+            let above = sums[r * wide + c + 1];
+            sums[(r + 1) * wide + c + 1] = (above.0 + line.0, above.1 + line.1);
+        }
+    }
+    (0..size * size)
+        .map(|i| {
+            let (c, r) = (i % size, i / size);
+            let (c0, r0) = (c.saturating_sub(reach), r.saturating_sub(reach));
+            let (c1, r1) = ((c + reach + 1).min(size), (r + reach + 1).min(size));
+            let at = |r: usize, c: usize| sums[r * wide + c];
+            let (a, b, c, d) = (at(r1, c1), at(r0, c1), at(r1, c0), at(r0, c0));
+            ((a.0 - b.0 - c.0 + d.0) / (a.1 - b.1 - c.1 + d.1).max(1.0)) as f32
+        })
+        .collect()
+}

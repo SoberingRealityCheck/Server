@@ -1,68 +1,64 @@
 # elysium-tiles
 
-Makes the 1 block = 1 metre elevation tiles for the Grand Teton experiment, one at a time, from USGS
-1 m lidar (10 m data where lidar is missing). It is a small Rust port of `python/teton_tiles.py`,
-which describes the grid and the file format.
-
-## Run
-
-Needs Rust and the `curl` program.
+Makes tiles of the real Earth for the 1:1 world (1 block = 1 metre): ground height, water and land cover, for any
+place in North America, a moment after they are asked for. FORMAT.md describes the map frame and the files.
 
     cargo build --release
 
-    # one tile; prints the path of the file
-    target/release/elysium-tiles --out tiles --cache dem-cache --tile 20,20
+    # where is the Grand Teton?
+    target/release/elysium-tiles block -110.8024 43.7412
 
-    # stay running: one "IX IY" line in, one line out
-    target/release/elysium-tiles serve --out tiles --cache dem-cache
+    # a folder of tiles around it, 20 km across, at 1 and 4 m a pixel
+    target/release/elysium-tiles area --at -856468,-461707 --size 20000 --levels 0,1 --out tiles --data packs
 
-`--west`, `--north`, `--nx`, `--ny` set the area, with the same defaults as the Python.
+    # a web server: GET /{level}/{tx}_{tz}.elt or .elc
+    target/release/elysium-tiles http --port 8080 --data packs
 
-- A tile that already exists in `--out` is returned as it is. Delete it to rebuild it.
-- Source files are downloaded into `--cache` the first time a tile needs them. They are large (up to
-  about 400 MB each, several GB in total), so the first tile in a new region is slow.
-- `NAME.missing` in the cache means the server had no such file. Delete it to ask again.
-- `meta.json` has the grid only. The Python also writes min/max and sources, which need the whole area.
+`--data` is a folder or web address with our water outlines (below). It can also be set as `EARTH_DATA_URL`, with
+`EARTH_TOKEN` for the password. `../../cloudflare/earth` runs the web server and keeps every tile it has made.
 
-## The code
+## Where the data comes from
 
-| file             | what it does                                        |
-|------------------|-----------------------------------------------------|
-| `src/main.rs`    | command line and the `serve` loop                    |
-| `src/tile.rs`    | builds one tile: lidar first, then the 10 m fill     |
-| `src/source.rs`  | downloads files and keeps them open                  |
-| `src/geotiff.rs` | reads heights from a GeoTIFF, one chunk at a time    |
-| `src/utm.rs`     | map metres to longitude/latitude (for the 10 m data) |
+| what          | source                                         | detail | area            |
+|---------------|------------------------------------------------|--------|-----------------|
+| ground        | USGS 3DEP lidar, 129,000 files in 980 projects | 1 m    | most of the US  |
+| ground        | USGS 3DEP                                      | 10 m   | US              |
+| ground        | Terrain Tiles on AWS (many national sources)   | 30 m   | world, sea floor|
+| water outline | USGS National Hydrography Dataset              | ~ 5 m  | US              |
+| water outline | ESA WorldCover 2021 (CC BY 4.0)                | 10 m   | world           |
+| land cover    | ESA WorldCover 2021 (CC BY 4.0)                | 10 m   | world           |
 
-## How a Java mod would talk to it
+All are public. Requests go out as "tile-maker" and say nothing about who is asking.
 
-Start it once as a child process and keep it:
+## How a tile is made
 
-```java
-Process p = new ProcessBuilder("elysium-tiles", "serve", "--out", out, "--cache", cache)
-        .redirectError(ProcessBuilder.Redirect.INHERIT)   // progress messages go to the server log
-        .start();
-BufferedWriter toTiles = p.outputWriter();
-BufferedReader fromTiles = p.inputReader();
+1. Take a square of 512 pixels and a margin of 64, and work out where each pixel is on Earth (`frame.rs`).
+2. Ask the best source for each pixel's height. The files are huge, up to 400 MB, but they are cut into small
+   chunks and hold smaller copies of themselves, so we download only the few chunks we need (`geotiff.rs`,
+   `remote.rs`). Pixels it can't fill go to the next source, and the two are blended over 24 pixels (`heights.rs`).
+3. Draw the water outlines. A lake gets one level, the middle height of up to 9 points well inside it. A river
+   keeps the slope of the survey (`water.rs`).
+4. Cut off the margin and pack it (`tile.rs`).
 
-// one request at a time (put this in a synchronized method)
-toTiles.write(ix + " " + iy + "\n");
-toTiles.flush();
-String reply = fromTiles.readLine();   // a path, or "ERROR ..."; null if the program died
-```
+The margin is the trick that makes tiles meet. Blending and shore fixing look at neighbour pixels, never more than
+56 away. With 64 pixels to spare, two tiles that share a border see the same neighbours there, so they come to the
+same answer without knowing about each other.
 
-The file is gzip; inside are 512 x 512 little-endian shorts, height in metres x 4, row 0 north.
-A request can block for a long time while a file downloads, so do not call it from the server's main
-thread, and ideally fill the cache before players arrive.
+`cache.rs` is worth reading if you are learning Rust: threads share downloads through it, and when two want the same
+chunk one fetches it while the other waits.
 
-## Multiplayer
+## Water outlines
 
-Only the server needs this program and its data. The server generates the terrain and clients get
-ordinary Minecraft chunks.
+    python python/water_cells.py --out OUT          # about an hour for the 50 states; needs pyogrio, shapely, pyproj
+    python python/water_pack.py OUT packs           # bundles them for upload
 
-## How it is checked
+## The lidar list
 
-The output must equal the Python's, byte for byte, after gunzip. To check, make tiles with both and
-compare the unzipped contents. All 1716 tiles of the default area matched, including 219 that use the
-10 m fill (135 of them entirely). Floating-point details matter: the 10 m interpolation is done in
-f64 and stored as f32, and the quarter-metre rounding is done in f32, as numpy does it.
+`src/lidar.txt.gz` lists every 1 m file as "UTM zone, x, y, path" (x and y in 10 km). New surveys appear every month;
+`python/lidar_list.py` makes it again.
+
+## Known gaps
+
+- Lake and river beds are unknown: under fresh water, ground = water surface.
+- Streams too narrow for a USGS polygon (under about 15 m) are missing.
+- Outside the US, water comes from 10 m pixels, and lakes there are not forced flat.

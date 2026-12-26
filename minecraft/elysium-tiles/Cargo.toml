@@ -1,9 +1,14 @@
 [package]
 name = "elysium-tiles"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 
-# Downloads are done by the `curl` program, so no HTTP crate is needed.
 [dependencies]
-flate2 = "1"    # gzip, for the output tiles
-tiff = "0.11"   # reads the USGS GeoTIFFs
+flate2 = "1"                                          # zlib and gzip
+png = "0.18"                                          # reads the worldwide elevation pictures
+tiff = "0.11"                                         # reads USGS elevation and the land cover map
+tiny_http = "0.12"                                    # the small web server
+ureq = { version = "3", features = ["platform-verifier"] } # downloads
+
+[profile.release]
+debug = 1

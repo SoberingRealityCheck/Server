@@ -1,0 +1,3 @@
+# Wrangler pushes this. The work is in Dockerfile, which needs build options
+# (network, proxy certificate) that Wrangler cannot pass on; see earth.py.
+FROM elysium-earth-server
