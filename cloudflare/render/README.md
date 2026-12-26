@@ -69,6 +69,11 @@ Measured on 8 cores (12-26), whole job: 41 minutes for a 2500-block view (29 of
 them generating), 43 for 3000 (36 generating), under $0.55 each. The `na5-sky`
 pack has no shader in it: add Illuminate under `files` (`shaderpacks/...zip`).
 
+Some machines generate at half that speed. A job that runs short stops
+generating in time to take the pictures, keeps the land it has, and reports
+`far_land: partial`. Land grows outward from the centre, so only the edge is
+missing. Set `fresh_world` to generate it again.
+
 `"far": true` takes the defaults. Put shots of one place in one job; places far
 apart need separate jobs. The default `max_minutes` is 60. The generated terrain
 is saved, so a second job that changes only pitch, shader, time or colours skips
@@ -104,7 +109,9 @@ commands is much faster. Any change to a mod jar generates a new world.
 - 12000 core-minutes per UTC day (`wrangler.jsonc`), about $18 at most.
   2026-12-25 only: 24000. A job
   reserves 8 x `max_minutes` while it runs and pays for the minutes it used. A
-  refused job is not queued: submit it again after 00:00 UTC.
+  refused job is not queued: submit it again after 00:00 UTC. `render.py get`
+  says REFUSED with the reason and exits with 2; Cloudflare itself lists such a
+  job as complete.
 - There is no GPU. Shaders run on the CPU.
 - Use `far` for distant terrain. Plain `dh` generates while drawing and is very
   slow.

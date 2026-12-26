@@ -163,12 +163,18 @@ def get(job_id: str, out: Path | None, wait: bool) -> int:
         time.sleep(15)
     run = r.get("output")
     run = json.loads(run) if isinstance(run, str) else run
+    if run and run.get("state") == "refused":
+        # Cloudflare calls this "complete", because the workflow itself ended normally.
+        print(f"REFUSED: {job_id} never ran and has no pictures. Reason: {run.get('reason', 'none given')}")
+        if "core-minutes" in str(run.get("reason")):
+            print("The daily limit resets at 00:00 UTC. Refused jobs are not kept: submit it again then.")
+        return 2
     result = fetch_results(job_id, out)
     print(json.dumps({"job": job_id, "workflow": r["status"], "run": run, "error": r.get("error")}, indent=1))
     if result is None:
         print("no results yet" if r["status"] not in {"complete", "errored", "terminated"} else "the job produced no results")
         return 1
-    print(json.dumps({k: result[k] for k in ("ok", "error", "missing", "seconds", "world_reused", "timings_s") if k in result}, indent=1))
+    print(json.dumps({k: result[k] for k in ("ok", "error", "missing", "seconds", "world_reused", "far_land", "timings_s") if k in result}, indent=1))
     print(f"results in {out}/ (contact.jpg first; server.log and client.log if it failed)")
     return 0 if result["ok"] else 1
 

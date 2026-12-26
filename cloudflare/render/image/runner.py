@@ -337,6 +337,14 @@ def dh_config(side: Path, **values: str) -> None:
     (side / "config" / "DistantHorizons.toml").write_text(text)
 
 
+PARTIAL = "far_land_partial.json"
+
+
+def drawing_time(job: dict, shots: list[dict]) -> float:
+    """Seconds to keep for the client. Slow machines need about twice what fast ones do."""
+    return min(700 + 150 * len(shots), 0.4 * 60 * job.get("max_minutes", 20))
+
+
 def pregenerate(p: subprocess.Popen, log_path: Path, plan: dict, until: float) -> dict:
     def command(c: str) -> None:
         p.stdin.write((c + "\n").encode())
@@ -589,12 +597,14 @@ def main() -> int:
         match_height()
         result["world_reused"] = not job.get("fresh_world") and restore_world(key)
         if not result["world_reused"]:
-            # Leave the client ten minutes to draw the picture.
-            stats = make_world(job, loader, plan, deadline - 600)
+            stats = make_world(job, loader, plan, deadline - drawing_time(job, shots))
             if plan:
                 result["far"] = plan | {"passes": stats}
-                if all(s["complete"] for s in stats.values()):
-                    put_world(key)  # keep it even if the client then runs out of time
+                if not all(s["complete"] for s in stats.values()):
+                    (PRISTINE / PARTIAL).write_text(json.dumps(stats))
+                put_world(key)  # keep it even if the client then runs out of time
+        if (PRISTINE / PARTIAL).exists():
+            result["far_land"] = "partial: generation ran out of time, so the outer edge may be missing"
         lap("world")
         take_shots(job, shots, loader, deadline)
         lap("client")
