@@ -78,7 +78,7 @@ final class Landforms {
     private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30, PEAK = 1.5;
     private static final double SITE_CLEAR = 120, BELOW_FADE = 40;
     /** Around a baked creek: ground stays at atlas height this far past its edge, then the landforms rise over CREEK_RAMP. */
-    private static final double CREEK_FLAT = 3, CREEK_RAMP = 32, CREEK_REACH = 64;
+    private static final double CREEK_FLAT = 3, CREEK_RAMP = 32, CREEK_REACH = 192;
     private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
     private static final double[] FAR = {REACH, REACH};
 
@@ -510,7 +510,7 @@ final class Landforms {
 
         if (r.tableland != null) {
             // gives way to real valleys and mountains: only ground near the bench level is redrawn
-            double t = tableland.height(r.tableland, x, z, (u, v) -> exemplar(r.exemplar, u, v));
+            double t = tableland.height(r.tableland, x, z, Math.min(d, f[4]), (u, v) -> exemplar(r.exemplar, u, v));
             double near = smooth((110 - Math.abs(h - tableland.bench(r.tableland, x, z))) / 50);
             h = lerp(h, t, smooth(d / 70) * near * weight);
         }

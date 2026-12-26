@@ -79,8 +79,8 @@ final class Tableland {
         return sum / weights;
     }
 
-    /** The ground of the tableland at a column. */
-    double height(Settings s, double x, double z, Drainage water) {
+    /** The ground of the tableland at a column. "stream" is the distance to the nearest baked river or creek. */
+    double height(Settings s, double x, double z, double stream, Drainage water) {
         double bench = bench(s, x, z);
         // ragged in plan, at two sizes: alcoves and buttresses instead of round blobs
         double wx = x + 55 * noise(x, z, 240, 201) + 16 * noise(x, z, 55, 202) + 5 * noise(x, z, 17, 203);
@@ -96,7 +96,8 @@ final class Tableland {
 
         // gorges: a sheer rim, a ledge, then a narrower inner gorge; a second, larger network makes the trunk canyons
         if (q < -30) {
-            double away = smooth((-30 - q) / 20);
+            // gorges die out towards baked water, which keeps its level: cut on both sides it would run along a causeway
+            double away = smooth((-30 - q) / 20) * smooth((stream - 40) / 130);
             double near = water.at(wx, wz), trunk = water.at(wx / 2.6 + 9000, wz / 2.6 - 7000);
             double cut = Math.max(gorge(s, near, s.width * 0.8, 0.6), gorge(s, trunk, s.width, 1));
             ground -= cut * away;
@@ -124,8 +125,8 @@ final class Tableland {
         double above = y - bench(s, x, z) + 0.8 * noise(x, z, 60, 211);
         // thick beds of strongly different shades, so the layers still read from far off; the order starts where the seed says
         int bed = Math.floorMod((int) Math.floor(above / 4.0) + (int) Math.floorMod(Atlas.worldSeed, 6L), 6);
-        if (above >= -6 && above < 2.5) return above < -3 ? SANDSTONE : SMOOTH_SANDSTONE;
-        if (above < -6) return bed == 0 || bed == 3 ? BROWN_TERRACOTTA : bed == 2 ? TERRACOTTA : RED_TERRACOTTA;
+        if (above >= -3.5 && above < 2.5) return above < -1.5 ? SANDSTONE : SMOOTH_SANDSTONE;
+        if (above < -3.5) return bed == 0 || bed == 3 ? BROWN_TERRACOTTA : bed == 2 ? TERRACOTTA : RED_TERRACOTTA;
         if (above < s.tier1 * 0.32) return bed % 2 == 0 ? TERRACOTTA : RED_TERRACOTTA;
         if (cap(above, s.tier1) || cap(above, s.tier1 + s.tier2)) return SMOOTH_SANDSTONE;
         return bed == 1 || bed == 4 ? RED_TERRACOTTA : bed == 5 ? ORANGE_TERRACOTTA : RED_SANDSTONE;
@@ -142,7 +143,7 @@ final class Tableland {
         return m > 1.1 ? RED_SAND : m > -0.4 ? TERRACOTTA : COARSE_DIRT;   // muted reds and tans, so the cliffs stand out
     }
 
-    private static boolean cap(double above, double top) { return above >= top - 5 && above < top + 2; }
+    private static boolean cap(double above, double top) { return above >= top - 3 && above < top + 2; }
 
     private static double noise(double x, double z, double wavelength, int salt) {
         return (AtlasLevel.noise(x / wavelength, z / wavelength, seed(salt)) - 0.5) * 4.2;
