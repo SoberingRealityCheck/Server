@@ -1,60 +1,151 @@
 package dev.elysium.earth.gen;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.elysium.earth.town.Decay;
 import io.github.pirut.chunks3.gen.Built;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * The {@link SunkenCourt}s of a world. For now only where they are asked for, to be looked at before they are spread over
- * the country: -Delysium.earth.courts=x,z,seed;x,z,seed
+ * Where the {@link SunkenCourt}s of a world are: far apart, on broad flat ground away from towns, highways and whatever
+ * else is built, so that nothing shows of one until a traveller comes to its edge (data/courts.json). Which squares of the
+ * country have one, and where in them, follows from the seed and the coarse map, whatever was generated first.
+ *
+ * <p>One can also be asked for, to be looked at: -Delysium.earth.courts=x,z,seed;x,z,seed
  */
 final class EarthCourts implements Built {
-    private record Asked(int x, int z, long seed) {}
+    private static final JsonObject DATA = read();
+    private static final int APART = DATA.get("apart").getAsInt();
+    private static final double SHARE = DATA.get("share").getAsDouble(), FLAT = DATA.get("flat").getAsDouble();
+    /** The widest a court gets, out to the foot of the land about it; and pixels of this tile level tell how flat it is. */
+    private static final int GROUND = 150, COARSE = 2, ROUGH = 3, TRIES = 24;
+    /** The far view draws a court's stonework only this near: beyond it the hole and its terraces are in the land itself. */
+    private static final int FARTHEST = 2;
 
-    private final List<Asked> asked = new ArrayList<>();
+    private static JsonObject read() {
+        try (var in = new InputStreamReader(EarthCourts.class.getResourceAsStream("/elysium_earth/courts.json"), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(in).getAsJsonObject();
+        } catch (IOException broken) {
+            throw new UncheckedIOException(broken);
+        }
+    }
+
+    /** Whether nothing else has a claim on the ground within so many blocks of a place. */
+    interface Free { boolean at(int x, int z, int reach); }
+
     private final Land land;
     private final Noise noise;
     private final BiFunction<Integer, Integer, Decay> climate;
-    private volatile List<SunkenCourt> courts;
+    private final Free free;
+    private final long seed;
+    private final List<SunkenCourt> asked = new ArrayList<>();
+    private final List<long[]> wanted = new ArrayList<>();
+    private final ConcurrentHashMap<Long, List<SunkenCourt>> squares = new ConcurrentHashMap<>();
+    private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
+    private record Region(int i, int j, List<SunkenCourt> courts) {}
+    private final ThreadLocal<Region> last = new ThreadLocal<>();
+    private static final int REGION = 512;
+    private volatile boolean dugAsked;
 
-    EarthCourts(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate) {
-        this.land = land; this.noise = noise; this.climate = climate;
+    EarthCourts(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, Free free, long seed) {
+        this.land = land; this.noise = noise; this.climate = climate; this.free = free; this.seed = seed;
         for (String one : System.getProperty("elysium.earth.courts", "").split(";")) {
             if (one.isBlank()) continue;
             String[] p = one.trim().split(",");
-            asked.add(new Asked(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Long.parseLong(p[2])));
+            wanted.add(new long[]{Long.parseLong(p[0]), Long.parseLong(p[1]), Long.parseLong(p[2])});
         }
     }
 
-    /** Dug at the middle height of the ground about, when first asked for. */
-    private List<SunkenCourt> courts() {
-        List<SunkenCourt> known = courts;
-        if (known != null) return known;
-        synchronized (this) {
-            if (courts != null) return courts;
-            List<SunkenCourt> made = new ArrayList<>();
-            for (Asked a : asked) {
-                double[] h = new double[81];
-                for (int k = 0; k < h.length; k++) h[k] = land.surface(0, a.x + (k % 9 - 4) * 26, a.z + (k / 9 - 4) * 26);
-                Arrays.sort(h);
-                SunkenCourt court = new SunkenCourt(a.x, a.z, (int) Math.round(h[36]), a.seed * 0x9E3779B97F4A7C15L, noise, climate.apply(a.x, a.z));
-                System.out.println("[courts] " + a.x + " " + a.z + " rim " + court.base + " depth " + court.depth + " " + court.focus + " " + court.plan());
-                made.add(court);
-            }
-            return courts = made;
+    /** The middle height of the land about, how far the land strays from it, and whether any of it is water. */
+    private record Lie(int base, double rough, boolean wet) {}
+
+    private Lie lie(int level, int x, int z) {
+        Land.Sample s = samples.get();
+        double[] h = new double[49];
+        boolean wet = false;
+        for (int k = 0; k < h.length; k++) {
+            land.at(level, x + (k % 7 - 3) * GROUND / 3, z + (k / 7 - 3) * GROUND / 3, s);
+            wet |= !Double.isNaN(s.water);
+            h[k] = s.ground;
         }
+        java.util.Arrays.sort(h);
+        // A hillock or a gully at one side does not matter; a slope or a valley does.
+        return new Lie((int) Math.round(h[24]), Math.max(h[44] - h[24], h[24] - h[4]), wet);
+    }
+
+    private SunkenCourt dig(int x, int z, int base, long seed) {
+        SunkenCourt court = new SunkenCourt(x, z, base, seed, noise, climate.apply(x, z));
+        System.out.println("[courts] " + x + " " + z + " rim " + base + " depth " + court.depth + " " + court.focus + " " + court.plan());
+        return court;
+    }
+
+    /** The court of a square of the country, if it has one. */
+    private List<SunkenCourt> square(int i, int j) {
+        return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+            RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x434F5552L));
+            if (r.nextDouble() >= SHARE) return List.of();
+            // Keeping off the square's edges keeps neighbours apart.
+            int margin = APART / 6;
+            for (int n = 0; n < TRIES; n++) {
+                int x = i * APART + margin + r.nextInt(APART - 2 * margin), z = j * APART + margin + r.nextInt(APART - 2 * margin);
+                // A glance at the coarse map first, which costs few tiles; then a closer look.
+                Lie lie = lie(ROUGH, x, z);
+                if (lie.wet || lie.rough > FLAT) continue;
+                lie = lie(COARSE, x, z);
+                // Deep enough above the sea that its floor is not far under it.
+                if (lie.wet || lie.rough > FLAT || lie.base < land.sea + 20 || !free.at(x, z, GROUND)) continue;
+                return List.of(dig(x, z, lie.base, r.nextLong()));
+            }
+            return List.of();
+        });
+    }
+
+    private List<SunkenCourt> asked() {
+        if (dugAsked) return asked;
+        synchronized (this) {
+            if (!dugAsked) for (long[] w : wanted) asked.add(dig((int) w[0], (int) w[1], lie(COARSE, (int) w[0], (int) w[1]).base, w[2] * 0x9E3779B97F4A7C15L));
+            dugAsked = true;
+        }
+        return asked;
+    }
+
+    private List<SunkenCourt> near(long x0, long z0, long x1, long z1) {
+        int w = SunkenCourt.WIDE + 8;
+        List<SunkenCourt> found = null;
+        for (SunkenCourt c : asked()) if (c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
+        for (long j = Math.floorDiv(z0 - w, APART); j <= Math.floorDiv(z1 + w, APART); j++)
+            for (long i = Math.floorDiv(x0 - w, APART); i <= Math.floorDiv(x1 + w, APART); i++)
+                for (SunkenCourt c : square((int) i, (int) j)) if (c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
+        return found == null ? List.of() : found;
+    }
+
+    /** Courts that may reach a column: terrain asks for neighbouring columns in turn. */
+    private List<SunkenCourt> here(int x, int z) {
+        int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);
+        Region known = last.get();
+        if (known == null || known.i != i || known.j != j)
+            last.set(known = new Region(i, j, near((long) i * REGION, (long) j * REGION, (i + 1L) * REGION - 1, (j + 1L) * REGION - 1)));
+        return known.courts;
     }
 
     private List<SunkenCourt> over(int x0, int z0, int x1, int z1) {
-        if (asked.isEmpty()) return List.of();
-        int w = SunkenCourt.WIDE + 8;
-        return courts().stream().filter(c -> c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0).toList();
+        List<SunkenCourt> close = x1 - x0 < REGION && Math.floorDiv(x0, REGION) == Math.floorDiv(x1, REGION) && Math.floorDiv(z0, REGION) == Math.floorDiv(z1, REGION)
+                ? here(x0, z0) : near(x0, z0, x1, z1);
+        if (close.isEmpty()) return close;
+        int w = SunkenCourt.WIDE;
+        return close.stream().filter(c -> c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0).toList();
     }
 
     double level(int x, int z, double height) {
@@ -65,6 +156,12 @@ final class EarthCourts implements Built {
     /** Whether the land here is the court's own, and dry whatever the map says. */
     boolean dug(int x, int z) {
         for (SunkenCourt c : over(x, z, x, z)) if (c.covers(x, z)) return true;
+        return false;
+    }
+
+    /** Whether something else built at a place would stand in a court or on its edge. */
+    boolean within(int x, int z, int margin) {
+        for (SunkenCourt c : near(x, z, x, z)) if (Math.hypot(c.x - x, c.z - z) < GROUND + margin) return true;
         return false;
     }
 
@@ -88,9 +185,10 @@ final class EarthCourts implements Built {
         return top;
     }
 
+    /** Nothing of it stands higher than a tree on its rim, which is known without building it. */
     @Override public int top(int x0, int z0, int x1, int z1) {
         int top = NOTHING;
-        for (SunkenCourt c : over(x0, z0, x1, z1)) top = Math.max(top, c.top());
+        for (SunkenCourt c : over(x0, z0, x1, z1)) top = Math.max(top, c.base + 24);
         return top;
     }
 
@@ -101,6 +199,7 @@ final class EarthCourts implements Built {
     }
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
+        if (level > FARTHEST) return;
         int wide = 16 << level;
         for (SunkenCourt c : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) c.far(level, x0, y0, z0, height, out);
     }

@@ -139,8 +139,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(new DeepMinds(deepCities, noise, this::surfaceY));
         gates = new EarthGates(land, noise, roads, nether, () -> towns, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, sites.spots(), arrival(), seed);
         add(gates);
-        courts = new EarthCourts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay);
+        courts = new EarthCourts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                this::free, seed);
         add(courts);
+    }
+
+    /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
+    private boolean free(int x, int z, int reach) {
+        for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.4) return false;
+        return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !openSea(x, z);
     }
 
     /** Where the gates to the Nether stand. */
@@ -564,7 +571,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
         if (deep) return true;
         String name = set.getRegisteredName();
-        return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
+        return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
+                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
     }
 
     /** Only under the great cities. */

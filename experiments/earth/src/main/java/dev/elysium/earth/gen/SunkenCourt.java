@@ -33,10 +33,12 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  */
 final class SunkenCourt {
     /** Blocks from the middle that anything dug or built can reach, and how far from the wall the region's woods stay out. */
-    static final int WIDE = 190, CLEARING = 14;
+    static final int WIDE = 190, CLEARING = 24;
     /** How thick the colonnade is, its dark back wall included: the columns stand this far less one out from it. */
     private static final int THICK = 8, BACK = 6;
     private static final int CORNICE = 3, PLINTH = 2;
+    /** The foot of a groove, where moss and weather gather. */
+    private static final java.util.function.BiPredicate<Integer, Integer> SHADOWED = (up, of) -> up * 3 <= of;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(),
             MOSS = Blocks.MOSS_BLOCK.defaultBlockState(), SHADE = Blocks.DEEPSLATE_TILES.defaultBlockState(), GILT = Blocks.GILDED_BLACKSTONE.defaultBlockState();
@@ -217,6 +219,7 @@ final class SunkenCourt {
         risers(pile, r);
         colonnade(pile, r);
         climbs(pile, r);
+        crown(pile, r);
         basin(pile, r);
         gardens(pile, r);
         creepers(pile, r);
@@ -258,7 +261,7 @@ final class SunkenCourt {
      * every other block, and every so often three little doors open side by side.
      */
     private void risers(Pile pile, RandomSource r) {
-        int n = (int) radius + THICK, floor = base - depth;
+        int n = (int) radius + THICK;
         int every = 3 + r.nextInt(3);
         for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
             int px = x + dx, pz = z + dz;
@@ -278,6 +281,13 @@ final class SunkenCourt {
             pile.put(px, top, pz, noise.hash(px, pz, 320) < 0.75 ? stone.trim() : stone.worn());
             // The face looks towards the middle: the door goes away from it, the pilaster stands out into it.
             int sx = (int) Math.round(Math.cos(a)), sz = (int) Math.round(Math.sin(a));
+            if (!door && top - low >= 3 && Math.floorMod((int) Math.floor(a * (floorRadius + Math.floor((d - floorRadius) / tread + 0.5) * tread) / 2), 2) == 0) {
+                // A groove every other stretch, under the lip: what stands between reads as a pilaster.
+                for (int y = low + 1; y < top; y++) {
+                    pile.put(px, y, pz, AIR);
+                    pile.put(px + sx, y, pz + sz, SHADOWED.test(y - low, top - low) ? stone.worn() : masonry(r));
+                }
+            }
             if (door && top - low >= 4) {
                 // A cross-shaped opening: a tall slot with an arm to each side.
                 for (int y = low + 1; y < Math.min(top, low + 4); y++) for (int w = -1; w <= 1; w++) {
@@ -286,21 +296,6 @@ final class SunkenCourt {
                     for (int in = 0; in <= 1; in++) pile.put(bx + sx * in, y, bz + sz * in, AIR);
                     pile.put(bx + sx * 2, y, bz + sz * 2, SHADE);
                 }
-            }
-        }
-        for (int step = 0; step < terraces; step++) {
-            double at = floorRadius + step * tread;
-            int low = floor + step * riser, high = low + riser;
-            // Set just before the face, two blocks on and one off.
-            int count = (int) (2 * Math.PI * at / 3);
-            for (int i = 0; i < count; i++) {
-                double a = 2 * Math.PI * i / count;
-                if ((int) Math.floor(a * at / 3.0) % (every * 3) < 3) continue;
-                int px = (int) Math.floor(x + 0.5 + (at - 0.8) * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + (at - 0.8) * Math.sin(a));
-                double[] way = along(px + 0.5, pz + 0.5);
-                if (way != null || dug(px, pz) != low || slide(px + 0.5, pz + 0.5) > 0) continue;
-                // Stopping under the lip, which runs on unbroken over them.
-                for (int y = low + 1; y < high - 1; y++) pile.put(px, y, pz, streak(px, y, pz, stone.wall()[0]));
             }
         }
     }
@@ -344,7 +339,8 @@ final class SunkenCourt {
                 BlockState state = null;
                 if (k >= crown) {
                     // The top course, flush with the land.
-                    if (out >= -1) state = out < 1 ? stone.trim() : noise.even(px, pz, 4, 323) < decay.moss() ? MOSS : noise.hash(px, pz, 321) < 0.5 ? paving(noise.hash(px, pz, 322)) : null;
+                    // Solid all the way back: there is nothing under it but the galleries.
+                    if (out >= -1) state = out < 1 ? stone.trim() : noise.even(px, pz, 4, 323) < decay.moss() ? MOSS : noise.hash(px, pz, 321) < 0.3 || decay.dust() > 0.45 ? paving(noise.hash(px, pz, 322)) : Blocks.GRASS_BLOCK.defaultBlockState();
                 } else if (k > upper) {
                     // The attic: short flat ribs, two blocks wide.
                     double rib = Math.floorMod((int) Math.floor(a * radius), 4) < 2 ? 0 : 1;
@@ -426,6 +422,18 @@ final class SunkenCourt {
             }
         }
         if (focus == Focus.GREAT_TREE) tree(pile, r, x, floor + 1, z, 14 + r.nextInt(5), 9 + 3 * r.nextDouble(), Blocks.OAK_LOG, Blocks.OAK_LEAVES);
+    }
+
+    /** Small round trees gone wild about the rim, so that the edge is planted like the terraces. */
+    private void crown(Pile pile, RandomSource r) {
+        double a = r.nextDouble();
+        while (a < 2 * Math.PI) {
+            double at = radius + THICK + 3 + 7 * r.nextDouble();
+            int px = (int) Math.floor(x + 0.5 + at * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + at * Math.sin(a));
+            a += (6 + 11 * r.nextDouble()) / at;
+            if (along(px + 0.5, pz + 0.5) != null) continue;
+            plant(pile, r, px, pz, 3 + r.nextInt(2), 2.2 + 1.2 * r.nextDouble());
+        }
     }
 
     /** Small trees planted along every terrace, and on the floor thickets between the walks. */
