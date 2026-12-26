@@ -28,6 +28,8 @@ final class Building {
     /** The earth that blows in, or null where turf holds it. */
     BlockState soil;
     boolean burnt;
+    /** The surface of the water it stands in, or {@link Integer#MIN_VALUE}. */
+    int tide = Integer.MIN_VALUE;
     double growth;
     final State state;
     /** Storeys left standing where the rest has gone over (see Fallen), else 0. */

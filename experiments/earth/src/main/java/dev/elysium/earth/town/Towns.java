@@ -35,6 +35,8 @@ public final class Towns implements Built {
         int surfaceY(int x, int z);
         int waterY(int x, int z);
         boolean wet(double x, double z);
+        /** The water's surface from the map alone, or {@link Integer#MIN_VALUE}. {@link #waterY} would wait for the very tile that asks. */
+        int tide(double x, double z);
         Decay decay(double x, double z);
         /** The bare earth of desert country, which the wind carries into its ruins; null where turf covers the ground. */
         BlockState soil(int level, double x, double z);
@@ -142,7 +144,7 @@ public final class Towns implements Built {
             if (b.stump > 0) { Fallen f = Fallen.of(b, land); if (f == null || !within(f, Math.floorDiv(t.x0, TownFiles.CELL), Math.floorDiv(t.z0, TownFiles.CELL))) b.stump = 0; }
             if (!part) { whole = b; stays = stays(b); }
             if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
-            if (part) { b.base = whole.base; b.decay = whole.decay; b.soil = whole.soil; b.growth = whole.growth; b.burnt = whole.burnt; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
+            if (part) { b.base = whole.base; b.decay = whole.decay; b.soil = whole.soil; b.growth = whole.growth; b.burnt = whole.burnt; b.tide = whole.tide; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
             else settle(t, b, o, from, to);
             made.add(b);
             spans.add(new int[]{from, to});
@@ -243,6 +245,7 @@ public final class Towns implements Built {
         b.base = (int) Math.round(at[(n + 1) / 2]);
         b.decay = land.decay(b.cx, b.cz);
         b.soil = land.soil(level, b.cx, b.cz);
+        if (b.decay.salt() > 0.02) b.tide = land.tide(b.cx, b.cz);
         // Fire takes whole quarters and jumps a house here and there.
         b.burnt = b.decay.fire() > 0 && 0.8 * noise.even(b.cx, b.cz, 380, 6) + 0.2 * b.roll(41) < 0.5 * b.decay.fire();
         b.growth = Math.clamp(b.decay.green() * (0.75 + 0.5 * noise.even(b.cx, b.cz, 240, 4)), 0, 1);

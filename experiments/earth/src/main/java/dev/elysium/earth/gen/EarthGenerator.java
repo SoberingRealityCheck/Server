@@ -176,6 +176,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             land.at(BROAD, x, z, s);
             return !Double.isNaN(s.water) && !s.drowned;
         }
+        @Override public int tide(double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(BROAD, x, z, s);
+            return Double.isNaN(s.water) ? Integer.MIN_VALUE : (int) Math.round(s.water);
+        }
         @Override public Decay decay(double x, double z) { return corner(Math.floorDiv((int) Math.floor(x) + PLACE / 2, PLACE), Math.floorDiv((int) Math.floor(z) + PLACE / 2, PLACE)).decay; }
         @Override public BlockState soil(int level, double x, double z) {
             int i = (int) Math.floor(x), j = (int) Math.floor(z);
