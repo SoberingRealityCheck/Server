@@ -13,6 +13,12 @@ import org.spongepowered.asm.mixin.injection.At;
 public class StationFightMixin {
     @Shadow private ServerLevel level;
 
+    /** The fight only counts players within 192 of y 128, which would leave out everyone on the deck. */
+    @ModifyExpressionValue(method = "init", at = @At(value = "CONSTANT", args = "intValue=128"))
+    private int elysium$watchTheDeck(int y, ServerLevel end) {
+        return Station.fits(end) ? Station.DECK : y;
+    }
+
     @ModifyExpressionValue(method = "createNewDragon", at = @At(value = "CONSTANT", args = "intValue=128"))
     private int elysium$dragonAboveDeck(int y) {
         return Station.fits(level) ? Station.DECK + 60 : y;
