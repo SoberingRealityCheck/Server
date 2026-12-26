@@ -103,8 +103,8 @@ final class Building {
 
     /** Whether it has gone over: slender towers only, and few of them. Call before anything asks for its posts. */
     void topple(double toll) {
-        if (state != State.FRAME || height < 45 || height > 230 || wide < 13 || long_ > 75 || height < 1.35 * long_ || area < 0.6 * wide * long_) return;
-        if (roll(45) < (0.008 + 0.0006 * (height - 45)) * (1 + 2 * toll)) stump = 2 + (int) (roll(46) * Math.min(6, storeys / 4.0));
+        if (state != State.FRAME || height < 45 || height > 230 || wide < 13 || long_ > 75 || height < 1.35 * long_ || height < 2.2 * wide || area < 0.6 * wide * long_) return;
+        if (roll(45) < (0.01 + 0.0008 * (height - 45)) * (1 + 2 * toll)) stump = 2 + (int) (roll(46) * Math.min(6, storeys / 4.0));
     }
 
     /** The same spread of 0..1 with most of it near the ends. */
