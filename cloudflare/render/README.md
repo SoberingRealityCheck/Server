@@ -65,15 +65,15 @@ graphics before the game starts, then only drawn.
 | `trees` | half-width in blocks of the square around the cameras generated with trees (512 minimum, at most 1536; 0 for none) | 600 |
 | `x`, `z` | centre of the ground pass, if the default is wrong | |
 
-Time on the server: about 6 minutes for a 1000-block view, 12 for 2000, 25 for
-3000, plus 6 for the default trees and 10 for drawing. The `na5-sky` pack has no
-shader in it: add Illuminate under `files` (`shaderpacks/...zip`).
+Measured on 8 cores (12-26), whole job: 41 minutes for a 2500-block view (29 of
+them generating), 43 for 3000 (36 generating), under $0.55 each. The `na5-sky`
+pack has no shader in it: add Illuminate under `files` (`shaderpacks/...zip`).
 
 `"far": true` takes the defaults. Put shots of one place in one job; places far
-apart need separate jobs. The default `max_minutes` is 45. The generated terrain
-is saved, so a second job that changes only cameras (same area), shader, time or
-colours skips generation: keep `far.x` and `far.z` fixed so the saved world
-matches when you move a camera.
+apart need separate jobs. The default `max_minutes` is 60. The generated terrain
+is saved, so a second job that changes only pitch, shader, time or colours skips
+generation. Turning a camera (`yaw`) or moving the cameras more than a few dozen
+blocks moves the generated square and starts over.
 
 ## Saved worlds
 
