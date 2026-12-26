@@ -330,7 +330,7 @@ boreal_larch:
   grass:        {early_spring: "#b0a07c", mid_spring: "#b2a270", late_spring: "#b2a66a", mid_summer: "#aaa660", late_summer: "#98a856", early_autumn: "#8caa50", mid_autumn: "#a8a65a", late_autumn: "#bca062", mid_winter: "#b09e7c"}
   biomesoplenty:pine_leaves:   {all: "#a6c474"}                                        # ponderosa
   minecraft:spruce_leaves:     {all: "#8cb488"}                                        # fir, spruce, pinyon
-  minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#82ae48", mid_autumn: "#e8b428", mid_winter: bare}
+  minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#82ae48", mid_autumn: "#fcdc3c", mid_winter: bare}
   minecraft:oak_leaves:        {mid_spring: "#8ab04c", mid_summer: "#5e8a38", mid_autumn: "#b0702c", mid_winter: bare}   # Gambel oak
 
 368:  # Wasatch and Uinta: short season; red maple and orange oak foothills, gold aspen
