@@ -2,13 +2,14 @@ package dev.elysium.grass;
 
 /**
  * What the grass is like at a place. Everything comes from ranges and seeded
- * noise, steered by two things the pack already varies by region: the grass
- * tint (hand-written per region, and it follows the seasons) and the biome.
+ * noise, steered by what varies by region: the grass tint (hand-written per
+ * region, and it follows the seasons), the biome, and regions.json.
  */
-record Meadow(float height, float cards, float width, float lean, float bleach, int sprite) {
+record Meadow(float height, float cards, float width, float lean, float bleach, float straw, int sprite) {
     static final int SPRITES = 3; // 0 fine turf, 1 seed heads, 2 wiry bunches
 
-    static Meadow at(int x, int z, int tint, int biome) {
+    static Meadow at(int x, int z, int tint, Region region) {
+        int biome = region.seed();
         float r = (tint >> 16 & 255) / 255F, g = Math.max(1, tint >> 8 & 255) / 255F;
         // red against green: about 0.45 in wet green country, above 1 in tan dry country
         float dry = smooth((r / g - 0.50F) / 0.55F);
@@ -24,7 +25,7 @@ record Meadow(float height, float cards, float width, float lean, float bleach, 
         float patch = noise(x, z, 9F, 12);
         float bunch = noise(x, z, 2.6F, 13);
 
-        float height = lerp(0.60F, 0.36F, dry) * tall * lerp(0.60F, 1.45F, 0.55F * swell + 0.45F * patch);
+        float height = lerp(0.60F, 0.36F, dry) * tall * region.height() * lerp(0.60F, 1.45F, 0.55F * swell + 0.45F * patch);
         float even = lerp(0.70F, 1.35F, patch);
         float bunched = 2.6F * smooth((bunch - 0.48F) / 0.16F);
         float cards = lerp(3.3F, 1.9F, dry) * thick * lerp(even, bunched, clump);
@@ -32,7 +33,8 @@ record Meadow(float height, float cards, float width, float lean, float bleach, 
         float pick = hash(x, z, 14);
         int sprite = pick < seedy * lerp(0.5F, 1.3F, swell) ? 1 : pick > 1.0F - 0.85F * dry ? 2 : 0;
         return new Meadow(height, cards, lerp(0.80F, 0.62F, dry), lerp(0.10F, 0.22F, hash(biome, 5, 5)),
-                dry * range(0.5F, 1.0F, biome, 6), sprite);
+                dry * range(0.5F, 1.0F, biome, 6),
+                region.straw() * lerp(0.6F, 1.4F, patch), sprite);
     }
 
     static float lerp(float a, float b, float t) { return a + (b - a) * t; }

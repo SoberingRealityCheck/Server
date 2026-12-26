@@ -13,6 +13,8 @@ final class Settings {
     float density = 1.0F;
     /** Blocks from the camera at which the last tufts are gone. */
     int distance = 96;
+    /** Let grass hang over the open sides of grass blocks, so steps read as slopes. */
+    boolean steps = true;
 
     static Settings load() {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
