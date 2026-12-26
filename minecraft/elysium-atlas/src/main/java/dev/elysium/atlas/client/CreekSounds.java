@@ -22,18 +22,21 @@ import java.util.Map;
 
 /**
  * The sound of the creeks near the listener. Twice a second the creek water around the player is gathered into
- * patches; the nearest few each get a looping voice (in two layers) at their middle: the stream sound from level water, the
- * waterfall sound from the steps, louder the taller the step. How loud a stream is follows how fast it runs, judged by how
- * far its surface falls within hearing: a level river, however wide, is next to silent, and a creek murmurs. Voices fade
+ * patches; the nearest few each get a looping voice at their middle: a river, creek or rapids recording from level water, a
+ * cascade or waterfall from the steps, louder the taller the step. How loud a stream is, and which recording it gets,
+ * follows how fast it runs, judged by how far its surface falls within hearing: a level river, however wide, is next to
+ * silent, and a creek murmurs. Each patch keeps its own take, pitch and slow swell, seeded by where it lies. Voices fade
  * in and out, there are never more than {@link #VOICES} of each kind, and further ones count for less, so a long creek
  * does not stack up. Rides the Ambient volume slider. The same pass notes where water falls, and throws spray off those
  * steps every tick. -Delysium.creeksounds.log=true prints what plays.
  */
 public final class CreekSounds {
     private static final int REACH = 24, PATCH = 12, VOICES = 3;
-    // each sound is two loops of unlike lengths, so what is heard does not come round (tools/make_water_sounds.py)
-    private static final SoundEvent[] STREAM = {event("water.stream"), event("water.stream_bed")};
-    private static final SoundEvent[] WATERFALL = {event("water.waterfall"), event("water.waterfall_bed")};
+    /** What the water sounds like. Each has several takes of real water (tools/make_water_sounds.py). */
+    enum Kind {
+        RIVER, CREEK, RAPIDS, CASCADE, WATERFALL;
+        final SoundEvent sound = event("water." + name().toLowerCase(java.util.Locale.ROOT));
+    }
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private static final int SPRAY = 24;                 // most droplets a tick
     private static final Map<Long, Voice> PLAYING = new HashMap<>();
@@ -45,6 +48,9 @@ public final class CreekSounds {
     /** Volume of a fall by the blocks it drops. */
     private static final float[] FALL = {0, 0.07f, 0.25f, 0.42f, 0.6f};
     private static int ticks;
+    /** The level water about the player, and for how many passes it has seemed to be something else. */
+    private static Kind stream = Kind.RIVER;
+    private static int doubt;
 
     private static SoundEvent event(String name) {
         return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("elysium_atlas", name));
@@ -57,8 +63,19 @@ public final class CreekSounds {
     private static final class Patch {
         double x, y, z, distance;
         int columns, drop;
-        /** Blocks the water's surface falls in the stretch about it. */
-        int run;
+        /** Blocks the water's surface falls in the stretch about it, and the columns of water there. */
+        int run, water;
+    }
+
+    /** The sound of level water: broad water that falls fast is rapids, and narrow or livelier water is a creek. */
+    static Kind kind(int run, int water) {
+        boolean broad = water > 500;                    // of the 2,401 columns within reach: about 10 blocks across
+        if (run >= 5 && broad) return Kind.RAPIDS;
+        return run >= 2 || !broad ? Kind.CREEK : Kind.RIVER;
+    }
+
+    static Kind fall(int drop) {
+        return drop <= 1 ? Kind.CREEK : drop <= 3 ? Kind.CASCADE : Kind.WATERFALL;
     }
 
     /** Volume of level water: 0.03 where its surface does not fall within hearing, 0.09 for one block, 0.17 for two, at most 0.5. */
@@ -79,6 +96,13 @@ public final class CreekSounds {
         Map<Long, Patch> patches = listen(mc.level, mc.player.blockPosition());
         PLAYING.values().removeIf(v -> v.isStopped() || !mc.getSoundManager().isActive(v));
         PLAYING.values().forEach(v -> v.target = 0);
+        // Walking along a bank the count wavers, so the river changes its voice only once it has settled.
+        for (Patch p : patches.values()) {
+            Kind now = kind(p.run, p.water);
+            doubt = now == stream ? 0 : doubt + 1;
+            if (doubt >= 4 || PLAYING.isEmpty()) { stream = now; doubt = 0; }
+            break;
+        }
         for (boolean falls : new boolean[]{false, true}) {
             List<Map.Entry<Long, Patch>> near = new ArrayList<>();
             for (var e : patches.entrySet()) if (e.getValue().drop > 0 == falls) near.add(e);
@@ -87,20 +111,19 @@ public final class CreekSounds {
                 var e = near.get(n);
                 Patch p = e.getValue();
                 float target = (falls ? fall(p.drop, p.columns) : stream(p.run, p.columns)) / (n + 1);
+                Kind kind = falls ? fall(p.drop) : stream;
                 if (LOG && ticks % 100 == 0) System.out.printf("[creeksounds] %s %d: %.0f blocks away, %d columns, drop %d, run %d, volume %.2f%n",
-                        falls ? "fall" : "stream", n, Math.sqrt(p.distance), p.columns, p.drop, p.run, target);
-                for (int layer = 0; layer < 2; layer++) {
-                    long id = e.getKey() * 2 + layer;
-                    Voice v = PLAYING.get(id);
-                    if (v == null) {
-                        v = new Voice((falls ? WATERFALL : STREAM)[layer], id);
-                        v.place(p);
-                        PLAYING.put(id, v);
-                        mc.getSoundManager().play(v);
-                    }
+                        kind, n, Math.sqrt(p.distance), p.columns, p.drop, p.run, target);
+                long id = e.getKey() * Kind.values().length + kind.ordinal();
+                Voice v = PLAYING.get(id);
+                if (v == null) {
+                    v = new Voice(kind.sound, id);
                     v.place(p);
-                    v.target = target;
+                    PLAYING.put(id, v);
+                    mc.getSoundManager().play(v);
                 }
+                v.place(p);
+                v.target = target;
             }
         }
     }
@@ -165,6 +188,7 @@ public final class CreekSounds {
         for (Patch patch : patches.values()) {
             patch.x /= patch.columns; patch.y /= patch.columns; patch.z /= patch.columns;
             patch.run = run;
+            patch.water = sorted.length;
             patch.distance = at.distToCenterSqr(patch.x, patch.y, patch.z);
         }
         return patches;
@@ -172,13 +196,19 @@ public final class CreekSounds {
 
     private static final class Voice extends AbstractTickableSoundInstance {
         float target;
+        private float level = 0.01f;
+        private final float tone, swell;
+        private double time;
 
         Voice(SoundEvent sound, long key) {
             super(sound, SoundSource.AMBIENT, RandomSource.create(key));
             looping = true;
             delay = 0;
             volume = 0.01f;
-            pitch = 0.92f + random.nextFloat() * 0.16f;     // neighbouring loops must not play in step
+            tone = 0.92f + random.nextFloat() * 0.16f;      // neighbouring loops must not play in step
+            swell = 0.6f + random.nextFloat() * 0.8f;
+            time = random.nextFloat() * 1000;
+            pitch = tone;
         }
 
         void place(Patch p) { x = p.x; y = p.y; z = p.z; }
@@ -188,8 +218,13 @@ public final class CreekSounds {
 
         @Override
         public void tick() {
-            volume += Math.max(-0.02f, Math.min(0.02f, target - volume));
-            if (volume <= 0 && target == 0) stop();
+            level += Math.max(-0.02f, Math.min(0.02f, target - level));
+            if (level <= 0 && target == 0) { stop(); return; }
+            // Water never holds quite still: two slow swells of unlike length, some 10 and 27 seconds, in loudness and a trace in pitch.
+            time += swell / 20;
+            double wave = 0.6 * Math.sin(time * 0.23) + 0.4 * Math.sin(time * 0.61 + tone * 50);
+            volume = (float) (level * (1 + 0.15 * wave));
+            pitch = (float) (tone * (1 + 0.012 * wave));
         }
     }
 }
