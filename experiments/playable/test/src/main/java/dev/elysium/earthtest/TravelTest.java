@@ -92,6 +92,21 @@ public final class TravelTest extends SurvivalTest {
         });
     }
 
+    /** Where the shared map marks something of the atlas mod's, or null. */
+    private BlockPos marked(ServerLevel in, String path) {
+        return on(() -> {
+            var mark = folk.sisby.surveyor.landmark.WorldLandmarks.of(in).get(folk.sisby.surveyor.landmark.WorldLandmarks.GLOBAL, net.minecraft.resources.Identifier.fromNamespaceAndPath("elysium_atlas", path));
+            return mark == null ? null : mark.get(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS);
+        });
+    }
+
+    private static String mark(Gates.Gate g) { return "gate/" + g.haltX() + "/" + g.haltZ(); }
+
+    /** Whether the sky over a gate is stained for somebody beside it. */
+    private static boolean stained(dev.elysium.earth.gen.EarthGates gates, Gates.Gate g) {
+        return dev.elysium.atlas.gate.GateSky.about(gates, g.x(), g.z()).stains().stream().anyMatch(s -> s.x() == g.x() && s.z() == g.z());
+    }
+
     /** Offers Estus Ash to a tear until it wakes. Returns how many times it took; the player is in creative and keeps the ash. */
     private int offer(ServerLevel in, BlockPos tear) {
         ItemStack ash = new ItemStack(Items.GLOWSTONE_DUST, 16);
@@ -194,8 +209,11 @@ public final class TravelTest extends SurvivalTest {
             BlockPos hearth = on(() -> BlockPos.betweenClosedStream(tear.offset(-12, -3, -12), tear.offset(12, 5, 12)).filter(q -> level().getBlockState(q).is(Blocks.CAMPFIRE)).findFirst().orElseThrow().immutable());
             use(level(), hearth, new ItemStack(Items.GLOWSTONE_DUST));
             check("a hearth burns for one Estus Ash and the tear sleeps on", hearths(level(), tear, true) == 1 && on(() -> level().getBlockState(hearth).is(dev.elysium.atlas.bonfire.Bonfire.KINDLED) && asleep(level(), tear)), at(hearth));
+            check("asleep it stains the sky and is on no map", stained(gates, g) && marked(level(), mark(g)) == null, marked(level(), mark(g)));
             int more = offer(level(), tear);
             check("the last hearth wakes it", more == cold - 1 && on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), more + " more, " + hearths(level(), tear, true) + " burn");
+            check("awake it leaves the sky", !stained(gates, g), "");
+            check("the map has it, above and below", tear.equals(marked(level(), mark(g))) && marked(nether(), mark(g)) != null, marked(level(), mark(g)) + " " + marked(nether(), mark(g)));
             check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
             step(level(), tear);
             check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
@@ -232,16 +250,22 @@ public final class TravelTest extends SurvivalTest {
             step(nether(), down.south(3));
             int ash = offer(nether(), down);
             check("three Estus Ash wake it from below", ash == 3 && !on(() -> asleep(nether(), down)), ash);
+            check("the map has it before anyone saw it from above", marked(level(), mark(g)) != null, marked(level(), mark(g)));
             step(nether(), down);
             check("leads out", moved(Level.OVERWORLD), on(player::blockPosition));
             ticks(60);
             BlockPos up = on(() -> gates.tear(g));
             check("the tear above is open too, its hearths burning", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)) && hearths(level(), up, false) == 0 && hearths(level(), up, true) >= 3, at(up));
+            check("and its mark sits on the tear now", up.equals(marked(level(), mark(g))), marked(level(), mark(g)));
+            String tower = "warp_tower/" + station.x() + "/" + station.z();
+            check("the tower is on no map yet", marked(level(), tower) == null, "");
             BlockPos out = on(player::blockPosition);
             double far = Math.hypot(out.getX() - station.x(), out.getZ() - station.z());
             check("some kilometres from the station", far > 5000 && far < 11_000 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
             // The tower itself is made only once somebody comes near.
             goTo(ground(station.x(), station.z() + 90));
+            ticks(50);
+            check("near the tower the map has it", marked(level(), tower) != null, marked(level(), tower));
             List<Sites.Site> known = on(Sites::stations);
             check("the station has ground", known.size() == 1, known);
             Sites.Site s = known.getFirst();

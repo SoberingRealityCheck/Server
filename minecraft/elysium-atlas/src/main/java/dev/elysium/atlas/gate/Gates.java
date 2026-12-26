@@ -173,6 +173,9 @@ public final class Gates {
         awake = record.awake;
         open(level, tear);
         flare(level, tear);
+        // Whoever looked for the gate has found it: the sky over it clears, and the map has it.
+        GateSky.refresh();
+        mark(level.getServer(), gate);
     }
 
     /** Opens a tear block and all that hang together with it, and sets its hearths burning. */
@@ -196,8 +199,11 @@ public final class Gates {
     public static void tick(MinecraftServer server) {
         World w = world;
         if (w == null || server.getTickCount() % 20 != 0) return;
+        if (awake == null) {
+            awake = Record.of(server).awake;
+            for (long key : awake) for (Gate g : w.halts((int) (key >> 32), (int) key, (int) (key >> 32), (int) key)) mark(server, g);
+        }
         GateSky.tick(server, w);
-        if (awake == null) awake = Record.of(server).awake;
         if (awake.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = player.level();
@@ -207,10 +213,15 @@ public final class Gates {
             } else if (level.dimension() == Level.OVERWORLD) {
                 Gate g = w.at(at.getX(), at.getZ());
                 BlockPos tear = g == null || !isAwake(g) ? null : w.tear(g);
-                if (tear != null) openAt(level, tear);
+                if (tear != null) {
+                    openAt(level, tear);
+                    mark(server, g);
+                }
             }
         }
     }
+
+    private static void mark(MinecraftServer server, Gate g) { MapMarks.gate(server, g, world.tear(g), haltTear(g)); }
 
     private static void openAt(ServerLevel level, BlockPos tear) {
         if (!level.isLoaded(tear)) return;
