@@ -22,6 +22,8 @@ BAD = ("MixinApplyError", "InvalidInjectionException", "Mixin apply for mod chun
 ENV = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
 # Extra JVM flags for both game runs, such as -Dchunks3test.teton=DIR.
 JVM = os.environ.get("C3_JVM", "").split()
+# Window size, such as C3_SIZE=640x360 for quicker frames; C3_TIMEOUT is the client's limit in seconds.
+WIDTH, HEIGHT = os.environ.get("C3_SIZE", "1280x720").split("x")
 
 
 def jars(folder):
@@ -120,7 +122,7 @@ def client_stage(out, mods, shots_file):
         "soundCategory_master:0.0\ntutorialStep:none\ninactivityFpsLimit:\"afk\"\n")
     shots = json.loads(pathlib.Path(shots_file).read_text())
     spec = client / "shots.json"
-    spec.write_text(json.dumps({"out": str(client), "timeout_s": 240, "shots": shots}, indent=1))
+    spec.write_text(json.dumps({"out": str(client), "timeout_s": int(os.environ.get("C3_SHOT_TIMEOUT", "240")), "shots": shots}, indent=1))
     bundle = MC / "bundle/META-INF"
     libraries = [j for j in jars(bundle / "libraries") if "osx" not in j and "aarch_64" not in j]
     classpath = ":".join(jars(MC / "libs") + jars(MC / "clientlibs") + libraries + [str(MC / "minecraft-client.jar")])
@@ -130,8 +132,8 @@ def client_stage(out, mods, shots_file):
     code = run(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", JAVA, "-Xmx6G", *JVM, f"-Dchunks3test.shots={spec}",
                 "-cp", classpath, "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2",
                 "--accessToken", "0", "--userType", "legacy", "--username", "Camera", "--gameDir", str(client),
-                "--assetsDir", str(MC / "assets"), "--assetIndex", "26.2-32", "--width", "1280", "--height", "720",
-                "--quickPlaySingleplayer", "c3test"], client, log, 1800, env)
+                "--assetsDir", str(MC / "assets"), "--assetIndex", "26.2-32", "--width", WIDTH, "--height", HEIGHT,
+                "--quickPlaySingleplayer", "c3test"], client, log, int(os.environ.get("C3_TIMEOUT", "1800")), env)
     bad = report(log)
     images = client / "screenshots"
     contact_sheet(images, [s["name"] for s in shots], out / "contact.jpg")

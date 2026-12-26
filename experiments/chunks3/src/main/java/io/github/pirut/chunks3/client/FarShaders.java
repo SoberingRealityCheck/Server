@@ -209,6 +209,9 @@ final class FarShaders {
                 earth_face = face;
                 earth_light = (q.x >> 17) & 255u;
                 earth_look = look;
+            #ifdef EARTH_JITTER
+                gl_Position.xy += earth_taaOffset() * gl_Position.w;
+            #endif
             }
             """;
 
@@ -429,4 +432,57 @@ final class FarShaders {
                 earth_fragColor = vec4(colour.rgb, 1.0);
             }
             """;
+
+    // Shader packs (see FarPack) ----------------------------------------------------------------
+
+    /** What Voxy declares ahead of a pack's {@code voxy_opaque.glsl}. */
+    private static final String VOXY_PARAMETERS = """
+            struct VoxyFragmentParameters {
+                vec4 sampledColour;
+                vec2 tile;
+                vec2 uv;
+                uint face;
+                uint modelId;
+                vec2 lightMap;
+                vec4 tinting;
+                uint customId;
+            };
+            """;
+
+    /** Hands each fragment to the pack's Voxy code, which writes the pack's own targets. */
+    private static final String PACK_MAIN = SAMPLE + """
+            // The game's depth: far terrain stays behind whatever the game drew.
+            uniform sampler2D earth_GameDepth;
+            // Far terrain's depth for the pack to read, after the pack's own outputs (see FarLod#depthTexture).
+            layout(location = EARTH_DEPTH_OUTPUT) out float earth_depth;
+
+            void main() {
+            #ifdef EARTH_FADE
+                earth_fade();
+            #endif
+                // Reversed: the game clears to 0.
+                if (texelFetch(earth_GameDepth, ivec2(gl_FragCoord.xy), 0).r > 0.0) discard;
+                earth_depth = earth_storedDepth(1.0 / gl_FragCoord.w);
+                earth_readLook();
+                vec4 colour = earth_sample();
+                vec2 light = clamp(earth_levels() / 16.0 + 0.5 / 16.0, vec2(8.0 / 256.0), vec2(248.0 / 256.0));
+                // Packs number their blocks from 10000 up; a block the pack doesn't list is a plain one.
+                uint id = earth_blockId == 0u ? 10000u : earth_blockId;
+                voxy_emitFragment(VoxyFragmentParameters(colour, floor(earth_tile), earth_atlasUv(), earth_face, earth_look, light,
+                        vec4(earth_tint, 1.0), id));
+            }
+            """;
+
+    /** The fragment shader for a pack's far terrain: its Voxy code between our declarations and main, #extension lines first. */
+    static String packFragment(String header, String patch, int outputs) {
+        header += "#define EARTH_DEPTH_OUTPUT " + outputs + "\n";
+        int end = header.indexOf('\n') + 1;
+        StringBuilder extensions = new StringBuilder(), body = new StringBuilder();
+        for (String line : patch.split("\n", -1)) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("#extension")) extensions.append(trimmed).append('\n');
+            else if (!trimmed.startsWith("#version")) body.append(line).append('\n');
+        }
+        return header.substring(0, end) + extensions + header.substring(end) + VOXY_PARAMETERS + FarLod.depthGlsl() + body + PACK_MAIN;
+    }
 }

@@ -17,8 +17,13 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.joml.Matrix4f;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.lwjgl.system.MemoryUtil;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,8 +63,8 @@ final class FarWaterBuffers {
 
     /** Vertex buffers by format (two only while a shader pack comes or goes), each with its vertex array. */
     private final List<Buffer> buffers = new ArrayList<>();
-    /** The format of the last mesh put in; an emptied buffer of another format is let go. */
-    @Nullable private VertexFormat latest;
+    /** The vertex size of the last mesh put in; an emptied buffer of another is let go. */
+    private int latest;
     /** Puts a built mesh in a buffer of its format, letting go of the one it replaces; null for none. */
     @Nullable Mesh upload(@Nullable Mesh old, @Nullable FarMesher.Part part) {
         free(old);
@@ -78,24 +83,40 @@ final class FarWaterBuffers {
             if (state.primitiveTopology() != PrimitiveTopology.QUADS) throw new IllegalArgumentException("Far water holds quads, not " + state.primitiveTopology());
             // Drawn with the shared quad indices, in the order built, as CubeBuffer draws a mesh with no sorted indices of its own.
             if (mesh.indexBuffer() != null) throw new IllegalArgumentException("Far water's quads are not sorted");
-            VertexFormat format = state.format();
-            if (!format.equals(latest)) {
-                latest = format;
-                // A shader pack came or went: buffers of the old format are let go as they empty.
-                for (Buffer buffer : List.copyOf(buffers)) letGoIfEmpty(buffer);
-            }
             int quads = state.vertexCount() / 4;
             ByteBuffer vertices = mesh.vertexBuffer();
             // A builder given no quads gives no mesh, so not met in practice; drawn as nothing, as CubeBuffer drew it.
             if (quads == 0 || vertices == null) return new Mesh(null, null, 0);
-            Buffer buffer = null;
-            if (SHARED) for (Buffer candidate : buffers) if (candidate.format.equals(format)) { buffer = candidate; break; }
-            if (buffer == null) {
-                buffer = new Buffer(format, SHARED ? Math.max(FIRST_QUADS, quads) : quads);
-                buffers.add(buffer);
+            // Under a shader pack, Iris reads the terrain pipelines' vertices in its own wider format (see NearShaders).
+            Object2IntMap<BlockState> ids = NearShaders.ids();
+            ByteBuffer wide = null;
+            if (ids != null) {
+                IntArrayList span = new IntArrayList();
+                NearShaders.span(span, state.vertexCount(), ids, Blocks.WATER.defaultBlockState(), true, 0, 0, 0);
+                wide = NearShaders.extend(vertices, state.vertexCount(), span);
             }
-            return buffer.add(vertices, quads, state.indexCount());
+            try {
+                return put(wide == null ? vertices : wide, quads, state.indexCount());
+            } finally {
+                if (wide != null) MemoryUtil.memFree(wide);
+            }
         }
+    }
+
+    private Mesh put(ByteBuffer vertices, int quads, int indexCount) {
+        int stride = vertices.remaining() / (quads * 4);
+        if (stride != latest) {
+            latest = stride;
+            // A shader pack came or went: buffers of the old format are let go as they empty.
+            for (Buffer buffer : List.copyOf(buffers)) letGoIfEmpty(buffer);
+        }
+        Buffer buffer = null;
+        if (SHARED) for (Buffer candidate : buffers) if (candidate.stride == stride) { buffer = candidate; break; }
+        if (buffer == null) {
+            buffer = new Buffer(stride, SHARED ? Math.max(FIRST_QUADS, quads) : quads);
+            buffers.add(buffer);
+        }
+        return buffer.add(vertices, quads, indexCount);
     }
 
     /** Lets go of a mesh's quads. */
@@ -107,7 +128,7 @@ final class FarWaterBuffers {
 
     /** Deletes a buffer holding nothing, unless it is the shared one meshes of the latest format go to. */
     private void letGoIfEmpty(Buffer buffer) {
-        if (buffer.ranges.allocationCount() > 0 || SHARED && buffer.format.equals(latest)) return;
+        if (buffer.ranges.allocationCount() > 0 || SHARED && buffer.stride == latest) return;
         buffers.remove(buffer);
         buffer.close();
     }
@@ -117,10 +138,14 @@ final class FarWaterBuffers {
     private final List<Mesh> queued = new ArrayList<>();
     private final List<DynamicUniforms.ChunkSectionInfo> places = new ArrayList<>();
 
-    void begin() { queued.clear(); places.clear(); }
+    private boolean packed;
+
+    void begin() { queued.clear(); places.clear(); packed = NearShaders.ids() != null; }
 
     void draw(Mesh mesh, int x, int y, int z, Matrix4f modelView) {
         if (mesh.indexCount == 0 || mesh.buffer == null) return;
+        // Made before a shader pack came or went: left out until it is meshed again (see FarRenderer#shadersChanged).
+        if ((mesh.buffer.stride != DefaultVertexFormat.BLOCK.getVertexSize()) != packed) return;
         GpuTextureView atlas = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
         queued.add(mesh);
         places.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(modelView), x, y, z, 1.0F, atlas.getWidth(0), atlas.getHeight(0)));
@@ -157,21 +182,19 @@ final class FarWaterBuffers {
     void close() {
         for (Buffer buffer : buffers) buffer.close();
         buffers.clear();
-        latest = null;
+        latest = 0;
     }
 
     /** One vertex buffer of meshes of one format, and the vertex array reading it with the shared quad indices. */
     private static final class Buffer {
-        final VertexFormat format;
         final FarArenaRanges ranges;
         private final int stride;
         GpuBuffer vertices;
         private int quads;
 
-        Buffer(VertexFormat format, int quads) {
-            this.format = format;
+        Buffer(int stride, int quads) {
             this.quads = quads;
-            stride = format.getVertexSize();
+            this.stride = stride;
             ranges = new FarArenaRanges(quads);
             vertices = create(quads);
         }

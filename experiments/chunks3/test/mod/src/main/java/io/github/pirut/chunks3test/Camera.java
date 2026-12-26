@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
@@ -34,6 +35,11 @@ public final class Camera implements ClientModInitializer {
     private String last = "";
     private BlockPos at;
     private boolean capturing, done;
+    /** -Dchunks3test.watch=FILE keeps the game open after the shots; see {@link #watch}. */
+    private final String watchFile = System.getProperty("chunks3test.watch");
+    private JsonObject job;
+    private int frames;
+    private long frameStart;
 
     @Override
     public void onInitializeClient() {
@@ -47,6 +53,7 @@ public final class Camera implements ClientModInitializer {
         } catch (Exception failure) {
             throw new RuntimeException("cannot read shot list " + path, failure);
         }
+        LevelRenderEvents.END_MAIN.register(context -> frames++);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 tick(client);
@@ -88,7 +95,7 @@ public final class Camera implements ClientModInitializer {
         return false;
     }
 
-    private void tick(Minecraft mc) {
+    private void tick(Minecraft mc) throws Exception {
         if (done) return;
         IntegratedServer server = mc.getSingleplayerServer();
         if (mc.level == null || mc.player == null || server == null) {
@@ -106,7 +113,7 @@ public final class Camera implements ClientModInitializer {
         String who = mc.player.getGameProfile().name();
         String dimension = TestMod.DIMENSION.identifier().toString();
         if (index == -1) {
-            TestMod.auditMixins();
+            if (watchFile == null) TestMod.auditMixins();
             run(server, "gamemode spectator " + who);
             run(server, "gamerule minecraft:advance_time false");
             run(server, "time set " + Integer.getInteger("chunks3test.time", 6000));
@@ -117,6 +124,7 @@ public final class Camera implements ClientModInitializer {
             return;
         }
         ++ticks;
+        if (index >= shots.size()) { watch(mc, server); return; }
         if (capturing) {
             if (ticks >= 10) next(mc, server);
             return;
@@ -146,7 +154,11 @@ public final class Camera implements ClientModInitializer {
         stable = 0;
         last = "";
         capturing = false;
-        if (++index >= shots.size()) { finish(mc); return; }
+        if (++index >= shots.size()) {
+            if (watchFile == null) finish(mc);
+            else note("watching " + watchFile);
+            return;
+        }
         JsonObject shot = shots.get(index);
         ServerLevel level = server.getLevel(TestMod.DIMENSION);
         if (level == null) throw new IllegalStateException("no level " + TestMod.DIMENSION.identifier());
@@ -156,5 +168,40 @@ public final class Camera implements ClientModInitializer {
         at = new BlockPos(x, y, z);
         run(server, String.format(Locale.ROOT, "execute in %s run tp %s %.1f %d %.1f %d %d", TestMod.DIMENSION.identifier(),
                 mc.player.getGameProfile().name(), x + 0.5, y, z + 0.5, shot.get("yaw").getAsInt(), shot.get("pitch").getAsInt()));
+    }
+
+    /**
+     * Runs jobs from the watch file until one says quit, so a shader change needs no restart. A job is
+     * {"name": "a", "reload": true, "commands": ["tp ..."], "props": {"key": "value"}, "wait": 40}: each part is optional except
+     * the name. It writes screenshots/NAME.png, then NAME.done with the frame rate it saw. The file is
+     * deleted when read; write it elsewhere and move it into place.
+     */
+    private void watch(Minecraft mc, IntegratedServer server) throws Exception {
+        if (job == null) {
+            Path file = Path.of(watchFile);
+            if (ticks % 5 != 0 || !Files.exists(file)) return;
+            job = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            Files.delete(file);
+            if (job.has("quit")) { finish(mc); return; }
+            long start = System.nanoTime();
+            if (job.has("props")) for (var prop : job.getAsJsonObject("props").entrySet()) System.setProperty(prop.getKey(), prop.getValue().getAsString());
+            if (job.has("reload")) Class.forName("net.irisshaders.iris.Iris").getMethod("reload").invoke(null);
+            if (job.has("commands")) for (JsonElement command : job.getAsJsonArray("commands")) run(server, command.getAsString());
+            note("job " + job.get("name").getAsString() + " started, reload " + (System.nanoTime() - start) / 1_000_000 + " ms");
+            ticks = 0;
+            frames = 0;
+            frameStart = System.nanoTime();
+            return;
+        }
+        // Counted in frames, not ticks: a slow software frame can span many ticks.
+        if (frames < (job.has("wait") ? job.get("wait").getAsInt() : 40)) return;
+        String name = job.get("name").getAsString();
+        double fps = frames * 1e9 / (System.nanoTime() - frameStart);
+        job = null;
+        Screenshot.grab(out, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {
+            try { Files.writeString(out.toPath().resolve(name + ".done"), String.format(Locale.ROOT, "%.2f fps%n", fps)); }
+            catch (Exception failure) { failure.printStackTrace(); }
+        });
+        note(String.format(Locale.ROOT, "job %s done, %.2f fps, %s", name, fps, TestMod.ENGINE.clientProgress()));
     }
 }
