@@ -530,7 +530,10 @@
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
   ground: {wild_oats: 2, purple_needlegrass: 2, california_sagebrush: 1.5}
   flowers: {california_poppy: 1.5, lupine: 1}
+  clumps:   # evergreen oak is the matrix here; in groves it left the hills to the few leaf-dropping valley oaks
+    coast_live_oak: {size: 60, share: 0.9, outside: 0.6}
   niches:
+    valley_oak: {slope: flat}
     monterey_cypress: {elevation: [0, 120]}
     coast_redwood: {elevation: [0, 700], water: riparian}
   patches:
