@@ -7,6 +7,7 @@ import dev.elysium.earth.compat.SnowCover;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +20,8 @@ abstract class SnowyDispatcherMixin {
     @Inject(method = "maySnowyAt", at = @At("HEAD"), cancellable = true)
     private static void elysium$drifts(Level level, IMapSlice slice, BlockState state, BlockPos pos, RandomSource random, long seed, CallbackInfoReturnable<Boolean> info) {
         float depth = SnowCover.depth(level, slice, pos);
+        // a crown is white on top and dark below: leaves under other leaves carry none
+        if (depth > 0 && state.getBlock() instanceof LeavesBlock && slice.getSolidBlockHeight(pos) > pos.getY()) depth = 0;
         if (!Float.isNaN(depth)) info.setReturnValue(depth > 0 && MapChecker.notLightAbove(level, pos, 4));
     }
 }
