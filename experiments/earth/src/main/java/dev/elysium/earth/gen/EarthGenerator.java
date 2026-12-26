@@ -276,7 +276,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             default -> {}
         }
         // Water's edge: gravel and sand bars where the bank is low, broken up along the shore. Marsh and mangrove grow to the water.
-        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) {
+            // White sand belongs to dry country and the sea; bars under mountain woods are stones.
+            boolean stony = region.treeCover > 0.5 && s.nearest > 60;
+            top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
+            trees = 0;
+        }
         // Deserts are not bare all over: turf holds where satellites see grassland, thinly under shrubs, and in the washes' woods.
         if (top == null && region.desert()) {
             double turf = switch (covers.kind(x, z)) { case CoverTiles.GRASS -> 0.55; case CoverTiles.SHRUBS -> 0.16; default -> 0.05; };
