@@ -1,5 +1,6 @@
 package dev.elysium.earth.compat;
 
+import dev.elysium.earth.Land;
 import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
@@ -29,7 +30,7 @@ public final class Limits {
     public static int seaLevel(LevelAccessor level, BlockPos pos, int vanilla) {
         if (!(of(level) instanceof ServerCubeWorld cubes)) return vanilla;
         var ground = cubes.generator();
-        return Math.max(ground.surfaceY(pos.getX(), pos.getZ()), ground.waterY(pos.getX(), pos.getZ())) + 1;
+        return Land.or(ground, () -> Math.max(ground.surfaceY(pos.getX(), pos.getZ()), ground.waterY(pos.getX(), pos.getZ())) + 1, pos.getY());
     }
 
     /** A height saved in 12 bits of a packed position, put back within reach of the creature that saved it. */

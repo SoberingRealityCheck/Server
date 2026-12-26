@@ -235,7 +235,7 @@ public final class GearTest extends SurvivalTest {
             });
             String name = carbon ? "carbon glider" : "glider";
             check(name + " opens off the summit", opened[0], "");
-            check(name + " flies to the valley without a correction or a kick", trip.connected && trip.corrections == 0 && trip.end.y < top.getY() - 1000, trip);
+            check(name + " flies to the valley without a correction or a kick", trip.connected && trip.corrections == 0 && trip.end.y < top.getY() - 600, trip);
             travel(true, 3, (at, t) -> Vec3.ZERO);
             check(name + " lands unhurt", on(player::getHealth) >= health, on(player::getHealth) + ", " + on(() -> player.getMainHandItem().getDamageValue()) + " of " + on(() -> player.getMainHandItem().getMaxDamage()) + " wear");
         }

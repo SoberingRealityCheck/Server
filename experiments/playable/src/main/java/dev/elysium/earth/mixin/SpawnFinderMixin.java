@@ -19,6 +19,8 @@ abstract class SpawnFinderMixin {
     private static void elysium$onEarth(ServerLevel level, BlockPos spawn, CallbackInfoReturnable<CompletableFuture<Vec3>> info) {
         ServerCubeWorld cubes = EarthSpawn.cubes(level);
         if (cubes == null) return;
+        // The login thread waits for the land, not the game.
+        if (!level.getServer().isSameThread()) EarthSpawn.ready(cubes, spawn.getX(), spawn.getZ(), 16);
         info.setReturnValue(level.getServer().submit(() -> EarthSpawn.near(level, cubes, spawn)));
     }
 }
