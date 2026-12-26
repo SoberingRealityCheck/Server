@@ -1,6 +1,7 @@
 package dev.elysium.earth.mixin;
 
 import dev.elysium.earth.EarthSpawn;
+import dev.elysium.earth.gen.EarthGenerator;
 import io.github.pirut.chunks3.ServerCubeWorld;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +21,8 @@ abstract class InitialSpawnMixin {
                                         LevelLoadListener listener, CallbackInfo info) {
         ServerCubeWorld cubes = EarthSpawn.cubes(level);
         if (cubes == null) return;
-        data.setSpawn(LevelData.RespawnData.of(level.dimension(), EarthSpawn.initial(cubes), 0.0F, 0.0F));
+        float yaw = cubes.generator() instanceof EarthGenerator earth ? earth.arrivalYaw() : 0;
+        data.setSpawn(LevelData.RespawnData.of(level.dimension(), EarthSpawn.initial(cubes), yaw, 0.0F));
         info.cancel();
     }
 }
