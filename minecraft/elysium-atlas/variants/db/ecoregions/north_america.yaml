@@ -794,15 +794,24 @@
   resolve: "Arizona Mountains forests"
   tree_cover: 0.5
   min_temperature: 0.62   # summer snow only above the highest ground
-  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 1, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1}
+  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 1, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1, alligator_juniper: 1, arizona_cypress: 0.2}
   patches:
     trees: {size: 56, share: 0.75, outside: 0.2}
-  shrubs: {gambel_oak: 2}
-  ground: {arizona_fescue: 2, mountain_muhly: 1.5, blue_grama: 1, big_sagebrush: 0.5}
+  shrubs: {gambel_oak: 2, pointleaf_manzanita: 1.2}
+  ground: {arizona_fescue: 2, mountain_muhly: 1.5, blue_grama: 1, sideoats_grama: 0.5, big_sagebrush: 0.5, bracken: 0.4}
+  # Grass: parks of knee-high fescue between the pines, green with the July rains, straw from October (photos: White Mountains, Flagstaff).
+  grass: {cover: [0.55, 0.85], height: [0.35, 0.60], lean: [0.10, 0.28], straw: [0.25, 0.50], seed_heads: [0.20, 0.42], patchy: [0.20, 0.45]}
   flowers: {lupine: 0.5, indian_paintbrush_west: 0.3, desert_marigold: 0.2}
   flower_density: 0.5
   clumps: {quaking_aspen: {size: 30, share: 0.2, outside: 0.05}}
   niches:
+    alligator_juniper: {elevation: [1300, 2200]}
+    arizona_cypress: {elevation: [1200, 1900], water: riparian}
+    pointleaf_manzanita: {elevation: [1100, 1950]}
+    sideoats_grama: {elevation: [1000, 2000]}
+    bracken: {elevation: [2100, 2900]}
+    arizona_fescue: {elevation: [1950, 3300]}
+    mountain_muhly: {elevation: [1900, 3000]}
     utah_juniper: {elevation: [1300, 2050]}
     pinyon_pine: {elevation: [1400, 2200]}
     ponderosa_pine: {elevation: [1900, 2700]}
@@ -893,8 +902,10 @@
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
   shrubs: {coyote_willow: 1}
-  ground: {big_sagebrush: 2.4, blackbrush: 2, rabbitbrush: 4, mormon_tea: 0.7, indian_ricegrass: 0.4, blue_grama: 0.7, big_galleta: 0.3, dead_brush: 0.2}
+  ground: {big_sagebrush: 2.4, blackbrush: 2, rabbitbrush: 4, mormon_tea: 0.7, indian_ricegrass: 0.4, blue_grama: 1.2, big_galleta: 0.7, dead_brush: 0.2}
   ground_density: 2.8
+  # Grass: thin bunches of grama and galleta on what turf there is, straw for most of the year (photos: Painted Desert, Moab).
+  grass: {cover: [0.40, 0.70], height: [0.25, 0.45], lean: [0.12, 0.30], straw: [0.45, 0.75], seed_heads: [0.20, 0.40], patchy: [0.50, 0.80]}
   flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
   flower_density: 0.1
   cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
@@ -927,8 +938,8 @@
     geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
     rock: [terracotta, brown_terracotta]
     outcrops: some
-    soil: {rooted_dirt: many, "elysium_flora:red_earth": some, packed_mud: few}   # tan and red-brown earth; red sand reads as bright orange in game
-    top: coarse_dirt
+    soil: {"elysium_flora:red_earth": some, coarse_dirt: some, packed_mud: few}   # only between the bedrock provinces of experiments/earth/data/soils; red sand reads as bright orange in game
+    top: "elysium_flora:desert_earth"
     banks: {blocks: [sand, coarse_dirt], distance: 4}
     strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
     strata_depth: 16
