@@ -39,11 +39,11 @@ import net.minecraft.world.phys.Vec3;
  * -Dearthtest=play, then -Dearthtest=reload on the same world. Every check prints one [earthtest] line;
  * a failed check does not stop the rest. The last line is RESULT with the number that failed.
  */
-public final class SurvivalTest implements ModInitializer {
-    private MinecraftServer server;
-    private volatile long tick;
-    private int failed;
-    private ServerPlayer player;
+public class SurvivalTest implements ModInitializer {
+    MinecraftServer server;
+    volatile long tick;
+    int failed;
+    ServerPlayer player;
     private EmbeddedChannel wire;
 
     /** Server thread, each tick: answers what a real client would, and ticks the player as its connection does. */
@@ -73,13 +73,18 @@ public final class SurvivalTest implements ModInitializer {
 
     @Override public void onInitialize() {
         String mode = System.getProperty("earthtest");
-        if (mode == null) return;
+        if (mode == null || System.getProperty("earthtest.seasons") != null) return;
+        start(mode.equals("play") ? this::play : this::reload);
+    }
+
+    /** Runs a script beside the server once it is up, then stops the server. */
+    void start(Step steps) {
         ServerTickEvents.END_SERVER_TICK.register(s -> { pump(); tick++; synchronized (this) { notifyAll(); } });
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             Thread script = new Thread(() -> {
                 try {
-                    if (mode.equals("play")) play(); else reload();
+                    steps.run();
                 } catch (Throwable broken) {
                     failed++;
                     log("FAIL script stopped: " + broken);
@@ -97,19 +102,19 @@ public final class SurvivalTest implements ModInitializer {
 
     static void log(String line) { System.out.println("[earthtest] " + line); }
 
-    private void check(String what, boolean ok, Object detail) {
+    void check(String what, boolean ok, Object detail) {
         if (!ok) failed++;
         log((ok ? "ok   " : "FAIL ") + what + " (" + detail + ")");
     }
 
     /** Runs on the server thread and returns its result; a throw counts as a failed check. */
-    private <T> T on(Callable<T> action) {
+    <T> T on(Callable<T> action) {
         try { return server.submit(() -> { try { return action.call(); } catch (Exception e) { throw new RuntimeException(e); } }).join(); }
         catch (RuntimeException broken) { throw broken; }
     }
 
     /** Waits n ticks, and as long as they should last: a server catching up runs them faster than its workers follow. */
-    private void ticks(int n) {
+    void ticks(int n) {
         try { Thread.sleep(n * 50L); } catch (InterruptedException stop) { throw new RuntimeException(stop); }
         long until = tick + 1;
         synchronized (this) {
@@ -117,17 +122,17 @@ public final class SurvivalTest implements ModInitializer {
         }
     }
 
-    private boolean until(int limit, BooleanSupplier done) {
+    boolean until(int limit, BooleanSupplier done) {
         for (int i = 0; i < limit; i += 2) { if (on(done::getAsBoolean)) return true; ticks(2); }
         return false;
     }
 
-    private interface Step { void run() throws Exception; }
+    interface Step { void run() throws Exception; }
 
     /** Sections to run besides the first and last, by the start of their names, or all of them. */
     private static final List<String> ONLY = List.of(System.getProperty("earthtest.only", "").split(","));
 
-    private void section(String name, Step step) {
+    void section(String name, Step step) {
         if (!ONLY.contains("") && !name.equals("spawn") && !name.startsWith("things") && !name.startsWith("after") && ONLY.stream().noneMatch(name::startsWith)) return;
         long start = System.nanoTime();
         log("-- " + name);
@@ -136,19 +141,19 @@ public final class SurvivalTest implements ModInitializer {
         log("   took " + (System.nanoTime() - start) / 1_000_000 + " ms");
     }
 
-    private void run(String command) {
+    void run(String command) {
         on(() -> {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(player).withLevel(player.level()).withPosition(player.position()), command);
             return null;
         });
     }
 
-    private ServerLevel level() { return server.overworld(); }
-    private ServerCubeWorld cubes() { return EarthSpawn.cubes(level()); }
-    private BlockState at(BlockPos pos) { return on(() -> level().getBlockState(pos)); }
-    private void set(BlockPos pos, Block block) { on(() -> level().setBlockAndUpdate(pos, block.defaultBlockState())); }
+    ServerLevel level() { return server.overworld(); }
+    ServerCubeWorld cubes() { return EarthSpawn.cubes(level()); }
+    BlockState at(BlockPos pos) { return on(() -> level().getBlockState(pos)); }
+    void set(BlockPos pos, Block block) { on(() -> level().setBlockAndUpdate(pos, block.defaultBlockState())); }
 
-    private ServerPlayer join(String name) {
+    ServerPlayer join(String name) {
         return on(() -> {
             GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name);
             CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
@@ -164,14 +169,14 @@ public final class SurvivalTest implements ModInitializer {
         });
     }
 
-    private void goTo(BlockPos pos) {
+    void goTo(BlockPos pos) {
         on(() -> player.teleportTo(level(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, java.util.Set.of(), 0, 0, true));
         until(200, () -> cubes().readyAround(pos));
         ticks(20);
     }
 
     /** A flat stone floor with open air above it, for tests that need a known place. */
-    private void pad(BlockPos centre, int reach, int height) {
+    void pad(BlockPos centre, int reach, int height) {
         on(() -> {
             for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
                 level().setBlock(centre.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 2);
@@ -182,10 +187,10 @@ public final class SurvivalTest implements ModInitializer {
         ticks(5);
     }
 
-    private void midnight() { run("time set midnight"); }
-    private void noon() { run("time set noon"); }
+    void midnight() { run("time set midnight"); }
+    void noon() { run("time set noon"); }
 
-    private <T extends Entity> List<T> about(Class<T> type, double reach, Predicate<T> test) {
+    <T extends Entity> List<T> about(Class<T> type, double reach, Predicate<T> test) {
         return on(() -> level().getEntitiesOfClass(type, player.getBoundingBox().inflate(reach), test));
     }
 
@@ -388,7 +393,7 @@ public final class SurvivalTest implements ModInitializer {
         return until(400, () -> player.level().dimension() == to);
     }
 
-    private void die() {
+    void die() {
         on(() -> { player.kill(player.level()); return null; });
         ticks(5);
         on(() -> {

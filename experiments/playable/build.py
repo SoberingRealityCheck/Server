@@ -3,6 +3,7 @@
 
 usage: build.py            -> .build/elysium_earth.jar, .build/earthtest.jar
 Needs /opt/mc and /opt/jdk25 (render-loop mc-cache/setup.sh) and ../chunks3/.build/chunks3.jar (../chunks3/build.py).
+Ecliptic Seasons is compiled against only, never packed: ECLIPTIC_JAR, or it is downloaded.
 The generator is compiled from ../chunks3/test/mod and ../teton-1to1/core, where its own thread works on it.
 """
 import os, pathlib, shutil, subprocess, sys, zipfile
@@ -12,6 +13,11 @@ out, chunks3, teton = here / ".build", here.parent / "chunks3", here.parent / "t
 engine = chunks3 / ".build/chunks3.jar"
 if not engine.exists():
     sys.exit(f"no {engine}: run {chunks3 / 'build.py'} first")
+ecliptic = pathlib.Path(os.environ.get("ECLIPTIC_JAR") or out / "ecliptic.jar")
+if not ecliptic.exists():
+    ecliptic.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["curl", "-sfL", "-o", str(ecliptic), "https://cdn.modrinth.com/data/WXA03JUt/versions/sqHwkGHM/"
+                    "EclipticSeasons-Fabricated-26.2-fabric-0.15.6.1.jar"], check=True)
 base_cp = pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
 
@@ -38,5 +44,5 @@ def jar(name, sources, resources, extra_cp):
 core = [f for f in (teton / "core/src").rglob("*.java") if "/tools/" not in f.as_posix()]
 earth = jar("elysium_earth", [*(here / "src/main/java").rglob("*.java"), *core,
             chunks3 / "test/mod/src/main/java/io/github/pirut/chunks3test/cubic/TetonGenerator.java"],
-            here / "src/main/resources", [engine])
-jar("earthtest", (here / "test/src/main/java").rglob("*.java"), here / "test/src/main/resources", [engine, earth])
+            here / "src/main/resources", [engine, ecliptic])
+jar("earthtest", (here / "test/src/main/java").rglob("*.java"), here / "test/src/main/resources", [engine, earth, ecliptic])

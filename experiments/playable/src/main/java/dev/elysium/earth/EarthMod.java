@@ -3,15 +3,22 @@ package dev.elysium.earth;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3test.cubic.TetonDoor;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 /**
  * Makes the overworld itself cubic, so beds, compasses, portals, seasons and every mod that asks for
- * the overworld find the Earth there. {@code data/minecraft/dimension/overworld.json} gives it the
- * 16-block carrier Chunks3 needs.
+ * the overworld find the Earth there. {@code resourcepacks/earth} gives it the 16-block carrier Chunks3 needs. It is
+ * a pack of its own so that it comes after other mods' data: Terralith has an overworld too, and won, which gave the
+ * carrier chunks a whole second world of terrain, animals and beehives in the rock below the Earth.
  */
 public final class EarthMod implements ModInitializer {
     @Override public void onInitialize() {
+        ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("elysium_earth", "earth"),
+                FabricLoader.getInstance().getModContainer("elysium_earth").orElseThrow(), PackActivationType.ALWAYS_ENABLED);
         Cubic.register(Level.OVERWORLD, (level, folder) -> TetonDoor.open(level));
     }
 }

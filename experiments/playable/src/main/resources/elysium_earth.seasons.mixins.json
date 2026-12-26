@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.elysium.earth.mixin.compat.seasons",
+  "plugin": "dev.elysium.earth.compat.SeasonsPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "world.GroundLevelMixin",
+    "world.VoidTeleportMixin",
+    "ecliptic.MapCheckerMixin",
+    "ecliptic.RandomTickMixin",
+    "ecliptic.RainOrSnowMixin"
+  ],
+  "client": [
+    "ecliptic.CubeSnapshotAccess",
+    "ecliptic.CubeViewMixin",
+    "ecliptic.CubeRendererMixin",
+    "ecliptic.FarFacesAccess",
+    "ecliptic.FarLooksMixin",
+    "ecliptic.FarColumnMeshMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

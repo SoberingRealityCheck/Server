@@ -23,14 +23,13 @@
     },
     "minecraft:gameplay/bed_rule": {
       "can_set_spawn": "always",
-      "can_sleep": "when_dark",
+      "can_sleep": "always",
       "error_message": {
         "translate": "block.minecraft.bed.no_sleep"
       }
     },
     "minecraft:gameplay/nether_portal_spawns_piglin": true,
-    "minecraft:gameplay/respawn_anchor_works": false,
-    "minecraft:visual/ambient_light_color": "#0a0a0a",
+    "minecraft:gameplay/respawn_anchor_works": true,
     "minecraft:visual/cloud_color": "#ccffffff",
     "minecraft:visual/cloud_height": 192.33,
     "minecraft:visual/fog_color": "#c0d8ff",
