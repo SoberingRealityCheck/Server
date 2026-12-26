@@ -349,7 +349,7 @@ final class Landforms {
                         // the bench itself, away from water, is red earth; the riverside stays green
                         if (Math.abs(above) < 110 && field(x, z)[0] > 30) {
                             BlockState old = chunk.getBlockState(p.set(x, top, z)), earth = tableland.earth(x, z);
-                            if (earth != null && (old.is(Blocks.GRASS_BLOCK) || old.is(Blocks.DIRT) || old.is(Blocks.PODZOL)))
+                            if (earth != null && (old.is(Blocks.GRASS_BLOCK) || old.is(Blocks.DIRT) || old.is(Blocks.PODZOL) || old.is(Blocks.COARSE_DIRT)))
                                 chunk.setBlockState(p, earth, 0);
                         }
                         continue;
