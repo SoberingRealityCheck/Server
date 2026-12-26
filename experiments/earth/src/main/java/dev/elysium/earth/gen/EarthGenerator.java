@@ -913,8 +913,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
     }
 
-    /** The way a new world's players first look: north from Buckman Mesa, up the Rio Grande to the hills round Taos. */
-    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 180 : 0; }
+    /** The way a new world's players first look: north-east from Buckman Mesa, over the nearest gate to the valley and the hills beyond. */
+    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? -125 : 0; }
 
     @Override public String place(int x, int z) {
         double[] at = WorldFrame.toLonLat(x, z);
