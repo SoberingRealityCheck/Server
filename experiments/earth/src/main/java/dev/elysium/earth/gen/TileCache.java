@@ -6,19 +6,19 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 /** Values kept by tile, least recently used first out; each is made once, by the first thread that wants it. */
-final class TileCache<T> {
+public final class TileCache<T> {
     private record Key(int level, int tx, int tz) {}
     private final Map<Key, CompletableFuture<T>> map;
     /** The last value each thread read: neighbouring questions mostly want the same tile. */
     private final ThreadLocal<Object[]> last = ThreadLocal.withInitial(() -> new Object[5 * 8]);
 
-    TileCache(int kept) {
+    public TileCache(int kept) {
         map = new LinkedHashMap<>(kept * 2, 0.75f, true) {
             @Override protected boolean removeEldestEntry(Map.Entry<Key, CompletableFuture<T>> eldest) { return size() > kept && eldest.getValue().isDone(); }
         };
     }
 
-    @SuppressWarnings("unchecked") T get(int level, int tx, int tz, java.util.function.Supplier<T> make) {
+    @SuppressWarnings("unchecked") public T get(int level, int tx, int tz, java.util.function.Supplier<T> make) {
         Object[] recent = last.get();
         int slot = (level * 4 | tx & 1 | (tz & 1) << 1) * 2;
         if (recent[slot] instanceof Key k && k.level == level && k.tx == tx && k.tz == tz) return (T) recent[slot + 1];
