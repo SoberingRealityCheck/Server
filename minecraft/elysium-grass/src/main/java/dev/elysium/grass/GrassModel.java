@@ -80,9 +80,7 @@ final class GrassModel extends WrapperBlockStateModel {
         BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
         int tint = source == null ? 0xFF91BD59 : source.colorInWorld(state, level, pos);
         int x = pos.getX(), z = pos.getZ();
-        FabricBlockGetter biomes = (FabricBlockGetter) level;
-        // looked up a few blocks off, so two regions' grass mingles where they meet
-        Region region = biomes.hasBiomes() ? biomes.getBiomeFabric(pos.offset(Math.round(10F * Meadow.noise(x, z, 3F, 16)) - 5, 0, Math.round(10F * Meadow.noise(x, z, 3F, 17)) - 5)).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN) : Region.PLAIN;
+        Region region = region(level, pos);
         if (region.cover() <= 0F) { // forest floor and desert keep the plain block
             super.emitQuads(out, level, pos, state, random, cull);
             return;
@@ -116,7 +114,30 @@ final class GrassModel extends WrapperBlockStateModel {
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
             card(out, m, x, z, i, light, tint, near, far ? WIDE : 1F, stalks);
         }
+        if (bunches(level, pos, over)) {
+            // a grass plant: a few cards standing above the rest
+            Meadow plant = m.taller(over.is(Blocks.TALL_GRASS) ? 1.7F : 1.25F);
+            for (int i = 0; i < 3; i++) {
+                if (i == 0 || Meadow.hash(x, z, 290 + i) < keep) card(out, plant, x, z, 80 + i, light, tint, near, far ? WIDE : 1F, stalks);
+            }
+        }
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, 1F, stalks);
+    }
+
+    /** Whose grass grows here. Looked up a few blocks off, so two regions' grass mingles where they meet. */
+    private static Region region(BlockAndTintGetter level, BlockPos pos) {
+        FabricBlockGetter biomes = (FabricBlockGetter) level;
+        if (!biomes.hasBiomes()) return Region.PLAIN;
+        int x = pos.getX(), z = pos.getZ();
+        BlockPos near = pos.offset(Math.round(10F * Meadow.noise(x, z, 3F, 16)) - 5, 0, Math.round(10F * Meadow.noise(x, z, 3F, 17)) - 5);
+        return biomes.getBiomeFabric(near).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
+    }
+
+    /** Whether the plant standing on this block is drawn as a bunch of our blades, by the block itself. */
+    static boolean bunches(BlockAndTintGetter level, BlockPos ground, BlockState plant) {
+        return ElysiumGrass.settings.plants && ElysiumGrass.settings.density > 0F && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS))
+                && level.getBlockState(ground).is(Blocks.GRASS_BLOCK) && Rings.keep(Rings.ring(ground.getX(), ground.getY(), ground.getZ())) > 0F
+                && region(level, ground).cover() > 0F;
     }
 
     private static boolean open(BlockAndTintGetter level, BlockPos pos, BlockState state) {
@@ -197,7 +218,7 @@ final class GrassModel extends WrapperBlockStateModel {
         float dx = (float) Math.cos(a) * half, dz = (float) Math.sin(a) * half;
         float cx = 0.15F + 0.7F * Meadow.hash(x, z, 500 + i), cz = 0.15F + 0.7F * Meadow.hash(x, z, 600 + i);
         // tufts sink into the ground as they thin out, so none pops in at full height
-        float h = Math.min(1.35F, m.height() * (0.60F + 0.8F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * near));
+        float h = Math.min(Math.max(1.35F, m.height()), m.height() * (0.60F + 0.8F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * near));
         float lx = (Meadow.hash(x, z, 800 + i) - 0.5F) * 2F * m.lean(), lz = (Meadow.hash(x, z, 900 + i) - 0.5F) * 2F * m.lean();
 
         // each card is green or dry; some dry ones are the pinkish brown of ripe seed heads

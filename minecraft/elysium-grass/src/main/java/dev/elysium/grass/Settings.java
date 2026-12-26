@@ -21,6 +21,8 @@ final class Settings {
     boolean taper = true;
     /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
     int stems = 0;
+    /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
+    boolean plants = true;
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 

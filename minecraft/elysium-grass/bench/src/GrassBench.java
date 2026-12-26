@@ -90,6 +90,7 @@ public final class GrassBench implements ClientModInitializer {
             s.steps = r.steps;
             s.wideFar = r.wideFar;
             s.taper = r.taper;
+            s.plants = r.taper;
             s.stems = r.stems;
         } else {
             done = true;

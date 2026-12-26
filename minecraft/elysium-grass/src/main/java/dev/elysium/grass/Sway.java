@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +40,7 @@ final class Sway extends WrapperBlockStateModel {
 
     @Override
     public void emitQuads(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
+        if (GrassModel.bunches(level, pos.below(floor > 0F ? 2 : 1), state)) return;
         out.pushTransform(quad -> {
             for (int v = 0; v < 4; v++) quad.color(v, mark(quad.color(v), floor + quad.y(v)));
             return true;
@@ -49,6 +51,7 @@ final class Sway extends WrapperBlockStateModel {
 
     @Override
     public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
+        if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS)) return null; // drawn or not, by place
         Object key = super.createGeometryKey(level, pos, state, random);
         return key == null ? null : new Key(key, floor);
     }

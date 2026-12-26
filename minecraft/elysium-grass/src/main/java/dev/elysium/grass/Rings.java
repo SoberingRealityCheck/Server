@@ -90,7 +90,7 @@ final class Rings {
                 for (int i = 0; i < sections.length; i++) {
                     int y = level.getSectionYFromSectionIndex(i);
                     if (ring(old, x, y, z) == ring(now, x, y, z) || sections[i].hasOnlyAir()
-                            || !sections[i].maybeHas(s -> s.is(Blocks.GRASS_BLOCK))) continue;
+                            || !sections[i].maybeHas(s -> s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS))) continue;
                     level.setSectionRangeDirty(x, y, z, x, y, z);
                 }
             }

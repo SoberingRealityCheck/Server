@@ -32,6 +32,11 @@ record Meadow(float height, float cards, float width, float lean, float bleach, 
                 lerp(0.86F, 1.14F, 0.65F * noise(x, z, 23F, 15) + 0.35F * patch), cover);
     }
 
+    /** The same grass, standing higher. No more than the two blocks a plant can have. */
+    Meadow taller(float by) {
+        return new Meadow(Math.min(1.9F, Math.max(0.5F, height * by)), cards, width, lean, bleach, straw, seedHeads, tone, cover);
+    }
+
     /** How far the field as a whole, green and dead together, leans to straw. */
     float dry() {
         return 0.85F * straw;
