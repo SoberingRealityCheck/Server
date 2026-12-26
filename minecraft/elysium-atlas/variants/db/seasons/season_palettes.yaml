@@ -831,3 +831,6 @@ boreal_larch:
 639:  # Hawaiian high shrublands: the driest months are summer; sparse tussocks, a smaller swing
   regime: tropical
   grass:                  {early_wet: "#a0a064", mid_wet: "#aea26c", late_wet: "#aca06e", early_dry: "#a29e68", mid_dry: "#94a060", late_dry: "#92a05e"}
+337:  # Mississippi bottomlands: a late, mild autumn. Sweetgum and pecan turn olive and dull gold, only the cypress goes rust.
+  regime: temperate
+  minecraft:oak_leaves: {mid_spring: "#7eaa45", mid_summer: "#598e37", mid_autumn: "#7c8c38", late_autumn: "#96722e", mid_winter: bare}
