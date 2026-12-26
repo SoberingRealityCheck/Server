@@ -25,7 +25,7 @@ RES = os.path.join(HERE, "..", "src", "main", "resources")
 PACK = os.path.join(RES, "resourcepacks", "regional_leaves")
 FOLIAGE_DEFAULT = 0x48B518
 REDWOOD_BARK = 0.65      # share of Terrestria's maroon that redwood bark keeps: real bark is grey-brown
-CACTUS_GREEN = 0.5, 1.1   # share of Terrestria's bright green that columnar cacti keep, and how much lighter they get: photos show grey-green
+CACTUS_GREEN = 0.5, (1.27, 1.06, 1.15)   # share of Terrestria's bright green that columnar cacti keep, then red, green and blue gains: photos show olive grey
 GREY_MEAN = 0.566        # vanilla oak_leaves texture mean, so a retextured leaf is as bright as an oak under the same tint
 
 # vanilla leaves with greyscale textures and fixed tints: species colour = the fixed tint
@@ -127,7 +127,7 @@ def main():
     for name in ("saguaro_cactus", "saguaro_cactus_top"):
         stem = np.asarray(Image.open(io.BytesIO(read(f"assets/terrestria/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
         grey = stem[..., :3].mean(-1, keepdims=True)
-        stem[..., :3] = (grey + (stem[..., :3] - grey) * CACTUS_GREEN[0]) * CACTUS_GREEN[1]
+        stem[..., :3] = (grey + (stem[..., :3] - grey) * CACTUS_GREEN[0]) * (1.1 if name.endswith("top") else CACTUS_GREEN[1])
         dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(stem, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
     moss = offset(tuple(np.clip(im[..., :3].reshape(-1, 3).mean(0) / GREY_MEAN, 0, 1)))

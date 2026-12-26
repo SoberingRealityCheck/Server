@@ -494,11 +494,28 @@ boreal_larch:
   regime: temperate
   grass: {mid_spring: "#7ea654", mid_summer: "#9aa464", late_summer: "#aea468", mid_autumn: "#a89a6c", mid_winter: "#8e8e70"}
 
+# ---- Pacific Northwest (2026-12-26): oceanic, so grass is greenest in the wet winter and dullest in late summer ----
+349:  # British Columbia coast
+  regime: temperate
+  grass: {mid_spring: "#76aa4c", mid_summer: "#7ea24e", late_summer: "#8ca256", mid_autumn: "#869a50", mid_winter: "#74925a"}
+351:  # Olympic coast, Vancouver Island, Oregon and Washington coast
+  regime: temperate
+  grass: {mid_spring: "#72ac48", mid_summer: "#80a44c", late_summer: "#94a456", mid_autumn: "#7e9e4c", mid_winter: "#6c984c"}
+364:  # Puget Sound: prairies and lawns go tan in August and green again with the October rain
+  regime: temperate
+  grass: {mid_spring: "#78ac4a", mid_summer: "#9ea658", late_summer: "#b4a668", mid_autumn: "#8a9e52", mid_winter: "#70984e"}
+352:  # Cascades: subalpine meadows turn russet with the huckleberries
+  regime: temperate
+  grass: {mid_spring: "#86a458", mid_summer: "#74a248", late_summer: "#90a052", mid_autumn: "#b4804e", mid_winter: "#a09a74"}
+358:  # North Cascades: the same, redder
+  regime: temperate
+  grass: {mid_spring: "#88a45a", mid_summer: "#70a048", late_summer: "#90a050", mid_autumn: "#b8784c", mid_winter: "#a09a74"}
+
 # ---- northern Mexico ----
 435:  # Sonoran: ochre flats most of the year, a green flush after the summer and winter rains
   regime: warm
-  grass:        {mid_spring: "#a8ac68", mid_summer: "#b4a878", late_summer: "#9aac5c", mid_autumn: "#b4a878", mid_winter: "#aca880"}
-  minecraft:acacia_leaves:   {all: "#aac470"}                                   # palo verde
+  grass:        {mid_spring: "#98a45c", mid_summer: "#a49c66", late_summer: "#86a04e", mid_autumn: "#a49a68", mid_winter: "#98986a"}
+  minecraft:acacia_leaves:   {all: "#aac470", early_spring: "#b4c464", mid_spring: "#dccc4c", late_spring: "#c4c85c"}   # palo verde: whole crowns yellow with flowers in April
   minecraft:dark_oak_leaves: {all: "#a8c098"}                                   # ironwood: grey-green
 426:  # Baja desert: pale and grey-olive, little change
   regime: warm
