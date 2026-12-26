@@ -40,6 +40,11 @@ SEASONAL_SNOW = re.compile(r"snowy_(coniferous_forest|fir_clearing|plains|taiga|
 SEASONAL_TEMP = 0.4   # vanilla cools 0.00125 per block above y 80; 0.4 keeps summer snow-free to about y 280 (~4,000 m at 18.75 m/block)
 MIN_SHARE = 0.003                   # atlas biome share of a unit that gets a variant
 MIN_CELLS = 12
+# Mod biomes that paint orange sand, or coarse dirt and bare granite. Outside deserts (WWF biome 13) they are rebuilt
+# on plains, however rare (savanna gets Terralith's dirt-path ribbons), unless the region's own `rebase` says otherwise.
+DESERT = 13
+BARE_OUTSIDE_DESERT = {"biomesoplenty:lush_desert": "minecraft:plains", "biomesoplenty:lush_savanna": "minecraft:plains",
+                       "terralith:hot_shrubland": "minecraft:plains"}
 TREES_PER_CHUNK_AT_FULL_COVER = 12.0
 TREE_COUNT_CAP = 30.0                # parent tree counts above this are attempts thinned by filters (Terralith dark forest: 155)
 # default tree and shrub cover by WWF habitat type (Ecoregions 2017 BIOME_NUM), when a profile gives none
@@ -799,6 +804,9 @@ def generate(src, check=False):
     for g, r in REGIONS.items():
         for e in r["eco"] if "as" in r else []:
             if f"eco:{e}" in unit_biomes: unit_biomes.setdefault(f"eco:{e}:{g}", unit_biomes[f"eco:{e}"])
+    # islands too small for a globe cell (Bermuda, Clipperton) have no counts: their profile's `also` names their biomes
+    for e, p in flora_db.items():
+        if p.get("also") and str(e) in ecos: unit_biomes.setdefault(f"eco:{e}", {})
     for unit, counts in unit_biomes.items():
         eid = profile_id(unit); prof = flora_db.get(int(eid))
         if not prof: continue
@@ -823,9 +831,11 @@ def generate(src, check=False):
         pick = [(a, n) for a, n in counts.items() if (unit, a) not in claims and "ocean" not in a and n >= MIN_CELLS and n / total >= MIN_SHARE]
         # "also": atlas biomes too rare in the global L0 count to make the cut, but common in places at full detail
         pick += [(a, max(counts.get(a, 0), MIN_CELLS)) for a in prof.get("also", []) if (unit, a) not in claims and all(a != p for p, _ in pick)]
+        bare = {} if habitat == DESERT else BARE_OUTSIDE_DESERT
+        pick += [(a, max(counts[a], MIN_CELLS)) for a in bare if counts.get(a) and (unit, a) not in claims and all(a != p for p, _ in pick)]
         if not pick: continue
         # plant list: tree counts follow the profile's cover, varied between atlas biomes by their own tree counts
-        rebase = prof.get("rebase", {})
+        rebase = {**bare, **prof.get("rebase", {})}
         tcount = {a: plants.of_biome(biome(a))[1] for a, _ in pick}
         tmean = sum(tcount[a] * n for a, n in pick) / sum(n for _, n in pick)
         tree_cover = prof.get("tree_cover", TREE_COVER.get(habitat, 0.3))

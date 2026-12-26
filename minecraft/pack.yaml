@@ -59,6 +59,16 @@ mods:
     env_override: "The client copy serves singleplayer, where Terralith and Tectonic need it to load."
     reason: "Worldgen library required by Terralith and Tectonic"
 
+  - name: "Lootr"
+    file: "lootr-fabric-26.2-1.24.41.124.jar"
+    url: "https://cdn.modrinth.com/data/EltpO5cN/versions/HegkPUoM/lootr-fabric-26.2-1.24.41.124.jar"
+    sha512: "fa6b025000f2d876faa97dc548a2132ae3e1b1a7362d4e45c9d0cc4fa3e6668df75b1c7c32695d442cb9cb7859036331bffe92fe4d60161dbf816f4340a8754b"
+    env: both
+    reason: >-
+      Every player gets their own loot from a container, so the few city
+      stashes (elysium_atlas) are not emptied by whoever gets there first.
+      Applies to vanilla and other mods' loot chests too.
+
   - name: "Global Packs"
     file: "globalpacks-fabric-26.2-26.2.0.jar"
     url: "https://cdn.modrinth.com/data/NRLPy2mk/versions/DqrPrUMp/globalpacks-fabric-26.2-26.2.0.jar"
@@ -269,6 +279,10 @@ mods:
   # entity). It compiles against the Birds and Flocks jar, so rebuild and
   # retest it when that mod is bumped.
 
+  # Elysium Soundscape is NOT listed here either. It is our own client mod
+  # (ruin creaks, echoes and dust, sand gusts), built by elysium-soundscape/build.sh
+  # and shipped as client-overrides/mods/elysium_soundscape.jar.
+
   # Elysium Advancements is NOT listed here either. It is our own data-only
   # mod (the Elysium advancement tab), built by elysium-advancements/build.py
   # and shipped as overrides/mods/elysium_advancements.jar (both sides, so
@@ -279,7 +293,14 @@ mods:
   # title-screen panorama, baked from elysium-menu/shot.png, swaying instead
   # of spinning), built by elysium-menu/build.sh and shipped as
   # client-overrides/mods/elysium_menu.jar. It uses its own texture path, so
-  # Matcha's resource pack cannot cover it.
+  # Matcha's resource pack cannot cover it. The same mod supplies the
+  # title-screen splash lines (elysium-menu/.../texts/splashes.txt).
+
+  # Elysium Daylight is NOT listed here either. It is our own one-mixin mod that
+  # makes Ecliptic Seasons' day lengths follow Matcha's 72000 tick day (without it
+  # daylight is 10 of 60 minutes and the sun runs three times too fast), built by
+  # elysium-daylight/build.sh and shipped as overrides/mods/elysium_daylight.jar
+  # (both sides).
 
   # Elysium Creative Tab is NOT listed here either. It is our own mod (one
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
@@ -403,6 +424,19 @@ mods:
       Config library required by Fast Noise, Fast Surface and Material
       Rule Compiler.
 
+  - name: "C2ME"
+    file: "c2me-fabric-mc26.2-0.4.2-alpha.0.79.jar"
+    url: "https://cdn.modrinth.com/data/VSNURh3q/versions/AwlLBKzp/c2me-fabric-mc26.2-0.4.2-alpha.0.79.jar"
+    sha512: "8e6fc2f7fccb3891b38131ad15ade825982530902737dacc7b7d241046d885370835352864e8430d1703522420bcf171c2ab79ee0d2aa74daf41b67b86ace9b2"
+    env: server
+    reason: >-
+      TRIAL (2026-12-25). Generates and loads chunks on several threads.
+      Vanilla runs surface, carvers, features and light one at a time, so
+      an 8-core server sat about 3 cores busy. On 3,249 new atlas chunks:
+      11.7 to 32 chunks a second. Blocks match to 99.96%, the same as two
+      runs without it. Alpha on 26.2; remove it first if chunks look wrong
+      or the server crashes. Server only until tried in singleplayer.
+
   - name: "Fast Noise"
     file: "zfastnoise-1.1.1+26.2.jar"
     url: "https://cdn.modrinth.com/data/OnlVIpq5/versions/WWl1RXk0/zfastnoise-1.1.1%2B26.2.jar"
@@ -414,8 +448,7 @@ mods:
       the October profile). Measured 2026-12-23 together with Fast Surface
       and Material Rule Compiler: the same 841 atlas chunks took 53-59 s
       instead of 61-74 s. The blocks match to 99.96%, the same as two runs
-      of the pack without them. Chosen over C2ME, which was no faster and
-      is still an alpha on 26.2. Not yet checked together with SeedGen's
+      of the pack without them. Not yet checked together with SeedGen's
       distant terrain; if LODs look wrong, remove these three first.
 
   - name: "Fast Surface"
@@ -992,7 +1025,8 @@ mods:
     env: both
     reason: >-
       Proximity voice chat. Both sides. The server needs its UDP port
-      open (default 24454) in docker-compose.yml and the host firewall.
+      open (default 24454) in docker-compose.yml and the host firewall. On
+      Cloudflare it goes through cloudflare/container/voice_bridge.py.
       CAUTION: the only 26.2 build is a beta (2.6.24).
 
   - name: "Simple Voice Chat Radio"
@@ -1134,10 +1168,12 @@ mods:
       in its config; turn the counter off if it says too much. Needs Fabric API. GPL-3.0. New
       (Dec 2026): trial.
 
+  # Held at 1.0.2: 1.0.3's mesh cache drew hanging lanterns and chains invisible
+  # with Sodium 0.9.2. Before bumping, check both show in game.
   - name: "Dangle"
-    file: "dangle-1.0.3+mc26.2.jar"
-    url: "https://cdn.modrinth.com/data/7rM3bCms/versions/yKmdiquC/dangle-1.0.3%2Bmc26.2.jar"
-    sha512: "0edce202da161d44fdfec219d55c39231cb5d81c7614cf85fed14012c956c9a25bcb198f6b52068c08753620ca24039451708b1fdc5ac296b3db894c51b94343"
+    file: "dangle-1.0.2+mc26.2.jar"
+    url: "https://cdn.modrinth.com/data/7rM3bCms/versions/6D7KzR8k/dangle-1.0.2%2Bmc26.2.jar"
+    sha512: "037d69a02850c63cfde9d00399847c61b609c8d2ab2812b9e2bcfc65477afaa107eba362ad0a10986a3edded4d006348b349b5d85eec500bfd4452314142141b"
     env: client
     reason: >-
       Blocks hanging from chains (lanterns, bells, barrels) swing with

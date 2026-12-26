@@ -38,5 +38,187 @@
         "attenuation_distance": 36
       }
     ]
+  },
+  "ambient.spore_field.loop": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:spore_field/loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.spore_field.chime": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:spore_field/chime0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:spore_field/chime4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "block.launch_puff.burst": {
+    "subtitle": "subtitles.elysium_atlas.launch_puff",
+    "sounds": [
+      "elysium_atlas:spore_field/burst0",
+      "elysium_atlas:spore_field/burst1",
+      "elysium_atlas:spore_field/burst2"
+    ]
+  },
+  "ambient.great_roots.loop": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient.warped_forest.loop",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "ambient.great_roots.timber": {
+    "subtitle": "subtitles.elysium_atlas.roots_creak",
+    "sounds": [
+      {
+        "name": "minecraft:block.creaking_heart.idle",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.creaking_heart.idle",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:block.creaking_heart.idle",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block.wood.break",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.mangrove_roots.step",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.pointed_dripstone.drip_water",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.pointed_dripstone.drip_water",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:block.big_dripleaf.tilt_down",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "ambient.great_roots.deep": {
+    "subtitle": "subtitles.elysium_atlas.roots_groan",
+    "sounds": [
+      {
+        "name": "minecraft:entity.creaking.ambient",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.creaking_heart.spawn",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:ambient.cave",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "ambient.slag.loop": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:slag_terraces/loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.slag.cooling": {
+    "sounds": [
+      {
+        "name": "elysium_atlas:slag_terraces/tick0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/clank0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/crumble0",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/tick1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/clank1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/crumble1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/tick2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/clank2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:slag_terraces/crumble2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "block.slag_vent.blow": {
+    "subtitle": "subtitles.elysium_atlas.slag_vent",
+    "sounds": [
+      "elysium_atlas:slag_terraces/blow0",
+      "elysium_atlas:slag_terraces/blow1",
+      "elysium_atlas:slag_terraces/blow2"
+    ]
   }
 }

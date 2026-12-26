@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/rosa_morada/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/rosa_morada/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

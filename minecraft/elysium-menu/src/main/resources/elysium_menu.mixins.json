@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.elysium.menu.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["GuiRendererMixin", "CubeMapMixin", "LogoRendererMixin", "SplashRendererMixin"],
+  "client": ["GuiRendererMixin", "CubeMapMixin", "LogoRendererMixin", "SplashManagerMixin", "SplashRendererMixin", "LiminaliaRegionMixin", "LiminaliaNameMixin"],
   "injectors": {"defaultRequire": 1}
 }

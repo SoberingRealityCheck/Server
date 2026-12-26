@@ -18,7 +18,7 @@ Terrarium tiles (pre-rise ground, to tell old land from river). Writes ATLAS_DIR
       u8 subway[size*size]    0 none, 1 tunnel, 2 station, 3 stair; bits 4-5 = stair facing (0 N, 1 E, 2 S, 3 W)
       u8 subfloor[size*size]  subway floor Y + 64 (stairs: this column's step Y + 64)
       u32 lot count, then per lot: i32 x0, i32 z0, i32 x1, i32 z1 (inclusive world box), u16 template, u8 rotation,
-          u8 flags (1 = drowned), i16 base Y (template ground layer lands here), i32 seed
+          u8 flags (1 = drowned; bits 1-7 building use, see USES), i16 base Y (template ground layer lands here), i32 seed
     A lot is stored in every tile it touches.
 
 Layout (Manhattan): real major avenues and streets at their true positions in the city patch (patch grid frame:
@@ -109,10 +109,15 @@ class Footprints:
         self.looks = looks or {}
         self.roof = t["roof_shape"].to_pylist() if "roof_shape" in t.column_names else None
         self.roof_colour = t["roof_color"].to_pylist() if "roof_color" in t.column_names else None
+        aerial = os.path.join(d, "roofs.json")           # roof colours city_aerial.py measured; a mapped one wins
+        if os.path.exists(aerial) and "id" in t.column_names:
+            seen = json.load(open(aerial)); mine = self.roof_colour or [None] * len(h)
+            self.roof_colour = [m or seen.get(b) for m, b in zip(mine, t["id"].to_pylist())]
         print(f"footprints: {len(ok)} buildings, {int((self.idx > 0).sum())} pixels", flush=True)
 
     def info(self, i):
         q = {"colour": self.colour[i], "material": self.material[i], "cls": self.cls[i]}
+        if self.roof_colour: q["roof_colour"] = self.roof_colour[i]
         look = self.looks.get(self.name[i]) if self.name else None
         if look: q["look"] = look
         return q
@@ -358,6 +363,21 @@ def weirs(level, m):
     """Largest one-cell step in river level: more than 1 would stand as a wall of water."""
     a = np.where(m, level, np.nan); q = [np.nanmax(np.abs(np.diff(a, axis=i))) if m.any() and np.isfinite(np.diff(a, axis=i)).any() else 0 for i in (0, 1)]
     return int(max(q))
+
+
+# what a building was, for loot (city/Stashes.Use in the mod reads it from the lot's flag byte; 0 = not mapped)
+USES = {1: ("house", "apartments", "residential", "detached", "semidetached_house", "terrace", "dormitory", "bungalow", "hotel"),
+        2: ("retail", "supermarket", "kiosk", "commercial", "restaurant"),
+        3: ("office",),
+        4: ("hospital", "clinic"),
+        5: ("school", "university", "college", "church", "cathedral", "civic", "government", "public", "library", "museum", "fire_station"),
+        6: ("industrial", "warehouse", "garage", "garages", "factory", "shed", "hangar")}
+
+
+def use_bits(cls):
+    """A building class as the flag bits above the drowned bit."""
+    cls = (cls or "").lower()
+    return next((code << 1 for code, names in USES.items() if cls in names), 0)
 
 
 def landmark_box(e, F):
@@ -615,7 +635,8 @@ def main():
                 seed = h32(a.seed, X0 + xx + x0, Z0 + zz + z0, "rb")
                 bid = f"rb_{X0 + xx + x0}_{Z0 + zz + z0}"
                 e = real_entry(jobs.add(bid, hmz.T, FP.info(dom), seed, front, (X0 + xx + x0, Z0 + zz + z0)))     # hm is [x, z]
-                lots.append((X0 + xx + x0, Z0 + zz + z0, X0 + xx + x1 - 1, Z0 + zz + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
+                flags = (1 if base < SEA else 0) | use_bits(FP.info(dom)["cls"])
+                lots.append((X0 + xx + x0, Z0 + zz + z0, X0 + xx + x1 - 1, Z0 + zz + z1 - 1, tidx(e), 0, flags, base, seed))
                 kind[gz, gx][pm] = 2
                 n += 1
         return n
@@ -640,7 +661,8 @@ def main():
             front = max(sides, key=lambda k_: int((sides[k_] == 1).sum()))
             seed = h32(a.seed, X0 + x0, Z0 + z0, "rb")
             e = real_entry(jobs.add(f"rb_{X0 + x0}_{Z0 + z0}_{li}", hmz.T, FP.info_auto(dom, seed), seed, front, (X0 + x0, Z0 + z0)))
-            lots.append((X0 + x0, Z0 + z0, X0 + x1 - 1, Z0 + z1 - 1, tidx(e), 0, 1 if base < SEA else 0, base, seed))
+            flags = (1 if base < SEA else 0) | use_bits(FP.info(dom)["cls"])
+            lots.append((X0 + x0, Z0 + z0, X0 + x1 - 1, Z0 + z1 - 1, tidx(e), 0, flags, base, seed))
             kind[sl][pm] = 2; nreal += 1
         free[:] = False
     blocks_lab, nb = ndi.label(free)

@@ -1,0 +1,12 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 545
+  title: Sinaloan Dry Forest
+  text: A closed tropical forest that loses its leaves for half the year. Cacti stand among the trunks.
+species:
+  pochote:
+    title: Pochote
+    text: A kapok relative with a tall grey trunk and hand-shaped leaves.
+  palo_santo:
+    title: Tree morning glory
+    text: A pale-barked tree with white flowers in the dry season.

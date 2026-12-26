@@ -12,10 +12,11 @@ rules every tree must meet, so a species function cannot ship a broken tree:
   - one connected plant, no floating parts
   - no block further than MAX_REACH from the trunk (chunk-write limit), none above MAX_HEIGHT
 """
-import argparse, collections, gzip, json, math, os, struct
+import argparse, collections, gzip, importlib, json, math, os, struct, sys
 from pathlib import Path
 import numpy as np
 
+sys.modules.setdefault("build_trees", sys.modules[__name__])   # the group modules below import from this one
 MAX_REACH, MAX_HEIGHT = 15, 34
 CACTUS = "terrestria:saguaro_cactus"
 WOOD, DEAD, SNAG = ("log", "thin", "dead", "snag", "cactus"), "elysium_flora:thin_acacia_log", "minecraft:acacia_wood"   # grey bark
@@ -1714,6 +1715,11 @@ DATA_VERSION = 4903   # 26.2
 
 
 SHAPES.update(SHAPES_NORTH_MEXICO)
+
+# ---- central and southern Mexico: one module per group of regions (trees_mexico_*.py) -----------------------------
+for _f in sorted(Path(__file__).resolve().parent.glob("trees_mexico_*.py")):
+    _m = importlib.import_module(_f.stem)
+    SPECIES.update({f.__name__: f for f in _m.TREES}); SHAPES.update(_m.SHAPES)
 
 
 def models(species):

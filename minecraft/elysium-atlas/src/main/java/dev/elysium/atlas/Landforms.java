@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -46,8 +47,8 @@ import java.util.zip.GZIPInputStream;
  */
 final class Landforms {
     private record Exemplar(short[] v, int w, int h, double mpp, double mean) {}
-    private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double boost,
-                          Wall wall, Beds beds, Form form, Form carve, double[] box, List<Region> overrides) {}
+    private record Region(Exemplar exemplar, double hills, double floor, double riverWidth, BlockState[] rock, double rockFall, double boost,
+                          Wall wall, Beds beds, Form[] forms, Form carve, Blades blades, Incise incise, Tableland.Settings tableland, double[] box, List<Region> overrides) {}
     /** A wall along the water: on outer bends (and some banks), or ("valley") both sides of any run the gate opens. */
     private record Wall(boolean valley, double lo, double hi, double share, double len, double tiersLo, double tiersHi,
                         double ledgeLo, double ledgeHi, double talus, double floor, boolean mesa, double[] relief) {}
@@ -55,7 +56,16 @@ final class Landforms {
     private record Beds(double lo, double hi, double shareLo, double shareHi, double dipLo, double dipHi, double wobble, double strength) {}
     /** Standalone rock on a jittered grid: mesas, buttes, domes, knobs. */
     private record Form(double cell, double chance, double radiusLo, double radiusHi, double heightLo, double heightHi,
-                        double elongLo, double elongHi, double sidesLo, double sidesHi, int top, boolean sheerSide, double clear, double[] bearing, double below, int salt) {}
+                        double elongLo, double elongHi, double sidesLo, double sidesHi, int top, boolean sheerSide, double clear, double[] bearing, double below, int salt, double bare) {}
+    /**
+     * Cliffs and fins along the map's own ridges. "bearing" is the compass direction the ridges run; a column stands
+     * proud of the ground "reach" blocks to either side across it by some blocks, and where that passes "wall_at" a
+     * sheer wall rises, where it passes "fin_at" a serrated fin stands on the crest.
+     */
+    private record Blades(double[] bearing, double reach, double wallLo, double wallHi, double wallFrom, double wallTo,
+                          double finLo, double finHi, double finFrom, double finTo, double share, double len) {}
+    /** Dry branching canyons, cut where the exemplar's real channels run. "width" is in exemplar relief. */
+    private record Incise(double depthLo, double depthHi, double width, double share, double len) {}
     /** Distance to water and the outer-bend score on a 4-block lattice over one tile. */
     private record Field(float[] edge, float[] riverEdge, float[] outer, float[] side, float[] creek) {}
 
@@ -66,9 +76,9 @@ final class Landforms {
     /** Real metres per block of the enlarged relief (the atlas itself is 15). */
     private static final double EXEMPLAR_MPB = 3.75, PATCH = 1400;
     private static final double BOOST = 50, A_HALF = 6, A_FADE = 60, RAMP = 30, PEAK = 1.5;
-    private static final double SITE_CLEAR = 120;
+    private static final double SITE_CLEAR = 120, BELOW_FADE = 40;
     /** Around a baked creek: ground stays at atlas height this far past its edge, then the landforms rise over CREEK_RAMP. */
-    private static final double CREEK_FLAT = 3, CREEK_RAMP = 32, CREEK_REACH = 64;
+    private static final double CREEK_FLAT = 3, CREEK_RAMP = 32, CREEK_REACH = 192;
     private static final int RELIEF_NODE = 64, RELIEF_STEP = 32, RELIEF_SAMPLES = 8;
     private static final double[] FAR = {REACH, REACH};
 
@@ -83,8 +93,11 @@ final class Landforms {
     /** Whole mountains for regions with a "massif" block (Massifs). */
     private final Massifs massifs;
 
+    final Tableland tableland;
+
     Landforms(Atlas atlas, Path dir) {
         this.atlas = atlas;
+        tableland = new Tableland(atlas);
         massifs = new Massifs(atlas, (x, z) -> field(x, z)[1], (x, z) -> field(x, z)[0]);
         if (atlas.regions == null || atlas.water == null) return;
         try {
@@ -219,9 +232,21 @@ final class Landforms {
 
     private static Region region(JsonObject o, Exemplar ex, List<Region> overrides) {
         return new Region(ex, num(o, "hills", 1), num(o, "floor", 12), num(o, "river_width", 1), rock(o.getAsJsonArray("rock")),
-                num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), form(object(o, "form"), 0),
-                form(object(o, "carve"), 20),
+                num(o, "rock_fall", STEEP), num(o, "boost", BOOST), wall(o), beds(object(o, "beds")), forms(o),
+                form(object(o, "carve"), 20), blades(object(o, "blades")), incise(object(o, "incise")),
+                Tableland.parse(object(o, "tableland")),
                 o.has("box") ? numbers(o.getAsJsonArray("box")) : null, overrides);
+    }
+
+    /** "form" is one kind of standalone rock, or a list of kinds, each on its own grid. */
+    private static Form[] forms(JsonObject region) {
+        JsonElement e = region.get("form");
+        if (e == null || e.isJsonNull()) return new Form[0];
+        if (!e.isJsonArray()) return new Form[]{form(e.getAsJsonObject(), 0)};
+        JsonArray list = e.getAsJsonArray();
+        Form[] out = new Form[list.size()];
+        for (int i = 0; i < out.length; i++) out[i] = form(list.get(i).getAsJsonObject(), 100 * i);   // 20 is "carve"
+        return out;
     }
 
     private static JsonObject object(JsonObject o, String key) {
@@ -274,7 +299,21 @@ final class Landforms {
         return new Form(num(o, "cell", 230), num(o, "chance", 0.4), r[0], r[1], h[0], h[1], e[0], e[1], c[0], c[1],
                 top.equals("dome") ? 1 : top.equals("point") ? 2 : 0, o.has("sheer_side") && o.get("sheer_side").getAsBoolean(),
                 num(o, "clear_of_streams", 20), o.has("bearing") ? range(o, "bearing", 0, 180) : null,
-                num(o, "below", 1e9), salt);
+                num(o, "below", 1e9), salt, num(o, "bare", 0));
+    }
+
+    private static Blades blades(JsonObject o) {
+        if (o == null) return null;
+        double[] b = range(o, "bearing", 0, 180), w = range(o, "wall", 18, 32), wa = range(o, "wall_at", 1.5, 3),
+                f = range(o, "fin", 16, 36), fa = range(o, "fin_at", 7, 9);
+        return new Blades(b, num(o, "reach", 45), w[0], w[1], wa[0], wa[1], f[0], f[1], fa[0], fa[1],
+                num(o, "share", 0.75), num(o, "len", 260));
+    }
+
+    private static Incise incise(JsonObject o) {
+        if (o == null) return null;
+        double[] d = range(o, "depth", 18, 40);
+        return new Incise(d[0], d[1], num(o, "width", 0.28), num(o, "share", 0.6), num(o, "len", 700));
     }
 
     private static BlockState[] rock(JsonArray names) {
@@ -297,14 +336,34 @@ final class Landforms {
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 Region r = ruling(x, z);
-                if (r == null || r.rock.length == 0 || clearance(x, z) < 0.5) continue;
+                if (r == null || r.rock.length == 0 && r.tableland == null || clearance(x, z) < 0.5) continue;
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double h = atlas.column(x, z).height(), low = h;
                 low = Math.min(low, Math.min(atlas.column(x - 2, z).height(), atlas.column(x + 2, z).height()));
                 low = Math.min(low, Math.min(atlas.column(x, z - 2).height(), atlas.column(x, z + 2).height()));
-                if (h - low < STEEP) continue;
+                boolean bare = bare(r, x, z, h);
+                if (r.tableland != null) {   // beds by altitude; the gorge rims are bare pale rock even where level
+                    double above = h - tableland.bench(r.tableland, x, z);
+                    boolean rim = above < 1.5 && above > -3 && h - low > 0.6;
+                    if (!bare && !rim && h - low < 1.2) {
+                        // the bench itself, away from water, is red earth; the riverside stays green
+                        if (Math.abs(above) < Math.max(110, tableland.top(r.tableland) + 20) && field(x, z)[0] > 30) {
+                            BlockState old = chunk.getBlockState(p.set(x, top, z)), earth = tableland.earth(x, z);
+                            if (earth != null && (old.is(Blocks.GRASS_BLOCK) || old.is(Blocks.DIRT) || old.is(Blocks.PODZOL) || old.is(Blocks.COARSE_DIRT)))
+                                chunk.setBlockState(p, earth, 0);
+                        }
+                        continue;
+                    }
+                    for (int y = top; y >= (int) Math.min(low - 1, top - 1); y--) {
+                        BlockState old = chunk.getBlockState(p.set(x, y, z));
+                        if (old.isAir() || !old.getFluidState().isEmpty()) continue;
+                        chunk.setBlockState(p, tableland.rock(r.tableland, x, z, y), 0);
+                    }
+                    continue;
+                }
+                if (!bare && h - low < r.rockFall) continue;
                 double warp = 2.5 * noise(x, z, 45, 16) + noise(x, z, 11, 17);
-                for (int y = top; y >= (int) low - 1; y--) {
+                for (int y = top; y >= (h - low < r.rockFall ? top - 1 : (int) low - 1); y--) {
                     BlockState old = chunk.getBlockState(p.set(x, y, z));
                     if (old.isAir() || !old.getFluidState().isEmpty()) continue;
                     int bed = (int) Math.floor((y + warp) / 3.0);
@@ -312,6 +371,42 @@ final class Landforms {
                     chunk.setBlockState(p, r.rock[pick], 0);
                 }
             }
+    }
+
+    /** Whether a column is bare rock even where it is level: crests of fins, and forms that say "bare". */
+    private boolean bare(Region r, double x, double z, double h) {
+        if (r.blades == null && r.carve == null && r.forms.length == 0) return false;
+        double patch = unit(x, z, 14, 70);
+        if (r.blades != null && patch < 0.8 && fin(r.blades, x, z) > 0.35) return true;
+        for (Form f : r.forms)
+            if (f.bare > 0 && patch < f.bare && h < f.below && form(f, x, z) > 3) return true;
+        return r.carve != null && r.carve.bare > 0 && patch < r.carve.bare && h < r.carve.below && form(r.carve, x, z) > 2;
+    }
+
+    /** How far the map stands above its own ground to both sides, across the ridges, in blocks. */
+    private double proud(Blades b, double x, double z) {
+        double run = Math.toRadians(lerp(b.bearing[0], b.bearing[b.bearing.length - 1], hash(2, 0, 71)));
+        double ax = Math.cos(run) * b.reach, az = Math.sin(run) * b.reach;   // across a ridge that runs (sin, -cos)
+        x += 5 * noise(x, z, 37, 72);                                          // ragged in plan, not ruled
+        z += 5 * noise(x, z, 37, 73);
+        return atlas.heightOrOcean(x, z) - (atlas.heightOrOcean(x + ax, z + az) + atlas.heightOrOcean(x - ax, z - az)) / 2;
+    }
+
+    /** 0..1: how much of a fin stands here. */
+    private double fin(Blades b, double x, double z) {
+        double gate = smooth((b.share - unit(x, z, b.len, 74)) / 0.1 + 0.5);
+        return gate <= 0 ? 0 : smooth((proud(b, x, z) - b.finFrom) / Math.max(0.1, b.finTo - b.finFrom)) * gate;
+    }
+
+    private double blades(Blades b, double x, double z) {
+        double gate = smooth((b.share - unit(x, z, b.len, 74)) / 0.1 + 0.5);
+        if (gate <= 0) return 0;
+        double t = proud(b, x, z);
+        double wall = lerp(b.wallLo, b.wallHi, unit(x, z, 190, 75)) * smooth((t - b.wallFrom) / Math.max(0.1, b.wallTo - b.wallFrom));
+        double fin = smooth((t - b.finFrom) / Math.max(0.1, b.finTo - b.finFrom));
+        // teeth: two sizes of notch along the crest
+        double teeth = clamp(0.75 + 0.3 * noise(x, z, 34, 76) + 0.2 * noise(x, z, 11, 77));
+        return (wall + fin * teeth * lerp(b.finLo, b.finHi, unit(x, z, 140, 78))) * gate;
     }
 
     /**
@@ -408,6 +503,13 @@ final class Landforms {
         if (wet <= 0) return h;
         weight *= wet;
 
+        if (r.tableland != null) {
+            // gives way to real valleys and mountains: only ground near the bench level is redrawn
+            double t = tableland.height(r.tableland, x, z, Math.min(d, f[4]), (u, v) -> exemplar(r.exemplar, u, v));
+            double near = smooth((110 - Math.abs(h - tableland.bench(r.tableland, x, z))) / 50);
+            h = lerp(h, t, smooth(d / 70) * near * weight);
+        }
+
         double a = relief(x, z);
         double height = r.boost * a * a / (a * a + A_HALF * A_HALF) * Math.exp(-a / A_FADE) * (1 + 0.2 * noise(x, z, 300, 6));
         double hills = height * r.hills * Math.min(PEAK, exemplar(r.exemplar, x, z)) * smooth(d / RAMP);
@@ -440,13 +542,34 @@ final class Landforms {
             wall = ch * face * s;
         }
         double rise = Math.max(hills, wall);
-        if (r.form != null && h <= r.form.below)
-            rise = Math.max(rise, hills * 0.3 + form(r.form, x, z) * smooth(d / Math.max(1, r.form.clear)));
+        for (Form f2 : r.forms)
+            if (h < f2.below)
+                // "below" fades out: a hard limit would slice a cone into a cliff where the ground crosses it
+                rise = Math.max(rise, hills * 0.3 + form(f2, x, z) * smooth(d / Math.max(1, f2.clear))
+                        * smooth((f2.below - h) / BELOW_FADE));
+        if (r.blades != null) rise = Math.max(rise, blades(r.blades, x, z) * smooth(d / 8));
         double out = h + rise * weight;
         // "carve": closed hollows, dry; the same shapes as "form", taken out of the ground
-        if (r.carve != null && h <= r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight;
+        if (r.carve != null && h < r.carve.below) out -= form(r.carve, x, z) * smooth(d / Math.max(1, r.carve.clear)) * weight
+                * smooth((r.carve.below - h) / BELOW_FADE);
+        if (r.incise != null) out -= incise(r, x, z) * smooth(d / 40) * weight;
         if (r.beds != null) out += (bedded(r.beds, x, z, out) - out) * smooth(d / RAMP) * weight * r.beds.strength;
         return Math.min(Math.max(out, atlas.seaLevelY + 1), atlas.topY());
+    }
+
+    /**
+     * How deep the dry canyons cut here. The network is the exemplar's own drainage (low height above channel), so it
+     * branches as real canyons do; the walls step down in three benches.
+     */
+    private double incise(Region r, double x, double z) {
+        Incise c = r.incise;
+        double gate = smooth((c.share - unit(x, z, c.len, 90)) / 0.1 + 0.5);
+        if (gate <= 0) return 0;
+        double t = smooth((c.width - exemplar(r.exemplar, x, z)) / (0.7 * c.width));
+        if (t <= 0) return 0;
+        double step = t * 3, k = Math.floor(step);
+        double benched = (k + smooth((step - k - 0.55) / 0.35)) / 3;
+        return lerp(c.depthLo, c.depthHi, unit(x, z, 420, 91)) * benched * gate;
     }
 
     /** The altitude y redrawn as benches and cliffs: monotonic, so drainage keeps its direction. */
@@ -473,7 +596,7 @@ final class Landforms {
                 double long_ = lerp(f.elongLo, f.elongHi, hash(i, j, 46 + f.salt)), radius = lerp(f.radiusLo, f.radiusHi, hash(i, j, 47 + f.salt));
                 double u = (dx * c + dz * sn) / (radius * Math.sqrt(long_)), v = (dz * c - dx * sn) / (radius / Math.sqrt(long_));
                 if (f.sheerSide && v > 0) v /= 2.4;                      // one face sheer, the other a ramp
-                double q = Math.hypot(u, v) + ragged;
+                double q = Math.hypot(u, v) + (f.top == 2 ? ragged * Math.min(1, 25 / radius) : ragged);
                 if (q >= 1.8) continue;
                 double top = lerp(f.heightLo, f.heightHi, hash(i, j, 48 + f.salt)), sheer = lerp(f.sidesLo, f.sidesHi, hash(i, j, 49 + f.salt));
                 // a talus apron outside the edge, then the sheer part, then the chosen top

@@ -1,5 +1,6 @@
 package dev.elysium.atlas.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -8,6 +9,9 @@ import net.minecraft.util.RandomSource;
 
 /** A small full-bright speck that drifts slowly, swelling into view and fading again. */
 public class LetheMote extends SingleQuadParticle {
+    /** Blocks from the camera: nothing drawn inside the first, full strength beyond the second. */
+    private static final double NEAR_GONE = 1.0, NEAR_FULL = 2.5;
+
     protected LetheMote(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite, RandomSource random) {
         super(level, x, y, z, sprite);
         lifetime = 60 + random.nextInt(60);
@@ -27,7 +31,10 @@ public class LetheMote extends SingleQuadParticle {
     @Override
     public void tick() {
         super.tick();
-        setAlpha((float) Math.sin(Math.PI * Math.min(1.0, (double) age / lifetime)));
+        // fade out close to the eye, or a speck drifting past a swimmer fills the screen
+        var eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        double near = Math.clamp((Math.sqrt(eye.distanceToSqr(x, y, z)) - NEAR_GONE) / (NEAR_FULL - NEAR_GONE), 0.0, 1.0);
+        setAlpha((float) (near * Math.sin(Math.PI * Math.min(1.0, (double) age / lifetime))));
     }
 
     @Override public int getLightCoords(float partialTick) { return LightCoordsUtil.FULL_BRIGHT; }

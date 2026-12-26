@@ -5,12 +5,12 @@
  "floor": 8,
  "river_width": 1.2,
  "rock": [
-  "minecraft:calcite",
   "minecraft:stone",
-  "minecraft:diorite",
+  "minecraft:stone",
+  "minecraft:andesite",
   "minecraft:smooth_sandstone",
   "minecraft:stone",
-  "minecraft:andesite"
+  "minecraft:tuff"
  ],
  "wall": {
   "on": "bends",

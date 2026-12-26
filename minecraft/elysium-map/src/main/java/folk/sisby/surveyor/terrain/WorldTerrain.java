@@ -36,6 +36,10 @@ public class WorldTerrain {
 	protected final WorldSummary summary;
 	protected final Map<RegionPos, RegionSummary> regions = new ConcurrentHashMap<>();
 	protected final File folder;
+
+	public File folder() {
+		return folder;
+	}
 	protected final Map<RegionPos, Map<UUID, BitSet>> queuedUpdates = new LinkedHashMap<>();
 
 	public static WorldTerrain of(Level world) {

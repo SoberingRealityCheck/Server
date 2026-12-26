@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 /**
  * Puts land on the map as far as a player can see it, which with Distant Horizons is much further than the chunks the
- * server loads. No chunk is generated: the biome and ground height at four points of each chunk come from the atlas data
+ * server loads. No chunk is generated: the biome and ground height at points across each chunk come from the atlas data
  * (or, in other worlds, from the world generator at one point), on one low-priority thread. A chunk that is later loaded is recorded properly and replaces this.
  * In an atlas world's Nether the survey is {@link NetherSurvey}'s, over its own, shorter radius.
  */
@@ -119,22 +119,38 @@ public final class FarSurvey {
 		}
 	}
 
+	/** Ground and water are sampled every 4 blocks, so rivers narrower than a chunk still show. */
+	private static final int CELLS = 4, CELL = 16 / CELLS;
+
 	private static Surveyed survey(ServerLevel level, ChunkGenerator generator, RandomState random, ChunkPos pos) {
-		Point[] points = new Point[4];
+		Point[] points = new Point[CELLS * CELLS]; // x * CELLS + z
+		Holder<Biome>[] biomes = null;
 		for (int i = 0; i < points.length; i++) {
-			int x = pos.getMinBlockX() + 4 + 8 * (i / 2), z = pos.getMinBlockZ() + 4 + 8 * (i % 2);
+			int x = pos.getMinBlockX() + CELL / 2 + CELL * (i / CELLS), z = pos.getMinBlockZ() + CELL / 2 + CELL * (i % CELLS);
 			int[] heights = AtlasTerrain.column(x, z, level.getSeaLevel());
 			if (heights == null) {
 				// Without the atlas one column of the generator stands for the whole chunk, because each is slow.
 				heights = generatorColumn(level, generator, random, pos.getMiddleBlockX(), pos.getMiddleBlockZ());
-				x = pos.getMiddleBlockX();
-				z = pos.getMiddleBlockZ();
-				Arrays.fill(points, point(generator, random, x, z, heights));
+				Arrays.fill(points, point(generator, random, pos.getMiddleBlockX(), pos.getMiddleBlockZ(), heights));
 				break;
 			}
-			points[i] = point(generator, random, x, z, heights);
+			// The biome is the dearest lookup, and changes slowly: one for each quarter of the chunk.
+			int quarter = (i / CELLS / 2) * 2 + (i % CELLS) / 2;
+			if (biomes == null) biomes = quarterBiomes(level, generator, random, pos);
+			points[i] = new Point(heights[0], heights[1], biomes[quarter]);
 		}
 		return new Surveyed(pos, points);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Holder<Biome>[] quarterBiomes(ServerLevel level, ChunkGenerator generator, RandomState random, ChunkPos pos) {
+		Holder<Biome>[] biomes = new Holder[4];
+		for (int i = 0; i < biomes.length; i++) {
+			int x = pos.getMinBlockX() + 4 + 8 * (i / 2), z = pos.getMinBlockZ() + 4 + 8 * (i % 2);
+			int[] heights = AtlasTerrain.column(x, z, level.getSeaLevel());
+			biomes[i] = point(generator, random, x, z, heights).biome;
+		}
+		return biomes;
 	}
 
 	/** Only the biome is looked up here: {@link NetherSurvey} reads the ground itself when the chunk is stored. */
@@ -175,20 +191,17 @@ public final class FarSurvey {
 		if (!player.hasDisconnected()) reveal(SurveyorExploration.of(player), level.dimension(), stored);
 	}
 
-	/** Spreads each of the four points over its quarter of the chunk. Half a chunk of water makes a water chunk, so no stray channels. */
+	/** Spreads each sample over its cell of the chunk. */
 	private static LayerSummary.FloorSummary[] floors(RegionSummary region, Point[] points) {
-		int wet = 0;
-		for (Point point : points) if (point.surface > point.floor) wet++;
-		boolean water = wet * 2 >= points.length;
 		var biomes = region.surveyBiomes();
 		var blocks = region.surveyBlocks();
 		LayerSummary.FloorSummary[] floors = new LayerSummary.FloorSummary[256];
 		for (int i = 0; i < 256; i++) { // x * 16 + z
-			Point point = points[(i >> 4) / 8 * 2 + (i & 15) / 8];
-			int depth = water ? Math.max(1, point.surface - point.floor) : 0;
-			int y = water ? point.surface - depth : point.surface;
+			Point point = points.length == 1 ? points[0] : points[(i >> 4) / CELL * CELLS + (i & 15) / CELL];
+			boolean water = point.surface > point.floor;
+			int depth = water ? point.surface - point.floor : 0;
 			Block block = water ? Blocks.GRAVEL : Blocks.GRASS_BLOCK;
-			floors[i] = new LayerSummary.FloorSummary(y, biomes.findOrAdd(point.biome.value()), blocks.findOrAdd(block), 0, depth, 0);
+			floors[i] = new LayerSummary.FloorSummary(point.floor, biomes.findOrAdd(point.biome.value()), blocks.findOrAdd(block), 0, depth, 0);
 		}
 		return floors;
 	}

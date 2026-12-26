@@ -1,0 +1,55 @@
+{
+ "exemplar": "ozarks",
+ "boost": 0,
+ "hills": 0,
+ "floor": 8,
+ "river_width": 1.0,
+ "rock": [
+  "minecraft:tuff",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:sandstone",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:andesite",
+  "minecraft:stone"
+ ],
+ "beds": {
+  "height": [
+   26,
+   40
+  ],
+  "cliff_share": [
+   0.25,
+   0.4
+  ],
+  "dip": [
+   0.002,
+   0.006
+  ],
+  "wobble": 10,
+  "strength": 1
+ },
+ "form": {
+  "cell": 55,
+  "chance": 0.22,
+  "radius": [
+   3,
+   8
+  ],
+  "height": [
+   12,
+   34
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.75,
+   0.92
+  ],
+  "top": "dome",
+  "clear_of_streams": 24
+ }
+}

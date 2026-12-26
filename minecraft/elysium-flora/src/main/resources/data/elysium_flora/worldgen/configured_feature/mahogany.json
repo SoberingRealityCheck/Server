@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/mahogany/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/mahogany/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

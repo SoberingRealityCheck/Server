@@ -54,6 +54,7 @@ public final class SiteFeature extends Feature<NoneFeatureConfiguration> {
             StructurePlaceSettings settings = new StructurePlaceSettings().setBoundingBox(box).setIgnoreEntities(true)
                     .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
             shape.template().placeInWorld(level, pos, pos, settings, RandomSource.create(s.id().hashCode()), 2);
+            if (s.template().equals(Sites.STATION)) StationSpawners.place(level, s, box);
         }
         return any;
     }

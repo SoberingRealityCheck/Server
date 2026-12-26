@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"elysium_flight","version":"1","environment":"client","entrypoints":{"client":["dev.elysium.flight.Flight"]},"depends":{"fabric-api":"*"}}

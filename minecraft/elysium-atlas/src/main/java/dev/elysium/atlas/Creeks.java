@@ -25,6 +25,7 @@ import java.util.zip.GZIPInputStream;
  */
 public final class Creeks {
     static final int TILE = 1024, SEG = 8;      // x0 z0 x1 z1 halfWidth0 halfWidth1 level0 level1 (upstream first)
+    private static final int PACKED = 0x324B4345;       // "ECK2"; as in bake_creeks.py
     private static final int MAX_CUT = 8;               // blocks of bank a creek may cut through
     private static final int MAX_FALL = 4;              // tallest step filled with falling water
     private static final int MAX_BANK = 16;             // tallest wall raised to hold water on a slope
@@ -33,7 +34,11 @@ public final class Creeks {
     private static final float[] NONE = new float[0];
 
     private final Path dir;
+    /** Terrain noise is off this far past a creek's edge and fully back CALM_RAMP further on. */
+    private static final float CALM_FLAT = 3, CALM_RAMP = 18;
+
     private final ConcurrentHashMap<Long, float[]> tiles = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, float[]> calms = new ConcurrentHashMap<>();
 
     /** Height a valley side reaches above the water at its far edge; 0 = no valleys (file creeks/valleys). */
     private final float valleys;
@@ -50,13 +55,79 @@ public final class Creeks {
         valleys = v;
     }
 
+    /**
+     * 0 on a creek and just beside it, 1 well away: how much of the generator's own terrain noise a column may have.
+     * The creek's water level was baked from the atlas ground, so noise left on here lifts hillsides over the line.
+     */
+    double calm(int x, int z) {
+        long k = (long) (x >> 4) << 32 ^ ((z >> 4) & 0xffffffffL);
+        float[] c = calms.get(k);
+        if (c == null) {
+            if (calms.size() > 16384) calms.clear();
+            calms.put(k, c = calmChunk(x & ~15, z & ~15));
+        }
+        return c.length == 0 ? 1 : c[(z & 15) << 4 | (x & 15)];
+    }
+
+    private float[] calmChunk(int x0, int z0) {
+        float[] seg = tile(Math.floorDiv(x0, TILE), Math.floorDiv(z0, TILE));
+        float[] d = null;                     // distance past the water's edge
+        for (int o = 0; o < seg.length; o += SEG) {
+            float ax = seg[o], az = seg[o + 1], bx = seg[o + 2], bz = seg[o + 3];
+            float reach = Math.max(seg[o + 4], seg[o + 5]) + CALM_FLAT + CALM_RAMP;
+            if (Math.max(ax, bx) + reach < x0 || Math.min(ax, bx) - reach > x0 + 16
+                    || Math.max(az, bz) + reach < z0 || Math.min(az, bz) - reach > z0 + 16) continue;
+            if (d == null) {
+                d = new float[256];
+                java.util.Arrays.fill(d, Float.MAX_VALUE);
+            }
+            double dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
+            for (int i = 0; i < 256; i++) {
+                double x = x0 + (i & 15) + 0.5, z = z0 + (i >> 4) + 0.5;
+                double t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+                double out = Math.hypot(x - ax - t * dx, z - az - t * dz) - (seg[o + 4] + t * (seg[o + 5] - seg[o + 4]));
+                d[i] = (float) Math.min(d[i], out);
+            }
+        }
+        if (d == null) return NONE;
+        for (int i = 0; i < 256; i++) {
+            float t = Math.max(0, Math.min(1, (d[i] - CALM_FLAT) / CALM_RAMP));
+            d[i] = t * t * (3 - 2 * t);
+        }
+        return d;
+    }
+
+    /** Decodes bake_creeks.py's encode(): 8 columns of zigzag int32 in byte planes, mostly steps between segments. */
+    static float[] unpack(ByteBuffer b) {
+        int n = b.getInt(4);
+        int[][] c = new int[SEG][n];
+        for (int col = 0; col < SEG; col++) {
+            int at = 8 + col * 4 * n;
+            for (int i = 0; i < n; i++) {
+                int v = (b.get(at + i) & 255) | (b.get(at + n + i) & 255) << 8
+                        | (b.get(at + 2 * n + i) & 255) << 16 | (b.get(at + 3 * n + i) & 255) << 24;
+                c[col][i] = v >>> 1 ^ -(v & 1);
+            }
+        }
+        float[] s = new float[n * SEG];
+        int x = 0, z = 0, hw = 0, level = 0;                 // where the segment before ended
+        for (int i = 0, o = 0; i < n; i++, o += SEG) {
+            x += c[0][i]; z += c[1][i]; hw += c[4][i]; level += c[6][i];
+            s[o] = x / 4f; s[o + 1] = z / 4f; s[o + 4] = hw / 16f; s[o + 6] = level;
+            x += c[2][i]; z += c[3][i]; hw += c[5][i]; level += c[7][i];
+            s[o + 2] = x / 4f; s[o + 3] = z / 4f; s[o + 5] = hw / 16f; s[o + 7] = level;
+        }
+        return s;
+    }
+
     float[] tile(int tx, int tz) {
         return tiles.computeIfAbsent((long) tx << 32 ^ (tz & 0xffffffffL), k -> {
             Path f = dir.resolve(tx + "_" + tz + ".bin.gz");
             if (!Files.exists(f)) return NONE;
             try (InputStream in = new GZIPInputStream(Files.newInputStream(f))) {
                 ByteBuffer b = ByteBuffer.wrap(new DataInputStream(in).readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
-                float[] s = new float[b.remaining() / 4];
+                if (b.remaining() >= 8 && b.getInt(0) == PACKED) return unpack(b);
+                float[] s = new float[b.remaining() / 4];   // atlases baked before the packed form
                 b.asFloatBuffer().get(s);
                 return s;
             } catch (IOException e) {

@@ -1,0 +1,12 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 427
+  title: Central Mexican Matorral
+  text: Hills of candelabra cactus, prickly pear and maguey, with mesquite in the valleys.
+species:
+  garambullo:
+    title: Garambullo
+    text: A short trunk under many curved blue-green arms. Its small dark berries are eaten.
+  maguey:
+    title: Maguey
+    text: A large agave. The sap of its relatives is fermented into pulque.

@@ -1,0 +1,13 @@
+region:
+  id: 340
+  title: Ozark Highlands
+  text: >-
+    An old plateau cut into hills and river bluffs of dolomite and limestone. Oak and hickory woods open onto rocky
+    glades.
+species:
+  bluff_cedar: {title: Bluff red cedar, text: "Eastern red cedar rooted in thin soil on the rim of a bluff, where it grows slowly and twisted."}
+  ozark_shortleaf_pine: {title: Shortleaf pine, text: "The only pine native to Missouri. Pine and oak woodland once covered much of the Ozarks."}
+  purple_coneflower: {title: Coneflower, text: "A prairie daisy with drooping purple rays that does well on sunny glades."}
+  eastern_prickly_pear: {title: Eastern prickly pear, text: "A low cactus of the glades, with yellow flowers in early summer."}
+  "naturalist:lizard": {title: Collared lizard, text: "A lizard of hot open glades that can run on its hind legs."}
+  "naturalist:black_bear": {title: American black bear, text: "A good climber that eats mostly plants, nuts and berries."}

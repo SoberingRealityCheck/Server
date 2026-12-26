@@ -229,13 +229,22 @@ public final class Atlas {
         return p != null ? Path.of(p) : FabricLoader.getInstance().getConfigDir().resolve("elysium_atlas");
     }
 
+    /** The map picked for the world being opened (see WorldAtlas), or null for the default folder. */
+    private static volatile Path chosen;
+
+    /** Makes dir (null: the default folder) the next atlas read, and forgets the loaded one. */
+    static synchronized void use(Path dir) {
+        unload();
+        chosen = dir;
+    }
+
     public static Atlas get() {
         Atlas a = instance;
         if (a == null) {
             synchronized (Atlas.class) {
                 a = instance;
                 if (a == null) {
-                    Path d = defaultDir();
+                    Path d = chosen != null ? chosen : defaultDir();
                     try {
                         instance = a = new Atlas(d);
                     } catch (IOException e) {
@@ -327,6 +336,10 @@ public final class Atlas {
         Explored e = explored;
         if (e != null) h += e.correction(x, z)[Explored.HEIGHT];
         Water.Column col = water != null ? water.column(x + 0.5, z + 0.5, h, landforms.riverWidth(x, z)) : new Water.Column(h, Water.NO_FLUID, 1, false, false);
+        if (creeks != null && col.calm() > 0) {
+            double k = creeks.calm(x, z);
+            if (k < col.calm()) col = new Water.Column(col.height(), col.fluid(), k, col.wet(), col.river());
+        }
         cache[slot] = new Cached(x, z, col);
         return col;
     }

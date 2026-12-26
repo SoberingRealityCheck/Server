@@ -1,0 +1,12 @@
+region:
+  id: 613
+  title: "Caribbean Mangroves"
+  text: "Mangrove swamps in lagoons, river deltas and low shores on the Gulf and Caribbean, from Mexico south to Panama."
+species:
+  red_mangrove: {title: "Red mangrove", text: "Arching prop roots hold it up in the water at the edge of the lagoon."}
+  black_mangrove: {title: "Black mangrove", text: "Pencil-like breathing roots stick up from the mud around it."}
+  white_mangrove: {title: "White mangrove", text: "Look for two small bumps, which are glands, on the leaf stalk just below the blade."}
+  buttonwood: {title: "Buttonwood", text: "Its small fruits grow in round, button-like clusters on drier ground."}
+  sawgrass: {title: "Sawgrass", text: "Not a true grass. Its leaves have fine saw teeth that can cut skin."}
+  "naturalist:lizard": {title: "Black spiny-tailed iguana", text: "A large iguana that basks in the open and eats mostly plants when grown."}
+  "naturalist:duck": {title: "Black-bellied whistling duck", text: "A long-legged duck with a pink bill that whistles and often perches in trees."}

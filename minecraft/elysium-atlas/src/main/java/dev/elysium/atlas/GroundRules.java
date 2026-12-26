@@ -99,7 +99,8 @@ public final class GroundRules {
             JsonObject o = rules.getAsJsonObject(open);
             double size = o.has("size") ? num(o, "size") : 300;
             if (height > num(o, "above") && slope < num(o, "max_slope") + 2 * rough && unit(x, z, size, 14) < num(o, "share")) {
-                return new Ground(null, null, num(o, "trees") * cover[0], num(o, "shrubs") * cover[1], Kind.OPEN);
+                String top = o.has("blocks") ? pick(strings(o, "blocks"), x, z, 25, 16) : null;
+                return new Ground(top, null, num(o, "trees") * cover[0], num(o, "shrubs") * cover[1], Kind.OPEN);
             }
         }
         return new Ground(null, null, cover[0], cover[1], Kind.SOIL);
@@ -126,7 +127,10 @@ public final class GroundRules {
             return rockBlocks[rockBlocks.length - 1];
         }
         double size = num(rocks, "size");
-        double body = 0.5 + 0.5 * Math.max(-0.999, Math.min(0.998, 1.5 * noise(x + 0.5 * y, z - 0.3 * y, size, 25)));
+        // Two rocks meet in a band where they mix, not along a line.
+        double mixed = 1.5 * noise(x + 0.5 * y, z - 0.3 * y, size, 25) + 0.16 * noise(x + y, z - y, size / 14, 26)
+                + 0.14 * noise(x + 0.7 * y, z + 0.7 * y, 6, 27);
+        double body = 0.5 + 0.5 * Math.max(-0.999, Math.min(0.998, mixed));
         return rockBlocks[(int) (body * rockBlocks.length)];
     }
 

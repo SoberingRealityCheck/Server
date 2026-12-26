@@ -1,0 +1,6 @@
+[
+  {"name": "valley-west", "x": 0, "y": 2100, "z": 0, "yaw": 90, "pitch": -8},
+  {"name": "valley-high", "x": 0, "y": 3200, "z": 0, "yaw": 90, "pitch": 5},
+  {"name": "summit", "x": -7960, "y": 4230, "z": 40, "yaw": -90, "pitch": 15},
+  {"name": "lake", "x": -2000, "y": 2120, "z": 600, "yaw": 90, "pitch": 0}
+]

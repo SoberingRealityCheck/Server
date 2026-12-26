@@ -1,0 +1,22 @@
+{
+ "exemplar": "cuyahoga",
+ "boost": 18,
+ "hills": 1.0,
+ "floor": 10,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:stone"
+ ],
+ "wall": {
+  "on": "bends",
+  "height": [
+   5,
+   14
+  ],
+  "share": 0.2,
+  "tiers": 1
+ }
+}

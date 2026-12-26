@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the resource pack that mixes Rain World music into the base music.
+"""Write the resource pack (built into elysium_atlas) that mixes Rain World music into the base music.
 
     python3 tools/rain_world_mix.py <minecraft assets dir> <mods dir>
 
@@ -7,6 +7,13 @@ The Rain World Music Pack marks every event "replace": true. This pack sits
 above it, replaces those same events again, and lists the base tracks plus the
 Rain World ones, with each side getting half of the event's weight. The .ogg
 files still come from the original zip, which stays untouched.
+
+Rain World tracks are mastered louder than the vanilla ones are played: the
+median vanilla game track comes out at TARGET_LUFS once its own volume is
+applied. Each Rain World track gets a volume that brings it down to that, from
+its integrated loudness in rain_world_loudness.json (ffmpeg's ebur128, on the
+zip's files). A track already quieter than the target is left alone. Vanilla
+entries are not touched.
 
 The game weighs a nested event reference by the referenced event's total
 weight, so weights are kept small and references stay 50/50 on their own.
@@ -20,7 +27,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "client-overrides/resourcepacks/elysium-rain-world-mix"
+OUT = Path(__file__).resolve().parent.parent / "elysium-atlas/src/main/resources/resourcepacks/rain_world_mix"
 
 # Rain World tracks per event, from the pack's sounds.json, minus the ones it
 # lists but does not ship (grubs, reactor_core, arpish).
@@ -63,6 +70,17 @@ RAIN_WORLD = {
     "nether.warped_forest": "dark_sus albino old_growth lost_city",
 }
 
+# Median of vanilla's game tracks, file loudness plus the volume sounds.json
+# gives them (measured 2026-12-25, asset index 32).
+TARGET_LUFS = -23.0
+LOUDNESS = json.loads((Path(__file__).resolve().parent / "rain_world_loudness.json").read_text())
+
+
+def rain_world(track, **extra):
+    """A sound entry for one Rain World track, turned down to TARGET_LUFS."""
+    volume = round(min(1.0, 10 ** ((TARGET_LUFS - LOUDNESS[track]) / 20)), 2)
+    return {"name": f"minecraft:rainworld/{track}", "stream": True, **({"volume": volume} if volume < 1 else {}), **extra}
+
 
 def weight(sound):
     return 1 if isinstance(sound, str) else sound.get("weight", 1)
@@ -77,7 +95,7 @@ def mix(base, tracks):
     files = [s for s in base if not is_event(s)]
     total = sum(map(weight, files))
     if not total:  # vanilla has no warped forest music
-        return base + [{"name": f"minecraft:rainworld/{t}", "stream": True} for t in tracks]
+        return base + [rain_world(t) for t in tracks]
     k = math.ceil(len(tracks) / total)  # every track needs weight >= 1
     out = []
     for s in base:
@@ -86,7 +104,7 @@ def mix(base, tracks):
         out.append(s)
     each, extra = divmod(k * total, len(tracks))
     for n, t in enumerate(tracks):
-        out.append({"name": f"minecraft:rainworld/{t}", "stream": True, "weight": each + (n < extra)})
+        out.append(rain_world(t, weight=each + (n < extra)))
     return out
 
 

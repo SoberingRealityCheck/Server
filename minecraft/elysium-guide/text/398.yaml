@@ -1,0 +1,31 @@
+# Pacific Northwest (branch claude/project-thread-p4eowz). Player-facing guidebook text.
+# Facts are from general knowledge; only two were spot-checked against a source.
+region:
+  id: 398
+  title: Palouse
+  text: Rolling hills of wind-blown silt over black basalt. Green in spring, gold by late summer.
+species:
+  bluebunch_wheatgrass:
+    title: Bluebunch wheatgrass
+    text: A bunchgrass of dry hills, green in spring and tan by late summer. The clumps leave bare soil between them.
+  idaho_fescue:
+    title: Idaho fescue
+    text: A fine blue-green bunchgrass that carpets cooler slopes and open pine woods.
+  arrowleaf_balsamroot:
+    title: Arrowleaf balsamroot
+    text: Big yellow daisy flowers over arrow-shaped grey leaves. A deep taproot lets it outlast summer drought.
+  camas:
+    title: Common camas
+    text: A blue lily-like flower of wet spring meadows. Its bulb was a staple food across the Northwest, and meadows were
+      tended to keep it growing.
+  ponderosa_pine:
+    title: Ponderosa pine
+    text: A tall pine of dry country with long needles in bundles. Old trunks turn orange in broad plates that smell faintly
+      of vanilla.
+  naturalist:deer:
+    title: Deer
+    text: The black-tailed deer west of the mountains and mule deer to the east are forms of one species. They browse at dawn
+      and dusk.
+  minecraft:rabbit:
+    title: Rabbit
+    text: Cottontails and hares keep to brush and grass edges, where cover is close.

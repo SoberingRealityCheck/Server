@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/oyamel/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/oyamel/clump_1",
+        "weight": 1
+      }
+    ]
+  }
+}

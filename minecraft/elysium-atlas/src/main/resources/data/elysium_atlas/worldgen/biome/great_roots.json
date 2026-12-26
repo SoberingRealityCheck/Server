@@ -1,0 +1,88 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#12342c",
+    "minecraft:visual/fog_start_distance": 48.0,
+    "minecraft:visual/fog_end_distance": 320.0,
+    "minecraft:visual/ambient_light_color": "#a8a078",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:firefly"
+        },
+        "probability": 0.0012
+      },
+      {
+        "particle": {
+          "type": "minecraft:spore_blossom_air"
+        },
+        "probability": 0.003
+      }
+    ],
+    "minecraft:audio/ambient_sounds": {
+      "loop": {
+        "sound_id": "elysium_atlas:ambient.great_roots.loop"
+      },
+      "additions": {
+        "sound": {
+          "sound_id": "elysium_atlas:ambient.great_roots.timber"
+        },
+        "tick_chance": 0.006
+      },
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": {
+          "sound_id": "elysium_atlas:ambient.great_roots.deep"
+        },
+        "tick_delay": 4000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.overworld.lush_caves"
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#4a3a22"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "elysium_atlas:great_roots"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "monster": [
+      {
+        "type": "minecraft:zombified_piglin",
+        "minCount": 1,
+        "maxCount": 2,
+        "weight": 1
+      }
+    ],
+    "creature": [
+      {
+        "type": "minecraft:strider",
+        "minCount": 1,
+        "maxCount": 2,
+        "weight": 60
+      }
+    ]
+  },
+  "temperature": 2.0
+}

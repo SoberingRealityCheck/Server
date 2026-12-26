@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_atlas:slag",
+    "elysium_atlas:clinker_slag",
+    "elysium_atlas:rust_slag",
+    "elysium_atlas:glassy_slag",
+    "elysium_atlas:glowing_slag",
+    "elysium_atlas:slag_crust",
+    "elysium_atlas:seamed_slag",
+    "elysium_atlas:rusted_plate",
+    "elysium_atlas:slag_vent",
+    "elysium_atlas:copper_slag",
+    "elysium_atlas:sulphur_slag",
+    "elysium_atlas:tempered_slag",
+    "elysium_atlas:ember_slag"
+  ]
+}

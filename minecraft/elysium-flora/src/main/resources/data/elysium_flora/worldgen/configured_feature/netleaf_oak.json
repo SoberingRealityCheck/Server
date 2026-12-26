@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/netleaf_oak/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/crooked_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/netleaf_oak/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

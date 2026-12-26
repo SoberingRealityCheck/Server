@@ -1,0 +1,38 @@
+{
+ "name": "Jemez red rocks, New Mexico",
+ "box": [-106.80, 35.60, -106.69, 35.70],
+ "about": "Beds lie nearly level under the red cliffs, then dip down to the east. 'contact' is the height of the red-to-buff change along longitude, read by eye off USGS aerial photos and 1 m lidar; it is an estimate.",
+ "contact": [[-106.7300, 1935], [-106.7165, 1920], [-106.7126, 1760], [-106.7077, 1550], [-106.6900, 1300]],
+ "sway": 7,
+ "gravel_west_of": [[-106.7450, 35.6700], [-106.7423, 35.6624], [-106.7372, 35.6588], [-106.7326, 35.6517], [-106.7300, 35.6454], [-106.7276, 35.6410], [-106.7262, 35.6329], [-106.7240, 35.6000]],
+ "cliff": [40, 50],
+ "groups": {
+  "red": {
+   "bed": [5, 16],
+   "blocks": {"red_sandstone": 5, "smooth_red_sandstone": 3, "orange_terracotta": 3, "terracotta": 2},
+   "seam": {"share": 0.4, "blocks": ["red_terracotta", "brown_terracotta"]},
+   "stain": {"share": 0.42, "blocks": ["red_terracotta", "terracotta", "red_terracotta"]},
+   "slickrock": {"from": 20, "share": 0.4},
+   "soil": {"red_sand": 0.07, "terracotta": 0.2, "packed_mud": 0.14, "coarse_dirt": 0.27, "grass_block": 0.32},
+   "talus": ["terracotta", "coarse_dirt", "packed_mud", "red_sandstone"]
+  },
+  "buff": {
+   "bed": [3, 9],
+   "blocks": {"sandstone": 3, "smooth_sandstone": 2, "packed_mud": 3, "white_terracotta": 2, "terracotta": 1},
+   "seam": {"share": 0.3, "blocks": ["packed_mud", "terracotta"]},
+   "stain": {"share": 0.2, "blocks": ["packed_mud", "sandstone"]},
+   "slickrock": {"from": 24, "share": 0.35},
+   "soil": {"coarse_dirt": 0.35, "sand": 0.12, "packed_mud": 0.13, "grass_block": 0.4},
+   "talus": ["coarse_dirt", "sandstone", "gravel"]
+  },
+  "gravel": {
+   "bed": [4, 10],
+   "blocks": {"packed_mud": 3, "white_terracotta": 2, "gravel": 2},
+   "seam": {"share": 0.2, "blocks": ["gravel"]},
+   "stain": {"share": 0.2, "blocks": ["gravel"]},
+   "slickrock": {"from": 60, "share": 0},
+   "soil": {"coarse_dirt": 0.3, "gravel": 0.18, "sand": 0.1, "grass_block": 0.42},
+   "talus": ["gravel", "coarse_dirt"]
+  }
+ }
+}
