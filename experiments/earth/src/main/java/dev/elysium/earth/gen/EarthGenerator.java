@@ -631,11 +631,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double presence(Pick pick, int x, int z) {
         double usual = NicheSelectorFeature.presence(config(pick), this, seed, x, z);
         double real = covers.trees(x, z);
-        // Woods have moved into the towns since the map was made: groves where nobody mows any more, open
-        // ground between them, and nowhere so thick that small ruins are lost to sight.
+        double usualTrees = tries(pick), open = Double.isNaN(real) ? usual * usualTries(pick) / usualTrees : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
+        // Woods have moved into the towns since the map was made: groves where nobody mows any more, open ground between
+        // them, and nowhere so thick that small ruins are lost to sight. Counted in trees per chunk column, because three
+        // full-grown crowns already close over one, however many the region's own woods would crowd in.
         double inside = towns.inside(x, z);
-        if (inside > 1 && !Double.isNaN(real)) real = Math.max(Math.min(real, 0.15), townLand.growth(x, z) * 0.55 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
-        return Double.isNaN(real) ? usual * usualTries(pick) / tries(pick) : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
+        if (inside <= 0.25) return open;
+        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * townLand.growth(x, z) * grove;
+        // The last houses stand in woods that thin out towards the town.
+        return open + (Math.min(1, trees / usualTrees) - open) * Math.min(1, 1 + Math.log(inside) / Math.log(4));
     }
 
     /**
