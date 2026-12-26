@@ -128,6 +128,6 @@ public final class SnowCover {
 
     private static float depth(Level level, Biome biome, Land land, BlockPos pos) {
         float supply = supply(level, biome, pos);
-        return supply <= 0 ? 0 : supply - land.elysium$need(pos.getX(), pos.getZ());
+        return supply <= 0 ? -100 : supply - land.elysium$need(pos.getX(), pos.getZ());
     }
 }

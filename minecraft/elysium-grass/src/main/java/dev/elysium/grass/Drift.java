@@ -13,14 +13,20 @@ import net.minecraft.world.level.block.state.BlockState;
  * picked by the plant's place, and both halves of a tall plant get the same.
  */
 record Drift(int x, int z, float sunk, float leanX, float leanZ, float frost) {
+    /** Snow depth from which plants are in it as far as they go. At the edge of a patch they are only dusted. */
+    private static final float DEEP = 25F;
+
     /** Or null where the ground under the plant has no snow. */
     static Drift at(BlockAndTintGetter level, BlockPos root) {
         BlockPos ground = root.below();
-        if (!ElysiumGrass.settings.grows() || !Snow.lies(level.getBlockState(ground), ground, GrassModel.biome(level, ground), level.getBrightness(LightLayer.SKY, root))) return null;
+        if (!ElysiumGrass.settings.grows()) return null;
+        float depth = Snow.depth(level, level.getBlockState(ground), ground, GrassModel.biome(level, ground), level.getBrightness(LightLayer.SKY, root));
+        if (depth <= 0F) return null;
+        float in = Meadow.lerp(0.3F, 1F, Meadow.clamp(depth / DEEP));
         int x = root.getX(), z = root.getZ();
         double way = 2 * Math.PI * Meadow.hash(x, z, 1400);
-        float lean = Meadow.lerp(0.06F, 0.30F, Meadow.hash(x, z, 1401));
-        return new Drift(x, z, Meadow.lerp(0.10F, 0.34F, Meadow.hash(x, z, 1402)), lean * (float) Math.cos(way), lean * (float) Math.sin(way), Meadow.lerp(0.45F, 0.85F, Meadow.hash(x, z, 1403)));
+        float lean = in * Meadow.lerp(0.06F, 0.30F, Meadow.hash(x, z, 1401));
+        return new Drift(x, z, in * Meadow.lerp(0.10F, 0.34F, Meadow.hash(x, z, 1402)), lean * (float) Math.cos(way), lean * (float) Math.sin(way), in * Meadow.lerp(0.45F, 0.85F, Meadow.hash(x, z, 1403)));
     }
 
     /** Moves one of the plant's quads into the snow and whitens it towards the top, as far as its texture is a grey one to be tinted. */

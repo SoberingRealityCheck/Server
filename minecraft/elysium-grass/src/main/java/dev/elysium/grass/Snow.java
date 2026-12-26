@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 final class Snow {
     /** Least sky light under which snow gets to the ground. */
     private static final int OPEN = 12;
+    /** Nowhere near snow. */
+    private static final float BARE = -100F;
     private static final Method DEPTH, LINE, COVER;
 
     static {
@@ -56,15 +58,20 @@ final class Snow {
      * light above the block. Runs on the chunk building threads, as Ecliptic's own test does.
      */
     static float depth(BlockGetter view, BlockState state, BlockPos pos, Holder<Biome> biome, int sky) {
+        return Math.max(0F, raw(view, state, pos, biome, sky));
+    }
+
+    /** The same going on below 0 where snow falls short of lying, so that an edge can be found between two blocks. */
+    static float raw(BlockGetter view, BlockState state, BlockPos pos, Holder<Biome> biome, int sky) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (DEPTH == null || LINE == null || level == null || biome == null || sky < OPEN) return 0F;
+        if (DEPTH == null || LINE == null || level == null || biome == null || sky < OPEN) return BARE;
         try {
             float cover = COVER == null ? Float.NaN : (float) COVER.invoke(null, level, view, pos);
-            if (!Float.isNaN(cover)) return Math.max(0F, cover);
+            if (!Float.isNaN(cover)) return cover;
             if ((boolean) LINE.invoke(null, level, biome.value(), pos)) return 100F;
-            return Math.max(0F, (int) DEPTH.invoke(null, level, biome.value()) - Math.abs(state.getSeed(pos) % 100));
+            return (int) DEPTH.invoke(null, level, biome.value()) - Math.abs(state.getSeed(pos) % 100);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return 0F;
+            return BARE;
         }
     }
 }
