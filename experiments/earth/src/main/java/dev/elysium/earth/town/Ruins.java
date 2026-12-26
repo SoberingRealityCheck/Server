@@ -537,7 +537,7 @@ final class Ruins {
                 else if (r < Math.min(sideX, sideZ)) s = q < 0.12 + 0.3 * b.wear ? null : SHADE;
                 else {
                     // Piers and bands of wall with dark floors between them, as the windows of this building run.
-                    double held = noise.even(along * 0.7 + (b.key & 255), gy * 0.7, 3.1, 113);
+                    double held = noise.hash(b.key + (along >> 2), gy >> 1, 113);
                     boolean solid = corner || (p.curtain() ? (along & 1) == 0 : style == 0 ? q < 0.55 : style == 1 ? (gy & 1) == 0 : (along & 1) == 0);
                     boolean skin = !p.curtain() && held < 0.75 * (1.15 - b.wear) + 0.2;
                     if (solid) s = q > 0.96 ? null : skin ? p.wall()[0] : p.frame();
@@ -572,7 +572,7 @@ final class Ruins {
                 steel |= (bits & Towns.STEEL) != 0;
             }
             if (deck == Short.MIN_VALUE && rope == Short.MIN_VALUE && leg == Short.MIN_VALUE) continue;
-            int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, ground = land.surfaceY(x, z);
+            int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, ground = (int) Math.floor(land.ground(Math.max(1, t.level), x, z));
             BlockState body = steel ? STEEL : SMOOTH;
             if (whole * 4 >= n && deck > ground) put(out, vx, Math.floorDiv(deck - y0, v), vz, height, body);
             if (rope != Short.MIN_VALUE && v <= 8) put(out, vx, Math.floorDiv(rope - y0, v), vz, height, body);
