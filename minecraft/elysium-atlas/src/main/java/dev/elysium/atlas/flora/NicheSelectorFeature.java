@@ -17,6 +17,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -105,6 +107,8 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
     public NicheSelectorFeature(Codec<Config> codec) { super(codec); }
 
     static Spot spot(WorldGenLevel level, BlockPos p) {
+        Ground g = Ground.of(level);
+        if (g != null) return spot(g, p.getX(), p.getZ());
         int h0 = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ());
         int hx = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX() + 3, p.getZ()) - level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX() - 3, p.getZ());
         int hz = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ() + 3) - level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, p.getX(), p.getZ() - 3);
@@ -115,6 +119,10 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         return new Spot(a.elevationMetres(p.getX(), p.getZ(), h0), c.calm(), c.wet() || c.fluid() != Water.NO_FLUID && c.fluid() >= h0 - 1, slope,
                 dev.elysium.atlas.geo.Geo.valley(a, p.getX(), p.getZ()),
                 a.toLonLat(p.getX(), p.getZ())[1]);
+    }
+
+    private static Spot spot(Ground g, int x, int z) {
+        return new Spot(g.elevation(x, z), g.calm(x, z), g.wet(x, z), g.slope(x, z), false, g.latitude(x, z));
     }
 
     /** 1 at the bank of a river, stream or lake, 0 beyond about 25 blocks or without the atlas. */
@@ -149,16 +157,27 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
 
     @Override
     public boolean place(FeaturePlaceContext<Config> ctx) {
-        List<Entry> es = ctx.config().entries();
-        if (es.isEmpty()) return false;
-        RandomSource r = ctx.random();
         BlockPos o = ctx.origin();
-        long seed = ctx.level().getSeed();
-        Optional<Clump> patches = ctx.config().patches();
-        if (patches.isPresent() && r.nextDouble() > patches.get().presence(seed, o.getX(), o.getZ())) return false;
-        Optional<Landscape> land = ctx.config().landscape();
-        if (land.isPresent() && r.nextDouble() > land.get().presence(seed, o.getX(), o.getZ(), nearWater(o), shelter(o))) return false;
-        Spot s = spot(ctx.level(), o);
+        Ground g = Ground.of(ctx.level());
+        Entry e = g != null ? pick(ctx.config(), g, ctx.level().getSeed(), o.getX(), o.getZ(), ctx.random())
+                : pick(ctx.config(), ctx.level().getSeed(), o, () -> nearWater(o), () -> shelter(o), () -> spot(ctx.level(), o), ctx.random());
+        return e != null && e.feature().value().place(ctx.level(), ctx.chunkGenerator(), ctx.random(), o);
+    }
+
+    /** The entry that grows at a spot of a level with its own Ground, or null where nothing does. */
+    public static Entry pick(Config config, Ground g, long seed, int x, int z, RandomSource r) {
+        return pick(config, seed, new BlockPos(x, 0, z), () -> 1 - g.calm(x, z), () -> g.shelter(x, z), () -> spot(g, x, z), r);
+    }
+
+    private static Entry pick(Config config, long seed, BlockPos o, DoubleSupplier nearWater, DoubleSupplier shelter,
+                              Supplier<Spot> spot, RandomSource r) {
+        List<Entry> es = config.entries();
+        if (es.isEmpty()) return null;
+        Optional<Clump> patches = config.patches();
+        if (patches.isPresent() && r.nextDouble() > patches.get().presence(seed, o.getX(), o.getZ())) return null;
+        Optional<Landscape> land = config.landscape();
+        if (land.isPresent() && r.nextDouble() > land.get().presence(seed, o.getX(), o.getZ(), nearWater.getAsDouble(), shelter.getAsDouble())) return null;
+        Spot s = spot.get();
         double[] w = new double[es.size()];
         double tot = 0, best = 0;
         for (int i = 0; i < w.length; i++) {
@@ -170,13 +189,13 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         }
         // the plant count follows the best-suited species: where any listed species fits fully, density is full
         // (the others give way); where none fits (above the treeline, a bare ridge) it fades to nothing
-        if (tot <= 0 || r.nextDouble() > best) return false;
+        if (tot <= 0 || r.nextDouble() > best) return null;
         double pick = r.nextDouble() * tot;
         for (int i = 0; i < w.length; i++) {
             pick -= w[i];
-            if (pick <= 0) return es.get(i).feature().value().place(ctx.level(), ctx.chunkGenerator(), r, ctx.origin());
+            if (pick <= 0) return es.get(i);
         }
-        return es.get(w.length - 1).feature().value().place(ctx.level(), ctx.chunkGenerator(), r, ctx.origin());
+        return es.get(w.length - 1);
     }
 
     static double smooth(double t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }

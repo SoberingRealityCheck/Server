@@ -1,0 +1,375 @@
+package dev.elysium.earth.gen;
+
+import dev.elysium.atlas.GroundRules;
+import dev.elysium.atlas.flora.Ground;
+import dev.elysium.atlas.flora.NicheSelectorFeature;
+import dev.elysium.earth.WorldFrame;
+import dev.elysium.earth.gen.Regions.Pick;
+import dev.elysium.teton.TectonicDetail;
+import io.github.pirut.chunks3.gen.CubeGenerator;
+import io.github.pirut.chunks3.gen.SurfaceGenerator;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
+
+/**
+ * The Earth at one block to the metre, wherever elevation tiles reach. {@link Land} gives the ground and the water,
+ * {@link Regions} the ecoregion and with it biomes, soil and plants, {@link GroundRules} and any {@link AreaRule} what
+ * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
+ */
+public final class EarthGenerator extends SurfaceGenerator implements Ground {
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>();
+
+    /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
+    public static void addRule(AreaRule rule) { RULES.add(rule); }
+
+    /** The generator for a level: tiles from -Delysium.earth.tiles or config/earth_tiles. {@code folder} is the level's own. */
+    public static CubeGenerator create(ServerLevel level, Path folder) {
+        String set = System.getProperty("elysium.earth.tiles");
+        Path tiles = set != null ? Path.of(set) : FabricLoader.getInstance().getConfigDir().resolve("earth_tiles");
+        if (!Files.isDirectory(tiles)) throw new IllegalStateException("no elevation tiles in " + tiles.toAbsolutePath());
+        return create(level, new TileSource.Folder(tiles));
+    }
+
+    public static CubeGenerator create(ServerLevel level, TileSource tiles) {
+        EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles);
+        Ground.LEVELS.put(level, made);
+        return made;
+    }
+
+    private final Land land;
+    private final Regions regions;
+    private final TectonicDetail crags;
+    private final Noise noise;
+    private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
+
+    private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles) {
+        super(seed, biomes, RandomSource.create(seed));
+        land = new Land(tiles);
+        regions = new Regions(biomes, seed);
+        crags = new TectonicDetail(seed);
+        noise = new Noise(seed);
+    }
+
+    @Override public String id() { return "earth-v1"; }
+
+    // Where a column is --------------------------------------------------------------------------
+
+    private static final int PLACE = 64;
+    /** What changes slowly, worked out at the corners of 64-block squares. */
+    private record Corner(double lon, double lat, double north, int relief) {}
+    private final ConcurrentHashMap<Long, Corner> corners = new ConcurrentHashMap<>();
+
+    private Corner corner(int i, int j) {
+        long key = HashCommon.mix((long) i << 32 | j & 0xFFFFFFFFL);
+        Corner known = corners.get(key);
+        if (known != null) return known;
+        double x = i * (double) PLACE, z = j * (double) PLACE;
+        double[] at = WorldFrame.toLonLat(x, z);
+        // Relief over about 3 km, in the classes the biome table was made for.
+        double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
+        Land.Sample s = new Land.Sample();
+        for (int n = 0; n < 9; n++) {
+            land.at(3, x + (n % 3 - 1) * 1500, z + (n / 3 - 1) * 1500, s);
+            low = Math.min(low, s.ground); high = Math.max(high, s.ground);
+        }
+        double relief = high - low;
+        Corner made = new Corner(at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2);
+        if (corners.size() > 65536) corners.clear();
+        corners.put(key, made);
+        return made;
+    }
+
+    /** Longitude and latitude, straight between the corners (good to centimetres). */
+    private double[] lonLat(int x, int z) {
+        int i = Math.floorDiv(x, PLACE), j = Math.floorDiv(z, PLACE);
+        Corner a = corner(i, j), b = corner(i + 1, j), c = corner(i, j + 1);
+        double u = (x - i * PLACE) / (double) PLACE, v = (z - j * PLACE) / (double) PLACE;
+        return new double[]{a.lon + (b.lon - a.lon) * u + (c.lon - a.lon) * v, a.lat + (b.lat - a.lat) * u + (c.lat - a.lat) * v};
+    }
+
+    /** The ecoregion of a column: the map's kilometre cells, their edges bent and frayed so no border shows as a line. */
+    private int ecoregion(int x, int z, double lon, double lat) {
+        double east = 520 * noise.at(x, z, 1700, 1) + 130 * noise.at(x, z, 210, 2) + 40 * (noise.hash(x, z, 3) - 0.5);
+        double north = 520 * noise.at(x, z, 1700, 4) + 130 * noise.at(x, z, 210, 5) + 40 * (noise.hash(x, z, 6) - 0.5);
+        double dLat = north / 111_000, dLon = east / (111_000 * Math.max(0.1, Math.cos(Math.toRadians(lat))));
+        int id = regions.id(lon + dLon, lat + dLat);
+        return id != 0 ? id : regions.id(lon, lat);
+    }
+
+    // Ground -------------------------------------------------------------------------------------
+
+    /** The tile level whose pixels are no wider than a far voxel. */
+    private static int tiles(int level) { return Math.min(4, level / 2); }
+
+    @Override protected void ground(int x, int z, int[] out) { ground(0, 1, x, z, out); }
+    @Override protected void farGround(int level, int x, int z, int[] out) { ground(tiles(level), 1 << level, x, z, out); }
+
+    private void ground(int level, int voxel, int x, int z, int[] out) {
+        Land.Sample s = samples.get();
+        double cx = x + 0.5, cz = z + 0.5;
+        land.at(level, cx, cz, s);
+        if (!Double.isNaN(s.water)) {
+            out[1] = (int) Math.round(s.water);
+            out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
+            return;
+        }
+        double height = s.ground, bank = s.bank, near = s.nearest;
+        int answered = s.level;
+        if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
+        int y = (int) Math.round(height);
+        // Banks stand at least as high as their water.
+        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
+        out[0] = y;
+        out[1] = DRY;
+    }
+
+    /** Crags and joints finer than the survey: all of it where the source is coarse, a little where it is lidar. */
+    private double detail(int level, int voxel, double x, double z, double height) {
+        double slope = tangent(level, x, z, 6);
+        if (slope < 0.15) return 0;
+        double metres = land.detail(level, x, z);
+        double share = 0.3 + 0.7 * Math.clamp((metres - 1) / 9, 0, 1);
+        return share * crags.offset(x, z, slope, 1900 + 1100 * Math.clamp((slope - 0.5) / 0.6, 0, 1), voxel);
+    }
+
+    /** Rise per block over 2 x {@code reach} blocks. */
+    private double tangent(int level, double x, double z, double reach) {
+        double[] g = gradient(level, x, z, reach);
+        return Math.hypot(g[0], g[1]);
+    }
+
+    private double[] gradient(int level, double x, double z, double reach) {
+        Land.Sample s = samples.get();
+        reach = Math.max(reach, 1 << 2 * level);
+        land.at(level, x + reach, z, s); double east = Double.isNaN(s.water) ? s.ground : s.water;
+        land.at(level, x - reach, z, s); double west = Double.isNaN(s.water) ? s.ground : s.water;
+        land.at(level, x, z + reach, s); double south = Double.isNaN(s.water) ? s.ground : s.water;
+        land.at(level, x, z - reach, s); double north = Double.isNaN(s.water) ? s.ground : s.water;
+        return new double[]{(east - west) / (2 * reach), (south - north) / (2 * reach)};
+    }
+
+    // Cover --------------------------------------------------------------------------------------
+
+    @Override protected Surface surface(int x, int z, int ground, int water, int slope) { return cover(0, 1, x, z, ground, water); }
+    @Override protected Surface farSurface(int level, int x, int z, int ground, int water, int slope) {
+        return cover(tiles(level), 1 << level, x, z, ground, water);
+    }
+
+    private Surface cover(int level, int voxel, int x, int z, int ground, int water) {
+        double[] at = lonLat(x, z);
+        int id = ecoregion(x, z, at[0], at[1]);
+        if (water != DRY) {
+            Pick pick = water <= 0 && id == 0 ? regions.ocean : regions.river;
+            BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
+            return new Surface(pick.biome(), bed, water - ground > 12 ? DIRT : GRAVEL, 0, 0, 0, 0, 0, false);
+        }
+        if (regions.ice(id)) return new Surface(regions.ice.biome(), SNOW_BLOCK, SNOW_BLOCK, 0, 0, 0, 0, 0, false);
+        Region region = regions.of(id);
+        Corner corner = corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE));
+        // Belts follow the height, wandering by some tens of metres so that no contour shows.
+        double wander = 70 * noise.at(x, z, 420, 7) + 25 * noise.at(x, z, 60, 8);
+        Pick pick = region.biome(at[1], corner.relief, ground + wander);
+
+        Land.Sample s = samples.get();
+        land.at(level, x + 0.5, z + 0.5, s);
+        double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
+        double[] g = gradient(level, x + 0.5, z + 0.5, Math.max(4, voxel));
+        double steep = Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])));
+        // Downhill from true north: the frame's north is off by up to 17 degrees.
+        double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner.north;
+
+        BlockState top = null, under = null;
+        double trees = 1;
+        boolean ruled = false;
+        if (!RULES.isEmpty()) {
+            Site site = new Site(x, z, at[0], at[1], id, ground, steep, facing, bank, above, voxel, seed);
+            for (AreaRule rule : RULES) {
+                if (!rule.covers(at[0], at[1], id)) continue;
+                AreaRule.Cover cover = rule.at(site);
+                if (cover == null) continue;
+                top = cover.top(); under = cover.under(); trees = cover.trees();
+                ruled = true;
+                break;
+            }
+        }
+        if (!ruled) {
+            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, steep, facing, bank, above, false);
+            if (rule.kind() == GroundRules.Kind.ROCK) top = under = rock(region, x, ground, z);
+            else {
+                if (rule.top() != null) top = Regions.block(rule.top());
+                if (rule.under() != null) under = rule.kind() == GroundRules.Kind.SNOW ? SNOW_BLOCK : rock(region, x, ground - 2, z);
+            }
+            trees = rule.trees();
+        }
+        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore.
+        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        if (top == null) top = region.top(x, z, noise);
+        if (under == null) under = region.under();
+        return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
+    }
+
+    // Rock ---------------------------------------------------------------------------------------
+
+    @Override protected boolean ownRock() { return true; }
+
+    @Override protected BlockState rock(int x, int y, int z) {
+        double[] at = lonLat(x, z);
+        int id = ecoregion(x, z, at[0], at[1]);
+        for (AreaRule rule : RULES) {
+            if (!rule.covers(at[0], at[1], id)) continue;
+            BlockState state = rule.rock(at[0], at[1], x, y, z, seed);
+            if (state != null) return state;
+        }
+        return rock(regions.of(id), x, y, z);
+    }
+
+    private BlockState rock(Region region, int x, int y, int z) {
+        BlockState bed = region.bed(x, y, z, noise);
+        return bed != null ? bed : Regions.block(region.rules.rockAt(x, y, z));
+    }
+
+    // Trees --------------------------------------------------------------------------------------
+
+    @Override protected boolean biomeFeatures() { return true; }
+    @Override protected boolean plantsItself(Holder<PlacedFeature> feature) { return Pick.isTrees(feature); }
+
+    @Override protected boolean ownTrees(int cx, int cz, TreePlanter planter) {
+        int x0 = cx << 4, z0 = cz << 4;
+        Set<Pick> picks = new LinkedHashSet<>();
+        for (int n = 0; n < 16; n++) {
+            int x = x0 + (n & 3) * 4 + 1, z = z0 + (n >> 2) * 4 + 1;
+            Pick pick = Pick.of(coverAt(x, z, surfaceY(x, z), waterY(x, z)).biome());
+            if (pick.trees() != null) picks.add(pick);
+        }
+        Set<PlacedFeature> done = new LinkedHashSet<>();
+        for (Pick pick : picks) {
+            if (!done.add(pick.trees().value())) continue;
+            RandomSource random = RandomSource.create(mix(cx, 0x5452L + pick.trees().unwrapKey().map(k -> k.identifier().hashCode()).orElse(0), cz));
+            for (int n = attempts(pick.trees().value(), random); n > 0; n--) {
+                int x = x0 + random.nextInt(16), z = z0 + random.nextInt(16);
+                if (waterY(x, z) != DRY) continue;
+                Surface surface = coverAt(x, z, surfaceY(x, z), DRY);
+                Holder<PlacedFeature> here = Pick.of(surface.biome()).trees();
+                if (here == null || here.value() != pick.trees().value()) continue;
+                // Rules thin trees here; where they thicken them, by more attempts than the usual one.
+                double share = surface.trees() / 100.0;
+                for (; share > 0; share--) {
+                    if (random.nextDouble() >= share) break;
+                    NicheSelectorFeature.Entry entry = NicheSelectorFeature.pick(config(pick), this, seed, x, z, random);
+                    if (entry == null) continue;
+                    planter.plant(x, z, entry.feature().value(), random.nextLong());
+                    break;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static NicheSelectorFeature.Config config(Pick pick) { return (NicheSelectorFeature.Config) pick.trees().value().feature().value().config(); }
+
+    /** How often a trees layer tries per chunk column: its counts, up to where it spreads the tries out. */
+    private static int attempts(PlacedFeature trees, RandomSource random) {
+        int n = 1;
+        for (PlacementModifier modifier : trees.placement()) {
+            if (!(modifier instanceof RepeatingPlacement repeat)) break;
+            int sum = 0;
+            for (int i = 0; i < n; i++) sum += (int) repeat.getPositions(null, random, BlockPos.ZERO).count();
+            n = sum;
+        }
+        return n;
+    }
+
+    private final ConcurrentHashMap<PlacedFeature, Double> density = new ConcurrentHashMap<>();
+
+    @Override protected BlockState farCanopy(Surface surface, int x, int z, int v) {
+        Pick pick = Pick.of(surface.biome());
+        if (pick.trees() == null || surface.trees() <= 0) return null;
+        double tries = density.computeIfAbsent(pick.trees().value(), t -> {
+            RandomSource random = RandomSource.create(1);
+            int sum = 0;
+            for (int i = 0; i < 64; i++) sum += attempts(t, random);
+            return sum / 64.0;
+        });
+        // The share of the ground that crowns cover if every try grew a tree; pick() then thins it as it does the trees.
+        double attempts = tries * surface.trees() / 100, covered = v == 8 ? Math.min(0.95, attempts * 0.085) : 1 - Math.exp(-attempts / 256 * 80);
+        RandomSource random = RandomSource.create(mix(x, v, z));
+        if (random.nextDouble() >= covered) return null;
+        NicheSelectorFeature.Entry entry = NicheSelectorFeature.pick(config(pick), this, seed, x, z, random);
+        BlockState crown = entry == null ? null : crownOf(entry.feature().value());
+        return crown != null && crown.getBlock() instanceof LeavesBlock ? crown : null;
+    }
+
+    // What the plants ask ------------------------------------------------------------------------
+
+    /** Level 1 data everywhere but the finest questions: the same answer near and far, at a sixteenth of the tiles. */
+    private static final int BROAD = 1;
+
+    @Override public double elevation(int x, int z) { return sample(BROAD, x, z).ground; }
+    @Override public double calm(int x, int z) { return Math.clamp(sample(BROAD, x, z).bank / 30, 0, 1); }
+    @Override public boolean wet(int x, int z) { Land.Sample s = sample(BROAD, x, z); return s.bank < 6 && !(s.ground > s.nearest + 1.5); }
+    @Override public double slope(int x, int z) { return tangent(BROAD, x + 0.5, z + 0.5, 4); }
+    @Override public double latitude(int x, int z) { return lonLat(x, z)[1]; }
+    @Override public double shelter(int x, int z) {
+        double here = sample(BROAD, x, z).ground;
+        double around = (sample(BROAD, x + 40, z).ground + sample(BROAD, x - 40, z).ground + sample(BROAD, x, z + 40).ground + sample(BROAD, x, z - 40).ground) / 4;
+        return Math.clamp((around - here) / 3, -1, 1);
+    }
+
+    private Land.Sample sample(int level, int x, int z) {
+        Land.Sample s = samples.get();
+        land.at(level, x + 0.5, z + 0.5, s);
+        return s;
+    }
+
+    // The rest -----------------------------------------------------------------------------------
+
+    @Override protected int shoreLevel() { return 0; }
+    @Override protected boolean emeralds(int maxGround) { return maxGround > 2200; }
+    @Override public int seaLevel() { return 0; }
+    /** Denali is 6,190 m. */
+    @Override public int highestGenerated() { return 6400; }
+    @Override public boolean missingData(Throwable failure) {
+        for (Throwable t = failure; t != null; t = t.getCause()) if (t instanceof TileSource.Missing) return true;
+        return false;
+    }
+
+    /** -Delysium.earth.arrival=x,z, else above Jenny Lake, looking at the Tetons. */
+    @Override public int[] arrival() {
+        String set = System.getProperty("elysium.earth.arrival");
+        if (set == null) return new int[]{-851_000, -460_600};
+        String[] parts = set.split(",");
+        return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
+    }
+
+    @Override public String place(int x, int z) {
+        double[] at = WorldFrame.toLonLat(x, z);
+        return String.format(java.util.Locale.ROOT, "%.5f, %.5f", at[1], at[0]);
+    }
+
+    @Override public String describe(BlockPos feet) {
+        double[] at = WorldFrame.toLonLat(feet.getX(), feet.getZ());
+        int id = regions.id(at[0], at[1]);
+        return place(feet.getX(), feet.getZ()) + ", " + feet.getY() + " m above sea level, " + (id == 0 ? "sea" : regions.of(id).name);
+    }
+}

@@ -1,0 +1,56 @@
+{
+ "name": "North Cascades",
+ "scree": [34, 40],
+ "rock": [42, 50],
+ "rocks": {
+  "layout": "patches",
+  "size": 1500,
+  "joint": 45,
+  "blocks": ["minecraft:andesite", "minecraft:stone", "minecraft:andesite", "minecraft:tuff"]
+ },
+ "tree_line": {
+  "at": [
+   [47.5, 1850],
+   [49, 1750]
+  ],
+  "blend": 300,
+  "north": -150,
+  "south": 150
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:cobblestone", "minecraft:andesite"],
+ "alpine": {
+  "rock_share": 0.5,
+  "blocks": ["minecraft:gravel", "minecraft:grass_block", "minecraft:coarse_dirt"]
+ },
+ "snow": {
+  "from": 1900,
+  "full": 2600,
+  "north": -250,
+  "max_slope": 50
+ },
+ "wet": {
+  "distance": 40,
+  "rise": 3,
+  "blocks": ["minecraft:gravel", "minecraft:grass_block", "minecraft:moss_block"]
+ },
+ "meadow": {
+  "max_slope": 18,
+  "above": 1450,
+  "share": 0.5,
+  "trees": 0.1,
+  "shrubs": 1.3
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 0.9,
+   "shrubs": 1.1
+  }
+ },
+ "sources": ["https://webarchive.library.unt.edu/eot2008/20090512062137/http://www.nps.gov/noca/naturescience/life-zones.htm", "https://www.fs.usda.gov/media/218435", "https://pubs.usgs.gov/publication/pp715A"],
+ "guesses": "slope limits, rock patch size, alpine shares"
+}

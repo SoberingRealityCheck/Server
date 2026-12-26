@@ -1,0 +1,32 @@
+{
+ "name": "California Mountain Chaparral",
+ "scree": [34, 40],
+ "rock": [40, 48],
+ "rocks": {
+  "layout": "patches",
+  "size": 1500,
+  "joint": 40,
+  "blocks": ["minecraft:diorite", "minecraft:sandstone", "minecraft:diorite", "minecraft:andesite"]
+ },
+ "scree_blocks": ["minecraft:coarse_dirt", "minecraft:gravel", "minecraft:sand"],
+ "wet": {
+  "distance": 25,
+  "rise": 4,
+  "blocks": ["minecraft:gravel", "minecraft:coarse_dirt"],
+  "trees": 4,
+  "shrubs": 1.0
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 2.0,
+   "shrubs": 1.2
+  },
+  "south": {
+   "trees": 0.4,
+   "shrubs": 1.0
+  }
+ },
+ "sources": ["https://pure.psu.edu/en/publications/hillslope-response-to-tectonic-forcing-in-threshold-landscapes/"],
+ "guesses": "facing, rock patch size"
+}

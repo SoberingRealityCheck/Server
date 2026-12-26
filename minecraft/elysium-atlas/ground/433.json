@@ -1,0 +1,31 @@
+{
+ "name": "Mojave Desert",
+ "scree": [26, 33],
+ "rock": [33, 41],
+ "rocks": {
+  "layout": "patches",
+  "size": 3500,
+  "joint": 30,
+  "blocks": ["minecraft:brown_terracotta", "minecraft:stone", "minecraft:brown_terracotta", "minecraft:smooth_basalt"]
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:sand"],
+ "playa": ["minecraft:sand", "minecraft:packed_mud", "minecraft:clay"],
+ "wet": {
+  "distance": 12,
+  "rise": 2,
+  "blocks": ["minecraft:sand", "minecraft:gravel"]
+ },
+ "facing": {
+  "min_slope": 12,
+  "north": {
+   "trees": 1.3,
+   "shrubs": 1.2
+  },
+  "south": {
+   "trees": 0.8,
+   "shrubs": 0.8
+  }
+ },
+ "sources": [],
+ "guesses": "everything here is estimated from photos"
+}

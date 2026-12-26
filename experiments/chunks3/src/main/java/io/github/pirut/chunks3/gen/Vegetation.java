@@ -6,6 +6,7 @@ import io.github.pirut.chunks3.gen.SurfaceGenerator.Surface;
 import io.github.pirut.chunks3.gen.SurfaceGenerator.Tree;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -82,13 +83,16 @@ final class Vegetation {
                 if (water[gi] > h && gen.iced(s, x0 + lx, z0 + lz)) {
                     if (water[gi] >= y0 && water[gi] <= y0 + 15) replaceWater(section, lx, water[gi] - y0, lz, ICE);
                 } else if (h + 1 <= y0 + 15 && water[gi] + 1 >= y0) underwater(section, x0 + lx, y0, z0 + lz, h, water[gi], s);
-            } else if (h + 1 + TALLEST_PLANT >= y0 && h <= y0 + 15) ground(section, x0 + lx, y0, z0 + lz, gi, height, water, s);
+            } else if (!gen.biomeFeatures() && h + 1 + TALLEST_PLANT >= y0 && h <= y0 + 15) ground(section, x0 + lx, y0, z0 + lz, gi, height, water, s);
         }
         trees.place(x0, y0, z0, x0 + 15, y0 + 15, z0 + 15, false, true, (x, y, z, state, kind) -> put(section, x - x0, y - y0, z - z0, state, kind));
     }
 
-    /** How high above the ground the trees around this cube column can reach. */
-    int tallest(int cx, int cz) { return trees.tallest(cx, cz); }
+    /** How high above {@code ground} the trees in and around a box of columns can reach. */
+    int tallest(int x0, int z0, int x1, int z1, int ground) { return trees.tallest(x0, z0, x1, z1, ground); }
+
+    /** The commonest leaves of a tree, or null. */
+    @Nullable BlockState crownOf(net.minecraft.world.level.levelgen.placement.PlacedFeature tree) { return trees.crownOf(tree); }
 
     /** Writes the trees in a box, for far terrain. */
     void trees(int x0, int y0, int z0, int x1, int y1, int z1, boolean giantsOnly, TreeShape.Sink sink) {
