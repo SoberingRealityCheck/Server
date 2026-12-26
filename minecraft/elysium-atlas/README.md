@@ -640,7 +640,7 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 ## Bonfires (0.27.0)
 
 Offering a lit campfire one item of the tag `elysium_atlas:kindling` (Matcha's Estus Ash, `minecraft:glowstone_dust`)
-turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose embers drift towards the
+turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose gold dust drifts towards the
 nearest gate nobody has woken. Nothing in the game says so.
 
 - `bonfire/Bonfire.java` has the offering (`kindle`, the one place to add an anchor later) and the lean, sixteen ways,
@@ -648,7 +648,14 @@ nearest gate nobody has woken. Nothing in the game says so.
   overworld, the embers rise straight.
 - `Bonfire.flare(level, at, size)` is the burst and sound of an offering taking; gates can use it too. The tag above
   is `Bonfire.KINDLING`.
-- `client/EmberMote.java` is the spark. `PULL` sets how strongly it bends.
+- `client/EmberMote.java` is one grain of the gold dust: it drifts with its neighbours, ripples with light and every
+  few seconds calls towards the gate.
+- `bonfire/Rest.java`: an empty hand on a kindled fire makes it where you wake, like a bed (whichever was used last).
+  If it is out or gone, you fall back to your bed or the world spawn. Resting also relights the return bone.
+- `bonfire/ReturnBone.java`: a bone held to a kindled fire with one Estus Ash in the inventory is charred and tied to
+  that fire. Holding use for 10 s goes there (damage stops it) and burns it out. One bone per player; sneak-use on
+  another burning kindled fire ties it there.
+- `tools/estus_items.py` draws the three Estus items and the two bones (pack `elysium-estus`).
 - Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
 - `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
 - Illuminate lists the block beside `campfire` in `block.properties`.

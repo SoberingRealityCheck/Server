@@ -47,6 +47,8 @@ public final class Bonfire {
         // Fabric adds the method to the class at run time; a plain javac build has to be told.
         ((net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType) (Object) net.minecraft.world.level.block.entity.BlockEntityTypes.CAMPFIRE).addValidBlock(KINDLED);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("ember"), EMBER);
+        ReturnBone.register();
+        Rest.register();
     }
 
     /** Whether this is a campfire that would take what is held out to it. */
@@ -80,7 +82,7 @@ public final class Bonfire {
      * something larger, such as a gate, asks for more.
      */
     public static void flare(ServerLevel level, Vec3 at, float size) {
-        level.sendParticles(EMBER, at.x, at.y + 0.6 * size, at.z, Math.round(60 * size * size), 0.25 * size, 0.7 * size, 0.25 * size, 0);
+        level.sendParticles(EMBER, at.x, at.y + 0.6 * size, at.z, Math.round(160 * size * size), 0.25 * size, 0.7 * size, 0.25 * size, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7f * size, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 0.8f * size, 0.6f);
     }

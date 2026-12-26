@@ -1,6 +1,8 @@
 package dev.elysium.atlas.mixin;
 
 import dev.elysium.atlas.bonfire.Bonfire;
+import dev.elysium.atlas.bonfire.Rest;
+import dev.elysium.atlas.bonfire.ReturnBone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -21,6 +23,12 @@ public abstract class CampfireBlockMixin {
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
     private void elysium$kindle(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                 BlockHitResult hit, CallbackInfoReturnable<InteractionResult> result) {
+        if (Rest.burning(state) && ReturnBone.chars(stack, player)) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer server && level instanceof net.minecraft.server.level.ServerLevel world
+                    && world.dimension() == Level.OVERWORLD) ReturnBone.chr(world, pos, stack, server);
+            result.setReturnValue(InteractionResult.SUCCESS);
+            return;
+        }
         // The hearths of a sleeping gate have gone cold, and take the offering as they are.
         if (stack.is(Bonfire.KINDLING) && state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && !state.getValue(CampfireBlock.LIT)
                 && level instanceof net.minecraft.server.level.ServerLevel server && dev.elysium.atlas.gate.Gates.offer(server, pos)) {
