@@ -106,6 +106,7 @@ public final class CubeRenderer {
         final AABB box;
         final CubeBuffer[] buffers = new CubeBuffer[CubeMesher.LAYERS.size()];
         double distance;
+        boolean leaves, farLeaves;
         Mesh(long key) {
             this.key = key; x = CubeKey.x(key) << 4; y = CubeKey.y(key) << 4; z = CubeKey.z(key) << 4;
             box = new AABB(x, y, z, x + 16, y + 16, z + 16);
@@ -247,6 +248,12 @@ public final class CubeRenderer {
     public void tick() {
         ticks++;
         retire();
+        if (FarLeaves.FROM > 0 && ticks % 5 == 0) {
+            Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
+            for (Mesh mesh : meshes.values()) {
+                if (mesh.leaves && FarLeaves.stale(mesh.farLeaves, mesh.x >> 4, mesh.y >> 4, mesh.z >> 4, camera)) markDirty(mesh.key);
+            }
+        }
     }
 
     private boolean neighboursReady(long key) {
@@ -336,7 +343,7 @@ public final class CubeRenderer {
         CubeMesher.Snapshot snapshot = new CubeMesher.Snapshot(key, version, x, y, z, states, biomes, tops,
                 (float) camera.x, (float) camera.y, (float) camera.z,
                 world.client().cardinalLighting(), Minecraft.getInstance().options.ambientOcclusion().get(),
-                Minecraft.getInstance().options.cutoutLeaves().get(),
+                Minecraft.getInstance().options.cutoutLeaves().get(), FarLeaves.light(x, y, z, camera),
                 center.blockEntities().isEmpty() ? Map.of() : new HashMap<>(center.blockEntities()), shaderIds);
         building.add(key);
         POOL.execute(() -> {
@@ -348,7 +355,7 @@ public final class CubeRenderer {
             }
             catch (Throwable failure) {
                 Cubic.LOGGER.error("Cube mesh build failed for {}", CubeKey.toString(key), failure);
-                built.add(new CubeMesher.Built(key, -1, List.of(), null));
+                built.add(new CubeMesher.Built(key, -1, List.of(), null, false, false));
             }
         });
     }
@@ -369,6 +376,8 @@ public final class CubeRenderer {
             unretire(result.key());
             Mesh mesh = meshes.get(result.key());
             if (mesh == null) { mesh = new Mesh(result.key()); meshes.put(result.key(), mesh); }
+            mesh.leaves = result.leaves();
+            mesh.farLeaves = result.farLeaves();
             boolean[] present = new boolean[mesh.buffers.length];
             for (CubeMesher.Layer layer : result.layers()) {
                 CubeBuffer buffer = mesh.buffers[layer.index()];
