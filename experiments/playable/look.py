@@ -4,7 +4,8 @@
 usage: look.py WORLD|new [--out DIR] [--mods JAR ...] [--files DIR] [--size 854x480] [--limit SECONDS]
 
 "new" instead of a world makes one from the title screen, as a player does, and visits -Dearthtest.places (see
-PlayCamera.java; pass it in EARTH_JVM).
+PlayCamera.java; pass it in EARTH_JVM). With -Dearthtest.views in EARTH_JVM it photographs those through the seasons instead
+(SeasonsCamera.java).
 
 Needs xvfb; draws in software, so give it time. Pictures end up in DIR/screenshots.
 """
@@ -42,7 +43,7 @@ env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFT
 log, start = out / "client.log", time.time()
 with open(log, "w") as f:
     p = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", "/opt/jdk25/lib/jvm/bin/java", "-Xmx5G", *os.environ.get("EARTH_JVM", "").split(),
-                          *(["-Dearthtest.new=earth"] if new else [f"-Dearthtest.look={out}"]), "-Dearthtest.seasons=none", f"-Delysium.earth.tiles={os.environ.get('EARTH_TILES', '/mnt/project-files/earth-1to1/tiles')}",
+                          *(["-Dearthtest.make=true", f"-Dearthtest.look={out}"] if new and "-Dearthtest.views" in os.environ.get("EARTH_JVM", "") else ["-Dearthtest.new=earth"] if new else [f"-Dearthtest.look={out}"]), "-Dearthtest.seasons=none", f"-Delysium.earth.tiles={os.environ.get('EARTH_TILES', '/mnt/project-files/earth-1to1/tiles')}",
                           "-cp", ":".join(jars(MC / "libs") + jars(MC / "clientlibs") + libraries + [str(MC / "minecraft-client.jar")]),
                           "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0", "--userType", "legacy",
                           "--username", "Camera", "--gameDir", str(out), "--assetsDir", str(MC / "assets"), "--assetIndex", "26.2-32",
