@@ -15,6 +15,8 @@ final class Settings {
     int distance = 96;
     /** Let grass hang over the open sides of grass blocks, so steps read as slopes. */
     boolean steps = true;
+    /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
+    String region = "";
 
     static Settings load() {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -30,6 +32,7 @@ final class Settings {
             ElysiumGrass.LOG.warn("elysium_grass.json could not be used, keeping defaults", e);
             s = new Settings();
         }
+        if (s.region == null) s.region = "";
         s.density = Math.clamp(s.density, 0.0F, 4.0F);
         s.distance = Math.clamp(s.distance, 16, 256);
         return s;

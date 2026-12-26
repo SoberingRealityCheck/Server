@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Draw the grey grass textures: three of blades and one that hangs over edges (16x16, tinted in game by the region's grass colour).
+"""Draw the grey grass textures. The game colours them by region (see GrassModel).
 
-The average grey of the solid pixels is forced to 214, which GrassModel.GROUND relies on.
+blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads.
+hanging: turf that hangs over an edge. thatch: matted grass seen from above.
+Each one's solid pixels average 214, which GrassModel.GROUND relies on.
 """
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/assets/elysium_grass/textures/block"
-# blades, height range, bend range, how often a blade carries a seed head
-KINDS = [(9, (7, 15), (-2.0, 2.0), 0.0), (6, (9, 16), (-2.5, 2.5), 0.8), (7, (6, 15), (-5.0, 5.0), 0.1)]
+N = 32
 
 
 def save(name, v, a):
-    v = np.clip(v / v[a].mean() * 214, 0, 255)
+    for _ in range(4):  # clipping pulls the average down, so settle it
+        v = np.clip(v / v[a].mean() * 214, 0, 255)
     v[~a] = 214  # colour under the clear pixels, for clean smaller copies of the texture
     px = np.dstack([v, v, v, a * 255]).round().astype(np.uint8)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -21,30 +23,39 @@ def save(name, v, a):
     print(name, "mean", round(float(v[a].mean()), 1), "cover", round(float(a.mean()), 2))
 
 
-for n, (count, tall, bend, seeds) in enumerate(KINDS):
-    rng = np.random.default_rng(40 + n)
-    v = np.zeros((16, 16)); a = np.zeros((16, 16), bool)
-    roots = np.linspace(1, 14, count) + rng.uniform(-0.8, 0.8, count)
-    if n == 2:  # a bunch: roots close together, tips spread
-        roots = 7.5 + (roots - 7.5) * 0.45
-    for x0 in rng.permutation(roots):
-        h = int(rng.integers(*tall)); b = rng.uniform(*bend); shade = rng.uniform(0.84, 1.08)
+# strands, height range (share of the picture), how far tips lean, share with a seed head
+KINDS = [(30, (0.40, 0.95), 0.24, 0.0), (24, (0.50, 1.0), 0.34, 0.0), (15, (0.62, 1.0), 0.20, 0.8), (19, (0.45, 1.0), 0.32, 0.45)]
+B = 64  # blades are drawn finer, so a strand near the camera is thin
+for n, (count, tall, lean, seeds) in enumerate(KINDS):
+    rng = np.random.default_rng(140 + n)
+    v = np.zeros((B, B)); a = np.zeros((B, B), bool)
+    for x0 in rng.permutation(np.linspace(3, B - 4, count) + rng.uniform(-1.5, 1.5, count)):
+        h = int(rng.uniform(*tall) * B); bend = rng.normal(0, lean / 2) * B; shade = rng.uniform(0.50, 1.12)
+        curve = rng.uniform(1.4, 2.6); seeded = rng.random() < seeds
         for y in range(h):
-            x = int(round(x0 + b * (y / 15) ** 1.7))
-            if 0 <= x < 16:
-                v[15 - y, x] = shade * (0.94 + 0.08 * y / h); a[15 - y, x] = True
-        if rng.random() < seeds:
-            for y in range(h - 3, h):
-                x = int(round(x0 + b * (y / 15) ** 1.7)) + int(rng.integers(0, 2))
-                if 0 <= x < 16:
-                    v[15 - y, x] = 1.12; a[15 - y, x] = True
+            t = y / h
+            x = int(round(x0 + bend * t ** curve))
+            if not 0 <= x < B - 1:
+                break
+            # two pixels wide for the lower part, one at the tip
+            wide = 2 if t < 0.55 or (seeded and t > 0.80 and (y // 2 + int(x0)) % 2) else 1
+            v[B - 1 - y, x:x + wide] = shade * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
     save(f"blades_{n}", v, a)
 
-# hanging: turf at the bottom of the picture (the block's edge), blade tips of uneven length above it
+# turf at the bottom of the picture (the block's edge), blade tips of uneven length above it
 rng = np.random.default_rng(50)
-v = np.zeros((16, 16)); a = np.zeros((16, 16), bool)
-for x in range(16):
-    length = int(rng.integers(9, 17)); shade = rng.uniform(0.90, 1.08)
+v = np.zeros((N, N)); a = np.zeros((N, N), bool)
+for x in range(N):
+    length = int(rng.integers(18, 33)); shade = rng.uniform(0.72, 1.12)
     for y in range(length):
-        v[15 - y, x] = shade * rng.uniform(0.92, 1.06); a[15 - y, x] = True
+        v[N - 1 - y, x] = shade * rng.uniform(0.92, 1.06); a[N - 1 - y, x] = True
 save("hanging", v, a)
+
+# short strokes in all directions, wrapping at the edges
+rng = np.random.default_rng(60)
+v = np.full((N, N), 0.8)
+for _ in range(150):
+    x, y, d, shade = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(0, np.pi), rng.uniform(0.62, 1.12)
+    for s in range(int(rng.integers(3, 8))):
+        v[int(y + s * np.sin(d)) % N, int(x + s * np.cos(d)) % N] = shade
+save("thatch", v, np.ones((N, N), bool))

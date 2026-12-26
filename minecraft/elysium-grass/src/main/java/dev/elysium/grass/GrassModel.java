@@ -25,44 +25,59 @@ final class GrassModel extends WrapperBlockStateModel {
     /** Average grey of the vanilla block top (147) over that of our blade textures (see tools/blades.py). */
     private static final float GROUND = 147F / 214F;
 
-    private static final float STRAW_R = 0.86F, STRAW_G = 0.72F, STRAW_B = 0.42F;
-
     private final Material.Baked[] blades;
     private final Material.Baked hanging;
+    private final Material.Baked thatch;
 
-    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging) {
+    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging, Material.Baked thatch) {
         super(wrapped);
         this.blades = blades;
         this.hanging = hanging;
+        this.thatch = thatch;
     }
 
     @Override
     public void emitQuads(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
-        super.emitQuads(out, level, pos, state, random, cull);
-        if (ElysiumGrass.settings.density <= 0F) return;
+        if (ElysiumGrass.settings.density <= 0F) {
+            super.emitQuads(out, level, pos, state, random, cull);
+            return;
+        }
         BlockPos above = pos.above();
         BlockState over = level.getBlockState(above);
         // open air, or a plant that lets the ground show; not snow, slabs or water
-        if (!open(level, above, over) || over.is(Blocks.SNOW)) return;
+        if (!open(level, above, over) || over.is(Blocks.SNOW)) {
+            super.emitQuads(out, level, pos, state, random, cull);
+            return;
+        }
 
         BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
         int tint = source == null ? 0xFF91BD59 : source.colorInWorld(state, level, pos);
         int x = pos.getX(), z = pos.getZ();
-        if (ElysiumGrass.settings.steps) {
-            for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint);
-        }
-
-        float keep = Rings.keep(x, pos.getY(), z) * ElysiumGrass.settings.density;
-        if (keep <= 0F) return;
         FabricBlockGetter biomes = (FabricBlockGetter) level;
-        Region region = biomes.hasBiomes() ? biomes.getBiomeFabric(pos).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN) : Region.PLAIN;
+        // looked up a few blocks off, so two regions' grass mingles where they meet
+        Region region = biomes.hasBiomes() ? biomes.getBiomeFabric(pos.offset(Math.round(10F * Meadow.noise(x, z, 3F, 16)) - 5, 0, Math.round(10F * Meadow.noise(x, z, 3F, 17)) - 5)).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN) : Region.PLAIN;
         Meadow m = Meadow.at(x, z, tint, region);
+        float near = Rings.keep(x, pos.getY(), z), keep = near * ElysiumGrass.settings.density;
+
+        // The top of the block becomes matted grass in the field's own average
+        // colour, so far fields match near ones. Deep in tall grass it is dark.
+        out.pushTransform(quad -> quad.cullFace() != Direction.UP);
+        super.emitQuads(out, level, pos, state, random, cull);
+        out.popTransform();
+        int ground = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
+        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F).color(ground, ground, ground, ground);
+        out.materialBake(thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+
+        if (ElysiumGrass.settings.steps) {
+            for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near);
+        }
+        if (keep <= 0F) return;
         int light = light(level, above);
         int most = (int) Math.ceil(m.cards());
         for (int i = 0; i < most; i++) {
             // the last card is there by chance; far away, each drops out at its own distance
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
-            card(out, m, x, z, i, light, tint, keep);
+            card(out, m, x, z, i, light, tint, near);
         }
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F);
     }
@@ -81,7 +96,7 @@ final class GrassModel extends WrapperBlockStateModel {
      * not as a dark wall. One card a side, at any distance, since steps are few
      * and show from far away.
      */
-    private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint) {
+    private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near) {
         BlockPos beside = pos.relative(side);
         if (!open(level, beside, level.getBlockState(beside))) return;
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
@@ -91,7 +106,8 @@ final class GrassModel extends WrapperBlockStateModel {
         float drop = step ? 1.7F : Meadow.lerp(0.45F, 0.85F, Meadow.hash(x + y * 7, z, 1100 + side.get2DDataValue()));
         float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx; // r: to the right, seen from outside
         int light = light(level, beside);
-        int foot = shade(tint, GROUND, 0F, 0F), tip = shade(tint, GROUND * 0.90F, 0F, 0F);
+        float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
+        int foot = shade(tint, bright, 0F, m.dry(), 0F), tip = shade(tint, bright * 0.9F, 0F, m.dry(), 0F);
         for (int v = 0; v < 4; v++) {
             boolean low = v == 0 || v == 3;
             float r = v < 2 ? -0.5F : 0.5F;
@@ -109,6 +125,29 @@ final class GrassModel extends WrapperBlockStateModel {
             out.uv(corner, v < 2 ? 0F : 1F, low ? 0F : 1F).color(corner, low ? tip : foot).lightmap(corner, light).normal(corner, 0F, 1F, 0F);
         }
         finish(out, hanging);
+        if (step && near * m.cover() > 0.1F) climb(out, m, x, z, side, light, tint, near);
+    }
+
+    /** Rows of blades up the face of a step, one behind the other like thatch, so a hillside has no bare bands. */
+    private void climb(QuadEmitter out, Meadow m, int x, int z, Direction side, int light, int tint, float near) {
+        float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx;
+        for (int row = 0; row < 3; row++) {
+            int salt = 1200 + 40 * side.get2DDataValue() + 10 * row;
+            if (Meadow.hash(x, z, salt) > 0.35F + near) continue;
+            boolean dead = Meadow.hash(x, z, salt + 1) < m.straw();
+            float y = 0.30F * row - 0.02F, h = Math.min(1.1F, m.height() * (0.7F + 0.6F * Meadow.hash(x, z, salt + 2)));
+            float o = 0.86F - 0.12F * row, lean = 0.05F + 0.15F * Meadow.hash(x, z, salt + 3), turn = Meadow.hash(x, z, salt + 4) < 0.5F ? 0.03F : -0.03F;
+            float slip = 0.3F * (Meadow.hash(x, z, salt + 5) - 0.5F);
+            int foot = shade(tint, GROUND * m.light() * 0.6F, 0F, 0.6F * m.straw(), 0F);
+            int top = shade(tint, m.light() * (dead ? 0.90F : 0.80F), 0F, dead ? 0.85F : 0.35F * m.straw(), dead ? Meadow.hash(x, z, salt + 6) * 0.6F : 0F);
+            for (int v = 0; v < 4; v++) {
+                boolean high = v == 0 || v == 3;
+                float r = v < 2 ? -0.55F : 0.55F, out1 = o + (v < 2 ? -turn : turn) + (high ? lean : 0F);
+                out.pos(v, 0.5F + nx * out1 + rx * (r + slip), high ? y + h : y, 0.5F + nz * out1 + rz * (r + slip));
+                out.uv(v, v < 2 ? 0F : 1F, high ? 0F : 1F).color(v, high ? top : foot).lightmap(v, light).normal(v, 0F, 1F, 0F);
+            }
+            finish(out, blades[(dead ? 2 : 0) + (row & 1)]);
+        }
     }
 
     private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float keep) {
@@ -121,12 +160,18 @@ final class GrassModel extends WrapperBlockStateModel {
         float dx = (float) Math.cos(a) * half, dz = (float) Math.sin(a) * half;
         float cx = 0.15F + 0.7F * Meadow.hash(x, z, 500 + i), cz = 0.15F + 0.7F * Meadow.hash(x, z, 600 + i);
         // tufts sink into the ground as they thin out, so none pops in at full height
-        float h = Math.min(1.6F, m.height() * (0.65F + 0.7F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * Math.min(1F, keep)));
+        float h = Math.min(1.35F, m.height() * (0.60F + 0.8F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * Math.min(1F, keep)));
         float lx = (Meadow.hash(x, z, 800 + i) - 0.5F) * 2F * m.lean(), lz = (Meadow.hash(x, z, 900 + i) - 0.5F) * 2F * m.lean();
 
-        float bright = 0.72F + 0.13F * Meadow.hash(x, z, 1000 + i) + 0.06F * m.bleach();
-        float straw = Meadow.clamp(m.straw() * 2F * Meadow.hash(x, z, 1050 + i)); // some tufts are dead, some green
-        int foot = shade(tint, GROUND, 0F, 0.3F * straw), top = shade(tint, bright, 0.18F * m.bleach(), straw);
+        // each card is green or dry; some dry ones are the pinkish brown of ripe seed heads
+        boolean dead = Meadow.hash(x, z, 1050 + i) < m.straw();
+        float straw = dead ? 0.75F + 0.25F * Meadow.hash(x, z, 1060 + i) : 0.35F * m.straw();
+        float ripe = dead ? Meadow.smooth(2F * Meadow.hash(x, z, 1070 + i) - 0.7F) : 0F;
+        float bright = m.light() * (dead ? 0.90F : 0.72F + 0.2F * Meadow.hash(x, z, 1000 + i));
+        // where grass closes over the ground, little light gets down to the feet
+        int foot = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * Math.min(1F, keep)), 0F, 0.6F * straw, 0F);
+        int top = shade(tint, bright, 0.18F * m.bleach(), straw, ripe);
+        Material.Baked blade = blades[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
         for (int side = 0; side < 2; side++) { // both sides, since block faces are drawn from the front only
             float s = side == 0 ? 1F : -1F;
             out.pos(0, cx - dx * s + lx, 1F + h, cz - dz * s + lz).uv(0, 0F, 0F).color(0, top);
@@ -134,7 +179,7 @@ final class GrassModel extends WrapperBlockStateModel {
             out.pos(2, cx + dx * s, 1F, cz + dz * s).uv(2, 1F, 1F).color(2, foot);
             out.pos(3, cx + dx * s + lx, 1F + h, cz + dz * s + lz).uv(3, 1F, 0F).color(3, top);
             for (int v = 0; v < 4; v++) out.lightmap(v, light).normal(v, 0F, 1F, 0F);
-            finish(out, blades[m.sprite()]);
+            finish(out, blade);
         }
     }
 
@@ -146,13 +191,15 @@ final class GrassModel extends WrapperBlockStateModel {
     /**
      * The region's grass tint at a brightness. Bleaching takes blue away; straw
      * swaps the hue for dead grass of the same brightness, so it doesn't glare.
+     * Ripe moves straw towards the pinkish brown of bluestem seed heads.
      */
-    private static int shade(int tint, float v, float lessBlue, float straw) {
+    private static int shade(int tint, float v, float lessBlue, float straw, float ripe) {
         float r = (tint >> 16 & 255) / 255F, g = (tint >> 8 & 255) / 255F, b = (tint & 255) / 255F;
-        float same = (0.3F * r + 0.6F * g + 0.1F * b) / (0.3F * STRAW_R + 0.6F * STRAW_G + 0.1F * STRAW_B);
-        r = Meadow.lerp(r, STRAW_R * same, straw);
-        g = Meadow.lerp(g, STRAW_G * same, straw);
-        b = Meadow.lerp(b, STRAW_B * same, straw) * (1F - lessBlue);
+        float dr = Meadow.lerp(0.86F, 0.80F, ripe), dg = Meadow.lerp(0.72F, 0.56F, ripe), db = Meadow.lerp(0.50F, 0.48F, ripe);
+        float same = (0.3F * r + 0.6F * g + 0.1F * b) / (0.3F * dr + 0.6F * dg + 0.1F * db);
+        r = Meadow.lerp(r, dr * same, straw);
+        g = Meadow.lerp(g, dg * same, straw);
+        b = Meadow.lerp(b, db * same, straw) * (1F - lessBlue);
         return 0xFF000000 | channel(r * v) << 16 | channel(g * v) << 8 | channel(b * v);
     }
 
