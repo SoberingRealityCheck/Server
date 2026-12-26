@@ -26,7 +26,8 @@
     [-108.75, 37.45, 28],
     [-111.2, 36.2, 22],
     [-110.75, 35.05, 28],
-    [-113.4, 37.15, 20]
+    [-113.4, 37.15, 20],
+    [-111.78, 34.86, 14]
    ],
    "top": "elysium_flora:red_earth",
    "under": "elysium_flora:red_earth",
@@ -57,7 +58,8 @@
    "scree": ["elysium_flora:desert_earth", "light_gray_terracotta", "gravel"],
    "strata": ["light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "elysium_flora:desert_earth", "elysium_flora:desert_earth", "elysium_flora:desert_earth", "elysium_flora:desert_earth", "light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "sandstone", "sandstone", "elysium_flora:desert_earth", "elysium_flora:desert_earth", "terracotta"],
    "bed": 5,
-   "trees": 0.12
+   "trees": 0.12,
+   "boulders": 0
   },
   {
    "name": "Tan sandstone basin",
@@ -84,7 +86,8 @@
    "scree": ["sandstone", "elysium_flora:desert_earth", "packed_mud"],
    "strata": ["sandstone", "sandstone", "sandstone", "sandstone", "smooth_sandstone", "smooth_sandstone", "packed_mud", "packed_mud", "sandstone", "sandstone", "sandstone", "terracotta", "white_terracotta", "white_terracotta", "elysium_flora:desert_earth", "elysium_flora:desert_earth"],
    "bed": 3,
-   "trees": 0.5
+   "trees": 0.5,
+   "boulders": 0
   },
   {
    "name": "Painted Desert",
@@ -100,7 +103,8 @@
    "scree": ["elysium_flora:red_earth", "light_gray_terracotta", "elysium_flora:red_rock"],
    "strata": ["light_gray_terracotta", "light_gray_terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "terracotta", "red_terracotta", "red_terracotta", "white_terracotta", "light_gray_terracotta", "light_gray_terracotta", "granite", "granite", "elysium_flora:red_rock", "elysium_flora:red_rock", "smooth_basalt"],
    "bed": 3,
-   "trees": 0.1
+   "trees": 0.1,
+   "boulders": 0
   },
   {
    "name": "Pink cliffs",
@@ -113,7 +117,8 @@
    "wash": ["elysium_flora:red_earth", "elysium_flora:desert_earth", "gravel"],
    "scree": ["orange_terracotta", "elysium_flora:red_earth", "terracotta"],
    "strata": ["terracotta", "terracotta", "terracotta", "orange_terracotta", "orange_terracotta", "orange_terracotta", "orange_terracotta", "white_terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "orange_terracotta", "orange_terracotta", "orange_terracotta", "terracotta", "terracotta", "white_terracotta", "white_terracotta"],
-   "bed": 3
+   "bed": 3,
+   "boulders": 0
   },
   {
    "name": "Grand Canyon",
@@ -128,7 +133,43 @@
    "soil": {"elysium_flora:red_earth": 0.12, "coarse_dirt": 0.14, "grass_block": 0.1},
    "wash": ["gravel", "elysium_flora:desert_earth", "sand"],
    "scree": ["elysium_flora:red_earth", "elysium_flora:desert_earth", "terracotta"],
-   "column": "grand_canyon"
+   "column": "grand_canyon",
+   "boulders": 0
+  },
+  {
+   "name": "Lava country",
+   "anchors": [
+    [-111.65, 35.32, 45],
+    [-109.5, 33.95, 50],
+    [-112.1, 35.25, 30]
+   ],
+   "strata": ["smooth_basalt", "smooth_basalt", "smooth_basalt", "andesite", "andesite", "smooth_basalt", "smooth_basalt", "tuff"],
+   "bed": 6,
+   "scree": ["smooth_basalt", "gravel", "andesite"],
+   "boulders": 0
+  },
+  {
+   "name": "Old volcanoes",
+   "anchors": [
+    [-108.4, 33.3, 75],
+    [-107.6, 33.7, 45],
+    [-109.0, 33.4, 40]
+   ],
+   "strata": ["andesite", "andesite", "packed_mud", "packed_mud", "terracotta", "tuff", "tuff", "light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "packed_mud"],
+   "bed": 8,
+   "scree": ["andesite", "gravel", "packed_mud"],
+   "boulders": 0
+  },
+  {
+   "name": "Granite front",
+   "anchors": [
+    [-106.47, 35.2, 18],
+    [-106.4, 34.75, 20]
+   ],
+   "strata": ["granite", "granite", "granite", "granite", "andesite", "granite", "granite", "granite", "terracotta"],
+   "bed": 14,
+   "scree": ["granite", "gravel", "gravel"],
+   "boulders": 0
   }
  ]
 }

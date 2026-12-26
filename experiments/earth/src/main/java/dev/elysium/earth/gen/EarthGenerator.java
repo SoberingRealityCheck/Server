@@ -635,7 +635,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double woods = covers.trees(FINE, x, z);
         double chance = switch (layer) {
             case SHRUBS -> shrubs(x, z, woods);
-            case BOULDERS -> lakeBed(x, z) ? 0.02 : meadow(x, z, woods) ? 0.08 : 1;
+            case BOULDERS -> boulders(x, z) * (lakeBed(x, z) ? 0.02 : meadow(x, z, woods) ? 0.08 : 1);
             default -> Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
         };
         long mix = mix(cx, 0x4C4F47L + layer.ordinal(), cz);
@@ -646,6 +646,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double judged(Region region, int level, int x, int z, double slope) {
         int kind = covers.kind(level, x, z);
         return kind == CoverTiles.BARE || kind == CoverTiles.SNOW ? slope : region.rules.plantedSlope(slope);
+    }
+
+    /** Which share of the region's loose boulders lie on this bedrock: they are all of one rock. */
+    private double boulders(int x, int z) {
+        double[] at = lonLat(x, z);
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], surfaceY(x, z) + wander(x, z));
+        SoilProvinces.Province province = provinces.at(id, at[0], at[1], x, z, noise);
+        return province == null ? 1 : province.boulders();
     }
 
     /** How likely a patch of shrubs is here, 0..1: what the region's rules say, and few where satellites see open grass. */
