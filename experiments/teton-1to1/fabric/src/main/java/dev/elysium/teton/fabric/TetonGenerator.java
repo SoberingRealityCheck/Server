@@ -5,6 +5,7 @@ import dev.elysium.teton.Material;
 import dev.elysium.teton.PlaceholderElevation;
 import dev.elysium.teton.TectonicDetail;
 import dev.elysium.teton.TetonTerrain;
+import dev.elysium.teton.NestedElevation;
 import dev.elysium.teton.TileElevation;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.far.Far;
@@ -61,6 +62,8 @@ public final class TetonGenerator implements CubeGenerator {
                 case GRASS -> Blocks.GRASS_BLOCK.defaultBlockState();
                 case DIRT -> Blocks.DIRT.defaultBlockState();
                 case WATER -> WATER;
+                case LOG -> Blocks.SPRUCE_LOG.defaultBlockState();
+                case LEAVES -> Blocks.SPRUCE_LEAVES.defaultBlockState();
             };
         }
     }
@@ -99,7 +102,12 @@ public final class TetonGenerator implements CubeGenerator {
         if (directory == null) return source = new Source(null, new PlaceholderElevation());
         // A tile directory that is there but broken fails loudly rather than falling back.
         try {
-            return source = new Source(directory, new TileElevation(directory));
+            TileElevation near = new TileElevation(directory);
+            // The coarse surrounding raster is either inside the tile directory or next to it.
+            Path far = directory.resolve("far");
+            if (!Files.isDirectory(far)) far = directory.toAbsolutePath().resolveSibling("far");
+            return source = new Source(directory, Files.isDirectory(far)
+                    ? new NestedElevation(near, new TileElevation(far)) : near);
         } catch (IOException failure) {
             throw new UncheckedIOException("Teton: could not load tiles from " + directory, failure);
         }
@@ -136,7 +144,7 @@ public final class TetonGenerator implements CubeGenerator {
     static int[] arrivalPoint() {
         int[] set = point("teton.arrival");
         if (set != null) return set;
-        if (!(source().elevation() instanceof TileElevation tiles)) {
+        if (!((source().elevation() instanceof NestedElevation nested ? nested.near() : source().elevation()) instanceof TileElevation tiles)) {
             return new int[]{PlaceholderElevation.VIEW_X, PlaceholderElevation.VIEW_Z};
         }
         int[] view = inside(tiles, VIEW_EAST, VIEW_NORTH);
@@ -147,7 +155,7 @@ public final class TetonGenerator implements CubeGenerator {
     static int[] viewPoint() {
         int[] set = point("teton.view");
         if (set != null) return set;
-        if (!(source().elevation() instanceof TileElevation tiles)) {
+        if (!((source().elevation() instanceof NestedElevation nested ? nested.near() : source().elevation()) instanceof TileElevation tiles)) {
             return new int[]{PlaceholderElevation.SUMMIT_X, PlaceholderElevation.SUMMIT_Z};
         }
         return inside(tiles, SUMMIT_EAST, SUMMIT_NORTH);
