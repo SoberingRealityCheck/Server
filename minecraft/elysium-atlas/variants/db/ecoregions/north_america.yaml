@@ -906,7 +906,9 @@
     ponderosa_pine: {elevation: [2200, 2800]}
     fremont_cottonwood: {water: riparian}
     coyote_willow: {water: riparian}
-    blackbrush: {elevation: [900, 1500]}
+    blackbrush: {elevation: [900, 1600]}
+    rabbitbrush: {elevation: [1600, 2700]}      # the low benches around Moab belong to blackbrush
+    big_sagebrush: {elevation: [1550, 2800]}
   also: [terralith:granite_cliffs, minecraft:meadow, terralith:alpine_highlands, terralith:forested_highlands, terralith:haze_mountain, terralith:white_cliffs, terralith:fractured_savanna, terralith:savanna_slopes, biomesoplenty:highland, terralith:shield, terralith:snowy_shield]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
   rebase:
     terralith:granite_cliffs: terralith:shrubland
