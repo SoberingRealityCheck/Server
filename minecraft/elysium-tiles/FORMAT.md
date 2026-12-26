@@ -50,7 +50,8 @@ File: `{level}/{tx}_{tz}.elt`, little endian.
 
 Ground and water are 512 x 512 i16, stored as the change from the left neighbour (first column: from the pixel
 above; first pixel: from 0), with all low bytes first and then all high bytes. Water is the water surface, or -32768
-where dry. Under water, ground is the bed if it is known, otherwise equal to the water surface.
+where dry. Under water, ground is the bed if it is known, otherwise equal to the water surface. Water at exactly 0 is always sea; fresh water that would round to 0 is
+stored as 0.25 m.
 
 Every tile in the box exists. Where the source is coarser than the level, the tile is a smooth interpolation, and the
 source detail cells say how much detail is real.

@@ -27,6 +27,7 @@ place in North America, a moment after they are asked for. FORMAT.md describes t
 | ground        | Canada's MRDEM                                 | 30 m   | Canada          |
 | ground        | Terrain Tiles on AWS (many national sources)   | 30 m   | world, sea floor|
 | water outline | USGS National Hydrography Dataset              | ~ 5 m  | US              |
+| lakes, streams | OpenStreetMap, as published by Overture Maps (ODbL)   | ~ 5 m  | outside the US  |
 | water outline | ESA WorldCover 2021 (CC BY 4.0)                | 10 m   | world           |
 | land cover    | ESA WorldCover 2021 (CC BY 4.0)                | 10 m   | world           |
 
@@ -40,6 +41,8 @@ All are public. Requests go out as "tile-maker" and say nothing about who is ask
    `remote.rs`). Pixels it can't fill go to the next source, and the two are blended over 24 pixels (`heights.rs`).
 3. Draw the water outlines. A lake gets one level, the middle height of up to 9 points well inside it. A river
    keeps the slope of the survey (`water.rs`).
+4. Draw the streams that are only a line on the map: move each to the lowest ground within 8 m, let its surface only
+   fall going down, and cut it into the ground (`creeks.rs`). Level 0 has all of them, level 1 those 3 m and wider.
 4. Cut off the margin and pack it (`tile.rs`).
 
 The margin is the trick that makes tiles meet. Blending and shore fixing look at neighbour pixels, never more than
@@ -53,6 +56,13 @@ chunk one fetches it while the other waits.
 
     python python/water_cells.py --out OUT          # about an hour for the 50 states; needs pyogrio, shapely, pyproj
     python python/water_pack.py OUT packs           # bundles them for upload
+    python python/abroad_cells.py cut --out ABROAD --us OUT/outlines.pickle     # Canada, Mexico and the rest
+    python python/abroad_cells.py packs --out ABROAD                            # needs pyarrow
+    python python/creek_cells.py lines --out CREEKS # streams of the US, under half an hour
+    cp ABROAD/lines/* CREEKS/lines/
+    python python/creek_cells.py packs --out CREEKS # both: widths come from the length of streams above
+
+The data folder then holds `water/`, `abroad/` and `creeks/`.
 
 ## The lidar list
 
@@ -69,5 +79,6 @@ chunk one fetches it while the other waits.
 ## Known gaps
 
 - Lake and river beds are unknown: under fresh water, ground = water surface.
-- Streams too narrow for a USGS polygon (under about 15 m) are missing.
-- Outside the US, water comes from 10 m pixels, and lakes there are not forced flat.
+- Stream widths are a guess from the length of streams above, not a measurement.
+- Streams that are dry part of the year are left out.
+- Outside the US, a lake that OpenStreetMap lacks comes from 10 m pixels and is not forced flat.

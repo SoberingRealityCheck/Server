@@ -2,6 +2,7 @@
 
 mod cache;
 mod cover;
+mod creeks;
 mod frame;
 mod geotiff;
 mod heights;
