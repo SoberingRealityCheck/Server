@@ -2,7 +2,7 @@
 
     python3 bundle.py PACKS OUT        then: earth.py put-dir OUT data/towns/v1
 
-Writes OUT/{n}.bin and OUT/cells.bin: i32 cx, i32 cz, i32 n, i32 offset for each cell. The game reads the list once and
+Writes OUT/{n}.bin and OUT/bundles.bin: i32 cx, i32 cz, i32 n, i32 offset for each cell. The game reads the list once and
 then the parts of a bundle that it needs. It keeps both, so changed data needs a new version in the address
 (TileSource.TOWNS).
 """
@@ -24,7 +24,7 @@ def main(packs, out):
         index.append(struct.pack("<iiii", cx, cz, n, len(bundle)))
         bundle += data; total += len(data)
     with open(f"{out}/{n}.bin", "wb") as f: f.write(bundle)
-    with open(f"{out}/cells.bin", "wb") as f: f.write(b"".join(index))
+    with open(f"{out}/bundles.bin", "wb") as f: f.write(b"".join(index))
     print(f"{len(cells)} cells, {total / 1e6:.0f} MB in {n + 1} bundles")
 
 
