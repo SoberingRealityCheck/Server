@@ -12,6 +12,7 @@ evergreen_flag_fixes:   # marked deciduous in the db but evergreen in reality: t
    schima, moso_bamboo, rosebay_rhododendron, hengduan_rhododendron, chinese_banyan]
 special:                # neither: hold colour, no autumn shift, but not a true evergreen canopy
   palo_verde: {all: "#8ab040"}          # green bark; leaflets drop in drought but the tree stays green
+  rabbitbrush: {spring: "#a8b46c", summer: "#a2b45c", early_autumn: "#c8b648", autumn: "#e0ba3e", late_autumn: "#c4a868", winter: "#b0a07c"}   # gold in bloom, then straw seed heads
   saxaul: {all: "#8a9a6a"}              # leafless green twigs
   tamarisk: {spring: "#9ab890", summer: "#8aa880", autumn: "#b08850", winter: bare}
 
