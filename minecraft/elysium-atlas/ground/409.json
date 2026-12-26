@@ -36,7 +36,7 @@
  "meadow": {
   "above": -500,
   "max_slope": 30,
-  "share": 0.97,
+  "share": 0.98,
   "size": 90,
   "trees": 1,
   "shrubs": 1,
@@ -45,11 +45,11 @@
    "minecraft:grass_block",
    "minecraft:grass_block",
    "minecraft:grass_block",
+   "minecraft:moss_block",
    "minecraft:grass_block",
    "minecraft:grass_block",
    "minecraft:grass_block",
-   "minecraft:grass_block",
-   "minecraft:moss_block"
+   "minecraft:grass_block"
   ]
  },
  "bald": {
@@ -60,8 +60,10 @@
   "trees": 0,
   "shrubs": 0.3,
   "blocks": [
-   "minecraft:stone",
+   "minecraft:grass_block",
+   "minecraft:grass_block",
    "minecraft:andesite",
+   "minecraft:grass_block",
    "minecraft:grass_block"
   ]
  },

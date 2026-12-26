@@ -143,7 +143,7 @@
   shrubs: {vine_maple: 1}
   ground: {salal: 2, sword_fern: 2, bluejoint: 1, oregon_grape: 0.6, idaho_fescue: 0.4}
   ground_density: 1.5
-  flowers: {pacific_rhododendron: 0.6, camas: 0.4, lupine: 0.3}
+  flowers: {camas: 0.5, lupine: 0.3}
   patches:
     trees: {size: 96, share: 0.75, outside: 0.05}
   # Grass: gravel prairies, tan by late summer.
@@ -276,7 +276,10 @@
   name: Eastern Cascades
   resolve: "Eastern Cascades forests"
   tree_cover: 0.42
-  trees: {ponderosa_pine: 5, douglas_fir: 2, western_larch: 1, lodgepole_pine: 1, western_juniper: 0.6}
+  # Old ponderosa woods: big orange boles far apart over grass. Larch is a rare gold grove, juniper keeps to the dry foot.
+  trees: {ponderosa_pine: 8, douglas_fir: 1.2, western_larch: 0.5, lodgepole_pine: 1, western_juniper: 0.6}
+  clumps:
+    western_larch: {size: 20, share: 0.12}
   ground: {idaho_fescue: 2, bluebunch_wheatgrass: 1.5, bitterbrush: 1}
   # Grass: Dry pine country: Idaho fescue and bluebunch wheatgrass in tufts, blond by July.
   grass: {cover: [0.40, 0.68], height: [0.30, 0.52], lean: [0.08, 0.26], straw: [0.55, 0.80], seed_heads: [0.06, 0.18], patchy: [0.35, 0.60]}
@@ -284,9 +287,9 @@
   patches:
     trees: {size: 64, share: 0.6, outside: 0.05}
   niches:
-    western_juniper: {elevation: [0, 1100]}
+    western_juniper: {elevation: [0, 850]}
     ponderosa_pine: {elevation: [0, 1500]}
-    douglas_fir: {elevation: [600, 1800]}
+    douglas_fir: {elevation: [900, 1800]}
     lodgepole_pine: {elevation: [1100, 2200]}
     western_larch: {elevation: [700, 1900]}
   ground_surface:
@@ -298,7 +301,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:snowy_coniferous_forest', 'biomesoplenty:snowy_fir_clearing', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:frozen_peaks', 'minecraft:grove', 'minecraft:jagged_peaks', 'minecraft:mangrove_swamp', 'minecraft:snowy_plains', 'minecraft:snowy_slopes', 'minecraft:snowy_taiga', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:alpine_grove', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:frozen_cliffs', 'terralith:glacial_chasm', 'terralith:gravel_desert', 'terralith:ice_marsh', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:siberian_grove', 'terralith:siberian_taiga', 'terralith:snowy_badlands', 'terralith:snowy_maple_forest', 'terralith:snowy_shield', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:cypress_swamp', 'terrestria:dunes', 'terrestria:snowy_hemlock_forest', 'terrestria:snowy_hemlock_treeline', 'wilderwild:cypress_wetlands', 'wilderwild:snowy_dying_forest', 'wilderwild:snowy_dying_mixed_forest', 'wilderwild:snowy_old_growth_pine_taiga']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:snowy_coniferous_forest': 'minecraft:forest', 'biomesoplenty:snowy_fir_clearing': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:frozen_peaks': 'minecraft:forest', 'minecraft:grove': 'minecraft:forest', 'minecraft:jagged_peaks': 'minecraft:forest', 'minecraft:mangrove_swamp': 'minecraft:forest', 'minecraft:snowy_plains': 'minecraft:forest', 'minecraft:snowy_slopes': 'minecraft:forest', 'minecraft:snowy_taiga': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:alpine_grove': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:frozen_cliffs': 'minecraft:forest', 'terralith:glacial_chasm': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:ice_marsh': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:siberian_grove': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:snowy_badlands': 'minecraft:forest', 'terralith:snowy_maple_forest': 'minecraft:forest', 'terralith:snowy_shield': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'terrestria:snowy_hemlock_forest': 'minecraft:forest', 'terrestria:snowy_hemlock_treeline': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest', 'wilderwild:snowy_dying_forest': 'minecraft:forest', 'wilderwild:snowy_dying_mixed_forest': 'minecraft:forest', 'wilderwild:snowy_old_growth_pine_taiga': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ['minecraft:lake_lava_surface', "biomesoplenty:toadstool_normal"]
   fauna:
   - {type: 'naturalist:deer', weight: 8, group: [2, 4]}
   - {type: 'rabbit', weight: 4, group: [1, 3]}
@@ -365,7 +368,7 @@
     california_poppy: {elevation: [0, 1000]}
   clumps: {giant_sequoia: {size: 40, share: 0.1, outside: 0.01}}
   # Grass: short sedge meadows in the high country, dry openings lower down.
-  grass: {cover: [0.40, 0.65], height: [0.22, 0.42], lean: [0.08, 0.24], straw: [0.35, 0.60], seed_heads: [0.05, 0.18], patchy: [0.35, 0.60]}
+  grass: {cover: [0.50, 0.78], height: [0.22, 0.42], lean: [0.08, 0.24], straw: [0.12, 0.32], seed_heads: [0.05, 0.18], patchy: [0.35, 0.60]}
   ground_surface:
     geology: "Sierra Nevada batholith: pale granite domes, slabs and talus."
     rock: [diorite, andesite]
@@ -391,7 +394,8 @@
   min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {singleleaf_pinyon: 4, utah_juniper: 3, white_fir: 1, quaking_aspen: 1, lodgepole_pine: 0.5, bristlecone_pine: 1.5}
   shrubs: {manzanita: 0.4}
-  ground: {big_sagebrush: 2, idaho_fescue: 1, rabbitbrush: 0.4}
+  ground: {big_sagebrush: 4, idaho_fescue: 1, rabbitbrush: 0.4}
+  ground_density: 2
   # Grass: Ranges: bunchgrass with bare ground between, fuller by the aspens.
   grass: {cover: [0.22, 0.48], height: [0.25, 0.46], lean: [0.08, 0.24], straw: [0.50, 0.75], seed_heads: [0.05, 0.16], patchy: [0.50, 0.78]}
   flowers: {indian_paintbrush_west: 0.5, lupine: 0.3}
@@ -416,7 +420,7 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: goat, weight: 3, group: [2, 4]}
     - {type: naturalist:vulture, weight: 1, group: [1, 1]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges."
 
 423:
@@ -632,7 +636,7 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 3, group: [1, 2]}
     - {type: goat, weight: 1, group: [2, 3]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Creosote flats and Joshua tree woodland between bare dark mountains."
 
 430:
@@ -646,8 +650,8 @@
   trees: {utah_juniper: 4, singleleaf_pinyon: 1}
   patches:
     trees: {size: 48, share: 0.3}
-  ground: {big_sagebrush: 3, shadscale: 1, rabbitbrush: 0.8, indian_ricegrass: 1, dead_brush: 0.3}
-  ground_density: 1.5
+  ground: {big_sagebrush: 6, shadscale: 0.8, rabbitbrush: 0.8, indian_ricegrass: 1, dead_brush: 0.2}
+  ground_density: 3
   # Grass: single tufts on bare grey soil between the sagebrush.
   grass: {cover: [0.08, 0.22], height: [0.22, 0.42], lean: [0.08, 0.22], straw: [0.50, 0.75], seed_heads: [0.02, 0.10], patchy: [0.75, 0.95]}
   flowers: {indian_paintbrush_west: 0.3, scarlet_globemallow: 0.3}
@@ -659,8 +663,9 @@
   ground_surface:
     geology: "Block-faulted ranges of limestone and quartzite between wide alluvial basins with alkali playas."
     rock: [stone, tuff]
-    outcrops: some
-    soil: {coarse_dirt: some, gravel: few, sand: some}
+    outcrops: none   # alluvial basins: rock shows on the ranges, where the slope brings it out
+    top: elysium_flora:desert_earth   # pale silt between the sagebrush
+    soil: {grass_block: many, coarse_dirt: few, gravel: few}
     banks: {blocks: [sand, coarse_dirt], distance: 5}
   micro: {boulders: 0.004, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.3}
@@ -670,7 +675,7 @@
     - {type: naturalist:snake, weight: 4, group: [1, 1]}
     - {type: naturalist:lizard, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts."
 
 434:
