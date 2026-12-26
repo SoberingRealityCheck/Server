@@ -497,6 +497,12 @@ boreal_larch:
 349:  # British Columbia coast
   regime: temperate
   grass: {mid_spring: "#76aa4c", mid_summer: "#7ea24e", late_summer: "#8ca256", mid_autumn: "#869a50", mid_winter: "#74925a"}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:acacia_leaves: {mid_spring: bare, late_spring: "#9ab84c", early_summer: "#84b044", mid_summer: "#6a9c3c", late_summer: "#6a983a", early_autumn: "#b07030", mid_autumn: "#c0482c", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#4a7660"}
+  biomesoplenty:fir_leaves: {all: "#335a3e"}
+  terrestria:hemlock_leaves: {all: "#426e4c"}
+  wilderwild:cypress_leaves: {all: "#557a3c"}
 351:  # Olympic coast, Vancouver Island, Oregon and Washington coast
   regime: temperate
   grass: {mid_spring: "#72ac48", mid_summer: "#80a44c", late_summer: "#94a456", mid_autumn: "#7e9e4c", mid_winter: "#6c984c"}
@@ -611,16 +617,6 @@ boreal_larch:
 
 # Alaska, northern British Columbia and the North (second pass, 2026-12-26): seasons read from geotagged photos
 # by month, colours estimated from them. Tundra turns rust, wet sedge turns gold, polar desert stays grey-brown.
-
-349:  # Coast Rainforest
-  regime: boreal
-  grass: {mid_spring: "#728a50", late_spring: "#6c9448", early_summer: "#5e9242", mid_summer: "#528a40", late_summer: "#568840", early_autumn: "#6e8a40", mid_autumn: "#848448", late_autumn: "#88844e", mid_winter: "#807e58"}
-  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
-  minecraft:acacia_leaves: {mid_spring: bare, late_spring: "#9ab84c", early_summer: "#84b044", mid_summer: "#6a9c3c", late_summer: "#6a983a", early_autumn: "#b07030", mid_autumn: "#c0482c", late_autumn: bare, mid_winter: bare}
-  minecraft:spruce_leaves: {all: "#4a7660"}
-  biomesoplenty:fir_leaves: {all: "#335a3e"}
-  terrestria:hemlock_leaves: {all: "#426e4c"}
-  wilderwild:cypress_leaves: {all: "#557a3c"}
 
 360:  # Alaskan Coast Forest
   regime: boreal
