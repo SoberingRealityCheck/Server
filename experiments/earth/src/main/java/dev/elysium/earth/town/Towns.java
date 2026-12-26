@@ -296,6 +296,18 @@ public final class Towns implements Built {
                 });
             if (t.level == 0 && !rail && cls >= 2 && cls <= 4 && built > 0.16) drain(t, o, from, to);
         }
+        hang(t);
+    }
+
+    /** Tracks and paths laid along a hanging bridge hang with it: near its cables nothing has piers of its own. */
+    private static void hang(Tile t) {
+        if (t.deck == null) return;
+        int reach = Math.max(1, 20 >> 2 * t.level);
+        for (int row = 0; row < SIZE; row++) for (int col = 0; col < SIZE; col++) {
+            if ((t.span[row * SIZE + col] & CABLE) == 0) continue;
+            for (int r = Math.max(0, row - reach); r <= Math.min(SIZE - 1, row + reach); r++)
+                for (int c = Math.max(0, col - reach); c <= Math.min(SIZE - 1, col + reach); c++) t.span[r * SIZE + c] &= ~PIER;
+        }
     }
 
     private interface Pen { void at(int index, double distance, double along); }
@@ -351,7 +363,8 @@ public final class Towns implements Built {
         double rise = grounded || water ? Math.min(water ? 28 : 5, Math.max(0, length - 60) * 0.03) : 0, whole = length;
         long key = (long) o.x[from] * 31_000_003L + o.z[from];
         boolean great = open > 200 && length > 420 && cls <= 3, track = cls >= RAIL, steel = track || great || open > 60 || noise.hash(key, 1, 60) < 0.35;
-        double reach = (open > 60 ? 40 : 26) + 18 * noise.hash(key, 2, 60);
+        // Few and stout piers in a wide river, many thin ones on land.
+        double reach = open > 200 ? 90 + 50 * noise.hash(key, 2, 60) : (open > 60 ? 40 : 26) + 18 * noise.hash(key, 2, 60), stout = open > 60 ? 2.4 : 1.3;
         int spans = Math.max(1, (int) Math.round(length / reach));
         double span = length / spans;
         double[] towers = great ? towers(o, i, key, length, half, shore, farShore) : null;
@@ -379,7 +392,7 @@ public final class Towns implements Built {
                 double in = p / span - Math.floor(p / span), foot = Math.min(in, 1 - in) * span;
                 int bits = (d > half - 0.6 ? EDGE : 0) | (steel ? STEEL : 0) | (track ? TRACK : 0), high = 0;
                 boolean main = great && p > near && p < farther;
-                if (foot < 1.3 && d < half * 0.75 && !main && p > 4 && p < whole - 4) bits |= PIER;
+                if (foot < stout && d < half * 0.75 && !main && p > 4 && p < whole - 4) bits |= PIER;
                 int phase = Math.floorMod((int) Math.floor(p), 8);
                 bits |= phase << PHASE | (phase < Math.min(4, 1 << 2 * t.level) ? RIB : 0);
                 if (leg != 0) { high = (int) tower; bits |= d > half - 0.8 ? LEG : 0; }
