@@ -11,26 +11,35 @@
   # saguaro forest and palo verde on the slopes, creosote flats, ironwood along the washes, bare ranges standing out of the plain
   tree_cover: 0.09
   trees: {saguaro: 3.5, palo_verde: 2, ironwood: 1, brush_mesquite: 0.6, organ_pipe: 0.5}
-  shrubs: {bajada_creosote: 6, ocotillo: 1}
-  shrub_density: 1.1
+  shrubs: {jojoba: 6, bajada_creosote: 3, ocotillo: 0.5}   # density follows the best-suited shrub: jojoba fills the uplands, and "steep" leaves a tenth of it on the low flats
+  shrub_density: 5
   ground: {big_galleta: 0.8, brittlebush: 2, creosote_bush: 1.5, white_bursage: 2, dead_brush: 0.5}
-  ground_density: 0.8
-  flowers: {desert_marigold: 2}
-  flower_density: 0.5
+  ground_density: 4
+  flowers: {desert_marigold: 2, california_poppy: 2}   # Mexican gold poppy is a subspecies of the Californian one
+  flower_density: 2.5
   cactus: {tree_cholla: 2, texas_prickly_pear: 1, barrel_cactus: 1}
   cactus_density: 1.0
   niches:
     saguaro: {elevation: [0, 1200]}
     ironwood: {water: riparian}
+    jojoba: {elevation: [600, 1400]}
+    bajada_creosote: {slope: steep}
+    ocotillo: {slope: steep}
+    # the same for the low plants: brittlebush sets the uplands' full density, the rest stand thin on the low flats
+    brittlebush: {elevation: [600, 1400]}
+    white_bursage: {slope: steep}
+    creosote_bush: {slope: steep}
+    big_galleta: {slope: steep}
+    dead_brush: {slope: steep}
     brush_mesquite: {water: riparian}
     organ_pipe: {elevation: [0, 900], slope: any}
   ground_surface:
     geology: "Dark granite and volcanic ranges rising out of pale gravel bajadas."
-    rock: [andesite, stone]
+    rock: [dripstone_block, "elysium_flora:weathered_granite"]
     outcrops: few
-    soil: {gravel: few}
-    top: sand
-    subsoil: sandstone
+    soil: {"elysium_flora:desert_earth": few}
+    top: elysium_flora:stony_desert   # brown stony soil; sand reads as a beach
+    subsoil: elysium_flora:stony_desert
   micro: {boulders: 0.008, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.3}
   fauna:
@@ -60,9 +69,9 @@
   tree_cover: 0.08
   trees: {cardon: 3, boojum: 3, elephant_tree: 1.5, mexican_fan_palm: 1.5, palo_verde: 0.5, organ_pipe: 1}
   shrubs: {ocotillo: 2, bajada_creosote: 3}
-  shrub_density: 0.9
+  shrub_density: 1.7
   ground: {brittlebush: 1.5, white_bursage: 2.5, big_galleta: 0.5, dead_brush: 0.7}
-  ground_density: 0.7
+  ground_density: 1.1
   flowers: {desert_marigold: 1}
   flower_density: 0.3
   cactus: {tree_cholla: 2, shaws_agave: 1.5, barrel_cactus: 1}
@@ -75,11 +84,11 @@
     boojum: {size: 48, share: 0.5, outside: 0.1}
   ground_surface:
     geology: "Granite boulder fields and flat-topped volcanic mesas, pale sand between."
-    rock: [andesite, stone]
+    rock: ["elysium_flora:pale_granite", stone]
     outcrops: few
-    soil: {gravel: few}
-    top: sand
-    subsoil: sandstone
+    soil: {"elysium_flora:desert_earth": few}
+    top: elysium_flora:granite_sand
+    subsoil: elysium_flora:granite_sand
   micro: {boulders: 0.02, trails: 0.004}
   terrain: {roughness: 0.35, cliffs: 0.45}
   fauna:
@@ -103,7 +112,7 @@
   shrubs: {ocotillo: 1.5, bajada_creosote: 2}
   shrub_density: 0.8
   ground: {brittlebush: 4, white_bursage: 1, big_galleta: 0.5, dead_brush: 0.5}
-  ground_density: 0.7
+  ground_density: 2
   flowers: {desert_marigold: 1}
   flower_density: 0.4
   cactus: {tree_cholla: 2, barrel_cactus: 1, texas_prickly_pear: 0.5}
@@ -112,10 +121,10 @@
     ironwood: {water: riparian}
   ground_surface:
     geology: "Red-brown volcanic ridges and coastal gravel."
-    rock: [tuff, andesite]
+    rock: [tuff, dripstone_block]
     outcrops: some
-    soil: {gravel: some, coarse_dirt: few}
-    top: coarse_dirt
+    soil: {"elysium_flora:desert_earth": some}
+    top: elysium_flora:stony_desert   # coarse dirt reads orange
     subsoil: tuff
   micro: {boulders: 0.012, trails: 0.003}
   terrain: {roughness: 0.4, cliffs: 0.6}
@@ -412,11 +421,11 @@
     mexican_fan_palm: {water: riparian}
   ground_surface:
     geology: "Granite hills and pale sandy washes."
-    rock: [andesite, stone]
+    rock: ["elysium_flora:pale_granite", stone]
     outcrops: some
-    soil: {gravel: few}
-    top: sand
-    subsoil: sandstone
+    soil: {"elysium_flora:desert_earth": some}
+    top: elysium_flora:granite_sand
+    subsoil: elysium_flora:granite_sand
   micro: {boulders: 0.012, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.35}
   fauna:
