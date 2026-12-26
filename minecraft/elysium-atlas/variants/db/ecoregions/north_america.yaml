@@ -871,7 +871,7 @@
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
   shrubs: {coyote_willow: 1}
-  ground: {big_sagebrush: 2.5, blackbrush: 2, rabbitbrush: 1.4, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
+  ground: {big_sagebrush: 1.3, blackbrush: 2, rabbitbrush: 3, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
   ground_density: 1.6
   flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
   flower_density: 0.1

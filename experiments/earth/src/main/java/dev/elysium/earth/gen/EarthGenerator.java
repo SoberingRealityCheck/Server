@@ -158,11 +158,24 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double height = s.ground, bank = s.bank, near = s.nearest;
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
+        if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
+    }
+
+    /** What the first area rule with a say makes of a height; the water's edge is left alone. */
+    private double shaped(int level, int voxel, int x, int z, double height, double bank) {
+        if (bank < 8) return height;
+        double[] at = null;
+        for (AreaRule rule : RULES) {
+            if (!rule.shapes()) continue;
+            if (at == null) at = lonLat(x, z);
+            if (rule.covers(at[0], at[1], 0)) return rule.height(at[0], at[1], x + 0.5, z + 0.5, height, tangent(level, x + 0.5, z + 0.5, 4), voxel, seed);
+        }
+        return height;
     }
 
     /** Crags and joints finer than the survey: all of it where the source is coarse, a little where it is lidar. */

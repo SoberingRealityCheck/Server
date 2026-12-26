@@ -166,7 +166,21 @@ def sage_texture(seed):
     return img
 
 
-def sagebrush():
+def rabbit_texture(seed):
+    """A tight mound of thin upright yellow-green twigs, with a few tufts of small yellow flowers at the tips."""
+    rng = random.Random(seed * 7)
+    img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    twig = [(92, 96, 58, 255), (122, 134, 78, 255), (150, 164, 98, 255), (178, 190, 124, 255)]
+    for _ in range(30):
+        lean = rng.uniform(-1, 1); root = 7.5 + lean * 1.6; length = rng.uniform(6.5, 13.5) * (1 - .25 * lean * lean)
+        for k in range(int(length)):
+            x, y = round(root + lean * k * .62), 15 - k
+            if 0 <= x < 16 and y >= 0: img[y][x] = twig[max(0, min(3, int(k / 13 * 3.2 + rng.uniform(-.5, 1.1))))]
+        if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (206, 186, 74, 255)
+    return img
+
+
+def shrub(name, texture):
     def plane(a, b, facing, angle=None):
         e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#sage"} for f in facing}}
         if angle: e["rotation"] = {"origin": [8, 8, 8], "axis": "y", "angle": angle, "rescale": True}
@@ -175,22 +189,21 @@ def sagebrush():
                 plane([0, 0, 4], [16, 14, 4], ("north", "south")), plane([12, 0, 0], [12, 13, 16], ("west", "east"))]
     variants = []
     for i in (0, 1):
-        png(f"assets/{NS}/textures/block/sagebrush_{i}.png", sage_texture(11 + i))
-        write(f"assets/{NS}/models/block/sagebrush_{i}.json",
-              {"ambientocclusion": False, "textures": {"sage": f"{NS}:block/sagebrush_{i}", "particle": f"{NS}:block/sagebrush_{i}"},
+        png(f"assets/{NS}/textures/block/{name}_{i}.png", texture(11 + i))
+        write(f"assets/{NS}/models/block/{name}_{i}.json",
+              {"ambientocclusion": False, "textures": {"sage": f"{NS}:block/{name}_{i}", "particle": f"{NS}:block/{name}_{i}"},
                "elements": elements})
-        variants += [{"model": f"{NS}:block/sagebrush_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
-    write(f"assets/{NS}/blockstates/sagebrush.json", {"variants": {"": variants}})
-    write(f"assets/{NS}/models/item/sagebrush.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/sagebrush_0"}})
-    write(f"assets/{NS}/items/sagebrush.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/sagebrush"}})
+        variants += [{"model": f"{NS}:block/{name}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+    write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variants}})
+    write(f"assets/{NS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}_0"}})
+    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
     shears = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
-    write(f"data/{NS}/loot_table/blocks/sagebrush.json", {
-        "type": "minecraft:block", "random_sequence": f"{NS}:blocks/sagebrush",
+    write(f"data/{NS}/loot_table/blocks/{name}.json", {
+        "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",
         "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:alternatives", "children": [
-            {"type": "minecraft:item", "name": f"{NS}:sagebrush", "conditions": [shears]},
+            {"type": "minecraft:item", "name": f"{NS}:{name}", "conditions": [shears]},
             {"type": "minecraft:item", "name": "minecraft:stick", "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0.0, "max": 2.0}}]}]}]}]})
-    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush"]})
 
 
 # --- test trees ---------------------------------------------------------------------------------
@@ -413,8 +426,10 @@ def main():
         for log in (f"{wood}_log", f"stripped_{wood}_log"):
             ids.append(thin_log(log, planks, lang))
     tags(ids)
-    sagebrush()
-    lang[f"block.{NS}.sagebrush"] = "Sagebrush"
+    for name, texture in (("sagebrush", sage_texture), ("rabbitbrush", rabbit_texture)):
+        shrub(name, texture)
+        lang[f"block.{NS}.{name}"] = name.title()
+    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)

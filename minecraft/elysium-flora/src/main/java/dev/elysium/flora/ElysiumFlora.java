@@ -68,9 +68,12 @@ public final class ElysiumFlora implements ModInitializer {
             }
         });
 
-        Block sagebrush = sagebrush();
+        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush");
         CreativeModeTabEvents.modifyOutputEvent(
-                ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> content.accept(sagebrush));
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> {
+            content.accept(sagebrush);
+            content.accept(rabbitbrush);
+        });
 
         MULTI_STEM = Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, id("multi_stem"),
                 make(TrunkPlacerType.class, MultiStemTrunkPlacer.CODEC));
@@ -83,8 +86,8 @@ public final class ElysiumFlora implements ModInitializer {
         Registry.register(BuiltInRegistries.FEATURE, id("template_tree"), new TemplateTreeFeature());
     }
 
-    private static Block sagebrush() {
-        Identifier id = id("sagebrush");
+    private static Block shrub(String name) {
+        Identifier id = id(name);
         Block block = Registry.register(BuiltInRegistries.BLOCK, id, new SagebrushBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEAD_BUSH)
                 .offsetType(BlockBehaviour.OffsetType.XZ).setId(ResourceKey.create(Registries.BLOCK, id))));
         Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,

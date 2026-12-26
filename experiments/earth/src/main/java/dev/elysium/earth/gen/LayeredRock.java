@@ -142,6 +142,35 @@ public final class LayeredRock implements AreaRule {
 
     private static double edge(Group g, long k, double spread, Noise n) { return 0.9 * spread * (n.hash(k, 0, g.salt) - 0.5); }
 
+    @Override public boolean shapes() { return true; }
+
+    /**
+     * The lidar smooths a wall into a sheet. This cuts it back where joints run through it, hollows it here and there, and
+     * lets each bed stand out over the one above: a ledge at its top, a steep face below.
+     */
+    @Override public double height(double lon, double lat, double x, double z, double height, double slope, int voxel, long seed) {
+        double steep = Math.clamp((slope - 0.8) / 0.7, 0, 1);
+        if (steep == 0) return height;
+        Noise n = noise(seed);
+        steep *= inside(lon, lat);
+        double contact = contact(lon, x, z, n);
+        Group g = group(lon, lat, height, contact, x, z, n);
+        if (g == gravel) return height;
+        double mean = (g.thin + g.thick) / 2, spread = (g.thick - g.thin) / (g.thick + g.thin);
+        double level = (height - contact) / mean;
+        long k = (long) Math.floor(level);
+        double low = k + edge(g, k, spread, n), high = k + 1 + edge(g, k + 1, spread, n);
+        if (level < low) { high = low; k--; low = k + edge(g, k, spread, n); }
+        else if (level >= high) { low = high; k++; high = k + 1 + edge(g, k + 1, spread, n); }
+        double t = 2 * Math.PI * (level - low) / Math.max(0.1, high - low);
+        double ledge = -0.95 * Math.sin(t) / (2 * Math.PI) * (high - low) * mean;
+        // Blocks cut back from the face: a drop of the slope moves the face by one.
+        double joint = Math.max(0, 1 - Math.abs(n.at(x, z, 21, 311)) / 0.09), share = 0.4 + 0.6 * n.hash(k, 3, g.salt + 9);
+        double hollow = Math.max(0, n.at(x, z, 34, 312) - 0.15) * 2;
+        double back = 2.4 * joint * share + 1.6 * hollow;
+        return height + steep * (ledge - Math.min(12, back * slope));
+    }
+
     @Override public Cover at(Site s) {
         Noise n = noise(s.seed());
         double x = s.x(), z = s.z();
