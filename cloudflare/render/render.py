@@ -109,9 +109,41 @@ def overlay(files: dict, base: Path) -> bytes:
     return buf.getvalue()
 
 
-def submit(job_file: Path) -> str:
+EARTH_TILES = Path("/mnt/project-files/earth-1to1/tiles")
+# How far from the camera the engine reads each tile level, in blocks (chunks3 Far.java, detail 11).
+EARTH_REACH = {0: 768, 1: 3072, 2: 12288, 3: 49152, 4: 98304}
+
+
+def earth_tiles(job: dict, base: Path) -> dict[str, str]:
+    """The elevation and land cover tiles a 1:1 job's cameras can see, as overlay files."""
+    earth = {} if job["earth"] is True else job["earth"]
+    root = (base / earth.get("tiles", EARTH_TILES)).resolve()
+    files, uncovered = {}, set()
+    for shot in job["shots"]:
+        for level, reach in EARTH_REACH.items():
+            size = 512 * 4 ** level
+            reach += 40 * 4 ** level  # slopes and river banks look a little past the edge
+            found = 0
+            for tx in range(int((shot["x"] - reach) // size), int((shot["x"] + reach) // size) + 1):
+                for tz in range(int((shot["z"] - reach) // size), int((shot["z"] + reach) // size) + 1):
+                    for kind in ("elt", "elc"):
+                        name = f"{level}/{tx}_{tz}.{kind}"
+                        if f"tiles/{name}" in files or (root / name).exists():
+                            files[f"tiles/{name}"] = str(root / name)
+                            found += kind == "elt"
+            if not found:
+                uncovered.add((shot["name"], level))
+    for name, level in sorted(uncovered):
+        print(f"warning: no level {level} tiles ({4 ** level} m per pixel) around shot {name!r} in {root}", file=sys.stderr)
+    if {(s["name"], level) for s in job["shots"] for level in range(4)} <= uncovered:
+        raise SystemExit("no shot has any elevation tiles, so there is no land to draw")
+    return files
+
+
+def prepare(job_file: Path) -> tuple[str, dict, bytes | None, dict]:
+    """A job file as the service takes it: id, job, zipped files, and the queue's settings."""
     job = json.loads(job_file.read_text())
-    known = {"pack", "files", "remove", "seed", "level_type", "shader", "shader_options", "dh", "dh_wait_s", "far",
+    known = {"pack", "files", "remove", "seed", "level_type", "shader", "shader_options", "dh", "dh_wait_s", "far", "earth", "shot_timeout_s",
              "commands", "time", "survey", "shots", "size", "load_radius", "settle_frames", "max_minutes", "vcpu", "fresh_world", "label"}
     if extra := set(job) - known:
         raise SystemExit(f"unknown job fields: {sorted(extra)}")
@@ -122,15 +154,62 @@ def submit(job_file: Path) -> str:
     if job.get("far"):
         # Far land sharpens over about three minutes of loading, shared by all the shots.
         job.setdefault("dh_wait_s", max(90, 240 // max(1, len(job.get("shots") or []))))
+    if job.get("earth"):
+        if job.get("survey") or job.get("far") or job.get("dh"):
+            raise SystemExit("1:1 jobs take 'shots', and draw their own far land: leave out survey, far and dh")
+        job.setdefault("pack", "earth")
+        job["files"] = job.get("files", {}) | earth_tiles(job, job_file.parent)
+    data = None
     if files := job.pop("files", None):
         job["overlay"] = f"in/{job_id}/overlay.zip"
-        upload(job["overlay"], overlay(files, job_file.parent))
+        data = overlay(files, job_file.parent)
     params = {"maxMinutes": job["max_minutes"], "priority": PRIORITY.get(job.get("label"), 8)}
     if "vcpu" in job:
         params["vcpu"] = job.pop("vcpu")
+    return job_id, job, data, params
+
+
+def submit(job_file: Path) -> str:
+    job_id, job, data, params = prepare(job_file)
+    if data is not None:
+        upload(job["overlay"], data)
     upload(f"in/{job_id}/job.json", json.dumps(job).encode())
     api(f"/accounts/{account()}/workflows/{WORKFLOW}/instances", {"instance_id": job_id, "params": params})
     return job_id
+
+
+def run_here(job_file: Path, out: Path | None) -> int:
+    """The same job on this machine: no queue, no core-minutes. Needs what the image has, see README.md."""
+    job_id, job, data, _ = prepare(job_file)
+    out = (out or Path("renders") / job_id).resolve()
+    mc = Path("/opt/mc")
+    if not (mc / "minecraft-client.jar").exists():
+        raise SystemExit("run `bash /mnt/project-files/render-loop/mc-cache/setup.sh` first")
+    if not job.get("earth") and not (mc / "camera.jar").exists():
+        raise SystemExit("--local takes 1:1 jobs; others also need /opt/mc/camera.jar")
+    store = Path.home() / ".cache/elysium-render"
+    pack = store / "packs" / f"{job.get('pack', 'standard')}.mrpack"
+    # Always the current one: a pack can be replaced under the same name.
+    content = download(f"packs/{pack.name}")
+    if content is None:
+        raise SystemExit(f"no pack named {pack.stem!r}")
+    pack.parent.mkdir(parents=True, exist_ok=True)
+    pack.write_bytes(content)
+    given = store / "in" / job_id
+    given.mkdir(parents=True)
+    (given / "job.json").write_text(json.dumps(job))
+    if data is not None:
+        (given / "overlay.zip").write_bytes(data)
+    env = {k: v for k, v in os.environ.items() if k not in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS")}
+    with tempfile.TemporaryDirectory() as work:
+        code = subprocess.run([sys.executable, str(HERE / "image/runner.py")],
+                              env=env | {"STORE_DIR": str(store), "JOB_ID": job_id, "WORK_DIR": work}).returncode
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(store / "out" / job_id, out, dirs_exist_ok=True)
+    shutil.rmtree(store / "out" / job_id)
+    shutil.rmtree(given)
+    print(f"results in {out}/ (contact.jpg first; server.log and client.log if it failed)")
+    return code
 
 
 def fetch_results(job_id: str, out: Path) -> dict | None:
@@ -242,6 +321,7 @@ def main() -> int:
     run.add_argument("job", type=Path)
     run.add_argument("--out", type=Path)
     run.add_argument("--no-wait", action="store_true")
+    run.add_argument("--local", action="store_true", help="run on this machine instead of Cloudflare")
     g = sub.add_parser("get")
     g.add_argument("job")
     g.add_argument("--out", type=Path)
@@ -252,6 +332,8 @@ def main() -> int:
     sub.add_parser("deploy").add_argument("--prefetch", type=Path, help="bake this pack's mods into the image")
     a = ap.parse_args()
 
+    if a.do == "run" and a.local:
+        return run_here(a.job, a.out)
     if a.do == "run":
         job_id = submit(a.job)
         print(f"started {job_id}", file=sys.stderr, flush=True)

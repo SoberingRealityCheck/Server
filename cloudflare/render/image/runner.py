@@ -34,10 +34,11 @@ from pathlib import Path, PurePosixPath
 MC = Path("/opt/mc")
 JAVA = "/opt/jdk25/lib/jvm/bin/java"
 HERE = Path(__file__).resolve().parent
-WORK = Path("/work")
+WORK = Path(os.environ.get("WORK_DIR", "/work"))
 SERVER, CLIENT, OUT = WORK / "server", WORK / "client", WORK / "out"
 PRISTINE = WORK / "pristine"
 OVERLAID = WORK / "overlaid"  # which config files the job brought
+TILES = WORK / "tiles"  # elevation and land cover of a 1:1 job
 CACHE = MC / "cache"
 STORE_DIR = os.environ.get("STORE_DIR")
 JOB_ID = os.environ.get("JOB_ID", "test")
@@ -173,15 +174,18 @@ def apply_overlay(data: bytes) -> None:
             targets = [SERVER / "world" / "datapacks" / rest]
         elif top in ("shaderpacks", "resourcepacks"):
             targets = [CLIENT / p]
+        elif top == "tiles":
+            targets = [WORK / p]
         else:
-            raise SystemExit(f"overlay folder must be mods, config, datapacks, shaderpacks or resourcepacks: {n}")
+            raise SystemExit(f"overlay folder must be mods, config, datapacks, shaderpacks, resourcepacks or tiles: {n}")
         if top == "config":
             (OVERLAID / p).parent.mkdir(parents=True, exist_ok=True)
             (OVERLAID / p).touch()
         for t in targets:
             t.parent.mkdir(parents=True, exist_ok=True)
             t.write_bytes(z.read(n))
-        say(f"overlay: {n}")
+        if top != "tiles":
+            say(f"overlay: {n}")
 
 
 def remove_mods(substrings: list[str]) -> None:
@@ -226,8 +230,10 @@ def world_key(pack_sha: str, job: dict, overlay: bytes | None, plan: dict | None
     h = hashlib.sha256(json.dumps(shaped + ([plan] if plan else [])).encode())
     if overlay:
         z = zipfile.ZipFile(io.BytesIO(overlay))
+        # A saved 1:1 world holds no land, so new generator jars, settings and tiles can all start from it.
+        skip = ("shaderpacks/", "resourcepacks/") + (("tiles/", "mods/", "config/") if job.get("earth") else ())
         for n in sorted(z.namelist()):
-            if not n.startswith(("shaderpacks/", "resourcepacks/")):
+            if not n.startswith(skip):
                 h.update(n.encode() + hashlib.sha256(z.read(n)).digest())
     return h.hexdigest()[:24]
 
@@ -386,7 +392,7 @@ def pregenerate(p: subprocess.Popen, log_path: Path, plan: dict, until: float) -
 
 def make_world(job: dict, loader: list[str], plan: dict | None = None, until: float = 0) -> dict:
     hint = SERVER / "server.properties.atlas"
-    default = "elysium_atlas:globe" if hint.exists() else "minecraft:normal"
+    default = "minecraft:flat" if job.get("earth") else "elysium_atlas:globe" if hint.exists() else "minecraft:normal"
     level_type = job.get("level_type", default)
     props = {"online-mode": "false", "level-name": "world", "spawn-protection": "0", "view-distance": "10",
              "level-seed": str(job.get("seed", "elysium")), "level-type": level_type.replace(":", "\\:"),
@@ -398,7 +404,7 @@ def make_world(job: dict, loader: list[str], plan: dict | None = None, until: fl
     if plan and not (OVERLAID / "config" / "DistantHorizons.toml").exists():
         dh_config(SERVER, numberOfThreads=str(os.cpu_count()))
     with log_path.open("wb") as log:
-        p = subprocess.Popen([JAVA, "-Xmx7G" if plan else "-Xmx5G", f"-Dfabric.gameJarPath={MC}/bundle/META-INF/versions/26.2/server-26.2.jar",
+        p = subprocess.Popen([JAVA, "-Xmx7G" if plan else "-Xmx5G", *earth_flags(job), f"-Dfabric.gameJarPath={MC}/bundle/META-INF/versions/26.2/server-26.2.jar",
                               "-cp", classpath(loader, False), "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"],
                              cwd=SERVER, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT)
     try:
@@ -429,8 +435,40 @@ def make_world(job: dict, loader: list[str], plan: dict | None = None, until: fl
     return stats
 
 
+# ---------------------------------------------------------------- the 1:1 world
+# True Earth scale: Chunks3 cubes in their own dimension, made by the earth generator from elevation
+# tiles. The engine's test mod has its own camera, which knows when cubes and far land are finished.
+
+EARTH_GENERATOR = "dev.elysium.earth.gen.EarthGenerator"
+
+
+def earth_flags(job: dict) -> list[str]:
+    if not job.get("earth"):
+        return []
+    earth = {} if job["earth"] is True else job["earth"]
+    return [f"-Dchunks3test.generator={earth.get('generator', EARTH_GENERATOR)}", f"-Delysium.earth.tiles={TILES}",
+            f"-Dchunks3test.time={job.get('time', 3000)}", "-Dchunks3.far.threads=8",
+            f"-Dchunks3test.settle={job.get('settle_frames', 14 if job.get('shader') else 4)}",
+            *(f"-D{k}={v}" for k, v in earth.get("props", {}).items())]
+
+
+def earth_shots(job: dict, shots: list[dict]) -> dict:
+    """The shot list as the engine's camera reads it: whole blocks, and a yaw and pitch for each shot."""
+    out = []
+    for s in shots:
+        if "look" in s:
+            raise SystemExit(f"shot {s['name']!r}: 1:1 jobs take yaw and pitch, not look")
+        shot = {"name": s["name"], "x": round(s["x"]), "z": round(s["z"]),
+                "yaw": round(s.get("yaw", 0)), "pitch": round(s.get("pitch", 0))}
+        shot |= {"y": round(s["y"])} if "y" in s else {"dy": round(s.get("dy", 2))}
+        out.append(shot)
+    return {"out": str(OUT), "timeout_s": job.get("shot_timeout_s", 300), "shots": out}
+
+
 def shot_list(job: dict) -> list[dict]:
     shots = []
+    if job.get("earth") and job.get("survey"):
+        raise SystemExit("1:1 jobs take shots, not a survey")
     if s := job.get("survey"):
         x, z, r = s["x"], s["z"], s.get("radius", 96)
         for name, ang in (("aerial_ne", 45), ("aerial_se", 135), ("aerial_sw", 225), ("aerial_nw", 315)):
@@ -490,10 +528,23 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
         raise SystemExit(f"no shader pack {shader}; found {packs}")
     config = CLIENT / "config"
     config.mkdir(exist_ok=True)
-    (config / "iris.properties").write_text(f"enableShaders=false\nshaderPack={shader or ''}\n")
+    earth = bool(job.get("earth"))
+    # The usual camera turns the shader on itself, once the land has loaded.
+    enabled = "true" if earth and shader else "false"
+    (config / "iris.properties").write_text(f"enableShaders={enabled}\nshaderPack={shader or ''}\n")
     if opts := job.get("shader_options"):
-        (CLIENT / "shaderpacks" / f"{shader}.txt").write_text("".join(f"{k}={v}\n" for k, v in opts.items()))
+        # Added after the pack's own settings: the last value of a name is the one that counts.
+        chosen = CLIENT / "shaderpacks" / f"{shader}.txt"
+        old = chosen.read_text().rstrip("\n") + "\n" if chosen.exists() else ""
+        chosen.write_text(old + "".join(f"{k}={v}\n" for k, v in opts.items()))
     shutil.copyfile(HERE / "options.txt", CLIENT / "options.txt")
+    if earth:
+        options = (CLIENT / "options.txt").read_text()
+        fov = (job["earth"].get("fov", 70) if isinstance(job["earth"], dict) else 70) - 70
+        for name, value in {"fov": fov / 40, "renderDistance": job.get("load_radius", 10), "simulationDistance": 6, "renderClouds": '"false"',
+                            "pauseOnLostFocus": "false"}.items():
+            options = re.sub(rf"(?m)^{name}:.*\n", "", options) + f"{name}:{value}\n"
+        (CLIENT / "options.txt").write_text(options)
     far = far_plan(job, shots)
     dh = bool(job.get("dh") or far)
     if dh:
@@ -511,13 +562,15 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
             "dh_wait_s": job.get("dh_wait_s", 90 if far else 240) if dh else 0, "two_pass": bool(shader or dh)}
     if shader:
         spec |= {"settle_frames": job.get("settle_frames", 14), "idle_ms": 200, "min_ticks": 20, "settle_ticks": 10}
+    if earth:
+        spec = earth_shots(job, shots)
     (OUT / "shots.json").write_text(json.dumps(spec, indent=1))
 
     w, _, h = job.get("size", "1280x720").partition("x")
     env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS=str(min(os.cpu_count() or 4, 16)))
     env.pop("JAVA_TOOL_OPTIONS", None)
     cmd = ["xvfb-run", "-a", "-s", f"-screen 0 {int(w)}x{int(h)}x24", JAVA, "-Xmx6G",
-           f"-Delysium.camera.shots={OUT / 'shots.json'}", "-cp", classpath(loader, True),
+           f"-D{'chunks3test' if earth else 'elysium.camera'}.shots={OUT / 'shots.json'}", *earth_flags(job), "-cp", classpath(loader, True),
            "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0",
            "--userType", "legacy", "--username", "Camera", "--gameDir", str(CLIENT), "--assetsDir", str(MC / "assets"),
            "--assetIndex", "26.2-32", "--width", w, "--height", h, "--quickPlaySingleplayer", "job"]
@@ -536,10 +589,14 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
 
         t = threading.Thread(target=watch, daemon=True)
         t.start()
-        try:
-            p.wait(timeout=max(30, deadline - time.time()))
-        except subprocess.TimeoutExpired:
-            say("out of time; stopping the game")
+        # Once the camera is done, only saving is left. The game can hang there and would cost the job its whole time limit.
+        until, closing = time.time() + max(30, deadline - time.time()), False
+        while p.poll() is None and time.time() < until:
+            time.sleep(1)
+            if not closing and (OUT / "DONE").exists():
+                closing, until = True, min(until, time.time() + (15 if earth else 180))
+        if p.poll() is None:
+            say("the game did not close; stopping it" if closing else "out of time; stopping the game")
             os.killpg(p.pid, 9)
             p.wait()
         stop.set()
@@ -590,7 +647,11 @@ def main() -> int:
         remove_mods(job.get("remove", []))
         if job.get("shader") and not list((CLIENT / "shaderpacks").glob("*.zip")):
             raise SystemExit('this pack has no shader: add one with "files": {"shaderpacks/X.zip": path}')
-        shutil.copyfile(MC / "camera.jar", CLIENT / "mods" / "elysium_camera.jar")
+        if job.get("earth"):
+            if not any(TILES.rglob("*.elt")):
+                raise SystemExit("a 1:1 job needs elevation tiles; submit it with render.py, which adds them")
+        else:
+            shutil.copyfile(MC / "camera.jar", CLIENT / "mods" / "elysium_camera.jar")
         biolith_fast(SERVER)
         biolith_fast(CLIENT)
         lap("install")
@@ -602,13 +663,14 @@ def main() -> int:
                 result["far"] = plan | {"passes": stats}
                 if not all(s["complete"] for s in stats.values()):
                     (PRISTINE / PARTIAL).write_text(json.dumps(stats))
+            if plan or job.get("earth"):
                 put_world(key)  # keep it even if the client then runs out of time
         if (PRISTINE / PARTIAL).exists():
             result["far_land"] = "partial: generation ran out of time, so the outer edge may be missing"
         lap("world")
         take_shots(job, shots, loader, deadline)
         lap("client")
-        if (OUT / "DONE").exists():
+        if (OUT / "DONE").exists() and not job.get("earth"):
             try:
                 save_world(key)
             except Exception as e:  # the pictures are done; the next job is just slower
