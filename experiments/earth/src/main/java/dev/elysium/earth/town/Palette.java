@@ -44,7 +44,8 @@ record Palette(BlockState[] wall, BlockState trim, BlockState frame, BlockState 
 
     /** Frames of towers, some of them rusted steel, and of lower buildings. */
     private static final BlockState[] STEEL = blocks("polished_deepslate polished_deepslate light_gray_concrete light_gray_concrete stone polished_andesite tuff_bricks brown_terracotta"),
-            CONCRETE = blocks("polished_andesite polished_andesite stone stone smooth_stone tuff_bricks light_gray_concrete");
+            CONCRETE = blocks("polished_andesite polished_andesite stone stone smooth_stone tuff_bricks light_gray_concrete"),
+            RUSTED = blocks("brown_terracotta brown_terracotta granite tuff_bricks");
 
     private static BlockState[] nearest(int c) {
         int r = (c >> 8 & 15) * 17, g = (c >> 4 & 15) * 17, b = (c & 15) * 17;
@@ -62,14 +63,14 @@ record Palette(BlockState[] wall, BlockState trim, BlockState frame, BlockState 
 
     static Palette of(Building b) {
         boolean small = b.kind == Building.HOUSE || b.kind == Building.SHED;
-        Look[] table = b.height > 45 ? TALL : b.height > 14 ? MID : b.desert && (small || b.roll(30) < 0.4) ? ADOBE : small && b.roll(30) < 0.55 ? TIMBER : LOW;
+        Look[] table = b.height > 45 ? TALL : b.height > 14 ? MID : b.desert() && (small || b.roll(30) < 0.4) ? ADOBE : small && b.roll(30) < 0.55 ? TIMBER : LOW;
         Look look = table[table.length - 1];
         double r = b.roll(31);
         for (Look l : table) if ((r -= l.share) < 0) { look = l; break; }
         boolean curtain = b.material == 6 || b.height > 45 && b.kind != Building.FLATS && b.material == 0 && b.wallColour == 0 && b.roll(32) < 0.7;
         if (b.material < MATERIAL.length && MATERIAL[b.material] != null) look = MATERIAL[b.material];
         BlockState[] wall = b.wallColour != 0 ? nearest(b.wallColour) : look.wall;
-        BlockState[] frames = b.height > 45 ? STEEL : CONCRETE;
+        BlockState[] frames = b.roll(38) < 0.75 * b.decay.salt() ? RUSTED : b.height > 45 ? STEEL : CONCRETE;
         BlockState frame = frames[(int) (b.roll(33) * frames.length)];
         BlockState[] roof = b.roofColour != 0 ? nearest(b.roofColour) : TILES[(int) (b.roll(34) * TILES.length)];
         return new Palette(wall, look.trim, frame, block(b.roll(35) < 0.6 ? "smooth_stone" : "andesite"), block(b.roll(36) < 0.5 ? "cobblestone" : "tuff"), PANES[(int) (b.roll(37) * PANES.length)], roof, curtain);

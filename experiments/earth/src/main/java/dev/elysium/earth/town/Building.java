@@ -1,6 +1,7 @@
 package dev.elysium.earth.town;
 
 import dev.elysium.earth.gen.Noise;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** One building, or one part of a building of several heights, and how time has treated it. All of it follows from its place and size. */
 final class Building {
@@ -12,7 +13,7 @@ final class Building {
     final Building whole;
     final double cx, cz, cos, sin;
     /** Metres of ground it covers, its narrowest and longest side. */
-    final double area, wide, long_;
+    final double area, wide, long_, alongU, alongV;
     final int kind, material, roofShape, wallColour, roofColour;
     /** Metres above the ground floor. */
     final double height;
@@ -23,9 +24,16 @@ final class Building {
     int base;
     /** Where the stairs are, and metres from there to the nearest wall. */
     int coreX, coreZ, coreRoom;
-    boolean desert;
+    Decay decay;
+    /** The earth that blows in, or null where turf holds it. */
+    BlockState soil;
+    boolean burnt;
     double growth;
     final State state;
+    /** Storeys left standing where the rest has gone over (see Fallen), else 0. */
+    int stump;
+    /** How the outer walls and the inside have fared, 0 whole to 1 gone. Each has a history of its own: bare bones may stand beside a shut-up building. */
+    final double skin, inside;
     /** Blocks between posts, width of a post line, and the numbers wear is drawn from. */
     final double bay, line, wear, slump, bite, biteTurn, biteReach;
     final long key;
@@ -57,6 +65,7 @@ final class Building {
             lowU = Math.min(lowU, u); highU = Math.max(highU, u); lowV = Math.min(lowV, v); highV = Math.max(highV, v);
         }
         wide = Math.min(highU - lowU, highV - lowV); long_ = Math.max(highU - lowU, highV - lowV);
+        alongU = highU - lowU; alongV = highV - lowV;
         this.noise = noise;
         double metres = decimetres / 10.0;
         if (kind == UNKNOWN) kind = whole != null ? whole.kind : metres > 25 ? roll(1) < 0.6 ? OFFICE : FLATS : this.area > 1500 && metres < 12 ? WORKS
@@ -68,7 +77,9 @@ final class Building {
         storey = whole != null ? whole.storey : small ? 3 : kind == WORKS ? 5 : kind == CIVIC || kind == CHURCH ? 5 : 4;
         storeys = Math.max(1, (int) Math.round(metres / storey));
         boolean framed = whole != null ? whole.state == State.FRAME : metres > 14 || kind != CHURCH && !small && this.area > 700;
-        wear = whole != null ? whole.wear : Math.clamp(worn * (0.65 + 0.7 * roll(2)) * (kind == WORKS || kind == SHED ? 1.2 : kind == CHURCH || kind == CIVIC ? 0.75 : 1), 0.12, 1);
+        wear = whole != null ? whole.wear : Math.clamp((worn + 0.7 * (extreme(roll(2)) - 0.5)) * (kind == WORKS || kind == SHED ? 1.2 : kind == CHURCH || kind == CIVIC ? 0.75 : 1), 0.12, 1);
+        skin = whole != null ? whole.skin : Math.clamp(0.35 * wear + 0.8 * extreme(roll(13)) - 0.08, 0, 1);
+        inside = whole != null ? whole.inside : Math.clamp(0.25 * wear + 0.15 * skin + 0.75 * extreme(roll(14)) - 0.08, 0, 1);
         State state;
         if (framed) state = State.FRAME;
         else {
@@ -87,8 +98,19 @@ final class Building {
         stash = (float) roll(12);
     }
 
+    /** Whether it has gone over: slender towers only, and few of them. Call before anything asks for its posts. */
+    void topple(double toll) {
+        if (state != State.FRAME || height < 45 || height > 230 || wide < 13 || long_ > 75 || height < 1.35 * long_ || area < 0.6 * wide * long_) return;
+        if (roll(45) < (0.008 + 0.0006 * (height - 45)) * (1 + 2 * toll)) stump = 2 + (int) (roll(46) * Math.min(6, storeys / 4.0));
+    }
+
+    /** The same spread of 0..1 with most of it near the ends. */
+    private static double extreme(double r) { return r < 0.5 ? 0.5 * Math.pow(2 * r, 1.8) : 1 - 0.5 * Math.pow(2 - 2 * r, 1.8); }
+
     /** A number of its own, 0..1. */
     double roll(int salt) { return noise.hash(key, salt, 77); }
+
+    boolean desert() { return soil != null; }
 
     double u(double x, double z) { return (x - whole.cx) * cos + (z - whole.cz) * sin; }
     double v(double x, double z) { return (z - whole.cz) * cos - (x - whole.cx) * sin; }
@@ -103,6 +125,7 @@ final class Building {
             double half = Math.max(bay, w.long_ / 2), side = (i * bay * Math.cos(w.biteTurn) + j * bay * Math.sin(w.biteTurn)) / half;
             left = Math.min(left, 1 - w.bite + Math.max(0, side + 1 - w.biteReach) * 1.1);
         }
+        if (w.stump > 0) left = Math.min(left, (w.stump + 2.4 * noise.at(i + (key & 255), j, 1.7, 27)) / storeys);
         return (int) Math.floor(Math.max(storeys > 1 ? 1 : 0.4, storeys * left));
     }
 
@@ -112,8 +135,11 @@ final class Building {
         // Some bays have fallen through from one floor all the way down.
         double shaft = noise.hash(key + i, j, 24);
         if (shaft < 0.2 * wear && k > noise.hash(key + i, j, 25) * storeys * 0.8) return 0;
+        // Gutted buildings are hollow: halls many bays wide and many floors high where everything has come down.
+        double hollow = 0.75 * inside - 0.3;
+        if (hollow > 0 && k > 0 && 0.5 + 0.5 * noise.at(i + 0.4 * k + (key & 511), j - 0.3 * k + (key >> 9 & 511), 3.4, 26) + 0.12 * (r - 0.5) < 0.28 + hollow) return 0;
         double high = (double) k / Math.max(1, storeys);
-        double gone = 0.05 + 0.32 * wear + 0.3 * wear * high * high;
+        double gone = 0.02 + 0.2 * wear + 0.2 * inside + 0.25 * wear * high * high;
         return r < gone * 0.55 ? 0 : r < gone * 1.5 ? 1 : 2;
     }
 }
