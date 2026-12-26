@@ -160,6 +160,7 @@ public final class Towns implements Built {
 
     /** Most small houses at the edges of towns have left nothing to see; they go by the street rather than one by one. */
     private boolean stays(Building b) {
+        if (bridgeTower(b)) return false;
         if (b.kind != Building.HOUSE && b.kind != Building.SHED && b.kind != Building.SHOP || b.height > 11) return true;
         double share = b.density == 0 ? 0.75 : Math.min(1, 0.3 + 1.5 * b.density) * (b.kind == Building.SHED ? 0.5 : 1);
         return 0.6 * noise.even(b.cx, b.cz, 260, 3) + 0.4 * b.roll(40) < share;
@@ -308,7 +309,9 @@ public final class Towns implements Built {
     }
 
     // Bits of Tile.span
-    static final int EDGE = 1, PIER = 2, GAP = 4, LEG = 8, STEEL = 16, TRACK = 32, CABLE = 64, HIGH = 8;
+    /** RIB: every eighth metre, where cables hang down and trusses have a post. TRUSS: a girder above the deck, else (with CABLE) below it. PHASE: metres past the last rib, three bits. */
+    static final int EDGE = 1, PIER = 2, GAP = 4, LEG = 8, STEEL = 16, TRACK = 32, CABLE = 64, TRUSS = 128, RIB = 256, PHASE = 9, HIGH = 12;
+    static final int GIRDER = 5;
 
     private void bridge(Tile t, Outlines o, int i, double half) {
         int from = o.start[i], to = o.start[i + 1], cls = o.cls[i];
@@ -329,50 +332,131 @@ public final class Towns implements Built {
             if (share[e * 3] != 0) { end[e] += 7; grounded = false; }
         }
         // Over wide water long bridges rise to let ships through, and hang from towers; over land they are viaducts.
-        int wet = 0;
-        double walked = 0;
-        if (length > 200) for (int k = from + 1; k < to; k++) {
+        int wet = 0, parts = 24;
+        double walked = 0, shore = length, farShore = 0;
+        if (length > 90) for (int k = from + 1; k < to; k++) {
             double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, step = Math.hypot(o.x[k] / 2.0 - ax, o.z[k] / 2.0 - az);
-            for (int n = 1; n < 10; n++) {
-                double f = (n * length / 10 - walked) / Math.max(0.01, step);
-                if (f >= 0 && f < 1 && land.wet(ax + f * (o.x[k] / 2.0 - ax), az + f * (o.z[k] / 2.0 - az))) wet++;
+            for (int n = 1; n < parts; n++) {
+                double f = (n * length / parts - walked) / Math.max(0.01, step);
+                if (f >= 0 && f < 1 && crossing(ax, az, o.x[k] / 2.0 - ax, o.z[k] / 2.0 - az, f, step)) { wet++; shore = Math.min(shore, (n - 0.5) * length / parts); farShore = Math.max(farShore, (n + 0.5) * length / parts); }
             }
             walked += step;
         }
-        boolean water = wet >= 5;
-        double rise = grounded ? Math.min(water ? 28 : 5, Math.max(0, length - 60) * 0.03) : 0, whole = length;
+        double open = wet * length / parts;
+        boolean water = open > 200 || wet >= 12;
+        double rise = grounded || water ? Math.min(water ? 28 : 5, Math.max(0, length - 60) * 0.03) : 0, whole = length;
         long key = (long) o.x[from] * 31_000_003L + o.z[from];
-        boolean great = water && length > 420 && cls <= 3 && grounded, track = cls >= RAIL, steel = track || great || noise.hash(key, 1, 60) < 0.35;
-        double reach = 26 + 18 * noise.hash(key, 2, 60);
+        boolean great = open > 200 && length > 420 && cls <= 3, track = cls >= RAIL, steel = track || great || open > 60 || noise.hash(key, 1, 60) < 0.35;
+        double reach = (open > 60 ? 40 : 26) + 18 * noise.hash(key, 2, 60);
         int spans = Math.max(1, (int) Math.round(length / reach));
-        double span = length / spans, tower = great ? Math.min(150, 18 + 0.075 * length) : 0, near = 0.27 * length, farther = 0.73 * length;
+        double span = length / spans;
+        double[] towers = great ? towers(o, i, key, length, half, shore, farShore) : null;
+        double tower = great ? towers[towers.length - 1] : 0, near = great ? towers[0] : 0, farther = great ? towers[towers.length - 2] : 0;
+        // The cables come down on land half a main span behind the towers, or at the ends of the bridge.
+        double back = great ? Math.max(60, 0.5 * (farther - near) / (towers.length - 2)) : 0, held = Math.max(0, near - back), let = Math.min(length, farther + back);
+        // Other long spans over water carry their load in a steel girder on either side.
+        boolean truss = !great && open > 60 && half > 2 && (track ? noise.hash(key, 5, 60) < 0.75 : noise.hash(key, 5, 60) < 0.3);
+        boolean afloat = great || open > 60;
         double lost = 0.1 + 0.16 * noise.hash(key, 3, 60);
         if (t.deck == null) { t.deck = new short[SIZE * SIZE]; t.span = new int[SIZE * SIZE]; Arrays.fill(t.deck, Short.MIN_VALUE); }
         double done = 0;
         for (int k = from + 1; k < to; k++) {
+            boolean first = k == from + 1;
             double before = done, ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, bx = o.x[k] / 2.0, bz = o.z[k] / 2.0;
-            paint(t, ax, az, bx, bz, half + 1, (at, d, along) -> {
+            paint(t, ax, az, bx, bz, half + (great ? 2.2 : 1), (at, d, along) -> {
                 double p = before + along, f = p / whole;
                 int y = (int) Math.round(end[0] * (1 - f) + end[1] * f + rise * 4 * f * (1 - f));
                 if (t.deck[at] > y) return;
+                // At a bend the round end of this piece lies over the deck of the last one; its edge must not cross it.
+                if (along <= 0 && !first && t.deck[at] >= y - 1) return;
+                int leg = 0;
+                if (great) for (int n = 0; n < towers.length - 1; n++) if (Math.abs(p - towers[n]) < 3) leg = 1;
+                if (d > half + 1 && leg == 0) return;
                 double in = p / span - Math.floor(p / span), foot = Math.min(in, 1 - in) * span;
                 int bits = (d > half - 0.6 ? EDGE : 0) | (steel ? STEEL : 0) | (track ? TRACK : 0), high = 0;
                 boolean main = great && p > near && p < farther;
                 if (foot < 1.3 && d < half * 0.75 && !main && p > 4 && p < whole - 4) bits |= PIER;
-                if (great && (Math.abs(p - near) < 2.6 || Math.abs(p - farther) < 2.6)) { high = (int) tower; bits |= d > half - 1.6 ? LEG : 0; }
-                else if (great && d > half - 0.6) {
-                    double c = main ? (p - (near + farther) / 2) / ((farther - near) / 2) : p < near ? p / near : (whole - p) / (whole - farther);
+                int phase = Math.floorMod((int) Math.floor(p), 8);
+                bits |= phase << PHASE | (phase < Math.min(4, 1 << 2 * t.level) ? RIB : 0);
+                if (leg != 0) { high = (int) tower; bits |= d > half - 0.8 ? LEG : 0; }
+                else if (great && d > half - 0.6 && p >= held && p <= let) {
+                    double c = p < near ? (p - held) / Math.max(1, near - held) : p > farther ? (let - p) / Math.max(1, let - farther) : 0;
+                    for (int n = 0; n + 2 < towers.length; n++) if (p >= towers[n] && p <= towers[n + 1]) c = 2 * (p - towers[n]) / (towers[n + 1] - towers[n]) - 1;
                     high = (int) Math.round(2 + (tower - 2) * c * c);
                     bits |= CABLE;
-                }
+                } else if (truss && d > half - 0.6 && foot > 1.5) { high = GIRDER; bits |= TRUSS; }
                 int number = (int) Math.floor(p / span);
-                if (!main && number > 0 && number < spans - 1 && noise.hash(key + number, 4, 60) < lost && foot > 2 + 2.5 * noise.hash(at, y, 61)) bits |= GAP;
+                // Over open water a deck has holes torn in it, from one side or the other, and always a way round them.
+                if (afloat && leg == 0 && noise.even(p, key & 1023, 16, 62) < 0.30 && d > half * (0.2 + 0.5 * noise.hash((long) (p / 3), key, 63)) && d < half - 0.6
+                        && ((bx - ax) * (t.z0 + (at / SIZE + 0.5) * (1 << 2 * t.level) - az) - (bz - az) * (t.x0 + (at % SIZE + 0.5) * (1 << 2 * t.level) - ax) > 0) == noise.even(p, key & 1023, 40, 64) > 0.5) bits |= GAP;
+                if (!afloat && number > 0 && number < spans - 1 && noise.hash(key + number, 4, 60) < lost && foot > 2 + 2.5 * noise.hash(at, y, 61)) bits |= GAP;
+                // Carriageways overlap: a hole in one leaves the other's deck standing.
+                if ((bits & GAP) != 0 && t.deck[at] >= y - 1 && (t.span[at] & GAP) == 0) return;
                 t.deck[at] = (short) y;
                 t.span[at] = bits | high << HIGH;
             });
             done += Math.hypot(bx - ax, bz - az);
         }
     }
+
+    /** Whether a bridge crosses water here: a road along a shore has water on one side only. */
+    private boolean crossing(double ax, double az, double dx, double dz, double f, double step) {
+        double x = ax + f * dx, z = az + f * dz, sx = -dz / step * 45, sz = dx / step * 45;
+        return land.wet(x, z) && land.wet(x + sx, z + sz) && land.wet(x - sx, z - sz);
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<Long, double[]> standing = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Where along a hanging bridge its towers stand, and last how high they rise over the deck. The map has the towers
+     * of many great bridges as tall, slender buildings in the water; the others get two, or more on very long ones.
+     */
+    private double[] towers(Outlines o, int i, long key, double length, double half, double shore, double farShore) {
+        return standing.computeIfAbsent(key, none -> {
+            int from = o.start[i], to = o.start[i + 1];
+            java.util.TreeMap<Double, Double> found = new java.util.TreeMap<>();
+            java.util.Set<TownFiles.Far> cells = new java.util.HashSet<>();
+            for (int k = from; k < to; k++) { TownFiles.Far far = far(o.x[k] / 2, o.z[k] / 2); if (far != null) cells.add(far); }
+            for (TownFiles.Far far : cells) {
+                Outlines tall = far.tall();
+                for (int n = 0; n < tall.count; n++) {
+                    if (tall.height[n] < 450) continue;
+                    double x = 0, z = 0, done = 0;
+                    int a = tall.start[n], b = tall.start[n + 1];
+                    for (int k = a; k < b; k++) { x += tall.x[k] / 2.0 / (b - a); z += tall.z[k] / 2.0 / (b - a); }
+                    if (Math.hypot(tall.x[a] / 2.0 - x, tall.z[a] / 2.0 - z) > 32) continue;
+                    double best = half + 16, where = -1;
+                    for (int k = from + 1; k < to; k++) {
+                        double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, bx = o.x[k] / 2.0, bz = o.z[k] / 2.0;
+                        double[] d = distance(x, z, ax, az, bx, bz);
+                        if (d[0] < best) { best = d[0]; where = done + d[1]; }
+                        done += Math.hypot(bx - ax, bz - az);
+                    }
+                    if (where < 40 || where > length - 40 || !land.wet(x, z)) continue;
+                    Double beside = found.floorKey(where + 80);
+                    if (beside == null || beside < where - 80) found.put(where, tall.height[n] / 10.0);
+                }
+            }
+            if (found.size() >= 2) {
+                double[] made = new double[found.size() + 1];
+                int n = 0;
+                double high = 0;
+                for (var one : found.entrySet()) { made[n++] = one.getKey(); high = Math.max(high, one.getValue()); }
+                made[n] = Math.clamp(high - 35, 20, 160);
+                return made;
+            }
+            // Towers stand near the shores of a river, and farther out where nearly the whole bridge is over water.
+            double wide = farShore - shore, in = 0.04 + 0.23 * Math.clamp((wide / length - 0.4) / 0.5, 0, 1), main = wide * (1 - 2 * in);
+            int spans = 1 + (int) (main / 1500);
+            double[] made = new double[spans + 2];
+            for (int n = 0; n <= spans; n++) made[n] = shore + wide * in + main * n / spans;
+            made[spans + 1] = Math.min(150, 18 + 0.16 * main / spans);
+            return made;
+        });
+    }
+
+    /** Whether a building is really the tower of a bridge: tall and slender, with water around it. */
+    private boolean bridgeTower(Building b) { return b.height > 45 && b.long_ < Math.min(64, b.height) && land.wet(b.cx, b.cz); }
 
     // Under the streets --------------------------------------------------------------------------
 
@@ -574,10 +658,12 @@ public final class Towns implements Built {
         ruins.far(level, x0, y0, z0, height, out);
     }
 
+    private static final String[] KINDS = {"unknown", "house", "flats", "office", "works", "civic", "church", "shed", "shop"};
+
     /** For checks: the building at a place, in words. */
     public String describe(BlockPos at) {
         Tile t = tile(0, at.getX(), at.getZ());
         Building b = t.who == null ? null : t.building(t.at(at.getX(), at.getZ()));
-        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s of %.0f m, %d storeys, %.0f m2, wear %.2f", b.state, b.height, b.storeys, b.area, b.wear);
+        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s %s of %.0f m, %d storeys of %d and %d cellars, %.0f m2, wear %.2f, stairs at %d %d", KINDS[b.kind], b.state, b.height, b.storeys, b.storey, b.cellars, b.area, b.wear, b.whole.coreX, b.whole.coreZ);
     }
 }

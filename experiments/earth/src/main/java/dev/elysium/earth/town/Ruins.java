@@ -29,8 +29,9 @@ final class Ruins {
     private final Towns towns;
     private final Towns.Land land;
     private final Noise noise;
+    private final Rooms rooms;
 
-    Ruins(Towns towns, Towns.Land land, Noise noise) { this.towns = towns; this.land = land; this.noise = noise; }
+    Ruins(Towns towns, Towns.Land land, Noise noise) { this.towns = towns; this.land = land; this.noise = noise; rooms = new Rooms(noise); }
 
     // Heights ------------------------------------------------------------------------------------
 
@@ -123,6 +124,10 @@ final class Ruins {
         boolean core = w.coreRoom >= 4 && b.storeys > 1 && sx >= 0 && sx <= s + 1 && sz >= 0 && sz <= 3;
         int coreTop = core ? Math.max(1, (int) (w.storeys * (1 - 0.6 * w.slump)) - 1) : 0;
         if (core) coreTop = Math.min(coreTop, Math.max(1, b.post((int) Math.rint(b.u(w.coreX, w.coreZ) / b.bay), (int) Math.rint(b.v(w.coreX, w.coreZ) / b.bay))));
+        // A lift behind them in tall buildings.
+        boolean lift = w.storeys >= 10 && w.coreRoom >= 6 && b.storeys > 1 && sx >= 0 && sx <= 3 && sz >= -3 && sz <= -1;
+        if (lift) coreTop = Math.max(1, (int) (w.storeys * (1 - 0.6 * w.slump)) - 1);
+        if (lift) coreTop = Math.min(coreTop, Math.max(1, b.post((int) Math.rint(b.u(w.coreX, w.coreZ) / b.bay), (int) Math.rint(b.v(w.coreX, w.coreZ) / b.bay))));
         boolean wet = w.cellars > 0 && land.waterY(x, z) != Integer.MIN_VALUE;
         int cellars = wet ? 0 : w.cellars;
         double damp = noise.even(x, z, 13, 30);
@@ -134,6 +139,10 @@ final class Ruins {
             if (core && k < coreTop + 1 && r <= coreTop * s + 1) {
                 BlockState step = stairs(w, sx, sz, k, m, s, r, coreTop, cellars, p);
                 if (step != null) { out[n] = step; continue; }
+            }
+            if (lift && k < coreTop + 1) {
+                BlockState shaft = rooms.lift(w, sx, sz, k, m, r, coreTop, cellars, p.frame(), !gone(w, sx, 0, k));
+                if (shaft != null) { out[n] = shaft; continue; }
             }
             if (r < 0) { out[n] = cellar(b, rim, onU && onV, x, y, z, r, m, s, cellars, damp); continue; }
             if (r == 0) { out[n] = rim || post ? p.trim() : groundFloor(b, x, z, i, j, cellars > 0); continue; }
@@ -159,12 +168,15 @@ final class Ruins {
             if (k == 0) {
                 BlockState heap = heap(b, x, z, r, i, j);
                 if (heap != null) { out[n] = heap; continue; }
-            } else if (wide == 1 && (Math.abs(u - (ni + 0.5) * b.bay) < b.line / 2 || onV) && bayTop > k && b.kind != Building.WORKS && !rim) {
-                // Partitions: a few rooms still have their walls.
-                double keep = 0.24 * (1 - b.wear) * (b.kind == Building.FLATS ? 1.7 : 1);
-                if (b.slab(i, j, k) == 2 && noise.hash(w.key + 71L * i + (onV ? 1 : 0), 13L * j + k, 36) < keep && noise.even(u, v, 5, 37) > 0.25 && !(Math.floorMod((int) Math.floor(onV ? u : v), 5) == 2 && m < 3))
-                    out[n] = noise.hash(x, 31L * y + z, 38) < 0.8 ? p.wall()[0] : p.worn();
             }
+            if (wide > 1 || rim || bayTop <= k || k > 0 && b.slab(i, j, k) != 2) continue;
+            boolean across = Math.abs(u - (i + 0.5) * b.bay) < b.line / 2;
+            if ((across || onV) && rooms.walled(b, i, j, k)) {
+                // Rooms: walls with doorways, broken down here and there.
+                if (noise.even(u + 9 * k, v, 5, 37) > 0.2 && !(Math.floorMod((int) Math.floor(onV ? u : v), 5) == 2 && m < 3)) out[n] = noise.hash(x, 31L * y + z, 38) < 0.8 ? p.wall()[0] : p.worn();
+                continue;
+            }
+            out[n] = rooms.remains(b, b.bay, u, v, i, j, k, m, x, y, z, b.slab(i, j, k + 1) == 2);
         }
     }
 
@@ -176,7 +188,7 @@ final class Ruins {
             if (r <= 0 && m == 0) return p.frame();
             // Openings at both ends, a gap where the wall has fallen in.
             if (r > coreTop * s || sx == 0 || sx == s + 1) return r > coreTop * s ? null : m == 0 ? p.frame() : AIR;
-            return noise.hash(w.key + sx / 2, 7L * k + sz, 39) < 0.12 * (1 + w.wear) && r > 0 ? AIR : p.frame();
+            return gone(w, sx, sz, k) && r > 0 ? AIR : p.frame();
         }
         if (r == -cellars * s) return BRICK;
         if (sx == 0 || sx == s + 1) return m == 0 ? r >= coreTop * s && k > coreTop ? null : p.slab() : AIR;
@@ -191,6 +203,9 @@ final class Ruins {
         }
         return AIR;
     }
+
+    /** Whether a stretch of the stairs' walls has fallen in. */
+    private boolean gone(Building w, int sx, int sz, int k) { return k >= 0 && noise.hash(w.key + sx / 2, 7L * k + sz, 39) < 0.12 * (1 + w.wear); }
 
     private BlockState cellar(Building b, boolean rim, boolean post, int x, int y, int z, int r, int m, int s, int cellars, double damp) {
         if (rim || r <= -cellars * s - 1) return r < -cellars * s - 1 ? null : noise.hash(x, 31L * y + z, 42) < 0.2 ? CRACKED : damp < 0.3 ? MOSSY_BRICK : BRICK;
@@ -282,9 +297,16 @@ final class Ruins {
         int roof = flat ? eaves : eaves + (int) Math.round(Math.min(5, in * pitch));
         boolean roofed = b.state == Building.State.SHELL && noise.even(x, z, 7, 66) > 0.30 + 0.45 * b.wear;
         int cellars = w.cellars > 0 && land.waterY(x, z) == Integer.MIN_VALUE ? w.cellars : 0;
+        // A ladder from the cellar to the last floor, against a post of its own near the middle.
+        int floors = b.state == Building.State.SHELL ? Math.max(0, (eaves - 2) / s) : 0, lx = (int) Math.floor(w.cx), lz = (int) Math.floor(w.cz);
+        boolean climb = floors + cellars > 0 && wide == 1 && !rim && x == lx && (z == lz || z == lz + 1);
+        boolean rooms = wide == 1 && !rim && b.area > 45 && (b.state == Building.State.SHELL || b.state == Building.State.WALLS);
+        double wallU = (b.roll(150) - 0.5) * b.wide * 0.3, wallV = (b.roll(151) - 0.5) * b.long_ * 0.3;
+        boolean onU = Math.abs(u - wallU) < b.line / 2, onV = Math.abs(v - wallV) < b.line / 2;
         for (int n = 0; n < 16; n++) {
             int y = y0 + n, r = y - b.base;
             if (r < -cellars * s - 1 || r > eaves + 8) continue;
+            if (climb && r > -cellars * s && r <= floors * s) { out[n] = z == lz ? Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH) : p.trim(); continue; }
             if (r < 0) { out[n] = cellar(b, rim, false, x, y, z, r, Math.floorMod(r, s), s, cellars, worn); continue; }
             if (r == 0) {
                 double q = noise.hash(x, z, 67);
@@ -303,7 +325,16 @@ final class Ruins {
             }
             if (roofed && (r == roof || !flat && r == roof - 1 && in > 0.4)) { out[n] = noise.hash(x, z, 71) < 0.3 * b.growth ? MOSS : p.roof()[noise.hash(x + 5L * y, z, 72) < 0.75 ? 0 : p.roof().length - 1]; continue; }
             if (b.state == Building.State.SHELL && r % s == 0 && r < eaves - 1 && noise.even(x, z + r, 6, 73) > 0.35 + 0.4 * b.wear) { out[n] = b.kind == Building.HOUSE ? PLANKS : p.slab(); continue; }
-            if (r <= 2 && !rim && b.state != Building.State.SHELL && r <= 2.6 * noise.at(x, z, 4, 74)) out[n] = debris(b, x, r, z);
+            if (r <= 2 && !rim && b.state != Building.State.SHELL && r <= 2.6 * noise.at(x, z, 4, 74)) { out[n] = debris(b, x, r, z); continue; }
+            if (!rooms || r >= eaves || r % s == 0) continue;
+            int k = r / s, m = r - k * s;
+            if (k > floors || k > 0 && noise.even(x, z + k * s, 6, 73) <= 0.35 + 0.4 * b.wear) continue;
+            if ((onU || onV) && b.kind != Building.WORKS && b.kind != Building.CHURCH && b.kind != Building.SHED) {
+                double left = b.state == Building.State.SHELL ? 1.3 - 0.9 * b.wear : stands / eaves;
+                if (noise.even(x, z + 40 * k, 5, 152) < left && (b.state == Building.State.SHELL || r <= stands) && !(m < 3 && Math.floorMod((int) Math.floor(onU ? v : u), 4) == 1)) out[n] = p.wall()[0];
+                continue;
+            }
+            if (b.state == Building.State.SHELL || b.wear < 0.5) out[n] = this.rooms.remains(b, 5, u, v, (int) Math.floor(u / 5), (int) Math.floor(v / 5), k, m, x, y, z, false);
         }
     }
 
@@ -342,7 +373,7 @@ final class Ruins {
     // Bridges ------------------------------------------------------------------------------------
 
     private void deck(Tile t, int at, int x, int z, int y0, BlockState[] out) {
-        int y = t.deck[at], bits = t.span[at], high = bits >> Towns.HIGH;
+        int y = t.deck[at], bits = t.span[at], high = bits >> Towns.HIGH, phase = bits >> Towns.PHASE & 7;
         if (y0 > y + high + 2) return;
         int ground = land.surfaceY(x, z);
         // Where the land comes up to it the road lies on the ground.
@@ -354,13 +385,17 @@ final class Ruins {
             int h = y0 + n, r = h - y;
             BlockState s = null;
             if (h <= ground) continue;
-            if (r < -1) { if ((bits & Towns.PIER) != 0 || leg) s = noise.hash(x + 3L * h, z, 81) < 0.15 ? CRACKED : leg && steel ? body : BRICK; }
+            if (r < -1 && !leg && edge && r >= -Towns.GIRDER && (bits & Towns.CABLE) != 0) {
+                // The girder that stiffens a hanging deck: two rails and a zigzag between them.
+                if (r == -Towns.GIRDER || (bits & Towns.RIB) != 0 || r == -1 - Math.min(phase, 8 - phase)) s = body;
+            } else if (r < -1) { if ((bits & Towns.PIER) != 0 || leg) s = noise.hash(x + 3L * h, z, 81) < 0.15 ? CRACKED : leg && steel ? body : BRICK; }
             else if (leg && r <= high) s = body;
-            else if (r > 0 && high > 0 && (bits & Towns.CABLE) != 0) { if (r == high && noise.even(x, z, 20, 82) > 0.2 || r < high && Math.floorMod(x + 2 * z, 7) == 0 && noise.hash(x, z, 83) < 0.6) s = BARS; else if (r == 1 && worn > 0.35) s = PARAPET; }
-            else if (high > 0 && (r == high || r == high - 1 || r == high / 2)) s = body;
+            else if (r > 0 && high > 0 && (bits & Towns.CABLE) != 0) { if (r == high && (high > 6 || noise.even(x, z, 20, 82) > 0.2)) s = body; else if (r < high && (bits & Towns.RIB) != 0 && r > (noise.hash(x >> 2, z >> 2, 83) < 0.6 ? 0 : high * noise.hash(x >> 2, z >> 2, 87))) s = Rooms.CHAIN; else if (r == 1 && worn > 0.35) s = PARAPET; }
+            else if (r > 0 && (bits & Towns.TRUSS) != 0) { if (r <= high && noise.even(x, z, 11, 88) > 0.12 && (r == high || (bits & Towns.RIB) != 0 || r == Math.min(phase, 8 - phase) + 1)) s = STEEL; }
+            else if (r > 6 && high > 0 && (r >= high - 2 || Math.floorMod(r, Math.max(12, high / 4)) < 2)) s = body;
             else if (!gap) {
                 if (r == -1) s = edge || worn > 0.2 ? body : null;
-                else if (r == 0) s = (bits & Towns.TRACK) != 0 ? worn < 0.4 ? MOSS : worn < 0.8 ? GRAVEL : PLANKS : worn < 0.03 ? AIR : pave(x, z, 0.75, 1, false);
+                else if (r == 0) s = (bits & Towns.TRACK) != 0 ? worn < 0.4 ? MOSS : worn < 0.8 ? GRAVEL : PLANKS : worn < 0.03 && !steel ? AIR : pave(x, z, 0.75, 1, false);
                 else if (r == 1 && edge && worn > 0.3) s = steel ? BARS : PARAPET;
             }
             if (s != null) out[n] = s;
@@ -458,19 +493,19 @@ final class Ruins {
         Tile t = towns.tile(v == 8 ? 1 : 2, x0, z0);
         if (t.level < 0 || t.who == null && t.deck == null) return;
         int px = 1 << 2 * t.level;
+        if (t.deck != null) spans(t, v, x0, y0, z0, height, out);
+        if (t.who == null) return;
         for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
             int x = x0 + vx * v, z = z0 + vz * v;
             // The tallest thing within the voxel stands for it; a wide voxel is only filled if much of it is.
             Building b = null;
-            int found = 0, n = 0, deck = Integer.MIN_VALUE, bits = 0;
+            int found = 0, n = 0;
             for (int dz = px / 2; dz < Math.max(v, px / 2 + 1); dz += px) for (int dx = px / 2; dx < Math.max(v, px / 2 + 1); dx += px) {
                 int at = t.at(x + dx, z + dz);
                 Building one = t.building(at);
                 n++;
                 if (one != null) { found++; if (b == null || one.height > b.height) b = one; }
-                if (t.deck != null && t.deck[at] > deck) { deck = t.deck[at]; bits = t.span[at]; }
             }
-            if (deck != Integer.MIN_VALUE && deck != Short.MIN_VALUE && (bits & Towns.GAP) == 0) out.set(vx, Math.floorDiv(deck - y0, v), vz, (bits & Towns.STEEL) != 0 ? STEEL : SMOOTH);
             if (b == null || b.state != Building.State.FRAME && v > 8 || b.state == Building.State.FOOTINGS || found * 3 < n) continue;
             double u = b.u(x + v / 2.0, z + v / 2.0), w = b.v(x + v / 2.0, z + v / 2.0);
             boolean frame = b.whole.state == Building.State.FRAME;
@@ -487,9 +522,37 @@ final class Ruins {
         }
     }
 
+    /** Bridges from afar. Decks and cables are thinner than a voxel and would be lost, so they are drawn as lines. */
+    private void spans(Tile t, int v, int x0, int y0, int z0, int height, Built.Voxels out) {
+        int px = 1 << 2 * t.level, half = px / 2;
+        for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
+            int deck = Short.MIN_VALUE, rope = Short.MIN_VALUE, leg = Short.MIN_VALUE, whole = 0, n = 0, foot = 0;
+            boolean steel = false;
+            for (int dz = half; dz < Math.max(v, half + 1); dz += px) for (int dx = half; dx < Math.max(v, half + 1); dx += px) {
+                int at = t.at(x0 + vx * v + dx, z0 + vz * v + dz), y = t.deck[at];
+                n++;
+                if (y == Short.MIN_VALUE) continue;
+                int bits = t.span[at], top = y + (bits >> Towns.HIGH);
+                if ((bits & Towns.GAP) == 0) { whole++; deck = Math.max(deck, y); }
+                if ((bits & Towns.CABLE) != 0) rope = Math.max(rope, top);
+                if ((bits & Towns.LEG) != 0) { leg = Math.max(leg, top); foot = y; }
+                steel |= (bits & Towns.STEEL) != 0;
+            }
+            if (deck == Short.MIN_VALUE && rope == Short.MIN_VALUE && leg == Short.MIN_VALUE) continue;
+            int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, ground = land.surfaceY(x, z);
+            BlockState body = steel ? STEEL : SMOOTH;
+            if (whole * 4 >= n && deck > ground) put(out, vx, Math.floorDiv(deck - y0, v), vz, height, body);
+            if (rope != Short.MIN_VALUE && v <= 8) put(out, vx, Math.floorDiv(rope - y0, v), vz, height, body);
+            if (leg != Short.MIN_VALUE && leg - foot > v) for (int vy = Math.max(0, Math.floorDiv(ground + 1 - y0, v)); vy <= Math.floorDiv(leg - y0, v); vy++) put(out, vx, vy, vz, height, body);
+        }
+    }
+
+    private static void put(Built.Voxels out, int vx, int vy, int vz, int height, BlockState s) { if (vy >= 0 && vy < height) out.set(vx, vy, vz, s); }
+
     private void near(int v, int x0, int y0, int z0, int height, Built.Voxels out) {
         Tile t = towns.tile(0, x0, z0);
         if (t.level < 0 || t.who == null && t.deck == null) return;
+        if (t.deck != null) spans(t, v, x0, y0, z0, height, out);
         BlockState[] column = new BlockState[16];
         for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
             int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, at = t.at(x, z), top = top(t, at);
