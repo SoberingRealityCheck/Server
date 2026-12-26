@@ -222,7 +222,7 @@
   shrub_density: 0.5
   ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5, big_bluestem: 1.5, switchgrass: 0.7}
   # Grass: bunches of bluestem and grama with red soil between, russet heads.
-  grass: {cover: [0.50, 0.75], height: [0.46, 0.70], lean: [0.10, 0.28], straw: [0.35, 0.60], seed_heads: [0.35, 0.55], patchy: [0.30, 0.55]}
+  grass: {cover: [0.50, 0.75], height: [0.46, 0.70], lean: [0.10, 0.28], straw: [0.20, 0.42], seed_heads: [0.35, 0.55], patchy: [0.30, 0.55]}
   flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5, sunflower: 1, purple_coneflower: 0.8, leadplant: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 1.0
@@ -254,10 +254,10 @@
   ground_surface:
     latitude: [-90, 37.2]
     geology: "Permian red beds with white gypsum seams."
-    rock: [terracotta, granite]
+    rock: [terracotta, coarse_dirt]
     outcrops: none
-    strata: [granite, red_terracotta, terracotta, granite, white_terracotta]
-    soil: {granite: few, coarse_dirt: few}
+    strata: [terracotta, terracotta, red_terracotta, calcite, terracotta]
+    soil: {coarse_dirt: few}
     banks: {blocks: [terracotta, coarse_dirt], distance: 2}
     subsoil: terracotta
   ground_surface_north:

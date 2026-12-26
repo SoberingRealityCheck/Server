@@ -58,8 +58,8 @@
   terrain: {gullies: 11}
   ground_surface:
     geology: "White River and Fort Union beds: ash, clay and siltstone cut into gullies."
-    rock: [smooth_sandstone, clay]
-    strata: [smooth_sandstone, clay, white_terracotta, clay, smooth_sandstone, terracotta, clay, calcite, smooth_sandstone]
+    rock: [smooth_sandstone, white_terracotta]
+    strata: [smooth_sandstone, white_terracotta, sandstone, white_terracotta, dripstone_block, smooth_sandstone, calcite, clay]
     outcrops: many
     ledges: {every: 2, keep: 0.85}
     subsoil: smooth_sandstone

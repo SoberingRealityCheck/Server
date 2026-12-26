@@ -98,7 +98,7 @@
 
 389:  # Rolling Plains
   regime: temperate
-  grass:        {mid_spring: "#98a860", mid_summer: "#beb476", mid_autumn: "#b8965e", mid_winter: "#b0a07a"}
+  grass:        {mid_spring: "#8cac54", mid_summer: "#a4ac62", late_summer: "#aca65e", early_autumn: "#b4a060", mid_autumn: "#b8905c", mid_winter: "#b0987a"}   # green in May and June, red-tan in autumn (photos 2026-12-26)
   minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#8ca856", mid_autumn: "#a0a050", mid_winter: bare}       # mesquite leafs out late and drops in winter
   wilderwild:cypress_leaves:   {all: "#5a7444"}
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
@@ -279,16 +279,16 @@ boreal_larch:
 # Central prairies (2026-12-24), hand-set from the region photos.
 388:  # Tallgrass Prairie (loess bluffs)
   regime: temperate
-  grass:        {mid_spring: "#8ea654", mid_summer: "#84a24c", late_summer: "#94a450", early_autumn: "#a89e50", mid_autumn: "#b88850", mid_winter: "#b89268"}   # green through August, russet bluestem in winter (photos 2026-12-26)
+  grass:        {mid_spring: "#8ea654", mid_summer: "#84a24c", late_summer: "#94a450", early_autumn: "#9ca04e", mid_autumn: "#b88850", mid_winter: "#b89268"}   # green through August, russet bluestem in winter (photos 2026-12-26)
 392:  # Flint Hills
   regime: temperate
-  grass:        {mid_spring: "#8cae4c", mid_summer: "#84a44c", late_summer: "#96a450", early_autumn: "#aca054", mid_autumn: "#b48248", mid_winter: "#b89066"}   # green through August, russet bluestem from October (photos 2026-12-26)
+  grass:        {mid_spring: "#8cae4c", mid_summer: "#84a44c", late_summer: "#96a450", early_autumn: "#9ca24e", mid_autumn: "#b48248", mid_winter: "#b89066"}   # green through August, russet bluestem from October (photos 2026-12-26)
 395:  # Sand Hills
   regime: temperate
   grass:        {mid_spring: "#98b462", mid_summer: "#a6b26c", late_summer: "#bcac64", mid_autumn: "#c8965a", mid_winter: "#c8a474"}   # fresh green in May and June, orange-russet in winter (photos 2026-12-26)
 387:  # Prairie-Forest Border
   regime: temperate
-  grass:        {mid_spring: "#7ca850", mid_summer: "#719848", late_summer: "#879c48", mid_autumn: "#b09a54", mid_winter: "#ac9c74"}
+  grass:        {mid_spring: "#7ca850", mid_summer: "#719848", late_summer: "#879c48", early_autumn: "#989a4a", mid_autumn: "#b09054", mid_winter: "#ac9068"}   # still green in late August (photos 2026-12-26)
 
 # Northern Rockies and plains, hand-set from the region photos.
 361:  # Northern Rockies: green meadows, larch gold in autumn
@@ -300,10 +300,10 @@ boreal_larch:
   grass:        {mid_spring: "#8cae50", early_summer: "#92ac52", mid_summer: "#b0a85c", late_summer: "#c0a458", mid_autumn: "#b89656", mid_winter: "#a8966e"}
 397:  # Northern Tallgrass
   regime: temperate
-  grass:        {mid_spring: "#7cae44", early_summer: "#7c9844", mid_summer: "#7c9844", late_summer: "#88a040", mid_autumn: "#b48c48", mid_winter: "#ac9670"}
+  grass:        {mid_spring: "#7cae44", early_summer: "#7c9844", mid_summer: "#7c9844", late_summer: "#88a040", early_autumn: "#a09c48", mid_autumn: "#b48a48", mid_winter: "#b0906a"}   # still green in late August, russet-brown in winter (photos 2026-12-26)
 386:  # Aspen Parkland
   regime: temperate
-  grass:        {mid_spring: "#80ac4a", early_summer: "#88964e", mid_summer: "#88964e", late_summer: "#90a248", mid_autumn: "#bc9c4a", mid_winter: "#a69670"}
+  grass:        {mid_spring: "#80ac4a", early_summer: "#88964e", mid_summer: "#88964e", late_summer: "#90a248", early_autumn: "#a89c4a", mid_autumn: "#bc9c4a", mid_winter: "#a69670"}   # olive into September (photos 2026-12-26)
 1367:  # Black Hills
   regime: temperate
   grass:        {mid_spring: "#84a84a", mid_summer: "#8c9e4a", late_summer: "#a8a052", mid_autumn: "#ac9052", mid_winter: "#988a6a"}
@@ -313,7 +313,7 @@ boreal_larch:
   grass:        {mid_spring: "#98ac64", mid_summer: "#aca868", late_summer: "#bca864", mid_autumn: "#b49862", mid_winter: "#b0a484"}
 2396:  # Prairie Potholes
   regime: temperate
-  grass:        {mid_spring: "#88ac50", early_summer: "#929c50", mid_summer: "#929c50", late_summer: "#aca852", mid_autumn: "#bc9a56", mid_winter: "#b0a078"}
+  grass:        {mid_spring: "#88ac50", early_summer: "#929c50", mid_summer: "#929c50", late_summer: "#a4a650", early_autumn: "#b0a052", mid_autumn: "#bc9a56", mid_winter: "#b0a078"}   # olive into September (photos 2026-12-26)
 
 429:  # Canyon Country: straw and grey-tan grass, dusty evergreens, cottonwood gold on the rivers
   regime: temperate
