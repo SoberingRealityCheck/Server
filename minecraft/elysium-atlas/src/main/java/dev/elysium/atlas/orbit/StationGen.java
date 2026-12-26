@@ -26,7 +26,8 @@ public final class StationGen {
             BARREL = 16, BARS = 17, SHELF = 18, POT = 19, RUBBLE = 20,
             UNDER_E = 21, UNDER_S = 22, UNDER_W = 23, UNDER_N = 24,   // stairs upside down
             SLAB_LOW = 25, SLAB_HIGH = 26, WALL = 27, ROD = 28,
-            LAMP = 29;                                                 // unseen light
+            LAMP = 29,                                                 // unseen light
+            LANTERN = 30;
 
     public static final int W = 441, H = 496, C = W / 2;
     /** Top surface of the ring deck. */
@@ -172,19 +173,64 @@ public final class StationGen {
         return y > tiers.get(0).top ? tiers.get(0) : tiers.get(tiers.size() - 1);
     }
 
+    /**
+     * One run of the ring: a deck on a pointed keel, pierced by lancets between ribs, each rib ending in a
+     * spine below and a finial above. u runs along the run, v across it.
+     */
+    private void keel(boolean alongX, int length, int half, int depth, int rib) {
+        for (int u = -length; u <= length; u++) {
+            int k = Math.floorMod(u, rib), mid = Math.abs(k - (rib + 1) / 2);
+            boolean bone = k < 2;
+            for (int y = DECK - 3; y <= DECK; y++) across(alongX, u, y, 0, half, HULL);
+            int last = half;
+            for (int d = 4; d <= depth; d++) {
+                int w = (int) Math.round(half * (1 - Math.pow((d - 3.0) / (depth - 2.0), 1.7)));
+                int out = bone ? w + 2 : w, y = DECK - d;
+                across(alongX, u, y, 0, bone ? out : Math.max(0, w - 2), bone ? TRIM : RECESS);
+                // the skin stands proud of the recess, open in a pointed light between each pair of ribs
+                boolean light = !bone && d >= 7 + mid && d <= depth - 6 && mid < rib / 2 - 1;
+                if (!bone && !light) across(alongX, u, y, Math.max(0, w - 1), w + 1, Math.floorMod(d, 5) == 0 ? SLAB_HIGH : TILE);
+                for (int s = -1; s <= 1; s += 2) {
+                    if (last > w) place(alongX, u, y, s * (w + (bone ? 3 : 2)), UNDER_E + (alongX ? (s > 0 ? 3 : 1) : (s > 0 ? 2 : 0)));
+                    if (light && mid == 0) place(alongX, u, y, s * w, WALL);
+                }
+                last = w;
+            }
+            if (bone) {
+                int spine = 6 + rng.nextInt(9);
+                for (int d = 1; d <= spine; d++) place(alongX, u, DECK - depth - d, 0, d < spine / 3 ? TRIM : d < spine ? WALL : ROD);
+            }
+            // the parapet: a finial on every rib, a low pointed arcade between
+            for (int s = -1; s <= 1; s += 2) {
+                int v = s * (half + 1), rise = Math.max(1, 4 - mid);
+                place(alongX, u, DECK, v, TRIM);
+                if (bone) {
+                    for (int dy = 1; dy <= 5; dy++) place(alongX, u, DECK + dy, v, dy < 4 ? TRIM : WALL);
+                    place(alongX, u, DECK + 6, v, ROD);
+                } else {
+                    if (mid % 2 == 0) for (int dy = 1; dy < rise; dy++) place(alongX, u, DECK + dy, v, WALL);
+                    place(alongX, u, DECK + rise, v, SLAB_LOW);
+                }
+            }
+        }
+    }
+
+    private void place(boolean alongX, int u, int y, int v, int m) {
+        if (alongX) blk(u, y, v, m);
+        else blk(v, y, u, m);
+    }
+
+    /** Both halves of a cross-section: from |v| = v0 to v1. */
+    private void across(boolean alongX, int u, int y, int v0, int v1, int m) {
+        for (int v = v0; v <= v1; v++) {
+            place(alongX, u, y, v, m);
+            place(alongX, u, y, -v, m);
+        }
+    }
+
     private void ring() {
         int half = pick(24, 30), rib = pick(11, 17);
-        for (int x = -C; x <= C; x++) {
-            int u = Math.abs(x);
-            put(x, x, DECK - 9, DECK, -half, half, HULL);
-            boolean r = u % rib < 3;
-            for (int s = -1; s <= 1; s += 2) {
-                int z0 = s * (half - 3), z1 = s * (half + (r ? 2 : 0));
-                put(x, x, DECK - 13 - (r ? 3 : 0), DECK - 2, Math.min(z0, z1), Math.max(z0, z1), r ? TRIM : TILE);
-                put(x, x, DECK - 6, DECK - 5, s * (half + 1), s * (half + 1), RECESS);
-            }
-            if (r) put(x, x, DECK - 13, DECK - 10, -half, half, TRIM);
-        }
+        keel(true, C, half, pick(20, 24), rib);
         // a long-dead ring: its ends are torn, not finished
         for (int end = -1; end <= 1; end += 2)
             for (int z = -half - 3; z <= half + 3; z++)
@@ -192,9 +238,9 @@ public final class StationGen {
                     int cut = 4 + rng.nextInt(9) + (y % 5);
                     for (int k = 0; k < cut; k++) blk(end * (C - k), y, z, AIR);
                 }
-        put(-13, 13, DECK - 9, DECK, -ARM - 10, ARM + 10, HULL);
-        for (int z = -ARM - 10; z <= ARM + 10; z++)
-            if (Math.abs(z) % rib < 3) put(-15, 15, DECK - 12, DECK - 2, z, z, TRIM);
+        keel(false, ARM + 10, 13, 17, pick(9, 13));
+        // where the arms cross, the deck stays open
+        for (int x = -half - 1; x <= half + 1; x++) put(x, x, DECK + 1, DECK + 7, -half - 1, half + 1, AIR);
         int a = pick(62, 74), bays = new int[]{8, 12, 16}[rng.nextInt(3)];
         for (int x = -a; x <= a; x++)
             for (int z = -a; z <= a; z++) {
@@ -202,8 +248,29 @@ public final class StationGen {
                 if (d > a) continue;
                 put(x, x, DECK - 3, DECK, z, z, HULL);
                 if (Math.abs(d % 9) < 1) blk(x, DECK, z, TRIM);
-                if (Math.abs(d - a + 1) < 1.2 && ((Math.atan2(z, x) * bays / Math.PI) % 2 + 2) % 2 < 1.55)
-                    put(x, x, DECK + 1, DECK + 3, z, z, BRICK);
+                if (Math.abs(d - a + 1) < 0.75) {
+                    // a ring of pointed arches round the arena
+                    double t = (Math.atan2(z, x) * a / 7) % 1;
+                    double p = Math.abs((t + 1) % 1 - 0.5) * 2;          // 0 mid-arch, 1 on a post
+                    int top = 2 + (int) Math.round(5 * Math.sqrt(Math.max(0, 1 - p)));
+                    if (p > 0.82) {
+                        put(x, x, DECK + 1, DECK + 5, z, z, TRIM);
+                        blk(x, DECK + 6, z, ROD);
+                    } else {
+                        blk(x, DECK + top, z, TRIM);
+                        blk(x, DECK + top - 1, z, SLAB_HIGH);
+                    }
+                }
+            }
+        for (int x = -a; x <= a; x++)
+            for (int z = -a; z <= a; z++) {
+                double d = Math.hypot(x, z), turn = Math.atan2(z, x) * bays / (2 * Math.PI) + bays;
+                if (d > a - 3) continue;
+                double off = Math.abs(turn - Math.floor(turn) - 0.5) * 2 * Math.PI / bays * d;
+                double roundel = Math.hypot(d - a * 0.66, off);
+                if (roundel < 7) blk(x, DECK, z, Math.abs(roundel - 6) < 1 || Math.abs(roundel - 2.5) < 0.8 ? TRIM : RECESS);
+                else if (off < 1.2 && d > 11) blk(x, DECK, z, BRICK);
+                else if (Math.abs(off - 3) < 0.6 && d > 22) blk(x, DECK, z, RECESS);
             }
         for (int k = 0; k < bays; k++) {
             double ang = 2 * Math.PI * (k + 0.5) / bays;
@@ -211,10 +278,19 @@ public final class StationGen {
             int height = k % 2 == 1 ? pick(20, 34) : pick(38, 52);
             for (int yy = 0; yy < height; yy++) {
                 int r = yy < height * 0.45 ? 2 : yy < height * 0.75 ? 1 : 0;
-                put(x - r, x + r, DECK + 1 + yy, DECK + 1 + yy, z - r, z + r, TILE);
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dz = -r; dz <= r; dz++)
+                        if (Math.abs(dx) + Math.abs(dz) <= r + r / 2) blk(x + dx, DECK + 1 + yy, z + dz, Math.abs(dx) == Math.abs(dz) ? TILE : TRIM);
             }
             int collar = DECK + (int) (height * 0.45);
-            put(x - 3, x + 3, collar, collar, z - 3, z + 3, TRIM);
+            for (int[] d : SIDES) {
+                int tall = (int) (height * 0.3);
+                for (int yy = 1; yy <= tall; yy++) blk(x + 4 * d[0], DECK + yy, z + 4 * d[1], WALL);
+                blk(x + 4 * d[0], DECK + tall + 1, z + 4 * d[1], ROD);
+                for (int i = 1; i < 4; i++) blk(x + i * d[0], DECK + tall + 4 - i, z + i * d[1], TRIM);
+                blk(x + 2 * d[0], collar, z + 2 * d[1], UNDER_E + (d[0] < 0 ? 0 : d[1] < 0 ? 1 : d[0] > 0 ? 2 : 3));
+                blk(x + 2 * d[0], collar + 1, z + 2 * d[1], SLAB_LOW);
+            }
             if (crystals.size() < 10) crystals.add(new int[]{x, DECK + height + 1, z});
             else blk(x, DECK + height + 1, z, COLD);
         }
@@ -532,7 +608,10 @@ public final class StationGen {
         int y = top, i = 0;
         for (double frac : new double[]{0.4, 0.32, 0.2}) {
             int h = (int) (length * frac), r = pendR - i++ * 2, c = Math.max(2, r - 3);
-            box.put(-c, c, y - h, y, -c, c, TILE);
+            for (int dx = -c; dx <= c; dx++) {
+                int dz = Math.min(c, (int) (c * 1.45) - Math.abs(dx));
+                box.put(dx, dx, y - h, y, -dz, dz, TILE);
+            }
             for (int v = -c; v <= c; v += 2) {
                 int drop = (c - Math.abs(v)) * 3 + rng.nextInt(3);
                 int m = v == 0 ? TRIM : BRICK;
@@ -548,8 +627,21 @@ public final class StationGen {
                     box.put(sx * r, sx * r, end - 3, end, sz * r, sz * r, TRIM);
                 }
             for (int k = 0; k < 3; k++) {
-                int out = k == 1 ? 1 : 0;
-                box.put(-r - out, r + out, y - k, y - k, -r - out, r + out, TRIM);
+                int out = r + (k == 1 ? 1 : 0);
+                for (int dx = -out; dx <= out; dx++) {
+                    int dz = Math.min(out, (int) (out * 1.45) - Math.abs(dx));
+                    box.put(dx, dx, y - k, y - k, -dz, dz, TRIM);
+                }
+            }
+            // a gablet on each face of the collar
+            for (int w = 0; w <= c; w++) {
+                int up = (c - w) * 2;
+                for (int sg = -1; sg <= 1; sg += 2) {
+                    box.put(sg * w, sg * w, y + 1 + up, y + 1 + up, r, r, SLAB_LOW);
+                    box.put(sg * w, sg * w, y + 1 + up, y + 1 + up, -r, -r, SLAB_LOW);
+                    box.put(r, r, y + 1 + up, y + 1 + up, sg * w, sg * w, SLAB_LOW);
+                    box.put(-r, -r, y + 1 + up, y + 1 + up, sg * w, sg * w, SLAB_LOW);
+                }
             }
             y -= h;
         }
@@ -787,7 +879,7 @@ public final class StationGen {
             for (int[] p : walk)
                 if (at(p[0], y, p[1]) == floorBlock) blk(p[0], y, p[1], RUNNER);
 
-            tracery(y, h, mask, keep);
+            vault(y, h, mask, keep, new int[][]{{cx, cz}, here}, (byte) floorBlock);
             furnish(kind, y, h, mask, keep);
             halls.add(new Hall(y, h, kind, landing, entry));
             prev = side;
@@ -797,6 +889,29 @@ public final class StationGen {
         }
         turret(prevTurret[0], prevTurret[1], prevTurret[2], prevTurret[3], prevTurret[4], prevTurret[5]);
         oriels(GALLERY, neck, neckExit);
+        stairRoof(prevTurret[0], prevTurret[1]);
+    }
+
+    /** Where the last stair comes out on the deck: a little spire, not a box. */
+    private void stairRoof(int cx, int cz) {
+        for (int i = 0; i <= 3; i++) {
+            int r = 3 - i, y = DECK + 5 + i * 3;
+            put(cx - r, cx + r, y, y, cz - r, cz + r, TRIM);
+            for (int k = -r; k <= r; k++) {
+                blk(cx + r, y + 1, cz + k, STAIR_W);
+                blk(cx - r, y + 1, cz + k, STAIR_E);
+                blk(cx + k, y + 1, cz + r, STAIR_N);
+                blk(cx + k, y + 1, cz - r, STAIR_S);
+            }
+            if (r > 0) put(cx - r + 1, cx + r - 1, y + 1, y + 2, cz - r + 1, cz + r - 1, TILE);
+        }
+        for (int y = DECK + 16; y <= DECK + 19; y++) blk(cx, y, cz, WALL);
+        blk(cx, DECK + 20, cz, ROD);
+        for (int a = -3; a <= 3; a += 6)
+            for (int b = -3; b <= 3; b += 6) {
+                put(cx + a, cx + a, DECK + 1, DECK + 7, cz + b, cz + b, TRIM);
+                blk(cx + a, DECK + 8, cz + b, ROD);
+            }
     }
 
     private static List<int[]> route(boolean[] mask, int[] a, int[] b, Set<Integer> blocked) {
@@ -823,36 +938,116 @@ public final class StationGen {
         return path;
     }
 
-    /** The outside's language indoors: wall shafts, pointed arch heads and ceiling ribs. */
-    private void tracery(int y, int height, boolean[] mask, Set<Integer> keep) {
-        int bay = pick(4, 6), spring = height - 1 - pick(4, 5), ceiling = rng.nextInt(3), top = height - 2;
+    /**
+     * The outside's language indoors: a rib vault over a grid of clustered piers, blind pointed niches in the
+     * walls, an inlaid floor and hanging lantern crowns. Every bay is the same seeded size within one hall.
+     */
+    private void vault(int y, int height, boolean[] mask, Set<Integer> keep, int[][] stairs, byte floor) {
+        int bay = pick(7, 10), half = bay / 2, top = y + height - 2;
+        int rise = Math.max(3, Math.min(bay - 2, height * 2 / 5)), spring = top - rise;
+        double point = span(0.5, 0.7), unlit = rng.nextInt(6) == 0 ? 0.6 : span(0.05, 0.3);
         for (int x = -M; x <= M; x++)
             for (int z = -M; z <= M; z++) {
-                if (!mask[cell(x, z)]) continue;
-                for (int[] s : SIDES) {
-                    if (has(mask, x + s[0], z + s[1]) || keep.contains(cell(x, z))) continue;
-                    int k = Math.floorMod(s[0] != 0 ? z : x, bay), rise = Math.min(k, bay - k);
-                    for (int dy = k == 0 ? 1 : spring + rise; dy <= top; dy++)
-                        if ((k == 0 || dy <= spring + rise + 1) && at(x, y + dy, z) == AIR) blk(x, y + dy, z, TRIM);
-                    int out = s[0] > 0 ? 0 : s[1] > 0 ? 1 : s[0] < 0 ? 2 : 3;
-                    int along = k * 2 <= bay ? (s[0] != 0 ? 3 : 2) : (s[0] != 0 ? 1 : 0);   // towards the shaft
-                    if (rise > 0 && at(x, y + spring + rise - 1, z) == AIR) blk(x, y + spring + rise - 1, z, UNDER_E + along);
-                    if (k != 0) continue;
-                    // a rib leaves each shaft and curves up into the ceiling
-                    int[] down = {7, 5, 3, 2, 1, 0};
-                    for (int i = 1; i <= down.length; i++) {
-                        int rx = x - s[0] * i, rz = z - s[1] * i, ry = y + top - down[i - 1];
-                        if (!has(mask, rx, rz) || down[i - 1] > height - 7) continue;
-                        if (at(rx, ry, rz) == AIR) blk(rx, ry, rz, UNDER_E + out);
-                        if (at(rx, ry + 1, rz) == AIR && down[i - 1] > 0) blk(rx, ry + 1, rz, TILE);
-                        if (i == 1) for (int yy = y + 1; yy < ry; yy++) if (at(rx, yy, rz) == AIR && !keep.contains(cell(rx, rz))) blk(rx, yy, rz, WALL);
+                if (!mask[cell(x, z)] || inStair(stairs, x, z)) continue;
+                int kx = off(x, bay), kz = off(z, bay), soffit = soffit(x, z, bay, spring, rise, point);
+                for (int yy = soffit; yy <= top; yy++)
+                    if (at(x, yy, z) == AIR)
+                        blk(x, yy, z, yy > soffit ? RECESS : kx == 0 || kz == 0 ? TRIM : kx == kz ? BRICK : TILE);
+                // round off each step of the vault with an upside-down stair leaning on the lower side
+                for (int d = 0; d < 4; d++) {
+                    int nx = x + SIDES[d][0], nz = z + SIDES[d][1];
+                    if (has(mask, nx, nz) && soffit(nx, nz, bay, spring, rise, point) < soffit && at(x, soffit - 1, z) == AIR) {
+                        blk(x, soffit - 1, z, UNDER_E + d);
+                        break;
                     }
                 }
-                int pitch = bay * 2;
-                boolean rib = ceiling == 0 ? x % pitch == 0 || z % pitch == 0 : ceiling == 1 ? x % bay == 0
-                        : Math.floorMod(x + z, pitch) == 0 || Math.floorMod(x - z, pitch) == 0;
-                if (rib && at(x, y + top, z) == AIR) blk(x, y + top, z, BRICK);
+                if (at(x, y, z) == floor)
+                    blk(x, y, z, kx == 0 || kz == 0 ? TRIM : kx + kz == half ? BRICK : kx + kz >= 2 * half - 1 ? RECESS : floor);
             }
+        for (int x = -M; x <= M; x++)
+            for (int z = -M; z <= M; z++) {
+                if (!mask[cell(x, z)] || inStair(stairs, x, z)) continue;
+                if (off(x, bay) == 0 && off(z, bay) == 0) pier(x, y, z, spring, mask, keep);
+                for (int d = 0; d < 4; d++)
+                    if (!has(mask, x + SIDES[d][0], z + SIDES[d][1])) niche(x, y, z, d, bay, spring, keep);
+                if (off(x, bay) == half && off(z, bay) == half && rng.nextDouble() > unlit)
+                    crown(x, y + Math.max(6, height / 2), z, soffit(x, z, bay, spring, rise, point), mask, keep);
+            }
+    }
+
+    /** Distance to the nearest pier line; the lines straddle the axis so the middle aisle stays open. */
+    private static int off(int u, int bay) {
+        int k = Math.floorMod(u - bay / 2, bay);
+        return Math.min(k, bay - k);
+    }
+
+    private static int soffit(int x, int z, int bay, int spring, int rise, double point) {
+        double k = Math.max(off(x, bay), off(z, bay)) / (double) (bay / 2);
+        int y = spring + (int) Math.round(rise * Math.pow(Math.min(1, k), point));
+        return off(x, bay) == 0 || off(z, bay) == 0 ? y - 1 : y;      // the ribs stand proud
+    }
+
+    private static boolean inStair(int[][] stairs, int x, int z) {
+        for (int[] t : stairs) if (Math.abs(x - t[0]) <= 3 && Math.abs(z - t[1]) <= 3) return true;
+        return false;
+    }
+
+    /** A core with four slender shafts, a stepped foot and a flaring capital. */
+    private void pier(int x, int y, int z, int spring, boolean[] mask, Set<Integer> keep) {
+        for (int a = -1; a <= 1; a++)
+            for (int b = -1; b <= 1; b++)
+                if (!has(mask, x + a, z + b) || keep.contains(cell(x + a, z + b))) return;
+        for (int yy = y + 1; yy < spring; yy++) blk(x, yy, z, TRIM);
+        for (int d = 0; d < 4; d++) {
+            int px = x + SIDES[d][0], pz = z + SIDES[d][1], inward = (d + 2) % 4;
+            blk(px, y + 1, pz, STAIR_E + inward);
+            for (int yy = y + 2; yy < spring - 2; yy++) blk(px, yy, pz, WALL);
+            blk(px, spring - 2, pz, UNDER_E + inward);
+            blk(px, spring - 1, pz, SLAB_HIGH);
+        }
+        blk(x + 1, y + 1, z + 1, LAMP);
+        blk(x - 1, y + 1, z - 1, LAMP);
+    }
+
+    /** One column of wall: a shaft on the pier line, else a slice of the pointed niche between two shafts. */
+    private void niche(int x, int y, int z, int d, int bay, int spring, Set<Integer> keep) {
+        int sx = SIDES[d][0], sz = SIDES[d][1], half = bay / 2, k = off(sx != 0 ? z : x, bay);
+        if (keep.contains(cell(x, z))) return;
+        if (k == 0) {
+            for (int yy = y + 1; yy < spring; yy++) if (at(x, yy, z) == AIR) blk(x, yy, z, TRIM);
+            if (at(x, spring, z) == AIR) blk(x, spring, z, UNDER_E + d);
+            return;
+        }
+        if (k == 1) {
+            for (int yy = y + 1; yy < spring - 1; yy++) if (at(x, yy, z) == AIR) blk(x, yy, z, WALL);
+            return;
+        }
+        int bx = x + sx, bz = z + sz, head = spring - 2 - Math.max(0, half - k);
+        if (at(x + 2 * sx, y + 2, z + 2 * sz) == AIR) return;              // a window or a thin skin: leave it
+        for (int yy = y + 2; yy <= head; yy++) {
+            if (at(bx, yy, bz) == AIR) return;
+            blk(bx, yy, bz, AIR);
+            blk(x + 2 * sx, yy, z + 2 * sz, (yy - y) % 6 == 0 ? BRICK : RECESS);
+        }
+        blk(bx, y + 1, bz, TRIM);
+        blk(bx, head, bz, UNDER_E + d);
+        if (k == half) for (int yy = y + 2; yy < head - 1; yy++) blk(bx, yy, bz, WALL);    // a mullion
+        if (k == 2) blk(bx, y + 2, bz, LAMP);                                              // lit from the sill
+    }
+
+    /** A ring of lanterns on a chain, in place of bare glowing blocks. */
+    private void crown(int x, int y, int z, int top, boolean[] mask, Set<Integer> keep) {
+        if (top - y < 2 || !has(mask, x, z) || at(x, y, z) != AIR) return;
+        for (int yy = y + 1; yy < top; yy++) if (at(x, yy, z) == AIR) blk(x, yy, z, CHAIN);
+        blk(x, y, z, TRIM);
+        blk(x, y - 1, z, LANTERN);
+        for (int[] s : SIDES) {
+            int px = x + s[0], pz = z + s[1];
+            if (at(px, y, pz) != AIR) continue;
+            blk(px, y, pz, SLAB_HIGH);
+            if (at(px, y - 1, pz) == AIR) blk(px, y - 1, pz, LANTERN);
+            if (at(px, y + 1, pz) == AIR) blk(px, y + 1, pz, ROD);
+        }
     }
 
     /** Slits out through the arm ends so each hall looks down at the Earth; a gallery opens whole bays. */
@@ -881,7 +1076,6 @@ public final class StationGen {
         int gap = pick(3, 5);
         double miss = span(0.08, 0.35);
         boolean across = rng.nextBoolean();
-        boolean dark = rng.nextInt(6) == 0;
         for (int[] c : cells) {
             int x = c[0], z = c[1], u = across ? z : x, v = across ? x : z;
             boolean clear = !keep.contains(cell(x, z)) && at(x, y + 1, z) == AIR;
@@ -894,7 +1088,8 @@ public final class StationGen {
                 }
             switch (kind) {
                 case "benches" -> {
-                    if (Math.floorMod(u, gap) == 0 && Math.floorMod(v, 7) > 1 && rng.nextDouble() > miss) blk(x, y + 1, z, WOOD);
+                    if (Math.floorMod(u, gap) == 0 && Math.floorMod(v, 7) > 1 && rng.nextDouble() > miss / 3)
+                        blk(x, y + 1, z, STAIR_E + (across ? 1 : 0));
                 }
                 case "gates" -> {
                     if (Math.floorMod(u, gap + 3) != 0) break;
@@ -921,11 +1116,10 @@ public final class StationGen {
                         if (rng.nextDouble() < 0.6 && at(x, y + 2, z) == AIR) blk(x, y + 2, z, POT);
                     }
                 }
-                case "colonnade" -> {
-                    if (Math.floorMod(x, gap + 2) == 0 && Math.floorMod(z, gap + 2) == 0 && rng.nextDouble() > miss / 2) {
-                        put(x, x, y + 1, y + height - 2, z, z, TRIM);
-                        blk(x, y + 4, z, WARM);
-                    }
+                case "colonnade" -> {  // a walk of plinths, each with its rod of light
+                    if (Math.floorMod(x, gap + 4) != 0 || Math.floorMod(z, gap + 4) != 0 || at(x, y + 2, z) != AIR) break;
+                    blk(x, y + 1, z, TRIM);
+                    blk(x, y + 2, z, rng.nextDouble() > miss ? ROD : SLAB_LOW);
                 }
                 case "chapel" -> {  // rows facing one end
                     if (Math.floorMod(u, 3) == 0 && u > -8 && Math.abs(v) > 1 && Math.abs(v) < 8) blk(x, y + 1, z, WOOD);
@@ -938,7 +1132,13 @@ public final class StationGen {
                     if (d < 1.5) blk(x, y + 1, z, COLD);
                 }
                 case "fallen" -> {
-                    if (rng.nextDouble() < 0.07) put(x, x, y + 1, y + 1 + rng.nextInt(2), z, z, RUBBLE);
+                    if (rng.nextDouble() >= 0.006) break;          // drums and ribs where they came down
+                    int ex = rng.nextBoolean() ? 1 : 0, len = pick(3, 6);
+                    for (int i = 0; i < len; i++) {
+                        int fx = x + i * ex, fz = z + i * (1 - ex);
+                        if (!has(mask, fx, fz) || keep.contains(cell(fx, fz)) || at(fx, y + 1, fz) != AIR) break;
+                        blk(fx, y + 1, fz, i == 0 ? TRIM : i == len - 1 ? SLAB_LOW : STAIR_E + (ex == 1 ? 1 : 0));
+                    }
                 }
                 default -> {
                 }
@@ -957,15 +1157,6 @@ public final class StationGen {
                         }
                 }
             }
-        }
-        int pitch = pick(8, 11), drop = pick(3, Math.max(3, height - 6)), light = rng.nextInt(4) == 0 ? COLD : WARM;
-        for (int[] c : cells) {
-            if (Math.floorMod(c[0], pitch) != pitch / 2 || Math.floorMod(c[1], pitch) != pitch / 2) continue;
-            if (rng.nextDouble() <= (dark ? 0.6 : miss)) continue;
-            int top = y + height - 2;
-            for (int yy = top - drop + 1; yy <= top; yy++)
-                if (at(c[0], yy, c[1]) == AIR) blk(c[0], yy, c[1], CHAIN);
-            if (at(c[0], top - drop, c[1]) == AIR) blk(c[0], top - drop, c[1], light);
         }
     }
 
