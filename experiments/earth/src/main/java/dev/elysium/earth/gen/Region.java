@@ -106,9 +106,9 @@ final class Region {
         return treeline[i] * (1 - t) + treeline[j] * t;
     }
 
-    /** The everyday soil: patches of bare earth in the region's own shares, on its usual top. */
+    /** The everyday soil: patches of bare earth in the region's own shares, on its usual top; without noise, the top alone. */
     BlockState top(double x, double z, Noise noise) {
-        double at = soils.isEmpty() ? 1 : noise.even(x, z, 26, 31);
+        double at = soils.isEmpty() || noise == null ? 1 : noise.even(x, z, 11, 31);
         for (Soil soil : soils) if ((at -= soil.share) < 0) return soil.block;
         return top;
     }

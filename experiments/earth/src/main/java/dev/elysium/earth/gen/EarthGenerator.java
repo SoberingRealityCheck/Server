@@ -237,7 +237,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         // Water's edge: gravel and sand bars where the bank is low, broken up along the shore.
         if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
-        if (top == null) top = region.top(x, z, noise);
+        // Soil patches are smaller than a far voxel, where they would only speckle.
+        if (top == null) top = region.top(x, z, voxel > 2 ? null : noise);
         if (under == null) under = region.under();
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
