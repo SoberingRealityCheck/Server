@@ -186,12 +186,19 @@ final class GateHall {
     /** A curved arm from the rim up and in over the pit. Some have snapped, and the rest of those lies on the ground. */
     private void rib(Pile pile, RandomSource r, double turn) {
         double foot = radius + 6.5, tip = 5 + r.nextInt(8), high = 34 + r.nextInt(24), bend = 1.8 + r.nextDouble(), twist = (r.nextDouble() - 0.5) * 0.35;
+        double[] collars = new double[1 + r.nextInt(3)];
+        for (int i = 0; i < collars.length; i++) collars[i] = 0.12 + 0.8 * r.nextDouble();
         double end = r.nextInt(3) == 0 ? 0.3 + 0.4 * r.nextDouble() : 1;
         for (double t = -0.06; t <= end; t += 0.012) {
             double u = Math.max(0, t), out = foot - (foot - tip) * Math.pow(u, bend), a = turn + twist * u;
             double thick = 2.3 - 1.3 * u - (end < 1 && t > end - 0.05 ? 0.6 * r.nextDouble() : 0);
             pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick, r, TILES, TILES, PLATE, CRACKED, BLACK);
-            if (u > 0.1 && (int) (t * 80) % 9 == 0) pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick + 0.35, r, COPPER);
+            // A few collars, and streaks where the plating has come away from the pipes beneath.
+            boolean collar = false;
+            for (double c : collars) collar |= Math.abs(u - c) < 0.008;
+            if (!collar && noise.at(u * 60 + 40 * turn, 9 * turn, 5, 217) > 0.55)
+                pile.ball(x + 0.5 + (out - thick * 0.6) * Math.cos(a), base + 1 + high * t, z + 0.5 + (out - thick * 0.6) * Math.sin(a), 0.8, r, COPPER, GRATE);
+            if (collar) pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick + 0.35, r, COPPER);
         }
         if (end == 1) return;
         // Where the broken part came down, outside the wall.
