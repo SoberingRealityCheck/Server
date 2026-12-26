@@ -61,9 +61,13 @@ graphics before the game starts, then only drawn.
 
 | `far` field | meaning | default |
 |---|---|---|
-| `radius` | blocks of bare ground, centred half a radius ahead of the cameras (at most 4096) | 2000 |
-| `trees` | blocks around the cameras generated with trees (at most 1536; 0 for none). Trees cost about six times as much | 600 |
+| `radius` | how far the view should reach, in blocks ahead of the cameras (at most 4096). Ground is generated in a square 1.3x that wide | 2000 |
+| `trees` | half-width in blocks of the square around the cameras generated with trees (512 minimum, at most 1536; 0 for none) | 600 |
 | `x`, `z` | centre of the ground pass, if the default is wrong | |
+
+Time on the server: about 6 minutes for a 1000-block view, 12 for 2000, 25 for
+3000, plus 6 for the default trees and 10 for drawing. The `na5-sky` pack has no
+shader in it: add Illuminate under `files` (`shaderpacks/...zip`).
 
 `"far": true` takes the defaults. Put shots of one place in one job; places far
 apart need separate jobs. The default `max_minutes` is 45. The generated terrain

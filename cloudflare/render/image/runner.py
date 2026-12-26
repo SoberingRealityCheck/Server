@@ -321,7 +321,10 @@ def far_plan(job: dict, shots: list[dict]) -> dict | None:
         views.append((x + dx / length * radius / 2, z + dz / length * radius / 2))
     mean = lambda pts: [round(sum(p[i] for p in pts) / len(pts) / 64) * 64 for i in (0, 1)]
     centre = [far["x"], far["z"]] if "x" in far else mean(views)
-    return {"centre": centre, "chunks": math.ceil(radius / 16), "near": mean(cams), "tree_chunks": math.ceil(trees / 16)}
+    # A square 1.3x the view distance, centred half way out. DH refuses fewer than 32 chunks.
+    half = lambda blocks: max(32, math.ceil(blocks / 16))
+    return {"centre": centre, "chunks": half(radius * 0.65), "near": mean(cams),
+            "tree_chunks": half(trees) if trees else 0, "view": radius}
 
 
 def dh_config(side: Path, **values: str) -> None:
@@ -346,10 +349,13 @@ def pregenerate(p: subprocess.Popen, log_path: Path, plan: dict, until: float) -
         if not chunks:
             continue
         started = time.time()
+        seen = log_path.stat().st_size
         command(f"dh config generation.plan {mode}")
         command(f"dh pregen start minecraft:overworld {x} {z} {chunks}")
         time.sleep(5)
-        seen = log_path.stat().st_size
+        new = log_path.read_bytes()[seen:].decode(errors="replace")
+        if "Starting pregen" not in new:
+            raise SystemExit(f"far terrain generation did not start: {new[-600:]}")
         finished = False
         while not finished and time.time() < until:
             if p.poll() is not None:
@@ -358,7 +364,7 @@ def pregenerate(p: subprocess.Popen, log_path: Path, plan: dict, until: float) -
             time.sleep(10)
             new = log_path.read_bytes()[seen:].decode(errors="replace")
             seen = log_path.stat().st_size
-            finished = "Pregen is not running" in new
+            finished = "Pregen is complete" in new or "Pregen is not running" in new
             if progress := re.findall(r"Generated radius: [^\n]*", new):
                 say(f"{name}: {progress[-1]}")
         if not finished:
@@ -483,7 +489,7 @@ def take_shots(job: dict, shots: list[dict], loader: list[str], deadline: float)
     if dh:
         if not (OVERLAID / "config" / "DistantHorizons.toml").exists():  # a job may bring its own
             if far:  # only read what the server made
-                view = min(256, max(96, math.ceil(far["chunks"] * 1.5)))
+                view = min(256, max(96, math.ceil(far["view"] * 1.25 / 16)))
                 dh_config(CLIENT, generatorPlan='"DISABLED"', lodChunkRenderDistanceRadius=str(view))
             else:
                 dh_config(CLIENT)
@@ -572,6 +578,8 @@ def main() -> int:
         if overlay:
             apply_overlay(overlay)
         remove_mods(job.get("remove", []))
+        if job.get("shader") and not list((CLIENT / "shaderpacks").glob("*.zip")):
+            raise SystemExit('this pack has no shader: add one with "files": {"shaderpacks/X.zip": path}')
         shutil.copyfile(MC / "camera.jar", CLIENT / "mods" / "elysium_camera.jar")
         biolith_fast(SERVER)
         biolith_fast(CLIENT)
