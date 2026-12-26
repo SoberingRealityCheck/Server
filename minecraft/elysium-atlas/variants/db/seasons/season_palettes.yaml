@@ -252,7 +252,7 @@ boreal_larch:
 402:  # High Plains
   regime: temperate
   # blue grama: straw most of the year, up slowly in spring, green for a month or two with the summer rains
-  grass:        {mid_spring: "#b0a868", mid_summer: "#b6ae6c", late_summer: "#98a458", early_autumn: "#a0a65c", mid_autumn: "#bc9c64", mid_winter: "#bca880"}
+  grass:        {mid_spring: "#9aac5e", mid_summer: "#a8ac66", late_summer: "#a0a65a", early_autumn: "#aca460", mid_autumn: "#bc9c64", mid_winter: "#bca880"}   # green in May and June, tan from October (photos 2026-12-26)
   minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#9cb866", mid_autumn: "#a0a050", mid_winter: bare}
   wilderwild:cypress_leaves:   {all: "#5a7444"}
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
@@ -273,19 +273,19 @@ boreal_larch:
 
 396:  # Northern Plains
   regime: temperate
-  grass:        {mid_spring: "#94ac5c", mid_summer: "#b4ae6c", mid_autumn: "#bca064", mid_winter: "#b4a482"}
+  grass:        {mid_spring: "#88ac54", mid_summer: "#98a858", late_summer: "#b8aa64", early_autumn: "#bea664", mid_autumn: "#bc9660", mid_winter: "#b49874"}   # green in June, straw by September (photos 2026-12-26)
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}
 
 # Central prairies (2026-12-24), hand-set from the region photos.
 388:  # Tallgrass Prairie (loess bluffs)
   regime: temperate
-  grass:        {mid_spring: "#8ea654", mid_summer: "#87a04e", late_summer: "#94a450", mid_autumn: "#c09a58", mid_winter: "#c0aa7c"}
+  grass:        {mid_spring: "#8ea654", mid_summer: "#84a24c", late_summer: "#94a450", early_autumn: "#a89e50", mid_autumn: "#b88850", mid_winter: "#b89268"}   # green through August, russet bluestem in winter (photos 2026-12-26)
 392:  # Flint Hills
   regime: temperate
-  grass:        {mid_spring: "#8cae4c", mid_summer: "#90a652", late_summer: "#a0a854", mid_autumn: "#bc8a4c", mid_winter: "#c4ac7c"}
+  grass:        {mid_spring: "#8cae4c", mid_summer: "#84a44c", late_summer: "#96a450", early_autumn: "#aca054", mid_autumn: "#b48248", mid_winter: "#b89066"}   # green through August, russet bluestem from October (photos 2026-12-26)
 395:  # Sand Hills
   regime: temperate
-  grass:        {mid_spring: "#aab474", mid_summer: "#b2b276", late_summer: "#c4b064", mid_autumn: "#c8a058", mid_winter: "#ccbc8c"}
+  grass:        {mid_spring: "#98b462", mid_summer: "#a6b26c", late_summer: "#bcac64", mid_autumn: "#c8965a", mid_winter: "#c8a474"}   # fresh green in May and June, orange-russet in winter (photos 2026-12-26)
 387:  # Prairie-Forest Border
   regime: temperate
   grass:        {mid_spring: "#7ca850", mid_summer: "#719848", late_summer: "#879c48", mid_autumn: "#b09a54", mid_winter: "#ac9c74"}

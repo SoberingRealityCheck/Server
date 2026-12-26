@@ -324,7 +324,7 @@
   trees: {plains_cottonwood: 1.5, honey_mesquite: 1, redberry_juniper: 3}
   ground: {blue_grama: 3, buffalograss: 3, little_bluestem: 0.5, sand_sagebrush: 0.5, russian_thistle: 0.2}
   # Grass: shin-high grama and buffalograss, straw-pale with thin spots.
-  grass: {cover: [0.55, 0.80], height: [0.35, 0.58], lean: [0.10, 0.28], straw: [0.35, 0.65], seed_heads: [0.10, 0.25], patchy: [0.25, 0.45]}
+  grass: {cover: [0.55, 0.80], height: [0.35, 0.58], lean: [0.10, 0.28], straw: [0.18, 0.45], seed_heads: [0.10, 0.25], patchy: [0.25, 0.45]}
   flowers: {sunflower: 2, desert_marigold: 1, winecup: 0.5, plains_coreopsis: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 0.6
@@ -444,7 +444,7 @@
   ground: {big_bluestem: 3, indiangrass: 1.5, switchgrass: 1, little_bluestem: 0.8, cattail: 0.8, softstem_bulrush: 0.5}
   ground_density: 1.3
   # Grass: closed tallgrass, greener than the Flint Hills; whole slopes turn russet later.
-  grass: {cover: [0.90, 1.00], height: [0.81, 1.04], lean: [0.12, 0.32], straw: [0.20, 0.40], seed_heads: [0.30, 0.50], patchy: [0.00, 0.12]}
+  grass: {cover: [0.90, 1.00], height: [0.81, 1.04], lean: [0.12, 0.32], straw: [0.10, 0.26], seed_heads: [0.30, 0.50], patchy: [0.00, 0.12]}
   flowers: {purple_coneflower: 1.2, black_eyed_susan: 1, plains_coreopsis: 0.8, tall_goldenrod: 1.2, wild_bergamot: 0.7, butterfly_milkweed: 0.4, leadplant: 0.6, sunflower: 0.4, prairie_bluets: 0.3}
   flower_density: 2.0
   niches:
@@ -505,7 +505,7 @@
   ground: {big_bluestem: 2, little_bluestem: 2, indiangrass: 1, switchgrass: 0.5, common_reed: 0.4}
   ground_density: 1.1
   # Grass: the reference field: closed bluestem with a third to half of it dry (approved look).
-  grass: {cover: [0.90, 1.00], height: [0.80, 1.05], lean: [0.12, 0.30], straw: [0.35, 0.50], seed_heads: [0.35, 0.50], patchy: [0.00, 0.08]}
+  grass: {cover: [0.90, 1.00], height: [0.80, 1.05], lean: [0.12, 0.30], straw: [0.12, 0.26], seed_heads: [0.35, 0.50], patchy: [0.00, 0.08]}
   flowers: {butterfly_milkweed: 0.8, indian_blanket: 0.8, winecup: 0.6, leadplant: 0.6, prairie_bluets: 0.4, black_eyed_susan: 0.6, purple_coneflower: 0.5, antelope_horn_milkweed: 0.3}
   flower_density: 1.4
   niches:
