@@ -21,8 +21,12 @@ public final class JoinClient implements ClientModInitializer {
     /** The least and most ticks a picture waits for the land in sight. */
     private static final int LEAST = 100, LONGEST = Integer.getInteger("earthtest.wait", 1200);
 
+    /** The question being answered; the server asks one at a time. */
+    private String number = "";
     private String shot;
     private int waited, still;
+    private BlockPos torch;
+    private long torchSince;
 
     @Override public void onInitializeClient() {
         if (OUT == null) return;
@@ -31,15 +35,17 @@ public final class JoinClient implements ClientModInitializer {
             if (!text.startsWith(JoinTest.ASK)) return;
             Minecraft game = Minecraft.getInstance();
             game.execute(() -> {
+                String[] asked = text.substring(JoinTest.ASK.length()).split(" ", 2);
+                number = asked[0];
                 String answer;
-                try { answer = answer(game, text.substring(JoinTest.ASK.length()).split(" ")); } catch (Exception broken) { answer = "broken: " + broken; }
+                try { answer = answer(game, asked[1].split(" ")); } catch (Exception broken) { answer = "broken: " + broken; }
                 if (answer != null) say(game, answer);
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
-    private static void say(Minecraft game, String answer) { game.player.connection.sendChat(JoinTest.ANSWER + answer); }
+    private void say(Minecraft game, String answer) { game.player.connection.sendChat(JoinTest.ANSWER + number + " " + answer); }
 
     private static ClientCubeWorld cubes(Minecraft game) { return (ClientCubeWorld) CubicLevel.of(game.level); }
     private static BlockPos pos(String[] words) { return new BlockPos(Integer.parseInt(words[1]), Integer.parseInt(words[2]), Integer.parseInt(words[3])); }
@@ -52,6 +58,7 @@ public final class JoinClient implements ClientModInitializer {
             case "block" -> BuiltInRegistries.BLOCK.getKey(game.level.getBlockState(pos(words)).getBlock()).toString();
             case "break" -> "" + game.gameMode.startDestroyBlock(pos(words), Direction.UP);
             case "place" -> "" + game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos(words)).add(0, 0.5, 0), Direction.UP, pos(words), false));
+            case "torch" -> { torch = pos(words).above(2); torchSince = System.nanoTime(); yield answer(game, new String[]{"place", words[1], words[2], words[3]}).startsWith("Success") ? null : "not placed"; }
             case "shot" -> { shot = words[1]; waited = still = 0; yield null; }
             case "bye" -> { say(game, "bye"); SurvivalTest.log("RESULT PASS"); game.execute(game::stop); yield null; }
             default -> "what?";
@@ -65,6 +72,11 @@ public final class JoinClient implements ClientModInitializer {
     }
 
     private void tick(Minecraft game) {
+        if (torch != null && game.level != null) {
+            int light = game.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, torch);
+            long ms = (System.nanoTime() - torchSince) / 1_000_000;
+            if (light >= 13 || ms > 60_000) { torch = null; say(game, light + " after " + ms); }
+        }
         if (shot == null || game.level == null) return;
         var cubes = cubes(game);
         still = cubes.renderer().pendingCount() == 0 ? still + 1 : 0;

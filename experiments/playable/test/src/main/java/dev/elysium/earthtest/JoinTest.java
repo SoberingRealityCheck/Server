@@ -24,6 +24,7 @@ public final class JoinTest extends SurvivalTest {
 
     private final BlockingQueue<String> answers = new LinkedBlockingQueue<>();
     private ServerPlayer guest;
+    private int asked;
 
     @Override public void onInitialize() {
         if (System.getProperty("earthtest") == null || PLACES == null) return;
@@ -33,11 +34,13 @@ public final class JoinTest extends SurvivalTest {
 
     /** What the client says to a question, or a note that it said nothing. */
     private String ask(String question) {
-        answers.clear();
-        on(() -> { guest.sendSystemMessage(Component.literal(ASK + question)); return null; });
+        String number = ++asked + " ";
+        on(() -> { guest.sendSystemMessage(Component.literal(ASK + number + question)); return null; });
         try {
-            String answer = answers.poll(120, TimeUnit.SECONDS);
-            return answer == null ? "no answer" : answer;
+            // Software rendering can take minutes over a picture. A late answer to an earlier question is passed over.
+            for (String answer; (answer = answers.poll(question.startsWith("shot") ? 900 : 120, TimeUnit.SECONDS)) != null; )
+                if (answer.startsWith(number)) return answer.substring(number.length());
+            return "no answer";
         } catch (InterruptedException stop) { throw new RuntimeException(stop); }
     }
 
@@ -86,11 +89,20 @@ public final class JoinTest extends SurvivalTest {
             check("it sees a block the other places", asks(20, "block " + text(gold), "minecraft:gold_block"), ask("block " + text(gold)));
             log("     it breaks that block: " + ask("break " + text(gold)));
             check("the server has it broken", until(200, () -> level().getBlockState(gold).isAir()), id(gold));
-            run0("give " + guest.getScoreboardName() + " minecraft:emerald_block 5");
+            run0("item replace entity " + guest.getScoreboardName() + " weapon.mainhand with minecraft:emerald_block 5");
             ticks(20);
             BlockPos floor = beside.offset(-2, -1, 1);
             log("     it places a block: " + ask("place " + text(floor)));
             check("the server has it placed", until(200, () -> level().getBlockState(floor.above()).is(Blocks.EMERALD_BLOCK)), id(floor.above()));
+            run0("item replace entity " + guest.getScoreboardName() + " weapon.mainhand with minecraft:torch 5");
+            midnight();
+            ticks(40);
+            BlockPos under = beside.offset(-2, -1, -2);
+            String glow = ask("torch " + text(under));
+            check("the client sees its torch glow within a second", glow.matches("1[34] after \\d{1,3}"), glow + " ms");
+            long lit = System.nanoTime();
+            check("and the server counts it", until(1200, () -> level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, under.above(2)) >= 13), (System.nanoTime() - lit) / 1_000_000 + " ms later");
+            noon();
             log("     picture: " + ask("shot together"));
             compare("at spawn", beside.offset(0, 0, 40));
         });

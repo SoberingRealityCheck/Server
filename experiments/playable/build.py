@@ -18,8 +18,10 @@ if not ecliptic.exists():
     ecliptic.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["curl", "-sfL", "-o", str(ecliptic), "https://cdn.modrinth.com/data/WXA03JUt/versions/sqHwkGHM/"
                     "EclipticSeasons-Fabricated-26.2-fabric-0.15.6.1.jar"], check=True)
-base_cp = pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
-env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", JAVA_HOME="/opt/jdk25/lib/jvm")
+# Outside the cloud: C3_CLASSPATH is the game and its libraries, C3_JAVAC a JDK 25's javac, as in ../chunks3/build.py.
+base_cp = os.environ.get("C3_CLASSPATH") or pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
+javac = os.environ.get("C3_JAVAC", "/opt/jdk25/lib/jvm/bin/javac")
+env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", JAVA_HOME=str(pathlib.Path(javac).parents[1]), EARTH_CP=base_cp)
 
 
 atlas = here.parents[1] / "minecraft/server-overrides/mods/elysium_atlas.jar"
@@ -33,7 +35,7 @@ def jar(name, sources, resources, extra_cp):
     classes = out / name
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir(parents=True)
-    run = subprocess.run(["/opt/jdk25/lib/jvm/bin/javac", "--release", "25", "-proc:none", "-nowarn", "-Xlint:none",
+    run = subprocess.run([javac, "--release", "25", "-proc:none", "-nowarn", "-Xlint:none",
                           "-d", str(classes), "-cp", ":".join([base_cp, *map(str, extra_cp)]), *map(str, sources)],
                          capture_output=True, text=True, env=env)
     if run.returncode:

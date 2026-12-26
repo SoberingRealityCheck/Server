@@ -64,6 +64,8 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class ServerCubeWorld extends CubeWorld {
     private static final int MAX_PENDING = 384, MAX_ADOPT_PER_TICK = 768, SEND_CUBES_PER_TICK = 160, LIGHT_PER_TICK = 16;
+    /** Cubes handed to the light thread at once: few, so that the next one can still be the one that matters most. */
+    private static final int MAX_LIGHT_PENDING = 32;
     private static final AtomicInteger THREADS = new AtomicInteger();
 
     private final ServerLevel server;
@@ -213,7 +215,15 @@ public final class ServerCubeWorld extends CubeWorld {
 
     @Override protected void onStateStored(Cube cube, BlockPos pos, BlockState old, BlockState state) {
         if (cube.y >= SKY_CUBE && !state.isAir()) skyBuilds.add(cube.key);
-        if (old.getLightEmission() != state.getLightEmission() || CubeLight.opacity(old) != CubeLight.opacity(state)) staleLightAround(cube.x, cube.y, cube.z);
+        if (old.getLightEmission() != state.getLightEmission() || CubeLight.opacity(old) != CubeLight.opacity(state)) {
+            staleLightAround(cube.x, cube.y, cube.z);
+            // Ahead of new land: what was just built or broken decides at once where mobs may spawn.
+            for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+                long near = CubeKey.pack(cube.x + dx, cube.y + dy, cube.z + dz);
+                if (light.containsKey(near)) lightWanted.addAndMoveToFirst(near);
+            }
+            lightWanted.addAndMoveToFirst(cube.key);
+        }
     }
 
     /** Light is recomputed and every watcher holding the cube is sent it again whole. */
@@ -995,9 +1005,12 @@ public final class ServerCubeWorld extends CubeWorld {
     private void lightCubes() {
         for (Lit result; (result = lit.poll()) != null; ) {
             lightPending.remove(result.key);
-            if (result.values != null && cubes.containsKey(result.key)) light.put(result.key, result);
+            if (result.values != null && cubes.containsKey(result.key)) {
+                light.put(result.key, result);
+                if (result.stamp != lightStamps.get(result.key)) lightWanted.addAndMoveToFirst(result.key); // changed meanwhile
+            }
         }
-        for (int budget = LIGHT_PER_TICK; budget > 0 && !lightWanted.isEmpty(); ) {
+        for (int budget = LIGHT_PER_TICK; budget > 0 && lightPending.size() < MAX_LIGHT_PENDING && !lightWanted.isEmpty(); ) {
             long key = lightWanted.removeFirstLong();
             Cube cube = cubes.get(key);
             if (cube == null || lightPending.contains(key)) continue;

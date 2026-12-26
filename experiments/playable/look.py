@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Photograph the seasons in the real client, on a copy of a world run.py made.
 
-usage: look.py WORLD|--join HOST:PORT [--out DIR] [--mods JAR ...] [--files DIR] [--size 854x480] [--limit SECONDS]
+usage: look.py WORLD|new|--join HOST:PORT [--out DIR] [--mods JAR ...] [--files DIR] [--size 854x480] [--limit SECONDS]
+
+"new" instead of a world makes one from the title screen, as a player does, and visits -Dearthtest.places (see
+PlayCamera.java; pass it in EARTH_JVM).
 
 --join   joins a server running JoinTest (run.py with EARTH_JVM="-Dearthtest.join=x,z;x,z") and answers it instead.
 Needs xvfb; draws in software, so give it time. Pictures end up in DIR/screenshots.
@@ -29,7 +32,8 @@ for m in [*OURS, *a.mods]:
     shutil.copy(m, out / "mods")
 if a.files:
     shutil.copytree(a.files, out, dirs_exist_ok=True)
-if a.world:
+new = a.world == "new"
+if a.world and not new:
     shutil.copytree(a.world, out / "saves/earth", ignore=shutil.ignore_patterns("session.lock"))
 (out / "options.txt").write_text(
     'version:4903\nrenderDistance:8\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\n'
@@ -41,11 +45,11 @@ env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFT
 log, start = out / "client.log", time.time()
 with open(log, "w") as f:
     p = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", "/opt/jdk25/lib/jvm/bin/java", f"-Xmx{a.heap}", *os.environ.get("EARTH_JVM", "").split(),
-                          *([f"-Dearthtest.guest={out}"] if a.join else [f"-Dearthtest.look={out}", "-Dearthtest.seasons=none"]), f"-Delysium.earth.tiles={os.environ.get('EARTH_TILES', '/mnt/project-files/earth-1to1/tiles')}",
+                          *([f"-Dearthtest.guest={out}"] if a.join else ["-Dearthtest.new=earth"] if new else [f"-Dearthtest.look={out}"]), "-Dearthtest.seasons=none", f"-Delysium.earth.tiles={os.environ.get('EARTH_TILES', '/mnt/project-files/earth-1to1/tiles')}",
                           "-cp", ":".join(jars(MC / "libs") + jars(MC / "clientlibs") + libraries + [str(MC / "minecraft-client.jar")]),
                           "net.fabricmc.loader.impl.launch.knot.KnotClient", "--version", "26.2", "--accessToken", "0", "--userType", "legacy",
                           "--username", "Camera", "--gameDir", str(out), "--assetsDir", str(MC / "assets"), "--assetIndex", "26.2-32",
-                          "--width", width, "--height", height, *(["--quickPlayMultiplayer", a.join] if a.join else ["--quickPlaySingleplayer", "earth"])],
+                          "--width", width, "--height", height, *(["--quickPlayMultiplayer", a.join] if a.join else [] if new else ["--quickPlaySingleplayer", "earth"])],
                          cwd=out, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
     try:
         code = p.wait(a.limit)
