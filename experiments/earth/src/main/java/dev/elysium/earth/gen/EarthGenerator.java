@@ -2,6 +2,7 @@ package dev.elysium.earth.gen;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.GroundRules;
 import dev.elysium.atlas.flora.Ground;
 import dev.elysium.atlas.flora.NicheSelectorFeature;
@@ -26,6 +27,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Earth at one block to the metre, wherever elevation tiles reach. {@link Land} gives the ground and the water,
@@ -68,10 +71,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public static CubeGenerator create(ServerLevel level, TileSource tiles) {
         EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles);
         Ground.LEVELS.put(level, made);
+        CreekFlow.earth(level.dimension(), made::flow);
         return made;
     }
 
     private final Land land;
+    private final Current current;
     private final CoverTiles covers;
     private final Regions regions;
     private final TectonicDetail crags;
@@ -81,6 +86,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles) {
         super(seed, biomes, RandomSource.create(seed));
         land = new Land(tiles);
+        current = new Current(land);
         covers = new CoverTiles(tiles, seed);
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
@@ -200,6 +206,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new double[]{(east - west) / (2 * reach), (south - north) / (2 * reach)};
     }
 
+    /** The unit vector downstream, or null where the water stands still. */
+    private Vec3 flow(int x, int z) {
+        short heading = current.at(x, z);
+        double turn = heading / 32767.0 * Math.PI;
+        return heading == Current.STILL ? null : new Vec3(Math.cos(turn), 0, Math.sin(turn));
+    }
+
+    @Override public void columnSent(ServerPlayer player, int cubeX, int cubeZ) { CreekFlow.send(player, cubeX, cubeZ, this::flow); }
+
     // Cover --------------------------------------------------------------------------------------
 
     @Override protected Surface surface(int x, int z, int ground, int water, int slope) { return cover(0, 1, x, z, ground, water); }
@@ -213,6 +228,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double wander = wander(x, z);
         int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander);
         if (water != DRY) {
+            // Worked out here, on a worker, so that the server and render threads find it ready.
+            if (voxel == 1) current.at(x, z);
             Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean : regions.river;
             BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
             return new Surface(pick.biome(), bed, water - ground > 12 ? DIRT : GRAVEL, 0, 0, 0, 0, 0, false);
@@ -233,7 +250,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState top = null, under = null;
         double trees = 1;
         boolean ruled = false;
-        if (!RULES.isEmpty()) {
+        // Beds that run only after rain: sand and gravel in dry country, wet stones and leaves under trees.
+        if (s.wash && steep < 35) {
+            double mix = noise.even(x, z, 11, 19);
+            boolean dry = region.desert() || region.treeCover < 0.2;
+            top = dry ? mix < 0.62 ? SAND : mix < 0.85 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+                    : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
+            under = GRAVEL;
+            trees = 0;
+            ruled = true;
+        } else if (!RULES.isEmpty()) {
             Site site = new Site(x, z, at[0], at[1], id, ground, steep, facing, bank, above, voxel, seed);
             for (AreaRule rule : RULES) {
                 if (!rule.covers(at[0], at[1], id)) continue;
@@ -267,7 +293,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             default -> {}
         }
         // Water's edge: gravel and sand bars where the bank is low, broken up along the shore. Marsh and mangrove grow to the water.
-        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) {
+            // White sand belongs to dry country and the sea; bars under mountain woods are stones.
+            boolean stony = region.treeCover > 0.5 && s.nearest > 60;
+            top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
+            trees = 0;
+        }
         // Deserts are not bare all over: turf holds where satellites see grassland, thinly under shrubs, and in the washes' woods.
         if (top == null && region.desert()) {
             double turf = switch (covers.kind(x, z)) { case CoverTiles.GRASS -> 0.55; case CoverTiles.SHRUBS -> 0.16; default -> 0.05; };

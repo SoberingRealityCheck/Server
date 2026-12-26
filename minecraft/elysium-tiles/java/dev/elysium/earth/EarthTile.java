@@ -23,14 +23,17 @@ public final class EarthTile {
     public final short[] ground = new short[SIZE * SIZE];
     /** Water surface, or DRY. Null when the whole tile is dry. */
     public final short[] water;
+    /** One bit per pixel: a stream bed that is dry, at least part of the year. Null when the tile has none. */
+    private final byte[] washes;
 
-    private EarthTile(int level, int tx, int tz, float scale, float offset, boolean wet) {
+    private EarthTile(int level, int tx, int tz, float scale, float offset, boolean wet, boolean washes) {
         this.level = level;
         this.tx = tx;
         this.tz = tz;
         this.scale = scale;
         this.offset = offset;
         water = wet ? new short[SIZE * SIZE] : null;
+        this.washes = washes ? new byte[SIZE * SIZE / 8] : null;
     }
 
     public int spacing() {
@@ -47,15 +50,22 @@ public final class EarthTile {
         return water[row * SIZE + col] * (double) scale + offset;
     }
 
+    /** Is this a dry stream bed: a desert wash, or a creek that only runs after rain or in spring? */
+    public boolean washAt(int col, int row) {
+        int i = row * SIZE + col;
+        return washes != null && (washes[i >> 3] >> (i & 7) & 1) != 0;
+    }
+
     public static EarthTile read(byte[] file) throws IOException {
         ByteBuffer in = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);
         if (file.length < 24 || in.getInt() != 0x31544C45) throw new IOException("not an ELT1 tile");
         int level = in.get(), flags = in.get();
         in.getShort();
         int tx = in.getInt(), tz = in.getInt();
-        EarthTile tile = new EarthTile(level, tx, tz, in.getFloat(), in.getFloat(), (flags & 1) != 0);
+        EarthTile tile = new EarthTile(level, tx, tz, in.getFloat(), in.getFloat(), (flags & 1) != 0, (flags & 2) != 0);
         int pixels = SIZE * SIZE;
-        byte[] raw = new byte[CELLS * CELLS * 2 + pixels * 2 * (tile.water == null ? 1 : 2)];
+        int heights = CELLS * CELLS * 2 + pixels * 2 * (tile.water == null ? 1 : 2);
+        byte[] raw = new byte[heights + (tile.washes == null ? 0 : tile.washes.length)];
         Inflater inflater = new Inflater();
         try {
             inflater.setInput(file, 24, file.length - 24);
@@ -74,6 +84,7 @@ public final class EarthTile {
             tile.sourceMetres[i] = (raw[2 * i] & 255) | (raw[2 * i + 1] & 255) << 8;
         undelta(raw, CELLS * CELLS * 2, tile.ground);
         if (tile.water != null) undelta(raw, CELLS * CELLS * 2 + pixels * 2, tile.water);
+        if (tile.washes != null) System.arraycopy(raw, heights, tile.washes, 0, tile.washes.length);
         return tile;
     }
 

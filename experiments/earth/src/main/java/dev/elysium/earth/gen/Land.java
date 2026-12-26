@@ -22,6 +22,8 @@ public final class Land {
         public double bank;
         /** Level of the nearest water, or NaN where none is near. */
         public double nearest;
+        /** In a stream bed that is dry for at least part of the year. */
+        public boolean wash;
         /** The level that answered. */
         public int level;
     }
@@ -55,9 +57,11 @@ public final class Land {
             if (here != null) break;
         }
         out.level = level;
+        out.wash = false;
         if (here == null) { out.ground = -4000; out.water = 0; out.bank = -1e6; out.nearest = 0; return; }
         int spacing = 1 << 2 * level;
         int col = (int) Math.floor(px) - tx * SIZE, row = (int) Math.floor(pz) - tz * SIZE;
+        out.wash = here.tile.washAt(col, row);
         out.water = Double.NaN;
         out.nearest = Double.NaN;
         out.bank = REACH * spacing;
@@ -179,7 +183,7 @@ public final class Land {
         return tile(level, (int) Math.floor(x / width), (int) Math.floor(z / width)) != null;
     }
 
-    private EarthTile tile(int level, int tx, int tz) {
+    EarthTile tile(int level, int tx, int tz) {
         return tiles.get(level, tx, tz, () -> {
             byte[] file;
             try {

@@ -202,6 +202,9 @@ public final class CubeRenderer {
         if (lz == 0) markDirty(CubeKey.pack(cx, cy, cz - 1)); else if (lz == 15) markDirty(CubeKey.pack(cx, cy, cz + 1));
     }
 
+    /** Meshes a cube again though its blocks are the same, as for a model that draws by distance. */
+    public void refresh(int cx, int cy, int cz) { markDirty(CubeKey.pack(cx, cy, cz)); }
+
     void topsChanged(int cubeX, int cubeZ, int[] old, int[] now) {
         if (old == null) { firstTops(cubeX, cubeZ); return; }
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
