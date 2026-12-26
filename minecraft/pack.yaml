@@ -295,6 +295,9 @@ mods:
   # client-overrides/mods/elysium_menu.jar. It uses its own texture path, so
   # Matcha's resource pack cannot cover it. The same mod supplies the
   # title-screen splash lines (elysium-menu/.../texts/splashes.txt).
+  # Also in client-overrides/mods: elysium_grass.jar (elysium-grass/build.sh),
+  # waist-high grass on grass blocks, drawn only on the client and swaying with
+  # Living Wind.
 
   # Elysium Daylight is NOT listed here either. It is our own one-mixin mod that
   # makes Ecliptic Seasons' day lengths follow Matcha's 72000 tick day (without it
