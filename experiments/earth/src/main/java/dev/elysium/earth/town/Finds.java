@@ -77,19 +77,21 @@ final class Finds {
         // At the top, in the cellar, or somewhere low down.
         int k = r < 0.4 ? top : r < 0.65 ? -b.cellars : (int) (noise.hash(i, j, 124) * Math.min(4, top + 1));
         for (int tries = 0; tries < 6; tries++, k -= k > 0 ? Math.max(1, k / 4) : 0) {
-            BlockPos at = nook(t, b, k * s, i, j);
-            if (at == null) continue;
+            Nook nook = nook(t, b, k * s, i, j);
+            if (nook == null) continue;
             long seed = (long) (noise.hash(i, j, 125) * (1L << 53));
             String use = switch (b.kind) { case Building.HOUSE, Building.FLATS -> "home"; case Building.SHOP -> "shop"; case Building.WORKS, Building.SHED -> "industrial";
                 case Building.CIVIC, Building.CHURCH -> "civic"; default -> noise.hash(i, j, 126) < 0.15 ? "medical" : "office"; };
             boolean prize = b.height > 60 && k > b.storeys / 2 && noise.hash(i, j, 127) < 0.3;
-            return new Stash(at, box(use, i, j), "elysium_atlas:chests/city/" + (prize ? "prize" : use + (k > 0 && k < 4 ? "" : "_hidden")), seed);
+            return new Stash(nook.at, box(use, nook.roof, i, j), "elysium_atlas:chests/city/" + (prize ? "prize" : use + (k > 0 && k < 4 ? "" : "_hidden")), seed);
         }
         return null;
     }
 
+    private record Nook(BlockPos at, boolean roof) {}
+
     /** A sheltered corner near the building's heart: floor below, a wall or two beside, something overhead. */
-    private BlockPos nook(Tile t, Building b, int height, long i, long j) {
+    private Nook nook(Tile t, Building b, int height, long i, long j) {
         int reach = 9, w = 2 * reach + 1, y0 = b.base + height - 1;
         BlockState[][] cells = new BlockState[w * w][16];
         for (int n = 0; n < w * w; n++) {
@@ -98,7 +100,7 @@ final class Finds {
             Arrays.fill(cells[n], null);
             ruins.column(t, x, z, y0, cells[n]);
         }
-        BlockPos best = null;
+        Nook best = null;
         double most = 0.5;
         for (int n = 0; n < w * w; n++) {
             int cx = n % w, cz = n / w;
@@ -115,7 +117,7 @@ final class Finds {
                 boolean roof = false;
                 for (int up = 2; up < 9 && y + up < 16; up++) roof |= solid(cells[n][y + up]);
                 double score = Math.min(2, walls) + (roof ? 1.5 : 0) + 0.8 * noise.hash(n + 401L * i, y + 733L * j, 128);
-                if (score > most) { most = score; best = new BlockPos(b.coreX - reach + cx, y0 + y, b.coreZ - reach + cz); }
+                if (score > most) { most = score; best = new Nook(new BlockPos(b.coreX - reach + cx, y0 + y, b.coreZ - reach + cz), roof); }
             }
         }
         return best;
@@ -124,11 +126,14 @@ final class Finds {
     private static boolean solid(BlockState s) { return s != null && !s.isAir() && s.canOcclude() && s.getFluidState().isEmpty(); }
     private static boolean clear(BlockState s) { return s == null || s.isAir(); }
 
-    /** Barrels and copper chests of every age, in proportions that suit what the building was. */
-    private BlockState box(String use, long i, long j) {
+    /**
+     * Barrels and copper chests of every age, in proportions that suit what the building was. Under open sky only chests,
+     * which let light through, so that {@link Towns#skyTop} need not know of stashes.
+     */
+    private BlockState box(String use, boolean roof, long i, long j) {
         double r = noise.hash(i, j, 130), barrel = switch (use) { case "home" -> 0.35; case "shop", "industrial" -> 0.65; default -> 0.15; };
         Direction side = Direction.from2DDataValue((int) (noise.hash(i, j, 131) * 4));
-        if (r < barrel) return Palette.block("barrel").setValue(BlockStateProperties.FACING, noise.hash(i, j, 132) < 0.6 ? Direction.UP : side);
+        if (roof && r < barrel) return Palette.block("barrel").setValue(BlockStateProperties.FACING, noise.hash(i, j, 132) < 0.6 ? Direction.UP : side);
         String[] age = {"copper_chest", "exposed_copper_chest", "weathered_copper_chest", "oxidized_copper_chest", "oxidized_copper_chest"};
         return Palette.block(age[(int) (noise.hash(i, j, 133) * age.length)]).setValue(BlockStateProperties.HORIZONTAL_FACING, side);
     }

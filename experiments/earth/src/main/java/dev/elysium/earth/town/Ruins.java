@@ -481,7 +481,7 @@ final class Ruins {
             for (int vy = Math.max(0, bottom); vy <= Math.min(height - 1, last); vy++) {
                 double q = noise.hash(b.key + vx + x0 / v * 31L, 57L * (vz + z0 / v) + vy + y0 / v, 110);
                 // Daylight shows through a standing frame.
-                if (frame && v <= 16 && q < 0.16 + 0.22 * b.wear) continue;
+                if (frame && v <= 16 && q < (v == 8 ? 0.3 : 0.14) + 0.25 * b.wear) continue;
                 out.set(vx, vy, vz, q > 0.75 ? b.palette.frame() : skin);
             }
         }
@@ -506,7 +506,8 @@ final class Ruins {
                         solid++;
                         if (best == null || column[n].canOcclude()) best = column[n];
                     }
-                    if (best != null && best.canOcclude() && (b == null || y0 + c * 16 + k * v + v - 1 > b.base) && (solid * 4 >= v)) out.set(vx, c * 16 / v + k, vz, best);
+                    // At 4 m a voxel holds a whole storey: a lone floor in it fills it only here and there, or frames turn into blocks.
+                    if (best != null && best.canOcclude() && (b == null || y0 + c * 16 + k * v + v - 1 > b.base) && (solid * 2 > v || v < 4 || noise.hash(x + 31L * (y0 + c * 16 + k * v), z, 111) < 0.35)) out.set(vx, c * 16 / v + k, vz, best);
                 }
             }
         }

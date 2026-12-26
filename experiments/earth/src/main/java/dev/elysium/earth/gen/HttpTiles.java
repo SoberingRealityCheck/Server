@@ -98,21 +98,22 @@ final class HttpTiles implements TileSource {
     // Town files: pieces of them, each kept as a file of its own --------------------------------
 
     private final ConcurrentHashMap<String, CompletableFuture<byte[]>> pieces = new ConcurrentHashMap<>();
-    /** The cells that have a town file, or null until the list is here. */
-    private volatile java.util.Set<Long> towns;
+    /** Where in which bundle a cell's town file lies: {bundle, offset}. Null until the list is here. */
+    private volatile java.util.Map<Long, int[]> towns;
 
     @Override public byte[] town(int cx, int cz, int from, int length) throws IOException {
         byte[] whole = folder.town(cx, cz, from, length);
         if (whole != null) return whole;
-        java.util.Set<Long> cells = towns;
+        java.util.Map<Long, int[]> cells = towns;
         if (cells == null) {
             // A service without the list has no town files yet: then there are no towns until the next start, and the land is made.
             java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("cells.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
-            cells = new java.util.HashSet<>();
-            while (list.remaining() >= 8) cells.add((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL);
+            cells = new java.util.HashMap<>();
+            while (list.remaining() >= 16) cells.put((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL, new int[]{list.getInt(), list.getInt()});
             towns = cells;
         }
-        return cells.contains((long) cx << 32 | cz & 0xFFFFFFFFL) ? piece(cx + "_" + cz + ".etn", from, length) : null;
+        int[] at = cells.get((long) cx << 32 | cz & 0xFFFFFFFFL);
+        return at == null ? null : piece(at[0] + ".bin", at[1] + from, length);
     }
 
     private byte[] piece(String name, int from, int length) throws IOException {
@@ -140,7 +141,7 @@ final class HttpTiles implements TileSource {
             }));
         }
         try {
-            return known.get(PATIENCE_MS, TimeUnit.MILLISECONDS);
+            return known.get(io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS);
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("town file " + name + " is still on its way", late);
         } catch (InterruptedException stopped) {
@@ -153,7 +154,7 @@ final class HttpTiles implements TileSource {
         byte[] file = folder.file(level, tx, tz, type);
         if (file != null) return file;
         try {
-            return want(level, tx, tz, type, 0).get(PATIENCE_MS, TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
+            return want(level, tx, tz, type, 0).get(io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("tile " + name(level, tx, tz, type) + " is still on its way", late);
         } catch (InterruptedException stopped) {
