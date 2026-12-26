@@ -531,17 +531,18 @@ final class Ruins {
             Palette p = b.palette;
             for (int vy = Math.max(0, bottom); vy <= Math.min(height - 1, last); vy++) {
                 int gy = Math.floorDiv(y0, v) + vy;
-                double q = noise.hash(b.key + gx * 31L, 57L * gz + gy, 110), r = (vy + 0.5) * v + y0 - b.base;
+                double q = noise.hash(b.key + gx * 31L, 57L * gz + gy, 110), r = (vy + 0.5) * v + y0 - b.base, up = Math.min(1, r / tall), thin = 0.3 * b.wear + 0.5 * up * up;
                 BlockState s;
                 if (!frame) s = q < 0.12 ? null : q > 0.8 ? p.worn() : p.wall()[0];
-                else if (r < Math.min(sideX, sideZ)) s = q < 0.12 + 0.3 * b.wear ? null : SHADE;
+                else if (r < Math.min(sideX, sideZ)) s = q < 0.15 + thin ? null : SHADE;
                 else {
-                    // Piers and bands of wall with dark floors between them, as the windows of this building run.
+                    // Piers and bands of wall with dark floors between them, as the windows of this building run; daylight shows
+                    // through more and more towards the top.
                     double held = noise.hash(b.key + (along >> 2), gy >> 1, 113);
-                    boolean solid = corner || (p.curtain() ? (along & 1) == 0 : style == 0 ? q < 0.55 : style == 1 ? (gy & 1) == 0 : (along & 1) == 0);
+                    boolean solid = corner || (p.curtain() ? (along & 1) == 0 : style == 0 ? noise.hash(b.key + along, gy, 114) < 0.5 : style == 1 ? (gy & 1) == 0 : (along & 1) == 0);
                     boolean skin = !p.curtain() && held < 0.75 * (1.15 - b.wear) + 0.2;
-                    if (solid) s = q > 0.96 ? null : skin ? p.wall()[0] : p.frame();
-                    else s = q < 0.10 + 0.3 * b.wear ? null : skin && q > 0.8 ? p.worn() : SHADE;
+                    if (solid) s = q > 0.98 - 0.25 * up * up * up ? null : skin ? p.wall()[0] : p.frame();
+                    else s = q < 0.2 + thin ? null : skin && q > 0.8 ? p.worn() : SHADE;
                     if (s != null && green && noise.even(x + z, r, 14, 77) < 0.6) s = MOSS;
                 }
                 if (s != null) out.set(vx, vy, vz, s);
