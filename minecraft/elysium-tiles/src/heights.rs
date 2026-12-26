@@ -1,7 +1,8 @@
 //! Ground heights at any place, from the best source there is.
 //!
-//! Sources, best first: USGS 1 m lidar (many projects, some overlapping), USGS 10 m for the whole
-//! US, and a worldwide picture set (about 30 m on land, coarser under the sea). Where a source
+//! Sources, best first: USGS 1 m lidar (many projects, some overlapping), Canada's 1 m and 2 m
+//! lidar, USGS 10 m for the whole US, Canada's 30 m, and a worldwide picture set (about 30 m on
+//! land, coarser under the sea). Where a source
 //! ends or has a hole, the next one takes over across a soft edge, so there is no step.
 
 use crate::cache::Cache;
@@ -13,6 +14,7 @@ use std::io::Read;
 use std::sync::Arc;
 
 const USGS: &str = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/";
+const CANADA: &str = "https://canelevation-dem.s3.ca-central-1.amazonaws.com/";
 const WORLD: &str = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/";
 const WORLD_ZOOM: i32 = 13; // about 14 m a pixel at 43 N; finer adds nothing outside the US
 /// Width of the soft edge between two sources, in pixels.
@@ -52,8 +54,23 @@ impl Window {
 
 enum Layer {
     Lidar { zone: i32, files: Vec<Arc<GeoTiff>> },
+    /// Canada's lidar, joined up in sheets of 500 km. The number is its pixel size, 1 or 2 m.
+    CanadaLidar(u16),
     Usgs10,
+    Canada30,
     World,
+}
+
+impl Layer {
+    /// How fine it really is, in metres.
+    fn detail(&self) -> u16 {
+        match self {
+            Layer::Lidar { .. } => 1,
+            Layer::CanadaLidar(metres) => *metres,
+            Layer::Usgs10 => 10,
+            Layer::Canada30 | Layer::World => WORLD_DETAIL,
+        }
+    }
 }
 
 pub struct Ground {
@@ -68,6 +85,7 @@ type Picture = Option<Arc<Vec<f32>>>;
 
 pub struct Heights {
     pub frame: Frame,
+    canada: Frame,
     pub web: Arc<Web>,
     /// (UTM zone, x, y) of a 10 km square -> lidar files, newest first.
     lidar: HashMap<(i32, i32, i32), Vec<&'static str>>,
@@ -90,7 +108,8 @@ impl Heights {
             lidar.entry(key).or_default().push(parts.next().unwrap());
         }
         Heights {
-            frame: Frame::new(),
+            frame: Frame::world(),
+            canada: Frame::canada(),
             web,
             lidar,
             files: Cache::new(2000),
@@ -143,8 +162,12 @@ impl Heights {
     }
 
     /// Where a layer keeps the height of this place.
-    fn place(layer: &Layer, lon: f64, lat: f64) -> (f64, f64) {
+    fn place(&self, layer: &Layer, lon: f64, lat: f64) -> (f64, f64) {
         match layer {
+            Layer::CanadaLidar(_) | Layer::Canada30 => {
+                let (x, z) = self.canada.to_block(lon, lat);
+                (x, -z)
+            }
             Layer::Lidar { zone, .. } => to_utm(lon, lat, *zone),
             Layer::Usgs10 => (lon, lat),
             Layer::World => to_web(lon, lat),
@@ -168,32 +191,21 @@ impl Heights {
                     *h = open[last].height(x, y)?;
                 }
             }
+            Layer::CanadaLidar(m) => {
+                let sheet = |x: f64, y: f64| ((x / 5e5).floor() as i32 + 6, (y / 5e5).floor() as i32 + 3);
+                let url = |(i, j): (i32, i32)| format!("{CANADA}hrdem-mosaic-{m}m/{i}_{j}-mosaic-{m}m-dtm.tif");
+                self.sample_sheets(at, spacing, sheet, url, &mut out)?;
+            }
+            Layer::Canada30 => {
+                let url = |_| format!("{CANADA}mrdem-30/mrdem-30-dtm.tif");
+                self.sample_sheets(at, spacing, |_, _| (0, 0), url, &mut out)?;
+            }
             Layer::Usgs10 => {
                 let sheet = |x: f64, y: f64| (y.ceil() as i32, (-x).ceil() as i32); // n44w111
-                let mut sheets: Vec<(i32, i32)> = Vec::new();
-                for &(x, y) in at {
-                    if sheets.last() != Some(&sheet(x, y)) && !sheets.contains(&sheet(x, y)) {
-                        sheets.push(sheet(x, y));
-                    }
-                }
-                let mut files = Vec::new();
-                for &(n, w) in &sheets {
-                    let name = format!("n{n:02}w{w:03}");
-                    files.push(if w < 0 { None } else {
-                        self.file(format!("{USGS}13/TIFF/current/{name}/USGS_13_{name}.tif"))?
-                    });
-                }
-                let degrees = spacing / 111_320.0;
-                let mut open: Vec<_> = files
-                    .iter()
-                    .map(|f| f.as_ref().map(|f| Open::new(f, degrees, &self.chunks)))
-                    .collect();
-                for (h, &(x, y)) in out.iter_mut().zip(at) {
-                    let i = sheets.iter().position(|s| *s == sheet(x, y)).unwrap();
-                    if let Some(open) = &mut open[i] {
-                        *h = open.height(x, y)?;
-                    }
-                }
+                let url = |(n, w): (i32, i32)| {
+                    format!("{USGS}13/TIFF/current/n{n:02}w{w:03}/USGS_13_n{n:02}w{w:03}.tif")
+                };
+                self.sample_sheets(at, spacing / 111_320.0, sheet, url, &mut out)?;
             }
             Layer::World => {
                 // Picture pixels are 156 km / 2^zoom wide at the equator, and narrower up north.
@@ -230,6 +242,49 @@ impl Heights {
         Ok(out)
     }
 
+    /// Fill `out` from a source that is cut into a grid of files. `spacing` is in its map units.
+    fn sample_sheets(
+        &self,
+        at: &[(f64, f64)],
+        spacing: f64,
+        sheet: impl Fn(f64, f64) -> (i32, i32),
+        url: impl Fn((i32, i32)) -> String,
+        out: &mut [f32],
+    ) -> Result<(), String> {
+        let mut sheets: Vec<(i32, i32)> = Vec::new();
+        for &(x, y) in at {
+            if sheets.last() != Some(&sheet(x, y)) && !sheets.contains(&sheet(x, y)) {
+                sheets.push(sheet(x, y));
+            }
+        }
+        let files = sheets.iter().map(|&s| self.file(url(s))).collect::<Result<Vec<_>, _>>()?;
+        let mut open: Vec<_> =
+            files.iter().map(|f| f.as_ref().map(|f| Open::new(f, spacing, &self.chunks))).collect();
+        for (h, &(x, y)) in out.iter_mut().zip(at) {
+            let i = sheets.iter().position(|s| *s == sheet(x, y)).unwrap();
+            if let Some(open) = &mut open[i] {
+                *h = open.height(x, y)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The sources worth asking for these places, best first.
+    fn layers(&self, lonlats: &[(f64, f64)], spacing: f64) -> Result<Vec<Layer>, String> {
+        let canada = lonlats.iter().any(|p| p.1 > 41.5 && (-142.0..-50.0).contains(&p.0));
+        let fine = spacing < 10.0;
+        let mut layers = if fine { self.lidar_layers(lonlats)? } else { Vec::new() };
+        if canada && fine {
+            layers.extend([Layer::CanadaLidar(1), Layer::CanadaLidar(2)]);
+        }
+        layers.push(Layer::Usgs10);
+        if canada {
+            layers.push(Layer::Canada30);
+        }
+        layers.push(Layer::World);
+        Ok(layers)
+    }
+
     /// One worldwide picture; red, green and blue spell the height.
     fn picture(&self, zoom: i32, x: i64, y: i64) -> Result<Picture, String> {
         self.pictures.get(&(zoom, x, y), || {
@@ -241,29 +296,29 @@ impl Heights {
             let info = reader.next_frame(&mut rgb).map_err(|e| e.to_string())?;
             let step = info.line_size / 256;
             let height = |p: &[u8]| p[0] as f32 * 256.0 + p[1] as f32 + p[2] as f32 / 256.0 - 32768.0;
-            Ok(Some(Arc::new(rgb.chunks(step).take(65536).map(height).collect())))
+            let mut heights: Vec<f32> = rgb.chunks(step).take(65536).map(height).collect();
+            if zoom >= 10 {
+                remove_spikes(&mut heights);
+            }
+            Ok(Some(Arc::new(heights)))
         })
     }
 
     /// Heights for a whole window, from as many sources as it takes.
     pub fn ground(&self, w: &Window) -> Result<Ground, String> {
-        let mut layers = Vec::new();
-        if w.spacing < 10.0 {
-            let k = (w.size - 1) as f64;
-            let edge: Vec<_> = (0..=80)
-                .map(|i| ((i % 9) as f64 / 8.0 * k + 0.5, (i / 9) as f64 / 8.0 * k + 0.5))
-                .map(|(c, r)| self.frame.to_lonlat(w.x0 + c * w.spacing, w.z0 + r * w.spacing))
-                .collect();
-            layers = self.lidar_layers(&edge)?;
-        }
-        layers.extend([Layer::Usgs10, Layer::World]);
+        let k = (w.size - 1) as f64;
+        let spots: Vec<_> = (0..81)
+            .map(|i| ((i % 9) as f64 / 8.0 * k + 0.5, (i / 9) as f64 / 8.0 * k + 0.5))
+            .map(|(c, r)| self.frame.to_lonlat(w.x0 + c * w.spacing, w.z0 + r * w.spacing))
+            .collect();
+        let layers = self.layers(&spots, w.spacing)?;
 
         let mut parts: Vec<(Vec<f32>, u16)> = Vec::new();
         let mut missing = vec![true; w.size * w.size];
         for layer in &layers {
             let at = w.positions(|x, z| {
                 let (lon, lat) = self.frame.to_lonlat(x, z);
-                Self::place(layer, lon, lat)
+                self.place(layer, lon, lat)
             });
             let heights = self.sample(layer, &at, w.spacing)?;
             let mut useful = false;
@@ -273,13 +328,8 @@ impl Heights {
                     useful = true;
                 }
             }
-            let detail = match layer {
-                Layer::Lidar { .. } => 1,
-                Layer::Usgs10 => 10,
-                Layer::World => WORLD_DETAIL,
-            };
             if useful {
-                parts.push((heights, detail));
+                parts.push((heights, layer.detail()));
             }
             if !missing.contains(&true) {
                 break; // nothing below can show
@@ -319,11 +369,10 @@ impl Heights {
     /// Heights at a few single blocks, from the best source at each that suits this spacing.
     pub fn points(&self, blocks: &[(f64, f64)], spacing: f64) -> Result<Vec<f32>, String> {
         let lonlats: Vec<_> = blocks.iter().map(|b| self.frame.to_lonlat(b.0, b.1)).collect();
-        let mut layers = if spacing < 10.0 { self.lidar_layers(&lonlats)? } else { Vec::new() };
-        layers.extend([Layer::Usgs10, Layer::World]);
+        let layers = self.layers(&lonlats, spacing)?;
         let mut out = vec![f32::NAN; blocks.len()];
         for layer in &layers {
-            let at: Vec<_> = lonlats.iter().map(|p| Self::place(layer, p.0, p.1)).collect();
+            let at: Vec<_> = lonlats.iter().map(|p| self.place(layer, p.0, p.1)).collect();
             for (h, new) in out.iter_mut().zip(self.sample(layer, &at, spacing)?) {
                 if h.is_nan() {
                     *h = new;
@@ -334,6 +383,27 @@ impl Heights {
             }
         }
         Ok(out)
+    }
+}
+
+/// The worldwide set has a few broken pixels, hundreds of metres deep, near some coasts. Give a
+/// pixel that stands far apart from all its neighbours the middle one of their heights.
+fn remove_spikes(heights: &mut [f32]) {
+    let old = heights.to_vec();
+    for i in 0..old.len() {
+        let (c, r) = (i % 256, i / 256);
+        if old[i] > -100.0 {
+            continue; // only pits are ever broken
+        }
+        let mut near = Vec::new();
+        for r in r.saturating_sub(2)..(r + 3).min(256) {
+            near.extend_from_slice(&old[r * 256 + c.saturating_sub(2)..r * 256 + (c + 3).min(256)]);
+        }
+        near.sort_by(f32::total_cmp);
+        let middle = near[near.len() / 2];
+        if middle - old[i] > 80.0 {
+            heights[i] = middle;
+        }
     }
 }
 

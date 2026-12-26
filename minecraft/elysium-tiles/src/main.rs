@@ -64,7 +64,7 @@ fn main() -> Result<()> {
         }
         Some("http") => serve(&new_maker(), &option("port", "8080"), threads),
         Some("block") if words.len() == 3 => {
-            let (x, z) = frame::Frame::new().to_block(words[1].parse()?, words[2].parse()?);
+            let (x, z) = frame::Frame::world().to_block(words[1].parse()?, words[2].parse()?);
             println!("{x:.1} {z:.1}");
             Ok(())
         }

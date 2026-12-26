@@ -123,14 +123,15 @@ impl Water {
                 }
             }
         }
-        // Open sea far from land is on no map at all; there the ground is the sea floor, or exactly 0.
+        // Open sea far from land is on no map at all. There the ground is the sea floor from the
+        // worldwide set, or exactly 0 from USGS (land that low is never exactly 0).
         let maybe_sea: Vec<bool> = std::iter::zip(&ground.heights, &ground.detail)
-            .map(|(&h, &d)| h.abs() < 0.05 || (d == WORLD_DETAIL && h < 0.0))
+            .map(|(&h, &d)| h == 0.0 || (d == WORLD_DETAIL && h < 0.0))
             .collect();
         if kinds.contains(&SEA) || maybe_sea.contains(&true) {
             let floor = h.world(w)?;
             for i in 0..n {
-                if kinds[i] == 0 && maybe_sea[i] && floor[i] < -0.5 {
+                if kinds[i] == 0 && maybe_sea[i] && (floor[i] < -0.5 || floor[i] == 0.0) {
                     kinds[i] = SEA;
                 }
                 if kinds[i] == SEA {

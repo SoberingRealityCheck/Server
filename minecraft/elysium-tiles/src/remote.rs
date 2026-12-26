@@ -10,7 +10,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const KEEP_ON_DISK: u64 = 6 << 30; // bytes; past this the folder is emptied
-const HEAD: u64 = 64 << 10; // how much to read at once while looking through a file's header
+/// How much to read at once while looking through a file's header: a little first, because most
+/// headers are small, then a lot, because the others are huge.
+const HEAD: u64 = 64 << 10;
+const MORE_HEAD: u64 = 4 << 20;
 
 pub struct Web {
     agent: ureq::Agent,
@@ -148,6 +151,9 @@ impl RemoteFile {
     /// Fetch exactly this part in one go; the reads that follow come from it.
     pub fn prefetch(&mut self, from: u64, len: u64) -> Result<(), String> {
         let bytes = self.web.range(&self.url, from, len)?.ok_or("file has gone")?;
+        if bytes.len() as u64 != len {
+            return Err(format!("{}: {} of {len} bytes came", self.url, bytes.len()));
+        }
         self.piece = (from, Arc::new(bytes));
         Ok(())
     }
@@ -172,8 +178,8 @@ impl Read for RemoteFile {
             let mut head = self.head.lock().unwrap();
             n = head.iter().find_map(&mut copy);
             if n.is_none() {
-                let from = self.at / HEAD * HEAD;
-                let got = self.web.range(&self.url, from, HEAD).map_err(io::Error::other)?;
+                let from = self.at / MORE_HEAD * MORE_HEAD;
+                let got = self.web.range(&self.url, from, MORE_HEAD).map_err(io::Error::other)?;
                 head.push((from, Arc::new(got.unwrap_or_default())));
                 n = copy(head.last().unwrap());
             }

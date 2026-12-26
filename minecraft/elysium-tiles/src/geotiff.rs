@@ -23,6 +23,9 @@ pub struct Copy {
     chunk_height: usize,
 }
 
+/// Where each chunk of a copy starts in the file, and its length in bytes.
+type Places = (Vec<u64>, Vec<u64>);
+
 pub enum Pixels {
     Heights(Vec<f32>), // NaN = no data
     Classes(Vec<u8>),
@@ -37,8 +40,10 @@ pub type Chunks = Cache<(Arc<str>, usize, usize), Arc<Chunk>>;
 
 pub struct GeoTiff {
     url: Arc<str>,
-    /// Idle readers. A thread takes one, or makes another if none is free.
-    readers: Mutex<Vec<Decoder<RemoteFile>>>,
+    /// Idle readers, with the copy each is set to. A thread takes one, or makes another.
+    readers: Mutex<Vec<(usize, Decoder<RemoteFile>)>>,
+    /// By image number. Canada's files have a million chunks, so this is read only once.
+    places: Cache<usize, Arc<Places>>,
     file: RemoteFile,
     pub copies: Vec<Copy>, // finest first
     /// Map position of the top-left corner, and the size of a full-size pixel, in map units.
@@ -87,7 +92,8 @@ impl GeoTiff {
         }
         Ok(Some(GeoTiff {
             url: url.into(),
-            readers: Mutex::new(vec![decoder]),
+            readers: Mutex::new(Vec::new()),
+            places: Cache::new(32),
             file,
             copies,
             left,
@@ -119,18 +125,27 @@ impl GeoTiff {
 
     fn load(&self, copy: &Copy, index: usize) -> Result<Arc<Chunk>, String> {
         let say = |e: tiff::TiffError| format!("{}: {e}", self.url);
-        let idle = self.readers.lock().unwrap().pop();
-        let mut decoder = match idle {
-            Some(decoder) => decoder,
-            None => Decoder::new(self.file.clone()).map_err(say)?,
+        let idle = {
+            let mut readers = self.readers.lock().unwrap();
+            let ready = readers.iter().position(|r| r.0 == copy.image);
+            ready.or(readers.len().checked_sub(1)).map(|i| readers.swap_remove(i))
         };
-        decoder.seek_to_image(copy.image).map_err(say)?;
-        let tags = match decoder.find_tag(Tag::TileOffsets).map_err(say)? {
-            Some(_) => (Tag::TileOffsets, Tag::TileByteCounts),
-            None => (Tag::StripOffsets, Tag::StripByteCounts),
+        let (set_to, mut decoder) = match idle {
+            Some(reader) => reader,
+            None => (0, Decoder::new(self.file.clone()).map_err(say)?),
         };
-        let offset = decoder.get_tag_u64_vec(tags.0).map_err(say)?[index];
-        let len = decoder.get_tag_u64_vec(tags.1).map_err(say)?[index];
+        if set_to != copy.image {
+            decoder.seek_to_image(copy.image).map_err(say)?;
+        }
+        let places = self.places.get(&copy.image, || {
+            let tags = match decoder.find_tag(Tag::TileOffsets).map_err(say)? {
+                Some(_) => (Tag::TileOffsets, Tag::TileByteCounts),
+                None => (Tag::StripOffsets, Tag::StripByteCounts),
+            };
+            let mut list = |tag| decoder.get_tag_u64_vec(tag).map_err(say);
+            Ok(Arc::new((list(tags.0)?, list(tags.1)?)))
+        })?;
+        let (offset, len) = (places.0[index], places.1[index]);
         let (width, height) = decoder.chunk_data_dimensions(index as u32);
         let nodata: f32 = decoder
             .get_tag_ascii_string(Tag::GdalNodata)
@@ -149,11 +164,11 @@ impl GeoTiff {
                 flate2::read::ZlibDecoder::new(decoder.inner().piece())
                     .read_to_end(&mut classes)
                     .map_err(|e| format!("{}: {e}", self.url))?;
-                self.readers.lock().unwrap().push(decoder);
+                self.readers.lock().unwrap().push((copy.image, decoder));
                 return Ok(Arc::new(Chunk { width: copy.chunk_width, pixels: Pixels::Classes(classes) }));
             }
-            match decoder.read_chunk(index as u32).map_err(say)? {
-                DecodingResult::F32(mut v) => {
+            match decoder.read_chunk(index as u32) {
+                Ok(DecodingResult::F32(mut v)) => {
                     for h in &mut v {
                         if *h == nodata || !(-12000.0..9000.0).contains(h) {
                             *h = f32::NAN;
@@ -161,10 +176,15 @@ impl GeoTiff {
                     }
                     Pixels::Heights(v)
                 }
-                _ => return Err(format!("{}: unexpected kind of pixel", self.url)),
+                Ok(_) => return Err(format!("{}: unexpected kind of pixel", self.url)),
+                // A few old files are damaged at the source. Leave a hole for the next source.
+                Err(e) => {
+                    eprintln!("skipping a damaged piece of {}: {e}", self.url);
+                    Pixels::Heights(vec![f32::NAN; (width * height) as usize])
+                }
             }
         };
-        self.readers.lock().unwrap().push(decoder);
+        self.readers.lock().unwrap().push((copy.image, decoder));
         Ok(Arc::new(Chunk { width: width as usize, pixels }))
     }
 }

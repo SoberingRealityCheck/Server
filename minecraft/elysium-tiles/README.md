@@ -22,7 +22,9 @@ place in North America, a moment after they are asked for. FORMAT.md describes t
 | what          | source                                         | detail | area            |
 |---------------|------------------------------------------------|--------|-----------------|
 | ground        | USGS 3DEP lidar, 129,000 files in 980 projects | 1 m    | most of the US  |
+| ground        | Canada's HRDEM lidar mosaic                    | 1-2 m  | southern Canada |
 | ground        | USGS 3DEP                                      | 10 m   | US              |
+| ground        | Canada's MRDEM                                 | 30 m   | Canada          |
 | ground        | Terrain Tiles on AWS (many national sources)   | 30 m   | world, sea floor|
 | water outline | USGS National Hydrography Dataset              | ~ 5 m  | US              |
 | water outline | ESA WorldCover 2021 (CC BY 4.0)                | 10 m   | world           |
@@ -56,6 +58,13 @@ chunk one fetches it while the other waits.
 
 `src/lidar.txt.gz` lists every 1 m file as "UTM zone, x, y, path" (x and y in 10 km). New surveys appear every month;
 `python/lidar_list.py` makes it again.
+
+## How big and how fast (measured 2026-12-26)
+
+- A tile is 50 to 90 KB at 1 m a pixel, and 100 to 320 KB at the coarser levels. Land cover is 50 to 100 KB.
+- 4 cores make about 25 tiles a second, downloads included. The first tile in a new area takes 1 to 5 seconds.
+- Gliding at 30 blocks a second crosses a 1 m tile every 17 seconds, so a band 3 tiles wide needs one new
+  tile every 6 seconds, about 13 KB a second.
 
 ## Known gaps
 
