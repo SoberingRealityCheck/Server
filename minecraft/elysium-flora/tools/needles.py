@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Neutral grey needles for minecraft:spruce_leaves, as a small resource pack that loads over Matcha's.
+"""Neutral grey needles for minecraft:spruce_leaves, as a small resource pack that loads over Matcha's; and jungle leaves without fruit.
 
 usage: needles.py      writes ../../client-overrides/global_packs/required_resources/elysium-needles
 
 Matcha's own spruce leaf is painted brown. Our season palettes multiply a green onto a neutral texture of vanilla's
 brightness (126), so on that brown every pinyon, fir and spruce came out brown-gold or black. The leaf keeps Matcha's bushy
 model (block/cross_leaves: a cube with four crossed cards, whose upper and lower halves are "outer_top" and "outer_bottom").
+
+Matcha paints yellow fruit on the crossed cards of its jungle leaves, which some sixteen of our trees are built from, palms
+and maples among them. Those cards take Matcha's oak ones instead, grey and without fruit.
 """
 import json, math, pathlib, random
 from PIL import Image
@@ -74,6 +77,8 @@ if __name__ == "__main__":
     model.parent.mkdir(parents=True, exist_ok=True)
     model.write_text(json.dumps({"parent": "minecraft:block/cross_leaves", "textures": {
         "all": "elysium_needles:block/needles", "outer_top": "elysium_needles:block/needles_outer_top", "outer_bottom": "elysium_needles:block/needles_outer_bottom"}}, indent=1) + "\n")
+    model.with_name("jungle_leaves.json").write_text(json.dumps({"parent": "minecraft:block/cross_leaves", "textures": {
+        "all": "minecraft:block/jungle_leaves", "outer_top": "minecraft:block/oak_leaves_outer_top", "outer_bottom": "minecraft:block/oak_leaves_outer_bottom"}}, indent=1) + "\n")
     text = json.loads((OUT.parent / "elysium-season-text/pack.mcmeta").read_text())
-    text["pack"]["description"] = "Neutral needles for spruce leaves, for our season colours"
+    text["pack"]["description"] = "Neutral needles for spruce leaves and no fruit on jungle leaves, for our season colours"
     (OUT / "pack.mcmeta").write_text(json.dumps(text, indent=1) + "\n")
