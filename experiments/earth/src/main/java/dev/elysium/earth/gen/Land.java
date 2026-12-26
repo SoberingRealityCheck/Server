@@ -3,10 +3,6 @@ package dev.elysium.earth.gen;
 import dev.elysium.earth.EarthTile;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 
 /**
  * Ground and water anywhere, from the tile pyramid. A question names the level it wants; where a tile of that level does
@@ -41,8 +37,8 @@ public final class Land {
     }
 
     private final TileSource source;
-    private final Cache<EarthTile> tiles = new Cache<>(KEPT * 2);
-    private final Cache<Prepared> prepared = new Cache<>(KEPT);
+    private final TileCache<EarthTile> tiles = new TileCache<>(KEPT * 2);
+    private final TileCache<Prepared> prepared = new TileCache<>(KEPT);
 
     public Land(TileSource source) { this.source = source; }
 
@@ -252,46 +248,6 @@ public final class Land {
         if (d[from] + step < d[at]) {
             d[at] = d[from] + step;
             if (carry != null) carry[at] = carry[from];
-        }
-    }
-
-    /** Values kept by tile, least recently used first out; each is made once, by the first thread that wants it. */
-    private static final class Cache<T> {
-        private record Key(int level, int tx, int tz) {}
-        private final Map<Key, CompletableFuture<T>> map;
-        /** The last value each thread read: neighbouring questions mostly want the same tile. */
-        private final ThreadLocal<Object[]> last = ThreadLocal.withInitial(() -> new Object[LEVELS * 8]);
-
-        Cache(int kept) {
-            map = new LinkedHashMap<>(kept * 2, 0.75f, true) {
-                @Override protected boolean removeEldestEntry(Map.Entry<Key, CompletableFuture<T>> eldest) { return size() > kept && eldest.getValue().isDone(); }
-            };
-        }
-
-        @SuppressWarnings("unchecked") T get(int level, int tx, int tz, java.util.function.Supplier<T> make) {
-            Object[] recent = last.get();
-            int slot = (level * 4 | tx & 1 | (tz & 1) << 1) * 2;
-            if (recent[slot] instanceof Key k && k.level == level && k.tx == tx && k.tz == tz) return (T) recent[slot + 1];
-            Key key = new Key(level, tx, tz);
-            CompletableFuture<T> future, mine = null;
-            synchronized (map) {
-                future = map.get(key);
-                if (future == null) map.put(key, future = mine = new CompletableFuture<>());
-            }
-            if (mine != null) try {
-                mine.complete(make.get());
-            } catch (Throwable failure) {
-                synchronized (map) { map.remove(key); }
-                mine.completeExceptionally(failure);
-            }
-            T value;
-            try {
-                value = future.join();
-            } catch (CompletionException failure) {
-                throw failure.getCause() instanceof RuntimeException cause ? cause : failure;
-            }
-            recent[slot] = key; recent[slot + 1] = value;
-            return value;
         }
     }
 }

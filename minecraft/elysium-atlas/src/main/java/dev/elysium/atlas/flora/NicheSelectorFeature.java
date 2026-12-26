@@ -166,7 +166,18 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
 
     /** The entry that grows at a spot of a level with its own Ground, or null where nothing does. */
     public static Entry pick(Config config, Ground g, long seed, int x, int z, RandomSource r) {
-        return pick(config, seed, new BlockPos(x, 0, z), () -> 1 - g.calm(x, z), () -> g.shelter(x, z), () -> spot(g, x, z), r);
+        return r.nextDouble() > presence(config, g, seed, x, z) ? null : species(config, seed, new BlockPos(x, 0, z), spot(g, x, z), r);
+    }
+
+    /** The share of the layer's peak density at a spot, from its patches and landscape alone. */
+    public static double presence(Config config, Ground g, long seed, int x, int z) {
+        double p = config.patches().isPresent() ? config.patches().get().presence(seed, x, z) : 1;
+        return config.landscape().isPresent() ? p * config.landscape().get().presence(seed, x, z, 1 - g.calm(x, z), g.shelter(x, z)) : p;
+    }
+
+    /** As {@link #pick} where something is to grow: the species alone, or null where the spot suits none. */
+    public static Entry species(Config config, Ground g, long seed, int x, int z, RandomSource r) {
+        return species(config, seed, new BlockPos(x, 0, z), spot(g, x, z), r);
     }
 
     private static Entry pick(Config config, long seed, BlockPos o, DoubleSupplier nearWater, DoubleSupplier shelter,
@@ -177,7 +188,13 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         if (patches.isPresent() && r.nextDouble() > patches.get().presence(seed, o.getX(), o.getZ())) return null;
         Optional<Landscape> land = config.landscape();
         if (land.isPresent() && r.nextDouble() > land.get().presence(seed, o.getX(), o.getZ(), nearWater.getAsDouble(), shelter.getAsDouble())) return null;
-        Spot s = spot.get();
+        return species(config, seed, o, spot.get(), r);
+    }
+
+    private static Entry species(Config config, long seed, BlockPos o, Spot s, RandomSource r) {
+        List<Entry> es = config.entries();
+        if (es.isEmpty()) return null;
+        Optional<Landscape> land = config.landscape();
         double[] w = new double[es.size()];
         double tot = 0, best = 0;
         for (int i = 0; i < w.length; i++) {

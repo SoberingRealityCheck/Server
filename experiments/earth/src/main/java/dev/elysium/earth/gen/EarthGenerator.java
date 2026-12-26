@@ -58,6 +58,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     private final Land land;
+    private final CoverTiles covers;
     private final Regions regions;
     private final TectonicDetail crags;
     private final Noise noise;
@@ -66,6 +67,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles) {
         super(seed, biomes, RandomSource.create(seed));
         land = new Land(tiles);
+        covers = new CoverTiles(tiles, seed);
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
         noise = new Noise(seed);
@@ -224,6 +226,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             }
             trees = rule.trees();
         }
+        // What satellites see where no rule had a say: glaciers and lasting snow, and ground too bare for soil.
+        if (top == null) switch (covers.kind(x, z)) {
+            case CoverTiles.SNOW -> { if (steep < 50) { top = under = SNOW_BLOCK; trees = 0; } }
+            case CoverTiles.BARE -> {
+                double mix = noise.even(x, z, 14, 11);
+                if (mix < 0.75) { top = mix < 0.4 ? rock(region, x, ground, z) : GRAVEL; trees *= 0.3; }
+            }
+            default -> {}
+        }
         // Water's edge: gravel and sand bars where the bank is low, broken up along the shore.
         if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
         if (top == null) top = region.top(x, z, noise);
@@ -280,7 +291,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 double share = surface.trees() / 100.0;
                 for (; share > 0; share--) {
                     if (random.nextDouble() >= share) break;
-                    NicheSelectorFeature.Entry entry = NicheSelectorFeature.pick(config(pick), this, seed, x, z, random);
+                    if (random.nextDouble() > presence(pick, x, z)) continue;
+                    NicheSelectorFeature.Entry entry = NicheSelectorFeature.species(config(pick), this, seed, x, z, random);
                     if (entry == null) continue;
                     planter.plant(x, z, entry.feature().value(), random.nextLong());
                     break;
@@ -315,13 +327,24 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             for (int i = 0; i < 64; i++) sum += attempts(t, random);
             return sum / 64.0;
         });
-        // The share of the ground that crowns cover if every try grew a tree; pick() then thins it as it does the trees.
-        double attempts = tries * surface.trees() / 100, covered = v == 8 ? Math.min(0.95, attempts * 0.085) : 1 - Math.exp(-attempts / 256 * 80);
+        // Crowns overlap at random: 1 - e^-(trees per column x columns a tree darkens). Trees standing 8 blocks tall show
+        // their sides as well, so fewer of them look as dense as leaves lying flat on wider voxels.
+        double trees = tries * surface.trees() / 100 * presence(pick, x, z) / 256, covered = 1 - Math.exp(-trees * (v == 8 ? 34 : 80));
         RandomSource random = RandomSource.create(mix(x, v, z));
-        if (random.nextDouble() >= covered) return null;
-        NicheSelectorFeature.Entry entry = NicheSelectorFeature.pick(config(pick), this, seed, x, z, random);
+        if (random.nextDouble() >= Math.min(0.97, covered)) return null;
+        NicheSelectorFeature.Entry entry = NicheSelectorFeature.species(config(pick), this, seed, x, z, random);
         BlockState crown = entry == null ? null : crownOf(entry.feature().value());
         return crown != null && crown.getBlock() instanceof LeavesBlock ? crown : null;
+    }
+
+    /**
+     * How much of a trees layer's full density stands at a spot. Where there is a map of real tree cover it decides where
+     * woods and openings are, and the region's landscape only varies the density inside them.
+     */
+    private double presence(Pick pick, int x, int z) {
+        double usual = NicheSelectorFeature.presence(config(pick), this, seed, x, z);
+        double real = covers.trees(x, z);
+        return Double.isNaN(real) ? usual : Math.pow(real, 0.8) * (0.6 + 0.4 * usual);
     }
 
     // What the plants ask ------------------------------------------------------------------------

@@ -138,7 +138,7 @@ final class Region {
         rocks.addProperty("joint", 60);
         rocks.add("blocks", rock);
         o.add("rocks", rocks);
-        o.add("scree_blocks", strings("minecraft:gravel", "minecraft:coarse_dirt", rock.get(0).getAsString()));
+        o.add("scree_blocks", strings("minecraft:gravel", rock.get(rock.size() - 1).getAsString(), "minecraft:gravel", rock.get(0).getAsString()));
         JsonArray at = new JsonArray();
         for (int i = 0; i < treeline.length; i++) if (treeline[i] != null) at.add(numbers(lat0 + latStep * (i + 0.5), treeline[i]));
         if (!at.isEmpty()) {
