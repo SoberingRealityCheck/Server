@@ -6245,124 +6245,124 @@
  },
  "saw_palmetto": {
   "young_0": {
-   "height": 3,
+   "height": 2,
    "width": 3,
-   "leaves": 2,
-   "wood": 5,
-   "crown_area": 2,
-   "clear_trunk": 2
+   "leaves": 7,
+   "wood": 1,
+   "crown_area": 5,
+   "clear_trunk": 0
   },
   "young_1": {
    "height": 2,
    "width": 3,
-   "leaves": 2,
-   "wood": 6,
-   "crown_area": 2,
-   "clear_trunk": 1
+   "leaves": 3,
+   "wood": 1,
+   "crown_area": 3,
+   "clear_trunk": 0
   },
   "young_2": {
-   "height": 3,
+   "height": 2,
    "width": 3,
-   "leaves": 2,
-   "wood": 7,
-   "crown_area": 2,
-   "clear_trunk": 2
+   "leaves": 5,
+   "wood": 1,
+   "crown_area": 4,
+   "clear_trunk": 0
   },
   "mature_0": {
-   "height": 3,
-   "width": 5,
-   "leaves": 5,
-   "wood": 12,
-   "crown_area": 5,
-   "clear_trunk": 1
+   "height": 2,
+   "width": 3,
+   "leaves": 7,
+   "wood": 1,
+   "crown_area": 6,
+   "clear_trunk": 0
   },
   "mature_1": {
-   "height": 3,
-   "width": 4,
+   "height": 2,
+   "width": 3,
    "leaves": 5,
-   "wood": 14,
+   "wood": 1,
    "crown_area": 5,
-   "clear_trunk": 1
+   "clear_trunk": 0
   },
   "mature_2": {
-   "height": 3,
-   "width": 4,
-   "leaves": 1,
-   "wood": 13,
-   "crown_area": 1,
-   "clear_trunk": 2
+   "height": 2,
+   "width": 3,
+   "leaves": 7,
+   "wood": 1,
+   "crown_area": 5,
+   "clear_trunk": 0
   },
   "old_0": {
-   "height": 3,
-   "width": 5,
-   "leaves": 7,
-   "wood": 20,
+   "height": 2,
+   "width": 3,
+   "leaves": 8,
+   "wood": 1,
    "crown_area": 7,
-   "clear_trunk": 1
+   "clear_trunk": 0
   },
   "old_1": {
-   "height": 3,
-   "width": 5,
-   "leaves": 5,
-   "wood": 21,
-   "crown_area": 5,
-   "clear_trunk": 1
+   "height": 2,
+   "width": 3,
+   "leaves": 10,
+   "wood": 1,
+   "crown_area": 7,
+   "clear_trunk": 0
   },
   "old_2": {
-   "height": 3,
-   "width": 6,
-   "leaves": 5,
-   "wood": 19,
-   "crown_area": 5,
-   "clear_trunk": 1
+   "height": 2,
+   "width": 3,
+   "leaves": 10,
+   "wood": 1,
+   "crown_area": 7,
+   "clear_trunk": 0
   },
   "broad_0": {
-   "height": 3,
-   "width": 5,
-   "leaves": 2,
-   "wood": 16,
-   "crown_area": 2,
-   "clear_trunk": 1
+   "height": 2,
+   "width": 3,
+   "leaves": 7,
+   "wood": 1,
+   "crown_area": 6,
+   "clear_trunk": 0
   },
   "broad_1": {
-   "height": 3,
-   "width": 5,
-   "leaves": 1,
-   "wood": 17,
-   "crown_area": 1,
-   "clear_trunk": 2
+   "height": 2,
+   "width": 3,
+   "leaves": 8,
+   "wood": 1,
+   "crown_area": 6,
+   "clear_trunk": 0
   },
   "leaning_0": {
-   "height": 3,
-   "width": 4,
-   "leaves": 4,
-   "wood": 11,
-   "crown_area": 4,
-   "clear_trunk": 1
+   "height": 2,
+   "width": 3,
+   "leaves": 7,
+   "wood": 1,
+   "crown_area": 6,
+   "clear_trunk": 0
   },
   "leaning_1": {
-   "height": 3,
+   "height": 2,
    "width": 3,
-   "leaves": 4,
-   "wood": 11,
-   "crown_area": 4,
-   "clear_trunk": 1
+   "leaves": 8,
+   "wood": 1,
+   "crown_area": 6,
+   "clear_trunk": 0
   },
   "clump_0": {
-   "height": 3,
-   "width": 4,
-   "leaves": 6,
-   "wood": 15,
-   "crown_area": 6,
-   "clear_trunk": 2
+   "height": 2,
+   "width": 3,
+   "leaves": 9,
+   "wood": 1,
+   "crown_area": 7,
+   "clear_trunk": 0
   },
   "clump_1": {
-   "height": 3,
+   "height": 2,
    "width": 3,
-   "leaves": 5,
-   "wood": 11,
-   "crown_area": 4,
-   "clear_trunk": 1
+   "leaves": 9,
+   "wood": 1,
+   "crown_area": 6,
+   "clear_trunk": 0
   }
  },
  "cabbage_palm": {

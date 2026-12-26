@@ -47,6 +47,8 @@ EVERGREEN = ["minecraft:spruce_leaves", "minecraft:mangrove_leaves", "biomesople
 # the mod's tinted copies of untinted ground blocks: coloured per region like leaves, never seasonal (moss, lichen)
 TINTED = ["elysium_atlas:tinted_moss_carpet", "elysium_atlas:tinted_moss_block"]
 EVERGREEN += TINTED
+# shrubs of elysium_flora with a neutral texture, coloured by the season palettes; the colour here is for regions without one
+SHRUBS = {"elysium_flora:rabbitbrush": 0xA2B45C}
 GREY = 0.15               # mean HSV saturation under which a texture counts as greyscale (tinted by its own mod)
 # mod leaves (model parent minecraft:block/leaves, so tint index 0 is already there): pre-coloured textures are
 # made greyscale; greyscale ones are kept and only take the regional tint
@@ -76,7 +78,7 @@ def main():
             except KeyError: pass
         return None
     table = {}
-    for b, c in VANILLA.items():
+    for b, c in {**VANILLA, **SHRUBS}.items():
         table[b] = offset((((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255))
     for b in FOLLOW: table[b] = list(CHARACTER.get(b, (0.0, 1.0, 1.0)))
     n_grey = 0
