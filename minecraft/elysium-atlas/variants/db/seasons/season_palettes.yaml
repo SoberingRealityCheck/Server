@@ -752,7 +752,7 @@ boreal_larch:
 
 406:  # Aleutian Islands
   regime: boreal
-  grass: {mid_spring: "#9e9365", late_spring: "#96935b", early_summer: "#7a9949", mid_summer: "#5c8d3d", late_summer: "#608b3d", early_autumn: "#8a8b3f", mid_autumn: "#aa9351", late_autumn: "#aa975d", mid_winter: "#a69971"}
+  grass: {mid_spring: "#9e9365", late_spring: "#96935b", early_summer: "#7a9949", mid_summer: "#5c8d3d", late_summer: "#608b3d", early_autumn: "#73893c", mid_autumn: "#8f9040", late_autumn: "#a09250", mid_winter: "#a69971"}
 
 407:  # Arctic Coastal Plain
   regime: boreal
