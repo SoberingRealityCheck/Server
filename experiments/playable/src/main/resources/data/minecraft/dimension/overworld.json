@@ -1,0 +1,7 @@
+{
+  "type": "elysium_earth:overworld",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": { "biome": "minecraft:meadow", "features": false, "lakes": false, "layers": [], "structure_overrides": [] }
+  }
+}
