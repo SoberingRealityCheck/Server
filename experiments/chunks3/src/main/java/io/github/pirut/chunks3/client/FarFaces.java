@@ -6,6 +6,7 @@ import io.github.pirut.chunks3.platform.ClientPlatform;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -93,7 +94,7 @@ final class FarFaces {
             BakedQuad quad = null;
             for (BlockStateModelPart part : parts) {
                 List<BakedQuad> quads = part.getQuads(direction);
-                if (!quads.isEmpty()) { quad = quads.get(0); break; }
+                if (!quads.isEmpty()) { quad = fullest(quads); break; }
             }
             if (quad == null) for (BlockStateModelPart part : parts) {
                 for (BakedQuad q : part.getQuads(null)) if (q.direction() == direction) { quad = q; break; }
@@ -104,6 +105,15 @@ final class FarFaces {
                     : face(quad.materialInfo().sprite(), quad.materialInfo().isTinted() ? quad.materialInfo().tintIndex() : -1);
         }
         return baked;
+    }
+
+    /** The layer that covers most of a side, the first on a tie: a model may list a thin overlay before its full texture. */
+    private BakedQuad fullest(List<BakedQuad> quads) {
+        BakedQuad best = quads.get(0);
+        for (BakedQuad quad : quads) {
+            if (average(quad.materialInfo().sprite()) >>> 24 > average(best.materialInfo().sprite()) >>> 24) best = quad;
+        }
+        return best;
     }
 
     private Face face(TextureAtlasSprite sprite, int tint) {
@@ -136,10 +146,12 @@ final class FarFaces {
     }
 
     /** A one-biome world for block colour handlers: every position tints as that biome. */
-    private record BiomeView(@Nullable Holder<Biome> biome) implements BlockAndTintGetter {
+    private record BiomeView(@Nullable Holder<Biome> biome) implements BlockAndTintGetter, FabricBlockGetter {
         @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) {
             return biome == null ? 0xFFFFFF : resolver.getColor(biome.value(), pos.getX(), pos.getZ());
         }
+        @Override public boolean hasBiomes() { return biome != null; }
+        @Override @Nullable public Holder<Biome> getBiomeFabric(BlockPos pos) { return biome; }
         @Override public CardinalLighting cardinalLighting() { return CardinalLighting.DEFAULT; }
         @Override public LevelLightEngine getLightEngine() { return Minecraft.getInstance().level.getLightEngine(); }
         @Override @Nullable public BlockEntity getBlockEntity(BlockPos pos) { return null; }

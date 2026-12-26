@@ -20,7 +20,7 @@
  "scree_blocks": ["minecraft:gravel", "minecraft:cobblestone", "minecraft:andesite"],
  "alpine": {
   "rock_share": 0.5,
-  "blocks": ["minecraft:gravel", "minecraft:grass_block", "minecraft:coarse_dirt"]
+  "blocks": ["minecraft:gravel", "minecraft:grass_block", "minecraft:andesite"]
  },
  "snow": {
   "from": 1900,
@@ -34,6 +34,7 @@
   "blocks": ["minecraft:gravel", "minecraft:grass_block", "minecraft:moss_block"]
  },
  "meadow": {
+  "blocks": ["minecraft:grass_block"],
   "max_slope": 18,
   "above": 1450,
   "share": 0.5,
