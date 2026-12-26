@@ -13,12 +13,13 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
  * A dead computer the size of a cathedral, under a great city: what an ancient city is here. An eight-sided chamber with
- * the core hung in the middle of it from a spine and cables, inside tilted rings, over a coolant pool; halls of tall
- * logic stacks running off it; a trunk that climbs toward the city; and sculk eating it like a rot. Every size, which
- * halls there are, how the rings lie, which lamps still burn, what has fallen and where the rot took hold are the seed's.
+ * the core hung in the middle of it from a spine and cables, inside tilted rings, over a coolant pool; wings of rooms
+ * ({@link Wing}) where its people came and went; a trunk that climbs toward the city; and sculk eating it like a rot. Every size, which
+ * wings and rooms there are, how the rings lie, which lamps still burn, what has fallen and where the rot took hold are the seed's.
  *
  * <p>{@link #at} is a pure function of the place, so any cube can be written alone. Heights are blocks above the chamber
  * floor; x and z are blocks from the chamber's middle.
@@ -43,8 +44,6 @@ public final class Mind {
     public record Cache(int x, int y, int z, boolean machine) {}
 
     private record Ring(double radius, double nx, double ny, double nz, double ux, double uz, double gapAt, double gap) {}
-    /** A hall off the chamber: which way it runs, how long, half its width, its height. */
-    private record Hall(Direction way, int length, int wide, int high) {}
     private record Cable(double[] points) {}
 
     private final long seed;
@@ -52,7 +51,7 @@ public final class Mind {
     /** Half the chamber's width, its height, half the core's width, the height of the core's middle, the top of the trunk. */
     final int radius, high, core, mid, top;
     private final List<Ring> rings = new ArrayList<>();
-    private final List<Hall> halls = new ArrayList<>();
+    private final List<Wing> wings = new ArrayList<>();
     private final List<Cable> cables = new ArrayList<>();
     private final List<Cache> caches = new ArrayList<>();
     private final int reach;
@@ -77,14 +76,16 @@ public final class Mind {
             double nx = Math.sin(tilt) * Math.cos(turn), ny = Math.cos(tilt), nz = Math.sin(tilt) * Math.sin(turn);
             rings.add(new Ring(ring, nx, ny, nz, Math.cos(turn), Math.sin(turn), r.nextDouble() * 2 * Math.PI, r.nextInt(3) == 0 ? 0 : 0.3 + r.nextDouble() * 1.1));
         }
-        int skip = r.nextInt(3) == 0 ? r.nextInt(4) : -1, far = 0;
+        // Three or four wings, each leading somewhere different.
+        List<Wing.Kind> goals = new ArrayList<>(List.of(Wing.Kind.TRAM, Wing.Kind.QUARTERS, Wing.Kind.PUMPS, Wing.Kind.WORKSHOP, Wing.Kind.CONTROL));
+        int skip = r.nextInt(3) == 0 ? 1 + r.nextInt(3) : -1;
         for (int i = 0; i < 4; i++) {
             if (i == skip) continue;
-            Hall hall = new Hall(Direction.from2DDataValue(i), 45 + r.nextInt(65), 9 + r.nextInt(5), 16 + r.nextInt(10));
-            halls.add(hall);
-            far = Math.max(far, hall.length);
+            // The tram always: it is how anybody got here.
+            Wing.Kind goal = goals.remove(wings.isEmpty() ? 0 : r.nextInt(goals.size()));
+            wings.add(new Wing(Direction.from2DDataValue(i), goal, radius, r.nextLong(), noise));
         }
-        reach = radius + far + 4;
+        reach = radius + wings.getFirst().length() + 4;
         int strands = 7 + r.nextInt(7);
         for (int i = 0; i < strands; i++) {
             double a = 2 * Math.PI * (i + r.nextDouble() * 0.7) / strands, b = a + r.nextDouble() * 0.6 - 0.3;
@@ -107,16 +108,7 @@ public final class Mind {
             int c = (corner + i) & 3;
             caches.add(new Cache(c < 2 ? in : -in, mid - core + 2, (c & 1) == 0 ? in : -in, true));
         }
-        for (Hall hall : halls) {
-            int chests = 1 + r.nextInt(3);
-            for (int i = 0; i < chests; i++) {
-                int u = radius + 9 + 6 * r.nextInt(Math.max(1, (hall.length - 16) / 6)), v = (r.nextBoolean() ? 1 : -1) * (hall.wide - 2);
-                Direction w = hall.way;
-                // Between two rows of stacks, against the wall.
-                u = u - Math.floorMod(u, 6) + 3;
-                caches.add(new Cache(w.getStepX() * u - w.getStepZ() * v, 1, w.getStepZ() * u + w.getStepX() * v, false));
-            }
-        }
+        for (Wing wing : wings) for (int[] c : wing.chests) caches.add(new Cache(c[0], c[1], c[2], false));
     }
 
     /** How far from the middle, along x or z, anything of it lies. */
@@ -124,14 +116,13 @@ public final class Mind {
     public int height() { return high; }
     public int trunkTop() { return top; }
     public List<Cache> caches() { return caches; }
+    /** The wings' rooms, for tools and tests: what each is, the middle of its floor, and which way one enters it. */
+    public List<String> rooms() { return wings.stream().flatMap(w -> w.rooms().stream()).toList(); }
 
     /** Whether anything of it may stand in a square of columns, bounds included. */
     public boolean touches(int x0, int z0, int x1, int z1) {
         if (x0 <= radius + 3 && x1 >= -radius - 3 && z0 <= radius + 3 && z1 >= -radius - 3) return true;
-        for (Hall hall : halls) {
-            int ex = hall.way.getStepX() * (radius + hall.length + 4), ez = hall.way.getStepZ() * (radius + hall.length + 4), w = hall.wide + 3;
-            if (x0 <= Math.max(0, ex) + w && x1 >= Math.min(0, ex) - w && z0 <= Math.max(0, ez) + w && z1 >= Math.min(0, ez) - w) return true;
-        }
+        for (Wing wing : wings) if (wing.touches(x0, z0, x1, z1)) return true;
         return false;
     }
 
@@ -157,7 +148,7 @@ public final class Mind {
     /** How far the rot has a place: above 0 it does. Thickest low down and at the far ends of the halls. */
     private double taken(int x, int y, int z) {
         double far = Math.max(Math.abs(x), Math.abs(z));
-        return blot(x, y, z, 17, 3) + 0.4 * blot(x, y, z, 5, 4) - 0.36 + 0.22 * Math.max(0, 1 - y / 20.0) + 0.3 * Math.clamp((far - radius) / 60, 0, 1)
+        return blot(x, y, z, 17, 3) + 0.4 * blot(x, y, z, 5, 4) - 0.36 + (far < radius + 3 ? 0.22 * Math.max(0, 1 - y / 20.0) : 0.3 * Math.clamp((far - radius) / 90, 0, 1) - 0.12)
                 - (Math.max(far, Math.abs(y - mid)) < core + 2 ? 0.35 : 0);
     }
 
@@ -196,12 +187,18 @@ public final class Mind {
         }
         double oct = octagon(x, z);
         if (y >= -5 && y <= high + 2 && oct <= radius + 3) {
-            BlockState hall = y >= 1 && oct > radius - 1 ? mouth(x, y, z) : null;
-            if (hall != null) return hall;
+            // The way into each wing.
+            if (oct > radius - 3) for (Wing wing : wings) {
+                Direction w = wing.way;
+                int u = x * w.getStepX() + z * w.getStepZ(), v = -x * w.getStepZ() + z * w.getStepX();
+                if (u <= 0 || Math.abs(v) > 3 || y < 0 || y > 6) continue;
+                BlockState way = wing.at(x, y, z);
+                return way != null ? way : y == 0 || Math.abs(v) == 3 || y == 6 ? BLACK : AIR;
+            }
             return chamber(x, y, z, oct);
         }
-        for (Hall hall : halls) {
-            BlockState state = hall(hall, x, y, z);
+        for (Wing wing : wings) {
+            BlockState state = wing.at(x, y, z);
             if (state != null) return state;
         }
         return null;
@@ -212,25 +209,20 @@ public final class Mind {
         return Math.max(Math.max(a, b), (a + b) * 0.7071);
     }
 
-    /** Whether a place in the chamber's wall is the way into a hall: its block if so. */
-    private BlockState mouth(int x, int y, int z) {
-        for (Hall hall : halls) {
-            Direction w = hall.way;
-            int u = x * w.getStepX() + z * w.getStepZ(), v = -x * w.getStepZ() + z * w.getStepX();
-            if (u <= 0) continue;
-            int wide = hall.wide - 3, tall = hall.high - 5;
-            if (Math.abs(v) <= wide && y <= tall) return AIR;
-            if (Math.abs(v) <= wide + 2 && y <= tall + 2) return y > tall && Math.floorMod(v, 4) == 0 ? LIT : BLACK;
-        }
-        return null;
-    }
-
     private BlockState chamber(int x, int y, int z, double oct) {
         if (y < -3) return TILES;
         if (oct > radius || y > high) return noise.hash(x + 7919L * y, z, 7) < 0.2 ? CRACKED : BRICKS;
         // The coolant pool: walkways cross it, and a rim runs round it.
         boolean walk = Math.floorMod(x, 11) <= 1 || Math.floorMod(z, 11) <= 1 || oct > radius - 6 || Math.abs(x) <= 3 || Math.abs(z) <= 3;
+        // Solid ground round the foot of the stair.
+        int su = x * door.getStepX() + z * door.getStepZ(), sv = -x * door.getStepZ() + z * door.getStepX();
+        walk |= su >= radius - 11 && su <= radius - 5 && sv >= 3 && sv <= 9;
         if (y <= 0) {
+            // Each wing's painted line runs on across the chamber, to under the core.
+            if (walk && y == 0) for (Wing wing : wings) {
+                Direction w = wing.way;
+                if (x * w.getStepX() + z * w.getStepZ() > core && -x * w.getStepZ() + z * w.getStepX() == 0 && noise.hash(x, z, 39) < 0.9) return wing.paint();
+            }
             if (walk) return y == 0 ? (noise.hash(x, z, 8) < 0.12 ? GRATE : PLATE) : y == -3 || Math.floorMod(x, 11) == 0 && Math.floorMod(z, 11) == 0 ? BRICKS : WATER;
             if (y == -3) return noise.hash(x, z, 9) < 0.007 ? LIT : SMOOTH;
             return WATER;
@@ -287,7 +279,7 @@ public final class Mind {
         boolean shell = Math.max(a, Math.max(b, c)) >= core - 1 || edge >= core * 2 - 4;
         if (shell) {
             int u = x * door.getStepX() + z * door.getStepZ(), v = -x * door.getStepZ() + z * door.getStepX();
-            if (u >= core - 1 && Math.abs(v) <= 1 && dy >= -core + 2 && dy <= -core + 4) return AIR;
+            if (u >= core - 2 && Math.abs(v) <= 1 && dy >= -core + 2 && dy <= -core + 4) return AIR;
             // The hatch the spine's ladder comes down through.
             if (dy >= core - 1 && x >= 2 && x <= 3 && z == 0) return x == 2 ? Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST) : AIR;
             boolean seam = Math.min(a, Math.min(b, c)) == 0 || (a == core - 3 || c == core - 3) && b == core;
@@ -311,13 +303,13 @@ public final class Mind {
         int floor = mid - core + 1;
         int u = x * door.getStepX() + z * door.getStepZ(), v = -x * door.getStepZ() + z * door.getStepX();
         boolean bridge = u >= core && oct <= radius - 3 && Math.abs(v) <= 2, ledge = oct > radius - 4 && oct <= radius;
-        // The way up stands beside the bridge's end.
-        if (v == 4 && y <= floor + 1 && y >= 1) {
-            if (u == radius - 4) return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, door.getOpposite());
-            if (u == radius - 3) return PIPE;
-        }
+        // A stair to walk up, beside the bridge's end.
+        BlockState stair = stair(u - (radius - 10), y, v - 4, floor);
+        if (stair != null) return stair;
+        // The landing from its head to the bridge; and the bridge's way is clear, rings and all.
+        if (y == floor && v == 3 && Math.abs(u - (radius - 8)) <= 1) return PLATE;
+        if (u >= core && oct <= radius - 3 && Math.abs(v) <= 1 && y > floor && y <= floor + 3) return AIR;
         if (y == floor && (bridge || ledge)) {
-            if (u == radius - 4 && v == 4) return null;
             // Holes, none wider than a jump.
             if (bridge && u > core + 1 && Math.floorMod(u, 9) < 2 && noise.hash(u / 9, v, 21) < 0.55) return AIR;
             return bridge ? (Math.abs(v) == 2 ? BLACK : GRATE) : noise.hash(x, z, 22) < 0.1 ? AIR : PLATE;
@@ -326,6 +318,20 @@ public final class Mind {
         // Piers down into the pool.
         if (bridge && y < floor && Math.floorMod(u, 12) == 5 && Math.abs(v) <= 1) return BRICKS;
         return null;
+    }
+
+    /** A square stair round a post, five blocks across, rising half a block a step: p, q from its corner. */
+    private BlockState stair(int p, int y, int q, int floor) {
+        if (p < 0 || p > 4 || q < 0 || q > 4 || y < 1 || y > floor + 2) return null;
+        boolean rim = p == 0 || p == 4 || q == 0 || q == 4;
+        if (!rim) return p == 2 && q == 2 && y <= floor ? y % 5 == 0 ? DIM : PIPE : AIR;
+        // Where along the rim, 0 to 15 round; each turn climbs eight blocks.
+        // Turned so that the top step comes out in the middle of the side that faces the bridge.
+        int step = Math.floorMod((q == 0 ? p : p == 4 ? 4 + q : q == 4 ? 12 - p : 16 - q) - (2 - (2 * floor - 2)), 16);
+        for (int half = step; half <= 2 * floor - 2; half += 16) {
+            if (y == half / 2 + 1) return half == 2 * floor - 2 ? PLATE : Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, half % 2 == 0 ? SlabType.BOTTOM : SlabType.TOP);
+        }
+        return AIR;
     }
 
     private BlockState ring(Ring ring, int x, int y, int z) {
@@ -353,48 +359,5 @@ public final class Mind {
             }
         }
         return false;
-    }
-
-    /** A hall of stacks: tall slabs of logic in two banks with an aisle between, some fallen, the far end come down. */
-    private BlockState hall(Hall hall, int x, int y, int z) {
-        Direction w = hall.way;
-        int u = x * w.getStepX() + z * w.getStepZ(), v = -x * w.getStepZ() + z * w.getStepX(), a = Math.abs(v);
-        int end = radius + hall.length;
-        if (u < radius - 3 || u > end + 3 || a > hall.wide + 2 || y < -2 || y > hall.high + 2) return null;
-        // A vault: the walls lean together over the top third.
-        double roof = hall.high - Math.max(0, a - hall.wide * 0.4) * 0.55;
-        if (y <= 0) return y < 0 ? TILES : a <= 2 ? (noise.hash(x, z, 24) < 0.25 ? GRATE : PLATE) : noise.hash(x, z, 25) < 0.15 ? CRACKED : TILES;
-        if (a > hall.wide || y > roof || u > end) {
-            if (Math.floorMod(u, 12) == 0 && a == hall.wide + 1 && y % 3 == 0) return noise.hash(u, y, 26) < 0.3 ? DIM : BLACK;
-            return noise.hash(x + 131L * y, z, 27) < 0.2 ? CRACKED : BRICKS;
-        }
-        // The roof has come down at the far end.
-        double fall = (u - (end - 20)) / 20.0;
-        if (fall > 0 && y < fall * fall * hall.high * 1.1 + 2.5 * noise.at(x + y, z, 5, 28)) return noise.hash(x + 31L * y, z, 29) < 0.15 ? TILES : RUBBLE;
-        // Ribs and the cable tray.
-        if (Math.floorMod(u, 12) == 0 && (a == hall.wide || y > roof - 1.5)) return BLACK;
-        if (a <= 1 && y == (int) roof - 3) return a == 0 ? PIPE : GRATE;
-        if (a == 1 && y > (int) roof - 3 && Math.floorMod(u, 6) == 0) return CHAIN;
-        int row = Math.floorDiv(u, 6), deep = Math.floorMod(u, 6);
-        if (u > radius + 3 && a >= 3 && a <= hall.wide - 1) {
-            int side = v < 0 ? 0 : 1;
-            double fate = noise.hash(row, side + 2 * w.get2DDataValue(), 30);
-            int tall = (int) (hall.high * (0.45 + 0.35 * noise.hash(row, side + 2 * w.get2DDataValue(), 31)));
-            if (fate < 0.14) {
-                // Toppled: a stump, and the rest lying across the gap to the next row.
-                if (deep <= 1 && y <= 2 + noise.hash(x, z, 32) * 2) return PLATE;
-                if (deep >= 2 && y <= 1 + (noise.hash(x, z, 33) < 0.4 ? 1 : 0)) return noise.hash(x, z, 34) < 0.3 ? RUBBLE : BLACK;
-                return AIR;
-            }
-            if (deep <= 1 && y <= tall) {
-                if (y == tall || a == 3 || a == hall.wide - 1) return PLATE;
-                if (y % 3 == 0) return COPPER2;
-                double q = noise.hash(x + 131L * y, z, 35), live = noise.hash(row, side + 2 * w.get2DDataValue(), 36);
-                if (q < live * live * live * 0.5) return q < 0.02 ? LIT : DIM;
-                return q > 0.93 ? DEAD : BLACK;
-            }
-        }
-        if (noise.hash(x, z, 37) < 0.006 && y > roof - 2 - noise.hash(x, z, 38) * 8) return CHAIN;
-        return AIR;
     }
 }

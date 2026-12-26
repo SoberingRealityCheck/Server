@@ -30,11 +30,79 @@ public final class MindView {
         return 0x42424a;
     }
 
+    /** Walks everywhere one can on foot from the chamber's floor, and says which rooms and caches were never reached. */
+    private static void walk(Mind mind) {
+        java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        int r = mind.reach();
+        for (int x = -40; x <= 40; x++) if (stands(mind, x, 1, 0) && open.isEmpty()) open.add(new int[] {x, 1, 0});
+        while (!open.isEmpty()) {
+            int[] p = open.poll();
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int dy = 1; dy >= -3; dy--) {
+                int x = p[0] + d[0], y = p[1] + dy, z = p[2] + d[1];
+                if (Math.abs(x) > r || Math.abs(z) > r || !stands(mind, x, y, z)) continue;
+                if (dy == 1 && !passes(mind, p[0], p[1] + 2, p[2])) continue;
+                if (dy < 0 && !passes(mind, x, p[1] + 1, z)) continue;
+                if (seen.add(key(x, y, z))) open.add(new int[] {x, y, z});
+                break;
+            }
+            // A running jump clears a hole two blocks wide.
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) for (int far = 2; far <= 3; far++) {
+                int x = p[0] + d[0] * far, z = p[2] + d[1] * far;
+                boolean clear = stands(mind, x, p[1], z) && passes(mind, p[0], p[1] + 2, p[2]);
+                for (int k = 1; k < far; k++) clear &= passes(mind, p[0] + d[0] * k, p[1] + 1, p[2] + d[1] * k) && passes(mind, p[0] + d[0] * k, p[1] + 2, p[2] + d[1] * k) && passes(mind, p[0] + d[0] * k, p[1], p[2] + d[1] * k);
+                if (clear && seen.add(key(x, p[1], z))) open.add(new int[] {x, p[1], z});
+            }
+        }
+        System.out.println("places one can stand: " + seen.size() + ", highest " + seen.stream().mapToLong(k -> (k >> 40) - 100).max().orElse(0));
+        for (String room : mind.rooms()) {
+            String[] s = room.split(" ");
+            int x = Integer.parseInt(s[1]), z = Integer.parseInt(s[2]), n = 0;
+            for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) if (seen.contains(key(x + dx, 1, z + dz))) n++;
+            if (n < 40) System.out.println("NOT REACHED " + room + " " + n);
+        }
+        for (Mind.Cache c : mind.caches()) {
+            boolean got = false;
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 2; dy++) got |= seen.contains(key(c.x() + dx, c.y() + dy, c.z() + dz));
+            if (!got) {
+                System.out.println("CACHE NOT REACHED " + c);
+                for (int z = c.z() - 9; z <= c.z() + 9; z++) {
+                    StringBuilder row = new StringBuilder("  z " + z + " ");
+                    for (int x = c.x() - 14; x <= c.x() + 14; x++) row.append(seen.contains(key(x, c.y(), z)) ? 'o' : passes(mind, x, c.y(), z) ? '.' : '#');
+                    System.out.println(row);
+                }
+            }
+        }
+    }
+
+    private static long key(int x, int y, int z) { return (long) (y + 100) << 40 | (long) (x + 500000) << 20 | (z + 500000); }
+
+    private static boolean passes(Mind mind, int x, int y, int z) {
+        net.minecraft.world.level.block.state.BlockState s = mind.at(x, y, z);
+        return s != null && s.getFluidState().isEmpty() && s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).isEmpty();
+    }
+
+    private static boolean stands(Mind mind, int x, int y, int z) {
+        if (!passes(mind, x, y, z) || !passes(mind, x, y + 1, z)) return false;
+        net.minecraft.world.level.block.state.BlockState under = mind.at(x, y - 1, z);
+        return under == null || !under.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).isEmpty();
+    }
+
     public static void main(String[] a) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         long seed = Long.parseLong(a[0]);
         Mind mind = new Mind(seed, 120);
+        if (a[1].equals("rooms")) { mind.rooms().forEach(System.out::println); return; }
+        if (a[1].equals("walk")) { walk(mind); return; }
+        if (a[1].equals("slice")) {
+            for (int x = Integer.parseInt(a[2]); x <= Integer.parseInt(a[3]); x++) {
+                StringBuilder col = new StringBuilder(x + ":");
+                for (int y = Integer.parseInt(a[5]); y <= Integer.parseInt(a[5]) + 6; y++) { var b = mind.at(Integer.parseInt(a[4]) == 0 ? x : 0, y, Integer.parseInt(a[4]) == 0 ? 0 : x); col.append(' ').append(b == null ? "ROCK" : b.getBlock().getDescriptionId().replace("block.minecraft.", "")); }
+                System.out.println(col);
+            }
+            return;
+        }
         if (a[1].equals("-")) {
             int y = Integer.parseInt(a[3]), n = 2 * mind.reach() + 8;
             BufferedImage plan = new BufferedImage(n, n, BufferedImage.TYPE_INT_RGB);
