@@ -98,6 +98,7 @@ public final class CubicPortals {
             exit = BlockUtil.getLargestRectangleAround(found, state.getValue(NetherPortalBlock.AXIS), 21, Direction.Axis.Y, 21,
                     pos -> cubes.getBlockState(pos) == state);
         } else {
+            if (!ready(cubes, target.getX(), target.getZ())) return null;
             Direction.Axis axis = nether.getBlockState(portal).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
             exit = build(cubic, cubes, target.getX(), target.getZ(), axis);
         }
@@ -120,7 +121,38 @@ public final class CubicPortals {
             if (best == null) return null;
             cubes.loadAround(best);
             if (cubes.getBlockState(best).is(Blocks.NETHER_PORTAL)) return best;
+            // Not made or read yet is not the same as gone.
+            if (!cubes.isLoaded(best)) return null;
             registry.remove(best);
+        }
+    }
+
+    /** Longest a new portal waits for the map of the land it comes out on, in milliseconds. */
+    private static final long PATIENCE = 30_000;
+
+    /**
+     * Waits until the ground about a column can be asked for: nobody has been near where a new portal comes out, so a
+     * generator that fetches its data may not have it yet. False when it can't be had, and the portal leads nowhere for now.
+     */
+    private static boolean ready(ServerCubeWorld cubes, int x, int z) {
+        CubeGenerator generator = cubes.generator();
+        long until = System.currentTimeMillis() + PATIENCE;
+        while (true) {
+            cubes.readyGround(x, z).join();
+            try {
+                generator.surfaceY(x, z);
+                generator.waterY(x, z);
+                return true;
+            } catch (RuntimeException failure) {
+                if (!generator.missingData(failure)) throw failure;
+                if (System.currentTimeMillis() > until) return false;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException stop) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
         }
     }
 
