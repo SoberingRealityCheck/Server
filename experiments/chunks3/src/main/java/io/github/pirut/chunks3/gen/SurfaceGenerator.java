@@ -103,6 +103,24 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         return sum / norm;
     }
 
+    // What stands in the land --------------------------------------------------------------------
+
+    private final List<Built> built = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Adds something that stands in the land. Call before any cube is made; what is added later is written over the rest. */
+    public final void add(Built what) { built.add(what); }
+
+    private int builtTop(int x0, int z0, int x1, int z1) {
+        int top = Built.NOTHING;
+        for (Built b : built) top = Math.max(top, b.top(x0, z0, x1, z1));
+        return top;
+    }
+
+    @Override public int skyTopY(int x, int z) {
+        int top = surfaceY(x, z);
+        for (Built b : built) top = Math.max(top, b.skyTop(x, z));
+        return top;
+    }
+
     // What subclasses provide -------------------------------------------------------------------
 
     /** Ground height (top solid block) in {@code out[0]} and the top water block in {@code out[1]}, or {@link #DRY}. */
@@ -359,6 +377,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         if (giants) max += Sequoia.TALLEST + 1;
         else if (v <= 4) max += vegetation.tallest(x0, z0, x0 + width - 1, z0 + width - 1, max) + 1;
         else if (v == 8) max += v;
+        int buildings = builtTop(x0, z0, x0 + width - 1, z0 + width - 1);
+        max = Math.max(max, buildings);
         int bottom = (min - v) >> (level + 4), highest = max >> (level + 4);
         // Columns taller than the section budget keep their top, where the view is.
         bottom = Math.max(bottom, highest - Far.MAX_SECTIONS + 1);
@@ -370,7 +390,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         // First bounded case: no rasterized trees or vertical strata. Every unsupported case
         // retains the original dense path, including all fine far levels and giant groves.
-        if (packets && v >= 8 && !giants && !ownRock() && java.util.Arrays.stream(rock).allMatch(java.util.Objects::isNull)) {
+        if (packets && v >= 8 && !giants && buildings == Built.NOTHING && !ownRock() && java.util.Arrays.stream(rock).allMatch(java.util.Objects::isNull)) {
             int[] runOffsets = new int[257];
             long[] packedRuns = new long[1024];
             int totalRuns = 0;
@@ -435,6 +455,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
                 }
             }
             stack[si] = section;
+        }
+        if (buildings != Built.NOTHING) {
+            Built.Voxels voxels = (vx, vy, vz, state) -> {
+                if (vx >= 0 && vz >= 0 && vx < 16 && vz < 16 && vy >= 0 && vy < sections * 16) stack[vy >> 4].setBlockState(vx, vy & 15, vz, state, false);
+            };
+            for (Built b : built) b.far(level, x0, base, z0, sections * 16, voxels);
         }
         if (v <= 4 || giants) farTrees(level, x0, z0, bottom, stack, v > 4);
         for (LevelChunkSection section : stack) {
@@ -559,8 +585,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             FeaturePlants plants = features;
             if (plants != null) plants.place(section, cx, cy, cz, blockEntities, entities);
             structures.place(section, cx, cy, cz, blockEntities, entities);
-            section.recalcBlockCounts();
         }
+        for (Built b : built) {
+            int top = b.top(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15);
+            if (top != Built.NOTHING && cy << 4 <= top) b.place(section, cx, cy, cz, blockEntities, entities);
+        }
+        if (structures != null || !built.isEmpty()) section.recalcBlockCounts();
         dropStrayBlockEntities(section, cx, cy, cz, blockEntities);
         return section;
     }
