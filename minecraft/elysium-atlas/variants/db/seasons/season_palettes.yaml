@@ -350,12 +350,12 @@ boreal_larch:
 
 356:  # Great Basin ranges
   regime: temperate
-  grass:        {mid_spring: "#a09668", late_spring: "#94a060", early_summer: "#94a460", mid_summer: "#a8a466", late_summer: "#b0a064", mid_autumn: "#a89464", mid_winter: "#a09478"}
+  grass:        {mid_spring: "#a09668", late_spring: "#a09866", early_summer: "#94a460", mid_summer: "#a8a466", late_summer: "#b0a064", mid_autumn: "#a89464", mid_winter: "#a09478"}
   wilderwild:cypress_leaves: {all: "#66724c"}
   minecraft:spruce_leaves: {all: "#526650"}
   biomesoplenty:fir_leaves: {all: "#5c7a6e"}
   biomesoplenty:pine_leaves: {all: "#48603c"}
-  minecraft:birch_leaves: {early_spring: "#918a7e", late_spring: "#918a7e", early_summer: "#9cc452", mid_summer: "#74a83e", late_summer: "#76a63e", early_autumn: "#9cae3c", mid_autumn: "#e8c030", early_winter: "#918a7e", mid_winter: "#918a7e"}   # aspen: leaves out in June; pale grey twigs, not the shared dark bare
+  minecraft:birch_leaves: {early_spring: "#918a7e", late_spring: "#918a7e", early_summer: "#a4c25c", mid_summer: "#7eae44", late_summer: "#76a63e", early_autumn: "#7ea63e", mid_autumn: "#c4b636", late_autumn: "#e8c030", early_winter: "#918a7e", mid_winter: "#918a7e"}   # aspen: leaves out in late May, gold in October; pale grey twigs, not the shared dark bare
   minecraft:azalea_leaves: {all: "#5c7648"}
   minecraft:mangrove_leaves: {all: "#828c6a"}   # manzanita: grey-green
 
@@ -367,7 +367,7 @@ boreal_larch:
 
 366:  # Sierra: deep conifer green, golden foothills
   regime: temperate
-  grass:        {mid_spring: "#a2966a", late_spring: "#949a5c", mid_summer: "#8aa84e", late_summer: "#8fa852", early_autumn: "#a49e5c", mid_autumn: "#aa9a5c", mid_winter: "#9c9668"}   # mountain meadows: greenest in July, after the snow (Tuolumne photos)
+  grass:        {mid_spring: "#a2966a", late_spring: "#a2966a", early_summer: "#949e58", mid_summer: "#8aa84e", late_summer: "#8fa852", early_autumn: "#a49e5c", mid_autumn: "#aa9a5c", mid_winter: "#9c9668"}   # mountain meadows: greenest in July, after the snow (Tuolumne photos)
   biomesoplenty:pine_leaves: {all: "#557040"}
   biomesoplenty:fir_leaves: {all: "#5a7868"}
   terrestria:redwood_leaves: {all: "#4e7042"}
