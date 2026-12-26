@@ -8,7 +8,7 @@
   "dip": 14,
   "blocks": ["minecraft:stone", "minecraft:tuff", "minecraft:stone", "minecraft:andesite"]
  },
- "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt"],
+ "scree_blocks": ["elysium_flora:stony_desert", "minecraft:coarse_dirt"],
  "playa": ["elysium_flora:salt_crust", "elysium_flora:desert_earth", "elysium_flora:salt_crust"],
  "wet": {
   "distance": 20,

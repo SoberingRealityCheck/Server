@@ -15,7 +15,7 @@
   shrub_density: 5
   ground: {big_galleta: 0.8, brittlebush: 2, creosote_bush: 1.5, white_bursage: 2, dead_brush: 0.5}
   ground_density: 4
-  flowers: {desert_marigold: 2, california_poppy: 2}   # Mexican gold poppy is a subspecies of the Californian one
+  flowers: {woolly_desert_marigold: 2, mexican_gold_poppy: 2}   # Mexican gold poppy is a subspecies of the Californian one
   flower_density: 2.5
   cactus: {tree_cholla: 2, texas_prickly_pear: 1, barrel_cactus: 1}
   cactus_density: 1.0
@@ -72,7 +72,7 @@
   shrub_density: 1.7
   ground: {brittlebush: 1.5, white_bursage: 2.5, big_galleta: 0.5, dead_brush: 0.7}
   ground_density: 1.1
-  flowers: {desert_marigold: 1}
+  flowers: {woolly_desert_marigold: 1}
   flower_density: 0.3
   cactus: {tree_cholla: 2, shaws_agave: 1.5, barrel_cactus: 1}
   cactus_density: 0.45
@@ -113,7 +113,7 @@
   shrub_density: 0.8
   ground: {brittlebush: 4, white_bursage: 1, big_galleta: 0.5, dead_brush: 0.5}
   ground_density: 2
-  flowers: {desert_marigold: 1}
+  flowers: {woolly_desert_marigold: 1}
   flower_density: 0.4
   cactus: {tree_cholla: 2, barrel_cactus: 1, texas_prickly_pear: 0.5}
   cactus_density: 0.8
@@ -413,7 +413,7 @@
   trees: {cardon: 2, elephant_tree: 0.6, torote: 2, palo_verde: 1, organ_pipe: 1.5, mexican_fan_palm: 0.8}
   shrubs: {vinorama: 1.5}
   ground: {brittlebush: 2, sideoats_grama: 1, dead_brush: 0.4}
-  flowers: {desert_marigold: 1}
+  flowers: {woolly_desert_marigold: 1}
   flower_density: 0.4
   cactus: {tree_cholla: 1, barrel_cactus: 1}
   cactus_density: 0.7
