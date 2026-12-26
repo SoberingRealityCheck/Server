@@ -64,7 +64,7 @@ public final class TravelTest extends SurvivalTest {
     }
 
     private Gates.Gate nearest(dev.elysium.earth.gen.EarthGates gates, BlockPos to) {
-        return gates.within(to.getX() - 60_000, to.getZ() - 60_000, to.getX() + 60_000, to.getZ() + 60_000).stream()
+        return gates.about(to.getX() - 60_000, to.getZ() - 60_000, to.getX() + 60_000, to.getZ() + 60_000).stream()
                 .min(java.util.Comparator.comparingDouble(g -> Math.hypot(g.x() - to.getX(), g.z() - to.getZ()))).orElseThrow();
     }
 
@@ -129,7 +129,7 @@ public final class TravelTest extends SurvivalTest {
         section("where gates stand", () -> {
             StringBuilder list = new StringBuilder("halt_x\thalt_z\tx\tz\n");
             long before = System.currentTimeMillis();
-            var all = gates.within(-6_000_000, -6_000_000, 5_000_000, 4_000_000);
+            var all = gates.about(-6_000_000, -6_000_000, 5_000_000, 4_000_000);
             log(all.size() + " gates in North America, found in " + (System.currentTimeMillis() - before) + " ms");
             for (Gates.Gate g : all) list.append(g.haltX()).append('\t').append(g.haltZ()).append('\t').append(g.x()).append('\t').append(g.z()).append('\n');
             Files.writeString(Path.of("gates.tsv"), list);

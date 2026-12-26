@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_campfire",
+  "textures": {
+    "fire": "elysium_atlas:block/kindled_campfire_fire",
+    "lit_log": "elysium_atlas:block/kindled_campfire_log_lit"
+  }
+}

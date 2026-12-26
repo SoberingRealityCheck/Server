@@ -49,7 +49,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
+    boolean wanted() { return !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -438,7 +438,7 @@ public class SurvivalTest implements ModInitializer {
     /** The gate near the spawn. */
     private Gates.Gate firstGate() {
         BlockPos spawn = on(() -> level().getRespawnData().pos());
-        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().within(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
+        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().about(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
     }
 
     void reload() throws Exception {
