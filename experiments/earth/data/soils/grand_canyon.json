@@ -1,0 +1,17 @@
+{
+ "about": "The Grand Canyon's layers from the rim down, with thicknesses rounded from the usual published section near Grand Canyon Village. The rim's height rises northward from about 2,100 m at the South Rim to about 2,500 m at the North Rim, and falls to the west.",
+ "top": [[35.8, 1950], [36.05, 2130], [36.22, 2510], [36.45, 2700]],
+ "falls_west": [-112.2, 420],
+ "layers": [
+  {"metres": 95, "blocks": ["sandstone", "smooth_sandstone", "white_terracotta", "sandstone"]},
+  {"metres": 75, "blocks": ["packed_mud", "sandstone", "terracotta"]},
+  {"metres": 105, "blocks": ["smooth_sandstone", "sandstone", "white_terracotta", "smooth_sandstone"]},
+  {"metres": 90, "blocks": ["elysium_flora:red_rock", "red_terracotta", "elysium_flora:red_rock"]},
+  {"metres": 290, "blocks": ["elysium_flora:red_rock", "terracotta", "granite", "terracotta", "white_terracotta", "elysium_flora:red_rock"]},
+  {"metres": 150, "blocks": ["terracotta", "elysium_flora:red_rock", "terracotta", "granite"]},
+  {"metres": 110, "blocks": ["light_gray_terracotta", "packed_mud", "terracotta"]},
+  {"metres": 100, "blocks": ["packed_mud", "light_gray_terracotta", "tuff"]},
+  {"metres": 60, "blocks": ["brown_terracotta", "terracotta"]},
+  {"metres": 2000, "blocks": ["smooth_basalt", "deepslate", "smooth_basalt", "granite"]}
+ ]
+}

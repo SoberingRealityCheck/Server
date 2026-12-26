@@ -63,9 +63,9 @@ final class Regions {
     private final Map<Integer, List<Belt>> belts = new HashMap<>();
     private final Map<Integer, short[]> rasters = new ConcurrentHashMap<>();
     private static final short[] SEA = new short[0];
-    final Pick river, ocean, ice;
-    /** Lakes and rivers fed by glaciers: pale turquoise, which Illuminate reads as rock flour in the water. */
-    final Pick glacialRiver;
+    /** The biome of lakes and rivers by the "water" of a region's ground rules; "" is the usual green. */
+    private final Map<String, Pick> waters = new HashMap<>();
+    final Pick ice;
 
     Regions(Registry<Biome> biomes, long seed) {
         JsonObject all = JsonParser.parseString(text("regions.json")).getAsJsonObject();
@@ -89,9 +89,11 @@ final class Regions {
                     .add(new Belt(b.get("below").getAsDouble(), lat.get(0).getAsDouble(), lat.get(1).getAsDouble(),
                             lon == null ? -180 : lon.get(0).getAsDouble(), lon == null ? 180 : lon.get(1).getAsDouble(), use));
         }
-        river = Pick.of(biomes.getOrThrow(Biomes.RIVER));
-        glacialRiver = Pick.of(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_earthgen", "glacial_river"))));
-        ocean = Pick.of(biomes.getOrThrow(Biomes.OCEAN));
+        waters.put("", Pick.of(biomes.getOrThrow(Biomes.RIVER)));
+        for (String kind : List.of("glacial", "clear", "muddy", "black"))
+            waters.put(kind, Pick.of(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_earthgen", kind + "_river")))));
+        for (Region region : regions.values())
+            if (!waters.containsKey(region.rules.water())) throw new IllegalStateException("ground rules: no water \"" + region.rules.water() + "\", only " + waters.keySet());
         ice = Pick.of(biomes.getOrThrow(Biomes.SNOWY_PLAINS));
         LOGGER.info("Earth: {} ecoregions, {} table cells name a biome that is not loaded", regions.size(), missing[0]);
     }
@@ -100,6 +102,11 @@ final class Regions {
     Region of(int id) {
         Region region = regions.get(id);
         return region != null ? region : regions.get(OTHERWISE);
+    }
+
+    /** The biome of a region's lakes and rivers. */
+    Pick fresh(int id) {
+        return waters.get(of(id).rules.water());
     }
 
     boolean belted(int id) { return belts.containsKey(id); }

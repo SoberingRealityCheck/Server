@@ -65,7 +65,8 @@ impl Maker {
         // The lowest sea that covers each pixel, one byte each, as the change from the left neighbour like the heights.
         let rise: Option<Vec<u8>> = self.rise.over(&self.heights, &w, &ground.heights, &water)?;
         let rise = rise.map(|all| (0..SIZE * SIZE).map(|i| all[inner(i)]).collect::<Vec<u8>>());
-        let rise = rise.filter(|r| r.iter().any(|&r| r != 0 && r != NEVER));
+        // Left out where it says no more than the water does: the sea is what lies at 0, and no other sea gets here.
+        let rise = rise.filter(|r| (0..r.len()).any(|i| r[i] != if water[inner(i)] == 0.0 { 0 } else { NEVER }));
         if let Some(r) = &rise {
             raw.extend((0..r.len()).map(|i| r[i].wrapping_sub(before(r, i).unwrap_or(0))));
         }
