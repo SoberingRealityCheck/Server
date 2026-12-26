@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "elysium_flora:red_earth",
-    "elysium_flora:desert_earth"
+    "elysium_flora:desert_earth",
+    "elysium_flora:stony_desert",
+    "elysium_flora:granite_sand"
   ]
 }
