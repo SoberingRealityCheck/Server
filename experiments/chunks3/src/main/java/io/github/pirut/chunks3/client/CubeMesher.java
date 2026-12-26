@@ -275,8 +275,9 @@ final class CubeMesher {
                     r += (color >> 16 & 255) * w; g += (color >> 8 & 255) * w; b += (color & 255) * w; n += w;
                 }
             }
-            if (n == 0) return 0xFFFFFF;
-            return (int) Math.round(r / n) << 16 | (int) Math.round(g / n) << 8 | (int) Math.round(b / n);
+            // With full alpha: the fluid renderer writes it to the vertex, and without it water does not show.
+            if (n == 0) return 0xFFFFFFFF;
+            return 0xFF000000 | (int) Math.round(r / n) << 16 | (int) Math.round(g / n) << 8 | (int) Math.round(b / n);
         }
     }
 }

@@ -15,7 +15,10 @@ import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -137,10 +140,11 @@ final class FarWaterBuffers {
     // mesh with its own section uniforms: its place, and the view it is drawn with (see FarRenderer#drawWaterColumns).
     private final List<Mesh> queued = new ArrayList<>();
     private final List<DynamicUniforms.ChunkSectionInfo> places = new ArrayList<>();
+    private final List<DynamicUniforms.Transform> transforms = new ArrayList<>();
 
     private boolean packed;
 
-    void begin() { queued.clear(); places.clear(); packed = NearShaders.ids() != null; }
+    void begin() { queued.clear(); places.clear(); transforms.clear(); packed = NearShaders.ids() != null; }
 
     void draw(Mesh mesh, int x, int y, int z, Matrix4f modelView) {
         if (mesh.indexCount == 0 || mesh.buffer == null) return;
@@ -148,6 +152,13 @@ final class FarWaterBuffers {
         if ((mesh.buffer.stride != DefaultVertexFormat.BLOCK.getVertexSize()) != packed) return;
         GpuTextureView atlas = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
         queued.add(mesh);
+        if (packed) {
+            // The program Iris puts in place of the terrain pipeline takes this instead (see CubeRenderer#draw).
+            Vec3 camera = CubicClient.LevelFrame.camera.position();
+            transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
+                    new Vector3f((float) (x - camera.x), (float) (y - camera.y), (float) (z - camera.z)), new Matrix4f()));
+            return;
+        }
         places.add(new DynamicUniforms.ChunkSectionInfo(new Matrix4f(modelView), x, y, z, 1.0F, atlas.getWidth(0), atlas.getHeight(0)));
     }
 
@@ -156,7 +167,9 @@ final class FarWaterBuffers {
         Minecraft minecraft = Minecraft.getInstance();
         int indices = 0;
         for (Mesh mesh : queued) indices = Math.max(indices, mesh.indexCount);
-        GpuBufferSlice[] slices = RenderSystem.getDynamicUniforms().writeChunkSections(places.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
+        GpuBufferSlice[] slices = packed
+                ? RenderSystem.getDynamicUniforms().writeTransforms(transforms.toArray(new DynamicUniforms.Transform[0]))
+                : RenderSystem.getDynamicUniforms().writeChunkSections(places.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
         RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer quadIndices = quads.getBuffer(indices);
         RenderTarget target = ChunkSectionLayerGroup.TRANSLUCENT.outputTarget();
@@ -170,13 +183,14 @@ final class FarWaterBuffers {
             pass.setIndexBuffer(quadIndices, quads.type());
             for (int i = 0; i < queued.size(); i++) {
                 Mesh mesh = queued.get(i);
-                pass.setUniform("ChunkSection", slices[i]);
+                pass.setUniform(packed ? "DynamicTransforms" : "ChunkSection", slices[i]);
                 pass.setVertexBuffer(0, mesh.buffer.vertices.slice());
                 pass.drawIndexed(mesh.indexCount, 1, 0, mesh.baseVertex, 0);
             }
         }
         queued.clear();
         places.clear();
+        transforms.clear();
     }
 
     void close() {
