@@ -4,7 +4,6 @@ import dev.elysium.atlas.gate.GateSky;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
 
@@ -49,7 +48,7 @@ public final class GateStains {
     public static Vector4f place(int i) {
         Minecraft client = Minecraft.getInstance();
         GateSky.Stain s = slot[i];
-        if (s == null || client.level == null || client.level.dimension() != Level.OVERWORLD) return new Vector4f();
+        if (s == null || client.level == null || !GateSky.has(client.level)) return new Vector4f();
         Vec3 eye = client.gameRenderer.mainCamera().position();
         return new Vector4f((float) (s.x() + 0.5 - eye.x), (float) (s.y() - eye.y), (float) (s.z() + 0.5 - eye.z), strength[i]);
     }

@@ -240,7 +240,8 @@ public final class EarthGates implements Built, Gates.World {
         return near(x0 * s, z0 * s, (x1 + 1) * s - 1, (z1 + 1) * s - 1, 0).stream().map(p -> p.gate).toList();
     }
 
-    @Override public int height(Gates.Gate gate) { return (int) land.surface(COARSE, gate.x(), gate.z()); }
+    /** Roughly, from the coarsest map: it is asked for gates up to 80 km away. */
+    @Override public int height(Gates.Gate gate) { return (int) land.surface(4, gate.x(), gate.z()); }
 
     @Override public List<Gates.Gate> nearStations() { return towards.stream().map(p -> p.gate).toList(); }
 

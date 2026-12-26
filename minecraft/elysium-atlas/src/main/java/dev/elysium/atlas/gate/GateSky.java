@@ -43,18 +43,28 @@ public final class GateSky {
     /** Where each player last was told. Server thread only. */
     private static final Map<ServerPlayer, int[]> told = new WeakHashMap<>();
 
+    private static boolean failed;
+
     private GateSky() {}
+
+    /** Whether gates stain the sky of a world: any but the Nether and the End. */
+    public static boolean has(Level level) { return level.dimension() != Level.NETHER && level.dimension() != Level.END; }
 
     static void tick(MinecraftServer server, Gates.World world) {
         if (server.getTickCount() % 40 != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.level().dimension() != Level.OVERWORLD || !ServerPlayNetworking.canSend(player, Payload.TYPE)) continue;
+            if (!has(player.level()) || !ServerPlayNetworking.canSend(player, Payload.TYPE)) continue;
             int x = player.getBlockX(), z = player.getBlockZ();
             int[] last = told.get(player);
             if (last != null && Math.hypot((double) last[0] - x, (double) last[1] - z) < AFRESH) continue;
             told.put(player, new int[]{x, z});
-            CompletableFuture.supplyAsync(() -> about(world, x, z), Util.ioPool()).thenAcceptAsync(p -> {
-                if (!player.hasDisconnected()) ServerPlayNetworking.send(player, p);
+            CompletableFuture.supplyAsync(() -> about(world, x, z), Util.ioPool()).whenCompleteAsync((p, failure) -> {
+                if (failure != null) {
+                    // The map of the land there could not be had. Ask again on the next round.
+                    told.remove(player);
+                    if (!failed) org.slf4j.LoggerFactory.getLogger("elysium_atlas").warn("No gates for the sky yet", failure);
+                    failed = true;
+                } else if (!player.hasDisconnected()) ServerPlayNetworking.send(player, p);
             }, server);
         }
     }
