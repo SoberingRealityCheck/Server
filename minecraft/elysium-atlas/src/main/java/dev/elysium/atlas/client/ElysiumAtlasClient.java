@@ -51,6 +51,8 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
         ParticleProviderRegistry.getInstance().register(Lethe.MOTE, sprites ->
                 (type, level, x, y, z, xd, yd, zd, random) -> new LetheMote(level, x, y, z, sprites.get(random), random));
         Wind.claim();
+        ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.gate.Gates.SPARK, sprites ->
+                (type, level, x, y, z, xd, yd, zd, random) -> new EmberMote(level, x, y, z, xd, zd, sprites.get(random), random).scale(3.5f));
         ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.bonfire.Bonfire.EMBER, sprites ->
                 (type, level, x, y, z, xd, yd, zd, random) -> new EmberMote(level, x, y, z, xd, zd, sprites.get(random), random));
         ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.gate.KeySignal.LIGHT, sprites ->

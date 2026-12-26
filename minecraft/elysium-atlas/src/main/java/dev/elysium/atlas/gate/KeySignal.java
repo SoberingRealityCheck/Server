@@ -41,6 +41,7 @@ public final class KeySignal {
 
     public static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(ElysiumAtlas.MOD_ID, "signal"), LIGHT);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(ElysiumAtlas.MOD_ID, "gate_spark"), Gates.SPARK);
     }
 
     /** Projects the signal in front of a player, for everyone near. */

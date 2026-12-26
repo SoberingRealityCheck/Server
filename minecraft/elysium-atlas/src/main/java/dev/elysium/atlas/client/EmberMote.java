@@ -18,7 +18,8 @@ public class EmberMote extends SingleQuadParticle {
     private static final int CALL = 50, BEAT = 100, SPREAD = 50;
 
     private final double wayX, wayZ, fireX, fireY, fireZ;
-    private final float size, phase, rate;
+    private float size;
+    private final float phase, rate;
     private final long beat, offset;
 
     protected EmberMote(ClientLevel level, double x, double y, double z, double wayX, double wayZ, TextureAtlasSprite sprite, RandomSource random) {
@@ -52,6 +53,12 @@ public class EmberMote extends SingleQuadParticle {
         if (at < 0 || wayX == 0 && wayZ == 0) return 0;
         double wave = Math.sin(at * Math.PI * 2 / CALL);
         return Math.min(1, 1.3 * wave * wave);
+    }
+
+    @Override
+    public net.minecraft.client.particle.Particle scale(float by) {
+        size *= by;
+        return super.scale(by);
     }
 
     @Override
