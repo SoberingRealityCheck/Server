@@ -352,10 +352,12 @@ def pregenerate(p: subprocess.Popen, log_path: Path, plan: dict, until: float) -
         seen = log_path.stat().st_size
         command(f"dh config generation.plan {mode}")
         command(f"dh pregen start minecraft:overworld {x} {z} {chunks}")
-        time.sleep(5)
-        new = log_path.read_bytes()[seen:].decode(errors="replace")
-        if "Starting pregen" not in new:
-            raise SystemExit(f"far terrain generation did not start: {new[-600:]}")
+        # A server that has just started can take a while to answer its first command.
+        give_up = time.time() + 180
+        while "Starting pregen" not in (new := log_path.read_bytes()[seen:].decode(errors="replace")):
+            if p.poll() is not None or time.time() > give_up or "<--[HERE]" in new:
+                raise SystemExit(f"far terrain generation did not start: {new[-600:]}")
+            time.sleep(2)
         finished = False
         while not finished and time.time() < until:
             if p.poll() is not None:
