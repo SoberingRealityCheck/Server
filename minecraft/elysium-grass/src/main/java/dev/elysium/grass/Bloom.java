@@ -42,7 +42,7 @@ final class Bloom {
         if (!ElysiumGrass.settings.bloom || !ElysiumGrass.settings.grows() || biome == null || !flower(state)) return Look.FLOWER;
         float[][] times = biome.unwrapKey().map(k -> Region.of(k.identifier()).bloom(name(state.getBlock()))).orElse(null);
         if (times == null) return Look.FLOWER;
-        float now = FIRST_TERM + Seasons.term() / 2F + SPREAD * (2F * Meadow.hash(root.getX(), root.getZ(), 1300) - 1F);
+        float now = now(root.getX(), root.getZ());
         float wait = 12F;
         for (float[] time : times) {
             if (time[1] - time[0] >= 12F) return Look.FLOWER;
@@ -53,7 +53,21 @@ final class Bloom {
         return wait < LEAVES ? Look.LEAVES : Look.STALK;
     }
 
-    private static String name(Block block) {
+    /** The time of year in months. */
+    static float now() {
+        return FIRST_TERM + Seasons.term() / 2F;
+    }
+
+    /** The time of year in months for the plant at a place. */
+    static float now(int x, int z) {
+        return now() + SPREAD * (2F * Meadow.hash(x, z, 1300) - 1F);
+    }
+
+    static boolean within(float[] time, float now) {
+        return time[1] - time[0] >= 12F || ((now - time[0]) % 12F + 12F) % 12F < time[1] - time[0];
+    }
+
+    static String name(Block block) {
         return NAMES.computeIfAbsent(block, b -> BuiltInRegistries.BLOCK.getKey(b).toString());
     }
 

@@ -78,6 +78,10 @@ public final class SeasonsCamera implements ClientModInitializer {
             next(game, server);
             return;
         }
+        // {@code earthtest.do}: commands run once at each view when its land has come, such as placing a tree to look at, with + for spaces
+        if (ticks == 200 && step % TIMES.length == 0) for (String one : System.getProperty("earthtest.do", "").split(";")) {
+            if (!one.isBlank()) command(server, "execute as @p at @s run " + one.replace('+', ' ').strip());
+        }
         String now = cubes.renderer().pendingCount() + " cubes to mesh, far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount();
         still = now.equals(last) && now.startsWith("0 ") ? still + 1 : 0;
         last = now;

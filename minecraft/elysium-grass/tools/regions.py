@@ -195,6 +195,16 @@ def flower_blocks(plant):
     return {e["data"]["Name"] for e in entries if e["data"].get("Name")} - set(SHRUBS)
 
 
+def shifted(months, phase):
+    """First and last month as [from, to] in months from new year, `to` past 12 if it wraps, moved by the region's phase."""
+    first, last = months
+    start, end = first - 1.0, last + (12.0 if last < first else 0.0)
+    if end - start < 12:
+        start += LATE[phase] if first <= 7 else -LATE[phase] / 2
+        end += LATE[phase] / 2 if last <= 7 else -LATE[phase]
+    return round(start, 1), round(end, 1)
+
+
 def bloom(eid, eco):
     """For each flower block of the region, when it blooms: [from, to] in months from new year, `to` past 12 if it wraps.
     Species that share a block share its months, since the block does not say which it is."""
@@ -203,13 +213,22 @@ def bloom(eid, eco):
         blocks = flower_blocks(db.plants()[p]) if weight > 0 else ()
         if not blocks: continue
         if p not in blooming(): raise SystemExit(f"{p}: add its months to db/seasons/bloom.yaml")
-        first, last = blooming()[p]
-        start, end = first - 1.0, last + (12.0 if last < first else 0.0)
-        if end - start < 12:
-            start += LATE[phase] if first <= 7 else -LATE[phase] / 2
-            end += LATE[phase] / 2 if last <= 7 else -LATE[phase]
-        for b in blocks: out.setdefault(b, []).append([round(start, 1), round(end, 1)])
+        start, end = shifted(blooming()[p], phase)
+        for b in blocks: out.setdefault(b, []).append([start, end])
     return {b: sorted(v) for b, v in sorted(out.items())}, OTHERS[phase]
+
+
+def blossom(eid, eco):
+    """For each blossom block in the region's trees, the leaf beside it that tells the tree, and when that tree blooms."""
+    with open(os.path.join(seasons.SD, "tree_bloom.yaml"), encoding="utf-8") as f: trees = seasons.yaml.load(f, Loader=seasons._Strict)
+    if bad := set(trees) - set(db.plants()): raise SystemExit(f"tree_bloom.yaml: unknown plant: {', '.join(sorted(bad))}")
+    if len({(t["block"], t["leaf"]) for t in trees.values()}) != len(trees): raise SystemExit("tree_bloom.yaml: two trees share block and leaf")
+    here, out = {p for part in eco.values() if isinstance(part, dict) for p in part}, {}
+    for p, t in sorted(trees.items()):
+        if p in here: out.setdefault(t["block"], {})[t["leaf"]] = list(shifted(t["months"], seasons.classes(eid)[0]))
+    # far land is not told which leaf is beside a blossom
+    if shared := [b for b, leaves in out.items() if len(leaves) > 1]: raise SystemExit(f"{eid} {eco['name']}: two trees bloom with {', '.join(shared)}")
+    return out
 
 
 _bloom = {}
@@ -255,13 +274,14 @@ def table():
         base = {"name": eco["name"], **default(eid, eco), "seasons": year(eid, eco, palettes.get(str(eid)))}
         out[eid] = merge(base, eco.get("grass") or {})
         out[eid]["bloom"], out[eid]["bloom_others"] = bloom(eid, eco)
+        out[eid]["blossom"] = blossom(eid, eco)
         if len(out[eid]["seasons"]["straw"]) == 6: out[eid]["wet_from"] = seasons.wet_from(eid)
     return out
 
 
 def main():
     regions = table()
-    bad = [p for eid, g in regions.items() for p in problems(f"{eid} {g['name']}", {k: v for k, v in g.items() if k not in ("name", "bloom", "bloom_others", "wet_from")})]
+    bad = [p for eid, g in regions.items() for p in problems(f"{eid} {g['name']}", {k: v for k, v in g.items() if k not in ("name", "bloom", "bloom_others", "blossom", "wet_from")})]
     text = "{\n" + ",\n".join(f'  "{eid}": {json.dumps(g, ensure_ascii=False)}' for eid, g in regions.items()) + "\n}\n"
     if "--check" in sys.argv and not bad:
         with open(OUT, encoding="utf-8") as f: written = f.read()

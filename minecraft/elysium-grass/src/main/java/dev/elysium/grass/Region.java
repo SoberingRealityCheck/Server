@@ -30,7 +30,8 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
     }
 
     /** The curves have 12 steps from early spring, or in the tropics 6 from early wet, which begins `wetFrom` months after early spring does. */
-    private record Look(Map<String, float[]> ranges, Map<String, float[]> seasons, Map<String, float[][]> bloom, float[][] others, int wetFrom) {
+    private record Look(Map<String, float[]> ranges, Map<String, float[]> seasons, Map<String, float[][]> bloom, float[][] others,
+                        Map<String, Map<String, float[]>> blossom, int wetFrom) {
         Change at(float months) {
             return seasons.isEmpty() ? Change.NONE : new Change(at("straw", months), at("height", months), at("seed_heads", months));
         }
@@ -50,9 +51,11 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
     private static final float EARLY = 0.35F;
     /** For biomes outside our regions: light, short, green grass. */
     private static final Look OTHER = new Look(Map.of("cover", new float[] {0.1F, 0.3F}, "height", new float[] {0.40F, 0.60F}, "lean", new float[] {0.12F, 0.30F},
-            "straw", new float[] {0F, 0.15F}, "seed_heads", new float[] {0F, 0.2F}, "patchy", new float[] {0.3F, 0.6F}), Map.of(), Map.of(), null, 0);
+            "straw", new float[] {0F, 0.15F}, "seed_heads", new float[] {0F, 0.2F}, "patchy", new float[] {0.3F, 0.6F}), Map.of(), Map.of(), null, Map.of(), 0);
     /** Every block that some region's wildflowers are drawn with. */
     static final Set<String> FLOWERS = new HashSet<>();
+    /** Every block that some region's trees carry as blossom. */
+    static final Set<String> BLOSSOMS = new HashSet<>();
     private static final Map<String, Look> LOOKS = load();
     static final Region PLAIN = pick(0, OTHER);
     private static final Map<Identifier, Region> CACHE = new ConcurrentHashMap<>();
@@ -68,6 +71,11 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
     /** When a flower block blooms here, as from and to in months, or null where we don't know. */
     float[][] bloom(String block) {
         return look.bloom.getOrDefault(block, look.others);
+    }
+
+    /** For a tree's blossom block, when it is out by the leaf block that grows beside it. Empty where none of our trees has it. */
+    Map<String, float[]> blossom(String block) {
+        return look.blossom.getOrDefault(block, Map.of());
     }
 
     private static Region make(Identifier biome) {
@@ -112,7 +120,14 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
                     bloom.put(flower.getKey(), months);
                 }
                 FLOWERS.addAll(bloom.keySet());
-                looks.put(e.getKey(), new Look(ranges, seasons, bloom, new float[][] {pair(o.getAsJsonArray("bloom_others"))},
+                Map<String, Map<String, float[]>> blossom = new HashMap<>();
+                for (var block : o.getAsJsonObject("blossom").entrySet()) {
+                    Map<String, float[]> trees = new HashMap<>();
+                    for (var leaf : block.getValue().getAsJsonObject().entrySet()) trees.put(leaf.getKey(), pair(leaf.getValue().getAsJsonArray()));
+                    blossom.put(block.getKey(), trees);
+                }
+                BLOSSOMS.addAll(blossom.keySet());
+                looks.put(e.getKey(), new Look(ranges, seasons, bloom, new float[][] {pair(o.getAsJsonArray("bloom_others"))}, blossom,
                         o.has("wet_from") ? o.get("wet_from").getAsInt() : 0));
             }
         } catch (IOException | RuntimeException e) {
