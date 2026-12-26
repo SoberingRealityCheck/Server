@@ -95,6 +95,8 @@ final class VanillaStructures {
         default boolean allows(Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> feature, int cx, int cz) { return true; }
         /** Whether a block that a feature wrote may stand. */
         default boolean grows(BlockState state) { return true; }
+        /** Whether something large is built here, so that no village or outpost starts on it. */
+        default boolean builtOver(int x, int z) { return false; }
         /** Whether a failure only means the terrain's data is not at hand yet. */
         default boolean missingData(Throwable failure) { return false; }
         int ground(int x, int z);
@@ -460,6 +462,7 @@ final class VanillaStructures {
         try {
             made = makeStart(kind, chunkX, chunkZ);
         } catch (RuntimeException e) {
+            if (host.missingData(e)) throw e;
             LOGGER.warn("Cubic world: structure set {} failed to start in chunk {}, {}", kind.set.getRegisteredName(), chunkX, chunkZ, e);
         }
         if (starts.size() > 16384) starts.clear();
@@ -468,6 +471,8 @@ final class VanillaStructures {
     }
 
     @Nullable private Start makeStart(Kind kind, int chunkX, int chunkZ) {
+        if (!kind.deep) for (int n = 0; n < 5; n++)
+            if (host.builtOver((chunkX << 4) + 8 + (n == 1 ? 64 : n == 2 ? -64 : 0), (chunkZ << 4) + 8 + (n == 3 ? 64 : n == 4 ? -64 : 0))) return null;
         Frame frame = new Frame(kind.deep || kind.relative ? host.floor((chunkX << 4) + 8, (chunkZ << 4) + 8) - 64 : 0, kind.deep);
         ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
         List<StructureSet.StructureSelectionEntry> entries = kind.set.value().structures();

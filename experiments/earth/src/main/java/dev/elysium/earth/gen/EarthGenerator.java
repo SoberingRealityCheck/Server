@@ -78,6 +78,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final TectonicDetail crags;
     private final Noise noise;
     private final Towns towns;
+    private final TownLand townLand;
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles) {
@@ -87,7 +88,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
         noise = new Noise(seed);
-        towns = new Towns(tiles, new TownLand(), seed);
+        townLand = new TownLand();
+        towns = new Towns(tiles, townLand, seed);
         add(towns);
     }
 
@@ -499,6 +501,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double presence(Pick pick, int x, int z) {
         double usual = NicheSelectorFeature.presence(config(pick), this, seed, x, z);
         double real = covers.trees(x, z);
+        // Woods have moved into the towns since the map was made: groves where nobody mows any more, open ground between them.
+        double inside = towns.inside(x, z);
+        if (inside > 1 && !Double.isNaN(real)) real = Math.max(real, townLand.growth(x, z) * 0.75 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
         return Double.isNaN(real) ? usual * usualTries(pick) / tries(pick) : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
     }
 

@@ -289,7 +289,7 @@ final class Ruins {
             if (r == 0) {
                 double q = noise.hash(x, z, 67);
                 out[n] = rim ? p.trim() : cellars > 0 && noise.even(x, z, 4, 47) < 0.12 ? AIR
-                        : worn < 0.3 + 0.5 * b.growth && cellars == 0 ? b.desert ? DIRT : q < 0.8 ? GRASS : DIRT : b.kind == Building.HOUSE && q < 0.8 ? PLANKS : p.slab();
+                        : worn < 0.35 + 0.55 * b.growth && cellars == 0 ? b.desert ? DIRT : q < 0.9 ? GRASS : MOSS : b.kind == Building.HOUSE && q < 0.8 ? PLANKS : p.slab();
                 continue;
             }
             if (chimney && r <= eaves + 3) { out[n] = Blocks.BRICKS.defaultBlockState(); continue; }
@@ -424,8 +424,8 @@ final class Ruins {
             // Between buildings: broken paving and rubble in the middle of town, mostly gone back to the land further out.
             // In patches of a few blocks, with single stones at their edges.
             double r = 0.75 * noise.even(x, z, 3.5, 90) + 0.25 * noise.hash(x, z, 90), w = noise.even(x, z, 6, 91);
-            if (w > 1.5 * yard) return null;
-            return r < 0.32 ? DIRT : r < 0.55 ? GRAVEL : r < 0.66 ? COBBLE : desert ? r < 0.8 ? GRAVEL : DIRT : r < 0.8 ? MOSSY : MOSS;
+            if (w > Math.min(0.7, 1.1 * yard)) return null;
+            return desert ? r < 0.4 ? DIRT : r < 0.8 ? GRAVEL : COBBLE : r < 0.12 ? DIRT : r < 0.36 ? GRAVEL : r < 0.48 ? COBBLE : r < 0.66 ? MOSSY : MOSS;
         }
         double holds = t.paving == null ? 0.6 : (t.paving[at] & 255) / 255.0;
         if (way == Tile.RAIL) {
@@ -439,10 +439,10 @@ final class Ruins {
         double r = noise.hash(x, z, 94), neglect = 0.65 * noise.even(x, z, 48, 95) + 0.35 * noise.even(x, z, 13, 96);
         // Cracks wander across the paving, and green follows them.
         boolean crack = (Math.floorMod(x + (int) (6 * noise.at(z, x, 17, 97)), 9) == 0 || Math.floorMod(z + (int) (6 * noise.at(x, z, 17, 98)), 11) == 0) && noise.even(x, z, 5, 99) < 0.35 + 0.5 * neglect;
-        double green = 0.05 + (1 - holds) * 0.75 + 0.5 * Math.max(0, neglect - 0.45) + (crack ? 0.25 : 0);
+        double green = 0.14 + (1 - holds) * 0.75 + 0.6 * Math.max(0, neglect - 0.4) + (crack ? 0.25 : 0);
         if (noise.even(x, z, 4, 100) * 0.85 + r * 0.15 < green) {
             if (1 - holds > 0.5 && r < 0.55) return null;
-            return desert ? noise.even(x, z, 5, 103) < 0.35 ? SAND : DIRT : r < 0.6 ? GRASS : r < 0.75 ? MOSS : DIRT;
+            return desert ? noise.even(x, z, 5, 103) < 0.35 ? SAND : DIRT : r < 0.7 ? GRASS : r < 0.93 ? MOSS : DIRT;
         }
         if (crack && r < 0.6 || noise.even(x, z, 3, 101) < 0.10 * neglect) return r < 0.4 ? GRAVEL : COBBLE;
         BlockState[] set = way == Tile.SIDEWALK || way == Tile.PLAZA ? FLAGS : ASPHALT;

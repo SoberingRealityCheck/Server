@@ -45,7 +45,7 @@ public final class Towns implements Built {
     final Noise noise;
     private final long seed;
     private final TileCache<TownFiles.Block> blocks = new TileCache<>(24);
-    private final TileCache<TownFiles.Far> fars = new TileCache<>(160);
+    private final TileCache<TownFiles.Far> fars = new TileCache<>(80);
     private final TileCache<Tile> tiles = new TileCache<>(72);
     private final Ruins ruins;
     private final Finds finds;
@@ -70,7 +70,7 @@ public final class Towns implements Built {
     private static int farAt(int x, int z) { return Math.floorMod(z, TownFiles.CELL) / TownFiles.FAR * TownFiles.FAR_SIZE + Math.floorMod(x, TownFiles.CELL) / TownFiles.FAR; }
 
     /** Whether a place lies inside a town, within its ragged edge. */
-    public boolean covers(int x, int z) { return inside(x, z) > 1; }
+    @Override public boolean covers(int x, int z) { return inside(x, z) > 1; }
 
     /** How far inside a town: 1 at its edge, more towards the middle, near 0 in open country. */
     public double inside(int x, int z) {
