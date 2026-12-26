@@ -2,6 +2,7 @@
 
     python abroad_cells.py cut --out OUT --us OUTLINES [--box WEST SOUTH EAST NORTH]
     python abroad_cells.py packs --out OUT
+    python abroad_cells.py packs --out OUT --areas washes --name washes    after creek_cells.py: the wide washes of the US
 
 We read OpenStreetMap as Overture Maps publishes it: tables on a public server that can be asked for one rectangle.
 The earth is done in squares of 2 degrees. OUTLINES is the outlines file that water_cells.py keeps: water inside a US
@@ -121,7 +122,7 @@ def make_areas(shapes, kinds):
 
 def make_lines(shapes, seasonal, path):
     """The same file that creek_cells.read_lines writes. Here a stream may join another one halfway: split that one."""
-    starts, ends, feeds, owner, kept = [], [], [], [], []
+    starts, ends, feeds, owner, kept, dry = [], [], [], [], [], []
     keep = ~in_us(shapely.transform(shapely.line_interpolate_point(shapes, 0.5, normalized=True), project))
     shapes, seasonal = shapes[keep], seasonal[keep]
     points, line = shapely.get_coordinates(shapes, return_index=True)
@@ -139,17 +140,17 @@ def make_lines(shapes, seasonal, path):
         starts.append(tuple(names[a].tolist()))
         ends.append(tuple(names[b].tolist()))
         feeds.append(shape.length / 1000 * (0.25 if seasonal[line[a]] else 1))
-        if not seasonal[line[a]]:
-            owner.append(len(starts) - 1)
-            kept.append(shapely.to_wkb(shapely.simplify(shape, 0.7)))
-    save(path, (starts, ends, np.array(feeds)), (owner, kept))
+        owner.append(len(starts) - 1)
+        kept.append(shapely.to_wkb(shapely.simplify(shape, 0.7)))
+        dry.append(bool(seasonal[line[a]]))
+    save(path, (starts, ends, np.array(feeds)), (owner, kept, dry))
 
 
-def make_packs(out):
+def make_packs(out, areas, name):
     found = collections.defaultdict(list)
-    for name in sorted(os.listdir(f"{out}/areas")):
-        if name.endswith(".pickle"):
-            with open(f"{out}/areas/{name}", "rb") as file:
+    for part in sorted(os.listdir(f"{out}/{areas}")):
+        if part.endswith(".pickle"):
+            with open(f"{out}/{areas}/{part}", "rb") as file:
                 for cell, piece in pickle.load(file).items():
                     found[cell].append(piece)
     packs = collections.defaultdict(list)
@@ -164,8 +165,8 @@ def make_packs(out):
             data = gzip.compress(data + b"".join(gzip.decompress(piece) for _, piece in pieces), 6, mtime=0)
             head += struct.pack("<iiII", cx, cz, begin + len(body), len(data))
             body += data
-        os.makedirs(f"{out}/abroad/{zoom}", exist_ok=True)
-        with open(f"{out}/abroad/{zoom}/{px}_{pz}.wpk", "wb") as file:
+        os.makedirs(f"{out}/{name}/{zoom}", exist_ok=True)
+        with open(f"{out}/{name}/{zoom}/{px}_{pz}.wpk", "wb") as file:
             file.write(b"WPK1" + struct.pack("<I", len(cells)) + head + body)
         total += begin + len(body)
     print(f"{len(found)} cells, {len(packs)} packs, {total / 1e6:.0f} MB")
@@ -176,11 +177,13 @@ def main():
     parser.add_argument("step", choices=["cut", "packs"])
     parser.add_argument("--out", required=True)
     parser.add_argument("--us")
+    parser.add_argument("--areas", default="areas")
+    parser.add_argument("--name", default="abroad")
     parser.add_argument("--box", type=int, nargs=4, default=NORTH_AMERICA, metavar=("WEST", "SOUTH", "EAST", "NORTH"))
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     if args.step == "packs":
-        return make_packs(args.out)
+        return make_packs(args.out, args.areas, args.name)
     for folder in ("lines", "areas"):
         os.makedirs(f"{args.out}/{folder}", exist_ok=True)
     west, south, east, north = args.box

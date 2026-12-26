@@ -42,16 +42,21 @@ File: `{level}/{tx}_{tz}.elt`, little endian.
 |-------|---------|
 | 0     | `ELT1` |
 | 4     | u8 level |
-| 5     | u8 flags: bit 0 = has a water raster |
+| 5     | u8 flags: bit 0 = has a water raster, bit 1 = has a wash raster |
 | 6     | u16 zero |
 | 8     | i32 tx, i32 tz |
 | 16    | f32 scale, f32 offset: metres = value * scale + offset |
-| 24    | zlib stream: 256 x u16 source detail in metres (16 x 16 cells of 32 pixels), ground, water |
+| 24    | zlib stream: 256 x u16 source detail in metres (16 x 16 cells of 32 pixels), ground, water, washes |
 
 Ground and water are 512 x 512 i16, stored as the change from the left neighbour (first column: from the pixel
 above; first pixel: from 0), with all low bytes first and then all high bytes. Water is the water surface, or -32768
 where dry. Under water, ground is the bed if it is known, otherwise equal to the water surface. Water at exactly 0 is always sea; fresh water that would round to 0 is
 stored as 0.25 m.
+
+Washes are stream beds that are dry for at least part of the year: 512 x 512 bits, the first pixel in the lowest bit
+of the first byte. They never overlap water, and the ground there is as surveyed. Level 0 has all of them, level 1
+those 3 m and wider, level 2 only those wide enough to have an outline, levels 3 and 4 none. A reader that does not
+know bit 1 can ignore them: they come last.
 
 Every tile in the box exists. Where the source is coarser than the level, the tile is a smooth interpolation, and the
 source detail cells say how much detail is real.

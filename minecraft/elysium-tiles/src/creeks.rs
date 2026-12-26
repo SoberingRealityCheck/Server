@@ -23,6 +23,8 @@ const FAR_WIDTH: f64 = 3.0;
 
 struct Line {
     width: f64,
+    /// Without water for part of the year.
+    dry: bool,
     points: Vec<(f64, f64)>,
 }
 
@@ -36,17 +38,21 @@ impl Creeks {
     }
 
     /// Draw the streams of this window into the dry pixels of `water`, and cut them into the ground.
-    pub fn draw(&self, packs: &Packs, h: &Heights, w: &Window, ground: &mut Ground, water: &mut [f32]) -> Result<(), String> {
+    /// Beds without water go into `wash`, and leave the ground alone: the survey saw them as they are.
+    pub fn draw(
+        &self, packs: &Packs, h: &Heights, w: &Window, ground: &mut Ground, water: &mut [f32], wash: &mut [bool],
+    ) -> Result<(), String> {
         if w.spacing > 4.0 {
             return Ok(());
         }
         let end = w.size as f64 * w.spacing;
         let span = |from: f64| (from / CELL).floor() as i32..=((from + end) / CELL).floor() as i32;
         let mut creek = vec![f32::NAN; water.len()];
+        let mut bed = creek.clone();
         for cz in span(w.z0) {
             for cx in span(w.x0) {
                 let cell = self.cells.get(&(cx, cz), || {
-                    let Some(bytes) = packs.cell(h, "creeks", cx, cz)? else { return Ok(None) };
+                    let Some(bytes) = packs.cell(h, "streams", cx, cz)? else { return Ok(None) };
                     Ok(Some(Arc::new(parse(&bytes).ok_or("damaged creek cell")?)))
                 })?;
                 for line in cell.iter().flat_map(|lines| lines.iter()) {
@@ -54,12 +60,14 @@ impl Creeks {
                         p.0 > w.x0 - CELL && p.0 < w.x0 + end + CELL && p.1 > w.z0 - CELL && p.1 < w.z0 + end + CELL
                     };
                     if (w.spacing == 1.0 || line.width >= FAR_WIDTH) && line.points.iter().any(near) {
-                        draw_line(line, (cx, cz), w, &ground.heights, &mut creek);
+                        let onto = if line.dry { &mut bed } else { &mut creek };
+                        draw_line(line, (cx, cz), w, &ground.heights, onto);
                     }
                 }
             }
         }
         for i in 0..water.len() {
+            wash[i] |= !bed[i].is_nan();
             if water[i].is_nan() && !creek[i].is_nan() {
                 water[i] = creek[i];
                 ground.heights[i] = ground.heights[i].min(creek[i]);
@@ -183,10 +191,10 @@ fn parse(bytes: &[u8]) -> Option<Vec<Line>> {
     let mut out = Vec::new();
     for _ in 0..count {
         let head = take(4)?;
-        let (width, points) = (head[0] as f64 / 4.0, u16::from_le_bytes([head[2], head[3]]) as usize);
+        let (width, dry, points) = (head[0] as f64 / 4.0, head[1] == 1, u16::from_le_bytes([head[2], head[3]]) as usize);
         let first = take(8)?;
         let (mut x, mut z) = (int(first), int(&first[4..]));
-        let mut line = Line { width, points: vec![(x as f64 / 4.0, z as f64 / 4.0)] };
+        let mut line = Line { width, dry, points: vec![(x as f64 / 4.0, z as f64 / 4.0)] };
         for change in take(points.checked_sub(1)? * 4)?.chunks_exact(4) {
             x += short(change);
             z += short(&change[2..]);

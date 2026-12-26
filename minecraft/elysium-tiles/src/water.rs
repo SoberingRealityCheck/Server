@@ -73,8 +73,8 @@ impl Water {
         })
     }
 
-    /// The water surface (NaN where dry). Also fits the ground to it: sea floor in, lake edges flat.
-    pub fn surface(&self, h: &Heights, w: &Window, ground: &mut Ground) -> Result<Vec<f32>, String> {
+    /// The water surface (NaN where dry), and the beds that have water only at times. Also fits the ground to it: sea floor in, lake edges flat.
+    pub fn surface(&self, h: &Heights, w: &Window, ground: &mut Ground) -> Result<(Vec<f32>, Vec<bool>), String> {
         let (zoom, cell_size) = if w.spacing <= 16.0 { (0, 8192.0) } else { (1, 131_072.0) };
         let n = w.size * w.size;
         let mut kinds = vec![0u8; n];
@@ -229,14 +229,26 @@ impl Water {
                 }
             }
         }
-        self.creeks.draw(&self.packs, h, w, ground, &mut water)?;
+        let mut wash = vec![false; n];
+        if zoom == 0 {
+            for cz in span(w.z0) {
+                for cx in span(w.x0) {
+                    let cell = self.cell(h, "washes", 0, cx, cz)?;
+                    for polygon in cell.iter().flat_map(|cell| cell.iter()) {
+                        fill(&polygon.rings, w, |i| wash[i] = true);
+                    }
+                }
+            }
+        }
+        self.creeks.draw(&self.packs, h, w, ground, &mut water, &mut wash)?;
         // The game takes water at exactly 0 for sea.
         for i in 0..n {
             if kinds[i] != SEA && water[i].abs() < 0.2 {
                 water[i] = 0.25;
             }
+            wash[i] &= water[i].is_nan();
         }
-        Ok(water)
+        Ok((water, wash))
     }
 }
 

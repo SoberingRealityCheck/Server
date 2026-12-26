@@ -26,7 +26,7 @@ impl Maker {
         let corner = |t: i32| (t as f64 * SIZE as f64 - MARGIN as f64) * spacing;
         let w = Window { x0: corner(tx), z0: corner(tz), spacing, size: SIZE + 2 * MARGIN };
         let mut ground = self.heights.ground(&w)?;
-        let water = self.water.surface(&self.heights, &w, &mut ground)?;
+        let (water, wash) = self.water.surface(&self.heights, &w, &mut ground)?;
         let inner = |i: usize| (i / SIZE + MARGIN) * w.size + i % SIZE + MARGIN;
 
         // A step of 0.25 m reaches 8191 m. Only Asia and the deepest seas need the coarser one.
@@ -52,9 +52,16 @@ impl Maker {
         if wet {
             pack(&surface, &mut raw);
         }
+        let washes = (0..SIZE * SIZE).any(|i| wash[inner(i)]);
+        if washes {
+            // One bit per pixel, the first in the lowest bit.
+            raw.extend((0..SIZE * SIZE / 8).map(|byte| {
+                (0..8).fold(0u8, |bits, k| bits | (wash[inner(byte * 8 + k)] as u8) << k)
+            }));
+        }
 
         let mut out = Vec::from(*b"ELT1");
-        out.extend([level, wet as u8, 0, 0]);
+        out.extend([level, wet as u8 | (washes as u8) << 1, 0, 0]);
         out.extend(tx.to_le_bytes());
         out.extend(tz.to_le_bytes());
         out.extend(scale.to_le_bytes());
