@@ -154,7 +154,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     /** What the towns ask about the land. Heights are of the natural ground, so that asking never comes back here. */
     private final class TownLand implements Towns.Land {
-        @Override public double ground(double x, double z) { return surface(BROAD, x, z); }
+        @Override public double ground(int level, double x, double z) { return surface(level, x, z); }
         @Override public double smooth(double x, double z) { return surface(2, x, z); }
         private double surface(int level, double x, double z) {
             Land.Sample s = samples.get();
@@ -168,12 +168,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             land.at(BROAD, x, z, s);
             return !Double.isNaN(s.water);
         }
-        @Override public boolean desert(double x, double z) { return region(x, z).desert(); }
-        @Override public double growth(double x, double z) { Region r = region(x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
-        private Region region(double x, double z) {
+        @Override public boolean desert(int level, double x, double z) { return region(level, x, z).desert(); }
+        @Override public double growth(int level, double x, double z) { Region r = region(level, x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
+        private Region region(int level, double x, double z) {
             int i = (int) Math.floor(x), j = (int) Math.floor(z);
             double[] at = lonLat(i, j);
-            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[1], surface(BROAD, x, z)));
+            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[1], surface(level, x, z)));
         }
     }
 
@@ -677,7 +677,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // full-grown crowns already close over one, however many the region's own woods would crowd in.
         double inside = towns.inside(x, z);
         if (inside <= 0.25) return open;
-        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * townLand.growth(x, z) * grove;
+        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * townLand.growth(Math.max(BROAD, scale(voxel)), x, z) * grove;
         // The last houses stand in woods that thin out towards the town.
         return open + (Math.min(1, trees / usualTrees) - open) * Math.min(1, 1 + Math.log(inside) / Math.log(4));
     }

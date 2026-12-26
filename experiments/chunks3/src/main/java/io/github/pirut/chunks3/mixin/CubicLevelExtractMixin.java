@@ -5,10 +5,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.pirut.chunks3.client.CrackPositions;
 import io.github.pirut.chunks3.client.CubicClient;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,10 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelExtractor.class)
 abstract class CubicLevelExtractMixin {
     @Shadow private ClientLevel level;
+    @Shadow @Final private LevelRenderState levelRenderState;
 
-    @Inject(method = "extractVisibleBlockEntities", at = @At("TAIL"))
-    private void chunks3$blockEntities(Camera camera, float partialTick, LevelRenderState state, CallbackInfo info) {
-        CubicClient.extractBlockEntities(state.blockEntityRenderStates, camera, partialTick);
+    /** Beside the call, not inside the method: Sodium cancels that at its head, and the cubes' own were never drawn. */
+    @Inject(method = "extract", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/client/renderer/extract/LevelExtractor;extractVisibleBlockEntities(Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/state/level/LevelRenderState;)V"))
+    private void chunks3$blockEntities(DeltaTracker deltaTracker, Camera camera, float partialTick, CallbackInfo info) {
+        CubicClient.extractBlockEntities(levelRenderState.blockEntityRenderStates, camera, partialTick);
     }
 
     @WrapOperation(method = "extractBlockDestroyAnimation", at = @At(value = "INVOKE",

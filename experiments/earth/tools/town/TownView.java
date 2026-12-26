@@ -22,13 +22,13 @@ public final class TownView {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         Towns towns = new Towns(new TileSource.Folder(Path.of(a[0])), new Towns.Land() {
-            public double ground(double x, double z) { return GROUND; }
+            public double ground(int level, double x, double z) { return GROUND; }
             public double smooth(double x, double z) { return GROUND; }
             public int surfaceY(int x, int z) { return GROUND; }
             public int waterY(int x, int z) { return Integer.MIN_VALUE; }
             public boolean wet(double x, double z) { return false; }
-            public boolean desert(double x, double z) { return Boolean.getBoolean("desert"); }
-            public double growth(double x, double z) { return Boolean.getBoolean("desert") ? 0.12 : 0.7; }
+            public boolean desert(int level, double x, double z) { return Boolean.getBoolean("desert"); }
+            public double growth(int level, double x, double z) { return Boolean.getBoolean("desert") ? 0.12 : 0.7; }
         }, 1);
         int x0 = Integer.parseInt(a[2]), z0 = Integer.parseInt(a[3]);
         if (a.length == 4) { report(towns, x0, z0); return; }

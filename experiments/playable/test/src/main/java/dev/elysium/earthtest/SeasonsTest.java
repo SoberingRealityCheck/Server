@@ -293,8 +293,14 @@ public final class SeasonsTest extends SurvivalTest {
     }
 
     private void spawns() {
-        goTo(pad);
+        // A quiet patch lets nothing spawn in any season, so walk on until the place is a lively one.
         String[] seen = new String[2];
+        for (int step = 0; step < 12; step++) {
+            BlockPos to = pad.offset(170 * step, 0, 0);
+            goTo(on(() -> to.atY(Math.max(cubes().generator().surfaceY(to.getX(), to.getZ()), cubes().generator().waterY(to.getX(), to.getZ())) + 1)));
+            term(MIDSUMMER);
+            if (vetoed(String.valueOf(ask("seasonalspawns sample 4000 creature"))) < 4000) break;
+        }
         for (int i = 0; i < 2; i++) {
             term(i == 0 ? MIDSUMMER : MIDWINTER);
             seen[i] = String.valueOf(ask("seasonalspawns sample 4000 creature"));

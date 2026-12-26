@@ -544,7 +544,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             int vx = i & 15, vz = i >> 4 & 15, vy = i >> 8;
             LevelChunkSection section = stack[vy >> 4];
             if (!section.getBlockState(vx, vy & 15, vz).isAir()) continue;
-            BlockState state = logCount[i] >= quarter && logCount[i] * 2 >= leafCount[i] ? logKind[i] : leafKind[i];
+            BlockState state = leafCount[i] >= quarter ? leafKind[i] : crownAt(leafKind, i, vx, vz);
+            if (state == null) state = logKind[i];
             // Crowns' top leaves under snow that covers a quarter of the voxel, lying in it or just above, show white;
             // the leaves below them stay green, as the trees' sides do nearer.
             boolean above = i + 256 < snowCount.length;
@@ -553,6 +554,18 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (state == leafKind[i] && !covered && snow > 0 && snow * 4 >= v * v) state = SNOW_BLOCK;
             if (state != null) section.setBlockState(vx, vy & 15, vz, state, false);
         }
+    }
+
+    /**
+     * The leaves in a voxel or beside it, or null: up close a trunk inside a crown shows as slivers between the leaves,
+     * so a whole voxel of wood there would stand out as a brown block.
+     */
+    @Nullable private static BlockState crownAt(BlockState[] leaves, int i, int vx, int vz) {
+        if (leaves[i] != null) return leaves[i];
+        if (vx > 0 && leaves[i - 1] != null) return leaves[i - 1];
+        if (vx < 15 && leaves[i + 1] != null) return leaves[i + 1];
+        if (vz > 0 && leaves[i - 16] != null) return leaves[i - 16];
+        return vz < 15 ? leaves[i + 16] : null;
     }
 
     /**
