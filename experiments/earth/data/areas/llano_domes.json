@@ -1,0 +1,8 @@
+{
+ "name": "Granite domes of the Llano Uplift, Texas",
+ "about": "Enchanted Rock and its neighbours: bare pink granite that satellites record as brush, so without this rule the domes grow over. Each dome is [latitude, longitude, radius in m, height in m where the bare rock starts]. Heights from the elevation tiles (summit 552 m, ground around it 420-460 m); radii judged from them.",
+ "domes": [[30.5066, -98.8190, 650, 462], [30.5019, -98.8264, 420, 478]],
+ "blocks": {"granite": 1},
+ "stain": {"share": 0.12, "blocks": ["brown_terracotta", "granite", "terracotta"]},
+ "pocket": {"share": 0.07, "blocks": ["coarse_dirt", "grass_block", "grass_block"]}
+}
