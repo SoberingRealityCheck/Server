@@ -238,7 +238,7 @@ utah_juniper:
   latin: Juniperus osteosperma
   form: tree
   niche: {water: dry}
-  leaf: "#86995f"
+  leaf: "#92a94e"
   leaf_note: Yellow-green scale leaves.
   range: Great Basin and Colorado Plateau.
   render: 'ref("elysium_flora:utah_juniper")'
@@ -1177,3 +1177,83 @@ western_juniper:
   crown_area: 26
   sapling: spruce_sapling
   stand_in: Utah juniper model, its close relative.
+
+# ---------------------------------------------------------------- Great Lakes and Shield (343, 344, 377)
+# The pines and black spruce as Elysium models. Own ids, so the regions that use the plain ones stay as they are.
+northern_white_pine:
+  name: Eastern white pine
+  latin: Pinus strobus
+  form: tree
+  leaf: "#4f7a5a"
+  leaf_note: Soft slender blue-green needles in fives.
+  range: Great Lakes, New England, Appalachians.
+  look: Tall, layered, plume-like crown above the hardwoods.
+  render: 'ref("elysium_flora:eastern_white_pine")'
+  sapling: spruce_sapling
+  crown_area: 78
+  stand_in: Elysium model.
+
+northern_red_pine:
+  name: Red pine
+  latin: Pinus resinosa
+  form: tree
+  niche: {water: dry}
+  leaf: "#3e6a38"
+  leaf_note: Long dark green needles in twos.
+  range: Sandy plains of the Great Lakes.
+  render: 'ref("elysium_flora:red_pine")'
+  sapling: spruce_sapling
+  crown_area: 72
+  stand_in: Elysium model.
+
+northern_jack_pine:
+  name: Jack pine
+  latin: Pinus banksiana
+  form: tree
+  niche: {water: dry}
+  leaf: "#6a8a48"
+  leaf_note: Short twisted yellow-green needles in twos.
+  range: Sandy and rocky ground of the Canadian Shield, after fire.
+  render: 'ref("elysium_flora:jack_pine")'
+  sapling: spruce_sapling
+  crown_area: 30
+  stand_in: Elysium model.
+
+northern_black_spruce:
+  name: Black spruce
+  latin: Picea mariana
+  form: tree
+  niche: {water: wet}
+  leaf: "#3a5a3e"
+  leaf_note: Short dull dark blue-green needles.
+  range: Bogs and permafrost across the boreal forest.
+  look: Thin spindly spire with a club of branches at the top.
+  render: 'ref("elysium_flora:black_spruce")'
+  sapling: spruce_sapling
+  crown_area: 10
+  stand_in: Elysium model.
+
+american_beachgrass:
+  name: American beachgrass
+  latin: Ammophila breviligulata
+  form: herb
+  clump: {size: 10, share: 0.5}
+  range: Foredunes of the Great Lakes and the Atlantic coast; holds the sand.
+  render: 'flowers("biomesoplenty:dune_grass")'
+  stand_in: Biomes O' Plenty dune grass, which only stands on sand.
+
+wild_blue_lupine:
+  name: Wild blue lupine
+  latin: Lupinus perennis
+  form: flower
+  clump: {size: 16, share: 0.3}
+  range: Sandy oak savanna and barrens of the Great Lakes; food of the Karner blue.
+  render: 'flowers("cornflower", "allium", weights=[3, 1])'
+  stand_in: Cornflower and allium.
+
+beaked_hazel:
+  name: Beaked hazel
+  latin: Corylus cornuta
+  form: shrub_ground
+  range: Northwoods understorey.
+  render: 'flowers("bush")'

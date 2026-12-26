@@ -35,6 +35,14 @@ public final class Camera implements ClientModInitializer {
     private String last = "";
     private BlockPos at;
     private boolean capturing, done;
+    /** Frames drawn since a view finished loading; -1 while it loads. */
+    private int settled = -1;
+    /** Frames to draw before a picture: more with a shader, whose light and haze build up over several. */
+    private static final int SETTLE = Integer.getInteger("chunks3test.settle",
+            net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris") ? 50 : 4);
+    private boolean late;
+    private int loaded;
+    private final Undrawn undrawn = new Undrawn();
     /** -Dchunks3test.watch=FILE keeps the game open after the shots; see {@link #watch}. */
     private final String watchFile = System.getProperty("chunks3test.watch");
     private JsonObject job;
@@ -56,6 +64,7 @@ public final class Camera implements ClientModInitializer {
         }
         LevelRenderEvents.END_MAIN.register(context -> {
             frames++;
+            if (settled >= 0) settled++;
             if (flight != null) flight.frame();
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -139,16 +148,23 @@ public final class Camera implements ClientModInitializer {
             if (ticks >= timeout) { note("FAIL never arrived in " + dimension); finish(mc); }
             return;
         }
+        if (settled < 0) undrawn.begin();
         boolean there = mc.player.position().distanceToSqr(at.getX() + 0.5, at.getY(), at.getZ() + 0.5) < 4;
         boolean ready = there && TestMod.ENGINE.clientHasCube(at) && TestMod.ENGINE.clientPending() == 0
                 && mc.levelRenderer.hasRenderedAllSections();
         String progress = TestMod.ENGINE.clientProgress();
         stable = ready && progress.equals(last) ? stable + 1 : 0;
         last = progress;
-        if ((ticks >= 100 && stable >= 60) || ticks >= timeout) {
+        if (settled < 0 && ((ticks >= 100 && stable >= 60) || ticks >= timeout)) {
+            undrawn.end();
+            settled = 0;
+            late = ticks >= timeout;
+            loaded = ticks;
+        }
+        if (settled >= SETTLE) {
             String name = shots.get(index).get("name").getAsString();
             Screenshot.grab(out, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
-            note((ticks >= timeout ? "TIMEOUT " : "shot ") + name + " at " + at.toShortString() + " after " + ticks
+            note((late ? "TIMEOUT " : "shot ") + name + " at " + at.toShortString() + " after " + loaded
                     + " ticks, cube here: " + TestMod.ENGINE.clientHasCube(at) + ", " + progress);
             capturing = true;
             ticks = 0;
@@ -160,6 +176,7 @@ public final class Camera implements ClientModInitializer {
         stable = 0;
         last = "";
         capturing = false;
+        settled = -1;
         if (++index >= shots.size()) {
             if (watchFile == null) finish(mc);
             else note("watching " + watchFile);

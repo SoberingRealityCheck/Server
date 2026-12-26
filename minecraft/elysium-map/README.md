@@ -47,6 +47,19 @@ Known gaps:
 - Dense forest and high country still repeat few drawings at 1 chunk per tile.
 - Marsh and lake shores leave some small water scraps.
 
+## Cubic worlds (Chunks3)
+
+Chunks3 keeps a tall world's blocks in 16-block cubes, so its chunks look empty to the map. With Chunks3 installed,
+`CubicSurvey` records such worlds from the cubes instead; other worlds take the old path, and the map runs without Chunks3.
+
+- `CubeWorldMixin` (`elysium_map.cubic.mixins.json`, only applied with Chunks3) reports cubes that arrive, change or leave.
+- Columns wait in a queue: 20 ticks after a cube arrives, 40 after an edit, and about 1 ms of recording a tick.
+- Cubes load about 96 blocks above and below a player. Ground further down keeps its far survey until they come closer.
+- `FarSurvey` takes heights from the world's generator. `SketchPainter` and `SurfaceTiling` have a `tall` mode with wider contours.
+- Structure and waystone marks are coded but untested here: the Teton world has neither.
+
+Test: `EARTH_JVM=-Dearthtest.map=true python3 experiments/playable/run.py` with this jar in `--mods` (`MapTest`).
+
 ## Differences from upstream
 
 - `surveyor/terrain/ChunkSummary` reads chunk sections only when a column reaches them.
@@ -61,6 +74,7 @@ Known gaps:
 
     JAVA_HOME=/path/to/jdk-25 MC_CLIENT_JAR=/path/to/26.2-client.jar ./build.sh
 
+Needs the Chunks3 jar to compile (not packed): `CHUNKS3_JAR`, or build `experiments/chunks3` first.
 Writes `../overrides/mods/elysium_map.jar`. `widen.py` applies the access widener to the compile-time classes.
 `lib/kaleido-config` (settings library) is bundled in the jar.
 

@@ -11,8 +11,8 @@
   rebase: &to_jungle {'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:savanna_slopes': 'minecraft:jungle', 'terralith:desert_spires': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'terralith:sandstone_valley': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'minecraft:stony_peaks': 'minecraft:jungle', 'biomesoplenty:tropics': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:lush_savanna': 'minecraft:jungle', 'biomesoplenty:floodplain': 'minecraft:jungle', 'wilderwild:arid_forest': 'minecraft:jungle', 'minecraft:swamp': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle', 'minecraft:sparse_jungle': 'minecraft:jungle', 'minecraft:windswept_savanna': 'minecraft:jungle', 'minecraft:mangrove_swamp': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:woodland': 'minecraft:jungle', 'biomesoplenty:old_growth_woodland': 'minecraft:jungle', 'biomesoplenty:scrubland': 'minecraft:jungle', 'biomesoplenty:bayou': 'minecraft:jungle', 'terralith:basalt_cliffs': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:haze_mountain': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:parched_forest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle'}
   also: &atlas_biomes [minecraft:jungle, terralith:tropical_jungle, terralith:rocky_jungle, terralith:jungle_mountains, terralith:fractured_savanna, terralith:hot_shrubland, terralith:savanna_slopes, terralith:desert_spires, terralith:brushland, terralith:sandstone_valley, terralith:granite_cliffs, minecraft:stony_peaks, biomesoplenty:tropics, biomesoplenty:rainforest, biomesoplenty:lush_savanna, biomesoplenty:floodplain, wilderwild:arid_forest, minecraft:swamp, minecraft:forest]
   tree_cover: 0.8
-  trees: {cb_santa_maria: 3, cb_blue_mahoe: 3, cb_guaraguao: 1.5, royal_palm: 1.5, cb_spanish_cedar: 1, ceiba: 0.3, cb_west_indian_mahogany: 0.8, cb_trumpet_tree: 1, cb_tree_fern: 1.5, cb_sierra_palm: 1.2, cb_cuban_magnolia: 1.5, cb_autograph_tree: 0.8}
-  shrubs: {hoja_santa: 1}
+  trees: {cb_santa_maria: 3, cb_blue_mahoe: 3, cb_guaraguao: 1.5, royal_palm: 1.5, cb_spanish_cedar: 1, ceiba: 0.3, cb_west_indian_mahogany: 0.8, cb_trumpet_tree: 1, cb_tree_fern: 1.5, cb_sierra_palm: 1.2, cb_cuban_magnolia: 1.5, cb_autograph_tree: 0.8, cb_crappo: 1, cb_swamp_cyrilla: 1}
+  shrubs: {cb_spiked_pepper: 1}
   shrub_density: 1.4
   ground: {forest_lasiacis: 2, pharus_grass: 1, giant_sword_fern: 1.2, cb_forking_fern: 0.6, leaf_litter: 1.5, forest_mosses: 0.4}
   ground_density: 1.5
@@ -27,6 +27,8 @@
     cb_tree_fern: {elevation: [400, 1900]}
     cb_sierra_palm: {elevation: [500, 1700]}
     cb_cuban_magnolia: {elevation: [700, 1900]}
+    cb_crappo: {elevation: [0, 500]}
+    cb_swamp_cyrilla: {elevation: [800, 1900]}
   landscape:   # hill forest with royal palms standing over the breaks
     size: [90, 280]
     zones:
@@ -56,9 +58,9 @@
   rebase: *to_jungle
   also: *atlas_biomes
   tree_cover: 0.82
-  trees: {cb_cola: 3, cb_hispaniolan_royal: 1.5, cb_guaraguao: 1.5, cb_west_indian_mahogany: 1, ceiba: 0.4, cb_hispaniolan_sabal: 0.5, cb_autograph_tree: 1, cb_ebano_magnolia: 2.5, cb_palo_de_viento: 1.5, cb_sierra_palm: 4, cb_tree_fern: 2, cb_swamp_cyrilla: 0.7, cb_hispaniolan_pine: 0.8, cb_trumpet_tree: 0.8}
+  trees: {cb_cola: 3, cb_hispaniolan_royal: 1.5, cb_guaraguao: 1.5, cb_west_indian_mahogany: 1, ceiba: 0.4, cb_hispaniolan_sabal: 0.5, cb_autograph_tree: 1, cb_ebano_magnolia: 2.5, cb_palo_de_viento: 1.5, cb_sierra_palm: 4, cb_tree_fern: 2, cb_swamp_cyrilla: 0.7, cb_hispaniolan_pine: 0.8, cb_trumpet_tree: 0.8, cb_haitian_catalpa: 1}
   tree_density: 1.1
-  shrubs: {hoja_santa: 1}
+  shrubs: {cb_spiked_pepper: 1}
   shrub_density: 1.2
   ground: {forest_lasiacis: 1.5, pharus_grass: 1.5, cb_forking_fern: 1.5, giant_sword_fern: 1, leaf_litter: 1.2, forest_mosses: 1.2}
   ground_density: 1.6
@@ -70,6 +72,7 @@
     cb_hispaniolan_sabal: {elevation: [0, 300]}
     cb_west_indian_mahogany: {elevation: [0, 700]}
     ceiba: {elevation: [0, 500]}
+    cb_haitian_catalpa: {elevation: [0, 500]}
     cb_sierra_palm: {elevation: [600, 1800]}
     cb_tree_fern: {elevation: [500, 2100]}
     cb_ebano_magnolia: {elevation: [900, 1900]}
@@ -107,8 +110,8 @@
   rebase: *to_jungle
   also: *atlas_biomes
   tree_cover: 0.78
-  trees: {cb_blue_mahoe: 3, cb_broadleaf: 3, allspice: 2.5, cb_santa_maria: 1.5, cb_jamaican_thatch: 2, cb_spanish_cedar: 1, cb_trinidad_cecropia: 0.8, ceiba: 0.3, cb_tree_fern: 1.5, cb_blue_mountain_yacca: 2.5, cb_clethra: 2, cb_swamp_cyrilla: 1.5, cb_west_indian_juniper: 0.6}
-  shrubs: {hoja_santa: 1}
+  trees: {cb_blue_mahoe: 3, cb_broadleaf: 3, allspice: 2.5, cb_santa_maria: 1.5, cb_jamaican_thatch: 2, cb_spanish_cedar: 1, cb_trinidad_cecropia: 0.8, ceiba: 0.3, cb_tree_fern: 1.5, cb_blue_mountain_yacca: 2.5, cb_clethra: 2, cb_swamp_cyrilla: 1.5, cb_west_indian_juniper: 0.2}
+  shrubs: {cb_spiked_pepper: 1}
   shrub_density: 1.3
   ground: {forest_lasiacis: 2, pharus_grass: 0.6, cb_forking_fern: 1.5, giant_sword_fern: 0.8, leaf_litter: 1.5, forest_mosses: 0.8}
   ground_density: 1.5
@@ -125,7 +128,7 @@
     cb_blue_mountain_yacca: {elevation: [1100, 2300]}
     cb_clethra: {elevation: [1000, 2300]}
     cb_swamp_cyrilla: {elevation: [900, 2200]}
-    cb_west_indian_juniper: {elevation: [1000, 1900], water: dry}
+    cb_west_indian_juniper: {elevation: [1000, 1600], water: dry}
     cb_wild_sage: {elevation: [0, 400]}
   landscape:   # cockpits: dense hollows, thin crowns on the rocky knolls
     size: [60, 180]
@@ -152,15 +155,16 @@
   rebase: *to_jungle
   also: *atlas_biomes
   tree_cover: 0.8
-  trees: {cb_gommier: 3, cb_sierra_palm: 5, cb_mountain_clusia: 2.5, cb_tree_fern: 3, cb_santa_maria: 1, cb_trumpet_tree: 1.2, cb_locust: 0.8, cb_dominican_magnolia: 0.6, cb_bay_rum: 0.8}
-  shrubs: {hoja_santa: 1}
+  trees: {cb_gommier: 3, cb_sierra_palm: 5, cb_mountain_clusia: 2.5, cb_tree_fern: 3, cb_santa_maria: 1, cb_trumpet_tree: 1.2, cb_locust: 0.8, cb_dominican_magnolia: 0.6, cb_bay_rum: 0.8, cb_paletuvier: 1}
+  shrubs: {cb_spiked_pepper: 1}
   shrub_density: 1.4
-  ground: {pharus_grass: 1.5, forest_lasiacis: 1, cb_white_elephant_ear: 1.2, cb_forking_fern: 1.5, giant_sword_fern: 0.8, forest_mosses: 1.8, leaf_litter: 0.6}
+  ground: {forest_lasiacis: 2.5, cb_white_elephant_ear: 1.2, cb_forking_fern: 1.5, giant_sword_fern: 0.8, forest_mosses: 1.8, leaf_litter: 0.6}
   ground_density: 1.8
   flowers: {cb_wild_plantain: 1.5, cb_begonia: 1.2}
   flower_density: 0.8
   niches:
     cb_gommier: {elevation: [150, 800]}
+    cb_paletuvier: {elevation: [150, 800]}
     cb_locust: {elevation: [0, 350]}
     cb_bay_rum: {elevation: [0, 400]}
     cb_santa_maria: {elevation: [0, 500]}
@@ -200,7 +204,7 @@
   tree_cover: 0.85
   trees: {cb_gommier: 4, cb_sierra_palm: 3.5, cb_ausubo: 1.5, cb_trumpet_tree: 2, cb_swamp_cyrilla: 2.5, cb_tree_fern: 2, cb_maga: 1, cb_laurel_sabino: 1, cb_hispaniolan_royal: 1, cb_guaraguao: 1, ceiba: 0.3, cb_bloodwood: 0.8}
   tree_density: 1.1
-  shrubs: {hoja_santa: 1.5}
+  shrubs: {cb_spiked_pepper: 1.5}
   shrub_density: 1.5
   ground: {forest_lasiacis: 1.5, pharus_grass: 1, cb_forking_fern: 1.5, giant_sword_fern: 1.5, leaf_litter: 1.5, forest_mosses: 1.2}
   ground_density: 1.6
@@ -245,9 +249,9 @@
   rebase: *to_jungle
   also: *atlas_biomes
   tree_cover: 0.88
-  trees: {cb_chataignier: 2.5, cb_gommier: 4, cb_dominican_magnolia: 1.5, cb_ausubo: 1, cb_mountain_clusia: 1.5, cb_tree_fern: 2.5, cb_sierra_palm: 1.5, cb_bloodwood: 1, cb_cabbage_royal: 0.5, cb_trumpet_tree: 0.8, cb_bearded_fig: 0.4}
+  trees: {cb_chataignier: 2.5, cb_gommier: 4, cb_dominican_magnolia: 1.5, cb_ausubo: 1, cb_mountain_clusia: 1.5, cb_tree_fern: 2.5, cb_sierra_palm: 1.5, cb_bloodwood: 1, cb_cabbage_royal: 0.5, cb_trumpet_tree: 0.8, cb_bearded_fig: 0.4, cb_paletuvier: 2}
   tree_density: 1.15
-  shrubs: {hoja_santa: 1.5}
+  shrubs: {cb_spiked_pepper: 1.5}
   shrub_density: 1.6
   ground: {cb_olyra: 2, pharus_grass: 1, cb_white_elephant_ear: 1.8, giant_sword_fern: 1.5, cb_forking_fern: 0.8, forest_mosses: 1.2, leaf_litter: 1}
   ground_density: 2.0
@@ -256,6 +260,7 @@
   niches:
     cb_chataignier: {elevation: [100, 750]}
     cb_gommier: {elevation: [150, 850]}
+    cb_paletuvier: {elevation: [150, 850]}
     cb_ausubo: {elevation: [0, 500]}
     cb_dominican_magnolia: {elevation: [350, 950]}
     cb_mountain_clusia: {elevation: [650, 1450]}
@@ -293,7 +298,7 @@
   rebase: *to_jungle
   also: *atlas_biomes
   tree_cover: 0.87
-  trees: {cb_mora: 4, cb_crappo: 3, cb_guatecare: 2.5, cb_cocorite_palm: 3, cb_hog_plum: 1, ceiba: 0.6, cb_trinidad_cecropia: 0.8, cb_moriche_palm: 1.2, cb_bloodwood: 0.8, cb_cabbage_royal: 0.5, cb_locust: 0.8, cb_tree_fern: 0.6}
+  trees: {cb_mora: 4, cb_crappo: 3, cb_guatecare: 2.5, cb_cocorite_palm: 3, cb_hog_plum: 1, ceiba: 0.6, cb_trinidad_cecropia: 0.8, cb_moriche_palm: 1.2, cb_bloodwood: 0.8, cb_cabbage_royal: 0.5, cb_locust: 0.8, cb_trinidad_tree_fern: 0.6, gavilan: 1.5}
   tree_density: 1.15
   shrubs: {cb_chaconia: 2.5}
   shrub_density: 1.8
@@ -308,7 +313,8 @@
     cb_moriche_palm: {elevation: [0, 100]}
     cb_bloodwood: {elevation: [0, 100]}
     cb_cabbage_royal: {elevation: [0, 150]}
-    cb_tree_fern: {elevation: [350, 950]}
+    cb_trinidad_tree_fern: {elevation: [50, 950]}
+    gavilan: {elevation: [0, 400]}
     cb_guatecare: {elevation: [0, 700]}
   landscape:   # Amazonian lowland forest: mora stands, palm brakes, wet savanna breaks
     size: [110, 340]
@@ -341,7 +347,7 @@
   rebase: &to_savanna {'minecraft:jungle': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'terralith:rocky_jungle': 'minecraft:savanna', 'terralith:jungle_mountains': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:desert_spires': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'terralith:sandstone_valley': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'minecraft:stony_peaks': 'minecraft:savanna', 'biomesoplenty:tropics': 'minecraft:savanna', 'biomesoplenty:rainforest': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'biomesoplenty:floodplain': 'minecraft:savanna', 'wilderwild:arid_forest': 'minecraft:savanna', 'minecraft:swamp': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna', 'minecraft:sparse_jungle': 'minecraft:savanna', 'minecraft:windswept_savanna': 'minecraft:savanna', 'minecraft:mangrove_swamp': 'minecraft:savanna', 'biomesoplenty:rocky_rainforest': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'biomesoplenty:old_growth_woodland': 'minecraft:savanna', 'biomesoplenty:scrubland': 'minecraft:savanna', 'biomesoplenty:bayou': 'minecraft:savanna', 'terralith:basalt_cliffs': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'wilderwild:rainforest': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna'}
   also: *atlas_biomes
   tree_cover: 0.35
-  trees: {royal_palm: 5, cb_guasima: 2, cb_baria: 1.2, cb_antilles_sabal: 1.5, cb_jata_palm: 1.5, cb_belly_palm: 1.2, gumbo_limbo: 1.5, cb_west_indian_mahogany: 1, ceiba: 0.35, cb_guano_palm: 0.8}
+  trees: {royal_palm: 5, cb_guasima: 2, cb_baria: 1.2, cb_antilles_sabal: 1.5, cb_jata_palm: 1.5, cb_belly_palm: 1.2, gumbo_limbo: 1.5, cb_west_indian_mahogany: 1, ceiba: 0.35, cb_guano_palm: 0.8, cb_santa_maria: 0.8, cb_spanish_cedar: 0.8}
   shrubs: {cb_peralejo: 0.6, cb_jamaica_ebony: 0.8, cb_sea_grape: 0.5}
   shrub_density: 1.2
   ground: {slender_grama: 2, cb_bushy_bluestem: 2, bahia_grass: 1.5, leaf_litter: 0.3}
@@ -423,8 +429,8 @@
   rebase: *to_savanna
   also: *atlas_biomes
   tree_cover: 0.55
-  trees: {gumbo_limbo: 3.5, cb_burnwood: 3, jabin: 2, cb_lignum_vitae: 2, chit_palm: 1.5, cb_dagger_cactus: 1.5, cb_baria: 0.8, cb_bayahonda: 0.8, allspice: 0.4}
-  shrubs: {cb_jamaica_ebony: 4, cb_croton: 1, cb_greater_frangipani: 0.8, cb_sea_grape: 0.5}
+  trees: {gumbo_limbo: 3.5, cb_burnwood: 3, jabin: 2, cb_lignum_vitae: 2, cb_jamaican_thatch: 1.5, cb_dagger_cactus: 1.5, cb_baria: 0.8, cb_guiana_plum: 2.5, allspice: 0.4}
+  shrubs: {cb_bull_hoof: 3, cb_croton: 1, cb_greater_frangipani: 0.8, cb_sea_grape: 0.5}
   shrub_density: 2.4
   ground: {slender_grama: 1, forest_lasiacis: 0.8, leaf_litter: 1.5, dead_brush: 0.2}
   ground_density: 0.8
@@ -450,7 +456,7 @@
   terrain: {roughness: 0.45, cliffs: 0.45}
   fauna: *antilles_dry
   remove_features: *strays
-  why: "Red birch, burnwood and golden ebony wands crowded on sharp white limestone."
+  why: "Red birch, burnwood and bull hoof thickets crowded on sharp white limestone."
 
 537:
   name: Lesser Antillean Dry Forest
@@ -501,7 +507,7 @@
   rebase: *to_savanna
   also: *atlas_biomes
   tree_cover: 0.52
-  trees: {cb_ucar: 4, cb_corcho: 2, gumbo_limbo: 2, cb_holywood: 2, cb_dildo_cactus: 1.5, cb_dagger_cactus: 0.6, cb_poisonwood: 1, cb_pink_cedar: 0.7, cb_bayahonda: 0.6}
+  trees: {cb_ucar: 4, cb_corcho: 2, gumbo_limbo: 2, cb_holywood: 2, cb_dildo_cactus: 1.5, cb_dagger_cactus: 0.6, cb_poisonwood: 1, cb_pink_cedar: 0.7, cb_crabwood: 2.5}
   shrubs: {cb_frangipani: 1.2, cb_croton: 2, cb_sea_grape: 0.7, cb_twisted_acacia: 0.7}
   shrub_density: 2.2
   ground: {slender_grama: 1, sixweeks_threeawn: 0.8, leaf_litter: 1.2, dead_brush: 0.3}
@@ -541,7 +547,7 @@
   also: *atlas_biomes
   tree_cover: 0.6
   trees: {cb_yellow_poui: 4, cb_savonette: 3, gumbo_limbo: 2.5, cb_locust: 1.5, cb_hog_plum: 1, cb_cabbage_royal: 0.6}
-  shrubs: {cb_sea_grape: 0.8, cb_chaconia: 0.5, cb_twisted_acacia: 0.6}
+  shrubs: {cb_sea_grape: 0.8, cb_chaconia: 0.5, cb_croton: 0.6}
   shrub_density: 1.8
   ground: {forest_lasiacis: 1.5, cb_olyra: 1, leaf_litter: 2.5}
   ground_density: 1.0
@@ -582,22 +588,22 @@
   rebase: *to_savanna
   also: *atlas_biomes
   tree_cover: 0.35
-  trees: {cb_socorro_fig: 2, cb_socorro_bumelia: 4, cb_socorro_holly: 2.5}
+  trees: {cb_socorro_fig: 2, cb_socorro_bumelia: 4, cb_socorro_holly: 2.5, cb_socorro_guettarda: 1.5}
   shrubs: {cb_masons_croton: 5, cb_hopbush: 2.5}
   shrub_cover: 0.3
   shrub_density: 1.6
-  ground: {sixweeks_threeawn: 1.5, slender_grama: 1, cb_forking_fern: 0.6, dead_brush: 0.2}
+  ground: {sixweeks_threeawn: 1.5, slender_grama: 1, cb_caribbean_bracken: 1, dead_brush: 0.2}
   ground_density: 0.9
   flowers: {cb_beach_morning_glory: 0.5}
   flower_density: 0.15
-  cactus: {cb_prickly_pear: 1}
+  cactus: {cb_socorro_prickly_pear: 1}
   cactus_density: 0.25
   niches:
-    cb_socorro_fig: {elevation: [0, 550]}
+    cb_socorro_fig: {elevation: [0, 900]}
     cb_socorro_bumelia: {elevation: [200, 1100]}
     cb_masons_croton: {elevation: [0, 400]}
     cb_hopbush: {elevation: [250, 1100]}
-    cb_forking_fern: {elevation: [500, 1150]}
+    cb_caribbean_bracken: {elevation: [250, 1100]}
   landscape:   # croton scrub and lava below, low wood toward the cloud belt
     size: [70, 220]
     zones:
@@ -629,7 +635,7 @@
   trees: {cb_bermuda_cedar: 7, cb_bermuda_palmetto: 3, cb_olivewood: 1.5, cb_southern_hackberry: 0.4, buttonwood: 0.4}
   shrubs: {cb_wax_myrtle: 1.5, cb_hopbush: 1.5, cb_sea_grape: 0.8, cb_bay_cedar: 0.6}
   shrub_density: 1.6
-  ground: {cb_st_augustine: 3, cb_caribbean_bracken: 0.6, giant_sword_fern: 0.4, leaf_litter: 0.4}
+  ground: {cb_st_augustine: 3, cb_caribbean_bracken: 0.6, cb_boston_fern: 0.4, leaf_litter: 0.4}
   ground_density: 1.3
   flowers: {cb_bermudiana: 3, cb_seaside_goldenrod: 1, cb_wild_sage: 0.8}
   flower_density: 0.9
@@ -754,7 +760,7 @@
   rebase: *to_forest
   also: *atlas_biomes
   tree_cover: 0.45
-  trees: {cb_hispaniolan_pine: 10, cb_hispaniolan_juniper: 0.6, cb_palo_de_viento: 1, cb_ebano_magnolia: 0.8, cb_sierra_palm: 1.2, cb_tree_fern: 0.8, cb_guanito_palm: 0.4}
+  trees: {cb_hispaniolan_pine: 10, cb_hispaniolan_juniper: 0.6, cb_palo_de_viento: 1, cb_ebano_magnolia: 0.8, cb_sierra_palm: 1.2, cb_tree_fern: 0.8, cb_guanito_palm: 0.4, cb_hispaniolan_yacca: 0.5}
   shrubs: {cb_hispaniolan_wax_myrtle: 3}
   shrub_density: 1.8
   ground: {cb_pajon: 4, cb_bushy_bluestem: 0.8, cb_caribbean_bracken: 1.2, forest_mosses: 0.4, leaf_litter: 0.5}
@@ -765,7 +771,8 @@
   cactus_density: 0.12
   niches:   # pine alone above 1800 m; moist forest in the ravines and on the lower edge
     cb_hispaniolan_pine: {elevation: [700, 3200], water: dry}
-    cb_hispaniolan_juniper: {elevation: [900, 2300], water: dry}
+    cb_hispaniolan_juniper: {elevation: [1200, 2550], water: dry}
+    cb_hispaniolan_yacca: {elevation: [800, 2500]}
     cb_palo_de_viento: {elevation: [700, 2200], water: riparian}
     cb_ebano_magnolia: {elevation: [700, 1700], water: riparian}
     cb_sierra_palm: {elevation: [500, 1600], water: riparian}
@@ -804,8 +811,8 @@
   rebase: &to_plains {'minecraft:jungle': 'minecraft:plains', 'terralith:tropical_jungle': 'minecraft:plains', 'terralith:rocky_jungle': 'minecraft:plains', 'terralith:jungle_mountains': 'minecraft:plains', 'terralith:fractured_savanna': 'minecraft:plains', 'terralith:hot_shrubland': 'minecraft:plains', 'terralith:savanna_slopes': 'minecraft:plains', 'terralith:desert_spires': 'minecraft:plains', 'terralith:brushland': 'minecraft:plains', 'terralith:sandstone_valley': 'minecraft:plains', 'terralith:granite_cliffs': 'minecraft:plains', 'minecraft:stony_peaks': 'minecraft:plains', 'biomesoplenty:tropics': 'minecraft:plains', 'biomesoplenty:rainforest': 'minecraft:plains', 'biomesoplenty:lush_savanna': 'minecraft:plains', 'biomesoplenty:floodplain': 'minecraft:plains', 'wilderwild:arid_forest': 'minecraft:plains', 'minecraft:swamp': 'minecraft:plains', 'minecraft:forest': 'minecraft:plains', 'minecraft:sparse_jungle': 'minecraft:plains', 'minecraft:windswept_savanna': 'minecraft:plains', 'minecraft:mangrove_swamp': 'minecraft:plains', 'biomesoplenty:rocky_rainforest': 'minecraft:plains', 'biomesoplenty:woodland': 'minecraft:plains', 'biomesoplenty:old_growth_woodland': 'minecraft:plains', 'biomesoplenty:scrubland': 'minecraft:plains', 'biomesoplenty:bayou': 'minecraft:plains', 'terralith:basalt_cliffs': 'minecraft:plains', 'terralith:stony_spires': 'minecraft:plains', 'terralith:temperate_highlands': 'minecraft:plains', 'terralith:haze_mountain': 'minecraft:plains', 'wilderwild:rainforest': 'minecraft:plains', 'wilderwild:parched_forest': 'minecraft:plains', 'wilderwild:old_growth_dark_forest': 'minecraft:plains'}
   also: *atlas_biomes
   tree_cover: 0.25
-  trees: {cb_jucaro: 3, tasiste_palm: 2.5, cb_pond_apple: 2, cb_antilles_sabal: 1.5, buttonwood: 1.5, red_mangrove: 1.5, logwood: 0.6, royal_palm: 0.4}
-  ground: {sawgrass: 7, southern_cattail: 2, popal_thalia: 1, common_reed: 0.8, gulf_cordgrass: 0.6}
+  trees: {cb_jucaro: 3, tasiste_palm: 2.5, cb_pond_apple: 2, cb_antilles_sabal: 1.5, buttonwood: 1.5, red_mangrove: 1.5, royal_palm: 0.4}
+  ground: {sawgrass: 7, southern_cattail: 2, popal_thalia: 1, common_reed: 0.8, cb_seashore_dropseed: 0.6}
   ground_density: 2.8
   flowers: {cb_antilles_spider_lily: 1}
   flower_density: 0.4
@@ -813,10 +820,9 @@
     cb_jucaro: {water: any}
     tasiste_palm: {water: any}
     cb_pond_apple: {water: any}
-    logwood: {water: any}
     buttonwood: {elevation: [0, 10], water: any}
     red_mangrove: {elevation: [0, 5], water: wet}
-    gulf_cordgrass: {elevation: [0, 10]}
+    cb_seashore_dropseed: {elevation: [0, 10]}
     royal_palm: {water: dry}
     southern_cattail: {water: any}
     popal_thalia: {water: any}
@@ -852,7 +858,7 @@
   trees: {buttonwood: 3, cb_bayahonda: 3.5, cb_cambron: 1, cb_hispaniolan_sabal: 1, cb_dagger_cactus: 1.2, cb_blue_column: 0.5}
   shrubs: {cb_croton: 1, cb_twisted_acacia: 1.2}
   shrub_density: 1.0
-  ground: {cb_seashore_dropseed: 3, southern_cattail: 2.5, common_reed: 1.5, cb_sea_purslane: 2, dead_brush: 0.6}
+  ground: {cb_seashore_dropseed: 3, southern_cattail: 4, cb_sea_purslane: 2, dead_brush: 0.6}
   ground_density: 1.0
   flowers: {cb_wild_sage: 0.4}
   flower_density: 0.1
@@ -862,7 +868,6 @@
     buttonwood: {water: wet}
     cb_bayahonda: {water: any}
     cb_hispaniolan_sabal: {water: any}
-    common_reed: {water: wet}
     southern_cattail: {water: wet}
   landscape:   # white flats, a thin fringe of green, thorn scrub on the old shore
     size: [80, 260]
@@ -983,7 +988,7 @@
   also: *atlas_biomes
   tree_cover: 0.06
   trees: {cb_coconut: 1}
-  ground: {cb_burgrass: 2, cb_sea_purslane: 0.8}
+  ground: {cb_burgrass: 2, cb_broomweed: 1.2}
   ground_density: 0.5
   flowers: {cb_beach_morning_glory: 1}
   flower_density: 0.4

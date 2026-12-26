@@ -136,6 +136,10 @@ ADVANCEMENTS = [
      "Olympian", "The air is thin",
      "minecraft:snow_block", "task", [],
      {"summit": stand(340, {"condition": "minecraft:inverted", "term": IN_CITY})}),
+    # The same on the 1:1 Earth, at real heights: the valley floor is near 2000 there and the summit near 4200.
+    ("trail/thin_air_earth", "root",
+     "Olympian", "The air is thin",
+     "minecraft:snow_block", "task", ["elysium_earth"], {"summit": stand(3650)}),
 
     # Flight
     ("flight/glider", "root",
@@ -262,7 +266,10 @@ ADVANCEMENTS = [a for a in ADVANCEMENTS if a[0] not in {f"regions/{r}" for r in 
 
 
 # Secret entries: not drawn on the tab, name and all, until the player has earned them.
-HIDDEN = {"trail/thin_air"}
+HIDDEN = {"trail/thin_air", "trail/thin_air_earth"}
+
+# Entries left out when a mod is there, because it brings its own.
+WITHOUT = {"trail/thin_air": "elysium_earth"}
 
 
 def optional(ids):
@@ -298,6 +305,9 @@ def files() -> dict[str, dict]:
         adv: dict = {}
         if needs[key]:
             adv["fabric:load_conditions"] = [{"condition": "fabric:all_mods_loaded", "values": needs[key]}]
+        if key in WITHOUT:
+            adv.setdefault("fabric:load_conditions", []).append({"condition": "fabric:not", "value": {
+                "condition": "fabric:all_mods_loaded", "values": [WITHOUT[key]]}})
         if parent:
             adv["parent"] = f"{NS}:{TAB}/{parent}"
         adv["display"] = {"icon": {"id": icon}, "title": title, "description": desc, "frame": frame}

@@ -1,0 +1,49 @@
+package dev.elysium.grass;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+/** config/elysium_grass.json. */
+final class Settings {
+    /** Multiplies how many tufts grow. 0 turns the mod off. */
+    float density = 1.0F;
+    /** Blocks from the camera at which the last tufts are gone. */
+    int distance = 96;
+    /** Let grass hang over the open sides of grass blocks, so steps read as slopes. */
+    boolean steps = true;
+    /** Fewer, wider tufts beyond a third of the distance. */
+    boolean wideFar = true;
+    /** Thin tufts out as one over the distance. Off: the older, slower fall. */
+    boolean taper = true;
+    /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
+    int stems = 0;
+    /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
+    boolean plants = true;
+    /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
+    String region = "";
+
+    static Settings load() {
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("elysium_grass.json");
+        Settings s = null;
+        try {
+            if (Files.exists(path)) s = gson.fromJson(Files.readString(path), Settings.class);
+            if (s == null) {
+                s = new Settings();
+                Files.writeString(path, gson.toJson(s));
+            }
+        } catch (IOException | RuntimeException e) {
+            ElysiumGrass.LOG.warn("elysium_grass.json could not be used, keeping defaults", e);
+            s = new Settings();
+        }
+        if (s.region == null) s.region = "";
+        s.density = Math.clamp(s.density, 0.0F, 4.0F);
+        s.distance = Math.clamp(s.distance, 16, 256);
+        s.stems = Math.clamp(s.stems, 0, 32);
+        return s;
+    }
+}

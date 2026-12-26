@@ -25,15 +25,15 @@ final class Photos {
                 .resolve(key.replaceAll("[^a-zA-Z0-9_.-]", "_") + ".png");
     }
 
-    /** Crops the current frame to the given fractions of its height, centred, and saves it at width x height. */
-    static void take(String book, String key, double cropHeight, double centreY, int width, int height) {
+    /** Crops the current frame to the given share of its height, shift heights right of centre, and saves it at width x height. */
+    static void take(String book, String key, double cropHeight, double shift, double centreY, int width, int height) {
         Path out = file(book, key);
         Screenshot.takeScreenshot(Minecraft.getInstance().gameRenderer.mainRenderTarget(), frame -> {
             try (frame; NativeImage small = new NativeImage(width, height, false)) {
                 int h = (int) (frame.getHeight() * cropHeight);
                 int w = Math.min(frame.getWidth(), h * width / height);
                 h = w * height / width;
-                int x = (frame.getWidth() - w) / 2;
+                int x = Math.max(0, Math.min(frame.getWidth() - w, (int) (frame.getWidth() / 2.0 + shift * frame.getHeight()) - w / 2));
                 int y = Math.max(0, Math.min(frame.getHeight() - h, (int) (frame.getHeight() * centreY) - h / 2));
                 frame.resizeSubRectTo(x, y, w, h, small);
                 for (int py = 0; py < height; py++)

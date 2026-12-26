@@ -82,6 +82,9 @@ northern_black_cherry: {spring: "#a0c858", autumn: "#cc9228", late_autumn: "#986
 bear_oak:         {spring: "#90b058", autumn: "#8a3a26", winter: "#6a4a34"}
 
 # --- East Asia
+# --- Mexico
+mexican_beech:    {spring: "#a8d868", autumn: "#c89a38", late_autumn: "#a07a40", winter: bare}
+
 japanese_beech:   {spring: "#a8d868", autumn: "#c89a38", late_autumn: "#a07a40", winter: bare}
 konara_oak:       {spring: "#b0c870", autumn: "#b08a3a", winter: bare}
 mongolian_oak:    {spring: "#a8c060", autumn: "#a06a30", winter: "#8a6a40"}

@@ -9,13 +9,13 @@
  "groups": {
   "red": {
    "bed": [5, 16],
-   "blocks": {"terracotta": 5, "orange_terracotta": 2, "red_sandstone": 1},
+   "blocks": {"elysium_flora:red_rock": 8, "terracotta": 1, "orange_terracotta": 1, "red_terracotta": 1},
    "seam": {"share": 0.4, "blocks": ["red_terracotta", "brown_terracotta"]},
-   "stain": {"share": 0.3, "blocks": ["orange_terracotta", "terracotta", "orange_terracotta"]},
+   "stain": {"share": 0.3, "blocks": ["elysium_flora:red_rock", "terracotta"]},
    "slickrock": {"from": 20, "share": 0.4},
-   "soil": {"terracotta": 0.08, "elysium_flora:red_earth": 0.62, "rooted_dirt": 0.08, "coarse_dirt": 0.08, "grass_block": 0.14},
+   "soil": {"elysium_flora:red_rock": 0.08, "elysium_flora:red_earth": 0.62, "rooted_dirt": 0.08, "coarse_dirt": 0.08, "grass_block": 0.14},
    "under": "elysium_flora:red_earth",
-   "talus": ["terracotta", "elysium_flora:red_earth", "coarse_dirt"]
+   "talus": ["elysium_flora:red_rock", "elysium_flora:red_earth", "coarse_dirt"]
   },
   "buff": {
    "bed": [3, 9],

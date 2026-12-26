@@ -71,6 +71,8 @@ public final class ServerCubeWorld extends CubeWorld {
     private final CubeStorage storage;
     private final CubeCodec codec;
     private final ExecutorService workers;
+    /** Light has its own thread: behind hundreds of cubes waiting to generate, a torch took seconds to count. */
+    private final ExecutorService lighter;
     private final FarServer far;
     private final LongOpenHashSet pending = new LongOpenHashSet();
     /** Cubes whose generation failed (say, terrain data was unreachable), with the tick to try again. */
@@ -173,6 +175,7 @@ public final class ServerCubeWorld extends CubeWorld {
         this.far = new FarServer(generator, storage, codec, level.registryAccess().lookupOrThrow(Registries.BIOME));
         int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 2));
         this.workers = Executors.newFixedThreadPool(threads, NamedThreads.numbered("Cube worker", THREADS, Thread.NORM_PRIORITY - 1));
+        this.lighter = Executors.newSingleThreadExecutor(NamedThreads.numbered("Cube light", THREADS, Thread.NORM_PRIORITY - 1));
         workers.execute(() -> {
             try {
                 long[] found = storage.savedFrom(SKY_CUBE).toLongArray();
@@ -415,7 +418,8 @@ public final class ServerCubeWorld extends CubeWorld {
         if (result.section == null) {
             // Leave a gap and try again shortly rather than stall: the data may come back.
             if (retryAt.size() > 8192) retryAt.clear();
-            retryAt.put(result.key, ticks + 100);
+            // Data still on its way comes within a second or so; anything else is a fault, and not worth asking often.
+            retryAt.put(result.key, ticks + (result.failure != null && generator.missingData(result.failure) ? 20 : 100));
             failures++;
             if (ticks - lastFailureLog > 200) {
                 lastFailureLog = ticks;
@@ -483,6 +487,26 @@ public final class ServerCubeWorld extends CubeWorld {
         long start = System.nanoTime();
         try { tickCubes(); }
         finally { Timings.SERVER_TICK.since(start); }
+        loadCarriers();
+    }
+
+    /** Most of a tick spent on vanilla chunks that players wait for; {@code -Dchunks3.carrierMillis=0} leaves them to the server. */
+    private static final long CARRIER_NANOS = 1_000_000L * Integer.getInteger("chunks3.carrierMillis", 5);
+
+    /**
+     * Keeps the carrier chunks around players loading while the server runs behind. Vanilla only works on
+     * chunks in the time left over from a tick, and there is none while a new place generates: mobs there
+     * stood frozen and scheduled ticks were lost until the server caught up.
+     */
+    private void loadCarriers() {
+        if (CARRIER_NANOS <= 0) return;
+        boolean waiting = false;
+        for (ServerPlayer player : server.players()) {
+            if (!server.isPositionEntityTicking(player.blockPosition())) { waiting = true; break; }
+        }
+        if (!waiting) return;
+        long end = System.nanoTime() + CARRIER_NANOS;
+        while (server.getChunkSource().pollTask() && System.nanoTime() < end) { }
     }
 
     /** How far behind its schedule a dedicated server's tick may run before background map work gives way. */
@@ -704,6 +728,7 @@ public final class ServerCubeWorld extends CubeWorld {
     private int sendCube(Watcher watcher, Cube cube) {
         if (watcher.columns.add(CubeKey.column(cube.x, cube.z))) {
             Platform.INSTANCE.sendToPlayer(watcher.player, new CubePayloads.ColumnTops(cube.x, cube.z, topsFor(cube.x, cube.z).clone()));
+            generator.columnSent(watcher.player, cube.x, cube.z);
         }
         CubePayloads.CubeData data = data(cube);
         Platform.INSTANCE.sendToPlayer(watcher.player, data);
@@ -985,7 +1010,7 @@ public final class ServerCubeWorld extends CubeWorld {
             for (int c = 0; c < 9; c++) columns[c] = topsFor(cube.x + c % 3 - 1, cube.z + c / 3 - 1).clone();
             int stamp = lightStamps.get(key), cy = cube.y;
             lightPending.add(key);
-            workers.execute(() -> {
+            lighter.execute(() -> {
                 byte[] values = null;
                 try { values = CubeLight.centre(CubeLight.light(states, columns, cy)); }
                 catch (RuntimeException failure) { Cubic.LOGGER.error("Could not light cube {}", CubeKey.toString(key), failure); }
@@ -1088,6 +1113,7 @@ public final class ServerCubeWorld extends CubeWorld {
         catch (IOException failure) { Cubic.LOGGER.error("Could not write cube regions", failure); }
         closed = true;
         workers.shutdownNow();
+        lighter.shutdownNow();
         far.close();
         for (Cube cube : new ArrayList<>(cubes.values())) forget(cube);
     }

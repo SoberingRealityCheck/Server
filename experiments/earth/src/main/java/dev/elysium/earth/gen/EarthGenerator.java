@@ -2,6 +2,7 @@ package dev.elysium.earth.gen;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.GroundRules;
 import dev.elysium.atlas.flora.Ground;
 import dev.elysium.atlas.flora.NicheSelectorFeature;
@@ -26,6 +27,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Earth at one block to the metre, wherever elevation tiles reach. {@link Land} gives the ground and the water,
@@ -42,7 +45,7 @@ import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -57,7 +60,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Path service = config.resolve("earth_tiles.json");
         if (Files.exists(service)) try {
             JsonObject at = JsonParser.parseString(Files.readString(service)).getAsJsonObject();
-            return create(level, new HttpTiles(tiles, at.get("url").getAsString(), at.get("token").getAsString()));
+            return create(level, new HttpTiles(tiles, at.get("url").getAsString(), at.get("token").getAsString(), set == null));
         } catch (IOException | RuntimeException broken) {
             throw new IllegalStateException("cannot use " + service.toAbsolutePath(), broken);
         }
@@ -68,10 +71,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public static CubeGenerator create(ServerLevel level, TileSource tiles) {
         EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles);
         Ground.LEVELS.put(level, made);
+        CreekFlow.earth(level.dimension(), made::flow);
         return made;
     }
 
     private final Land land;
+    private final Current current;
     private final CoverTiles covers;
     private final Regions regions;
     private final TectonicDetail crags;
@@ -81,6 +86,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles) {
         super(seed, biomes, RandomSource.create(seed));
         land = new Land(tiles);
+        current = new Current(land);
         covers = new CoverTiles(tiles, seed);
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
@@ -155,6 +161,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
             return;
         }
+        if (s.ground <= 0.5 && openSea(x, z)) {
+            out[1] = 0;
+            out[0] = (int) Math.round(Math.min(s.ground, -18 - 14 * noise.at(x, z, 700, 51) - 3 * noise.at(x, z, 60, 52)));
+            return;
+        }
         double height = s.ground, bank = s.bank, near = s.nearest;
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
@@ -164,6 +175,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
+    }
+
+    /**
+     * Whether a column without water in the tiles is sea all the same: some seas are missing there, and come as dry land at
+     * height 0. Land below the sea has an ecoregion near it; open sea has none for a kilometre and a half around.
+     */
+    private boolean openSea(int x, int z) {
+        double[] at = lonLat(x, z);
+        double dLat = 1500 / 111_000.0, dLon = dLat / Math.max(0.1, Math.cos(Math.toRadians(at[1])));
+        for (int n = 0; n < 9; n++) if (regions.id(at[0] + (n % 3 - 1) * dLon, at[1] + (n / 3 - 1) * dLat) != 0) return false;
+        return true;
     }
 
     /** What the first area rule with a say makes of a height; the water's edge is left alone. */
@@ -200,6 +222,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new double[]{(east - west) / (2 * reach), (south - north) / (2 * reach)};
     }
 
+    /** The unit vector downstream, or null where the water stands still. */
+    private Vec3 flow(int x, int z) {
+        short heading = current.at(x, z);
+        double turn = heading / 32767.0 * Math.PI;
+        return heading == Current.STILL ? null : new Vec3(Math.cos(turn), 0, Math.sin(turn));
+    }
+
+    @Override public void columnSent(ServerPlayer player, int cubeX, int cubeZ) { CreekFlow.send(player, cubeX, cubeZ, this::flow); }
+
     // Cover --------------------------------------------------------------------------------------
 
     @Override protected Surface surface(int x, int z, int ground, int water, int slope) { return cover(0, 1, x, z, ground, water); }
@@ -213,6 +244,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double wander = wander(x, z);
         int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander);
         if (water != DRY) {
+            // Worked out here, on a worker, so that the server and render threads find it ready.
+            if (voxel == 1) current.at(x, z);
             Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean
                     : regions.of(id).rules.glacialWater() ? regions.glacialRiver : regions.river;
             BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
@@ -238,7 +271,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (s.wash && steep < 35) {
             double mix = noise.even(x, z, 11, 19);
             boolean dry = region.desert() || region.treeCover < 0.2;
-            top = dry ? mix < 0.62 ? SAND : mix < 0.85 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+            // Desert sand is tan: white sand alone would draw a chalk line through red country.
+            top = dry ? mix < 0.42 ? Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;
             trees = 0;
@@ -275,13 +309,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             case CoverTiles.BARE -> {
                 double mix = noise.even(x, z, 14, 11);
                 // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
-                double rock = region.desert() ? 0.4 * Math.clamp((steep - 5) / 15, 0, 1) : 0.4;
+                double rock = region.desert() ? 0.4 * Math.clamp((steep - 12) / 16, 0, 1) : 0.4;
                 if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
             }
             default -> {}
         }
-        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore. Marsh and mangrove grow to the water.
-        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) {
+        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore, and narrow in the woods. Marsh and mangrove grow to the water.
+        if (top == null && bank < (region.treeCover > 0.5 ? 1 : 2) + 3.5 * noise.even(x, z, 40, 18) && above < 2 && noise.even(x, z, 22, 9) < (region.treeCover > 0.5 ? 0.25 : 0.45) && !CoverTiles.soaked(covers.kind(x, z))) {
             // White sand belongs to dry country and the sea; bars under mountain woods are stones.
             boolean stony = region.treeCover > 0.5 && s.nearest > 60;
             top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;

@@ -84,7 +84,8 @@ public class TemplateTreeFeature extends Feature<TemplateTreeFeature.Config> {
         BlockPos centre = new BlockPos(size.getX() / 2, 0, size.getZ() / 2);
         Rotation rotation = Rotation.getRandom(context.random());
 
-        if (origin.getY() + size.getY() > level.getMaxY()) return false;
+        // not getMaxY: on Chunks3's cubes that is only the empty carrier's
+        if (!level.getLevel().isInWorldBounds(origin.above(size.getY()))) return false;
         for (StructureTemplate.StructureBlockInfo b : blocks) {
             if (b.pos().getX() == centre.getX() && b.pos().getZ() == centre.getZ() && b.state().is(BlockTags.LOGS)
                     && !free(level.getBlockState(origin.above(b.pos().getY())))) return false;
