@@ -1,10 +1,12 @@
 package dev.elysium.earth.gen;
 
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -47,11 +49,41 @@ final class HttpTiles implements TileSource {
         @Override public int compareTo(Job other) { return rank != other.rank ? Integer.compare(rank, other.rank) : Long.compare(number, other.number); }
     }
 
-    HttpTiles(Path root, String base, String token) {
+    /** @param own whether the folder is only this class's cache, which it may clear */
+    HttpTiles(Path root, String base, String token, boolean own) {
         folder = new Folder(root);
         this.base = base.replaceAll("/+$", "");
         this.token = token;
         ((ThreadPoolExecutor) workers).allowCoreThreadTimeOut(true);
+        if (own) dropOutdated(root);
+    }
+
+    /** The service numbers its map and counts up when all tiles are remade; tiles kept from another number are deleted. */
+    private void dropOutdated(Path root) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(base + "/v1/version")).timeout(Duration.ofSeconds(8))
+                .header("Authorization", "Bearer " + token).header("User-Agent", "elysium-earth").build();
+        try {
+            HttpResponse<String> answer = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (answer.statusCode() != 200) return;
+            String now = JsonParser.parseString(answer.body()).getAsJsonObject().get("version").getAsString();
+            Path note = root.resolve("version");
+            if (Files.exists(note) && Files.readString(note).strip().equals(now)) return;
+            int dropped = 0;
+            for (int level = 0; level < 5; level++) {
+                Path folder = root.resolve(String.valueOf(level));
+                if (!Files.isDirectory(folder)) continue;
+                try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.{elt,elc}")) {
+                    for (Path file : files) { Files.delete(file); dropped++; }
+                }
+            }
+            Files.createDirectories(root);
+            Files.writeString(note, now);
+            if (dropped > 0) Regions.LOGGER.info("Earth: the map has changed to version {}; dropped {} kept tiles", now, dropped);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+        } catch (IOException | RuntimeException failure) {
+            Regions.LOGGER.warn("Earth: could not ask for the map's version ({}). Keeping the tiles that are here.", failure.toString());
+        }
     }
 
     @Override public byte[] read(int level, int tx, int tz) throws IOException {
@@ -75,7 +107,7 @@ final class HttpTiles implements TileSource {
         java.util.Map<Long, int[]> cells = towns;
         if (cells == null) {
             // A service without the list has no town files yet: then there are no towns until the next start, and the land is made.
-            java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("cells.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("bundles.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
             cells = new java.util.HashMap<>();
             while (list.remaining() >= 16) cells.put((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL, new int[]{list.getInt(), list.getInt()});
             towns = cells;

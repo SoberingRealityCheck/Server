@@ -5,7 +5,7 @@
   "plugin": "dev.elysium.earth.compat.SeasonsPlugin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "world.GroundLevelMixin",
+    "world.GroundLevelMixin", "world.HeightRangeMixin",
     "world.VoidTeleportMixin",
     "ecliptic.MapCheckerMixin",
     "ecliptic.RandomTickMixin",

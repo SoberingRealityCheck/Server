@@ -15,11 +15,6 @@
     },
     "minecraft:audio/ambient_sounds": {},
     "minecraft:gameplay/water_evaporates": false,
-    "minecraft:gameplay/bed_rule": {
-      "can_sleep": "never",
-      "can_set_spawn": "always",
-      "explodes": false
-    },
     "minecraft:gameplay/snow_golem_melts": false
   },
   "carvers": [],

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Lay out our full pack for the 1:1 world, from a built client .mrpack, as folders that run.py can use.
 
-usage: assemble.py PACK.mrpack OUT
+usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...]
+--shader      an Illuminate newer than the pack's, set up for 1 m a block (0.7.21 or later)
+--client-mod  mods to add on the client only, such as minecraft/client-overrides/mods/elysium_grass.jar from its branch
 Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Downloads go to OUT/cache.
 Build ../chunks3 and this folder first (build.py in each).
 """
-import concurrent.futures, json, pathlib, shutil, subprocess, sys, zipfile
+import argparse, concurrent.futures, json, pathlib, shutil, subprocess, zipfile
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 # Not in the 1:1 pack: Distant Horizons and its add-ons (Chunks3 draws the far terrain, and they crashed Clay's Mac with
@@ -17,7 +19,13 @@ def wanted(name):
     return not any(k in name.lower() for k in LEFT_OUT)
 
 
-pack, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("pack", type=pathlib.Path)
+ap.add_argument("out", type=pathlib.Path)
+ap.add_argument("--shader", type=pathlib.Path)
+ap.add_argument("--client-mod", type=pathlib.Path, nargs="*", default=[])
+a = ap.parse_args()
+pack, out = a.pack, a.out
 raw, cache = out / "raw", out / "cache"
 for d in (raw, out / "server", out / "client"):
     shutil.rmtree(d, ignore_errors=True)
@@ -79,5 +87,15 @@ for side in ("server", "client"):
             shutil.copy(jar, mods / jar.name)
         else:
             print("not built, so not in", side, "mods:", jar)
+for jar in a.client_mod:
+    shutil.copy(jar, out / "client/mods" / jar.name)
+if a.shader:
+    packs = out / "client/files/shaderpacks"
+    for old in packs.glob("Illuminate-*"):
+        old.unlink()
+    shutil.copy(a.shader, packs / a.shader.name)
+    (packs / f"{a.shader.name}.txt").write_text("ILL_WORLD_METRES_PER_BLOCK=1\nILL_EARTH_FRAME=0\n")
+    iris = out / "client/files/config/iris.properties"
+    iris.write_text("".join(f"shaderPack={a.shader.name}\n" if l.startswith("shaderPack=") else l + "\n" for l in iris.read_text().splitlines()))
 for side in ("server", "client"):
     print(side, len(list((out / side / "mods").glob("*.jar"))), "mods")

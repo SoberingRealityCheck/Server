@@ -36,8 +36,9 @@ public final class IceLine {
 
     private IceLine() {
         Map<Long, List<float[]>> build = new HashMap<>();
-        double m = NetherMap.SCALE * Atlas.get().metresPerBlock;
-        try (InputStream in = IceLine.class.getResourceAsStream("/data/elysium_atlas/nether/lines.bin.gz");
+        NetherMap.Overworld world = NetherMap.overworld();
+        double m = world != null ? 1 : NetherMap.SCALE * Atlas.get().metresPerBlock;
+        try (InputStream in = world != null ? world.lines() : IceLine.class.getResourceAsStream("/data/elysium_atlas/nether/lines.bin.gz");
              DataInputStream d = new DataInputStream(new GZIPInputStream(in, 1 << 16))) {
             if (d.readInt() != 0x454e544c) throw new IOException("bad nether lines");
             String[] names = new String[d.readInt()];
@@ -63,6 +64,8 @@ public final class IceLine {
         }
         build.forEach((k, v) -> buckets.put(k, v.toArray(float[][]::new)));
     }
+
+    static void clear() { instance = null; }
 
     public static IceLine get() {
         IceLine l = instance;

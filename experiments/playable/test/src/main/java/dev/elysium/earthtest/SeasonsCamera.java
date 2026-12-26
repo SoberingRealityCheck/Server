@@ -23,9 +23,11 @@ public final class SeasonsCamera implements ClientModInitializer {
     private record View(String name, int x, int z, int up, int yaw, int pitch) {}
     private record Time(String name, SolarTerm term, int cover) {}
 
-    private static final View[] VIEWS = {new View("ground", 16710, 14299, 3, 90, 10), new View("trees", 8751, 10505, 60, 74, -19), new View("range", 16880, 13700, 500, 106, 8)};
-    private static final Time[] TIMES = {new Time("spring", SolarTerm.GRAIN_RAIN, 0), new Time("summer", SolarTerm.GREATER_HEAT, 0),
-            new Time("autumn", SolarTerm.COLD_DEW, 0), new Time("first_snow", SolarTerm.LIGHT_SNOW, 40), new Time("winter", SolarTerm.LESSER_COLD, 100), new Time("thaw", SolarTerm.GRAIN_RAIN, 0)};
+    private static final View[] VIEWS = {new View("ground", -850990, -460600, 3, 101, -6), new View("trees", -850990, -460600, 60, 101, 2), new View("range", -848000, -460000, 500, 101, 6)};
+    /** All, or those named in -Dearthtest.times=summer,winter. */
+    private static final Time[] TIMES = java.util.stream.Stream.of(new Time("spring", SolarTerm.GRAIN_RAIN, 0), new Time("summer", SolarTerm.GREATER_HEAT, 0),
+            new Time("autumn", SolarTerm.COLD_DEW, 0), new Time("first_snow", SolarTerm.LIGHT_SNOW, 40), new Time("winter", SolarTerm.LESSER_COLD, 100), new Time("thaw", SolarTerm.GRAIN_RAIN, 0))
+            .filter(time -> (","  + System.getProperty("earthtest.times", time.name) + ",").contains("," + time.name + ",")).toArray(Time[]::new);
     /** The least ticks a view is given, and the longest wait for it to stop changing. */
     private static final int LEAST = 260, LONGEST = Integer.getInteger("earthtest.wait", 3600);
 

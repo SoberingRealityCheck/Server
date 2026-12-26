@@ -49,6 +49,9 @@ public final class StarCaverns {
 
     public static StarCaverns get() { return INSTANCE; }
 
+    /** Forget what was found, when another world is loaded. */
+    void clear() { cells.clear(); }
+
     /** The cavern whose outline holds this column, or null. */
     public Cavern at(int bx, int bz) {
         int gx = Math.floorDiv(bx, CELL), gz = Math.floorDiv(bz, CELL);

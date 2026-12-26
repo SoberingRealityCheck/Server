@@ -1,0 +1,14 @@
+{
+ "name": "Rio Grande gorge near Taos, New Mexico",
+ "about": "The river cut through the Servilleta basalt: dark flows some metres thick, with thin beds of river gravel between them, standing in cliffs over slopes of fallen blocks. 'path' is the river as latitude, longitude and the height of the rim, read off the elevation tiles every 0.04 degrees.",
+ "path": [[36.26, -105.8140, 1950], [36.28, -105.7902, 1975], [36.32, -105.7552, 2072], [36.36, -105.7273, 2069], [36.40, -105.7212, 2099], [36.44, -105.7269, 2124], [36.48, -105.7323, 2136], [36.52, -105.7162, 2123], [36.56, -105.7055, 2160], [36.60, -105.6894, 2192], [36.64, -105.6948, 2258], [36.68, -105.6880, 2298], [36.72, -105.6926, 2316], [36.76, -105.6712, 2290], [36.80, -105.6855, 2281], [36.84, -105.6944, 2304], [36.88, -105.7030, 2300], [36.92, -105.7337, 2316], [36.96, -105.7202, 2316], [37.02, -105.7194, 2308]],
+ "reach": [2500, 4500],
+ "flow": [4, 15],
+ "blocks": {"smooth_basalt": 5, "basalt": 5, "blackstone": 1},
+ "rubble": {"share": 0.45, "blocks": ["cobbled_deepslate", "cobbled_deepslate", "tuff"]},
+ "gravel": {"share": 0.22, "blocks": ["gravel", "rooted_dirt", "gravel", "packed_mud"]},
+ "stain": {"share": 0.12, "blocks": ["cobbled_deepslate", "blackstone", "tuff"]},
+ "cliff": [36, 48],
+ "talus": {"from": 14, "stones": 0.6, "blocks": ["basalt", "cobbled_deepslate", "smooth_basalt", "tuff", "smooth_basalt"], "soil": ["rooted_dirt", "grass_block", "rooted_dirt", "gravel"]},
+ "rim": {"within": 16, "share": 0.3}
+}

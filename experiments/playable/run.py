@@ -57,7 +57,7 @@ ok = True
 for boot in boots:
     log, start = out / f"{boot}.log", time.time()
     with open(log, "w") as f:
-        p = subprocess.Popen(["/opt/jdk25/lib/jvm/bin/java", "-Xmx5G", *os.environ.get("EARTH_JVM", "").split(), f"-Delysium.earth.tiles={tiles}", f"-Dearthtest={boot}",
+        p = subprocess.Popen(["/opt/jdk25/lib/jvm/bin/java", f"-Xmx{os.environ.get('EARTH_HEAP', '5G')}", *os.environ.get("EARTH_JVM", "").split(), f"-Delysium.earth.tiles={tiles}", f"-Dearthtest={boot}",
                               f"-Dfabric.gameJarPath={bundle / 'versions/26.2/server-26.2.jar'}", "-cp", classpath,
                               "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"],
                              cwd=server, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env)
