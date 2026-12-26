@@ -667,10 +667,10 @@ boreal_larch:
 
 371:  # Cook Inlet Taiga
   regime: boreal
-  grass: {mid_spring: "#9c8b5f", late_spring: "#8f9551", early_summer: "#769b47", mid_summer: "#658b41", late_summer: "#798d41", early_autumn: "#ad9543", mid_autumn: "#a78b4b", late_autumn: "#9f8b5b", mid_winter: "#9b8f73"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
-  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
-  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#9c8b5f", late_spring: "#8f9551", early_summer: "#769b47", mid_summer: "#658b41", late_summer: "#798d41", early_autumn: "#8f8e40", mid_autumn: "#a78b4b", late_autumn: "#9f8b5b", mid_winter: "#9b8f73"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#98a03c", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#a4a434", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#78883a", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#42604a"}
 
 372:  # Copper Plateau Taiga
