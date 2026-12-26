@@ -13,6 +13,7 @@ client -> Worker -> R2
 | request | answer |
 |---|---|
 | `GET /v1/{level}/{tx}_{tz}.elt` | the tile, with `x-tile: hit` or `made`. 400 bad name, 404 outside the box, 429 daily limit, 502 with the reason if it could not be made |
+| `GET /v1/version` | `{"version":N}`. N goes up when all tiles are purged: a client that saved tiles under another number drops them |
 | `GET /data/PATH` | one of our own files; `Range` works. 404 if absent |
 | `PUT /data/PATH`, `PUT /v1/...` | upload (write token). At most 100 MB; `earth.py` sends larger files through Cloudflare's API |
 | `POST /purge?prefix=tiles/v1/0/` | delete by prefix (write token). A tile being made at that moment can still land afterwards |

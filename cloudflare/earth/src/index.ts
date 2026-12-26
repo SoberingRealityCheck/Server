@@ -96,6 +96,15 @@ export class Ledger extends DurableObject<Env> {
 		await this.saveSoon();
 	}
 
+	/** Goes up when all tiles are thrown away, so that players' machines know to drop theirs. */
+	version(): number {
+		return this.ctx.storage.kv.get<number>("version") ?? 1;
+	}
+
+	newVersion(): void {
+		this.ctx.storage.kv.put("version", this.version() + 1);
+	}
+
 	/** Take one tile from today's allowance, before making it. */
 	reserve(): boolean {
 		const day = new Date().toISOString().slice(0, 10);
@@ -300,6 +309,7 @@ async function stats(env: Env) {
 }
 
 async function purge(env: Env, prefix: string): Promise<number> {
+	if ("tiles/v1/".startsWith(prefix)) await ledger(env).newVersion();
 	let deleted = 0;
 	for (;;) {
 		const page = await env.FILES.list({ prefix });
@@ -337,6 +347,7 @@ export default class extends WorkerEntrypoint<Env> {
 		const { method } = request;
 		if (method !== "GET" && access !== "write") return text(401, "This needs the write token");
 
+		if (url.pathname === "/v1/version" && method === "GET") return Response.json({ version: await ledger(this.env).version() }, { headers: PRIVATE });
 		if (url.pathname.startsWith("/v1/") && (method === "GET" || method === "PUT")) {
 			const t = parseTile(url.pathname.slice(4));
 			if (!t) return text(400, "Use /v1/{level 0-4}/{tx}_{tz}.elt, or .elc from level 2, with whole numbers");
@@ -493,6 +504,7 @@ export class Admin extends WorkflowEntrypoint<Env, Op> {
 		check("unknown path", (await call("/nothing")).status, 404);
 		for (const bad of ["5/0_0.elt", "0/1.5_0.elt", "0/a_0.elt", "0/01_0.elt", "0/0_0.png", "-1/0_0.elt"]) check(`bad tile ${bad}`, (await call(`/v1/${bad}`)).status, 400);
 		for (const out of ["0/9766_0.elt", "0/0_-12111.elt", "4/39_0.elt", "0/0_8204.elt"]) check(`outside ${out}`, (await call(`/v1/${out}`)).status, 404);
+		check("version", /^{"version":\d+}$/.test((await call("/v1/version")).text), true);
 		check("data absent", (await call("/data/selftest/ping.txt")).status, 404);
 		check("data put, read token", (await call("/data/selftest/ping.txt", "PUT", undefined, "pong")).status, 401);
 		check("data put", (await call("/data/selftest/ping.txt", "PUT", write, "pong")).status, 200);
