@@ -18,6 +18,7 @@ step "blocks and trees" "$py" "$flora/tools/gen_assets.py"
 step "flora jar" "$flora/build.sh"
 (cd "$flora/src/main/resources" && zip -qr0 "$work/flora.zip" data)
 one() { ls "$mc"/cache/$1 | head -1; }
+step "leaf and cactus textures" "$py" "$atlas/variants/leaf_tints.py" "$MC_CLIENT_JAR" "$(one 'BiomesOPlenty-*.jar')" "$(one 'WilderWild-*.jar')" "$(one 'terrestria-*.jar')"
 step "plants and colours" "$py" "$atlas/variants/biome_variants.py" "$MC_CLIENT_JAR" "$(one 'Terralith_*.jar')" "$(one 'BiomesOPlenty-*.jar')" \
   "$(one 'WilderWild-*.jar')" "$(one 'terrestria-*.jar')" "$work/flora.zip" "$repo/minecraft/overrides/mods/elysium_flora.jar"
 step "birds" "$py" "$atlas/variants/birds.py"

@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 made=(':(glob)**/*.jar' minecraft/elysium-atlas/src/main/resources/data/elysium ':(glob)minecraft/elysium-atlas/src/main/resources/elysium_atlas/*.json'
-  minecraft/elysium-grass/src/main/resources/regions.json experiments/earth/data/regions.json)
+  minecraft/elysium-atlas/src/main/resources/resourcepacks/regional_leaves minecraft/elysium-grass/src/main/resources/regions.json experiments/earth/data/regions.json)
 flora=minecraft/elysium-flora/src/main/resources  # some of it is written by hand: only what conflicts is dropped
 [ -z "$(git status --porcelain -uno)" ] || { echo "commit your changes first"; exit 1; }
 for c in "$@"; do

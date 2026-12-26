@@ -261,6 +261,9 @@ def salt_crust_texture(seed):
     return img
 
 
+GROUND_TAGS = {}
+
+
 def ground(n, texture, seed, count, tags):
     """A full block of soil or rock with a few textures, turned at random, that drops itself."""
     variants = []
@@ -274,10 +277,9 @@ def ground(n, texture, seed, count, tags):
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{n}",
         "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{n}"}],
                    "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    for t in tags:          # several blocks share a tag: add to what this run has written
-        path = RES / f"data/minecraft/tags/block/{t}.json"
-        values = json.loads(path.read_text())["values"] if path.exists() else []
-        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": values + [f"{NS}:{n}"]})
+    for t in tags:          # several blocks share a tag, made afresh in every run
+        GROUND_TAGS.setdefault(t, []).append(f"{NS}:{n}")
+        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": GROUND_TAGS[t]})
 
 
 def shrub(name, texture):
