@@ -440,7 +440,7 @@ boreal_larch:
 329:  # Cove forest: yellow-lime tulip crowns over deep green, near-black hemlock
   regime: temperate
   grass: {mid_spring: "#74ac4a", mid_summer: "#5c9044", mid_autumn: "#8c9446", mid_winter: "#86825a"}
-  minecraft:acacia_leaves: {mid_spring: "#c0e060", mid_summer: "#98ba3c", mid_autumn: "#ffdc34", mid_winter: bare}
+  minecraft:acacia_leaves: {mid_spring: "#c0e060", mid_summer: "#98ba3c", mid_autumn: "#dcba38", mid_winter: bare}
   minecraft:jungle_leaves: {mid_spring: "#8cc454", mid_summer: "#4e8c36", late_summer: "#6ca034", early_autumn: "#c39f34", mid_autumn: "#ff5a26", late_autumn: "#c3652b", mid_winter: bare}
   minecraft:oak_leaves: {mid_spring: "#98c058", mid_summer: "#4a8434", late_summer: "#76a83a", early_autumn: "#909c38", mid_autumn: "#e89c38", late_autumn: "#b58d3b", mid_winter: "#a89068"}
   terrestria:hemlock_leaves: {all: "#27483a"}
@@ -451,7 +451,7 @@ boreal_larch:
   grass: {mid_spring: "#789c4e", mid_summer: "#647f4a", mid_autumn: "#8a8046", mid_winter: "#807a58"}
   minecraft:oak_leaves: {mid_spring: "#86a458", mid_summer: "#426e3e", mid_autumn: "#d8742c", mid_winter: "#765638"}
   minecraft:jungle_leaves: {mid_spring: "#b06a50", mid_summer: "#4a7c3c", mid_autumn: "#f0362a", mid_winter: bare}
-  minecraft:acacia_leaves: {mid_spring: "#a8cc60", mid_summer: "#6a963e", mid_autumn: "#ffcc34", mid_winter: bare}
+  minecraft:acacia_leaves: {mid_spring: "#a8cc60", mid_summer: "#6a963e", mid_autumn: "#dcba38", mid_winter: bare}
   biomesoplenty:fir_leaves: {all: "#23423c"}
   minecraft:spruce_leaves: {all: "#3c5a40"}
   terrestria:hemlock_leaves: {all: "#33503e"}

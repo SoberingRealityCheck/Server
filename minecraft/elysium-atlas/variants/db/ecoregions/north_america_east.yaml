@@ -541,7 +541,7 @@
   tree_cover: 0.93
   tree_density: 1.7
   # deep dissected plateau: tulip tree columns over a layered forest, hemlock in the gorges, sandstone rims
-  trees: {tulip_tree: 3, sugar_maple: 1.5, american_beech: 1.2, american_basswood: 1, red_oak: 0.6, eastern_hemlock: 1.5, american_sycamore: 1.5, eastern_dogwood: 1.2, fallen_log: 0.3}
+  trees: {tulip_tree: 3, sugar_maple: 1.5, red_maple: 0.8, american_beech: 1.2, american_basswood: 1, red_oak: 0.6, eastern_hemlock: 1.5, american_sycamore: 1.5, eastern_dogwood: 1.2, fallen_log: 0.3}
   shrubs: {rosebay_rhododendron: 1}
   shrub_density: 2
   ground: {leaf_litter: 2, christmas_fern: 1.5, pennsylvania_sedge: 0.5}
