@@ -30,6 +30,13 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 final class Survey {
     private static final int SIDE = 5;
 
+    /** -Delysium.earth.map: the pictures of {@link MapPicture}, separated by semicolons. */
+    static void maps(MinecraftServer server, String set) throws IOException {
+        for (ServerLevel level : server.getAllLevels())
+            if (CubicLevel.of(level) instanceof ServerCubeWorld world && world.generator() instanceof EarthGenerator gen)
+                for (String one : set.split(";")) MapPicture.draw(gen, one);
+    }
+
     static void run(MinecraftServer server, String set) throws IOException {
         String[] files = set.split(";");
         JsonArray places = JsonParser.parseString(Files.readString(Path.of(files[0]))).getAsJsonArray();

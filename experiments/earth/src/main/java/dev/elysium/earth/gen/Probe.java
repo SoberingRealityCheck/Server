@@ -20,13 +20,14 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  */
 public final class Probe implements ModInitializer {
     @Override public void onInitialize() {
-        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey");
-        if (at == null && survey == null) return;
+        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map");
+        if (at == null && survey == null && map == null) return;
         boolean[] done = new boolean[1];
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done[0]) return;
             done[0] = true;
             try {
+                if (map != null) Survey.maps(server, map);
                 if (survey != null) Survey.run(server, survey);
                 if (at != null) for (String place : at.split(";")) for (int pass = 0; pass < 2; pass++) probe(server, place, pass);
             } catch (RuntimeException | java.io.IOException failure) {

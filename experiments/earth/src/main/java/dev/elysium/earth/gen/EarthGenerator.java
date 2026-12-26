@@ -124,10 +124,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new double[]{a.lon + (b.lon - a.lon) * u + (c.lon - a.lon) * v, a.lat + (b.lat - a.lat) * u + (c.lat - a.lat) * v};
     }
 
-    /** The ecoregion of a column: the map's kilometre cells, their edges bent and frayed so no border shows as a line. */
+    /**
+     * The ecoregion of a column. One region passes into the next over a few kilometres: long tongues, then patches some
+     * hundred blocks wide, then ragged edges, so that neither the map's kilometre cells nor its border lines show.
+     */
     private int ecoregion(int x, int z, double lon, double lat) {
-        double east = 520 * noise.at(x, z, 1700, 1) + 130 * noise.at(x, z, 210, 2) + 40 * (noise.hash(x, z, 3) - 0.5);
-        double north = 520 * noise.at(x, z, 1700, 4) + 130 * noise.at(x, z, 210, 5) + 40 * (noise.hash(x, z, 6) - 0.5);
+        double east = 1300 * noise.at(x, z, 2100, 1) + 1100 * noise.at(x, z, 420, 2) + 350 * noise.at(x, z, 90, 14) + 60 * (noise.hash(x, z, 3) - 0.5);
+        double north = 1300 * noise.at(x, z, 2100, 4) + 1100 * noise.at(x, z, 420, 5) + 350 * noise.at(x, z, 90, 15) + 60 * (noise.hash(x, z, 6) - 0.5);
         double dLat = north / 111_000, dLon = east / (111_000 * Math.max(0.1, Math.cos(Math.toRadians(lat))));
         int id = regions.id(lon + dLon, lat + dLat);
         return id != 0 ? id : regions.id(lon, lat);
