@@ -178,7 +178,7 @@ boreal_larch:
 367:
   # Yellowstone: judged against geotagged photos inside the park
   regime: temperate
-  grass:        {mid_spring: "#86a04a", early_summer: "#8caa48", mid_summer: "#9aa452", late_summer: "#94a24e", early_autumn: "#b89a54", mid_autumn: "#a88c5c", mid_winter: "#9c9278"}
+  grass:        {mid_spring: "#80a448", early_summer: "#82ac46", mid_summer: "#8aaa4c", late_summer: "#96aa50", early_autumn: "#bcae5c", mid_autumn: "#c8ac66", mid_winter: "#9c9278"}
   minecraft:spruce_leaves:   {all: "#6fa45a"}                                   # lodgepole reads warm olive
   minecraft:birch_leaves:    {mid_spring: "#a8d060", mid_summer: "#8cb84c", late_summer: "#8cb84c", early_autumn: "#e8d840", mid_autumn: "#f4c828", late_autumn: "#d0a030", mid_winter: bare}   # aspen
   minecraft:mangrove_leaves: {mid_spring: "#90b450", mid_summer: "#7a9a48", early_autumn: "#b8a838", mid_autumn: "#c89830", mid_winter: bare}   # willow
@@ -335,7 +335,7 @@ boreal_larch:
 
 368:  # Wasatch and Uinta: short season; red maple and orange oak foothills, gold aspen
   regime: temperate
-  grass:        {mid_spring: "#8ca65c", mid_summer: "#98a460", mid_autumn: "#ac985c", mid_winter: "#a09a80"}
+  grass:        {mid_spring: "#80a450", mid_summer: "#7c9e50", late_summer: "#8aa254", early_autumn: "#a8a25a", mid_autumn: "#baa05c", mid_winter: "#a09a80"}
   minecraft:spruce_leaves:     {all: "#86b48c"}
   minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#86b24a", late_summer: "#86b24a", early_autumn: "#e8d840", mid_autumn: "#f4c828", late_autumn: "#d0a030", mid_winter: bare}   # aspen
   minecraft:oak_leaves:        {mid_spring: "#8ab04c", mid_summer: "#587f34", mid_autumn: "#c06a2a", mid_winter: bare}   # Gambel oak
