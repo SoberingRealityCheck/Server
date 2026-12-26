@@ -53,12 +53,18 @@ public final class SnowCover {
     }
 
     /** How the drifts alone move the need, spread like the logistic curve so that {@link #need} comes out even. */
-    private static double drift(Noise noise, int x, int z) {
+    private static double drift(Noise noise, int x, int z) { return drift(noise, x, z, 1); }
+
+    /** Without the drifts that squares of {@code size} blocks are too wide to show, which would only speckle them. */
+    private static double drift(Noise noise, int x, int z, int size) {
         double u = x / DRIFT;
         // the edges of the large patches wander, so they are no ovals
         double du = 6 * noise.at(u, z, 19, 911), dz = 6 * noise.at(u, z, 19, 912);
-        return SPREAD * (0.30 * noise.at(u + du, z + dz, 70, 901) + 0.40 * noise.at(u + du, z + dz, 23, 902)
-                + 0.22 * noise.at(u, z, 8, 903) + 0.08 * noise.at(u, z, 2.7, 904));
+        double drift = 0.30 * noise.at(u + du, z + dz, 70, 901);
+        if (size <= 8) drift += 0.40 * noise.at(u + du, z + dz, 23, 902);
+        if (size <= 2) drift += 0.22 * noise.at(u, z, 8, 903);
+        if (size <= 1) drift += 0.08 * noise.at(u, z, 2.7, 904);
+        return SPREAD * drift;
     }
     private static final double SPREAD = 7;
 
@@ -94,7 +100,7 @@ public final class SnowCover {
     }
 
     /** The drifts at the middle of a square of far terrain, as steps like {@link #lean}, or 0 where it is wider than they are. */
-    public static double drift(Level level, int x, int z, int size) { return size > 16 ? 0 : drift(noise(level), x, z); }
+    public static double drift(Level level, int x, int z, int size) { return size > 16 ? 0 : drift(noise(level), x, z, size); }
 
     /**
      * The part of a square of far terrain under snow, 0 to 1, where the region has {@code supply} of 0 to 1. With the drifts
