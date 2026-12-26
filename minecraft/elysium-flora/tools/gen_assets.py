@@ -155,7 +155,7 @@ def sage_texture(seed):
         for y in range(15, 7, -1):
             x = round(7.5 + (top - 7.5) * (15 - y) / 7)
             img[y][x] = wood[(x + y) % 2]
-    leaf = [(98, 102, 74, 255), (126, 128, 94, 255), (154, 154, 116, 255), (184, 181, 142, 255)]     # warm: shaders cool it
+    leaf = [(92, 102, 70, 255), (118, 130, 88, 255), (144, 156, 108, 255), (172, 182, 134, 255)]     # warm: shaders cool it
     clumps = [(3, 10, 3), (12, 10, 3), (7, 7, 4), (10, 6, 3), (4, 6, 2), (8, 11, 3), (13, 8, 2), (2, 12, 2)]
     for cx, cy, r in clumps:
         for y in range(16):
@@ -170,7 +170,7 @@ def rabbit_texture(seed):
     """A tight mound of thin upright yellow-green twigs, with a few tufts of small yellow flowers at the tips."""
     rng = random.Random(seed * 7)
     img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
-    twig = [(92, 96, 58, 255), (122, 134, 78, 255), (150, 164, 98, 255), (178, 190, 124, 255)]
+    twig = [(86, 98, 46, 255), (118, 138, 62, 255), (148, 170, 80, 255), (176, 194, 104, 255)]
     for _ in range(30):
         lean = rng.uniform(-1, 1); root = 7.5 + lean * 1.6; length = rng.uniform(6.5, 13.5) * (1 - .25 * lean * lean)
         for k in range(int(length)):
