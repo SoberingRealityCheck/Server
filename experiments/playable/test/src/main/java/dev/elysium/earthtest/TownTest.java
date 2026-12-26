@@ -84,6 +84,21 @@ public final class TownTest extends SurvivalTest {
         });
     }
 
+    /** What the town means to build around a place, beside what stands there. */
+    private String planned(BlockPos s) {
+        StringBuilder b = new StringBuilder(land().towns().describe(s) + ", ground " + land().surfaceY(s.getX(), s.getZ()));
+        for (int[] d : new int[][]{{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            BlockState[] plan = new BlockState[16];
+            int x = s.getX() + d[0], z = s.getZ() + d[1], y0 = s.getY() - 2;
+            land().towns().look(x, y0, z, plan);
+            b.append("\n  ").append(d[0]).append(' ').append(d[1]).append(" ground ").append(land().surfaceY(x, z)).append(':');
+            for (int y = 0; y < 8; y++) { int at = y0 + y; b.append(' ').append(plan[y] == null ? "-" : name(plan[y])).append('/').append(on(() -> name(level().getBlockState(new BlockPos(x, at, z))))); }
+        }
+        return b.toString().replace("minecraft:", "");
+    }
+
+    private static String name(BlockState s) { return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(); }
+
     @Override void play() {
         List<String> notes = new ArrayList<>();
         section("spawn", this::enter);
@@ -98,7 +113,9 @@ public final class TownTest extends SurvivalTest {
                 int n = items(s);
                 check("a stash with loot", n > 0, box + " " + table + ", " + n + " items at " + s.toShortString());
                 boolean open = on(() -> { for (var d : net.minecraft.core.Direction.values()) if (!level().getBlockState(s.relative(d)).isCollisionShapeFullBlock(level(), s.relative(d))) return true; return false; });
-                check("the stash can be reached", open, s.toShortString());
+                String around = open ? "" : on(() -> { StringBuilder b = new StringBuilder(); for (var d : net.minecraft.core.Direction.values()) b.append(' ').append(d).append(' ').append(name(level().getBlockState(s.relative(d)))); return b.toString(); });
+                check("the stash can be reached", open, s.toShortString() + around);
+                if (!open) System.out.println("[earthtest] " + planned(s));
                 notes.add("stash " + s.asLong() + " " + n);
             }
         });
@@ -120,6 +137,7 @@ public final class TownTest extends SurvivalTest {
             BlockPos middle = on(() -> new BlockPos(x, cubes().generator().surfaceY(x, z) + 2, z));
             visit(middle);
             ticks(100);
+            java.util.TreeMap<String, Integer> lamps = new java.util.TreeMap<>();
             int[] n = on(() -> {
                 int glowing = 0, open = 0, bright = 0, roofed = 0, dark = 0, built = 0;
                 BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -128,7 +146,8 @@ public final class TownTest extends SurvivalTest {
                     int over = 0;
                     for (int y = middle.getY() + 90; y >= middle.getY() - 20; y--) {
                         BlockState s = level().getBlockState(p.set(x + dx, y, z + dz));
-                        if (s.getLightEmission() > 0) glowing++;
+                        if (s.getLightEmission() > 1) { // wild mushrooms give 1
+                            glowing++; lamps.merge(name(s), 1, Integer::sum); }
                         if (!s.isAir()) { if (s.isSolidRender()) built++; if (!s.propagatesSkylightDown()) sky = false; over = 0; continue; }
                         if (++over != 2 && !(sky && y == middle.getY() + 90)) continue;
                         int light = level().getBrightness(LightLayer.SKY, p);
@@ -137,7 +156,7 @@ public final class TownTest extends SurvivalTest {
                 }
                 return new int[]{glowing, open, bright, roofed, dark, built};
             });
-            check("nothing glows", n[0] == 0, n[0] + " glowing blocks in 81 x 81");
+            check("nothing glows", n[0] == 0, n[0] + " glowing blocks in 81 x 81 " + lamps);
             check("open places have daylight", n[2] >= n[1] * 0.97, n[2] + " of " + n[1]);
             check("rooms are darker than the street", n[3] > 0 && n[4] > n[3] * 0.5, n[4] + " of " + n[3] + " places under a roof");
             check("buildings stand here", n[5] > 81 * 81, n[5] + " solid blocks");

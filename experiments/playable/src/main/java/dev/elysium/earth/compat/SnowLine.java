@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
  * The height above which snow lies on a real-height world, by the day of Ecliptic Seasons' year
  * and the latitude. Below it a biome's own snow terms decide, as anywhere. The numbers are the Tetons' (43.7 N): bare up
  * to about 3,700 m in late August, white from 2,300 m in winter, just above the valley floor. The line falls northwards,
- * but Arctic lowlands are bare in high summer.
+ * but Arctic lowlands have a melt season and a bare high summer of their own.
  */
 public final class SnowLine {
     public static final int NONE = Integer.MAX_VALUE;
@@ -21,8 +21,12 @@ public final class SnowLine {
     private static final double HIGHEST_TERM = 13;
     /** Blocks the line falls for each degree further north, and the highest it is moved to. */
     private static final double HOME = 43.7, PER_DEGREE = 110, CEILING = 5300;
-    /** The lowest it is moved to: this much in late August, down to the sea from November to May. */
-    private static final double SUMMER_FLOOR = 500;
+    /**
+     * The lowest the line is moved to at each solar term, from 0 (early February). Arctic lowland, such as Resolute, is
+     * under snow from early October to early June, patchy in late June and bare in July and August.
+     */
+    private static final int[] FLOOR = {-200, -200, -200, -200, -200, -200, -200, -200, -20, 100, 300, 450,
+            450, 450, 150, -20, -200, -200, -200, -200, -200, -200, -200, -200};
     /** Blocks along the side of a square that shares one latitude. */
     private static final int SQUARE = 9;
     /** Blocks the edge wanders up and down, so it is no contour line. */
@@ -30,15 +34,15 @@ public final class SnowLine {
     /** Blocks between the points the edge wanders by: large patches, and small ones on their rims. */
     private static final int PATCH = 37, RIM = 11;
 
-    /** How far into summer the year is, from -1 to 1, or not a number where there is no line. */
+    /** The year in solar terms, 0 to 24, or not a number where there is no line. */
     private static volatile double server = Double.NaN, client = Double.NaN;
 
     private SnowLine() {}
 
     /** The line at a place. */
     public static int get(boolean isServer, int x, int z) {
-        double summer = isServer ? server : client;
-        return Double.isNaN(summer) ? NONE : (int) Math.clamp(line(summer) + fall(x, z), SUMMER_FLOOR * Math.max(0, 0.2 + 0.8 * summer), CEILING);
+        double term = isServer ? server : client;
+        return Double.isNaN(term) ? NONE : (int) Math.clamp(line(summer(term)) + fall(x, z), floorAt(term), CEILING);
     }
 
     private static final class Last { long square = Long.MIN_VALUE; double fall; }
@@ -56,15 +60,15 @@ public final class SnowLine {
 
     public static void update(Level level) {
         if (level.dimension() != Level.OVERWORLD) return;
-        double summer = CubicLevel.of(level) == null ? Double.NaN : now(level);
-        if (level.isClientSide()) client = summer; else server = summer;
+        double term = CubicLevel.of(level) == null ? Double.NaN : now(level);
+        if (level.isClientSide()) client = term; else server = term;
     }
 
     private static double now(Level level) {
         EclipticSeasonsApi seasons = EclipticSeasonsApi.getInstance();
         SolarTerm term = seasons.getSolarTerm(level);
         if (term == SolarTerm.NONE) return Double.NaN;
-        return summer(term.ordinal() + seasons.getDayInTerm(level) / (double) Math.max(1, seasons.getLastingDaysOfEachTerm(level)));
+        return term.ordinal() + seasons.getDayInTerm(level) / (double) Math.max(1, seasons.getLastingDaysOfEachTerm(level));
     }
 
     private static double summer(double term) { return Math.cos((term - HIGHEST_TERM) / 24 * Math.PI * 2); }
@@ -73,6 +77,13 @@ public final class SnowLine {
 
     /** The line at the Tetons at a time of the year in solar terms, 0 to 24. */
     public static int at(double term) { return (int) line(summer(term)); }
+
+    /** The floor at a time of the year in solar terms, 0 to 24. */
+    public static int floorAt(double term) {
+        int i = (int) Math.floor(term);
+        double t = term - i;
+        return (int) Math.round(FLOOR[Math.floorMod(i, 24)] * (1 - t) + FLOOR[Math.floorMod(i + 1, 24)] * t);
+    }
 
     public static boolean above(BlockPos pos, boolean isServer) {
         int line = get(isServer, pos.getX(), pos.getZ());
