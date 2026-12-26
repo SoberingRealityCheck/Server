@@ -1532,7 +1532,7 @@ public final class FarRenderer {
         FarPack.Patch patch = FarIris.current();
         if (patch == null) return;
         looks.rebind(FarIris.blockIds());
-        Matrix4f projection = new Matrix4f(FarIris.update().projection);
+        Matrix4f projection = FarLod.drawProjection(FarIris.update());
         gpu.pack(patch);
         drawColumns(gpu, camera, frustum, modelView, projection);
     }

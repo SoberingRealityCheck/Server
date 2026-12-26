@@ -4,6 +4,7 @@ import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.far.Far;
 import java.nio.ByteBuffer;
@@ -23,8 +24,9 @@ import org.lwjgl.system.MemoryStack;
 /**
  * Far terrain's own depth buffer under a shader pack, offered to the pack the way Voxy offers its
  * far terrain: the pack reads it as {@code vxDepthTexOpaque} with the projection {@code vxProj}.
- * Iris turns the game's reversed depth back to plain OpenGL depth while a pack is on, so this is
- * plain too: cleared to 1, nearer is less. Render thread only.
+ * The pack is told of plain OpenGL depth ({@code vxProj}), but both textures here are reversed like
+ * the game's own, cleared to 0 with nearer greater, so far terrain is drawn with
+ * {@link #drawProjection} rather than the pack's matrix. Render thread only.
  */
 final class FarLod {
     /** Far terrain's near plane under a pack, in blocks. */
@@ -89,6 +91,19 @@ final class FarLod {
             m.previousViewProjection.set(m.viewProjection);
         }
         return m;
+    }
+
+    /**
+     * The projection far terrain itself is drawn with: the pack's, but with reversed depth, which its depth test
+     * keeps the greatest of. Drawn with the pack's own matrix the farthest face won, and hills covered the trees
+     * in front of them. The game sets clip space to 0..1 where the driver can and leaves it at -1..1 where it can't.
+     */
+    static Matrix4f drawProjection(Matrices m) {
+        float far = FarRenderer.DEPTH_FAR;
+        Matrix4f drawn = new Matrix4f(m.projection);
+        return RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()
+                ? drawn.m22(NEAR / (far - NEAR)).m32(far * NEAR / (far - NEAR))
+                : drawn.m22(-m.projection.m22()).m32(-m.projection.m32());
     }
 
     /** Far terrain's reach in chunks, which packs fog and fade it by. */

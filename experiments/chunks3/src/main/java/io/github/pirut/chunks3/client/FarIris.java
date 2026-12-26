@@ -99,12 +99,9 @@ public final class FarIris {
 
     /** This frame's matrices, from the game's projection and view as Iris captured them. */
     static FarLod.Matrices update() {
-        if (once++ == 0) Cubic.LOGGER.info("pack projection {}", CapturedRenderingState.INSTANCE.getGbufferProjection());
         return FarLod.update(SystemTimeUniforms.COUNTER.getAsInt(), CapturedRenderingState.INSTANCE.getGbufferProjection(),
                 CapturedRenderingState.INSTANCE.getGbufferModelView());
     }
-
-    private static int once;
 
     // Each frame ---------------------------------------------------------------------------------
 
