@@ -29,6 +29,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
@@ -271,8 +272,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (s.wash && steep < 35) {
             double mix = noise.even(x, z, 11, 19);
             boolean dry = region.desert() || region.treeCover < 0.2;
-            // Desert sand is tan: white sand alone would draw a chalk line through red country.
-            top = dry ? mix < 0.42 ? Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+            // Desert sand is tan: white sand alone would draw a chalk line through red country,
+            // and any sand does on grey fans, whose washes are gravel.
+            boolean grey = region.bare().is(BlockTags.TERRACOTTA);
+            top = dry ? mix < 0.42 ? grey ? region.bare() : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;
             trees = 0;
