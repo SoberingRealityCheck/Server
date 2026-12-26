@@ -165,7 +165,7 @@ public final class Gates {
         double x = tear.getX() + 0.5, y = tear.getY(), z = tear.getZ() + 0.5;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(x, y, z) > 160 * 160) continue;
-            level.sendParticles(player, SPARK, true, true, x, y + 30, z, 400, 5, 16, 5, 0);
+            level.sendParticles(player, SPARK, true, true, x, y + 34, z, 1000, 5, 15, 5, 0);
         }
         level.playSound(null, tear, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0f, 0.7f);
     }
