@@ -4,6 +4,6 @@
   "package": "dev.elysium.earth.mixin.compat",
   "plugin": "dev.elysium.earth.mixin.compat.PresentOnly",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["BirdFlockMixin", "GrowthLimitsMixin", "LevelLimitsMixin", "SavedPlacesMixin", "SeaLevelMixin", "WaystoneMixin"],
+  "mixins": ["BirdFlockMixin", "GrowthLimitsMixin", "LevelLimitsMixin", "SavedPlacesMixin", "SeaLevelMixin", "TreeSpaceMixin", "WaystoneMixin"],
   "injectors": { "defaultRequire": 0 }
 }
