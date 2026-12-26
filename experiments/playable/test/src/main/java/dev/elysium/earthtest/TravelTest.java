@@ -83,9 +83,36 @@ public final class TravelTest extends SurvivalTest {
         });
     }
 
-    private ItemStack part() {
-        return on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
-                net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
+    /** Hearths about a tear, burning or cold. */
+    private int hearths(ServerLevel in, BlockPos tear, boolean burning) {
+        return on(() -> {
+            int n = 0;
+            for (BlockPos p : BlockPos.betweenClosed(tear.offset(-12, -3, -12), tear.offset(12, 5, 12))) if (in.getBlockState(p).is(burning ? dev.elysium.atlas.bonfire.Bonfire.KINDLED : Blocks.CAMPFIRE)) n++;
+            return n;
+        });
+    }
+
+    /** Where the shared map marks something of the atlas mod's, or null. */
+    private BlockPos marked(ServerLevel in, String path) {
+        return on(() -> {
+            var mark = folk.sisby.surveyor.landmark.WorldLandmarks.of(in).get(folk.sisby.surveyor.landmark.WorldLandmarks.GLOBAL, net.minecraft.resources.Identifier.fromNamespaceAndPath("elysium_atlas", path));
+            return mark == null ? null : mark.get(folk.sisby.surveyor.landmark.component.LandmarkComponentTypes.POS);
+        });
+    }
+
+    private static String mark(Gates.Gate g) { return "gate/" + g.haltX() + "/" + g.haltZ(); }
+
+    /** Whether the sky over a gate is stained for somebody beside it. */
+    private static boolean stained(dev.elysium.earth.gen.EarthGates gates, Gates.Gate g) {
+        return dev.elysium.atlas.gate.GateSky.about(gates, g.x(), g.z()).stains().stream().anyMatch(s -> s.x() == g.x() && s.z() == g.z());
+    }
+
+    /** Offers Estus Ash to a tear until it wakes. Returns how many times it took; the player is in creative and keeps the ash. */
+    private int offer(ServerLevel in, BlockPos tear) {
+        ItemStack ash = new ItemStack(Items.GLOWSTONE_DUST, 16);
+        int n = 0;
+        for (; n < 12 && on(() -> asleep(in, tear)); n++) use(in, tear, ash);
+        return n;
     }
 
     private void use(ServerLevel in, BlockPos on, ItemStack stack) {
@@ -137,6 +164,11 @@ public final class TravelTest extends SurvivalTest {
             BlockPos spawn = on(() -> level().getRespawnData().pos());
             double first = all.stream().mapToDouble(g -> Math.hypot(g.x() - spawn.getX(), g.z() - spawn.getZ())).min().orElse(1e9);
             check("one a walk from the spawn", first < 3500, (int) first + " blocks");
+            before = System.currentTimeMillis();
+            Gates.Gate told = on(() -> Gates.nearestAsleep(server, spawn.getX(), spawn.getZ())).get(30, java.util.concurrent.TimeUnit.SECONDS);
+            check("a fire can ask for the nearest asleep", told != null && told.equals(nearest(gates, spawn)), told + " in " + (System.currentTimeMillis() - before) + " ms");
+            double tower = all.stream().mapToDouble(g -> Math.hypot(g.x() - station.x(), g.z() - station.z())).min().orElse(0);
+            check("none next to the warp station", tower > 5000, (int) tower + " blocks");
             check("no ruined portals", on(() -> cubes().generator().locate(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.RuinedPortalStructure, HOME.getX(), HOME.getZ(), 100)) == null, "");
         });
 
@@ -167,24 +199,47 @@ public final class TravelTest extends SurvivalTest {
             step(level(), beside);
             use(level(), tear, new ItemStack(Items.FLINT_AND_STEEL));
             check("flint and steel do nothing", on(() -> asleep(level(), tear)), "");
-            ItemStack part = part();
-            use(level(), tear, part);
-            check("an old world part wakes it", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), part);
+            int cold = hearths(level(), tear, false);
+            check("its hearths are cold", cold >= 3 && hearths(level(), tear, true) == 0, cold);
+            ItemStack core = on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
+                    net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
+            use(level(), tear, core);
+            check("an old world part does nothing", on(() -> asleep(level(), tear)) && core.getCount() == 1, core);
+            // One at a hearth itself, as at a campfire, the rest at the tear.
+            BlockPos hearth = on(() -> BlockPos.betweenClosedStream(tear.offset(-12, -3, -12), tear.offset(12, 5, 12)).filter(q -> level().getBlockState(q).is(Blocks.CAMPFIRE)).findFirst().orElseThrow().immutable());
+            use(level(), hearth, new ItemStack(Items.GLOWSTONE_DUST));
+            check("a hearth burns for one Estus Ash and the tear sleeps on", hearths(level(), tear, true) == 1 && on(() -> level().getBlockState(hearth).is(dev.elysium.atlas.bonfire.Bonfire.KINDLED) && asleep(level(), tear)), at(hearth));
+            check("asleep it stains the sky and is on no map", stained(gates, g) && marked(level(), mark(g)) == null, marked(level(), mark(g)));
+            int more = offer(level(), tear);
+            check("the last hearth wakes it", more == cold - 1 && on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), more + " more, " + hearths(level(), tear, true) + " burn");
+            check("awake it leaves the sky", !stained(gates, g), "");
+            check("the map has it, above and below", tear.equals(marked(level(), mark(g))) && marked(nether(), mark(g)) != null, marked(level(), mark(g)) + " " + marked(nether(), mark(g)));
+            check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
             step(level(), tear);
             check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
             BlockPos there = on(player::blockPosition);
             check("to its own halt", Math.abs(there.getX() - g.haltX()) <= 1 && Math.abs(there.getZ() - g.haltZ()) <= 5, there + " halt " + g);
             check("on its feet", on(() -> !player.isInWall() && nether().getBlockState(there.below()).isSolid()), "");
             BlockPos down = halt(g);
-            check("whose tear is open", down != null && on(() -> nether().getBlockState(down).getValue(TearBlock.OPEN)), down);
+            check("whose tear is open and hearths burn", down != null && on(() -> nether().getBlockState(down).getValue(TearBlock.OPEN)) && hearths(nether(), down, false) == 0 && hearths(nether(), down, true) == 3, down);
             ticks(320);
             step(nether(), down);
             check("comes back", moved(Level.OVERWORLD), "");
             check("to where it left", on(() -> player.blockPosition().closerThan(beside, 6) && !player.isInWall()), on(player::blockPosition) + " gate " + beside);
         });
 
-        section("the gate beside the station, woken from below", () -> {
-            Gates.Gate g = gates.besideStations().getFirst();
+        section("the orbital key shows a signal", () -> {
+            // The test's player stands on open ground and looks at the sky.
+            goTo(from[0]);
+            ItemStack key = new ItemStack(Items.ENDER_EYE, 3);
+            var did = on(() -> { player.setXRot(-60); player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, key); return key.use(level(), player, net.minecraft.world.InteractionHand.MAIN_HAND); });
+            ticks(5);
+            check("no eye flies and none is used up", key.getCount() == 3 && on(() -> level().getEntitiesOfClass(net.minecraft.world.entity.projectile.EyeOfEnder.class, player.getBoundingBox().inflate(64)).isEmpty()), did);
+            check("the key rests a while", on(() -> player.getCooldowns().isOnCooldown(key)), "");
+        });
+
+        section("the gate nearest the station, woken from below", () -> {
+            Gates.Gate g = gates.nearStations().getFirst();
             check("eyes of ender point to it", g.haltX() == halt.x() && g.haltZ() == halt.z(), g);
             step(nether(), new BlockPos(halt.x(), 80, halt.z() + 4));
             ticks(60);
@@ -193,15 +248,24 @@ public final class TravelTest extends SurvivalTest {
             if (down == null) return;
             check("asleep", on(() -> asleep(nether(), down)), "");
             step(nether(), down.south(3));
-            use(nether(), down, part());
+            int ash = offer(nether(), down);
+            check("three Estus Ash wake it from below", ash == 3 && !on(() -> asleep(nether(), down)), ash);
+            check("the map has it before anyone saw it from above", marked(level(), mark(g)) != null, marked(level(), mark(g)));
             step(nether(), down);
             check("leads out", moved(Level.OVERWORLD), on(player::blockPosition));
             ticks(60);
             BlockPos up = on(() -> gates.tear(g));
-            check("the tear above is open too", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)), at(up));
+            check("the tear above is open too, its hearths burning", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)) && hearths(level(), up, false) == 0 && hearths(level(), up, true) >= 3, at(up));
+            check("and its mark sits on the tear now", up.equals(marked(level(), mark(g))), marked(level(), mark(g)));
+            String tower = "warp_tower/" + station.x() + "/" + station.z();
+            check("the tower is on no map yet", marked(level(), tower) == null, "");
             BlockPos out = on(player::blockPosition);
             double far = Math.hypot(out.getX() - station.x(), out.getZ() - station.z());
-            check("beside the station", far > 60 && far < 500 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
+            check("some kilometres from the station", far > 5000 && far < 11_000 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
+            // The tower itself is made only once somebody comes near.
+            goTo(ground(station.x(), station.z() + 90));
+            ticks(50);
+            check("near the tower the map has it", marked(level(), tower) != null, marked(level(), tower));
             List<Sites.Site> known = on(Sites::stations);
             check("the station has ground", known.size() == 1, known);
             Sites.Site s = known.getFirst();
@@ -239,7 +303,7 @@ public final class TravelTest extends SurvivalTest {
         List<Holder<Biome>> biomes = new java.util.ArrayList<>();
         for (var p : places) {
             int x = p.getAsJsonArray().get(1).getAsInt(), z = p.getAsJsonArray().get(2).getAsInt();
-            biomes.add(gen.biome(x, gen.surfaceY(x, z), z));
+            biomes.add(dev.elysium.earth.Land.await(gen, () -> gen.biome(x, gen.surfaceY(x, z), z)));
         }
         StringBuilder out = new StringBuilder("set\tspacing_blocks\tfrequency\tshare_of_places\tmean_km\n");
         for (Holder.Reference<StructureSet> set : (Iterable<Holder.Reference<StructureSet>>) level().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements()::iterator) {
@@ -272,16 +336,20 @@ public final class TravelTest extends SurvivalTest {
         check("no vanilla ancient city", gen.locate(s -> s == ancient.value(), first.x(), first.z(), 60) == null, first.name());
         for (var deep : earth.deepCities().all()) {
             int plates = 0, sculk = 0, shriekers = 0, chests = 0, machines = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE;
-            int base = earth.surfaceY(deep.x(), deep.z());
+            String top = "";
+            int base = dev.elysium.earth.Land.await(gen, () -> earth.surfaceY(deep.x(), deep.z()));
             for (int cx = (deep.x() >> 4) - 5; cx <= (deep.x() >> 4) + 5; cx++) for (int cz = (deep.z() >> 4) - 5; cz <= (deep.z() >> 4) + 5; cz++) {
-                ground = Math.min(ground, earth.surfaceY(cx << 4, cz << 4));
+                int x = cx, z = cz;
+                ground = Math.min(ground, dev.elysium.earth.Land.await(gen, () -> earth.surfaceY(x << 4, z << 4)));
                 for (int cy = (base >> 4) - 14; cy <= base >> 4; cy++) {
+                    int y = cy;
                     List<CompoundTag> at = new java.util.ArrayList<>();
-                    var cube = gen.generate(cx, cy, cz, at, new java.util.ArrayList<>());
+                    var cube = dev.elysium.earth.Land.await(gen, () -> { at.clear(); return gen.generate(x, y, z, at, new java.util.ArrayList<>()); });
                     if (cube == null) continue;
                     for (int i = 0; i < 4096; i++) {
                         var state = cube.getBlockState(i & 15, i >> 8, i >> 4 & 15);
-                        if (state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.POLISHED_BLACKSTONE)) { plates++; highest = Math.max(highest, (cy << 4) + (i >> 8)); }
+                        // Roofs in the ruined town above are tiled too.
+                        if ((state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.POLISHED_BLACKSTONE)) && (cy << 4) + (i >> 8) < earth.surfaceY((cx << 4) + (i & 15), (cz << 4) + (i >> 4 & 15))) { plates++; if ((cy << 4) + (i >> 8) > highest) { highest = (cy << 4) + (i >> 8); top = state + " at " + ((cx << 4) + (i & 15)) + " " + highest + " " + ((cz << 4) + (i >> 4 & 15)); } }
                         else if (state.is(Blocks.SCULK)) sculk++;
                         else if (state.is(Blocks.SCULK_SHRIEKER)) shriekers++;
                     }
@@ -292,7 +360,7 @@ public final class TravelTest extends SurvivalTest {
                 }
             }
             check(deep.name() + " has a computer below", plates > 5000 && sculk > 500 && machines >= 2 && ground - highest > 15,
-                    plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground");
+                    plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground, " + top);
         }
     }
 }

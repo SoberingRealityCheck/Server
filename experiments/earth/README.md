@@ -39,17 +39,28 @@ pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jun
 |---|---|
 | `EarthNether` | the Nether as the overworld inverted at 200:1: land is lava, sea and lakes are ground, and rivers run through the lava as causeways. `data/nether/` is made by `bake/bake_nether.py` |
 | `EarthSites` | places from the atlas mod at their real coordinates (warp station, dishes, cooling towers, wrecked ships), plus ships strewn by the seed. It is a `Built`, so the far view shows them too |
-| `OldRoads` | motorways, trunk and primary roads: worn, frayed, gone in stretches, overgrown by the woods around them, never lit. They stop at bridges and at the edge of a ruined town. `data/roads/roads.bin` is made by `bake/bake_roads.py` |
+| `OldRoads` | motorways, trunk and primary roads, level from side to side on slopes and never lit. How worn they are changes over many hundreds of blocks, and the climate (`town/Decay`) decides how: soil and turf creeping in, sand drifts, plates broken by frost, plants along the cracks, landslips on steep ground. They stop at bridges and at the edge of a ruined town. `data/roads/roads.bin` is made by `bake/bake_roads.py` |
 | `DeepCities` | the deep dark lies under each metro area of at least `ancient_cities_from` people (`data/structures.json`) and nowhere else. `data/metros.json` is made by `bake/bake_metros.py` from published populations (`bake/metros.tsv`), so that the places are those a player finds by looking up a list |
 | `DeepMinds`, `Mind` | a buried computer under each of those cities, in place of vanilla's ancient city: chamber, hung core with the thinking machines, halls of stacks, sculk. Drawn by the seed. `tools/mind/MindView.java` pictures one without the game |
-| `EarthGates`, `GateHall` | the gates to the Nether: one at the edge of each great city, more along the old highways, one a walk from the spawn, one beside each warp station. `apart` in `data/gates.json` is the one number for how common they are. The hall around each tear (pit, ring wall, ribs, rods, cables, guards, dead ground) is drawn by the seed |
+| `EarthGates`, `GateHall` | the gates to the Nether: one at the edge of each great city, more along the old highways, one a walk from the spawn, one 5 to 10 km from each warp station and none closer. `apart` in `data/gates.json` is the one number for how common they are. The sanctuary around each tear, raised by the kingdoms after the old world (stepped pit, ring wall and gatehouses, ribs of a fallen vault, hearths, guards, dead ground; one in three grown onto an old world frame), is drawn by the seed, its stone picked by the climate. `tools/gate/.../GateView.java` pictures several without the game |
 | `data/structures.json` | the share of its places each structure set keeps, drawn by the seed. Strongholds are off: the warp station holds the End portal |
 
-A gate's tear sleeps until somebody holds any old world part to it (tags `elysium_atlas:old_world_common` and
-`old_world_rare`), from either side. Then it is open for everyone for good. The guards of every hall pay out a part. Each gate
-has its own halt in the Nether at a 200th of its place, so there is no search for a portal. While a world has gates, obsidian
-frames do not light and no ruined portals are made (`Gates` in the atlas mod); portals lit before keep working. Eyes of
-ender point to the nearest warp station; in the Nether they point to the halt of the gate beside it.
+A gate's tear sleeps until Estus is offered to it (item tag `elysium_atlas:kindling`, Estus Ash), from either side. Three to
+five cold hearths stand about it. Each takes one measure, given to it as to a campfire or to the tear itself, and with the last
+one burning the gate is open for everyone for good (`Gates.offer`). Broken hearths are not missed, so a gate can always be
+woken. The guards of every sanctuary pay out Estus Ash and so does glowstone in the Nether, where a halt has three hearths. Each gate has
+its own halt in the Nether at a 200th of its place, so there is no search for a portal. While a world has gates, obsidian
+frames do not light and no ruined portals are made (`Gates` in the atlas mod); portals lit before keep working. Orbital keys
+(eyes of ender) do not fly: using one projects a signal of blue light that points the way (`KeySignal`), to the nearest warp
+station, or in the Nether to the halt of the gate nearest to it. It gives no distance and the key is not used up.
+
+Four things lead to a gate, none of them written down: a side road from the nearest highway to the hall's ramp; the highways
+within 2.6 km, which have lasted better the nearer they come and carry a thin line of dark stone with a little gold in the middle, in longer and longer
+pieces; ribs 62 to 125 blocks high in dead ground reaching some 380 blocks every way; and a stain in the sky from up to 80 km
+while nobody has woken the gate; then it clears for everyone and `MapMarks` puts the gate on the shared map
+(`GateSky` in the atlas mod sends each player the sleeping gates about them, `GateStains` hands the nearest four to Iris as uniforms
+`elysium_gate_0`..`3` and `elysium_gate_looks`, Illuminate draws it). `Gates.nearestAsleep` answers which gate is nearest that
+nobody has woken.
 
 Test, on a dedicated server with the pack: `experiments/playable/run.py` with `-Dearthtest.travel=PLACES.json`
 (`[[x, z], ...]`, the places structures are looked for). Add `-Dearthtest.travel.structures=true` for the structures alone, `-Dearthtest.travel.only=true` to leave them out. `-Dearthtest.travel.cities=true`
@@ -67,3 +78,7 @@ To see a town without starting the game, on flat ground, in some seconds (`tools
     javac -cp "$CP" -d out tools/town/TownView.java
     java -cp "out:$CP" TownView TILES view.png 2131800 -390900 140 190 5     # x z height yaw pitch: Manhattan from the south
     java -cp "out:$CP" TownView TILES - 1008448 -276630                      # stashes, guarded towers, tunnels nearby
+
+Two switches for judging a change: `-Dseed=N` draws another world's ruins, to look for repetition, and `-Dfar=true`
+draws what lies past 200 m in far voxels, as the game does. Compare the same view with and without it: the last line
+of output says how much of the sky is covered, which should agree.

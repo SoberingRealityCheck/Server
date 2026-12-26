@@ -38,6 +38,11 @@ public final class ElysiumAtlas implements ModInitializer {
         TintedBlocks.register();
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
                 .register(CreekFlowPayload.TYPE, CreekFlowPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
+                .register(dev.elysium.atlas.gate.GateSky.Payload.TYPE, dev.elysium.atlas.gate.GateSky.Payload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
+                .register(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, dev.elysium.atlas.gate.KeySignal.Payload.CODEC);
+        dev.elysium.atlas.gate.KeySignal.register();
         dev.elysium.atlas.geo.Vents.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
                 new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
@@ -87,6 +92,7 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.AlphaBlocks.register();
         dev.elysium.atlas.gate.TearBlock.register();
+        dev.elysium.atlas.road.Asphalt.register();
         dev.elysium.atlas.bonfire.Bonfire.register();
         dev.elysium.atlas.nether.SlagBlocks.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
@@ -114,6 +120,9 @@ public final class ElysiumAtlas implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.gate.Gates::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 40 == 0) dev.elysium.atlas.gate.MapMarks.towers(server);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             CreekFlow.forgetEarth();
             Atlas.setActive(false);

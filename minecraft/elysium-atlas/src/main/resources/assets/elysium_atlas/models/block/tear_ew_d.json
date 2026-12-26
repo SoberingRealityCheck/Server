@@ -16,7 +16,7 @@
         16
       ],
       "shade": false,
-      "light_emission": 11,
+      "light_emission": 8,
       "faces": {
         "east": {
           "uv": [

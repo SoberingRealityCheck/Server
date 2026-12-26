@@ -47,6 +47,8 @@ EVERGREEN = ["minecraft:spruce_leaves", "minecraft:mangrove_leaves", "biomesople
 # the mod's tinted copies of untinted ground blocks: coloured per region like leaves, never seasonal (moss, lichen)
 TINTED = ["elysium_atlas:tinted_moss_carpet", "elysium_atlas:tinted_moss_block"]
 EVERGREEN += TINTED
+# shrubs of elysium_flora with a neutral texture, coloured by the season palettes; the colour here is for regions without one
+SHRUBS = {"elysium_flora:rabbitbrush": 0xA2B45C}
 GREY = 0.15               # mean HSV saturation under which a texture counts as greyscale (tinted by its own mod)
 # mod leaves (model parent minecraft:block/leaves, so tint index 0 is already there): pre-coloured textures are
 # made greyscale; greyscale ones are kept and only take the regional tint
@@ -76,7 +78,7 @@ def main():
             except KeyError: pass
         return None
     table = {}
-    for b, c in VANILLA.items():
+    for b, c in {**VANILLA, **SHRUBS}.items():
         table[b] = offset((((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255))
     for b in FOLLOW: table[b] = list(CHARACTER.get(b, (0.0, 1.0, 1.0)))
     n_grey = 0
@@ -123,11 +125,11 @@ def main():
         bark[..., :3] = grey + (bark[..., :3] - grey) * REDWOOD_BARK
         dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(bark, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
-    for name in ("saguaro_cactus", "saguaro_cactus_top"):
-        stem = np.asarray(Image.open(io.BytesIO(read(f"assets/terrestria/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
+    for mod, name in (("terrestria", "saguaro_cactus"), ("terrestria", "saguaro_cactus_top"), ("minecraft", "cactus_side"), ("minecraft", "cactus_top")):
+        stem = np.asarray(Image.open(io.BytesIO(read(f"assets/{mod}/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
         grey = stem[..., :3].mean(-1, keepdims=True)
         stem[..., :3] = (grey + (stem[..., :3] - grey) * CACTUS_GREEN[0]) * (1.1 if name.endswith("top") else CACTUS_GREEN[1])
-        dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        dst = os.path.join(PACK, "assets", mod, "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(stem, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
     for name in ("spanish_moss", "spanish_moss_plant"):
         strand = np.asarray(Image.open(io.BytesIO(read(f"assets/biomesoplenty/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)

@@ -65,6 +65,7 @@ chunk one fetches it while the other waits.
     python python/abroad_cells.py sea --out SEA --box -180 4 -20 86                    # the coastline (10 min)
     python python/abroad_cells.py sea --out SEA --box 166 40 180 76                    # and across 180 degrees
     python python/abroad_cells.py packs --out SEA --areas sea --name sea
+    python python/reach.py pick --out REACH        # where a higher sea gets in, from finished tiles: see its first lines
 
 The data folder then holds `water/`, `abroad/`, `streams/`, `washes/` and `sea/`.
 

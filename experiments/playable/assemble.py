@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Lay out our full pack for the 1:1 world, from a built client .mrpack, as folders that run.py can use.
 
-usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--client-only]
+usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--sounds ZIP] [--client-only]
 --shader      an Illuminate newer than the pack's, set up for 1 m a block (0.7.21 or later)
 --client-mod  mods to add on the client only, such as minecraft/client-overrides/mods/elysium_grass.jar from its branch
+--sounds      the machine creatures' sounds from minecraft/tools/machine_sounds.py (holds game audio: never in the repository)
 --create      adds Create, the airships and their Matcha metals; without it the pack has none of them. A world made with it
               needs it from then on. DIR holds the files of CREATE below; the art is private, so none are in this repository
 Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Mods that minecraft/build.py has downloaded already are
@@ -36,6 +37,7 @@ ap.add_argument("out", type=pathlib.Path)
 ap.add_argument("--shader", type=pathlib.Path)
 ap.add_argument("--client-mod", type=pathlib.Path, nargs="*", default=[])
 ap.add_argument("--create", type=pathlib.Path)
+ap.add_argument("--sounds", type=pathlib.Path)
 ap.add_argument("--client-only", action="store_true")
 a = ap.parse_args()
 pack, out = a.pack, a.out
@@ -123,6 +125,9 @@ for side in SIDES:
             shutil.copy(jar, mods / jar.name)
         else:
             print("not built, so not in", side, "mods:", jar)
+# Our own resource packs likewise: green conifer needles over Matcha's brown ones, for one.
+for ours_pack in (REPO / "minecraft/client-overrides/global_packs/required_resources").iterdir():
+    shutil.copytree(ours_pack, out / "client/files/global_packs/required_resources" / ours_pack.name, dirs_exist_ok=True)
 for jar in a.client_mod:
     shutil.copy(jar, out / "client/mods" / jar.name)
 for pattern, file in create.items():
@@ -137,6 +142,11 @@ for pattern, file in create.items():
     for place in places:
         place.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, place / (f"z-{file.name}" if kind in ("data", "art") else file.name))
+if a.sounds:
+    # options.txt turns this pack on by this name.
+    sounds = out / "client/files/resourcepacks"
+    sounds.mkdir(parents=True, exist_ok=True)
+    shutil.copy(a.sounds, sounds / "elysium-machine-sounds.zip")
 if a.shader:
     packs = out / "client/files/shaderpacks"
     for old in packs.glob("Illuminate-*"):
