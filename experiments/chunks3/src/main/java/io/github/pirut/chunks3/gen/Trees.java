@@ -585,8 +585,9 @@ final class Trees {
                     if (Math.abs(dx) + Math.abs(dz) <= 1 || Math.abs(dx) + Math.abs(dz) <= 3 && random.nextBoolean())
                         kept.put(BlockPos.asLong(dx, -1, dz), Blocks.MYCELIUM.defaultBlockState());
             if (kept.isEmpty()) continue;
-            // Other mods' trees must fit the reach cubes look for trees in, and must grow a tree, not a patch of flowers.
-            if (soil != null && (!fits(kept, owned ? 100 : TALLEST) || kept.values().stream().noneMatch(Trees::woody))) continue;
+            // Other mods' trees must fit the reach cubes look for trees in, and must grow a tree, not a patch of flowers. What a
+            // generator plants itself it has already chosen as trees: a saguaro is neither log nor leaf.
+            if (soil != null && (!fits(kept, owned ? 100 : TALLEST) || !owned && kept.values().stream().noneMatch(Trees::woody))) continue;
             grown.add(new TreeShape(kept, bees));
         }
         if (grown.isEmpty() && owned) Cubic.LOGGER.warn("Tree feature {} grew no shape that fits", feature);
