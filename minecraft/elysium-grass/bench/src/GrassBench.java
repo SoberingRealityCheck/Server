@@ -18,7 +18,11 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {}
+    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed) {
+        Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {
+            this(name, density, distance, steps, wideFar, taper, stems, 1F);
+        }
+    }
 
     private static final List<Run> ALL = List.of(
             new Run("off", 0F, 96, false, false, false, 0),
@@ -31,18 +35,22 @@ public final class GrassBench implements ClientModInitializer {
             new Run("light", 0.5F, 64, true, true, true, 0),
             new Run("dense", 1.5F, 144, true, true, true, 0),
             new Run("off again", 0F, 96, false, false, false, 0));
-    /** -Dgrass.bench.pairs=N: off and normal in turn, N times, so a machine that speeds up or slows down hides nothing. */
+    /** -Dgrass.bench.pairs=N: off, full, off, thinned in turn, N times, so a machine that speeds up or slows down hides nothing. */
     private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
     private static final String AT = System.getProperty("grass.bench.at");
+    private static final List<Run> TRIED = List.of(
+            new Run("full", 1F, 96, true, true, true, 0, 1F),
+            new Run("closed grass thinned to 0.7", 1F, 96, true, true, true, 0, 0.7F));
     private static final List<Run> RUNS = PAIRS == 0 ? ALL : new ArrayList<>();
     static {
         if (PAIRS > 0) {
-            Run off = ALL.getFirst(), normal = ALL.stream().filter(r -> r.name.startsWith("normal")).findFirst().orElseThrow();
             for (int i = 0; i < PAIRS; i++) {
-                RUNS.add(off);
-                RUNS.add(normal);
+                for (Run r : TRIED) {
+                    RUNS.add(ALL.getFirst());
+                    RUNS.add(r);
+                }
             }
-            RUNS.add(off);
+            RUNS.add(ALL.getFirst());
         }
     }
     private static final int SETTLE = Integer.getInteger("grass.bench.settle", 10) * 20, MEASURE = Integer.getInteger("grass.bench.measure", 12) * 20;
@@ -89,19 +97,21 @@ public final class GrassBench implements ClientModInitializer {
         next(mc);
     }
 
-    /** What grass costs: each normal reading less the mean of the two off readings beside it. */
-    private String paired() {
+    /** What one of the TRIED costs: each reading less the mean of the two off readings beside it. */
+    private String paired(int which) {
         double[] cost = new double[PAIRS];
-        double sum = 0, squares = 0, off = times.getLast();
+        double sum = 0, squares = 0, off = 0;
         for (int i = 0; i < PAIRS; i++) {
-            cost[i] = times.get(2 * i + 1) - 0.5 * (times.get(2 * i) + times.get(2 * i + 2));
+            int at = 2 * (TRIED.size() * i + which) + 1;
+            double beside = 0.5 * (times.get(at - 1) + times.get(at + 1));
+            cost[i] = times.get(at) - beside;
             sum += cost[i];
-            off += times.get(2 * i);
+            off += beside;
         }
         double mean = sum / PAIRS;
         for (double c : cost) squares += (c - mean) * (c - mean);
         double error = PAIRS > 1 ? Math.sqrt(squares / (PAIRS - 1) / PAIRS) : Double.NaN;
-        return String.format("grass costs %.3f ms a frame, give or take %.3f (standard error, %d pairs); off averages %.3f ms", mean, error, PAIRS, off / (PAIRS + 1));
+        return String.format("grass costs, %s: %.3f ms a frame, give or take %.3f (standard error, %d pairs); off averages %.3f ms", TRIED.get(which).name, mean, error, PAIRS, off / PAIRS);
     }
 
     private void next(Minecraft mc) {
@@ -122,9 +132,10 @@ public final class GrassBench implements ClientModInitializer {
             s.taper = r.taper;
             s.plants = r.taper;
             s.stems = r.stems;
+            s.closed = r.closed;
         } else {
             done = true;
-            if (PAIRS > 0) lines.add(paired());
+            for (int i = 0; PAIRS > 0 && i < TRIED.size(); i++) lines.add(paired(i));
             mc.options.framerateLimit().set(limit);
             mc.options.enableVsync().set(vsync);
             lines.addFirst("At " + mc.player.blockPosition().toShortString() + ", render distance " + mc.options.renderDistance().get() + ", focused " + mc.isWindowActive() + ", vsync " + vsync + " and limit " + limit + " lifted, window " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
@@ -138,5 +149,6 @@ public final class GrassBench implements ClientModInitializer {
         }
         ElysiumGrass.settings = s;
         mc.levelExtractor.allChanged();
+        Rings.redraw(); // the 1:1 world's cubes, which that does not reach
     }
 }

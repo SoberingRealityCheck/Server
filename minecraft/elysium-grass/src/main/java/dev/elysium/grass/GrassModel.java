@@ -94,6 +94,9 @@ final class GrassModel extends WrapperBlockStateModel {
         // Too far to tell blades apart, fewer and wider cards cover the same ground.
         boolean far = ring > 1 && ElysiumGrass.settings.wideFar;
         if (far) keep /= WIDE;
+        // Where grass hides the ground anyway, fewer and wider cards again.
+        float closed = Meadow.lerp(1F, ElysiumGrass.settings.closed, m.cover() * m.cover()), wide = (far ? WIDE : 1F) / (float) Math.sqrt(closed);
+        keep *= closed;
 
         // The top of the block becomes matted grass in the field's own average
         // colour, so far fields match near ones. Deep in tall grass it is dark.
@@ -115,16 +118,16 @@ final class GrassModel extends WrapperBlockStateModel {
         for (int i = 0; i < most; i++) {
             // the last card is there by chance; far away, each drops out at its own distance
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
-            card(out, m, x, z, i, light, tint, near, far ? WIDE : 1F, stalks);
+            card(out, m, x, z, i, light, tint, near, wide, stalks);
         }
         if (bunches(level, pos, over)) {
             // a grass plant: a few cards standing above the rest
             Meadow plant = m.taller(over.is(Blocks.TALL_GRASS) ? 1.7F : 1.25F);
             for (int i = 0; i < 3; i++) {
-                if (i == 0 || Meadow.hash(x, z, 290 + i) < keep) card(out, plant, x, z, 80 + i, light, tint, near, far ? WIDE : 1F, stalks);
+                if (i == 0 || Meadow.hash(x, z, 290 + i) < keep) card(out, plant, x, z, 80 + i, light, tint, near, wide, stalks);
             }
         }
-        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, 1F, stalks);
+        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, stalks);
     }
 
     /** The tint that gives a vanilla block top the colour of a whole field of this biome's grass, seen from afar. */

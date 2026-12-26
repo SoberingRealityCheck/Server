@@ -59,6 +59,11 @@ final class Rings {
         return Math.max(0, Math.abs(toMiddle) - 8);
     }
 
+    /** Draws all grass in reach anew at the next tick. */
+    static void redraw() {
+        world = null;
+    }
+
     static void tick(Minecraft mc) {
         ClientLevel level = mc.level;
         if (level == null) {
