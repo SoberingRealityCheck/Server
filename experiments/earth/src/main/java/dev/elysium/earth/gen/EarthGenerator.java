@@ -233,7 +233,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState top = null, under = null;
         double trees = 1;
         boolean ruled = false;
-        if (!RULES.isEmpty()) {
+        // Beds that run only after rain: sand and gravel in dry country, wet stones and leaves under trees.
+        if (s.wash && steep < 35) {
+            double mix = noise.even(x, z, 11, 19);
+            boolean dry = region.desert() || region.treeCover < 0.2;
+            top = dry ? mix < 0.62 ? SAND : mix < 0.85 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+                    : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
+            under = GRAVEL;
+            trees = 0;
+            ruled = true;
+        } else if (!RULES.isEmpty()) {
             Site site = new Site(x, z, at[0], at[1], id, ground, steep, facing, bank, above, voxel, seed);
             for (AreaRule rule : RULES) {
                 if (!rule.covers(at[0], at[1], id)) continue;
