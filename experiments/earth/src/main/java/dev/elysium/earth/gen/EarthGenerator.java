@@ -119,7 +119,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks, int sea) {
         super(seed, biomes, RandomSource.create(seed));
-        land = new Land(tiles, sea);
+        land = new Land(tiles, sea, seed, this::dryness);
         current = new Current(land);
         covers = new CoverTiles(tiles, seed);
         regions = new Regions(biomes, seed);
@@ -220,6 +220,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (corners.size() > 65536) corners.clear();
         corners.put(key, made);
         return made;
+    }
+
+    /** The share of ponds without water: most in deserts, few under woods. */
+    private double dryness(double x, double z) {
+        double[] at = WorldFrame.toLonLat(x, z);
+        Region region = regions.of(regions.id(at[0], at[1]));
+        return region.desert() ? 0.8 : region.treeCover < 0.2 ? 0.45 : 0.25;
     }
 
     /** Longitude and latitude, straight between the corners (good to centimetres). */
@@ -442,6 +449,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             under = GRAVEL;
             trees = 0;
             ruled = true;
+        } else if (!Double.isNaN(s.bed) && !region.rules.hasPlaya() && steep < 20) {
+            // A pond without its water: cracked mud where it stood longest, turf creeping in from the shore. Deserts keep pale earth.
+            double patch = noise.even(x, z, voxel > 2 ? 90 : 17, 57), grain = voxel > 2 ? patch : noise.hash(x, z, 58);
+            if (region.desert()) top = patch < 0.45 ? Blocks.PACKED_MUD.defaultBlockState() : bare;
+            else if (patch < 0.3 + 0.5 * Math.min(1, s.bed)) top = grain < 0.55 ? Blocks.MUD.defaultBlockState() : grain < 0.85 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
+            trees = 0;
+            ruled = true;
         } else if (!RULES.isEmpty()) {
             Site site = new Site(x, z, at[0], at[1], id, ground, steep, facing, bank, above, voxel, seed);
             for (AreaRule rule : RULES) {
@@ -463,7 +477,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (soft != null) { top = under = Regions.block(soft); trees = 0; ruled = true; }
         }
         if (!ruled) {
-            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, judged(region, level, x, z, steep), facing, bank, above, playa(region, level, x, z));
+            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, judged(region, level, x, z, steep), facing, bank, above, !Double.isNaN(s.bed) || playa(region, level, x, z));
             if (granite != null && voxel <= 16 && outcrop(granite, level, x, z, ground)) {
                 rule = new GroundRules.Ground(null, null, 0.05, 0.1, GroundRules.Kind.ROCK);
             }
@@ -640,7 +654,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         @Override public boolean taken(int x, int z) {
             Land.Sample s = new Land.Sample();
             land.at(0, x + 0.5, z + 0.5, s);
-            return !Double.isNaN(s.water) || s.wash || s.bank < 14 || towns.covers(x, z) || roads.place(x, z) != null;
+            return !Double.isNaN(s.water) || s.wash || !Double.isNaN(s.bed) || s.bank < 14 || towns.covers(x, z) || roads.place(x, z) != null;
         }
     }
 

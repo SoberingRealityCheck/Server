@@ -31,6 +31,9 @@ public final class EarthTile {
     /** What is wet only at times, one byte per pixel: the class in the low two bits, a number above. Null when nothing is. */
     private byte[] wetness;
 
+    /** Whether the tile says where it is wet only at times. */
+    public boolean wetAtTimes() { return wetness != null; }
+
     /** Classes of {@link #wetAt}. */
     public static final int POND = 1, MARSH = 2, PONDS_LIKELY = 3;
 
