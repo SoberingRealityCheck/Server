@@ -1,0 +1,35 @@
+package dev.elysium.grass;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+/** config/elysium_grass.json. */
+final class Settings {
+    /** Multiplies how many tufts grow. 0 turns the mod off. */
+    float density = 1.0F;
+    /** Blocks from the camera at which the last tufts are gone. */
+    int distance = 96;
+
+    static Settings load() {
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("elysium_grass.json");
+        Settings s = null;
+        try {
+            if (Files.exists(path)) s = gson.fromJson(Files.readString(path), Settings.class);
+            if (s == null) {
+                s = new Settings();
+                Files.writeString(path, gson.toJson(s));
+            }
+        } catch (IOException | RuntimeException e) {
+            ElysiumGrass.LOG.warn("elysium_grass.json could not be used, keeping defaults", e);
+            s = new Settings();
+        }
+        s.density = Math.clamp(s.density, 0.0F, 4.0F);
+        s.distance = Math.clamp(s.distance, 16, 256);
+        return s;
+    }
+}
