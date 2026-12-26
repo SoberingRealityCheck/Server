@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -34,6 +35,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -44,6 +47,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -76,9 +80,12 @@ final class Tour {
     /** The moves of this spot once the place is ready; null while the card shows. */
     private volatile List<Shot> shots;
     private volatile String broken;
+    /** Told each move's name as it begins. */
+    private volatile Consumer<String> cue = name -> {};
     private int shot, round;
     private double clock, pictured;
     private String picture;
+    private Shot cued;
     private long before, cardSince;
     private float yaw, pitch;
     private final List<Long> frames = new ArrayList<>();
@@ -224,6 +231,7 @@ final class Tour {
             if (++shot >= all.size()) { shots = null; game.execute(() -> next(game)); return; }
         }
         Shot s = all.get(shot);
+        if (s != cued) cue.accept((cued = s).name());
         Vec3 feet = s.feet().apply(clock), to = s.look().apply(clock).subtract(feet.add(0, player.getEyeHeight(), 0));
         float wantYaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), wantPitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
         // The head follows with a little delay; a cut has none.
@@ -431,17 +439,32 @@ final class Tour {
             SurvivalTest.log("the tour's computer: " + c.x() + " " + c.floor() + " " + c.z() + ", radius " + c.radius() + ", rooms " + c.rooms());
             EntityType<?> legs = BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("elysium_longlegs", "longlegs"));
             List<Shot> made = TourShots.computer(c, t -> beast(legs));
-            Vec3 start = made.getFirst().feet().apply(0), rim = made.get(1).feet().apply(0);
-            go("minecraft:overworld", start);
+            Vec3[] lair = TourShots.lair(c);
+            cue = name -> { if (name.equals("computer-beast")) new Thread(() -> stir(legs, lair), "tour longlegs").start(); };
+            return made;
+        }
+
+        /** One longlegs, and something that falls near it now and then, so that it comes to feel for it. */
+        private void stir(EntityType<?> legs, Vec3[] lair) {
+            ServerLevel level = server.overworld();
             on(() -> {
-                ServerLevel level = server.overworld();
-                if (level.getEntities(legs, new AABB(c.x() - 90, c.floor() - 5, c.z() - 90, c.x() + 90, c.floor() + 80, c.z() + 90), e -> true).size() < 2) for (int side : new int[]{-1, 1}) {
-                    BlockPos at = TourPath.near((x, y, z) -> c.stands(x - c.x(), y - c.floor(), z - c.z()), (int) rim.x - 6, c.floor() + 1, (int) rim.z + 7 * side, 6);
-                    if (at != null) SurvivalTest.log("a longlegs at " + at + ": " + legs.spawn(level, at, EntitySpawnReason.COMMAND));
-                }
+                level.getEntities(legs, new AABB(lair[0], lair[1]).inflate(60), e -> true).forEach(Entity::discard);
+                Entity made = legs.spawn(level, BlockPos.containing(lair[0]), EntitySpawnReason.COMMAND);
+                SurvivalTest.log("a longlegs at " + lair[0] + ": " + made);
                 return null;
             });
-            return made;
+            try {
+                for (int i = 0; i < 4; i++) {
+                    Thread.sleep(i == 0 ? 2500 : 3500);
+                    on(() -> {
+                        level.gameEvent(null, GameEvent.PROJECTILE_LAND, lair[1]);
+                        level.playSound(null, BlockPos.containing(lair[1]), SoundEvents.DEEPSLATE_FALL, SoundSource.BLOCKS, 1.2f, 0.8f);
+                        return null;
+                    });
+                }
+            } catch (InterruptedException over) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         /** Where the nearest longlegs in sight is, for the camera. */

@@ -62,6 +62,13 @@ final class TourShots {
 
     // The computer ----------------------------------------------------------------------------------------------
 
+    /** Where on the way to the core a longlegs is put while one stands on the rim, and where something falls that it hears. */
+    static Vec3[] lair(TourPlaces.Computer c) {
+        Vec3[] both = new Vec3[2];
+        for (int i = 0; i < 2; i++) both[i] = new Vec3(c.x(), c.floor(), c.z()).add(Vec3.atBottomCenterOf(TourPath.near(c::stands, c.radius() - (i == 0 ? 20 : 14), 1, 0, 4)));
+        return both;
+    }
+
     /** Along the chamber's rim under the core, then through the halls into a projector's light. {@code beast} is where a longlegs is, or null. */
     static List<Shot> computer(TourPlaces.Computer c, DoubleFunction<Vec3> beast) {
         TourPath.Footing on = c::stands;
@@ -78,8 +85,8 @@ final class TourShots {
             int rx = Integer.parseInt(r[1]), rz = Integer.parseInt(r[2]);
             if (Math.max(Math.abs(rx - p.x()), Math.abs(rz - p.z())) > 6) continue;
             Vec3 ahead = switch (r[3]) { case "north" -> new Vec3(0, 0, -1); case "south" -> new Vec3(0, 0, 1); case "west" -> new Vec3(-1, 0, 0); default -> new Vec3(1, 0, 0); };
-            // It hangs five blocks short of the middle; the light is wide enough to stand in from nine blocks on.
-            BlockPos to = TourPath.near(on, (int) Math.round(p.x() + ahead.x * 9), 1, (int) Math.round(p.z() + ahead.z * 9), 3);
+            // It hangs five blocks short of the middle; the light is wide enough to stand in from eleven blocks on.
+            BlockPos to = TourPath.near(on, (int) Math.round(p.x() + ahead.x * 11), 1, (int) Math.round(p.z() + ahead.z * 11), 3);
             if (to == null) continue;
             TourPath path = TourPath.find(on, rim, to, 200_000);
             if (path == null) continue;
@@ -95,7 +102,7 @@ final class TourShots {
         TourPath round = other == null ? null : TourPath.find(on, other, rim, 200_000);
         if (round != null) all.add(new Shot("computer-core", 14, t -> origin.add(round.at(round.length() * ease(t / 14))), t -> heart.add(0, -10 + 14 * ease(t / 12), 0), true));
         else all.add(new Shot("computer-core", 10, t -> start, t -> heart.add(0, -10 + 14 * ease(t / 9), 0), true));
-        all.add(hold("computer-beast", 9, start, t -> { Vec3 b = beast.apply(t); return b != null ? b : heart.add(0, -c.mid() + 6, 0); }));
+        all.add(hold("computer-beast", 15, start, t -> { Vec3 b = beast.apply(t); return b != null ? b : lair(c)[0]; }));
         double whole = halls.length() - 0.01;
         // The last of the way only: it is long and dark.
         TourPath moved = halls.from(Math.max(0, halls.length() - 46));
@@ -104,12 +111,12 @@ final class TourShots {
         // In the light. The ring is thrown past one's shoulder onto the floor and wall ahead, and follows from side to side.
         Vec3 lens = origin.add(best.x() + 0.5, best.y() + 0.5, best.z() + 0.5), side = new Vec3(-way.z, 0, way.x), at = origin.add(moved.at(moved.length()));
         Vec3 ahead = way;
-        DoubleFunction<Vec3> before = off -> at.add(side.scale(off * 1.25)).add(ahead.scale(5)).add(0, 0.6, 0);
+        DoubleFunction<Vec3> before = off -> at.add(side.scale(off * 1.25)).add(ahead.scale(4)).add(0, 1.1, 0);
         double left = reach(on, entry, side.scale(-1)), right = reach(on, entry, side);
         DoubleUnaryOperator sway = t -> { double s = Math.sin(2 * Math.PI * t / 12); return s * (s > 0 ? right : left); };
         all.add(hold("computer-light", 6, at, t -> before.apply(0)));
         all.add(new Shot("computer-follow", 24, t -> at.add(side.scale(sway.applyAsDouble(t))), t -> before.apply(sway.applyAsDouble(t)), false));
-        all.add(hold("computer-lens", 8, at, t -> before.apply(0).lerp(lens, ease((t - 0.5) / 3))));
+        all.add(hold("computer-lens", 6, at, t -> before.apply(0).lerp(lens, ease((t - 0.5) / 3))));
         return all;
     }
 
