@@ -1,5 +1,6 @@
 {
  "name": "British Columbia coast mountains",
+ "trees_per_chunk": 2.5,
  "scree": [
   36,
   42

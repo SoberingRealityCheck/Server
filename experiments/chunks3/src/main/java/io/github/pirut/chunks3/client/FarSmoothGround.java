@@ -95,8 +95,9 @@ final class FarSmoothGround {
         height[at] = (row + 1 + (bottom - job.bottom()) * 16) * voxel - drops[z * 16 + x];
         BlockState top = row < 0 ? GROUND : sections[row >> 4].getBlockState(x, row & 15, z);
         Holder<Biome> holder = row < 0 ? null : sections[row >> 4].getBiomes().get(x >> 2, (row & 15) >> 2, z >> 2);
-        FarFaces.Face face = job.faces().face(top, Direction.UP);
-        rgb[at] = multiply(face.rgb(), job.faces().tint(top, holder, face));
+        BlockState shown = FarFaces.shown(top, holder);
+        FarFaces.Face face = job.faces().face(shown, Direction.UP);
+        rgb[at] = multiply(face.rgb(), job.faces().tint(shown, holder, face));
         state[at] = top;
         biome[at] = holder;
         return true;

@@ -1,0 +1,38 @@
+{
+ "name": "Oak Savanna",
+ "water": "clear",
+ "about": "Blue lakes, as in photos of the Great Lakes and the glacial lakes round them. The rest is what a region without rules of its own gets from its rock, less the tree line, which is far above this land.",
+ "scree": [
+  33,
+  41
+ ],
+ "rock": [
+  41,
+  52
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 260,
+  "joint": 60,
+  "blocks": [
+   "minecraft:sandstone"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:sandstone",
+  "minecraft:gravel",
+  "minecraft:sandstone"
+ ],
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 0.75,
+   "shrubs": 1.3
+  }
+ }
+}

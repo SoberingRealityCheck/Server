@@ -40,6 +40,8 @@ public final class Towns implements Built {
         Decay decay(double x, double z);
         /** The bare earth of desert country, which the wind carries into its ruins; null where turf covers the ground. */
         BlockState soil(int level, double x, double z);
+        /** What the ecoregion here grows. */
+        Flora flora(int level, double x, double z);
     }
 
     private static final int SIZE = Tile.SIZE, M = 12;
@@ -110,6 +112,7 @@ public final class Towns implements Built {
         if (block == null) return Tile.EMPTY;
         Tile t = new Tile(level, x0, z0);
         t.decay = land.decay(x0 + (SIZE << 2 * level) / 2.0, z0 + (SIZE << 2 * level) / 2.0);
+        t.flora = land.flora(Math.max(1, level), x0 + (SIZE << 2 * level) / 2.0, z0 + (SIZE << 2 * level) / 2.0);
         houses(t, block.houses());
         if (level == 0) edges(t);
         ways(t, block);
@@ -144,7 +147,7 @@ public final class Towns implements Built {
             if (b.stump > 0) { Fallen f = Fallen.of(b, land); if (f == null || !within(f, Math.floorDiv(t.x0, TownFiles.CELL), Math.floorDiv(t.z0, TownFiles.CELL))) b.stump = 0; }
             if (!part) { whole = b; stays = stays(b); }
             if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
-            if (part) { b.base = whole.base; b.decay = whole.decay; b.soil = whole.soil; b.growth = whole.growth; b.burnt = whole.burnt; b.tide = whole.tide; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
+            if (part) { b.base = whole.base; b.decay = whole.decay; b.flora = whole.flora; b.soil = whole.soil; b.growth = whole.growth; b.burnt = whole.burnt; b.tide = whole.tide; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
             else settle(t, b, o, from, to);
             made.add(b);
             spans.add(new int[]{from, to});
@@ -245,6 +248,7 @@ public final class Towns implements Built {
         b.base = (int) Math.round(at[(n + 1) / 2]);
         b.decay = land.decay(b.cx, b.cz);
         b.soil = land.soil(level, b.cx, b.cz);
+        b.flora = land.flora(level, b.cx, b.cz);
         if (b.decay.salt() > 0.02) b.tide = land.tide(b.cx, b.cz);
         // Fire takes whole quarters and jumps a house here and there.
         b.burnt = b.decay.fire() > 0 && 0.8 * noise.even(b.cx, b.cz, 380, 6) + 0.2 * b.roll(41) < 0.5 * b.decay.fire();
@@ -768,6 +772,6 @@ public final class Towns implements Built {
         Building b = t.who == null ? null : t.building(t.at(at.getX(), at.getZ()));
         Fallen f = t.level < 0 ? null : t.fallen(t.at(at.getX(), at.getZ()));
         if (f != null) return String.format(java.util.Locale.ROOT, "fallen tower of %.0f m, from %.0f %.0f, lying %.2f %.2f, %.0f m long, %.0f broad, %.0f high", f.tower.height, f.tower.cx, f.tower.cz, f.ax, f.az, f.to - f.from, 2 * f.half, f.high);
-        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s %s of %.0f m, %d storeys of %d and %d cellars, %.0f m2, wear %.2f, stairs at %d %d", KINDS[b.kind], b.state, b.height, b.storeys, b.storey, b.cellars, b.area, b.wear, b.whole.coreX, b.whole.coreZ);
+        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s %s of %.0f m, %d storeys of %d and %d cellars, %.0f m2, wear %.2f, stairs at %d %d", KINDS[b.kind], b.state, b.height, b.storeys, b.storey, b.whole.cellars, b.area, b.wear, b.whole.coreX, b.whole.coreZ);
     }
 }

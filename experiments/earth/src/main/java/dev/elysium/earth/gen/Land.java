@@ -240,6 +240,7 @@ public final class Land {
             level[j * w + i] = is ? (short) Math.clamp(Math.round((metres - tile.offset) / tile.scale), -32767, 32767) : EarthTile.DRY;
         }
         if (!any) return new Prepared(tile, null, null);
+        if (tile.level < 2) RiverLevels.even(level, w, tile.scale, tile.offset, tile.spacing());
         float[] toWater = new float[w * w], toLand = new float[w * w];
         Arrays.fill(toWater, REACH); Arrays.fill(toLand, REACH);
         short[] near = level.clone();

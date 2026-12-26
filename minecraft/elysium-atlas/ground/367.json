@@ -91,5 +91,6 @@
   }
  },
  "sources": [],
- "guesses": "all heights and limits (general knowledge, unsourced)"
+ "guesses": "all heights and limits (general knowledge, unsourced)",
+ "trees_per_chunk": 7.5
 }
