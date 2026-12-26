@@ -80,5 +80,5 @@
  },
  "sources": [],
  "guesses": "everything here, tree lines included, is estimated from general knowledge and photos",
- "trees_per_chunk": 1.7
+ "trees_per_chunk": [[1100, 1.7], [1450, 2.5], [1800, 5.5]]
 }

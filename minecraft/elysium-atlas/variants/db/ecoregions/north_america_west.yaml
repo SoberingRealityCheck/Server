@@ -48,7 +48,7 @@
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
   niches:
     sitka_spruce: {elevation: [0, 500]}
-    bigleaf_maple: {elevation: [0, 500]}
+    bigleaf_maple: {elevation: [60, 500]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
   grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
