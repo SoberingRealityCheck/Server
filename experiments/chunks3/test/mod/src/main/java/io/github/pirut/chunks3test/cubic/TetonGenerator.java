@@ -189,7 +189,7 @@ public final class TetonGenerator implements CubeGenerator {
 
     // Cubes ------------------------------------------------------------------------------------
 
-    @Override public String id() { return "teton-v3"; }
+    @Override public String id() { return "teton-v4"; }
 
     @Override public LevelChunkSection generate(int cubeX, int cubeY, int cubeZ) {
         byte[] cube = cubeBuffer.get();
@@ -299,6 +299,13 @@ public final class TetonGenerator implements CubeGenerator {
                 }
                 canopy[cell] = terrain.canopyY(tx, tz);
                 crown[cell] = terrain.crownY(tx, tz);
+                if (crown[cell] == Integer.MAX_VALUE) {
+                    // A dead trunk is one block wide: as thick as a voxel it stood out as a brown post.
+                    canopy[cell] = trunk[cell] = Integer.MIN_VALUE;
+                } else if (v > 2) {
+                    // The same for the bare lower trunk: wider voxels show less of it.
+                    crown[cell] = ground[cell] + (crown[cell] - ground[cell]) / 2;
+                }
             } else {
                 BlockState cover = coarseCover(ground, cell, v);
                 top[cell] = cover;
