@@ -78,7 +78,7 @@ def server_stage(out, mods, stub):
     install_mods(server, mods)
     (server / "eula.txt").write_text("eula=true\n")
     (server / "server.properties").write_text(
-        "online-mode=false\nlevel-name=world\nlevel-seed=chunks3\nserver-port=25599\nserver-ip=127.0.0.1\n"
+        f"online-mode=false\nlevel-name=world\nlevel-seed={os.environ.get('C3_SEED', 'chunks3')}\nserver-port=25599\nserver-ip=127.0.0.1\n"
         "view-distance=8\nsimulation-distance=6\nspawn-protection=0\npause-when-empty-seconds=-1\n"
         "max-tick-time=-1\ngamemode=creative\n")
     bundle = MC / "bundle/META-INF"

@@ -64,6 +64,8 @@ final class Regions {
     private final Map<Integer, short[]> rasters = new ConcurrentHashMap<>();
     private static final short[] SEA = new short[0];
     final Pick river, ocean, ice;
+    /** Lakes and rivers fed by glaciers: pale turquoise, which Illuminate reads as rock flour in the water. */
+    final Pick glacialRiver;
 
     Regions(Registry<Biome> biomes, long seed) {
         JsonObject all = JsonParser.parseString(text("regions.json")).getAsJsonObject();
@@ -87,6 +89,7 @@ final class Regions {
                     .add(new Belt(b.get("below").getAsDouble(), lat.get(0).getAsDouble(), lat.get(1).getAsDouble(), use));
         }
         river = Pick.of(biomes.getOrThrow(Biomes.RIVER));
+        glacialRiver = Pick.of(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_earthgen", "glacial_river"))));
         ocean = Pick.of(biomes.getOrThrow(Biomes.OCEAN));
         ice = Pick.of(biomes.getOrThrow(Biomes.SNOWY_PLAINS));
         LOGGER.info("Earth: {} ecoregions, {} table cells name a biome that is not loaded", regions.size(), missing[0]);
