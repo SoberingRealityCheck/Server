@@ -1,5 +1,8 @@
 package dev.elysium.grass;
 
+import java.util.function.Consumer;
+import java.util.function.Function;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
@@ -81,19 +84,37 @@ final class Rings {
 
     private static void change(ClientLevel level, Vec3 old, Vec3 now, Vec3 centre) {
         int reach = (ElysiumGrass.settings.distance >> 4) + 3;
-        int cx = SectionPos.blockToSectionCoord(centre.x), cz = SectionPos.blockToSectionCoord(centre.z);
+        int cx = SectionPos.blockToSectionCoord(centre.x), cy = SectionPos.blockToSectionCoord(centre.y), cz = SectionPos.blockToSectionCoord(centre.z);
+        Function<SectionPos, LevelChunkSection> cubes = share("chunks3:section");
         for (int x = cx - reach; x <= cx + reach; x++) {
             for (int z = cz - reach; z <= cz + reach; z++) {
                 LevelChunk chunk = level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
-                if (chunk == null) continue;
-                LevelChunkSection[] sections = chunk.getSections();
-                for (int i = 0; i < sections.length; i++) {
-                    int y = level.getSectionYFromSectionIndex(i);
-                    if (ring(old, x, y, z) == ring(now, x, y, z) || sections[i].hasOnlyAir()
-                            || !sections[i].maybeHas(s -> s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS))) continue;
-                    level.setSectionRangeDirty(x, y, z, x, y, z);
+                if (chunk != null) {
+                    LevelChunkSection[] sections = chunk.getSections();
+                    for (int i = 0; i < sections.length; i++) {
+                        int y = level.getSectionYFromSectionIndex(i);
+                        if (ring(old, x, y, z) != ring(now, x, y, z) && grassy(sections[i])) level.setSectionRangeDirty(x, y, z, x, y, z);
+                    }
+                }
+                if (cubes == null) continue;
+                // the 1:1 world keeps its blocks in cubes of its own, at any height
+                for (int y = cy - reach; y <= cy + reach; y++) {
+                    if (ring(old, x, y, z) == ring(now, x, y, z)) continue;
+                    SectionPos at = SectionPos.of(x, y, z);
+                    LevelChunkSection cube = cubes.apply(at);
+                    if (cube != null && grassy(cube)) Rings.<Consumer<SectionPos>>share("chunks3:refresh").accept(at);
                 }
             }
         }
+    }
+
+    private static boolean grassy(LevelChunkSection section) {
+        return !section.hasOnlyAir() && section.maybeHas(s -> s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS));
+    }
+
+    /** What Chunks3 offers other mods, or null without it. */
+    @SuppressWarnings("unchecked")
+    private static <T> T share(String key) {
+        return (T) FabricLoader.getInstance().getObjectShare().get(key);
     }
 }
