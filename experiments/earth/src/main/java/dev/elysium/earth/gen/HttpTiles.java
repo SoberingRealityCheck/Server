@@ -63,6 +63,58 @@ final class HttpTiles implements TileSource {
 
     @Override public byte[] cover(int level, int tx, int tz) throws IOException { return get(level, tx, tz, ".elc"); }
 
+    // Town files: pieces of them, each kept as a file of its own --------------------------------
+
+    private final ConcurrentHashMap<String, CompletableFuture<byte[]>> pieces = new ConcurrentHashMap<>();
+    /** The cells that have a town file, or null until the list is here. */
+    private volatile java.util.Set<Long> towns;
+
+    @Override public byte[] town(int cx, int cz, int from, int length) throws IOException {
+        byte[] whole = folder.town(cx, cz, from, length);
+        if (whole != null) return whole;
+        java.util.Set<Long> cells = towns;
+        if (cells == null) {
+            java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("cells.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            cells = new java.util.HashSet<>();
+            while (list.remaining() >= 8) cells.add((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL);
+            towns = cells;
+        }
+        return cells.contains((long) cx << 32 | cz & 0xFFFFFFFFL) ? piece(cx + "_" + cz + ".etn", from, length) : null;
+    }
+
+    private byte[] piece(String name, int from, int length) throws IOException {
+        Path file = folder.root().resolve(TOWNS + "/pieces/" + name + "." + from);
+        if (Files.exists(file)) return Files.readAllBytes(file);
+        CompletableFuture<byte[]> mine = new CompletableFuture<>(), known = pieces.putIfAbsent(file.toString(), mine);
+        if (known == null) {
+            known = mine;
+            workers.execute(new Job(4, order.getAndIncrement(), () -> {
+                try {
+                    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + "/data/" + TOWNS + "/" + name)).timeout(Duration.ofSeconds(60))
+                            .header("Authorization", "Bearer " + token).header("User-Agent", "elysium-earth");
+                    if (length > 0) request.header("Range", "bytes=" + from + "-" + (from + length - 1));
+                    HttpResponse<byte[]> answer = client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+                    if (answer.statusCode() != (length > 0 ? 206 : 200) || length > 0 && answer.body().length != length) throw new IOException("status " + answer.statusCode());
+                    keep(file, answer.body());
+                    mine.complete(answer.body());
+                } catch (Throwable failure) {
+                    mine.completeExceptionally(failure);
+                    complain(name, failure);
+                } finally {
+                    pieces.remove(file.toString(), mine);
+                }
+            }));
+        }
+        try {
+            return known.get(PATIENCE_MS, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException | ExecutionException late) {
+            throw new Missing("town file " + name + " is still on its way", late);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+            throw new Missing("stopped", stopped);
+        }
+    }
+
     private byte[] get(int level, int tx, int tz, String type) throws IOException {
         byte[] file = folder.file(level, tx, tz, type);
         if (file != null) return file;

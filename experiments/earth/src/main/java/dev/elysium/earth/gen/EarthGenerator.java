@@ -12,6 +12,7 @@ import dev.elysium.atlas.nether.PortalMemory;
 import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
+import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.CubeGenerator;
 import io.github.pirut.chunks3.gen.SurfaceGenerator;
@@ -97,6 +98,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final Noise noise;
     private final EarthSites sites;
     private final OldRoads roads;
+    private final Towns towns;
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks) {
@@ -110,6 +112,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         sites = new EarthSites(land, blocks, seed);
         add(sites);
         roads = new OldRoads(noise);
+        towns = new Towns(tiles, new TownLand(), seed);
+        add(towns);
     }
 
     /** Where a fall out of the End comes down. */
@@ -130,6 +134,29 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     @Override public String id() { return "earth-v1"; }
+
+    /** The ruined towns, for what else is built: {@link Towns#covers} says where they are. */
+    public Towns towns() { return towns; }
+
+    /** What the towns ask about the land. Heights are of the natural ground, so that asking never comes back here. */
+    private final class TownLand implements Towns.Land {
+        @Override public double ground(double x, double z) { return surface(BROAD, x, z); }
+        @Override public double smooth(double x, double z) { return surface(2, x, z); }
+        private double surface(int level, double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(level, x, z, s);
+            return Double.isNaN(s.water) ? s.ground : s.water + 1;
+        }
+        @Override public int surfaceY(int x, int z) { return EarthGenerator.this.surfaceY(x, z); }
+        @Override public int waterY(int x, int z) { return EarthGenerator.this.waterY(x, z); }
+        @Override public boolean desert(double x, double z) { return region(x, z).desert(); }
+        @Override public double growth(double x, double z) { Region r = region(x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
+        private Region region(double x, double z) {
+            int i = (int) Math.floor(x), j = (int) Math.floor(z);
+            double[] at = lonLat(i, j);
+            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[1], surface(BROAD, x, z)));
+        }
+    }
 
     // Where a column is --------------------------------------------------------------------------
 
@@ -189,6 +216,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected void farGround(int level, int x, int z, int[] out) { ground(tiles(level), 1 << level, x, z, out); }
 
     private void ground(int level, int voxel, int x, int z, int[] out) {
+        natural(level, voxel, x, z, out);
+        // Buildings stand on level ground; yards slope to it within a few blocks by themselves, as the floor is at middling height.
+        if (voxel > 4 || out[1] != DRY) return;
+        int floor = towns.floor(x, z);
+        if (floor != Towns.NOTHING) out[0] = floor;
+    }
+
+    private void natural(int level, int voxel, int x, int z, int[] out) {
         Land.Sample s = samples.get();
         double cx = x + 0.5, cz = z + 0.5;
         land.at(level, cx, cz, s);
@@ -348,11 +383,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // Needle litter lies under trees, not out in the open.
         if (top.is(Blocks.PODZOL) && covers.trees(x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
-        OldRoads.Trace road = steep > 40 ? null : roads.at(x, z, voxel, top, region.desert() ? 0 : Math.clamp(0.25 + region.treeCover, 0, 1));
+        // Highways run between towns; inside them the town lays the streets.
+        OldRoads.Trace road = steep > 40 || towns.covers(x, z) ? null : roads.at(x, z, voxel, top, region.desert() ? 0 : Math.clamp(0.25 + region.treeCover, 0, 1));
         if (road != null) {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
         }
+        BlockState town = towns.cover(x, z, voxel, region.desert());
+        if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
@@ -417,6 +455,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows,
      * where boulders are few too. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
+        if (towns.built((cx << 4) + 8, (cz << 4) + 8) && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
         Layer layer = layers.computeIfAbsent(feature, f -> {
             String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
             return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
@@ -475,7 +514,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 Holder<PlacedFeature> here = Pick.of(surface.biome()).trees();
                 if (here == null || here.value() != pick.trees().value()) continue;
                 // Rules thin trees here; where they thicken them, by more attempts than the usual one.
-                double share = surface.trees() / 100.0;
+                double share = surface.trees() / 100.0 * towns.trees(x, z);
                 for (; share > 0; share--) {
                     if (random.nextDouble() >= share) break;
                     if (random.nextDouble() > presence(pick, x, z)) continue;

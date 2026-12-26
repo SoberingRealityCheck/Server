@@ -171,7 +171,7 @@ final class OldRoads {
         double mix = noise.even(x, z, 13, 65) * 0.6 + noise.hash(x, z, 66) * 0.4, sound = patch / Math.max(share, 1e-6);
         // Towards its edges and holes the paving is rubble in the colours of the soil around it.
         BlockState top = sound > 0.72 ? crumbs(natural, mix)
-                : mix < 0.34 ? Blocks.TUFF.defaultBlockState() : mix < 0.62 ? Blocks.ANDESITE.defaultBlockState()
+                : mix < 0.4 ? Blocks.TUFF.defaultBlockState() : mix < 0.56 ? Blocks.ANDESITE.defaultBlockState()
                 : mix < 0.8 ? GRAVEL : regrowth > 0.45 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
         return new Trace(top, GRAVEL, trees);
     }

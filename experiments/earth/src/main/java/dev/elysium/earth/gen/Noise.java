@@ -1,11 +1,11 @@
 package dev.elysium.earth.gen;
 
 /** Seeded value noise over metres. */
-final class Noise {
+public final class Noise {
     private final long seed;
-    Noise(long seed) { this.seed = seed; }
+    public Noise(long seed) { this.seed = seed; }
 
-    double hash(long i, long j, int salt) {
+    public double hash(long i, long j, int salt) {
         long h = seed + i * 0x9E3779B97F4A7C15L + j * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L;
         h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
         h = (h ^ h >>> 27) * 0x94D049BB133111EBL;
@@ -13,7 +13,7 @@ final class Noise {
     }
 
     /** Smooth noise with features about {@code size} wide, -1..1. */
-    double at(double x, double z, double size, int salt) {
+    public double at(double x, double z, double size, int salt) {
         double u = x / size, v = z / size;
         long i = (long) Math.floor(u), j = (long) Math.floor(v);
         double a = fade(u - i), b = fade(v - j);
@@ -22,7 +22,7 @@ final class Noise {
     }
 
     /** The same spread about evenly over 0..1 and ragged at its edges, for patches that cover a wanted share. */
-    double even(double x, double z, double size, int salt) {
+    public double even(double x, double z, double size, int salt) {
         return 1 / (1 + Math.exp(-6.5 * (0.75 * at(x, z, size, salt) + 0.25 * at(x, z, size / 5, salt + 100))));
     }
 
