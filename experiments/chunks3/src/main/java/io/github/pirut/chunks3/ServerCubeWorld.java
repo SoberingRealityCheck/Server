@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3;
 
+import io.github.pirut.chunks3.compat.SableCompat;
 import io.github.pirut.chunks3.mc.Mc;
 import io.github.pirut.chunks3.mc.Nbt;
 import io.github.pirut.chunks3.util.NamedThreads;
@@ -211,6 +212,7 @@ public final class ServerCubeWorld extends CubeWorld {
     @Override protected void onStateStored(Cube cube, BlockPos pos, BlockState old, BlockState state) {
         if (cube.y >= SKY_CUBE && !state.isAir()) skyBuilds.add(cube.key);
         if (old.getLightEmission() != state.getLightEmission() || CubeLight.opacity(old) != CubeLight.opacity(state)) staleLightAround(cube.x, cube.y, cube.z);
+        if (SableCompat.LOADED) SableCompat.worldEdit((ServerLevel) level, cube, pos, old, state);
     }
 
     /** Light is recomputed and every watcher holding the cube is sent it again whole. */
