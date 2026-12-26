@@ -179,6 +179,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Whether a structure may start in a chunk its set's placement chose; {@code deep} ones lie at fixed depths underground. */
     protected boolean keeps(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set, boolean deep, int chunkX, int chunkZ) { return true; }
 
+    /** The level, from -1 to 1, that the deep dark's noise must pass under a column: lower for more of it, 1 for none. */
+    protected double deepDark(int x, int z) { return 0.22; }
+
     /** Whether {@link #rock} gives the rock near the surface. */
     protected boolean ownRock() { return false; }
 

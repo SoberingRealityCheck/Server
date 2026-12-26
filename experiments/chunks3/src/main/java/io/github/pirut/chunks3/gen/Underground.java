@@ -219,7 +219,7 @@ final class Underground {
         int x = (cx << 4) + 8, y = (cy << 4) + 8, z = (cz << 4) + 8;
         int vy = vanillaY(y, floor(x, z));
         if (vy > 100) return Kind.PLAIN;
-        if (vy < -4 && deepDark.noise(x / 240.0, y / 120.0, z / 240.0) > 0.22) return Kind.DEEP_DARK;
+        if (vy < -4 && deepDark.noise(x / 240.0, y / 120.0, z / 240.0) > terrain.deepDark(x, z)) return Kind.DEEP_DARK;
         if (vy > -40 && lush.noise(x / 280.0, y / 140.0, z / 280.0) > 0.32) return Kind.LUSH;
         if (dripstone.noise(x / 300.0, y / 150.0, z / 300.0) > 0.32) return Kind.DRIPSTONE;
         return Kind.PLAIN;

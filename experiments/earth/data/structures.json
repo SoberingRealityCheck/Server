@@ -1,6 +1,8 @@
 {
   "about": "The share of its places each structure set keeps on the 1:1 Earth, drawn by the seed. At true scale the eye reaches much further over open land than vanilla's spacing was made for. 'surface' is for sets not listed; those at fixed depths underground always keep all.",
   "surface": 0.4,
+  "ancient_cities_about": "The deep dark and one ancient city lie under each metro area of at least this many people (metros.json).",
+  "ancient_cities_from": 1000000,
   "keep": {
     "minecraft:villages": 0.6,
     "terralith:rare_village": 0.5,

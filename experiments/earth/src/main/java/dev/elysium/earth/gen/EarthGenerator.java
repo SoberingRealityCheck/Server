@@ -98,6 +98,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final Noise noise;
     private final EarthSites sites;
     private final OldRoads roads;
+    private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
@@ -113,6 +114,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         sites = new EarthSites(land, blocks, seed);
         add(sites);
         roads = new OldRoads(noise);
+        deepCities = new DeepCities(noise, STRUCTURES.get("ancient_cities_from").getAsDouble());
         townLand = new TownLand();
         towns = new Towns(tiles, townLand, seed);
         add(towns);
@@ -407,10 +409,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     /** Fewer structures on the surface than vanilla's grids give (data/structures.json), and none where a site stands. */
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
+        if (set.is(BuiltinStructureSets.ANCIENT_CITIES)) return deepCities.here(set.value().placement(), chunkX, chunkZ);
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
     }
+
+    /** Only under the great cities. */
+    @Override protected double deepDark(int x, int z) { return deepCities.level(x, z); }
+
+    /** Where the deep dark lies. */
+    public DeepCities deepCities() { return deepCities; }
 
     private static final JsonObject STRUCTURES = structures();
     private static JsonObject structures() {
