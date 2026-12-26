@@ -34,7 +34,7 @@ final class Tors {
         boolean taken(int x, int z);
     }
 
-    record Kind(double[][] fields, double country, double steep, double piles, double[] radius, double[] height, double[] stone, double loose, double[] outcrop, double above, BlockState[] blocks) {}
+    record Kind(double[][] fields, double country, double steep, double hills, double piles, double[] radius, double[] height, double[] stone, double loose, double[] outcrop, double above, BlockState[] blocks) {}
 
     /** One rounded block: half-lengths along and across its joint, which points along (cos, sin), and its flat-topped dome. */
     private record Stone(double x, double z, double along, double across, double cos, double sin, double foot, double rise) {
@@ -61,7 +61,7 @@ final class Tors {
             for (String id : all.keySet()) {
                 if (!all.get(id).isJsonObject()) continue;
                 JsonObject o = all.getAsJsonObject(id);
-                kinds.put(Integer.parseInt(id), new Kind(fields(o.getAsJsonArray("fields")), o.get("country").getAsDouble(), Math.tan(Math.toRadians(o.get("steep").getAsDouble())), o.get("piles").getAsDouble(), numbers(o, "radius"), numbers(o, "height"),
+                kinds.put(Integer.parseInt(id), new Kind(fields(o.getAsJsonArray("fields")), o.get("country").getAsDouble(), Math.tan(Math.toRadians(o.get("steep").getAsDouble())), o.get("hills").getAsDouble(), o.get("piles").getAsDouble(), numbers(o, "radius"), numbers(o, "height"),
                         numbers(o, "stone"), o.get("loose").getAsDouble(), numbers(o, "outcrop"), o.get("above").getAsDouble(), LayeredRock.blocks(o.getAsJsonArray("blocks"))));
             }
         } catch (IOException broken) {
@@ -82,7 +82,13 @@ final class Tors {
     /** How much of a place is bouldery granite, 0..1. Bodies are some kilometres wide and thin out at their edges. */
     private double body(Kind kind, double x, double z) {
         double most = Math.clamp((kind.country - noise.even(x, z, 3800, 80)) / 0.12 + 0.5, 0, 1);
-        for (double[] f : kind.fields) most = Math.max(most, Math.clamp(3.5 * (1 - Math.hypot(x - f[0], z - f[1]) / f[2] + 0.35 * noise.at(x, z, 2800, 83)), 0, 1));
+        return Math.max(most, body(kind.fields, x, z));
+    }
+
+    /** How far into a real boulder field a place is, 0..1; the edges are ragged. */
+    private double body(double[][] fields, double x, double z) {
+        double most = 0;
+        for (double[] f : fields) most = Math.max(most, Math.clamp(3.5 * (1 - Math.hypot(x - f[0], z - f[1]) / f[2] + 0.35 * noise.at(x, z, 2800, 83)), 0, 1));
         return most;
     }
 
@@ -121,14 +127,17 @@ final class Tors {
         Dice dice = new Dice(i, j);
         double share = body * CELL * CELL / 1e6, joint = 1.6 * noise.at(mx, mz, 2600, 81);
         List<Stone> stones = new ArrayList<>();
-        // Piles gather in swarms with open flats between.
-        double swarm = Math.pow(noise.even(mx, mz, 700, 82), 2) * 2.6, coarse = Math.clamp((place.survey(mx, mz) - 1.5) / 5, 0, 1);
+        // Piles gather in swarms with open flats between; the known fields have no wide gaps.
+        double gather = noise.even(mx, mz, 700, 82), swarm = body(kind.fields, mx, mz) * (0.35 + 0.9 * gather) + (1 - body(kind.fields, mx, mz)) * 2.6 * gather * gather, coarse = Math.clamp((place.survey(mx, mz) - 1.5) / 5, 0, 1);
         double px = Double.NaN, pz = 0, reach = 0;
         for (int n = dice.count(kind.piles * share * swarm * coarse); n > 0; n--) {
             double size = Math.pow(dice.roll(), 2.2), radius = between(kind.radius, size) * dice.about(0.2);
             double room = CELL * 0.98 - radius - kind.stone[1] * 1.6;
             double x = mx + (dice.roll() * 2 - 1) * Math.max(0, room) * 0.5, z = mz + (dice.roll() * 2 - 1) * Math.max(0, room) * 0.5;
-            if (place.slope(x, z) > kind.steep || place.taken((int) x, (int) z)) continue;
+            double slope = place.slope(x, z);
+            // Where bare hills are the source of the boulders, the flats between keep few.
+            if (dice.roll() < kind.hills * (0.85 - 4 * slope)) continue;
+            if (slope > kind.steep || place.taken((int) x, (int) z)) continue;
             pile(stones, dice, kind, x, z, radius, between(kind.height, size) * dice.about(0.35), joint + 0.25 * (dice.roll() - 0.5));
             px = x; pz = z; reach = radius;
         }
@@ -136,7 +145,7 @@ final class Tors {
             double turn = dice.roll() * 2 * Math.PI, off = reach + 14 * dice.roll() * dice.roll() + 1;
             boolean near = !Double.isNaN(px) && dice.roll() < 0.6;
             double x = near ? px + off * Math.cos(turn) : mx + (dice.roll() - 0.5) * CELL, z = near ? pz + off * Math.sin(turn) : mz + (dice.roll() - 0.5) * CELL;
-            double half = 0.8 + 0.5 * kind.stone[1] * Math.pow(dice.roll(), 5);
+            double half = 1.1 + 0.55 * kind.stone[1] * Math.pow(dice.roll(), 4);
             if (Math.abs(x - mx) > CELL * 0.95 || Math.abs(z - mz) > CELL * 0.95 || place.slope(x, z) > 1.8 * kind.steep || place.taken((int) x, (int) z)) continue;
             stones.add(stone(dice, x, z, half, joint, place.ground(x, z) - 0.25 * half));
         }
