@@ -19,9 +19,9 @@ final class Tile {
     byte[] edge;
     /** Outside, the nearest building. */
     char[] near;
-    /** Towers lying on the ground, and per column which of them plus one, or 0. */
-    Fallen[] towers;
-    byte[] fallen;
+    /** Towers that lean, hang or lie, and per column which of them reaches over it plus one, or 0. */
+    Wreck[] wrecks;
+    byte[] wreck;
     /** Tunnels: what, and the floor's height. */
     byte[] under;
     short[] floor;
@@ -40,14 +40,14 @@ final class Tile {
 
     /** Call when drawn: only what stands up can block the sky. */
     void ready() {
-        if (level != 0 || who == null && deck == null && fallen == null) return;
+        if (level != 0 || who == null && deck == null && wreck == null) return;
         sky = new java.util.concurrent.atomic.AtomicIntegerArray(SIZE * SIZE);
         for (int i = 0; i < SIZE * SIZE; i++) sky.setPlain(i, UNKNOWN);
     }
 
     int at(int x, int z) { return ((z - z0) >> 2 * level) * SIZE + ((x - x0) >> 2 * level); }
 
-    Fallen fallen(int i) { return fallen == null || fallen[i] == 0 ? null : towers[fallen[i] - 1]; }
+    Wreck wreck(int i) { return wreck == null || wreck[i] == 0 ? null : wrecks[wreck[i] - 1]; }
 
     Building building(int i) { int n = who == null ? 0 : who[i]; return n == 0 ? null : buildings[n - 1]; }
 }
