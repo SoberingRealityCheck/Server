@@ -15,6 +15,7 @@ import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
+import io.github.pirut.chunks3.gen.FarColumn;
 import io.github.pirut.chunks3.gen.CubeGenerator;
 import io.github.pirut.chunks3.gen.SurfaceGenerator;
 import io.github.pirut.chunks3.portal.CubicPortals;
@@ -530,6 +531,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     @Override protected boolean ownRock() { return true; }
 
+    /** The voxel size of the far column this thread is making, so that its rock is looked up at that scale; 1 for real blocks. */
+    private final ThreadLocal<int[]> drawn = ThreadLocal.withInitial(() -> new int[]{1});
+
+    @Override public void farColumn(int level, int columnX, int columnZ, FarColumn out) {
+        int[] voxel = drawn.get();
+        voxel[0] = 1 << level;
+        try { super.farColumn(level, columnX, columnZ, out); } finally { voxel[0] = 1; }
+    }
+
     @Override protected BlockState rock(int x, int y, int z) {
         double[] at = lonLat(x, z);
         int id = ecoregion(x, z, at[0], at[1]);
@@ -541,7 +551,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (state != null) return state;
         }
         Tors.Kind granite = tors.kind(id);
-        if (granite != null && (tors.top(x + 0.5, z + 0.5) > y - 1 || outcrop(granite, 0, x, z, y))) return tors.block(granite, x, y, z);
+        int voxel = drawn.get()[0];
+        if (granite != null && (voxel <= 2 && tors.top(x + 0.5, z + 0.5) > y - 1 || voxel <= 16 && outcrop(granite, scale(voxel), x, z, y))) return tors.block(granite, x, y, z);
         return rock(regions.of(id), x, y, z);
     }
 
