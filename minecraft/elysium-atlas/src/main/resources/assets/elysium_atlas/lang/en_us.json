@@ -5,5 +5,9 @@
   "entity.elysium_atlas.star_bird": "Star Bird",
   "biome.elysium_atlas.star_cavern": "Star Cavern",
   "block.elysium_atlas.lethe": "Lethe",
-  "item.elysium_atlas.lethe_bucket": "Bucket of Lethe"
+  "item.elysium_atlas.lethe_bucket": "Bucket of Lethe",
+  "biome.elysium_atlas.alpha_islands": "Alpha Islands",
+  "block.elysium_atlas.alpha_sky": "Painted Sky",
+  "block.elysium_atlas.alpha_cloud": "Painted Cloud",
+  "block.elysium_atlas.alpha_sun": "Painted Sun"
 }

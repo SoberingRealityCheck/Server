@@ -1,0 +1,72 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#9ec0ff",
+    "minecraft:visual/fog_start_distance": 96.0,
+    "minecraft:visual/fog_end_distance": 420.0,
+    "minecraft:visual/ambient_light_color": "#6a6a72",
+    "minecraft:visual/water_fog_color": "#050533",
+    "minecraft:visual/ambient_particles": [],
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 14000,
+        "min_delay": 4000,
+        "sound": "minecraft:music.game"
+      }
+    },
+    "minecraft:audio/ambient_sounds": {},
+    "minecraft:gameplay/water_evaporates": false,
+    "minecraft:gameplay/snow_golem_melts": false
+  },
+  "carvers": [],
+  "downfall": 0.4,
+  "temperature": 0.8,
+  "has_precipitation": false,
+  "effects": {
+    "water_color": "#3f76e4",
+    "grass_color": "#7ce03c",
+    "foliage_color": "#55c927"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "elysium_atlas:alpha_islands"
+    ]
+  ],
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "minecraft:pig",
+        "minCount": 2,
+        "maxCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:sheep",
+        "minCount": 2,
+        "maxCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:cow",
+        "minCount": 2,
+        "maxCount": 4,
+        "weight": 8
+      },
+      {
+        "type": "minecraft:chicken",
+        "minCount": 2,
+        "maxCount": 4,
+        "weight": 10
+      }
+    ]
+  }
+}
