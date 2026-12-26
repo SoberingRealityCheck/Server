@@ -1,0 +1,10 @@
+{
+ "name": "Upper Mauna Loa, Hawaii",
+ "about": "Above the shrubs Mauna Loa is bare flows, dark and barely weathered, unlike the red and brown cinder of Mauna Kea and Haleakala. The box and the heights are estimates from geotagged photos.",
+ "box": [-155.75, 19.30, -155.42, 19.62],
+ "from": 2800,
+ "full": 3300,
+ "flow_width": [40, 190],
+ "flows": [["basalt", "basalt", "smooth_basalt"], ["smooth_basalt", "smooth_basalt", "tuff"], ["blackstone", "basalt", "biomesoplenty:black_sand"], ["basalt", "biomesoplenty:black_sand", "gravel"], ["brown_terracotta", "smooth_basalt", "coarse_dirt"]],
+ "shares": [3, 3, 2, 2, 1]
+}

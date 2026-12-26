@@ -562,7 +562,7 @@ final class Ruins {
         // Never dig out of a slope or into a river bed.
         if (kind != Tile.STAIRS && f + high >= ground - (wet ? 2 : 0)) return;
         if (kind == Tile.STAIRS && wet) return;
-        boolean shaft = what == Tile.DRAIN && row > 0 && t.under[at - Tile.SIZE] == 0 && (t.who == null || t.who[at] == 0) && noise.hash(x, z, 84) < 0.012;
+        boolean shaft = !wet && what == Tile.DRAIN && row > 0 && t.under[at - Tile.SIZE] == 0 && (t.who == null || t.who[at] == 0) && noise.hash(x, z, 84) < 0.012;
         int roof = what == Tile.STAIRS && f + high >= ground - 1 ? ground + 3 : f + high;
         for (int n = 0; n < 16; n++) {
             int y = y0 + n, r = y - f;

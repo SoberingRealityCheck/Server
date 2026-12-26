@@ -1,0 +1,95 @@
+{
+ "name": "Yellowstone",
+ "scree": [
+  33,
+  40
+ ],
+ "rock": [
+  41,
+  50
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 900,
+  "joint": 40,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:andesite",
+   "minecraft:stone",
+   "minecraft:tuff",
+   "minecraft:diorite"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:cobblestone",
+  "minecraft:andesite"
+ ],
+ "tree_line": {
+  "at": [
+   [
+    42,
+    3150
+   ],
+   [
+    44.5,
+    2980
+   ],
+   [
+    47,
+    2550
+   ]
+  ],
+  "blend": 220,
+  "north": -90,
+  "south": 90
+ },
+ "alpine": {
+  "rock_share": 0.45,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:gravel"
+  ]
+ },
+ "snow": {
+  "from": 3100,
+  "full": 4000,
+  "north": -280,
+  "max_slope": 48
+ },
+ "wet": {
+  "distance": 50,
+  "rise": 3,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:moss_block",
+   "minecraft:gravel"
+  ]
+ },
+ "meadow": {
+  "blocks": [
+   "minecraft:grass_block"
+  ],
+  "max_slope": 6,
+  "above": 1800,
+  "share": 0.55,
+  "trees": 0.05,
+  "shrubs": 0.8
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 0.65,
+   "shrubs": 1.3
+  }
+ },
+ "sources": [],
+ "guesses": "all heights and limits (general knowledge, unsourced)"
+}

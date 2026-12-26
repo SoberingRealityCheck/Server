@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
@@ -721,6 +722,8 @@ public final class Towns implements Built {
         for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
             Arrays.fill(column, null);
             ruins.column(t, x0 + lx, z0 + lz, y0, column);
+            int water = land.waterY(x0 + lx, z0 + lz);
+            if (water >= y0) soak(column, y0, water, land.surfaceY(x0 + lx, z0 + lz));
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
         }
         for (Finds.Stash s : found(x0, z0).stashes()) {
@@ -728,6 +731,18 @@ public final class Towns implements Built {
             if (at.getX() >> 4 != cx || at.getY() >> 4 != cy || at.getZ() >> 4 != cz) continue;
             section.setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, s.box(), false);
             blockEntities.add(Finds.tag(s));
+        }
+    }
+
+    /** Below the water's surface air is water, open blocks hold water, and what grows on land is gone. */
+    private static void soak(BlockState[] column, int y0, int water, int ground) {
+        for (int n = 0; n < 16 && y0 + n <= water; n++) {
+            BlockState s = column[n];
+            if (s == null || y0 + n <= ground) continue;
+            if (s.isAir()) column[n] = Blocks.WATER.defaultBlockState();
+            else if (s.hasProperty(BlockStateProperties.WATERLOGGED)) column[n] = s.setValue(BlockStateProperties.WATERLOGGED, true);
+            else if (s.is(Blocks.GRASS_BLOCK)) column[n] = Blocks.DIRT.defaultBlockState();
+            else if (s.canBeReplaced() || s.is(Blocks.MOSS_CARPET)) column[n] = null;
         }
     }
 

@@ -63,7 +63,7 @@ import net.minecraft.world.phys.Vec3;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -78,17 +78,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Path service = config.resolve("earth_tiles.json");
         if (Files.exists(service)) try {
             JsonObject at = JsonParser.parseString(Files.readString(service)).getAsJsonObject();
-            return create(level, new HttpTiles(tiles, at.get("url").getAsString(), at.get("token").getAsString(), set == null));
+            return create(level, folder, new HttpTiles(tiles, at.get("url").getAsString(), at.get("token").getAsString(), set == null));
         } catch (IOException | RuntimeException broken) {
             throw new IllegalStateException("cannot use " + service.toAbsolutePath(), broken);
         }
         if (!Files.isDirectory(tiles)) throw new IllegalStateException("no elevation tiles in " + tiles.toAbsolutePath() + " and no " + service.getFileName());
-        return create(level, new TileSource.Folder(tiles));
+        return create(level, folder, new TileSource.Folder(tiles));
     }
 
-    public static CubeGenerator create(ServerLevel level, TileSource tiles) {
+    public static CubeGenerator create(ServerLevel level, Path folder, TileSource tiles) {
         EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles,
-                level.holderLookup(Registries.BLOCK));
+                level.holderLookup(Registries.BLOCK), SeaLevel.of(folder));
         Ground.LEVELS.put(level, made);
         NetherMap.use(made.nether);
         CubicPortals.remember(PortalMemory::origin);
@@ -115,9 +115,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final TownLand townLand;
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
-    private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks) {
+    private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks, int sea) {
         super(seed, biomes, RandomSource.create(seed));
-        land = new Land(tiles);
+        land = new Land(tiles, sea);
         current = new Current(land);
         covers = new CoverTiles(tiles, seed);
         regions = new Regions(biomes, seed);
@@ -131,6 +131,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         towns = new Towns(tiles, townLand, seed);
         add(towns);
         tors = new Tors(noise, new TorPlace());
+        add(new DeepMinds(deepCities, noise, this::surfaceY));
         gates = new EarthGates(land, noise, roads, nether, () -> towns, sites.spots(), arrival(), seed);
         add(gates);
     }
@@ -167,14 +168,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         private double surface(int level, double x, double z) {
             Land.Sample s = samples.get();
             land.at(level, x, z, s);
-            return Double.isNaN(s.water) ? s.ground : s.water + 1;
+            // Towns were built by today's shores, so they stand where they stood, and the raised sea fills their streets.
+            return Double.isNaN(s.water) || s.drowned ? s.today : s.today + 1;
         }
         @Override public int surfaceY(int x, int z) { return EarthGenerator.this.surfaceY(x, z); }
         @Override public int waterY(int x, int z) { return EarthGenerator.this.waterY(x, z); }
         @Override public boolean wet(double x, double z) {
             Land.Sample s = samples.get();
             land.at(BROAD, x, z, s);
-            return !Double.isNaN(s.water);
+            return !Double.isNaN(s.water) && !s.drowned;
         }
         @Override public int tide(double x, double z) {
             Land.Sample s = samples.get();
@@ -274,10 +276,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (!Double.isNaN(s.water) && !gates.dug(x, z)) {
             out[1] = (int) Math.round(s.water);
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
+            if (!s.drowned || voxel > 4) return;
+            // Buildings keep their level ground floor under water, or stand clear of it.
+            int floor = towns.floor(x, z);
+            if (floor == Towns.NOTHING) return;
+            out[0] = floor;
+            if (floor >= out[1]) out[1] = DRY;
             return;
         }
         if (s.ground <= 0.5 && openSea(x, z)) {
-            out[1] = 0;
+            out[1] = land.sea;
             out[0] = (int) Math.round(Math.min(s.ground, -18 - 14 * noise.at(x, z, 700, 51) - 3 * noise.at(x, z, 60, 52)));
             return;
         }
@@ -371,6 +379,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return cover(tiles(level), 1 << level, x, z, ground, water);
     }
 
+    private boolean drowned(int level, int x, int z) {
+        Land.Sample s = samples.get();
+        land.at(level, x + 0.5, z + 0.5, s);
+        return s.drowned;
+    }
+
     private Surface cover(int level, int voxel, int x, int z, int ground, int water) {
         double[] at = lonLat(x, z);
         // Belts follow the height, wandering by some tens of metres so that no contour shows.
@@ -379,8 +393,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (water != DRY) {
             // Worked out here, on a worker, so that the server and render threads find it ready.
             if (voxel == 1) current.at(x, z);
-            Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean
+            Pick pick = water == land.sea || water < 0 && id == 0 ? regions.ocean
                     : regions.of(id).rules.glacialWater() ? regions.glacialRiver : regions.river;
+            if (voxel <= 8 && drowned(level, x, z)) {
+                // Streets lie under the water as they were left, less what would not last there.
+                BlockState street = towns.cover(x, z, voxel, true);
+                if (street != null) return new Surface(pick.biome(), street, DIRT, 0, 0, 0, 0, 0, false);
+            }
             BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
             return new Surface(pick.biome(), bed, water - ground > 12 ? DIRT : GRAVEL, 0, 0, 0, 0, 0, false);
         }
@@ -500,12 +519,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
-    /** Warp stations hold the End portals ({@link EarthSites}), and gates lead to the Nether ({@link EarthGates}). */
-    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS); }
+    /**
+     * Warp stations hold the End portals ({@link EarthSites}), gates lead to the Nether ({@link EarthGates}), and buried
+     * computers stand in for ancient cities ({@link DeepMinds}).
+     */
+    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS) && !set.is(BuiltinStructureSets.ANCIENT_CITIES); }
 
     /** Fewer structures on the surface than vanilla's grids give (data/structures.json), and none where a site stands. */
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
-        if (set.is(BuiltinStructureSets.ANCIENT_CITIES)) return deepCities.here(set.value().placement(), chunkX, chunkZ);
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
@@ -913,9 +934,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     // The rest -----------------------------------------------------------------------------------
 
-    @Override protected int shoreLevel() { return 0; }
+    @Override protected int shoreLevel() { return land.sea; }
     @Override protected boolean emeralds(int maxGround) { return maxGround > 2200; }
-    @Override public int seaLevel() { return 0; }
+    @Override public int seaLevel() { return land.sea; }
     /** Denali is 6,190 m. */
     @Override public int highestGenerated() { return 6400; }
     @Override public boolean missingData(Throwable failure) {
@@ -923,16 +944,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return false;
     }
 
-    /** -Delysium.earth.arrival=x,z, else the top of Sun Mountain, looking over Santa Fe. */
+    /** -Delysium.earth.arrival=x,z, else the bare top of Buckman Mesa, 26 km north-west of Santa Fe, above the Rio Grande. */
     @Override public int[] arrival() {
         String set = System.getProperty("elysium.earth.arrival");
-        if (set == null) return new int[]{-528_504, 457_392};
+        if (set == null) return new int[]{-548_023, 434_667};
         String[] parts = set.split(",");
         return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
     }
 
-    /** The way a new world's players first look: from Sun Mountain, north-west to Santa Fe. */
-    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 146 : 0; }
+    /** The way a new world's players first look: north from Buckman Mesa, up the Rio Grande to the hills round Taos. */
+    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 180 : 0; }
 
     @Override public String place(int x, int z) {
         double[] at = WorldFrame.toLonLat(x, z);

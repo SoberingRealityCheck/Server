@@ -109,12 +109,13 @@
   patches:
     trees: {size: 128, share: 0.85}
   tree_density: 0.6   # at full density the groves are too dark to see
-  shrubs: {vine_maple: 1}
+  shrubs: {coyote_brush: 3, vine_maple: 0.5}
   shrub_cover: 0.12
   ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
   ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
+    vine_maple: {water: riparian}
     coast_redwood: {elevation: [0, 750]}
     red_alder: {water: riparian}
   # Grass: open bald ridges above the redwoods.
@@ -277,6 +278,8 @@
   tree_cover: 0.42
   trees: {ponderosa_pine: 5, douglas_fir: 2, western_larch: 1, lodgepole_pine: 1, western_juniper: 0.6}
   ground: {idaho_fescue: 2, bluebunch_wheatgrass: 1.5, bitterbrush: 1}
+  # Grass: Dry pine country: Idaho fescue and bluebunch wheatgrass in tufts, blond by July.
+  grass: {cover: [0.40, 0.68], height: [0.30, 0.52], lean: [0.08, 0.26], straw: [0.55, 0.80], seed_heads: [0.06, 0.18], patchy: [0.35, 0.60]}
   flowers: {arrowleaf_balsamroot: 1, lupine: 0.5}
   patches:
     trees: {size: 64, share: 0.6, outside: 0.05}
@@ -389,6 +392,8 @@
   trees: {singleleaf_pinyon: 4, utah_juniper: 3, white_fir: 1, quaking_aspen: 1, lodgepole_pine: 0.5, bristlecone_pine: 1.5}
   shrubs: {manzanita: 0.4}
   ground: {big_sagebrush: 2, idaho_fescue: 1, rabbitbrush: 0.4}
+  # Grass: Ranges: bunchgrass with bare ground between, fuller by the aspens.
+  grass: {cover: [0.22, 0.48], height: [0.25, 0.46], lean: [0.08, 0.24], straw: [0.50, 0.75], seed_heads: [0.05, 0.16], patchy: [0.50, 0.78]}
   flowers: {indian_paintbrush_west: 0.5, lupine: 0.3}
   niches:
     singleleaf_pinyon: {elevation: [1700, 2600]}
@@ -428,7 +433,7 @@
   ground: {wild_oats: 3, purple_needlegrass: 1}
   # Grass: smooth golden oat hills under scattered oaks.
   grass: {cover: [0.65, 0.90], height: [0.35, 0.58], lean: [0.12, 0.32], straw: [0.75, 0.95], seed_heads: [0.05, 0.15], patchy: [0.10, 0.30]}
-  flowers: {california_poppy: 2, lupine: 1}
+  flowers: {california_poppy: 2, sky_lupine: 1}
   patches:
     trees: {size: 40, share: 0.45}
     shrubs: {size: 32, share: 0.35}
@@ -462,7 +467,9 @@
   trees: {coast_live_oak: 2}
   shrubs: {chamise: 2, scrub_oak: 1.5, manzanita: 0.4}
   ground: {california_sagebrush: 3, black_sage: 2, brittlebush: 1, wild_oats: 1.5, purple_needlegrass: 1}
-  flowers: {california_poppy: 1, lupine: 1}
+  # Grass: Sage scrub: thin annual grass between the bushes, dry most of the year.
+  grass: {cover: [0.35, 0.62], height: [0.24, 0.44], lean: [0.12, 0.30], straw: [0.70, 0.92], seed_heads: [0.04, 0.14], patchy: [0.40, 0.70]}
+  flowers: {california_poppy: 1, sky_lupine: 1}
   patches:
     shrubs: {size: 28, share: 0.55}
   niches:
@@ -497,6 +504,8 @@
   trees: {ponderosa_pine: 2, coast_live_oak: 1, singleleaf_pinyon: 0.5}
   shrubs: {chamise: 3, manzanita: 2, scrub_oak: 3}
   ground: {california_sagebrush: 3, big_sagebrush: 1, black_sage: 0.5, purple_needlegrass: 1}
+  # Grass: Chaparral mountains: sparse bunches, straw by midsummer.
+  grass: {cover: [0.25, 0.50], height: [0.24, 0.44], lean: [0.08, 0.24], straw: [0.60, 0.85], seed_heads: [0.05, 0.15], patchy: [0.50, 0.75]}
   niches:
     ponderosa_pine: {elevation: [1500, 2800]}
     coast_live_oak: {elevation: [0, 1400]}
@@ -526,11 +535,16 @@
   rebase: {terralith:stony_spires: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:woodland: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:highlands: minecraft:plains, terralith:white_cliffs: minecraft:plains, wilderwild:flower_field: minecraft:plains, wilderwild:parched_forest: minecraft:plains}
   also: [biomesoplenty:highland, biomesoplenty:rocky_shrubland, biomesoplenty:woodland, minecraft:meadow, terralith:highlands, terralith:white_cliffs, wilderwild:flower_field, wilderwild:parched_forest]
   min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
-  trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.5}
+  trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.2}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
   ground: {wild_oats: 2, purple_needlegrass: 2, california_sagebrush: 1.5}
-  flowers: {california_poppy: 1.5, lupine: 1}
+  # Grass: Coast hills: wild oats, green from the winter rain, gold from June.
+  grass: {cover: [0.60, 0.88], height: [0.32, 0.56], lean: [0.14, 0.36], straw: [0.70, 0.92], seed_heads: [0.05, 0.16], patchy: [0.15, 0.40]}
+  flowers: {california_poppy: 1.5, sky_lupine: 1}
+  clumps:   # evergreen oak is the matrix here; in groves it left the hills to the few leaf-dropping valley oaks
+    coast_live_oak: {size: 60, share: 0.9, outside: 0.6}
   niches:
+    valley_oak: {slope: flat}
     monterey_cypress: {elevation: [0, 120]}
     coast_redwood: {elevation: [0, 700], water: riparian}
   patches:
@@ -561,7 +575,7 @@
   ground: {wild_oats: 3, purple_needlegrass: 1.5}
   # Grass: blond wild oats all summer, worn to bare soil in places; green only after the winter rain.
   grass: {cover: [0.60, 0.90], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.80, 0.95], seed_heads: [0.05, 0.15], patchy: [0.10, 0.35]}
-  flowers: {california_poppy: 2, lupine: 1}
+  flowers: {california_poppy: 2, sky_lupine: 1}
   patches:
     trees: {size: 48, share: 0.25}
     flowers: {size: 40, share: 0.2}
