@@ -141,6 +141,7 @@ public final class MapTest implements ModInitializer {
     /** Server thread. The top block of a column and the water over it, read block by block; null if a cube is missing. */
     private Object[] truth(int x, int z) {
         int water = 0;
+        Object[] cover = null;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = host.cubes().skyTop(x, z) + 24; ; y--) {
             BlockState state = host.level().getBlockState(pos.set(x, y, z));
@@ -148,8 +149,14 @@ public final class MapTest implements ModInitializer {
                 if (y > host.cubes().skyTop(x, z)) continue;
                 return null;
             }
-            if (state.getBlock() == Blocks.WATER) water++;
-            else if (!state.isAir()) return new Object[]{y, water, BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()};
+            if (state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) { water++; continue; }
+            if (state.isAir()) { water = 0; cover = null; continue; }
+            Object[] here = {y, water, BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()};
+            boolean shows = state.getMapColor(host.level(), pos) != net.minecraft.world.level.material.MapColor.NONE;
+            // Of plants the map shows the lowest, standing on the ground; vines and flowers hanging in the air don't count.
+            if (!((folk.sisby.surveyor.mixin.AccessAbstractBlock) state.getBlock()).isCollidable()) cover = shows ? here : null;
+            else if (cover != null) return cover;
+            else if (shows) return here;
         }
     }
 

@@ -188,7 +188,11 @@ public final class SeasonsTest extends SurvivalTest {
         on(() -> { for (var weather : WeatherManager.getBiomeList(level())) weather.setSnowDepth(0); return null; });
         settle(true);
         int winter = cover(pad);
-        check("snow cover builds up in winter", winter >= 80, winter + " of 100");
+        check("snow cover builds up in winter", winter >= 80, winter + " of 100, " + on(() -> {
+            var biome = MapChecker.getSurfaceBiome(level(), pad);
+            var weather = WeatherManager.getBiomeList(level()).stream().filter(w -> w.biomeHolder.is(biome)).toList();
+            return biome.getRegisteredName() + ", in the list " + weather.size() + (weather.isEmpty() ? "" : ", gathers " + weather.getFirst().getBiomeRain().getSnowAccumulationSpeed() + " by " + weather.getFirst().getBiomeRain());
+        }));
         term(MIDSUMMER);
         settle(false);
         check("and melts by summer", cover(pad) == 0, cover(pad) + " of 100");

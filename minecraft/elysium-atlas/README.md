@@ -453,7 +453,7 @@ Clumping: species can grow in their own patches (`clump`: aspen groves, cedar br
 layers can gather into patches with open ground between (`patches`: oak mottes in the Hill Country, meadows between
 Alpine forest). Schema in `variants/db/README.md`.
 
-`variants/biome_variants.py SERVER_JAR TERRALITH_JAR` writes the biome files, features, names and
+`variants/biome_variants.py SERVER_JAR` plus the Terralith, Biomes O' Plenty, Wilder Wild and Terrestria jars and `../overrides/mods/elysium_flora.jar` writes the biome files, features, names and
 `elysium_atlas/variants.json` into `src/main/resources`; `--check` reports stale output. `/atlas variants`
 audits every variant against its parent (tags, spawns, features) and lists only problems. `/atlas here` and
 F3 show the region.

@@ -7,6 +7,7 @@ so resource packs that retexture logs also retexture thin logs. Edit this script
     python3 tools/gen_assets.py
 """
 import json
+import math
 import random
 import struct
 import zlib
@@ -155,7 +156,7 @@ def sage_texture(seed):
         for y in range(15, 7, -1):
             x = round(7.5 + (top - 7.5) * (15 - y) / 7)
             img[y][x] = wood[(x + y) % 2]
-    leaf = [(98, 102, 74, 255), (126, 128, 94, 255), (154, 154, 116, 255), (184, 181, 142, 255)]     # warm: shaders cool it
+    leaf = [(92, 102, 70, 255), (118, 130, 88, 255), (144, 156, 108, 255), (172, 182, 134, 255)]     # warm: shaders cool it
     clumps = [(3, 10, 3), (12, 10, 3), (7, 7, 4), (10, 6, 3), (4, 6, 2), (8, 11, 3), (13, 8, 2), (2, 12, 2)]
     for cx, cy, r in clumps:
         for y in range(16):
@@ -166,7 +167,55 @@ def sage_texture(seed):
     return img
 
 
-def sagebrush():
+def rabbit_texture(seed):
+    """A tight mound of thin upright yellow-green twigs, with a few tufts of small yellow flowers at the tips."""
+    rng = random.Random(seed * 7)
+    img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    twig = [(86, 98, 46, 255), (118, 138, 62, 255), (148, 170, 80, 255), (176, 194, 104, 255)]
+    for _ in range(30):
+        lean = rng.uniform(-1, 1); root = 7.5 + lean * 1.6; length = rng.uniform(6.5, 13.5) * (1 - .25 * lean * lean)
+        for k in range(int(length)):
+            x, y = round(root + lean * k * .62), 15 - k
+            if 0 <= x < 16 and y >= 0: img[y][x] = twig[max(0, min(3, int(k / 13 * 3.2 + rng.uniform(-.5, 1.1))))]
+        if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (206, 186, 74, 255)
+    return img
+
+
+def red_earth_texture(seed):
+    """Fine orange-red desert soil: soft wrapping mottles, a little grit, a few pale and dark crumbs."""
+    rng = random.Random(seed)
+    waves = [(rng.randint(-2, 2), rng.randint(1, 3), rng.uniform(0, 6.28)) for _ in range(5)]      # whole waves, so it tiles
+    img = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            k = sum(math.sin((a * x + b * y) * math.pi / 8 + p) for a, b, p in waves) * 2.6 + rng.uniform(-9, 9)
+            r = rng.random()
+            if r < .05: k += 18
+            elif r > .94: k -= 22
+            row.append(tuple(max(0, min(255, round(c + k * s))) for c, s in ((161, 1), (93, .8), (59, .65))) + (255,))
+        img.append(row)
+    return img
+
+
+def red_earth():
+    n = "red_earth"
+    variants = []
+    for i in (0, 1):
+        png(f"assets/{NS}/textures/block/{n}_{i}.png", red_earth_texture(31 + i))
+        write(f"assets/{NS}/models/block/{n}_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{n}_{i}"}})
+        variants += [{"model": f"{NS}:block/{n}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+    write(f"assets/{NS}/blockstates/{n}.json", {"variants": {"": variants}})
+    write(f"assets/{NS}/items/{n}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{n}_0"}})
+    write(f"data/{NS}/loot_table/blocks/{n}.json", {
+        "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{n}",
+        "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{n}"}],
+                   "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    for t in ("dirt", "mineable/shovel"):       # dirt: trees and dry plants grow on it
+        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": [f"{NS}:{n}"]})
+
+
+def shrub(name, texture):
     def plane(a, b, facing, angle=None):
         e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#sage"} for f in facing}}
         if angle: e["rotation"] = {"origin": [8, 8, 8], "axis": "y", "angle": angle, "rescale": True}
@@ -175,22 +224,21 @@ def sagebrush():
                 plane([0, 0, 4], [16, 14, 4], ("north", "south")), plane([12, 0, 0], [12, 13, 16], ("west", "east"))]
     variants = []
     for i in (0, 1):
-        png(f"assets/{NS}/textures/block/sagebrush_{i}.png", sage_texture(11 + i))
-        write(f"assets/{NS}/models/block/sagebrush_{i}.json",
-              {"ambientocclusion": False, "textures": {"sage": f"{NS}:block/sagebrush_{i}", "particle": f"{NS}:block/sagebrush_{i}"},
+        png(f"assets/{NS}/textures/block/{name}_{i}.png", texture(11 + i))
+        write(f"assets/{NS}/models/block/{name}_{i}.json",
+              {"ambientocclusion": False, "textures": {"sage": f"{NS}:block/{name}_{i}", "particle": f"{NS}:block/{name}_{i}"},
                "elements": elements})
-        variants += [{"model": f"{NS}:block/sagebrush_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
-    write(f"assets/{NS}/blockstates/sagebrush.json", {"variants": {"": variants}})
-    write(f"assets/{NS}/models/item/sagebrush.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/sagebrush_0"}})
-    write(f"assets/{NS}/items/sagebrush.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/sagebrush"}})
+        variants += [{"model": f"{NS}:block/{name}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+    write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variants}})
+    write(f"assets/{NS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}_0"}})
+    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
     shears = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
-    write(f"data/{NS}/loot_table/blocks/sagebrush.json", {
-        "type": "minecraft:block", "random_sequence": f"{NS}:blocks/sagebrush",
+    write(f"data/{NS}/loot_table/blocks/{name}.json", {
+        "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",
         "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:alternatives", "children": [
-            {"type": "minecraft:item", "name": f"{NS}:sagebrush", "conditions": [shears]},
+            {"type": "minecraft:item", "name": f"{NS}:{name}", "conditions": [shears]},
             {"type": "minecraft:item", "name": "minecraft:stick", "functions": [
                 {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0.0, "max": 2.0}}]}]}]}]})
-    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush"]})
 
 
 # --- test trees ---------------------------------------------------------------------------------
@@ -413,8 +461,11 @@ def main():
         for log in (f"{wood}_log", f"stripped_{wood}_log"):
             ids.append(thin_log(log, planks, lang))
     tags(ids)
-    sagebrush()
-    lang[f"block.{NS}.sagebrush"] = "Sagebrush"
+    for name, texture in (("sagebrush", sage_texture), ("rabbitbrush", rabbit_texture)):
+        shrub(name, texture)
+        lang[f"block.{NS}.{name}"] = name.title()
+    red_earth(); lang[f"block.{NS}.red_earth"] = "Red Earth"
+    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)

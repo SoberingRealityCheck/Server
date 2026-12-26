@@ -483,6 +483,26 @@ public final class ServerCubeWorld extends CubeWorld {
         long start = System.nanoTime();
         try { tickCubes(); }
         finally { Timings.SERVER_TICK.since(start); }
+        loadCarriers();
+    }
+
+    /** Most of a tick spent on vanilla chunks that players wait for; {@code -Dchunks3.carrierMillis=0} leaves them to the server. */
+    private static final long CARRIER_NANOS = 1_000_000L * Integer.getInteger("chunks3.carrierMillis", 5);
+
+    /**
+     * Keeps the carrier chunks around players loading while the server runs behind. Vanilla only works on
+     * chunks in the time left over from a tick, and there is none while a new place generates: mobs there
+     * stood frozen and scheduled ticks were lost until the server caught up.
+     */
+    private void loadCarriers() {
+        if (CARRIER_NANOS <= 0) return;
+        boolean waiting = false;
+        for (ServerPlayer player : server.players()) {
+            if (!server.isPositionEntityTicking(player.blockPosition())) { waiting = true; break; }
+        }
+        if (!waiting) return;
+        long end = System.nanoTime() + CARRIER_NANOS;
+        while (server.getChunkSource().pollTask() && System.nanoTime() < end) { }
     }
 
     /** How far behind its schedule a dedicated server's tick may run before background map work gives way. */

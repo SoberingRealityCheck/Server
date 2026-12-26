@@ -81,6 +81,8 @@ def leaf_blocks(src):
         for kind in ("configured_feature", "placed_feature"):
             try: walk(src.get(kind, ident), seen, out); return
             except SystemExit: pass
+        if ident.startswith("elysium_flora:"):      # without it these trees would silently lose their leaf colours
+            raise SystemExit(f"no feature {ident}: give overrides/mods/elysium_flora.jar as one of the jars")
 
     def of(pid):
         if pid not in memo:

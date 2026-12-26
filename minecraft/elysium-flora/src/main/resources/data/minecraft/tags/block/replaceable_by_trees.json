@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "elysium_flora:sagebrush"
+    "elysium_flora:sagebrush",
+    "elysium_flora:rabbitbrush"
   ]
 }
