@@ -11,8 +11,8 @@ sea reaches it at that level, r. A dry neighbour of height h is then reached at 
 as it arrives, or it has to rise further. The first answer a cell gets is its lowest, because buckets go in order.
 
 A square is 8192 blocks, 128 x 128 cells, one byte each, row by row from the north-west; 255 = not by 70 m. Squares go
-gzipped into packs like those of water_pack.py. A square without any cell in reach is left out.
-Needs numpy, numba, pillow and pyproj, and 9 GB of memory for North America.
+gzipped into packs like those of water_pack.py. Where there is no square, the tile is open ocean or high.
+Needs numpy, scipy, numba, pillow and pyproj, and 8 GB of memory for North America.
 """
 import argparse
 import collections
@@ -27,8 +27,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numba
 import numpy as np
+import scipy.ndimage
 
 NEVER, HIGHEST = 255, 70
+REACHED = 128  # added to a cell once the sea has got there
 SIZE = 512  # pixels of a tile
 TILE = 32768  # blocks of a level 3 tile
 BOX = range(-190, 153), range(-190, 129)  # tiles of the North America box
@@ -77,6 +79,14 @@ def pick(out):
             sea.append(tile)
         elif heights.min() < 90:
             low.append(tile)
+    # Deep, but few together, is a basin like the Salton Sea's or a pit in a bay, not ocean: those need a look too.
+    grid = np.zeros((len(BOX[1]), len(BOX[0])), bool)
+    for tx, tz in sea:
+        grid[tz - BOX[1][0], tx - BOX[0][0]] = True
+    parts, _ = scipy.ndimage.label(grid)
+    wide = np.bincount(parts.ravel())[parts] >= 200
+    low += [(tx, tz) for tx, tz in sea if not wide[tz - BOX[1][0], tx - BOX[0][0]]]
+    sea = [(tx, tz) for tx, tz in sea if wide[tz - BOX[1][0], tx - BOX[0][0]]]
     np.savetxt(f"{out}/tiles.txt", [(3, *tile) for tile in low], fmt="%d")
     np.savetxt(f"{out}/sea.txt", sea, fmt="%d")
     print(f"{len(low)} tiles to make, {len(sea)} all sea")
@@ -106,8 +116,9 @@ def lowest_cover(path):
 
 
 @numba.njit(cache=True)
-def flood(cover, reach, slots):
-    """`cover` and `reach` are [slot, row, col]; `slots` maps a tile to its slot: -1 = no tile, -2 = all sea."""
+def flood(cells, slots):
+    """`cells` is [slot, row, col]: what covers a cell, turned here into REACHED + the sea that gets there, in place because
+    the map fills most of the memory. `slots` maps a tile to its slot: -1 = no tile, -2 = all sea."""
     buckets = [[np.int64(0)] for _ in range(HIGHEST + 1)]
     for b in buckets:
         b.pop()
@@ -121,29 +132,22 @@ def flood(cover, reach, slots):
         elif col == SIZE: tx, col = tx + 1, 0
         if tz < 0 or tx < 0 or tz >= rows or tx >= cols: return -1, 0
         slot = slots[tz, tx]
-        if slot < 0 or reach[slot, row, col] != NEVER or cover[slot, row, col] == NEVER: return -1, 0
-        r = max(level, cover[slot, row, col])
-        reach[slot, row, col] = r
+        if slot < 0 or cells[slot, row, col] >= REACHED: return -1, 0  # NEVER is in there too
+        r = max(level, cells[slot, row, col])
+        cells[slot, row, col] = REACHED + r
         return ((tz * cols + tx) * SIZE + row) * SIZE + col, r
 
     steps = ((0, 1), (1, 0), (0, -1), (-1, 0))
     for tz in range(rows):
         for tx in range(cols):
             slot = slots[tz, tx]
-            if slot == -2:  # today's sea laps at the edges of its neighbours
+            # Only the open ocean is a start: water at 0 m inland, such as a canal in a desert basin, is not the sea.
+            if slot == -2:
                 for k in range(SIZE):
                     for row, col in ((-1, k), (SIZE, k), (k, -1), (k, SIZE)):
                         at, r = visit(tz, tx, row, col, 0)
                         if at >= 0: buckets[r].append(at)
-            elif slot >= 0:
-                for row in range(SIZE):
-                    for col in range(SIZE):
-                        if cover[slot, row, col] != 0: continue
-                        reach[slot, row, col] = 0
-                        for dr, dc in steps:
-                            at, r = visit(tz, tx, row + dr, col + dc, 0)
-                            if at >= 0 and r > 0: buckets[r].append(at)
-    for level in range(1, HIGHEST + 1):
+    for level in range(HIGHEST + 1):
         while buckets[level]:
             at = buckets[level].pop()
             col, at = at % SIZE, at // SIZE
@@ -160,9 +164,8 @@ def write_packs(reach, places, out):
         for k in range(16):
             row, col = k // 4 * 128, k % 4 * 128
             square = reach[slot, row:row + 128, col:col + 128]
-            if (square != NEVER).any():
-                cx, cz = tx * 4 + k % 4, tz * 4 + k // 4
-                packs[cx // 16, cz // 16].append((cx, cz, gzip.compress(square.tobytes(), 6, mtime=0)))
+            cx, cz = tx * 4 + k % 4, tz * 4 + k // 4
+            packs[cx // 16, cz // 16].append((cx, cz, gzip.compress(square.tobytes(), 6, mtime=0)))
     os.makedirs(f"{out}/rise/0", exist_ok=True)
     for (px, pz), squares in packs.items():
         head, body, start = b"", b"", 8 + 16 * len(squares)
@@ -194,10 +197,13 @@ def main():
     with ThreadPoolExecutor(4) as pool:
         for slot, tile in enumerate(pool.map(lowest_cover, files)):
             cover[slot] = tile
-    reach = np.full_like(cover, NEVER)
-    flood(cover, reach, slots)
+    flood(cover, slots)
+    for square in cover:
+        got_there = (square >= REACHED) & (square != NEVER)
+        square[:] = np.where(got_there, square - REACHED, NEVER)
+    reach = cover
     for level in (1, 5, 12, 30, HIGHEST):
-        cells = np.count_nonzero((reach > 0) & (reach <= level))
+        cells = sum(np.count_nonzero((square > 0) & (square <= level)) for square in reach)
         print(f"a sea {level} m higher takes {cells * 64 * 64 / 1e6:,.0f} km2 of land")
     write_packs(reach, places, out)
 
