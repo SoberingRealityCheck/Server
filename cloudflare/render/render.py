@@ -174,7 +174,7 @@ def get(job_id: str, out: Path | None, wait: bool) -> int:
     if result is None:
         print("no results yet" if r["status"] not in {"complete", "errored", "terminated"} else "the job produced no results")
         return 1
-    print(json.dumps({k: result[k] for k in ("ok", "error", "missing", "seconds", "world_reused", "timings_s") if k in result}, indent=1))
+    print(json.dumps({k: result[k] for k in ("ok", "error", "missing", "seconds", "world_reused", "far_land", "timings_s") if k in result}, indent=1))
     print(f"results in {out}/ (contact.jpg first; server.log and client.log if it failed)")
     return 0 if result["ok"] else 1
 
