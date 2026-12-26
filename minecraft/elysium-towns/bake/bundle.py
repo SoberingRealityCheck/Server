@@ -7,8 +7,15 @@ then the parts of a bundle that it needs. It keeps both, so changed data needs a
 (TileSource.TOWNS).
 """
 import glob, os, struct, sys
+from concurrent.futures import ThreadPoolExecutor
 
 LIMIT = 24_000_000
+
+
+def read(path, cx, cz):
+    with open(path, "rb") as f: data = f.read()
+    if data[:12] != b"ETN1" + struct.pack("<ii", cx, cz): raise SystemExit(f"{path} is not that cell's file")
+    return data
 
 
 def main(packs, out):
@@ -16,8 +23,9 @@ def main(packs, out):
     # Neighbours lie together.
     cells = sorted((tuple(map(int, os.path.basename(p)[:-4].split("_"))) for p in glob.glob(f"{packs}/*.etn")), key=lambda c: (c[1] >> 3, c[0] >> 3, c))
     index, bundle, n, total = [], bytearray(), 0, 0
-    for cx, cz in cells:
-        with open(f"{packs}/{cx}_{cz}.etn", "rb") as f: data = f.read()
+    pool = ThreadPoolExecutor(16)
+    batches = (pool.map(lambda c: (c, read(f"{packs}/{c[0]}_{c[1]}.etn", *c)), cells[i:i + 256]) for i in range(0, len(cells), 256))
+    for (cx, cz), data in (item for batch in batches for item in batch):
         if bundle and len(bundle) + len(data) > LIMIT:
             with open(f"{out}/{n}.bin", "wb") as f: f.write(bundle)
             bundle, n = bytearray(), n + 1
