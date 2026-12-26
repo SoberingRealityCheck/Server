@@ -10,6 +10,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -114,19 +115,28 @@ final class SoilProvinces {
         return new Column(datum, west[0], west[1], thick, blocks);
     }
 
-    /** The place last asked about: rock is asked for block by block down a column. */
-    private static final class Last { int ecoregion; double x = Double.NaN, z; Province found; }
+    /** Places asked about lately, by a hash of the place: rock is asked for layer by layer, over the same columns each time. */
+    private static final class Recent {
+        static final int SIZE = 4096;
+        final int[] ecoregion = new int[SIZE];
+        final double[] x = new double[SIZE], z = new double[SIZE];
+        final Province[] found = new Province[SIZE];
+        Recent() { Arrays.fill(x, Double.NaN); }
+    }
 
-    private final ThreadLocal<Last> last = ThreadLocal.withInitial(Last::new);
+    private final ThreadLocal<Recent> recent = ThreadLocal.withInitial(Recent::new);
 
     /** The province of a place, or null. */
     Province at(int ecoregion, double lon, double lat, double x, double z, Noise noise) {
         List<Anchor> all = anchors.computeIfAbsent(ecoregion, SoilProvinces::load);
         if (all.isEmpty()) return null;
-        Last before = last.get();
-        if (before.x == x && before.z == z && before.ecoregion == ecoregion) return before.found;
-        before.ecoregion = ecoregion; before.x = x; before.z = z;
-        return before.found = find(all, lon, lat, x, z, noise);
+        Recent r = recent.get();
+        long hash = ((long) x * 0x9E3779B97F4A7C15L ^ (long) z) * 0xC2B2AE3D27D4EB4FL;
+        int slot = (int) (hash >>> 52);
+        if (r.x[slot] == x && r.z[slot] == z && r.ecoregion[slot] == ecoregion) return r.found[slot];
+        Province found = find(all, lon, lat, x, z, noise);
+        r.x[slot] = x; r.z[slot] = z; r.ecoregion[slot] = ecoregion; r.found[slot] = found;
+        return found;
     }
 
     private static Province find(List<Anchor> all, double lon, double lat, double x, double z, Noise noise) {
