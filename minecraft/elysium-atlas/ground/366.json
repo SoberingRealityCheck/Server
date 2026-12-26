@@ -1,0 +1,63 @@
+{
+ "name": "Sierra Nevada",
+ "scree": [32, 38],
+ "rock": [38, 46],
+ "rocks": {
+  "layout": "patches",
+  "size": 900,
+  "joint": 70,
+  "blocks": ["minecraft:diorite", "minecraft:diorite", "minecraft:stone", "minecraft:diorite", "minecraft:andesite"]
+ },
+ "tree_line": {
+  "at": [
+   [36, 3400],
+   [37.8, 3000],
+   [40, 2700]
+  ],
+  "blend": 250,
+  "north": -60,
+  "south": 60
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:andesite", "minecraft:cobblestone"],
+ "alpine": {
+  "rock_share": 0.55,
+  "blocks": ["minecraft:coarse_dirt", "minecraft:gravel", "minecraft:grass_block"]
+ },
+ "snow": {
+  "from": 3300,
+  "full": 4300,
+  "north": -300,
+  "max_slope": 48
+ },
+ "wet": {
+  "distance": 60,
+  "rise": 4,
+  "blocks": ["minecraft:grass_block", "minecraft:grass_block", "minecraft:moss_block"]
+ },
+ "slabs": {
+  "above": 2000,
+  "min_slope": 7,
+  "share": 0.6,
+  "size": 140
+ },
+ "meadow": {
+  "max_slope": 4,
+  "above": 1200,
+  "share": 0.55,
+  "trees": 0.05,
+  "shrubs": 0.3
+ },
+ "facing": {
+  "min_slope": 8,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 0.6
+  },
+  "south": {
+   "trees": 0.7,
+   "shrubs": 1.6
+  }
+ },
+ "sources": ["https://en.wikipedia.org/wiki/Ecology_of_the_Sierra_Nevada", "https://webarchive.library.unt.edu/eot2008/20081024225038/http://www.nps.gov/yose/naturescience/plants.htm"],
+ "guesses": "slope limits, slabs, facing, snow heights, rock patch size"
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Central Valley",
+ "scree": [34, 40],
+ "rock": [42, 50],
+ "rocks": {
+  "layout": "patches",
+  "size": 2000,
+  "joint": 30,
+  "blocks": ["minecraft:andesite", "minecraft:basalt"]
+ },
+ "scree_blocks": ["minecraft:coarse_dirt", "minecraft:gravel"],
+ "wet": {
+  "distance": 80,
+  "rise": 3,
+  "blocks": ["minecraft:grass_block", "minecraft:mud", "minecraft:coarse_dirt"],
+  "trees": 6,
+  "shrubs": 3
+ },
+ "facing": {
+  "min_slope": 8,
+  "north": {
+   "trees": 1.4,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 0.7,
+   "shrubs": 1.0
+  }
+ },
+ "sources": [],
+ "guesses": "everything here is estimated from photos"
+}
