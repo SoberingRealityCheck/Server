@@ -86,6 +86,8 @@ public final class Land {
         if (!Double.isNaN(out.water)) {
             // The bed: kept where it is surveyed, else sloping down from the bank, more gently in shallow edges.
             double away = -out.bank, depth = Math.min(0.6 + 0.22 * away, 6 + 0.12 * away);
+            // Under a raised sea, today's water without surveyed depth would lie flat at its old surface.
+            if (sea > 0 && out.water == sea && !out.drowned && out.ground > -1) out.ground -= Math.max(1, Math.min(depth, 45));
             // What was land has no bed to invent: it lies as it did, under at least one block of water.
             if (out.ground > out.water - 1) out.ground = out.water - (out.drowned ? 1 : Math.max(1, Math.min(depth, 45)));
         } else if (!Double.isNaN(out.nearest) && out.bank < 1.6 * spacing) {
