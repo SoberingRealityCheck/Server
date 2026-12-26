@@ -71,6 +71,8 @@ public final class ServerCubeWorld extends CubeWorld {
     private final CubeStorage storage;
     private final CubeCodec codec;
     private final ExecutorService workers;
+    /** Light has its own thread: behind hundreds of cubes waiting to generate, a torch took seconds to count. */
+    private final ExecutorService lighter;
     private final FarServer far;
     private final LongOpenHashSet pending = new LongOpenHashSet();
     /** Cubes whose generation failed (say, terrain data was unreachable), with the tick to try again. */
@@ -173,6 +175,7 @@ public final class ServerCubeWorld extends CubeWorld {
         this.far = new FarServer(generator, storage, codec, level.registryAccess().lookupOrThrow(Registries.BIOME));
         int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 2));
         this.workers = Executors.newFixedThreadPool(threads, NamedThreads.numbered("Cube worker", THREADS, Thread.NORM_PRIORITY - 1));
+        this.lighter = Executors.newSingleThreadExecutor(NamedThreads.numbered("Cube light", THREADS, Thread.NORM_PRIORITY - 1));
         workers.execute(() -> {
             try {
                 long[] found = storage.savedFrom(SKY_CUBE).toLongArray();
@@ -415,7 +418,8 @@ public final class ServerCubeWorld extends CubeWorld {
         if (result.section == null) {
             // Leave a gap and try again shortly rather than stall: the data may come back.
             if (retryAt.size() > 8192) retryAt.clear();
-            retryAt.put(result.key, ticks + 100);
+            // Data still on its way comes within a second or so; anything else is a fault, and not worth asking often.
+            retryAt.put(result.key, ticks + (result.failure != null && generator.missingData(result.failure) ? 20 : 100));
             failures++;
             if (ticks - lastFailureLog > 200) {
                 lastFailureLog = ticks;
@@ -1005,7 +1009,7 @@ public final class ServerCubeWorld extends CubeWorld {
             for (int c = 0; c < 9; c++) columns[c] = topsFor(cube.x + c % 3 - 1, cube.z + c / 3 - 1).clone();
             int stamp = lightStamps.get(key), cy = cube.y;
             lightPending.add(key);
-            workers.execute(() -> {
+            lighter.execute(() -> {
                 byte[] values = null;
                 try { values = CubeLight.centre(CubeLight.light(states, columns, cy)); }
                 catch (RuntimeException failure) { Cubic.LOGGER.error("Could not light cube {}", CubeKey.toString(key), failure); }
@@ -1108,6 +1112,7 @@ public final class ServerCubeWorld extends CubeWorld {
         catch (IOException failure) { Cubic.LOGGER.error("Could not write cube regions", failure); }
         closed = true;
         workers.shutdownNow();
+        lighter.shutdownNow();
         far.close();
         for (Cube cube : new ArrayList<>(cubes.values())) forget(cube);
     }
