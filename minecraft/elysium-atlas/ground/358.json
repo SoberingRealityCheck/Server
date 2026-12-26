@@ -34,6 +34,7 @@
   "blocks": ["minecraft:gravel", "minecraft:grass_block", "minecraft:moss_block"]
  },
  "meadow": {
+  "blocks": ["minecraft:grass_block"],
   "max_slope": 18,
   "above": 1450,
   "share": 0.5,

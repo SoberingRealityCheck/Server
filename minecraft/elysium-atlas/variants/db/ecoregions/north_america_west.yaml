@@ -220,6 +220,7 @@
 
 358:
   name: North Cascades
+  micro_rock: minecraft:andesite
   resolve: "North Cascades conifer forests"
   tree_cover: 0.65
   trees: {western_hemlock: 3, coast_douglas_fir: 3, western_red_cedar: 1, white_fir: 1, subalpine_fir: 2, lodgepole_pine: 1, western_larch: 0.6}
@@ -315,6 +316,7 @@
 
 366:
   name: Sierra Nevada
+  micro_rock: minecraft:diorite
   resolve: "Sierra Nevada forests"
   # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
   tree_cover: 0.55
@@ -342,7 +344,7 @@
     geology: "Sierra Nevada batholith: pale granite domes, slabs and talus."
     rock: [diorite, andesite]
     outcrops: some
-    soil: {coarse_dirt: some, gravel: few}
+    soil: {gravel: some, coarse_dirt: few}   # decomposed granite is grey; coarse dirt grades to orange
   micro: {boulders: 0.015, trails: 0.005, fallen_logs: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.7}
   fauna:   # marmot and pika are on the wishlist

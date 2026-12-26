@@ -99,7 +99,8 @@ public final class GroundRules {
             JsonObject o = rules.getAsJsonObject(open);
             double size = o.has("size") ? num(o, "size") : 300;
             if (height > num(o, "above") && slope < num(o, "max_slope") + 2 * rough && unit(x, z, size, 14) < num(o, "share")) {
-                return new Ground(null, null, num(o, "trees") * cover[0], num(o, "shrubs") * cover[1], Kind.OPEN);
+                String top = o.has("blocks") ? pick(strings(o, "blocks"), x, z, 25, 16) : null;
+                return new Ground(top, null, num(o, "trees") * cover[0], num(o, "shrubs") * cover[1], Kind.OPEN);
             }
         }
         return new Ground(null, null, cover[0], cover[1], Kind.SOIL);
