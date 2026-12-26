@@ -591,3 +591,17 @@ boreal_larch:
   minecraft:spruce_leaves: {all: "#3c5a3c"}
   biomesoplenty:pine_leaves: {all: "#486c4c"}
   biomesoplenty:fir_leaves: {all: "#2c4c38"}
+
+636:  # Hawaiian dry forest, leeward: rains November to April (mid_dry and late_dry slots), cured through summer
+  regime: tropical
+  grass:                  {early_wet: "#a8a05a", mid_wet: "#bc9e62", late_wet: "#bc9a64", early_dry: "#aa9a60", mid_dry: "#8ea04c", late_dry: "#88a44a"}
+  minecraft:birch_leaves: {early_wet: "#a89c48", mid_wet: "#b08c4c", late_wet: "#d8784a", early_dry: "#98a04c", mid_dry: "#8cb450", late_dry: "#8cb450"}   # wiliwili drops its leaves in the summer drought, then flowers coral
+
+640:  # Hawaiian low shrublands, leeward: green in winter, straw in summer (Diamond Head in June against January)
+  regime: tropical
+  grass:                  {early_wet: "#aaa25a", mid_wet: "#c0a264", late_wet: "#be9e66", early_dry: "#ac9c60", mid_dry: "#8ea24c", late_dry: "#88a44a"}
+  minecraft:birch_leaves: {early_wet: "#a89c48", mid_wet: "#b08c4c", late_wet: "#d8784a", early_dry: "#98a04c", mid_dry: "#8cb450", late_dry: "#8cb450"}
+
+639:  # Hawaiian high shrublands: the driest months are summer; sparse tussocks, a smaller swing
+  regime: tropical
+  grass:                  {early_wet: "#a0a064", mid_wet: "#aea26c", late_wet: "#aca06e", early_dry: "#a29e68", mid_dry: "#94a060", late_dry: "#92a05e"}
