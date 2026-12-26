@@ -92,11 +92,12 @@ public final class TravelTest extends SurvivalTest {
         });
     }
 
-    /** Offers Estus Ash to a tear until it wakes. Returns how much it took. */
+    /** Offers Estus Ash to a tear until it wakes. Returns how many times it took; the player is in creative and keeps the ash. */
     private int offer(ServerLevel in, BlockPos tear) {
         ItemStack ash = new ItemStack(Items.GLOWSTONE_DUST, 16);
-        for (int n = 0; n < 12 && on(() -> asleep(in, tear)); n++) use(in, tear, ash);
-        return 16 - ash.getCount();
+        int n = 0;
+        for (; n < 12 && on(() -> asleep(in, tear)); n++) use(in, tear, ash);
+        return n;
     }
 
     private void use(ServerLevel in, BlockPos on, ItemStack stack) {
@@ -191,9 +192,8 @@ public final class TravelTest extends SurvivalTest {
             check("an old world part does nothing", on(() -> asleep(level(), tear)) && core.getCount() == 1, core);
             // One at a hearth itself, as at a campfire, the rest at the tear.
             BlockPos hearth = on(() -> BlockPos.betweenClosedStream(tear.offset(-12, -3, -12), tear.offset(12, 5, 12)).filter(q -> level().getBlockState(q).is(Blocks.CAMPFIRE)).findFirst().orElseThrow().immutable());
-            ItemStack one = new ItemStack(Items.GLOWSTONE_DUST, 1);
-            use(level(), hearth, one);
-            check("a hearth burns for one Estus Ash and the tear sleeps on", one.isEmpty() && on(() -> level().getBlockState(hearth).is(dev.elysium.atlas.bonfire.Bonfire.KINDLED) && asleep(level(), tear)), at(hearth));
+            use(level(), hearth, new ItemStack(Items.GLOWSTONE_DUST));
+            check("a hearth burns for one Estus Ash and the tear sleeps on", hearths(level(), tear, true) == 1 && on(() -> level().getBlockState(hearth).is(dev.elysium.atlas.bonfire.Bonfire.KINDLED) && asleep(level(), tear)), at(hearth));
             int more = offer(level(), tear);
             check("the last hearth wakes it", more == cold - 1 && on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), more + " more, " + hearths(level(), tear, true) + " burn");
             check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
