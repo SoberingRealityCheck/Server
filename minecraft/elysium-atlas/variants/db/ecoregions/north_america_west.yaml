@@ -7,8 +7,9 @@
   tree_cover: 0.85
   trees: {western_hemlock: 4, western_red_cedar: 3, coast_douglas_fir: 2, sitka_spruce: 1.5, red_alder: 1}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {salal: 2, sword_fern: 2, forest_mosses: 2, red_huckleberry: 0.6, bluejoint: 0.3}
-  ground_density: 2
+  ground_density: 4
   flowers: {fireweed: 0.5, skunk_cabbage: 0.4}
   niches:
     coast_douglas_fir: {elevation: [0, 900]}
@@ -26,7 +27,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:savanna', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:basalt_cliffs', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:savanna_badlands', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terrestria:cypress_swamp', 'terrestria:dunes', 'wilderwild:arid_savanna', 'wilderwild:cypress_wetlands']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:savanna': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:arid_savanna': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 8, group: [2, 4]}
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
@@ -40,15 +41,17 @@
   tree_cover: 0.88
   trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 0.8, red_alder: 1.5}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
-  ground_density: 2.5
+  ground_density: 12
+  flower_density: 0.4
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
   niches:
     sitka_spruce: {elevation: [0, 500]}
     bigleaf_maple: {elevation: [0, 500]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
-  grass: {cover: [0.40, 0.65], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
+  grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
   ground_surface:
     geology: Coast Range sandstone and basalt.
     rock: [stone, smooth_basalt]
@@ -58,7 +61,7 @@
   also: ['biomesoplenty:cold_desert', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:ashen_savanna', 'terralith:basalt_cliffs', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:rocky_mountains', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:dunes', 'wilderwild:arid_savanna']
   rebase: {'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:savanna': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:arid_savanna': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 8, group: [2, 4]}
   - {type: 'naturalist:black_bear', weight: 2, group: [1, 2]}
@@ -132,7 +135,7 @@
     - {type: naturalist:black_bear, weight: 2, group: [1, 1]}
     - {type: fox, weight: 2, group: [1, 1]}
     - {type: naturalist:duck, weight: 2, group: [2, 3]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "The tallest forest on Earth, in the fog."
 
 364:
@@ -141,8 +144,9 @@
   tree_cover: 0.7
   trees: {coast_douglas_fir: 5, western_red_cedar: 2, western_hemlock: 2, red_alder: 2, bigleaf_maple: 1, oregon_white_oak: 0.4}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {salal: 2, sword_fern: 2, bluejoint: 1, oregon_grape: 0.6, idaho_fescue: 0.4}
-  ground_density: 1.5
+  ground_density: 3
   flowers: {camas: 0.5, lupine: 0.3}
   patches:
     trees: {size: 96, share: 0.75, outside: 0.05}
@@ -156,7 +160,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:snowy_coniferous_forest', 'biomesoplenty:snowy_fir_clearing', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:grove', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:snowy_plains', 'minecraft:snowy_taiga', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:ashen_savanna', 'terralith:basalt_cliffs', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:rocky_mountains', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:cypress_swamp', 'terrestria:dunes', 'wilderwild:arid_savanna', 'wilderwild:cypress_wetlands']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:snowy_coniferous_forest': 'minecraft:forest', 'biomesoplenty:snowy_fir_clearing': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:grove': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:savanna': 'minecraft:forest', 'minecraft:snowy_plains': 'minecraft:forest', 'minecraft:snowy_taiga': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:arid_savanna': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 8, group: [2, 4]}
   - {type: 'rabbit', weight: 5, group: [1, 3]}
@@ -187,7 +191,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:crag', 'biomesoplenty:dryland', 'biomesoplenty:floodplain', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:snowy_coniferous_forest', 'biomesoplenty:snowy_fir_clearing', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:grove', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:savanna_plateau', 'minecraft:snowy_plains', 'minecraft:snowy_taiga', 'minecraft:windswept_savanna', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:ashen_savanna', 'terralith:basalt_cliffs', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:fractured_savanna', 'terralith:granite_cliffs', 'terralith:gravel_desert', 'terralith:haze_mountain', 'terralith:lush_desert', 'terralith:rocky_mountains', 'terralith:rocky_shrubland', 'terralith:sandstone_valley', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:stony_spires', 'terralith:tropical_jungle', 'terralith:white_cliffs', 'terralith:white_mesa', 'terralith:windswept_spires', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:dunes', 'wilderwild:arid_forest', 'wilderwild:arid_savanna']
   rebase: {'biomesoplenty:bayou': 'minecraft:plains', 'biomesoplenty:bog': 'minecraft:plains', 'biomesoplenty:cold_desert': 'minecraft:plains', 'biomesoplenty:crag': 'minecraft:plains', 'biomesoplenty:dryland': 'minecraft:plains', 'biomesoplenty:floodplain': 'minecraft:plains', 'biomesoplenty:highland': 'minecraft:plains', 'biomesoplenty:lush_desert': 'minecraft:plains', 'biomesoplenty:marsh': 'minecraft:plains', 'biomesoplenty:moor': 'minecraft:plains', 'biomesoplenty:muskeg': 'minecraft:plains', 'biomesoplenty:snowy_coniferous_forest': 'minecraft:plains', 'biomesoplenty:snowy_fir_clearing': 'minecraft:plains', 'minecraft:badlands': 'minecraft:plains', 'minecraft:desert': 'minecraft:plains', 'minecraft:eroded_badlands': 'minecraft:plains', 'minecraft:grove': 'minecraft:plains', 'minecraft:meadow': 'minecraft:plains', 'minecraft:savanna': 'minecraft:plains', 'minecraft:savanna_plateau': 'minecraft:plains', 'minecraft:snowy_plains': 'minecraft:plains', 'minecraft:snowy_taiga': 'minecraft:plains', 'minecraft:windswept_savanna': 'minecraft:plains', 'minecraft:wooded_badlands': 'minecraft:plains', 'terralith:ancient_sands': 'minecraft:plains', 'terralith:arid_highlands': 'minecraft:plains', 'terralith:ashen_savanna': 'minecraft:plains', 'terralith:basalt_cliffs': 'minecraft:plains', 'terralith:cold_shrubland': 'minecraft:plains', 'terralith:desert_canyon': 'minecraft:plains', 'terralith:desert_spires': 'minecraft:plains', 'terralith:fractured_savanna': 'minecraft:plains', 'terralith:granite_cliffs': 'minecraft:plains', 'terralith:gravel_desert': 'minecraft:plains', 'terralith:haze_mountain': 'minecraft:plains', 'terralith:lush_desert': 'minecraft:plains', 'terralith:rocky_mountains': 'minecraft:plains', 'terralith:rocky_shrubland': 'minecraft:plains', 'terralith:sandstone_valley': 'minecraft:plains', 'terralith:savanna_badlands': 'minecraft:plains', 'terralith:savanna_slopes': 'minecraft:plains', 'terralith:siberian_taiga': 'minecraft:plains', 'terralith:stony_spires': 'minecraft:plains', 'terralith:tropical_jungle': 'minecraft:plains', 'terralith:white_cliffs': 'minecraft:plains', 'terralith:white_mesa': 'minecraft:plains', 'terralith:windswept_spires': 'minecraft:plains', 'terralith:wintry_forest': 'minecraft:plains', 'terralith:wintry_lowlands': 'minecraft:plains', 'terrestria:dunes': 'minecraft:plains', 'wilderwild:arid_forest': 'minecraft:plains', 'wilderwild:arid_savanna': 'minecraft:plains'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 6, group: [2, 4]}
   - {type: 'rabbit', weight: 8, group: [1, 3]}
@@ -201,8 +205,9 @@
   tree_cover: 0.75
   trees: {coast_douglas_fir: 4, western_hemlock: 3, western_red_cedar: 1, white_fir: 1, lodgepole_pine: 1, sugar_pine: 0.3, subalpine_fir: 1}
   shrubs: {vine_maple: 1}
+  shrub_density: 0.35
   ground: {salal: 1, sword_fern: 1, forest_mosses: 1, bluejoint: 1, oregon_grape: 0.6}
-  ground_density: 1.5
+  ground_density: 2.5
   flowers: {beargrass: 1, pacific_rhododendron: 0.5, lupine: 0.5, fireweed: 0.3}
   niches:
     coast_douglas_fir: {elevation: [0, 1500]}
@@ -226,7 +231,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:meadow', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:ashen_savanna', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:cypress_swamp', 'terrestria:dunes', 'wilderwild:cypress_wetlands']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 6, group: [2, 4]}
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
@@ -242,7 +247,9 @@
   tree_density: 1.7
   trees: {western_hemlock: 3, coast_douglas_fir: 3, western_red_cedar: 1, white_fir: 1, subalpine_fir: 2, lodgepole_pine: 1, western_larch: 0.6}
   shrubs: {vine_maple: 0.6}
+  shrub_density: 0.35
   ground: {bluejoint: 1, forest_mosses: 1, salal: 1, sword_fern: 1}
+  ground_density: 2
   flowers: {lupine: 0.8, beargrass: 0.4, indian_paintbrush_west: 0.4, fireweed: 0.4}
   niches:
     coast_douglas_fir: {elevation: [0, 1300]}
@@ -264,7 +271,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:savanna_badlands', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terrestria:cypress_swamp', 'terrestria:dunes', 'wilderwild:cypress_wetlands']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 5, group: [1, 3]}
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
@@ -301,7 +308,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:snowy_coniferous_forest', 'biomesoplenty:snowy_fir_clearing', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:frozen_peaks', 'minecraft:grove', 'minecraft:jagged_peaks', 'minecraft:mangrove_swamp', 'minecraft:snowy_plains', 'minecraft:snowy_slopes', 'minecraft:snowy_taiga', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:alpine_grove', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:frozen_cliffs', 'terralith:glacial_chasm', 'terralith:gravel_desert', 'terralith:ice_marsh', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:siberian_grove', 'terralith:siberian_taiga', 'terralith:snowy_badlands', 'terralith:snowy_maple_forest', 'terralith:snowy_shield', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:cypress_swamp', 'terrestria:dunes', 'terrestria:snowy_hemlock_forest', 'terrestria:snowy_hemlock_treeline', 'wilderwild:cypress_wetlands', 'wilderwild:snowy_dying_forest', 'wilderwild:snowy_dying_mixed_forest', 'wilderwild:snowy_old_growth_pine_taiga']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:snowy_coniferous_forest': 'minecraft:forest', 'biomesoplenty:snowy_fir_clearing': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:frozen_peaks': 'minecraft:forest', 'minecraft:grove': 'minecraft:forest', 'minecraft:jagged_peaks': 'minecraft:forest', 'minecraft:mangrove_swamp': 'minecraft:forest', 'minecraft:snowy_plains': 'minecraft:forest', 'minecraft:snowy_slopes': 'minecraft:forest', 'minecraft:snowy_taiga': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:alpine_grove': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:frozen_cliffs': 'minecraft:forest', 'terralith:glacial_chasm': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:ice_marsh': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:siberian_grove': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:snowy_badlands': 'minecraft:forest', 'terralith:snowy_maple_forest': 'minecraft:forest', 'terralith:snowy_shield': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'terrestria:snowy_hemlock_forest': 'minecraft:forest', 'terrestria:snowy_hemlock_treeline': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest', 'wilderwild:snowy_dying_forest': 'minecraft:forest', 'wilderwild:snowy_dying_mixed_forest': 'minecraft:forest', 'wilderwild:snowy_old_growth_pine_taiga': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface', "biomesoplenty:toadstool_normal"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface', "biomesoplenty:toadstool_normal"]
   fauna:
   - {type: 'naturalist:deer', weight: 8, group: [2, 4]}
   - {type: 'rabbit', weight: 4, group: [1, 3]}
@@ -332,7 +339,7 @@
   also: ['biomesoplenty:bayou', 'biomesoplenty:bog', 'biomesoplenty:cold_desert', 'biomesoplenty:floodplain', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:marsh', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'biomesoplenty:wetland', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:meadow', 'minecraft:swamp', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:ashen_savanna', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:orchid_swamp', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:cypress_swamp', 'terrestria:dunes', 'wilderwild:cypress_wetlands']
   rebase: {'biomesoplenty:bayou': 'minecraft:forest', 'biomesoplenty:bog': 'minecraft:forest', 'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:marsh': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'biomesoplenty:wetland': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:swamp': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:orchid_swamp': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:cypress_swamp': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:cypress_wetlands': 'minecraft:forest'}
   min_temperature: 0.62
-  remove_features: ['minecraft:lake_lava_surface']
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", 'minecraft:lake_lava_surface']
   fauna:
   - {type: 'naturalist:deer', weight: 7, group: [2, 4]}
   - {type: 'naturalist:black_bear', weight: 3, group: [1, 2]}
@@ -381,7 +388,7 @@
     - {type: naturalist:black_bear, weight: 2, group: [1, 1]}
     - {type: rabbit, weight: 4, group: [1, 2]}
     - {type: fox, weight: 2, group: [1, 1]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "Oak foothills, giant sequoias and sugar pines in the middle belt, lodgepole and bare granite above."
 
 356:
@@ -420,7 +427,7 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: goat, weight: 3, group: [2, 4]}
     - {type: naturalist:vulture, weight: 1, group: [1, 1]}
-  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
+  remove_features: ["minecraft:patch_melon", "minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Islands of forest above the sagebrush; the oldest trees on Earth stand on the bare white ridges."
 
 423:
@@ -456,7 +463,7 @@
     - {type: naturalist:boar, weight: 2, group: [2, 3]}
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "Blue oaks over golden grass, the classic California hill."
 
 422:
@@ -493,7 +500,7 @@
     - {type: naturalist:snake, weight: 3, group: [1, 1]}
     - {type: naturalist:deer, weight: 3, group: [2, 3]}
     - {type: naturalist:vulture, weight: 1, group: [1, 1]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "Sage scrub on the coastal hills, chaparral higher, oaks in the canyons."
 
 424:
@@ -527,7 +534,7 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: naturalist:snake, weight: 3, group: [1, 1]}
     - {type: naturalist:lizard, weight: 4, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "Chamise, manzanita and scrub oak so thick you follow the trail or not at all."
 
 425:
@@ -565,7 +572,7 @@
     - {type: naturalist:boar, weight: 2, group: [2, 3]}
     - {type: rabbit, weight: 5, group: [1, 2]}
     - {type: naturalist:vulture, weight: 3, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "Mountains falling into the Pacific: cypress on the bluffs, redwoods in the gorges."
 
 385:
@@ -598,7 +605,7 @@
     - {type: naturalist:duck, weight: 6, group: [2, 4]}
     - {type: naturalist:snake, weight: 2, group: [1, 1]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:patch_pumpkin", "minecraft:patch_melon", "minecraft:lake_lava_surface"]
   why: "Grassland gone gold, valley oaks standing alone and cottonwoods along the rivers."
 
 433:
@@ -636,7 +643,7 @@
     - {type: rabbit, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 3, group: [1, 2]}
     - {type: goat, weight: 1, group: [2, 3]}
-  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
+  remove_features: ["minecraft:patch_melon", "minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Creosote flats and Joshua tree woodland between bare dark mountains."
 
 430:
@@ -675,7 +682,7 @@
     - {type: naturalist:snake, weight: 4, group: [1, 1]}
     - {type: naturalist:lizard, weight: 6, group: [1, 2]}
     - {type: naturalist:vulture, weight: 2, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
+  remove_features: ["minecraft:patch_melon", "minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Basin and range: silver sagebrush to the horizon, pale playas, juniper climbing the mountain fronts."
 
 434:
