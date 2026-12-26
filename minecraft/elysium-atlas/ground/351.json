@@ -1,0 +1,89 @@
+{
+ "name": "Coast Range and western Olympics",
+ "scree": [
+  42,
+  48
+ ],
+ "rock": [
+  49,
+  57
+ ],
+ "soil_holds": 52,
+ "rocks": {
+  "layout": "patches",
+  "size": 700,
+  "joint": 30,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:smooth_basalt"
+  ]
+ },
+ "tree_line": {
+  "at": [
+   [
+    43,
+    1700
+   ],
+   [
+    48,
+    1600
+   ]
+  ],
+  "blend": 250,
+  "north": -150,
+  "south": 150
+ },
+ "scree_blocks": [
+  "minecraft:coarse_dirt",
+  "minecraft:gravel"
+ ],
+ "alpine": {
+  "rock_share": 0.35,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:gravel",
+   "minecraft:stone"
+  ]
+ },
+ "snow": {
+  "from": 1700,
+  "full": 2300,
+  "north": -250,
+  "max_slope": 48
+ },
+ "wet": {
+  "distance": 35,
+  "rise": 5,
+  "blocks": [
+   "minecraft:podzol",
+   "minecraft:moss_block",
+   "minecraft:gravel"
+  ],
+  "trees": 1.2,
+  "shrubs": 1.0
+ },
+ "bald": {
+  "above": 900,
+  "max_slope": 24,
+  "share": 0.3,
+  "size": 450,
+  "trees": 0.05,
+  "shrubs": 0.3,
+  "blocks": [
+   "minecraft:grass_block"
+  ]
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.05,
+   "shrubs": 1
+  },
+  "south": {
+   "trees": 0.95,
+   "shrubs": 1
+  }
+ },
+ "sources": [],
+ "guesses": "everything here, tree lines included, is estimated from general knowledge and photos"
+}

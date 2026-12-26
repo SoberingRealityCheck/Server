@@ -19,7 +19,7 @@ Data: data/unit_biomes.json and data/ecoregions.json (bake/bake_regions.py).
 Feature patch: "remove" names placed features of the parent; "add" names placed features (existing ones are
 copied under elysium:variant/<namespace>/<path>), appended to the step so feature order stays acyclic.
 """
-import colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile, gzip
+import functools, colorsys, glob, importlib.util, json, math, os, re, shutil, sys, zipfile, gzip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
@@ -112,6 +112,11 @@ class Sources:
             try: return json.loads(z.read(f"data/{ns}/worldgen/{kind}/{path}.json"))
             except KeyError: pass
         raise SystemExit(f"no {kind} {ident} in the given jars")
+
+    def versions(self, kind, ident):
+        """Every jar's own version of a file, the winning one last."""
+        ns, path = ident.split(":"); name = f"data/{ns}/worldgen/{kind}/{path}.json"
+        return [json.loads(z.read(name)) for z in self.z if name in z.namelist()]
 
 
 def wrapped(ident):
@@ -630,6 +635,14 @@ class Flora:
         elif kind == "fallen_logs":
             sort = wood(prof)
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+            main = max((prof.get("trees") or {"": 1}).items(), key=lambda kv: kv[1])[0]
+            logs = db.plants().get(main, {}).get("fallen_log")       # the main tree's own fallen wood: {block: weight}
+            if logs:
+                self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:fallen_tree", "config": {
+                    "log_decorators": [], "stump_decorators": [], "log_length": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 12},
+                    "trunk_provider": {"type": "minecraft:weighted_state_provider", "entries": [
+                        {"data": {"Name": b, "Properties": {"axis": "y"}}, "weight": w} for b, w in logs.items()]}}}
+                feat = f"elysium:{key}"
         elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("wall_block", "minecraft:mossy_cobblestone")}, "length": 22, "raise": True}}
@@ -768,6 +781,9 @@ def generate(src, check=False):
         if ident not in biome_cache: biome_cache[ident] = src.get("biome", ident)
         return biome_cache[ident]
 
+    @functools.cache
+    def parents(ident): return src.versions("biome", ident)
+
     out = {}; placed = {}; lang = {}; table = {}; claims = {}; palettes = {}; season_out = {}
     leaf_table = json.load(open(os.path.join(RES, "elysium_atlas", "leaf_tints.json")))["leaves"]
 
@@ -816,8 +832,9 @@ def generate(src, check=False):
         spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)
         leaves_here = (lambda p, mv=moves: {mv[p][1]} if p in mv else leaves_of(p))
         if eid not in season_out:
-            season_out[eid] = {"tropical": tropical, "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
-                                                               for b, v in spal.items() if b == "grass" or b in leaf_table}}
+            season_out[eid] = {"tropical": tropical, **({"wet_from": seasons.wet_from(int(eid))} if tropical else {}),
+                               "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
+                                          for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
             k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))
@@ -867,9 +884,12 @@ def generate(src, check=False):
             claim(vid, unit, a)
             if vid in table:          # an ecoregion split into several units (regions.py groups) shares one variant
                 table[vid]["regions"].append(unit); continue
-            remove, _ = plants.of_biome(base)
+            # Each jar's version of the parent counts, not only Terralith's: Matcha's datapack puts vanilla's lists back
+            # into forest, jungle and others, and vanilla's oaks and birches then stood in every wood built on them.
+            versions = parents(base_id)
             drop = prof.get("remove_features", [])      # parent features that don't belong here (e.g. surface lava on limestone)
-            remove = remove + [f for step in base.get("features", []) for f in step if f in drop]
+            remove = list(dict.fromkeys([f for v in versions for f in plants.of_biome(v)[0]]
+                                        + [f for v in versions for step in v.get("features", []) for f in step if f in drop]))
             add = []
             under = min(1.5, m ** 0.5); tuft = max(0.5, min(1.5, 1.5 - 0.5 * m))
             if prof.get("trees"):

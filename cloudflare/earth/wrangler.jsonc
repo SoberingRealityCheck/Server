@@ -1,0 +1,42 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "elysium-earth",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// Lets the self-test reach this Worker by its own public address.
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	"containers": [
+		{
+			"class_name": "Maker",
+			"scheduling_policy": "durable_object",
+			// earth.py builds elysium-earth-server first; this only names it.
+			"images": { "tiles": { "dockerfile": "./container/Dockerfile.push" } }
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{ "name": "MAKER_DO", "class_name": "Maker" },
+			{ "name": "LEDGER", "class_name": "Ledger" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Maker", "Ledger"] }],
+	"r2_buckets": [{ "binding": "FILES", "bucket_name": "elysium-earth" }],
+	"workflows": [{ "name": "elysium-earth-admin", "binding": "ADMIN", "class_name": "Admin" }],
+	// Secrets, set by earth.py deploy.
+	"secrets": { "required": ["EARTH_TOKEN", "EARTH_WRITE_TOKEN"] },
+	"vars": {
+		// "rust" or "placeholder" (earth.py deploy --placeholder).
+		"MAKER": "rust",
+		// Set by earth.py deploy, which waits until every container's owner has it.
+		"BUILD": "",
+		// Spending guards. Cloudflare's own limits do not cover Containers.
+		// One container is about $0.06 an hour idle and $0.20 with both cores busy.
+		"MAX_CONTAINERS": "3",
+		"DAILY_TILES": "60000",
+		// Tiles one container works on at the same time; the rest wait.
+		"PARALLEL_TILES": "8"
+	}
+}

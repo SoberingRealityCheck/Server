@@ -22,6 +22,11 @@ deer:
     latin: Odocoileus virginianus virginianus
     texture: deer_whitetail_eastern
     range: {363: 10, 332: 10, 384: 10, 390: 6, 401: 3}
+  whitetail_northern:
+    name: Northern white-tailed deer
+    latin: Odocoileus virginianus borealis
+    texture: deer_whitetail_northern
+    range: {338: 10, 328: 10, 334: 10, 347: 10, 335: 10}
   whitetail_texas:
     name: Texas white-tailed deer
     latin: Odocoileus virginianus texanus
@@ -43,7 +48,7 @@ turkey:
     name: Eastern wild turkey
     latin: Meleagris gallopavo silvestris
     texture: turkey_eastern
-    range: {363: 10, 332: 10, 384: 10}
+    range: {363: 10, 332: 10, 384: 10, 338: 10, 328: 10, 334: 10, 347: 10}
   rio_grande:
     name: Rio Grande wild turkey
     latin: Meleagris gallopavo intermedia
@@ -70,7 +75,7 @@ black_bear:
   black:                # Naturalist's texture is the black phase
     name: American black bear
     latin: Ursus americanus
-    range: {363: 10, 367: 7, 353: 4}
+    range: {363: 10, 367: 7, 353: 4, 338: 10, 328: 10}
   cinnamon:
     name: Cinnamon black bear
     latin: Ursus americanus cinnamomum
@@ -131,6 +136,11 @@ rabbit:
     latin: Sylvilagus nuttallii
     texture: rabbit_cottontail
     range: {353: 10, 396: 10}
+  eastern_cottontail:
+    name: Eastern cottontail
+    latin: Sylvilagus floridanus
+    texture: rabbit_cottontail_eastern
+    range: {334: 10, 335: 10, 347: 10}
 
 snake:
   western_diamondback:
@@ -155,8 +165,24 @@ snake:
     latin: Micrurus tener
     texture: naturalist:entity/snake/coral_snake
     range: {437: 1}
+  timber_rattlesnake:
+    name: Timber rattlesnake
+    latin: Crotalus horridus
+    texture: snake_timber
+    rattles: true
+    range: {347: 4}
+  northern_pine_snake:
+    name: Northern pine snake
+    latin: Pituophis melanoleucus
+    texture: snake_pine
+    range: {347: 6}
 
 lizard:
+  fence_lizard:
+    name: Eastern fence lizard
+    latin: Sceloporus undulatus
+    texture: lizard_fence
+    range: {347: 10}
   collared_lizard:
     name: Eastern collared lizard
     latin: Crotaphytus collaris
@@ -184,3 +210,12 @@ duck:
     latin: Dendrocygna autumnalis
     texture: duck_whistling
     range: {384: 6}
+  american_black_duck:
+    name: American black duck
+    latin: Anas rubripes
+    texture: duck_black
+    range: {338: 6, 335: 5, 334: 3}
+  mallard:              # Naturalist's texture is the mallard
+    name: Mallard
+    latin: Anas platyrhynchos
+    range: {338: 4, 335: 5, 334: 7}

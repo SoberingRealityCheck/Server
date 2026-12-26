@@ -1,0 +1,95 @@
+{
+ "name": "Central and southern Cascades",
+ "scree": [
+  36,
+  42
+ ],
+ "rock": [
+  44,
+  52
+ ],
+ "soil_holds": 46,
+ "rocks": {
+  "layout": "patches",
+  "size": 1300,
+  "joint": 40,
+  "blocks": [
+   "minecraft:andesite",
+   "minecraft:tuff",
+   "minecraft:basalt",
+   "minecraft:andesite"
+  ]
+ },
+ "tree_line": {
+  "at": [
+   [
+    43,
+    2050
+   ],
+   [
+    45.5,
+    1850
+   ],
+   [
+    47,
+    1750
+   ]
+  ],
+  "blend": 300,
+  "north": -150,
+  "south": 150
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:tuff",
+  "minecraft:andesite"
+ ],
+ "alpine": {
+  "rock_share": 0.5,
+  "blocks": [
+   "minecraft:gravel",
+   "minecraft:grass_block",
+   "minecraft:tuff"
+  ]
+ },
+ "snow": {
+  "from": 2000,
+  "full": 2700,
+  "north": -250,
+  "max_slope": 50
+ },
+ "wet": {
+  "distance": 35,
+  "rise": 5,
+  "blocks": [
+   "minecraft:podzol",
+   "minecraft:moss_block",
+   "minecraft:gravel"
+  ],
+  "trees": 1.2,
+  "shrubs": 1.0
+ },
+ "meadow": {
+  "blocks": [
+   "minecraft:grass_block"
+  ],
+  "max_slope": 18,
+  "above": 1500,
+  "share": 0.45,
+  "trees": 0.1,
+  "shrubs": 1.2
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1,
+   "shrubs": 1
+  },
+  "south": {
+   "trees": 0.9,
+   "shrubs": 1.1
+  }
+ },
+ "sources": [],
+ "guesses": "everything here, tree lines included, is estimated from general knowledge and photos"
+}

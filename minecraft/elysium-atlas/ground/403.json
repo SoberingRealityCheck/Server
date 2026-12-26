@@ -1,0 +1,49 @@
+{
+ "name": "Willamette Valley",
+ "scree": [
+  42,
+  48
+ ],
+ "rock": [
+  48,
+  56
+ ],
+ "soil_holds": 50,
+ "rocks": {
+  "layout": "patches",
+  "size": 600,
+  "joint": 30,
+  "blocks": [
+   "minecraft:smooth_basalt",
+   "minecraft:basalt"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:coarse_dirt",
+  "minecraft:gravel"
+ ],
+ "wet": {
+  "distance": 35,
+  "rise": 5,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:mud",
+   "minecraft:gravel"
+  ],
+  "trees": 1.2,
+  "shrubs": 1.0
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 1.1
+  },
+  "south": {
+   "trees": 0.7,
+   "shrubs": 0.9
+  }
+ },
+ "sources": [],
+ "guesses": "everything here, tree lines included, is estimated from general knowledge and photos"
+}

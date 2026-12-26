@@ -1,0 +1,5 @@
+{
+ "_": "Water colour of biomes whose own colour is wrong at real scale, set after every datapack. Illuminate works out from it how water takes up light. Green: plankton, silt and tannin.",
+ "minecraft:ocean": "#243c1c",
+ "minecraft:river": "#2c3c1a"
+}

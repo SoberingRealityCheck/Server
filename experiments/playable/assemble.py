@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Lay out our full pack for the 1:1 world, from a built client .mrpack, as folders that run.py can use.
 
-usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...] [--client-only]
+usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR ...] [--create DIR] [--client-only]
 --shader      an Illuminate newer than the pack's, set up for 1 m a block (0.7.21 or later)
 --client-mod  mods to add on the client only, such as minecraft/client-overrides/mods/elysium_grass.jar from its branch
+--create      adds Create, the airships and their Matcha metals; without it the pack has none of them. A world made with it
+              needs it from then on. DIR holds the files of CREATE below; the art is private, so none are in this repository
 Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Mods that minecraft/build.py has downloaded already are
 linked from its cache; others go to OUT/cache.
 Build ../chunks3 and this folder first (build.py in each).
@@ -14,6 +16,14 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 # Not in the 1:1 pack: Distant Horizons and its add-ons (Chunks3 draws the far terrain, and they crashed Clay's Mac with
 # GLA), C2ME and Chunksmith (they drive vanilla chunk generation), RoadWeaver (plans roads on vanilla terrain).
 LEFT_OUT = ("distanthorizons", "dh-emissive", "seedgen", "ssdh", "c2me", "chunksmith", "roadweaver")
+# File name pattern: where it goes. The two packs are named to load after Matcha's, whose recipes and art they change.
+CREATE = {
+    "create-fly-*.jar": "mods",
+    "create-aeronautics-4in1-*.jar": "mods",
+    "create-aeronautics-bundled-*.jar": "aeronautics-assets",  # the official jar: the port reads its art from here
+    "create-matcha-data.zip": "data",
+    "create-matcha-art.zip": "art",
+}
 
 
 def wanted(name):
@@ -25,9 +35,16 @@ ap.add_argument("pack", type=pathlib.Path)
 ap.add_argument("out", type=pathlib.Path)
 ap.add_argument("--shader", type=pathlib.Path)
 ap.add_argument("--client-mod", type=pathlib.Path, nargs="*", default=[])
+ap.add_argument("--create", type=pathlib.Path)
 ap.add_argument("--client-only", action="store_true")
 a = ap.parse_args()
 pack, out = a.pack, a.out
+create = {}
+for pattern in CREATE if a.create else ():
+    found = list(a.create.glob(pattern))
+    if len(found) != 1:
+        ap.error(f"--create needs one {pattern} in {a.create}, found {len(found)}")
+    create[pattern] = found[0]
 raw, cache = out / "raw", out / "cache"
 for d in (raw, out / "server", out / "client"):
     shutil.rmtree(d, ignore_errors=True)
@@ -106,8 +123,23 @@ for side in SIDES:
             shutil.copy(jar, mods / jar.name)
         else:
             print("not built, so not in", side, "mods:", jar)
+# Our own resource packs likewise: green conifer needles over Matcha's brown ones, for one.
+for ours_pack in (REPO / "minecraft/client-overrides/global_packs/required_resources").iterdir():
+    shutil.copytree(ours_pack, out / "client/files/global_packs/required_resources" / ours_pack.name, dirs_exist_ok=True)
 for jar in a.client_mod:
     shutil.copy(jar, out / "client/mods" / jar.name)
+for pattern, file in create.items():
+    kind = CREATE[pattern]
+    client = out / "client/files"
+    if kind == "mods":
+        places = [out / side / "mods" for side in SIDES]
+    elif kind == "data":
+        places = [client / "global_packs/required_data"] + [out / "server/packs"] * ("server" in SIDES)
+    else:
+        places = [client / ("global_packs/required_resources" if kind == "art" else kind)]
+    for place in places:
+        place.mkdir(parents=True, exist_ok=True)
+        shutil.copy(file, place / (f"z-{file.name}" if kind in ("data", "art") else file.name))
 if a.shader:
     packs = out / "client/files/shaderpacks"
     for old in packs.glob("Illuminate-*"):
