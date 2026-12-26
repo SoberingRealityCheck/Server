@@ -274,7 +274,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             boolean dry = region.desert() || region.treeCover < 0.2;
             // Desert sand is tan: white sand alone would draw a chalk line through red country,
             // and any sand does on grey fans, whose washes are gravel.
-            boolean grey = region.bare().is(BlockTags.TERRACOTTA);
+            boolean grey = region.bare().is(BlockTags.TERRACOTTA) || region.bare() == Regions.block("elysium_flora:desert_earth");
             top = dry ? mix < 0.42 ? grey ? region.bare() : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;
@@ -296,7 +296,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (soft != null) { top = under = Regions.block(soft); trees = 0; ruled = true; }
         }
         if (!ruled) {
-            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, judged(region, x, z, steep), facing, bank, above, false);
+            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, judged(region, x, z, steep), facing, bank, above, playa(region, level, x, z));
             trees = rule.trees();
             // Where the map shows woods, soil holds them, with some of the rock still showing through.
             if ((rule.top() != null || rule.kind() == GroundRules.Kind.ROCK || trees < 1) && steep < 46 && covers.trees(x, z) > 0.35 + 0.9 * noise.even(x, z, 9, 13)) trees = Math.max(1, trees);
@@ -345,8 +345,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             double[] g = gradient(level, x + (i == 1 ? 32 : i == 2 ? -32 : 0) + 0.5, z + (i == 3 ? 32 : i == 4 ? -32 : 0) + 0.5, Math.max(6, voxel));
             close += Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))) / 5;
         }
-        double[] g = gradient(level, x + 0.5, z + 0.5, 125);
-        double broad = Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])));
+        // Each side by itself: straight across a crest or saddle the two sides cancel, and a mountain top looks gentle.
+        double here = land.surface(level, x + 0.5, z + 0.5);
+        double across = Math.max(Math.abs(land.surface(level, x + 125.5, z + 0.5) - here), Math.abs(land.surface(level, x - 124.5, z + 0.5) - here));
+        double along = Math.max(Math.abs(land.surface(level, x + 0.5, z + 125.5) - here), Math.abs(land.surface(level, x + 0.5, z - 124.5) - here));
+        double broad = Math.toDegrees(Math.atan(Math.hypot(across, along) / 125));
         return rules.badlands(x, ground, z, close - broad, broad);
     }
 
@@ -420,6 +423,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
         double chance = region.rules.at(x, z, at[1], ground, judged(region, x, z, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])))), facing, bank, above, false).shrubs();
         return meadow(x, z, woods) ? 0.12 * chance : chance;
+    }
+
+    /**
+     * A dry lake bed: bare ground, level over half a kilometre. Desert fans look flat too, but fall a degree or more.
+     * The edge wavers, so salt runs out in tongues.
+     */
+    private boolean playa(Region region, int level, int x, int z) {
+        if (!region.rules.hasPlaya() || covers.kind(x, z) != CoverTiles.BARE) return false;
+        double[] g = gradient(level, x + 0.5, z + 0.5, 250);
+        return Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))) < 0.15 + 0.35 * noise.even(x, z, 90, 23);
     }
 
     /** Open grass on gentle ground, as satellites see it. */

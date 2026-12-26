@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "elysium_flora:blocks/desert_earth",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "elysium_flora:desert_earth"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

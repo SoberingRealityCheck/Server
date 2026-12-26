@@ -161,17 +161,19 @@ public final class GroundRules {
     /** Trees tried per 16 x 16 blocks in a full wood. */
     public double treesPerChunk(double usual) { return rules.has("trees_per_chunk") ? num(rules, "trees_per_chunk") : usual; }
 
+    public boolean hasPlaya() { return rules.has("playa"); }
     public boolean hasBadlands() { return rules.has("badlands"); }
 
     /**
      * Soft banded sediment where low hills are cut into close gullies, else null.
      *
      * @param gullied how much steeper the ground is close up than over about 250 m, in degrees
-     * @param broad   slope over about 250 m, in degrees: a mountainside is steep there too, badlands are not
+     * @param broad   fall from here to 125 m away, in degrees, on the steeper sides: large on a mountain and its crest, small in badlands
      */
     public String badlands(double x, double y, double z, double gullied, double broad) {
         JsonObject b = rules.getAsJsonObject("badlands");
         double share = ramp(b.getAsJsonArray("gullied"), gullied + 1.5 * noise(x, z, 90, 28)) * (1 - smooth((broad - num(b, "max_slope")) / 5));
+        if (b.has("below")) share *= 1 - smooth((y - num(b, "below")) / 100);
         return share > unit(x, z, 25, 29) ? bed(b, strings(b, "blocks"), x, y, z) : null;
     }
 
