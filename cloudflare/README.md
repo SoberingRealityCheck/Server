@@ -1,6 +1,6 @@
 # Cloudflare
 
-Two Workers live here:
+Several Workers live here:
 
 - **`elysium-game`** (`game/`, `game.py`): the game server players join.
 - **`elysium-jobs`** (`src/`, `job.py`, `bake.py`): one-off jobs, such as atlas and city

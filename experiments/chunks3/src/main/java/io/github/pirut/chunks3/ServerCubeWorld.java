@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3;
 
+import io.github.pirut.chunks3.compat.SableCompat;
 import io.github.pirut.chunks3.mc.Mc;
 import io.github.pirut.chunks3.mc.Nbt;
 import io.github.pirut.chunks3.util.NamedThreads;
@@ -233,6 +234,7 @@ public final class ServerCubeWorld extends CubeWorld {
             }
             lightWanted.addAndMoveToFirst(cube.key);
         }
+        if (SableCompat.LOADED) SableCompat.worldEdit((ServerLevel) level, cube, pos, old, state);
     }
 
     /** Light is recomputed and every watcher holding the cube is sent it again whole. */
