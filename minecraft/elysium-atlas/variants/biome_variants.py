@@ -630,6 +630,14 @@ class Flora:
         elif kind == "fallen_logs":
             sort = wood(prof)
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+            main = max((prof.get("trees") or {"": 1}).items(), key=lambda kv: kv[1])[0]
+            logs = db.plants().get(main, {}).get("fallen_log")       # the main tree's own fallen wood: {block: weight}
+            if logs:
+                self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:fallen_tree", "config": {
+                    "log_decorators": [], "stump_decorators": [], "log_length": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 12},
+                    "trunk_provider": {"type": "minecraft:weighted_state_provider", "entries": [
+                        {"data": {"Name": b, "Properties": {"axis": "y"}}, "weight": w} for b, w in logs.items()]}}}
+                feat = f"elysium:{key}"
         elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("wall_block", "minecraft:mossy_cobblestone")}, "length": 22, "raise": True}}
@@ -816,8 +824,9 @@ def generate(src, check=False):
         spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)
         leaves_here = (lambda p, mv=moves: {mv[p][1]} if p in mv else leaves_of(p))
         if eid not in season_out:
-            season_out[eid] = {"tropical": tropical, "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
-                                                               for b, v in spal.items() if b == "grass" or b in leaf_table}}
+            season_out[eid] = {"tropical": tropical, **({"wet_from": seasons.wet_from(int(eid))} if tropical else {}),
+                               "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
+                                          for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
             k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))

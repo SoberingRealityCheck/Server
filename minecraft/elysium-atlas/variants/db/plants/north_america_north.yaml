@@ -314,6 +314,9 @@ rabbitbrush:
   name: Rubber rabbitbrush
   latin: Ericameria nauseosa
   form: shrub_ground
+  evergreen: false
+  leaf: "#a2b45c"
+  leaf_note: Yellow-green twigs; the year's colours are in seasons/species_phenology.yaml.
   range: Disturbed ground across the interior West; yellow in autumn.
   render: 'flowers("elysium_flora:rabbitbrush", "short_dry_grass", weights=[12, 1])'
 
@@ -336,7 +339,7 @@ white_bursage:
   latin: Ambrosia dumosa
   form: shrub_ground
   range: Mojave and Sonoran deserts, with creosote.
-  render: 'flowers("dead_bush", "bush", weights=[1, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "bush", weights=[2, 1])'   # low, pale grey-green
 
 brittlebush:
   name: Brittlebush
@@ -369,6 +372,18 @@ saguaro:
   look: "One tall ribbed column, arms from half way up on the older ones."
   render: 'ref("elysium_flora:saguaro")'
   sapling: terrestria:saguaro_cactus_sapling
+
+jojoba:
+  name: Jojoba
+  latin: Simmondsia chinensis
+  form: shrub
+  evergreen: true
+  leaf: "#77864a"
+  leaf_note: Leathery grey-green leaves held upright.
+  range: Rocky upland slopes of the Sonoran desert, about 600 to 1,300 m.
+  look: Dense rounded bush, about waist to head high.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(1, 1, 0))'
+  sapling: dead_bush
 
 palo_verde:
   name: Foothill palo verde
@@ -469,7 +484,7 @@ purple_needlegrass:
   colour: "#8fa060"
   colour_note: Fine green bunchgrass, purple awns in spring.
   range: California grasslands.
-  render: 'flowers("short_grass", "short_dry_grass", weights=[2, 1])'
+  render: 'flowers("short_grass", "short_dry_grass", weights=[6, 1])'
 
 wild_oats:
   name: Wild oats
@@ -478,7 +493,7 @@ wild_oats:
   colour: "#b0a868"
   colour_note: Annual grass that cures to gold by early summer; the colour of California hills most of the year.
   range: California grasslands and oak savanna (naturalised).
-  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[3, 2, 1])'
+  render: 'flowers("short_grass", "short_dry_grass", weights=[6, 1])'
 
 pennsylvania_sedge:
   name: Pennsylvania sedge
@@ -515,6 +530,13 @@ california_poppy:
   clump: {size: 24, share: 0.3, outside: 0.05}
   range: California grasslands and coast.
   render: 'flowers("biomesoplenty:orange_cosmos")'
+
+sky_lupine:   # an annual, over by June; the perennial lupine below carries on through summer
+  name: Sky lupine
+  latin: Lupinus nanus
+  form: flower
+  range: Grassy hills and valleys of California below 1300 m.
+  render: 'flowers("cornflower", "allium", weights=[3, 1])'
 
 lupine:
   name: Lupine
@@ -1114,6 +1136,17 @@ eastern_dogwood:
   sapling: oak_sapling
 
 # ---- Pacific Northwest --------------------------------------------------------------------------------------------
+coyote_brush:   # the evergreen scrub of the foggy coast; the azalea leaf's own olive needs no tint
+  name: Coyote brush
+  latin: Baccharis pilularis
+  evergreen: true
+  form: shrub
+  range: Coastal bluffs and hills from Oregon to Baja California.
+  leaf: "#5f7040"
+  leaf_note: Small, toothed, dull olive leaves in dense mounds.
+  render: 'tree("oak_log", "azalea_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  sapling: oak_sapling
+
 vine_maple:
   name: Vine maple
   latin: Acer circinatum
