@@ -13,9 +13,9 @@
    "seam": {"share": 0.4, "blocks": ["red_terracotta", "brown_terracotta"]},
    "stain": {"share": 0.3, "blocks": ["elysium_flora:red_rock", "terracotta"]},
    "slickrock": {"from": 20, "share": 0.4},
-   "soil": {"elysium_flora:red_rock": 0.08, "elysium_flora:red_earth": 0.62, "rooted_dirt": 0.08, "coarse_dirt": 0.08, "grass_block": 0.14},
+   "soil": {"elysium_flora:red_rock": 0.05, "elysium_flora:red_earth": 0.82, "rooted_dirt": 0.06, "grass_block": 0.07},
    "under": "elysium_flora:red_earth",
-   "talus": ["elysium_flora:red_rock", "elysium_flora:red_earth", "coarse_dirt"]
+   "talus": ["elysium_flora:red_rock", "elysium_flora:red_earth", "elysium_flora:red_earth"]
   },
   "buff": {
    "bed": [3, 9],

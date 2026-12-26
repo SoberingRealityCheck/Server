@@ -1130,6 +1130,8 @@ mods:
     reason: >-
       Replaces vanilla rain and snow with particles. Client-only.
       CAUTION: the only 26.2 build is a beta (v4-beta.11, 24 Aug 2026).
+      Its mist is off in our config: it hung in milky grey patches under
+      Illuminate, which has its own haze.
 
   - name: "Living Wind: Client Edition"
     file: "LivingWind-ClientEdition-Fabric-26.2.x-v1.5.1.jar"

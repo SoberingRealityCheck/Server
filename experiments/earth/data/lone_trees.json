@@ -1,0 +1,6 @@
+{
+ "about": "Lone trees and tall cacti in open country, by ecoregion: how many stand where satellites see shrubs, grass or bare ground, as a multiple of what the region's own tree_cover gives. Regions not listed use the usual shares, which thin bare and shrubby ground strongly. That is right for steppe, but wrong for deserts whose tree_cover already counts columnar cacti on such ground.",
+ "426": {"name": "Baja California Desert", "shrubs": 2.2, "grass": 1.5, "bare": 1.2, "sources": ["estimated from photos at 29.7465 N 114.7393 W: about a dozen cardon and cirio on one boulder hillside"]},
+ "431": {"name": "Gulf of California Scrub", "shrubs": 0.9, "grass": 0.7, "bare": 0.5, "sources": ["guess"]},
+ "435": {"name": "Sonoran Desert", "shrubs": 1.5, "grass": 1.1, "bare": 0.7, "sources": ["estimated from photos of Sabino Canyon, Tucson: saguaros a few metres to a few tens of metres apart on the slopes"]}
+}

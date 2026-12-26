@@ -156,7 +156,7 @@ def sage_texture(seed):
         for y in range(15, 7, -1):
             x = round(7.5 + (top - 7.5) * (15 - y) / 7)
             img[y][x] = wood[(x + y) % 2]
-    leaf = [(92, 102, 70, 255), (118, 130, 88, 255), (144, 156, 108, 255), (172, 182, 134, 255)]     # warm: shaders cool it
+    leaf = [(74, 86, 48, 255), (96, 112, 62, 255), (119, 136, 78, 255), (145, 161, 100, 255)]     # fitted to Jemez photos through the shader
     clumps = [(3, 10, 3), (12, 10, 3), (7, 7, 4), (10, 6, 3), (4, 6, 2), (8, 11, 3), (13, 8, 2), (2, 12, 2)]
     for cx, cy, r in clumps:
         for y in range(16):
@@ -171,7 +171,7 @@ def rabbit_texture(seed):
     """A tight mound of thin upright yellow-green twigs, with a few tufts of small yellow flowers at the tips."""
     rng = random.Random(seed * 7)
     img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
-    twig = [(86, 98, 46, 255), (118, 138, 62, 255), (148, 170, 80, 255), (176, 194, 104, 255)]
+    twig = [(74, 88, 36, 255), (101, 122, 48, 255), (127, 150, 62, 255), (152, 172, 82, 255)]
     for _ in range(30):
         lean = rng.uniform(-1, 1); root = 7.5 + lean * 1.6; length = rng.uniform(6.5, 13.5) * (1 - .25 * lean * lean)
         for k in range(int(length)):
@@ -274,8 +274,10 @@ def ground(n, texture, seed, count, tags):
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{n}",
         "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{n}"}],
                    "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    for t in tags:
-        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": [f"{NS}:{n}"]})
+    for t in tags:          # several blocks share a tag: add to what this run has written
+        path = RES / f"data/minecraft/tags/block/{t}.json"
+        values = json.loads(path.read_text())["values"] if path.exists() else []
+        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": values + [f"{NS}:{n}"]})
 
 
 def shrub(name, texture):
@@ -485,7 +487,7 @@ FLOORS = {
     "oregon_white_oak": {"litter": leaf_litter(0.2)},
     "western_larch": {"soil": podzol(0.25)},
     "interior_douglas_fir": {"soil": podzol(0.25)},
-    "cardon": {}, "organ_pipe": {}, "garambullo": {}, "boojum": {}, "elephant_tree": {}, "mexican_fan_palm": {},   # desert: bare ground
+    "cardon": {}, "saguaro": {}, "organ_pipe": {}, "garambullo": {}, "boojum": {}, "elephant_tree": {}, "mexican_fan_palm": {},   # desert: bare ground
     "palma_china": {}, "quiote": {},
     "northern_red_maple": {"litter": leaf_litter(0.4)},
     "northern_paper_birch": {"litter": leaf_litter(0.25)},

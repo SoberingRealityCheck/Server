@@ -1666,6 +1666,19 @@ def cardon(form, seed):
     return t.finish()
 
 
+def saguaro(form, seed):
+    """Carnegiea gigantea. One tall ribbed column; arms leave it a third to half way up at different heights, elbow close
+    to the stem and rise beside it. Young ones have none, and some old ones never grow any."""
+    t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:oak_leaves", seed); r = t.rng
+    H = {"young": 4, "mature": 9, "old": 12}[form] + int(r.integers(0, 3)); a = r.uniform(0, 6.28)
+    n = 0 if form == "young" else int(r.integers(1, 4)) if form == "mature" else int(r.integers(3, 6))
+    t.path((0, 0, 0), (0, H - 1, 0), "cactus")
+    for i in range(n):
+        y = int(H * r.uniform(.3, .52)); a += 2 * math.pi / n + r.uniform(-.4, .4) if n > 1 else 0
+        arm(t, y, a, 1 if n < 3 and r.random() < .5 else 2, max(1, int((H - y) * r.uniform(.35, .85))))
+    return t.finish()
+
+
 def organ_pipe(form, seed):
     """Stenocereus thurberi. Many slender stems from the ground, no trunk, curving out and then straight up."""
     t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "minecraft:oak_leaves", seed); r = t.rng
@@ -1765,8 +1778,8 @@ def quiote(form, seed):
     return t.finish()
 
 
-SPECIES.update({f.__name__: f for f in (cardon, organ_pipe, garambullo, boojum, elephant_tree, mexican_fan_palm, palma_china, quiote)})
-SHAPES_NORTH_MEXICO = {"cardon": ("tall", "broad", "clump"), "organ_pipe": ("tall", "broad", "leaning"), "garambullo": ("broad", "leaning", "tall"),
+SPECIES.update({f.__name__: f for f in (cardon, saguaro, organ_pipe, garambullo, boojum, elephant_tree, mexican_fan_palm, palma_china, quiote)})
+SHAPES_NORTH_MEXICO = {"cardon": ("tall", "broad", "clump"), "saguaro": ("tall", "broad", "clump"), "organ_pipe": ("tall", "broad", "leaning"), "garambullo": ("broad", "leaning", "tall"),
                        "boojum": ("tall", "leaning", "crooked"), "elephant_tree": ("broad", "leaning", "crooked"),
                        "mexican_fan_palm": ("tall", "leaning", "crooked"), "palma_china": ("tall", "broad", "leaning")}
 
