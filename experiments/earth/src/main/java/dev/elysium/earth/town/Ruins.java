@@ -390,7 +390,7 @@ final class Ruins {
                 if (r == -Towns.GIRDER || (bits & Towns.RIB) != 0 || r == -1 - Math.min(phase, 8 - phase)) s = body;
             } else if (r < -1) { if ((bits & Towns.PIER) != 0 || leg) s = noise.hash(x + 3L * h, z, 81) < 0.15 ? CRACKED : leg && steel ? body : BRICK; }
             else if (leg && r <= high) s = body;
-            else if (r > 0 && high > 0 && (bits & Towns.CABLE) != 0) { if (r == high && (high > 6 || noise.even(x, z, 20, 82) > 0.2)) s = BARS; else if (r < high && (bits & Towns.RIB) != 0 && r > (noise.hash(x >> 2, z >> 2, 83) < 0.6 ? 0 : high * noise.hash(x >> 2, z >> 2, 87))) s = Rooms.CHAIN; else if (r == 1 && worn > 0.35) s = PARAPET; }
+            else if (r > 0 && high > 0 && (bits & Towns.CABLE) != 0) { if (r == high && (high > 6 || noise.even(x, z, 20, 82) > 0.2)) s = body; else if (r < high && (bits & Towns.RIB) != 0 && r > (noise.hash(x >> 2, z >> 2, 83) < 0.6 ? 0 : high * noise.hash(x >> 2, z >> 2, 87))) s = Rooms.CHAIN; else if (r == 1 && worn > 0.35) s = PARAPET; }
             else if (r > 0 && (bits & Towns.TRUSS) != 0) { if (r <= high && noise.even(x, z, 11, 88) > 0.12 && (r == high || (bits & Towns.RIB) != 0 || r == Math.min(phase, 8 - phase) + 1)) s = STEEL; }
             else if (r > 6 && high > 0 && (r >= high - 2 || Math.floorMod(r, Math.max(12, high / 4)) < 2)) s = body;
             else if (!gap) {

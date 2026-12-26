@@ -332,28 +332,31 @@ public final class Towns implements Built {
             if (share[e * 3] != 0) { end[e] += 7; grounded = false; }
         }
         // Over wide water long bridges rise to let ships through, and hang from towers; over land they are viaducts.
-        int wet = 0;
-        double walked = 0;
-        if (length > 200) for (int k = from + 1; k < to; k++) {
+        int wet = 0, parts = 24;
+        double walked = 0, shore = length, farShore = 0;
+        if (length > 90) for (int k = from + 1; k < to; k++) {
             double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, step = Math.hypot(o.x[k] / 2.0 - ax, o.z[k] / 2.0 - az);
-            for (int n = 1; n < 10; n++) {
-                double f = (n * length / 10 - walked) / Math.max(0.01, step);
-                if (f >= 0 && f < 1 && land.wet(ax + f * (o.x[k] / 2.0 - ax), az + f * (o.z[k] / 2.0 - az))) wet++;
+            for (int n = 1; n < parts; n++) {
+                double f = (n * length / parts - walked) / Math.max(0.01, step);
+                if (f >= 0 && f < 1 && crossing(ax, az, o.x[k] / 2.0 - ax, o.z[k] / 2.0 - az, f, step)) { wet++; shore = Math.min(shore, (n - 0.5) * length / parts); farShore = Math.max(farShore, (n + 0.5) * length / parts); }
             }
             walked += step;
         }
-        boolean water = wet >= 5;
+        double open = wet * length / parts;
+        boolean water = open > 200 || wet >= 12;
         double rise = grounded || water ? Math.min(water ? 28 : 5, Math.max(0, length - 60) * 0.03) : 0, whole = length;
         long key = (long) o.x[from] * 31_000_003L + o.z[from];
-        boolean great = water && length > 420 && cls <= 3, track = cls >= RAIL, steel = track || great || wet >= 3 && length > 90 || noise.hash(key, 1, 60) < 0.35;
-        double reach = (wet >= 3 ? 40 : 26) + 18 * noise.hash(key, 2, 60);
+        boolean great = open > 200 && length > 420 && cls <= 3, track = cls >= RAIL, steel = track || great || open > 60 || noise.hash(key, 1, 60) < 0.35;
+        double reach = (open > 60 ? 40 : 26) + 18 * noise.hash(key, 2, 60);
         int spans = Math.max(1, (int) Math.round(length / reach));
         double span = length / spans;
-        double[] towers = great ? towers(o, i, key, length, half) : null;
+        double[] towers = great ? towers(o, i, key, length, half, shore, farShore) : null;
         double tower = great ? towers[towers.length - 1] : 0, near = great ? towers[0] : 0, farther = great ? towers[towers.length - 2] : 0;
+        // The cables come down on land half a main span behind the towers, or at the ends of the bridge.
+        double back = great ? Math.max(60, 0.5 * (farther - near) / (towers.length - 2)) : 0, held = Math.max(0, near - back), let = Math.min(length, farther + back);
         // Other long spans over water carry their load in a steel girder on either side.
-        boolean truss = !great && wet >= 3 && length > 90 && half > 2 && (track ? noise.hash(key, 5, 60) < 0.75 : noise.hash(key, 5, 60) < 0.3);
-        boolean afloat = great || wet >= 3 && length > 90;
+        boolean truss = !great && open > 60 && half > 2 && (track ? noise.hash(key, 5, 60) < 0.75 : noise.hash(key, 5, 60) < 0.3);
+        boolean afloat = great || open > 60;
         double lost = 0.1 + 0.16 * noise.hash(key, 3, 60);
         if (t.deck == null) { t.deck = new short[SIZE * SIZE]; t.span = new int[SIZE * SIZE]; Arrays.fill(t.deck, Short.MIN_VALUE); }
         double done = 0;
@@ -376,8 +379,8 @@ public final class Towns implements Built {
                 int phase = Math.floorMod((int) Math.floor(p), 8);
                 bits |= phase << PHASE | (phase < Math.min(4, 1 << 2 * t.level) ? RIB : 0);
                 if (leg != 0) { high = (int) tower; bits |= d > half - 0.8 ? LEG : 0; }
-                else if (great && d > half - 0.6) {
-                    double c = p < near ? p / near : p > farther ? (whole - p) / Math.max(1, whole - farther) : 0;
+                else if (great && d > half - 0.6 && p >= held && p <= let) {
+                    double c = p < near ? (p - held) / Math.max(1, near - held) : p > farther ? (let - p) / Math.max(1, let - farther) : 0;
                     for (int n = 0; n + 2 < towers.length; n++) if (p >= towers[n] && p <= towers[n + 1]) c = 2 * (p - towers[n]) / (towers[n + 1] - towers[n]) - 1;
                     high = (int) Math.round(2 + (tower - 2) * c * c);
                     bits |= CABLE;
@@ -396,13 +399,19 @@ public final class Towns implements Built {
         }
     }
 
+    /** Whether a bridge crosses water here: a road along a shore has water on one side only. */
+    private boolean crossing(double ax, double az, double dx, double dz, double f, double step) {
+        double x = ax + f * dx, z = az + f * dz, sx = -dz / step * 45, sz = dx / step * 45;
+        return land.wet(x, z) && land.wet(x + sx, z + sz) && land.wet(x - sx, z - sz);
+    }
+
     private final java.util.concurrent.ConcurrentHashMap<Long, double[]> standing = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Where along a hanging bridge its towers stand, and last how high they rise over the deck. The map has the towers
      * of many great bridges as tall, slender buildings in the water; the others get two, or more on very long ones.
      */
-    private double[] towers(Outlines o, int i, long key, double length, double half) {
+    private double[] towers(Outlines o, int i, long key, double length, double half, double shore, double farShore) {
         return standing.computeIfAbsent(key, none -> {
             int from = o.start[i], to = o.start[i + 1];
             java.util.TreeMap<Double, Double> found = new java.util.TreeMap<>();
@@ -436,10 +445,12 @@ public final class Towns implements Built {
                 made[n] = Math.clamp(high - 35, 20, 160);
                 return made;
             }
-            int spans = 1 + (int) (0.46 * length / 1500);
+            // Towers stand near the shores of a river, and farther out where nearly the whole bridge is over water.
+            double wide = farShore - shore, in = 0.04 + 0.23 * Math.clamp((wide / length - 0.4) / 0.5, 0, 1), main = wide * (1 - 2 * in);
+            int spans = 1 + (int) (main / 1500);
             double[] made = new double[spans + 2];
-            for (int n = 0; n <= spans; n++) made[n] = length * (0.27 + 0.46 * n / spans);
-            made[spans + 1] = Math.min(150, 18 + 0.075 * length / spans);
+            for (int n = 0; n <= spans; n++) made[n] = shore + wide * in + main * n / spans;
+            made[spans + 1] = Math.min(150, 18 + 0.16 * main / spans);
             return made;
         });
     }
