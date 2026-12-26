@@ -419,9 +419,10 @@ final class Ruins {
             double yard = towns.roofs(x, z);
             if (yard < 0.08) return null;
             // Between buildings: broken paving and rubble in the middle of town, mostly gone back to the land further out.
-            double r = noise.hash(x, z, 90), w = noise.even(x, z, 6, 91);
+            // In patches of a few blocks, with single stones at their edges.
+            double r = 0.75 * noise.even(x, z, 3.5, 90) + 0.25 * noise.hash(x, z, 90), w = noise.even(x, z, 6, 91);
             if (w > 1.5 * yard) return null;
-            return r < 0.3 ? DIRT : r < 0.5 ? GRAVEL : r < 0.68 ? desert ? SAND : MOSSY : r < 0.84 ? COBBLE : desert ? DIRT : MOSS;
+            return r < 0.32 ? DIRT : r < 0.55 ? GRAVEL : r < 0.66 ? COBBLE : desert ? r < 0.8 ? GRAVEL : DIRT : r < 0.8 ? MOSSY : MOSS;
         }
         double holds = t.paving == null ? 0.6 : (t.paving[at] & 255) / 255.0;
         if (way == Tile.RAIL) {
@@ -438,7 +439,7 @@ final class Ruins {
         double green = 0.05 + (1 - holds) * 0.75 + 0.5 * Math.max(0, neglect - 0.45) + (crack ? 0.25 : 0);
         if (noise.even(x, z, 4, 100) * 0.85 + r * 0.15 < green) {
             if (1 - holds > 0.5 && r < 0.55) return null;
-            return desert ? r < 0.5 ? SAND : DIRT : r < 0.6 ? GRASS : r < 0.75 ? MOSS : DIRT;
+            return desert ? noise.even(x, z, 5, 103) < 0.35 ? SAND : DIRT : r < 0.6 ? GRASS : r < 0.75 ? MOSS : DIRT;
         }
         if (crack && r < 0.6 || noise.even(x, z, 3, 101) < 0.10 * neglect) return r < 0.4 ? GRAVEL : COBBLE;
         BlockState[] set = way == Tile.SIDEWALK || way == Tile.PLAZA ? FLAGS : ASPHALT;

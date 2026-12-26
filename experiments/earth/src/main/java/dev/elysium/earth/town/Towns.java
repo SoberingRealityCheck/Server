@@ -541,6 +541,13 @@ public final class Towns implements Built {
         }
     }
 
+    /** For checks: the tunnel under a place and its floor. */
+    public String under(int x, int z) {
+        Tile t = tile(0, x, z);
+        int at = t.level < 0 ? 0 : t.at(x, z);
+        return t.under == null || t.under[at] == 0 ? "" : new String[]{"", "bore", "hall", "drain", "stairs"}[t.under[at]] + " " + t.floor[at];
+    }
+
     /** For checks: sixteen blocks of a column from y0 up, null where the land is left alone. */
     public void look(int x, int y0, int z, BlockState[] out) {
         Tile t = tile(0, x, z);

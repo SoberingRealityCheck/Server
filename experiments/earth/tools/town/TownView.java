@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Pictures of a town without the game, on flat ground, in a few seconds:
  *   TownView TILES OUT.png x z y yaw pitch [fov]
+ *   TownView TILES - x z      lists stashes, guarded towers and a spot in each kind of tunnel nearby
  * TILES holds towns/v1/*.etn; y is metres above the ground. One ray per pixel, coloured by the blocks' map colours.
  */
 public final class TownView {
@@ -29,6 +30,7 @@ public final class TownView {
             public double growth(double x, double z) { return Boolean.getBoolean("desert") ? 0.12 : 0.7; }
         }, 1);
         int x0 = Integer.parseInt(a[2]), z0 = Integer.parseInt(a[3]);
+        if (a.length == 4) { report(towns, x0, z0); return; }
         double y0 = Double.parseDouble(a[4]), yaw = Math.toRadians(Double.parseDouble(a[5])), pitch = Math.toRadians(Double.parseDouble(a[6])), tan = Math.tan(Math.toRadians(a.length > 7 ? Double.parseDouble(a[7]) : 70) / 2);
         double fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch), rx = -Math.cos(yaw), rz = -Math.sin(yaw);
         double ux = rz * fy, uy = rx * fz - rz * fx, uz = -rx * fy;
@@ -47,6 +49,23 @@ public final class TownView {
         });
         ImageIO.write(image, "png", new java.io.File(a[1]));
         System.out.printf("%s: %.1f s, %d cubes of 16, mean %.2f ms each%n", a[1], (System.nanoTime() - start) / 1e9, cubes.made.size(), cubes.nanos.sum() / 1e6 / Math.max(1, cubes.made.size()));
+    }
+
+    static void report(Towns towns, int x0, int z0) throws Exception {
+        java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+            int x = x0 + i * 2048, z = z0 + j * 2048;
+            for (var p : towns.stashes(x, z)) System.out.println("stash " + p.toShortString() + " in " + towns.describe(p));
+            while (towns.guarded(x, z).isEmpty() && kinds.merge("wait " + x + " " + z, 1, Integer::sum) < 20) Thread.sleep(20);
+            for (int[] g : towns.guarded(x, z)) System.out.println("guarded " + java.util.Arrays.toString(g) + " " + towns.describe(new net.minecraft.core.BlockPos(g[0], g[1], g[2])));
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int z = z0 - 700; z < z0 + 700; z += 1) for (int x = x0 - 700; x < x0 + 700; x += 1) {
+            String under = towns.under(x, z);
+            if (!under.isEmpty()) { kinds.merge(under.split(" ")[0], 1, Integer::sum); if (seen.add(under.split(" ")[0] + (x >> 9) + "," + (z >> 9)) && seen.size() < 30) System.out.println(under + " at " + x + " " + z); }
+        }
+        kinds.keySet().removeIf(k -> k.startsWith("wait"));
+        System.out.println(kinds);
     }
 
     static final class Cubes {
