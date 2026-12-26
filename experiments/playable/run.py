@@ -67,7 +67,8 @@ for boot in boots:
     lines = log.read_text(errors="replace").splitlines()
     print(f"== {boot}: exit {code} after {time.time() - start:.0f} s, {log}")
     print("\n".join(l[l.index("[earthtest]") + 12:] for l in lines if "[earthtest]" in l))
-    bad = [l for l in lines if any(b in l for b in BAD) and "[earthtest]" not in l]
+    noise = ("Unable to read config entry", "recipe/uncraft", "yggdrasil", "publickeys", "UnknownHostException", "Error loading class", "was not found")
+    bad = [l for l in lines if any(b in l for b in BAD) and "[earthtest]" not in l and not any(n in l for n in noise)]
     print(f"   {len(bad)} suspicious log lines")
     print("\n".join("   " + l[:260] for l in bad[:int(os.environ.get('SHOW', 15))]))
     ok &= any("RESULT PASS" in l for l in lines)

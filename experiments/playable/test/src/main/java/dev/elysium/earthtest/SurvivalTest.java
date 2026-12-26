@@ -108,8 +108,10 @@ public final class SurvivalTest implements ModInitializer {
         catch (RuntimeException broken) { throw broken; }
     }
 
+    /** Waits n ticks, and as long as they should last: a server catching up runs them faster than its workers follow. */
     private void ticks(int n) {
-        long until = tick + n;
+        try { Thread.sleep(n * 50L); } catch (InterruptedException stop) { throw new RuntimeException(stop); }
+        long until = tick + 1;
         synchronized (this) {
             while (tick < until) try { wait(1000); } catch (InterruptedException stop) { throw new RuntimeException(stop); }
         }
@@ -217,7 +219,7 @@ public final class SurvivalTest implements ModInitializer {
             check("canSeeSky", on(() -> level().canSeeSky(pad)), "");
             set(pad.offset(5, 0, 5), Blocks.TORCH);
             boolean lit = until(100, () -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7)) == 12);
-            check("torch lights blocks around it", lit, on(() -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7))));
+            check("torch lights blocks around it", lit, on(() -> level().getBrightness(LightLayer.BLOCK, pad.offset(5, 0, 7))) + " by " + at(pad.offset(5, 0, 5)) + ", ready " + on(() -> cubes().lightReady(pad.offset(5, 0, 7))));
             set(pad.offset(5, 0, 5), Blocks.AIR);
         });
 
@@ -293,7 +295,7 @@ public final class SurvivalTest implements ModInitializer {
             on(() -> zombie[0] = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(level(), pad.offset(9, 0, 0), net.minecraft.world.entity.EntitySpawnReason.COMMAND));
             double far = on(() -> zombie[0].distanceTo(player));
             boolean came = until(200, () -> zombie[0].distanceTo(player) < 2.5);
-            check("zombie walks to the player", came, String.format("%.1f to %.1f blocks", far, on(() -> zombie[0].distanceTo(player))));
+            check("zombie walks to the player", came, String.format("%.1f to %.1f blocks", far, on(() -> zombie[0].distanceTo(player))) + on(() -> " alive " + zombie[0].isAlive() + " target " + zombie[0].getTarget() + " at " + zombie[0].position() + " path " + zombie[0].getNavigation().getPath() + " ground " + zombie[0].onGround() + " invisible/peaceful " + player.isInvisible() + " effects " + player.getActiveEffects()));
             run("kill @e[type=zombie]");
             // Natural spawning.
             long start = tick;
@@ -389,7 +391,10 @@ public final class SurvivalTest implements ModInitializer {
     private void die() {
         on(() -> { player.kill(player.level()); return null; });
         ticks(5);
-        on(() -> { player = server.getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED); return null; });
+        on(() -> {
+            player.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+            return player = player.connection.player;
+        });
         ticks(20);
     }
 
