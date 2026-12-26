@@ -7,6 +7,7 @@ so resource packs that retexture logs also retexture thin logs. Edit this script
     python3 tools/gen_assets.py
 """
 import json
+import math
 import random
 import struct
 import zlib
@@ -178,6 +179,40 @@ def rabbit_texture(seed):
             if 0 <= x < 16 and y >= 0: img[y][x] = twig[max(0, min(3, int(k / 13 * 3.2 + rng.uniform(-.5, 1.1))))]
         if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (206, 186, 74, 255)
     return img
+
+
+def red_earth_texture(seed):
+    """Fine orange-red desert soil: soft wrapping mottles, a little grit, a few pale and dark crumbs."""
+    rng = random.Random(seed)
+    waves = [(rng.randint(-2, 2), rng.randint(1, 3), rng.uniform(0, 6.28)) for _ in range(5)]      # whole waves, so it tiles
+    img = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            k = sum(math.sin((a * x + b * y) * math.pi / 8 + p) for a, b, p in waves) * 2.6 + rng.uniform(-9, 9)
+            r = rng.random()
+            if r < .05: k += 18
+            elif r > .94: k -= 22
+            row.append(tuple(max(0, min(255, round(c + k * s))) for c, s in ((161, 1), (93, .8), (59, .65))) + (255,))
+        img.append(row)
+    return img
+
+
+def red_earth():
+    n = "red_earth"
+    variants = []
+    for i in (0, 1):
+        png(f"assets/{NS}/textures/block/{n}_{i}.png", red_earth_texture(31 + i))
+        write(f"assets/{NS}/models/block/{n}_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{n}_{i}"}})
+        variants += [{"model": f"{NS}:block/{n}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+    write(f"assets/{NS}/blockstates/{n}.json", {"variants": {"": variants}})
+    write(f"assets/{NS}/items/{n}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{n}_0"}})
+    write(f"data/{NS}/loot_table/blocks/{n}.json", {
+        "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{n}",
+        "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{n}"}],
+                   "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    for t in ("dirt", "mineable/shovel"):       # dirt: trees and dry plants grow on it
+        write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": [f"{NS}:{n}"]})
 
 
 def shrub(name, texture):
@@ -429,6 +464,7 @@ def main():
     for name, texture in (("sagebrush", sage_texture), ("rabbitbrush", rabbit_texture)):
         shrub(name, texture)
         lang[f"block.{NS}.{name}"] = name.title()
+    red_earth(); lang[f"block.{NS}.red_earth"] = "Red Earth"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
