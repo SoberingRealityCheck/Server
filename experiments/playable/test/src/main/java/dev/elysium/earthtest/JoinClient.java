@@ -59,10 +59,22 @@ public final class JoinClient implements ClientModInitializer {
             case "break" -> "" + game.gameMode.startDestroyBlock(pos(words), Direction.UP);
             case "place" -> "" + game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos(words)).add(0, 0.5, 0), Direction.UP, pos(words), false));
             case "torch" -> { torch = pos(words).above(2); torchSince = System.nanoTime(); yield answer(game, new String[]{"place", words[1], words[2], words[3]}).startsWith("Success") ? null : "not placed"; }
+            case "inventory" -> { game.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(game.player)); yield "open"; }
+            case "close" -> { game.gui.setScreen(null); yield "closed"; }
+            case "jei" -> jei();
+            case "book" -> "" + game.player.getRecipeBook().getCollections().stream().mapToInt(c -> c.getRecipes().size()).sum();
             case "shot" -> { shot = words[1]; waited = still = 0; yield null; }
             case "bye" -> { say(game, "bye"); SurvivalTest.log("RESULT PASS"); game.execute(game::stop); yield null; }
             default -> "what?";
         };
+    }
+
+    /** Whether JEI, the recipe viewer, runs: it is for operators alone. */
+    private static String jei() {
+        try {
+            var runtime = (java.util.Optional<?>) Class.forName("mezz.jei.common.Internal").getMethod("getOptionalJeiRuntime").invoke(null);
+            return runtime.isPresent() ? "on" : "off";
+        } catch (ClassNotFoundException absent) { return "absent"; } catch (ReflectiveOperationException broken) { return "broken: " + broken; }
     }
 
     /** Land sent by the server: below ground nothing is air that far down but caves, so any of three blocks will do. */

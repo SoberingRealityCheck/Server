@@ -65,6 +65,45 @@ public final class JoinTest extends SurvivalTest {
         check(name + ": the client sees the server's blocks", same == all, same + " of " + all + " " + wrong);
     }
 
+    private String viewer() {
+        ask("inventory");
+        ticks(200);
+        String state = ask("jei");
+        ask("close");
+        ticks(5);
+        return state;
+    }
+
+    /** The recipe viewer is for operators; others learn from the vanilla book, also what no advancement teaches. */
+    private void recipes() {
+        String name = guest.getScoreboardName();
+        run0("gamemode survival " + name);
+        run0("clear " + name);
+        String state = viewer();
+        check("a player has no recipe viewer", state.equals("off"), state);
+        run0("op " + name);
+        ticks(20);
+        state = viewer();
+        check("an operator has it", state.equals("on"), state);
+        run0("deop " + name);
+        ticks(20);
+        state = viewer();
+        check("and loses it with the rank", state.equals("off"), state);
+        String before = ask("book");
+        for (String[] taught : new String[][]{{"minecraft:andesite_slab", "matcha:crafting/andesite_from_andesite_slabs"}, {"minecraft:feather", "elysium_guide:guidebook"},
+                {"minecraft:iron_ingot", "minecraft:bucket"}, {"create:andesite_alloy", "create:crafting/kinetics/shaft"}}) {
+            if (!BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.Identifier.parse(taught[0]))) continue;
+            var recipe = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.parse(taught[1]));
+            boolean knew = on(() -> guest.getRecipeBook().contains(recipe));
+            run0("give " + name + " " + taught[0]);
+            check("holding " + taught[0] + " teaches " + taught[1], until(100, () -> guest.getRecipeBook().contains(recipe)) && !knew, "known before: " + knew);
+        }
+        ticks(20);
+        log("     recipes in the client's book: " + before + ", then " + ask("book"));
+        run0("clear " + name);
+        run0("gamemode creative " + name);
+    }
+
     @Override void play() {
         section("spawn", () -> {
             run0("difficulty peaceful");
@@ -75,6 +114,7 @@ public final class JoinTest extends SurvivalTest {
             check("it stands on the ground", until(1200, () -> guest.onGround() && !guest.isInWall()), on(guest::blockPosition).toShortString());
             check("it answers", asks(300, "ready", "yes"), ask("ready"));
         });
+        section("recipes", this::recipes);
         section("together", () -> {
             player = join("Neighbor");
             run("gamemode creative");
