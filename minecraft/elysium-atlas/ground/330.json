@@ -1,0 +1,39 @@
+{
+ "name": "Piedmont",
+ "sources": "silt-laden rivers: USGS suspended sediment records; photos",
+ "water": "muddy",
+ "scree": [
+  33,
+  41
+ ],
+ "rock": [
+  41,
+  52
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 260,
+  "joint": 60,
+  "blocks": [
+   "minecraft:andesite",
+   "minecraft:stone"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:stone",
+  "minecraft:gravel",
+  "minecraft:andesite"
+ ],
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 0.75,
+   "shrubs": 1.3
+  }
+ }
+}

@@ -1,5 +1,6 @@
 {
  "name": "Central and southern Cascades",
+ "trees_per_chunk": 2.8,
  "scree": [
   36,
   42

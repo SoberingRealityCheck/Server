@@ -95,6 +95,10 @@ for side in SIDES:
     for layer in ("overrides", f"{side}-overrides"):
         if (raw / layer).is_dir():
             shutil.copytree(raw / layer, rest, dirs_exist_ok=True)
+    # The repository's own settings over the pack file's, which may be older.
+    for layer in ("overrides", "client-overrides") if side == "client" else ("overrides",):
+        if (REPO / "minecraft" / layer / "config").is_dir():
+            shutil.copytree(REPO / "minecraft" / layer / "config", rest / "config", dirs_exist_ok=True)
     if side == "server":
         # A client pack has no server overrides: take them from the repository.
         shutil.copytree(REPO / "minecraft/server-overrides", rest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("world", "elysium_atlas.jar", "DistantHorizons.toml", "tectonic.json"))
