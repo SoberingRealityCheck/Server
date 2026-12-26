@@ -6840,6 +6840,13 @@
   "elysium_fauna:lizard/horned_lizard": "A flat, spiny lizard that lives largely on harvester ants. When hard pressed it can squirt blood from its eyes.",
   "elysium_fauna:lizard/whiptail": "A small, quick lizard with pale stripes and a very long tail. It hunts insects by day and darts for cover.",
   "elysium_fauna:duck/mottled_duck": "A brown duck of coastal marshes and prairies, like a dark hen mallard with a buff head. It stays on the Gulf Coast to nest.",
-  "elysium_fauna:duck/whistling_duck": "A long-legged chestnut duck with a black belly and pink bill. Its call is a high whistle, and it often perches in trees."
+  "elysium_fauna:duck/whistling_duck": "A long-legged chestnut duck with a black belly and pink bill. Its call is a high whistle, and it often perches in trees.",
+  "elysium_fauna:deer/whitetail_northern": "The big white-tailed deer of the cold north. Its winter coat is thick and grey, and herds shelter under evergreens when the snow is deep.",
+  "elysium_fauna:rabbit/eastern_cottontail": "A brown rabbit with a white puff of a tail. It lives where fields meet brush, and runs in zigzags to lose a chaser.",
+  "elysium_fauna:snake/timber_rattlesnake": "A heavy rattlesnake with dark bands and a black tail. It lies still beside logs and waits for mice.",
+  "elysium_fauna:snake/northern_pine_snake": "A large pale snake with black blotches. It digs its own nest in the sand of the pine barrens, and hisses loudly.",
+  "elysium_fauna:lizard/fence_lizard": "A rough grey lizard of dry pine woods. It basks on logs and fence rails, and dodges to the far side of a trunk.",
+  "elysium_fauna:duck/american_black_duck": "A sooty brown duck of eastern marshes, with a violet patch on each wing. It often mixes with mallards.",
+  "elysium_fauna:duck/mallard": "The most familiar wild duck. The male has a glossy green head and the female is streaked brown."
  }
 }
