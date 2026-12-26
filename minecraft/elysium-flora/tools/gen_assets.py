@@ -228,7 +228,17 @@ def desert_earth_texture(seed):
     return [[tuple(max(0, min(255, round(c + v * s))) for c, s in ((150, 1), (130, .95), (105, .85))) + (255,) for v in row] for row in k]
 
 
-def weathered_granite_texture(seed):
+def granite_sand_texture(seed):
+    """Rotted granite: pale grey grit, the floor of Baja's boulder fields."""
+    rng = random.Random(seed)
+    k = [[rng.uniform(-8, 8) + (13 if rng.random() < .1 else -20 if rng.random() < .08 else 0) for x in range(16)] for y in range(16)]
+    return [[tuple(max(0, min(255, round(c + v * s))) for c, s in ((184, 1), (174, 1), (152, .95))) + (255,) for v in row] for row in k]
+
+
+def pale_granite_texture(seed): return weathered_granite_texture(seed, (178, 172, 156), .4)
+
+
+def weathered_granite_texture(seed, base=(176, 157, 132), rust=1.0):
     """Desert granite: tan, coarse-grained, with pale feldspar, a few dark mica flecks and a soft rusty bloom."""
     rng = random.Random(seed)
     waves = [(rng.randint(-1, 1), rng.randint(1, 2), rng.uniform(0, 6.28)) for _ in range(3)]      # whole waves, so it tiles
@@ -240,7 +250,7 @@ def weathered_granite_texture(seed):
             k, r = bloom * 1.5 + rng.uniform(-6, 6), rng.random()
             if r < .13: k += 15
             elif r > .93: k -= 30
-            row.append(tuple(max(0, min(255, round(c + k * s + bloom * w))) for c, s, w in ((176, 1, 1), (157, 1, 0), (132, 1, -1.5))) + (255,))
+            row.append(tuple(max(0, min(255, round(c + k * s + bloom * w))) for c, s, w in zip(base, (1, 1, 1), (rust, 0, -1.5 * rust))) + (255,))
         img.append(row)
     return img
 
@@ -535,10 +545,13 @@ def main():
         lang[f"block.{NS}.{name}"] = name.title()
     ground("red_earth", red_earth_texture, 31, 2, ("dirt", "mineable/shovel"))       # dirt: trees and dry plants grow on it
     ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
-    ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "mineable/shovel"))
+    ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "sand", "mineable/shovel"))       # sand: cacti stand on it
     ground("salt_crust", salt_crust_texture, 91, 3, ("mineable/shovel",))
     ground("weathered_granite", weathered_granite_texture, 111, 3, ("mineable/pickaxe",))
+    ground("granite_sand", granite_sand_texture, 131, 3, ("dirt", "sand", "mineable/shovel"))
+    ground("pale_granite", pale_granite_texture, 151, 3, ("mineable/pickaxe",))
     lang[f"block.{NS}.weathered_granite"] = "Weathered Granite"
+    lang[f"block.{NS}.granite_sand"] = "Granite Sand"; lang[f"block.{NS}.pale_granite"] = "Pale Granite"
     lang[f"block.{NS}.desert_earth"] = "Desert Earth"; lang[f"block.{NS}.salt_crust"] = "Salt Crust"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})

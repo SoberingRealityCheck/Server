@@ -7,9 +7,9 @@
   "layout": "patches",
   "size": 260,
   "joint": 60,
-  "blocks": ["minecraft:andesite", "minecraft:stone"]
+  "blocks": ["minecraft:dripstone_block", "elysium_flora:weathered_granite"]
  },
- "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:gravel", "minecraft:stone"],
+ "scree_blocks": ["elysium_flora:weathered_granite", "minecraft:coarse_dirt", "elysium_flora:desert_earth", "minecraft:dripstone_block"],
  "facing": {
   "min_slope": 10,
   "north": {"trees": 0.6, "shrubs": 1.2},

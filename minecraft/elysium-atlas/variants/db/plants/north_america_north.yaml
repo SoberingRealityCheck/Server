@@ -336,7 +336,7 @@ white_bursage:
   latin: Ambrosia dumosa
   form: shrub_ground
   range: Mojave and Sonoran deserts, with creosote.
-  render: 'flowers("dead_bush", "bush", weights=[1, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "bush", weights=[2, 1])'   # low, pale grey-green
 
 brittlebush:
   name: Brittlebush

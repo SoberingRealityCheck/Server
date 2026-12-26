@@ -71,7 +71,8 @@ public final class ElysiumFlora implements ModInitializer {
 
         Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = ground("red_earth", Blocks.COARSE_DIRT, MapColor.TERRACOTTA_ORANGE), redRock = ground("red_rock", Blocks.TERRACOTTA, MapColor.TERRACOTTA_ORANGE),
                 desertEarth = ground("desert_earth", Blocks.COARSE_DIRT, MapColor.WOOD), saltCrust = ground("salt_crust", Blocks.SAND, MapColor.SAND),
-                weatheredGranite = ground("weathered_granite", Blocks.GRANITE, MapColor.SAND);
+                weatheredGranite = ground("weathered_granite", Blocks.GRANITE, MapColor.SAND),
+                graniteSand = ground("granite_sand", Blocks.COARSE_DIRT, MapColor.SAND), paleGranite = ground("pale_granite", Blocks.GRANITE, MapColor.SAND);
         CreativeModeTabEvents.modifyOutputEvent(
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> {
             content.accept(sagebrush);
@@ -80,6 +81,8 @@ public final class ElysiumFlora implements ModInitializer {
             content.insertAfter(Blocks.COARSE_DIRT, desertEarth);
             content.insertAfter(Blocks.COARSE_DIRT, saltCrust);
             content.insertAfter(Blocks.GRANITE, weatheredGranite);
+            content.insertAfter(Blocks.GRANITE, paleGranite);
+            content.insertAfter(Blocks.COARSE_DIRT, graniteSand);
             content.insertAfter(Blocks.TERRACOTTA, redRock);
         });
 
