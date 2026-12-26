@@ -4,6 +4,9 @@ import dev.elysium.earth.gen.Noise;
 import io.github.pirut.chunks3.gen.Built;
 import java.util.Arrays;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -31,7 +34,11 @@ final class Ruins {
             CORAL = {Palette.block("brain_coral_block"), Palette.block("horn_coral_block"), Palette.block("tube_coral_block"), Palette.block("fire_coral_block")},
             SCOURED = {Palette.block("smooth_sandstone"), Palette.block("sandstone"), Palette.block("packed_mud")};
     private static BlockState leaves(String name) { return Palette.block(name).setValue(LeavesBlock.PERSISTENT, true); }
-    private static final BlockState[] ASPHALT = {Palette.block("gray_concrete_powder"), TUFF, Palette.block("andesite"), TUFF, Palette.block("cyan_terracotta"), Palette.block("andesite")};
+    /** The atlas mod's asphalt, as on the old highways; plain stones where that mod is older. */
+    private static final BlockState[] ASPHALT = {asphalt("dark", "gray_concrete"), asphalt("worn", "tuff"), asphalt("bleached", "andesite")};
+    private static BlockState asphalt(String shade, String plain) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("elysium_atlas", shade + "_asphalt")).map(Block::defaultBlockState).orElseGet(() -> Palette.block(plain));
+    }
     private static final BlockState[] FLAGS = {SMOOTH, Palette.block("andesite"), STONE, Palette.block("polished_andesite"), BRICK};
     private static final int NOTHING = Built.NOTHING;
 
@@ -610,20 +617,34 @@ final class Ruins {
     /** Paving that must not leave a hole. */
     private BlockState surface(int x, int z, Decay d) { BlockState s = pave(x, z, 0.75, Tile.ROADWAY, d); return s == null ? GRAVEL : s; }
 
+    /**
+     * What is left of a street here, or null for the land's own ground. Everything comes in sheets, plates and lines with
+     * clean outlines: paving that changes from block to block reads as rubble.
+     */
     private BlockState pave(int x, int z, double holds, int way, Decay d) {
-        double r = noise.hash(x, z, 94), neglect = 0.65 * noise.even(x, z, 48, 95) + 0.35 * noise.even(x, z, 13, 96);
-        // Cracks wander across the paving, and green follows them.
-        boolean crack = (Math.floorMod(x + (int) (6 * noise.at(z, x, 17, 97)), 9) == 0 || Math.floorMod(z + (int) (6 * noise.at(x, z, 17, 98)), 11) == 0) && noise.even(x, z, 5, 99) < 0.35 + 0.5 * neglect + 0.3 * d.frost();
-        // Sand lies over a dry town's streets in sheets, thickest where nobody ever swept.
-        if (d.dust() > 0.1 && noise.even(x, z, 21, 178) * 0.8 + r * 0.2 < d.dust() * (0.3 + 0.5 * neglect)) return null;
-        double green = (0.14 + (1 - holds) * 0.75 + 0.6 * Math.max(0, neglect - 0.4) + (crack ? 0.25 : 0)) * (0.3 + 0.7 * d.green());
-        if (noise.even(x, z, 4, 100) * 0.85 + r * 0.15 < green) {
-            if (1 - holds > 0.5 && r < 0.55) return null;
-            return green(d, noise.hash(x, z, 103));
+        double neglect = 0.65 * noise.even(x, z, 48, 95) + 0.35 * noise.even(x, z, 13, 96), green = d.green();
+        // Sand lies in long drifts that all point one way, thickest where nobody ever swept.
+        if (d.dust() > 0.1) {
+            double wind = 0.9 * noise.hash(0, 0, 73) - 0.45, u = x * Math.cos(wind) + z * Math.sin(wind), v = z * Math.cos(wind) - x * Math.sin(wind);
+            if (0.5 + 0.8 * noise.at(u / 3, v, 14, 178) + 0.12 * noise.at(x, z, 5, 179) < d.dust() * (0.3 + 0.5 * neglect)) return null;
         }
-        if (crack && r < 0.6 || noise.even(x, z, 3, 101) < 0.10 * neglect + 0.14 * d.frost()) return r < 0.4 ? GRAVEL : COBBLE;
-        BlockState[] set = way == Tile.SIDEWALK || way == Tile.PLAZA ? FLAGS : ASPHALT;
-        return set[Math.min(set.length - 1, (int) ((0.8 * noise.even(x, z, 6, 102) + 0.2 * r) * set.length))];
+        // Turf creeps in from the kerbs, and takes the least used streets whole.
+        double turf = (0.12 + (1 - holds) * 0.75 + 0.6 * Math.max(0, neglect - 0.4)) * (0.3 + 0.7 * green);
+        if (0.6 * noise.even(x, z, 17, 100) + 0.4 * noise.even(x, z, 5, 101) < turf) return holds < 0.5 || noise.even(x, z, 9, 103) < 0.5 ? null : green(d, noise.even(x, z, 6, 104));
+        // The rest has broken into plates some five blocks wide. A few are gone, in groups; the joints fill with weeds and grit.
+        double size = 5.5, first = 99, next = 99, lost = 1;
+        int ci = (int) Math.floor(x / size), cj = (int) Math.floor(z / size);
+        for (int i = ci - 1; i <= ci + 1; i++) for (int j = cj - 1; j <= cj + 1; j++) {
+            double r = Math.hypot((i + 0.15 + 0.7 * noise.hash(i, j, 75)) * size - x - 0.5, (j + 0.15 + 0.7 * noise.hash(i, j, 76)) * size - z - 0.5);
+            if (r < first) { next = first; first = r; lost = 0.4 * noise.hash(i, j, 77) + 0.6 * noise.even(i * size, j * size, 38, 78); }
+            else if (r < next) next = r;
+        }
+        double broken = Math.clamp(0.25 + 0.6 * neglect + 0.4 * d.frost(), 0, 1);
+        if (lost < 0.42 * broken) return green > 0.25 && lost < 0.27 * broken ? null : GRAVEL;
+        if (next - first < 0.9 && noise.even(x, z, 30, 85) < 1.1 * broken - 0.25) return noise.even(x, z, 12, 87) < 1.3 * green ? green(d, noise.even(x, z, 6, 88)) : GRAVEL;
+        double shade = 0.7 * noise.even(x, z, 130, 65) + 0.3 * noise.even(x, z, 11, 66) + 0.35 * d.dust() - 0.12 * green;
+        if (way == Tile.SIDEWALK || way == Tile.PLAZA) return FLAGS[Math.clamp((int) (shade * FLAGS.length), 0, FLAGS.length - 1)];
+        return ASPHALT[shade < 0.24 ? 0 : shade < 0.7 ? 1 : 2];
     }
 
     // The far view -------------------------------------------------------------------------------
