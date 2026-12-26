@@ -263,44 +263,36 @@ public final class TravelTest extends SurvivalTest {
         check("structures measured", true, biomes.size() + " places");
     }
 
-    /** Where the nearest ancient city stands from places all over the land, asked as /locate asks. */
+    /** Vanilla's ancient cities are gone, and a buried computer is under every great city. */
     private void ancientCities() throws Exception {
-        JsonArray places = JsonParser.parseString(Files.readString(Path.of(PLACES))).getAsJsonArray();
-        var ancient = on(() -> level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY));
         var gen = on(() -> cubes().generator());
-        int near = 0, asked = 0;
-        for (int i = 0; i < places.size() && asked < 20; i += places.size() / 20, asked++) {
-            int x = places.get(i).getAsJsonArray().get(1).getAsInt(), z = places.get(i).getAsJsonArray().get(2).getAsInt();
-            BlockPos found = gen.locate(s -> s == ancient.value(), x, z, 200);
-            if (found != null) near++;
-            log(x + " " + z + ": " + (found == null ? "none near" : (int) Math.hypot(found.getX() - x, found.getZ() - z) + " blocks away"));
-        }
-        check("no ancient cities out in the country", near == 0, near + " near " + asked + " places");
         if (!(gen instanceof dev.elysium.earth.gen.EarthGenerator earth)) return;
-        int have = 0, built = 0;
+        var ancient = on(() -> level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY));
+        var first = earth.deepCities().all().getFirst();
+        check("no vanilla ancient city", gen.locate(s -> s == ancient.value(), first.x(), first.z(), 60) == null, first.name());
         for (var deep : earth.deepCities().all()) {
-            BlockPos found = gen.locate(s -> s == ancient.value(), deep.x(), deep.z(), 60);
-            if (found == null) { log("none under " + deep); continue; }
-            have++;
-            if (built++ % 3 != 0) continue;
-            // Blocks of the city itself, how deep its roof lies under the lowest ground above it, and its chests.
-            int bricks = 0, sculk = 0, chests = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE, base = earth.surfaceY(found.getX(), found.getZ());
-            for (int cx = (found.getX() >> 4) - 8; cx <= (found.getX() >> 4) + 8; cx++) for (int cz = (found.getZ() >> 4) - 8; cz <= (found.getZ() >> 4) + 8; cz++) {
+            int plates = 0, sculk = 0, shriekers = 0, chests = 0, machines = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE;
+            int base = earth.surfaceY(deep.x(), deep.z());
+            for (int cx = (deep.x() >> 4) - 5; cx <= (deep.x() >> 4) + 5; cx++) for (int cz = (deep.z() >> 4) - 5; cz <= (deep.z() >> 4) + 5; cz++) {
                 ground = Math.min(ground, earth.surfaceY(cx << 4, cz << 4));
-                for (int cy = (base >> 4) - 16; cy <= base >> 4; cy++) {
+                for (int cy = (base >> 4) - 14; cy <= base >> 4; cy++) {
                     List<CompoundTag> at = new java.util.ArrayList<>();
                     var cube = gen.generate(cx, cy, cz, at, new java.util.ArrayList<>());
                     if (cube == null) continue;
                     for (int i = 0; i < 4096; i++) {
                         var state = cube.getBlockState(i & 15, i >> 8, i >> 4 & 15);
-                        if (state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.REINFORCED_DEEPSLATE)) { bricks++; highest = Math.max(highest, (cy << 4) + (i >> 8)); }
+                        if (state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.POLISHED_BLACKSTONE)) { plates++; highest = Math.max(highest, (cy << 4) + (i >> 8)); }
                         else if (state.is(Blocks.SCULK)) sculk++;
+                        else if (state.is(Blocks.SCULK_SHRIEKER)) shriekers++;
                     }
-                    for (CompoundTag t : at) if (t.getStringOr("id", "?").contains("chest")) chests++;
+                    for (CompoundTag t : at) {
+                        if (t.getStringOr("id", "?").equals("minecraft:chest")) chests++;
+                        if (t.getStringOr("id", "?").equals("minecraft:barrel") && t.toString().contains("thinking_machine")) machines++;
+                    }
                 }
             }
-            check(deep.name() + " has a city below", bricks > 1000 && sculk > 500 && ground - highest > 25, found + ", " + bricks + " bricks, " + sculk + " sculk, " + chests + " chests, roof " + (ground - highest) + " under the lowest ground");
+            check(deep.name() + " has a computer below", plates > 5000 && sculk > 500 && machines >= 2 && ground - highest > 15,
+                    plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground");
         }
-        check("one under every metro area", have == earth.deepCities().all().size(), have + " of " + earth.deepCities().all().size());
     }
 }

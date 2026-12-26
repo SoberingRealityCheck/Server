@@ -1617,20 +1617,20 @@
    "clear_trunk": 9
   },
   "rare_0": {
-   "height": 22,
-   "width": 19,
-   "leaves": 810,
-   "wood": 149,
-   "crown_area": 218,
-   "clear_trunk": 8
+   "height": 26,
+   "width": 23,
+   "leaves": 759,
+   "wood": 258,
+   "crown_area": 228,
+   "clear_trunk": 10
   },
   "rare_1": {
-   "height": 24,
-   "width": 17,
-   "leaves": 934,
-   "wood": 157,
-   "crown_area": 183,
-   "clear_trunk": 10
+   "height": 28,
+   "width": 19,
+   "leaves": 775,
+   "wood": 252,
+   "crown_area": 209,
+   "clear_trunk": 11
   }
  },
  "coast_live_oak": {
@@ -2577,20 +2577,20 @@
    "clear_trunk": 7
   },
   "rare_0": {
-   "height": 18,
-   "width": 8,
-   "leaves": 140,
-   "wood": 33,
-   "crown_area": 36,
+   "height": 22,
+   "width": 9,
+   "leaves": 163,
+   "wood": 57,
+   "crown_area": 41,
    "clear_trunk": 8
   },
   "rare_1": {
-   "height": 18,
-   "width": 7,
-   "leaves": 131,
-   "wood": 31,
-   "crown_area": 32,
-   "clear_trunk": 8
+   "height": 22,
+   "width": 9,
+   "leaves": 192,
+   "wood": 59,
+   "crown_area": 43,
+   "clear_trunk": 9
   }
  },
  "pinyon_pine": {
@@ -4577,20 +4577,20 @@
    "clear_trunk": 10
   },
   "rare_0": {
-   "height": 22,
-   "width": 14,
-   "leaves": 604,
-   "wood": 112,
-   "crown_area": 142,
-   "clear_trunk": 10
+   "height": 26,
+   "width": 17,
+   "leaves": 629,
+   "wood": 206,
+   "crown_area": 174,
+   "clear_trunk": 12
   },
   "rare_1": {
-   "height": 24,
-   "width": 14,
-   "leaves": 731,
-   "wood": 109,
-   "crown_area": 140,
-   "clear_trunk": 10
+   "height": 28,
+   "width": 17,
+   "leaves": 668,
+   "wood": 204,
+   "crown_area": 168,
+   "clear_trunk": 11
   }
  },
  "american_beech": {

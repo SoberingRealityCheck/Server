@@ -27,22 +27,23 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Explicit season palettes (elysium_atlas/season_palettes.json, written by variants/seasons.py): per region, the colour
  * of grass and of each leaf block in 12 subseasons (or 6 tropical phases), with -1 for a leafless crown. The season
- * comes from Ecliptic Seasons, which has 24 solar terms: two terms make one subseason. Tropical regions take the wet
- * season from late spring to early autumn, so midsummer is mid wet. Colours change only at subseason boundaries;
- * Ecliptic re-renders the chunks when its term changes. Ecliptic is read by reflection, so the mod runs without it
- * (mid summer, or mid wet for tropical regions). Client only.
+ * comes from Ecliptic Seasons, which has 24 solar terms: two terms make one subseason. In a tropical region early wet
+ * starts in its own month (`rains` in db/seasons/region_climate.yaml) and each phase lasts two subseasons. Colours
+ * change only at subseason boundaries; Ecliptic re-renders the chunks when its term changes. Ecliptic is read by
+ * reflection, so the mod runs without it (everything then stays as in June, mid summer). Client only.
  */
 public final class SeasonPalettes {
     private static final Logger LOG = LoggerFactory.getLogger("elysium_atlas");
     static final int GRASS = -2;    // pseudo-block index for the grass palette
 
-    record Region(boolean tropical, int[] grass, Map<Block, int[]> leaves) {}
+    /** wetFrom: the subseason in which a tropical region's rains start (early wet), -1 for the temperate year. */
+    record Region(int wetFrom, int[] grass, Map<Block, int[]> leaves) {}
 
     private static Map<Integer, Region> regions;
     private static int bare;
     private static final Map<Identifier, Optional<Region>> byBiome = new ConcurrentHashMap<>();
 
-    private record Now(ClientLevel level, long tick, int sub, int trop) {}
+    private record Now(ClientLevel level, long tick, int sub) {}
     private static volatile Now now;
     private static Method getSolarTerm;
     private static boolean reflected;
@@ -54,7 +55,7 @@ public final class SeasonPalettes {
         int[] p = block == null ? r.grass() : r.leaves().get(block);
         if (p == null) return null;
         Now n = now(level);
-        int c = p[r.tropical() ? n.trop() : n.sub()];
+        int c = p[r.wetFrom() < 0 ? n.sub() : Math.floorMod(n.sub() - r.wetFrom(), 12) / 2];
         return c == -1 ? bare : c;
     }
 
@@ -87,7 +88,7 @@ public final class SeasonPalettes {
             getSolarTerm = null;
             LOG.warn("Ecliptic Seasons state unavailable; season palettes stay at mid summer", e);
         }
-        n = new Now(level, t, sub, ((sub + 10) % 12) / 2);     // early wet starts at late spring (sub 2)
+        n = new Now(level, t, sub);
         now = n;
         return n;
     }
@@ -120,7 +121,7 @@ public final class SeasonPalettes {
                         Identifier id = Identifier.parse(b.getKey());
                         if (BuiltInRegistries.BLOCK.containsKey(id)) leaves.put(BuiltInRegistries.BLOCK.getValue(id), p);
                     }
-                    m.put(Integer.parseInt(e.getKey()), new Region(r.get("tropical").getAsBoolean(), grass, leaves));
+                    m.put(Integer.parseInt(e.getKey()), new Region(r.has("wet_from") ? r.get("wet_from").getAsInt() : -1, grass, leaves));
                 }
             }
         } catch (Exception ex) {

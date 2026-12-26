@@ -1,0 +1,14 @@
+[package]
+name = "elysium-tiles"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+flate2 = "1"                                          # zlib and gzip
+png = "0.18"                                          # reads the worldwide elevation pictures
+tiff = "0.11"                                         # reads USGS elevation and the land cover map
+tiny_http = "0.12"                                    # the small web server
+ureq = { version = "3", features = ["platform-verifier"] } # downloads
+
+[profile.release]
+debug = 1
