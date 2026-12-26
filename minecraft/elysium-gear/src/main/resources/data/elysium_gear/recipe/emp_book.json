@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "elysium_gear:thinking_machine",
+    "elysium_gear:carbon_fiber",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "elysium_gear:emp": 1
+      },
+      "minecraft:lore": [
+        {
+          "translate": "enchantment.elysium_gear.emp.lore",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

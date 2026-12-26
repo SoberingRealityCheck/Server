@@ -1,0 +1,29 @@
+region:
+  id: 519
+  title: Yucatan Rainforest
+  text: Rainforest on flat limestone with thin soil, where rain drains quickly underground.
+species:
+  ramon:
+    title: Ramón (breadnut)
+    text: Its leaves are cut for animal feed and its seeds are edible.
+  sapodilla:
+    title: Sapodilla
+    text: Chicle tappers cut zigzags in its trunk to collect the sap for chewing gum.
+  gumbo_limbo:
+    title: Gumbo limbo
+    text: Its coppery-red bark peels away in thin, papery flakes.
+  tzalam:
+    title: Tzalam
+    text: A tree with a wide, thin crown of feathery leaves.
+  chit_palm:
+    title: Chit palm
+    text: A slender fan palm whose leaves are used for thatch and brooms.
+  mahogany:
+    title: Big-leaf mahogany
+    text: A very tall tree prized and heavily logged for its reddish wood.
+  "naturalist:turkey":
+    title: Turkey
+    text: The turkey of these forests is the ocellated turkey, with a blue head and eye spots on its tail.
+  "naturalist:deer":
+    title: Deer
+    text: White-tailed and brocket deer both browse in these forests.

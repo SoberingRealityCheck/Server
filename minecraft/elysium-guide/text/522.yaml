@@ -1,0 +1,29 @@
+region:
+  id: 522
+  title: Balsas Dry Forest
+  text: Deeply eroded hills of the Balsas River basin. The forest stands grey and leafless for much of the year.
+species:
+  copal_bursera:
+    title: Copal
+    text: Its fragrant resin is burned as incense.
+  cuachalalate:
+    title: Cuachalalate
+    text: A low grey tree whose bark is brewed as a traditional stomach remedy.
+  tepeguaje:
+    title: Tepeguaje
+    text: A tree with a flat, feathery crown and flat seed pods.
+  gigante_mezcala:
+    title: Mezcala column cactus
+    text: A tall, single column, usually without branches.
+  pochote_ceiba:
+    title: Pochote
+    text: Its spiny trunk bears pods filled with cottony fibre.
+  palo_brasil:
+    title: Palo brasil
+    text: A small thorny tree with a fluted trunk and red heartwood used for dye.
+  "naturalist:lizard":
+    title: Lizards
+    text: Spiny-tailed iguanas bask on rocks and hide in crevices and hollow trees.
+  "naturalist:vulture":
+    title: Vultures
+    text: Vultures ride warm air over the hills, looking for carrion.

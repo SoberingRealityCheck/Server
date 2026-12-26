@@ -1,0 +1,29 @@
+region:
+  id: 521
+  title: Bajio Dry Forest
+  text: Low, open woods on volcanic hills, brown in the dry season and green after the rains.
+species:
+  cazahuate:
+    title: Cazahuate
+    text: A pale-barked morning glory tree with large white flowers.
+  copal_bursera:
+    title: Copal
+    text: Its fragrant resin is burned as incense.
+  huisache:
+    title: Huisache
+    text: A thorny acacia with fragrant yellow puffball flowers.
+  tepeguaje:
+    title: Tepeguaje
+    text: A tree with a flat, feathery crown and flat seed pods.
+  garambullo:
+    title: Garambullo
+    text: A branching blue-green cactus with small, edible purple fruit.
+  garden_cosmos:
+    title: Mirasol (cosmos)
+    text: Pink and white daisies on thin stems with thread-like leaves.
+  "naturalist:lizard":
+    title: Lizards
+    text: Spiny lizards bask on rocks and dart into cracks when disturbed.
+  "naturalist:deer":
+    title: White-tailed deer
+    text: It raises the white underside of its tail when it bolts.

@@ -1,0 +1,29 @@
+region:
+  id: 489
+  title: Centla Wetlands
+  text: A low, flooded delta of the Usumacinta and Grijalva rivers, with marsh, palm thickets and swamp woods.
+species:
+  sawgrass:
+    title: Sawgrass
+    text: A tall sedge with tiny saw teeth along its blades.
+  tasiste_palm:
+    title: Tasiste palm
+    text: A fan palm that grows in tight clumps of thin trunks in flooded ground.
+  logwood:
+    title: Logwood
+    text: Its dark red heartwood was long shipped to Europe to make dye.
+  apompo:
+    title: Apompo
+    text: A riverside tree with large woody pods and big, brush-like flowers.
+  popal_thalia:
+    title: Alligator flag
+    text: Broad leaves on tall stalks stand in thick beds in the shallow water.
+  southern_cattail:
+    title: Southern cattail
+    text: A tall marsh plant with brown, sausage-shaped seed heads.
+  "naturalist:duck":
+    title: Ducks
+    text: Ducks feed and rest in the shallow marshes.
+  "crittersandcompanions:otter":
+    title: Neotropical otter
+    text: A river otter that hunts fish and crustaceans in the channels.

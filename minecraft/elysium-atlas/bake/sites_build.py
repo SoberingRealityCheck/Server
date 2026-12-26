@@ -7,7 +7,7 @@ Writes src/main/resources/data/elysium_atlas/sites/: one gzipped structure .nbt 
 The shapes come from the ruin code's megastructures.py, weathered by decay.py. Air is dropped, so terrain shows
 through wherever a template has no block. The ships keep their air (hollow inside) and are written as dense volumes. To move or add a site, edit SITES and rerun.
 """
-import argparse, glob, gzip, json, math, os, subprocess, sys, tempfile
+import argparse, glob, gzip, json, math, os, shutil, subprocess, sys, tempfile
 import numpy as np
 import nbtlib
 from nbtlib import ByteArray, Compound, Int, List, String
@@ -195,6 +195,7 @@ def main():
         subprocess.run([sys.executable, os.path.join(HERE, "warp", "monolith.py"), pack], check=True, env=dict(os.environ, ELYSIUM_RUINS=RUINS))
         v = Volume.load(os.path.join(pack, "data", "elysium", "structure", "warp_station.nbt"))
         v.save_nbt(os.path.join(OUT, "warp_station.nbt"))
+        shutil.copy(os.path.join(pack, "spawners.json"), os.path.join(OUT, "warp_spawners.json"))
         meta["warp_station"] = dict(size=[int(s) for s in v.shape], anchor=[56, 24, 56])
     with tempfile.TemporaryDirectory() as work:
         for old in glob.glob(os.path.join(OUT, "ship_*.vox")):

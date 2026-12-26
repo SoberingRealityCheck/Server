@@ -5,6 +5,13 @@
   name: Shield Forest
   resolve: "Midwest Canadian Shield forests"
   tree_cover: 0.6
+  landscape:              # lichen barrens and muskeg openings in spruce and pine
+    size: [110, 340]
+    zones:
+    - {share: 0.31, trees: {cover: [0.0, 0.05], patch: none}, shrubs: 0.75, ground: 1.5, flowers: 1.2}
+    - {share: 0.24, trees: {cover: [0.15, 0.35], patch: {size: [10, 30], share: 0.3}}, shrubs: 1.4, ground: 1.2}
+    - {share: 0.45, trees: {cover: [0.65, 0.9]}, shrubs: 1.0, ground: 0.9, flowers: 0.4}
+    creek: {cover: 0.35, shrubs: 2.0}
   trees: {black_spruce: 3, jack_pine: 3, white_spruce: 1, quaking_aspen: 2, paper_birch: 1, balsam_fir: 1, tamarack: 0.5}
   ground: {forest_mosses: 2, reindeer_lichen: 1, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
   flowers: {fireweed: 0.5}

@@ -1,0 +1,58 @@
+{
+ "exemplar": "white_mountains",
+ "boost": 50,
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.0,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:granite",
+  "minecraft:stone"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   28,
+   46
+  ],
+  "share": 0.35,
+  "len": 280,
+  "tiers": [
+   1,
+   2
+  ],
+  "ledge": [
+   5,
+   8
+  ],
+  "talus": 0.35,
+  "floor": 4,
+  "relief": [
+   14,
+   21
+  ]
+ },
+ "form": {
+  "cell": 500,
+  "chance": 0.3,
+  "radius": [
+   25,
+   70
+  ],
+  "height": [
+   8,
+   14
+  ],
+  "elongation": [
+   1,
+   2
+  ],
+  "sides": [
+   0.0,
+   0.15
+  ],
+  "top": "dome",
+  "clear_of_streams": 40
+ }
+}

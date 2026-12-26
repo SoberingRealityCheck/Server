@@ -1,0 +1,512 @@
+{
+ "name": "window-na5",
+ "notes": "Version 5 base: North America and most of Mexico, 125W-66W 15N-50N. city_world.py adds the cities.",
+ "atlas_version": "window-na5-1",
+ "metres_per_block": 15.0,
+ "sea_level_y": 63,
+ "min_y": -64,
+ "max_y": 768,
+ "sea_rise_m": 12.0,
+ "vertical": {
+  "e_low": 1.5,
+  "e_high": 1.0,
+  "cut_m": 12000.0,
+  "ocean_depth_blocks": 48.0,
+  "top_knee": 660.0,
+  "top_span": 100.0,
+  "sea_min_depth_blocks": 2.0
+ },
+ "tile": 256,
+ "extent": [
+  -125.0,
+  -66.0,
+  15.0,
+  50.0
+ ],
+ "auto_fine": {
+  "min_loss_blocks": 6,
+  "cell_m": 60,
+  "zoom": 12,
+  "feather_cells": 32
+ },
+ "levels": [
+  {
+   "name": "L0",
+   "cell_m": 480.0,
+   "zoom": 8,
+   "extent": [
+    -125.0,
+    -66.0,
+    15.0,
+    50.0
+   ],
+   "feather_cells": 24
+  },
+  {
+   "name": "L1",
+   "cell_m": 60.0,
+   "zoom": 13,
+   "extent": [
+    -97.9021,
+    -97.5901,
+    30.1313,
+    30.4008
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L2",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -99.9,
+    -98.9,
+    29.65,
+    30.25
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L3",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -97.3,
+    -94.3,
+    30.25,
+    31.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L4",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -98.8,
+    -98.0,
+    32.6,
+    33.05
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L5",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -101.8,
+    -99.7,
+    34.35,
+    35.15
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L6",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -103.55,
+    -102.9,
+    29.0,
+    29.55
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L7",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -99.65,
+    -98.9,
+    27.35,
+    27.9
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L8",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -97.3,
+    -96.55,
+    28.55,
+    29.05
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L9",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -97.9675,
+    -97.8475,
+    30.3425,
+    30.4425
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L10",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -96.801,
+    -96.701,
+    29.877,
+    29.957
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L11",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -103.9948,
+    -103.8948,
+    30.595,
+    30.675
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L12",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -111.0,
+    -110.25,
+    44.38,
+    45.02
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L13",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -105.3,
+    -104.5,
+    38.15,
+    38.75
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L14",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -106.85,
+    -106.05,
+    41.05,
+    41.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L15",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -110.05,
+    -109.25,
+    43.0,
+    43.6
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L16",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -109.7,
+    -108.9,
+    46.45,
+    47.05
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L17",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -112.55,
+    -111.65,
+    35.75,
+    36.45
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L18",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -111.85,
+    -111.5,
+    35.15,
+    35.45
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L19",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -111.85,
+    -110.95,
+    40.3,
+    40.9
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L20",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -84.45,
+    -83.75,
+    40.65,
+    41.15
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L21",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -79.55,
+    -78.85,
+    40.15,
+    40.65
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L22",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -77.85,
+    -77.15,
+    40.3,
+    40.8
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L23",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -83.75,
+    -83.05,
+    35.4,
+    35.9
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L24",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -74.6,
+    -73.9,
+    40.8,
+    41.3
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L25",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -96.75,
+    -96.15,
+    38.93,
+    39.32
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L26",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -89.65,
+    -89.1,
+    40.78,
+    41.32
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L27",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -96.2,
+    -95.65,
+    41.68,
+    42.07
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L28",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -99.35,
+    -98.85,
+    40.48,
+    40.87
+   ],
+   "feather_cells": 64
+  },
+  {
+   "name": "L29",
+   "cell_m": 60.0,
+   "zoom": 12,
+   "extent": [
+    -102.6,
+    -102.0,
+    41.63,
+    42.02
+   ],
+   "feather_cells": 64
+  }
+ ],
+ "spawn_lonlat": [
+  -97.74611,
+  30.26605
+ ],
+ "city_patches": [
+  {
+   "name": "austin",
+   "lonlat": [
+    -97.74611,
+    30.26605
+   ],
+   "grid_bearing_deg": 29.0,
+   "inner_m": 5000,
+   "outer_m": 100000,
+   "inner_mpb": 2.5,
+   "ring": "lens",
+   "anisotropy": 3.0,
+   "ramp": 0.25,
+   "vertical_land": 0.5,
+   "vertical_sea": 1.0,
+   "sea_cap_blocks": 24.0,
+   "datum_m": 122.7,
+   "datum_y": 75.8
+  },
+  {
+   "name": "grand_canyon",
+   "bands": [
+    [
+     1000,
+     1000
+    ],
+    [
+     1060,
+     1040
+    ],
+    [
+     1090,
+     1130
+    ],
+    [
+     1250,
+     1170
+    ],
+    [
+     1380,
+     1290
+    ],
+    [
+     1430,
+     1470
+    ],
+    [
+     1520,
+     1500
+    ],
+    [
+     1545,
+     1580
+    ],
+    [
+     1640,
+     1610
+    ],
+    [
+     1665,
+     1690
+    ],
+    [
+     1750,
+     1720
+    ],
+    [
+     1830,
+     1790
+    ],
+    [
+     1860,
+     1910
+    ],
+    [
+     1960,
+     1940
+    ],
+    [
+     1985,
+     2010
+    ],
+    [
+     2040,
+     2040
+    ],
+    [
+     2060,
+     2100
+    ],
+    [
+     2110,
+     2110
+    ]
+   ],
+   "lonlat": [
+    -112.09,
+    36.12
+   ],
+   "grid_bearing_deg": 0.0,
+   "inner_m": 9000.0,
+   "inner_mpb": 5.0,
+   "ring": "lens",
+   "anisotropy": 2.0,
+   "ramp": 0.25,
+   "vertical_land": 0.2,
+   "vertical_sea": 1.0,
+   "sea_cap_blocks": 24.0,
+   "datum_m": 1400.0,
+   "datum_y": 220.0
+  }
+ ],
+ "snap_rivers": true
+}

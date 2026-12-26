@@ -1,0 +1,80 @@
+{
+ "exemplar": "hillcountry",
+ "boost": 50,
+ "hills": 1.0,
+ "floor": 8,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:smooth_sandstone",
+  "minecraft:stone",
+  "minecraft:tuff"
+ ],
+ "wall": {
+  "on": "bends",
+  "height": [
+   18,
+   31
+  ],
+  "share": 0.27,
+  "len": 230,
+  "tiers": [
+   1,
+   2
+  ],
+  "face": "tiers"
+ },
+ "beds": {
+  "height": [
+   5,
+   8
+  ],
+  "cliff_share": [
+   0.18,
+   0.28
+  ],
+  "strength": 0.88
+ },
+ "overrides": [
+  {
+   "box": [
+    -99.3,
+    -98.3,
+    30.3,
+    30.9
+   ],
+   "hills": 0.45,
+   "wall": null,
+   "beds": null,
+   "rock": [
+    "minecraft:granite",
+    "minecraft:polished_granite",
+    "minecraft:granite"
+   ],
+   "form": {
+    "cell": 600,
+    "chance": 0.3,
+    "radius": [
+     35,
+     95
+    ],
+    "height": [
+     20,
+     46
+    ],
+    "elongation": [
+     1,
+     1.8
+    ],
+    "sides": [
+     0.3,
+     0.55
+    ],
+    "top": "dome",
+    "clear_of_streams": 30
+   }
+  }
+ ]
+}

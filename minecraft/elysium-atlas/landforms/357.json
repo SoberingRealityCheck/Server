@@ -1,0 +1,32 @@
+{
+ "exemplar": "pnw_klamath",
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   20,
+   40
+  ],
+  "share": 0.45,
+  "len": 300,
+  "tiers": [
+   1,
+   3
+  ],
+  "ledge": [
+   3,
+   9
+  ],
+  "talus": 0.35,
+  "floor": 3,
+  "relief": [
+   20,
+   30
+  ]
+ }
+}

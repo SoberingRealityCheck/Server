@@ -1,0 +1,148 @@
+{
+ "exemplar": "caprock",
+ "boost": 14,
+ "hills": 0.4,
+ "floor": 8,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:red_terracotta",
+  "minecraft:terracotta",
+  "minecraft:orange_terracotta",
+  "minecraft:smooth_sandstone",
+  "minecraft:brown_terracotta"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   28,
+   48
+  ],
+  "share": 0.75,
+  "len": 420,
+  "tiers": [
+   2,
+   3
+  ],
+  "floor": 8,
+  "relief": [
+   7,
+   15
+  ]
+ },
+ "beds": {
+  "height": [
+   14,
+   22
+  ],
+  "cliff_share": [
+   0.2,
+   0.3
+  ],
+  "dip": [
+   0.001,
+   0.003
+  ],
+  "wobble": 8,
+  "strength": 0.7
+ },
+ "form": {
+  "cell": 430,
+  "chance": 0.22,
+  "radius": [
+   12,
+   45
+  ],
+  "height": [
+   14,
+   30
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.65,
+   0.85
+  ],
+  "top": "flat",
+  "clear_of_streams": 20
+ },
+ "overrides": [
+  {
+   "box": [
+    -105.6,
+    -103.0,
+    31.8,
+    37.0
+   ],
+   "form": [
+    {
+     "cell": 430,
+     "chance": 0.22,
+     "radius": [
+      12,
+      45
+     ],
+     "height": [
+      14,
+      30
+     ],
+     "elongation": [
+      1,
+      1.8
+     ],
+     "sides": [
+      0.65,
+      0.85
+     ],
+     "top": "flat",
+     "clear_of_streams": 20
+    },
+    {
+     "cell": 1000,
+     "chance": 0.3,
+     "radius": [
+      80,
+      230
+     ],
+     "height": [
+      28,
+      56
+     ],
+     "elongation": [
+      1,
+      2.4
+     ],
+     "sides": [
+      0.55,
+      0.78
+     ],
+     "top": "flat",
+     "clear_of_streams": 45
+    }
+   ],
+   "carve": {
+    "cell": 420,
+    "chance": 0.22,
+    "radius": [
+     20,
+     46
+    ],
+    "depth": [
+     14,
+     30
+    ],
+    "elongation": [
+     3.5,
+     7
+    ],
+    "sides": [
+     0.6,
+     0.85
+    ],
+    "top": "flat",
+    "clear_of_streams": 45
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+region: {id: 344, title: Northwoods, text: "Pine, fir, aspen, birch and maple around countless lakes. Old white pines stand above everything else."}
+species:
+  eastern_white_pine: {title: Eastern white pine, text: "The tallest tree of the northwoods. Its level limbs often reach farther to the east, away from the wind. Most old stands were logged."}
+  red_pine: {title: Red pine, text: "A straight reddish trunk with a small dense crown. It likes dry sand."}
+  northern_paper_birch: {title: Paper birch, text: "White bark that peels in sheets. It comes up quickly after fire."}
+  balsam_fir: {title: Balsam fir, text: "A narrow dark spire with a sweet resin smell."}
+  american_beachgrass: {title: American beachgrass, text: "Its roots and runners hold the sand of the dunes. It grows best where fresh sand keeps burying it."}
+  "naturalist:black_bear": {title: Black bear, text: "Eats mostly plants: berries, nuts and young leaves."}
+  "naturalist:deer": {title: White-tailed deer, text: "Winters in cedar swamps, where the snow is shallower and the branches give food."}
+  "minecraft:wolf": {title: Gray wolf, text: "Lives in family packs. The western Great Lakes kept wolves when most of the lower 48 states lost them."}

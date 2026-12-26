@@ -1,0 +1,33 @@
+{
+ "exemplar": "newriver",
+ "boost": 50,
+ "hills": 1.0,
+ "floor": 12,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:sandstone",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:sandstone",
+  "minecraft:stone",
+  "minecraft:smooth_sandstone"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   14,
+   28
+  ],
+  "share": 0.3,
+  "len": 260,
+  "tiers": [
+   1,
+   2
+  ],
+  "ledge": [
+   4,
+   7
+  ],
+  "floor": 20
+ }
+}

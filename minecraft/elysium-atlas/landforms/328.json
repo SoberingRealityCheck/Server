@@ -1,0 +1,35 @@
+{
+ "exemplar": "pine_creek",
+ "boost": 50,
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.0,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   26,
+   40
+  ],
+  "share": 0.35,
+  "len": 280,
+  "tiers": [
+   1,
+   2
+  ],
+  "ledge": [
+   5,
+   8
+  ],
+  "talus": 0.4,
+  "floor": 4,
+  "relief": [
+   9,
+   14
+  ]
+ }
+}

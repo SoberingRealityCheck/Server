@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "elysium_atlas:block/spring_cap_top",
+    "side": "elysium_atlas:block/spring_cap_side",
+    "bottom": "elysium_atlas:block/glow_gill"
+  }
+}

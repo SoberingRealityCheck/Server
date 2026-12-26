@@ -1,6 +1,7 @@
 {
   "minecraft:badlands": [
-    "terralith:savanna_badlands"
+    "terralith:savanna_badlands",
+    "terralith:warped_mesa"
   ],
   "minecraft:birch_forest": [
     "terralith:birch_taiga",
@@ -14,7 +15,8 @@
   "minecraft:desert": [
     "biomesoplenty:lush_desert",
     "terralith:sandstone_valley",
-    "terrestria:dunes"
+    "terrestria:dunes",
+    "elysium_atlas:thermal_basin"
   ],
   "minecraft:forest": [
     "biomesoplenty:mediterranean_forest",
@@ -73,7 +75,9 @@
     "wilderwild:sparse_forest",
     "elysium_atlas:city_park",
     "elysium_atlas:drowned_city",
-    "elysium_atlas:ruined_city"
+    "elysium_atlas:ruined_city",
+    "terralith:alpha_islands",
+    "biomesoplenty:origin_valley"
   ],
   "minecraft:savanna": [
     "biomesoplenty:dryland",
@@ -90,7 +94,10 @@
     "terralith:snowy_badlands",
     "terralith:snowy_shield",
     "terralith:wintry_lowlands",
-    "wilderwild:tundra"
+    "wilderwild:tundra",
+    "terralith:skylands_winter",
+    "terralith:alpha_islands_winter",
+    "biomesoplenty:wintry_origin_valley"
   ],
   "minecraft:snowy_taiga": [
     "biomesoplenty:snowy_coniferous_forest",
@@ -146,5 +153,10 @@
     "terralith:frozen_cliffs",
     "terralith:granite_cliffs",
     "terralith:white_cliffs"
+  ],
+  "minecraft:nether_wastes": [
+    "elysium_atlas:hanging_city",
+    "elysium_atlas:ice_line",
+    "elysium_atlas:star_cavern"
   ]
 }

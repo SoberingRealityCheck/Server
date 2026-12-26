@@ -1,0 +1,55 @@
+{
+ "exemplar": "pnw_loess",
+ "rock": [
+  "minecraft:basalt",
+  "minecraft:basalt",
+  "minecraft:tuff",
+  "minecraft:smooth_basalt",
+  "minecraft:andesite"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   22,
+   45
+  ],
+  "share": 0.5,
+  "len": 300,
+  "tiers": [
+   1,
+   3
+  ],
+  "ledge": [
+   3,
+   9
+  ],
+  "talus": 0.3,
+  "floor": 18,
+  "relief": [
+   8,
+   12
+  ]
+ },
+ "form": {
+  "cell": 600,
+  "chance": 0.4,
+  "radius": [
+   10,
+   32
+  ],
+  "height": [
+   12,
+   32
+  ],
+  "top": "flat",
+  "sides": [
+   0.6,
+   0.85
+  ],
+  "elongation": [
+   1,
+   2
+  ],
+  "clear_of_streams": 20
+ }
+}

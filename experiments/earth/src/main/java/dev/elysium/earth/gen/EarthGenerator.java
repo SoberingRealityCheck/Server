@@ -324,15 +324,20 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private final ConcurrentHashMap<PlacedFeature, Double> density = new ConcurrentHashMap<>();
 
-    @Override protected BlockState farCanopy(Surface surface, int x, int z, int v) {
-        Pick pick = Pick.of(surface.biome());
-        if (pick.trees() == null || surface.trees() <= 0) return null;
-        double tries = density.computeIfAbsent(pick.trees().value(), t -> {
+    /** The mean number of tries per chunk column. */
+    private double tries(Pick pick) {
+        return density.computeIfAbsent(pick.trees().value(), t -> {
             RandomSource random = RandomSource.create(1);
             int sum = 0;
             for (int i = 0; i < 64; i++) sum += attempts(t, random);
             return sum / 64.0;
         });
+    }
+
+    @Override protected BlockState farCanopy(Surface surface, int x, int z, int v) {
+        Pick pick = Pick.of(surface.biome());
+        if (pick.trees() == null || surface.trees() <= 0) return null;
+        double tries = tries(pick);
         // Crowns overlap at random: 1 - e^-(trees per column x columns a tree darkens). Trees standing 8 blocks tall show
         // their sides as well, so fewer of them look as dense as leaves lying flat on wider voxels.
         double trees = tries * surface.trees() / 100 * presence(pick, x, z) / 256, covered = 1 - Math.exp(-trees * (v == 8 ? 34 : 80));
@@ -350,8 +355,25 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double presence(Pick pick, int x, int z) {
         double usual = NicheSelectorFeature.presence(config(pick), this, seed, x, z);
         double real = covers.trees(x, z);
-        return Double.isNaN(real) ? usual : Math.pow(real, 0.8) * (0.6 + 0.4 * usual);
+        return Double.isNaN(real) ? usual : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
     }
+
+    /**
+     * Lone trees in open country. The cover map only counts as wooded what is at least a tenth under crowns, so it shows
+     * pinon-juniper and savanna as shrubs or grass. Regions that are thinly wooded by nature keep some trees there.
+     */
+    private double scattered(Pick pick, int x, int z) {
+        double share = switch (covers.kind(x, z)) { case CoverTiles.SHRUBS -> 0.35; case CoverTiles.GRASS -> 0.25; case CoverTiles.BARE -> 0.1; default -> 0; };
+        if (share == 0) return 0;
+        double[] at = lonLat(x, z);
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[1], elevation(x, z) + wander(x, z));
+        double cover = regions.of(id).treeCover;
+        if (cover > THIN) return 0;
+        // Loose groups with gaps between them, about 15 blocks of ground to a crown.
+        double trees = cover * share * 2 * noise.even(x, z, 45, 12) * 256 / 15;
+        return Math.min(1, trees / Math.max(1, tries(pick)));
+    }
+    private static final double THIN = 0.2;
 
     // What the plants ask ------------------------------------------------------------------------
 

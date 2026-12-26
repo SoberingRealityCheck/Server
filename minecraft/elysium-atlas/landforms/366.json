@@ -1,0 +1,56 @@
+{
+ "exemplar": "yosemite",
+ "hills": 1.0,
+ "floor": 20,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:diorite",
+  "minecraft:andesite",
+  "minecraft:diorite",
+  "minecraft:stone",
+  "minecraft:diorite"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   50,
+   90
+  ],
+  "share": 0.2,
+  "len": 520,
+  "tiers": [
+   1,
+   2
+  ],
+  "ledge": [
+   4,
+   8
+  ],
+  "talus": 0.14,
+  "floor": 10,
+  "face": "tiers"
+ },
+ "form": {
+  "cell": 240,
+  "chance": 0.3,
+  "radius": [
+   18,
+   62
+  ],
+  "height": [
+   18,
+   46
+  ],
+  "elongation": [
+   1.0,
+   1.8
+  ],
+  "sides": [
+   0.5,
+   0.8
+  ],
+  "top": "dome",
+  "clear_of_streams": 24
+ }
+}
