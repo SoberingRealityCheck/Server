@@ -64,7 +64,7 @@ red_maple:        {spring: "#b06a50", summer: "#5a9a3a", early_autumn: "#d04a2a"
 bigleaf_maple:    {spring: "#a0d060", autumn: "#d8b030", winter: bare}
 yellow_birch:     {spring: "#a8d060", autumn: "#d8c040", winter: bare}
 paper_birch:      {spring: "#a8d860", autumn: "#e0c040", winter: bare}
-quaking_aspen:    {spring: "#b0e070", early_autumn: "#e0d040", autumn: "#e8b830", winter: bare}
+quaking_aspen:    {spring: "#b0e070", early_autumn: "#d8d848", autumn: "#fcd838", winter: bare}
 balsam_poplar:    {spring: "#a0c858", autumn: "#d8c040", winter: bare}
 cottonwood:       {spring: "#a0c858", autumn: "#e0c038", winter: bare}
 red_alder:        {spring: "#7ab048", autumn: "#7a8a40", winter: bare}

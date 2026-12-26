@@ -1,0 +1,20 @@
+{
+ "about": "White Sands: the gypsum dune field and the pale flat west of it. Outline from general knowledge, not a survey. Anchors are longitude, latitude and reach in km. The rest of the ecoregion keeps its own ground.",
+ "provinces": [
+  {
+   "name": "Gypsum dunes",
+   "anchors": [[-106.27, 32.87, 11], [-106.26, 32.76, 9], [-106.21, 32.94, 7], [-106.37, 32.80, 9]],
+   "top": "biomesoplenty:white_sand",
+   "under": "biomesoplenty:white_sand",
+   "soil": {"elysium_flora:desert_earth": 0.03},
+   "wash": ["biomesoplenty:white_sand"],
+   "scree": ["biomesoplenty:white_sand"],
+   "strata": ["biomesoplenty:white_sandstone"],
+   "bed": 5,
+   "trees": 0.04,
+   "boulders": 0,
+   "shrubs": 0.06,
+   "turf": 0.1
+  }
+ ]
+}
