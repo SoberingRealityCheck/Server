@@ -24,11 +24,14 @@ javac = os.environ.get("C3_JAVAC", "/opt/jdk25/lib/jvm/bin/javac")
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", JAVA_HOME=str(pathlib.Path(javac).parents[1]), EARTH_CP=base_cp)
 
 
-atlas = here.parents[1] / "minecraft/server-overrides/mods/elysium_atlas.jar"
+# The atlas jar in the repository can be older than its sources: ELYSIUM_ATLAS_JAR names a fresh one (../earth/tools/rebuild.sh).
+atlas = pathlib.Path(os.environ.get("ELYSIUM_ATLAS_JAR") or here.parents[1] / "minecraft/server-overrides/mods/elysium_atlas.jar").resolve()
 land = out / "earthgen.jar"
 out.mkdir(exist_ok=True)
-subprocess.run(["bash", str(here.parent / "earth/build.sh"), str(land), str(atlas)],
-               check=True, env=env, stderr=subprocess.DEVNULL)
+run = subprocess.run(["bash", str(here.parent / "earth/build.sh"), str(land), str(atlas)], env=env, stderr=subprocess.PIPE, text=True)
+if run.returncode:
+    sys.exit(f"{run.stderr[-3000:]}\nthe generator does not compile; if a method of dev.elysium.atlas is missing, {atlas} is older than its "
+             "sources: run experiments/earth/tools/rebuild.sh OUT and set ELYSIUM_ATLAS_JAR=OUT/elysium_atlas.jar")
 
 
 def jar(name, sources, resources, extra_cp):
