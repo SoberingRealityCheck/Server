@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 public final class GrassBench implements ClientModInitializer {
     private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {}
 
-    private static final List<Run> RUNS = List.of(
+    private static final List<Run> ALL = List.of(
             new Run("off", 0F, 96, false, false, false, 0),
             new Run("as first shown", 1F, 96, true, false, false, 0),
             new Run("wide far blades", 1F, 96, true, true, false, 0),
@@ -31,10 +31,24 @@ public final class GrassBench implements ClientModInitializer {
             new Run("light", 0.5F, 64, true, true, true, 0),
             new Run("dense", 1.5F, 144, true, true, true, 0),
             new Run("off again", 0F, 96, false, false, false, 0));
+    /** -Dgrass.bench.pairs=N: off and normal in turn, N times, so a machine that speeds up or slows down hides nothing. */
+    private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
     private static final String AT = System.getProperty("grass.bench.at");
+    private static final List<Run> RUNS = PAIRS == 0 ? ALL : new ArrayList<>();
+    static {
+        if (PAIRS > 0) {
+            Run off = ALL.getFirst(), normal = ALL.stream().filter(r -> r.name.startsWith("normal")).findFirst().orElseThrow();
+            for (int i = 0; i < PAIRS; i++) {
+                RUNS.add(off);
+                RUNS.add(normal);
+            }
+            RUNS.add(off);
+        }
+    }
     private static final int SETTLE = Integer.getInteger("grass.bench.settle", 10) * 20, MEASURE = Integer.getInteger("grass.bench.measure", 12) * 20;
 
     private final List<String> lines = new ArrayList<>();
+    private final List<Double> times = new ArrayList<>();
     private final List<Integer> fps = new ArrayList<>();
     private int tick = -400, run = -1, limit;
     private long frames, frames0, nanos0;
@@ -67,11 +81,27 @@ public final class GrassBench implements ClientModInitializer {
         if (tick < SETTLE + MEASURE) return;
         fps.sort(null);
         double ms = (System.nanoTime() - nanos0) / 1e6 / Math.max(1, frames - frames0);
+        times.add(ms);
         long quads = GrassModel.QUADS.values().stream().mapToLong(Integer::longValue).sum(), blocks = Math.max(1, GrassModel.BLOCKS.sum()), tufted = GrassModel.QUADS.values().stream().filter(q -> q > 0).count();
         // Sodium keeps 20 bytes a vertex; Iris more, so this is the least it can be
         lines.add(String.format("%-22s %6.1f fps (%6.3f ms a frame), lowest %d, highest %d; %,d tuft quads on %,d blocks (%.1f builds each), at least %d MB; %.0f ms of chunk building in all, %.1f us a grass block",
                 RUNS.get(run).name, 1000 / ms, ms, fps.getFirst(), fps.getLast(), quads, tufted, blocks / (double) Math.max(1, GrassModel.QUADS.size()), quads * 80 >> 20, GrassModel.NANOS.sum() / 1e6, GrassModel.NANOS.sum() / 1e3 / blocks));
         next(mc);
+    }
+
+    /** What grass costs: each normal reading less the mean of the two off readings beside it. */
+    private String paired() {
+        double[] cost = new double[PAIRS];
+        double sum = 0, squares = 0, off = times.getLast();
+        for (int i = 0; i < PAIRS; i++) {
+            cost[i] = times.get(2 * i + 1) - 0.5 * (times.get(2 * i) + times.get(2 * i + 2));
+            sum += cost[i];
+            off += times.get(2 * i);
+        }
+        double mean = sum / PAIRS;
+        for (double c : cost) squares += (c - mean) * (c - mean);
+        double error = PAIRS > 1 ? Math.sqrt(squares / (PAIRS - 1) / PAIRS) : Double.NaN;
+        return String.format("grass costs %.3f ms a frame, give or take %.3f (standard error, %d pairs); off averages %.3f ms", mean, error, PAIRS, off / (PAIRS + 1));
     }
 
     private void next(Minecraft mc) {
@@ -94,6 +124,7 @@ public final class GrassBench implements ClientModInitializer {
             s.stems = r.stems;
         } else {
             done = true;
+            if (PAIRS > 0) lines.add(paired());
             mc.options.framerateLimit().set(limit);
             mc.options.enableVsync().set(vsync);
             lines.addFirst("At " + mc.player.blockPosition().toShortString() + ", render distance " + mc.options.renderDistance().get() + ", focused " + mc.isWindowActive() + ", vsync " + vsync + " and limit " + limit + " lifted, window " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
