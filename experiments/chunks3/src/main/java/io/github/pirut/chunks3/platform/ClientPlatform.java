@@ -50,9 +50,6 @@ public interface ClientPlatform {
     /** Whether a block's see-through quads can be left out of a shader pack's shadow map, as another mod says of its grass. */
     boolean noShadow(BlockState state);
 
-    /** Whether see-through quads are drawn nearest first. Only a speed test turns it off. */
-    boolean nearestFirst();
-
     /** A sprite's pixels as loaded, before mipmaps. */
     NativeImage originalImage(SpriteContents contents);
 }

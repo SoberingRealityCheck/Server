@@ -2,8 +2,6 @@
 """Draw the grey grass textures. The game colours them by region (see GrassModel).
 
 blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads.
-blades_4 to 7: the same with twice the strands, for fewer cards where grass is thick. The clear part of a card costs
-the graphics chip as much as the drawn part, and here less of it is clear.
 stems: solid, one blade a column, for the nearest grass (green left, dry right).
 hanging: turf that hangs over an edge. thatch: matted grass seen from above.
 Each one's solid pixels average 214, which GrassModel.GROUND relies on.
@@ -29,7 +27,7 @@ def save(name, v, a):
 # strands, height range (share of the picture), how far tips lean, share with a seed head
 KINDS = [(30, (0.40, 0.95), 0.24, 0.0), (24, (0.50, 1.0), 0.34, 0.0), (15, (0.62, 1.0), 0.20, 0.8), (19, (0.45, 1.0), 0.32, 0.45)]
 B = 64  # blades are drawn finer, so a strand near the camera is thin
-for n, (count, tall, lean, seeds) in enumerate(KINDS + [(2 * k[0], *k[1:]) for k in KINDS]):
+for n, (count, tall, lean, seeds) in enumerate(KINDS):
     rng = np.random.default_rng(140 + n)
     v = np.zeros((B, B)); a = np.zeros((B, B), bool)
     for x0 in rng.permutation(np.linspace(3, B - 4, count) + rng.uniform(-1.5, 1.5, count)):

@@ -32,7 +32,7 @@ public final class ElysiumGrass implements ClientModInitializer {
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
             if (Sway.moves(context.state())) return new Sway(model, context.state());
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
-            Material.Baked[] blades = new Material.Baked[8];
+            Material.Baked[] blades = new Material.Baked[4];
             for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
             return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"), sprite(context, "stems"),
                     context.baker().materials().get(new Material(Identifier.withDefaultNamespace("block/snow")), () -> "elysium_grass"));
