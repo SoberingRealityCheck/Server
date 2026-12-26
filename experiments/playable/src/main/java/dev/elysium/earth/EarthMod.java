@@ -1,5 +1,6 @@
 package dev.elysium.earth;
 
+import dev.elysium.earth.compat.LoadedBlockEntities;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3test.cubic.TetonDoor;
 import net.fabricmc.api.ModInitializer;
@@ -20,5 +21,6 @@ public final class EarthMod implements ModInitializer {
         ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("elysium_earth", "earth"),
                 FabricLoader.getInstance().getModContainer("elysium_earth").orElseThrow(), PackActivationType.ALWAYS_ENABLED);
         Cubic.register(Level.OVERWORLD, (level, folder) -> TetonDoor.open(level));
+        LoadedBlockEntities.register();
     }
 }

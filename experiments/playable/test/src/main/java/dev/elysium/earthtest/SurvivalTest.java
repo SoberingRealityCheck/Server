@@ -44,7 +44,15 @@ public class SurvivalTest implements ModInitializer {
     volatile long tick;
     int failed;
     ServerPlayer player;
-    private EmbeddedChannel wire;
+    EmbeddedChannel wire;
+
+    /** Whether this is the test to run: others that build on it have a switch of their own. */
+    boolean wanted() { return !Boolean.getBoolean("geartest") && System.getProperty("earthtest.seasons") == null; }
+
+    /** What the player reports each tick instead of standing still, while a test moves them. */
+    volatile Runnable moves;
+    /** Times the server put the player back somewhere: teleports, and moves it did not accept. */
+    volatile int corrections;
 
     /** Server thread, each tick: answers what a real client would, and ticks the player as its connection does. */
     private void pump() {
@@ -52,15 +60,18 @@ public class SurvivalTest implements ModInitializer {
         for (Object sent; (sent = wire.readOutbound()) != null; ) answer(sent);
         player.connection.tick();
         // A client reports where it stands; blocks it touches, such as portals, act on those reports.
-        if (player.isAlive() && !player.isSleeping()) player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(player.position(), true, false));
+        if (moves != null) moves.run();
+        else if (player.isAlive() && !player.isSleeping()) player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(player.position(), true, false));
     }
 
     private void answer(Object sent) {
         var game = player.connection;
         switch (sent) {
             case net.minecraft.network.protocol.game.ClientboundBundlePacket bundle -> bundle.subPackets().forEach(this::answer);
-            case net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket moved ->
+            case net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket moved -> {
+                    corrections++;
                     game.handleAcceptTeleportPacket(new net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket(moved.id()));
+            }
             case net.minecraft.network.protocol.common.ClientboundKeepAlivePacket alive ->
                     game.handleKeepAlive(new net.minecraft.network.protocol.common.ServerboundKeepAlivePacket(alive.getId()));
             case net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket batch ->
@@ -73,7 +84,7 @@ public class SurvivalTest implements ModInitializer {
 
     @Override public void onInitialize() {
         String mode = System.getProperty("earthtest");
-        if (mode == null || System.getProperty("earthtest.seasons") != null) return;
+        if (mode == null || !wanted()) return;
         start(mode.equals("play") ? this::play : this::reload);
     }
 
@@ -109,6 +120,7 @@ public class SurvivalTest implements ModInitializer {
 
     /** Runs on the server thread and returns its result; a throw counts as a failed check. */
     <T> T on(Callable<T> action) {
+        if (server.isSameThread()) try { return action.call(); } catch (Exception e) { throw new RuntimeException(e); }
         try { return server.submit(() -> { try { return action.call(); } catch (Exception e) { throw new RuntimeException(e); } }).join(); }
         catch (RuntimeException broken) { throw broken; }
     }
@@ -196,7 +208,7 @@ public class SurvivalTest implements ModInitializer {
 
     // The play-through -----------------------------------------------------------------------------
 
-    private void play() {
+    void play() {
         BlockPos[] home = new BlockPos[1];
         section("spawn", () -> {
             BlockPos spawn = on(() -> level().getRespawnData().pos());
@@ -403,7 +415,7 @@ public class SurvivalTest implements ModInitializer {
         ticks(20);
     }
 
-    private void reload() throws Exception {
+    void reload() throws Exception {
         String[] saved = java.nio.file.Files.readString(java.nio.file.Path.of("earthtest.txt")).trim().split(" ");
         BlockPos pad = new BlockPos(Integer.parseInt(saved[0]), Integer.parseInt(saved[1]), Integer.parseInt(saved[2]));
         section("after a restart", () -> {
