@@ -121,16 +121,21 @@ public final class LeafTints {
      * How much stronger than vanilla's a leaf's tint must be, by channel, to look the same on the texture in use. Tints
      * are chosen for vanilla's grey leaves; Matcha's spruce is brown and its dark oak a third darker.
      */
-    private static float[] gain(Identifier leaves) {
+    private static float[] gain(Block block) {
+        Identifier leaves = BuiltInRegistries.BLOCK.getKey(block);
         if (!leaves.getNamespace().equals("minecraft")) return NO_GAIN;
-        Identifier texture = Identifier.withDefaultNamespace("textures/block/" + leaves.getPath() + ".png");
         Minecraft mc = Minecraft.getInstance();
-        var vanilla = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES, texture);
+        // The texture the model shows: a pack may give the block a model with a picture of another name.
+        Identifier texture = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState())
+                .sprite().contents().name().withPath(name -> "textures/" + name + ".png");
+        var vanilla = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES,
+                Identifier.withDefaultNamespace("textures/block/" + leaves.getPath() + ".png"));
         var used = mc.getResourceManager().getResource(texture);
         if (vanilla == null || used.isEmpty()) return NO_GAIN;
         try (InputStream a = vanilla.get(); InputStream b = used.get().open()) {
             float[] want = mean(a), have = mean(b), out = new float[3];
             for (int k = 0; k < 3; k++) out[k] = Math.clamp(want[k] / Math.max(1, have[k]), 0.5F, 2.5F);
+            LOG.info("{} are drawn with {}, tints times {}", leaves, texture, java.util.Arrays.toString(out));
             return out;
         } catch (IOException unreadable) {
             LOG.warn("No colour correction for {}", texture, unreadable);
@@ -159,7 +164,7 @@ public final class LeafTints {
         @Override public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) { return onTexture(wanted(level, pos)); }
         private int onTexture(int c) {
             // Asked for only once a world is drawn: the textures are not loaded yet when the tints are registered.
-            float[] gain = GAINS.computeIfAbsent(block, b -> gain(BuiltInRegistries.BLOCK.getKey(b)));
+            float[] gain = GAINS.computeIfAbsent(block, b -> gain(b));
             if (gain == NO_GAIN) return c;
             int out = 0xFF000000;
             for (int k = 0; k < 3; k++) out |= Math.min(255, Math.round((c >> 16 - 8 * k & 255) * gain[k])) << 16 - 8 * k;
