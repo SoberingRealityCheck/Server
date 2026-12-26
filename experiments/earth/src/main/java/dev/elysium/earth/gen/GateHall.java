@@ -502,7 +502,7 @@ final class GateHall {
         }
         BlockState asleep = TearBlock.state(false, axis);
         for (int k = 1; k <= high; k++) {
-            double t = (k - 0.4) / high, half = 0.4 + 1.9 * Math.pow(Math.sin(Math.PI * Math.min(1, t)), 0.8) + 0.35 * Math.sin(k * 1.7 + sway), mid = lean * t + 0.5 * Math.sin(k * 0.9 + sway) * t;
+            double t = (k - 0.4) / high, half = 0.3 + 2 * Math.pow(Math.sin(Math.PI * Math.min(1, t)), 0.9) + 0.2 * Math.sin(k * 0.8 + sway), mid = lean * t + 0.5 * Math.sin(k * 0.9 + sway) * t;
             for (int w = -4; w <= 4; w++) if (Math.abs(w - mid) <= half || k == 1 && w == 0) pile.put(x + along * w, floor + k, z + across * w, asleep);
         }
     }

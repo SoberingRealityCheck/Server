@@ -57,7 +57,7 @@ public final class TearBlock extends Block implements Portal {
     public static void register() {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("elysium_atlas", "tear"));
         TEAR = Registry.register(BuiltInRegistries.BLOCK, key, new TearBlock(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COLOR_CYAN).noCollision().noOcclusion().strength(-1, 3_600_000).noLootTable().sound(SoundType.GLASS)
+                .mapColor(MapColor.COLOR_RED).noCollision().noOcclusion().strength(-1, 3_600_000).noLootTable().sound(SoundType.GLASS)
                 .pushReaction(PushReaction.BLOCK).lightLevel(s -> s.getValue(OPEN) ? 13 : 4).setId(key)));
     }
 
