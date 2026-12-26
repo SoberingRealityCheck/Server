@@ -228,6 +228,23 @@ def desert_earth_texture(seed):
     return [[tuple(max(0, min(255, round(c + v * s))) for c, s in ((150, 1), (130, .95), (105, .85))) + (255,) for v in row] for row in k]
 
 
+def weathered_granite_texture(seed):
+    """Desert granite: tan, coarse-grained, with pale feldspar, a few dark mica flecks and a soft rusty bloom."""
+    rng = random.Random(seed)
+    waves = [(rng.randint(-1, 1), rng.randint(1, 2), rng.uniform(0, 6.28)) for _ in range(3)]      # whole waves, so it tiles
+    img = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            bloom = sum(math.sin((a * x + b * y) * math.pi / 8 + p) for a, b, p in waves)
+            k, r = bloom * 1.5 + rng.uniform(-6, 6), rng.random()
+            if r < .13: k += 15
+            elif r > .93: k -= 30
+            row.append(tuple(max(0, min(255, round(c + k * s + bloom * w))) for c, s, w in ((176, 1, 1), (157, 1, 0), (132, 1, -1.5))) + (255,))
+        img.append(row)
+    return img
+
+
 def salt_crust_texture(seed):
     """Dried salt: off-white plates between raised, slightly brighter rims, with a little tan dust."""
     rng = random.Random(seed)
@@ -518,6 +535,8 @@ def main():
     ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
     ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "mineable/shovel"))
     ground("salt_crust", salt_crust_texture, 91, 3, ("mineable/shovel",))
+    ground("weathered_granite", weathered_granite_texture, 111, 3, ("mineable/pickaxe",))
+    lang[f"block.{NS}.weathered_granite"] = "Weathered Granite"
     lang[f"block.{NS}.desert_earth"] = "Desert Earth"; lang[f"block.{NS}.salt_crust"] = "Salt Crust"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
