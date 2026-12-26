@@ -871,20 +871,20 @@
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
   shrubs: {coyote_willow: 1}
-  ground: {big_sagebrush: 1.5, blackbrush: 2, rabbitbrush: 1.4, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
-  ground_density: 1.1
+  ground: {big_sagebrush: 1.2, blackbrush: 2, rabbitbrush: 4, mormon_tea: 0.7, indian_ricegrass: 0.5, blue_grama: 1, big_galleta: 0.3, dead_brush: 0.3}
+  ground_density: 1.6
   flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
   flower_density: 0.1
   cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
   cactus_density: 0.35
-  clumps: {rabbitbrush: {size: 28, share: 0.22, outside: 0.03}}
+  clumps: {rabbitbrush: {size: 28, share: 0.55, outside: 0.3}}
   niches:
     utah_juniper: {elevation: [1300, 2250]}
     pinyon_pine: {elevation: [1600, 2350]}
     ponderosa_pine: {elevation: [2200, 2800]}
     fremont_cottonwood: {water: riparian}
     coyote_willow: {water: riparian}
-    blackbrush: {elevation: [900, 1800]}
+    blackbrush: {elevation: [900, 1500]}
   also: [terralith:granite_cliffs, minecraft:meadow, terralith:alpine_highlands, terralith:forested_highlands, terralith:haze_mountain, terralith:white_cliffs, terralith:fractured_savanna, terralith:savanna_slopes, biomesoplenty:highland, terralith:shield, terralith:snowy_shield]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
   rebase:
     terralith:granite_cliffs: terralith:shrubland
@@ -903,7 +903,7 @@
     geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
     rock: [terracotta, brown_terracotta]
     outcrops: some
-    soil: {coarse_dirt: many, red_sand: some, terracotta: some}   # the Jemez and Abiquiu red earth
+    soil: {rooted_dirt: many, "elysium_flora:red_earth": some, packed_mud: few}   # tan and red-brown earth; red sand reads as bright orange in game
     top: coarse_dirt
     banks: {blocks: [sand, coarse_dirt], distance: 4}
     strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]

@@ -803,24 +803,29 @@ def pinyon_pine(form, seed):
     H, R = {"young": (4, 1.6), "mature": (7, 2.8), "old": (9, 3.6)}[form]
     lean = (int(r.integers(-1, 2)), int(r.integers(-1, 2)))
     t.log((0, 0, 0)); t.bark.add((0, 0, 0)); top = t.path((0, 0, 0), (lean[0], H - 3, lean[1]), "thin")
-    for i in range({"young": 2, "mature": 4, "old": 6}[form]):
-        a = r.uniform(0, 6.28); e = (top[0] + math.cos(a) * R * .65, r.uniform(1.6, H - 1.5), top[2] + math.sin(a) * R * .65)
-        t.path(top, e, "thin"); t.leaves(e, max(1.3, R * .62), squash=1.3, hole=.1)
-    t.leaves((top[0], H - 2, top[2]), max(1.3, R * .7), squash=1.2, hole=.08)
+    n = {"young": 3, "mature": 6, "old": 8}[form]; a = r.uniform(0, 6.28)
+    for i in range(n):                                            # tufts wind up the stem, widest low down
+        f = (i + .5) / n; a += 2.4; out = R * .7 * (1 - .55 * f)
+        e = (top[0] * f + math.cos(a) * out, 1.4 + f * (H - 3.4), top[2] * f + math.sin(a) * out)
+        t.path((round(top[0] * f), int(e[1]), round(top[2] * f)), e, "thin"); t.leaves(e, max(1.4, R * .6), squash=1.05, hole=.14)
+    t.leaves((top[0], H - 2, top[2]), max(1.4, R * .55), squash=.95, hole=.1)
     return t.finish()
 
 
 def utah_juniper(form, seed):
-    """Juniperus osteosperma. A squat, gnarled, several-stemmed juniper with a ragged yellow-green crown and bare dead
-    limbs poking out of the old ones."""
+    """Juniperus osteosperma. A squat, gnarled, several-stemmed juniper, as wide as tall, green nearly to the ground: a
+    ragged dome of rounded tufts at different heights, with bare dead limbs poking out of the old ones."""
     t = Tree("minecraft:oak_log", "elysium_flora:thin_oak_log", "wilderwild:cypress_leaves", seed); r = t.rng
-    H, R, n = {"young": (3, 1.3, 2), "mature": (5, 2.2, 3), "old": (6, 3.0, 4)}[form]; a0 = r.uniform(0, 6.28)
+    H, R, n = {"young": (3, 1.2, 3), "mature": (5, 2.2, 4), "old": (7, 2.9, 5)}[form]; a0 = r.uniform(0, 6.28)
     t.log((0, 0, 0)); t.bark.add((0, 0, 0))
+    t.path((0, 0, 0), (r.uniform(-.6, .6), H - 2, r.uniform(-.6, .6)), "thin")
+    t.leaves((0, H - 2, 0), max(1.6, R * r.uniform(.7, .85)), squash=1.0, hole=.14)          # the crown's top, off centre
     for i in range(n):
-        a = a0 + i * 2 * math.pi / n; e = (math.cos(a) * R * .7, H - 2 + r.uniform(-.8, .8), math.sin(a) * R * .7)
-        t.path((0, 0, 0), e, "thin"); t.leaves(e, max(1.6, R * .75 * r.uniform(.85, 1.15)), squash=1.2, hole=.12)
+        a = a0 + (i + r.uniform(-.25, .25)) * 2 * math.pi / n; out = R * r.uniform(.6, .85)
+        e = (math.cos(a) * out, max(1, (H - 2) * r.uniform(.3, .75)), math.sin(a) * out)
+        t.path((0, 0, 0), e, "thin"); t.leaves(e, max(1.5, R * r.uniform(.55, .8)), squash=1.0, hole=.16)
     if form == "old":
-        a = a0 + 1.2; t.path((0, 1, 0), (math.cos(a) * R, H, math.sin(a) * R), "thin")    # dead limb
+        a = a0 + 1.2; t.path((0, 1, 0), (math.cos(a) * (R + 1), H - 1, math.sin(a) * (R + 1)), "thin")    # dead limb
     return t.finish()
 
 
