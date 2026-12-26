@@ -262,7 +262,7 @@
 413:
   name: Low Arctic Tundra
   resolve: "Canadian Low Arctic tundra"
-  ground: {bigelow_sedge: 3, dwarf_birch: 2, arctic_willow: 1, reindeer_lichen: 0.3}
+  ground: {bigelow_sedge: 3, dwarf_birch: 2, arctic_willow: 1}
   flowers: {cottongrass: 1, mountain_avens: 0.5, purple_saxifrage: 0.5}
   ground_density: 1.8
   ground_surface:
@@ -275,7 +275,7 @@
 414:
   name: Middle Arctic Tundra
   resolve: "Canadian Middle Arctic Tundra"
-  ground: {bigelow_sedge: 3, arctic_willow: 2, reindeer_lichen: 0.3, dwarf_birch: 0.5}
+  ground: {bigelow_sedge: 3, arctic_willow: 2, dwarf_birch: 0.5}
   flowers: {mountain_avens: 1, purple_saxifrage: 1, arctic_poppy: 0.5}
   ground_density: 1.8
   ground_surface:
@@ -329,7 +329,7 @@
   resolve: "Ogilvie-MacKenzie alpine tundra"
   tree_cover: 0.1
   trees: {white_spruce: 1}
-  ground: {bigelow_sedge: 2, dwarf_birch: 2, arctic_willow: 1, reindeer_lichen: 0.3}
+  ground: {bigelow_sedge: 2, dwarf_birch: 2, arctic_willow: 1}
   flowers: {mountain_avens: 1, lupine: 0.3}
   niches:
     white_spruce: {elevation: [0, 1000]}
@@ -361,7 +361,7 @@
 411:
   name: Brooks Range Tundra
   resolve: "Brooks-British Range tundra"
-  ground: {bigelow_sedge: 2, dwarf_birch: 1, arctic_willow: 1, reindeer_lichen: 0.3}
+  ground: {bigelow_sedge: 2, dwarf_birch: 1, arctic_willow: 1}
   flowers: {mountain_avens: 1, purple_saxifrage: 0.5}
   ground_density: 1.8
   ground_surface:
@@ -376,7 +376,7 @@
   resolve: "Interior Yukon-Alaska alpine tundra"
   tree_cover: 0.1
   trees: {white_spruce: 1}
-  ground: {bigelow_sedge: 2, dwarf_birch: 2, reindeer_lichen: 0.3}
+  ground: {bigelow_sedge: 2, dwarf_birch: 2}
   flowers: {mountain_avens: 1, fireweed: 0.3}
   niches:
     white_spruce: {elevation: [0, 1000]}
@@ -391,7 +391,7 @@
 408:
   name: Arctic Foothills
   resolve: "Arctic foothills tundra"
-  ground: {bigelow_sedge: 3, dwarf_birch: 2, reindeer_lichen: 0.3}
+  ground: {bigelow_sedge: 3, dwarf_birch: 2}
   flowers: {cottongrass: 2}
   ground_density: 1.8
   ground_surface:
@@ -417,7 +417,7 @@
 410:
   name: Beringia Upland Tundra
   resolve: "Beringia upland tundra"
-  ground: {bigelow_sedge: 3, dwarf_birch: 2, reindeer_lichen: 0.3}
+  ground: {bigelow_sedge: 3, dwarf_birch: 2}
   flowers: {cottongrass: 1.5, mountain_avens: 0.5}
   ground_density: 1.8
   ground_surface:

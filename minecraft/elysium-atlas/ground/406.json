@@ -18,9 +18,9 @@
   ]
  },
  "scree_blocks": [
-  "minecraft:gravel",
+  "minecraft:andesite",
   "minecraft:smooth_basalt",
-  "minecraft:gravel"
+  "minecraft:andesite"
  ],
  "wet": {
   "distance": 22,
@@ -36,11 +36,15 @@
  "meadow": {
   "above": -500,
   "max_slope": 30,
-  "share": 0.9,
+  "share": 0.97,
   "size": 90,
   "trees": 1,
   "shrubs": 1,
   "blocks": [
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:grass_block",
    "minecraft:grass_block",
    "minecraft:grass_block",
    "minecraft:grass_block",
@@ -52,11 +56,10 @@
   "above": -500,
   "max_slope": 34,
   "share": 1.0,
-  "size": 40,
+  "size": 14,
   "trees": 0,
   "shrubs": 0.3,
   "blocks": [
-   "minecraft:gravel",
    "minecraft:tuff",
    "minecraft:grass_block"
   ]
