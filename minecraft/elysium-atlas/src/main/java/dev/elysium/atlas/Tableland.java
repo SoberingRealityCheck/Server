@@ -118,14 +118,17 @@ final class Tableland {
 
     /**
      * The rock bed at altitude y, in the colours of the Jemez and Abiquiu country: orange-red sandstone cliffs over
-     * red-brown slopes, a tan ledge along the gorge rims and a cream cap under each mesa top. "above" is y measured
+     * red-brown slopes, stretches of tan ledge along the gorge rims and a cream cap under each mesa top. "above" is y measured
      * from the bench.
      */
     BlockState rock(Settings s, double x, double z, int y) {
         double above = y - bench(s, x, z) + 0.8 * noise(x, z, 60, 211);
         // thick beds of strongly different shades, so the layers still read from far off; the order starts where the seed says
         int bed = Math.floorMod((int) Math.floor(above / 4.0) + (int) Math.floorMod(Atlas.worldSeed, 6L), 6);
-        if (above >= -3.5 && above < 2.5) return above < -1.5 ? SANDSTONE : SMOOTH_SANDSTONE;
+        if (above >= -3.5 && above < 2.5) {   // mostly red ledges; pale stone only in stretches, never a white outline
+            if (noise(x, z, 150, 217) + 0.4 * noise(x, z, 24, 218) < 0.9) return above < -1.5 ? RED_TERRACOTTA : RED_SANDSTONE;
+            return above < -1.5 ? SANDSTONE : SMOOTH_SANDSTONE;
+        }
         if (above < -3.5) return bed == 0 || bed == 3 ? BROWN_TERRACOTTA : bed == 2 ? TERRACOTTA : RED_TERRACOTTA;
         if (above < s.tier1 * 0.32) return bed % 2 == 0 ? TERRACOTTA : RED_TERRACOTTA;
         if (cap(above, s.tier1) || cap(above, s.tier1 + s.tier2)) return SMOOTH_SANDSTONE;
@@ -134,14 +137,17 @@ final class Tableland {
 
     /**
      * What level ground on the tableland is made of: red earth and bare rock in drifting patches. Null leaves the
-     * biome's own soil, which keeps islands of grass for the sage and juniper.
+     * biome's own soil on more than half of it, where the dry grass, sage and juniper grow.
      */
     BlockState earth(double x, double z) {
         double n = noise(x, z, 46, 212) + 0.5 * noise(x, z, 13, 213);
-        if (n > 1.25) return null;
+        if (n > -0.15) return null;
         double m = noise(x, z, 90, 215) + 0.5 * noise(x, z, 17, 216);
         return m > 1.1 ? RED_SAND : m > -0.4 ? TERRACOTTA : COARSE_DIRT;   // muted reds and tans, so the cliffs stand out
     }
+
+    /** How far above the bench the tallest mesa top stands. */
+    double top(Settings s) { return s.tier1 + s.tier2; }
 
     private static boolean cap(double above, double top) { return above >= top - 3 && above < top + 2; }
 
