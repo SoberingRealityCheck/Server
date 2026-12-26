@@ -1,0 +1,38 @@
+{
+ "exemplar": "balsas",
+ "hills": 0.6,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:andesite",
+  "minecraft:tuff",
+  "minecraft:stone",
+  "minecraft:basalt",
+  "minecraft:andesite"
+ ],
+ "boost": 18,
+ "form": {
+  "cell": 520,
+  "chance": 0.25,
+  "radius": [
+   40,
+   90
+  ],
+  "height": [
+   14,
+   34
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.1,
+   0.3
+  ],
+  "top": "dome",
+  "sheer_side": false,
+  "clear_of_streams": 20
+ }
+}

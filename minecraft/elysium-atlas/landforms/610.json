@@ -1,0 +1,31 @@
+{
+ "exemplar": "balsas",
+ "hills": 0.8,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:dripstone_block",
+  "minecraft:stone",
+  "minecraft:diorite"
+ ],
+ "boost": 26,
+ "beds": {
+  "height": [
+   14,
+   28
+  ],
+  "cliff_share": [
+   0.14,
+   0.24
+  ],
+  "dip": [
+   0.004,
+   0.012
+  ],
+  "wobble": 10,
+  "strength": 0.8
+ }
+}

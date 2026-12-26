@@ -1,0 +1,15 @@
+{
+ "exemplar": "chiapas",
+ "hills": 0.8,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:andesite",
+  "minecraft:tuff",
+  "minecraft:stone",
+  "minecraft:basalt",
+  "minecraft:andesite"
+ ],
+ "boost": 22
+}

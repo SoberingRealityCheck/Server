@@ -1,0 +1,19 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/palo_mulato/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/palo_mulato/young_2",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/sotolin/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/sotolin/clump_1",
+        "weight": 1
+      }
+    ]
+  }
+}
