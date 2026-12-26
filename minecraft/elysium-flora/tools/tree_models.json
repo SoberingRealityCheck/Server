@@ -4303,17 +4303,17 @@
   "rare_0": {
    "height": 6,
    "width": 7,
-   "leaves": 56,
-   "wood": 20,
-   "crown_area": 29,
+   "leaves": 38,
+   "wood": 22,
+   "crown_area": 20,
    "clear_trunk": 2
   },
   "rare_1": {
    "height": 6,
    "width": 7,
-   "leaves": 52,
-   "wood": 23,
-   "crown_area": 31,
+   "leaves": 35,
+   "wood": 25,
+   "crown_area": 21,
    "clear_trunk": 2
   }
  },
