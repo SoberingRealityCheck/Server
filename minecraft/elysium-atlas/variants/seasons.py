@@ -142,6 +142,13 @@ def classes(eid):
     return ph, w, w
 
 
+def wet_from(eid):
+    """The subseason (0 = early spring, February) in which a tropical region's early_wet begins."""
+    month = (_load()["climate"].get(eid) or {}).get("rains", 4)
+    if not isinstance(month, int) or not 1 <= month <= 12: raise SystemExit(f"region_climate.yaml: {eid}: rains is a month from 1 to 12")
+    return (month - 2) % 12
+
+
 def moves(eid, prof, leaves_of):
     """{species: (from, to)} for evergreens that share a leaf block with deciduous species in this region."""
     P = db.plants(); ever = {}

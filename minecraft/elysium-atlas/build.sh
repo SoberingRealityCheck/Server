@@ -21,7 +21,7 @@ fi
 mkdir -p "$work"
 
 # --- downloads (all pinned, all from the same sources pack.yaml uses) ----
-get() { [ -f "$work/$2" ] || curl -sfL -o "$work/$2" "$1"; }
+get() { [ -f "$work/$2" ] || curl -sSfL --retry 4 --retry-all-errors -o "$work/$2" "$1"; }
 get "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.19.5/fabric-loader-0.19.5.jar" loader.jar
 get "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.4%2Bmixin.0.8.7/sponge-mixin-0.17.4%2Bmixin.0.8.7.jar" mixin.jar
 get "https://repo1.maven.org/maven2/io/github/llamalad7/mixinextras-fabric/0.5.5/mixinextras-fabric-0.5.5.jar" mixinextras.jar

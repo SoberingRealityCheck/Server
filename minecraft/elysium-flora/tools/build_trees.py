@@ -20,7 +20,7 @@ sys.modules.setdefault("build_trees", sys.modules[__name__])   # the group modul
 MAX_REACH, MAX_HEIGHT = 15, 34
 CACTUS = "terrestria:saguaro_cactus"
 WOOD, DEAD, SNAG = ("log", "thin", "dead", "snag", "cactus"), "elysium_flora:thin_acacia_log", "minecraft:acacia_wood"   # grey bark
-YELLOW = "biomesoplenty:yellow_autumn_leaves"   # second leaf block for bloom and early autumn; its colour is fixed
+YELLOW = "biomesoplenty:yellow_autumn_leaves"   # second leaf block for bloom; its colour is fixed in every season
 DIRS = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
 
 
@@ -1188,6 +1188,7 @@ SPECIES.update({f.__name__: f for f in (coast_douglas_fir, western_hemlock, west
 # ---- accents: the occasional odd tree --------------------------------------------------------------------------------
 # A species in ACCENTS gets two extra "rare" models (about 1 tree in 10, gen_assets.FORM_WEIGHTS): a mature or old tree
 # from its own function with one or two of the edits below. The other models are untouched. See README "Accents".
+# No autumn leaf blocks here: their colour is fixed, so a limb "turned early" stays orange in April (seen 2026-12-26).
 def leaf_list(t):
     return sorted(p for p, k in t.vox.items() if k == "leaf")
 
@@ -1204,13 +1205,6 @@ def depth_tone(t):
         if p[1] > top.get((p[0], p[2]), -1): top[(p[0], p[2])] = p[1]
         if all(t.vox.get((p[0] + d[0], p[1] + d[1], p[2] + d[2])) for d in DIRS.values()): t.tone[p] = 2
     for (x, z), y in top.items(): t.tone[(x, y, z)] = 1
-
-
-def turned_limb(t, block=YELLOW, width=1.0, chance=.9):
-    """One side of the upper crown on a second leaf block: a limb that has turned early."""
-    a = t.rng.uniform(-math.pi, math.pi); ys = [p[1] for p in leaf_list(t)]; low = min(ys) + (max(ys) - min(ys)) * .25
-    for p in leaf_list(t):
-        if p[1] >= low and heading(p, a) < width and noise(p, t.seed + 11) < chance: t.alt[p] = block
 
 
 def flower_clumps(t, block=YELLOW, chance=.3, cell=2):
@@ -1381,21 +1375,18 @@ def bear_oak(form, seed):
 # species -> (form it starts from, the edits)
 ACCENTS = {
     "bald_cypress": ("mature", [depth_tone, lambda t: hanging_moss(t, .45)]),
-    "plains_cottonwood": ("mature", [turned_limb]),
+    "plains_cottonwood": ("old", [dead_limbs]),                             # brittle old limbs broken by wind and drought
     "post_oak": ("old", [dead_limbs]),
     "huisache": ("old", [flower_clumps]),
     "utah_juniper": ("old", [dead_limbs]),                                           # the bleached snags of canyon rims
-    "rocky_mountain_aspen": ("mature", [turned_limb]),                      # one clone limb turning before the rest
+    "rocky_mountain_aspen": ("old", [dead_limbs]),                          # die-back in an old clone
     "giant_sequoia": ("old", [lambda t: dead_limbs(t, strip=.9, twigs=1)]),       # snag tops and fire scars of old giants
-    "manzanita": ("mature", [lambda t: flower_clumps(t, "minecraft:flowering_azalea_leaves", chance=.3, cell=1)]),
+    "manzanita": ("mature", [dead_limbs]),                                  # half-dead stems, striped red and grey
     "blue_oak": ("old", [dead_limbs]),                                      # drought kill
 
     "bur_oak": ("old", [dead_limbs]),            # stag-headed after drought or lightning
 
-    "utah_juniper": ("old", [dead_limbs]),                                   # the bleached snags of canyon rims
-    "rocky_mountain_aspen": ("mature", [turned_limb]),                      # one clone limb turning before the rest
-
-    "sugar_maple": ("mature", [lambda t: turned_limb(t, "biomesoplenty:orange_autumn_leaves", 1.2)]),   # one limb turns early
+    "sugar_maple": ("old", [dead_limbs]),                                   # crown die-back of an old maple
     "tulip_tree": ("mature", [flower_clumps]),                                        # yellow tulip flowers in May
     "flowering_dogwood": ("mature", [lambda t: flower_clumps(t, "biomesoplenty:snowblossom_leaves", .35)]),   # white bracts
     "fraser_fir": ("mature", [snag]),

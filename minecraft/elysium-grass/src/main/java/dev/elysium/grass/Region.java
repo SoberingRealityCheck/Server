@@ -29,8 +29,8 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
         }
     }
 
-    /** The curves have 12 steps from early spring, or in the tropics 6 from early wet, which is late spring. */
-    private record Look(Map<String, float[]> ranges, Map<String, float[]> seasons, Map<String, float[][]> bloom, float[][] others) {
+    /** The curves have 12 steps from early spring, or in the tropics 6 from early wet, which begins `wetFrom` months after early spring does. */
+    private record Look(Map<String, float[]> ranges, Map<String, float[]> seasons, Map<String, float[][]> bloom, float[][] others, int wetFrom) {
         Change at(float months) {
             return seasons.isEmpty() ? Change.NONE : new Change(at("straw", months), at("height", months), at("seed_heads", months));
         }
@@ -38,7 +38,7 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
         private float at(String curve, float months) {
             float[] steps = seasons.get(curve);
             // a step holds in its middle, and the grass turns gradually from one to the next
-            float at = (steps.length == 12 ? months : (months + 10F) / 2F) - 0.5F;
+            float at = (steps.length == 12 ? months : (months + 12F - wetFrom) / 2F) - 0.5F;
             int i = (int) Math.floor(at);
             return Meadow.lerp(steps[Math.floorMod(i, steps.length)], steps[Math.floorMod(i + 1, steps.length)], at - i);
         }
@@ -50,7 +50,7 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
     private static final float EARLY = 0.35F;
     /** For biomes outside our regions: light, short, green grass. */
     private static final Look OTHER = new Look(Map.of("cover", new float[] {0.1F, 0.3F}, "height", new float[] {0.40F, 0.60F}, "lean", new float[] {0.12F, 0.30F},
-            "straw", new float[] {0F, 0.15F}, "seed_heads", new float[] {0F, 0.2F}, "patchy", new float[] {0.3F, 0.6F}), Map.of(), Map.of(), null);
+            "straw", new float[] {0F, 0.15F}, "seed_heads", new float[] {0F, 0.2F}, "patchy", new float[] {0.3F, 0.6F}), Map.of(), Map.of(), null, 0);
     /** Every block that some region's wildflowers are drawn with. */
     static final Set<String> FLOWERS = new HashSet<>();
     private static final Map<String, Look> LOOKS = load();
@@ -112,7 +112,8 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
                     bloom.put(flower.getKey(), months);
                 }
                 FLOWERS.addAll(bloom.keySet());
-                looks.put(e.getKey(), new Look(ranges, seasons, bloom, new float[][] {pair(o.getAsJsonArray("bloom_others"))}));
+                looks.put(e.getKey(), new Look(ranges, seasons, bloom, new float[][] {pair(o.getAsJsonArray("bloom_others"))},
+                        o.has("wet_from") ? o.get("wet_from").getAsInt() : 0));
             }
         } catch (IOException | RuntimeException e) {
             ElysiumGrass.LOG.warn("regions.json could not be read, every region gets the same grass", e);
