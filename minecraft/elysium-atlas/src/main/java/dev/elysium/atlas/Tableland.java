@@ -137,7 +137,7 @@ final class Tableland {
      */
     BlockState earth(double x, double z) {
         double n = noise(x, z, 46, 212) + 0.5 * noise(x, z, 13, 213);
-        if (n > 0.75) return null;
+        if (n > 1.25) return null;
         double m = noise(x, z, 90, 215) + 0.5 * noise(x, z, 17, 216);
         return m > 0.9 ? TERRACOTTA : m > -0.9 ? RED_SAND : COARSE_DIRT;   // one calm tone, so the cliffs stand out
     }
