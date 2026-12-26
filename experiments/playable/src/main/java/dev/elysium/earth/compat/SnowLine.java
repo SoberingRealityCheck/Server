@@ -93,6 +93,12 @@ public final class SnowLine {
         return pos.getY() > line + EDGE * (0.75 * wander(pos.getX(), pos.getZ(), PATCH) + 0.25 * wander(pos.getX(), pos.getZ(), RIM));
     }
 
+    /** The part of the ground under snow by height alone, 0 to 100: none well below the line, half at it. */
+    public static float share(BlockPos pos, boolean isServer) {
+        int line = get(isServer, pos.getX(), pos.getZ());
+        return line == NONE ? 0 : Mth.clamp(50 + 50F * (pos.getY() - line) / EDGE, 0, 100);
+    }
+
     /** Smooth noise from -1 to 1. One value a block made a checkerboard of flat ground near the line. */
     private static double wander(int x, int z, int size) {
         int cx = Math.floorDiv(x, size), cz = Math.floorDiv(z, size);

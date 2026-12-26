@@ -1,5 +1,7 @@
 package dev.elysium.grass;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -31,7 +33,7 @@ public final class ElysiumGrass implements ClientModInitializer {
     public void onInitializeClient() {
         settings = Settings.load();
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
-            if (Sway.moves(context.state())) return new Sway(model, context.state());
+            if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context));
             if (Blossom.is(context.state())) return new Blossom(model);
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
@@ -60,6 +62,13 @@ public final class ElysiumGrass implements ClientModInitializer {
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
+    }
+
+    private static List<Drift.Frosted> frosted(ModelModifier.AfterBakeBlock.Context context) {
+        var materials = context.baker().materials();
+        return Drift.FROSTED.getOrDefault(Bloom.name(context.state().getBlock()), Map.of()).entrySet().stream()
+                .map(e -> new Drift.Frosted(materials.get(new Material(Identifier.parse(e.getKey())), () -> "elysium_grass").sprite(),
+                        materials.get(new Material(Identifier.parse(e.getValue())), () -> "elysium_grass").sprite())).toList();
     }
 
     private static Material.Baked sprite(ModelModifier.AfterBakeBlock.Context context, String name) {

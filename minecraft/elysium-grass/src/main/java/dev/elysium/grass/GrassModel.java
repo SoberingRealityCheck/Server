@@ -91,7 +91,7 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
-        if (Snow.lies(state, pos, biome(level, pos), level.getBrightness(LightLayer.SKY, above))) m = m.snowed();
+        if (Snow.lies(level, state, pos, biome(level, pos), level.getBrightness(LightLayer.SKY, above))) m = m.snowed();
         int ring = Rings.ring(x, pos.getY(), z);
         float near = Rings.fade(ring), keep = Rings.keep(ring) * ElysiumGrass.settings.density;
         // Too far to tell blades apart, fewer and wider cards cover the same ground.
@@ -312,7 +312,7 @@ final class GrassModel extends WrapperBlockStateModel {
         return m.snow() ? mix(colour, 0xFFF4F8FF, by) : colour;
     }
 
-    private static int mix(int a, int b, float t) {
+    static int mix(int a, int b, float t) {
         int c = 0xFF000000;
         for (int shift = 0; shift < 24; shift += 8) c |= Math.round(Meadow.lerp(a >> shift & 255, b >> shift & 255, t)) << shift;
         return c;

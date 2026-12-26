@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Seasons for the far terrain without meshing it again: its faces only carry the number of a look, so the looks are
- * rewritten in place. For that a look that changes belongs to one biome, and the look of a top also to a band of heights.
+ * rewritten in place. For that a look that changes belongs to one biome, and the look of a top also to a band of heights and lie of the land.
  */
 @Mixin(targets = "io.github.pirut.chunks3.client.FarLooks")
 abstract class FarLooksMixin implements SeasonView.Looks, FarSeasons.SnowyLooks {
@@ -56,7 +56,7 @@ abstract class FarLooksMixin implements SeasonView.Looks, FarSeasons.SnowyLooks 
     private int elysium$key(int side, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) Holder<Biome> biome) {
         if (elysium$band == NO_BAND && !FarSeasons.changes(elysium$faces, state, side)) return side;
         int number = elysium$biomes.computeIfAbsent(biome, unused -> elysium$biomes.size() + 1);
-        return side | (elysium$band == NO_BAND ? 0 : elysium$band + 512 & 1023) << 3 | number << 13;
+        return side | (elysium$band == NO_BAND ? 0 : elysium$band + 4096 & 8191) << 3 | number << 16;
     }
 
     /** The tint changes with the season, so it is no part of the key. */
