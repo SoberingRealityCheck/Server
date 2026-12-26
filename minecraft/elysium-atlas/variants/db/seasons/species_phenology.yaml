@@ -157,3 +157,22 @@ oaxaca_magnolia:   {spring: "#98bc6c", autumn: "#a8a04c", late_autumn: "#a88844"
 mexican_sycamore:  {spring: "#9cc060", autumn: "#b0a044", late_autumn: "#b88438", winter: bare}
 tropical_hornbeam: {spring: "#a0c85c", autumn: "#b8ac40", late_autumn: "#c89834", winter: bare}
 tuxtla_walnut:     {spring: "#94b854", autumn: "#a8a03c", late_autumn: "#b89838", winter: bare}
+# --- Caribbean and Hawaii (tropical keys: autumn to winter is the dry season; winter shows as late dry)
+cb_spanish_cedar:       {spring: "#8ab84c", autumn: "#94943c", late_autumn: "#a08c40", winter: bare}
+cb_broadleaf:           {spring: "#78aa46", early_autumn: "#64903a", autumn: "#8a9038", late_autumn: "#a07838", winter: "#8a8a3c"}
+cb_hog_plum:            {spring: "#88b850", autumn: "#a0a044", late_autumn: "#b0a044", winter: bare}
+cb_west_indian_mahogany: {spring: "#7a9c40", early_autumn: "#50802f", autumn: "#668032", late_autumn: "#8a7c34", winter: "#947436"}
+cb_guasima:             {spring: "#86ac4a", autumn: "#8c9440", late_autumn: "#988c46", winter: bare}
+cb_baria:               {spring: "#80a848", autumn: "#889444", late_autumn: "#a89c68", winter: "#d8d4bc"}    # white with flowers in the dry season
+cb_cambron:             {spring: "#90ac50", autumn: "#94944c", late_autumn: "#948a50", winter: bare}
+cb_twisted_acacia:      {spring: "#94aa50", autumn: "#949450", late_autumn: "#908a54", winter: "#8c865a"}
+cb_baitoa:              {spring: "#94ac4c", autumn: "#a09a48", late_autumn: "#a88c44", winter: bare}
+cb_wild_tamarind:       {spring: "#8ebc4e", early_autumn: "#8a9e46", autumn: "#a09a48", late_autumn: "#988a4a", winter: "#8c8650"}
+cb_corcho:              {spring: "#84ac50", autumn: "#949a4a", late_autumn: "#a09248", winter: bare}
+cb_pink_cedar:          {spring: "#7aa848", autumn: "#7e8e40", late_autumn: "#b49070", winter: "#d8a0bc"}    # pink trumpets on near-bare twigs
+cb_frangipani:          {spring: "#74a850", autumn: "#92a048", late_autumn: "#a89c44", winter: bare}
+cb_greater_frangipani:  {spring: "#6ca44c", autumn: "#86984a", late_autumn: "#a09848", winter: bare}
+cb_savonette:           {spring: "#84ae48", autumn: "#949444", late_autumn: "#988c48", winter: bare}
+cb_yellow_poui:         {spring: "#88b048", autumn: "#8e963c", late_autumn: "#c0a434", winter: "#ecc424"}    # solid gold late in the dry season
+cb_southern_hackberry:  {spring: "#90c050", autumn: "#b8a840", late_autumn: "#b0a048", winter: bare}
+hi_wiliwili:            {spring: "#8cb450", early_autumn: "#90a04a", autumn: "#a89c48", late_autumn: "#b08c4c", winter: "#d8784a"}    # coral flowers on bare twigs

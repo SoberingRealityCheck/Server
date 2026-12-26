@@ -799,6 +799,9 @@ def generate(src, check=False):
     for g, r in REGIONS.items():
         for e in r["eco"] if "as" in r else []:
             if f"eco:{e}" in unit_biomes: unit_biomes.setdefault(f"eco:{e}:{g}", unit_biomes[f"eco:{e}"])
+    # islands too small for a globe cell (Bermuda, Clipperton) have no counts: their profile's `also` names their biomes
+    for e, p in flora_db.items():
+        if p.get("also") and str(e) in ecos: unit_biomes.setdefault(f"eco:{e}", {})
     for unit, counts in unit_biomes.items():
         eid = profile_id(unit); prof = flora_db.get(int(eid))
         if not prof: continue
