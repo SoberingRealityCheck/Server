@@ -1,0 +1,32 @@
+{
+ "name": "Coastal Sage Scrub",
+ "scree": [35, 41],
+ "rock": [41, 49],
+ "rocks": {
+  "layout": "beds",
+  "thickness": [4, 18],
+  "dip": 25,
+  "blocks": ["minecraft:sandstone", "minecraft:sandstone", "minecraft:stone"]
+ },
+ "scree_blocks": ["minecraft:coarse_dirt", "minecraft:sand"],
+ "wet": {
+  "distance": 25,
+  "rise": 4,
+  "blocks": ["minecraft:grass_block", "minecraft:sand"],
+  "trees": 8,
+  "shrubs": 1.0
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 2.5,
+   "shrubs": 1.6
+  },
+  "south": {
+   "trees": 0.2,
+   "shrubs": 0.8
+  }
+ },
+ "sources": [],
+ "guesses": "everything here is estimated from photos"
+}

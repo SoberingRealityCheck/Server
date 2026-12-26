@@ -10,7 +10,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
 version=0.22.2
-out="$here/../server-overrides/mods/elysium_atlas.jar"
+out="${OUT:-$here/../server-overrides/mods/elysium_atlas.jar}"
 
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 major="$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')"

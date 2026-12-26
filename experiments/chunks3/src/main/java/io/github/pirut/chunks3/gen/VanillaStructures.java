@@ -89,6 +89,10 @@ final class VanillaStructures {
 
     /** What vanilla code is shown of the world as generated. Real coordinates. */
     interface Host {
+        /** Whether the generator places this feature by itself, so that running it would plant twice. */
+        default boolean plantsItself(Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> feature) { return false; }
+        /** Whether a failure only means the terrain's data is not at hand yet. */
+        default boolean missingData(Throwable failure) { return false; }
         int ground(int x, int z);
         int water(int x, int z);
         Holder<Biome> biome(int x, int y, int z);

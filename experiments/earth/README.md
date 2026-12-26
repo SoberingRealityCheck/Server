@@ -1,0 +1,21 @@
+# The 1:1 world generator
+
+Makes land anywhere elevation tiles reach, one block to the metre, as a Chunks3 `CubeGenerator`:
+`dev.elysium.earth.gen.EarthGenerator.create(level, folder)`.
+
+| part | what it does |
+|---|---|
+| `Land` | ground, water and distance to the bank from the tile pyramid (`minecraft/elysium-tiles/FORMAT.md`); a missing tile is answered by the next coarser level |
+| `TileSource` | where tiles come from: a folder now (`-Delysium.earth.tiles` or `config/earth_tiles`), a server later |
+| `Regions`, `Region` | ecoregion of any place, and its biomes, soil, rock and treeline, from `data/` |
+| `data/belts.json` | the region at the foot of another: below a height, between two latitudes, one ecoregion gives way to a second |
+| `GroundRules` (elysium_atlas) | scree, rock, snow, alpine and wet ground, one JSON per ecoregion in `minecraft/elysium-atlas/ground` or `ground/` here; a region without one gets rules made from its soil and treeline |
+| `AreaRule` | code for one area, such as the Jemez; register with `EarthGenerator.addRule` |
+| `LayeredRock` | an area rule for canyon country: rock beds that fold with a contact, slickrock, soil the colour of its rock. One JSON per area in `data/areas` (Jemez so far) |
+| `EarthGenerator` | puts them together. Trees come from the ecoregion's own trees layer and are the same near and far; other plants, boulders and snow run as the biome's own features |
+
+`data/` is made by `bake/bake_regions.py` from the ecoregion database; bake again after changing it.
+
+Build: `experiments/chunks3/build.py`, then `OUT=atlas.jar minecraft/elysium-atlas/build.sh`, then `./build.sh earthgen.jar atlas.jar`.
+Needs the mods chunks3, elysium_atlas (this branch: it adds `flora/Ground`) and elysium_flora, and the biome mods the
+ecoregion database draws on: Terralith, Biomes O' Plenty, Wilder Wild, Terrestria.

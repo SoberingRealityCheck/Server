@@ -21,7 +21,10 @@ public final class TestMod implements ModInitializer {
     public static final ResourceKey<Level> DIMENSION =
             ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("chunks3test", "highlands"));
     /** Columns checked: near the origin, far off, and negative. */
-    private static final int[][] COLUMNS = {{8, 8}, {1000, -700}, {-4096, 4096}};
+    /** Columns checked: -Dchunks3test.columns=x,z;x,z for terrain that is only there in places. */
+    private static final int[][] COLUMNS = System.getProperty("chunks3test.columns") == null ? new int[][]{{8, 8}, {1000, -700}, {-4096, 4096}}
+            : java.util.Arrays.stream(System.getProperty("chunks3test.columns").split(";"))
+                    .map(c -> java.util.Arrays.stream(c.split(",")).mapToInt(Integer::parseInt).toArray()).toArray(int[][]::new);
 
     public static final Engine ENGINE = engine();
 
