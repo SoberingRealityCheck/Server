@@ -255,10 +255,6 @@ final class CubeMesher {
             return Math.max(getBrightness(LightLayer.SKY, pos) - amount, getBrightness(LightLayer.BLOCK, pos));
         }
 
-        // Fabric's biome query, for mods whose block colours depend on more than the biome's own colours.
-        @Override public boolean hasBiomes() { return true; }
-        @Override @Nullable public Holder<Biome> getBiomeFabric(BlockPos pos) { return biome(pos.getX(), pos.getY(), pos.getZ()); }
-
         @Nullable private Holder<Biome> biome(int x, int y, int z) {
             int rx = x - baseX, ry = y - baseY, rz = z - baseZ;
             if (rx < 0 || ry < 0 || rz < 0 || rx >= SIZE || ry >= SIZE || rz >= SIZE) return null;
@@ -267,8 +263,8 @@ final class CubeMesher {
         }
 
         /** Fabric's biome lookup for models that draw by place, found by name: its interface is mixed into the block getter. */
-        public boolean hasBiomes() { return true; }
-        public Holder<Biome> getBiomeFabric(BlockPos pos) {
+        @Override public boolean hasBiomes() { return true; }
+        @Override public Holder<Biome> getBiomeFabric(BlockPos pos) {
             Holder<Biome> biome = biome(pos.getX(), pos.getY(), pos.getZ());
             return biome != null ? biome : s.biomes[13].get(pos.getX() >> 2 & 3, pos.getY() >> 2 & 3, pos.getZ() >> 2 & 3);
         }
