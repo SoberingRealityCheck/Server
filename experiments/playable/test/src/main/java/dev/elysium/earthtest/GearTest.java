@@ -719,15 +719,57 @@ public final class GearTest extends SurvivalTest {
         run("kill @e[type=!player]");
         ticks(40); // what was killed takes a second to go
         run("gamerule spawn_mobs true");
-        // The mod tries once in 20 s and mostly picks an animal that is no bird, so its own attempt is made many times.
+        // Every region's flocks, by the biomes' own lists.
+        String wrong = on(() -> {
+            StringBuilder out = new StringBuilder();
+            int[] n = {0};
+            level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElements().filter(b -> b.key().identifier().getPath().startsWith("eco/")).forEach(b -> {
+                int birds = 0, all = 0;
+                for (var w : b.value().getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap()) {
+                    String id = BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()).toString();
+                    all += w.weight();
+                    if (id.startsWith("birdsandflocks:")) birds += w.weight();
+                    if (id.endsWith("glacier_penguin")) out.append(b.key().identifier()).append(" has penguins, ");
+                }
+                if (birds == 0 || all > birds && birds > all * 0.5) out.append(b.key().identifier()).append(' ').append(birds).append(" of ").append(all).append(", ");
+                n[0]++;
+            });
+            log("     " + n[0] + " regional biomes");
+            return out.toString();
+        });
+        check("every regional biome has birds, and no more than it should", wrong.isEmpty(), wrong.length() > 600 ? wrong.substring(0, 600) : wrong);
+        // How often flocks come by themselves: the mod tries every 20 s while no bird is near. An hour of tries in each of eight places.
+        run("tick freeze");
+        int[] flocks = {0};
+        for (int i = 0; i < 8; i++) {
+            goTo(ground(valley.getX() + 300 * i, valley.getZ()));
+            java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+            on(() -> {
+                for (int t = 0; t < 180; t++) {
+                    java.util.Set<Mob> old = new java.util.HashSet<>(birds());
+                    tryFlock();
+                    List<Mob> came = birds().stream().filter(b -> !old.contains(b)).toList();
+                    if (came.isEmpty()) continue;
+                    flocks[0]++;
+                    kinds.merge(id(came.getFirst()).split(":")[1] + " x" + came.size(), 1, Integer::sum);
+                    came.forEach(Mob::discard);
+                }
+                return null;
+            });
+            log("     180 tries at " + at(player.blockPosition().below()) + " in " + on(() -> level().getBiome(player.blockPosition()).getRegisteredName()) + ": " + kinds);
+        }
+        run("tick unfreeze");
+        check("flocks come now and then, not all the time", flocks[0] > 15 && flocks[0] < 1000, flocks[0] + " of 1440 tries");
+        goTo(ground(valley.getX(), valley.getZ()));
+        // The mod tries once in 20 s, so its own attempt is made many times. Birds of the earlier sections may still be about.
+        java.util.Set<java.util.UUID> before = on(() -> birds().stream().map(Mob::getUUID).collect(java.util.stream.Collectors.toSet()));
+        java.util.function.Supplier<List<Mob>> fresh = () -> birds().stream().filter(b -> !before.contains(b.getUUID())).toList();
         int[] tries = {0};
         on(() -> {
-            Method attempt = Class.forName("dev.birdsandflocks.variant.fabric.mc26_2.bird.BirdNaturalSpawns").getDeclaredMethod("trySpawnFlock", net.minecraft.server.level.ServerLevel.class, net.minecraft.server.level.ServerPlayer.class);
-            attempt.setAccessible(true);
-            while (birds().isEmpty() && tries[0]++ < 2000) attempt.invoke(null, level(), player);
+            while (fresh.get().isEmpty() && tries[0]++ < 2000) tryFlock();
             return null;
         });
-        List<Mob> birds = on(this::birds);
+        List<Mob> birds = on(fresh::get);
         check("a flock comes", !birds.isEmpty(), on(() -> birds.stream().map(GearTest::id).distinct().toList()) + " " + birds.size() + " after " + tries[0] + " tries; creatures of " + on(() -> {
             var biome = level().getBiome(player.blockPosition());
             return biome.getRegisteredName() + " " + biome.value().getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap().stream().map(w -> BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()) + " " + w.weight()).toList();
@@ -741,6 +783,12 @@ public final class GearTest extends SurvivalTest {
         check("birds fly", high[0] > 6, String.format("%.0f blocks over the ground at most, on the ground in %d looks, ", high[0], landed[0])
                 + on(() -> birds.stream().map(b -> id(b) + " " + b.position() + " " + (b.isAlive() ? "alive" : b.getRemovalReason()) + " after " + b.tickCount + " ticks, player " + (int) b.distanceTo(player) + " away").toList()));
         check("and are not stuck in rock", on(() -> birds.stream().noneMatch(b -> b.isAlive() && b.isInWall())), "");
+    }
+
+    private void tryFlock() throws Exception {
+        Method attempt = Class.forName("dev.birdsandflocks.variant.fabric.mc26_2.bird.BirdNaturalSpawns").getDeclaredMethod("trySpawnFlock", net.minecraft.server.level.ServerLevel.class, net.minecraft.server.level.ServerPlayer.class);
+        attempt.setAccessible(true);
+        attempt.invoke(null, level(), player);
     }
 
     private List<Mob> birds() {

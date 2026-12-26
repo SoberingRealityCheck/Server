@@ -251,7 +251,8 @@ boreal_larch:
 
 402:  # High Plains
   regime: temperate
-  grass:        {mid_spring: "#a0a862", mid_summer: "#c8b678", mid_autumn: "#bc9c64", mid_winter: "#bca880"}   # shortgrass cures to straw
+  # blue grama: straw most of the year, up slowly in spring, green for a month or two with the summer rains
+  grass:        {mid_spring: "#b0a868", mid_summer: "#b6ae6c", late_summer: "#98a458", early_autumn: "#a0a65c", mid_autumn: "#bc9c64", mid_winter: "#bca880"}
   minecraft:acacia_leaves:     {mid_spring: "#a4c264", mid_summer: "#9cb866", mid_autumn: "#a0a050", mid_winter: bare}
   wilderwild:cypress_leaves:   {all: "#5a7444"}
   minecraft:birch_leaves:      {mid_spring: "#a0c858", mid_summer: "#78a83e", mid_autumn: "#e0c038", mid_winter: bare}

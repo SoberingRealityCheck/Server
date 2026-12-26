@@ -125,7 +125,7 @@ final class GrassModel extends WrapperBlockStateModel {
         }
         if (bunches(level, pos, over)) {
             // a grass plant: a few cards standing above the rest
-            Meadow plant = m.taller(over.is(Blocks.TALL_GRASS) ? 1.7F : 1.25F);
+            Meadow plant = m.taller(over.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) ? 1.7F : 1.25F);
             for (int i = 0; i < 3; i++) {
                 if (i == 0 || Meadow.hash(x, z, 290 + i) < keep) card(out, plant, x, z, 80 + i, light, tint, near, wide, stalks);
             }
@@ -158,14 +158,14 @@ final class GrassModel extends WrapperBlockStateModel {
         return biomes.getBiomeFabric(near).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
     }
 
-    private static Holder<Biome> biome(BlockAndTintGetter level, BlockPos pos) {
+    static Holder<Biome> biome(BlockAndTintGetter level, BlockPos pos) {
         FabricBlockGetter biomes = (FabricBlockGetter) level;
         return biomes.hasBiomes() ? biomes.getBiomeFabric(pos) : null;
     }
 
     /** Whether the plant standing on this block is drawn as a bunch of our blades, by the block itself. */
     static boolean bunches(BlockAndTintGetter level, BlockPos ground, BlockState plant) {
-        return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS))
+        return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS) || Bloom.look(plant, ground.above(), biome(level, ground)) != Bloom.Look.FLOWER)
                 && level.getBlockState(ground).is(Blocks.GRASS_BLOCK) && Rings.keep(Rings.ring(ground.getX(), ground.getY(), ground.getZ())) > 0F
                 && region(level, ground).cover() > 0F;
     }

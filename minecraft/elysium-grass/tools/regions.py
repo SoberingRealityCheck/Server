@@ -181,6 +181,46 @@ def year(eid, eco, palette):
     return {"straw": straw, "height": curve(HEIGHTS, snow), "seed_heads": curve(HEADS)}
 
 
+# Months by which a region's phase class moves the start of spring; autumn moves the other way.
+LATE = {"cold": 0.6, "mid": 0.0, "warm": -0.6, "tropical": 0.0}
+# Flowers our tables do not name for the region: from, to in months. In the tropics something is always out.
+OTHERS = {"cold": [4.6, 9.4], "mid": [3.5, 9.8], "warm": [2.6, 10.6], "tropical": [0, 12]}
+SHRUBS = ("minecraft:azalea", "minecraft:flowering_azalea", "minecraft:bush", "minecraft:firefly_bush", "minecraft:fern",
+          "minecraft:large_fern", "minecraft:short_grass", "minecraft:short_dry_grass")
+
+
+def flower_blocks(plant):
+    place = plant["feature"]["config"]["to_place"]
+    entries = place.get("entries") or [{"data": place.get("state", {})}]
+    return {e["data"]["Name"] for e in entries if e["data"].get("Name")} - set(SHRUBS)
+
+
+def bloom(eid, eco):
+    """For each flower block of the region, when it blooms: [from, to] in months from new year, `to` past 12 if it wraps.
+    Species that share a block share its months, since the block does not say which it is."""
+    phase, out = seasons.classes(eid)[0], {}
+    for p, weight in (eco.get("flowers") or {}).items():
+        blocks = flower_blocks(db.plants()[p]) if weight > 0 else ()
+        if not blocks: continue
+        if p not in blooming(): raise SystemExit(f"{p}: add its months to db/seasons/bloom.yaml")
+        first, last = blooming()[p]
+        start, end = first - 1.0, last + (12.0 if last < first else 0.0)
+        if end - start < 12:
+            start += LATE[phase] if first <= 7 else -LATE[phase] / 2
+            end += LATE[phase] / 2 if last <= 7 else -LATE[phase]
+        for b in blocks: out.setdefault(b, []).append([round(start, 1), round(end, 1)])
+    return {b: sorted(v) for b, v in sorted(out.items())}, OTHERS[phase]
+
+
+_bloom = {}
+def blooming():
+    if not _bloom:
+        with open(os.path.join(seasons.SD, "bloom.yaml"), encoding="utf-8") as f: _bloom.update(seasons.yaml.load(f, Loader=seasons._Strict))
+        bad = [p for p, v in _bloom.items() if p not in db.plants() or len(v) != 2 or not all(1 <= m <= 12 for m in v)]
+        if bad: raise SystemExit(f"bloom.yaml: unknown plant or month: {', '.join(bad)}")
+    return _bloom
+
+
 def merge(base, own):
     """The default with the region's own keys. Its `seasons` give single steps by name: {height: {mid_autumn: 1.2}}."""
     out = {**base, **{k: v for k, v in own.items() if k != "seasons"}}
@@ -214,12 +254,13 @@ def table():
     for eid, eco in sorted(db.ecoregions().items()):
         base = {"name": eco["name"], **default(eid, eco), "seasons": year(eid, eco, palettes.get(str(eid)))}
         out[eid] = merge(base, eco.get("grass") or {})
+        out[eid]["bloom"], out[eid]["bloom_others"] = bloom(eid, eco)
     return out
 
 
 def main():
     regions = table()
-    bad = [p for eid, g in regions.items() for p in problems(f"{eid} {g['name']}", {k: v for k, v in g.items() if k != "name"})]
+    bad = [p for eid, g in regions.items() for p in problems(f"{eid} {g['name']}", {k: v for k, v in g.items() if k not in ("name", "bloom", "bloom_others")})]
     text = "{\n" + ",\n".join(f'  "{eid}": {json.dumps(g, ensure_ascii=False)}' for eid, g in regions.items()) + "\n}\n"
     if "--check" in sys.argv and not bad:
         with open(OUT, encoding="utf-8") as f: written = f.read()

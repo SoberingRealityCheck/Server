@@ -417,15 +417,9 @@ final class Ruins {
         int at = t.at(x, z);
         if (t.who != null && t.who[at] != 0) return voxel > 1 ? t.building(at).state == Building.State.FOOTINGS ? COBBLE : null : null;
         int way = t.way == null ? 0 : t.way[at];
-        if (way == 0 && t.deck != null && t.deck[at] != Short.MIN_VALUE && t.deck[at] <= land.ground(x, z) + 0.6) way = Tile.ROADWAY;
+        if (way == 0 && t.deck != null && t.deck[at] != Short.MIN_VALUE && t.deck[at] <= land.ground(1, x, z) + 0.6) way = Tile.ROADWAY;
         if (way == 0) {
-            double yard = towns.roofs(x, z);
-            if (yard < 0.08) return null;
-            // Between buildings: broken paving and rubble in the middle of town, mostly gone back to the land further out.
-            // In patches of a few blocks, with single stones at their edges.
-            double r = 0.75 * noise.even(x, z, 3.5, 90) + 0.25 * noise.hash(x, z, 90), w = noise.even(x, z, 6, 91);
-            if (w > Math.min(0.7, 1.1 * yard)) return null;
-            return desert ? r < 0.4 ? DIRT : r < 0.8 ? GRAVEL : COBBLE : r < 0.12 ? DIRT : r < 0.36 ? GRAVEL : r < 0.48 ? COBBLE : r < 0.66 ? MOSSY : MOSS;
+            return yard(x, z, towns.roofs(x, z), desert);
         }
         double holds = t.paving == null ? 0.6 : (t.paving[at] & 255) / 255.0;
         if (way == Tile.RAIL) {
@@ -433,6 +427,17 @@ final class Ruins {
             return g > holds + 0.25 ? null : noise.hash(x, z, 93) < 0.7 ? GRAVEL : DIRT;
         }
         return pave(x, z, holds, way, desert);
+    }
+
+    /**
+     * Between buildings: broken paving and rubble in the middle of town, mostly gone back to the land further out, and none
+     * where few roofs were. In patches of a few blocks, with single stones at their edges.
+     */
+    BlockState yard(int x, int z, double roofs, boolean desert) {
+        if (roofs < 0.08) return null;
+        double r = 0.75 * noise.even(x, z, 3.5, 90) + 0.25 * noise.hash(x, z, 90), w = noise.even(x, z, 6, 91);
+        if (w > Math.min(0.7, 1.1 * roofs)) return null;
+        return desert ? r < 0.4 ? DIRT : r < 0.8 ? GRAVEL : COBBLE : r < 0.12 ? DIRT : r < 0.36 ? GRAVEL : r < 0.48 ? COBBLE : r < 0.66 ? MOSSY : MOSS;
     }
 
     private BlockState pave(int x, int z, double holds, int way, boolean desert) {
