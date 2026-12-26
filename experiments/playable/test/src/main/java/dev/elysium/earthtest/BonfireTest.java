@@ -3,6 +3,7 @@ package dev.elysium.earthtest;
 import dev.elysium.atlas.bonfire.Bonfire;
 import dev.elysium.atlas.bonfire.KindledCampfireBlock;
 import dev.elysium.atlas.bonfire.ReturnBone;
+import dev.elysium.atlas.bonfire.Travel;
 import dev.elysium.atlas.gate.Gates;
 import dev.elysium.atlas.gate.TearBlock;
 import java.util.Comparator;
@@ -207,6 +208,57 @@ public final class BonfireTest extends SurvivalTest {
             check("resting relights it", has(ReturnBone.CHARRED) && !has(ReturnBone.BURNT), "");
             use(fire, new ItemStack(Items.IRON_SHOVEL));
             check("a shovel still puts a bonfire out", !at(fire).getValue(CampfireBlock.LIT), at(fire));
+        });
+
+        section("travel between bonfires", () -> {
+            BlockPos far = fire.offset(0, 0, 400);
+            BlockPos other = new BlockPos(far.getX(), on(() -> cubes().generator().surfaceY(far.getX(), far.getZ())) + 1, far.getZ());
+            goTo(other.offset(0, 0, 2));
+            on(() -> {
+                level().setBlockAndUpdate(other.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                return level().setBlockAndUpdate(other, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+            });
+            use(other, new ItemStack(Items.GLOWSTONE_DUST));
+            check("a fire you kindle is remembered", on(() -> Travel.fires(player).contains(other)), on(() -> Travel.fires(player)));
+            goTo(fire.offset(0, 0, 2));         // first: the far ground is not loaded
+            on(() -> level().setBlockAndUpdate(fire, at(fire).setValue(CampfireBlock.LIT, true)));
+            check("no travel while the dragon lives", !on(() -> Travel.open(player, level(), fire)), "");
+            run("kill @e[type=ender_dragon]");
+            on(() -> {
+                var end = server.getLevel(net.minecraft.world.level.Level.END).getDragonFight();
+                try {
+                    var slain = end.getClass().getDeclaredField("hasPreviouslyKilledDragon");
+                    slain.setAccessible(true);
+                    slain.setBoolean(end, true);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+                return null;
+            });
+            check("after it, the fires are offered", on(() -> Travel.open(player, level(), fire) && player.containerMenu != player.inventoryMenu), "");
+            Runnable pick = () -> on(() -> {
+                Travel.open(player, level(), fire);
+                player.containerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+                return null;
+            });
+            on(() -> {
+                player.getInventory().clearContent();
+                return null;
+            });
+            pick.run();
+            ticks(20);
+            check("no fare, no trip", from(fire) < 3.5, from(fire));
+            on(() -> {
+                player.getInventory().setItem(20, new ItemStack(Items.BLAZE_ROD, 2));
+                return null;
+            });
+            pick.run();
+            ticks(60);
+            check("picking one goes there", from(other) < 3.5, from(other));
+            check("for one Stabilized Estus", on(() -> player.getInventory().countItem(Items.BLAZE_ROD)) == 1, on(() -> player.getInventory().getItem(20)));
+            goTo(fire.offset(0, 0, 2));
+            on(() -> level().removeBlock(fire, false));
+            check("a broken fire is not travelled to", !on(() -> Travel.go(player, fire)), "");
         });
     }
 }

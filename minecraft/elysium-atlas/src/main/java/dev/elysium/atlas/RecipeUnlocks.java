@@ -24,7 +24,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
  * Teaches the recipes that nothing else does. The vanilla book shows a recipe once an advancement grants it, and
- * several mods and Matcha ship some without one; the book is the only way to find them for a player without JEI. Each
+ * several mods and Matcha ship some without one, or with one that waits for something else; the book is the only way to find them for a player without JEI. Each
  * such recipe is granted to whoever holds its most telling ingredient: the one that the fewest recipes use, so sticks
  * do not reveal everything made with sticks.
  */
@@ -60,8 +60,12 @@ public final class RecipeUnlocks {
         Map<Item, List<RecipeHolder<?>>> taught = new HashMap<>();
         int count = 0;
         for (RecipeHolder<?> r : recipes) {
+            String from = r.id().identifier().getNamespace();
+            // Vanilla and Matcha hold some recipes back on purpose. Other mods don't, and where our packs change what their
+            // recipes are made of, the mod's advancement still waits for the old ingredient.
+            boolean taughtElsewhere = granted.contains(r.id()) && (from.equals("minecraft") || from.equals("matcha"));
             // Matcha's debug recipes are not for players.
-            if (!inBook(r.value()) || granted.contains(r.id()) || r.id().identifier().getNamespace().equals("debug")) continue;
+            if (!inBook(r.value()) || taughtElsewhere || from.equals("debug")) continue;
             Set<Item> telling = Set.of();
             int fewest = Integer.MAX_VALUE;
             for (Ingredient ingredient : r.value().placementInfo().ingredients()) {
@@ -76,7 +80,7 @@ public final class RecipeUnlocks {
         }
         taughtBy = taught;
         HELD.clear();
-        Atlas.LOG.info("{} recipes that no advancement grants are learned from holding an ingredient", count);
+        Atlas.LOG.info("{} recipes are learned from holding an ingredient, besides what advancements grant", count);
     }
 
     private static void tick(MinecraftServer server) {

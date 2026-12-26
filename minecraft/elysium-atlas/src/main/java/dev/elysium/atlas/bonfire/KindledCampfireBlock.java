@@ -42,7 +42,9 @@ public final class KindledCampfireBlock extends CampfireBlock {
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         ItemStack held = player.getMainHandItem();
         if (!state.getValue(LIT) || !held.isEmpty() && !(held.getItem() instanceof ReturnBone)) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer server && level instanceof ServerLevel world) Rest.rest(server, world, pos);
+        if (player instanceof ServerPlayer server && level instanceof ServerLevel world) {
+            if (!(server.isSecondaryUseActive() && held.isEmpty() && Travel.open(server, world, pos))) Rest.rest(server, world, pos);
+        }
         return InteractionResult.SUCCESS;
     }
 
@@ -51,6 +53,10 @@ public final class KindledCampfireBlock extends CampfireBlock {
         return (world, pos, now, entity) -> {
             if (campfire != null) campfire.tick(world, pos, now, entity);
             if (world instanceof ServerLevel server) {
+                if (world.getGameTime() % 20 == 0 && Bonfire.aboard(world, pos)) {
+                    Bonfire.unkindle(server, pos, now);
+                    return;
+                }
                 if (Math.floorMod(world.getGameTime() + pos.hashCode(), LOOK) == 0) Bonfire.point(server, pos);
             } else if (now.getValue(LIT)) {
                 shed(world, pos, now.getValue(LEAN), world.getRandom());
