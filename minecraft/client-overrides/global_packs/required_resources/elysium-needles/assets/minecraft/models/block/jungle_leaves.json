@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cross_leaves",
+ "textures": {
+  "all": "minecraft:block/jungle_leaves",
+  "outer_top": "minecraft:block/oak_leaves_outer_top",
+  "outer_bottom": "minecraft:block/oak_leaves_outer_bottom"
+ }
+}

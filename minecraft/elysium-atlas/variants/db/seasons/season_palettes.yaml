@@ -105,7 +105,7 @@
 
 428:  # Chihuahuan Desert (monsoon = wet)
   regime: tropical
-  grass:        {mid_wet: "#9c9a64", mid_dry: "#bca87c"}
+  grass:        {mid_wet: "#8c9c50", mid_dry: "#bca87c"}
   minecraft:oak_leaves:      {mid_wet: "#77864a", mid_dry: "#86865a"}             # creosote: olive
   minecraft:mangrove_leaves: {mid_wet: "#7ea448", mid_dry: "#9a9268"}             # ocotillo
   minecraft:acacia_leaves:   {mid_wet: "#9ab862", mid_dry: "#a8a874"}
@@ -178,7 +178,7 @@ boreal_larch:
 367:
   # Yellowstone: judged against geotagged photos inside the park
   regime: temperate
-  grass:        {mid_spring: "#86a04a", early_summer: "#8caa48", mid_summer: "#9aa452", late_summer: "#b0a45c", early_autumn: "#b89a54", mid_autumn: "#a88c5c", mid_winter: "#9c9278"}
+  grass:        {mid_spring: "#86a04a", early_summer: "#8caa48", mid_summer: "#9aa452", late_summer: "#94a24e", early_autumn: "#b89a54", mid_autumn: "#a88c5c", mid_winter: "#9c9278"}
   minecraft:spruce_leaves:   {all: "#6fa45a"}                                   # lodgepole reads warm olive
   minecraft:birch_leaves:    {mid_spring: "#a8d060", mid_summer: "#8cb84c", early_autumn: "#d8c040", mid_autumn: "#e0b030", mid_winter: bare}   # aspen
   minecraft:mangrove_leaves: {mid_spring: "#90b450", mid_summer: "#7a9a48", early_autumn: "#b8a838", mid_autumn: "#c89830", mid_winter: bare}   # willow
@@ -193,7 +193,7 @@ boreal_larch:
 
 326:  # Sierra Madre Occidental (monsoon = wet)
   regime: tropical
-  grass:        {mid_wet: "#a4b858", mid_dry: "#c4ae72"}
+  grass:        {mid_wet: "#7a9c3c", mid_dry: "#c4ae72"}
   minecraft:spruce_leaves:   {all: "#7ca256"}                                   # pinyon, alligator juniper, pines: olive to grey green
   minecraft:oak_leaves:      {mid_wet: "#a6b860", late_dry: "#a89a5a"}          # Arizona white oak: grey-olive, thins and yellows before the rains
   minecraft:dark_oak_leaves: {all: "#96aa48"}                                   # Emory oak and manzanita: yellow-olive
@@ -259,7 +259,7 @@ boreal_larch:
 
 353:  # Southern Rockies
   regime: temperate
-  grass:        {mid_spring: "#86985e", mid_summer: "#848e5a", late_summer: "#a8a06c", early_autumn: "#b4a266", mid_autumn: "#b09c5c", mid_winter: "#a09878"}
+  grass:        {mid_spring: "#86985e", mid_summer: "#848e5a", late_summer: "#8a9856", early_autumn: "#b4a266", mid_autumn: "#b09c5c", mid_winter: "#a09878"}
   minecraft:spruce_leaves:     {all: "#3a5a40"}                                        # Engelmann spruce, fir, pinyon
   biomesoplenty:pine_leaves:   {all: "#5a7248"}                                        # ponderosa
   minecraft:birch_leaves:      {early_spring: bare, mid_spring: "#a4c860", mid_summer: "#82ae48", early_autumn: "#d4c040", mid_autumn: "#e8b428", late_autumn: bare, mid_winter: bare}   # aspen gold
@@ -293,11 +293,13 @@ boreal_larch:
 # Northern Rockies and plains, hand-set from the region photos.
 361:  # Northern Rockies: green meadows, larch gold in autumn
   regime: temperate
-  grass:        {mid_spring: "#7ca84a", mid_summer: "#709c46", late_summer: "#8c9c48", mid_autumn: "#a89450", mid_winter: "#948a6c"}
+  grass:        {mid_spring: "#7ca84a", mid_summer: "#709c46", late_summer: "#76a048", mid_autumn: "#a89450", mid_winter: "#948a6c"}
   minecraft:spruce_leaves:   {all: "#5f9060"}                                   # spruce, fir, pine: lifted so the forest is not black under Illuminate
+  minecraft:birch_leaves:    {mid_spring: "#a0cc58", mid_summer: "#7eaa48", early_autumn: "#c0b844", mid_autumn: "#dca42c", late_autumn: bare, mid_winter: bare}   # western larch and aspen: gold, then bare
 394:  # Montana Valleys: green in June, tawny by August
   regime: temperate
   grass:        {mid_spring: "#8cae50", early_summer: "#92ac52", mid_summer: "#b0a85c", late_summer: "#c0a458", mid_autumn: "#b89656", mid_winter: "#a8966e"}
+  minecraft:birch_leaves:    {mid_spring: "#a4c860", mid_summer: "#82ae48", early_autumn: "#c8c040", mid_autumn: "#e0b030", late_autumn: bare, mid_winter: bare}   # plains cottonwood and aspen
 397:  # Northern Tallgrass
   regime: temperate
   grass:        {mid_spring: "#7cae44", early_summer: "#7c9844", mid_summer: "#7c9844", late_summer: "#88a040", mid_autumn: "#b48c48", mid_winter: "#ac9670"}
@@ -317,14 +319,15 @@ boreal_larch:
 
 429:  # Canyon Country: straw and grey-tan grass, dusty evergreens, cottonwood gold on the rivers
   regime: temperate
-  grass:        {mid_spring: "#a4a874", mid_summer: "#b4a878", mid_autumn: "#b89c6c", mid_winter: "#ac9a80"}
+  grass:        {mid_spring: "#a8a878", late_spring: "#a6aa74", mid_summer: "#b4a878", early_autumn: "#a8aa6c", mid_autumn: "#b0a46c", late_autumn: "#b89c6c", mid_winter: "#ac9a80"}   # cool grasses in April, a flush of grama after the August rains
   wilderwild:cypress_leaves:   {all: "#92b04a"}                                        # Utah juniper
   minecraft:spruce_leaves:     {all: "#a6cc5c"}                                        # pinyon
   minecraft:birch_leaves:      {mid_spring: "#a4c85a", mid_summer: "#74a63c", mid_autumn: "#e4bc30", mid_winter: bare}   # Fremont cottonwood
 
 346:  # Arizona Highlands: grey-green pine, monsoon-green parks, aspen gold
   regime: temperate
-  grass:        {mid_spring: "#9aa866", mid_summer: "#90a857", mid_autumn: "#b4a060", mid_winter: "#a89878"}
+  # parks stay straw through the dry spring and early summer; the July rains green them, October cures them
+  grass:        {early_spring: "#b0a07c", mid_spring: "#b2a270", late_spring: "#b2a66a", mid_summer: "#aaa660", late_summer: "#98a856", early_autumn: "#8caa50", mid_autumn: "#a8a65a", late_autumn: "#bca062", mid_winter: "#b09e7c"}
   biomesoplenty:pine_leaves:   {all: "#a6c474"}                                        # ponderosa
   minecraft:spruce_leaves:     {all: "#8cb488"}                                        # fir, spruce, pinyon
   minecraft:birch_leaves:      {mid_spring: "#a4c860", mid_summer: "#82ae48", mid_autumn: "#e8b428", mid_winter: bare}
@@ -374,13 +377,13 @@ boreal_larch:
 
 385:  # Central Valley: gold
   regime: temperate
-  grass:        {mid_spring: "#8aac44", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  grass:        {mid_spring: "#7c9e48", late_spring: "#8aa04c", early_summer: "#b4a45c", mid_summer: "#c4ac60", late_summer: "#bca466", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
   minecraft:jungle_leaves: {mid_spring: "#84ac4c", mid_summer: "#6c8e44", mid_autumn: "#a89040", mid_winter: bare}
   minecraft:oak_leaves: {mid_spring: "#94c44a", mid_summer: "#74a83c", mid_autumn: "#dcb434", mid_winter: bare}
 
 423:  # oak woodland
   regime: temperate
-  grass:        {mid_spring: "#8aac44", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  grass:        {mid_spring: "#7c9e48", late_spring: "#8aa04c", early_summer: "#b4a45c", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
   minecraft:acacia_leaves: {mid_spring: "#86a878", mid_summer: "#72906a", mid_autumn: "#a89860", mid_winter: bare}
   minecraft:jungle_leaves: {mid_spring: "#82aa4c", mid_summer: "#6a8a46", mid_autumn: "#a89040", mid_winter: bare}
   minecraft:oak_leaves: {all: "#5c6a3c"}
@@ -390,7 +393,7 @@ boreal_larch:
 
 359:  # redwood coast: green all year
   regime: temperate
-  grass:        {mid_spring: "#76ac48", mid_summer: "#86a84a", late_summer: "#9ca254", mid_autumn: "#8c9e50", mid_winter: "#6e9c4c"}
+  grass:        {mid_spring: "#76ac48", mid_summer: "#a2a458", late_summer: "#ae9e60", mid_autumn: "#a6985c", mid_winter: "#6e9c4c"}
   terrestria:redwood_leaves: {all: "#3c603c"}
   biomesoplenty:fir_leaves: {all: "#3c6438"}
   minecraft:oak_leaves: {mid_spring: "#74ac44", mid_summer: "#548438", mid_autumn: "#a89038", mid_winter: bare}
@@ -398,17 +401,17 @@ boreal_larch:
 
 422:  # sage scrub
   regime: temperate
-  grass:        {mid_spring: "#88a84a", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#ac9a6a", mid_winter: "#7c9e4a"}
-  minecraft:oak_leaves: {all: "#858050"}
-  minecraft:dark_oak_leaves: {all: "#746240"}
+  grass:        {mid_spring: "#7c9e48", late_spring: "#8aa04c", early_summer: "#b4a45c", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#ac9a6a", mid_winter: "#7c9e4a"}
+  minecraft:oak_leaves: {all: "#6c7048"}
+  minecraft:dark_oak_leaves: {all: "#666a42", mid_spring: "#6a7444", late_summer: "#6c6442", mid_autumn: "#6c6242"}   # chamise: olive, browner by autumn
   minecraft:azalea_leaves: {all: "#868866"}
   minecraft:mangrove_leaves: {all: "#828c6a"}   # manzanita: grey-green
 
 424:  # mountain chaparral
   regime: temperate
-  grass:        {mid_spring: "#8ca84e", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#a89868", mid_winter: "#829c50"}
-  minecraft:dark_oak_leaves: {all: "#6e5a38"}
-  minecraft:oak_leaves: {all: "#877c48"}
+  grass:        {mid_spring: "#7c9e48", late_spring: "#8aa04c", early_summer: "#b4a45c", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#a89868", mid_winter: "#829c50"}
+  minecraft:dark_oak_leaves: {all: "#626440", mid_spring: "#667042", late_summer: "#6a603e", mid_autumn: "#6a5e3e"}   # chamise: olive, browner by autumn
+  minecraft:oak_leaves: {all: "#6c6e44"}
   biomesoplenty:pine_leaves: {all: "#6a6c46"}
   minecraft:spruce_leaves: {all: "#5c6650"}
   minecraft:azalea_leaves: {all: "#7e805a"}
@@ -416,7 +419,7 @@ boreal_larch:
 
 425:  # Santa Lucia
   regime: temperate
-  grass:        {mid_spring: "#8aac44", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
+  grass:        {mid_spring: "#7c9e48", late_spring: "#8aa04c", early_summer: "#b4a45c", mid_summer: "#c6a862", late_summer: "#bc9e60", mid_autumn: "#b49e68", mid_winter: "#7ea446"}
   minecraft:oak_leaves: {all: "#606c3c"}
   biomesoplenty:cypress_leaves: {all: "#3e5830"}
   terrestria:redwood_leaves: {all: "#3c603c"}
@@ -483,6 +486,7 @@ boreal_larch:
 362:
   regime: temperate
   grass: {mid_spring: "#8ca658", mid_summer: "#b8aa72", late_summer: "#c0a86e", mid_autumn: "#b09c70", mid_winter: "#a09878"}
+  minecraft:birch_leaves:    {mid_spring: "#a4c860", mid_summer: "#82ae48", early_autumn: "#a8b848", mid_autumn: "#d8a830", late_autumn: bare, mid_winter: bare}   # western larch: gold in October, bare in winter
 434:
   regime: temperate
   grass: {mid_spring: "#8ea468", mid_summer: "#b2a67c", late_summer: "#b8a478", mid_autumn: "#a89874", mid_winter: "#9c9480"}
@@ -492,11 +496,31 @@ boreal_larch:
 348:
   regime: temperate
   grass: {mid_spring: "#7ea654", mid_summer: "#9aa464", late_summer: "#aea468", mid_autumn: "#a89a6c", mid_winter: "#8e8e70"}
+  minecraft:birch_leaves:    {mid_spring: "#a4c860", mid_summer: "#82ae48", early_autumn: "#a8b848", mid_autumn: "#d8a830", late_autumn: bare, mid_winter: bare}   # western larch: gold in October, bare in winter
+
+345:  # Rocky Mountain Foothills: aspen gold among lodgepole and white spruce from mid September
+  regime: temperate
+  grass: {mid_spring: "#8a9c58", early_summer: "#80a848", mid_summer: "#7ea046", early_autumn: "#b0a050", mid_autumn: "#a89458", mid_winter: "#9a9070"}
+  minecraft:birch_leaves:    {mid_spring: "#a4c860", mid_summer: "#78a446", early_autumn: "#dcc038", mid_autumn: "#d8a42c", late_autumn: bare, mid_winter: bare}
+350:  # Interior BC Mountains: short green summer, birch and aspen yellow in September
+  regime: temperate
+  grass: {mid_spring: "#849858", early_summer: "#7ca84a", mid_summer: "#739c48", early_autumn: "#aa9c52", mid_autumn: "#a08c58", mid_winter: "#948a6c"}
+  minecraft:birch_leaves:    {mid_spring: "#a4c860", mid_summer: "#74a046", early_autumn: "#d8bc38", mid_autumn: "#c89c30", late_autumn: bare, mid_winter: bare}
+355:  # Fraser Plateau: dry grassland benches over the river canyons, aspen groves in draws
+  regime: temperate
+  grass: {mid_spring: "#8ea060", early_summer: "#96a458", mid_summer: "#a8a266", late_summer: "#b4a266", mid_autumn: "#ac9660", mid_winter: "#9c9070"}
+  minecraft:birch_leaves:    {mid_spring: "#a4c860", mid_summer: "#7ca848", early_autumn: "#d4c03c", mid_autumn: "#dca42c", late_autumn: bare, mid_winter: bare}
 
 # ---- Pacific Northwest (2026-12-26): oceanic, so grass is greenest in the wet winter and dullest in late summer ----
 349:  # British Columbia coast
   regime: temperate
   grass: {mid_spring: "#76aa4c", mid_summer: "#7ea24e", late_summer: "#8ca256", mid_autumn: "#869a50", mid_winter: "#74925a"}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:acacia_leaves: {mid_spring: bare, late_spring: "#9ab84c", early_summer: "#84b044", mid_summer: "#6a9c3c", late_summer: "#6a983a", early_autumn: "#b07030", mid_autumn: "#c0482c", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#4a7660"}
+  biomesoplenty:fir_leaves: {all: "#335a3e"}
+  terrestria:hemlock_leaves: {all: "#426e4c"}
+  wilderwild:cypress_leaves: {all: "#557a3c"}
 351:  # Olympic coast, Vancouver Island, Oregon and Washington coast
   regime: temperate
   grass: {mid_spring: "#72ac48", mid_summer: "#80a44c", late_summer: "#94a456", mid_autumn: "#7e9e4c", mid_winter: "#6c984c"}
@@ -527,13 +551,13 @@ boreal_larch:
   grass:        {mid_wet: "#8cac50", mid_dry: "#b8a870"}
 432:  # Meseta Central
   regime: warm
-  grass:        {mid_spring: "#aca874", mid_summer: "#a4ac60", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
+  grass:        {mid_spring: "#aca874", mid_summer: "#849c46", late_summer: "#7c9a40", early_autumn: "#8a9c48", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
 427:  # Central Mexican matorral: a shade greener in the rains
   regime: warm
-  grass:        {mid_spring: "#aaa66c", mid_summer: "#90a850", mid_autumn: "#aca060", mid_winter: "#b6a478"}
+  grass:        {mid_spring: "#aaa66c", mid_summer: "#749c3c", late_summer: "#6e9838", early_autumn: "#829a40", mid_autumn: "#aca060", mid_winter: "#b6a478"}
 436:  # Tamaulipan matorral
   regime: warm
-  grass:        {mid_spring: "#989a68", mid_summer: "#8e9460", mid_autumn: "#9c9664", mid_winter: "#aea078"}
+  grass:        {mid_spring: "#989a68", mid_summer: "#769044", late_summer: "#708c40", early_autumn: "#7e9044", mid_autumn: "#9c9664", mid_winter: "#aea078"}
 607:
   regime: tropical
   grass:        {mid_wet: "#90ac50", mid_dry: "#bca878"}
@@ -608,6 +632,191 @@ boreal_larch:
   minecraft:spruce_leaves: {all: "#3c5a3c"}
   biomesoplenty:pine_leaves: {all: "#486c4c"}
   biomesoplenty:fir_leaves: {all: "#2c4c38"}
+
+# Alaska, northern British Columbia and the North (second pass, 2026-12-26): seasons read from geotagged photos
+# by month, colours estimated from them. Tundra turns rust, wet sedge turns gold, polar desert stays grey-brown.
+
+360:  # Alaskan Coast Forest
+  regime: boreal
+  grass: {mid_spring: "#728a50", late_spring: "#6c9448", early_summer: "#5e9242", mid_summer: "#528a40", late_summer: "#568840", early_autumn: "#6e8a40", mid_autumn: "#848448", late_autumn: "#88844e", mid_winter: "#807e58"}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#44705a"}
+  terrestria:hemlock_leaves: {all: "#426e4c"}
+
+365:  # Haida Gwaii Forest
+  regime: boreal
+  grass: {mid_spring: "#728a50", late_spring: "#6c9448", early_summer: "#5e9242", mid_summer: "#528a40", late_summer: "#568840", early_autumn: "#6e8a40", mid_autumn: "#848448", late_autumn: "#88844e", mid_winter: "#807e58"}
+  minecraft:spruce_leaves: {all: "#44705a"}
+  terrestria:hemlock_leaves: {all: "#426e4c"}
+  wilderwild:cypress_leaves: {all: "#557a3c"}
+
+369:  # Alaska Peninsula Taiga
+  regime: boreal
+  grass: {mid_spring: "#a09464", late_spring: "#98945a", early_summer: "#7c9a48", mid_summer: "#5e8e3c", late_summer: "#628c3c", early_autumn: "#8c8c3e", mid_autumn: "#ac9450", late_autumn: "#ac985c", mid_winter: "#a89a70"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+370:  # Central Shield Forest
+  regime: boreal
+  grass: {mid_spring: "#998a60", late_spring: "#8c9452", early_summer: "#739a48", mid_summer: "#628a42", late_summer: "#768c42", early_autumn: "#aa9444", mid_autumn: "#a48a4c", late_autumn: "#9c8a5c", mid_winter: "#988e74"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3c5c3e"}
+  biomesoplenty:fir_leaves: {all: "#335a3e"}
+
+371:  # Cook Inlet Taiga
+  regime: boreal
+  grass: {mid_spring: "#9c8b5f", late_spring: "#8f9551", early_summer: "#769b47", mid_summer: "#658b41", late_summer: "#798d41", early_autumn: "#ad9543", mid_autumn: "#a78b4b", late_autumn: "#9f8b5b", mid_winter: "#9b8f73"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#42604a"}
+
+372:  # Copper Plateau Taiga
+  regime: boreal
+  grass: {mid_spring: "#938762", late_spring: "#869154", early_summer: "#6d974a", mid_summer: "#5c8744", late_summer: "#708944", early_autumn: "#a49146", mid_autumn: "#9e874e", late_autumn: "#96875e", mid_winter: "#928b76"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#38543c"}
+
+374:  # Labrador Taiga
+  regime: boreal
+  grass: {mid_spring: "#918461", late_spring: "#8b8253", early_summer: "#7b8e49", mid_summer: "#658845", late_summer: "#798a43", early_autumn: "#b18f3f", mid_autumn: "#9d7e49", late_autumn: "#968259", mid_winter: "#978e77"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#36523c"}
+  biomesoplenty:fir_leaves: {all: "#335a3e"}
+
+375:  # Yukon-Alaska Taiga
+  regime: boreal
+  grass: {mid_spring: "#9b8b60", late_spring: "#8e9552", early_summer: "#759b48", mid_summer: "#648b42", late_summer: "#788d42", early_autumn: "#ac9544", mid_autumn: "#a68b4c", late_autumn: "#9e8b5c", mid_winter: "#9a8f74"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#40604a"}
+
+376:  # Boreal Plains
+  regime: boreal
+  grass: {mid_spring: "#9f8d5e", late_spring: "#929750", early_summer: "#799d46", mid_summer: "#688d40", late_summer: "#7c8f40", early_autumn: "#b09742", mid_autumn: "#aa8d4a", late_autumn: "#a28d5a", mid_winter: "#9e9172"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+378:  # Slave Lake Taiga
+  regime: boreal
+  grass: {mid_spring: "#978961", late_spring: "#8a9353", early_summer: "#719949", mid_summer: "#608943", late_summer: "#748b43", early_autumn: "#a89345", mid_autumn: "#a2894d", late_autumn: "#9a895d", mid_winter: "#968d75"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+379:  # Northern Taiga
+  regime: boreal
+  grass: {mid_spring: "#8e7e5b", late_spring: "#8a7c4f", early_summer: "#808c49", mid_summer: "#6e8641", late_summer: "#78843d", early_autumn: "#a4622d", mid_autumn: "#8e5e37", late_autumn: "#8c724b", mid_winter: "#988c73"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#38543a"}
+
+380:  # Northern Cordillera
+  regime: boreal
+  grass: {mid_spring: "#958862", late_spring: "#889254", early_summer: "#6f984a", mid_summer: "#5e8844", late_summer: "#728a44", early_autumn: "#a69246", mid_autumn: "#a0884e", late_autumn: "#98885e", mid_winter: "#948c76"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+381:  # Northwest Taiga
+  regime: boreal
+  grass: {mid_spring: "#968861", late_spring: "#899253", early_summer: "#709849", mid_summer: "#5f8843", late_summer: "#738a43", early_autumn: "#a79245", mid_autumn: "#a1884d", late_autumn: "#99885d", mid_winter: "#958c75"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3a583e"}
+
+382:  # Hudson Bay Lowlands
+  regime: boreal
+  grass: {mid_spring: "#948660", late_spring: "#8e8452", early_summer: "#7e9048", mid_summer: "#688a44", late_summer: "#7c8c42", early_autumn: "#b4913e", mid_autumn: "#a08048", late_autumn: "#998458", mid_winter: "#9a9076"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#36523c"}
+
+383:  # Watson Highlands
+  regime: boreal
+  grass: {mid_spring: "#8c7d5c", late_spring: "#887b50", early_summer: "#7e8b4a", mid_summer: "#6c8542", late_summer: "#76833e", early_autumn: "#a2612e", mid_autumn: "#8c5d38", late_autumn: "#8a714c", mid_winter: "#968b74"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+404:  # Ahklun Tundra
+  regime: boreal
+  grass: {mid_spring: "#877a5d", late_spring: "#837851", early_summer: "#79884b", mid_summer: "#678243", late_summer: "#71803f", early_autumn: "#9d5e2f", mid_autumn: "#875a39", late_autumn: "#856e4d", mid_winter: "#918875"}
+
+405:  # Alaska Range Tundra
+  regime: boreal
+  grass: {mid_spring: "#8a7c5c", late_spring: "#867a50", early_summer: "#7c8a4a", mid_summer: "#6a8442", late_summer: "#74823e", early_autumn: "#a0602e", mid_autumn: "#8a5c38", late_autumn: "#88704c", mid_winter: "#948a74"}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+406:  # Aleutian Islands
+  regime: boreal
+  grass: {mid_spring: "#9e9365", late_spring: "#96935b", early_summer: "#7a9949", mid_summer: "#5c8d3d", late_summer: "#608b3d", early_autumn: "#8a8b3f", mid_autumn: "#aa9351", late_autumn: "#aa975d", mid_winter: "#a69971"}
+
+407:  # Arctic Coastal Plain
+  regime: boreal
+  grass: {mid_spring: "#8f8362", late_spring: "#898154", early_summer: "#798d4a", mid_summer: "#638746", late_summer: "#778944", early_autumn: "#af8e40", mid_autumn: "#9b7d4a", late_autumn: "#94815a", mid_winter: "#958d78"}
+
+408:  # Arctic Foothills
+  regime: boreal
+  grass: {mid_spring: "#8d7d5b", late_spring: "#897b4f", early_summer: "#7f8b49", mid_summer: "#6d8541", late_summer: "#77833d", early_autumn: "#a3612d", mid_autumn: "#8d5d37", late_autumn: "#8b714b", mid_winter: "#978b73"}
+
+409:  # Beringia Lowland Tundra
+  regime: boreal
+  grass: {mid_spring: "#968760", late_spring: "#908552", early_summer: "#809148", mid_summer: "#6a8b44", late_summer: "#7e8d42", early_autumn: "#b6923e", mid_autumn: "#a28148", late_autumn: "#9b8558", mid_winter: "#9c9176"}
+
+410:  # Beringia Upland Tundra
+  regime: boreal
+  grass: {mid_spring: "#887b5d", late_spring: "#847951", early_summer: "#7a894b", mid_summer: "#688343", late_summer: "#72813f", early_autumn: "#9e5f2f", mid_autumn: "#885b39", late_autumn: "#866f4d", mid_winter: "#928975"}
+
+411:  # Brooks Range Tundra
+  regime: boreal
+  grass: {mid_spring: "#85795e", late_spring: "#817752", early_summer: "#77874c", mid_summer: "#658144", late_summer: "#6f7f40", early_autumn: "#9b5d30", mid_autumn: "#85593a", late_autumn: "#836d4e", mid_winter: "#8f8776"}
+
+412:  # High Arctic Tundra
+  regime: boreal
+  grass: {mid_spring: "#8a8270", late_spring: "#888068", early_summer: "#84825c", mid_summer: "#7a7e52", late_summer: "#827c50", early_autumn: "#8e7048", mid_autumn: "#84705a", late_autumn: "#86786a", mid_winter: "#908a7c"}
+
+413:  # Low Arctic Tundra
+  regime: boreal
+  grass: {mid_spring: "#897b5d", late_spring: "#857951", early_summer: "#7b894b", mid_summer: "#698343", late_summer: "#73813f", early_autumn: "#9f5f2f", mid_autumn: "#895b39", late_autumn: "#876f4d", mid_winter: "#938975"}
+
+414:  # Middle Arctic Tundra
+  regime: boreal
+  grass: {mid_spring: "#8a8164", late_spring: "#847f56", early_summer: "#748b4c", mid_summer: "#5e8548", late_summer: "#728746", early_autumn: "#aa8c42", mid_autumn: "#967b4c", late_autumn: "#8f7f5c", mid_winter: "#908b7a"}
+
+415:  # Baffin Highlands
+  regime: boreal
+  grass: {mid_spring: "#868072", late_spring: "#847e6a", early_summer: "#80805e", mid_summer: "#767c54", late_summer: "#7e7a52", early_autumn: "#8a6e4a", mid_autumn: "#806e5c", late_autumn: "#82766c", mid_winter: "#8c887e"}
+
+416:  # Yukon Alpine Tundra
+  regime: boreal
+  grass: {mid_spring: "#8f7e5b", late_spring: "#8b7c4f", early_summer: "#818c49", mid_summer: "#6f8641", late_summer: "#79843d", early_autumn: "#a5622d", mid_autumn: "#8f5e37", late_autumn: "#8d724b", mid_winter: "#998c73"}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+417:  # Greenland Coast
+  regime: boreal
+  grass: {mid_spring: "#83785f", late_spring: "#7f7653", early_summer: "#75864d", mid_summer: "#638045", late_summer: "#6d7e41", early_autumn: "#995c31", mid_autumn: "#83583b", late_autumn: "#816c4f", mid_winter: "#8d8677"}
+
+418:  # High Arctic Greenland
+  regime: boreal
+  grass: {mid_spring: "#827e73", late_spring: "#807c6b", early_summer: "#7c7e5f", mid_summer: "#727a55", late_summer: "#7a7853", early_autumn: "#866c4b", mid_autumn: "#7c6c5d", late_autumn: "#7e746d", mid_winter: "#88867f"}
+
+419:  # Ogilvie-Mackenzie Tundra
+  regime: boreal
+  grass: {mid_spring: "#867a5e", late_spring: "#827852", early_summer: "#78884c", mid_summer: "#668244", late_summer: "#708040", early_autumn: "#9c5e30", mid_autumn: "#865a3a", late_autumn: "#846e4e", mid_winter: "#908876"}
+  minecraft:spruce_leaves: {all: "#3e5c42"}
+
+420:  # Coast Mountain Icefields
+  regime: boreal
+  grass: {mid_spring: "#81775f", late_spring: "#7d7553", early_summer: "#73854d", mid_summer: "#617f45", late_summer: "#6b7d41", early_autumn: "#975b31", mid_autumn: "#81573b", late_autumn: "#7f6b4f", mid_winter: "#8b8577"}
+  minecraft:spruce_leaves: {all: "#44705a"}
+  terrestria:hemlock_leaves: {all: "#426e4c"}
+
+421:  # Torngat Mountains
+  regime: boreal
+  grass: {mid_spring: "#84795e", late_spring: "#807752", early_summer: "#76874c", mid_summer: "#648144", late_summer: "#6e7f40", early_autumn: "#9a5d30", mid_autumn: "#84593a", late_autumn: "#826d4e", mid_winter: "#8e8776"}
 
 636:  # Hawaiian dry forest, leeward: rains November to April (mid_dry and late_dry slots), cured through summer
   regime: tropical

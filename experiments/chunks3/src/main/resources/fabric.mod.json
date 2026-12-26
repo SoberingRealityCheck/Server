@@ -41,6 +41,7 @@
       "mixin.world.raycast": false,
       "mixin.world.explosions.block_raycast": false,
       "mixin.world.inline_block_access": false,
+      "mixin.world.inline_height": false,
       "mixin.block.redstone_wire": false,
       "mixin.block_pattern_matching": false,
       "mixin.ai.non_poi_block_search": false,

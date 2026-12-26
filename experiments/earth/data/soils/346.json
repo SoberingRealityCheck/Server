@@ -1,0 +1,75 @@
+{
+ "about": "Soil and rock by bedrock, drawn from general knowledge of the region's geology, not from a soil survey. Anchors are longitude, latitude and reach in km; a place takes the province whose anchor is nearest for its reach.",
+ "provinces": [
+  {
+   "name": "Red rock country",
+   "anchors": [
+    [-111.78, 34.86, 14]
+   ],
+   "top": "elysium_flora:red_earth",
+   "under": "elysium_flora:red_earth",
+   "soil": {"packed_mud": 0.07, "grass_block": 0.12, "elysium_flora:red_rock": 0.02},
+   "wash": ["packed_mud", "elysium_flora:red_earth", "sand", "packed_mud", "gravel"],
+   "scree": ["elysium_flora:red_rock", "elysium_flora:red_earth", "elysium_flora:red_earth"],
+   "strata": ["elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "terracotta", "terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "red_terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "orange_terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "terracotta", "white_terracotta"],
+   "bed": 3,
+   "trees": 0.7
+  },
+  {
+   "name": "Lava country",
+   "anchors": [
+    [-111.65, 35.32, 45],
+    [-109.5, 33.95, 50],
+    [-112.1, 35.25, 30]
+   ],
+   "strata": ["smooth_basalt", "smooth_basalt", "smooth_basalt", "andesite", "andesite", "smooth_basalt", "smooth_basalt", "tuff"],
+   "bed": 6,
+   "scree": ["smooth_basalt", "gravel", "andesite"]
+  },
+  {
+   "name": "Old volcanoes",
+   "anchors": [
+    [-108.4, 33.3, 75],
+    [-107.6, 33.7, 45],
+    [-109.0, 33.4, 40]
+   ],
+   "strata": ["andesite", "andesite", "packed_mud", "packed_mud", "terracotta", "tuff", "tuff", "light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "packed_mud"],
+   "bed": 8,
+   "scree": ["andesite", "gravel", "packed_mud"]
+  },
+  {
+   "name": "Granite front",
+   "anchors": [
+    [-106.47, 35.2, 18],
+    [-106.4, 34.75, 20]
+   ],
+   "strata": ["granite", "granite", "granite", "granite", "andesite", "granite", "granite", "granite", "terracotta"],
+   "bed": 14,
+   "scree": ["granite", "gravel", "gravel"]
+  },
+  {
+   "name": "Limestone ranges",
+   "anchors": [
+    [-105.75, 32.95, 50],
+    [-104.85, 31.95, 30]
+   ],
+   "strata": ["light_gray_terracotta", "light_gray_terracotta", "light_gray_terracotta", "stone", "stone", "sandstone", "sandstone", "light_gray_terracotta", "light_gray_terracotta", "andesite"],
+   "bed": 5,
+   "scree": ["gravel", "light_gray_terracotta", "gravel"]
+  },
+  {
+   "name": "Grand Canyon",
+   "anchors": [
+    [-112.1, 36.15, 32],
+    [-111.9, 36.05, 20],
+    [-112.5, 36.35, 30]
+   ],
+   "top": "elysium_flora:desert_earth",
+   "under": "elysium_flora:desert_earth",
+   "soil": {"elysium_flora:red_earth": 0.12, "coarse_dirt": 0.14, "grass_block": 0.1},
+   "wash": ["gravel", "elysium_flora:desert_earth", "sand"],
+   "scree": ["elysium_flora:red_earth", "elysium_flora:desert_earth", "terracotta"],
+   "column": "grand_canyon"
+  }
+ ]
+}

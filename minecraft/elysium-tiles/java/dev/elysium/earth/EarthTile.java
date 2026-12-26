@@ -3,6 +3,7 @@ package dev.elysium.earth;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
@@ -25,6 +26,8 @@ public final class EarthTile {
     public final short[] water;
     /** One bit per pixel: a stream bed that is dry, at least part of the year. Null when the tile has none. */
     private final byte[] washes;
+    /** One bit per pixel: land today, under a raised sea. Null when the tile has none. */
+    private byte[] drowned;
 
     private EarthTile(int level, int tx, int tz, float scale, float offset, boolean wet, boolean washes) {
         this.level = level;
@@ -56,16 +59,31 @@ public final class EarthTile {
         return washes != null && (washes[i >> 3] >> (i & 7) & 1) != 0;
     }
 
-    public static EarthTile read(byte[] file) throws IOException {
+    /** Is this land today, but under the sea this tile was read with? */
+    public boolean drownedAt(int col, int row) {
+        int i = row * SIZE + col;
+        return drowned != null && (drowned[i >> 3] >> (i & 7) & 1) != 0;
+    }
+
+    /** The tile with the sea where it is today. */
+    public static EarthTile read(byte[] file) throws IOException { return read(file, 0); }
+
+    /**
+     * The tile with the sea {@code sea} whole metres higher than today, 0 to 70. Heights still count from today's sea, so
+     * the sea's surface is at {@code sea}. What it covers becomes sea, lakes and rivers too, with today's ground as its bed.
+     */
+    public static EarthTile read(byte[] file, int sea) throws IOException {
         ByteBuffer in = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);
         if (file.length < 24 || in.getInt() != 0x31544C45) throw new IOException("not an ELT1 tile");
         int level = in.get(), flags = in.get();
         in.getShort();
         int tx = in.getInt(), tz = in.getInt();
-        EarthTile tile = new EarthTile(level, tx, tz, in.getFloat(), in.getFloat(), (flags & 1) != 0, (flags & 2) != 0);
+        boolean wet = (flags & 1) != 0, rise = (flags & 4) != 0 && sea > 0;
+        EarthTile tile = new EarthTile(level, tx, tz, in.getFloat(), in.getFloat(), wet || rise, (flags & 2) != 0);
         int pixels = SIZE * SIZE;
-        int heights = CELLS * CELLS * 2 + pixels * 2 * (tile.water == null ? 1 : 2);
-        byte[] raw = new byte[heights + (tile.washes == null ? 0 : tile.washes.length)];
+        int heights = CELLS * CELLS * 2 + pixels * 2 * (wet ? 2 : 1);
+        int washes = heights + (tile.washes == null ? 0 : tile.washes.length);
+        byte[] raw = new byte[washes + (rise ? pixels : 0)];
         Inflater inflater = new Inflater();
         try {
             inflater.setInput(file, 24, file.length - 24);
@@ -83,9 +101,33 @@ public final class EarthTile {
         for (int i = 0; i < tile.sourceMetres.length; i++)
             tile.sourceMetres[i] = (raw[2 * i] & 255) | (raw[2 * i + 1] & 255) << 8;
         undelta(raw, CELLS * CELLS * 2, tile.ground);
-        if (tile.water != null) undelta(raw, CELLS * CELLS * 2 + pixels * 2, tile.water);
+        if (wet) undelta(raw, CELLS * CELLS * 2 + pixels * 2, tile.water);
+        else if (rise) Arrays.fill(tile.water, DRY);
         if (tile.washes != null) System.arraycopy(raw, heights, tile.washes, 0, tile.washes.length);
+        if (sea > 0 && tile.water != null) tile.raiseSea(sea, rise ? raw : null, washes);
         return tile;
+    }
+
+    /** {@code rises} holds the lowest sea that covers each pixel, from {@code at} on; null where only today's sea is in reach. */
+    private void raiseSea(int sea, byte[] rises, int at) {
+        short surface = (short) Math.round((sea - offset) / scale), today = (short) Math.round(-offset / scale);
+        int before = 0;
+        for (int i = 0; i < water.length; i++) {
+            boolean covered = water[i] == today;
+            if (rises != null) {
+                if (i % SIZE == 0 && i > 0) before = rises[at + i - SIZE] & 255;
+                before = before + rises[at + i] & 255;
+                rises[at + i] = (byte) before; // the row below needs its first
+                covered |= before <= sea;
+            }
+            if (!covered) continue;
+            if (water[i] == DRY) {
+                if (drowned == null) drowned = new byte[SIZE * SIZE / 8];
+                drowned[i >> 3] |= (byte) (1 << (i & 7));
+            }
+            water[i] = surface;
+            if (washes != null) washes[i >> 3] &= (byte) ~(1 << (i & 7));
+        }
     }
 
     /** Stored as the change from the left neighbour (first column: from above), all low bytes, then all high bytes. */

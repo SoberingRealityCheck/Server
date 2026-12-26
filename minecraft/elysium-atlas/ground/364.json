@@ -1,0 +1,49 @@
+{
+ "name": "Puget lowland and southeast Vancouver Island",
+ "scree": [
+  42,
+  48
+ ],
+ "rock": [
+  48,
+  56
+ ],
+ "soil_holds": 50,
+ "rocks": {
+  "layout": "patches",
+  "size": 700,
+  "joint": 30,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:andesite"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:coarse_dirt"
+ ],
+ "wet": {
+  "distance": 35,
+  "rise": 5,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:moss_block",
+   "minecraft:gravel"
+  ],
+  "trees": 0.9,
+  "shrubs": 1.0
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.05,
+   "shrubs": 1
+  },
+  "south": {
+   "trees": 0.85,
+   "shrubs": 1.1
+  }
+ },
+ "sources": [],
+ "guesses": "everything here, tree lines included, is estimated from general knowledge and photos"
+}

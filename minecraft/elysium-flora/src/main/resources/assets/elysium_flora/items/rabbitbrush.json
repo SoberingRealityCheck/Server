@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "elysium_flora:item/rabbitbrush"
+    "model": "elysium_flora:item/rabbitbrush",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -6114212
+      }
+    ]
   }
 }
