@@ -72,6 +72,7 @@
     "CubicLocateMixin"
   ],
   "client": [
+    "compat.CreateMovingPartsMixin",
     "BufferBuilderAccess",
     "CubicIrisSourceNamesMixin",
     "CubicIrisProgramSetMixin",
