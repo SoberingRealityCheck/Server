@@ -1,5 +1,6 @@
 package dev.elysium.grass;
 
+import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
@@ -29,8 +30,11 @@ final class Sway extends WrapperBlockStateModel {
 
     private final float floor;
 
-    Sway(BlockStateModel wrapped, BlockState state) {
+    private final List<Drift.Frosted> frosted;
+
+    Sway(BlockStateModel wrapped, BlockState state, List<Drift.Frosted> frosted) {
         super(wrapped);
+        this.frosted = frosted;
         floor = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? 1F : 0F;
     }
 
@@ -55,7 +59,7 @@ final class Sway extends WrapperBlockStateModel {
             return;
         }
         within[0] = true;
-        out.pushTransform(quad -> drift.settle(quad, state, level, pos, floor));
+        out.pushTransform(quad -> drift.settle(quad, state, level, pos, floor, frosted));
         try {
             draw(out, level, pos, state, random, cull, root);
         } finally {
