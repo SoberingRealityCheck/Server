@@ -1,5 +1,6 @@
 package dev.elysium.earth.gen;
 
+import dev.elysium.earth.town.Decay;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -18,9 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The old highways between towns: the real motorways, trunk and primary roads of North America (bake/bake_roads.py), a
- * long time after anyone mended them. A road is only a surface. It lies on the surveyed ground, which has the real
- * cuttings and banks in it already, and what is left of its paving thins out towards ragged edges and gives way to the
- * soil around it, more where woods grow than in the desert. Whole stretches are gone. Nothing is lit.
+ * long time after anyone mended them. A road is level from side to side and runs evenly along a slope, cut into it above
+ * and banked up below; that shape outlasts the paving. How worn it is changes over many hundreds of blocks, so one meets
+ * long stretches of nearly whole road and others that are only a green lane, and what wears it is the climate
+ * ({@link Decay}): soil and turf creep in from both edges, sand drifts across, frost breaks the slab to plates, and plants
+ * grow in lines along its cracks. On steep slopes some of it has slid away. Nothing is lit.
  */
 final class OldRoads {
     /** Blocks from the middle line to the edge of the paving, by class: motorways are drawn once for each direction. */
@@ -28,9 +31,15 @@ final class OldRoads {
     private static final int TILE = 32768, STEP = 2, CELL = 128, CELLS = TILE / CELL, KEPT = 24;
     /** Beyond the paving a road still keeps trees off, this far. */
     private static final double VERGE = 5;
-    private static final double REACH = 6.2 * 1.35 + VERGE;
+    /** Its cutting and bank run out to the slope over this many blocks beyond the paving. */
+    private static final double BANK = 9;
+    private static final double REACH = 6.2 + BANK;
 
-    /** A tile's straight pieces, x0 z0 x1 z1 class in blocks from its corner, and which of them pass each cell. */
+    /**
+     * A tile's straight pieces and which of them pass each cell. A piece is x0 z0 x1 z1 in blocks from the tile's corner,
+     * its class, how far along its line it starts, and which line it is of.
+     */
+    private static final int PIECE = 7;
     private record Tile(int[] pieces, Int2ObjectOpenHashMap<int[]> cells) {}
     private static final Tile EMPTY = new Tile(new int[0], new Int2ObjectOpenHashMap<>());
 
@@ -106,14 +115,18 @@ final class OldRoads {
         Int2ObjectOpenHashMap<IntArrayList> cells = new Int2ObjectOpenHashMap<>();
         Bytes in = new Bytes(raw);
         IntOpenHashSet passed = new IntOpenHashSet();
+        int line = 0;
         while (in.at < got) {
             int kind = in.b[in.at++], points = in.varint(), x = 0, z = 0;
+            double along = 0;
+            line++;
             for (int p = 0; p < points; p++) {
                 int fromX = x, fromZ = z;
                 x += in.signed() * STEP; z += in.signed() * STEP;
                 if (p == 0) continue;
-                int piece = pieces.size() / 5;
-                pieces.add(fromX); pieces.add(fromZ); pieces.add(x); pieces.add(z); pieces.add(kind);
+                int piece = pieces.size() / PIECE;
+                pieces.add(fromX); pieces.add(fromZ); pieces.add(x); pieces.add(z); pieces.add(kind); pieces.add((int) along); pieces.add(line);
+                along += Math.hypot(x - fromX, z - fromZ);
                 // Every cell within reach of the piece: walk along it in half cells.
                 int steps = 1 + (int) (Math.hypot(x - fromX, z - fromZ) / (CELL / 2.0));
                 passed.clear();
@@ -133,7 +146,7 @@ final class OldRoads {
     }
 
     /** How many straight pieces of highway the tile about a place holds: many near cities, none in the wild. */
-    int pieces(int x, int z) { return tile(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)).pieces.length / 5; }
+    int pieces(int x, int z) { return tile(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)).pieces.length / PIECE; }
 
     /** A place on some highway in a square and which way it runs there, as x z dx dz, or null if a few tries find none. */
     int[] pick(int x0, int z0, int size, net.minecraft.util.RandomSource r) {
@@ -141,11 +154,68 @@ final class OldRoads {
             int tx = Math.floorDiv(x0 + r.nextInt(size), TILE), tz = Math.floorDiv(z0 + r.nextInt(size), TILE);
             int[] p = tile(tx, tz).pieces;
             for (int m = 0; p.length > 0 && m < 40; m++) {
-                int k = r.nextInt(p.length / 5) * 5, x = tx * TILE + p[k], z = tz * TILE + p[k + 1];
+                int k = r.nextInt(p.length / PIECE) * PIECE, x = tx * TILE + p[k], z = tz * TILE + p[k + 1];
                 if (x >= x0 && z >= z0 && x < x0 + size && z < z0 + size) return new int[]{x, z, p[k + 2] - p[k], p[k + 3] - p[k + 1]};
             }
         }
         return null;
+    }
+
+    /**
+     * Where a column lies on the road nearest to it.
+     * @param x, z     the nearest point of its middle line
+     * @param dx, dz   which way it runs there
+     * @param along    blocks along its line
+     * @param across   blocks from the middle line, negative on one side
+     * @param half     from the middle to the edge of the paving
+     * @param other    blocks between the column and the edge of the next nearest road
+     */
+    record Place(int kind, double x, double z, double dx, double dz, double along, double across, double half, double other) {
+        double off() { return Math.abs(across); }
+        /** How much the ground here follows the road and not the slope it crosses, 0..1. */
+        double hold() {
+            double out = off() - half - 1;
+            if (out <= 0) return 1;
+            // Between two roads the ground lies as it always did.
+            double t = Math.clamp(1 - out / BANK, 0, 1) * Math.clamp((other - out + 1) / 4, 0, 1);
+            return t * t * (3 - 2 * t);
+        }
+    }
+
+    /** The road whose cutting, bank or paving a column is in, or null. */
+    Place place(int x, int z) {
+        Tile tile = tile(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE));
+        int lx = Math.floorMod(x, TILE), lz = Math.floorMod(z, TILE);
+        int[] near = tile.cells.get(lz / CELL * CELLS + lx / CELL), p = tile.pieces;
+        if (near == null) return null;
+        double px = lx + 0.5, pz = lz + 0.5, best = Double.MAX_VALUE, bestT = 0, second = Double.MAX_VALUE;
+        int k = -1;
+        for (int piece : near) {
+            int n = piece * PIECE;
+            double ax = p[n], az = p[n + 1], dx = p[n + 2] - ax, dz = p[n + 3] - az, len = dx * dx + dz * dz;
+            double t = len == 0 ? 0 : Math.clamp(((px - ax) * dx + (pz - az) * dz) / len, 0, 1);
+            double d = Math.hypot(px - ax - t * dx, pz - az - t * dz) - HALF[p[n + 4]];
+            if (d < best) {
+                if (k >= 0 && p[k + 6] != p[n + 6]) second = best;
+                best = d; bestT = t; k = n;
+            } else if (d < second && p[k + 6] != p[n + 6]) second = d;
+        }
+        if (k < 0 || best > BANK + 1) return null;
+        double dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.max(1e-6, Math.hypot(dx, dz)), half = HALF[p[k + 4]];
+        double cx = p[k] + bestT * dx, cz = p[k + 1] + bestT * dz, side = dx * (pz - cz) - dz * (px - cx) < 0 ? -1 : 1;
+        return new Place(p[k + 4], x - lx + cx, z - lz + cz, dx / len, dz / len, p[k + 5] + bestT * len, side * (best + half), half, second);
+    }
+
+    /** How far a road has slid down the slope it crosses, 0 where it holds to 1 where nothing of it is left. */
+    double slid(Place p, double steep) {
+        double much = 0.6 * Math.clamp((steep - 16) / 28, 0, 1);
+        return much == 0 ? 0 : Math.clamp((noise.even(p.x, p.z, 110, 67) - 1 + much) * 7, 0, 1);
+    }
+
+    /** How worn a stretch is, 0 nearly whole to 1 gone. It changes slowly along the road, and not at all across it. */
+    private double wear(Place p, Decay d) {
+        double stretch = 0.65 * noise.even(p.x, p.z, 1100, 62) + 0.35 * noise.even(p.x, p.z, 260, 63);
+        return Math.clamp(1.35 * stretch - 0.36 + 0.16 * d.green() + 0.1 * d.frost() + 0.12 * d.roots() - 0.1 * d.dust() + 0.05 * p.kind, 0, 1);
     }
 
     /** What a road does to a column. {@code top} is null where the natural ground shows; {@code trees} thins the woods. */
@@ -154,49 +224,63 @@ final class OldRoads {
     /**
      * @param voxel width of the blocks being drawn
      * @param natural the ground that would be here without the road
-     * @param regrowth 0 in the desert to 1 in wet woods: how much the land has taken back
      */
-    Trace at(int x, int z, int voxel, BlockState natural, double regrowth) {
-        if (voxel > 32) return null;
-        Tile tile = tile(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE));
-        int lx = Math.floorMod(x, TILE), lz = Math.floorMod(z, TILE);
-        int[] near = tile.cells.get(lz / CELL * CELLS + lx / CELL);
-        if (near == null) return null;
-        double px = lx + 0.5, pz = lz + 0.5, best = Double.MAX_VALUE;
-        int kind = 0;
-        for (int piece : near) {
-            int k = piece * 5;
-            int[] p = tile.pieces;
-            double ax = p[k], az = p[k + 1], dx = p[k + 2] - ax, dz = p[k + 3] - az, len = dx * dx + dz * dz;
-            double t = len == 0 ? 0 : Math.clamp(((px - ax) * dx + (pz - az) * dz) / len, 0, 1);
-            double ex = px - ax - t * dx, ez = pz - az - t * dz, d = Math.sqrt(ex * ex + ez * ez) / HALF[p[k + 4]];
-            if (d < best) { best = d; kind = p[k + 4]; }
+    Trace at(Place p, int x, int z, int voxel, BlockState natural, Decay d) {
+        double off = p.off(), half = p.half, wear = wear(p, d), green = d.green();
+        if (off > half) {
+            if (voxel > 4 && off < voxel * 0.45) off = 0;
+            else return off > half + VERGE ? null : new Trace(null, null, 0.35 + 0.65 * (off - half) / VERGE);
         }
-        // The edge wanders: broken away here, spilled over there.
-        double half = HALF[kind] * (1 + 0.22 * noise.at(x, z, 37, 60) + 0.13 * noise.at(x, z, 9, 61));
-        double d = best * HALF[kind];
-        if (d > half + VERGE || voxel > 4 && d > Math.max(half, voxel * 0.45)) return null;
-        // How well this stretch has lasted, over a few hundred blocks, and holes some blocks wide in it.
-        double lasted = Math.clamp(noise.even(x, z, 260, 62) * 1.5 - 0.25 - 0.45 * regrowth, 0, 1);
-        double edge = Math.clamp((half - d) / (0.35 * half), 0, 1);
-        double share = (0.10 + 0.82 * lasted) * edge;
-        double trees = d > half ? 0.35 + 0.65 * (d - half) / VERGE : (1 - lasted) * 0.45 * regrowth;
-        double patch = 0.65 * noise.even(x, z, 7, 63) + 0.35 * noise.hash(x, z, 64);
-        if (voxel > 4) patch = 0.5 * patch + 0.25;
-        if (patch >= share) return new Trace(null, null, trees);
-        double mix = noise.even(x, z, 13, 65) * 0.6 + noise.hash(x, z, 66) * 0.4, sound = patch / Math.max(share, 1e-6);
-        // Towards its edges and holes the paving is rubble in the colours of the soil around it.
-        BlockState top = sound > 0.72 ? crumbs(natural, mix)
-                : mix < 0.4 ? Blocks.TUFF.defaultBlockState() : mix < 0.56 ? Blocks.ANDESITE.defaultBlockState()
-                : mix < 0.8 ? GRAVEL : regrowth > 0.45 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
-        return new Trace(top, GRAVEL, trees);
+        Trace earth = new Trace(null, null, 0.1 + 0.5 * wear);
+        // Soil washes and grows in from both edges until the two sides meet.
+        int side = p.across < 0 ? 70 : 71;
+        double creep = half * (0.06 + 1.2 * Math.pow(Math.clamp((wear - 0.2) / 0.75, 0, 1), 1.3) * (1 - 0.45 * d.dust())) * (1 + 0.6 * noise.at(x, z, 34, side));
+        if (voxel > 4) return noise.hash(x, z, 64) * half < half - creep ? new Trace(paving(x, z, d), GRAVEL, 0) : earth;
+        double in = half - off - creep + 0.7 * noise.at(x, z, 5, 72);
+        if (in < 0) return earth;
+        // Sand lies across it in long drifts, all the same way as the wind blows.
+        if (d.dust() > 0.08) {
+            double wind = 0.9 * noise.hash(0, 0, 73) - 0.45, u = x * Math.cos(wind) + z * Math.sin(wind), v = z * Math.cos(wind) - x * Math.sin(wind);
+            if (0.5 + 0.8 * noise.at(u / 3, v, 14, 74) + 0.12 * noise.at(x, z, 5, 91) < d.dust() * (0.1 + 0.55 * wear)) return earth;
+        }
+        if (voxel > 2) return new Trace(paving(x, z, d), GRAVEL, 0);
+        // The slab breaks to plates some blocks wide, which go one by one where it is worst.
+        double broken = Math.clamp((wear - 0.3) / 0.6 + 0.2 * d.frost(), 0, 1);
+        double size = 5.5, first = Double.MAX_VALUE, next = Double.MAX_VALUE, lost = 1;
+        long ci = (long) Math.floor(x / size), cj = (long) Math.floor(z / size);
+        for (long j = cj - 1; j <= cj + 1; j++) for (long i = ci - 1; i <= ci + 1; i++) {
+            double r = Math.hypot((i + 0.15 + 0.7 * noise.hash(i, j, 75)) * size - x - 0.5, (j + 0.15 + 0.7 * noise.hash(i, j, 76)) * size - z - 0.5);
+            if (r < first) { next = first; first = r; lost = 0.4 * noise.hash(i, j, 77) + 0.6 * noise.even(i * size, j * size, 38, 78); }
+            else next = Math.min(next, r);
+        }
+        if (lost < 0.62 * broken) return green > 0.25 && lost < 0.4 * broken ? earth : new Trace(noise.even(x, z, 6, 79) < 0.55 ? GRAVEL : crumbs(natural), GRAVEL, 0);
+        // Cracks: right across at uneven distances, along the joint between the lanes, and round the plates of a broken slab.
+        double run = 17 - 6 * d.frost(), s = p.along + 1.6 * noise.at(x, z, 6, 80);
+        long n = (long) Math.floor(s / run);
+        boolean crack = Math.abs(s - (n + 0.2 + 0.6 * noise.hash(n, p.kind, 81)) * run) < 0.55 && noise.hash(n, p.kind, 82) < 0.25 + 0.3 * d.frost() + 0.4 * wear
+                || Math.abs(p.across + 0.8 * noise.at(x, z, 23, 83)) < 0.55 && noise.even(p.x, p.z, 70, 84) < 0.25 + 0.5 * wear
+                || next - first < 0.9 && noise.even(x, z, 30, 85) < 1.2 * broken - 0.35;
+        if (crack && noise.even(x, z, 4, 86) < 0.8) {
+            BlockState fill = noise.even(x, z, 12, 87) < 1.5 * green ? d.moss() > 0.4 && noise.even(x, z, 9, 88) < d.moss() ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState()
+                    : crumbs(natural);
+            return new Trace(fill, GRAVEL, 0);
+        }
+        // Next to the soil it crumbles.
+        if (in < 1.3 && noise.even(x, z, 5, 89) < 0.45) return new Trace(noise.hash(x, z, 90) < d.moss() ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : GRAVEL, GRAVEL, 0);
+        return new Trace(paving(x, z, d), GRAVEL, 0);
     }
 
-    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
+    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState(), ANDESITE = Blocks.ANDESITE.defaultBlockState();
+    private static final BlockState DARK = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("gray_concrete_powder")).defaultBlockState();
 
-    private static BlockState crumbs(BlockState natural, double mix) {
-        if (mix < 0.4) return GRAVEL;
-        if (natural.is(BlockTags.SAND)) return mix < 0.7 ? natural : Blocks.PACKED_MUD.defaultBlockState();
-        return Blocks.COARSE_DIRT.defaultBlockState();
+    /** Asphalt as the towns' streets have it, in broad sheets of one shade: bleached by the sun in dry country, darker where it is damp. */
+    private BlockState paving(int x, int z, Decay d) {
+        double shade = 0.7 * noise.even(x, z, 130, 65) + 0.3 * noise.even(x, z, 11, 66) + 0.35 * d.dust() - 0.12 * d.green();
+        return shade < 0.2 ? DARK : shade < 0.68 ? TUFF : ANDESITE;
+    }
+
+    /** Loose earth in the colours of the soil around. */
+    private static BlockState crumbs(BlockState natural) {
+        return natural.is(BlockTags.SAND) || natural.is(BlockTags.TERRACOTTA) ? natural : Blocks.COARSE_DIRT.defaultBlockState();
     }
 }

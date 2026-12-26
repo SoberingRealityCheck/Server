@@ -272,6 +272,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
         if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
+        if (voxel <= 4) height = graded(answered, x, z, height, bank);
         height = gates.level(x, z, sites.level(x, z, height));
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
@@ -290,6 +291,20 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (int n = 0; n < 9; n++) if (regions.id(at[0] + (n % 3 - 1) * dLon, at[1] + (n / 3 - 1) * dLat) != 0) return false;
         return true;
     }
+
+    /** The ground where an old highway crosses it: level from side to side, evenly up and down along the way. */
+    private double graded(int level, int x, int z, double height, double bank) {
+        OldRoads.Place p = bank < 2 ? null : roads.place(x, z);
+        if (p == null || towns.covers(x, z)) return height;
+        double hold = p.hold() * Math.clamp((bank - 2) / 4, 0, 1) * (1 - roads.slid(p, slopeAt(level, p)));
+        if (hold == 0) return height;
+        double even = 0;
+        for (int n = -2; n <= 2; n++) even += land.surface(level, p.x() + 9 * n * p.dx(), p.z() + 9 * n * p.dz()) * (3 - Math.abs(n)) / 9;
+        return height + hold * (even - height);
+    }
+
+    /** Degrees of the slope a road crosses. */
+    private double slopeAt(int level, OldRoads.Place p) { return Math.toDegrees(Math.atan(tangent(level, p.x(), p.z(), 14))); }
 
     /**
      * Low lumps on hillsides. Smooth ground crosses each whole metre along one long line, which in blocks reads as a farm
@@ -471,7 +486,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (top.is(Blocks.PODZOL) && covers.trees(level, x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
         // Highways run between towns; inside them the town lays the streets.
-        OldRoads.Trace road = steep > 40 || towns.covers(x, z) ? null : roads.at(x, z, voxel, top, region.desert() ? 0 : Math.clamp(0.25 + region.treeCover, 0, 1));
+        OldRoads.Place way = voxel > 32 || towns.covers(x, z) ? null : roads.place(x, z);
+        OldRoads.Trace road = way == null || roads.slid(way, slopeAt(level, way)) > 0.4 ? null : roads.at(way, x, z, voxel, top, corner.decay);
         if (road != null) {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
@@ -585,7 +601,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         @Override public boolean taken(int x, int z) {
             Land.Sample s = new Land.Sample();
             land.at(0, x + 0.5, z + 0.5, s);
-            return !Double.isNaN(s.water) || s.wash || s.bank < 14 || towns.covers(x, z) || roads.at(x, z, 1, SAND, 0) != null;
+            return !Double.isNaN(s.water) || s.wash || s.bank < 14 || towns.covers(x, z) || roads.place(x, z) != null;
         }
     }
 

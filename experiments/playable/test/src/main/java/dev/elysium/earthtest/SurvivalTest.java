@@ -438,7 +438,7 @@ public class SurvivalTest implements ModInitializer {
     /** The gate near the spawn. */
     private Gates.Gate firstGate() {
         BlockPos spawn = on(() -> level().getRespawnData().pos());
-        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().within(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
+        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().about(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
     }
 
     void reload() throws Exception {
