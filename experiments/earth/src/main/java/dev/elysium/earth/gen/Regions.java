@@ -65,6 +65,7 @@ final class Regions {
     private static final short[] SEA = new short[0];
     /** The biome of lakes and rivers by the "water" of a region's ground rules; "" is the usual green. */
     private final Map<String, Pick> waters = new HashMap<>();
+    static final List<String> WATERS = List.of("glacial", "clear", "muddy", "black");
     final Pick ice;
 
     Regions(Registry<Biome> biomes, long seed) {
@@ -90,7 +91,7 @@ final class Regions {
                             lon == null ? -180 : lon.get(0).getAsDouble(), lon == null ? 180 : lon.get(1).getAsDouble(), use));
         }
         waters.put("", Pick.of(biomes.getOrThrow(Biomes.RIVER)));
-        for (String kind : List.of("glacial", "clear", "muddy", "black"))
+        for (String kind : WATERS)
             waters.put(kind, Pick.of(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_earthgen", kind + "_river")))));
         for (Region region : regions.values())
             if (!waters.containsKey(region.rules.water())) throw new IllegalStateException("ground rules: no water \"" + region.rules.water() + "\", only " + waters.keySet());
@@ -141,7 +142,7 @@ final class Regions {
         }
     }
 
-    private static String optional(String name) {
+    static String optional(String name) {
         try (InputStream in = Regions.class.getResourceAsStream("/elysium_earth/" + name)) {
             return in == null ? null : new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException failure) {
