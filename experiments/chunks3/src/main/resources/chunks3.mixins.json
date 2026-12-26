@@ -74,6 +74,7 @@
   "client": [
     "compat.CreateMovingPartsMixin",
     "BufferBuilderAccess",
+    "LeafFacesMixin",
     "CubicIrisSourceNamesMixin",
     "CubicIrisProgramSetMixin",
     "CubicIrisVoxyMixin",

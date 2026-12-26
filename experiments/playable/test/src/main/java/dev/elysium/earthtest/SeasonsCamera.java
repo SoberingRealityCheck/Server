@@ -88,7 +88,7 @@ public final class SeasonsCamera implements ClientModInitializer {
         if (ticks < LEAST || still < 40 && ticks < LONGEST) return;
         String name = VIEWS[step / TIMES.length].name + "_" + step % TIMES.length + "_" + TIMES[step % TIMES.length].name;
         Screenshot.grab(out, name + ".png", game.gameRenderer.mainRenderTarget(), 1, saved -> {});
-        SurvivalTest.log("shot " + name + " after " + ticks + " ticks, " + now + ", snow line " + SnowLine.get(false)
+        SurvivalTest.log("shot " + name + " after " + ticks + " ticks, " + now + ", snow line " + SnowLine.get(false, game.player.getBlockX(), game.player.getBlockZ())
                 + ", " + game.level.getBiome(game.player.blockPosition()).unwrapKey().map(k -> k.identifier().toString()).orElse("?") + " at " + game.player.blockPosition().toShortString());
         next(game, server);
     }

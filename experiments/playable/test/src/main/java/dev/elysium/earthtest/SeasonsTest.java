@@ -199,15 +199,24 @@ public final class SeasonsTest extends SurvivalTest {
         String line = "";
         for (int i = 0; i < 24; i += 2) line += " " + SnowLine.at(i);
         log("     snow line by term:" + line);
-        check("in summer only the heights are white", on(() -> !MapChecker.shouldSnowAt(level(), pad, Blocks.STONE.defaultBlockState(), RandomSource.create(), 99))
-                && on(() -> MapChecker.shouldSnowAt(level(), pad.atY(4100), Blocks.STONE.defaultBlockState(), RandomSource.create(), 99)), "line " + SnowLine.get(true));
+        int summer = SnowLine.get(true, pad.getX(), pad.getZ());
+        check("in summer only the heights are white", summer > pad.getY() + 200 && !snowAt(pad) && !snowAt(pad.atY(summer - 100)) && snowAt(pad.atY(summer + 100)), "line " + summer);
         term(MIDWINTER);
-        check("in winter snow reaches down to the valley's edge", on(() -> MapChecker.shouldSnowAt(level(), pad.atY(2500), Blocks.STONE.defaultBlockState(), RandomSource.create(), 99)), "line " + SnowLine.get(true));
+        int lowest = SnowLine.get(true, pad.getX(), pad.getZ());
+        check("in winter the snow comes lower", lowest < summer - 1000 && snowAt(pad.atY(lowest + 100)), "line " + lowest);
+        // Resolute, in the high Arctic: its lowlands lie at some 60 m.
+        term(MIDSUMMER);
+        int arctic = SnowLine.get(true, 190_024, -4_124_230);
+        term(MIDWINTER);
+        check("the high Arctic is bare in summer and white in winter", arctic > 200 && SnowLine.get(true, 190_024, -4_124_230) < 60, "line " + arctic + " and " + SnowLine.get(true, 190_024, -4_124_230));
         run("weather clear");
         term(4);
     }
 
-    /** Runs the seasons' weather for a while at once. */
+    private boolean snowAt(BlockPos pos) {
+        return on(() -> MapChecker.shouldSnowAt(level(), pos, Blocks.STONE.defaultBlockState(), RandomSource.create(), 99));
+    }
+
     /** Moves the clock on by days until the place's region takes part in the rain, as each does only some of the time. */
     private void rainComesHere(BlockPos pos) {
         on(() -> {
