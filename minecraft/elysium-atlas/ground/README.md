@@ -21,6 +21,7 @@ use the ecoregion's own soil.
 | `slabs` | bare rock on gentler ground: fades in over 400 m above `above`, and from `min_slope` to 18 degrees steeper, where it covers `share` |
 | `playa` | blocks for dry lake beds; the caller says where they are, the 1:1 generator takes bare ground that is level over 500 m |
 | `glacial_water` | `true` where glaciers feed the lakes and rivers: they turn a milky turquoise |
+| `clear_water` | `true` where lakes and rivers are clear and blue, as in granite mountains and limestone springs; without it they are green |
 | `badlands` | soft banded sediment on low, gullied hills: `gullied` is degrees steeper close up than over 250 m [starts, complete], `max_slope` the fall to 125 m away, in degrees on the steeper sides, where hills become mountains; `below` (optional) the height in metres above which there are none; layers as in `beds` |
 | `facing` | tree and shrub multipliers on north and south faces steeper than `min_slope` |
 | `sources`, `guesses` | where numbers come from, and which are estimated from photos |

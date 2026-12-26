@@ -143,7 +143,7 @@
   shrubs: {vine_maple: 1}
   ground: {salal: 2, sword_fern: 2, bluejoint: 1, oregon_grape: 0.6, idaho_fescue: 0.4}
   ground_density: 1.5
-  flowers: {pacific_rhododendron: 0.6, camas: 0.4, lupine: 0.3}
+  flowers: {camas: 0.5, lupine: 0.3}
   patches:
     trees: {size: 96, share: 0.75, outside: 0.05}
   # Grass: gravel prairies, tan by late summer.

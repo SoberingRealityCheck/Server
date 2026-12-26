@@ -1,5 +1,6 @@
 {
  "name": "Sierra Nevada",
+ "clear_water": true,
  "scree": [32, 38],
  "rock": [38, 46],
  "rocks": {

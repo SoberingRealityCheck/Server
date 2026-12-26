@@ -101,6 +101,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final Current current;
     private final CoverTiles covers;
     private final Regions regions;
+    private final Seas seas;
     private final TectonicDetail crags;
     private final Noise noise;
     private final Tors tors;
@@ -122,6 +123,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
         noise = new Noise(seed);
+        seas = new Seas(biomes, noise);
         sites = new EarthSites(land, blocks, seed);
         add(sites);
         roads = new OldRoads(noise);
@@ -377,8 +379,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (water != DRY) {
             // Worked out here, on a worker, so that the server and render threads find it ready.
             if (voxel == 1) current.at(x, z);
-            Pick pick = water == land.sea || water < 0 && id == 0 ? regions.ocean
-                    : regions.of(id).rules.glacialWater() ? regions.glacialRiver : regions.river;
+            Pick pick = water == land.sea || water < 0 && id == 0 ? seas.at(x, z, at[0], at[1]) : regions.fresh(id);
             if (voxel <= 8 && drowned(level, x, z)) {
                 // Streets lie under the water as they were left, less what would not last there.
                 BlockState street = towns.cover(x, z, voxel, true);

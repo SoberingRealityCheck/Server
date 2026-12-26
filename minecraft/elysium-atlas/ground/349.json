@@ -44,10 +44,11 @@
   "minecraft:andesite"
  ],
  "alpine": {
-  "rock_share": 0.55,
+  "rock_share": 0.3,
   "blocks": [
-   "minecraft:gravel",
    "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:gravel",
    "minecraft:andesite"
   ]
  },

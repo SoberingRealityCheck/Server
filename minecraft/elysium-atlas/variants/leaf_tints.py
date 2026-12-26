@@ -125,11 +125,11 @@ def main():
         bark[..., :3] = grey + (bark[..., :3] - grey) * REDWOOD_BARK
         dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(bark, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
-    for name in ("saguaro_cactus", "saguaro_cactus_top"):
-        stem = np.asarray(Image.open(io.BytesIO(read(f"assets/terrestria/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
+    for mod, name in (("terrestria", "saguaro_cactus"), ("terrestria", "saguaro_cactus_top"), ("minecraft", "cactus_side"), ("minecraft", "cactus_top")):
+        stem = np.asarray(Image.open(io.BytesIO(read(f"assets/{mod}/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
         grey = stem[..., :3].mean(-1, keepdims=True)
         stem[..., :3] = (grey + (stem[..., :3] - grey) * CACTUS_GREEN[0]) * (1.1 if name.endswith("top") else CACTUS_GREEN[1])
-        dst = os.path.join(PACK, "assets", "terrestria", "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        dst = os.path.join(PACK, "assets", mod, "textures", "block", f"{name}.png"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         Image.fromarray(np.clip(stem, 0, 255).round().astype(np.uint8), "RGBA").save(dst)
     for name in ("spanish_moss", "spanish_moss_plant"):
         strand = np.asarray(Image.open(io.BytesIO(read(f"assets/biomesoplenty/textures/block/{name}.png"))).convert("RGBA")).astype(np.float64)
