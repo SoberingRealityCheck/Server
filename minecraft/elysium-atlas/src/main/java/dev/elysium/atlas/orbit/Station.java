@@ -9,8 +9,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndRodBlock;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,7 +32,7 @@ public final class Station {
     public static final int BASE = 120;
     public static final int DECK = BASE + StationGen.DECK;
     /** The build height the End needs for it. */
-    public static final int END_HEIGHT = 512;
+    public static final int END_HEIGHT = 640;
     private static final int CLEAR = 700;
 
     private static long seed;
@@ -60,21 +64,27 @@ public final class Station {
 
     public static float arrivalYaw() { return 90f; }
 
+    /** The old world's stone: a warm grey that reads against space, dark only in its recesses. */
     private static BlockState state(byte id) {
         return switch (id) {
-            case StationGen.TILE -> Blocks.DEEPSLATE_TILES.defaultBlockState();
-            case StationGen.TRIM -> Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-            case StationGen.BRICK -> Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-            case StationGen.RECESS -> Blocks.BLACKSTONE.defaultBlockState();
-            case StationGen.HULL -> Blocks.SMOOTH_BASALT.defaultBlockState();
+            case StationGen.TILE -> Blocks.TUFF_BRICKS.defaultBlockState();
+            case StationGen.TRIM -> Blocks.POLISHED_TUFF.defaultBlockState();
+            case StationGen.BRICK -> Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+            case StationGen.RECESS -> Blocks.DEEPSLATE_TILES.defaultBlockState();
+            case StationGen.HULL -> Blocks.TUFF.defaultBlockState();
             case StationGen.COLD -> Blocks.SEA_LANTERN.defaultBlockState();
             case StationGen.WARM -> Blocks.SHROOMLIGHT.defaultBlockState();
             case StationGen.CHAIN -> Blocks.IRON_CHAIN.defaultBlockState();
             case StationGen.BEAM -> Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP);
-            case StationGen.STAIR_E -> stair(Direction.EAST);
-            case StationGen.STAIR_S -> stair(Direction.SOUTH);
-            case StationGen.STAIR_W -> stair(Direction.WEST);
-            case StationGen.STAIR_N -> stair(Direction.NORTH);
+            case StationGen.STAIR_E, StationGen.STAIR_S, StationGen.STAIR_W, StationGen.STAIR_N ->
+                    stair(id - StationGen.STAIR_E, Half.BOTTOM);
+            case StationGen.UNDER_E, StationGen.UNDER_S, StationGen.UNDER_W, StationGen.UNDER_N ->
+                    stair(id - StationGen.UNDER_E, Half.TOP);
+            case StationGen.SLAB_LOW -> Blocks.POLISHED_TUFF_SLAB.defaultBlockState();
+            case StationGen.SLAB_HIGH -> Blocks.TUFF_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+            case StationGen.WALL -> Blocks.TUFF_BRICK_WALL.defaultBlockState();
+            case StationGen.ROD -> Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.DOWN);
+            case StationGen.LAMP -> Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 14);
             case StationGen.RUNNER -> Blocks.POLISHED_ANDESITE.defaultBlockState();
             case StationGen.WOOD -> Blocks.DARK_OAK_SLAB.defaultBlockState();
             case StationGen.BARREL -> Blocks.BARREL.defaultBlockState();
@@ -86,8 +96,10 @@ public final class Station {
         };
     }
 
-    private static BlockState stair(Direction up) {
-        return Blocks.DEEPSLATE_TILE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, up);
+    /** side: 0 to 3 for east, south, west, north, the way the tall side of the stair faces. */
+    private static BlockState stair(int side, Half half) {
+        Direction facing = new Direction[]{Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH}[side];
+        return Blocks.TUFF_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half);
     }
 
     /**
@@ -119,7 +131,7 @@ public final class Station {
                     byte id = gen.get(x + StationGen.C, y, z + StationGen.C);
                     if (id == StationGen.AIR) continue;
                     level.setBlock(p.set(x, BASE + y, z), state(id), 2);
-                    if (id == StationGen.BARS) level.getChunk(p).markPosForPostProcessing(p);
+                    if (id == StationGen.BARS || id == StationGen.WALL) level.getChunk(p).markPosForPostProcessing(p);
                 }
             }
         for (int[] c : gen.crystals) {

@@ -33,6 +33,14 @@ class Scene:
         self.depth = np.maximum(self.depth, m * depth)
         if gold:
             self.gold |= m > 0.5
+        elif depth > 3:                            # prouder stone stands clear of the gold
+            self.gold &= m <= 0.5
+
+    def cut(self, pts, depth):
+        """Carve back into what is already there: eyes, mouths, joints."""
+        im = Image.new("L", (PW, PH))
+        ImageDraw.Draw(im).polygon(pts, fill=255)
+        self.depth[np.asarray(im) > 127] = depth
 
     def poly(self, pts, depth, soft=0, gold=False):
         im = Image.new("L", (PW, PH))
@@ -79,69 +87,90 @@ def collar(s, at, along, half, anchor):
     s.groove = False
     s.poly([p(-1, -half - 3), p(1, -half - 3), p(1, half + 3), p(-1, half + 3)], 4)      # the channel down its middle
     for side in (-1, 1):
-        s.disc(*p(0, side * (half + 3)), 3.6, 6)
+        s.poly([p(-2, side * (half + 1)), p(2, side * (half + 1)), p(2, side * (half + 5)), p(-2, side * (half + 5))], 6)
 
 
 def scene_curse():
-    """Fifth of six: it is bound and bowed; something pours from it to the Earth, and the dead stand up."""
+    """Fifth of six: it is bound and bowed; the curse goes down from it to the Earth, and the dead stand up.
+
+    Laid out on circles and straight lines, the same left and right: the ring, four identical clamps on it,
+    the creature held at the centre, and the curse falling as even rays."""
     s = Scene()
-    cx = PW / 2
-    # the arch the picture sits in
-    for inset, depth in ((0, 6), (5, 3)):
-        for side in (-1, 1):
-            x = cx + side * (cx - 3 - inset)
-            s.stroke([(x, PH - 1), (x, 44)], 3, 3, depth)
-            s.stroke([(x, 44), (x, 14 + inset), (cx + side * 24, 8 + inset), (cx, 1 + inset * 1.6)], 3, 3, depth)
-    for y in range(34, PH - 8, 22):
-        for x in (4, PW - 5):
-            s.disc(x, y, 4.2, 6)
-    # the creature: hunched in profile at the right, one great wing folded up, the head hung low at the left
-    shoulder = (100, 46)
-    wing = [(86, 14), (128, 18), (148, 46)]
-    s.poly([shoulder, wing[0], (108, 26), wing[1], (131, 37), wing[2], (122, 56)], 2)
+    cx, cy = PW / 2, 48
+    def both(pts):
+        return [pts, [(2 * cx - x, y) for x, y in pts]]
+    def at(r, deg):                                                  # 0 is straight up, turning to the right
+        a = math.radians(deg)
+        return (cx + r * math.sin(a), cy - r * math.cos(a))
+    # frame: a square field with a stepped border and a boss in each upper corner
+    for inset, depth in ((3, 4), (8, 2)):
+        for x0, y0, x1, y1 in ((inset, inset, PW - inset, inset), (inset, inset, inset, PH - 1), (PW - inset, inset, PW - inset, PH - 1)):
+            s.stroke([(x0, y0), (x1, y1)], 2.6, 2.6, depth)
+    for x in (18, PW - 18):
+        s.poly([(x, 10), (x + 9, 19), (x, 28), (x - 9, 19)], 3)
+        s.poly([(x, 15), (x + 4, 19), (x, 23), (x - 4, 19)], 5)
+    # the ring it is held on: one true circle, in two bands, with ticks
+    for r, w, depth in ((45, 4, 4), (38, 2, 2)):
+        s.stroke([at(r, d) for d in range(0, 361, 3)], w, w, depth) if False else None
+        for d in range(0, 360, 3):
+            s.stroke([at(r, d), at(r, d + 3)], w, w, depth)
+    for d in range(0, 360, 15):
+        s.stroke([at(39, d), at(44, d)], 1.6, 1.6, 3)
+    # wings: four straight blades a side, fanned, each a separate step deeper than the next
     s.groove = True
-    for tip in wing:                                                         # its three fingers
-        s.stroke([shoulder, ((shoulder[0] + tip[0]) / 2 + 2, min(shoulder[1], tip[1]) - 8), tip], 5, 1.6, 4)
-    s.stroke([(131, 62), (158, 76), (132, 92), (96, 82)], 11, 2, 4, soft=0.8)                       # tail
-    s.stroke([(94, 50), (108, 40), (132, 46), (132, 66)], 24, 26, 5, soft=1.6)                      # body
-    s.stroke([(96, 57), (92, 70), (102, 78), (90, 80)], 9, 4, 6)                                    # fore leg
-    s.stroke([(129, 66), (138, 78), (120, 82), (112, 80)], 12, 4, 6)                                # hind leg
-    s.stroke([(98, 49), (70, 22), (38, 30), (39, 56)], 19, 11, 6, soft=1.0)                         # neck
-    s.poly([(33, 50), (47, 52), (47, 62), (39, 72), (30, 82), (24, 80), (28, 66)], 6)               # head, hung
-    s.poly([(41, 68), (43, 76), (36, 86), (32, 85), (36, 77)], 5)                                   # open lower jaw
-    s.stroke([(44, 53), (58, 50), (62, 38)], 5, 1, 5)                                               # horns
-    s.stroke([(45, 60), (58, 61), (66, 52)], 4, 1, 4)
-    s.stroke([(32, 55), (46, 58)], 3, 3, 4)                                                        # brow ridge
+    for i, (tip, half) in enumerate(((38, 6), (62, 6), (86, 6), (110, 5))):
+        length = 43 - i * 3
+        for side in (1, -1):
+            root = (cx + side * 7, cy - 2)
+            end, lo, hi = at(length, side * tip), at(length - 9, side * (tip - half)), at(length - 9, side * (tip + half))
+            s.poly([root, lo, end, hi], 2 + (i % 2))
+            s.stroke([root, end], 1.6, 1.2, 4 + (i % 2))             # its spar
+    # the body: a tall kite, and the legs folded under it
+    s.poly([(cx, cy - 26), (cx + 14, cy - 6), (cx, cy + 14), (cx - 14, cy - 6)], 5)
+    for pts in both([(cx - 9, cy + 1), (cx - 24, cy + 14), (cx - 17, cy + 26), (cx - 13, cy + 22), (cx - 17, cy + 15), (cx - 5, cy + 8)]):
+        s.poly(pts, 4)
+    for k in range(4):                                               # spine plates, a column of chevrons
+        y = cy - 22 + k * 6
+        s.poly([(cx, y), (cx + 6 - k * 0.4, y + 5), (cx, y + 3), (cx - 6 + k * 0.4, y + 5)], 6)
+    # the head, bowed over its own breast: seen from the crown, so it is all hung low
+    s.poly([(cx - 10, cy + 6), (cx + 10, cy + 6), (cx + 12, cy + 16), (cx + 5, cy + 22), (cx + 3, cy + 33),
+            (cx - 3, cy + 33), (cx - 5, cy + 22), (cx - 12, cy + 16)], 6)
+    for pts in both([(cx - 8, cy + 8), (cx - 22, cy + 3), (cx - 25, cy - 9), (cx - 18, cy - 1), (cx - 7, cy + 3)]):
+        s.poly(pts, 6)                                               # horns
     s.groove = False
-    s.poly([(34, 61), (42, 60), (41, 64), (35, 65)], 1)                                             # closed eye
-    for x, y in ((53, 23), (65, 21), (78, 25), (89, 33), (141, 42), (147, 55)):                     # spines
-        s.poly([(x - 3, y + 4), (x + 3, y + 4), (x + 2, y - 5)], 4)
-    collar(s, (68, 29), (1, -0.25), 10, (7, 18))
-    collar(s, (139, 66), (-0.1, 1), 11, (PW - 8, 66))
-    # the Earth: a long arc with the towers gone dark
-    r = 260
-    def ground(x):
-        return 101 + (r - math.sqrt(r * r - (x - cx) ** 2))
-    arc = [(x, ground(x)) for x in range(10, PW - 9, 3)]
-    s.poly(arc + [(PW - 11, PH - 1), (10, PH - 1)], 2)
-    s.stroke(arc, 3, 3, 4)
-    for x, y, rx in ((34, 114, 13), (64, 117, 9), (112, 113, 14), (138, 117, 8)):
-        s.poly([(x - rx, y), (x - rx / 2, y - 4), (x + rx / 3, y - 3), (x + rx, y + 1), (x, y + 3)], 3, soft=0.7)
-    # what pours from its mouth
-    for off, w0, w1 in ((0, 1.6, 3.4),):
-        s.stroke([(31, 84), (26 + off, 92), (56 + off, 90), (52 + off * 2, 102)], w0, w1, 3, gold=True)
-    s.stroke([(42, 102), (52, 100), (64, 101)], 1.6, 1.6, 3, gold=True)
-    # the dead, standing up: nearest the fall upright, those farther off still on a knee
+    for pts in both([(cx - 10, cy + 14), (cx - 3, cy + 17), (cx - 3, cy + 19), (cx - 9, cy + 17)]):
+        s.cut(pts, 1)                                                # shut eyes
+    s.cut([(cx - 1, cy + 20), (cx + 1, cy + 20), (cx + 1, cy + 31), (cx - 1, cy + 31)], 3)
+    # the clamps: the one shape, four times, gripping the wings from the ring
     s.groove = True
-    for x in (19, 31, 68, 81, 94, 108, 122, 136, 148):
-        y = ground(x) + 1
-        rise = max(0.15, 1 - abs(x - 52) / 100)
-        tall, lean = 7 + 10 * rise, (1 - rise) * 9 * (1 if x > 52 else -1)
-        toward = -1 if x > 52 else 1
-        s.poly([(x - 3, y), (x + 3, y), (x + lean + 2.4, y - tall), (x + lean - 2.4, y - tall)], 5)
-        s.disc(x + lean + toward, y - tall - 3, 2.8, 6)
-        s.stroke([(x + lean, y - tall + 2), (x + lean + toward * 5, y - tall + 4),
-                  (x + lean + toward * 8, y - tall - 3 * rise)], 2, 1.6, 4)
+    for d in (50, -50, 98, -98):
+        c, along = at(36, d), at(1, d)
+        collar(s, c, (along[0] - cx, along[1] - cy), 3, at(45, d))
+    s.groove = False
+    # the Earth
+    r = 300
+    def ground(x):
+        return 107 + (r - math.sqrt(r * r - (x - cx) ** 2))
+    arc = [(x, ground(x)) for x in range(9, PW - 8, 3)]
+    s.poly(arc + [(PW - 10, PH - 1), (9, PH - 1)], 2)
+    s.stroke(arc, 3, 3, 4)
+    # the curse: a drop-shaped seed under the head, and straight rays from it, even as a sunburst
+    s.poly([(cx, cy + 37), (cx + 4, cy + 42), (cx, cy + 47), (cx - 4, cy + 42)], 4, gold=True)
+    ends = (-56, -34, -12, 12, 34, 56)
+    for rr in (17, 27, 37):                                         # it goes down and out in even rings
+        arc_at = [(cx + rr * 1.55 * math.sin(math.radians(d)), cy + 40 - rr * 0.8 * math.cos(math.radians(d))) for d in range(104, 257, 4)]
+        for p, q in zip(arc_at, arc_at[1:]):
+            s.stroke([p, q], 1.3, 1.3, 3, gold=True)
+    # the dead: evenly spaced under the rings, straight-backed, arms raised square
+    s.groove = True
+    for dx in ends:
+        x = cx + dx
+        y, tall = ground(x) + 1, 14 - abs(dx) / 11
+        s.poly([(x - 4, y), (x + 4, y), (x + 1.8, y - tall), (x - 1.8, y - tall)], 5)
+        s.poly([(x, y - tall - 6), (x + 3, y - tall - 3), (x, y - tall), (x - 3, y - tall - 3)], 6)
+        for side in (-1, 1):
+            s.stroke([(x, y - tall + 3), (x + side * 6, y - tall + 3)], 1.8, 1.8, 4)
+            s.stroke([(x + side * 6, y - tall + 3), (x + side * 6, y - tall - 4)], 1.8, 1.8, 4)
     s.groove = False
     return s
 
@@ -191,12 +220,12 @@ def cut(scene):
 
 
 def block(state, gold, with_gold):
-    if gold and with_gold:
-        return "ochre_froglight"
+    if gold and with_gold:          # metal, not lamps: lit froglight drowns the carving round it
+        return "gold_block"
     if state == "full":
-        return "polished_tuff"
+        return "polished_diorite"
     kind, props = state.split("[")
-    return f"polished_tuff_{kind}[{props}"
+    return f"polished_diorite_{kind}[{props}"
 
 
 def commands(scene, ox, oy, oz, with_gold=True):
@@ -230,7 +259,7 @@ if __name__ == "__main__":
     if a.preview:
         shade(s, a.preview)
     lines = ["execute in minecraft:the_end run forceload add 370 -32 600 32", "sleep 25"]
-    for ox, gold in ((400, True), (500, False)):
+    for ox, gold in ((400, True),):
         lines += [f"execute in minecraft:the_end run {c}" for c in commands(s, ox, 200, 0, gold)]
     lines += ["sleep 10", "save-all flush", "sleep 10"]
     open(a.out, "w").write("\n".join(lines) + "\n")

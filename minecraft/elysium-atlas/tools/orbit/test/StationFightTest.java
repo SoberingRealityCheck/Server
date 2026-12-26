@@ -141,7 +141,7 @@ public class StationFightTest implements ModInitializer {
     private List<EnderDragon> dragons() { return on(() -> List.copyOf(end().getDragons())); }
 
     private List<EndCrystal> crystals() {
-        return on(() -> end().getEntitiesOfClass(EndCrystal.class, new AABB(-80, Station.DECK - 40, -80, 80, Station.DECK + 80, 80)));
+        return on(() -> end().getEntitiesOfClass(EndCrystal.class, new AABB(-100, Station.DECK - 40, -100, 100, Station.DECK + 100, 100)));
     }
 
     private void stand(double x, double y, double z) {

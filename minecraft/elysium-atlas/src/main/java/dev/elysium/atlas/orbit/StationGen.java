@@ -23,15 +23,18 @@ import java.util.SplittableRandom;
 public final class StationGen {
     public static final byte AIR = 0, TILE = 1, TRIM = 2, BRICK = 3, RECESS = 4, HULL = 5, COLD = 6, WARM = 7,
             CHAIN = 8, BEAM = 9, STAIR_E = 10, STAIR_S = 11, STAIR_W = 12, STAIR_N = 13, RUNNER = 14, WOOD = 15,
-            BARREL = 16, BARS = 17, SHELF = 18, POT = 19, RUBBLE = 20;
+            BARREL = 16, BARS = 17, SHELF = 18, POT = 19, RUBBLE = 20,
+            UNDER_E = 21, UNDER_S = 22, UNDER_W = 23, UNDER_N = 24,   // stairs upside down
+            SLAB_LOW = 25, SLAB_HIGH = 26, WALL = 27, ROD = 28,
+            LAMP = 29;                                                 // unseen light
 
-    public static final int W = 321, H = 344, C = W / 2;
+    public static final int W = 441, H = 496, C = W / 2;
     /** Top surface of the ring deck. */
     public static final int DECK = H - 46;
-    private static final int TIP = 46;
+    private static final int TIP = 62;
     /** Floor of the arrival gallery. */
     public static final int GALLERY = TIP - 16;
-    private static final int ARM = 78;
+    private static final int ARM = 108;
     private static final int[][] RING = {{2, 0}, {2, 1}, {2, 2}, {1, 2}, {0, 2}, {-1, 2}, {-2, 2}, {-2, 1},
             {-2, 0}, {-2, -1}, {-2, -2}, {-1, -2}, {0, -2}, {1, -2}, {2, -2}, {2, -1}};
     private static final int[][] SIDES = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
@@ -109,18 +112,20 @@ public final class StationGen {
     private void run() {
         ring();
         List<Tier> tiers = spire();
-        int pendR = pick(7, 9), pendLen = pick(125, 170);
+        int pendR = pick(10, 13), pendLen = pick(180, 240);
         double transept = span(0.22, 0.3);
         int broken = rng.nextDouble() < 0.75 ? rng.nextInt(4) : -1;
         for (int side = 0; side < 4; side++)
             turretPendant(side, pendR, DECK - 8, side < 2 ? pendLen : (int) (pendLen * transept), side == broken);
         int flyers = pick(2, 3);
         for (int i = 0; i < flyers; i++) {
-            int y = DECK - 30 - i * pick(28, 34);
+            int y = DECK - 42 - i * pick(40, 48);
             flyer(tierAt(tiers, y).r - 1, ARM - pendR + 2, y, y - pick(4, 14), 4 - i, i == 0 ? 4 : 2);
         }
         receiver();
         interior(tiers);
+        greatWindow(tiers.get(0));
+        greatAlcove();
         restraints();
         windowLights();
     }
@@ -157,7 +162,7 @@ public final class StationGen {
     /** Open sky for a good way out from this face. */
     private boolean open(int x, int y, int z, int dx, int dz) {
         for (int k = 1; k <= 14; k++)
-            if (at(x + dx * k, y, z + dz * k) != AIR) return false;
+            if (at(x + dx * k, y, z + dz * k) != AIR && at(x + dx * k, y, z + dz * k) != LAMP) return false;
         return true;
     }
 
@@ -168,7 +173,7 @@ public final class StationGen {
     }
 
     private void ring() {
-        int half = pick(17, 22), rib = pick(9, 15);
+        int half = pick(24, 30), rib = pick(11, 17);
         for (int x = -C; x <= C; x++) {
             int u = Math.abs(x);
             put(x, x, DECK - 9, DECK, -half, half, HULL);
@@ -190,7 +195,7 @@ public final class StationGen {
         put(-13, 13, DECK - 9, DECK, -ARM - 10, ARM + 10, HULL);
         for (int z = -ARM - 10; z <= ARM + 10; z++)
             if (Math.abs(z) % rib < 3) put(-15, 15, DECK - 12, DECK - 2, z, z, TRIM);
-        int a = pick(46, 56), bays = new int[]{8, 12, 16}[rng.nextInt(3)];
+        int a = pick(62, 74), bays = new int[]{8, 12, 16}[rng.nextInt(3)];
         for (int x = -a; x <= a; x++)
             for (int z = -a; z <= a; z++) {
                 double d = Math.hypot(x, z);
@@ -203,7 +208,7 @@ public final class StationGen {
         for (int k = 0; k < bays; k++) {
             double ang = 2 * Math.PI * (k + 0.5) / bays;
             int x = (int) Math.round((a - 4) * Math.cos(ang)), z = (int) Math.round((a - 4) * Math.sin(ang));
-            int height = k % 2 == 1 ? pick(14, 26) : pick(28, 39);
+            int height = k % 2 == 1 ? pick(20, 34) : pick(38, 52);
             for (int yy = 0; yy < height; yy++) {
                 int r = yy < height * 0.45 ? 2 : yy < height * 0.75 ? 1 : 0;
                 put(x - r, x + r, DECK + 1 + yy, DECK + 1 + yy, z - r, z + r, TILE);
@@ -275,8 +280,8 @@ public final class StationGen {
     }
 
     private List<Tier> spire() {
-        int n = pick(3, 5), r0 = pick(30, 37), finGap = pick(2, 3), lancets = pick(1, 3), pierceFrom = pick(1, 3);
-        int course = rng.nextBoolean() ? 9 : pick(10, 17), blade = pick(60, 92);
+        int n = pick(4, 6), r0 = pick(44, 52), lancets = pick(1, 3), pierceFrom = pick(1, 3);
+        int course = rng.nextBoolean() ? 9 : pick(10, 17), blade = pick(90, 120);
         double shrink = span(0.66, 0.9), taper = span(0.45, 0.68), armFrac = span(0.34, 0.46);
         double finDrop = span(0.12, 0.34), lit = span(0, 0.18), pinLen = span(0.45, 0.95);
         int yTop = DECK - 9, total = yTop - TIP - blade;
@@ -299,13 +304,7 @@ public final class StationGen {
                         put(sx * u, sx * u, y0 - drop / 2, y - 8 - drop, sz * (v + 1), sz * (v + 1), BRICK);
             }
             four(0, r - 3, y0, y, -armW, armW, TILE);
-            for (int j = 0, v = -armW; v <= armW; j++, v += finGap) {
-                double edge = (double) Math.abs(v) / Math.max(armW, 1);
-                int drop = (int) ((1 - edge) * h * finDrop) + rng.nextInt(3);
-                int out = r - 1 - (int) (edge * 2);
-                mirrored(r - 3, out, y0 - drop + h / 6, y - 3, v, j % 2 == 0 ? TRIM : BRICK);
-                mirrored(r - 4, out - 2, y0 - drop, y0 - drop + h / 6, v, BRICK);
-            }
+            blades(r, armW, y0, y, h, finDrop);
             int diag = (int) (core * 0.72) + 1;
             for (int s = -1; s <= 1; s += 2)
                 for (int t = -1; t <= 1; t += 2) put(s * diag - 1, s * diag + 1, y0 - 3, y - 2, t * diag - 1, t * diag + 1, TRIM);
@@ -335,6 +334,136 @@ public final class StationGen {
         wheels(tiers);
         tail(tiers.get(n - 1), span(0.4, 0.6));
         return tiers;
+    }
+
+    // ---- the carving ------------------------------------------------------------------------------------------
+
+    /** A block on one face of the spire: u out from the axis, v along the face (to the viewer's left). */
+    private void face(int side, int u, int y, int v, int m) {
+        blk(u * SIDES[side][0] - v * SIDES[side][1], y, u * SIDES[side][1] + v * SIDES[side][0], m);
+    }
+
+    private static final int[] FLUTE = {4, 1, 3, 2, 1, 4, 2, 1, 3, 2};
+
+    /** Layers: hanging fluted blades of many depths, longest in the middle, under stacked chevrons. */
+    private void blades(int r, int armW, int y0, int y, int h, double finDrop) {
+        int[] drop = new int[armW + 1], tip = new int[armW + 1];
+        for (int v = 0; v <= armW; v++) {
+            double edge = (double) v / armW;
+            drop[v] = (int) ((1 - Math.pow(edge, 1.5)) * h * finDrop) + rng.nextInt(4);
+            tip[v] = 2 + rng.nextInt(6);
+        }
+        int crown = y - 14;
+        for (int side = 0; side < 4; side++) {
+            int in = (side + 2) % 4;
+            for (int v = -armW; v <= armW; v++) {
+                int w = Math.abs(v), depth = FLUTE[w % FLUTE.length], foot = y0 - drop[w], base = r - 3;
+                for (int yy = foot; yy < crown + w / 2; yy++) {
+                    for (int k = 0; k < depth; k++) face(side, base + k, yy, v, TRIM);
+                    boolean band = Math.floorMod(yy + w * 3, 11) == 0;
+                    face(side, base + depth, yy, v, band ? SLAB_HIGH : w % 2 == 1 ? WALL : TILE);
+                }
+                face(side, base + depth, foot - 1, v, UNDER_E + in);
+                for (int k = 0; k < depth; k++) face(side, base + k, foot - 1, v, TILE);
+                for (int k = 0; k < tip[w]; k++)
+                    face(side, base + depth, foot - 2 - k, v, k < tip[w] / 3 ? TILE : k < tip[w] - 1 ? WALL : ROD);
+            }
+            for (int n = 0; n < 4; n++)
+                for (int v = -armW - 1 + n; v <= armW + 1 - n; v++) {
+                    int yy = crown + n * 3 + Math.abs(v) / 2, u = r + n;
+                    int toward = v > 0 ? (side + 1) % 4 : (side + 3) % 4;
+                    for (int k = r - 3; k < u; k++) face(side, k, yy, v, RECESS);
+                    face(side, u, yy, v, v % 2 == 0 ? SLAB_LOW : TRIM);
+                    face(side, u, yy + 1, v, STAIR_E + toward);
+                    face(side, u, yy - 1, v, UNDER_E + toward);
+                }
+            // the flanks of each arm: ribs and hanging points, so no face is left flat
+            for (int u = (int) (r * 0.5); u < r - 3; u += 3)
+                for (int s = -1; s <= 1; s += 2) {
+                    int v = s * (armW + 1), foot = y0 - rng.nextInt(7), low = (int) (r * 0.5);
+                    for (int yy = foot; yy < crown - (u - low) % 9; yy++)
+                        face(side, u, yy, v, Math.floorMod(yy + u, 13) == 0 ? TILE : WALL);
+                    face(side, u, crown - (u - low) % 9, v, UNDER_E + (s > 0 ? (side + 3) % 4 : (side + 1) % 4));
+                    face(side, u, foot - 1, v, ROD);
+                }
+            // unseen lamps, so the carving casts its own shade
+            for (int yy = y - 4; yy > y0; yy -= 13) {
+                face(side, r + 7, yy, armW + 4, LAMP);
+                face(side, r + 9, yy - 6, -armW - 2, LAMP);
+            }
+        }
+    }
+
+    /** South: the spire's short side turret is there, so nothing long hangs in front of the wheel. */
+    private static final int GREAT = 1;
+    private int greatY, greatR, greatFace;
+
+    /** The one great wheel, on the face the gallery looks out from: visible from far off, and from a hall inside. */
+    private void greatWindow(Tier t) {
+        int radius = Math.min(32, t.r - 14), out = t.r + 6;
+        // level with the tallest hall behind it, so from inside it fills the far wall
+        Hall behind = null;
+        for (Hall h : halls)
+            if (h.y >= t.bottom && (behind == null || h.height >= behind.height)) behind = h;
+        int y = behind == null ? t.top - radius - 22 : behind.y + Math.min(radius * 3 / 4, behind.height / 2);
+        y = Math.max(t.bottom + radius + 2, Math.min(y, DECK - radius - 10));
+        int spokes = new int[]{12, 16}[rng.nextInt(2)], petals = spokes;
+        greatY = y;
+        greatR = radius;
+        greatFace = t.r;
+        for (int v = -radius - 4; v <= radius + 4; v++)
+            for (int dy = -radius - 4; dy <= radius + 4; dy++) {
+                double d = Math.hypot(v, dy);
+                if (d > radius + 3.5) continue;
+                for (int u = t.r - 4; u <= out + 8; u++) face(GREAT, u, y + dy, v, AIR);
+                face(GREAT, t.r - 5, y + dy, v, d > radius ? TILE : (v % 4 == 0 && dy % 4 == 0) ? WARM : RECESS);
+                if (d >= radius - 1) {                                  // the rim, stepped in three
+                    int step = d < radius + 0.5 ? 2 : d < radius + 2 ? 1 : 0;
+                    for (int u = t.r - 4; u <= out - 2 + step; u++) face(GREAT, u, y + dy, v, step == 2 ? TRIM : TILE);
+                    continue;
+                }
+                double a = Math.atan2(dy, v), turn = a * spokes / (2 * Math.PI);
+                double off = Math.abs(turn - Math.round(turn)) * 2 * Math.PI * d / spokes;
+                double petalAt = (Math.round(a * petals / (2 * Math.PI) - 0.5) + 0.5) * 2 * Math.PI / petals;
+                double petal = Math.hypot(v - radius * 0.78 * Math.cos(petalAt), dy - radius * 0.78 * Math.sin(petalAt));
+                if (Math.abs(petal - radius * 0.13) < 0.7) face(GREAT, out - 3, y + dy, v, TRIM);
+                else if (Math.abs(d - radius * 0.56) < 1.0 || Math.abs(d - radius * 0.24) < 1.0) {
+                    face(GREAT, out - 2, y + dy, v, TRIM);
+                    face(GREAT, out - 3, y + dy, v, TILE);
+                } else if (off < 0.6 && d > radius * 0.24 && d < radius * 0.64) face(GREAT, out - 3, y + dy, v, WALL);
+                else if (Math.abs(off - 1.6) < 0.5 && d > radius * 0.3 && d < radius * 0.56) face(GREAT, out - 4, y + dy, v, BARS);
+                else if (d < radius * 0.1) face(GREAT, out - 2, y + dy, v, COLD);
+                else if (d < radius * 0.24 && off < 0.9) face(GREAT, out - 3, y + dy, v, TRIM);
+            }
+        for (int k = 0; k < 8; k++) {
+            double a = Math.PI / 4 * k + Math.PI / 8;
+            face(GREAT, out + 4, y + (int) (radius * 0.7 * Math.sin(a)), (int) (radius * 0.7 * Math.cos(a)), LAMP);
+        }
+    }
+
+    /** Opens the hall that stands behind the great window onto it. */
+    private void greatAlcove() {
+        Hall best = null;
+        int most = 0;
+        for (Hall h : halls) {
+            int over = Math.min(h.y + h.height - 2, greatY + greatR) - Math.max(h.y + 1, greatY - greatR);
+            if (over > most) {
+                most = over;
+                best = h;
+            }
+        }
+        if (best == null) return;
+        int reach = Math.max(4, (int) (greatFace * 0.52)) - 4;
+        for (int v = -greatR + 3; v <= greatR - 3; v++)
+            for (int y = best.y + 1; y <= best.y + best.height - 2; y++) {
+                if (Math.hypot(v, y - greatY) > greatR - 3) continue;
+                for (int u = reach; u <= greatFace - 5; u++) {
+                    byte m = at(u * SIDES[GREAT][0] - v * SIDES[GREAT][1], y, u * SIDES[GREAT][1] + v * SIDES[GREAT][0]);
+                    boolean stairwell = isStair(m) || m == RUNNER;
+                    if (!stairwell) face(GREAT, u, y, v, AIR);
+                }
+                face(GREAT, greatFace - 5, y, v, AIR);
+            }
     }
 
     /** The wheel windows sit just below the short turrets, so they are not hidden. */
@@ -436,7 +565,7 @@ public final class StationGen {
 
     /** Where the warp tether arrives: a gallery with a door, and claws round the beam. */
     private void receiver() {
-        int r = pick(8, 11), y = GALLERY, claw = pick(16, 24);
+        int r = pick(11, 14), y = GALLERY, claw = pick(28, 40);
         octagon(y - 1, r - 2, BRICK);
         octagon(y, r, HULL);
         for (int x = -r; x <= r; x++)
@@ -555,7 +684,7 @@ public final class StationGen {
         return new int[]{core, Math.max(reach, core), Math.max(width, 2)};
     }
 
-    private static final int M = 48, N = 2 * M + 1;
+    private static final int M = 72, N = 2 * M + 1;
 
     private static int cell(int x, int z) { return (x + M) * N + z + M; }
 
@@ -575,11 +704,11 @@ public final class StationGen {
         while (levels.get(levels.size() - 1) < DECK) {
             int left = DECK - levels.get(levels.size() - 1);
             List<Integer> fits = new ArrayList<>();
-            for (int h : new int[]{12, 16, 24}) {
+            for (int h : new int[]{16, 24, 32}) {
                 int rest = left - h;
-                boolean ok = rest == 0 || rest == 12 || rest == 16 || rest == 24 || rest == 28 || rest == 32 || rest >= 36;
+                boolean ok = rest == 0 || rest == 16 || rest == 24 || rest == 32 || rest == 40 || rest >= 48;
                 // tall halls are rare
-                if (ok && (h < 24 || rng.nextInt(4) == 0)) fits.add(h);
+                if (ok && (h < 32 || rng.nextInt(3) == 0)) fits.add(h);
             }
             levels.add(levels.get(levels.size() - 1) + (fits.isEmpty() ? left : fits.get(rng.nextInt(fits.size()))));
         }
@@ -705,6 +834,19 @@ public final class StationGen {
                     int k = Math.floorMod(s[0] != 0 ? z : x, bay), rise = Math.min(k, bay - k);
                     for (int dy = k == 0 ? 1 : spring + rise; dy <= top; dy++)
                         if ((k == 0 || dy <= spring + rise + 1) && at(x, y + dy, z) == AIR) blk(x, y + dy, z, TRIM);
+                    int out = s[0] > 0 ? 0 : s[1] > 0 ? 1 : s[0] < 0 ? 2 : 3;
+                    int along = k * 2 <= bay ? (s[0] != 0 ? 3 : 2) : (s[0] != 0 ? 1 : 0);   // towards the shaft
+                    if (rise > 0 && at(x, y + spring + rise - 1, z) == AIR) blk(x, y + spring + rise - 1, z, UNDER_E + along);
+                    if (k != 0) continue;
+                    // a rib leaves each shaft and curves up into the ceiling
+                    int[] down = {7, 5, 3, 2, 1, 0};
+                    for (int i = 1; i <= down.length; i++) {
+                        int rx = x - s[0] * i, rz = z - s[1] * i, ry = y + top - down[i - 1];
+                        if (!has(mask, rx, rz) || down[i - 1] > height - 7) continue;
+                        if (at(rx, ry, rz) == AIR) blk(rx, ry, rz, UNDER_E + out);
+                        if (at(rx, ry + 1, rz) == AIR && down[i - 1] > 0) blk(rx, ry + 1, rz, TILE);
+                        if (i == 1) for (int yy = y + 1; yy < ry; yy++) if (at(rx, yy, rz) == AIR && !keep.contains(cell(rx, rz))) blk(rx, yy, rz, WALL);
+                    }
                 }
                 int pitch = bay * 2;
                 boolean rib = ceiling == 0 ? x % pitch == 0 || z % pitch == 0 : ceiling == 1 ? x % bay == 0
@@ -829,7 +971,7 @@ public final class StationGen {
 
     // ---- the walk check --------------------------------------------------------------------------------------
 
-    private static boolean solid(byte m) { return m != AIR && m != BEAM; }
+    private static boolean solid(byte m) { return m != AIR && m != BEAM && m != LAMP; }
 
     private boolean stands(int x, int y, int z) {
         return solid(get(x, y - 1, z)) && !solid(get(x, y, z)) && !solid(get(x, y + 1, z));
