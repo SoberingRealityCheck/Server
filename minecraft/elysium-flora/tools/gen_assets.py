@@ -168,16 +168,17 @@ def sage_texture(seed):
 
 
 def rabbit_texture(seed):
-    """A tight mound of thin upright yellow-green twigs, with a few tufts of small yellow flowers at the tips."""
+    """A tight mound of thin upright twigs. The atlas tints it by season (variants/db/seasons/species_phenology.yaml): green in
+    summer, gold in bloom, straw after. The tips take the tint as it is, the foot is darker and stays greener."""
     rng = random.Random(seed * 7)
     img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
-    twig = [(74, 88, 36, 255), (101, 122, 48, 255), (127, 150, 62, 255), (152, 172, 82, 255)]
+    twig = [(118, 134, 104, 255), (160, 178, 146, 255), (206, 216, 192, 255), (244, 246, 236, 255)]
     for _ in range(30):
         lean = rng.uniform(-1, 1); root = 7.5 + lean * 1.6; length = rng.uniform(6.5, 13.5) * (1 - .25 * lean * lean)
         for k in range(int(length)):
             x, y = round(root + lean * k * .62), 15 - k
             if 0 <= x < 16 and y >= 0: img[y][x] = twig[max(0, min(3, int(k / 13 * 3.2 + rng.uniform(-.5, 1.1))))]
-        if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (206, 186, 74, 255)
+        if rng.random() < .16 and 0 <= x < 16 and y >= 0: img[y][x] = (255, 255, 250, 255)
     return img
 
 
@@ -295,9 +296,10 @@ def ground(n, texture, seed, count, tags):
         write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": GROUND_TAGS[t]})
 
 
-def shrub(name, texture):
+def shrub(name, texture, tint=None):
+    """tint: the colour of the item, for a texture that the atlas tints by region and season."""
     def plane(a, b, facing, angle=None):
-        e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#sage"} for f in facing}}
+        e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#sage", **({"tintindex": 0} if tint else {})} for f in facing}}
         if angle: e["rotation"] = {"origin": [8, 8, 8], "axis": "y", "angle": angle, "rescale": True}
         return e
     elements = [plane([0.8, 0, 8], [15.2, 16, 8], ("north", "south"), 45), plane([8, 0, 0.8], [8, 16, 15.2], ("west", "east"), 45),
@@ -311,7 +313,8 @@ def shrub(name, texture):
         variants += [{"model": f"{NS}:block/{name}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
     write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": variants}})
     write(f"assets/{NS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}_0"}})
-    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
+    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}",
+                                                       **({"tints": [{"type": "minecraft:constant", "value": tint - (1 << 24)}]} if tint else {})}})
     shears = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
     write(f"data/{NS}/loot_table/blocks/{name}.json", {
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",
@@ -545,8 +548,8 @@ def main():
         for log in (f"{wood}_log", f"stripped_{wood}_log"):
             ids.append(thin_log(log, planks, lang))
     tags(ids)
-    for name, texture in (("sagebrush", sage_texture), ("rabbitbrush", rabbit_texture)):
-        shrub(name, texture)
+    for name, texture, tint in (("sagebrush", sage_texture, None), ("rabbitbrush", rabbit_texture, 0xA2B45C)):
+        shrub(name, texture, tint)
         lang[f"block.{NS}.{name}"] = name.title()
     ground("red_earth", red_earth_texture, 31, 2, ("dirt", "mineable/shovel"))       # dirt: trees and dry plants grow on it
     ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
