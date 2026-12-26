@@ -422,6 +422,10 @@ so the fake hills would not match it. Custom stars and constellations
 go in `custom.glsl`; the author's `star_maker.html` in the same folder
 is an editor for them. `STAR_SEED` in `config.glsl` sets everyone's sky.
 
+To see it with shaders on, `tools/better-night-luster/` makes a local
+copy of Luster v1.1b that draws Better Night's sky (prototype; see its
+README). Complementary's licence rules out the same patch there.
+
 `server-overrides/` works the same way but only the server gets it.
 
 ### RoadWeaver (roads between villages)
