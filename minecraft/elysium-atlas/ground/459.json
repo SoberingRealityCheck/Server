@@ -1,0 +1,40 @@
+{
+ "name": "Cuban Rainforest",
+ "scree": [
+  50,
+  58
+ ],
+ "rock": [
+  57,
+  70
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 90,
+  "joint": 25,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:mossy_cobblestone",
+   "minecraft:moss_block"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:moss_block",
+  "minecraft:rooted_dirt",
+  "minecraft:coarse_dirt",
+  "minecraft:moss_block"
+ ],
+ "facing": {
+  "min_slope": 12,
+  "north": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  }
+ },
+ "sources": [],
+ "guesses": "Estimated from photos: wet tropical slopes stay under forest until they are near cliffs, and cliffs carry moss."
+}
