@@ -24,8 +24,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -176,7 +178,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         private Region region(double x, double z) {
             int i = (int) Math.floor(x), j = (int) Math.floor(z);
             double[] at = lonLat(i, j);
-            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[1], surface(BROAD, x, z)));
+            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(BROAD, x, z)));
         }
     }
 
@@ -356,7 +358,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double[] at = lonLat(x, z);
         // Belts follow the height, wandering by some tens of metres so that no contour shows.
         double wander = wander(x, z);
-        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander);
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground + wander);
         if (water != DRY) {
             // Worked out here, on a worker, so that the server and render threads find it ready.
             if (voxel == 1) current.at(x, z);
@@ -434,7 +436,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 double mix = noise.even(x, z, 14, 11);
                 // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
                 double rock = region.desert() ? 0.4 * Math.clamp((steep - 12) / 16, 0, 1) : 0.4;
-                if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
+                if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); if (!lones.containsKey(id)) trees *= 0.3; }
             }
             default -> {}
         }
@@ -544,7 +546,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double[] at = lonLat(x, z);
         int id = ecoregion(x, z, at[0], at[1]);
         // Only asked near the surface, so the block's own height stands in for the ground's.
-        if (regions.belted(id)) id = regions.belt(id, at[1], y + wander(x, z));
+        if (regions.belted(id)) id = regions.belt(id, at[0], at[1], y + wander(x, z));
         for (AreaRule rule : RULES) {
             if (!rule.covers(at[0], at[1], id)) continue;
             BlockState state = rule.rock(at[0], at[1], x, y, z, seed);
@@ -635,7 +637,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double shrubs(int x, int z, double woods) {
         double[] at = lonLat(x, z);
         int ground = surfaceY(x, z);
-        Region region = regions.of(regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander(x, z)));
+        Region region = regions.of(regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground + wander(x, z)));
         Land.Sample s = samples.get();
         land.at(0, x + 0.5, z + 0.5, s);
         double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
@@ -791,17 +793,34 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
      * pinon-juniper and savanna as shrubs or grass. Regions that are thinly wooded by nature keep some trees there.
      */
     private double scattered(Pick pick, Ground ground, int voxel, int x, int z) {
-        double share = switch (covers.kind(scale(voxel), x, z)) { case CoverTiles.SHRUBS -> 0.35; case CoverTiles.GRASS -> 0.25; case CoverTiles.BARE -> 0.1; default -> 0; };
-        if (share == 0) return 0;
+        int kind = covers.kind(scale(voxel), x, z);
+        if (kind != CoverTiles.SHRUBS && kind != CoverTiles.GRASS && kind != CoverTiles.BARE) return 0;
         double[] at = lonLat(x, z);
-        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground.elevation(x, z) + wander(x, z));
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground.elevation(x, z) + wander(x, z));
         double cover = regions.of(id).treeCover;
         if (cover > THIN) return 0;
+        Lone lone = lones.getOrDefault(id, Lone.USUAL);
+        double share = kind == CoverTiles.SHRUBS ? lone.shrubs : kind == CoverTiles.GRASS ? lone.grass : lone.bare;
         // Loose groups with gaps between them, about 15 blocks of ground to a crown.
         double trees = cover * share * 2 * noise.even(x, z, 45, 12) * 256 / 15;
         return Math.min(1, trees / tries(pick));
     }
     private static final double THIN = 0.2;
+
+    /** How many lone trees open country keeps, by what satellites see there: data/lone_trees.json. */
+    private record Lone(double shrubs, double grass, double bare) {
+        static final Lone USUAL = new Lone(0.35, 0.25, 0.1);
+        static Map<Integer, Lone> load() {
+            Map<Integer, Lone> all = new HashMap<>();
+            for (var e : JsonParser.parseString(Regions.text("lone_trees.json")).getAsJsonObject().entrySet()) {
+                if (!e.getValue().isJsonObject()) continue;
+                JsonObject o = e.getValue().getAsJsonObject();
+                all.put(Integer.parseInt(e.getKey()), new Lone(o.get("shrubs").getAsDouble(), o.get("grass").getAsDouble(), o.get("bare").getAsDouble()));
+            }
+            return all;
+        }
+    }
+    private final Map<Integer, Lone> lones = Lone.load();
 
     // What the plants ask ------------------------------------------------------------------------
 

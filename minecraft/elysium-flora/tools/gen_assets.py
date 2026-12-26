@@ -485,7 +485,7 @@ FLOORS = {
     "oregon_white_oak": {"litter": leaf_litter(0.2)},
     "western_larch": {"soil": podzol(0.25)},
     "interior_douglas_fir": {"soil": podzol(0.25)},
-    "cardon": {}, "organ_pipe": {}, "garambullo": {}, "boojum": {}, "elephant_tree": {}, "mexican_fan_palm": {},   # desert: bare ground
+    "cardon": {}, "saguaro": {}, "organ_pipe": {}, "garambullo": {}, "boojum": {}, "elephant_tree": {}, "mexican_fan_palm": {},   # desert: bare ground
     "palma_china": {}, "quiote": {},
     "northern_red_maple": {"litter": leaf_litter(0.4)},
     "northern_paper_birch": {"litter": leaf_litter(0.25)},
