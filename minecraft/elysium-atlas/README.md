@@ -645,6 +645,8 @@ nearest gate nobody has woken. Nothing in the game says so.
 - `bonfire/Bonfire.java` has the offering (`kindle`, the one place to add an anchor later) and the lean, sixteen ways,
   looked up again every five seconds through `Gates.nearestAsleep`. In a world without gates, and outside the
   overworld, the embers rise straight.
+- `Bonfire.flare(level, at, size)` is the burst and sound of an offering taking; gates can use it too. The tag above
+  is `Bonfire.KINDLING`.
 - `client/EmberMote.java` is the spark. `PULL` sets how strongly it bends.
 - Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
 - `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
