@@ -20,6 +20,13 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
 - `Building` works out one building's age: how it stands, its frame, its missing corner.
 - `Palette` picks its blocks: mapped material and colour where known, else a mix that depends on height and climate.
 - `Ruins` says what stands in a column, near and far: frames, walls, streets, tunnels and bridges.
+  From 8 m voxels on, `Ruins.far` draws walls by each building's window pattern, with shade behind, and thins towers
+  out towards the top; a plain sample of the blocks would give solid lumps.
+- `Decay` holds what wears a place down, from its real climate (`experiments/earth/bake/bake_decay.py --print` lists it
+  for 27 cities): dust, frost, salt, fire, cold, moss, plants, climbers, roots. They blend, so no list of regions is
+  needed. To change how a climate looks, change the curves in the bake, or `weather`, `green` and `pave` in `Ruins`.
+- `Building` rolls frame, outer walls (`skin`) and inside (`inside`) apart, each mostly near one end of its range.
+- `Fallen` lays a few slender towers down beside their stumps. `TownView TILES - x z` lists those nearby.
 - `Rooms` divides floors into rooms and leaves a few things in them. No loot and no lights; loot is only in `Finds`.
 
 Bridges over more than 200 m of open water hang from cables; shorter ones may stand in girders. Towers stand where
