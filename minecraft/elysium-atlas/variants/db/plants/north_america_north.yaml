@@ -687,8 +687,8 @@ sword_fern:
   name: Western sword fern
   latin: Polystichum munitum
   form: fern
-  range: Pacific coast forest floor.
-  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[3, 1])'
+  range: Pacific coast forest floor, waist high in old growth.
+  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[1, 2])'
 
 salal:
   name: Salal
@@ -906,7 +906,7 @@ eastern_white_pine:
   leaf_note: Soft slender blue-green needles in fives.
   range: Great Lakes, New England, Appalachians.
   look: Tall, layered, plume-like crown above the hardwoods.
-  render: 'tree("spruce_log", "spruce_leaves", straight(13, 4, 2), pinef(2, U(4, 6)))'
+  render: 'ref("elysium_flora:eastern_white_pine")'
   sapling: spruce_sapling
 
 red_pine:
