@@ -57,11 +57,14 @@ final class BareLava implements AreaRule {
         return n;
     }
 
-    /** Which flow lies at a place: cells of the widest width, pushed about so that their edges wander like flow fronts. */
+    /** Which flow lies at a place: strips of the widest width, each cut into flows of its own width, pushed about so that
+     *  their edges wander like flow fronts. The width must not drift inside a strip: these coordinates are millions of
+     *  blocks, and dividing them by a drifting width gives a new flow at every block. */
     private BlockState[] flow(double x, double z, Noise n) {
         double u = x + wide * n.at(x, z, 2.5 * wide, 501), v = z + wide * n.at(x, z, 2.5 * wide, 502);
-        double width = narrow + (wide - narrow) * n.even(x, z, 1200, 503);
-        long i = (long) Math.floor(u / wide), j = (long) Math.floor((v + 0.3 * wide * n.at(x, z, width, 504)) / width);
+        long i = (long) Math.floor(u / wide);
+        double width = narrow + (wide - narrow) * n.hash(i, 0, 503);
+        long j = (long) Math.floor((v + 0.3 * wide * n.at(x, z, width, 504)) / width);
         return flows[picks[(int) (n.hash(i, j, 505) * picks.length)]];
     }
 
