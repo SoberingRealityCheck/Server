@@ -16,7 +16,7 @@ for s in S:
     t=s['real_trees']
     if t==t and t>.5 and s['shade']<.3*dry: F['woods missing'].append(f"{k} {nm} real {t} shade {s['shade']}")
     if t==t and t<.05 and s['shade']>.3: F['woods where there are none'].append(f"{k} {nm} shade {s['shade']}")
-    j=[b for b in list(s['plants'])+list(s['top'])+list(s['crowns']) if any(w in b for w in('hay','crimson','warped','cherry','mushroom_block','glow','prismarine','amethyst','purpur','planks','null','magma','lava','cobweb','sculk','ice','baobab','pale_'))]
+    j=[b for b in list(s['plants'])+list(s['top'])+list(s['crowns']) if 'elysium_flora:' not in b and any(w in b for w in('hay','crimson','warped','cherry','mushroom_block','glow','prismarine','amethyst','purpur','planks','null','magma','lava','cobweb','sculk','ice','baobab','pale_'))]
     if j: F['odd blocks'].append(f"{k} {nm} {j}")
     if s['top'].get('gravel',0)>.3 or s['top'].get('coarse_dirt',0)>.5: F['very gravelly'].append(f"{k} {nm} {list(s['top'].items())[:3]}")
 for k,v in F.items(): print(f"\n## {k}: {len(v)}"); print(*v,sep='\n' if len(v) and len(str(v[0]))>12 else ' ')

@@ -82,6 +82,8 @@
     - {type: naturalist:bird, weight: 5, group: [2, 4]}   # nene and forest birds
     - {type: naturalist:boar, weight: 1, group: [1, 3]}
   remove_features: *strays
+  grass:   # summer is the dry season: blades cure by June and green with the winter rains
+    seasons: {straw: {early_wet: 0.0, mid_wet: 0.55, late_wet: 0.75, early_dry: 0.45, mid_dry: -0.45, late_dry: -0.55}, height: {early_wet: 1.05, mid_wet: 1.0, late_wet: 0.9, early_dry: 0.85, mid_dry: 0.95, late_dry: 1.1}, seed_heads: {early_wet: 1.2, mid_wet: 1.0, late_wet: 0.8, early_dry: 0.5, mid_dry: 0.2, late_dry: 0.5}}
   why: "Orange-barked wiliwili and dark lama among black lava and tawny pili grass, ohia and mamane higher up."
 
 639:
@@ -125,6 +127,8 @@
     - {type: naturalist:bird, weight: 5, group: [2, 4]}   # nene
     - {type: goat, weight: 2, group: [2, 4]}
   remove_features: *strays
+  grass:
+    seasons: {straw: {early_wet: 0.0, mid_wet: 0.25, late_wet: 0.35, early_dry: 0.2, mid_dry: -0.25, late_dry: -0.3}}
   why: "Naked basalt and black and red cinder with silverswords, pukiawe tufts and a thin mamane treeline."
 
 640:
@@ -164,4 +168,6 @@
     - {type: naturalist:deer, weight: 2, group: [2, 5]}   # axis deer
     - {type: naturalist:bird, weight: 4, group: [2, 4]}
   remove_features: *strays
+  grass:
+    seasons: {straw: {early_wet: 0.0, mid_wet: 0.6, late_wet: 0.8, early_dry: 0.5, mid_dry: -0.5, late_dry: -0.6}, height: {early_wet: 1.05, mid_wet: 1.0, late_wet: 0.9, early_dry: 0.85, mid_dry: 0.95, late_dry: 1.1}, seed_heads: {early_wet: 1.2, mid_wet: 1.0, late_wet: 0.8, early_dry: 0.5, mid_dry: 0.2, late_dry: 0.5}}
   why: "Dry leeward slopes of golden pili grass and aalii over eroded red earth, naupaka along the beach."
