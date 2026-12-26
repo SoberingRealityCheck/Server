@@ -105,7 +105,7 @@
 
 428:  # Chihuahuan Desert (monsoon = wet)
   regime: tropical
-  grass:        {mid_wet: "#9c9a64", mid_dry: "#bca87c"}
+  grass:        {mid_wet: "#8c9c50", mid_dry: "#bca87c"}
   minecraft:oak_leaves:      {mid_wet: "#77864a", mid_dry: "#86865a"}             # creosote: olive
   minecraft:mangrove_leaves: {mid_wet: "#7ea448", mid_dry: "#9a9268"}             # ocotillo
   minecraft:acacia_leaves:   {mid_wet: "#9ab862", mid_dry: "#a8a874"}
@@ -193,7 +193,7 @@ boreal_larch:
 
 326:  # Sierra Madre Occidental (monsoon = wet)
   regime: tropical
-  grass:        {mid_wet: "#a4b858", mid_dry: "#c4ae72"}
+  grass:        {mid_wet: "#7a9c3c", mid_dry: "#c4ae72"}
   minecraft:spruce_leaves:   {all: "#7ca256"}                                   # pinyon, alligator juniper, pines: olive to grey green
   minecraft:oak_leaves:      {mid_wet: "#a6b860", late_dry: "#a89a5a"}          # Arizona white oak: grey-olive, thins and yellows before the rains
   minecraft:dark_oak_leaves: {all: "#96aa48"}                                   # Emory oak and manzanita: yellow-olive
@@ -510,13 +510,13 @@ boreal_larch:
   grass:        {mid_wet: "#8cac50", mid_dry: "#b8a870"}
 432:  # Meseta Central
   regime: warm
-  grass:        {mid_spring: "#aca874", mid_summer: "#a4ac60", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
+  grass:        {mid_spring: "#aca874", mid_summer: "#849c46", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
 427:  # Central Mexican matorral: a shade greener in the rains
   regime: warm
-  grass:        {mid_spring: "#aaa66c", mid_summer: "#90a850", mid_autumn: "#aca060", mid_winter: "#b6a478"}
+  grass:        {mid_spring: "#aaa66c", mid_summer: "#749c3c", mid_autumn: "#aca060", mid_winter: "#b6a478"}
 436:  # Tamaulipan matorral
   regime: warm
-  grass:        {mid_spring: "#989a68", mid_summer: "#8e9460", mid_autumn: "#9c9664", mid_winter: "#aea078"}
+  grass:        {mid_spring: "#989a68", mid_summer: "#769044", mid_autumn: "#9c9664", mid_winter: "#aea078"}
 607:
   regime: tropical
   grass:        {mid_wet: "#90ac50", mid_dry: "#bca878"}
