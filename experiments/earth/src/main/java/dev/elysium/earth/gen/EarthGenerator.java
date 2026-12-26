@@ -36,6 +36,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -389,7 +390,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             boolean dry = region.desert() || region.treeCover < 0.2;
             // Desert sand is tan: white sand alone would draw a chalk line through red country,
             // and any sand does on grey fans, whose washes are gravel.
-            boolean grey = region.bare().is(BlockTags.TERRACOTTA) || region.bare() == Regions.block("elysium_flora:desert_earth");
+            boolean grey = region.bare().is(BlockTags.TERRACOTTA) || BuiltInRegistries.BLOCK.getKey(region.bare().getBlock()).getNamespace().equals("elysium_flora");
             top = dry ? mix < 0.42 ? grey ? region.bare() : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;

@@ -336,7 +336,7 @@ white_bursage:
   latin: Ambrosia dumosa
   form: shrub_ground
   range: Mojave and Sonoran deserts, with creosote.
-  render: 'flowers("dead_bush", "bush", weights=[1, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "bush", weights=[2, 1])'   # low, pale grey-green
 
 brittlebush:
   name: Brittlebush
@@ -369,6 +369,18 @@ saguaro:
   look: "One tall ribbed column, arms from half way up on the older ones."
   render: 'ref("elysium_flora:saguaro")'
   sapling: terrestria:saguaro_cactus_sapling
+
+jojoba:
+  name: Jojoba
+  latin: Simmondsia chinensis
+  form: shrub
+  evergreen: true
+  leaf: "#77864a"
+  leaf_note: Leathery grey-green leaves held upright.
+  range: Rocky upland slopes of the Sonoran desert, about 600 to 1,300 m.
+  look: Dense rounded bush, about waist to head high.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(1, 1, 0))'
+  sapling: dead_bush
 
 palo_verde:
   name: Foothill palo verde
