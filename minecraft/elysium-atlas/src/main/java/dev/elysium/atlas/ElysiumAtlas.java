@@ -94,10 +94,8 @@ public final class ElysiumAtlas implements ModInitializer {
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
             Atlas.worldSeed = server.getWorldGenSettings().options().seed();
-            dev.elysium.atlas.nether.GreatRoots.get().clear();
             Atlas.unload();
-            dev.elysium.atlas.nether.SlagFields.get().clear();
-            dev.elysium.atlas.nether.SlagFeature.clear();
+            dev.elysium.atlas.nether.NetherMap.use(null);
             Atlas.setActive(on);
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
