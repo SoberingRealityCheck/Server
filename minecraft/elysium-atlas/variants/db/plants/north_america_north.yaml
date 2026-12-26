@@ -528,6 +528,13 @@ california_poppy:
   range: California grasslands and coast.
   render: 'flowers("biomesoplenty:orange_cosmos")'
 
+sky_lupine:   # an annual, over by June; the perennial lupine below carries on through summer
+  name: Sky lupine
+  latin: Lupinus nanus
+  form: flower
+  range: Grassy hills and valleys of California below 1300 m.
+  render: 'flowers("cornflower", "allium", weights=[3, 1])'
+
 lupine:
   name: Lupine
   latin: Lupinus spp.
