@@ -109,12 +109,13 @@
   patches:
     trees: {size: 128, share: 0.85}
   tree_density: 0.6   # at full density the groves are too dark to see
-  shrubs: {vine_maple: 1}
+  shrubs: {coyote_brush: 3, vine_maple: 0.5}
   shrub_cover: 0.12
   ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
   ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
+    vine_maple: {water: riparian}
     coast_redwood: {elevation: [0, 750]}
     red_alder: {water: riparian}
   # Grass: open bald ridges above the redwoods.

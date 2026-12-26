@@ -1133,6 +1133,17 @@ eastern_dogwood:
   sapling: oak_sapling
 
 # ---- Pacific Northwest --------------------------------------------------------------------------------------------
+coyote_brush:   # the evergreen scrub of the foggy coast; the azalea leaf's own olive needs no tint
+  name: Coyote brush
+  latin: Baccharis pilularis
+  evergreen: true
+  form: shrub
+  range: Coastal bluffs and hills from Oregon to Baja California.
+  leaf: "#5f7040"
+  leaf_note: Small, toothed, dull olive leaves in dense mounds.
+  render: 'tree("oak_log", "azalea_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  sapling: oak_sapling
+
 vine_maple:
   name: Vine maple
   latin: Acer circinatum

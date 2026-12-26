@@ -1,0 +1,84 @@
+{
+ "name": "British Columbia coast mountains",
+ "scree": [
+  36,
+  42
+ ],
+ "rock": [
+  43,
+  51
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 1600,
+  "joint": 45,
+  "blocks": [
+   "minecraft:andesite",
+   "minecraft:diorite",
+   "minecraft:andesite",
+   "minecraft:stone"
+  ]
+ },
+ "tree_line": {
+  "at": [
+   [
+    49,
+    1600
+   ],
+   [
+    52,
+    1450
+   ],
+   [
+    56,
+    1150
+   ]
+  ],
+  "blend": 300,
+  "north": -150,
+  "south": 150
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:cobblestone",
+  "minecraft:andesite"
+ ],
+ "alpine": {
+  "rock_share": 0.55,
+  "blocks": [
+   "minecraft:gravel",
+   "minecraft:grass_block",
+   "minecraft:andesite"
+  ]
+ },
+ "snow": {
+  "from": 1650,
+  "full": 2200,
+  "north": -250,
+  "max_slope": 50
+ },
+ "wet": {
+  "distance": 35,
+  "rise": 5,
+  "blocks": [
+   "minecraft:podzol",
+   "minecraft:moss_block",
+   "minecraft:gravel"
+  ],
+  "trees": 1.2,
+  "shrubs": 1.0
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1,
+   "shrubs": 1
+  },
+  "south": {
+   "trees": 0.95,
+   "shrubs": 1
+  }
+ },
+ "sources": [],
+ "guesses": "everything here, tree lines included, is estimated from general knowledge and photos"
+}
