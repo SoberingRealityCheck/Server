@@ -65,7 +65,7 @@ final class TourShots {
     /** Where on the way to the core a longlegs is put while one stands on the rim, and where something falls that it hears. */
     static Vec3[] lair(TourPlaces.Computer c) {
         Vec3[] both = new Vec3[2];
-        for (int i = 0; i < 2; i++) both[i] = new Vec3(c.x(), c.floor(), c.z()).add(Vec3.atBottomCenterOf(TourPath.near(c::stands, c.radius() - (i == 0 ? 20 : 14), 1, 0, 4)));
+        for (int i = 0; i < 2; i++) both[i] = new Vec3(c.x(), c.floor(), c.z()).add(Vec3.atBottomCenterOf(TourPath.near(c::stands, c.radius() - (i == 0 ? 26 : 18), 1, 0, 4)));
         return both;
     }
 
