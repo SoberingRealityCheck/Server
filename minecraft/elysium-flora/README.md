@@ -59,7 +59,6 @@ Then run `build_trees.py --species <it>`, `gen_assets.py`, `build.sh`, and look 
 | Edit | What it does | Real cases |
 |---|---|---|
 | `depth_tone` | sunlit tops, shaded interior | any big broad crown |
-| `turned_limb` | one side of the upper crown on yellow leaves (a second block) | early autumn limb on cottonwood, aspen, elm |
 | `flower_clumps` | clumps of a second leaf block over the outside | huisache, anything in yellow bloom; pass another `block` for other colours |
 | `hanging_moss` | strands under the crown | bald cypress, live oak, only where Spanish moss grows |
 | `dead_limbs` | the tree's own upper limbs on one side go bare and grey, ending in forked twigs | post oak, live oak, old juniper, after drought or lightning |

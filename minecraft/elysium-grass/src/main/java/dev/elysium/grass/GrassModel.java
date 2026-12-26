@@ -111,7 +111,7 @@ final class GrassModel extends WrapperBlockStateModel {
         out.materialBake(m.snow() ? snow : thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
 
         if (ElysiumGrass.settings.steps) {
-            for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near);
+            for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near, ground);
         }
         if (keep <= 0F) return;
         int light = light(level, above);
@@ -182,9 +182,10 @@ final class GrassModel extends WrapperBlockStateModel {
     /**
      * Grass hanging over an open side, so a one-block step reads as a slope and
      * not as a dark wall. One card a side, at any distance, since steps are few
-     * and show from far away.
+     * and show from far away. Where grass is thin the card would show as a board
+     * of strands, so there it is matted ground like the top of the block.
      */
-    private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near) {
+    private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near, int ground) {
         BlockPos beside = pos.relative(side);
         if (!open(level, beside, level.getBlockState(beside))) return;
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
@@ -197,23 +198,28 @@ final class GrassModel extends WrapperBlockStateModel {
         int light = light(level, beside);
         float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
         int foot = frost(m, 0.8F, shade(tint, bright, 0F, m.dry(), 0F)), tip = frost(m, 0.3F, shade(tint, bright * 0.9F, 0F, m.dry(), 0F));
+        boolean bare = step && !m.snow() && m.cover() < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
+        if (bare) {
+            foot = ground;
+            tip = mix(ground, 0xFF000000, 0.12F);
+        }
         for (int v = 0; v < 4; v++) {
             boolean low = v == 0 || v == 3;
             float r = v < 2 ? -0.5F : 0.5F;
-            // Neighbours share their corners, so no gap opens between them. Every
-            // other corner stands out, which turns each card a little off the
+            // Neighbours share their corners, so no gap opens between them. The foot
+            // of every other corner stands out, which turns each card a little off the
             // block's axis: the shader tells it from a block face by that.
             int cx = Math.round(x + 0.5F + nx * 0.5F + rx * r), cz = Math.round(z + 0.5F + nz * 0.5F + rz * r);
-            float o = 0.502F + ((cx + cz & 1) == 0 ? 0F : 0.06F) + (low ? drop * 0.25F + 0.02F * Meadow.hash(cx, cz, 1110) : 0F);
+            float o = 0.502F + (low ? ((cx + cz & 1) == 0 ? 0F : 0.12F) + drop * 0.25F + 0.02F * Meadow.hash(cx, cz, 1110) : 0F);
             // the texture's solid end (v = 1) is at the top edge of the block
             int corner = low ? (v == 0 ? 1 : 2) : (v == 1 ? 0 : 3);
             // round an outer corner of the ground, reach out to the next side's card
             Direction along = r < 0F ? side.getClockWise() : side.getCounterClockWise();
-            if (low && open(level, pos.relative(along), level.getBlockState(pos.relative(along)))) r *= 1F + 0.5F * drop;
+            if (open(level, pos.relative(along), level.getBlockState(pos.relative(along)))) r = r < 0F ? -o : o;
             out.pos(corner, 0.5F + nx * o + rx * r, low ? 1F - drop : 1F, 0.5F + nz * o + rz * r);
             out.uv(corner, v < 2 ? 0F : 1F, low ? 0F : 1F).color(corner, low ? tip : foot).lightmap(corner, light).normal(corner, 0F, 1F, 0F);
         }
-        finish(out, hanging);
+        finish(out, bare ? thatch : hanging);
         if (step && near * m.cover() > 0.1F) climb(out, m, x, z, side, light, tint, near);
     }
 
@@ -222,7 +228,7 @@ final class GrassModel extends WrapperBlockStateModel {
         float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx;
         for (int row = 0; row < 3; row++) {
             int salt = 1200 + 40 * side.get2DDataValue() + 10 * row;
-            if (Meadow.hash(x, z, salt) > 0.35F + near) continue;
+            if (Meadow.hash(x, z, salt) > (0.35F + near) * Math.min(1F, 1.5F * m.cover())) continue;
             boolean dead = Meadow.hash(x, z, salt + 1) < m.straw();
             float y = 0.30F * row - 0.02F, h = Math.min(1.1F, m.height() * (0.7F + 0.6F * Meadow.hash(x, z, salt + 2)));
             float o = 0.86F - 0.12F * row, lean = 0.05F + 0.15F * Meadow.hash(x, z, salt + 3), turn = Meadow.hash(x, z, salt + 4) < 0.5F ? 0.03F : -0.03F;
