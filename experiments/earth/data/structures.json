@@ -1,0 +1,23 @@
+{
+  "about": "The share of its places each structure set keeps on the 1:1 Earth, drawn by the seed. At true scale the eye reaches much further over open land than vanilla's spacing was made for. 'surface' is for sets not listed; those at fixed depths underground always keep all.",
+  "surface": 0.4,
+  "keep": {
+    "minecraft:villages": 0.6,
+    "terralith:rare_village": 0.5,
+    "minecraft:ruined_portals": 0.6,
+    "minecraft:trail_ruins": 1,
+    "minecraft:buried_treasures": 1,
+    "minecraft:shipwrecks": 0.7,
+    "minecraft:ocean_ruins": 0.6,
+    "minecraft:ocean_monuments": 1,
+    "minecraft:woodland_mansions": 0.8,
+    "minecraft:abbey": 0.8,
+    "minecraft:jungle_temples": 0.7,
+    "minecraft:desert_pyramids": 0.6,
+    "minecraft:igloos": 0.6,
+    "minecraft:swamp_huts": 0.8,
+    "structory_towers:ultra_rare_towers": 1,
+    "explorify:guide_posts": 1,
+    "explorify:ruins": 1
+  }
+}

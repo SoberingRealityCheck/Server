@@ -47,7 +47,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.join") == null; }
+    boolean wanted() { return !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.join") == null && System.getProperty("earthtest.travel") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;

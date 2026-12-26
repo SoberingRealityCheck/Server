@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.BlockUtil;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,7 +18,10 @@ public final class Station {
 
     private Station() {}
 
-    public static BlockUtil.FoundRectangle build(ServerLevel level, BlockPos target, Direction.Axis axis) {
+    public static BlockUtil.FoundRectangle build(ServerLevel level, BlockPos target, Direction.Axis axis) { return build(level, target, axis, true); }
+
+    /** With {@code lit} false the frame stands empty, for a traveller to light. */
+    static BlockUtil.FoundRectangle build(WorldGenLevel level, BlockPos target, Direction.Axis axis, boolean lit) {
         int cx = target.getX(), cz = target.getZ();
         NetherMap map = NetherMap.get();
         double g = map.ground(cx, cz);
@@ -55,7 +59,7 @@ public final class Station {
                 if (w == -1 || w == 2 || y == 0 || y == 4)
                     level.setBlock(p.setWithOffset(base, along.getStepX() * w, y, along.getStepZ() * w), Blocks.OBSIDIAN.defaultBlockState(), 3);
         BlockState portal = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, axis);
-        for (int w = 0; w <= 1; w++)
+        if (lit) for (int w = 0; w <= 1; w++)
             for (int y = 1; y <= 3; y++)
                 level.setBlock(p.setWithOffset(base, along.getStepX() * w, y, along.getStepZ() * w), portal, 18);
         return new BlockUtil.FoundRectangle(base.above(), 2, 3);

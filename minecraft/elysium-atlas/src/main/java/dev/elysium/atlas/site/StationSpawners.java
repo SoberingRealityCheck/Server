@@ -30,13 +30,27 @@ import java.util.Random;
  * and how big a wave is (sites/warp_spawners.json, written by bake/warp/spawners.py). The draw comes from the world
  * seed and the site, so every station in every world is laid out differently and every chunk agrees on it.
  */
-final class StationSpawners {
+public final class StationSpawners {
     private static JsonArray groups;
 
     private StationSpawners() {}
 
+    /** A spawner and the block entity data it holds. */
+    public record Spawner(BlockPos pos, CompoundTag tag) {}
+
     static void place(WorldGenLevel level, Sites.Site s, BoundingBox chunk) {
-        Random r = new Random(level.getSeed() ^ s.id().hashCode() * 0x9E3779B97F4A7C15L);
+        for (Spawner spawner : plan(level.getSeed(), s)) {
+            if (!chunk.isInside(spawner.pos)) continue;
+            level.setBlock(spawner.pos, Blocks.TRIAL_SPAWNER.defaultBlockState(), 2);
+            BlockEntity be = level.getBlockEntity(spawner.pos);
+            if (be != null) be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), spawner.tag));
+        }
+    }
+
+    /** All spawners of a station in a world. */
+    public static List<Spawner> plan(long seed, Sites.Site s) {
+        List<Spawner> out = new ArrayList<>();
+        Random r = new Random(seed ^ s.id().hashCode() * 0x9E3779B97F4A7C15L);
         for (JsonElement e : groups()) {
             JsonObject g = e.getAsJsonObject();
             List<JsonElement> spots = new ArrayList<>(g.getAsJsonArray("spots").asList());
@@ -44,12 +58,12 @@ final class StationSpawners {
             int n = draw(r, g, "pick");
             for (int i = 0; i < n; i++) {
                 JsonArray at = spots.get(i).getAsJsonArray();
-                BlockPos pos = new BlockPos(s.x0() + at.get(0).getAsInt(), s.y0() + at.get(1).getAsInt(), s.z0() + at.get(2).getAsInt());
-                // drawn for every spot, inside this chunk or not, so the sequence never depends on the chunk
                 int total = draw(r, g, "total"), atOnce = draw(r, g, "at_once");
-                if (chunk.isInside(pos)) set(level, pos, g.get("mob").getAsString(), total, atOnce);
+                out.add(new Spawner(new BlockPos(s.x0() + at.get(0).getAsInt(), s.y0() + at.get(1).getAsInt(), s.z0() + at.get(2).getAsInt()),
+                        tag(g.get("mob").getAsString(), total, atOnce)));
             }
         }
+        return out;
     }
 
     private static int draw(Random r, JsonObject g, String key) {
@@ -64,10 +78,7 @@ final class StationSpawners {
         return FabricLoader.getInstance().isModLoaded("elysium_sentry") ? "elysium_sentry:drone" : "minecraft:breeze";
     }
 
-    private static void set(WorldGenLevel level, BlockPos pos, String mob, int total, int atOnce) {
-        level.setBlock(pos, Blocks.TRIAL_SPAWNER.defaultBlockState(), 2);
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be == null) return;
+    private static CompoundTag tag(String mob, int total, int atOnce) {
         CompoundTag entity = new CompoundTag();
         entity.putString("id", entity(mob));
         CompoundTag data = new CompoundTag();
@@ -96,7 +107,7 @@ final class StationSpawners {
         tag.put("normal_config", config);
         tag.put("ominous_config", config.copy());
         tag.putInt("required_player_range", 12);
-        be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        return tag;
     }
 
     private static JsonArray groups() {

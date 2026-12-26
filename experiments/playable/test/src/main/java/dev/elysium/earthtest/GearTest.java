@@ -728,7 +728,10 @@ public final class GearTest extends SurvivalTest {
             return null;
         });
         List<Mob> birds = on(this::birds);
-        check("a flock comes", !birds.isEmpty(), on(() -> birds.stream().map(GearTest::id).distinct().toList()) + " " + birds.size() + " after " + tries[0] + " tries");
+        check("a flock comes", !birds.isEmpty(), on(() -> birds.stream().map(GearTest::id).distinct().toList()) + " " + birds.size() + " after " + tries[0] + " tries; creatures of " + on(() -> {
+            var biome = level().getBiome(player.blockPosition());
+            return biome.getRegisteredName() + " " + biome.value().getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap().stream().map(w -> BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()) + " " + w.weight()).toList();
+        }));
         double[] high = {0};
         int[] landed = {0};
         for (int t = 0; t < 240; t++) {

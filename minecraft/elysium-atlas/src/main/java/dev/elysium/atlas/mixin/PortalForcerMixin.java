@@ -1,6 +1,6 @@
 package dev.elysium.atlas.mixin;
 
-import dev.elysium.atlas.Atlas;
+import dev.elysium.atlas.nether.NetherMap;
 import dev.elysium.atlas.nether.Station;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +24,7 @@ public class PortalForcerMixin {
 
     @Inject(method = "createPortal", at = @At("HEAD"), cancellable = true)
     private void elysium$station(BlockPos target, Direction.Axis axis, CallbackInfoReturnable<Optional<BlockUtil.FoundRectangle>> cir) {
-        if (level.dimension() == Level.NETHER && Atlas.active())
+        if (level.dimension() == Level.NETHER && NetherMap.active())
             cir.setReturnValue(Optional.of(Station.build(level, target, axis)));
     }
 }

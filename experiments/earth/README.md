@@ -30,3 +30,32 @@ ecoregion database draws on: Terralith, Biomes O' Plenty, Wilder Wild, Terrestri
 `-Delysium.earth.survey=PLACES.json;OUT.jsonl` on a dedicated server generates a small patch at each place and writes what stands
 there; `tools/survey_report.py OUT.jsonl` lists what looks wrong. 444 places take about ten seconds after boot. Run with the
 pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jungle trees to every region.
+
+## The Nether, warp stations, old highways and structures
+
+| part | what it does |
+|---|---|
+| `EarthNether` | the Nether as the overworld inverted at 200:1: land is lava, sea and lakes are ground, and rivers run through the lava as causeways. `data/nether/` is made by `bake/bake_nether.py` |
+| `EarthSites` | places from the atlas mod at their real coordinates (warp station, dishes, cooling towers, wrecked ships), plus ships strewn by the seed. It is a `Built`, so the far view shows them too |
+| `OldRoads` | motorways, trunk and primary roads: worn, frayed, gone in stretches, overgrown by the woods around them, never lit. They stop at bridges and at the edge of a ruined town. `data/roads/roads.bin` is made by `bake/bake_roads.py` |
+| `data/structures.json` | the share of its places each structure set keeps, drawn by the seed. Strongholds are off: the warp station holds the End portal |
+
+Eyes of ender point to the nearest warp station; in the Nether they point to its halt, an island with an unlit portal frame
+that comes out beside the station. A portal in the Nether remembers which overworld portal each player came through, since at
+200:1 portals up to a few hundred blocks apart share one Nether portal.
+
+Test, on a dedicated server with the pack: `experiments/playable/run.py` with `-Dearthtest.travel=PLACES.json`
+(`[[x, z], ...]`, the places structures are looked for). Add `-Dearthtest.travel.structures=true` for the structures alone.
+
+## Ruined towns
+
+`dev.elysium.earth.town` puts every town of North America into the world, in ruins, from map data; see
+`minecraft/elysium-towns` for the data and what each class does. Without town files (`towns/v1/*.etn` in the tiles
+folder or on the tile service) the world has no towns.
+
+To see a town without starting the game, on flat ground, in some seconds (`tools/town/TownView.java`):
+
+    CP="$(cat /opt/mc/compile-client.cp):../chunks3/.build/chunks3.jar:earthgen.jar:atlas.jar"
+    javac -cp "$CP" -d out tools/town/TownView.java
+    java -cp "out:$CP" TownView TILES view.png 2131800 -390900 140 190 5     # x z height yaw pitch: Manhattan from the south
+    java -cp "out:$CP" TownView TILES - 1008448 -276630                      # stashes, guarded towers, tunnels nearby
