@@ -225,7 +225,9 @@ def blossom(eid, eco):
     if len({(t["block"], t["leaf"]) for t in trees.values()}) != len(trees): raise SystemExit("tree_bloom.yaml: two trees share block and leaf")
     here, out = {p for part in eco.values() if isinstance(part, dict) for p in part}, {}
     for p, t in sorted(trees.items()):
-        if p in here: out.setdefault(t["block"], {})[t["leaf"]] = list(shifted(t["months"], seasons.classes(eid)[0]))
+        if p not in here: continue
+        tree = out.setdefault(t["block"], {})[t["leaf"]] = {"months": shifted(t["months"], seasons.classes(eid)[0])}
+        if "show" in t: tree |= {"show": t["show"], "tint": int(t["tint"][1:], 16)}
     # far land is not told which leaf is beside a blossom
     if shared := [b for b, leaves in out.items() if len(leaves) > 1]: raise SystemExit(f"{eid} {eco['name']}: two trees bloom with {', '.join(shared)}")
     return out

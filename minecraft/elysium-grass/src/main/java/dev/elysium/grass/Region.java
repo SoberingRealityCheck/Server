@@ -31,7 +31,7 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
 
     /** The curves have 12 steps from early spring, or in the tropics 6 from early wet, which begins `wetFrom` months after early spring does. */
     private record Look(Map<String, float[]> ranges, Map<String, float[]> seasons, Map<String, float[][]> bloom, float[][] others,
-                        Map<String, Map<String, float[]>> blossom, int wetFrom) {
+                        Map<String, Map<String, Tree>> blossom, int wetFrom) {
         Change at(float months) {
             return seasons.isEmpty() ? Change.NONE : new Change(at("straw", months), at("height", months), at("seed_heads", months));
         }
@@ -44,6 +44,9 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
             return Meadow.lerp(steps[Math.floorMod(i, steps.length)], steps[Math.floorMod(i + 1, steps.length)], at - i);
         }
     }
+
+    /** When a tree's blossom is out, and the block and colour it is drawn with then, or null for its own. */
+    record Tree(float[] months, String show, int tint) {}
 
     private static final String[] KEYS = {"cover", "height", "lean", "straw", "seed_heads", "patchy"};
     private static final String[] CURVES = {"straw", "height", "seed_heads"};
@@ -74,7 +77,7 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
     }
 
     /** For a tree's blossom block, when it is out by the leaf block that grows beside it. Empty where none of our trees has it. */
-    Map<String, float[]> blossom(String block) {
+    Map<String, Tree> blossom(String block) {
         return look.blossom.getOrDefault(block, Map.of());
     }
 
@@ -120,10 +123,14 @@ record Region(int seed, float cover, float height, float lean, float straw, floa
                     bloom.put(flower.getKey(), months);
                 }
                 FLOWERS.addAll(bloom.keySet());
-                Map<String, Map<String, float[]>> blossom = new HashMap<>();
+                Map<String, Map<String, Tree>> blossom = new HashMap<>();
                 for (var block : o.getAsJsonObject("blossom").entrySet()) {
-                    Map<String, float[]> trees = new HashMap<>();
-                    for (var leaf : block.getValue().getAsJsonObject().entrySet()) trees.put(leaf.getKey(), pair(leaf.getValue().getAsJsonArray()));
+                    Map<String, Tree> trees = new HashMap<>();
+                    for (var leaf : block.getValue().getAsJsonObject().entrySet()) {
+                        JsonObject tree = leaf.getValue().getAsJsonObject();
+                        trees.put(leaf.getKey(), new Tree(pair(tree.getAsJsonArray("months")), tree.has("show") ? tree.get("show").getAsString() : null,
+                                tree.has("tint") ? tree.get("tint").getAsInt() : 0xFFFFFF));
+                    }
                     blossom.put(block.getKey(), trees);
                 }
                 BLOSSOMS.addAll(blossom.keySet());
