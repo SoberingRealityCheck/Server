@@ -75,6 +75,11 @@ is saved, so a second job that changes only pitch, shader, time or colours skips
 generation. Turning a camera (`yaw`) or moving the cameras more than a few dozen
 blocks moves the generated square and starts over.
 
+The sun crosses the southern sky, so a camera facing south sees the shaded side
+of every cliff and tree, near and far, and a long view looks almost black.
+Face north for sunlit cliffs. If far land shows as coarse coloured
+squares, it had not finished loading: raise `dh_wait_s` (seconds per shot).
+
 ## Saved worlds
 
 Most of a job is generating terrain. After a job, its world is kept for a week

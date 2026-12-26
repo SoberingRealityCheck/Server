@@ -119,6 +119,9 @@ def submit(job_file: Path) -> str:
         raise SystemExit("the job needs 'shots' or 'survey'")
     job_id = f"job-{time.strftime('%m%d-%H%M%S', time.gmtime())}-{uuid.uuid4().hex[:4]}"
     job.setdefault("max_minutes", 60 if job.get("far") else 22 if job.get("shader") or job.get("dh") else 18)
+    if job.get("far"):
+        # Far land sharpens over about three minutes of loading, shared by all the shots.
+        job.setdefault("dh_wait_s", max(90, 240 // max(1, len(job.get("shots") or []))))
     if files := job.pop("files", None):
         job["overlay"] = f"in/{job_id}/overlay.zip"
         upload(job["overlay"], overlay(files, job_file.parent))
