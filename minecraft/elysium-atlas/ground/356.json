@@ -1,5 +1,6 @@
 {
  "name": "Great Basin Ranges",
+ "water": "clear",
  "scree": [30, 37],
  "rock": [38, 46],
  "rocks": {

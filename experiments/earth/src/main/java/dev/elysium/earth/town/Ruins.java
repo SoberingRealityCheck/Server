@@ -587,21 +587,22 @@ final class Ruins {
     // Ground -------------------------------------------------------------------------------------
 
     /** What covers the ground of a town: streets, walks, tracks, yards. Null leaves it to the land. */
-    BlockState cover(Tile t, int x, int z, int voxel) {
+    BlockState cover(Tile t, int x, int z, int voxel, boolean drowned) {
         if (t.level < 0) return null;
+        Decay decay = drowned ? Decay.DROWNED : t.decay;
         int at = t.at(x, z);
         if (t.who != null && t.who[at] != 0) return voxel > 1 ? t.building(at).state == Building.State.FOOTINGS ? COBBLE : null : null;
         int way = t.way == null ? 0 : t.way[at];
         if (way == 0 && t.deck != null && t.deck[at] != Short.MIN_VALUE && t.deck[at] <= land.ground(1, x, z) + 0.6) way = Tile.ROADWAY;
         if (way == 0) {
-            return yard(x, z, towns.roofs(x, z), t.decay);
+            return yard(x, z, towns.roofs(x, z), decay);
         }
         double holds = t.paving == null ? 0.6 : (t.paving[at] & 255) / 255.0;
         if (way == Tile.RAIL) {
             double g = noise.even(x, z, 9, 92);
             return g > holds + 0.25 ? null : noise.hash(x, z, 93) < 0.7 ? GRAVEL : null;
         }
-        return pave(x, z, holds, way, t.decay);
+        return pave(x, z, holds, way, decay);
     }
 
     /**

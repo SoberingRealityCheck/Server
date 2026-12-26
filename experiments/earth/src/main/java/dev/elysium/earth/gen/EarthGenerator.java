@@ -63,7 +63,7 @@ import net.minecraft.world.phys.Vec3;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa"), GraniteDomes.load("llano_domes")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -103,9 +103,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final Current current;
     private final CoverTiles covers;
     private final Regions regions;
+    private final Seas seas;
     private final TectonicDetail crags;
     private final Noise noise;
     private final Tors tors;
+    private final SoilProvinces provinces = new SoilProvinces();
     private final EarthSites sites;
     private final OldRoads roads;
     private final EarthNether nether = new EarthNether();
@@ -123,6 +125,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
         noise = new Noise(seed);
+        seas = new Seas(biomes, noise);
         sites = new EarthSites(land, blocks, seed);
         add(sites);
         roads = new OldRoads(noise);
@@ -132,7 +135,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(towns);
         tors = new Tors(noise, new TorPlace());
         add(new DeepMinds(deepCities, noise, this::surfaceY));
-        gates = new EarthGates(land, noise, roads, nether, () -> towns, sites.spots(), arrival(), seed);
+        gates = new EarthGates(land, noise, roads, nether, () -> towns, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, sites.spots(), arrival(), seed);
         add(gates);
     }
 
@@ -295,6 +298,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
         if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
+        if (voxel <= 4) height = graded(answered, x, z, height, bank);
         height = gates.level(x, z, sites.level(x, z, height));
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
@@ -313,6 +317,20 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (int n = 0; n < 9; n++) if (regions.id(at[0] + (n % 3 - 1) * dLon, at[1] + (n / 3 - 1) * dLat) != 0) return false;
         return true;
     }
+
+    /** The ground where an old highway crosses it: level from side to side, evenly up and down along the way. */
+    private double graded(int level, int x, int z, double height, double bank) {
+        OldRoads.Place p = bank < 2 ? null : roads.place(x, z);
+        if (p == null || towns.covers(x, z)) return height;
+        double hold = p.hold() * Math.clamp((bank - 2) / 4, 0, 1) * (1 - roads.slid(p, slopeAt(level, p)));
+        if (hold == 0) return height;
+        double even = 0;
+        for (int n = -2; n <= 2; n++) even += land.surface(level, p.x() + 9 * n * p.dx(), p.z() + 9 * n * p.dz()) * (3 - Math.abs(n)) / 9;
+        return height + hold * (even - height);
+    }
+
+    /** Degrees of the slope a road crosses. */
+    private double slopeAt(int level, OldRoads.Place p) { return Math.toDegrees(Math.atan(tangent(level, p.x(), p.z(), 14))); }
 
     /**
      * Low lumps on hillsides. Smooth ground crosses each whole metre along one long line, which in blocks reads as a farm
@@ -393,8 +411,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (water != DRY) {
             // Worked out here, on a worker, so that the server and render threads find it ready.
             if (voxel == 1) current.at(x, z);
-            Pick pick = water == land.sea || water < 0 && id == 0 ? regions.ocean
-                    : regions.of(id).rules.glacialWater() ? regions.glacialRiver : regions.river;
+            Pick pick = water == land.sea || water < 0 && id == 0 ? seas.at(x, z, at[0], at[1]) : regions.fresh(id);
             if (voxel <= 8 && drowned(level, x, z)) {
                 // Streets lie under the water as they were left, less what would not last there.
                 BlockState street = towns.cover(x, z, voxel, true);
@@ -418,6 +435,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
         BlockState top = null, under = null;
         double trees = 1;
+        SoilProvinces.Province province = provinces.at(id, at[0], at[1], x, z, noise);
+        BlockState bare = province != null && province.top() != null ? province.top() : region.bare();
         boolean ruled = false;
         // Beds that run only after rain: sand and gravel in dry country, wet stones and leaves under trees.
         if (s.wash && steep < 35) {
@@ -425,8 +444,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             boolean dry = region.desert() || region.treeCover < 0.2;
             // Desert sand is tan: white sand alone would draw a chalk line through red country,
             // and any sand does on grey fans, whose washes are gravel.
-            boolean grey = region.bare().is(BlockTags.TERRACOTTA) || BuiltInRegistries.BLOCK.getKey(region.bare().getBlock()).getNamespace().equals("elysium_flora");
-            top = dry ? mix < 0.42 ? grey ? region.bare() : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+            boolean grey = bare.is(BlockTags.TERRACOTTA) || BuiltInRegistries.BLOCK.getKey(bare.getBlock()).getNamespace().equals("elysium_flora");
+            BlockState[] wash = province == null ? null : province.wash();
+            top = wash != null ? wash[(int) (mix * 0.999 * wash.length)] : dry ? mix < 0.42 ? grey ? bare : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;
             trees = 0;
@@ -459,10 +479,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             trees = rule.trees();
             // Where the map shows woods, soil holds them, with some of the rock still showing through.
             if ((rule.top() != null || rule.kind() == GroundRules.Kind.ROCK || trees < 1) && steep < 46 && covers.trees(level, x, z) > 0.35 + 0.9 * noise.even(x, z, 9, 13)) trees = Math.max(1, trees);
-            else if (rule.kind() == GroundRules.Kind.ROCK) top = under = granite != null && rule.top() == null ? tors.block(granite, x, ground, z) : rock(region, x, ground, z);
+            else if (rule.kind() == GroundRules.Kind.ROCK) top = under = granite != null && rule.top() == null ? tors.block(granite, x, ground, z) : rock(region, province, x, ground, z);
             else {
-                if (rule.top() != null) top = Regions.block(rule.top());
-                if (rule.under() != null) under = rule.kind() == GroundRules.Kind.SNOW ? SNOW_BLOCK : rock(region, x, ground - 2, z);
+                BlockState[] scree = province == null || rule.kind() != GroundRules.Kind.SCREE ? null : province.scree();
+                if (scree != null && rule.top() != null) top = scree[voxel > 2 ? 0 : (int) (noise.hash(x, z, 76) * scree.length)];
+                else if (rule.top() != null) top = Regions.block(rule.top());
+                if (rule.under() != null) under = rule.kind() == GroundRules.Kind.SNOW ? SNOW_BLOCK : rock(region, province, x, ground - 2, z);
             }
         }
         // What satellites see where no rule had a say: glaciers and lasting snow, and ground too bare for soil.
@@ -472,7 +494,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 double mix = noise.even(x, z, 14, 11);
                 // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
                 double rock = region.desert() ? 0.4 * Math.clamp((steep - 12) / 16, 0, 1) : 0.4;
-                if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); if (!lones.containsKey(id)) trees *= 0.3; }
+                if (mix < 0.75) { top = mix < rock ? rock(region, province, x, ground, z) : bare; if (!lones.containsKey(id)) trees *= 0.3; }
             }
             default -> {}
         }
@@ -499,22 +521,27 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 double stretch = noise.even(x, z, 170, 53);
                 worn = 1.7 * stretch * stretch * (covers.kind(level, x, z) == CoverTiles.GRASS ? 0.5 : 1) * (0.7 + Math.min(1, steep / 25));
             }
-            top = region.top(x, z, voxel > 2 ? null : noise, worn);
+            if (province != null && region.desert()) top = province.top(x, z, voxel > 2 ? null : noise);
+            if (top == null) top = region.top(x, z, voxel > 2 ? null : noise, worn);
         }
         // Needle litter lies under trees, not out in the open.
         if (top.is(Blocks.PODZOL) && covers.trees(level, x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
-        if (under == null) under = region.under();
+        if (province != null && covers.trees(level, x, z) < 0.15) trees *= province.trees();
+        BlockState subsoil = province != null && province.under() != null ? province.under() : region.under();
+        if (under == null) under = subsoil;
         // Highways run between towns; inside them the town lays the streets.
-        OldRoads.Trace road = steep > 40 || towns.covers(x, z) ? null : roads.at(x, z, voxel, top, region.desert() ? 0 : Math.clamp(0.25 + region.treeCover, 0, 1));
+        OldRoads.Place way = voxel > 32 || towns.covers(x, z) ? null : roads.place(x, z);
+        OldRoads.Trace road = way == null || roads.slid(way, slopeAt(level, way)) > 0.4 ? null : roads.at(way, x, z, voxel, top, corner.decay, gates.leads(x, z));
         if (road != null) {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
         }
-        BlockState town = towns.cover(x, z, voxel);
+        BlockState town = towns.cover(x, z, voxel, false);
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
-        BlockState dead = gates.ground(x, z, top);
-        if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? region.under() : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
+        // Dead ground lies around a highway, not over it.
+        BlockState dead = road != null && road.top() != null && !gates.dug(x, z) ? null : gates.ground(x, z, top);
+        if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? subsoil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
         trees *= gates.trees(x, z);
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
@@ -593,7 +620,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Tors.Kind granite = tors.kind(id);
         int voxel = drawn.get()[0];
         if (granite != null && (voxel <= 2 && tors.top(x + 0.5, z + 0.5) > y - 1 || voxel <= 16 && outcrop(granite, scale(voxel), x, z, y))) return tors.block(granite, x, y, z);
-        return rock(regions.of(id), x, y, z);
+        return rock(regions.of(id), provinces.at(id, at[0], at[1], x, z, noise), x, y, z);
     }
 
     /**
@@ -621,12 +648,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         @Override public boolean taken(int x, int z) {
             Land.Sample s = new Land.Sample();
             land.at(0, x + 0.5, z + 0.5, s);
-            return !Double.isNaN(s.water) || s.wash || s.bank < 14 || towns.covers(x, z) || roads.at(x, z, 1, SAND, 0) != null;
+            return !Double.isNaN(s.water) || s.wash || s.bank < 14 || towns.covers(x, z) || roads.place(x, z) != null;
         }
     }
 
-    private BlockState rock(Region region, int x, int y, int z) {
-        BlockState bed = region.bed(x, y, z, noise);
+    private BlockState rock(Region region, SoilProvinces.Province province, int x, int y, int z) {
+        BlockState bed = null;
+        if (province != null && province.column() != null) {
+            double[] at = lonLat(x, z);
+            bed = province.column().at(at[0], at[1], x, y, z, noise);
+        } else if (province != null && province.strata() != null) bed = Region.bed(province.strata(), province.bed(), x, y, z, noise);
+        if (bed == null) bed = region.bed(x, y, z, noise);
         if (bed != null) return bed;
         BlockState block = Regions.block(region.rules.rockAt(x, y, z));
         // Vanilla's pink granite is right for the red cliffs of low basins; up on the mountains it weathers tan.
@@ -660,7 +692,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double woods = covers.trees(FINE, x, z);
         double chance = switch (layer) {
             case SHRUBS -> shrubs(x, z, woods);
-            case BOULDERS -> lakeBed(x, z) ? 0.02 : meadow(x, z, woods) ? 0.08 : 1;
+            case BOULDERS -> boulders(x, z) * (lakeBed(x, z) ? 0.02 : meadow(x, z, woods) ? 0.08 : 1);
             default -> Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
         };
         long mix = mix(cx, 0x4C4F47L + layer.ordinal(), cz);
@@ -671,6 +703,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double judged(Region region, int level, int x, int z, double slope) {
         int kind = covers.kind(level, x, z);
         return kind == CoverTiles.BARE || kind == CoverTiles.SNOW ? slope : region.rules.plantedSlope(slope);
+    }
+
+    /** Which share of the region's loose boulders lie on this bedrock: they are all of one rock. */
+    private double boulders(int x, int z) {
+        double[] at = lonLat(x, z);
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], surfaceY(x, z) + wander(x, z));
+        SoilProvinces.Province province = provinces.at(id, at[0], at[1], x, z, noise);
+        return province == null ? 1 : province.boulders();
     }
 
     /** How likely a patch of shrubs is here, 0..1: what the region's rules say, and few where satellites see open grass. */
@@ -952,8 +992,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
     }
 
-    /** The way a new world's players first look: north from Buckman Mesa, up the Rio Grande to the hills round Taos. */
-    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 180 : 0; }
+    /** The way a new world's players first look: north-east from Buckman Mesa, over the nearest gate to the valley and the hills beyond. */
+    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? -125 : 0; }
 
     @Override public String place(int x, int z) {
         double[] at = WorldFrame.toLonLat(x, z);

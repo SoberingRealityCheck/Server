@@ -65,7 +65,7 @@ EVERGREEN_GENERA = {"Abies", "Picea", "Pinus", "Tsuga", "Pseudotsuga", "Juniperu
 # pale garden parts belong to the pale garden biome only (Clay, 2026-10-28)
 PALE = re.compile(r"minecraft:pale_(oak_\w+|moss\w*|hanging_moss)|pale_moss")
 # the mod's tinted ground blocks: a plant using one is coloured per region from its leaf colour, like a leaf block
-TINTED_BLOCK = re.compile(r"elysium_atlas:tinted_\w+")
+TINTED_BLOCK = re.compile(r"elysium_atlas:tinted_\w+|elysium_flora:rabbitbrush")
 TINT_LAYERS = ("ground", "flowers")
 
 

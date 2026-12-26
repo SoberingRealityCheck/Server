@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 # Of the jars only those that rebuild.sh makes: the others (animals, guide, ...) come from other threads, finished.
 made=(':(glob)**/elysium_atlas.jar' ':(glob)**/elysium_flora.jar' ':(glob)**/elysium_grass.jar' minecraft/elysium-atlas/src/main/resources/data/elysium ':(glob)minecraft/elysium-atlas/src/main/resources/elysium_atlas/*.json'
-  minecraft/elysium-atlas/src/main/resources/resourcepacks/regional_leaves minecraft/elysium-grass/src/main/resources/regions.json experiments/earth/data/regions.json)
+  minecraft/elysium-atlas/src/main/resources/resourcepacks/regional_leaves minecraft/elysium-grass/src/main/resources/regions.json experiments/earth/data/regions.json
+  minecraft/elysium-flora/tools/tree_models.json minecraft/elysium-flora/src/main/resources/data/elysium_flora/structure/tree)
 flora=minecraft/elysium-flora/src/main/resources  # some of it is written by hand: only what conflicts is dropped
 [ -z "$(git status --porcelain -uno)" ] || { echo "commit your changes first"; exit 1; }
 for c in "$@"; do

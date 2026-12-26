@@ -3,7 +3,7 @@
 
     python3 tools/machine_mobs.py
 
-Blaze, breeze, guardians, shulker and ghast become old machines: Entity Model Features (.jem) models with
+Blaze, breeze, guardians, shulker and ghast become old machines, and the warden a machine taken by rot: Entity Model Features (.jem) models with
 their own textures, plus reskinned projectiles. Hitboxes, attacks and drops are vanilla. Every pixel here
 is drawn by this script. Needs numpy and Pillow.
 """
@@ -464,6 +464,191 @@ def ghast():
     img = tanker(True).atlas()
     write_tex("textures/entity/ghast/ghast_shooting", img)
 
+# ---------------------------------------------------------------- rot warden
+# The computer's custodian, taken by the rot: a heavy service frame with sculk growing out of it. Vanilla's warden in
+# all it does. Its own glow layers are redrawn on this model's atlas, so the heart still beats faster with its anger and
+# the spots still pulse. Four bodies, drawn from seeds, so no two wardens in a row look alike.
+PLATE, FRAME, PISTON = (48, 52, 60), (32, 34, 41), (104, 108, 112)
+VERD, VERD2 = (66, 118, 100), (50, 92, 82)
+ROT, ROT2, ROT3 = (10, 40, 50), (16, 58, 68), (30, 84, 90)
+EYE, SPOT1, SPOT2, HEART = (150, 240, 222), (62, 204, 196), (72, 186, 208), (92, 242, 224)
+ROT_VARIANTS = 4
+
+def rot_warden(seed):
+    """one variant's parts, boxes given in each vanilla part's own space (y down, front -z)"""
+    r = np.random.default_rng(seed)
+    out = []                                                  # (part, coords, colour, deco)
+    def add(part, x, y, z, w, h, d, col, deco=None):
+        out.append((part, (x, y, z, w, h, d), col, deco))
+
+    def bolts(f, a):
+        h, w = a.shape[:2]
+        if h >= 4 and w >= 4:
+            mark(a, [(1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)], PISTON)
+    def worn(f, a):
+        h, w = a.shape[:2]
+        bolts(f, a)
+        for _ in range(int(r.integers(0, 3))):
+            if w > 2 and h > 3:
+                x, n = int(r.integers(0, w)), int(r.integers(2, h))
+                paint(a, x, h - n, 1, n, RUST2 if r.random() < .6 else VERD2)
+    def creep(f, a):
+        """rot spreading over a plate from one edge"""
+        worn(f, a)
+        h, w = a.shape[:2]
+        for x in range(w):
+            n = int(r.integers(0, max(h // 2, 1) + 1))
+            if n:
+                paint(a, x, 0 if f != "top" else h - n, 1, n, ROT if x % 3 else ROT2)
+
+    def growth(part, x, y, z, size, layer):
+        """a clump of bulbs, the larger ones each with one eye looking out"""
+        for i in range(int(r.integers(4, 8))):
+            s = size * (1 - .09 * i) * r.uniform(.75, 1.1)
+            s = max(2, round(s))
+            dx, dy, dz = r.uniform(-size * .8, size * .8), r.uniform(-size * .7, size * .7), r.uniform(-size * .6, size * .6)
+            col = (ROT, ROT2, ROT)[i % 3]
+            face = ("front", "back", "left", "right", "top")[int(r.integers(0, 5))] if i else "front"
+            eye = layer if s >= 3 else None
+            def skin(f, a, face=face, eye=eye):
+                h, w = a.shape[:2]
+                mark(a, [(int(r.integers(0, w)), int(r.integers(0, h))) for _ in range(max(1, w * h // 6))], ROT3)
+                if eye and f == face:
+                    k = 2 if w >= 4 and h >= 4 else 1
+                    ex, ey = int(r.integers(0, w - k + 1)), int(r.integers(0, h - k + 1))
+                    paint(a, ex - 1, ey - 1, k + 2, k + 2, BLACK)
+                    paint(a, ex, ey, k, k, eye)
+            add(part, round(x + dx - s / 2), round(y + dy - s / 2), round(z + dz - s / 2), s, s, s, col, skin)
+
+    # ---- body: a yoke, an armoured back, a spine, and an open chest where the heart sits
+    def chest(f, a):
+        if f == "front":
+            a[..., :3] = BLACK
+            h, w = a.shape[:2]
+            for x in range(1, w, 3):
+                paint(a, x, 0, 1, h, ROT)
+    add("body", -8, -11, -2, 16, 15, 8, FRAME, chest)
+    def heart(f, a):
+        h, w = a.shape[:2]
+        a[..., :3] = ROT2
+        if f == "front":
+            paint(a, 1, 1, w - 2, h - 2, HEART); paint(a, 2, 2, w - 4, h - 4, ROT3)
+            paint(a, w // 2 - 1, h // 2 - 1, 2, 2, HEART)
+    add("body", -3, -8, -3, 6, 7, 1, ROT2, heart)
+    add("body", -12, -15, -4, 24, 4, 10, PLATE, creep)                    # shoulder yoke
+    add("body", -10, -13, 6, 20, 12, 3, VERD, worn)                       # back plate
+    add("body", -7, -1, 6, 14, 5, 2, PLATE, creep)
+    for i in range(4):                                                     # spine
+        add("body", -2, -13 + 5 * i, 8 + (i < 2), 4, 3, 2, PISTON if i % 2 else FRAME)
+    for x in (-9, 7):
+        add("body", x, -11, -3, 2, 14, 2, PISTON)
+    add("body", -7, 4, -3, 14, 5, 8, PLATE, worn)                          # pelvis
+    add("body", -4, 3, -4, 8, 3, 1, VERD2, bolts)
+    # ---- ribs: vent doors that swing with vanilla's ribcage
+    for part, x0 in (("right_ribcage", -2), ("left_ribcage", -7)):
+        inner = x0 + (6 if part == "right_ribcage" else 0)
+        add(part, inner + (0 if part == "right_ribcage" else 1), -9, -1, 2, 17, 1, PLATE, bolts)
+        gone = int(r.integers(0, 4)) if r.random() < .6 else -1
+        for i in range(4):
+            if i != gone:
+                n = 7 - int(r.integers(0, 2))
+                add(part, x0 + (0 if part == "right_ribcage" else 2), -9 + 4 * i, -1, n, 2, 1, VERD if i % 2 else PLATE)
+    # ---- head: a blind sensor hood with a grille for a jaw
+    split = int(r.integers(5, 10))
+    def hood(f, a):
+        worn(f, a)
+        h, w = a.shape[:2]
+        if f == "front":
+            paint(a, 1, 2, w - 2, 4, BLACK)
+            for x in range(split, w - 1):
+                paint(a, x, 3 + (x % 2), 1, 1, ROT3)
+            paint(a, 2, 3, 2, 2, AMB if r.random() < .5 else BLACK)
+            paint(a, 0, 7, w, 1, FRAME)
+    add("head", -7, -13, -6, 14, 8, 10, PLATE, hood)
+    add("head", -8, -15, -5, 16, 2, 9, VERD, creep)
+    def grille(f, a):
+        if f == "front":
+            h, w = a.shape[:2]
+            for x in range(1, w - 1, 2):
+                paint(a, x, 0, 1, h, BLACK)
+    add("head", -5, -5, -5, 10, 5, 7, FRAME, grille)
+    for x in (-9, 7):
+        add("head", x, -12, -2, 2, 5, 5, PISTON, bolts)
+    # ---- tendrils: two feelers that listen, ribbed aerials on stalks; vanilla shakes and lights them
+    def aerial(f, a):
+        h, w = a.shape[:2]
+        if f in ("front", "back"):
+            paint(a, 0, 0, w, 1, ROT3)
+    for part, sign in (("right_tendril", -1), ("left_tendril", 1)):
+        reach = int(r.integers(9, 13))
+        add(part, min(0, sign * reach), -1, -.5, reach, 2, 1, FRAME)
+        x = sign * reach - 1
+        tall = int(r.integers(10, 16))
+        add(part, x, -tall + 1, -.5, 2, tall, 1, PISTON)
+        for i in range(int(r.integers(2, 5))):
+            n = 7 - i
+            add(part, x + 1 - n / 2, -tall + 2 + 3 * i, -.5, n, 1, 1, SPOT2 if i == 0 else VERD, aerial)
+    # ---- arms: one still a piston and clamp, one swollen with rot
+    sick = ("right_arm", "left_arm")[int(r.integers(0, 2))]
+    for part, sign in (("right_arm", -1), ("left_arm", 1)):
+        add(part, -4, -2, -4, 8, 8, 8, PLATE, creep)
+        add(part, -2, 6, -2, 4, 8, 4, PISTON, lambda f, a: f not in ("top", "bottom") and paint(a, 0, 3, a.shape[1], 1, FRAME))
+        add(part, -4, 13, -4, 8, 11, 8, VERD if part != sick else FRAME, worn if part != sick else creep)
+        add(part, -5, 15, -3, 1, 7, 6, PLATE, bolts) if sign < 0 else add(part, 4, 15, -3, 1, 7, 6, PLATE, bolts)
+        if part == sick:
+            growth(part, sign * 2, 19, 0, 6, EYE)
+            growth(part, sign * 1, 26, -1, 4, SPOT1)
+        else:
+            add(part, -5, 24, -4, 10, 3, 8, PLATE, bolts)
+            for x in (-5, -1, 3):
+                add(part, x, 27, -4, 2, 3, 3, PISTON)
+    # ---- legs: pistons in shin guards
+    for part in ("right_leg", "left_leg"):
+        add(part, -2, -1, -2, 4, 6, 4, PISTON)
+        add(part, -3, 4, -3, 6, 9, 6, PLATE, creep if r.random() < .5 else worn)
+        add(part, -3, 3, -4, 6, 4, 1, VERD2, bolts)
+    # ---- the rot: where it took hold differs with every body
+    spots = [("body", -10, -15, 1), ("body", 10, -15, 2), ("body", -5, -9, 9), ("body", 5, -3, 9), ("body", 6, 4, 2),
+             ("head", -6, -15, 0), ("head", 6, -12, -3), ("left_leg", 1, 3, -2), ("right_leg", -1, 5, 2)]
+    for i, k in enumerate(r.permutation(len(spots))[:5]):
+        part, x, y, z = spots[k]
+        layer = (SPOT1, SPOT2, EYE)[i % 3] if part != "body" else (SPOT1, SPOT2)[i % 2]
+        growth(part, x, y, z, 5 if i < 2 else 3.5, layer)
+    return out
+
+def warden_rot():
+    m = Model()
+    bodies = []
+    for v in range(ROT_VARIANTS):
+        m.parts = {}
+        for part, coords, col, deco in rot_warden(41 + v):
+            m.local(part, coords, col, deco)
+        bodies.append(m.parts)
+    img = m.atlas()                                           # one atlas for all four, so one set of glow layers
+    def only(*colours):
+        keep = np.zeros(img.shape[:2], bool)
+        for c in colours:
+            keep |= (img[..., :3] == c).all(-1)
+        return np.where((keep & (img[..., 3] > 0))[..., None], img, 0).astype(np.uint8)
+    base = img.copy()                                         # unlit, the eyes are dull
+    for c in (EYE, SPOT1, SPOT2, HEART):
+        base[(img[..., :3] == c).all(-1), :3] = np.array(c) * 45 // 100
+    spec = spec_map(base)
+    for c in (ROT, ROT2, ROT3):
+        spec[(base[..., :3] == c).all(-1)] = (120, 12, 0, 255)
+    where = MC / "textures/entity/warden"
+    save(where / "warden.png", base)
+    save(where / "warden_s.png", spec)
+    save(where / "warden_bioluminescent_layer.png", only(EYE))
+    save(where / "warden_pulsating_spots_1.png", only(SPOT1))
+    save(where / "warden_pulsating_spots_2.png", only(SPOT2))
+    save(where / "warden_heart.png", only(HEART))
+    cem = MC / "optifine/cem"
+    for v, parts in enumerate(bodies):
+        jem = dict(textureSize=[m.W, img.shape[0]], models=list(parts.values()))
+        (cem / f"warden{v + 1 if v else ''}.jem").write_text(json.dumps(jem, separators=(",", ":")))
+    (cem / "warden.properties").write_text("models.1=" + " ".join(str(v + 1) for v in range(ROT_VARIANTS)) + "\n")
+
 # ---------------------------------------------------------------- projectiles
 def projectiles():
     write_tex("textures/entity/projectiles/wind_charge", new_wind())
@@ -490,7 +675,7 @@ def main():
     (OUT / "pack.mcmeta").write_text(json.dumps({"pack": {"description": "Elysium: old machines", "min_format": 88, "max_format": [88, 99]}}, indent=1) + "\n")
     (MC / "optifine").mkdir(parents=True)
     (MC / "optifine/emissive.properties").write_text("suffix.emissive=_e\n")
-    for make in (blaze, guardian, warden, locker, duct_fan, ghast, projectiles):
+    for make in (blaze, guardian, warden, locker, duct_fan, ghast, projectiles, warden_rot):
         make()
     print(f"{sum(1 for p in OUT.rglob('*') if p.is_file())} files in {OUT}")
 
