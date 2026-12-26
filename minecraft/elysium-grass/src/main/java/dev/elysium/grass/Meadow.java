@@ -26,9 +26,9 @@ record Meadow(float height, float cards, float width, float lean, float bleach, 
         float bunched = 2.6F * smooth((bunch - 0.48F) / 0.16F);
         // under a quarter cover, bare ground shows and the tufts get few
         float open = 2.8F * Math.min(1F, cover / 0.25F) * thick * lerp(even, bunched, region.patchy());
-        float straw = Math.min(1F, region.straw() * season.straw());
+        float straw = season.straw(region.straw());
         return new Meadow(height, lerp(open, CLOSED * lerp(0.85F, 1.15F, patch), cover * cover), lerp(0.80F, 1.05F, cover), region.lean(),
-                dry * range(0.5F, 1.0F, biome, 6) * (1F - cover), clamp(straw * lerp(0.35F, 1.65F, 0.6F * sweep + 0.4F * patch)), region.seedHeads(),
+                dry * range(0.5F, 1.0F, biome, 6) * (1F - cover), clamp(straw * lerp(0.35F, 1.65F, 0.6F * sweep + 0.4F * patch)), Math.min(1F, region.seedHeads() * season.seedHeads()),
                 lerp(0.86F, 1.14F, 0.65F * noise(x, z, 23F, 15) + 0.35F * patch), cover);
     }
 

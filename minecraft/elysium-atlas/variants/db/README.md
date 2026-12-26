@@ -176,7 +176,12 @@ name only the keys to change. Each value is a `[low, high]` range, and every bio
 | `straw` | 0-1 | share of dead stalks in late summer |
 | `seed_heads` | 0-1 | share of the dead stalks that are ripe pink-brown |
 | `patchy` | 0-1 | 0 even field, 1 separate bunches |
-| `seasons` | 0-3 | single numbers: multipliers on `straw` and `height`, e.g. `{winter: {straw: 2.0, height: 0.75}}` for any of spring, summer, autumn, winter |
+| `seasons` | see below | the region's year, worked out from its own grass palette and species |
+
+`seasons` holds three curves with a value for each of the 12 steps in `season_palettes.yaml` (6 in the tropics), where
+mid summer (mid wet) is the ranges above: `straw` (-1 no dead grass, 0 as in summer, 1 all dead), `height` (0.2-1.6) and
+`seed_heads` (0-3) as multipliers. They follow from the region's phase, winter class, palette and grasses, so a change to
+those carries over once `regions.py` is run. To change single steps, name them: `seasons: {height: {mid_autumn: 1.2}}`.
 
 After a change run `python3 minecraft/elysium-grass/tools/regions.py`, which writes the mod's `regions.json`. With
 `--check` it writes nothing and fails on a missing region, an unknown key, a reversed range, a value outside the limits
