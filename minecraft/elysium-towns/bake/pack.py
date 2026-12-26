@@ -49,7 +49,9 @@ def chance(x, z, salt):
 def raw(folder, kind, cx, cz):
     """(columns, points, first point of each row) of a cell, or None."""
     rows = []
-    for path in sorted(glob.glob(f"{folder}/{kind}/{cx}_{cz}.*")):
+    # One file for each of gather.py's jobs. Asking for them by name spares listing a folder of 40,000.
+    for path in (f"{folder}/{kind}/{cx}_{cz}.{job}" for job in range(16)):
+        if not os.path.exists(path): continue
         data = open(path, "rb").read(); at = 0
         while at < len(data):
             n = int.from_bytes(data[at:at + 4], "little"); rows += pickle.loads(zlib.decompress(data[at + 4:at + 4 + n])); at += 4 + n
@@ -331,6 +333,9 @@ def main():
         for k, r in enumerate(pool.imap_unordered(cell, [(a.raw, a.out, *c) for c in todo], chunksize=4 if not a.cells else 1)):
             if r: size += r[2]; many += r[3]
             if (k + 1) % 100 == 0 or a.cells: print(f"{k + 1} of {len(todo)} cells, {size / 1e6:.0f} MB, {many / 1e6:.2f} M buildings, {time.time() - begin:.0f} s", r if a.cells else "", flush=True)
+    # The list of files, so that the game need not ask for those that do not exist.
+    made = sorted(tuple(map(int, os.path.basename(p)[:-4].split("_"))) for p in glob.glob(f"{a.out}/*.etn"))
+    with open(f"{a.out}/cells.bin", "wb") as f: f.write(np.array(made, "<i4").tobytes())
 
 
 if __name__ == "__main__":

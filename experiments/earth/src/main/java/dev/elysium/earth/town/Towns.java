@@ -132,9 +132,9 @@ public final class Towns implements Built {
             double mx = (lowX + highX) / 4.0, mz = (lowZ + highZ) / 4.0;
             Building b = new Building(part ? whole : null, o.x, o.z, from, to, o.height[i], o.kind[i], o.look[i], o.density[i] & 255, o.wall[i], o.roof[i], noise, worn(mx, mz, (o.density[i] & 255) / 255.0));
             if (!part) { whole = b; stays = stays(b); }
-            if (!stays || !here) { if (!part && stays) settle(b, o, from, to); continue; }
+            if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
             if (part) { b.base = whole.base; b.desert = whole.desert; b.growth = whole.growth; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
-            else settle(b, o, from, to);
+            else settle(t, b, o, from, to);
             made.add(b);
             spans.add(new int[]{from, to});
         }
@@ -163,7 +163,7 @@ public final class Towns implements Built {
         return 0.6 * noise.even(b.cx, b.cz, 260, 3) + 0.4 * b.roll(40) < share;
     }
 
-    private void settle(Building b, Outlines o, int from, int to) {
+    private void settle(Tile t, Building b, Outlines o, int from, int to) {
         // The ground floor lies at the middling height of the ground around the outline.
         int n = Math.min(8, to - from);
         double[] at = new double[n + 1];
@@ -173,17 +173,18 @@ public final class Towns implements Built {
         b.base = (int) Math.round(at[(n + 1) / 2]);
         b.desert = land.desert(b.cx, b.cz);
         b.growth = Math.clamp(land.growth(b.cx, b.cz) * (0.75 + 0.5 * noise.even(b.cx, b.cz, 240, 4)), 0, 1);
-        // The stairs go where there is most room about them.
+        b.coreX = (int) b.cx; b.coreZ = (int) b.cz;
+        b.palette = Palette.of(b);
+        // The stairs go where there is most room about them. Small buildings have none, and from afar they do not show.
+        if (t.level > 0 || b.state != Building.State.FRAME || b.storeys < 2 || b.wide < 9) return;
         double lowX = 1e18, highX = -1e18, lowZ = 1e18, highZ = -1e18, best = 0;
         for (int k = from; k < to; k++) { lowX = Math.min(lowX, o.x[k] / 2.0); highX = Math.max(highX, o.x[k] / 2.0); lowZ = Math.min(lowZ, o.z[k] / 2.0); highZ = Math.max(highZ, o.z[k] / 2.0); }
-        b.coreX = (int) b.cx; b.coreZ = (int) b.cz;
-        for (int j = 1; j < 10; j++) for (int i = 1; i < 10; i++) {
-            double x = lowX + (highX - lowX) * i / 10, z = lowZ + (highZ - lowZ) * j / 10, d = room(o, from, to, x, z);
+        for (int j = 1; j < 8; j++) for (int i = 1; i < 8; i++) {
+            double x = lowX + (highX - lowX) * i / 8, z = lowZ + (highZ - lowZ) * j / 8, d = room(o, from, to, x, z);
             d = Math.min(d, 9) + 0.3 * noise.hash(b.key + i, j, 5);
             if (d > best) { best = d; b.coreX = (int) Math.floor(x); b.coreZ = (int) Math.floor(z); }
         }
         b.coreRoom = (int) best;
-        b.palette = Palette.of(b);
     }
 
     /** Metres from a point to the outline, or -1 outside it. */
@@ -193,9 +194,10 @@ public final class Towns implements Built {
         for (int i = from, j = to - 1; i < to; j = i++) {
             double ax = o.x[j] / 2.0, az = o.z[j] / 2.0, bx = o.x[i] / 2.0, bz = o.z[i] / 2.0;
             if (az > z != bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) in = !in;
-            best = Math.min(best, distance(x, z, ax, az, bx, bz)[0]);
+            double dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, f = l2 == 0 ? 0 : Math.clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), ex = x - ax - f * dx, ez = z - az - f * dz;
+            best = Math.min(best, ex * ex + ez * ez);
         }
-        return in ? best : -1;
+        return in ? Math.sqrt(best) : -1;
     }
 
     /** Distance to a line and how far along it, in metres. */
@@ -295,10 +297,11 @@ public final class Towns implements Built {
         int s = 1 << 2 * t.level;
         int c0 = Math.max(0, (int) Math.floor((Math.min(ax, bx) - half - t.x0) / s)), c1 = Math.min(SIZE - 1, (int) Math.ceil((Math.max(ax, bx) + half - t.x0) / s));
         int r0 = Math.max(0, (int) Math.floor((Math.min(az, bz) - half - t.z0) / s)), r1 = Math.min(SIZE - 1, (int) Math.ceil((Math.max(az, bz) + half - t.z0) / s));
-        double reach = Math.max(half, 0.5 * s);
+        double reach = Math.max(half, 0.5 * s), dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, l = Math.sqrt(l2);
         for (int row = r0; row <= r1; row++) for (int col = c0; col <= c1; col++) {
-            double[] d = distance(t.x0 + (col + 0.5) * s, t.z0 + (row + 0.5) * s, ax, az, bx, bz);
-            if (d[0] <= reach) pen.at(row * SIZE + col, d[0], d[1]);
+            double x = t.x0 + (col + 0.5) * s - ax, z = t.z0 + (row + 0.5) * s - az, f = l2 == 0 ? 0 : Math.clamp((x * dx + z * dz) / l2, 0, 1);
+            double ex = x - f * dx, ez = z - f * dz, d2 = ex * ex + ez * ez;
+            if (d2 <= reach * reach) pen.at(row * SIZE + col, Math.sqrt(d2), f * l);
         }
     }
 
