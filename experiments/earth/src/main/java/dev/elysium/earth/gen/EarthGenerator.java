@@ -251,8 +251,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             }
             default -> {}
         }
-        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore.
-        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore. Marsh and mangrove grow to the water.
+        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
         // Soil patches are smaller than a far voxel, where they would only speckle.
         if (top == null) top = region.top(x, z, voxel > 2 ? null : noise);
         if (under == null) under = region.under();
@@ -429,6 +429,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (int i = 0; i < 64; i++) sum += covers.trees(x + (i & 7) * side / 8, z + (i >> 3) * side / 8);
         return Math.round(sum / 64 * 1000) / 1000.0;
     }
+
+    /** Whether the ecoregion map has sea here. For checks. */
+    boolean atSea(int x, int z) { double[] at = lonLat(x, z); return regions.id(at[0], at[1]) == 0; }
 
     private Land.Sample sample(int level, int x, int z) {
         Land.Sample s = samples.get();

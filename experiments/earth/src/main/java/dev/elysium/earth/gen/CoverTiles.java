@@ -11,6 +11,9 @@ final class CoverTiles {
     static final int SHRUBS = 20, GRASS = 30, BARE = 60, SNOW = 70;
     private static final int SIZE = 512, FINEST = 2, COARSEST = 4;
 
+    /** Marsh or mangrove. */
+    static boolean soaked(int kind) { return kind == 90 || kind == 95; }
+
     private record Tile(byte[] trees, byte[] other) {}
 
     private final TileSource source;
