@@ -35,6 +35,7 @@ def noise(p, s):
 
 class Tree:
     def __init__(self, log, thin, leaves, seed):
+        self.stems = [(0, 0, 0)]                                     # where wood may stand on the ground by itself
         self.bark, self.wood = set(), log.replace("_log", "_wood")   # bark on all faces: limbs, roots and buttresses show no cut ends
         self.blocks_of = {"log": log, "thin": thin, "leaf": leaves}
         self.vox, self.axis, self.link = {}, {}, collections.defaultdict(set)
@@ -89,7 +90,7 @@ class Tree:
     def finish(self):
         for p in [p for p in self.vox if max(abs(p[0]), abs(p[2])) > MAX_REACH or p[1] >= self.max_height]: del self.vox[p]
         near = lambda p: [(p[0] + d[0], p[1] + d[1], p[2] + d[2]) for d in DIRS.values()]
-        seen, todo = {(0, 0, 0)}, [(0, 0, 0)]                       # wood joined to the trunk base
+        seen, todo = set(self.stems), list(self.stems)              # wood joined to the base of a stem
         while todo:
             for q in near(todo.pop()):
                 if q not in seen and self.vox.get(q) in WOOD: seen.add(q); todo.append(q)
@@ -794,7 +795,7 @@ def rocky_mountain_aspen(form, seed):
     for i in range(stems):
         a = a0 + i * 2.4; d = 0 if i == 0 else r.uniform(2.0, 3.0); h = H - i * int(r.integers(2, 4))
         x, z = round(math.cos(a) * d), round(math.sin(a) * d)
-        if i: t.path((0, 0, 0), (x, 0, z), "log")                    # the shared root, at ground level
+        if i: t.stems.append((x, 0, z))                              # the shared root stays under the ground
         t.path((x, 0, z), (x, h - 2, z), "thin")
         for y in range(int(h * .6), h):
             f = (y - h * .6) / (h * .4)
@@ -1127,7 +1128,7 @@ def red_alder(form, seed):
     for i in range(stems):
         a = a0 + i * 2.4; h = H - i * int(r.integers(2, 5)) + int(r.integers(-1, 2)); d = 0 if i == 0 else 1.8
         x, z = round(math.cos(a) * d), round(math.sin(a) * d)
-        if i: t.path((0, 0, 0), (x, 0, z), "log")
+        if i: t.stems.append((x, 0, z))
         top = (x + (math.cos(a) * 1.8 if i else 0), h - 2, z + (math.sin(a) * 1.8 if i else 0))
         t.path((x, 0, z), top, "thin")
         for y in range(int(h * .5), h + 1):

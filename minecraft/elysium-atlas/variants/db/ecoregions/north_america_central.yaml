@@ -202,7 +202,7 @@
   # half-evergreen: rain trees and guanacaste over green valleys, feathery gallinazo poles, laurel and wine palms, coloured in the dry season
   tree_cover: 0.68
   lighten: 0.05
-  trees: {saman: 1.5, parota: 1, gallinazo: 2, ca_laurel: 2.5, ca_spanish_cedar: 1.8, espavel: 1.5, river_fig: 0.6, ceiba: 0.4, wine_palm: 1.2, rosa_morada: 1, gumbo_limbo: 1.2, ca_guarumo: 0.8, guacimo_colorado: 1, savanna_oak: 0.4}
+  trees: {saman: 1.5, parota: 1, gallinazo: 2, ca_laurel: 2.5, ca_spanish_cedar: 1.8, espavel: 1.5, river_fig: 0.6, ceiba: 0.4, wine_palm: 1.2, rosa_morada: 0.12, gumbo_limbo: 1.2, ca_guarumo: 0.8, guacimo_colorado: 1, savanna_oak: 0.4}
   shrubs: {mountain_melastome: 1.5, hoja_santa: 1, bullhorn_acacia: 0.6}
   shrub_density: 1.9
   ground: {ca_carpetgrass: 2, ca_basketgrass: 1.5, forest_lasiacis: 1, giant_sword_fern: 0.4, leaf_litter: 1.6}
@@ -809,7 +809,7 @@
   also: &dry_biomes [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:prairie, biomesoplenty:scrubland, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:jungle, minecraft:sparse_jungle, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:highlands, terralith:hot_shrubland, terralith:jungle_mountains, terralith:rocky_jungle, terralith:sandstone_valley, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:arid_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:sparse_forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, wilderwild:rainforest, wilderwild:temperate_rainforest, minecraft:swamp]
   # Pacific plain under volcanoes: guanacaste umbrellas, red-barked salamo, yellow cortez, jicaro savanna on black clay
   tree_cover: 0.46
-  trees: {parota: 1, saman: 0.8, salamo: 3, cortez_amarillo: 2.5, spiny_cedar: 0.8, pacific_mahogany: 1.2, palo_mulato: 1.4, madero_negro: 2, ca_guacimo: 2, jicaro: 2.5, pongolote: 1.4, ca_laurel: 0.8, savanna_oak: 0.8, espavel: 0.4, rosa_morada: 1.2}
+  trees: {parota: 1, saman: 0.8, salamo: 3, cortez_amarillo: 2.5, spiny_cedar: 0.8, pacific_mahogany: 1.2, palo_mulato: 1.4, madero_negro: 2, ca_guacimo: 2, jicaro: 2.5, pongolote: 1.4, ca_laurel: 0.8, savanna_oak: 0.8, espavel: 0.4, rosa_morada: 0.12}
   shrubs: {bullhorn_acacia: 2.5, ca_nance: 1, cacaloxochitl: 0.8, palo_brasil: 0.8}
   shrub_density: 1.7
   ground: {slender_grama: 1.6, ca_basketgrass: 0.8, bahia_grass: 1.2, sixweeks_threeawn: 0.5, leaf_litter: 1.2, dead_brush: 0.2}
@@ -858,7 +858,7 @@
   # low coastal hills: cuipo barrels and round Panama trees over wine palms, nance and sandpaper savanna
   tree_cover: 0.36
   lighten: 0.05
-  trees: {panama_tree: 0.8, cuipo: 2, wine_palm: 2.2, spiny_cedar: 0.8, ca_guacimo: 2.5, guacimo_colorado: 2, cortez_amarillo: 1.2, rosa_morada: 1.2, espavel: 0.8, saman: 0.4, gumbo_limbo: 1}
+  trees: {panama_tree: 0.8, cuipo: 2, wine_palm: 2.2, spiny_cedar: 0.8, ca_guacimo: 2.5, guacimo_colorado: 2, cortez_amarillo: 1.2, rosa_morada: 0.12, espavel: 0.8, saman: 0.4, gumbo_limbo: 1}
   shrubs: {ca_nance: 2.5, sandpaper_tree: 2.5, bullhorn_acacia: 1.2}
   shrub_density: 1.6
   ground: {crinkleawn: 2, bahia_grass: 1.6, ca_basketgrass: 0.6, leaf_litter: 0.7}

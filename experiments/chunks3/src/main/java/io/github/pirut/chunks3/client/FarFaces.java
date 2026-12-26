@@ -44,6 +44,11 @@ final class FarFaces {
     private final ConcurrentHashMap<TintKey, Integer> tints = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<TextureAtlasSprite, Integer> averages = new ConcurrentHashMap<>();
 
+    /** The block whose look this one has in a biome now; mostly itself. */
+    static BlockState shown(BlockState state, @Nullable Holder<Biome> biome) {
+        return biome == null ? state : ClientPlatform.INSTANCE.farState(state, biome);
+    }
+
     Face face(BlockState state, Direction direction) {
         Face[] cached = faces.get(state);
         if (cached == null) cached = faces.computeIfAbsent(state, this::bake);
