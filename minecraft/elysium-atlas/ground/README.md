@@ -19,9 +19,9 @@ use the ecoregion's own soil.
 | `wet` | ground within `distance` of water and less than `rise` above it |
 | `meadow`, `bald` | open patches on gentle ground above `above`, covering `share` of it, with their own `blocks` if given |
 | `slabs` | bare rock on gentler ground: fades in over 400 m above `above`, and from `min_slope` to 18 degrees steeper, where it covers `share` |
-| `playa` | blocks for dry lake beds; the caller says where they are, from the real outlines (NHD waterbody type 361) |
+| `playa` | blocks for dry lake beds; the caller says where they are, the 1:1 generator takes bare ground that is level over 500 m |
 | `glacial_water` | `true` where glaciers feed the lakes and rivers: they turn a milky turquoise |
-| `badlands` | soft banded sediment on low, gullied hills: `gullied` is degrees steeper close up than over 250 m [starts, complete], `max_slope` the slope over 250 m where hills become mountains; layers as in `beds` |
+| `badlands` | soft banded sediment on low, gullied hills: `gullied` is degrees steeper close up than over 250 m [starts, complete], `max_slope` the fall to 125 m away, in degrees on the steeper sides, where hills become mountains; `below` (optional) the height in metres above which there are none; layers as in `beds` |
 | `facing` | tree and shrub multipliers on north and south faces steeper than `min_slope` |
 | `sources`, `guesses` | where numbers come from, and which are estimated from photos |
 
