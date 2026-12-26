@@ -276,7 +276,10 @@
   name: Eastern Cascades
   resolve: "Eastern Cascades forests"
   tree_cover: 0.42
-  trees: {ponderosa_pine: 5, douglas_fir: 2, western_larch: 1, lodgepole_pine: 1, western_juniper: 0.6}
+  # Old ponderosa woods: big orange boles far apart over grass. Larch is a rare gold grove, juniper keeps to the dry foot.
+  trees: {ponderosa_pine: 8, douglas_fir: 1.2, western_larch: 0.5, lodgepole_pine: 1, western_juniper: 0.6}
+  clumps:
+    western_larch: {size: 20, share: 0.12}
   ground: {idaho_fescue: 2, bluebunch_wheatgrass: 1.5, bitterbrush: 1}
   # Grass: Dry pine country: Idaho fescue and bluebunch wheatgrass in tufts, blond by July.
   grass: {cover: [0.40, 0.68], height: [0.30, 0.52], lean: [0.08, 0.26], straw: [0.55, 0.80], seed_heads: [0.06, 0.18], patchy: [0.35, 0.60]}
@@ -284,9 +287,9 @@
   patches:
     trees: {size: 64, share: 0.6, outside: 0.05}
   niches:
-    western_juniper: {elevation: [0, 1100]}
+    western_juniper: {elevation: [0, 850]}
     ponderosa_pine: {elevation: [0, 1500]}
-    douglas_fir: {elevation: [600, 1800]}
+    douglas_fir: {elevation: [900, 1800]}
     lodgepole_pine: {elevation: [1100, 2200]}
     western_larch: {elevation: [700, 1900]}
   ground_surface:
