@@ -1,0 +1,1112 @@
+# Ecoregions: Central America and the wet mountains of southern Mexico. Schema: see ../README.md.
+# Shared lists (YAML anchors, defined where first used): atlas biomes claimed and what they inherit from.
+#   moist_*  lowland rainforest on minecraft:jungle     montane_*  cloud forest on minecraft:forest
+#   dry_*    dry forest, savanna and scrub on minecraft:savanna     mangrove_*  tidal forest on minecraft:plains
+
+# ================================================================ lowland moist forests
+450:
+  name: Mosquitia Rainforest
+  resolve: "Central American Atlantic moist forests"
+  min_temperature: 0.8   # tropical lowland: no snow from the atlas biome's temperature
+  rebase: &moist_rebase {'minecraft:sparse_jungle': 'minecraft:jungle', 'minecraft:bamboo_jungle': 'minecraft:jungle', 'minecraft:forest': 'minecraft:jungle', 'biomesoplenty:rainforest': 'minecraft:jungle', 'biomesoplenty:rocky_rainforest': 'minecraft:jungle', 'biomesoplenty:floodplain': 'minecraft:jungle', 'biomesoplenty:tropics': 'minecraft:jungle', 'biomesoplenty:woodland': 'minecraft:jungle', 'biomesoplenty:old_growth_woodland': 'minecraft:jungle', 'biomesoplenty:scrubland': 'minecraft:jungle', 'biomesoplenty:lush_desert': 'minecraft:jungle', 'terralith:rocky_jungle': 'minecraft:jungle', 'terralith:jungle_mountains': 'minecraft:jungle', 'terralith:tropical_jungle': 'minecraft:jungle', 'terralith:fractured_savanna': 'minecraft:jungle', 'terralith:sandstone_valley': 'minecraft:jungle', 'terralith:temperate_highlands': 'minecraft:jungle', 'terralith:basalt_cliffs': 'minecraft:jungle', 'terralith:granite_cliffs': 'minecraft:jungle', 'terralith:hot_shrubland': 'minecraft:jungle', 'terralith:stony_spires': 'minecraft:jungle', 'terralith:brushland': 'minecraft:jungle', 'wilderwild:arid_forest': 'minecraft:jungle', 'wilderwild:parched_forest': 'minecraft:jungle', 'wilderwild:rainforest': 'minecraft:jungle', 'wilderwild:temperate_rainforest': 'minecraft:jungle', 'wilderwild:old_growth_dark_forest': 'minecraft:jungle', 'minecraft:mangrove_swamp': 'minecraft:jungle', 'minecraft:swamp': 'minecraft:jungle'}
+  also: &moist_biomes [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  # tall mixed forest from Guatemala to Nicaragua: yellow-flowering San Juan, tiered nargusta, corozo palms, swamp bloodwood on the rivers
+  tree_cover: 0.86
+  trees: {san_juan_tree: 3, nargusta: 2.5, santa_maria: 2, mahogany: 1.5, cohune_palm: 1.5, ca_guarumo: 1.2, manaca_palm: 1.2, ca_spanish_cedar: 0.8, ceiba: 0.5, strangler_fig: 0.6, ramon: 0.8, sweetgum: 0.4, bloodwood_swamp: 1.5, apompo: 0.8, yolillo_palm: 0.8}
+  tree_density: 1.15
+  shrubs: {chocho_palm: 1.5, hoja_santa: 1.2, mountain_melastome: 1}
+  shrub_density: 2.2
+  ground: {ca_carrycillo: 2, forest_lasiacis: 1, ca_basketgrass: 0.8, giant_sword_fern: 1.2, lengua_de_venado: 0.8, leaf_litter: 1.4, forest_mosses: 0.4}
+  ground_density: 1.6
+  flowers: {heliconia: 2, ginger_costus: 1, hot_lips: 0.6}
+  flower_density: 0.6
+  niches:
+    cohune_palm: {elevation: [0, 600]}
+    ceiba: {elevation: [0, 800]}
+    mahogany: {elevation: [0, 900]}
+    manaca_palm: {elevation: [100, 1200]}
+    sweetgum: {elevation: [700, 1800]}
+    yolillo_palm: {elevation: [0, 80]}
+  landscape:   # closed forest broken by river gaps and old clearings
+    size: [100, 300]
+    zones:
+    - {share: 0.09, trees: {cover: [0.1, 0.35], patch: none}, shrubs: 1.8, ground: 2.2, flowers: 3.0}
+    - {share: 0.5, trees: {cover: [0.84, 0.92]}, shrubs: 1.1, ground: 1.0, flowers: 0.9}
+    - {share: 0.41, trees: {cover: [0.91, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.4}
+    creek: {cover: 0.88, shrubs: 2.0}
+  ground_surface:
+    geology: "Old volcanic hills and red clay, river silt toward the Caribbean."
+    rock: [andesite, stone]
+    outcrops: few
+    soil: {podzol: few, rooted_dirt: some, mud: few}
+  micro: {boulders: 0.004, fallen_logs: 0.009, trails: 0.002}
+  fauna:
+    - {type: naturalist:boar, weight: 4, group: [3, 6]}   # white-lipped and collared peccary
+    - {type: parrot, weight: 5, group: [2, 6]}
+    - {type: naturalist:deer, weight: 2, group: [1, 2]}
+    - {type: frog, weight: 4, group: [2, 4]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+  remove_features: &jungle_drop ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Mesoamerica's largest rainforest north of Panama: San Juan, nargusta and mahogany above corozo and manaca palms."
+
+470:
+  name: Tortuguero Rainforest
+  resolve: "Isthmian-Atlantic moist forests"
+  min_temperature: 0.8
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # one of the wettest forests: dark feathery gavilan everywhere, almendro emergents, thin stilt palms, pure yolillo swamp at the coast
+  tree_cover: 0.9
+  trees: {gavilan: 6, ca_almendro: 1.2, crabwood: 1.5, stilt_palm: 2, welfia_palm: 2, iriartea_palm: 0.8, vaco: 0.4, ca_guarumo: 0.6, river_fig: 0.4, barillo: 0.8, bloodwood_swamp: 1.2, yolillo_palm: 2.5, cativo: 0.8}
+  tree_density: 1.2
+  shrubs: {suita_palm: 5, hoja_santa: 0.6, mountain_melastome: 0.6}
+  shrub_density: 2.8
+  ground: {ca_carrycillo: 1.6, pharus_grass: 1.2, giant_sword_fern: 1.8, lengua_de_venado: 1.2, ca_monstera: 0.6, leaf_litter: 1, forest_mosses: 1.2}
+  ground_density: 1.8
+  flowers: {hot_lips: 2, ginger_costus: 1.2, heliconia: 1}
+  flower_density: 0.7
+  niches:
+    gavilan: {elevation: [0, 600]}
+    ca_almendro: {elevation: [0, 500]}
+    yolillo_palm: {elevation: [0, 60]}
+    cativo: {elevation: [0, 100]}
+    welfia_palm: {elevation: [50, 1200]}
+    vaco: {water: any}
+    barillo: {water: any}
+    iriartea_palm: {elevation: [100, 1000]}
+  landscape:
+    size: [80, 240]
+    zones:
+    - {share: 0.05, trees: {cover: [0.15, 0.4], patch: none}, shrubs: 1.6, ground: 2.0, flowers: 2.6}
+    - {share: 0.45, trees: {cover: [0.86, 0.93]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.5, trees: {cover: [0.92, 0.95]}, shrubs: 0.9, ground: 0.9, flowers: 0.6}
+    creek: {cover: 0.93, shrubs: 2.0}
+  ground_surface:
+    geology: "Volcanic river plain: black alluvium, swamp peat and basalt cobbles."
+    rock: [basalt, andesite]
+    outcrops: few
+    soil: {mud: some, podzol: few, moss_block: few}
+  micro: {boulders: 0.003, fallen_logs: 0.011, trails: 0.0015, ponds: 0.02}
+  fauna:
+    - {type: frog, weight: 6, group: [2, 5]}
+    - {type: parrot, weight: 5, group: [2, 5]}   # great green macaw
+    - {type: naturalist:boar, weight: 3, group: [3, 5]}
+    - {type: naturalist:alligator, weight: 1, group: [1, 1]}   # spectacled caiman
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 2]}
+  remove_features: *jungle_drop
+  why: "Rain all year on the Caribbean plain: gavilan forest over walking palms, yolillo swamp behind the beach."
+
+471:
+  name: Osa Rainforest
+  resolve: "Isthmian-Pacific moist forests"
+  min_temperature: 0.8
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # giant pale trunks: cow tree, garlic tree and purpleheart on red ridges, espavel along the rivers, mora in the tidal swamps
+  tree_cover: 0.88
+  trees: {vaco: 4, ajo_tree: 2, purpleheart: 2, espavel: 2.5, iriartea_palm: 1.8, stilt_palm: 1, wine_palm: 1.2, ceiba: 0.6, nargusta: 1, crabwood: 0.8, barillo: 0.8, river_fig: 0.5, ca_guarumo: 0.8, mora_pacific: 1.2}
+  tree_density: 1.15
+  shrubs: {suita_palm: 2.5, hoja_santa: 1, mountain_melastome: 1}
+  shrub_density: 2.2
+  ground: {ca_carrycillo: 1.8, pharus_grass: 1.2, ca_basketgrass: 0.6, giant_sword_fern: 1, ca_monstera: 0.8, leaf_litter: 1.8, forest_mosses: 0.5}
+  ground_density: 1.5
+  flowers: {heliconia: 2, ginger_costus: 1.4, hot_lips: 0.6}
+  flower_density: 0.7
+  niches:
+    purpleheart: {elevation: [0, 500], water: dry}
+    ajo_tree: {elevation: [0, 700]}
+    mora_pacific: {elevation: [0, 40]}
+    wine_palm: {elevation: [0, 500]}
+    barillo: {water: any}
+    iriartea_palm: {elevation: [50, 1000]}
+  landscape:
+    size: [90, 270]
+    zones:
+    - {share: 0.06, trees: {cover: [0.1, 0.35], patch: none}, shrubs: 1.8, ground: 2.2, flowers: 3.0}
+    - {share: 0.44, trees: {cover: [0.83, 0.92]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.5, trees: {cover: [0.91, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.5}
+    creek: {cover: 0.92, shrubs: 2.0}
+  ground_surface:
+    geology: "Uplifted sea-floor basalt under deep red clay ridges."
+    rock: [basalt, tuff]
+    outcrops: few
+    soil: {coarse_dirt: some, rooted_dirt: few, mud: few}
+  micro: {boulders: 0.005, fallen_logs: 0.01, trails: 0.002}
+  terrain: {roughness: 0.35, cliffs: 0.3}
+  fauna:
+    - {type: parrot, weight: 7, group: [2, 6]}   # scarlet macaw
+    - {type: naturalist:boar, weight: 4, group: [3, 7]}
+    - {type: frog, weight: 4, group: [2, 4]}
+    - {type: naturalist:lizard, weight: 2, group: [1, 2]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+  remove_features: *jungle_drop
+  why: "The tallest forest on Central America's Pacific side, with scarlet macaws over cow tree, garlic tree and purpleheart."
+
+454:
+  name: Darien Rainforest
+  resolve: "Chocó-Darién moist forests"
+  min_temperature: 0.8
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # pale cuipo barrels standing over the canopy, dark pure cativo on the flood plains, almendro and palms on the wet hills
+  tree_cover: 0.88
+  trees: {cuipo: 2.8, cativo: 3.5, espavel: 2, vaco: 2, ca_almendro: 1.2, iriartea_palm: 1.5, welfia_palm: 1.5, stilt_palm: 1.2, ceiba: 0.8, crabwood: 0.8, manaca_palm: 0.8, ca_guarumo: 0.8, mora_pacific: 0.6, barillo: 0.5}
+  tree_density: 1.15
+  shrubs: {suita_palm: 3, mountain_melastome: 0.8, hoja_santa: 0.8}
+  shrub_density: 2.3
+  ground: {pharus_grass: 2, ca_carrycillo: 1.4, giant_sword_fern: 1.4, lengua_de_venado: 1, ca_monstera: 0.4, leaf_litter: 1.6, forest_mosses: 0.8}
+  ground_density: 1.5
+  flowers: {heliconia: 1.6, hot_lips: 1.6, ginger_costus: 0.8}
+  flower_density: 0.6
+  niches:
+    cuipo: {elevation: [0, 400], water: dry}
+    cativo: {elevation: [0, 100]}
+    ca_almendro: {elevation: [0, 600]}
+    vaco: {elevation: [0, 900]}
+    iriartea_palm: {elevation: [50, 1200]}
+    welfia_palm: {elevation: [50, 1300]}
+    manaca_palm: {elevation: [200, 1500]}
+    mora_pacific: {elevation: [0, 40]}
+    barillo: {water: any}
+  clumps:
+    cuipo: {size: 48, share: 0.4, outside: 0.2}
+  landscape:
+    size: [110, 340]
+    zones:
+    - {share: 0.06, trees: {cover: [0.1, 0.35], patch: none}, shrubs: 1.6, ground: 2.2, flowers: 2.6}
+    - {share: 0.46, trees: {cover: [0.83, 0.92]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.48, trees: {cover: [0.91, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.5}
+    creek: {cover: 0.94, shrubs: 1.6}
+  ground_surface:
+    geology: "Young marine sediments and basalt ridges, wide silty flood plains."
+    rock: [basalt, stone]
+    outcrops: few
+    soil: {mud: some, podzol: few, clay: few}
+  micro: {boulders: 0.003, fallen_logs: 0.01, trails: 0.001}
+  fauna:
+    - {type: parrot, weight: 6, group: [2, 6]}
+    - {type: naturalist:boar, weight: 4, group: [3, 7]}
+    - {type: frog, weight: 5, group: [2, 4]}   # golden poison frogs
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+    - {type: naturalist:alligator, weight: 1, group: [1, 1]}
+  remove_features: *jungle_drop
+  why: "Roadless forest between two continents: cuipo over the canopy, cativo flood forest and dripping palm hills."
+
+458:
+  name: Costa Rican Seasonal Forest
+  resolve: "Costa Rican seasonal moist forests"
+  min_temperature: 0.8
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # half-evergreen: rain trees and guanacaste over green valleys, feathery gallinazo poles, laurel and wine palms, coloured in the dry season
+  tree_cover: 0.68
+  lighten: 0.05
+  trees: {saman: 1.5, parota: 1, gallinazo: 2, ca_laurel: 2.5, ca_spanish_cedar: 1.8, espavel: 1.5, river_fig: 0.6, ceiba: 0.4, wine_palm: 1.2, rosa_morada: 1, gumbo_limbo: 1.2, ca_guarumo: 0.8, guacimo_colorado: 1, savanna_oak: 0.4}
+  shrubs: {mountain_melastome: 1.5, hoja_santa: 1, bullhorn_acacia: 0.6}
+  shrub_density: 1.9
+  ground: {ca_carpetgrass: 2, ca_basketgrass: 1.5, forest_lasiacis: 1, giant_sword_fern: 0.4, leaf_litter: 1.6}
+  ground_density: 1.4
+  flowers: {heliconia: 1, ca_lantana: 1, ca_wax_mallow: 1, sobralia: 0.4}
+  flower_density: 0.9
+  niches:
+    saman: {elevation: [0, 700]}
+    parota: {elevation: [0, 800]}
+    wine_palm: {elevation: [0, 700]}
+    gallinazo: {elevation: [0, 1000]}
+    savanna_oak: {elevation: [0, 500], water: dry}
+    ceiba: {elevation: [0, 900]}
+    sobralia: {elevation: [600, 1800], slope: any}
+  landscape:   # woods with sunny gaps and grassy slopes between
+    size: [90, 300]
+    zones:
+    - {share: 0.2, trees: {cover: [0.05, 0.25], patch: {size: [14, 32], share: 0.25}}, shrubs: 1.3, ground: 1.9, flowers: 2.4}
+    - {share: 0.48, trees: {cover: [0.68, 0.84]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.32, trees: {cover: [0.85, 0.94]}, shrubs: 0.9, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.92, shrubs: 1.9}
+  ground_surface:
+    geology: "Volcanic ash slopes and red-brown clay."
+    rock: [andesite, tuff]
+    outcrops: few
+    soil: {coarse_dirt: some, rooted_dirt: few}
+  micro: {boulders: 0.005, fallen_logs: 0.006, trails: 0.005}
+  terrain: {roughness: 0.35, cliffs: 0.25}
+  fauna:
+    - {type: parrot, weight: 5, group: [2, 5]}
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: naturalist:lizard, weight: 3, group: [1, 3]}   # green and black iguanas
+    - {type: armadillo, weight: 2, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: *jungle_drop
+  why: "Between dry Guanacaste and the wet south: tall forest that half sheds its leaves from January to April."
+
+449:
+  name: San Andres Island Forest
+  resolve: "Cayos Miskitos-San Andrés and Providencia moist forests"
+  min_temperature: 0.8
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # small sea islands: coconut and sea grape on white sand, thatch palms and gumbo limbo on coral rock and old volcano
+  tree_cover: 0.52
+  trees: {ca_coconut: 4, ca_sea_grape: 3, gumbo_limbo: 2.2, silver_thatch_palm: 2.5, ca_spanish_cedar: 1, strangler_fig: 0.4, buttonwood: 0.8, red_mangrove: 0.8}
+  shrubs: {geiger_tree: 1.5, bullhorn_acacia: 1.5}
+  shrub_density: 1.8
+  ground: {ca_seashore_dropseed: 2.5, ca_basketgrass: 1, ca_carpetgrass: 0.6, leaf_litter: 0.8}
+  ground_density: 1.1
+  flowers: {spider_lily: 1.5, ca_lantana: 1.2}
+  flower_density: 0.7
+  niches:
+    spider_lily: {water: any}
+    ca_spanish_cedar: {elevation: [20, 400]}
+    red_mangrove: {water: riparian}
+    ca_coconut: {elevation: [0, 60]}
+  clumps:
+    ca_coconut: {size: 30, share: 0.45, outside: 0.2}
+  landscape:   # beach openings, palm groves, dry thicket on the rock
+    size: [50, 160]
+    zones:
+    - {share: 0.28, trees: {cover: [0.03, 0.2], patch: none}, shrubs: 0.7, ground: 1.5, flowers: 1.6}
+    - {share: 0.45, trees: {cover: [0.5, 0.68]}, shrubs: 1.1, ground: 0.9}
+    - {share: 0.27, trees: {cover: [0.76, 0.92]}, shrubs: 1.2, ground: 0.6, flowers: 0.5}
+    creek: {cover: 0.8}
+  ground_surface:
+    geology: "Raised coral limestone; old andesite on Providencia; white shell sand."
+    rock: [calcite, diorite]
+    outcrops: some
+    outcrop_size: small
+    soil: {sand: many, coarse_dirt: few}
+    subsoil: sand
+  micro: {boulders: 0.006, trails: 0.004}
+  fauna:
+    - {type: naturalist:lizard, weight: 6, group: [1, 3]}
+    - {type: parrot, weight: 1, group: [1, 3]}
+    - {type: minecraft:turtle, weight: 2, group: [1, 3]}
+  remove_features: *jungle_drop
+  why: "Coral and volcanic islets far out in the western Caribbean, palms and sea grape around a dry wood."
+
+501:
+  name: Los Tuxtlas Rainforest
+  resolve: "Sierra de los Tuxtlas"
+  min_temperature: 0.8
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # the northernmost rainforest: laurel and ramon canopy over a spiny chocho palm floor on black lava; walnut, sweetgum and oak in the cloud cap
+  tree_cover: 0.84
+  trees: {tuxtla_laurel: 5, ramon: 1.8, river_fig: 1.5, strangler_fig: 0.6, ceiba: 0.4, ca_guarumo: 1.2, gumbo_limbo: 0.8, tuxtla_walnut: 1.2, sweetgum: 1.5, skinner_oak: 1.5, tree_fern: 1, mountain_aralia: 0.5}
+  tree_density: 1.15
+  shrubs: {chocho_palm: 6, xate_palm: 1, hoja_santa: 1}
+  shrub_density: 3.0
+  ground: {forest_lasiacis: 1.5, ca_basketgrass: 1, giant_sword_fern: 1.2, ca_monstera: 1.2, leaf_litter: 1.4, forest_mosses: 0.8}
+  ground_density: 1.6
+  flowers: {heliconia: 1.5, ca_wax_mallow: 1, ginger_costus: 1}
+  flower_density: 0.5
+  niches:
+    tuxtla_laurel: {elevation: [0, 700]}
+    ramon: {elevation: [0, 700]}
+    ceiba: {elevation: [0, 500]}
+    gumbo_limbo: {elevation: [0, 600]}
+    chocho_palm: {elevation: [0, 750]}
+    river_fig: {elevation: [0, 800], water: any}
+    tuxtla_walnut: {elevation: [500, 1200]}
+    sweetgum: {elevation: [700, 1700]}
+    skinner_oak: {elevation: [600, 1700]}
+    tree_fern: {elevation: [600, 1700], water: any}
+    mountain_aralia: {elevation: [800, 1700]}
+    xate_palm: {elevation: [100, 1300]}
+  landscape:
+    size: [80, 240]
+    zones:
+    - {share: 0.11, trees: {cover: [0.08, 0.3], patch: none}, shrubs: 0.8, ground: 2.2, flowers: 3.0}
+    - {share: 0.47, trees: {cover: [0.83, 0.91]}, shrubs: 1.2, ground: 1.0, flowers: 0.9}
+    - {share: 0.42, trees: {cover: [0.9, 0.95]}, shrubs: 1.0, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.92, shrubs: 1.8}
+  ground_surface:
+    geology: "Young basalt volcanoes, black lava boulders and dark ash soil."
+    rock: [basalt, smooth_basalt]
+    outcrops: some
+    outcrop_size: small
+    soil: {podzol: some, coarse_dirt: few, moss_block: few}
+  micro: {boulders: 0.014, fallen_logs: 0.008, trails: 0.003}
+  micro_rock: "minecraft:basalt"
+  terrain: {roughness: 0.4, cliffs: 0.35}
+  fauna:
+    - {type: naturalist:boar, weight: 3, group: [2, 5]}
+    - {type: parrot, weight: 4, group: [2, 5]}
+    - {type: naturalist:deer, weight: 2, group: [1, 2]}
+    - {type: frog, weight: 3, group: [2, 4]}
+    - {type: naturalist:snake, weight: 3, group: [1, 1]}
+  remove_features: *jungle_drop
+  why: "An island of volcanoes on the Gulf shore, rainforest at the foot and cloud forest at the crater rims."
+
+502:
+  name: Soconusco Foothill Forest
+  resolve: "Sierra Madre de Chiapas moist forests"
+  min_temperature: 0.7
+  rebase: *moist_rebase
+  also: *moist_biomes
+  # wet Pacific volcano slopes: peeling volador and fig below, matudaea and oak with canac flowers in the cloud belt
+  tree_cover: 0.8
+  trees: {volador: 3, river_fig: 1.2, ramon: 1.5, ca_spanish_cedar: 1, santa_maria: 1.5, ceiba: 0.5, ca_guarumo: 0.8, ca_laurel: 1, matudaea: 3, skinner_oak: 1.8, bentham_oak: 1, mano_de_leon: 1, matuda_podocarp: 0.6, tree_fern: 1.2, mountain_aralia: 0.6}
+  shrubs: {xate_palm: 2, hoja_santa: 1.2, fuchsia_tree: 0.8, mountain_melastome: 1}
+  shrub_density: 2.0
+  ground: {ca_basketgrass: 1.6, forest_lasiacis: 1.2, zeugites: 1.2, chain_fern: 0.6, giant_sword_fern: 0.6, ca_monstera: 0.8, leaf_litter: 1.4, forest_mosses: 0.7}
+  ground_density: 1.5
+  flowers: {pacific_heliconia: 2, ca_wax_mallow: 1, sobralia: 0.6}
+  flower_density: 0.8
+  niches:
+    volador: {elevation: [0, 1000]}
+    ramon: {elevation: [0, 900]}
+    ceiba: {elevation: [0, 700]}
+    river_fig: {elevation: [0, 1000]}
+    ca_spanish_cedar: {elevation: [0, 1100]}
+    ca_laurel: {elevation: [0, 1100]}
+    santa_maria: {elevation: [100, 1300]}
+    skinner_oak: {elevation: [700, 1900]}
+    matudaea: {elevation: [1200, 2300]}
+    bentham_oak: {elevation: [1400, 2800]}
+    mano_de_leon: {elevation: [1500, 2900]}
+    matuda_podocarp: {elevation: [1300, 2600]}
+    tree_fern: {elevation: [900, 2300], water: any}
+    mountain_aralia: {elevation: [1100, 2500]}
+    xate_palm: {elevation: [200, 1500]}
+    fuchsia_tree: {elevation: [1200, 2800]}
+    zeugites: {elevation: [1000, 2800]}
+    chain_fern: {elevation: [1000, 2600]}
+    forest_lasiacis: {elevation: [0, 1100]}
+    giant_sword_fern: {elevation: [0, 1000]}
+    pacific_heliconia: {elevation: [0, 1200]}
+  landscape:
+    size: [90, 260]
+    zones:
+    - {share: 0.13, trees: {cover: [0.08, 0.3], patch: none}, shrubs: 1.5, ground: 1.9, flowers: 2.8}
+    - {share: 0.5, trees: {cover: [0.78, 0.88]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.37, trees: {cover: [0.9, 0.95]}, shrubs: 0.8, ground: 0.7, flowers: 0.4}
+    creek: {cover: 0.93, shrubs: 2.0}
+  ground_surface:
+    geology: "Granite ridges in Chiapas, pumice and ash below the Guatemalan volcanoes."
+    rock: [granite, tuff]
+    outcrops: few
+    soil: {podzol: some, coarse_dirt: few, gravel: few}
+  micro: {boulders: 0.008, fallen_logs: 0.007, trails: 0.004}
+  terrain: {roughness: 0.5, cliffs: 0.45}
+  fauna:
+    - {type: naturalist:deer, weight: 3, group: [1, 2]}
+    - {type: parrot, weight: 4, group: [2, 4]}   # quetzal country above, parakeets below
+    - {type: naturalist:boar, weight: 3, group: [2, 5]}
+    - {type: frog, weight: 2, group: [1, 3]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: *jungle_drop
+  why: "The Pacific rain slope of Chiapas and Guatemala, from volador forest up into the clouds of El Triunfo."
+
+# ================================================================ cloud forests
+506:
+  name: Talamanca Cloud Forest
+  resolve: "Talamancan montane forests"
+  min_temperature: 0.6   # frost but no lying snow on Chirripo
+  rebase: &montane_rebase {'biomesoplenty:rainforest': 'minecraft:forest', 'biomesoplenty:rocky_rainforest': 'minecraft:forest', 'biomesoplenty:subtropics': 'minecraft:forest', 'biomesoplenty:tropics': 'minecraft:forest', 'biomesoplenty:woodland': 'minecraft:forest', 'minecraft:jungle': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:stony_peaks': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:blooming_plateau': 'minecraft:forest', 'terralith:brushland': 'minecraft:forest', 'terralith:fractured_savanna': 'minecraft:forest', 'terralith:granite_cliffs': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:hot_shrubland': 'minecraft:forest', 'terralith:jungle_mountains': 'minecraft:forest', 'terralith:rocky_jungle': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terrestria:hemlock_treeline': 'minecraft:forest', 'wilderwild:arid_forest': 'minecraft:forest', 'wilderwild:flower_field': 'minecraft:forest', 'wilderwild:old_growth_dark_forest': 'minecraft:forest', 'wilderwild:rainforest': 'minecraft:forest', 'wilderwild:temperate_rainforest': 'minecraft:forest', 'minecraft:grove': 'minecraft:forest', 'minecraft:windswept_hills': 'minecraft:forest', 'minecraft:sparse_jungle': 'minecraft:forest', 'biomesoplenty:floodplain': 'minecraft:forest', 'wilderwild:dark_birch_forest': 'minecraft:forest'}
+  also: &montane_biomes [biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:subtropics, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:jungle, minecraft:meadow, minecraft:stony_peaks, terralith:arid_highlands, terralith:basalt_cliffs, terralith:blooming_plateau, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:hot_shrubland, terralith:jungle_mountains, terralith:rocky_jungle, terralith:savanna_slopes, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, terrestria:hemlock_treeline, wilderwild:arid_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, minecraft:grove, minecraft:windswept_hills, minecraft:sparse_jungle, biomesoplenty:floodplain, wilderwild:dark_birch_forest]
+  # belts: laurel, magnolia and tree fern; giant mossy white oak; black oak; then treeless paramo of dwarf bamboo above 3,200 m
+  tree_cover: 0.84
+  trees: {white_oak_talamanca: 5, black_oak_talamanca: 4, poas_magnolia: 1.5, aguacatillo: 2, mountain_podocarp: 1, encenillo: 1.4, winters_bark: 1.2, mountain_clusia: 1.2, mountain_aralia: 0.8, andean_alder: 0.8, highland_tree_fern: 2, colpothrinax_palm: 0.4}
+  tree_density: 1.1
+  shrubs: {fuchsia_tree: 1, mountain_melastome: 1, talamanca_blueberry: 1.5, paramo_arbutus: 1.4, irazu_st_johns_wort: 2}
+  shrub_density: 2.2
+  ground: {oakwood_bamboo: 3, zeugites: 1.5, paramo_bamboo: 1.2, paramo_muhly: 0.5, poor_mans_umbrella: 0.5, highland_tongue_fern: 1.4, forest_mosses: 2.5, leaf_litter: 0.6}
+  ground_density: 2.0
+  flowers: {hot_lips: 0.8, sobralia: 0.3, paramo_groundsel: 1.5, irazu_paintbrush: 1}
+  flower_density: 0.6
+  cactus: {paramo_puya: 1}
+  cactus_density: 0.08
+  niches:
+    aguacatillo: {elevation: [200, 2000]}
+    poas_magnolia: {elevation: [1200, 2600]}
+    highland_tree_fern: {elevation: [700, 2600]}
+    colpothrinax_palm: {elevation: [600, 1400], slope: any}
+    mountain_clusia: {elevation: [1000, 2500]}
+    mountain_aralia: {elevation: [1000, 2500]}
+    white_oak_talamanca: {elevation: [1900, 2750]}
+    mountain_podocarp: {elevation: [1700, 2900]}
+    andean_alder: {elevation: [1400, 2800]}
+    encenillo: {elevation: [1800, 3100]}
+    black_oak_talamanca: {elevation: [2650, 3150]}
+    winters_bark: {elevation: [2200, 3150]}
+    fuchsia_tree: {elevation: [1200, 2900]}
+    mountain_melastome: {elevation: [200, 1800]}
+    talamanca_blueberry: {elevation: [2500, 3450]}
+    paramo_arbutus: {elevation: [2900, 3450]}
+    irazu_st_johns_wort: {elevation: [3050, 3800]}
+    oakwood_bamboo: {elevation: [2000, 3100]}
+    zeugites: {elevation: [200, 2300]}
+    paramo_bamboo: {elevation: [3150, 3850]}
+    paramo_muhly: {elevation: [3100, 3850]}
+    poor_mans_umbrella: {elevation: [1000, 2800], water: wet}
+    highland_tongue_fern: {elevation: [900, 3000]}
+    leaf_litter: {elevation: [200, 2900]}
+    hot_lips: {elevation: [200, 1700]}
+    sobralia: {elevation: [800, 2600]}
+    paramo_groundsel: {elevation: [2900, 3800]}
+    irazu_paintbrush: {elevation: [2700, 3800]}
+  landscape:
+    size: [80, 260]
+    zones:
+    - {share: 0.09, trees: {cover: [0.1, 0.35], patch: {size: [10, 24], share: 0.25}}, shrubs: 1.8, ground: 1.5, flowers: 2.4}
+    - {share: 0.47, trees: {cover: [0.8, 0.9]}, shrubs: 1.0, ground: 1.0}
+    - {share: 0.44, trees: {cover: [0.9, 0.95]}, shrubs: 0.8, ground: 0.9, flowers: 0.6}
+    creek: {cover: 0.93, shrubs: 1.8}
+  ground_surface:
+    geology: "Uplifted granite and old lava, glacier-scraped on Chirripo; black peaty soil."
+    rock: [granite, andesite]
+    outcrops: few
+    soil: {podzol: some, moss_block: some, gravel: few}
+  micro: {boulders: 0.007, fallen_logs: 0.011, trails: 0.003}
+  terrain: {roughness: 0.55, cliffs: 0.55}
+  fauna:
+    - {type: parrot, weight: 3, group: [1, 3]}   # quetzals and parakeets
+    - {type: rabbit, weight: 2, group: [1, 2]}   # Dice's cottontail
+    - {type: frog, weight: 3, group: [1, 3]}
+    - {type: naturalist:deer, weight: 2, group: [1, 2]}
+    - {type: naturalist:snail, weight: 2, group: [1, 2]}
+  remove_features: &drop ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "The high spine of Costa Rica and Panama: moss-laden oak giants, and bamboo paramo on the summits."
+
+461:
+  name: Darien Cloud Forest
+  resolve: "Eastern Panamanian montane forests"
+  min_temperature: 0.6
+  rebase: *montane_rebase
+  also: *montane_biomes
+  # low wind-trimmed copey forest full of palms and tree ferns, Andean oak on the high ridges
+  tree_cover: 0.9
+  trees: {mountain_clusia: 4, manaca_palm: 2.5, highland_tree_fern: 2.5, humboldt_oak: 2.5, mountain_podocarp: 1.4, welfia_palm: 1.2, vaco: 0.8, encenillo: 1, mountain_aralia: 0.8, colpothrinax_palm: 0.8}
+  tree_density: 1.2
+  shrubs: {suita_palm: 2, mountain_melastome: 1.6, fuchsia_tree: 0.5}
+  shrub_density: 2.6
+  ground: {ca_carrycillo: 1.5, zeugites: 1.2, highland_tongue_fern: 2, giant_sword_fern: 0.6, poor_mans_umbrella: 0.8, forest_mosses: 3, leaf_litter: 0.5}
+  ground_density: 2.0
+  flowers: {hot_lips: 2, heliconia: 0.8}
+  flower_density: 0.6
+  niches:
+    vaco: {elevation: [0, 900]}
+    welfia_palm: {elevation: [100, 1100]}
+    manaca_palm: {elevation: [300, 1500]}
+    humboldt_oak: {elevation: [1100, 2000]}
+    mountain_podocarp: {elevation: [900, 2000]}
+    encenillo: {elevation: [1000, 2000]}
+    poor_mans_umbrella: {water: wet}
+  landscape:
+    size: [60, 180]
+    zones:
+    - {share: 0.05, trees: {cover: [0.2, 0.45], patch: none}, shrubs: 1.8, ground: 1.6, flowers: 2.4}
+    - {share: 0.45, trees: {cover: [0.87, 0.93]}, shrubs: 1.0, ground: 1.0}
+    - {share: 0.5, trees: {cover: [0.92, 0.95]}, shrubs: 0.9, ground: 0.9, flowers: 0.6}
+    creek: {cover: 0.94, shrubs: 1.8}
+  ground_surface:
+    geology: "Steep basalt and granite ridges under wet moss and black humus."
+    rock: [basalt, granite]
+    outcrops: few
+    soil: {moss_block: many, podzol: few, mud: few}
+  micro: {boulders: 0.005, fallen_logs: 0.01, trails: 0.001}
+  terrain: {roughness: 0.55, cliffs: 0.5}
+  fauna:
+    - {type: frog, weight: 6, group: [2, 4]}
+    - {type: parrot, weight: 4, group: [2, 4]}
+    - {type: naturalist:boar, weight: 2, group: [2, 4]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: *drop
+  why: "Dripping peaks at the Colombian border, where Andean trees reach their northern end."
+
+451:
+  name: Guatemalan Cloud Forest
+  resolve: "Central American montane forests"
+  min_temperature: 0.6
+  rebase: *montane_rebase
+  also: *montane_biomes
+  # quetzal forest: bromeliad-hung Bentham oak, magnolia and wild avocado, with fir, cypress and Hartweg pine on the cold summits
+  tree_cover: 0.82
+  trees: {bentham_oak: 5, guatemalan_magnolia: 2, aguacatillo: 1.8, sweetgum: 1.8, skinner_oak: 1.2, highland_tree_fern: 1.5, mountain_aralia: 1, guatemalan_fir: 2.5, mexican_cypress: 1.2, hartweg_pine: 1, mano_de_leon: 0.8, winters_bark: 0.6, nargusta: 0.8}
+  shrubs: {fuchsia_tree: 1.6, mountain_melastome: 1, paramo_arbutus: 0.6, xate_palm: 0.8}
+  shrub_density: 1.9
+  ground: {zeugites: 3, forest_brome: 1, highland_tongue_fern: 1.4, chain_fern: 0.6, forest_mosses: 1.6, leaf_litter: 1.2}
+  ground_density: 1.6
+  flowers: {sobralia: 1, ca_wax_mallow: 1, volcano_lupine: 0.6, garden_dahlia: 0.6}
+  flower_density: 0.6
+  niches:
+    nargusta: {elevation: [0, 1000]}
+    aguacatillo: {elevation: [700, 2000]}
+    skinner_oak: {elevation: [700, 1800]}
+    sweetgum: {elevation: [900, 2000]}
+    guatemalan_magnolia: {elevation: [1300, 2600]}
+    bentham_oak: {elevation: [1400, 2800]}
+    highland_tree_fern: {elevation: [900, 2500]}
+    mountain_aralia: {elevation: [1000, 2600]}
+    mano_de_leon: {elevation: [1800, 3000]}
+    winters_bark: {elevation: [2200, 3300]}
+    mexican_cypress: {elevation: [2200, 3300]}
+    guatemalan_fir: {elevation: [2600, 3500]}
+    hartweg_pine: {elevation: [3000, 4000]}
+    xate_palm: {elevation: [500, 1500]}
+    mountain_melastome: {elevation: [200, 2000]}
+    fuchsia_tree: {elevation: [1200, 3000]}
+    paramo_arbutus: {elevation: [2700, 3700]}
+    forest_brome: {elevation: [2300, 4000]}
+    zeugites: {elevation: [600, 2800]}
+    volcano_lupine: {elevation: [2700, 4100]}
+    garden_dahlia: {elevation: [1500, 3000]}
+    ca_wax_mallow: {elevation: [400, 1900]}
+  landscape:
+    size: [90, 280]
+    zones:
+    - {share: 0.12, trees: {cover: [0.1, 0.35], patch: {size: [12, 28], share: 0.25}}, shrubs: 1.6, ground: 1.6, flowers: 2.6}
+    - {share: 0.5, trees: {cover: [0.8, 0.9]}, shrubs: 1.0, ground: 1.0}
+    - {share: 0.38, trees: {cover: [0.9, 0.95]}, shrubs: 0.9, ground: 0.8, flowers: 0.4}
+    creek: {cover: 0.93, shrubs: 2.0}
+  ground_surface:
+    geology: "Volcanic cones and old schist ranges, dark wet ash soils."
+    rock: [andesite, tuff]
+    outcrops: few
+    soil: {podzol: some, moss_block: few, rooted_dirt: few}
+  micro: {boulders: 0.006, fallen_logs: 0.009, trails: 0.004}
+  terrain: {roughness: 0.5, cliffs: 0.5}
+  fauna:
+    - {type: parrot, weight: 4, group: [1, 3]}   # resplendent quetzal
+    - {type: naturalist:deer, weight: 3, group: [1, 2]}
+    - {type: naturalist:boar, weight: 2, group: [2, 4]}
+    - {type: frog, weight: 2, group: [1, 3]}
+    - {type: naturalist:snail, weight: 1, group: [1, 2]}
+  remove_features: *drop
+  why: "Scattered cloud islands from Guatemala to Nicaragua, the home of the quetzal."
+
+452:
+  name: Lacandon Cloud Forest
+  resolve: "Chiapas montane forests"
+  min_temperature: 0.6
+  rebase: *montane_rebase
+  also: *montane_biomes
+  # limestone cloud forest: bright sweetgum and Skinner oak with tree ferns, white pine and podocarp on the karst ridges
+  tree_cover: 0.84
+  trees: {sweetgum: 4, skinner_oak: 3, highland_tree_fern: 2, tree_fern: 1, chiapas_white_pine: 1.5, matuda_podocarp: 1.2, bentham_oak: 1.2, mountain_aralia: 0.8, tropical_hornbeam: 1, nargusta: 1.2, santa_maria: 1, ramon: 0.6}
+  shrubs: {xate_palm: 2.5, fuchsia_tree: 0.7, mountain_melastome: 1.2}
+  shrub_density: 2.2
+  ground: {zeugites: 1.8, forest_lasiacis: 1.4, chain_fern: 1.4, highland_tongue_fern: 0.8, ca_monstera: 0.6, leaf_litter: 1.6, forest_mosses: 1.4}
+  ground_density: 1.7
+  flowers: {sobralia: 1.4, ca_wax_mallow: 1, heliconia: 0.5}
+  flower_density: 0.6
+  niches:
+    ramon: {elevation: [0, 800]}
+    nargusta: {elevation: [0, 1000]}
+    santa_maria: {elevation: [0, 1200]}
+    sweetgum: {elevation: [800, 2100]}
+    skinner_oak: {elevation: [700, 1900]}
+    chiapas_white_pine: {elevation: [600, 2000], slope: any}
+    matuda_podocarp: {elevation: [1200, 2400]}
+    bentham_oak: {elevation: [1500, 2700]}
+    tropical_hornbeam: {elevation: [1000, 2300]}
+    highland_tree_fern: {elevation: [1100, 2500]}
+    tree_fern: {elevation: [600, 1600], water: any}
+    mountain_aralia: {elevation: [900, 2500]}
+    fuchsia_tree: {elevation: [1200, 2700]}
+    chain_fern: {elevation: [900, 2600]}
+    heliconia: {elevation: [0, 1000]}
+  landscape:
+    size: [80, 240]
+    zones:
+    - {share: 0.1, trees: {cover: [0.1, 0.32], patch: none}, shrubs: 1.6, ground: 1.8, flowers: 2.8}
+    - {share: 0.5, trees: {cover: [0.82, 0.9]}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.4, trees: {cover: [0.9, 0.95]}, shrubs: 0.9, ground: 0.8, flowers: 0.4}
+    creek: {cover: 0.93, shrubs: 1.9}
+  ground_surface:
+    geology: "Pale karst towers, sinks and ledges with black pocket soils."
+    rock: [stone, calcite]
+    outcrops: some
+    outcrop_size: small
+    ledges: {every: 4, keep: 0.4}
+    soil: {podzol: some, moss_block: some}
+  micro: {boulders: 0.009, fallen_logs: 0.009, trails: 0.002}
+  terrain: {roughness: 0.5, cliffs: 0.65}
+  fauna:
+    - {type: parrot, weight: 3, group: [2, 4]}
+    - {type: naturalist:deer, weight: 3, group: [1, 2]}
+    - {type: naturalist:boar, weight: 3, group: [2, 5]}
+    - {type: frog, weight: 3, group: [1, 3]}
+  remove_features: *drop
+  why: "Rain-soaked limestone ridges above the Lacandon jungle, sweetgum and oak dripping with ferns."
+
+453:
+  name: Chimalapas Cloud Forest
+  resolve: "Chimalapas montane forests"
+  min_temperature: 0.6
+  rebase: *montane_rebase
+  also: *montane_biomes
+  # blue-green Chiapas white pine standing over broadleaf forest, spiny chocho palms below
+  tree_cover: 0.8
+  trees: {chiapas_white_pine: 5, egg_cone_pine: 1.2, sweetgum: 1.2, skinner_oak: 1.5, nargusta: 2, santa_maria: 1.5, matuda_podocarp: 1.4, tree_fern: 1.2, oaxaca_magnolia: 0.4, mountain_aralia: 0.5, ramon: 0.8}
+  shrubs: {chocho_palm: 2, xate_palm: 1.4, mountain_melastome: 1.6}
+  shrub_density: 2.0
+  ground: {forest_lasiacis: 1.4, zeugites: 1.4, bracken: 1.2, giant_sword_fern: 0.8, leaf_litter: 1.6, forest_mosses: 0.9}
+  ground_density: 1.5
+  flowers: {sobralia: 1.6, heliconia: 0.6}
+  flower_density: 0.6
+  niches:
+    ramon: {elevation: [0, 800]}
+    nargusta: {elevation: [0, 1100]}
+    santa_maria: {elevation: [0, 1200]}
+    chiapas_white_pine: {elevation: [400, 2000]}
+    egg_cone_pine: {elevation: [500, 1700], water: dry}
+    sweetgum: {elevation: [700, 2000]}
+    skinner_oak: {elevation: [700, 1900]}
+    matuda_podocarp: {elevation: [1100, 2300]}
+    tree_fern: {elevation: [600, 2100], water: any}
+    oaxaca_magnolia: {elevation: [1000, 2000]}
+    mountain_aralia: {elevation: [900, 2200]}
+    chocho_palm: {elevation: [0, 900]}
+    xate_palm: {elevation: [0, 1400]}
+  landscape:
+    size: [90, 280]
+    zones:
+    - {share: 0.13, trees: {cover: [0.1, 0.3], patch: {size: [12, 28], share: 0.25}}, shrubs: 1.7, ground: 1.8, flowers: 2.6}
+    - {share: 0.52, trees: {cover: [0.8, 0.88]}, shrubs: 1.0, ground: 1.0}
+    - {share: 0.35, trees: {cover: [0.89, 0.95]}, shrubs: 0.9, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.92, shrubs: 2.0}
+  ground_surface:
+    geology: "Ancient gneiss and granite ridges of the Isthmus, reddish thin soils."
+    rock: [granite, stone]
+    outcrops: few
+    soil: {coarse_dirt: some, podzol: some, moss_block: few}
+  micro: {boulders: 0.007, fallen_logs: 0.008, trails: 0.002}
+  terrain: {roughness: 0.45, cliffs: 0.45}
+  fauna:
+    - {type: naturalist:boar, weight: 4, group: [3, 6]}
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: parrot, weight: 3, group: [2, 4]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: *drop
+  why: "The wild heart of the Isthmus of Tehuantepec, white pine above rainforest."
+
+487:
+  name: Sierra Norte Cloud Forest
+  resolve: "Oaxacan montane forests"
+  min_temperature: 0.6
+  rebase: *montane_rebase
+  also: *montane_biomes
+  # close columns of oreomunnea, huge-leaved white magnolias, thick tree fern gullies, the deepest moss in Mexico
+  tree_cover: 0.88
+  trees: {gaulin: 5, oaxaca_magnolia: 1.8, cloud_oak: 1.8, tree_fern: 2, highland_tree_fern: 1.5, weeping_pine: 1.2, chiapas_white_pine: 0.8, mountain_aralia: 1, mano_de_leon: 0.6, winters_bark: 0.8, sweetgum: 0.8, tuxtla_laurel: 1, ramon: 0.6}
+  tree_density: 1.1
+  shrubs: {fuchsia_tree: 1.2, xate_palm: 1.4, mountain_melastome: 1.2, talamanca_blueberry: 0.4}
+  shrub_density: 2.2
+  ground: {zeugites: 2.2, chain_fern: 1.8, highland_tongue_fern: 1.4, forest_lasiacis: 0.6, forest_mosses: 3, leaf_litter: 0.8}
+  ground_density: 1.9
+  flowers: {sobralia: 1, mountain_salvia: 0.8, ca_wax_mallow: 0.6}
+  flower_density: 0.5
+  niches:
+    tuxtla_laurel: {elevation: [0, 800]}
+    ramon: {elevation: [0, 700]}
+    sweetgum: {elevation: [700, 1700]}
+    chiapas_white_pine: {elevation: [600, 1800], slope: any}
+    oaxaca_magnolia: {elevation: [1000, 2000]}
+    gaulin: {elevation: [1200, 2100]}
+    tree_fern: {elevation: [600, 1800], water: any}
+    highland_tree_fern: {elevation: [1300, 2600]}
+    mano_de_leon: {elevation: [1500, 2700]}
+    mountain_aralia: {elevation: [1000, 2500]}
+    cloud_oak: {elevation: [1700, 3000]}
+    weeping_pine: {elevation: [1700, 3000]}
+    winters_bark: {elevation: [1900, 3000]}
+    talamanca_blueberry: {elevation: [1900, 3000]}
+    fuchsia_tree: {elevation: [1200, 2800]}
+    xate_palm: {elevation: [0, 1400]}
+    mountain_salvia: {elevation: [1900, 3000]}
+    forest_lasiacis: {elevation: [0, 1000]}
+  landscape:
+    size: [70, 220]
+    zones:
+    - {share: 0.07, trees: {cover: [0.15, 0.4], patch: none}, shrubs: 1.8, ground: 1.6, flowers: 2.6}
+    - {share: 0.45, trees: {cover: [0.85, 0.92]}, shrubs: 1.0, ground: 1.0}
+    - {share: 0.48, trees: {cover: [0.91, 0.95]}, shrubs: 0.8, ground: 0.9, flowers: 0.5}
+    creek: {cover: 0.94, shrubs: 1.8}
+  ground_surface:
+    geology: "Schist and slate mountainsides, slumped and soaked, under a carpet of moss."
+    rock: [stone, tuff]
+    outcrops: few
+    soil: {moss_block: many, podzol: some}
+  micro: {boulders: 0.005, fallen_logs: 0.012, trails: 0.002}
+  terrain: {roughness: 0.55, cliffs: 0.6}
+  fauna:
+    - {type: naturalist:deer, weight: 3, group: [1, 2]}
+    - {type: frog, weight: 4, group: [1, 3]}
+    - {type: parrot, weight: 2, group: [1, 3]}
+    - {type: naturalist:snail, weight: 2, group: [1, 2]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
+  remove_features: *drop
+  why: "Mexico's wettest mountains, the Chinantla and Sierra Juarez, holding relict oreomunnea forest."
+
+515:
+  name: Xalapa Cloud Forest
+  resolve: "Veracruz montane forests"
+  min_temperature: 0.6
+  rebase: *montane_rebase
+  also: *montane_biomes
+  # the leaf-shedding cloud forest: sweetgum, hornbeam and Xalapa oak that colour in winter, white sycamores on the streams
+  tree_cover: 0.76
+  trees: {sweetgum: 4, xalapa_oak: 4, tropical_hornbeam: 2.5, veracruz_magnolia: 1.2, mexican_sycamore: 1.5, tree_fern: 1.5, weeping_pine: 1, matuda_podocarp: 0.5, mountain_aralia: 0.8, andean_alder: 0.6, tuxtla_laurel: 0.5}
+  shrubs: {fuchsia_tree: 1, mountain_melastome: 1.4, highland_senecio: 0.6}
+  shrub_density: 1.7
+  ground: {zeugites: 1.4, ca_basketgrass: 1.6, ca_carpetgrass: 1, chain_fern: 1, bracken: 0.6, leaf_litter: 2.2, forest_mosses: 1}
+  ground_density: 1.5
+  flowers: {sobralia: 0.4, ca_wax_mallow: 1.4, mountain_salvia: 0.8, garden_dahlia: 0.5}
+  flower_density: 0.8
+  niches:
+    tuxtla_laurel: {elevation: [0, 800]}
+    sweetgum: {elevation: [600, 2000]}
+    xalapa_oak: {elevation: [700, 2200]}
+    tropical_hornbeam: {elevation: [900, 2200]}
+    veracruz_magnolia: {elevation: [1200, 2200]}
+    mexican_sycamore: {elevation: [500, 1900], water: riparian}
+    tree_fern: {elevation: [600, 2000], water: any}
+    weeping_pine: {elevation: [1700, 3000]}
+    matuda_podocarp: {elevation: [1300, 2400]}
+    andean_alder: {elevation: [1500, 3000]}
+    mountain_aralia: {elevation: [1000, 2500]}
+    highland_senecio: {elevation: [1700, 3000]}
+    mountain_salvia: {elevation: [1600, 3000]}
+    ca_carpetgrass: {elevation: [0, 1500]}
+  landscape:   # woods and old pastures in the hills
+    size: [90, 300]
+    zones:
+    - {share: 0.18, trees: {cover: [0.05, 0.25], patch: {size: [14, 32], share: 0.22}}, shrubs: 1.4, ground: 1.8, flowers: 2.4}
+    - {share: 0.47, trees: {cover: [0.8, 0.9]}, shrubs: 1.0, ground: 1.0}
+    - {share: 0.35, trees: {cover: [0.89, 0.95]}, shrubs: 0.9, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.92, shrubs: 1.8}
+  ground_surface:
+    geology: "Lava benches and ash of Cofre de Perote and Orizaba, limestone to the south."
+    rock: [andesite, basalt]
+    outcrops: few
+    soil: {rooted_dirt: some, podzol: some, moss_block: few}
+  micro: {boulders: 0.007, fallen_logs: 0.007, trails: 0.005}
+  terrain: {roughness: 0.45, cliffs: 0.45}
+  fauna:
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: fox, weight: 2, group: [1, 2]}
+    - {type: frog, weight: 3, group: [1, 3]}
+    - {type: armadillo, weight: 2, group: [1, 2]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
+  remove_features: *drop
+  why: "Sweetgum, oak and hornbeam in the Gulf fog, northern trees mixed with tree ferns."
+
+# ================================================================ dry forests, savannas and scrub
+527:
+  name: Guanacaste Dry Forest
+  resolve: "Central American dry forests"
+  min_temperature: 0.8
+  rebase: &dry_rebase {'biomesoplenty:dryland': 'minecraft:savanna', 'biomesoplenty:lush_desert': 'minecraft:savanna', 'biomesoplenty:lush_savanna': 'minecraft:savanna', 'biomesoplenty:prairie': 'minecraft:savanna', 'biomesoplenty:scrubland': 'minecraft:savanna', 'biomesoplenty:tropics': 'minecraft:savanna', 'biomesoplenty:woodland': 'minecraft:savanna', 'minecraft:forest': 'minecraft:savanna', 'minecraft:jungle': 'minecraft:savanna', 'minecraft:sparse_jungle': 'minecraft:savanna', 'terralith:brushland': 'minecraft:savanna', 'terralith:fractured_savanna': 'minecraft:savanna', 'terralith:granite_cliffs': 'minecraft:savanna', 'terralith:haze_mountain': 'minecraft:savanna', 'terralith:highlands': 'minecraft:savanna', 'terralith:hot_shrubland': 'minecraft:savanna', 'terralith:jungle_mountains': 'minecraft:savanna', 'terralith:rocky_jungle': 'minecraft:savanna', 'terralith:sandstone_valley': 'minecraft:savanna', 'terralith:savanna_slopes': 'minecraft:savanna', 'terralith:shrubland': 'minecraft:savanna', 'terralith:stony_spires': 'minecraft:savanna', 'terralith:temperate_highlands': 'minecraft:savanna', 'terralith:tropical_jungle': 'minecraft:savanna', 'wilderwild:arid_forest': 'minecraft:savanna', 'wilderwild:flower_field': 'minecraft:savanna', 'wilderwild:old_growth_dark_forest': 'minecraft:savanna', 'wilderwild:parched_forest': 'minecraft:savanna', 'wilderwild:sparse_forest': 'minecraft:savanna', 'biomesoplenty:rainforest': 'minecraft:savanna', 'biomesoplenty:rocky_rainforest': 'minecraft:savanna', 'biomesoplenty:floodplain': 'minecraft:savanna', 'wilderwild:rainforest': 'minecraft:savanna', 'wilderwild:temperate_rainforest': 'minecraft:savanna', 'minecraft:swamp': 'minecraft:savanna'}
+  also: &dry_biomes [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:lush_savanna, biomesoplenty:prairie, biomesoplenty:scrubland, biomesoplenty:tropics, biomesoplenty:woodland, minecraft:forest, minecraft:jungle, minecraft:sparse_jungle, terralith:brushland, terralith:fractured_savanna, terralith:granite_cliffs, terralith:haze_mountain, terralith:highlands, terralith:hot_shrubland, terralith:jungle_mountains, terralith:rocky_jungle, terralith:sandstone_valley, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, terralith:temperate_highlands, terralith:tropical_jungle, wilderwild:arid_forest, wilderwild:flower_field, wilderwild:old_growth_dark_forest, wilderwild:parched_forest, wilderwild:sparse_forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, wilderwild:rainforest, wilderwild:temperate_rainforest, minecraft:swamp]
+  # Pacific plain under volcanoes: guanacaste umbrellas, red-barked salamo, yellow cortez, jicaro savanna on black clay
+  tree_cover: 0.46
+  trees: {parota: 1, saman: 0.8, salamo: 3, cortez_amarillo: 2.5, spiny_cedar: 0.8, pacific_mahogany: 1.2, palo_mulato: 1.4, madero_negro: 2, ca_guacimo: 2, jicaro: 2.5, pongolote: 1.4, ca_laurel: 0.8, savanna_oak: 0.8, espavel: 0.4}
+  shrubs: {bullhorn_acacia: 2.5, ca_nance: 1, cacaloxochitl: 0.8, palo_brasil: 0.8}
+  shrub_density: 1.7
+  ground: {slender_grama: 1.6, ca_basketgrass: 0.8, bahia_grass: 1.2, sixweeks_threeawn: 0.5, leaf_litter: 1.2, dead_brush: 0.2}
+  ground_density: 1.1
+  flowers: {sulphur_cosmos: 1, ca_lantana: 1, ca_dayflower: 0.6}
+  flower_density: 0.6
+  cactus: {ca_pinuela: 1, ca_triangle_cactus: 0.4}
+  cactus_density: 0.3
+  niches:
+    parota: {elevation: [0, 700]}
+    saman: {elevation: [0, 600]}
+    jicaro: {elevation: [0, 700], slope: flat}
+    savanna_oak: {elevation: [100, 800]}
+    espavel: {water: riparian}
+    cacaloxochitl: {slope: any}
+  landscape:   # jicaro savanna, open woodland, closed forest, green river woods
+    size: [110, 360]
+    zones:
+    - {share: 0.3, trees: {cover: [0.03, 0.16], patch: none}, shrubs: 0.7, ground: 1.5, flowers: 1.7}
+    - {share: 0.42, trees: {cover: [0.42, 0.62], patch: {size: [18, 42], share: 0.6}}, shrubs: 1.2, ground: 1.0}
+    - {share: 0.28, trees: {cover: [0.7, 0.86]}, shrubs: 1.1, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.9, shrubs: 1.8}
+  ground_surface:
+    geology: "Ignimbrite plateaus and ash plains, cracking dark clay in the hollows."
+    rock: [tuff, andesite]
+    outcrops: some
+    soil: {coarse_dirt: some, packed_mud: few, gravel: few}
+  micro: {boulders: 0.007, fallen_logs: 0.003, trails: 0.006}
+  terrain: {roughness: 0.3, cliffs: 0.3}
+  fauna:
+    - {type: naturalist:lizard, weight: 4, group: [1, 3]}   # black iguana
+    - {type: naturalist:deer, weight: 4, group: [1, 4]}
+    - {type: parrot, weight: 3, group: [2, 5]}
+    - {type: armadillo, weight: 2, group: [1, 2]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: *drop
+  why: "Leafless and flowering in the dry season, deep green in the rains: the Pacific side from Guatemala to Costa Rica."
+
+541:
+  name: Panamanian Dry Forest
+  resolve: "Panamanian dry forests"
+  min_temperature: 0.8
+  rebase: *dry_rebase
+  also: *dry_biomes
+  # low coastal hills: cuipo barrels and round Panama trees over wine palms, nance and sandpaper savanna
+  tree_cover: 0.36
+  lighten: 0.05
+  trees: {panama_tree: 0.8, cuipo: 2, wine_palm: 2.2, spiny_cedar: 0.8, ca_guacimo: 2.5, guacimo_colorado: 2, cortez_amarillo: 1.2, rosa_morada: 1.2, espavel: 0.8, saman: 0.4, gumbo_limbo: 1}
+  shrubs: {ca_nance: 2.5, sandpaper_tree: 2.5, bullhorn_acacia: 1.2}
+  shrub_density: 1.6
+  ground: {crinkleawn: 2, bahia_grass: 1.6, ca_basketgrass: 0.6, leaf_litter: 0.7}
+  ground_density: 1.3
+  flowers: {ca_lantana: 1.4, ca_dayflower: 1}
+  flower_density: 0.5
+  cactus: {ca_pinuela: 1, ca_triangle_cactus: 1}
+  cactus_density: 0.25
+  niches:
+    espavel: {water: riparian}
+    cuipo: {water: any}
+  landscape:   # mostly grass hills with wooded valleys
+    size: [100, 320]
+    zones:
+    - {share: 0.42, trees: {cover: [0.02, 0.12], patch: none}, shrubs: 1.0, ground: 1.4, flowers: 1.5}
+    - {share: 0.36, trees: {cover: [0.35, 0.55], patch: {size: [16, 38], share: 0.5}}, shrubs: 1.2, ground: 0.9}
+    - {share: 0.22, trees: {cover: [0.68, 0.86]}, shrubs: 0.8, ground: 0.5, flowers: 0.4}
+    creek: {cover: 0.9, shrubs: 1.5}
+  ground_surface:
+    geology: "Worn volcanic hills with thin red soil around the Gulf of Panama."
+    rock: [andesite, granite]
+    outcrops: few
+    soil: {coarse_dirt: many, terracotta: few}
+  micro: {boulders: 0.004, trails: 0.006}
+  terrain: {roughness: 0.25, cliffs: 0.2}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: naturalist:lizard, weight: 4, group: [1, 3]}
+    - {type: parrot, weight: 2, group: [2, 4]}   # brown-throated parakeet
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: armadillo, weight: 2, group: [1, 2]}
+  remove_features: *drop
+  why: "Panama's dry arc in the lee of the mountains, savanna and small woods with giant cuipo."
+
+564:
+  name: Belizean Pine Savanna
+  resolve: "Belizian pine savannas"
+  min_temperature: 0.8
+  rebase: *dry_rebase
+  also: *dry_biomes
+  # open grass on white sand: scattered Caribbean pine, groves of low oak, craboo bushes, palmetto clumps in the wet dips
+  tree_cover: 0.15
+  lighten: 0.06
+  trees: {caribbean_pine_honduras: 6, savanna_oak: 2, tasiste_palm: 1.6, logwood: 0.3, cohune_palm: 0.2}
+  shrubs: {ca_nance: 3, sandpaper_tree: 1.6, mountain_melastome: 0.6}
+  shrub_density: 1.2
+  ground: {crinkleawn: 4, savanna_beaksedge: 2, sawgrass: 0.4}
+  ground_density: 1.6
+  flowers: {pine_pink: 1.6, ca_dayflower: 0.6}
+  flower_density: 0.6
+  niches:
+    logwood: {water: wet}
+    cohune_palm: {water: riparian}
+    sawgrass: {water: wet}
+  clumps:
+    caribbean_pine_honduras: {size: 44, share: 0.5, outside: 0.25}
+  landscape:
+    size: [120, 400]
+    zones:
+    - {share: 0.56, trees: {cover: [0.0, 0.05], patch: none}, shrubs: 0.6, ground: 1.2, flowers: 1.3}
+    - {share: 0.32, trees: {cover: [0.1, 0.26], patch: {size: [16, 40], share: 0.4}}, shrubs: 1.4, ground: 0.9}
+    - {share: 0.12, trees: {cover: [0.45, 0.7]}, shrubs: 1.6, ground: 0.6, flowers: 0.4}
+    creek: {cover: 0.75, shrubs: 2.0}
+  ground_surface:
+    geology: "Leached white quartz sand over clay; granite on Mountain Pine Ridge."
+    rock: [granite, stone]
+    outcrops: few
+    soil: {sand: some, coarse_dirt: some}
+  micro: {boulders: 0.002, trails: 0.004, ponds: 0.01}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [1, 3]}
+    - {type: parrot, weight: 3, group: [2, 4]}   # yellow-headed parrot
+    - {type: fox, weight: 2, group: [1, 2]}
+    - {type: naturalist:duck, weight: 2, group: [2, 4]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+  remove_features: *drop
+  why: "Bright fire-kept grassland with tall pines and dark oak groves, between Belize's coast and its rainforest."
+
+573:
+  name: Miskito Pine Savanna
+  resolve: "Miskito pine forests"
+  min_temperature: 0.8
+  rebase: *dry_rebase
+  also: *dry_biomes
+  # endless flat wet savanna: thin tall pine in long stands, sedge and sawgrass sloughs, palmetto islands, forest only on rivers
+  tree_cover: 0.24
+  trees: {caribbean_pine_honduras: 9, tasiste_palm: 2.4, san_juan_tree: 0.8, santa_maria: 0.8, bloodwood_swamp: 0.8, royal_palm: 0.2}
+  shrubs: {ca_nance: 1.6, mountain_melastome: 1.6, sandpaper_tree: 0.8}
+  shrub_density: 1.0
+  ground: {savanna_beaksedge: 4, crinkleawn: 2, sawgrass: 1.4, southern_cattail: 0.2}
+  ground_density: 1.9
+  flowers: {pine_pink: 1, spider_lily: 0.6}
+  flower_density: 0.4
+  niches:
+    san_juan_tree: {water: riparian}
+    santa_maria: {water: riparian}
+    bloodwood_swamp: {water: riparian}
+    sawgrass: {water: wet}
+    spider_lily: {water: wet}
+  landscape:
+    size: [160, 520]
+    zones:
+    - {share: 0.42, trees: {cover: [0.0, 0.06], patch: none}, shrubs: 0.7, ground: 1.2, flowers: 1.3}
+    - {share: 0.38, trees: {cover: [0.18, 0.36], patch: none}, shrubs: 1.1, ground: 1.0}
+    - {share: 0.2, trees: {cover: [0.5, 0.7]}, shrubs: 1.4, ground: 0.6, flowers: 0.5}
+    creek: {cover: 0.88, shrubs: 2.0}
+  ground_surface:
+    geology: "Flat quartz gravel and waterlogged red clay laid down by old rivers."
+    rock: [stone, granite]
+    soil: {gravel: some, mud: some, clay: few}
+  micro: {trails: 0.003, ponds: 0.05}
+  fauna:
+    - {type: naturalist:deer, weight: 4, group: [1, 4]}
+    - {type: naturalist:duck, weight: 4, group: [2, 5]}
+    - {type: parrot, weight: 3, group: [2, 4]}
+    - {type: naturalist:alligator, weight: 1, group: [1, 1]}   # American and Morelet's crocodiles, caiman
+    - {type: frog, weight: 2, group: [1, 3]}
+  remove_features: *drop
+  why: "The southernmost natural pines of the New World's lowlands, on the soaked plains of the Mosquito Coast."
+
+605:
+  name: Motagua Thornscrub
+  resolve: "Motagua Valley thornscrub"
+  min_temperature: 0.8
+  rebase: *dry_rebase
+  also: *dry_biomes
+  # rain-shadow valley: grey organ pipes and woolly columns among mesquite, bright guayacan, ground bromeliads on bare dirt
+  tree_cover: 0.2
+  trees: {motagua_organ_pipe: 3, woolly_column: 1.8, motagua_mesquite: 2, motagua_aripin: 2.5, huisache: 1.6, guayacan_coulteri: 1.4, cascalote: 1.2, pacific_mahogany: 0.3, savanna_oak: 0.3, ca_guacimo: 0.3}
+  shrubs: {cacaloxochitl: 1.2, palo_brasil: 1.4, bullhorn_acacia: 0.6}
+  shrub_density: 1.2
+  ground: {sixweeks_threeawn: 1.8, slender_grama: 1, dead_brush: 0.9}
+  ground_density: 0.7
+  flowers: {ca_lantana: 1}
+  flower_density: 0.25
+  cactus: {guatemalan_nopal: 2, turks_cap_cactus: 1, motagua_hechtia: 1.6, ca_triangle_cactus: 0.5}
+  cactus_density: 1.2
+  niches:
+    motagua_organ_pipe: {elevation: [0, 900], slope: any}
+    woolly_column: {elevation: [0, 1000], slope: any}
+    savanna_oak: {elevation: [700, 1500]}
+    ca_guacimo: {water: riparian}
+    pacific_mahogany: {water: wet}
+  landscape:
+    size: [70, 230]
+    zones:
+    - {share: 0.38, trees: {cover: [0.01, 0.07], patch: none}, shrubs: 0.7, ground: 0.8}
+    - {share: 0.42, trees: {cover: [0.14, 0.28], patch: {size: [12, 32], share: 0.35}}, shrubs: 1.2, ground: 1.1}
+    - {share: 0.2, trees: {cover: [0.38, 0.6]}, shrubs: 1.4, ground: 1.1}
+    creek: {cover: 0.65, shrubs: 1.6}
+  ground_surface:
+    geology: "Fault valley of serpentine, schist and marble; stony dust and river gravel."
+    rock: [andesite, stone]
+    outcrops: some
+    soil: {gravel: some, sand: few, packed_mud: few}
+    top: coarse_dirt
+  micro: {boulders: 0.009, trails: 0.005}
+  terrain: {roughness: 0.35, cliffs: 0.35}
+  fauna:
+    - {type: naturalist:lizard, weight: 6, group: [1, 2]}   # Guatemalan beaded lizard, spiny-tailed iguana
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: naturalist:vulture, weight: 2, group: [1, 3]}
+    - {type: rabbit, weight: 2, group: [1, 2]}
+    - {type: armadillo, weight: 1, group: [1, 1]}
+  remove_features: *drop
+  why: "Central America's driest valley, cactus and thorn trees an hour from cloud forest."
+
+# ================================================================ mangroves
+614:
+  name: Northern Pacific Mangroves
+  resolve: "Northern Mesoamerican Pacific mangroves"
+  min_temperature: 0.8
+  rebase: &mangrove_rebase {'minecraft:jungle': 'minecraft:plains', 'minecraft:sparse_jungle': 'minecraft:plains', 'minecraft:bamboo_jungle': 'minecraft:plains', 'minecraft:forest': 'minecraft:plains', 'biomesoplenty:rainforest': 'minecraft:plains', 'biomesoplenty:rocky_rainforest': 'minecraft:plains', 'biomesoplenty:floodplain': 'minecraft:plains', 'biomesoplenty:tropics': 'minecraft:plains', 'biomesoplenty:woodland': 'minecraft:plains', 'biomesoplenty:old_growth_woodland': 'minecraft:plains', 'biomesoplenty:scrubland': 'minecraft:plains', 'biomesoplenty:lush_desert': 'minecraft:plains', 'terralith:rocky_jungle': 'minecraft:plains', 'terralith:jungle_mountains': 'minecraft:plains', 'terralith:tropical_jungle': 'minecraft:plains', 'terralith:fractured_savanna': 'minecraft:plains', 'terralith:sandstone_valley': 'minecraft:plains', 'terralith:temperate_highlands': 'minecraft:plains', 'terralith:basalt_cliffs': 'minecraft:plains', 'terralith:granite_cliffs': 'minecraft:plains', 'terralith:hot_shrubland': 'minecraft:plains', 'terralith:stony_spires': 'minecraft:plains', 'terralith:brushland': 'minecraft:plains', 'wilderwild:arid_forest': 'minecraft:plains', 'wilderwild:parched_forest': 'minecraft:plains', 'wilderwild:rainforest': 'minecraft:plains', 'wilderwild:temperate_rainforest': 'minecraft:plains', 'wilderwild:old_growth_dark_forest': 'minecraft:plains', 'minecraft:mangrove_swamp': 'minecraft:plains', 'minecraft:swamp': 'minecraft:plains'}
+  also: &mangrove_biomes [minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle, minecraft:forest, biomesoplenty:rainforest, biomesoplenty:rocky_rainforest, biomesoplenty:floodplain, biomesoplenty:tropics, biomesoplenty:woodland, biomesoplenty:old_growth_woodland, biomesoplenty:scrubland, biomesoplenty:lush_desert, terralith:rocky_jungle, terralith:jungle_mountains, terralith:tropical_jungle, terralith:fractured_savanna, terralith:sandstone_valley, terralith:temperate_highlands, terralith:basalt_cliffs, terralith:granite_cliffs, terralith:hot_shrubland, terralith:stony_spires, terralith:brushland, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:rainforest, wilderwild:temperate_rainforest, wilderwild:old_growth_dark_forest, minecraft:mangrove_swamp, minecraft:swamp]
+  # zones from the channel inland: tall red mangrove, white, black on the flats, bare salt pans, buttonwood and zapoton swamp
+  tree_cover: 0.68
+  trees: {red_mangrove: 4, tall_red_mangrove: 4, white_mangrove: 3, black_mangrove: 3.5, buttonwood: 1.6, apompo: 1, texas_sabal_palm: 0.5}
+  ground: {ca_seashore_dropseed: 2, ca_saltwort: 1.6, ca_leather_fern: 1, southern_cattail: 0.4}
+  ground_density: 1.2
+  niches:
+    red_mangrove: {water: riparian}
+    tall_red_mangrove: {water: riparian}
+    white_mangrove: {water: any}
+    black_mangrove: {water: any}
+    buttonwood: {water: dry}
+    apompo: {water: any}
+    texas_sabal_palm: {water: dry}
+    southern_cattail: {water: any}
+  clumps:
+    black_mangrove: {size: 60, share: 0.45, outside: 0.15}
+    white_mangrove: {size: 40, share: 0.35, outside: 0.15}
+    buttonwood: {size: 44, share: 0.25}
+    apompo: {size: 48, share: 0.2, outside: 0.02}
+  landscape:   # salt pans, low basin mangrove, tall channel forest
+    size: [60, 200]
+    zones:
+    - {share: 0.18, trees: {cover: [0.0, 0.08], patch: none}, ground: 1.9}
+    - {share: 0.34, trees: {cover: [0.58, 0.78]}, ground: 1.0}
+    - {share: 0.48, trees: {cover: [0.84, 0.95]}, ground: 0.6}
+    creek: {cover: 0.94}
+  ground_surface:
+    geology: "Lagoon mud and grey volcanic beach sand, white with salt in the dry season."
+    soil: {mud: many, sand: some, packed_mud: some}
+    subsoil: mud
+  micro: {ponds: 0.15}
+  fauna:
+    - {type: naturalist:alligator, weight: 3, group: [1, 1]}   # American crocodile
+    - {type: naturalist:duck, weight: 8, group: [3, 6]}
+    - {type: naturalist:lizard, weight: 3, group: [1, 3]}
+    - {type: naturalist:snake, weight: 1, group: [1, 1]}
+  remove_features: *drop
+  why: "Estuary forests from Chiapas to the Gulf of Fonseca, some of the tallest mangroves in the Americas, with salt flats behind."
+
+617:
+  name: Southern Pacific Mangroves
+  resolve: "Southern Mesoamerican Pacific mangroves"
+  min_temperature: 0.8
+  rebase: *mangrove_rebase
+  also: *mangrove_biomes
+  # wetter and darker: tall red and tea mangrove on the channels, pale palo de sal on the high flats, mora swamp behind, fern in every gap
+  tree_cover: 0.8
+  trees: {tall_red_mangrove: 6, red_mangrove: 1.5, tea_mangrove: 3, pacific_black_mangrove: 3, white_mangrove: 1.2, mora_pacific: 2.5, bloodwood_swamp: 0.6, buttonwood: 0.4}
+  ground: {ca_leather_fern: 3, ca_seashore_dropseed: 1, sawgrass: 0.5}
+  ground_density: 1.4
+  niches:
+    tall_red_mangrove: {water: riparian}
+    red_mangrove: {water: riparian}
+    tea_mangrove: {water: riparian}
+    pacific_black_mangrove: {water: any}
+    white_mangrove: {water: any}
+    mora_pacific: {water: any}
+    bloodwood_swamp: {water: any}
+    buttonwood: {water: dry}
+    sawgrass: {water: any}
+  clumps:
+    pacific_black_mangrove: {size: 48, share: 0.35, outside: 0.12}
+    mora_pacific: {size: 70, share: 0.4, outside: 0.05}
+    white_mangrove: {size: 36, share: 0.3}
+  landscape:
+    size: [60, 190]
+    zones:
+    - {share: 0.09, trees: {cover: [0.05, 0.2], patch: none}, ground: 2.2}
+    - {share: 0.35, trees: {cover: [0.74, 0.86]}, ground: 1.1}
+    - {share: 0.56, trees: {cover: [0.89, 0.95]}, ground: 0.8}
+    creek: {cover: 0.95}
+  ground_surface:
+    geology: "Deep river mud of Terraba-Sierpe, Chiriqui and the Gulf of San Miguel."
+    soil: {mud: many, clay: some, rooted_dirt: few}
+    subsoil: mud
+  micro: {ponds: 0.2}
+  fauna:
+    - {type: naturalist:alligator, weight: 3, group: [1, 1]}   # American crocodile
+    - {type: naturalist:duck, weight: 6, group: [2, 5]}
+    - {type: crittersandcompanions:otter, weight: 1, group: [1, 2]}
+    - {type: naturalist:snake, weight: 2, group: [1, 1]}
+    - {type: frog, weight: 2, group: [1, 3]}
+  remove_features: *drop
+  why: "Rain-fed tidal forest from Costa Rica to the Darien, tall red mangrove with tea mangrove and mora behind."
