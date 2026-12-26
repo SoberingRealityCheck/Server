@@ -145,6 +145,7 @@ final class FeaturePlants {
             Set<Holder<PlacedFeature>> run = new LinkedHashSet<>();
             for (Holder<Biome> biome : biomes) run.addAll(features(biome).get(step));
             for (Holder<PlacedFeature> feature : run) {
+                if (!host.allows(feature, cx, cz)) continue;
                 int name = feature.unwrapKey().map(k -> k.identifier().hashCode()).orElse(0);
                 RandomSource random = new XoroshiroRandomSource(HashCommon.mix(base + name * 0x632BE59BD9B4E019L + step));
                 try {

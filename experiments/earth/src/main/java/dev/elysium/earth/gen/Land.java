@@ -79,6 +79,19 @@ public final class Land {
         }
     }
 
+    /** Surface height alone, water or ground, straight between pixels: for slopes, which are asked for far more often. */
+    public double surface(int level, double x, double z) {
+        for (; level < LEVELS; level++) {
+            double spacing = 1 << 2 * level, u = x / spacing - 0.5, v = z / spacing - 0.5;
+            int i = (int) Math.floor(u), j = (int) Math.floor(v);
+            EarthTile own = tile(level, Math.floorDiv(i, SIZE), Math.floorDiv(j, SIZE));
+            if (own == null) continue;
+            u -= i; v -= j;
+            return (g(own, level, i, j) * (1 - u) + g(own, level, i + 1, j) * u) * (1 - v) + (g(own, level, i, j + 1) * (1 - u) + g(own, level, i + 1, j + 1) * u) * v;
+        }
+        return -4000;
+    }
+
     /** Below the pixel size the water's edge follows the distance between pixels, so banks do not turn to steps. */
     private void smoothBank(int level, int tx, int tz, double px, double pz, Prepared here, Sample out, int spacing) {
         double u = px - 0.5, v = pz - 0.5;

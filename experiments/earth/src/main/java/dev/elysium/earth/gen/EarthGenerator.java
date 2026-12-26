@@ -164,12 +164,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     private double[] gradient(int level, double x, double z, double reach) {
-        Land.Sample s = samples.get();
         reach = Math.max(reach, 1 << 2 * level);
-        land.at(level, x + reach, z, s); double east = Double.isNaN(s.water) ? s.ground : s.water;
-        land.at(level, x - reach, z, s); double west = Double.isNaN(s.water) ? s.ground : s.water;
-        land.at(level, x, z + reach, s); double south = Double.isNaN(s.water) ? s.ground : s.water;
-        land.at(level, x, z - reach, s); double north = Double.isNaN(s.water) ? s.ground : s.water;
+        double east = land.surface(level, x + reach, z), west = land.surface(level, x - reach, z);
+        double south = land.surface(level, x, z + reach), north = land.surface(level, x, z - reach);
         return new double[]{(east - west) / (2 * reach), (south - north) / (2 * reach)};
     }
 
@@ -270,6 +267,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected boolean biomeFeatures() { return true; }
     @Override protected boolean plantsItself(Holder<PlacedFeature> feature) { return Pick.isTrees(feature); }
 
+    /** Fallen trunks and stumps lie in woods, thinning out past their edge. */
+    @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
+        if (!deadwood.computeIfAbsent(feature, f -> f.unwrapKey().map(k -> k.identifier().getPath()).filter(p -> p.contains("windfall") || p.contains("fallen") || p.contains("stump")).isPresent())) return true;
+        double woods = covers.trees((cx << 4) + 8, (cz << 4) + 8);
+        return Double.isNaN(woods) || Math.floorMod(mix(cx, 0x4C4F47L, cz), 1000) < 1000 * (0.02 + 1.2 * woods);
+    }
+    private final ConcurrentHashMap<Holder<PlacedFeature>, Boolean> deadwood = new ConcurrentHashMap<>();
+
     @Override protected boolean ownTrees(int cx, int cz, TreePlanter planter) {
         int x0 = cx << 4, z0 = cz << 4;
         Set<Pick> picks = new LinkedHashSet<>();
@@ -359,8 +364,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override public double slope(int x, int z) { return tangent(BROAD, x + 0.5, z + 0.5, 4); }
     @Override public double latitude(int x, int z) { return lonLat(x, z)[1]; }
     @Override public double shelter(int x, int z) {
-        double here = sample(BROAD, x, z).ground;
-        double around = (sample(BROAD, x + 40, z).ground + sample(BROAD, x - 40, z).ground + sample(BROAD, x, z + 40).ground + sample(BROAD, x, z - 40).ground) / 4;
+        double here = land.surface(BROAD, x, z);
+        double around = (land.surface(BROAD, x + 40, z) + land.surface(BROAD, x - 40, z) + land.surface(BROAD, x, z + 40) + land.surface(BROAD, x, z - 40)) / 4;
         return Math.clamp((around - here) / 3, -1, 1);
     }
 
