@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:sculk", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}]}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:echo_shard"}], "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}]}
+  ]
+}
