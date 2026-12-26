@@ -449,10 +449,12 @@ final class FarShaders {
             };
             """;
 
-    /** Hands each fragment to the pack's Voxy code, which writes the pack's own targets. */
+    /**
+     * Hands each fragment to the pack's Voxy code, which writes the pack's own targets. It must not discard outside
+     * the fades: that would make the GPU shade every hidden face before testing its depth. What the game drew is
+     * kept clear by the depth buffer instead (see {@link FarLod#beginDraw}).
+     */
     private static final String PACK_MAIN = SAMPLE + """
-            // The game's depth: far terrain stays behind whatever the game drew.
-            uniform sampler2D earth_GameDepth;
             // Far terrain's depth for the pack to read, after the pack's own outputs (see FarLod#depthTexture).
             layout(location = EARTH_DEPTH_OUTPUT) out float earth_depth;
 
@@ -460,8 +462,6 @@ final class FarShaders {
             #ifdef EARTH_FADE
                 earth_fade();
             #endif
-                // Reversed: the game clears to 0.
-                if (texelFetch(earth_GameDepth, ivec2(gl_FragCoord.xy), 0).r > 0.0) discard;
                 earth_depth = earth_storedDepth(1.0 / gl_FragCoord.w);
                 earth_readLook();
                 vec4 colour = earth_sample();
