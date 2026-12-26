@@ -382,6 +382,13 @@ final class Massifs {
         long key = key(i, j);
         Cell known = cells.get(key);
         if (known != null) return known.summit;
+        if (cells.size() > 100_000) cells.clear();
+        // one thread finds it while others wait: it reads thousands of atlas heights, and chunk threads all ask at once
+        return cells.computeIfAbsent(key, k -> new Cell(findCandidate(i, j))).summit;
+    }
+
+    private Summit findCandidate(int i, int j) {
+        if (!nearMassifRegion(i, j)) return null;
         double bx = 0, bz = 0, best = Double.NEGATIVE_INFINITY;
         for (int a = SCAN / 2; a < GRID; a += SCAN)
             for (int b = SCAN / 2; b < GRID; b += SCAN) {
@@ -409,9 +416,15 @@ final class Massifs {
                     2 + (int) (hash(i, j, 77) * 2.999), 5 + (int) (hash(i, j, 78) * 3.999),
                     hash(i, j, 79) * 2 * Math.PI, hash(i, j, 80) * 2 * Math.PI, low, span);
         }
-        if (cells.size() > 100_000) cells.clear();
-        cells.put(key, new Cell(out));
         return out;
+    }
+
+    /** Whether any point a cell's summit could stand on is in a region with mountains. */
+    private boolean nearMassifRegion(int i, int j) {
+        for (int a = SCAN / 2; a < GRID; a += SCAN)
+            for (int b = SCAN / 2; b < GRID; b += SCAN)
+                if (byIndex.containsKey(atlas.regions.at((int) (i * (double) GRID + a), (int) (j * (double) GRID + b)))) return true;
+        return false;
     }
 
     /** Blocks to the nearest creek edge, capped at CREEK_REACH. */
