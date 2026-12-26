@@ -60,7 +60,7 @@ final class Finds {
             if (tall[q] != null && noise.hash(i, j, 122) < 0.4) {
                 Tile t = towns.tile(0, tall[q][0], tall[q][1]);
                 Building b = t.building(t.at(tall[q][0], tall[q][1]));
-                if (b != null) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
+                if (b != null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
             }
         }
         return new Found(List.copyOf(stashes), List.copyOf(guarded));
@@ -73,7 +73,7 @@ final class Finds {
         if (b == null || b.whole.state == Building.State.FOOTINGS) return null;
         b = b.whole;
         double r = noise.hash(i, j, 123);
-        int s = b.storey, top = b.state == Building.State.FRAME ? Math.max(1, (int) (b.storeys * (1 - b.slump))) : 0;
+        int s = b.storey, top = b.state == Building.State.FRAME ? Math.max(1, b.stump > 0 ? b.stump : (int) (b.storeys * (1 - b.slump))) : 0;
         // At the top, in the cellar, or somewhere low down.
         int k = r < 0.4 ? top : r < 0.65 ? -b.cellars : (int) (noise.hash(i, j, 124) * Math.min(4, top + 1));
         for (int tries = 0; tries < 6; tries++, k -= k > 0 ? Math.max(1, k / 4) : 0) {

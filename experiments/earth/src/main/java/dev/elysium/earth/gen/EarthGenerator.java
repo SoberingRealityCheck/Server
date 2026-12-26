@@ -13,6 +13,7 @@ import dev.elysium.atlas.nether.PortalMemory;
 import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
+import dev.elysium.earth.town.Decay;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.FarColumn;
@@ -129,6 +130,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         towns = new Towns(tiles, townLand, seed);
         add(towns);
         tors = new Tors(noise, new TorPlace());
+        add(new DeepMinds(deepCities, noise, this::surfaceY));
         gates = new EarthGates(land, noise, roads, nether, () -> towns, sites.spots(), arrival(), seed);
         add(gates);
     }
@@ -175,12 +177,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             land.at(BROAD, x, z, s);
             return !Double.isNaN(s.water) && !s.drowned;
         }
-        @Override public boolean desert(int level, double x, double z) { return region(level, x, z).desert(); }
-        @Override public double growth(int level, double x, double z) { Region r = region(level, x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
-        private Region region(int level, double x, double z) {
+        @Override public int tide(double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(BROAD, x, z, s);
+            return Double.isNaN(s.water) ? Integer.MIN_VALUE : (int) Math.round(s.water);
+        }
+        @Override public Decay decay(double x, double z) { return corner(Math.floorDiv((int) Math.floor(x) + PLACE / 2, PLACE), Math.floorDiv((int) Math.floor(z) + PLACE / 2, PLACE)).decay; }
+        @Override public BlockState soil(int level, double x, double z) {
             int i = (int) Math.floor(x), j = (int) Math.floor(z);
             double[] at = lonLat(i, j);
-            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
+            Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
+            return region.desert() ? region.bare() : null;
         }
     }
 
@@ -188,7 +195,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private static final int PLACE = 64;
     /** What changes slowly, worked out at the corners of 64-block squares. */
-    private record Corner(double lon, double lat, double north, int relief) {}
+    private record Corner(double lon, double lat, double north, int relief, Decay decay) {}
     private final ConcurrentHashMap<Long, Corner> corners = new ConcurrentHashMap<>();
 
     private Corner corner(int i, int j) {
@@ -205,7 +212,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             low = Math.min(low, s.ground); high = Math.max(high, s.ground);
         }
         double relief = high - low;
-        Corner made = new Corner(at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2);
+        Corner made = new Corner(at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2, Decay.at(at[0], at[1]));
         if (corners.size() > 65536) corners.clear();
         corners.put(key, made);
         return made;
@@ -493,7 +500,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
         }
-        BlockState town = towns.cover(x, z, voxel, region.desert());
+        BlockState town = towns.cover(x, z, voxel);
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
         BlockState dead = gates.ground(x, z, top);
@@ -502,12 +509,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
-    /** Warp stations hold the End portals ({@link EarthSites}), and gates lead to the Nether ({@link EarthGates}). */
-    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS); }
+    /**
+     * Warp stations hold the End portals ({@link EarthSites}), gates lead to the Nether ({@link EarthGates}), and buried
+     * computers stand in for ancient cities ({@link DeepMinds}).
+     */
+    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS) && !set.is(BuiltinStructureSets.ANCIENT_CITIES); }
 
     /** Fewer structures on the surface than vanilla's grids give (data/structures.json), and none where a site stands. */
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
-        if (set.is(BuiltinStructureSets.ANCIENT_CITIES)) return deepCities.here(set.value().placement(), chunkX, chunkZ);
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
@@ -802,7 +811,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // full-grown crowns already close over one, however many the region's own woods would crowd in.
         double inside = towns.inside(x, z);
         if (inside <= 0.25) return open;
-        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * townLand.growth(Math.max(BROAD, scale(voxel)), x, z) * grove;
+        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * Math.max(0.12, townLand.decay(x, z).green()) * grove;
         // The last houses stand in woods that thin out towards the town.
         return open + (Math.min(1, trees / usualTrees) - open) * Math.min(1, 1 + Math.log(inside) / Math.log(4));
     }
@@ -902,16 +911,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return false;
     }
 
-    /** -Delysium.earth.arrival=x,z, else the top of Sun Mountain, looking over Santa Fe. */
+    /** -Delysium.earth.arrival=x,z, else the bare top of Buckman Mesa, 26 km north-west of Santa Fe, above the Rio Grande. */
     @Override public int[] arrival() {
         String set = System.getProperty("elysium.earth.arrival");
-        if (set == null) return new int[]{-528_504, 457_392};
+        if (set == null) return new int[]{-548_023, 434_667};
         String[] parts = set.split(",");
         return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
     }
 
-    /** The way a new world's players first look: from Sun Mountain, north-west to Santa Fe. */
-    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 146 : 0; }
+    /** The way a new world's players first look: north from Buckman Mesa, up the Rio Grande to the hills round Taos. */
+    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 180 : 0; }
 
     @Override public String place(int x, int z) {
         double[] at = WorldFrame.toLonLat(x, z);
