@@ -36,7 +36,9 @@ public final class GroundRules {
     public Ground at(double x, double z, double latitude, double height, double slope, double facing,
                      double waterDistance, double aboveWater, boolean playa) {
         if (playa && rules.has("playa")) {
-            return new Ground(pick(strings(rules, "playa"), x, z, 200, 11), null, 0, 0, Kind.PLAYA);
+            // Salt and earth meet in tongues and crumbs, never along a smooth line.
+            double east = 9 * noise(x, z, 16, 14) + 5 * noise(x, z, 4, 15), south = 9 * noise(x, z, 16, 16) + 5 * noise(x, z, 4, 17);
+            return new Ground(pick(strings(rules, "playa"), x + east, z + south, 200, 11), null, 0, 0, Kind.PLAYA);
         }
         double steep = smooth(slope / 15);
         double north = Math.cos(Math.toRadians(facing)) * steep;
