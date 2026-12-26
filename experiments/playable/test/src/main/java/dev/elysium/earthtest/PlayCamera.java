@@ -89,8 +89,9 @@ public final class PlayCamera implements ClientModInitializer {
         ticks++;
         int waiting = cubes.renderer().pendingCount();
         String far = "far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount(), now = waiting + " cubes to mesh, " + far;
+        // A place whose map is still being downloaded stands still for seconds before its far land comes.
         // Running water and growing things keep a few cubes changing for ever.
-        still = far.equals(last) && waiting <= 8 && cubes.far().drawnCount() > 0 ? still + 1 : 0;
+        still = far.equals(last) && waiting <= 8 && cubes.far().drawnCount() * 2 > cubes.far().columnCount() ? still + 1 : 0;
         last = far;
         if (ticks < 100 || still < 40 && ticks < LONGEST) return;
         SurvivalTest.log((still < 40 ? "NOT DONE " : "loaded ") + label() + " after " + millis() + " ms at " + game.player.blockPosition().toShortString() + ", " + now);

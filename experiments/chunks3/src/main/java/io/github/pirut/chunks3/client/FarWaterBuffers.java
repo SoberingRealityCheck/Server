@@ -95,7 +95,7 @@ final class FarWaterBuffers {
             ByteBuffer wide = null;
             if (ids != null) {
                 IntArrayList span = new IntArrayList();
-                NearShaders.span(span, state.vertexCount(), ids, Blocks.WATER.defaultBlockState(), true, 0, 0, 0);
+                NearShaders.span(span, state.vertexCount(), ids, Blocks.WATER.defaultBlockState(), true, 0, 0, 0, false);
                 wide = NearShaders.extend(vertices, state.vertexCount(), span);
             }
             try {

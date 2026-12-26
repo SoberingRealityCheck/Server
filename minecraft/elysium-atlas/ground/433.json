@@ -8,15 +8,16 @@
   "joint": 30,
   "blocks": ["minecraft:granite", "minecraft:dripstone_block", "minecraft:light_gray_terracotta", "minecraft:tuff", "minecraft:smooth_basalt"]
  },
- "scree_blocks": ["minecraft:gravel", "minecraft:dripstone_block", "minecraft:gravel"],
+ "scree_blocks": ["minecraft:gravel", "elysium_flora:desert_earth", "minecraft:gravel"],
  "badlands": {
   "gullied": [4, 9],
-  "max_slope": 14,
+  "max_slope": 22,
+  "below": 1000,
   "thickness": [3, 14],
   "dip": 9,
   "blocks": ["minecraft:white_terracotta", "minecraft:light_gray_terracotta", "minecraft:dripstone_block", "minecraft:light_gray_terracotta", "minecraft:soul_soil", "minecraft:dripstone_block"]
  },
- "playa": ["minecraft:sand", "minecraft:white_terracotta", "minecraft:clay"],
+ "playa": ["elysium_flora:salt_crust", "elysium_flora:salt_crust", "elysium_flora:desert_earth"],
  "wet": {
   "distance": 12,
   "rise": 2,

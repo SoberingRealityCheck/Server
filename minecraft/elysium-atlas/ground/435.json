@@ -1,0 +1,20 @@
+{
+ "name": "Sonoran Desert",
+ "scree": [35, 43],
+ "rock": [43, 53],
+ "soil_holds": 43,
+ "rocks": {
+  "layout": "patches",
+  "size": 260,
+  "joint": 60,
+  "blocks": ["minecraft:andesite", "minecraft:stone"]
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:gravel", "minecraft:stone"],
+ "facing": {
+  "min_slope": 10,
+  "north": {"trees": 0.6, "shrubs": 1.2},
+  "south": {"trees": 1.3, "shrubs": 0.9}
+ },
+ "sources": ["saguaros favour the warm south-facing slopes near their upper limit: npshistory.com, Ecology of the Saguaro II, chapter 4", "photos of Sabino Canyon, Tucson: green slopes up to the cliffs"],
+ "guesses": "all numbers"
+}

@@ -1,4 +1,8 @@
 [
+ {"region": 428, "below": 1200, "latitude": [31.3, 33.7], "longitude": [-112, -110.2], "use": 435,
+  "why": "Foot of the Santa Catalina and Rincon mountains and the lower San Pedro: saguaro and palo verde up to about 1,200 m (typical to 1,070 m, highest in the Catalinas near 1,580 m: npshistory.com, Ecology of the Saguaro II, and tucson.com)"},
+ {"region": 346, "below": 1200, "latitude": [32.5, 34.3], "longitude": [-112.5, -110.2], "use": 435,
+  "why": "Salt and Gila river country below the Mogollon Rim: saguaro slopes up to about 1,200 m"},
  {"region": 353, "below": 2050, "latitude": [31, 37.5], "use": 429,
   "why": "Southern Rockies foothills in New Mexico: pinon-juniper and sage below about 2,050 m, forest above"},
  {"region": 346, "below": 2100, "latitude": [33.7, 37], "use": 429,

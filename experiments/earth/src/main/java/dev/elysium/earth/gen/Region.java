@@ -111,11 +111,12 @@ final class Region {
     }
 
     /** The everyday soil: patches of bare earth in the region's own shares, on its usual top; without noise, the top alone. */
-    BlockState top(double x, double z, Noise noise) {
+    /** @param amount multiplies the share of ground that soil patches take */
+    BlockState top(double x, double z, Noise noise, double amount) {
         if (soils.isEmpty() || noise == null) return top;
         // Each soil has patches of its own size and place, with frayed edges; one noise for all would ring each with the next.
         double u = x + 5 * noise.at(x, z, 6, 32), v = z + 5 * noise.at(x, z, 6, 33);
-        for (int i = 0; i < soils.size(); i++) if (noise.even(u, v, 11 + 6 * i, 34 + i) < soils.get(i).share) return soils.get(i).block;
+        for (int i = 0; i < soils.size(); i++) if (noise.even(u, v, 11 + 6 * i, 34 + i) < soils.get(i).share * amount) return soils.get(i).block;
         return top;
     }
 

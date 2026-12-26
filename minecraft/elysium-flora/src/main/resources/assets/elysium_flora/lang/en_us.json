@@ -1,8 +1,10 @@
 {
+  "block.elysium_flora.desert_earth": "Desert Earth",
   "block.elysium_flora.rabbitbrush": "Rabbitbrush",
   "block.elysium_flora.red_earth": "Red Earth",
   "block.elysium_flora.red_rock": "Red Rock",
   "block.elysium_flora.sagebrush": "Sagebrush",
+  "block.elysium_flora.salt_crust": "Salt Crust",
   "block.elysium_flora.thin_acacia_log": "Thin Acacia Log",
   "block.elysium_flora.thin_birch_log": "Thin Birch Log",
   "block.elysium_flora.thin_cherry_log": "Thin Cherry Log",
@@ -18,5 +20,6 @@
   "block.elysium_flora.thin_stripped_jungle_log": "Thin Stripped Jungle Log",
   "block.elysium_flora.thin_stripped_mangrove_log": "Thin Stripped Mangrove Log",
   "block.elysium_flora.thin_stripped_oak_log": "Thin Stripped Oak Log",
-  "block.elysium_flora.thin_stripped_spruce_log": "Thin Stripped Spruce Log"
+  "block.elysium_flora.thin_stripped_spruce_log": "Thin Stripped Spruce Log",
+  "block.elysium_flora.weathered_granite": "Weathered Granite"
 }

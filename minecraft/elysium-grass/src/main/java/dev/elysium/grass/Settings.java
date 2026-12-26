@@ -27,6 +27,8 @@ final class Settings {
     boolean plants = true;
     /** Draw wildflowers as stalks or leaves outside the months they bloom in. The blocks stay. */
     boolean bloom = true;
+    /** In the 1:1 world, draw tufts for the shadow map too. Illuminate drops them there, so this only helps other shaders. */
+    boolean shadows = false;
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 

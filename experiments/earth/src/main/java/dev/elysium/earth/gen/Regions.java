@@ -57,7 +57,7 @@ final class Regions {
     }
 
     /** Below a height, between two latitudes, a region gives way to another: the dry foot of a forested range. */
-    private record Belt(double below, double south, double north, int use) {}
+    private record Belt(double below, double south, double north, double west, double east, int use) {}
 
     private final Map<Integer, Region> regions = new HashMap<>();
     private final Map<Integer, List<Belt>> belts = new HashMap<>();
@@ -82,11 +82,12 @@ final class Regions {
             if (!e.getKey().startsWith("_")) for (JsonElement id : e.getValue().getAsJsonArray()) regions.putIfAbsent(id.getAsInt(), regions.get(Integer.parseInt(e.getKey())));
         for (JsonElement e : JsonParser.parseString(text("belts.json")).getAsJsonArray()) {
             JsonObject b = e.getAsJsonObject();
-            JsonArray lat = b.getAsJsonArray("latitude");
+            JsonArray lat = b.getAsJsonArray("latitude"), lon = b.getAsJsonArray("longitude");
             int use = b.get("use").getAsInt();
             if (!regions.containsKey(use)) throw new IllegalStateException("belts.json: no region " + use);
             belts.computeIfAbsent(b.get("region").getAsInt(), k -> new ArrayList<>())
-                    .add(new Belt(b.get("below").getAsDouble(), lat.get(0).getAsDouble(), lat.get(1).getAsDouble(), use));
+                    .add(new Belt(b.get("below").getAsDouble(), lat.get(0).getAsDouble(), lat.get(1).getAsDouble(),
+                            lon == null ? -180 : lon.get(0).getAsDouble(), lon == null ? 180 : lon.get(1).getAsDouble(), use));
         }
         river = Pick.of(biomes.getOrThrow(Biomes.RIVER));
         glacialRiver = Pick.of(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_earthgen", "glacial_river"))));
@@ -104,9 +105,9 @@ final class Regions {
     boolean belted(int id) { return belts.containsKey(id); }
 
     /** The region that rules at a height: {@code id}, or the one data/belts.json puts at its foot. */
-    int belt(int id, double lat, double height) {
+    int belt(int id, double lon, double lat, double height) {
         List<Belt> all = belts.get(id);
-        if (all != null) for (Belt b : all) if (height < b.below && lat >= b.south && lat < b.north) return b.use;
+        if (all != null) for (Belt b : all) if (height < b.below && lat >= b.south && lat < b.north && lon >= b.west && lon < b.east) return b.use;
         return id;
     }
 
@@ -141,7 +142,7 @@ final class Regions {
         }
     }
 
-    private static String text(String name) {
+    static String text(String name) {
         String text = optional(name);
         if (text == null) throw new IllegalStateException("missing /elysium_earth/" + name);
         return text;

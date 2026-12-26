@@ -69,12 +69,17 @@ public final class ElysiumFlora implements ModInitializer {
             }
         });
 
-        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = ground("red_earth", Blocks.COARSE_DIRT), redRock = ground("red_rock", Blocks.TERRACOTTA);
+        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = ground("red_earth", Blocks.COARSE_DIRT, MapColor.TERRACOTTA_ORANGE), redRock = ground("red_rock", Blocks.TERRACOTTA, MapColor.TERRACOTTA_ORANGE),
+                desertEarth = ground("desert_earth", Blocks.COARSE_DIRT, MapColor.WOOD), saltCrust = ground("salt_crust", Blocks.SAND, MapColor.SAND),
+                weatheredGranite = ground("weathered_granite", Blocks.GRANITE, MapColor.SAND);
         CreativeModeTabEvents.modifyOutputEvent(
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> {
             content.accept(sagebrush);
             content.accept(rabbitbrush);
             content.insertAfter(Blocks.COARSE_DIRT, redEarth);
+            content.insertAfter(Blocks.COARSE_DIRT, desertEarth);
+            content.insertAfter(Blocks.COARSE_DIRT, saltCrust);
+            content.insertAfter(Blocks.GRANITE, weatheredGranite);
             content.insertAfter(Blocks.TERRACOTTA, redRock);
         });
 
@@ -102,11 +107,13 @@ public final class ElysiumFlora implements ModInitializer {
     /**
      * Ground of the red desert, like the block it copies. Red earth copies coarse dirt: plants and trees grow on it, and grass
      * does not spread over it. Red rock copies terracotta, which is too tan for red cliffs, and red terracotta too scarlet.
+     * Desert earth is the tan gravel of the Mojave, where every vanilla block reads pink, orange or lemon. Salt crust is a dry lake bed.
+     * Weathered granite is the tan rock of desert boulder piles; vanilla granite is pink.
      */
-    private static Block ground(String name, Block like) {
+    private static Block ground(String name, Block like, MapColor map) {
         Identifier id = id(name);
         Block block = Registry.register(BuiltInRegistries.BLOCK, id, new Block(BlockBehaviour.Properties.ofFullCopy(like)
-                .mapColor(MapColor.TERRACOTTA_ORANGE).setId(ResourceKey.create(Registries.BLOCK, id))));
+                .mapColor(map).setId(ResourceKey.create(Registries.BLOCK, id))));
         Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
                 new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
         return block;

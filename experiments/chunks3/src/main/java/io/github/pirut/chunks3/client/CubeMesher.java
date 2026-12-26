@@ -69,7 +69,8 @@ final class CubeMesher {
                     @Nullable Object2IntMap<BlockState> shaderIds) {}
 
     /** {@code extended}: the vertices again in a shader pack's format, or null without a pack. */
-    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended) {}
+    /** @param casting how many of the indices, from the first, cast shadows */
+    record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting) {}
     record Built(long key, int version, List<Layer> layers, byte[] light) {
         void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
     }
@@ -157,7 +158,7 @@ final class CubeMesher {
             }
             ByteBuffer extended = spans == null ? null
                     : NearShaders.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), spans[i]);
-            layers.add(new Layer(i, mesh, memory[i], extended));
+            layers.add(new Layer(i, mesh, memory[i], extended, spans == null ? 0 : NearShaders.casting(spans[i]) / 4 * 6));
         }
         return layers;
     }
@@ -180,7 +181,8 @@ final class CubeMesher {
             int end = ((BufferBuilderAccess) builders[i]).chunks3$vertices();
             if (spans[i] == null) spans[i] = new IntArrayList();
             else if (end == spans[i].getInt(spans[i].size() - NearShaders.SPAN)) continue;
-            NearShaders.span(spans[i], end, ids, state, fluid, x, y, z);
+            NearShaders.span(spans[i], end, ids, state, fluid, x, y, z,
+                    LAYERS.get(i) == ChunkSectionLayer.CUTOUT && ClientPlatform.INSTANCE.noShadow(state));
         }
     }
 

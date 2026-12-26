@@ -95,7 +95,7 @@ public final class FarServer {
     private final ConcurrentLinkedQueue<Made> made = new ConcurrentLinkedQueue<>();
     /** Columns that could not be made, or were skipped as their player had moved away; players may ask for them again. */
     private final ConcurrentLinkedQueue<Long> failed = new ConcurrentLinkedQueue<>();
-    /** Columns whose data could not be had, given back to be asked for again every few seconds. */
+    /** Columns whose data could not be had, given back to be asked for again every second. */
     private final ConcurrentLinkedQueue<Long> missing = new ConcurrentLinkedQueue<>();
     private final AtomicInteger failures = new AtomicInteger(), skipped = new AtomicInteger(), unchanged = new AtomicInteger();
     private volatile long lastFailureLog;
@@ -202,7 +202,7 @@ public final class FarServer {
             catch (RuntimeException | IOException failure) {
                 // Closing the world interrupts columns still being made: nothing failed, so nothing to retry or report.
                 if (closed) return;
-                // Missing data is asked for again a few seconds on, not at once: with a data server down it fails at once again.
+                // Missing data is asked for again a second on, not at once: with a data server down it fails at once again.
                 if (generator.missingData(failure)) missing.add(key);
                 else failed.add(key);
                 failures.incrementAndGet();
@@ -388,7 +388,7 @@ public final class FarServer {
     public void tick(Iterable<ServerPlayer> players) {
         ticks++;
         for (Long key; (key = failed.poll()) != null; ) for (Session session : sessions.values()) session.unqueue(key);
-        if (ticks % 100 == 0) for (Long key; (key = missing.poll()) != null; ) for (Session session : sessions.values()) session.unqueue(key);
+        if (ticks % 20 == 0) for (Long key; (key = missing.poll()) != null; ) for (Session session : sessions.values()) session.unqueue(key);
         for (Long cube; (cube = rebuilt.poll()) != null; ) {
             int cubeX = CubeKey.x(cube), cubeZ = CubeKey.z(cube);
             for (int level = Far.EDIT_LEVELS + 1; level <= Far.MAX_LEVEL; level++) {
