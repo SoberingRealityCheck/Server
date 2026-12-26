@@ -1,5 +1,6 @@
 package dev.elysium.earthtest;
 
+import com.mojang.authlib.GameProfile;
 import dev.elysium.earth.Land;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.nio.file.Files;
@@ -7,9 +8,16 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.config.PrepareSpawnTask;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -67,10 +75,16 @@ public final class FarTest extends SurvivalTest {
     }
 
     private void enter(Guest guest) {
+        // The game's own way in, which finds a newcomer a place to stand and puts others where they left.
+        GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(guest.name.getBytes()), guest.name);
+        PrepareSpawnTask way = on(() -> { PrepareSpawnTask task = new PrepareSpawnTask(server, new NameAndId(profile)); task.start(packet -> {}); return task; });
+        if (!until(2400, way::tick)) throw new IllegalStateException(guest.name + " cannot get in");
         on(() -> {
-            guest.player = join(guest.name);
-            guest.wire = wire;
-            wire = null;
+            Connection connection = new Connection(PacketFlow.SERVERBOUND);
+            guest.wire = new EmbeddedChannel(connection);
+            guest.player = way.spawnPlayer(connection, CommonListenerCookie.createInitial(profile, false));
+            way.close();
+            guest.player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
             return null;
         });
         player = guest.player;
@@ -101,6 +115,7 @@ public final class FarTest extends SurvivalTest {
         section("spawn", () -> {
             run0("difficulty hard");
             for (Guest guest : guests) enter(guest);
+            for (Guest guest : guests) check(guest.name + " starts on the ground", on(() -> level().getBlockState(guest.player.blockPosition().below()).isSolid() && !guest.player.isInWall()), on(guest.player::blockPosition));
             check("all are online", on(() -> server.getPlayerList().getPlayerCount()) == guests.size(), guests.size());
         });
         for (Guest guest : guests) section(guest.name + " settles in", () -> {
