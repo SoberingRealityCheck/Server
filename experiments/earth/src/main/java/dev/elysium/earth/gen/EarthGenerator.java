@@ -260,7 +260,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             case CoverTiles.SNOW -> { if (steep < 50) { top = under = SNOW_BLOCK; trees = 0; } }
             case CoverTiles.BARE -> {
                 double mix = noise.even(x, z, 14, 11);
-                if (mix < 0.75) { top = mix < 0.4 ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
+                // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
+                double rock = region.desert() ? 0.4 * Math.clamp((steep - 5) / 15, 0, 1) : 0.4;
+                if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
             }
             default -> {}
         }
@@ -275,6 +277,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         // Soil patches are smaller than a far voxel, where they would only speckle.
         if (top == null) top = region.top(x, z, voxel > 2 ? null : noise);
+        // Needle litter lies under trees, not out in the open.
+        if (top.is(Blocks.PODZOL) && covers.trees(x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }

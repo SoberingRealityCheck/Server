@@ -584,8 +584,8 @@ blue_grama:
   name: Blue grama
   latin: Bouteloua gracilis
   form: grass
-  colour: "#a0a46a"
-  colour_note: Fine, curly, grey-green leaves.
+  colour: "#aea574"
+  colour_note: Fine, curly, grey-green leaves, cured to tan for most of the year.
   range: Shortgrass prairie and plateau grassland.
   render: 'flowers("short_grass", "short_dry_grass", weights=[2, 3])'
 
@@ -602,8 +602,8 @@ black_grama:
   name: Black grama
   latin: Bouteloua eriopoda
   form: grass
-  colour: "#b0aa6a"
-  colour_note: Wiry grey-green desert grass.
+  colour: "#b6a878"
+  colour_note: Wiry desert grass, straw-coloured outside the summer rains.
   range: Chihuahuan desert flats.
   render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[2, 1])'
 
@@ -611,8 +611,8 @@ tobosa:
   name: Tobosa
   latin: Pleuraphis mutica
   form: grass
-  colour: "#a9a866"
-  colour_note: Coarse grey-green, straw-coloured when dormant.
+  colour: "#b4a672"
+  colour_note: Coarse, straw-coloured when dormant, which is most of the year.
   range: Desert flats and playas, Chihuahuan desert.
   render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[2, 1])'
 

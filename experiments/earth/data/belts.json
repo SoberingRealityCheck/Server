@@ -1,4 +1,8 @@
 [
  {"region": 353, "below": 2050, "latitude": [31, 37.5], "use": 429,
-  "why": "Southern Rockies foothills in New Mexico: pinon-juniper and sage below about 2,050 m, forest above"}
+  "why": "Southern Rockies foothills in New Mexico: pinon-juniper and sage below about 2,050 m, forest above"},
+ {"region": 346, "below": 2100, "latitude": [33.7, 37], "use": 429,
+  "why": "Foothills of the Sandias, the Mogollon Rim and the San Francisco Peaks: pinon-juniper and grama below about 2,100 m, ponderosa above"},
+ {"region": 346, "below": 1650, "latitude": [31, 33.7], "use": 428,
+  "why": "Foot of the Sacramento, Guadalupe and Gila ranges: desert scrub runs up to the first junipers"}
 ]
