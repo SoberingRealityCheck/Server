@@ -622,10 +622,11 @@ public final class Towns implements Built {
     }
 
     /** What covers a column that no building stands on, or null to leave it to the land. */
-    public BlockState cover(int x, int z, int voxel) {
+    public BlockState cover(int x, int z, int voxel, boolean drowned) {
         if (voxel > 4 && inside(x, z) < 1.5) return null;
         // Streets are narrower than the wide voxels, and their outlines are a download for every 2 km.
-        return voxel > 8 ? ruins.yard(x, z, 1.5 * roofs(x, z), land.decay(x, z)) : ruins.cover(tile(voxel <= 2 ? 0 : 1, x, z), x, z, voxel);
+        return voxel > 8 ? ruins.yard(x, z, 1.5 * roofs(x, z), drowned ? Decay.DROWNED : land.decay(x, z))
+                : ruins.cover(tile(voxel <= 2 ? 0 : 1, x, z), x, z, voxel, drowned);
     }
 
     /** How much of the usual trees may stand in a column: none in a building, few on paving. */

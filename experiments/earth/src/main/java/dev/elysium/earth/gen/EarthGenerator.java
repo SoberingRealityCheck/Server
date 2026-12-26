@@ -62,7 +62,7 @@ import net.minecraft.world.phys.Vec3;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa"), GraniteDomes.load("llano_domes")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -510,7 +510,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
         }
-        BlockState town = towns.cover(x, z, voxel);
+        BlockState town = towns.cover(x, z, voxel, false);
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
         BlockState dead = gates.ground(x, z, top);

@@ -1,0 +1,61 @@
+{
+ "name": "Guatemalan Cloud Forest",
+ "scree": [
+  50,
+  58
+ ],
+ "rock": [
+  57,
+  70
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 90,
+  "joint": 25,
+  "blocks": [
+   "minecraft:andesite",
+   "minecraft:tuff",
+   "minecraft:mossy_cobblestone",
+   "minecraft:moss_block"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:moss_block",
+  "minecraft:rooted_dirt",
+  "minecraft:coarse_dirt",
+  "minecraft:moss_block"
+ ],
+ "facing": {
+  "min_slope": 12,
+  "north": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  }
+ },
+ "sources": [],
+ "guesses": "Estimated from photos: wet tropical slopes stay under forest until they are near cliffs, and cliffs carry moss.",
+ "tree_line": {
+  "at": [
+   [
+    15.0,
+    3800
+   ]
+  ],
+  "blend": 260,
+  "north": -40,
+  "south": 40
+ },
+ "alpine": {
+  "rock_share": 0.2,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:coarse_dirt",
+   "minecraft:gravel"
+  ]
+ }
+}

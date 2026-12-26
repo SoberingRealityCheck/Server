@@ -13,6 +13,8 @@ use std::sync::Arc;
 /// No sea covers this pixel, up to 70 m, which is about all the ice there is.
 pub const NEVER: u8 = 255;
 const HIGHEST: f32 = 70.0;
+/// A cell without data: open ocean if there is water at 0 there, else high land.
+const UNLISTED: u8 = 254;
 /// Width of a cell in blocks, and how many of them a file is wide and high.
 const CELL: f64 = 64.0;
 const CELLS: i32 = 128;
@@ -39,7 +41,7 @@ impl Rise {
         };
         let ((x0, x1), (z0, z1)) = (cells(w.x0), cells(w.z0));
         let wide = (x1 - x0 + 1) as usize;
-        let mut reach = vec![NEVER; wide * (z1 - z0 + 1) as usize];
+        let mut reach = vec![UNLISTED; wide * (z1 - z0 + 1) as usize];
         let mut any = false;
         for sz in z0.div_euclid(CELLS)..=z1.div_euclid(CELLS) {
             for sx in x0.div_euclid(CELLS)..=x1.div_euclid(CELLS) {
@@ -71,12 +73,16 @@ impl Rise {
             for col in 0..w.size {
                 let i = row * w.size + col;
                 let surface = if water[i].is_nan() { ground[i] } else { water[i] };
-                if water[i] == 0.0 {
-                    out[i] = 0;
-                } else if surface < HIGHEST {
-                    let way_in = rows.clone().flat_map(|r| &reach[r * wide..][columns[col].clone()]).min();
+                if surface < HIGHEST {
+                    let near = rows.clone().flat_map(|r| &reach[r * wide..][columns[col].clone()]);
+                    let way_in = *near.min().unwrap();
                     let covers = (surface.floor() + 1.0).max(1.0) as u8;
-                    out[i] = covers.max(*way_in.unwrap());
+                    out[i] = match way_in {
+                        // Water at 0 can also be a canal in a basin below the sea. The sea is where the ocean leads to.
+                        0 | UNLISTED if water[i] == 0.0 => 0,
+                        UNLISTED => NEVER,
+                        way_in => covers.max(way_in),
+                    };
                 }
             }
         }
