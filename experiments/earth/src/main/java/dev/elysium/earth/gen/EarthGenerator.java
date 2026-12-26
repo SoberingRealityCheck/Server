@@ -129,6 +129,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         towns = new Towns(tiles, townLand, seed);
         add(towns);
         tors = new Tors(noise, new TorPlace());
+        add(new DeepMinds(deepCities, noise, this::surfaceY));
         gates = new EarthGates(land, noise, roads, nether, () -> towns, sites.spots(), arrival(), seed);
         add(gates);
     }
@@ -484,12 +485,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
-    /** Warp stations hold the End portals ({@link EarthSites}), and gates lead to the Nether ({@link EarthGates}). */
-    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS); }
+    /**
+     * Warp stations hold the End portals ({@link EarthSites}), gates lead to the Nether ({@link EarthGates}), and buried
+     * computers stand in for ancient cities ({@link DeepMinds}).
+     */
+    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS) && !set.is(BuiltinStructureSets.RUINED_PORTALS) && !set.is(BuiltinStructureSets.ANCIENT_CITIES); }
 
     /** Fewer structures on the surface than vanilla's grids give (data/structures.json), and none where a site stands. */
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
-        if (set.is(BuiltinStructureSets.ANCIENT_CITIES)) return deepCities.here(set.value().placement(), chunkX, chunkZ);
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
