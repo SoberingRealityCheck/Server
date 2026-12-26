@@ -69,6 +69,7 @@ public final class TravelTest extends SurvivalTest {
         run("gamemode creative");
         Sites.Spot station = Sites.nearestStation(HOME.getX(), HOME.getZ()), halt = TransitHalts.nearest(0, 0);
 
+        if (Boolean.getBoolean("earthtest.travel.structures")) { section("structures", this::structures); return; }
         section("eyes of ender", () -> {
             log("station " + station + ", halt " + halt);
             BlockPos eye = on(() -> level().findNearestMapStructure(StructureTags.EYE_OF_ENDER_LOCATED, HOME, 100, false));
@@ -175,10 +176,16 @@ public final class TravelTest extends SurvivalTest {
         for (Holder.Reference<StructureSet> set : (Iterable<Holder.Reference<StructureSet>>) level().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements()::iterator) {
             if (!(set.value().placement() instanceof RandomSpreadStructurePlacement spread)) continue;
             long ok = biomes.stream().filter(b -> set.value().structures().stream().anyMatch(s -> s.structure().value().biomes().contains(b))).count();
-            var json = net.minecraft.world.level.levelgen.structure.placement.StructurePlacement.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, spread).getOrThrow().getAsJsonObject();
-            double frequency = json.has("frequency") ? json.get("frequency").getAsDouble() : 1, share = ok / (double) biomes.size();
+            int asked = 40_000, there = 0;
+            var state = level().getChunkSource().getGeneratorState();
+            for (int i = 0; i < asked; i++) {
+                var chunk = spread.getPotentialStructureChunk(state.getLevelSeed(), (i % 200) * spread.spacing(), (i / 200) * spread.spacing());
+                if (spread.isStructureChunk(state, chunk.x(), chunk.z())) there++;
+            }
+            boolean deep = List.of("minecraft:mineshafts", "minecraft:trial_chambers", "minecraft:ancient_cities").contains(set.getRegisteredName());
+            double frequency = Math.round(1000.0 * there / asked * (deep ? 1 : dev.elysium.earth.gen.EarthGenerator.kept(set.getRegisteredName()))) / 1000.0, share = ok / (double) biomes.size();
             out.append(set.getRegisteredName()).append('\t').append(spread.spacing() * 16).append('\t').append(frequency).append('\t').append(Math.round(share * 1000) / 1000.0)
-                    .append('\t').append(share == 0 ? "-" : Math.round(spread.spacing() * 16 / Math.sqrt(share * frequency) / 100) / 10.0).append('\n');
+                    .append('\t').append(share * frequency == 0 ? "-" : Math.round(spread.spacing() * 16 / Math.sqrt(share * frequency) / 100) / 10.0).append('\n');
         }
         Files.writeString(Path.of("structures.tsv"), out);
         Map<String, Integer> counts = new TreeMap<>();

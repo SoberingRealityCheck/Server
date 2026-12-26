@@ -99,6 +99,8 @@ final class VanillaStructures {
         default boolean missingData(Throwable failure) { return false; }
         /** Whether a structure set belongs in this world. */
         default boolean wants(Holder<StructureSet> set) { return true; }
+        /** Whether a set's structure may start in a chunk its placement chose; {@code deep} ones lie at fixed depths. */
+        default boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) { return true; }
         int ground(int x, int z);
         int water(int x, int z);
         Holder<Biome> biome(int x, int y, int z);
@@ -483,6 +485,7 @@ final class VanillaStructures {
     }
 
     @Nullable private Start makeStart(Kind kind, int chunkX, int chunkZ) {
+        if (!host.keeps(kind.set, kind.deep, chunkX, chunkZ)) return null;
         Frame frame = new Frame(kind.deep || kind.relative ? host.floor((chunkX << 4) + 8, (chunkZ << 4) + 8) - 64 : 0, kind.deep);
         ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
         List<StructureSet.StructureSelectionEntry> entries = kind.set.value().structures();

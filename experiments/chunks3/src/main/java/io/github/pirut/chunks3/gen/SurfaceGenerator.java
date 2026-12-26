@@ -176,6 +176,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Whether a structure set belongs in this world at all. */
     protected boolean wants(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set) { return true; }
 
+    /** Whether a structure may start in a chunk its set's placement chose; {@code deep} ones lie at fixed depths underground. */
+    protected boolean keeps(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set, boolean deep, int chunkX, int chunkZ) { return true; }
+
     /** Whether {@link #rock} gives the rock near the surface. */
     protected boolean ownRock() { return false; }
 
@@ -708,6 +711,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** What vanilla structure code reads of this world: the terrain before structures. */
     private final class StructureHost implements VanillaStructures.Host {
         @Override public boolean wants(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set) { return SurfaceGenerator.this.wants(set); }
+        @Override public boolean keeps(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set, boolean deep, int chunkX, int chunkZ) { return SurfaceGenerator.this.keeps(set, deep, chunkX, chunkZ); }
         @Override public boolean plantsItself(Holder<PlacedFeature> feature) { return SurfaceGenerator.this.plantsItself(feature); }
         @Override public boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return SurfaceGenerator.this.allows(feature, cx, cz); }
         @Override public boolean grows(BlockState state) { return SurfaceGenerator.this.grows(state); }

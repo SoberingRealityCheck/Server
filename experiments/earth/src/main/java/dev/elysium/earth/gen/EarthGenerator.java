@@ -343,6 +343,28 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Warp stations hold the End portals; see {@link EarthSites}. */
     @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS); }
 
+    /** Fewer structures on the surface than vanilla's grids give (data/structures.json), and none where a site stands. */
+    @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
+        if (deep) return true;
+        String name = set.getRegisteredName();
+        return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
+    }
+
+    private static final JsonObject STRUCTURES = structures();
+    private static JsonObject structures() {
+        try (var in = new java.io.InputStreamReader(EarthGenerator.class.getResourceAsStream("/elysium_earth/structures.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(in).getAsJsonObject();
+        } catch (IOException broken) {
+            throw new java.io.UncheckedIOException(broken);
+        }
+    }
+
+    /** The share of its places a surface structure set keeps. */
+    public static double kept(String set) {
+        var share = STRUCTURES.getAsJsonObject("keep").get(set);
+        return (share != null ? share : STRUCTURES.get("surface")).getAsDouble();
+    }
+
     // Rock ---------------------------------------------------------------------------------------
 
     @Override protected boolean ownRock() { return true; }

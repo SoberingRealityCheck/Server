@@ -195,6 +195,9 @@ final class EarthSites implements Built, Sites.World {
         return false;
     }
 
+    /** Whether a site's box comes within {@code margin} blocks. */
+    boolean within(int x, int z, int margin) { return !near(x, z, x, z, margin).isEmpty(); }
+
     // Blocks -------------------------------------------------------------------------------------
 
     private Shape shape(String name) { return shapes.computeIfAbsent(name, this::load); }
