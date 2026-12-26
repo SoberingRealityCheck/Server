@@ -8,7 +8,7 @@ data), and what became of each building follows from its place, size and use.
 |---|---|---|
 | `bake/gather.py --out RAW` | reads Overture's public files, keeps what lies in the map frame, sorts it into 32,768 m cells | about 25 min, 10 GB |
 | `bake/pack.py RAW PACKS` | drops the lone buildings of open country, guesses missing heights, writes one `.etn` file a cell | see below |
-| upload to the tile service under `data/towns/v1/` | the game reads the 2,048 m blocks it needs by byte range | |
+| `bake/bundle.py PACKS OUT`, then `earth.py put-dir OUT data/towns/v1` (`cloudflare/earth`) | joins the files and puts them on the tile service; the game reads the 2,048 m blocks it needs by byte range | |
 
 Needs `pip install pyarrow shapely pyproj numpy`. Both steps can be stopped and started again.
 
