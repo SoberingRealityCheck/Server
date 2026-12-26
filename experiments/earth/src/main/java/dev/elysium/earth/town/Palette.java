@@ -42,6 +42,10 @@ record Palette(BlockState[] wall, BlockState trim, BlockState frame, BlockState 
     private static final BlockState[] PANES = blocks("light_gray_stained_glass light_blue_stained_glass cyan_stained_glass brown_stained_glass light_gray_stained_glass");
     private static final BlockState[][] TILES = {blocks("deepslate_tiles polished_blackstone_bricks"), blocks("spruce_planks dark_oak_planks"), blocks("stone_bricks andesite"), blocks("bricks granite")};
 
+    /** Frames of towers, some of them rusted steel, and of lower buildings. */
+    private static final BlockState[] STEEL = blocks("polished_deepslate polished_deepslate light_gray_concrete light_gray_concrete stone polished_andesite tuff_bricks brown_terracotta"),
+            CONCRETE = blocks("polished_andesite polished_andesite stone stone smooth_stone tuff_bricks light_gray_concrete");
+
     private static BlockState[] nearest(int c) {
         int r = (c >> 8 & 15) * 17, g = (c >> 4 & 15) * 17, b = (c & 15) * 17;
         String[] best = new String[2];
@@ -65,8 +69,8 @@ record Palette(BlockState[] wall, BlockState trim, BlockState frame, BlockState 
         boolean curtain = b.material == 6 || b.height > 45 && b.kind != Building.FLATS && b.material == 0 && b.wallColour == 0 && b.roll(32) < 0.7;
         if (b.material < MATERIAL.length && MATERIAL[b.material] != null) look = MATERIAL[b.material];
         BlockState[] wall = b.wallColour != 0 ? nearest(b.wallColour) : look.wall;
-        boolean dark = b.roll(33) < 0.5;
-        BlockState frame = block(b.height > 45 ? dark ? "polished_deepslate" : "light_gray_concrete" : dark ? "polished_andesite" : "stone");
+        BlockState[] frames = b.height > 45 ? STEEL : CONCRETE;
+        BlockState frame = frames[(int) (b.roll(33) * frames.length)];
         BlockState[] roof = b.roofColour != 0 ? nearest(b.roofColour) : TILES[(int) (b.roll(34) * TILES.length)];
         return new Palette(wall, look.trim, frame, block(b.roll(35) < 0.6 ? "smooth_stone" : "andesite"), block(b.roll(36) < 0.5 ? "cobblestone" : "tuff"), PANES[(int) (b.roll(37) * PANES.length)], roof, curtain);
     }

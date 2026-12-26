@@ -20,7 +20,7 @@ final class Ruins {
             COBBLE = Blocks.COBBLESTONE.defaultBlockState(), MOSSY = Blocks.MOSSY_COBBLESTONE.defaultBlockState(), BRICK = Blocks.STONE_BRICKS.defaultBlockState(),
             MOSSY_BRICK = Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), CRACKED = Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), STONE = Blocks.STONE.defaultBlockState(),
             SMOOTH = Blocks.SMOOTH_STONE.defaultBlockState(), SHORT_GRASS = Blocks.SHORT_GRASS.defaultBlockState(), CARPET = Blocks.MOSS_CARPET.defaultBlockState(),
-            STEEL = Palette.block("polished_deepslate"), TUFF = Palette.block("tuff"), MUD = Blocks.MUD.defaultBlockState(), SAND = Blocks.SAND.defaultBlockState(),
+            STEEL = Palette.block("polished_deepslate"), SHADE = Palette.block("deepslate_tiles"), TUFF = Palette.block("tuff"), MUD = Blocks.MUD.defaultBlockState(), SAND = Blocks.SAND.defaultBlockState(),
             BARS = Palette.block("iron_bars"), PARAPET = Palette.block("andesite_wall"), PLANKS = Palette.block("spruce_planks");
     private static final BlockState[] ASPHALT = {Palette.block("gray_concrete_powder"), TUFF, Palette.block("andesite"), TUFF, Palette.block("cyan_terracotta"), Palette.block("andesite")};
     private static final BlockState[] FLAGS = {SMOOTH, Palette.block("andesite"), STONE, Palette.block("polished_andesite"), BRICK};
@@ -111,9 +111,9 @@ final class Ruins {
         double open = open(t, at, b, wide);
         int s = b.storey;
         // Outer walls carry posts and beams of their own at the bay lines.
-        boolean rim = open == 0, post = onU && onV || rim && (onU || onV);
+        // One that runs along such a line is no post itself, or it would be a blind wall from top to bottom.
+        boolean rim = open == 0, alongV = open < 1e8 && alongV(t, at, b), post = onU && onV || rim && (alongV ? onV : onU);
         int postTop = onU && onV ? nodeTop : Math.max(lineTop, 0), beamTop = Math.max(lineTop, rim ? bayTop : -1);
-        boolean alongV = open < 1e8 && alongV(t, at, b);
         double along = alongV ? v : u;
         int panel = (int) Math.floor(along / b.bay), side = alongV ? u > 0 ? 1 : 2 : v > 0 ? 3 : 4;
         double inPanel = along - panel * b.bay;
@@ -500,32 +500,61 @@ final class Ruins {
         int px = 1 << 2 * t.level;
         if (t.deck != null) spans(t, v, x0, y0, z0, height, out);
         if (t.who == null) return;
-        for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
-            int x = x0 + vx * v, z = z0 + vz * v;
-            // The tallest thing within the voxel stands for it; a wide voxel is only filled if much of it is.
+        // The tallest thing within a voxel stands for it, where buildings cover at least half. One voxel more on each side.
+        Building[] stand = new Building[18 * 18];
+        for (int gz = 0; gz < 18; gz++) for (int gx = 0; gx < 18; gx++) {
             Building b = null;
             int found = 0, n = 0;
             for (int dz = px / 2; dz < Math.max(v, px / 2 + 1); dz += px) for (int dx = px / 2; dx < Math.max(v, px / 2 + 1); dx += px) {
-                int at = t.at(x + dx, z + dz);
-                Building one = t.building(at);
+                int cx = x0 + (gx - 1) * v + dx - t.x0, cz = z0 + (gz - 1) * v + dz - t.z0;
                 n++;
+                if (cx < 0 || cz < 0 || cx >= Tile.SIZE * px || cz >= Tile.SIZE * px) continue;
+                Building one = t.building(cz / px * Tile.SIZE + cx / px);
                 if (one != null) { found++; if (b == null || one.height > b.height) b = one; }
             }
-            if (b == null || b.state != Building.State.FRAME && v > 8 || b.state == Building.State.FOOTINGS || found * 3 < n) continue;
-            double u = b.u(x + v / 2.0, z + v / 2.0), w = b.v(x + v / 2.0, z + v / 2.0);
+            if (found * 2 >= n) stand[gz * 18 + gx] = b;
+        }
+        for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
+            int at = (vz + 1) * 18 + vx + 1;
+            Building b = stand[at];
+            if (b == null || b.state != Building.State.FRAME && v > 8 || b.state == Building.State.FOOTINGS) continue;
+            int gx = Math.floorDiv(x0, v) + vx, gz = Math.floorDiv(z0, v) + vz;
+            double x = x0 + (vx + 0.5) * v, z = z0 + (vz + 0.5) * v, u = b.u(x, z), w = b.v(x, z);
             boolean frame = b.whole.state == Building.State.FRAME;
             double tall = frame ? b.post((int) Math.rint(u / b.bay), (int) Math.rint(w / b.bay)) * b.storey : b.height * (b.state == Building.State.WALLS ? 0.4 : 0.9);
-            int bottom = Math.floorDiv(b.base + 1 - y0, v), last = Math.floorDiv((int) (b.base + tall) - y0, v);
             if (tall < v * 0.5) continue;
-            BlockState skin = b.palette.curtain() ? b.palette.frame() : b.palette.wall()[0];
+            int bottom = Math.floorDiv(b.base + 1 - y0, v), last = Math.floorDiv(b.base + (int) (tall - 0.5 * v) - y0, v);
+            // Which way the outer wall faces here, and how far up a lower neighbour hides it.
+            double sideX = Math.min(roof(stand[at - 1], b), roof(stand[at + 1], b)), sideZ = Math.min(roof(stand[at - 18], b), roof(stand[at + 18], b));
+            int along = sideX <= sideZ ? gz : gx, style = (int) (b.whole.roll(57) * 3);
+            boolean corner = sideX < tall && sideZ < tall, green = creeps(b, x, z);
+            Palette p = b.palette;
             for (int vy = Math.max(0, bottom); vy <= Math.min(height - 1, last); vy++) {
-                double q = noise.hash(b.key + vx + x0 / v * 31L, 57L * (vz + z0 / v) + vy + y0 / v, 110);
-                // Daylight shows through a standing frame.
-                if (frame && v <= 16 && q < (v == 8 ? 0.3 : 0.14) + 0.25 * b.wear) continue;
-                out.set(vx, vy, vz, q > 0.75 ? b.palette.frame() : skin);
+                int gy = Math.floorDiv(y0, v) + vy;
+                double q = noise.hash(b.key + gx * 31L, 57L * gz + gy, 110), r = (vy + 0.5) * v + y0 - b.base, up = Math.min(1, r / tall), thin = 0.3 * b.wear + 0.5 * up * up;
+                BlockState s;
+                if (!frame) s = q < 0.12 ? null : q > 0.8 ? p.worn() : p.wall()[0];
+                else if (r < Math.min(sideX, sideZ)) s = q < 0.15 + thin ? null : SHADE;
+                else {
+                    // Piers and bands of wall with dark floors between them, as the windows of this building run; daylight shows
+                    // through more and more towards the top.
+                    double held = noise.hash(b.key + (along >> 2), gy >> 1, 113);
+                    boolean solid = corner || (p.curtain() ? (along & 1) == 0 : style == 0 ? noise.hash(b.key + along, gy, 114) < 0.5 : style == 1 ? (gy & 1) == 0 : (along & 1) == 0);
+                    boolean skin = !p.curtain() && held < 0.75 * (1.15 - b.wear) + 0.2;
+                    if (solid) s = q > 0.98 - 0.25 * up * up * up ? null : skin ? p.wall()[0] : p.frame();
+                    else s = q < 0.2 + thin ? null : skin && q > 0.8 ? p.worn() : SHADE;
+                    if (s != null && green && noise.even(x + z, r, 14, 77) < 0.6) s = MOSS;
+                }
+                if (s != null) out.set(vx, vy, vz, s);
             }
         }
     }
+
+    /** How high a neighbour hides a building's wall. */
+    private static double roof(Building o, Building b) { return o == null ? 0 : o == b || o.height >= b.height - 1 ? 1e9 : o.height; }
+
+    /** Whether creepers hang on an outer wall here. */
+    private boolean creeps(Building b, double x, double z) { return !b.desert && noise.even(x + 0.5 * z, z, 9, 76) <= 0.34 * b.growth; }
 
     /** Bridges from afar. Decks and cables are thinner than a voxel and would be lost, so they are drawn as lines. */
     private void spans(Tile t, int v, int x0, int y0, int z0, int height, Built.Voxels out) {
@@ -544,7 +573,7 @@ final class Ruins {
                 steel |= (bits & Towns.STEEL) != 0;
             }
             if (deck == Short.MIN_VALUE && rope == Short.MIN_VALUE && leg == Short.MIN_VALUE) continue;
-            int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, ground = land.surfaceY(x, z);
+            int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, ground = (int) Math.floor(land.ground(Math.max(1, t.level), x, z));
             BlockState body = steel ? STEEL : SMOOTH;
             if (whole * 4 >= n && deck > ground) put(out, vx, Math.floorDiv(deck - y0, v), vz, height, body);
             if (rope != Short.MIN_VALUE && v <= 8) put(out, vx, Math.floorDiv(rope - y0, v), vz, height, body);
@@ -563,6 +592,7 @@ final class Ruins {
             int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2, at = t.at(x, z), top = top(t, at);
             if (top == NOTHING) continue;
             Building b = t.building(at);
+            boolean green = b != null && t.edge != null && t.edge[at] >= 0 && t.edge[at] < 2 * v && creeps(b, x, z);
             int low = t.deck != null && t.deck[at] != Short.MIN_VALUE ? y0 : (b != null ? b.base : t.buildings[t.near[at] - 1].base) - 4;
             for (int c = Math.max(0, Math.floorDiv(low - y0, 16)); c <= Math.floorDiv(top - y0, 16) && c * 16 < height * v; c++) {
                 Arrays.fill(column, null);
@@ -574,8 +604,9 @@ final class Ruins {
                         solid++;
                         if (best == null || column[n].canOcclude()) best = column[n];
                     }
-                    // At 4 m a voxel holds a whole storey: a lone floor in it fills it only here and there, or frames turn into blocks.
-                    if (best != null && best.canOcclude() && (b == null || y0 + c * 16 + k * v + v - 1 > b.base) && (solid * 2 > v || v < 4 || noise.hash(x + 31L * (y0 + c * 16 + k * v), z, 111) < 0.35)) out.set(vx, c * 16 / v + k, vz, best);
+                    // At 4 m a voxel holds a whole storey: a lone floor fills it only here and there, as shade, or frames turn into blocks.
+                    if (green && best != null && best != b.palette.frame() && noise.even(x + z, y0 + c * 16 + k * v, 7, 77) < 0.75) best = MOSS;
+                    if (best != null && best.canOcclude() && (b == null || y0 + c * 16 + k * v + v - 1 > b.base) && (solid * 2 > v || v < 4 || noise.hash(x + 31L * (y0 + c * 16 + k * v), z, 111) < 0.45)) out.set(vx, c * 16 / v + k, vz, b != null && v >= 4 && solid * 2 <= v && best != MOSS ? SHADE : best);
                 }
             }
         }
