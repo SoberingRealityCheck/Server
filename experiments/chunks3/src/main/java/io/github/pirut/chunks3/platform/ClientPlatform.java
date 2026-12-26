@@ -47,6 +47,9 @@ public interface ClientPlatform {
     /** The colour multiplier far terrain shows a tinted block with in a biome, where a mod draws the near one in its own colour. */
     int farTint(BlockState state, Holder<Biome> biome, int tint);
 
+    /** Whether a block's see-through quads can be left out of a shader pack's shadow map, as another mod says of its grass. */
+    boolean noShadow(BlockState state);
+
     /** A sprite's pixels as loaded, before mipmaps. */
     NativeImage originalImage(SpriteContents contents);
 }

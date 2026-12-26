@@ -64,6 +64,19 @@ final class Rings {
         world = null;
     }
 
+    /** Builds every grassy cube near the camera again, whatever its ring. For the speed test, which changes settings as it goes. */
+    static void rebuild(Minecraft mc) {
+        redraw();
+        Function<SectionPos, LevelChunkSection> cubes = share("chunks3:section");
+        if (cubes == null) return;
+        SectionPos at = SectionPos.of(mc.gameRenderer.mainCamera().blockPosition());
+        for (int x = -9; x <= 9; x++) for (int y = -9; y <= 9; y++) for (int z = -9; z <= 9; z++) {
+            SectionPos one = at.offset(x, y, z);
+            LevelChunkSection cube = cubes.apply(one);
+            if (cube != null && grassy(cube)) Rings.<Consumer<SectionPos>>share("chunks3:refresh").accept(one);
+        }
+    }
+
     static void tick(Minecraft mc) {
         ClientLevel level = mc.level;
         if (level == null) {
