@@ -842,7 +842,7 @@
   tree_cover: 0.55
   tree_density: 1.2
   # closed conifer stands with sharp-edged grass parks; pinyon-juniper and grama foothills carry the High Plains up in
-  trees: {engelmann_spruce: 3, rocky_subalpine_fir: 2.5, yellowstone_lodgepole: 2.5, quaking_aspen: 2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1}
+  trees: {engelmann_spruce: 3, rocky_subalpine_fir: 2.5, yellowstone_lodgepole: 2.5, quaking_aspen: 3.2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1}
   patches:
     trees: {size: 56, share: 0.65, outside: 0.08}
   shrubs: {gambel_oak: 1, common_juniper: 1}
@@ -850,7 +850,7 @@
   ground: {thurber_fescue: 1.33, mountain_muhly: 1, blue_grama: 1, big_sagebrush: 0.5, shrubby_cinquefoil: 0.3}
   flowers: {black_eyed_susan: 0.4, lupine: 0.4, indian_paintbrush_west: 0.3}
   flower_density: 0.8
-  clumps: {quaking_aspen: {size: 36, share: 0.25, outside: 0.05}}
+  clumps: {quaking_aspen: {size: 52, share: 0.32, outside: 0.05}}
   niches:
     pinyon_pine: {elevation: [1600, 2500]}
     ponderosa_pine: {elevation: [1800, 2700]}
