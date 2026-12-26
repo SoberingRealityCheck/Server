@@ -263,13 +263,14 @@ final class VanillaStructures {
         }
         candidates.sort(java.util.Comparator.comparingLong(c -> c[0]));
         for (long[] c : candidates) {
+            if (Search.over()) return null;
             Kind kind = kinds.get((int) c[1]);
             if (!kind.placement.isStructureChunk(state, (int) c[2], (int) c[3])) continue;
             Start start = known(() -> start(kind, (int) c[2], (int) c[3]), null);
             if (start == null || !wanted.test(start.start.getStructure())) continue;
             BlockPos centre = start.start.getBoundingBox().getCenter().above(start.frame.shift);
             // Pieces that settle onto the ground as they are placed (temples, shipwrecks) still sit at vanilla's start height here
-            int ground = host.ground(centre.getX(), centre.getZ());
+            int ground = known(() -> host.ground(centre.getX(), centre.getZ()), centre.getY());
             return start.frame.shift == 0 && Math.abs(centre.getY() - ground) > 64 && start.start.getPieces().size() == 1
                     && !(start.start.getStructure() instanceof OceanMonumentStructure) ? centre.atY(ground) : centre;
         }

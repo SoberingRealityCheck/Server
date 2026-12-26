@@ -665,10 +665,17 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         for (net.minecraft.core.BlockPos.MutableBlockPos at : net.minecraft.core.BlockPos.spiralAround(net.minecraft.core.BlockPos.ZERO,
                 Math.floorDiv(radius, step), net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH)) {
+            if (Search.over()) return null;
             int x = from.getX() + at.getX() * step, z = from.getZ() + at.getZ() * step;
-            ground(x, z, sample);
+            Holder<Biome> top;
+            try {
+                ground(x, z, sample);
+                top = coverAt(x, z, sample[0], sample[1]).biome();
+            } catch (RuntimeException failure) {
+                if (missingData(failure)) continue;
+                throw failure;
+            }
             int ground = sample[0], water = sample[1];
-            Holder<Biome> top = coverAt(x, z, ground, water).biome();
             if (biomes.test(top)) return com.mojang.datafixers.util.Pair.of(new net.minecraft.core.BlockPos(x, Math.max(ground, water) + 1, z), top);
             // Lush and dripstone caves and the deep dark, every 32 blocks down to vanilla's Y -64 under the local floor.
             if (!caves) continue;

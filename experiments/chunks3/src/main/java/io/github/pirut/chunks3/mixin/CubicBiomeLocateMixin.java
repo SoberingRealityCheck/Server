@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.mixin;
 
+import io.github.pirut.chunks3.gen.Search;
 import com.mojang.datafixers.util.Pair;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
@@ -23,6 +24,6 @@ abstract class CubicBiomeLocateMixin {
     private void chunks3$cubicBiome(Predicate<Holder<Biome>> biomes, BlockPos pos, int radius, int horizontalStep, int verticalStep,
                                           CallbackInfoReturnable<Pair<BlockPos, Holder<Biome>>> result) {
         if (!(CubicLevel.of((ServerLevel) (Object) this) instanceof ServerCubeWorld cubes)) return;
-        result.setReturnValue(cubes.generator().findBiome(biomes, pos, radius, horizontalStep));
+        result.setReturnValue(Search.inGame(() -> cubes.generator().findBiome(biomes, pos, radius, horizontalStep)));
     }
 }

@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.mixin;
 
+import io.github.pirut.chunks3.gen.Search;
 import com.mojang.datafixers.util.Pair;
 import io.github.pirut.chunks3.compat.CubicBiomes;
 import io.github.pirut.chunks3.gen.CubeGenerator;
@@ -20,6 +21,6 @@ abstract class CubicBiomeSearchMixin {
     private void chunks3$earthBiomes(Predicate<Holder<Biome>> filter, BlockPos origin, int radius, int horizontalStep, int verticalStep,
             CallbackInfoReturnable<Pair<BlockPos, Holder<Biome>>> result) {
         CubeGenerator generator = CubicBiomes.generator((ServerLevel) (Object) this);
-        if (generator != null) result.setReturnValue(CubicBiomes.closest(generator, filter, origin, radius, horizontalStep, verticalStep));
+        if (generator != null) result.setReturnValue(Search.inGame(() -> CubicBiomes.closest(generator, filter, origin, radius, horizontalStep, verticalStep)));
     }
 }
