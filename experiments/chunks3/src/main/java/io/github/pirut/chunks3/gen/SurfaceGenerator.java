@@ -152,6 +152,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Whether a biome's feature may run in a chunk column at all: no fallen trunks far from any wood, say. */
     protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return true; }
 
+    /** Whether a block that a biome's feature wrote may stand; false leaves out, say, giant mushrooms. */
+    protected boolean grows(BlockState state) { return true; }
+
     /** Whether {@link #rock} gives the rock near the surface. */
     protected boolean ownRock() { return false; }
 
@@ -673,6 +676,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     private final class StructureHost implements VanillaStructures.Host {
         @Override public boolean plantsItself(Holder<PlacedFeature> feature) { return SurfaceGenerator.this.plantsItself(feature); }
         @Override public boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return SurfaceGenerator.this.allows(feature, cx, cz); }
+        @Override public boolean grows(BlockState state) { return SurfaceGenerator.this.grows(state); }
         @Override public boolean missingData(Throwable failure) { return SurfaceGenerator.this.missingData(failure); }
         @Override public int ground(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }

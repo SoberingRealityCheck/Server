@@ -11,6 +11,7 @@ A shot is {"name", "x", "z", "y" or "dy" (above ground), "yaw", "pitch"}. Softwa
 """
 import os
 import pathlib
+import shutil
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -29,6 +30,13 @@ def main():
     mods = [str(m) for m in mods + [next((rt.MC / "cache").glob(n + "*.jar")) for n in CONTENT]]
     rt.JVM = [*rt.JVM, "-Dchunks3test.generator=dev.elysium.earth.gen.EarthGenerator", f"-Delysium.earth.tiles={tiles}",
               "-Dchunks3test.columns=" + os.environ.get("COLUMNS", "-852000,-460600;-856000,-461500")]
+    # The pack's settings: without them Wilder Wild adds its own trees to every region.
+    install = rt.install_mods
+
+    def with_config(game, mods):
+        install(game, mods)
+        shutil.copytree(REPO / "minecraft/overrides/config", game / "config", dirs_exist_ok=True)
+    rt.install_mods = with_config
     out = pathlib.Path(os.environ.get("OUT", "/tmp/earth-run"))
     out.mkdir(parents=True, exist_ok=True)
     if stage == "server":
