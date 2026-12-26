@@ -20,6 +20,8 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
 - `Building` works out one building's age: how it stands, its frame, its missing corner.
 - `Palette` picks its blocks: mapped material and colour where known, else a mix that depends on height and climate.
 - `Ruins` says what stands in a column, near and far: frames, walls, streets, tunnels and bridges.
+  From 8 m voxels on, `Ruins.far` draws walls by each building's window pattern, with shade behind, and thins towers
+  out towards the top; a plain sample of the blocks would give solid lumps.
 - `Rooms` divides floors into rooms and leaves a few things in them. No loot and no lights; loot is only in `Finds`.
 
 Bridges over more than 200 m of open water hang from cables; shorter ones may stand in girders. Towers stand where
