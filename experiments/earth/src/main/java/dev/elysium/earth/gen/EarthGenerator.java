@@ -478,11 +478,23 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private static final double WOOD = 6.5;
 
     private int tries(Pick pick, RandomSource random) {
-        return usualTries(pick) >= WOOD ? attempts(pick.trees().value(), random) : (int) (WOOD + random.nextDouble());
+        double wood = wood(pick);
+        return usualTries(pick) >= wood ? attempts(pick.trees().value(), random) : (int) (wood + random.nextDouble());
     }
 
     /** The mean of {@link #tries(Pick, RandomSource)}, near enough. */
-    private double tries(Pick pick) { return Math.max(WOOD, usualTries(pick)); }
+    private double tries(Pick pick) { return Math.max(wood(pick), usualTries(pick)); }
+
+    private final ConcurrentHashMap<PlacedFeature, Double> woods = new ConcurrentHashMap<>();
+
+    /** {@link #WOOD}, or fewer where the region's rules say that its trees are giants standing far apart. */
+    private double wood(Pick pick) {
+        return woods.computeIfAbsent(pick.trees().value(), t -> pick.trees().unwrapKey().map(key -> {
+            String[] path = key.identifier().getPath().split("/");
+            if (path.length < 2 || !path[1].matches("\\d+")) return WOOD;
+            return regions.of(Integer.parseInt(path[1])).rules.treesPerChunk(WOOD);
+        }).orElse(WOOD));
+    }
 
     private final ConcurrentHashMap<PlacedFeature, Double> density = new ConcurrentHashMap<>();
 

@@ -158,6 +158,9 @@ public final class GroundRules {
         return gentle + (slope - gentle) * smooth((slope - holds) / 6);
     }
 
+    /** Trees tried per 16 x 16 blocks in a full wood. */
+    public double treesPerChunk(double usual) { return rules.has("trees_per_chunk") ? num(rules, "trees_per_chunk") : usual; }
+
     public boolean hasBadlands() { return rules.has("badlands"); }
 
     /**

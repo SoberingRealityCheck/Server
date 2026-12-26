@@ -12,6 +12,7 @@ use the ecoregion's own soil.
 | `tree_line` | `at` is [latitude, metres]; trees thin out over `blend` metres; `north`/`south` shift it by facing |
 | `scree`, `rock` | slope where soil gives way to loose stone, then to bare rock: [starts, complete] |
 | `soil_holds` | where satellites see plants, slopes below this many degrees keep their soil. For soft hills only: maps also call granite walls grass |
+| `trees_per_chunk` | planting tries per 16 x 16 blocks in a full wood; 6.5 without it. For giants that stand far apart |
 | `rocks` | `patches`: rock bodies about `size` wide with cracks about `joint` apart; `beds`: layers of `thickness`, tilted by `dip`. `stains` (with `patches`): dark streaks about `width` wide running down walls, covering about `share` |
 | `alpine` | ground above the tree line; `rock_share` is bare rock even on gentle slopes |
 | `snow` | summer snow that lingers: none below `from`, all shady ground at `full`; `north` lowers it on north faces |
