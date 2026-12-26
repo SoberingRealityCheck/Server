@@ -8,6 +8,7 @@ Makes land anywhere elevation tiles reach, one block to the metre, as a Chunks3 
 | `Land` | ground, water and distance to the bank from the tile pyramid (`minecraft/elysium-tiles/FORMAT.md`); a missing tile is answered by the next coarser level |
 | `TileSource` | where tiles come from: a folder now (`-Delysium.earth.tiles` or `config/earth_tiles`), a server later |
 | `Regions`, `Region` | ecoregion of any place, and its biomes, soil, rock and treeline, from `data/` |
+| `data/belts.json` | the region at the foot of another: below a height, between two latitudes, one ecoregion gives way to a second |
 | `GroundRules` (elysium_atlas) | scree, rock, snow, alpine and wet ground, one JSON per ecoregion in `minecraft/elysium-atlas/ground` or `ground/` here; a region without one gets rules made from its soil and treeline |
 | `AreaRule` | code for one area, such as the Jemez; register with `EarthGenerator.addRule` |
 | `EarthGenerator` | puts them together. Trees come from the ecoregion's own trees layer and are the same near and far; other plants, boulders and snow run as the biome's own features |
