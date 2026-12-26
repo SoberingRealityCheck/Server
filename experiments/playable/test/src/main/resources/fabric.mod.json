@@ -4,6 +4,6 @@
   "version": "0.1.0",
   "name": "Elysium Earth survival test",
   "environment": "*",
-  "entrypoints": { "main": ["dev.elysium.earthtest.SurvivalTest", "dev.elysium.earthtest.GearTest", "dev.elysium.earthtest.SeasonsEntry"], "client": ["dev.elysium.earthtest.SeasonsEntry"] },
+  "entrypoints": { "main": ["dev.elysium.earthtest.SurvivalTest", "dev.elysium.earthtest.GearTest", "dev.elysium.earthtest.MapTest", "dev.elysium.earthtest.SeasonsEntry"], "client": ["dev.elysium.earthtest.SeasonsEntry"] },
   "depends": { "elysium_earth": "*" }
 }

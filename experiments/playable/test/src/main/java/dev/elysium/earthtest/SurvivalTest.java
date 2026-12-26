@@ -47,7 +47,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return !Boolean.getBoolean("geartest") && System.getProperty("earthtest.seasons") == null; }
+    boolean wanted() { return !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -55,7 +55,7 @@ public class SurvivalTest implements ModInitializer {
     volatile int corrections;
 
     /** Server thread, each tick: answers what a real client would, and ticks the player as its connection does. */
-    private void pump() {
+    void pump() {
         if (wire == null || player == null || player.connection == null) return;
         for (Object sent; (sent = wire.readOutbound()) != null; ) answer(sent);
         player.connection.tick();
@@ -64,7 +64,7 @@ public class SurvivalTest implements ModInitializer {
         else if (player.isAlive() && !player.isSleeping()) player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(player.position(), true, false));
     }
 
-    private void answer(Object sent) {
+    void answer(Object sent) {
         var game = player.connection;
         switch (sent) {
             case net.minecraft.network.protocol.game.ClientboundBundlePacket bundle -> bundle.subPackets().forEach(this::answer);
@@ -93,7 +93,7 @@ public class SurvivalTest implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(s -> { pump(); tick++; synchronized (this) { notifyAll(); } });
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
-            Thread script = new Thread(() -> {
+            Thread thread = new Thread(() -> {
                 try {
                     steps.run();
                 } catch (Throwable broken) {
@@ -104,8 +104,8 @@ public class SurvivalTest implements ModInitializer {
                 log("RESULT " + (failed == 0 ? "PASS" : failed + " FAILED"));
                 server.halt(false);
             }, "earthtest");
-            script.setDaemon(true);
-            script.start();
+            thread.setDaemon(true);
+            thread.start();
         });
     }
 

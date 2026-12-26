@@ -60,14 +60,16 @@ import org.jetbrains.annotations.Nullable;
 public final class SurfaceTiling {
 	private static final int CELL_SHIFT = 2; // 4 x 4 chunks
 	private static final int TOP_Y = 999;
-	private static final int SEA_LEVEL = 63;
+	/** Land at its true height, one block to the metre. */
+	private static final boolean TALL = CubicWorld.is(Level.OVERWORLD);
+	private static final int SEA_LEVEL = TALL ? 0 : 63;
 	/** Blocks of relief within a cell (64 blocks) at which land becomes LOW, MID, HIGH and PEAK. */
 	private static final int[] RELIEF_STEPS = {5, 10, 20, 32};
 	/** A crest is drawn as mountains if the window around it spans this much (about 700 m) and its top is this far above both opposite neighbours. */
 	private static final int RIDGE_SPAN = 48, RIDGE_FALL = 3;
 	private static final int[][] SIDES = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
 	/** Heights above the sea at which the steepest land is drawn as mountains, whatever its biome. About 800, 1500, 1900 and 2600 m. */
-	private static final int DRY_ROCK = 53, HIGH_FOREST = 100, ROCK = 127, SNOW_PEAKS = 173;
+	private static final int DRY_ROCK = TALL ? 800 : 53, HIGH_FOREST = TALL ? 1500 : 100, ROCK = TALL ? 1900 : 127, SNOW_PEAKS = TALL ? 2600 : 173;
 	/** Water columns from which a chunk is a lake or sea, and from which its water is worth drawing. Our widest rivers are 14 blocks (224). */
 	private static final int OPEN_WATER = 240, MIN_CHANNEL = 4, MIN_MOUTH = 48, MAX_BROKEN = 40;
 
@@ -218,10 +220,17 @@ public final class SurfaceTiling {
 		boolean changes = false;
 		for (int x = centre.x() - radius; x <= centre.x() + radius; x++) {
 			for (int z = centre.z() - radius; z <= centre.z() + radius; z++) {
-				LevelChunk chunk = client.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
-				if (chunk == null || chunk instanceof EmptyLevelChunk) continue;
+				Map<BlockPos, BlockEntity> entities;
+				if (TALL) {
+					entities = CubicClient.blockEntities(client.level, x, z);
+					if (entities == null) continue;
+				} else {
+					LevelChunk chunk = client.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+					if (chunk == null || chunk instanceof EmptyLevelChunk) continue;
+					entities = chunk.getBlockEntities();
+				}
 				SketchPainter.Mark mark = null;
-				for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
+				for (Map.Entry<BlockPos, BlockEntity> entry : entities.entrySet()) {
 					if (isStone(entry.getValue().getBlockState().getBlock())) {
 						mark = new SketchPainter.Mark(entry.getKey().getX(), entry.getKey().getZ(), SketchPainter.Sign.STONE);
 						break;
@@ -463,7 +472,7 @@ public final class SurfaceTiling {
 			int height = TOP_Y - surface.depths()[i] + waterDepth;
 			BlockState block = blocks.byId(surface.blocks()[i]).defaultBlockState();
 			Biome biome = biomes.byId(surface.biomes()[i]);
-			if (height - SEA_LEVEL < -7) {
+			if (!TALL && height - SEA_LEVEL < -7) {
 				ravine++;
 			} else if (waterDepth > 0 && TerrainTiling.isSwamp(registry, biome)) {
 				swampWater++;
