@@ -1,5 +1,6 @@
 {
  "name": "Coast Range and western Olympics",
+ "trees_per_chunk": 3,
  "scree": [
   42,
   48

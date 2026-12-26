@@ -33,7 +33,7 @@ final class Region {
     private final BlockState[] strata;
     private final double stratum;
 
-    /** @param table the biome of each index in "biomes"; {@code own} rules replace the ones made from the soil */
+    /** @param table the biome of each index in "biomes"; {@code own} rules go before the ones made from the soil */
     Region(int id, JsonObject json, Function<Integer, Holder<Biome>> table, String own, long seed) {
         this.id = id;
         name = json.get("name").getAsString();
@@ -62,7 +62,7 @@ final class Region {
             for (int i = 0; i < strata.length; i++) strata[i] = Regions.block(layers.get(i).getAsString());
             stratum = Math.max(3, soil.get("strata_depth").getAsDouble());
         }
-        rules = new GroundRules(new StringReader(own != null ? own : defaults(soil)), seed);
+        rules = new GroundRules(new StringReader(rules(own, soil)), seed);
     }
 
     private static BlockState block(JsonElement id, BlockState otherwise) {
@@ -143,6 +143,16 @@ final class Region {
         long bed = (long) Math.floor(depth + 0.35 * noise.at(x, z, 190, 42));
         // The order repeats with a seeded skip now and then, so that no two cliffs read alike.
         return strata[(int) Math.floorMod(bed + (noise.hash(bed, 0, 43) < 0.25 ? 1 : 0), strata.length)];
+    }
+
+    /** The region's own ground rules; a file without "rocks" only changes some of the ones made from the soil. */
+    private String rules(String own, JsonObject soil) {
+        if (own == null) return defaults(soil);
+        JsonObject given = JsonParser.parseString(own).getAsJsonObject();
+        if (given.has("rocks")) return own;
+        JsonObject all = JsonParser.parseString(defaults(soil)).getAsJsonObject();
+        given.entrySet().forEach(e -> all.add(e.getKey(), e.getValue()));
+        return all.toString();
     }
 
     /** Ground rules for a region that has none of its own, from its rock and treeline. */

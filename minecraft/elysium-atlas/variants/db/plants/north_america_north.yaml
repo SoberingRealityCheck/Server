@@ -687,8 +687,8 @@ sword_fern:
   name: Western sword fern
   latin: Polystichum munitum
   form: fern
-  range: Pacific coast forest floor.
-  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[3, 1])'
+  range: Pacific coast forest floor, waist high in old growth.
+  render: 'flowers("fern", ("large_fern", {"half": "lower"}), weights=[1, 2])'
 
 salal:
   name: Salal
