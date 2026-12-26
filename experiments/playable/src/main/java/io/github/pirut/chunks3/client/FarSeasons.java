@@ -20,6 +20,9 @@ public final class FarSeasons {
     private static final int LEANS = 3;
     private static final double LEAN = 1.3;
 
+    /** How much of the snow on the ground a leafless crown seems to carry from afar. */
+    private static final float TWIGS = 0.4F;
+
     private FarSeasons() {}
 
     public interface SnowyLooks { int elysium$snowy(Object faces, BlockState state, Holder<Biome> biome, boolean textured, int band); }
@@ -75,6 +78,7 @@ public final class FarSeasons {
         int tint = faces.tint(state, biome, face) & 0xFFFFFF;
         float cover = band == Integer.MIN_VALUE ? 0 : 
                 SnowCover.part(SeasonView.cover(biome, Math.floorDiv(band, 2 * LEANS + 1) * BAND + BAND / 2), LEAN * (Math.floorMod(band, 2 * LEANS + 1) - LEANS));
+        if (SnowCover.leafless(state, biome)) cover *= TWIGS;
         if (cover >= 0.5F) {
             FarFaces.Face snow = faces.face(Blocks.SNOW_BLOCK.defaultBlockState(), Direction.UP);
             int ground = FarMesher.multiply(face.rgb(), tint);

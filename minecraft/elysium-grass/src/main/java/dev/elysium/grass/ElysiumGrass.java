@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
@@ -35,6 +36,11 @@ public final class ElysiumGrass implements ClientModInitializer {
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
             if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context));
             if (Blossom.is(context.state())) return new Blossom(model);
+            if (context.state().getBlock() instanceof LeavesBlock) {
+                Material.Baked[] fans = new Material.Baked[4];
+                for (int i = 0; i < fans.length; i++) fans[i] = sprite(context, "twigs_" + i);
+                return new Twigs(model, fans);
+            }
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
             for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);

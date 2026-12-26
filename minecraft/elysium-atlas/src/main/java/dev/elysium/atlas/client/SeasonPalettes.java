@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -57,6 +59,13 @@ public final class SeasonPalettes {
         Now n = now(level);
         int c = p[r.wetFrom() < 0 ? n.sub() : Math.floorMod(n.sub() - r.wetFrom(), 12) / 2];
         return c == -1 ? bare : c;
+    }
+
+    /** Whether these leaves are off the tree in the region of this biome now. */
+    static boolean bare(BlockState state, Holder<Biome> biome) {
+        ClientLevel level = Minecraft.getInstance().level;
+        Integer c = level == null ? null : colour(biome, state.getBlock(), level);
+        return c != null && c == bare;
     }
 
     private static Region region(Holder<Biome> h) {

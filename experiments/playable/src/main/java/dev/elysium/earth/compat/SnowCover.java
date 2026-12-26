@@ -6,10 +6,15 @@ import com.teamtea.eclipticseasons.common.core.map.MapChecker;
 import dev.elysium.earth.gen.Noise;
 import dev.elysium.earth.mixin.compat.seasons.ecliptic.BiomeSeedAccess;
 import io.github.pirut.chunks3.CubicLevel;
+import java.util.function.BiPredicate;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Where snow lies when it does not cover everything. Every column has a need, 0 to 99: the snow depth its region must have
@@ -130,6 +135,18 @@ public final class SnowCover {
     public static float depth(Level level, BlockGetter view, BlockPos pos) {
         if (level == null || !(view instanceof Land land) || !(view instanceof IMapSlice slice) || CubicLevel.of(level) == null) return Float.NaN;
         return depth(level, MapChecker.idToBiome(level, slice.getSurfaceFaceBiomeId(pos)).value(), land, pos);
+    }
+
+    /** Whether the leaves here are off the tree, as the atlas mod has it. */
+    public static boolean leafless(Level level, IMapSlice slice, BlockState state, BlockPos pos) {
+        return leafless(state, MapChecker.idToBiome(level, slice.getSurfaceFaceBiomeId(pos)));
+    }
+
+    @SuppressWarnings("unchecked")
+    public static boolean leafless(BlockState state, Holder<Biome> biome) {
+        if (!(state.getBlock() instanceof LeavesBlock)) return false;
+        var bare = (BiPredicate<BlockState, Holder<Biome>>) FabricLoader.getInstance().getObjectShare().get("elysium_atlas:bare");
+        return bare != null && bare.test(state, biome);
     }
 
     private static float depth(Level level, Biome biome, Land land, BlockPos pos) {
