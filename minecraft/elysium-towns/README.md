@@ -23,6 +23,7 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
   From 8 m voxels on, `Ruins.far` draws walls by each building's window pattern, with shade behind, and thins towers
   out towards the top; a plain sample of the blocks would give solid lumps.
 - `Decay` holds what wears a place down, from its real climate (`experiments/earth/bake/bake_decay.py --print` lists it
+- `Flora` holds what the ecoregion around a building grows: its turf, its bare earth and the leaves of its own broadleaved trees, which climb walls and seed on roofs. Streets and yards pick no soil or plants of their own: `Ruins.cover` returns null there and the land's ground shows.
   for 27 cities): dust, frost, salt, fire, cold, moss, plants, climbers, roots. They blend, so no list of regions is
   needed. To change how a climate looks, change the curves in the bake, or `weather`, `green` and `pave` in `Ruins`.
 - `Building` rolls frame, outer walls (`skin`) and inside (`inside`) apart, each mostly near one end of its range.
