@@ -3,6 +3,9 @@ package dev.elysium.grass;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.client.renderer.v1.model.FabricBlockStateModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
@@ -40,7 +43,25 @@ final class Sway extends WrapperBlockStateModel {
 
     @Override
     public void emitQuads(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
-        if (GrassModel.bunches(level, pos.below(floor > 0F ? 2 : 1), state)) return;
+        BlockPos root = pos.below((int) floor);
+        if (GrassModel.bunches(level, root.below(), state)) return;
+        Bloom.Look look = Bloom.look(state, root, GrassModel.biome(level, root));
+        if (look != Bloom.Look.FLOWER) {
+            if (floor > 0F) return;
+            // no tall grass here to stand in for it
+            boolean leaves = look == Bloom.Look.LEAVES;
+            BlockState tuft = leaves ? Blocks.SHORT_GRASS.defaultBlockState() : Bloom.stalk();
+            BlockTintSource source = leaves ? Minecraft.getInstance().getBlockColors().getTintSource(tuft, 0) : null;
+            int tint = source == null ? 0xFFFFFFFF : 0xFF000000 | source.colorInWorld(tuft, level, pos);
+            out.pushTransform(quad -> {
+                for (int v = 0; v < 4; v++) quad.color(v, quad.color(v) & 0xFF000000 | tint & 0xFFFFFF);
+                quad.tintIndex(-1);
+                return true;
+            });
+            ((FabricBlockStateModel) Bloom.model(tuft)).emitQuads(out, level, pos, tuft, random, cull);
+            out.popTransform();
+            return;
+        }
         out.pushTransform(quad -> {
             for (int v = 0; v < 4; v++) quad.color(v, mark(quad.color(v), floor + quad.y(v)));
             return true;
@@ -51,7 +72,7 @@ final class Sway extends WrapperBlockStateModel {
 
     @Override
     public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
-        if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS)) return null; // drawn or not, by place
+        if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || Bloom.flower(state)) return null; // drawn or not, by place
         Object key = super.createGeometryKey(level, pos, state, random);
         return key == null ? null : new Key(key, floor);
     }
