@@ -38,7 +38,8 @@ public final class Camera implements ClientModInitializer {
     /** Frames drawn since a view finished loading; -1 while it loads. */
     private int settled = -1;
     /** Frames to draw before a picture: more with a shader, whose light and haze build up over several. */
-    private static final int SETTLE = Integer.getInteger("chunks3test.settle", 4);
+    private static final int SETTLE = Integer.getInteger("chunks3test.settle",
+            net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris") ? 50 : 4);
     private boolean late;
     private int loaded;
     private final Undrawn undrawn = new Undrawn();

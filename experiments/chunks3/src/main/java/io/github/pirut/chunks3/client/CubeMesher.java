@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import io.github.pirut.chunks3.CubeLight;
 import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.mixin.BufferBuilderAccess;
+import io.github.pirut.chunks3.platform.ClientPlatform;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.nio.ByteBuffer;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelLighter;
@@ -103,6 +105,7 @@ final class CubeMesher {
                 builder(builders, memory, quad.materialInfo().layer()).putBlockBakedQuad(x, y, z, quad, instance);
         BlockQuadOutput opaque = (x, y, z, quad, instance) ->
                 builder(builders, memory, ChunkSectionLayer.SOLID).putBlockBakedQuad(x, y, z, quad, instance);
+        ClientPlatform.ModelPainter painter = null;
         FluidRenderer.Output fluidOutput = layer -> builder(builders, memory, layer);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(), near = new BlockPos.MutableBlockPos();
         RandomSource random = RandomSource.createThreadLocalInstance(0L);
@@ -124,15 +127,21 @@ final class CubeMesher {
                 if (state.getRenderShape() != RenderShape.MODEL) continue;
                 BlockStateModel model = models.get(state);
                 long seed = state.getSeed(pos);
-                if (SKIP_BURIED && plain(model) && buried(state, view, pos, near)) {
+                boolean plain = plain(model);
+                if (SKIP_BURIED && plain && buried(state, view, pos, near)) {
                     // Every face is hidden, so only the quads no face hides could show.
                     random.setSeed(seed);
                     parts.clear();
                     model.collectParts(random, parts);
                     if (noUnculled(parts)) continue;
                 }
-                blockRenderer.tesselateBlock(ModelBlockRenderer.forceOpaque(s.cutoutLeaves, state) ? opaque : quads,
-                        x, y, z, view, pos, state, model, seed);
+                boolean solid = ModelBlockRenderer.forceOpaque(s.cutoutLeaves, state);
+                if (plain || solid) {
+                    blockRenderer.tesselateBlock(solid ? opaque : quads, x, y, z, view, pos, state, model, seed);
+                } else {
+                    if (painter == null) painter = ClientPlatform.INSTANCE.painter(s.ambientOcclusion, layer -> builder(builders, memory, layer));
+                    painter.paint(x, y, z, view, pos, state, model, seed);
+                }
                 if (spans != null) note(spans, builders, s.shaderIds, state, false, x, y, z);
             }
         } finally {
@@ -202,7 +211,7 @@ final class CubeMesher {
     }
 
     /** The lit 48-block neighbourhood as a vanilla block getter. */
-    private static final class View implements BlockAndTintGetter {
+    private static final class View implements BlockAndTintGetter, FabricBlockGetter {
         private final Snapshot s;
         private final CubeLight.Field field;
         private final int baseX, baseY, baseZ;
@@ -251,6 +260,13 @@ final class CubeMesher {
             if (rx < 0 || ry < 0 || rz < 0 || rx >= SIZE || ry >= SIZE || rz >= SIZE) return null;
             PalettedContainerRO<Holder<Biome>> container = s.biomes[(ry >> 4) * 9 + (rz >> 4) * 3 + (rx >> 4)];
             return container == null ? null : container.get((rx & 15) >> 2, (ry & 15) >> 2, (rz & 15) >> 2);
+        }
+
+        /** Fabric's biome lookup for models that draw by place, found by name: its interface is mixed into the block getter. */
+        @Override public boolean hasBiomes() { return true; }
+        @Override public Holder<Biome> getBiomeFabric(BlockPos pos) {
+            Holder<Biome> biome = biome(pos.getX(), pos.getY(), pos.getZ());
+            return biome != null ? biome : s.biomes[13].get(pos.getX() >> 2 & 3, pos.getY() >> 2 & 3, pos.getZ() >> 2 & 3);
         }
 
         /**

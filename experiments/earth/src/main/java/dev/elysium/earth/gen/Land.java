@@ -183,7 +183,7 @@ public final class Land {
         return tile(level, (int) Math.floor(x / width), (int) Math.floor(z / width)) != null;
     }
 
-    private EarthTile tile(int level, int tx, int tz) {
+    EarthTile tile(int level, int tx, int tz) {
         return tiles.get(level, tx, tz, () -> {
             byte[] file;
             try {

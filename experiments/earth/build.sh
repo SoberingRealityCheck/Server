@@ -5,7 +5,8 @@
 set -euo pipefail
 export JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$here/../.."
-out="$(realpath -m "${1:?out.jar}")"; atlas="$(realpath "${2:?atlas.jar}")"
+full() { case "$1" in /*) echo "$1";; *) echo "$PWD/$1";; esac; }  # macOS has no realpath -m
+out="$(full "${1:?out.jar}")"; atlas="$(full "${2:?atlas.jar}")"
 jdk="${JAVA_HOME:-/opt/jdk25/lib/jvm}/bin"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 cp_list="${EARTH_CP:-$(cat /opt/mc/compile-client.cp)}:$repo/experiments/chunks3/.build/chunks3.jar:$atlas"

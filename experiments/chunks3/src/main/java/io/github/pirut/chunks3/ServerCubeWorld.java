@@ -71,6 +71,16 @@ public final class ServerCubeWorld extends CubeWorld {
     private final CubeStorage storage;
     private final CubeCodec codec;
     private final ExecutorService workers;
+    /** Work for {@link #workers}: cubes something waits for go before everything else, the rest in the order asked for. */
+    private record Job(boolean first, long number, Runnable work) implements Runnable, Comparable<Job> {
+        @Override public void run() { work.run(); }
+        @Override public int compareTo(Job other) { return first != other.first ? first ? -1 : 1 : Long.compare(number, other.number); }
+    }
+    private final java.util.concurrent.atomic.AtomicLong jobs = new java.util.concurrent.atomic.AtomicLong();
+    /** Cubes asked for again as urgent while already queued; the job queued first leaves them to the urgent one. */
+    private final Set<Long> hurried = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Light has its own thread: behind hundreds of cubes waiting to generate, a torch took seconds to count. */
+    private final ExecutorService lighter;
     private final FarServer far;
     private final LongOpenHashSet pending = new LongOpenHashSet();
     /** Cubes whose generation failed (say, terrain data was unreachable), with the tick to try again. */
@@ -172,8 +182,10 @@ public final class ServerCubeWorld extends CubeWorld {
         storage.onProblem(problem -> problemNotes.add(problemNote(problem)));
         this.far = new FarServer(generator, storage, codec, level.registryAccess().lookupOrThrow(Registries.BIOME));
         int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 2));
-        this.workers = Executors.newFixedThreadPool(threads, NamedThreads.numbered("Cube worker", THREADS, Thread.NORM_PRIORITY - 1));
-        workers.execute(() -> {
+        this.workers = new java.util.concurrent.ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS,
+                new java.util.concurrent.PriorityBlockingQueue<>(), NamedThreads.numbered("Cube worker", THREADS, Thread.NORM_PRIORITY - 1));
+        this.lighter = Executors.newSingleThreadExecutor(NamedThreads.numbered("Cube light", THREADS, Thread.NORM_PRIORITY - 1));
+        work(false, () -> {
             try {
                 long[] found = storage.savedFrom(SKY_CUBE).toLongArray();
                 if (found.length > 0) server.getServer().execute(() -> skyBuilds.addAll(LongArrayList.wrap(found)));
@@ -241,20 +253,28 @@ public final class ServerCubeWorld extends CubeWorld {
      * a player travelling fast does not leave a queue of cubes behind that hold up the ones ahead.
      */
     private boolean request(long key, boolean always) {
-        if (closed || cubes.containsKey(key) || pending.contains(key)) return false;
-        if (retryAt.containsKey(key)) {
+        if (closed || cubes.containsKey(key)) return false;
+        boolean queued = pending.contains(key);
+        if (queued && !(always && hurried.add(key))) return false;
+        if (!queued && retryAt.containsKey(key)) {
             if (ticks < retryAt.get(key)) return false;
             retryAt.remove(key);
         }
         pending.add(key);
         int x = CubeKey.x(key), y = CubeKey.y(key), z = CubeKey.z(key);
-        workers.execute(() -> {
-            TickShare.giveWay();
+        if (always) hurried.add(key);
+        work(always, () -> {
+            if (!always) {
+                TickShare.giveWay();
+                if (hurried.contains(key)) return;
+            }
             if (always || wanted(x, y, z)) { ready.add(produce(key, x, y, z)); generated.increment(); }
             else { droppedKeys.add(key); dropped.increment(); }
         });
         return true;
     }
+
+    private void work(boolean first, Runnable work) { workers.execute(new Job(first, jobs.getAndIncrement(), work)); }
 
     /** Workers: whether a cube is still near a player, as of the last tick. */
     private boolean wanted(int x, int y, int z) {
@@ -411,11 +431,13 @@ public final class ServerCubeWorld extends CubeWorld {
 
     private void adoptReady(Ready result) {
         pending.remove(result.key);
+        hurried.remove(result.key);
         if (cubes.containsKey(result.key)) return;
         if (result.section == null) {
             // Leave a gap and try again shortly rather than stall: the data may come back.
             if (retryAt.size() > 8192) retryAt.clear();
-            retryAt.put(result.key, ticks + 100);
+            // Data still on its way comes within a second or so; anything else is a fault, and not worth asking often.
+            retryAt.put(result.key, ticks + (result.failure != null && generator.missingData(result.failure) ? 20 : 100));
             failures++;
             if (ticks - lastFailureLog > 200) {
                 lastFailureLog = ticks;
@@ -671,7 +693,7 @@ public final class ServerCubeWorld extends CubeWorld {
         long column = CubeKey.column(x, z);
         int low = lows.get(column);
         if (low == UNKNOWN_LOW && !closed && lowsPending.add(column)) {
-            workers.execute(() -> {
+            work(false, () -> {
                 LongArrayList result = new LongArrayList();
                 result.add(column);
                 // Ground that can't be had yet counts as nothing buried there: its cubes are all made, as before.
@@ -724,6 +746,7 @@ public final class ServerCubeWorld extends CubeWorld {
     private int sendCube(Watcher watcher, Cube cube) {
         if (watcher.columns.add(CubeKey.column(cube.x, cube.z))) {
             Platform.INSTANCE.sendToPlayer(watcher.player, new CubePayloads.ColumnTops(cube.x, cube.z, topsFor(cube.x, cube.z).clone()));
+            generator.columnSent(watcher.player, cube.x, cube.z);
         }
         CubePayloads.CubeData data = data(cube);
         Platform.INSTANCE.sendToPlayer(watcher.player, data);
@@ -1005,7 +1028,7 @@ public final class ServerCubeWorld extends CubeWorld {
             for (int c = 0; c < 9; c++) columns[c] = topsFor(cube.x + c % 3 - 1, cube.z + c / 3 - 1).clone();
             int stamp = lightStamps.get(key), cy = cube.y;
             lightPending.add(key);
-            workers.execute(() -> {
+            lighter.execute(() -> {
                 byte[] values = null;
                 try { values = CubeLight.centre(CubeLight.light(states, columns, cy)); }
                 catch (RuntimeException failure) { Cubic.LOGGER.error("Could not light cube {}", CubeKey.toString(key), failure); }
@@ -1066,7 +1089,7 @@ public final class ServerCubeWorld extends CubeWorld {
         boolean owedAnimals = unpopulated.contains(key);
         List<CompoundTag> owed = unplacedEntities.get(key);
         List<CompoundTag> entities = owed == null ? List.of() : List.copyOf(owed);
-        workers.execute(() -> {
+        work(false, () -> {
             CompoundTag tag;
             try {
                 tag = codec.writeGenerated(x, y, z, section, blockEntities);
@@ -1108,6 +1131,7 @@ public final class ServerCubeWorld extends CubeWorld {
         catch (IOException failure) { Cubic.LOGGER.error("Could not write cube regions", failure); }
         closed = true;
         workers.shutdownNow();
+        lighter.shutdownNow();
         far.close();
         for (Cube cube : new ArrayList<>(cubes.values())) forget(cube);
     }

@@ -109,6 +109,7 @@ public final class ElysiumAtlas implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            CreekFlow.forgetEarth();
             Atlas.setActive(false);
             Atlas.use(null);
         });
