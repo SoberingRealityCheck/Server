@@ -2,7 +2,6 @@ package folk.sisby.surveyor.mixin;
 
 import folk.sisby.surveyor.structure.WorldStructures;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -34,7 +33,7 @@ public abstract class MixinStructureStart {
 		CallbackInfo ci
 	) {
 		StructureStart self = (StructureStart)(Object)this;
-		ServerLevel world = serverWorldAccess instanceof ServerLevel sw ? sw : ((WorldGenRegion)serverWorldAccess).level;
+		ServerLevel world = serverWorldAccess instanceof ServerLevel sw ? sw : serverWorldAccess.getLevel();
 		WorldStructures.onStructurePlace(world, self);
 	}
 }

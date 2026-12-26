@@ -1,0 +1,6 @@
+{
+  "about": "Gates to the Nether on the 1:1 Earth (EarthGates.java). 'apart' is the one number for how common they are: the side, in blocks, of the squares that hold at most one gate each. A square crossed by many old highways nearly always has one, 'lonely' is the share of squares without any highway that do.",
+  "apart": 48000,
+  "lonely": 0.25,
+  "highways_for_sure": 1500
+}

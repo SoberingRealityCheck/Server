@@ -1,0 +1,62 @@
+plugins {
+    id 'fabric-loom' version '1.17.21'
+}
+
+version = '0.1.0'
+group = 'dev.elysium'
+base.archivesName = 'teton'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// The terrain core is plain Java, compiled straight into the mod.
+sourceSets.main.java {
+    srcDir '../core/src'
+    exclude 'dev/elysium/teton/tools/**' // the core's desktop preview tool
+}
+
+// Chunks3 is built by build.sh from a copy of the upstream repo (see README).
+def chunks3Jar = file(findProperty('chunks3Jar')
+        ?: "upstream/mods/chunks3/fabric/build/libs/chunks3-fabric-${minecraft_version}-${chunks3_version}.jar")
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation files(chunks3Jar)
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+loom {
+    runs {
+        client {
+            vmArgs '-Xmx' + (findProperty('mem') ?: '6G')
+            // ./gradlew runClient -Ptiles=/abs/dir -Pshots=/abs/shots.json [-PshotsOut=/abs/dir]
+            ['tiles': 'teton.tiles', 'shots': 'teton.shots', 'shotsOut': 'teton.shotsOut',
+             'arrival': 'teton.arrival', 'view': 'teton.view'].each { gradleName, systemName ->
+                if (project.hasProperty(gradleName)) vmArg "-D${systemName}=${project.property(gradleName)}"
+            }
+            programArgs '--width', '1920', '--height', '1080'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+processResources {
+    def v = project.version
+    inputs.property 'version', v
+    filesMatching('fabric.mod.json') { expand version: v }
+}
+
+gradle.taskGraph.whenReady {
+    if (!chunks3Jar.exists()) throw new GradleException("Chunks3 jar not found: ${chunks3Jar}. Run ./build.sh first.")
+}

@@ -453,7 +453,7 @@ Clumping: species can grow in their own patches (`clump`: aspen groves, cedar br
 layers can gather into patches with open ground between (`patches`: oak mottes in the Hill Country, meadows between
 Alpine forest). Schema in `variants/db/README.md`.
 
-`variants/biome_variants.py SERVER_JAR TERRALITH_JAR` writes the biome files, features, names and
+`variants/biome_variants.py SERVER_JAR` plus the Terralith, Biomes O' Plenty, Wilder Wild and Terrestria jars and `../overrides/mods/elysium_flora.jar` writes the biome files, features, names and
 `elysium_atlas/variants.json` into `src/main/resources`; `--check` reports stale output. `/atlas variants`
 audits every variant against its parent (tags, spawns, features) and lists only problems. `/atlas here` and
 F3 show the region.
@@ -632,7 +632,6 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 - **On them:** oak woods and clearings, dandelions, poppies, pumpkins, sugar cane, pigs, sheep, cows, chickens, coal and
   a little iron, waterfalls you can swim up with a stone landing below, and empty copies of early player builds
   (dirt pillar, cobble box, bridge to nowhere, sand pyramid).
-- **Only here in the Nether:** water does not evaporate, and a bed sets your spawn without exploding (no sleeping).
-  No monsters spawn.
+- **Only here in the Nether:** water does not evaporate, and no monsters spawn. Beds still explode.
 - **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
   this biome as a day, telling it apart by its pale blue fog.

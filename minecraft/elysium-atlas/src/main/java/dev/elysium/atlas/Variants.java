@@ -143,7 +143,7 @@ public final class Variants {
                     b.addFeature(s, placed.get(f).orElseThrow(() -> new IllegalStateException("biome variant " + d.id + ": no placed feature " + f)));
             }
             ((BiomeAccessor) (Object) variant).elysium$setGenerationSettings(b.build());
-            ((BiomeAccessor) (Object) variant).elysium$setMobSettings(d.fauna == null ? parent.getMobSettings() : Fauna.override(d.id, parent.getMobSettings(), d.fauna));
+            ((BiomeAccessor) (Object) variant).elysium$setMobSettings(Fauna.of(d, parent.getMobSettings()));
             n++;
         }
         Atlas.LOG.info("Bound {} biome variants to their parents", n);

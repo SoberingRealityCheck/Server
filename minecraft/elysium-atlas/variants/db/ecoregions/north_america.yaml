@@ -44,6 +44,8 @@
   shrubs: {blackjack_oak: 2}
   shrub_density: 0.6
   ground: {leaf_litter: 1, little_bluestem: 5, big_bluestem: 2, yaupon: 1.5}
+  # Grass: green clearings of knee-high bluestem between the oaks, thin where the shade falls.
+  grass: {cover: [0.40, 0.70], height: [0.52, 0.75], lean: [0.10, 0.26], straw: [0.10, 0.30], seed_heads: [0.10, 0.25], patchy: [0.30, 0.50]}
   flowers: {plains_coreopsis: 2, indian_blanket: 2, drummond_phlox: 2, winecup: 1, texas_bluebonnet: 1}
   flower_density: 1.5
   rebase: {minecraft:swamp: minecraft:plains}
@@ -76,6 +78,8 @@
   # the photos show it grazed: short tawny turf, the tall bunchgrasses only here and there
   ground: {curly_mesquite: 3, sideoats_grama: 2, little_bluestem: 1.5, indiangrass: 0.25, big_bluestem: 0.2, switchgrass: 0.1}
   ground_density: 0.8
+  # Grass: mid-height bluestem and grama, grazed low in places.
+  grass: {cover: [0.60, 0.85], height: [0.46, 0.70], lean: [0.10, 0.28], straw: [0.30, 0.50], seed_heads: [0.20, 0.40], patchy: [0.15, 0.35]}
   flowers: {texas_bluebonnet: 4, texas_paintbrush: 2, winecup: 1, plains_coreopsis: 2, antelope_horn_milkweed: 0.5, tall_goldenrod: 0.5}
   flower_density: 2
   rebase:
@@ -128,6 +132,8 @@
   shrubs: {shin_oak: 2, ashe_juniper_shrub: 2, agarita: 1.5, texas_persimmon: 1}
   shrub_density: 2
   ground: {sideoats_grama: 1.6, little_bluestem: 1.6, curly_mesquite: 0.8}
+  # Grass: thin, short grass on limestone between cedar and oak.
+  grass: {cover: [0.35, 0.60], height: [0.30, 0.52], lean: [0.08, 0.24], straw: [0.30, 0.55], seed_heads: [0.15, 0.35], patchy: [0.40, 0.65]}
   flowers: {texas_bluebonnet: 3, texas_paintbrush: 1, indian_blanket: 1, texas_lantana: 1, winecup: 1}
   cactus: {texas_prickly_pear: 1}
   flower_density: 2
@@ -167,6 +173,8 @@
   shrubs: {blackjack_oak: 2, agarita: 0.5}
   shrub_density: 0.6
   ground: { little_bluestem: 4, indiangrass: 1.5, sideoats_grama: 1}
+  # Grass: shaggy little bluestem in the openings, pale and pinkish seed heads.
+  grass: {cover: [0.70, 0.95], height: [0.64, 0.93], lean: [0.12, 0.32], straw: [0.30, 0.50], seed_heads: [0.30, 0.50], patchy: [0.15, 0.35]}
   flowers: {indian_blanket: 2, texas_bluebonnet: 1, black_eyed_susan: 0.5, tall_goldenrod: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 0.8
@@ -213,6 +221,8 @@
   shrubs: {shin_oak: 1, smooth_sumac: 1}
   shrub_density: 0.5
   ground: {little_bluestem: 2, sideoats_grama: 1.5, buffalograss: 1.5, big_bluestem: 1.5, switchgrass: 0.7}
+  # Grass: bunches of bluestem and grama with red soil between, russet heads.
+  grass: {cover: [0.50, 0.75], height: [0.46, 0.70], lean: [0.10, 0.28], straw: [0.35, 0.60], seed_heads: [0.35, 0.55], patchy: [0.30, 0.55]}
   flowers: {indian_blanket: 2, plains_coreopsis: 1, winecup: 1, antelope_horn_milkweed: 0.5, sunflower: 1, purple_coneflower: 0.8, leadplant: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 1.0
@@ -280,6 +290,8 @@
   shrub_density: 0.5
   ground: {common_reed: 1.5, little_bluestem: 2, gulf_cordgrass: 2.5, sea_oats: 0.3}
   ground_density: 2.2
+  # Grass: closed, chest-high cordgrass and bluestem, green to gold, laid over by the sea wind.
+  grass: {cover: [0.80, 1.00], height: [0.75, 1.10], lean: [0.16, 0.36], straw: [0.15, 0.35], seed_heads: [0.15, 0.35], patchy: [0.00, 0.15]}
   flowers: {virginia_iris: 1, texas_paintbrush: 1, plains_coreopsis: 1.5, indian_blanket: 0.5}
   flower_density: 1.2
   cactus: {texas_prickly_pear: 1}
@@ -311,6 +323,8 @@
   # flat shortgrass to the horizon; the trees are all down in the canyons of the caprock
   trees: {plains_cottonwood: 1.5, honey_mesquite: 1, redberry_juniper: 3}
   ground: {blue_grama: 3, buffalograss: 3, little_bluestem: 0.5, sand_sagebrush: 0.5, russian_thistle: 0.2}
+  # Grass: shin-high grama and buffalograss, straw-pale with thin spots.
+  grass: {cover: [0.55, 0.80], height: [0.35, 0.58], lean: [0.10, 0.28], straw: [0.35, 0.65], seed_heads: [0.10, 0.25], patchy: [0.25, 0.45]}
   flowers: {sunflower: 2, desert_marigold: 1, winecup: 0.5, plains_coreopsis: 0.5}
   cactus: {texas_prickly_pear: 1}
   flower_density: 0.6
@@ -337,7 +351,7 @@
     outcrops: none
     strata: [smooth_sandstone, white_terracotta, terracotta, red_terracotta, red_sandstone, orange_terracotta, red_terracotta]
     soil: {coarse_dirt: few}
-    banks: {blocks: [red_sand, coarse_dirt], distance: 2}
+    banks: {blocks: [sand, coarse_dirt], distance: 2}
   micro: {trails: 0.004}
   fauna:   # pronghorn, prairie dog and burrowing owl are on the wishlist
     - {type: rabbit, weight: 10, group: [1, 3]}
@@ -353,9 +367,9 @@
   tree_cover: 0.035
   trees: {brush_mesquite: 2.5, pinyon_pine: 1, faxon_yucca: 0.8, cottonwood: 1.5}
   shrubs: {bajada_creosote: 9, ocotillo: 0.8, one_seed_juniper: 1}
-  shrub_density: 1.1
+  shrub_density: 1.5
   ground: {black_grama: 1.2, tobosa: 1, dead_brush: 0.6}
-  ground_density: 0.7
+  ground_density: 0.9
   flowers: {desert_marigold: 1, sacred_datura: 0.3}
   flower_density: 0.35
   cactus: {texas_prickly_pear: 2, tree_cholla: 0.8, lechuguilla: 2.5, sotol: 2}
@@ -375,8 +389,8 @@
     outcrops: few
     strata: [dripstone_block, light_gray_terracotta, white_terracotta, dripstone_block, light_gray_terracotta, brown_terracotta]
     ledges: {every: 3, keep: 0.6}
-    soil: {coarse_dirt: some, gravel: some}
-    top: sand
+    soil: {coarse_dirt: many, gravel: some, sand: few}
+    top: coarse_dirt   # bare tan-brown earth between the shrubs; sand on top read as a beach
     subsoil: dripstone_block
   micro: {boulders: 0.006, trails: 0.004}
   fauna:
@@ -395,6 +409,8 @@
   shrubs: {texas_ebony: 3, cenizo: 2, texas_persimmon: 1.5, agarita: 1}
   shrub_density: 2
   ground: {curly_mesquite: 2, sideoats_grama: 1}
+  # Grass: short mesquite grass in openings of the thorn brush (no usable photo).
+  grass: {cover: [0.25, 0.50], height: [0.28, 0.50], lean: [0.08, 0.26], straw: [0.35, 0.60], seed_heads: [0.10, 0.25], patchy: [0.45, 0.70]}
   flowers: {indian_blanket: 2, plains_coreopsis: 1, texas_lantana: 1}
   cactus: {texas_prickly_pear: 3, tree_cholla: 0.5}
   flower_density: 0.8
@@ -427,6 +443,8 @@
   shrub_density: 0.22
   ground: {big_bluestem: 3, indiangrass: 1.5, switchgrass: 1, little_bluestem: 0.8, cattail: 0.8, softstem_bulrush: 0.5}
   ground_density: 1.3
+  # Grass: closed tallgrass, greener than the Flint Hills; whole slopes turn russet later.
+  grass: {cover: [0.90, 1.00], height: [0.81, 1.04], lean: [0.12, 0.32], straw: [0.20, 0.40], seed_heads: [0.30, 0.50], patchy: [0.00, 0.12]}
   flowers: {purple_coneflower: 1.2, black_eyed_susan: 1, plains_coreopsis: 0.8, tall_goldenrod: 1.2, wild_bergamot: 0.7, butterfly_milkweed: 0.4, leadplant: 0.6, sunflower: 0.4, prairie_bluets: 0.3}
   flower_density: 2.0
   niches:
@@ -486,6 +504,8 @@
   shrub_density: 0.18
   ground: {big_bluestem: 2, little_bluestem: 2, indiangrass: 1, switchgrass: 0.5, common_reed: 0.4}
   ground_density: 1.1
+  # Grass: the reference field: closed bluestem with a third to half of it dry (approved look).
+  grass: {cover: [0.90, 1.00], height: [0.80, 1.05], lean: [0.12, 0.30], straw: [0.35, 0.50], seed_heads: [0.35, 0.50], patchy: [0.00, 0.08]}
   flowers: {butterfly_milkweed: 0.8, indian_blanket: 0.8, winecup: 0.6, leadplant: 0.6, prairie_bluets: 0.4, black_eyed_susan: 0.6, purple_coneflower: 0.5, antelope_horn_milkweed: 0.3}
   flower_density: 1.4
   niches:
@@ -731,6 +751,8 @@
   shrub_density: 3
   ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4}
   ground_density: 2.4
+  # Grass: knee-high wiregrass under open pines, mostly green.
+  grass: {cover: [0.65, 0.90], height: [0.50, 0.80], lean: [0.16, 0.36], straw: [0.15, 0.35], seed_heads: [0.20, 0.40], patchy: [0.25, 0.45]}
   flowers: {plains_coreopsis: 1, drummond_phlox: 0.6, tall_goldenrod: 0.5}
   flower_density: 0.8
   patches:
@@ -871,19 +893,22 @@
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
   shrubs: {coyote_willow: 1}
-  ground: {big_sagebrush: 1.5, blackbrush: 2, rabbitbrush: 0.7, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
-  ground_density: 0.7
+  ground: {big_sagebrush: 2.4, blackbrush: 2, rabbitbrush: 4, mormon_tea: 0.7, indian_ricegrass: 0.4, blue_grama: 0.7, big_galleta: 0.3, dead_brush: 0.2}
+  ground_density: 2.8
   flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
-  flower_density: 0.3
+  flower_density: 0.1
   cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
   cactus_density: 0.35
+  clumps: {rabbitbrush: {size: 28, share: 0.55, outside: 0.45}}
   niches:
     utah_juniper: {elevation: [1300, 2250]}
     pinyon_pine: {elevation: [1600, 2350]}
     ponderosa_pine: {elevation: [2200, 2800]}
     fremont_cottonwood: {water: riparian}
     coyote_willow: {water: riparian}
-    blackbrush: {elevation: [900, 1800]}
+    blackbrush: {elevation: [900, 1600]}
+    rabbitbrush: {elevation: [1600, 2700]}      # the low benches around Moab belong to blackbrush
+    big_sagebrush: {elevation: [1550, 2800]}
   also: [terralith:granite_cliffs, minecraft:meadow, terralith:alpine_highlands, terralith:forested_highlands, terralith:haze_mountain, terralith:white_cliffs, terralith:fractured_savanna, terralith:savanna_slopes, biomesoplenty:highland, terralith:shield, terralith:snowy_shield]   # sub-biomes of the 15 m bake that would otherwise stay vanilla green or snowy
   rebase:
     terralith:granite_cliffs: terralith:shrubland
@@ -897,11 +922,13 @@
     biomesoplenty:highland: terralith:shrubland
     terralith:shield: terralith:shrubland
     terralith:snowy_shield: terralith:shrubland
+    biomesoplenty:pasture: terralith:shrubland   # its barley turned the canyon floors into green fields
   ground_surface:
     geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
     rock: [terracotta, brown_terracotta]
     outcrops: some
-    soil: {red_sand: some, coarse_dirt: many, terracotta: some}
+    soil: {rooted_dirt: many, "elysium_flora:red_earth": some, packed_mud: few}   # tan and red-brown earth; red sand reads as bright orange in game
+    top: coarse_dirt
     banks: {blocks: [sand, coarse_dirt], distance: 4}
     strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
     strata_depth: 16
@@ -926,6 +953,8 @@
   shrub_density: 7
   ground: {wiregrass: 3, sawgrass: 1, bracken: 1, leaf_litter: 0.4}
   ground_density: 2.4
+  # Grass: wiregrass broken up by saw palmetto (no photo of its own).
+  grass: {cover: [0.50, 0.75], height: [0.45, 0.70], lean: [0.14, 0.32], straw: [0.15, 0.35], seed_heads: [0.15, 0.30], patchy: [0.30, 0.50]}
   flowers: {plains_coreopsis: 1, virginia_iris: 0.4}
   flower_density: 0.6
   niches:
@@ -961,6 +990,8 @@
   shrubs: {saw_palmetto: 1}
   ground: {sawgrass: 8, common_reed: 1}
   ground_density: 3.2
+  # Grass: sawgrass: tall, dense and even to the horizon (no photo).
+  grass: {cover: [0.85, 1.00], height: [0.85, 1.15], lean: [0.08, 0.24], straw: [0.20, 0.40], seed_heads: [0.15, 0.35], patchy: [0.00, 0.15]}
   flowers: {virginia_iris: 1}
   flower_density: 0.5
   niches:

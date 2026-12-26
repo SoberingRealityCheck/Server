@@ -9,8 +9,8 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
-version=0.26.0
-out="$here/../server-overrides/mods/elysium_atlas.jar"
+version=0.27.0
+out="${OUT:-$here/../server-overrides/mods/elysium_atlas.jar}"
 
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 major="$(javac -version 2>&1 | sed -nE 's/^javac ([0-9]+).*/\1/p')"
@@ -34,7 +34,7 @@ if [ ! -d "$work/mc" ]; then
 fi
 if [ ! -d "$work/fapi" ]; then
   mkdir -p "$work/fapi"
-  for part in fabric-api-base fabric-data-attachment-api-v1 fabric-command-api-v2 fabric-lifecycle-events-v1 fabric-resource-loader-v1 fabric-object-builder-api-v1 fabric-rendering-v1 fabric-rendering-fluids-v1 fabric-particles-v1 fabric-networking-api-v1; do
+  for part in fabric-api-base fabric-data-attachment-api-v1 fabric-command-api-v2 fabric-lifecycle-events-v1 fabric-resource-loader-v1 fabric-object-builder-api-v1 fabric-rendering-v1 fabric-rendering-fluids-v1 fabric-particles-v1 fabric-networking-api-v1 fabric-block-getter-api-v2; do
     unzip -qo "$work/fabric-api.jar" "META-INF/jars/$part-*.jar" -d "$work/fapi"
   done
 fi

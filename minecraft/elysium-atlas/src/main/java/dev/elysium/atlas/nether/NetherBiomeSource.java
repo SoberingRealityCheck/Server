@@ -2,7 +2,6 @@ package dev.elysium.atlas.nether;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.elysium.atlas.Atlas;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
@@ -72,17 +71,17 @@ public final class NetherBiomeSource extends BiomeSource {
     @Override
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
         // only below Y 64, so the roof keeps its own biomes
-        if (qy < 16 && Atlas.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
+        if (qy < 16 && NetherMap.active() && IceLine.get().nearest((qx << 2) + 2, (qz << 2) + 2) != null) return iceLine;
         // the heaps' air reaches the roof, except where a city hangs there
-        if (Atlas.active() && SlagFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null
+        if (NetherMap.active() && SlagFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null
                 && (qy < 16 || HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) == null)) return slag;
-        if (Atlas.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
-        if (Atlas.active() && StarCaverns.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return starCavern;
-        if (Atlas.active() && SporeFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return sporeField;
-        if (Atlas.active() && GreatRoots.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return greatRoots;
-        if (Atlas.active() && FoldedGrounds.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return foldedGround;
-        if (Atlas.active() && AlphaIslands.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return alphaIslands;
-        if (Atlas.active() && !extra.isEmpty()) {
+        if (NetherMap.active() && HangingCities.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return hangingCity;
+        if (NetherMap.active() && StarCaverns.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return starCavern;
+        if (NetherMap.active() && SporeFields.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return sporeField;
+        if (NetherMap.active() && GreatRoots.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return greatRoots;
+        if (NetherMap.active() && FoldedGrounds.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return foldedGround;
+        if (NetherMap.active() && AlphaIslands.get().at((qx << 2) + 2, (qz << 2) + 2) != null) return alphaIslands;
+        if (NetherMap.active() && !extra.isEmpty()) {
             Holder<Biome> patch = patch((qx << 2) + 2, (qz << 2) + 2);
             if (patch != null) return patch;
         }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "elysium_flora:blocks/weathered_granite",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "elysium_flora:weathered_granite"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

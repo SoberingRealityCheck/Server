@@ -7,13 +7,16 @@ bats, fish and other water animals. It does not cover monsters. You set the
 numbers in plain text files, and every number has a reason written next
 to it.
 
-It does two separate things:
+It does three separate things:
 
 1. **Which animals spawn.** A per-animal chance by season and biome
    (`*.rules`). Bears are barred in winter.
 2. **How many animals the area holds.** A per-player cap that depends on
    biome and season (`capacity.rules`). A winter taiga holds fewer animals
    than a summer forest.
+
+3. **How often you meet any of them.** A scale on every peaceful cap, plus
+   quiet and lively patches of ground (`density.properties`). See "Density".
 
 It is a small server-side Fabric mod. It needs Ecliptic Seasons for the
 calendar. It works with Respawning Animals, which is what makes animals
@@ -105,6 +108,42 @@ shows the cap at your feet and the count of animals the game sees.
 
 To turn the whole feature off, delete `capacity.rules`. The game's own cap
 then applies everywhere.
+
+## Density
+
+`density.properties` thins every peaceful category in the Overworld, the
+ones mods add too (glares, crabs, jellyfish). Monsters, MISC mobs and other
+dimensions are left alone.
+
+- **Scale.** Each player's cap for a category is multiplied by `scale`. For
+  land animals the base is the biome cap above. Never under 1.
+- **Quiet patches.** The ground is cut into irregular patches about 160
+  blocks apart. A share of them (`quiet`) spawns nothing. Each category has its
+  own patches, and each patch redraws after 20 to 50 minutes.
+- **Group size.** A lively patch cuts groups to 3 to 6, so most herds stay whole.
+- **New land.** The game also places animals as it creates a chunk. Those never
+  pass through the spawn tick (and Respawning Animals does not stop them in this
+  pack), so quiet patches and group size are applied there too. In a test they
+  were most of the animals met on new land.
+
+Patches come from the world seed, position and game time. Animals already
+in a world stay. Delete the file to turn it all off.
+
+Land animals are tuned by walking, because standing counts hide most of the
+change. Two copies of one world, the same four routes over new land (spawn,
+Hill Country, Ozarks, Rockies), 1032 blocks each, a fake player at walking
+pace, 2026-12-25:
+
+| | old rules | these rules |
+|---|---|---|
+| Land animals met within 48 blocks | 244 | 131 |
+| Food animals on the route from spawn | 64 | 19 |
+| Mean group, per route | 2.5 to 3.2 | 2.1 to 3.4 |
+
+The other categories were counted standing at 7 sites with an earlier setting
+(groups of 2 to 4). Sums over the sites, day: bats and bugs 106 to 35, glares
+30 to 6, fish 22 to 0.3 (one water site, in a quiet patch), monsters 490 to
+493.
 
 ## Edit the rules
 
@@ -305,7 +344,9 @@ count < cap ?   (the game's count, read through MobCountsAccessor)
 ```
 
 The spawn hook is one `@Inject` on `NaturalSpawner.getRandomSpawnMobAt`, at
-its return. The cap hook is one `@WrapOperation` on the
+its return. Animals placed with a new chunk are covered by wrapping
+`spawnMobsForChunkGeneration`. Group size wraps the `minCount` and `maxCount` reads in
+`spawnCategoryForPosition`. The cap hook is one `@WrapOperation` on the
 `MobCounts.canSpawn` call inside `LocalMobCapCalculator.canSpawn`. The
 rules and cap math (`Rules`, `RuleParser`, `Capacity`, `Table`) have no
 Minecraft in them, so they are tested with strings and no mocks.
@@ -314,6 +355,7 @@ Files:
 
 | File | Job |
 |---|---|
+| `.../Density.java` | Quiet patches, group sizes and cap scales. No Minecraft. |
 | `src/elysium/seasonalspawns/Rules.java` | The rule data and `chance()`. |
 | `.../RuleParser.java` | Text in, `Rules` out, or a list of `file:line: message`. |
 | `.../Capacity.java` | The cap math: weight sum, fraction, cap. No Minecraft. |
@@ -453,6 +495,8 @@ Not tested:
   player variable by type. A Minecraft update that reshapes either stops
   the server at startup, loudly. The cap hook is forced to load at server
   start (`verifyCapHook`) so it cannot hide until the first player joins.
+- Respawning Animals only churns land animals. The density scale also covers
+  the categories vanilla already despawns.
 - The cap is worked out per player and cached for 100 ticks (5 seconds).
   A season change takes up to 5 seconds to show in the cap.
 - The cap reads each sample spot at the surface, and skips spots in chunks
@@ -465,8 +509,8 @@ Not tested:
   rule steps at the season boundary. It does not ease in.
 - `mangrove_swamp` is tropical in this pack. Frogs, alligators and tortoises
   there only see 2-number rows.
-- Chunk-generation spawns do not go through the hook. With Respawning
-  Animals on, new chunks do not spawn animals at generation anyway.
+- Chunk-generation spawns skip the season rules and weight caps. Density
+  patches do apply to them.
 
 ## Ideas not built
 

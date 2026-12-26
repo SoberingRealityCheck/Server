@@ -110,3 +110,30 @@ asia_east:
   716: {name: Sakhalin Taiga, coast: {shingle: 0.6, arctic: 0.4}, sea: {shallow: "#3a6470", sea: "#22445a"}}
   715: {name: Okhotsk-Manchurian Taiga, coast: {shingle: 0.5, fjord: 0.5}, sea: {shallow: "#3a6470", sea: "#22445a"}}
   685: {name: Ussuri Forest, coast: {granite: 1.0}, sea: {shallow: "#3a7a80", sea: "#1e4a68"}, note: "Primorye"}
+
+caribbean:
+  325: {name: Bermuda Cedar Forest, coast: {white_sand: 0.5, limestone: 0.5}, sea: {shallow: "#58d0cc", sea: "#1e78b0"}, note: "pale, faintly pink shell sand between limestone headlands"}
+  459: {name: Cuban Rainforest, coast: {limestone: 0.6, white_sand: 0.4}, sea: {shallow: "#48c4c4", sea: "#1c70a8"}}
+  468: {name: Hispaniolan Rainforest, coast: {white_sand: 0.6, limestone: 0.4}, sea: {shallow: "#48c4c4", sea: "#1c70a8"}, note: "Samana"}
+  472: {name: Jamaican Rainforest, coast: {white_sand: 0.4, limestone: 0.6}, sea: {shallow: "#48c4c4", sea: "#1c70a8"}}
+  475: {name: Leeward Rainforest, coast: {volcanic: 0.7, sandy: 0.3}, sea: {shallow: "#3aa8b4", sea: "#1c6496"}, note: "black beaches of Montserrat and Basse-Terre"}
+  495: {name: Puerto Rican Rainforest, coast: {sandy: 0.7, limestone: 0.3}, sea: {shallow: "#44bcc0", sea: "#1c6ca0"}}
+  517: {name: Windward Rainforest, coast: {volcanic: 0.8, sandy: 0.2}, sea: {shallow: "#349eae", sea: "#1c5e90"}}
+  510: {name: Trinidad Rainforest, coast: {sandy: 0.8, marsh: 0.2}, sea: {shallow: "#5a9c8c", sea: "#2c6a7c"}, note: "Orinoco silt greens the water"}
+  530: {name: Cuban Palm Savanna, coast: {white_sand: 0.5, limestone: 0.3, marsh: 0.2}, sea: {shallow: "#50ccc8", sea: "#1c74ac"}}
+  532: {name: Hispaniolan Thorn Forest, coast: {white_sand: 0.6, limestone: 0.4}, sea: {shallow: "#50ccc8", sea: "#1c74ac"}}
+  535: {name: Jamaican Dry Forest, coast: {limestone: 0.7, white_sand: 0.3}, sea: {shallow: "#48c4c4", sea: "#1c70a8"}}
+  537: {name: Lesser Antillean Dry Forest, coast: {white_sand: 0.6, granite: 0.4}, sea: {shallow: "#50ccc8", sea: "#1c74ac"}}
+  543: {name: Puerto Rican Dry Forest, coast: {limestone: 0.6, sandy: 0.4}, sea: {shallow: "#48c4c4", sea: "#1c70a8"}}
+  548: {name: Trinidad Dry Forest, coast: {shingle: 0.5, sandy: 0.5}, sea: {shallow: "#5a9c8c", sea: "#2c6a7c"}}
+  552: {name: Bahamian Pineyards, coast: {white_sand: 0.7, limestone: 0.3}, sea: {shallow: "#6ce0d8", sea: "#1e84bc"}, note: "oolite sand banks"}
+  579: {name: Zapata Swamp, coast: {marsh: 0.8, white_sand: 0.2}, sea: {shallow: "#6cbcaa", sea: "#1c74a4"}}
+  599: {name: Caribbean Shrublands, coast: {limestone: 0.6, white_sand: 0.4}, sea: {shallow: "#5cd8d4", sea: "#1c7ab4"}}
+  600: {name: Cuban Cactus Scrub, coast: {limestone: 0.9, shingle: 0.1}, sea: {shallow: "#40b8c0", sea: "#1a64a0"}, note: "raised coral terraces of Maisi"}
+  533: {name: Revillagigedo Dry Forest, coast: {volcanic: 1.0}, sea: {shallow: "#2e8aa0", sea: "#1a5088"}}
+  568: {name: Clipperton Island, coast: {white_sand: 1.0}, sea: {shallow: "#58c8cc", sea: "#1a60a0"}}
+
+hawaii:
+  623: {name: Hawaiian Rainforest, coast: {volcanic: 1.0}, sea: {shallow: "#2e8c9c", sea: "#1a5488"}, note: "Hana, Hilo, Na Pali sea cliffs"}
+  636: {name: Hawaiian Dry Forest, coast: {volcanic: 0.6, white_sand: 0.4}, sea: {shallow: "#40b4bc", sea: "#1a6098"}}
+  640: {name: Hawaiian Low Shrublands, coast: {white_sand: 0.5, volcanic: 0.5}, sea: {shallow: "#48c0c4", sea: "#1a68a0"}}

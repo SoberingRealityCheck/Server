@@ -1,6 +1,5 @@
 package dev.elysium.atlas.nether;
 
-import dev.elysium.atlas.Atlas;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -36,7 +35,7 @@ public final class StarBirds {
     }
 
     private static void tick(ServerLevel level) {
-        if (level.dimension() != Level.NETHER || level.getGameTime() % INTERVAL != 0 || !Atlas.active()) return;
+        if (level.dimension() != Level.NETHER || level.getGameTime() % INTERVAL != 0 || !NetherMap.active()) return;
         for (ServerPlayer player : level.players()) {
             StarCaverns.Cavern c = StarCaverns.get().at(player.getBlockX(), player.getBlockZ());
             AABB around = player.getBoundingBox().inflate(COUNT_RADIUS);

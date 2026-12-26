@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/saguaro/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/clump_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/saguaro/clump_1",
+        "weight": 1
+      }
+    ]
+  }
+}

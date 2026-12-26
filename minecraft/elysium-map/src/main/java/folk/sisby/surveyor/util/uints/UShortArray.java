@@ -42,7 +42,7 @@ public record UShortArray(short[] value) implements ArrayUInts {
 		}
 
 		for (int i = 1; i < this.value.length; i += 2) {
-			packed[i / 2] = packed[i / 2] | this.value[i];
+			packed[i / 2] = packed[i / 2] | this.value[i] & 65535; // unsigned, or it would overwrite its neighbour
 		}
 
 		return packed;

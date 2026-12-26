@@ -2,7 +2,6 @@ package dev.elysium.atlas.nether;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.elysium.atlas.Atlas;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
@@ -21,7 +20,7 @@ public record NetherGround(DensityFunction fallback) implements DensityFunction 
 
     @Override
     public double compute(FunctionContext ctx) {
-        if (!Atlas.active()) return fallback.compute(ctx);
+        if (!NetherMap.active()) return fallback.compute(ctx);
         int x = ctx.blockX(), y = ctx.blockY(), z = ctx.blockZ();
         // under the great roots the cavern stays open nearly to the roof
         RootSystem roots = y >= OPEN_TOP ? GreatRoots.get().at(x, z) : null;
@@ -45,7 +44,7 @@ public record NetherGround(DensityFunction fallback) implements DensityFunction 
 
     @Override
     public void fillArray(double[] out, ContextProvider ctx) {
-        if (!Atlas.active()) fallback.fillArray(out, ctx);
+        if (!NetherMap.active()) fallback.fillArray(out, ctx);
         else ctx.fillAllDirectly(out, this);
     }
 

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.elysium.map.mixin",
+  "plugin": "dev.elysium.map.CubicMixins",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["CubeWorldMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

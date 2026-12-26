@@ -16,6 +16,9 @@ public final class FoldedGrounds {
 
     public static FoldedGrounds get() { return INSTANCE; }
 
+    /** Forget what was found, when another world is loaded. */
+    void clear() { cells.clear(); }
+
     /** The patch whose outline holds this column, or null. */
     public FoldShape at(int bx, int bz) {
         int gx = Math.floorDiv(bx, CELL), gz = Math.floorDiv(bz, CELL);

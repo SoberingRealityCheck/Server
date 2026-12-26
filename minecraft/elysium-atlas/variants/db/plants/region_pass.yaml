@@ -124,9 +124,9 @@ etcho:
   niche: {water: dry}
   range: Sonora and Sinaloa thornforest; stands above the canopy.
   look: Tall branched columnar cactus.
-  render: 'ref("terrestria:saguaro_cactus")'
+  render: 'ref("elysium_flora:cardon")'
   sapling: acacia_sapling   # survival rule only: it must place on thornforest soil and turf
-  stand_in: Terrestria saguaro.
+  stand_in: our cardon.
 
 palo_brasil:
   name: Palo brasil

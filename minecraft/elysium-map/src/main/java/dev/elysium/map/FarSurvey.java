@@ -37,6 +37,7 @@ import net.minecraft.world.level.levelgen.RandomState;
  * Puts land on the map as far as a player can see it, which with Distant Horizons is much further than the chunks the
  * server loads. No chunk is generated: the biome and ground height at points across each chunk come from the atlas data
  * (or, in other worlds, from the world generator at one point), on one low-priority thread. A chunk that is later loaded is recorded properly and replaces this.
+ * In a cubic world the heights come from its generator, at the same points.
  * In an atlas world's Nether the survey is {@link NetherSurvey}'s, over its own, shorter radius.
  */
 public final class FarSurvey {
@@ -80,6 +81,7 @@ public final class FarSurvey {
 		if (busy || level.getGameTime() % PERIOD != 0) return;
 		boolean nether = NetherSurvey.applies(level);
 		if (!nether && level.dimension() != Level.OVERWORLD) return;
+		boolean cubic = CubicWorld.is(level);
 		int radius = nether ? Surveyor.CONFIG.netherRevealRadius : Surveyor.CONFIG.revealRadius;
 		if (radius <= 0) return;
 		ResourceKey<Level> dimension = level.dimension();
@@ -94,7 +96,9 @@ public final class FarSurvey {
 			for (int[] offset : offsets(radius)) {
 				ChunkPos pos = new ChunkPos(here.x() + offset[0], here.z() + offset[1]);
 				if (exploration.exploredChunk(dimension, pos)) continue;
-				(terrain.contains(pos) ? known : unknown).add(pos);
+				boolean surveyed = terrain.contains(pos);
+				if (surveyed && cubic && !terrain.getRegion(RegionPos.of(pos)).prepare().isDone()) continue; // Next time
+				(surveyed ? known : unknown).add(pos);
 				if (unknown.size() >= BATCH || known.size() >= 1024) break;
 			}
 			reveal(exploration, dimension, known); // Someone else's land, or a chunk surveyed before
@@ -108,6 +112,7 @@ public final class FarSurvey {
 					List<Surveyed> surveyed = new ArrayList<>(unknown.size());
 					for (ChunkPos pos : unknown) surveyed.add(nether ? netherSurvey(generator, random, pos) : survey(level, generator, random, pos));
 					Surveyor.LOGGER.debug("[Elysium Map] Surveyed {} chunks in {} ms", surveyed.size(), (System.nanoTime() - start) / 1_000_000);
+					if (cubic) for (ChunkPos pos : unknown) terrain.getRegion(RegionPos.of(pos)).prepare().join(); // so storing does not wait for the disk
 					level.getServer().execute(() -> store(level, player, surveyed));
 				} catch (Throwable e) {
 					Surveyor.LOGGER.error("[Elysium Map] Far survey failed", e);
@@ -124,6 +129,14 @@ public final class FarSurvey {
 
 	private static Surveyed survey(ServerLevel level, ChunkGenerator generator, RandomState random, ChunkPos pos) {
 		Point[] points = new Point[CELLS * CELLS]; // x * CELLS + z
+		if (CubicWorld.is(level)) {
+			for (int i = 0; i < points.length; i++) {
+				CubicSurvey.Ground ground = CubicSurvey.ground(level, pos.getMinBlockX() + CELL / 2 + CELL * (i / CELLS), pos.getMinBlockZ() + CELL / 2 + CELL * (i % CELLS));
+				if (ground == null) return null; // Asked again later
+				points[i] = new Point(ground.floor(), ground.surface(), ground.biome());
+			}
+			return new Surveyed(pos, points);
+		}
 		Holder<Biome>[] biomes = null;
 		for (int i = 0; i < points.length; i++) {
 			int x = pos.getMinBlockX() + CELL / 2 + CELL * (i / CELLS), z = pos.getMinBlockZ() + CELL / 2 + CELL * (i % CELLS);
@@ -182,6 +195,7 @@ public final class FarSurvey {
 		int[] layers = DimensionSupport.getSummaryLayers(level);
 		List<ChunkPos> stored = new ArrayList<>(surveyed.size());
 		for (Surveyed chunk : surveyed) {
+			if (chunk == null) continue;
 			RegionSummary region = terrain.getRegion(RegionPos.of(chunk.pos));
 			region.putSurveyed(chunk.pos, NetherSurvey.applies(level)
 				? NetherSurvey.record(layers, chunk.pos, chunk.points[0].biome.value(), region.surveyBiomes(), region.surveyBlocks())

@@ -55,7 +55,7 @@ mkdir -p "$work/classes"
 # -Xlint:-classfile hides noise about annotation jars the game does not ship.
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$cp_list" \
   $(find "$here/src" -name '*.java')
-cp "$here"/res/* "$work/classes/"
+cp -r "$here"/res/. "$work/classes/"
 
 # --- check ---------------------------------------------------------------
 echo "== self-test"

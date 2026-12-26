@@ -238,7 +238,7 @@ utah_juniper:
   latin: Juniperus osteosperma
   form: tree
   niche: {water: dry}
-  leaf: "#7a8a5e"
+  leaf: "#92a94e"
   leaf_note: Yellow-green scale leaves.
   range: Great Basin and Colorado Plateau.
   render: 'ref("elysium_flora:utah_juniper")'
@@ -315,7 +315,7 @@ rabbitbrush:
   latin: Ericameria nauseosa
   form: shrub_ground
   range: Disturbed ground across the interior West; yellow in autumn.
-  render: 'flowers("bush", ("biomesoplenty:goldenrod", {"half": "lower"}), weights=[2, 1])'
+  render: 'flowers("elysium_flora:rabbitbrush", "short_dry_grass", weights=[12, 1])'
 
 shadscale:
   name: Shadscale
@@ -336,7 +336,7 @@ white_bursage:
   latin: Ambrosia dumosa
   form: shrub_ground
   range: Mojave and Sonoran deserts, with creosote.
-  render: 'flowers("dead_bush", "bush", weights=[1, 1])'
+  render: 'flowers("elysium_flora:sagebrush", "bush", weights=[2, 1])'   # low, pale grey-green
 
 brittlebush:
   name: Brittlebush
@@ -366,9 +366,21 @@ saguaro:
   form: cactus
   niche: {water: dry}
   range: Sonoran desert slopes and bajadas.
-  render: 'ref("terrestria:saguaro_cactus")'
+  look: "One tall ribbed column, arms from half way up on the older ones."
+  render: 'ref("elysium_flora:saguaro")'
   sapling: terrestria:saguaro_cactus_sapling
-  stand_in: Terrestria saguaro.
+
+jojoba:
+  name: Jojoba
+  latin: Simmondsia chinensis
+  form: shrub
+  evergreen: true
+  leaf: "#77864a"
+  leaf_note: Leathery grey-green leaves held upright.
+  range: Rocky upland slopes of the Sonoran desert, about 600 to 1,300 m.
+  look: Dense rounded bush, about waist to head high.
+  render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(1, 1, 0))'
+  sapling: dead_bush
 
 palo_verde:
   name: Foothill palo verde
@@ -384,8 +396,8 @@ big_galleta:
   name: Big galleta
   latin: Pleuraphis rigida
   form: grass
-  colour: "#a4a87a"
-  colour_note: Coarse pale grey-green bunchgrass.
+  colour: "#b2a67e"
+  colour_note: Coarse pale bunchgrass, grey-green after rain and straw otherwise.
   range: Mojave and Sonoran deserts.
   render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[3, 1])'
 
@@ -412,8 +424,8 @@ indian_ricegrass:
   name: Indian ricegrass
   latin: Achnatherum hymenoides
   form: grass
-  colour: "#a0a878"
-  colour_note: Pale green bunchgrass with airy seed heads.
+  colour: "#b6aa80"
+  colour_note: Bunchgrass with airy seed heads, green in spring and pale straw after.
   range: Sandy basins of the Great Basin and Colorado Plateau.
   render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[3, 1])'
 
@@ -1177,3 +1189,83 @@ western_juniper:
   crown_area: 26
   sapling: spruce_sapling
   stand_in: Utah juniper model, its close relative.
+
+# ---------------------------------------------------------------- Great Lakes and Shield (343, 344, 377)
+# The pines and black spruce as Elysium models. Own ids, so the regions that use the plain ones stay as they are.
+northern_white_pine:
+  name: Eastern white pine
+  latin: Pinus strobus
+  form: tree
+  leaf: "#4f7a5a"
+  leaf_note: Soft slender blue-green needles in fives.
+  range: Great Lakes, New England, Appalachians.
+  look: Tall, layered, plume-like crown above the hardwoods.
+  render: 'ref("elysium_flora:eastern_white_pine")'
+  sapling: spruce_sapling
+  crown_area: 78
+  stand_in: Elysium model.
+
+northern_red_pine:
+  name: Red pine
+  latin: Pinus resinosa
+  form: tree
+  niche: {water: dry}
+  leaf: "#3e6a38"
+  leaf_note: Long dark green needles in twos.
+  range: Sandy plains of the Great Lakes.
+  render: 'ref("elysium_flora:red_pine")'
+  sapling: spruce_sapling
+  crown_area: 72
+  stand_in: Elysium model.
+
+northern_jack_pine:
+  name: Jack pine
+  latin: Pinus banksiana
+  form: tree
+  niche: {water: dry}
+  leaf: "#6a8a48"
+  leaf_note: Short twisted yellow-green needles in twos.
+  range: Sandy and rocky ground of the Canadian Shield, after fire.
+  render: 'ref("elysium_flora:jack_pine")'
+  sapling: spruce_sapling
+  crown_area: 30
+  stand_in: Elysium model.
+
+northern_black_spruce:
+  name: Black spruce
+  latin: Picea mariana
+  form: tree
+  niche: {water: wet}
+  leaf: "#3a5a3e"
+  leaf_note: Short dull dark blue-green needles.
+  range: Bogs and permafrost across the boreal forest.
+  look: Thin spindly spire with a club of branches at the top.
+  render: 'ref("elysium_flora:black_spruce")'
+  sapling: spruce_sapling
+  crown_area: 10
+  stand_in: Elysium model.
+
+american_beachgrass:
+  name: American beachgrass
+  latin: Ammophila breviligulata
+  form: herb
+  clump: {size: 10, share: 0.5}
+  range: Foredunes of the Great Lakes and the Atlantic coast; holds the sand.
+  render: 'flowers("biomesoplenty:dune_grass")'
+  stand_in: Biomes O' Plenty dune grass, which only stands on sand.
+
+wild_blue_lupine:
+  name: Wild blue lupine
+  latin: Lupinus perennis
+  form: flower
+  clump: {size: 16, share: 0.3}
+  range: Sandy oak savanna and barrens of the Great Lakes; food of the Karner blue.
+  render: 'flowers("cornflower", "allium", weights=[3, 1])'
+  stand_in: Cornflower and allium.
+
+beaked_hazel:
+  name: Beaked hazel
+  latin: Corylus cornuta
+  form: shrub_ground
+  range: Northwoods understorey.
+  render: 'flowers("bush")'

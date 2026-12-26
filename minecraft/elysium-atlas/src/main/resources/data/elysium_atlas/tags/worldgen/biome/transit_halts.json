@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:is_nether",
+    "elysium_atlas:ice_line",
+    "elysium_atlas:hanging_city",
+    "elysium_atlas:star_cavern",
+    "elysium_atlas:spore_field",
+    "elysium_atlas:great_roots",
+    "elysium_atlas:folded_ground",
+    "elysium_atlas:alpha_islands",
+    "elysium_atlas:slag_terraces"
+  ]
+}

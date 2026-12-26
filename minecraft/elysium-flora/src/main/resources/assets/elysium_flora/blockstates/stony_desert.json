@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "elysium_flora:block/stony_desert_0"
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_0",
+        "y": 90
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_0",
+        "y": 180
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_0",
+        "y": 270
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_1"
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_1",
+        "y": 90
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_1",
+        "y": 180
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_1",
+        "y": 270
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_2"
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_2",
+        "y": 90
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_2",
+        "y": 180
+      },
+      {
+        "model": "elysium_flora:block/stony_desert_2",
+        "y": 270
+      }
+    ]
+  }
+}

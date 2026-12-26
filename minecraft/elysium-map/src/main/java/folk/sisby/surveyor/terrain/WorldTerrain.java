@@ -1,5 +1,6 @@
 package folk.sisby.surveyor.terrain;
 
+import dev.elysium.map.CubicWorld;
 import folk.sisby.surveyor.Surveyor;
 import folk.sisby.surveyor.SurveyorEvents;
 import folk.sisby.surveyor.SurveyorExploration;
@@ -76,6 +77,7 @@ public class WorldTerrain {
 	}
 
 	public static void onChunkLoad(Level world, LevelChunk chunk, boolean generated) {
+		if (CubicWorld.is(world)) return; // The chunk is empty: CubicSurvey reads the cubes
 		WorldTerrain terrain = of(world);
 		if (terrain != null) {
 			ChunkSummary chunkSummary = terrain.get(chunk.getPos());
@@ -86,6 +88,7 @@ public class WorldTerrain {
 	}
 
 	public static void onChunkUnload(Level world, LevelChunk chunk) {
+		if (CubicWorld.is(world)) return;
 		WorldTerrain terrain = of(world);
 		if (terrain != null) {
 			// isUnsaved is true for any chunk a player has stood near (inhabited time), so on the server go by the blocks.
@@ -154,6 +157,12 @@ public class WorldTerrain {
 				.putChunk(world, chunk);
 			SurveyorEvents.Invoke.terrainUpdated(WorldSummary.of(world), chunk.getPos());
 		}
+	}
+
+	/** Stores a record made by CubicSurvey, which also sends it. */
+	public void put(ChunkPos pos, ChunkSummary chunk) {
+		this.getRegion(RegionPos.of(pos)).put(pos, chunk);
+		SurveyorEvents.Invoke.terrainUpdated(this.summary, pos);
 	}
 
 	public static void onTick(ServerLevel world) {

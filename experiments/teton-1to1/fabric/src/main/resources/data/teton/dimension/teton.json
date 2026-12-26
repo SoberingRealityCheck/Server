@@ -1,0 +1,13 @@
+{
+  "type": "teton:carrier",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "teton:alpine",
+      "lakes": false,
+      "features": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

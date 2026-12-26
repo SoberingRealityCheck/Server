@@ -71,6 +71,20 @@ def hx(c): return [int(c[i:i + 2], 16) for i in (1, 3, 5)]
 def mix(a, b, t): return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(hx(a), hx(b)))
 
 
+NEEDLES = {"minecraft:spruce_leaves", "biomesoplenty:fir_leaves", "biomesoplenty:pine_leaves", "biomesoplenty:redwood_leaves",
+           "terrestria:hemlock_leaves", "terrestria:redwood_leaves", "terrestria:cypress_leaves", "wilderwild:cypress_leaves"}
+
+
+def needles(block, c):
+    """A conifer's colour as a tint. Species colours are read off photos, shade between the needles included; the leaf
+    texture and the game's own shade darken them again, down to near black. So dark ones are lifted, the darkest most:
+    sunlit crowns then come out at 80-130 of 255, as they do in photos of the Rockies."""
+    if block not in NEEDLES or c == "bare": return c
+    r = hx(c); v = max(r)
+    if not 0 < v < 150: return c
+    return "#" + "".join(f"{round(x * 150 * (v / 150) ** 0.35 / v):02x}" for x in r)
+
+
 def mean(items):
     """[(colour or 'bare', weight)] -> colour, or 'bare' when most of the weight is leafless."""
     tot = sum(w for _, w in items)
@@ -126,6 +140,13 @@ def classes(eid):
     if c: return c["phase"], c["winter"], c.get("grass", c["winter"])
     ph, w = DEFAULT.get(_load()["eco"].get(str(eid), {}).get("biome_num"), ("mid", "snow"))
     return ph, w, w
+
+
+def wet_from(eid):
+    """The subseason (0 = early spring, February) in which a tropical region's early_wet begins."""
+    month = (_load()["climate"].get(eid) or {}).get("rains", 4)
+    if not isinstance(month, int) or not 1 <= month <= 12: raise SystemExit(f"region_climate.yaml: {eid}: rains is a month from 1 to 12")
+    return (month - 2) % 12
 
 
 def moves(eid, prof, leaves_of):
@@ -195,4 +216,4 @@ def palettes(eid, prof, leaves_of):
         if k == "regime" or not isinstance(v, dict): continue
         e = expand(v, subs)
         if e and (k == "grass" or k in out): out[k] = e
-    return out, tropical, mv
+    return {k: [needles(k, c) for c in v] for k, v in out.items()}, tropical, mv

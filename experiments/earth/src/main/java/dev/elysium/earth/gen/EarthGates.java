@@ -1,0 +1,341 @@
+package dev.elysium.earth.gen;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.elysium.atlas.gate.Gates;
+import dev.elysium.atlas.nether.NetherMap;
+import dev.elysium.atlas.site.Sites;
+import dev.elysium.earth.town.Towns;
+import io.github.pirut.chunks3.CubicLevel;
+import io.github.pirut.chunks3.ServerCubeWorld;
+import io.github.pirut.chunks3.gen.Built;
+import io.github.pirut.chunks3.portal.CubicPortals;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.GZIPInputStream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Where the gates to the Nether stand on the 1:1 Earth, and their halls. The old world ran its lines from city to city,
+ * so there is one at the edge of every great city and more along the old highways, close together where roads are and far
+ * apart where there are none (data/gates.json). One stands a walk from where new players arrive, one beside each warp station.
+ *
+ * <p>Which gates there are, and where their halts lie in the Nether, follows from the seed, the roads and the map of the
+ * Nether alone, so the Nether never waits for the Earth's terrain. The hall then takes the best ground within a few
+ * hundred blocks, which is about one block in the Nether.
+ */
+public final class EarthGates implements Built, Gates.World {
+    private static final JsonObject DATA = read();
+    private static final int APART = DATA.get("apart").getAsInt();
+    private static final double LONELY = DATA.get("lonely").getAsDouble(), SURE = DATA.get("highways_for_sure").getAsDouble();
+    /** Nearest that two gates may stand. */
+    private static final int CLOSE = 12_000;
+    /** How far a hall may move from its gate's place to find good ground, and all it can touch from its own middle. */
+    private static final int SEEK = 420, REACH = 120;
+    /** Pixels of this tile level tell how the ground lies: coarse, so that a far view needs no fine tiles for it. */
+    private static final int COARSE = 2;
+    private static final int REGION = 1024;
+
+    private static JsonObject read() {
+        try (var in = new InputStreamReader(EarthGates.class.getResourceAsStream("/elysium_earth/gates.json"), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(in).getAsJsonObject();
+        } catch (IOException broken) {
+            throw new UncheckedIOException(broken);
+        }
+    }
+
+    /** A gate and the hall about it, dug when first asked for. */
+    private static final class Placed {
+        final Gates.Gate gate;
+        final int seek, keepX, keepZ, keep;
+        volatile GateHall hall;
+        /** Stays {@code keep} blocks away from (keepX, keepZ), for a gate beside something. */
+        Placed(int x, int z, int seek, int keepX, int keepZ, int keep) {
+            gate = new Gates.Gate(Math.floorDiv(x, SCALE), Math.floorDiv(z, SCALE), x, z);
+            this.seek = seek; this.keepX = keepX; this.keepZ = keepZ; this.keep = keep;
+        }
+        boolean near(long x0, long z0, long x1, long z1, int margin) {
+            return gate.x() - margin <= x1 && gate.x() + margin >= x0 && gate.z() - margin <= z1 && gate.z() + margin >= z0;
+        }
+    }
+    private static final int SCALE = (int) NetherMap.SCALE;
+
+    private final Land land;
+    private final Noise noise;
+    private final OldRoads roads;
+    private final EarthNether nether;
+    private final long seed;
+    private final java.util.function.Supplier<Towns> towns;
+    private final List<Placed> fixed = new ArrayList<>(), beside = new ArrayList<>();
+    private final ConcurrentHashMap<Long, List<Placed>> squares = new ConcurrentHashMap<>();
+    private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
+    /** The gates that matter to the last square a thread asked about: terrain asks for neighbouring columns in turn. */
+    private record Region(int i, int j, List<Placed> gates) {}
+    private final ThreadLocal<Region> last = new ThreadLocal<>();
+
+    EarthGates(Land land, Noise noise, OldRoads roads, EarthNether nether, java.util.function.Supplier<Towns> towns, List<Sites.Spot> stations, int[] arrival, long seed) {
+        this.land = land; this.noise = noise; this.roads = roads; this.nether = nether; this.towns = towns; this.seed = seed;
+        RandomSource r = RandomSource.create(seed ^ 0x47415445L);
+        for (Sites.Spot s : stations) {
+            double turn = r.nextDouble() * 2 * Math.PI, far = 230 + r.nextInt(60);
+            Placed p = new Placed(s.x() + (int) (far * Math.cos(turn)), s.z() + (int) (far * Math.sin(turn)), 160, s.x(), s.z(), 200);
+            fixed.add(p); beside.add(p);
+        }
+        for (int n = 0; n < 60; n++) {
+            double turn = r.nextDouble() * 2 * Math.PI, far = 1500 + r.nextInt(1500);
+            int x = arrival[0] + (int) (far * Math.cos(turn)), z = arrival[1] + (int) (far * Math.sin(turn));
+            if (n < 59 && !dry(x, z)) continue;
+            addApart(new Placed(x, z, SEEK, 0, 0, 0));
+            break;
+        }
+        for (City c : cities()) atEdge(c, r);
+    }
+
+    // Which gates there are ----------------------------------------------------------------------
+
+    private record City(int x, int z, int radius) {}
+
+    private List<City> cities() {
+        List<City> found = new ArrayList<>();
+        try (var in = new BufferedReader(new InputStreamReader(new GZIPInputStream(nether.cities()), StandardCharsets.UTF_8))) {
+            for (String line; (line = in.readLine()) != null; ) {
+                String[] part = line.split("\t");
+                found.add(new City(Integer.parseInt(part[1]) * SCALE, Integer.parseInt(part[2]) * SCALE, Integer.parseInt(part[3]) * SCALE));
+            }
+        } catch (IOException broken) {
+            throw new UncheckedIOException(broken);
+        }
+        return found;
+    }
+
+    /** One gate where a highway leaves the city, or simply at its edge. */
+    private void atEdge(City c, RandomSource r) {
+        for (int n = 0; n < 40; n++) {
+            double turn = r.nextDouble() * 2 * Math.PI, far = c.radius * (0.55 + 0.35 * r.nextDouble());
+            int x = c.x + (int) (far * Math.cos(turn)), z = c.z + (int) (far * Math.sin(turn));
+            int[] by = byRoad(x - 2500, z - 2500, 5000, r);
+            if (by == null && n < 25) continue;
+            if (by != null) { x = by[0]; z = by[1]; }
+            if (!dry(x, z)) continue;
+            addApart(new Placed(x, z, SEEK, 0, 0, 0));
+            return;
+        }
+    }
+
+    private void addApart(Placed p) {
+        for (Placed q : fixed) if (Math.hypot(q.gate.x() - p.gate.x(), q.gate.z() - p.gate.z()) < CLOSE) return;
+        fixed.add(p);
+    }
+
+    /** The gate of a square of the country, if it has one. */
+    private List<Placed> square(int i, int j) {
+        return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+            RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x47415445L));
+            // Keeping off the square's edges keeps neighbours apart.
+            int x0 = i * APART + CLOSE / 2, z0 = j * APART + CLOSE / 2, size = APART - CLOSE;
+            double roll = r.nextDouble();
+            if (roll < roads.pieces(x0 + size / 2, z0 + size / 2) / SURE) for (int n = 0; n < 16; n++) {
+                int[] by = byRoad(x0, z0, size, r);
+                if (by != null && dry(by[0], by[1])) return alone(by[0], by[1]);
+            }
+            if (roll < LONELY) for (int n = 0; n < 8; n++) {
+                int x = x0 + r.nextInt(size), z = z0 + r.nextInt(size);
+                if (dry(x, z)) return alone(x, z);
+            }
+            return List.of();
+        });
+    }
+
+    private List<Placed> alone(int x, int z) {
+        for (Placed p : fixed) if (Math.hypot(p.gate.x() - x, p.gate.z() - z) < CLOSE) return List.of();
+        return List.of(new Placed(x, z, SEEK, 0, 0, 0));
+    }
+
+    /** A place a little way off some old highway in a square, or null. */
+    private int[] byRoad(int x0, int z0, int size, RandomSource r) {
+        int[] on = roads.pick(x0, z0, size, r);
+        if (on == null) return null;
+        double length = Math.max(1, Math.hypot(on[2], on[3])), off = (r.nextBoolean() ? 1 : -1) * (110 + r.nextInt(160));
+        return new int[]{on[0] - (int) (off * on[3] / length), on[1] + (int) (off * on[2] / length)};
+    }
+
+    /** Whether the map of the Nether, 200 blocks to a pixel, shows land all round. */
+    private boolean dry(int x, int z) {
+        int nx = Math.floorDiv(x, SCALE), nz = Math.floorDiv(z, SCALE);
+        for (int d = 0; d < 5; d++) {
+            double sea = nether.ground(nx + (d == 1 ? 2 : d == 2 ? -2 : 0), nz + (d == 3 ? 2 : d == 4 ? -2 : 0));
+            if (sea < 0 || sea > 0.3) return false;
+        }
+        return true;
+    }
+
+    /** Gates whose place comes within {@code margin} of a box. */
+    private List<Placed> near(long x0, long z0, long x1, long z1, int margin) {
+        List<Placed> found = null;
+        for (Placed p : fixed) if (p.near(x0, z0, x1, z1, margin)) (found == null ? found = new ArrayList<>(2) : found).add(p);
+        for (long j = Math.floorDiv(z0 - margin, APART); j <= Math.floorDiv(z1 + margin, APART); j++)
+            for (long i = Math.floorDiv(x0 - margin, APART); i <= Math.floorDiv(x1 + margin, APART); i++) {
+                for (Placed p : square((int) i, (int) j)) if (p.near(x0, z0, x1, z1, margin)) (found == null ? found = new ArrayList<>(2) : found).add(p);
+            }
+        return found == null ? List.of() : found;
+    }
+
+    private List<Placed> region(int x, int z) {
+        int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);
+        Region known = last.get();
+        if (known == null || known.i != i || known.j != j)
+            last.set(known = new Region(i, j, near((long) i * REGION, (long) j * REGION, (i + 1L) * REGION - 1, (j + 1L) * REGION - 1, SEEK + REACH)));
+        return known.gates;
+    }
+
+    @Override public Gates.Gate at(int x, int z) {
+        for (Placed p : region(x, z)) if (hall(p).distance(x, z) < GateHall.LAND) return p.gate;
+        return null;
+    }
+
+    @Override public List<Gates.Gate> halts(int x0, int z0, int x1, int z1) {
+        long s = SCALE;
+        return near(x0 * s, z0 * s, (x1 + 1) * s - 1, (z1 + 1) * s - 1, 0).stream().map(p -> p.gate).toList();
+    }
+
+    @Override public List<Gates.Gate> besideStations() { return beside.stream().map(p -> p.gate).toList(); }
+
+    /** Every gate in a box, for maps and tests. */
+    public List<Gates.Gate> within(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }
+
+    // The hall's ground --------------------------------------------------------------------------
+
+    private GateHall hall(Placed p) {
+        GateHall known = p.hall;
+        if (known != null) return known;
+        // The best of some places about: dry, then out of the ruins, then level.
+        Land.Sample s = samples.get();
+        RandomSource r = RandomSource.create(seed ^ HashCommon.mix(BlockPos.asLong(p.gate.x(), 1, p.gate.z())));
+        double least = Double.MAX_VALUE;
+        int bx = 0, bz = 0, base = 0;
+        for (int n = 0; n < 40; n++) {
+            double turn = n * 2.399963, off = p.seek * Math.sqrt(n / 40.0);
+            int x = p.gate.x() + (int) (off * Math.cos(turn)), z = p.gate.z() + (int) (off * Math.sin(turn));
+            if (p.keep > 0 && Math.hypot(x - p.keepX, z - p.keepZ) < p.keep) continue;
+            double[] h = new double[49];
+            int wet = 0;
+            for (int k = 0; k < h.length; k++) {
+                land.at(COARSE, x + (k % 7 - 3) * 17, z + (k / 7 - 3) * 17, s);
+                if (!Double.isNaN(s.water)) wet++;
+                h[k] = Double.isNaN(s.water) ? s.ground : s.water + 2;
+            }
+            Arrays.sort(h);
+            double ruins = 0;
+            for (int k = 0; k < 9; k++) ruins += Math.clamp(towns.get().inside(x + (k % 3 - 1) * 60, z + (k / 3 - 1) * 60) - 0.6, 0, 1);
+            double score = wet * 60 + ruins * 40 + (h[44] - h[4]) + off / 60;
+            if (score < least) { least = score; bx = x; bz = z; base = (int) Math.round(h[24]); }
+        }
+        return p.hall = new GateHall(p.gate, bx, bz, base, r.nextLong(), noise);
+    }
+
+    /** The hall whose pit or rim a column lies on: there the land is dry, whatever the map says. */
+    boolean dug(int x, int z) {
+        for (Placed p : region(x, z)) if (hall(p).distance(x, z) < GateHall.LAND) return true;
+        return false;
+    }
+
+    /** Ground height at a column once halls are dug. */
+    double level(int x, int z, double height) {
+        for (Placed p : region(x, z)) height = hall(p).ground(x, z, height);
+        return height;
+    }
+
+    /** What the ground about a hall is made of, or null where the land has its own. */
+    BlockState ground(int x, int z, BlockState natural) {
+        for (Placed p : region(x, z)) {
+            BlockState state = hall(p).cover(x, z, natural);
+            if (state != null) return state;
+        }
+        return null;
+    }
+
+    /** The share of trees that still stand near a hall. */
+    double trees(int x, int z) {
+        double share = 1;
+        for (Placed p : region(x, z)) share = Math.min(share, hall(p).trees(x, z));
+        return share;
+    }
+
+    // Travel -------------------------------------------------------------------------------------
+
+    private Placed placed(Gates.Gate gate) {
+        for (Placed p : near(gate.x(), gate.z(), gate.x(), gate.z(), 0)) if (p.gate.equals(gate)) return p;
+        return null;
+    }
+
+    @Override public BlockPos tear(Gates.Gate gate) {
+        Placed p = placed(gate);
+        return p == null || p.hall == null ? null : p.hall.tear();
+    }
+
+    @Override public Vec3 arrival(ServerLevel level, Gates.Gate gate) {
+        Placed p = placed(gate);
+        if (p == null || !(CubicLevel.of(level) instanceof ServerCubeWorld cubes) || !CubicPortals.ready(cubes, gate.x(), gate.z())) return null;
+        GateHall hall = hall(p);
+        BlockPos feet = hall.exit();
+        if (!CubicPortals.ready(cubes, feet.getX(), feet.getZ())) return null;
+        cubes.loadAround(feet);
+        if (!cubes.isLoaded(feet)) return null;
+        BlockPos tear = hall.tear();
+        if (!level.getBlockState(tear).is(dev.elysium.atlas.gate.TearBlock.TEAR)) cubes.loadAround(tear);
+        return Vec3.atBottomCenterOf(feet);
+    }
+
+    // Blocks -------------------------------------------------------------------------------------
+
+    private List<Placed> halls(int x0, int z0, int x1, int z1) {
+        List<Placed> close = x1 - x0 < REGION && Math.floorDiv(x0, REGION) == Math.floorDiv(x1, REGION) && Math.floorDiv(z0, REGION) == Math.floorDiv(z1, REGION)
+                ? region(x0, z0) : near(x0, z0, x1, z1, SEEK + REACH);
+        if (close.isEmpty()) return close;
+        return close.stream().filter(p -> {
+            GateHall h = hall(p);
+            return h.x - GateHall.WIDE <= x1 && h.x + GateHall.WIDE >= x0 && h.z - GateHall.WIDE <= z1 && h.z + GateHall.WIDE >= z0;
+        }).toList();
+    }
+
+    @Override public int skyTop(int x, int z) {
+        int top = NOTHING;
+        for (Placed p : halls(x, z, x, z)) top = Math.max(top, p.hall.roof(x, z));
+        return top;
+    }
+
+    @Override public int top(int x0, int z0, int x1, int z1) {
+        int top = NOTHING;
+        for (Placed p : halls(x0, z0, x1, z1)) top = Math.max(top, p.hall.top());
+        return top;
+    }
+
+    @Override public boolean covers(int x, int z) {
+        for (Placed p : region(x, z)) if (hall(p).distance(x, z) < GateHall.LAND + 60) return true;
+        return false;
+    }
+
+    @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
+        for (Placed p : halls(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) p.hall.place(section, cx, cy, cz, blockEntities, Gates.isAwake(p.gate));
+    }
+
+    @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
+        int wide = 16 << level;
+        for (Placed p : halls(x0, z0, x0 + wide - 1, z0 + wide - 1)) p.hall.far(level, x0, y0, z0, height, out);
+    }
+}

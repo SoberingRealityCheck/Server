@@ -1,0 +1,6 @@
+[
+  {"name": "teton_valley", "x": 16880, "z": 13700, "y": 2700, "yaw": 106, "pitch": -8},
+  {"name": "teton_cathedral", "x": 12214, "z": 8283, "dy": 40, "yaw": 64, "pitch": -8},
+  {"name": "teton_cathedral_eye", "x": 12214, "z": 8283, "dy": 3, "yaw": 64, "pitch": -8},
+  {"name": "teton_close", "x": 8751, "z": 10505, "dy": 60, "yaw": 74, "pitch": -19}
+]

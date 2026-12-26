@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -105,17 +106,40 @@ public class RegionSummary {
 		return new RegionSummary(summary, file, regionPos, null, null, null, null);
 	}
 
+	/** The file being read ahead of its use by {@link #prepare}. */
+	@Nullable
+	private CompletableFuture<CompoundTag> reading;
+
+	/**
+	 * Reads an unloaded region's file off the server thread. Once done, using the region won't wait for the disk. The slow
+	 * part is reading and unpacking a file of up to 1024 chunks.
+	 */
+	public synchronized CompletableFuture<CompoundTag> prepare() {
+		if (this.chunks != null) return CompletableFuture.completedFuture(null);
+		if (this.reading == null) this.reading = CompletableFuture.supplyAsync(this::readFile, Util.ioPool());
+		return this.reading;
+	}
+
+	private synchronized CompletableFuture<CompoundTag> takePrepared() {
+		CompletableFuture<CompoundTag> ready = this.reading;
+		this.reading = null;
+		return ready;
+	}
+
+	private CompoundTag readFile() {
+		try {
+			return NbtIo.readCompressed(this.saveFile.toPath(), NbtAccounter.unlimitedHeap());
+		} catch (ReportedNbtException | IOException e) {
+			Surveyor.LOGGER.error("[Surveyor] Error reading region summary file {}.", this.saveFile.getName(), e);
+			return new CompoundTag();
+		}
+	}
+
 	protected void readNbt(RegionPos pos, boolean bitsOnly) {
 		Registry<Biome> biomeRegistry = this.summary.manager().lookupOrThrow(Registries.BIOME);
 		Registry<Block> blockRegistry = this.summary.manager().lookupOrThrow(Registries.BLOCK);
-		CompoundTag nbt = new CompoundTag();
-
-		try {
-			nbt = NbtIo.readCompressed(this.saveFile.toPath(), NbtAccounter.unlimitedHeap());
-		} catch (ReportedNbtException | IOException var17) {
-			Surveyor.LOGGER.error("[Surveyor] Error reading region summary file {}.", this.saveFile.getName(), var17);
-		}
-
+		CompletableFuture<CompoundTag> prepared = bitsOnly ? null : this.takePrepared();
+		CompoundTag nbt = prepared == null ? this.readFile() : prepared.join();
 		CompoundTag chunksCompound = nbt.getCompound("chunks").orElse(new CompoundTag());
 		BitSet oldSet = this.bitSet;
 		this.bitSet = new BitSet(1024);
@@ -262,6 +286,12 @@ public class RegionSummary {
 	public RegistryPalette<Block> surveyBlocks() {
 		if (this.chunks == null) this.readNbt(this.regionPos, false);
 		return this.blockPalette;
+	}
+
+	/** Replaces a chunk's record with one made from this region's palettes. */
+	public void put(ChunkPos pos, ChunkSummary summary) {
+		this.set(RegionPos.regionRelative(pos.x()), RegionPos.regionRelative(pos.z()), summary);
+		this.dirty();
 	}
 
 	/** Adds a chunk surveyed from afar, unless it has been recorded meanwhile. */

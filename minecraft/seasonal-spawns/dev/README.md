@@ -24,12 +24,14 @@ A headless server has no player, and natural spawning only runs near a
 player. So a console-only test can call the spawn picker (`/seasonalspawns
 sample`) but cannot watch the world fill up. `testbot` fixes that. It logs
 a fake creative player in on a dedicated server, answers the packets a
-real client would answer, and counts the land animals around it.
+real client would answer, and counts the mobs around it.
 
 ```
 /testbot join <name> <x> <z>   put a bot on the surface at x, z
-/testbot count                 land animals within 128 blocks of each bot, by type,
+/testbot count                 mobs within 128 blocks of each bot, by category and type,
                                plus how many chunks around it are loaded and ticking
+/testbot walk <name> <dx> <dz> <blocks>
+                               walk that way, logging each land animal met
 /testbot leave                 remove all bots
 ```
 

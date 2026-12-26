@@ -14,12 +14,13 @@
   "environment": "*",
   "provides": ["surveyor", "antique_atlas"],
   "accessWidener": "elysium_map.accesswidener",
-  "mixins": ["surveyor.mixins.json"],
+  "mixins": ["surveyor.mixins.json", "elysium_map.cubic.mixins.json"],
   "depends": {
     "minecraft": "~26.2",
     "fabricloader": ">=0.18.4",
     "fabric-api": "*"
   },
+  "suggests": { "chunks3": "*" },
   "entrypoints": {
     "main": ["folk.sisby.surveyor.Surveyor"],
     "client": ["folk.sisby.surveyor.client.SurveyorClient", "folk.sisby.antique_atlas.AntiqueAtlas"]

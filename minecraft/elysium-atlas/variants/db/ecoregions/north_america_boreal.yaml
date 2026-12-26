@@ -12,17 +12,39 @@
     - {share: 0.24, trees: {cover: [0.15, 0.35], patch: {size: [10, 30], share: 0.3}}, shrubs: 1.4, ground: 1.2}
     - {share: 0.45, trees: {cover: [0.65, 0.9]}, shrubs: 1.0, ground: 0.9, flowers: 0.4}
     creek: {cover: 0.35, shrubs: 2.0}
-  trees: {black_spruce: 3, jack_pine: 3, white_spruce: 1, quaking_aspen: 2, paper_birch: 1, balsam_fir: 1, tamarack: 0.5}
-  ground: {forest_mosses: 2, reindeer_lichen: 1, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
-  flowers: {fireweed: 0.5}
+  tree_density: 1.2
+  min_temperature: 0.5   # no summer snow from the atlas's cold biomes
+  # black spruce spires and jack pine on thin soil, aspen and birch where it burned, granite showing through
+  trees: {northern_black_spruce: 4, northern_jack_pine: 3, white_spruce: 1, quaking_aspen: 1.8, northern_paper_birch: 1.4, balsam_fir: 1, tamarack: 0.8, northern_red_pine: 0.4, northern_white_pine: 0.25}
+  ground: {forest_mosses: 1, reindeer_lichen: 1.2, lowbush_blueberry: 1, labrador_tea: 1, bluejoint: 1}
+  ground_density: 1.3
+  flowers: {fireweed: 0.8}
+  flower_density: 0.6
   niches:
-    black_spruce: {water: any}
+    northern_black_spruce: {water: any}
+    northern_jack_pine: {water: dry}
+  clumps:
+    northern_black_spruce: {size: 40, share: 0.5, outside: 0.08}
+    northern_jack_pine: {size: 40, share: 0.3, outside: 0.05}
+    quaking_aspen: {size: 28, share: 0.25, outside: 0.03}
   ground_surface:
-    geology: "Canadian Shield granite."
-    rock: [granite, stone]
+    geology: "Bare granite domes of the Canadian Shield, scraped by ice; muskeg in the hollows."
+    rock: [stone, andesite]
     outcrops: some
-    soil: {podzol: some}
-  why: "Black spruce and jack pine on granite and muskeg, aspen and birch after fire."
+    soil: {podzol: some, coarse_dirt: few}
+  micro: {boulders: 0.005, fallen_logs: 0.006, ponds: 0.012, reeds: 0.35}
+  pond_bed: minecraft:mud
+  pond_shape: soft
+  fauna:
+    - {type: naturalist:black_bear, weight: 4, group: [1, 1]}
+    - {type: wolf, weight: 3, group: [3, 5]}
+    - {type: naturalist:deer, weight: 3, group: [1, 3]}
+    - {type: naturalist:duck, weight: 4, group: [2, 4]}
+    - {type: fox, weight: 3, group: [1, 2]}
+    - {type: rabbit, weight: 4, group: [2, 3]}
+    - {type: frog, weight: 2, group: [2, 4]}
+  remove_features: ["minecraft:lake_lava_surface", "wilderwild:old_growth_dark_forest_vegetation", "wilderwild:rainforest_trees", "wilderwild:trees_flower_field", "wilderwild:trees_sparse_forest", "wilderwild:flower_rainforest_vanilla", "wilderwild:tall_flower_rainforest_vanilla"]
+  why: "Narrow black spruce and ragged jack pine on grey granite, lakes in every hollow."
 
 374:
   name: Labrador Taiga

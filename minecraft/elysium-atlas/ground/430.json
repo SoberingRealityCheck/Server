@@ -1,0 +1,31 @@
+{
+ "name": "Sagebrush Steppe",
+ "scree": [30, 36],
+ "rock": [36, 44],
+ "rocks": {
+  "layout": "beds",
+  "thickness": [10, 50],
+  "dip": 14,
+  "blocks": ["minecraft:stone", "minecraft:tuff", "minecraft:stone", "minecraft:andesite"]
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt"],
+ "playa": ["elysium_flora:salt_crust", "elysium_flora:desert_earth", "elysium_flora:salt_crust"],
+ "wet": {
+  "distance": 20,
+  "rise": 2,
+  "blocks": ["minecraft:grass_block", "minecraft:coarse_dirt"]
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.4,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 0.6,
+   "shrubs": 1.0
+  }
+ },
+ "sources": [],
+ "guesses": "everything here is estimated from photos"
+}

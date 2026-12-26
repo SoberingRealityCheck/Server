@@ -1,0 +1,45 @@
+{
+ "exemplar": "pnw_cascade",
+ "hills": 0.6,
+ "floor": 20,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:tuff"
+ ],
+ "massif": {
+  "zoom": [
+   2.5,
+   3.5
+  ],
+  "radius": [
+   420,
+   620
+  ],
+  "height": [
+   280,
+   470
+  ],
+  "tree_line": [
+   150,
+   205
+  ],
+  "floor": [
+   25,
+   70
+  ],
+  "prominence": 4,
+  "meadows": false,
+  "rock": [
+   "minecraft:andesite",
+   "minecraft:stone",
+   "minecraft:andesite",
+   "minecraft:andesite",
+   "minecraft:tuff"
+  ],
+  "crest": true,
+  "snow_line": 255
+ }
+}

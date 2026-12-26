@@ -71,6 +71,8 @@ public final class ElysiumAtlas implements ModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "drowned"), () -> dev.elysium.atlas.flora.DrownedPlacement.CODEC);
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "hanging_city"),
                 new dev.elysium.atlas.nether.HangingCityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "transit_halt"),
+                new dev.elysium.atlas.nether.TransitHalts(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "star_cavern"),
                 new dev.elysium.atlas.nether.StarCavernFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.SporeBlocks.register();
@@ -84,6 +86,7 @@ public final class ElysiumAtlas implements ModInitializer {
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "alpha_islands"),
                 new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.AlphaBlocks.register();
+        dev.elysium.atlas.gate.TearBlock.register();
         dev.elysium.atlas.nether.SlagBlocks.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
                 new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
@@ -94,10 +97,11 @@ public final class ElysiumAtlas implements ModInitializer {
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
             Atlas.worldSeed = server.getWorldGenSettings().options().seed();
-            dev.elysium.atlas.nether.GreatRoots.get().clear();
             Atlas.unload();
-            dev.elysium.atlas.nether.SlagFields.get().clear();
-            dev.elysium.atlas.nether.SlagFeature.clear();
+            dev.elysium.atlas.nether.NetherMap.use(null);
+            dev.elysium.atlas.site.Sites.use(null);
+            EndFall.use(null);
+            dev.elysium.atlas.gate.Gates.use(null);
             Atlas.setActive(on);
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
@@ -108,7 +112,9 @@ public final class ElysiumAtlas implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.gate.Gates::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            CreekFlow.forgetEarth();
             Atlas.setActive(false);
             Atlas.use(null);
         });

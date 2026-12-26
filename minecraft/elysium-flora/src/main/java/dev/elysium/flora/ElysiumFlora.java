@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 
 /**
@@ -68,9 +69,23 @@ public final class ElysiumFlora implements ModInitializer {
             }
         });
 
-        Block sagebrush = sagebrush();
+        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = ground("red_earth", Blocks.COARSE_DIRT, MapColor.TERRACOTTA_ORANGE), redRock = ground("red_rock", Blocks.TERRACOTTA, MapColor.TERRACOTTA_ORANGE),
+                desertEarth = ground("desert_earth", Blocks.COARSE_DIRT, MapColor.WOOD), stonyDesert = ground("stony_desert", Blocks.COARSE_DIRT, MapColor.DIRT), saltCrust = ground("salt_crust", Blocks.SAND, MapColor.SAND),
+                weatheredGranite = ground("weathered_granite", Blocks.GRANITE, MapColor.SAND),
+                graniteSand = ground("granite_sand", Blocks.COARSE_DIRT, MapColor.SAND), paleGranite = ground("pale_granite", Blocks.GRANITE, MapColor.SAND);
         CreativeModeTabEvents.modifyOutputEvent(
-                ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> content.accept(sagebrush));
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> {
+            content.accept(sagebrush);
+            content.accept(rabbitbrush);
+            content.insertAfter(Blocks.COARSE_DIRT, redEarth);
+            content.insertAfter(Blocks.COARSE_DIRT, desertEarth);
+            content.insertAfter(Blocks.COARSE_DIRT, saltCrust);
+            content.insertAfter(Blocks.GRANITE, weatheredGranite);
+            content.insertAfter(Blocks.GRANITE, paleGranite);
+            content.insertAfter(Blocks.COARSE_DIRT, graniteSand);
+            content.insertAfter(Blocks.COARSE_DIRT, stonyDesert);
+            content.insertAfter(Blocks.TERRACOTTA, redRock);
+        });
 
         MULTI_STEM = Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, id("multi_stem"),
                 make(TrunkPlacerType.class, MultiStemTrunkPlacer.CODEC));
@@ -83,13 +98,28 @@ public final class ElysiumFlora implements ModInitializer {
         Registry.register(BuiltInRegistries.FEATURE, id("template_tree"), new TemplateTreeFeature());
     }
 
-    private static Block sagebrush() {
-        Identifier id = id("sagebrush");
+    private static Block shrub(String name) {
+        Identifier id = id(name);
         Block block = Registry.register(BuiltInRegistries.BLOCK, id, new SagebrushBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEAD_BUSH)
                 .offsetType(BlockBehaviour.OffsetType.XZ).setId(ResourceKey.create(Registries.BLOCK, id))));
         Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
                 new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
         FlammableBlockRegistry.getDefaultInstance().add(block, 60, 100);
+        return block;
+    }
+
+    /**
+     * Ground of the red desert, like the block it copies. Red earth copies coarse dirt: plants and trees grow on it, and grass
+     * does not spread over it. Red rock copies terracotta, which is too tan for red cliffs, and red terracotta too scarlet.
+     * Desert earth is the tan gravel of the Mojave, where every vanilla block reads pink, orange or lemon. Salt crust is a dry lake bed.
+     * Weathered granite is the tan rock of desert boulder piles; vanilla granite is pink.
+     */
+    private static Block ground(String name, Block like, MapColor map) {
+        Identifier id = id(name);
+        Block block = Registry.register(BuiltInRegistries.BLOCK, id, new Block(BlockBehaviour.Properties.ofFullCopy(like)
+                .mapColor(map).setId(ResourceKey.create(Registries.BLOCK, id))));
+        Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
+                new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
         return block;
     }
 

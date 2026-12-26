@@ -1,5 +1,6 @@
 package folk.sisby.surveyor.util;
 
+import dev.elysium.map.CubicWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -24,8 +25,9 @@ public class RaycastUtil {
 		double phi = -pitch * (float) (Math.PI / 180.0);
 		int blockRadius = renderDistance << 4;
 		double y = blockRadius * Math.tan(phi);
-		double bottom = player.level().getMinY() - cameraPos.y;
-		double top = player.level().getMaxY() - cameraPos.y;
+		boolean cubic = CubicWorld.is(player.level());
+		double bottom = (cubic ? CubicWorld.LAYERS[1] : player.level().getMinY()) - cameraPos.y;
+		double top = (cubic ? CubicWorld.LAYERS[0] : player.level().getMaxY()) - cameraPos.y;
 		double distance;
 		if (!(y < bottom) && !(y > top)) {
 			distance = Math.sqrt(y * y + blockRadius * blockRadius);
@@ -37,12 +39,12 @@ public class RaycastUtil {
 		Vec3 endPos = cameraPos.add(cameraRotation.x * distance, cameraRotation.y * distance, cameraRotation.z * distance);
 		return (HitResult)BlockGetter.traverseBlocks(
 			cameraPos, endPos, new ClipContext(cameraPos, endPos, Block.OUTLINE, Fluid.NONE, player), (innerContext, pos) -> {
-				LevelChunk chunk = player.level().getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
-				if (chunk == null) {
+				LevelChunk chunk = cubic ? null : player.level().getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+				if (cubic ? !CubicWorld.isLoaded(player.level(), pos) : chunk == null) {
 					Vec3 vec3d = innerContext.getFrom().subtract(innerContext.getTo());
 					return BlockHitResult.miss(Vec3.atCenterOf(pos), Direction.getApproximateNearest(vec3d.x, vec3d.y, vec3d.z), pos);
 				} else {
-					BlockState blockState = chunk.getBlockState(pos);
+					BlockState blockState = cubic ? player.level().getBlockState(pos) : chunk.getBlockState(pos);
 					FluidState fluidState = blockState.getFluidState();
 					Vec3 vec3d = innerContext.getFrom();
 					Vec3 vec3d2 = innerContext.getTo();

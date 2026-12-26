@@ -1,5 +1,6 @@
 package folk.sisby.surveyor.terrain;
 
+import dev.elysium.map.CubicWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -56,6 +57,7 @@ public class DimensionSupport {
 	}
 
 	public static int[] getSummaryLayers(Level world) {
+		if (CubicWorld.is(world)) return CubicWorld.LAYERS;
 		return cache.computeIfAbsent(world.dimension(), k -> getSummaryLayersInternal(world));
 	}
 }

@@ -17,8 +17,9 @@ import org.spongepowered.asm.mixin.injection.Coerce;
  * The game asks "is there room for another animal?" by looping over the players
  * near a chunk. For each one it compares that player's count with a single fixed
  * number (Respawning Animals sets it to 15). Here we wrap that comparison for
- * land animals only. We compare the same count with a cap that depends on the
- * biomes around that player and the season. See Capacity and SeasonalSpawns.capFor.
+ * peaceful categories only. We compare the same count with a smaller cap: for land
+ * animals one that depends on the biomes around that player and the season, and for
+ * every peaceful category one scaled by density.properties. See SeasonalSpawns.capFor.
  *
  * The game still decides the rest: any one nearby player with room is enough.
  *
@@ -35,12 +36,9 @@ abstract class LocalMobCapCalculatorMixin {
                     target = "Lnet/minecraft/world/level/LocalMobCapCalculator$MobCounts;canSpawn(Lnet/minecraft/world/entity/MobCategory;)Z"))
     private boolean elysium$playerCap(
             @Coerce Object counts, MobCategory category, Operation<Boolean> original, @Local ServerPlayer player) {
-        if (category != MobCategory.CREATURE) {
-            return original.call(counts, category);
-        }
-        double cap = SeasonalSpawns.capFor(player);
+        double cap = SeasonalSpawns.capFor(player, category);
         if (cap < 0) {
-            return original.call(counts, category); // feature off, or no seasons here
+            return original.call(counts, category); // nothing to change for this category
         }
         int count = ((MobCountsAccessor) counts).elysium$counts().getOrDefault(category, 0);
         return count < cap;

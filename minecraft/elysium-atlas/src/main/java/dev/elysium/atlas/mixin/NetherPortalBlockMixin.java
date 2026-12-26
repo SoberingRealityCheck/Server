@@ -1,7 +1,7 @@
 package dev.elysium.atlas.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import dev.elysium.atlas.Atlas;
+import dev.elysium.atlas.nether.NetherMap;
 import dev.elysium.atlas.nether.PortalMemory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +18,7 @@ public class NetherPortalBlockMixin {
     @ModifyExpressionValue(method = "getPortalDestination",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/border/WorldBorder;clampToBounds(DDD)Lnet/minecraft/core/BlockPos;"))
     private BlockPos elysium$remember(BlockPos target, ServerLevel from, Entity entity, BlockPos portal) {
-        if (!Atlas.active() || !(entity instanceof ServerPlayer player)) return target;
+        if (!NetherMap.active() || !(entity instanceof ServerPlayer player)) return target;
         if (from.dimension() == Level.OVERWORLD) {
             PortalMemory.entered(player, portal);
             return target;

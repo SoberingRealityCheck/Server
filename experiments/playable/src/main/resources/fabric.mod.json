@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_earth",
+  "version": "0.1.0",
+  "name": "Elysium Earth",
+  "description": "Makes the overworld a 1:1 piece of the Earth on Chunks3's cubes, from elevation tiles.",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.elysium.earth.EarthMod"] },
+  "mixins": ["elysium_earth.mixins.json", "elysium_earth.seasons.mixins.json", "elysium_earth.compat.mixins.json"],
+  "depends": { "fabricloader": ">=0.19.0", "fabric-api": "*", "minecraft": "~26.2", "chunks3": "*", "elysium_earthgen": "*" }
+}

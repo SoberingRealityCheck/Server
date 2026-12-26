@@ -1,7 +1,6 @@
 package dev.elysium.atlas.nether;
 
 import com.mojang.serialization.Codec;
-import dev.elysium.atlas.Atlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -74,7 +73,7 @@ public final class SlagFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-        if (!Atlas.active()) return false;
+        if (!NetherMap.active()) return false;
         WorldGenLevel level = ctx.level();
         long seed = level.getSeed();
         int x0 = ctx.origin().getX() & ~15, z0 = ctx.origin().getZ() & ~15;

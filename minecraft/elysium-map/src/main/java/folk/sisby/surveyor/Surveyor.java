@@ -1,5 +1,6 @@
 package folk.sisby.surveyor;
 
+import dev.elysium.map.CubicWorld;
 import folk.sisby.surveyor.config.NetworkMode;
 import folk.sisby.surveyor.config.SurveyorConfig;
 import folk.sisby.surveyor.landmark.WorldLandmarks;
@@ -17,6 +18,7 @@ import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.EndLevelTick;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -66,7 +68,7 @@ public class Surveyor implements ModInitializer {
 			if (structures != null) {
 				Registry<Structure> structureRegistry = world.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 				SurveyorExploration exploration = SurveyorExploration.of(player);
-				Map<Structure, LongSet> structureReferences = world.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
+				Map<Structure, LongSet> structureReferences = CubicWorld.is(world) ? world.structureManager().getAllStructuresAt(pos) : world.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
 				if (!structureReferences.isEmpty()) {
 					for (Structure structure : structureReferences.keySet()) {
 						ResourceKey<Structure> structureKey = (ResourceKey<Structure>)structureRegistry.getResourceKey(structure).orElseThrow();
@@ -146,6 +148,10 @@ public class Surveyor implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(ServerSummary::onTick);
 		ServerTickEvents.END_LEVEL_TICK.register(WorldTerrain::onTick);
 		ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.FarSurvey::onTick);
+		if (FabricLoader.getInstance().isModLoaded("chunks3")) {
+			ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.CubicSurvey::onTick);
+			ServerLifecycleEvents.SERVER_STOPPED.register(server -> dev.elysium.map.CubicSurvey.clear());
+		}
 		dev.elysium.map.AtlasItem.register();
 		ServerTickEvents.END_LEVEL_TICK
 			.register(

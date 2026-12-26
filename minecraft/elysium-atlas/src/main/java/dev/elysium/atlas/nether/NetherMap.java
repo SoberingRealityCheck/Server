@@ -12,8 +12,8 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * The Nether is the overworld inverted at 200:1: overworld land is lava, sea and rivers are ground.
- * bake/bake_nether.py writes the mask in Equal Earth metres. City patches in the atlas are ignored:
- * the Nether follows the plain projection.
+ * On an atlas world that comes from a mask in Equal Earth metres (bake/bake_nether.py); city patches in the atlas are
+ * ignored, so the Nether follows the plain projection. Another overworld brings its own map: see {@link Overworld}.
  */
 public final class NetherMap {
     public static final double SCALE = 200.0;
@@ -21,13 +21,47 @@ public final class NetherMap {
     public static final int LAVA_Y = 32;
     private static final int OFF_MAP = 255;
 
+    /** An overworld other than the atlas, seen from the Nether. Everything is in Nether blocks: overworld blocks / {@link #SCALE}. */
+    public interface Overworld {
+        /** Ground weight 0..1 at a Nether block (0.5 is the shore), or -1 off the map. Called from many threads. */
+        double ground(int x, int z);
+        /** Where the frozen line runs, as bake/bake_nether_lines.py writes it. */
+        InputStream lines() throws IOException;
+        /** The hanging cities, as bake/bake_nether_cities.py writes them. */
+        InputStream cities() throws IOException;
+    }
+
     private static volatile NetherMap instance;
+    private static volatile Overworld overworld;
+
+    /** Whether this world's Nether mirrors its overworld. */
+    public static boolean active() { return overworld != null || Atlas.active(); }
+
+    /** The overworld in use where that is not the atlas, else null. */
+    static Overworld overworld() { return overworld; }
+
+    /** Before levels load: the overworld to mirror, or null for the atlas. Forgets what the last world's map gave. */
+    public static void use(Overworld world) {
+        overworld = world;
+        instance = null;
+        IceLine.clear();
+        HangingCities.clear();
+        for (Runnable forget : java.util.List.<Runnable>of(StarCaverns.get()::clear, AlphaIslands.get()::clear, SporeFields.get()::clear,
+                FoldedGrounds.get()::clear, GreatRoots.get()::clear, SlagFields.get()::clear, SlagFeature::clear)) forget.run();
+    }
 
     private final int width, height;
     private final double cell, xMin, yMax, metresPerNetherBlock;
     private final byte[] mask;
+    private final Overworld world;
+
+    private NetherMap(Overworld world) {
+        this.world = world;
+        width = height = 0; cell = xMin = yMax = metresPerNetherBlock = 0; mask = null;
+    }
 
     private NetherMap() {
+        world = null;
         try (InputStream in = NetherMap.class.getResourceAsStream("/data/elysium_atlas/nether/mask.bin.gz");
              DataInputStream d = new DataInputStream(new GZIPInputStream(in, 1 << 16))) {
             byte[] head = new byte[40];
@@ -49,7 +83,10 @@ public final class NetherMap {
         if (m == null) {
             synchronized (NetherMap.class) {
                 m = instance;
-                if (m == null) instance = m = new NetherMap();
+                if (m == null) {
+                    Overworld w = overworld;
+                    instance = m = w != null ? new NetherMap(w) : new NetherMap();
+                }
             }
         }
         return m;
@@ -62,6 +99,7 @@ public final class NetherMap {
 
     /** Ground weight 0..1 at a Nether block (0.5 is the shore), or -1 off the map. */
     public double ground(int x, int z) {
+        if (world != null) return world.ground(x, z);
         double u = ((x + 0.5) * metresPerNetherBlock - xMin) / cell - 0.5;
         double v = (yMax + (z + 0.5) * metresPerNetherBlock) / cell - 0.5;
         int i = (int) Math.floor(u), j = (int) Math.floor(v);

@@ -81,6 +81,8 @@ def leaf_blocks(src):
         for kind in ("configured_feature", "placed_feature"):
             try: walk(src.get(kind, ident), seen, out); return
             except SystemExit: pass
+        if ident.startswith("elysium_flora:"):      # without it these trees would silently lose their leaf colours
+            raise SystemExit(f"no feature {ident}: give overrides/mods/elysium_flora.jar as one of the jars")
 
     def of(pid):
         if pid not in memo:
@@ -233,7 +235,7 @@ def palette(foliage, leaves, leaf_table, evergreen=frozenset()):
     h0, s0, v0 = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(foliage)))
     for b, c in sorted(leaves.items()):
         if b not in leaf_table: continue
-        h, sat, v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(c)))
+        h, sat, v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(seasons.needles(b, c))))
         out[b] = [round((h - h0 + 0.5) % 1.0 - 0.5, 4), round(sat / s0, 4), round(v / v0, 4)] + ([1] if b in evergreen else [])
     return out
 
@@ -804,6 +806,9 @@ def generate(src, check=False):
     for g, r in REGIONS.items():
         for e in r["eco"] if "as" in r else []:
             if f"eco:{e}" in unit_biomes: unit_biomes.setdefault(f"eco:{e}:{g}", unit_biomes[f"eco:{e}"])
+    # islands too small for a globe cell (Bermuda, Clipperton) have no counts: their profile's `also` names their biomes
+    for e, p in flora_db.items():
+        if p.get("also") and str(e) in ecos: unit_biomes.setdefault(f"eco:{e}", {})
     for unit, counts in unit_biomes.items():
         eid = profile_id(unit); prof = flora_db.get(int(eid))
         if not prof: continue
@@ -811,8 +816,9 @@ def generate(src, check=False):
         spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)
         leaves_here = (lambda p, mv=moves: {mv[p][1]} if p in mv else leaves_of(p))
         if eid not in season_out:
-            season_out[eid] = {"tropical": tropical, "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
-                                                               for b, v in spal.items() if b == "grass" or b in leaf_table}}
+            season_out[eid] = {"tropical": tropical, **({"wet_from": seasons.wet_from(int(eid))} if tropical else {}),
+                               "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
+                                          for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
             k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))

@@ -37,6 +37,32 @@ public final class Sites {
         public boolean touches(int bx0, int bz0, int bx1, int bz1) { return x0 <= bx1 && x0 + sx > bx0 && z0 <= bz1 && z0 + sz > bz0; }
     }
 
+    /** A world without an atlas that sets the sites down itself, such as the 1:1 Earth. */
+    public interface World {
+        /** Its stations' positions. Must not wait for terrain. */
+        List<Spot> spots();
+        /** Those of its stations whose ground is known by now. */
+        List<Site> stations();
+    }
+    public record Spot(int x, int z) {}
+    private static volatile World world;
+
+    /** Before levels load: the world that places the sites, or null for the atlas. */
+    public static void use(World places) { world = places; }
+
+    /** Where the nearest station stands, seen from a position in its own dimension; null without stations. */
+    public static Spot nearestStation(double x, double z) {
+        World w = world;
+        List<Spot> spots = w != null ? w.spots() : stations().stream().map(s -> new Spot(s.centreX(), s.centreZ())).toList();
+        return spots.stream().min(java.util.Comparator.comparingDouble(s -> Math.hypot(s.x() - x, s.z() - z))).orElse(null);
+    }
+
+    /** All stations' positions. */
+    public static List<Spot> spots() {
+        World w = world;
+        return w != null ? w.spots() : stations().stream().map(s -> new Spot(s.centreX(), s.centreZ())).toList();
+    }
+
     /** The warp station: the End portal's home, standing in for strongholds. */
     public static final String STATION = "warp_station";
 
@@ -107,6 +133,8 @@ public final class Sites {
 
     /** The warp stations inside this atlas. With none, strongholds generate as usual. */
     public static List<Site> stations() {
+        World w = world;
+        if (w != null) return w.stations();
         if (!Atlas.active()) return List.of();
         return of(Atlas.get()).stream().filter(s -> s.template().equals(STATION)).toList();
     }
@@ -202,7 +230,7 @@ public final class Sites {
         });
     }
 
-    private static InputStream open(String name) throws IOException {
+    public static InputStream open(String name) throws IOException {
         InputStream in = Sites.class.getResourceAsStream(ROOT + name);
         if (in == null) throw new IOException("missing " + ROOT + name + " in the mod jar");
         return in;

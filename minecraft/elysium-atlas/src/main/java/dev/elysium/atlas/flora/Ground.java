@@ -1,0 +1,30 @@
+package dev.elysium.atlas.flora;
+
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
+
+/**
+ * What a level that is not made from the atlas tells the flora about its land: the 1:1 world, whose ground comes from
+ * elevation tiles. Its generator registers one, and the niches then ask it instead of the atlas. Real block positions.
+ */
+public interface Ground {
+    /** Ground height in metres above the sea. */
+    double elevation(int x, int z);
+    /** 0 at the bank of a river or lake, 1 well away from water. */
+    double calm(int x, int z);
+    /** Waterlogged ground, or under water. */
+    boolean wet(int x, int z);
+    /** Rise per block, over a few blocks. */
+    double slope(int x, int z);
+    /** Degrees north. */
+    double latitude(int x, int z);
+    /** -1 on a rise, +1 in a hollow. */
+    double shelter(int x, int z);
+
+    ConcurrentHashMap<Level, Ground> LEVELS = new ConcurrentHashMap<>();
+
+    /** The ground of a level, or null where the atlas (or nothing) describes it. */
+    static Ground of(WorldGenLevel level) { return LEVELS.isEmpty() ? null : of((Level) level.getLevel()); }
+    static Ground of(Level level) { return level == null ? null : LEVELS.get(level); }
+}

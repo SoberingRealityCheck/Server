@@ -151,7 +151,12 @@ public class ChunkSummary {
 
 	/** A chunk worked out without loading it: one floor per column, in the top layer. */
 	public ChunkSummary(int[] layerHeights, LayerSummary.FloorSummary[] floors) {
-		this.airCount = SURVEYED;
+		this(layerHeights, floors, SURVEYED);
+	}
+
+	/** The same with a chosen air count: null for a chunk that has been seen but has no such count (a cubic world's). */
+	public ChunkSummary(int[] layerHeights, LayerSummary.FloorSummary[] floors, @Nullable Integer airCount) {
+		this.airCount = airCount;
 		for (int i = 0; i < layerHeights.length - 1; i++) {
 			this.layers.put(layerHeights[i], i == 0 ? LayerSummary.fromSummaries(floors, layerHeights[0]) : null);
 		}
@@ -229,6 +234,11 @@ public class ChunkSummary {
 			);
 		this.layers.clear();
 		this.layers.putAll(newLayers);
+	}
+
+	/** Whether both would be saved alike. Only for two records of the same region, whose ids mean the same. */
+	public boolean sameAs(ChunkSummary other) {
+		return this.writeNbt(new CompoundTag()).equals(other.writeNbt(new CompoundTag()));
 	}
 
 	public Integer getAirCount() {

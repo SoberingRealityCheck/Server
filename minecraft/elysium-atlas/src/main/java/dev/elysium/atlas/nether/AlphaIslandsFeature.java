@@ -1,7 +1,6 @@
 package dev.elysium.atlas.nether;
 
 import com.mojang.serialization.Codec;
-import dev.elysium.atlas.Atlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -36,7 +35,7 @@ public final class AlphaIslandsFeature extends Feature<NoneFeatureConfiguration>
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-        if (!Atlas.active()) return false;
+        if (!NetherMap.active()) return false;
         int x0 = ctx.origin().getX() & ~15, z0 = ctx.origin().getZ() & ~15;
         AlphaIslands islands = AlphaIslands.get();
         // a field's outline is far wider than a chunk, so its corners and middle find every one that reaches it

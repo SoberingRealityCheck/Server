@@ -302,6 +302,19 @@ class Patches:
             better = wi > w; w = np.where(better, wi, w); idx = np.where(better, i, idx)
         return w, idx
 
+    def vertical_weight(self, s, lon, lat):
+        """How much of the city's vertical scale applies at each point, 0..1. Inside a lens the map is magnified, so
+        taller relief keeps real slopes; the ring is squeezed one way (radially), and the same vertical scale there turns
+        gentle hills into stripes of cliffs. So the vertical scale follows the radial horizontal scale, "ring_relief"
+        times steeper than true to keep the land from going flat, never below the globe's 1 / MPB. Core: 1."""
+        e, n = _enu(lon, lat, *s["lonlat"])
+        r = np.maximum(np.hypot(e, n), 1.0)
+        kl, k = s.get("vertical_land", 0.5), self.mpb / s["inner_mpb"]
+        drho = (_lens(r + 1.0, s["inner_m"], s["_lens"]) - _lens(r - 1.0, s["inner_m"], s["_lens"])) / 2.0   # radial zoom
+        kg = 1.0 / self.mpb
+        kv = np.clip(s.get("ring_relief", 2.0) * kl * drho / k, kg, max(kl, kg))
+        return (kv - kg) / max(kl - kg, 1e-9)
+
     def vertical(self, y, zr, lon, lat, sea_y):
         """City vertical scale: buildings are 1:1, so inside a patch land rises at vertical_land blocks per metre and
         water deepens at vertical_sea blocks per metre (soft cap sea_cap_blocks). Drowned streets then hold enough
@@ -318,8 +331,14 @@ class Patches:
             # only the relief around it is stretched. Without it Mexico City (2,240 m) would land at Y 1180.
             d = s.get("datum_m", 0.0)
             land = np.maximum(s["datum_y"] + (z - d) * kl, sea_y + 0.5) if d else sea_y + 0.5 + z * kl
-            yc = np.where(z > 0, land, sea_y - 0.5 - cap * np.tanh(np.maximum(-z, 0) * ks / cap))
-            out[m] = w[m] * yc + (1 - w[m]) * y[m]
+            sea = sea_y - 0.5 - cap * np.tanh(np.maximum(-z, 0) * ks / cap)
+            wm = w[m]
+            if "_lens" in s:    # only the relief about the datum flattens in the ring; the datum level itself still
+                v = self.vertical_weight(s, lon[m], lat[m])                # blends by w, or a high city would get a cliff
+                kv = 1.0 / self.mpb + v * (kl - 1.0 / self.mpb)
+                land = np.maximum(s["datum_y"] + (z - d) * kv, sea_y + 0.5) if d else sea_y + 0.5 + z * kv
+                wm = np.where(z > 0, wm, wm * v)
+            out[m] = wm * np.where(z > 0, land, sea) + (1 - wm) * y[m]
         return out
 
     def check(self, n=400):

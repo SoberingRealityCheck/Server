@@ -1,0 +1,1 @@
+{"type":"minecraft:simple_block","config":{"to_place":{"type":"minecraft:weighted_state_provider","entries":[{"weight":2,"data":{"Name":"biomesoplenty:cattail","Properties":{"half":"lower"}}},{"weight":2,"data":{"Name":"biomesoplenty:reed","Properties":{"half":"lower"}}},{"weight":1,"data":{"Name":"minecraft:tall_grass","Properties":{"half":"lower"}}}]}}}

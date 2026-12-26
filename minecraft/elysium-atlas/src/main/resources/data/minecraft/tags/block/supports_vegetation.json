@@ -4,6 +4,8 @@
     "minecraft:mossy_cobblestone",
     "minecraft:mossy_stone_bricks",
     "minecraft:infested_mossy_stone_bricks",
-    "elysium_atlas:tinted_moss_block"
+    "elysium_atlas:tinted_moss_block",
+    "minecraft:dripstone_block",
+    "minecraft:light_gray_terracotta"
   ]
 }

@@ -38,5 +38,9 @@
   "block.elysium_atlas.sulphur_slag": "Sulphur Slag",
   "block.elysium_atlas.tempered_slag": "Tempered Slag",
   "block.elysium_atlas.ember_slag": "Ember Slag",
-  "subtitles.elysium_atlas.slag_vent": "Vent blows"
+  "subtitles.elysium_atlas.slag_vent": "Vent blows",
+  "block.elysium_atlas.tear": "Tear",
+  "block.elysium_atlas.tear.asleep": "It stirs, and settles. A working part of the old world might wake it.",
+  "block.elysium_atlas.tear.wakes": "The tear opens. It will not close again.",
+  "block.elysium_atlas.tear.far": "The far side has not settled yet. Step out and try again."
 }

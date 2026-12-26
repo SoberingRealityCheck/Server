@@ -1,6 +1,8 @@
 package folk.sisby.surveyor;
 
 import net.minecraft.nbt.Tag;
+import dev.elysium.map.CubicSurvey;
+import dev.elysium.map.CubicWorld;
 import folk.sisby.surveyor.config.NetworkMode;
 import folk.sisby.surveyor.landmark.WorldLandmarks;
 import folk.sisby.surveyor.packet.S2CGroupAmendedPacket;
@@ -206,6 +208,10 @@ public final class ServerSummary {
 	}
 
 	public void save(boolean force, boolean suppressLogs) {
+		for (ServerLevel world : this.server.getAllLevels()) {
+			if (CubicWorld.is(world)) CubicSurvey.flush(world);
+		}
+
 		if (this.isDirty()
 			|| !StreamSupport.<ServerLevel>stream(this.server.getAllLevels().spliterator(), false)
 				.map(WorldSummary::of)
