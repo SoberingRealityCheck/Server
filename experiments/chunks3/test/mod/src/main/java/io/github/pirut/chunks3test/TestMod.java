@@ -52,6 +52,7 @@ public final class TestMod implements ModInitializer {
     public void onInitialize() {
         ENGINE.register();
         log(ENGINE.active() ? "registered cubic dimension " + DIMENSION.identifier() : "STUB build: no cubic engine");
+        ServerTickEvents.END_SERVER_TICK.register(TestMod::timeCarriers);
         String check = System.getProperty("chunks3test.check");
         if (check == null) return;
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -67,6 +68,21 @@ public final class TestMod implements ModInitializer {
             log("RESULT " + (passed ? "PASS" : "FAIL"));
             server.halt(false);
         });
+    }
+
+    private static BlockPos wasAt;
+    private static long movedAt;
+
+    /** Logs how long after a teleport the vanilla chunk under the player starts to tick. */
+    private static void timeCarriers(MinecraftServer server) {
+        ServerLevel level = server.getLevel(DIMENSION);
+        if (level == null || level.players().isEmpty()) return;
+        BlockPos at = level.players().getFirst().blockPosition();
+        if (wasAt == null || at.distSqr(wasAt) > 1_000_000) movedAt = System.nanoTime();
+        wasAt = at;
+        if (movedAt == 0 || !level.isPositionEntityTicking(at)) return;
+        log("carrier ticks " + (System.nanoTime() - movedAt) / 1_000_000 + " ms after arriving at " + at.toShortString());
+        movedAt = 0;
     }
 
     private static void require(boolean ok, String what) {

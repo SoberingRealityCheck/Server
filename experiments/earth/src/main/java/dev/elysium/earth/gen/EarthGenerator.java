@@ -158,11 +158,24 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double height = s.ground, bank = s.bank, near = s.nearest;
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
+        if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
+    }
+
+    /** What the first area rule with a say makes of a height; the water's edge is left alone. */
+    private double shaped(int level, int voxel, int x, int z, double height, double bank) {
+        if (bank < 8) return height;
+        double[] at = null;
+        for (AreaRule rule : RULES) {
+            if (!rule.shapes()) continue;
+            if (at == null) at = lonLat(x, z);
+            if (rule.covers(at[0], at[1], 0)) return rule.height(at[0], at[1], x + 0.5, z + 0.5, height, tangent(level, x + 0.5, z + 0.5, 4), voxel, seed);
+        }
+        return height;
     }
 
     /** Crags and joints finer than the survey: all of it where the source is coarse, a little where it is lidar. */
@@ -220,7 +233,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState top = null, under = null;
         double trees = 1;
         boolean ruled = false;
-        if (!RULES.isEmpty()) {
+        // Beds that run only after rain: sand and gravel in dry country, wet stones and leaves under trees.
+        if (s.wash && steep < 35) {
+            double mix = noise.even(x, z, 11, 19);
+            boolean dry = region.desert() || region.treeCover < 0.2;
+            top = dry ? mix < 0.62 ? SAND : mix < 0.85 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+                    : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
+            under = GRAVEL;
+            trees = 0;
+            ruled = true;
+        } else if (!RULES.isEmpty()) {
             Site site = new Site(x, z, at[0], at[1], id, ground, steep, facing, bank, above, voxel, seed);
             for (AreaRule rule : RULES) {
                 if (!rule.covers(at[0], at[1], id)) continue;
@@ -247,12 +269,19 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             case CoverTiles.SNOW -> { if (steep < 50) { top = under = SNOW_BLOCK; trees = 0; } }
             case CoverTiles.BARE -> {
                 double mix = noise.even(x, z, 14, 11);
-                if (mix < 0.75) { top = mix < 0.4 ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
+                // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
+                double rock = region.desert() ? 0.4 * Math.clamp((steep - 5) / 15, 0, 1) : 0.4;
+                if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
             }
             default -> {}
         }
         // Water's edge: gravel and sand bars where the bank is low, broken up along the shore. Marsh and mangrove grow to the water.
-        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) {
+            // White sand belongs to dry country and the sea; bars under mountain woods are stones.
+            boolean stony = region.treeCover > 0.5 && s.nearest > 60;
+            top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
+            trees = 0;
+        }
         // Deserts are not bare all over: turf holds where satellites see grassland, thinly under shrubs, and in the washes' woods.
         if (top == null && region.desert()) {
             double turf = switch (covers.kind(x, z)) { case CoverTiles.GRASS -> 0.55; case CoverTiles.SHRUBS -> 0.16; default -> 0.05; };
@@ -262,6 +291,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         // Soil patches are smaller than a far voxel, where they would only speckle.
         if (top == null) top = region.top(x, z, voxel > 2 ? null : noise);
+        // Needle litter lies under trees, not out in the open.
+        if (top.is(Blocks.PODZOL) && covers.trees(x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
@@ -296,13 +327,49 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** No giant mushrooms, which come with the dark forest biomes some regions build on. */
     @Override protected boolean grows(BlockState state) { return !(state.getBlock() instanceof HugeMushroomBlock); }
 
-    /** Fallen trunks and stumps lie in woods, thinning out past their edge. */
+    private enum Layer { DEADWOOD, SHRUBS, BOULDERS, OTHER }
+
+    /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows,
+     * where boulders are few too. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
-        if (!deadwood.computeIfAbsent(feature, f -> f.unwrapKey().map(k -> k.identifier().getPath()).filter(p -> p.contains("windfall") || p.contains("fallen") || p.contains("stump")).isPresent())) return true;
-        double woods = covers.trees((cx << 4) + 8, (cz << 4) + 8);
-        return Double.isNaN(woods) || Math.floorMod(mix(cx, 0x4C4F47L, cz), 1000) < 1000 * (0.02 + 1.2 * woods);
+        Layer layer = layers.computeIfAbsent(feature, f -> {
+            String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+            return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
+                    : path.contains("/shrubs") ? Layer.SHRUBS : path.contains("boulders") ? Layer.BOULDERS : Layer.OTHER;
+        });
+        if (layer == Layer.OTHER) return true;
+        int x = (cx << 4) + 8, z = (cz << 4) + 8;
+        double woods = covers.trees(x, z);
+        double chance = switch (layer) {
+            case SHRUBS -> shrubs(x, z, woods);
+            case BOULDERS -> meadow(x, z, woods) ? 0.08 : 1;
+            default -> Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
+        };
+        long mix = mix(cx, 0x4C4F47L + layer.ordinal(), cz);
+        return Math.floorMod(mix, 1000) < 1000 * chance;
     }
-    private final ConcurrentHashMap<Holder<PlacedFeature>, Boolean> deadwood = new ConcurrentHashMap<>();
+
+    /** How likely a patch of shrubs is here, 0..1: what the region's rules say, and few where satellites see open grass. */
+    private double shrubs(int x, int z, double woods) {
+        double[] at = lonLat(x, z);
+        int ground = surfaceY(x, z);
+        Region region = regions.of(regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander(x, z)));
+        Land.Sample s = samples.get();
+        land.at(0, x + 0.5, z + 0.5, s);
+        double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
+        double[] g = gradient(0, x + 0.5, z + 0.5, 4);
+        double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
+        double chance = region.rules.at(x, z, at[1], ground, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))), facing, bank, above, false).shrubs();
+        return meadow(x, z, woods) ? 0.12 * chance : chance;
+    }
+
+    /** Open grass on gentle ground, as satellites see it. */
+    private boolean meadow(int x, int z, double woods) {
+        if (!(woods < 0.15) || covers.kind(x, z) != CoverTiles.GRASS) return false;
+        double[] g = gradient(0, x + 0.5, z + 0.5, 8);
+        return Math.hypot(g[0], g[1]) < 0.12;
+    }
+    private final ConcurrentHashMap<Holder<PlacedFeature>, Layer> layers = new ConcurrentHashMap<>();
 
     @Override protected boolean ownTrees(int cx, int cz, TreePlanter planter) {
         int x0 = cx << 4, z0 = cz << 4;

@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class LayeredRock implements AreaRule {
     /** Rock of one kind and the ground it weathers to. */
     private record Group(double thin, double thick, BlockState[] blocks, double seamShare, BlockState[] seams, double stainShare, BlockState[] stains,
-                         double slickFrom, double slickShare, BlockState[] soils, double[] shares, BlockState[] talus, int salt) {}
+                         double slickFrom, double slickShare, BlockState[] soils, double[] shares, BlockState[] talus, BlockState under, int salt) {}
 
     private final double west, south, east, north, sway, cliffFrom, cliffFull;
     private final double[][] contact, river;
@@ -65,10 +65,10 @@ public final class LayeredRock implements AreaRule {
         for (Map.Entry<String, JsonElement> e : soil.entrySet()) { soils[i] = block(e.getKey()); shares[i++] = e.getValue().getAsDouble(); }
         return new Group(bed[0], bed[1], blocks.toArray(BlockState[]::new), seam.get("share").getAsDouble(), blocks(seam.getAsJsonArray("blocks")),
                 stain.get("share").getAsDouble(), blocks(stain.getAsJsonArray("blocks")),
-                slick.get("from").getAsDouble(), slick.get("share").getAsDouble(), soils, shares, blocks(o.getAsJsonArray("talus")), salt);
+                slick.get("from").getAsDouble(), slick.get("share").getAsDouble(), soils, shares, blocks(o.getAsJsonArray("talus")), block(o.get("under").getAsString()), salt);
     }
 
-    private static BlockState block(String name) { return Regions.block("minecraft:" + name); }
+    private static BlockState block(String name) { return Regions.block(name.indexOf(':') < 0 ? "minecraft:" + name : name); }
     private static BlockState[] blocks(JsonArray names) {
         BlockState[] out = new BlockState[names.size()];
         for (int i = 0; i < out.length; i++) out[i] = block(names.get(i).getAsString());
@@ -142,6 +142,35 @@ public final class LayeredRock implements AreaRule {
 
     private static double edge(Group g, long k, double spread, Noise n) { return 0.9 * spread * (n.hash(k, 0, g.salt) - 0.5); }
 
+    @Override public boolean shapes() { return true; }
+
+    /**
+     * The lidar smooths a wall into a sheet. This cuts it back where joints run through it, hollows it here and there, and
+     * lets each bed stand out over the one above: a ledge at its top, a steep face below.
+     */
+    @Override public double height(double lon, double lat, double x, double z, double height, double slope, int voxel, long seed) {
+        double steep = Math.clamp((slope - 0.8) / 0.7, 0, 1);
+        if (steep == 0) return height;
+        Noise n = noise(seed);
+        steep *= inside(lon, lat);
+        double contact = contact(lon, x, z, n);
+        Group g = group(lon, lat, height, contact, x, z, n);
+        if (g == gravel) return height;
+        double mean = (g.thin + g.thick) / 2, spread = (g.thick - g.thin) / (g.thick + g.thin);
+        double level = (height - contact) / mean;
+        long k = (long) Math.floor(level);
+        double low = k + edge(g, k, spread, n), high = k + 1 + edge(g, k + 1, spread, n);
+        if (level < low) { high = low; k--; low = k + edge(g, k, spread, n); }
+        else if (level >= high) { low = high; k++; high = k + 1 + edge(g, k + 1, spread, n); }
+        double t = 2 * Math.PI * (level - low) / Math.max(0.1, high - low);
+        double ledge = -0.95 * Math.sin(t) / (2 * Math.PI) * (high - low) * mean;
+        // Blocks cut back from the face: a drop of the slope moves the face by one.
+        double joint = Math.max(0, 1 - Math.abs(n.at(x, z, 21, 311)) / 0.09), share = 0.4 + 0.6 * n.hash(k, 3, g.salt + 9);
+        double hollow = Math.max(0, n.at(x, z, 34, 312) - 0.15) * 2;
+        double back = 2.4 * joint * share + 1.6 * hollow;
+        return height + steep * (ledge - Math.min(12, back * slope));
+    }
+
     @Override public Cover at(Site s) {
         Noise n = noise(s.seed());
         double x = s.x(), z = s.z();
@@ -160,10 +189,10 @@ public final class LayeredRock implements AreaRule {
             return new Cover(rock, rock, 0.12);
         }
         if (s.slope() > 22 && rough < 0.6)
-            return new Cover(s.voxel() <= 4 ? g.talus[(int) (n.hash(s.x(), s.z(), 308) * g.talus.length)] : g.talus[0], null, 0.5);
+            return new Cover(s.voxel() <= 4 ? g.talus[(int) (n.hash(s.x(), s.z(), 308) * g.talus.length)] : g.talus[0], g.under, 0.5);
         double at = s.voxel() <= 4 ? 0.8 * n.even(x, z, 11, 309) + 0.2 * n.hash(s.x(), s.z(), 310) : n.even(x, z, 60, 309);
-        for (int i = 0; i < g.soils.length; i++) if ((at -= g.shares[i]) < 0) return new Cover(g.soils[i], null, 1);
-        return new Cover(null, null, 1);
+        for (int i = 0; i < g.soils.length; i++) if ((at -= g.shares[i]) < 0) return new Cover(g.soils[i], g.under, 1);
+        return new Cover(null, g.under, 1);
     }
 
     @Override public BlockState rock(double lon, double lat, int x, int y, int z, long seed) {
