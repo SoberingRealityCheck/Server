@@ -169,14 +169,9 @@ path([(9, 184, -5), (9, 194, 5), (9, 194, 6), (7, 194, 6), (7, 194, 5), (7, 204,
       (9, 214, 5), (9, 214, 6), (7, 214, 6), (7, 214, 5), (7, 217, 2), (4, 217, 2), (3, 217, 1)], "polished_blackstone_bricks", lamp=6)
 fill(box(-6, 3, 217, 218, -1, 1) & (np.maximum(ax, az) > 2), "air")
 
-# ---- enemies: trial spawners beside the route ---------------------------------------------------------
-for px, py, pz, mob in ((-6, -21, 11, "guardian"), (4, -21, -11, "guardian"), (-12, 48, -8, "breeze"), (12, 66, 8, "breeze")):
+# ---- ledges under the spawner spots (which spots are used: spawners.py) ----------------------------
+for px, py, pz in ((-6, -21, 11), (4, -21, -11), (-12, 48, -8), (12, 66, 8)):
     block(px, py - 1, pz, "polished_deepslate")
-    spawner(px, py, pz, mob)
-for k in (18, 54):
-    px, py, pz = ring[k]
-    spawner(px + (-2 if px > 0 else 2), py, pz, "blaze")
-spawner(-10, 172, -5, "breeze")
 
 # ---- the lift: a locked booth in the lounge, a bubble column up and a drop shaft down ------------------
 # Booth x -18..-14, z -10..-4. Iron door with its lever inside only, so it opens after the first climb.

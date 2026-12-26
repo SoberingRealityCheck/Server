@@ -116,7 +116,7 @@ public class NicheSelectorFeature extends Feature<NicheSelectorFeature.Config> {
         Atlas a = Atlas.active() ? Atlas.get() : null;
         if (a == null) return new Spot(-1, -1, false, slope, false, Double.NaN);
         Water.Column c = a.column(p.getX(), p.getZ());
-        return new Spot(a.elevationMetres(p.getX(), p.getZ(), h0), c.calm(), c.wet() || c.fluid() != Water.NO_FLUID && c.fluid() >= h0 - 1, slope,
+        return new Spot(a.elevationMetres(p.getX(), p.getZ(), h0 - (int) a.massifRise(p.getX(), p.getZ())), c.calm(), c.wet() || c.fluid() != Water.NO_FLUID && c.fluid() >= h0 - 1, slope,
                 dev.elysium.atlas.geo.Geo.valley(a, p.getX(), p.getZ()),
                 a.toLonLat(p.getX(), p.getZ())[1]);
     }

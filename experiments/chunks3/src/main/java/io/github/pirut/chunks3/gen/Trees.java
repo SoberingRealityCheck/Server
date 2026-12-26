@@ -559,7 +559,7 @@ final class Trees {
      * Huge mushrooms get a patch of mycelium under them.
      */
     private TreeShape[] grow(ConfiguredFeature<?, ?> feature, @Nullable BlockState soil) {
-        boolean mud = feature.config() instanceof TreeConfiguration tree && tree.rootPlacer.isPresent();
+        boolean mud = feature.config() instanceof TreeConfiguration tree && tree.rootPlacer != null && tree.rootPlacer.isPresent();
         BlockState top = soil != null ? soil : (mud ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState(), under = soil != null ? under(soil) : (mud ? Blocks.MUD : Blocks.DIRT).defaultBlockState();
         float bees = bees(feature);
         Holder<Biome> anywhere = gen.biomeIds.byIdOrThrow(0);

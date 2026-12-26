@@ -1,4 +1,6 @@
 {
 	"item.elysium_map.atlas": "Atlas",
-	"message.elysium_map.no_atlas": "You need an atlas to open the map"
+	"message.elysium_map.no_atlas": "You need an atlas to open the map",
+	"biome.elysium_atlas.ice_line": "Ice Line",
+	"biome.elysium_atlas.hanging_city": "Hanging City"
 }

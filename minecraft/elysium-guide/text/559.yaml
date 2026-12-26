@@ -1,0 +1,12 @@
+region:
+  id: 559
+  title: "Trans-Mexican Volcanic Belt"
+  text: "A chain of volcanoes across central Mexico, with forests of fir, pine and oak and tall grass near the summits."
+species:
+  oyamel: {title: "Oyamel", text: "A sacred fir of cold slopes. Monarch butterflies cluster on it through the winter."}
+  montezuma_pine: {title: "Montezuma pine", text: "A tall pine with long needles, usually in bundles of five."}
+  hartweg_pine: {title: "Hartweg's pine", text: "The pine that forms the treeline high on Mexico's volcanoes."}
+  netleaf_oak: {title: "Netleaf oak", text: "Its thick, cupped leaves have a raised net of veins underneath."}
+  zacaton: {title: "Zacaton", text: "A tall bunchgrass whose tough roots are used to make brushes."}
+  "minecraft:rabbit": {title: "Volcano rabbit", text: "A small short-eared rabbit that lives only on these volcanoes, among dense bunchgrass."}
+  "naturalist:snake": {title: "Mexican dusky rattlesnake", text: "A small rattlesnake of high pine forest and bunchgrass. It is venomous."}

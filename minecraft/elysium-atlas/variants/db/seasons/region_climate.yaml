@@ -234,3 +234,74 @@
 607: {phase: tropical, winter: dry}   # San Lucan Scrub
 544: {phase: tropical, winter: dry}   # Sierra de la Laguna Dry Forest
 556: {phase: tropical, winter: dry}   # Sierra de la Laguna pine-oak
+
+# --- central and southern Mexico
+521: {phase: tropical, winter: dry}   # Bajio Dry Forest: dry winter-spring, wet summer
+534: {phase: tropical, winter: dry}   # Jalisco Dry Forest: dry winter-spring, wet summer
+522: {phase: tropical, winter: dry}   # Balsas Dry Forest: dry winter-spring, wet summer
+547: {phase: tropical, winter: dry}   # Southern Pacific Dry Forest: dry winter-spring, wet summer
+550: {phase: tropical, winter: dry}   # Veracruz Dry Forest: dry winter-spring, wet summer
+528: {phase: tropical, winter: dry}   # Chiapas Depression Dry Forest: dry winter-spring, wet summer
+559: {phase: tropical, winter: dry}   # Trans-Mexican Volcanic Belt: summer rains, dry cool winter
+558: {phase: tropical, winter: dry}   # Sierra Madre del Sur: summer rains, dry winter
+557: {phase: tropical, winter: mild}   # Sierra Madre de Oaxaca: cloud forest, grass stays green
+610: {phase: tropical, winter: dry}   # Tehuacan Valley: rain shadow, short summer rains
+553: {phase: tropical, winter: dry}   # Chiapas highlands: wet summer, dry winter-spring
+514: {phase: tropical, winter: mild}   # Veracruz Rainforest
+519: {phase: tropical, winter: mild}   # Yucatan Rainforest
+551: {phase: tropical, winter: dry}    # Yucatan Dry Forest: dry winter-spring, wet summer
+494: {phase: tropical, winter: mild}   # Peten Rainforest
+489: {phase: tropical, winter: mild}   # Centla Wetlands
+613: {phase: tropical, winter: mild}   # Caribbean Mangroves
+
+# --- Central America
+449: {phase: tropical, winter: mild}   # San Andres islands
+450: {phase: tropical, winter: mild}   # Mosquitia rainforest
+451: {phase: tropical, winter: mild}   # Guatemalan cloud forest
+452: {phase: tropical, winter: mild}   # Lacandon cloud forest
+453: {phase: tropical, winter: mild}   # Chimalapas cloud forest
+454: {phase: tropical, winter: mild}   # Darien rainforest
+458: {phase: tropical, winter: dry}    # Costa Rican seasonal forest: dry January to April
+461: {phase: tropical, winter: mild}   # Darien cloud forest
+470: {phase: tropical, winter: mild}   # Tortuguero: rain all year
+471: {phase: tropical, winter: mild}   # Osa
+487: {phase: tropical, winter: mild}   # Sierra Norte cloud forest
+501: {phase: tropical, winter: mild}   # Los Tuxtlas
+502: {phase: tropical, winter: mild}   # Soconusco foothills
+506: {phase: tropical, winter: mild}   # Talamanca cloud forest and paramo
+515: {phase: tropical, winter: mild}   # Xalapa cloud forest: leaves turn in the cool months
+527: {phase: tropical, winter: dry}    # Guanacaste dry forest: dry November to April
+541: {phase: tropical, winter: dry}    # Panamanian dry forest: dry December to April
+564: {phase: tropical, winter: dry}    # Belizean pine savanna
+573: {phase: tropical, winter: mild}   # Miskito pine savanna: wet most of the year
+605: {phase: tropical, winter: dry}    # Motagua thornscrub
+614: {phase: tropical, winter: mild}   # Northern Pacific mangroves
+617: {phase: tropical, winter: mild}   # Southern Pacific mangroves
+# --- Caribbean and Hawaii
+325: {phase: warm, winter: mild}       # Bermuda: frost-free subtropical ocean climate
+459: {phase: tropical, winter: mild}   # Cuban Rainforest
+468: {phase: tropical, winter: mild}   # Hispaniolan Rainforest
+472: {phase: tropical, winter: mild}   # Jamaican Rainforest
+475: {phase: tropical, winter: mild}   # Leeward Rainforest
+495: {phase: tropical, winter: mild}   # Puerto Rican Rainforest
+517: {phase: tropical, winter: mild}   # Windward Rainforest
+510: {phase: tropical, winter: mild}   # Trinidad Rainforest
+530: {phase: tropical, winter: dry}    # Cuban Palm Savanna: dry November to April
+532: {phase: tropical, winter: dry}    # Hispaniolan Thorn Forest
+535: {phase: tropical, winter: dry}    # Jamaican Dry Forest
+537: {phase: tropical, winter: dry}    # Lesser Antillean Dry Forest: dry January to May
+543: {phase: tropical, winter: dry}    # Puerto Rican Dry Forest
+548: {phase: tropical, winter: dry}    # Trinidad Dry Forest: dry January to May
+552: {phase: tropical, winter: dry}    # Bahamian Pineyards
+554: {phase: tropical, winter: dry}    # Cuban Pine Forest
+555: {phase: tropical, winter: dry}    # Hispaniolan Pine Forest
+579: {phase: tropical, winter: mild}   # Zapata Swamp
+580: {phase: tropical, winter: dry}    # Enriquillo Wetlands
+599: {phase: tropical, winter: dry}    # Caribbean Shrublands
+600: {phase: tropical, winter: dry}    # Cuban Cactus Scrub
+533: {phase: tropical, winter: dry}    # Revillagigedo Dry Forest
+568: {phase: tropical, winter: mild}   # Clipperton Island
+623: {phase: tropical, winter: mild}   # Hawaiian Rainforest
+636: {phase: tropical, winter: dry}    # Hawaiian Dry Forest
+639: {phase: tropical, winter: dry}    # Hawaiian High Shrublands
+640: {phase: tropical, winter: dry}    # Hawaiian Low Shrublands

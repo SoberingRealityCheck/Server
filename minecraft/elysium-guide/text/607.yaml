@@ -1,0 +1,13 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 607
+  title: San Lucan Scrub
+  text: The tip of Baja California, where desert cactus mixes with tropical copal and granite runs down
+    to the sea.
+species:
+  torote:
+    title: Torote
+    text: A copal with a thick trunk, peeling bark and scented sap.
+  cardon:
+    title: Cardon
+    text: Giant many-armed cactus of the peninsula.

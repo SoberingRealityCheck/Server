@@ -1,0 +1,32 @@
+# Pacific Northwest (branch claude/project-thread-p4eowz). Player-facing guidebook text.
+# Facts are from general knowledge; only two were spot-checked against a source.
+region:
+  id: 352
+  title: Cascade Forest
+  text: Forest over old lava and ash. Douglas fir and hemlock fill the valleys, and beargrass opens into meadows higher up.
+species:
+  coast_douglas_fir:
+    title: Coast Douglas fir
+    text: One of the tallest trees on Earth, with deeply furrowed bark that helps old trunks survive fire. Its cones carry
+      three-pointed bracts that stick out like the tail of a mouse.
+  western_hemlock:
+    title: Western hemlock
+    text: Its top shoot droops to one side, which picks it out from far off. It can sprout and wait for decades in deep shade
+      until a gap opens above.
+  beargrass:
+    title: Beargrass
+    text: Tough grassy tufts that send up a tall plume of white flowers. It flowers heavily only in some years, and it comes
+      back quickly after fire.
+  vine_maple:
+    title: Vine maple
+    text: A small maple that sprawls and arches under the conifers. In sun its leaves turn bright scarlet in autumn.
+  pacific_rhododendron:
+    title: Pacific rhododendron
+    text: An evergreen shrub with large pink flower heads in early summer. It is the state flower of Washington.
+  naturalist:deer:
+    title: Deer
+    text: The black-tailed deer west of the mountains and mule deer to the east are forms of one species. They browse at dawn
+      and dusk.
+  naturalist:black_bear:
+    title: Black bear
+    text: 'A good climber that eats mostly plants: berries, roots and grubs, with salmon where the rivers run.'

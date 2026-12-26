@@ -23,6 +23,16 @@ public record NetherGround(DensityFunction fallback) implements DensityFunction 
     public double compute(FunctionContext ctx) {
         if (!Atlas.active()) return fallback.compute(ctx);
         int x = ctx.blockX(), y = ctx.blockY(), z = ctx.blockZ();
+        // under the great roots the cavern stays open nearly to the roof
+        RootSystem roots = y >= OPEN_TOP ? GreatRoots.get().at(x, z) : null;
+        if (roots != null && y < roots.roof(x, z)) {
+            double open = roots.open(x, z);
+            return usual(x, y, z, ctx) * (1 - open) - open;
+        }
+        return usual(x, y, z, ctx);
+    }
+
+    private double usual(int x, int y, int z, FunctionContext ctx) {
         if (y >= VANILLA_FROM) return fallback.compute(ctx);
         NetherMap map = NetherMap.get();
         double g = map.ground(x, z);

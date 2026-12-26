@@ -8,7 +8,7 @@ import java.util.zip.Inflater;
 
 /** Real land cover, where there are tiles of it (bake/cut_cover.py): how wooded a place is, and what else is there. */
 final class CoverTiles {
-    static final int BARE = 60, SNOW = 70;
+    static final int SHRUBS = 20, GRASS = 30, BARE = 60, SNOW = 70;
     private static final int SIZE = 512, FINEST = 2, COARSEST = 4;
 
     private record Tile(byte[] trees, byte[] other) {}

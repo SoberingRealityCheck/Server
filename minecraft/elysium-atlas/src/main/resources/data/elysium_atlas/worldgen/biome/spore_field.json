@@ -1,0 +1,69 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#2a1c3c",
+    "minecraft:visual/fog_start_distance": 32.0,
+    "minecraft:visual/fog_end_distance": 300.0,
+    "minecraft:visual/ambient_light_color": "#6e5c86",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:mycelium"
+        },
+        "probability": 0.012
+      },
+      {
+        "particle": {
+          "type": "minecraft:end_rod"
+        },
+        "probability": 0.0001
+      }
+    ],
+    "minecraft:audio/ambient_sounds": {
+      "loop": "elysium_atlas:ambient.spore_field.loop",
+      "additions": {
+        "sound": "elysium_atlas:ambient.spore_field.chime",
+        "tick_chance": 0.006
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "sound": "minecraft:music.nether.warped_forest"
+      }
+    }
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#3f76e4",
+    "grass_color": "#7a6a8c"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "elysium_atlas:spore_field"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "minecraft:mooshroom",
+        "minCount": 2,
+        "maxCount": 4,
+        "weight": 8
+      }
+    ]
+  },
+  "temperature": 2.0
+}

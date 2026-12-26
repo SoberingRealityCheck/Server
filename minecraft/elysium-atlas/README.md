@@ -30,6 +30,13 @@ different order).
 Freeze this jar, Tectonic, Lithostitched and Terralith for the life of the world. Any change to them
 changes terrain in chunks not yet generated and leaves seams. The atlas itself can change; see below.
 
+## More than one map
+
+`config/elysium_atlas/` is the default. Other baked maps can sit beside it, one folder each, in
+`config/elysium_atlas_maps/<any name>/` (same contents). A world records its map's profile and opens with
+that map if it is installed. The maps must share the world height in `config/tectonic.json`.
+If no installed map fits, singleplayer says so and returns to the world list; a dedicated server refuses to start.
+
 ## Changing the atlas of a world that exists
 
 Minecraft never regenerates a saved chunk, so the damage a new atlas can do is a cliff where new chunks
@@ -262,6 +269,16 @@ either kind of world. The atlas draws its own streams instead.
 
 On a non-atlas world they reply that the world does not use the atlas.
 
+## Growth on mossy ruins
+
+`flora/MossGrowthFeature.java` (`elysium_atlas:moss_growth`) runs once per chunk in the last generation step,
+in every overworld biome and the three city biomes, after structures. It plants the tops of full mossy blocks
+(mossy cobblestone, mossy stone bricks, moss blocks) and hangs short vines on open mossy walls, so it covers
+baked cities and structure mods' ruins alike. Plants come from the ecoregion's own `ground` and `flowers` lists
+(`variants/db`). Dry regions (much of the ground layer is dry grass or dead bush) get no vines or moss carpet,
+and the green tufts the city builder leaves on moss turn mostly to dry grass. Patch size, coverage and flower
+share vary with position. Still Mossy only lets plants survive on mossy brick; it places nothing.
+
 ## Build
 
 `./build.sh` (plain javac, Java 25) writes `../server-overrides/mods/elysium_atlas.jar`.
@@ -318,6 +335,25 @@ Needs: `pip install -r requirements-city.txt`; the worldgen-experiments data
 (`ELYSIUM_WORLDGEN_EXPERIMENTS`); the ruin code (`ELYSIUM_RUINS`, the ruins folder that holds `code/decay.py`); network access to S3 and source.coop.
 About 5 GB of memory. GlobalBuildingAtlas is CC BY-NC / ODbL; Overture buildings are ODbL.
 
+### City loot
+
+A city holds a few stashes, not a chest in every building (`city/Stashes.java`, `city/StashPlacer.java`). Nothing is
+baked: they follow from the plan and the world seed, so plans baked earlier work. The chests the decay pass put in
+ruin templates are removed as the templates load.
+
+- **Where:** the city is cut into squares (272 to 352 blocks, drawn per city); 38 to 52 % of them hold one stash,
+  taller and drowned buildings more likely. Subway stations have their own sparser squares. One or two extra stashes
+  hold a prize, high in one of the tallest buildings or under water. Density is the constants at the top of `Stashes`.
+- **Signs:** an orange wall banner on the building, a scrap of orange carpet beside the container.
+- **Hiding:** about 4 in 5 go in a covered corner or a cellar, or are sunk into the floor under the carpet scrap when
+  the ruin has no cover (`IN_PLAIN_SIGHT` in `StashPlacer`).
+- **Containers:** barrels, chests and copper chests of every age. Lootr (in `pack.yaml`) gives each player their own.
+- **Contents:** `python3 loot_tables.py` writes them. Mostly curiosities (discs, paintings, sherds, notes) with
+  everyday things by building use and some Matcha preserves. Nothing that skips Matcha's progression.
+- **Building use:** new bakes record it in each lot's flags; older plans guess from the building's shape.
+- **Old-world materials:** the tables draw from the item tags `elysium_atlas:old_world_common`, `old_world_rare`
+  (prize stashes) and `old_world_template` (prize stashes). They are empty until the mod that makes the items adds to them.
+
 ### Several cities in one world
 
 This is the repeatable pipeline: a list of names in, one world out, nothing tuned by hand.
@@ -330,20 +366,20 @@ python3 city_world.py --work DIR --base profiles/window-texas-all.json --list ci
 |---|---|
 | setup, per city | centre, street bearing, landmarks, map data |
 | fit | lens rings that do not overlap; a core shrinks if a neighbour is too close |
-| atlas, once | terrain for the whole world in `DIR/atlas/` |
+| scans, per city | roof colours (`city_aerial.py`) and roof shapes (`city_lidar.py`), beside the atlas bake |
+| atlas, once | terrain, water and regions for the whole world in `DIR/atlas/`, baked on Cloudflare |
 | plan, per city | `DIR/atlas/cities/<city>/`, checked, listed in `DIR/report.md` |
 | shots, per city | `DIR/shots/<city>.json` for the render service (add `"pack"`) |
 
 For another state or region: write a list in `cities/worlds/` and a base profile (copy `window-texas-all.json`,
-change `extent` and the detail boxes). Rerunning resumes. Adding a city rebakes the whole atlas (about an hour for
-the Texas world), but changes no terrain outside the new city's ring unless it is close to another city.
+change `extent` and the detail boxes). Rerunning resumes. `--terrain-only` bakes the atlas locally, without water
+and regions. Adding a city rebakes the whole atlas, but changes no terrain outside the new city's ring unless it is close to another city.
 
 Each city keeps its true position. A lens ring changes nothing outside itself, so close pairs get tighter rings until
 the circles are apart (`citypatch.fit`), and the land between them is squashed harder (at most 7:1; a lone city has
 3:1). These patches use `"blend": "turn"`, which turns each city's grid back into the globe without folding the map.
 
-Limits: pitched roofs are simple and churches have no dedicated shapes. Water and regions are baked afterwards with
-`--profile DIR/profile.json`.
+Limits: pitched roofs are simple and churches have no dedicated shapes.
 
 ### Real roof colours (`bake/city_aerial.py`)
 
@@ -481,6 +517,24 @@ Off the map is solid rock. Vanilla's caverns and roof are kept above Y 80, and b
 Rebake the mask (`src/main/resources/data/elysium_atlas/nether/mask.bin.gz`) with
 `python3 bake/bake_nether.py TILE_CACHE NE_DIR`.
 
+## Current in creeks
+
+Creek water is ordinary source blocks. `CreekFlowMixin` answers `FlowingFluid.getFlow` with the downstream direction
+of the creek segment over that column (`CreekFlow`, worked out once per chunk from the creek tiles), so the surface
+draws as flowing water and entities are pushed. `CreekBoatMixin` pushes boats and `CreekItemMixin` caps dropped items
+at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla water are unchanged.
+
+On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
+with creeks), so the client needs this jar too but no bake.
+
+The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays two separate
+sounds (our own, made by `tools/make_water_sounds.py`): `water.stream` from level water only and `water.waterfall` from
+steps only, each with its own position, range (20 and 36 blocks) and subtitle, at most three of each, on the Ambient
+slider. Each has a second `_bed` event for its background layer; a resource pack replaces either sound by overriding
+its two events. It also throws splash particles off each step.
+
+Not done: drifting leaves, water animals holding position, the larger streams and rivers.
+
 ## Frozen transit line (0.17.0)
 
 The Nether's first redesigned biome, `elysium_atlas:ice_line`, follows the overworld's river centrelines:
@@ -518,3 +572,57 @@ open ocean on the overworld), at most one per 640-block cell. Near Austin the cl
 - `nether/StarBird`, `StarBirds`: glowing birds in flocks, at most 18 near a player, only inside a cavern. No goals,
   pathfinding or collision, never saved, no cost elsewhere.
 - Illuminate 0.5.3 or later is needed for the sky to stay black and the Lethe to be drawn as water.
+
+## One feature order for all biomes
+
+Minecraft merges every biome's feature lists into one order and refuses loops. Terrestria, Terralith and Wilder Wild list some ground plants in different orders, and with about 4,000 biomes the game then spends about two minutes on the first new chunk (vanilla naming the culprits, then Biolith's fallback sorter). `FeatureOrder` removes the loop before the sort: the order most biomes use wins, and only lists that used a losing pair are rearranged. On the version 5 pack that is 2 of 4,016 biomes (`terrestria:outback`, `terrestria:rainbow_rainforest`).
+
+If `Feature order cycle found` shows up in a log again, this step did not run.
+
+## Great roots (Nether)
+
+`elysium_atlas:great_roots`. Hangs over Nether coastlines, part over ground and part over lava.
+
+- Shape: `nether/RootSystem.java`, plain Java with no Minecraft classes. Each root draws one of four plans from its
+  seed: a central crown with ramps, one massive taproot with a path coiled round it, a single root crossing the cavern
+  in humps, or two or three lesser crowns joined high up. All have side roots, pillars with shelf-fungus stairs,
+  cave-vine ladders, resin and a hollow heart with a hanging amber seed and a chest.
+- Sound: `assets/elysium_atlas/sounds.json`, vanilla sounds pitched down.
+- Placement: `nether/GreatRoots.java`, at most one per 768-block cell. Clear of star caverns, hanging cities and the line.
+- `nether/NetherGround.java` opens the cavern up to about Y 112 inside a root.
+- `great_root` and `great_root_heartwood` are our own blocks so lava cannot set them alight. Each crafts to
+  4 dark oak planks.
+- The centre, heart height and ramp feet of each root are logged when it is first computed ("Great root at").
+
+
+## Folded Ground (0.23.0)
+
+The overworld as the Nether copied it: meadow, woods and cottages with the right shapes, rolled over on themselves,
+under a second meadow that hangs where the sky was. Patches 340 to 520 blocks across, inland on the Nether's big
+landmasses (one per 900 block cell at most).
+
+- `nether/FoldShape` is the whole shape, seeded, plain Java with no game classes, so it can be drawn outside the game.
+  A fold is a curve (breaker, stack, arch, tongue, ribbon) swept along an axis, with turf on one face, so where the
+  curve turns over the turf faces down. Strata follow the sheet; torn ends show them. Each patch has its own lean
+  and its own mix of fold kinds.
+- `nether/FoldedGrounds` places the patches, `nether/FoldedGroundFeature` turns codes into blocks.
+- Utility: the only wood, soil, wheat seeds and glow berries in the Nether, sheep, and reefs of gold and quartz in
+  the hinges of the folds, where real gold gathers (saddle reefs).
+
+## Alpha Islands
+
+The Nether's first attempt at copying the overworld: floating grass islands in the style of Minecraft's oldest
+terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `AlphaTerrain`,
+`AlphaIslandsFeature`, `AlphaBlocks`).
+
+- **Placement:** at most one field per 480 block cell, radius 85 to 215, only where the field is mostly lava and no
+  hanging city is overhead. Positions and shapes are fixed by coordinates, not by the world seed.
+- **Terrain:** two 3D noises on a 4x8x4 lattice with a third choosing between them. Per field: how broken up it is,
+  how high it rides, 2 to 5 square bites taken out on chunk lines.
+- **On them:** oak woods and clearings, dandelions, poppies, pumpkins, sugar cane, pigs, sheep, cows, chickens, coal and
+  a little iron, waterfalls you can swim up with a stone landing below, and empty copies of early player builds
+  (dirt pillar, cobble box, bridge to nowhere, sand pyramid).
+- **Only here in the Nether:** water does not evaporate, and a bed sets your spawn without exploding (no sleeping).
+  No monsters spawn.
+- **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
+  this biome as a day, telling it apart by its pale blue fog.

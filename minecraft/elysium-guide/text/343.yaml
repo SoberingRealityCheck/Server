@@ -1,0 +1,8 @@
+region: {id: 343, title: Oak Savanna, text: "Where prairie meets forest. Bur oaks stand apart in tall grass, maple woods hold the cooler slopes, and marshes fill the hollows the ice left behind."}
+species:
+  bur_oak: {title: Bur oak, text: "Grows broad and alone in open ground. Fires once swept the savanna and kept the space between the oaks clear."}
+  wild_blue_lupine: {title: Wild blue lupine, text: "Blue spikes on sandy openings. It is the only food of the Karner blue butterfly's caterpillar."}
+  wild_bergamot: {title: Wild bergamot, text: "A shaggy lilac flower that smells of mint and is busy with bees in July."}
+  smooth_sumac: {title: Smooth sumac, text: "Low flat thickets at the wood edge. It turns scarlet before anything else."}
+  "naturalist:turkey": {title: Wild turkey, text: "Walks the openings in flocks, looking for acorns."}
+  "naturalist:deer": {title: White-tailed deer, text: "Feeds where the woods meet the grass, mostly at dawn and dusk."}

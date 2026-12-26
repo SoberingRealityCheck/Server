@@ -91,6 +91,10 @@ final class VanillaStructures {
     interface Host {
         /** Whether the generator places this feature by itself, so that running it would plant twice. */
         default boolean plantsItself(Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> feature) { return false; }
+        /** Whether a feature may run in a chunk column. */
+        default boolean allows(Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> feature, int cx, int cz) { return true; }
+        /** Whether a block that a feature wrote may stand. */
+        default boolean grows(BlockState state) { return true; }
         /** Whether a failure only means the terrain's data is not at hand yet. */
         default boolean missingData(Throwable failure) { return false; }
         int ground(int x, int z);

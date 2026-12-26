@@ -1,0 +1,19 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/pongolote/mature_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pongolote/mature_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/pongolote/mature_2",
+        "weight": 1
+      }
+    ]
+  }
+}

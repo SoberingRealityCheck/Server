@@ -1,0 +1,41 @@
+{
+ "exemplar": "ozarks",
+ "boost": 0,
+ "floor": 14,
+ "box": [
+  -100.2,
+  -97.8,
+  35.8,
+  37.2
+ ],
+ "rock": [
+  "minecraft:terracotta",
+  "minecraft:red_terracotta",
+  "minecraft:brown_terracotta",
+  "minecraft:terracotta",
+  "minecraft:red_terracotta",
+  "minecraft:terracotta"
+ ],
+ "form": {
+  "cell": 240,
+  "chance": 0.65,
+  "radius": [
+   34,
+   95
+  ],
+  "height": [
+   18,
+   30
+  ],
+  "elongation": [
+   1,
+   2.6
+  ],
+  "sides": [
+   0.45,
+   0.65
+  ],
+  "top": "flat",
+  "clear_of_streams": 24
+ }
+}

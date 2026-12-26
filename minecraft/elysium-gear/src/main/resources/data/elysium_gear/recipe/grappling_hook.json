@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "elysium_gear:carbon_fiber",
+    "H": "minecraft:tripwire_hook",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    " CH",
+    " SC",
+    "S  "
+  ],
+  "result": {
+    "id": "elysium_gear:grappling_hook"
+  }
+}

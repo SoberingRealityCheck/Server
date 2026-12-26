@@ -1,0 +1,29 @@
+region:
+  id: 333
+  title: Boreal Transition
+  text: Cool forest on the granite of the Canadian Shield, where northern conifer woods meet southern leafy trees.
+species:
+  balsam_fir:
+    title: Balsam fir
+    text: A narrow, pointed fir with blisters of sticky resin on its smooth young bark.
+  white_spruce:
+    title: White spruce
+    text: A spruce with sharp, blue-green needles that grows on well-drained ground.
+  paper_birch:
+    title: Paper birch
+    text: Its white bark peels off in thin, papery sheets.
+  eastern_white_pine:
+    title: Eastern white pine
+    text: A tall pine with soft needles in bundles of five.
+  quaking_aspen:
+    title: Quaking aspen
+    text: Flat leaf stalks let its leaves flutter in the lightest breeze.
+  lowbush_blueberry:
+    title: Lowbush blueberry
+    text: A knee-high or lower shrub with small blue berries that spreads by underground stems.
+  "naturalist:deer":
+    title: White-tailed deer
+    text: It raises the white underside of its tail when it bolts.
+  "naturalist:black_bear":
+    title: American black bear
+    text: A good climber that eats mostly plants, nuts and berries.

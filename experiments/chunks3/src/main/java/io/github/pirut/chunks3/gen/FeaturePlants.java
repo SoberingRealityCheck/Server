@@ -145,6 +145,7 @@ final class FeaturePlants {
             Set<Holder<PlacedFeature>> run = new LinkedHashSet<>();
             for (Holder<Biome> biome : biomes) run.addAll(features(biome).get(step));
             for (Holder<PlacedFeature> feature : run) {
+                if (!host.allows(feature, cx, cz)) continue;
                 int name = feature.unwrapKey().map(k -> k.identifier().hashCode()).orElse(0);
                 RandomSource random = new XoroshiroRandomSource(HashCommon.mix(base + name * 0x632BE59BD9B4E019L + step));
                 try {
@@ -160,11 +161,12 @@ final class FeaturePlants {
     }
 
     /** What was written, by cube; writes past the neighbouring columns are dropped, as no cube there would look. */
-    private static Long2ObjectOpenHashMap<Patch> patches(StructureLevel world, int cx, int cz) {
+    private Long2ObjectOpenHashMap<Patch> patches(StructureLevel world, int cx, int cz) {
         Long2ObjectOpenHashMap<Patch> made = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<ShortArrayList> at = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<List<BlockState>> states = new Long2ObjectOpenHashMap<>();
         for (var entry : world.blocks.long2ObjectEntrySet()) {
+            if (!host.grows(entry.getValue())) continue;
             BlockPos real = world.at(entry.getLongKey());
             int x = real.getX(), y = real.getY(), z = real.getZ();
             if (!CubeWorld.inRange(y) || Math.abs((x >> 4) - cx) > 1 || Math.abs((z >> 4) - cz) > 1) continue;

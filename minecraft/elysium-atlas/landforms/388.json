@@ -1,0 +1,21 @@
+{
+ "exemplar": "loess",
+ "boost": 14,
+ "floor": 10,
+ "rock": [
+  "minecraft:coarse_dirt",
+  "minecraft:packed_mud"
+ ],
+ "overrides": [
+  {
+   "box": [
+    -96.7,
+    -95.2,
+    39.8,
+    43.2
+   ],
+   "boost": 56,
+   "hills": 1.2
+  }
+ ]
+}

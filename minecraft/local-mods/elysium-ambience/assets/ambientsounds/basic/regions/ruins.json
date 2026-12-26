@@ -1,0 +1,13 @@
+{
+  "name": "ruins",
+  "regions": [
+    "surface"
+  ],
+  "biomes": [
+    "ruined_city",
+    "drowned_city"
+  ],
+  "mute": 0.8,
+  "mute-priority": 6,
+  "sounds": []
+}

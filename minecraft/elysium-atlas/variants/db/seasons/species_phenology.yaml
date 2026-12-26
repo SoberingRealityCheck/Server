@@ -108,3 +108,71 @@ bigtooth_maple:    {spring: "#90c058", autumn: "#b83a24", late_autumn: "#8a3a28"
 fremont_cottonwood: {spring: "#a0c858", autumn: "#e4bc30", winter: bare}
 coyote_willow:     {spring: "#a8c080", autumn: "#c4a84a", winter: bare}
 vine_maple: {spring: "#a8d070", autumn: "#c8432a", winter: bare}
+
+# --- central and southern Mexico
+copal_bursera:  {spring: "#8ab848", summer: "#6f9436", early_autumn: "#a89c38", autumn: "#b8842c", late_autumn: bare, winter: bare}
+parota:         {spring: "#7ab848", autumn: "#7c9438", late_autumn: "#a0903c", winter: bare}
+cazahuate:      {spring: bare, summer: "#86a456", autumn: "#a8a448", winter: bare}
+pochote_ceiba:  {spring: bare, summer: "#669c3a", autumn: "#b0982c", winter: bare}
+amate_amarillo: {spring: "#78a844", autumn: "#a89c38", winter: bare}
+rosa_morada:    {spring: "#7ab04a", autumn: "#8a9438", late_autumn: "#a08c3c", winter: bare}
+palo_mulato:    {spring: "#80b844", autumn: "#a8a438", winter: bare}
+pongolote:      {spring: bare, summer: "#6aa23c", autumn: "#b4942c", winter: bare}
+tepeguaje:      {spring: "#90b848", autumn: "#988c40", winter: bare}
+cuachalalate:   {spring: bare, summer: "#8a9c48", autumn: "#b08030", winter: bare}
+alvaradoa:      {spring: "#8cb850", autumn: "#a87c40", winter: bare}
+cacaloxochitl:  {spring: bare, summer: "#3e8a30", autumn: "#a0a038", winter: bare}
+palo_dulce:     {spring: "#9cb870", autumn: "#a8984c", winter: bare}
+croton_scrub:   {spring: "#98ac60", autumn: "#b88838", winter: bare}
+bigleaf_oak:     {spring: "#a0c048", early_autumn: "#7a9438", autumn: "#98943a", late_autumn: "#a08038", winter: "#8a6a38"}   # sheds late in the dry season
+andean_alder:    {spring: "#64a040", autumn: "#547c34", late_autumn: "#5e7038", winter: "#6a7a3c"}                            # semi-evergreen
+manteco:         {spring: "#98b850", autumn: "#98a048", late_autumn: "#90905a", winter: bare}
+ceiba:        {spring: "#7ab848", autumn: "#8a9a3a", early_autumn: "#6a9436", late_autumn: "#9a9040", winter: bare}
+mahogany:     {spring: "#8a9a3a", early_autumn: "#4a7a2c", autumn: "#8a8a30", late_autumn: "#a07a30", winter: "#6a9a34"}
+tzalam:       {spring: "#8ab84a", early_autumn: "#8a9a42", autumn: "#a89a48", late_autumn: "#9a8448", winter: bare}
+gumbo_limbo:  {spring: "#80b040", early_autumn: "#8a9434", autumn: "#b0a038", late_autumn: "#a89040", winter: bare}
+jabin:        {spring: "#86a84a", early_autumn: "#7a8a40", autumn: "#a09448", late_autumn: "#8a7a48", winter: bare}
+dzidzilche:   {spring: "#8ab044", early_autumn: "#8a9040", autumn: "#9a8a44", late_autumn: "#8a7444", winter: bare}
+
+# --- Central America
+cuipo:             {spring: "#94b854", autumn: "#a8a048", late_autumn: bare, winter: bare}      # leafless longer than any neighbour
+purpleheart:       {spring: "#94703c", autumn: "#7a8c3c", late_autumn: "#8c8c40", winter: "#7ea044"}
+ca_spanish_cedar:  {spring: "#80b044", autumn: "#949238", late_autumn: "#a8923c", winter: bare}
+gallinazo:         {spring: "#a0c458", early_autumn: "#8ca844", autumn: "#a8a83c", late_autumn: "#d0b82c", winter: "#e0c42c"}   # yellow dry-season bloom
+ca_laurel:         {spring: "#84ac48", autumn: "#8a9040", late_autumn: "#c8c4a0", winter: "#a89c64"}   # white flowers
+volador:           {spring: "#8cb84a", autumn: "#8c9440", late_autumn: "#a09044", winter: "#a88c48"}
+saman:             {spring: "#84ac44", autumn: "#7c8c3a", late_autumn: "#90903e", winter: "#98904a"}   # briefly thin
+spiny_cedar:       {spring: "#90b44a", autumn: "#a8983c", late_autumn: bare, winter: bare}
+salamo:            {spring: "#88ac50", early_autumn: "#748e44", autumn: "#d8d4b8", late_autumn: "#b8a878", winter: bare}        # white bracts
+cortez_amarillo:   {spring: "#a4b84a", autumn: "#a8983c", late_autumn: bare, winter: "#e8c428"}                               # flowers on bare branches
+panama_tree:       {spring: "#74a444", autumn: "#8c8c38", late_autumn: "#a08838", winter: bare}
+ca_guacimo:        {spring: "#88a84c", autumn: "#8c8c40", late_autumn: "#9a8a48", winter: bare}
+madero_negro:      {spring: "#98bc5c", autumn: "#a0a04c", late_autumn: "#b0a050", winter: "#d8a4b4"}                          # pink bloom
+pacific_mahogany:  {spring: "#80a03c", autumn: "#94883a", late_autumn: "#a88440", winter: bare}
+jicaro:            {spring: "#7c9c44", autumn: "#7c883c", late_autumn: "#8a8644", winter: "#8a8050"}
+motagua_aripin:    {spring: "#98b058", autumn: "#a89c50", late_autumn: "#a8905a", winter: bare}
+skinner_oak:       {spring: "#94b450", autumn: "#7a8c3e", late_autumn: "#94863e", winter: "#a07c3c"}
+xalapa_oak:        {spring: "#a88c4c", autumn: "#8c9040", late_autumn: "#a88438", winter: "#a87034"}
+oaxaca_magnolia:   {spring: "#98bc6c", autumn: "#a8a04c", late_autumn: "#a88844", winter: bare}
+mexican_sycamore:  {spring: "#9cc060", autumn: "#b0a044", late_autumn: "#b88438", winter: bare}
+tropical_hornbeam: {spring: "#a0c85c", autumn: "#b8ac40", late_autumn: "#c89834", winter: bare}
+tuxtla_walnut:     {spring: "#94b854", autumn: "#a8a03c", late_autumn: "#b89838", winter: bare}
+# --- Caribbean and Hawaii (tropical keys: autumn to winter is the dry season; winter shows as late dry)
+cb_spanish_cedar:       {spring: "#8ab84c", autumn: "#94943c", late_autumn: "#a08c40", winter: bare}
+cb_broadleaf:           {spring: "#78aa46", early_autumn: "#64903a", autumn: "#8a9038", late_autumn: "#a07838", winter: "#8a8a3c"}
+cb_hog_plum:            {spring: "#88b850", autumn: "#a0a044", late_autumn: "#b0a044", winter: bare}
+cb_west_indian_mahogany: {spring: "#7a9c40", early_autumn: "#50802f", autumn: "#668032", late_autumn: "#8a7c34", winter: "#947436"}
+cb_guasima:             {spring: "#86ac4a", autumn: "#8c9440", late_autumn: "#988c46", winter: bare}
+cb_baria:               {spring: "#80a848", autumn: "#889444", late_autumn: "#a89c68", winter: "#d8d4bc"}    # white with flowers in the dry season
+cb_cambron:             {spring: "#90ac50", autumn: "#94944c", late_autumn: "#948a50", winter: bare}
+cb_twisted_acacia:      {spring: "#94aa50", autumn: "#949450", late_autumn: "#908a54", winter: "#8c865a"}
+cb_baitoa:              {spring: "#94ac4c", autumn: "#a09a48", late_autumn: "#a88c44", winter: bare}
+cb_wild_tamarind:       {spring: "#8ebc4e", early_autumn: "#8a9e46", autumn: "#a09a48", late_autumn: "#988a4a", winter: "#8c8650"}
+cb_corcho:              {spring: "#84ac50", autumn: "#949a4a", late_autumn: "#a09248", winter: bare}
+cb_pink_cedar:          {spring: "#7aa848", autumn: "#7e8e40", late_autumn: "#b49070", winter: "#d8a0bc"}    # pink trumpets on near-bare twigs
+cb_frangipani:          {spring: "#74a850", autumn: "#92a048", late_autumn: "#a89c44", winter: bare}
+cb_greater_frangipani:  {spring: "#6ca44c", autumn: "#86984a", late_autumn: "#a09848", winter: bare}
+cb_savonette:           {spring: "#84ae48", autumn: "#949444", late_autumn: "#988c48", winter: bare}
+cb_yellow_poui:         {spring: "#88b048", autumn: "#8e963c", late_autumn: "#c0a434", winter: "#ecc424"}    # solid gold late in the dry season
+cb_southern_hackberry:  {spring: "#90c050", autumn: "#b8a840", late_autumn: "#b0a048", winter: bare}
+hi_wiliwili:            {spring: "#8cb450", early_autumn: "#90a04a", autumn: "#a89c48", late_autumn: "#b08c4c", winter: "#d8784a"}    # coral flowers on bare twigs

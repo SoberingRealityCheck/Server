@@ -122,6 +122,8 @@ public final class Camera implements ClientModInitializer {
             run(server, "gamerule minecraft:advance_time false");
             run(server, "time set " + Integer.getInteger("chunks3test.time", 6000));
             run(server, "weather clear 100000");
+            // Vines growing in caves below would keep cubes changing, so no view would ever count as finished.
+            run(server, "gamerule minecraft:random_tick_speed 0");
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.bobView().set(false);
             next(mc, server);

@@ -119,7 +119,9 @@ def client_stage(out, mods, shots_file):
     (client / "options.txt").write_text(
         "version:4903\nrenderDistance:10\nsimulationDistance:6\nmaxFps:30\nenableVsync:false\nrenderClouds:\"false\"\n"
         "pauseOnLostFocus:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\nnarrator:0\n"
-        "soundCategory_master:0.0\ntutorialStep:none\ninactivityFpsLimit:\"afk\"\n")
+        "soundCategory_master:0.0\ntutorialStep:none\ninactivityFpsLimit:\"afk\"\n"
+        # C3_FOV: vertical field of view in degrees, to match a photo's lens (the game's own setting goes from 30 to 110).
+        f"fov:{(float(os.environ.get('C3_FOV', '70')) - 70) / 40}\n")
     shots = json.loads(pathlib.Path(shots_file).read_text())
     spec = client / "shots.json"
     spec.write_text(json.dumps({"out": str(client), "timeout_s": int(os.environ.get("C3_SHOT_TIMEOUT", "240")), "shots": shots}, indent=1))

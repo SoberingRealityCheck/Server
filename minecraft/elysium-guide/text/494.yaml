@@ -1,0 +1,29 @@
+region:
+  id: 494
+  title: Peten Rainforest
+  text: Tall lowland rainforest on limestone hills and river clay.
+species:
+  ramon:
+    title: Ramón (breadnut)
+    text: Its seeds are edible and were eaten by the ancient Maya.
+  sapodilla:
+    title: Sapodilla
+    text: Its milky sap, called chicle, was once the base of chewing gum.
+  cohune_palm:
+    title: Cohune palm
+    text: A palm with huge upright fronds. Oil is pressed from its hard nuts.
+  mahogany:
+    title: Big-leaf mahogany
+    text: A very tall tree whose woody pods split to release winged seeds.
+  ceiba:
+    title: Ceiba
+    text: A giant with buttressed roots and a flat crown above the forest. The Maya held it sacred.
+  xate_palm:
+    title: Xate
+    text: A small forest palm whose fronds are cut and sold to florists.
+  "naturalist:turkey":
+    title: Turkey
+    text: The turkey of these forests is the ocellated turkey, with a blue head and eye spots on its tail.
+  "naturalist:boar":
+    title: Peccaries
+    text: Pig-like animals that travel the forest floor in groups.

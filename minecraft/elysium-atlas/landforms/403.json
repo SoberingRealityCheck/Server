@@ -1,0 +1,32 @@
+{
+ "exemplar": "pnw_lowland",
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff"
+ ],
+ "boost": 25,
+ "form": {
+  "cell": 900,
+  "chance": 0.55,
+  "radius": [
+   60,
+   150
+  ],
+  "height": [
+   22,
+   55
+  ],
+  "top": "dome",
+  "sides": [
+   0,
+   0.1
+  ],
+  "elongation": [
+   1,
+   2
+  ],
+  "clear_of_streams": 40
+ }
+}

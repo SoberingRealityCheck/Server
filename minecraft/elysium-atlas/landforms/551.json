@@ -1,0 +1,38 @@
+{
+ "exemplar": "puuc",
+ "hills": 0.6,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:dripstone_block",
+  "minecraft:stone",
+  "minecraft:diorite"
+ ],
+ "boost": 8,
+ "form": {
+  "cell": 190,
+  "chance": 0.34,
+  "radius": [
+   20,
+   55
+  ],
+  "height": [
+   6,
+   18
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.15,
+   0.4
+  ],
+  "top": "dome",
+  "sheer_side": false,
+  "clear_of_streams": 20
+ }
+}

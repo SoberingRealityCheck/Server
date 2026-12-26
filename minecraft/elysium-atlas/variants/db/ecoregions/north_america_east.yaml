@@ -264,6 +264,12 @@
   name: Oak Savanna
   resolve: "Upper Midwest US forest-savanna transition"
   tree_cover: 0.4
+  landscape:              # open sedge meadow and prairie between oak groves
+    size: [90, 300]
+    zones:
+    - {share: 0.5, trees: {cover: [0.0, 0.03], patch: none}, shrubs: 0.2, ground: 1.5, flowers: 1.8}
+    - {share: 0.28, trees: {cover: [0.1, 0.3], patch: {size: [14, 40], share: 0.25}}, shrubs: 1.0, ground: 1.2}
+    - {share: 0.22, trees: {cover: [0.55, 0.85]}, shrubs: 2.0, ground: 0.6, flowers: 0.3}
   trees: {bur_oak: 3, white_oak: 2, red_oak: 1, american_basswood: 1, sugar_maple: 1}
   ground: {pennsylvania_sedge: 2, big_bluestem: 1, little_bluestem: 1}
   flowers: {wild_bergamot: 1, purple_coneflower: 0.5, black_eyed_susan: 0.5, new_england_aster: 0.5}
@@ -280,6 +286,13 @@
   name: Northwoods
   resolve: "Western Great Lakes forests"
   tree_cover: 0.75
+  landscape:              # closed northwoods broken by bog meadows, burns and bare knobs
+    size: [120, 360]
+    zones:
+    - {share: 0.25, trees: {cover: [0.0, 0.05], patch: none}, shrubs: 0.65, ground: 1.6, flowers: 1.8}
+    - {share: 0.22, trees: {cover: [0.2, 0.4], patch: {size: [12, 36], share: 0.3}}, shrubs: 1.6, ground: 1.2}
+    - {share: 0.53, trees: {cover: [0.75, 0.95]}, shrubs: 1.0, ground: 0.8, flowers: 0.5}
+    creek: {cover: 0.4, shrubs: 2.5}
   trees: {sugar_maple: 2, quaking_aspen: 2, paper_birch: 2, balsam_fir: 2, eastern_white_pine: 1, red_pine: 1, jack_pine: 1, eastern_hemlock: 1, yellow_birch: 1, northern_white_cedar: 0.5, black_spruce: 0.5, tamarack: 0.5}
   ground: {pennsylvania_sedge: 1, bracken: 1, lowbush_blueberry: 1, forest_mosses: 0.5}
   flowers: {trillium: 0.5, fireweed: 0.3}

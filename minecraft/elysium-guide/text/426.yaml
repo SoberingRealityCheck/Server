@@ -1,0 +1,20 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 426
+  title: Baja California Desert
+  text: Granite boulders, giant cardons and pale boojum poles on a long dry peninsula. Where water reaches
+    the surface in a canyon, palms crowd around it.
+species:
+  cardon:
+    title: Cardon
+    text: The largest cactus in the world. The biggest measured stood over 19 metres tall.
+  boojum:
+    title: Boojum
+    text: Called cirio, the candle. A tapering pale pole with short twigs, found almost nowhere outside
+      central Baja California.
+  elephant_tree:
+    title: Elephant tree
+    text: Its swollen pale trunk stores water. It drops its small leaves in drought.
+  mexican_fan_palm:
+    title: Mexican fan palm
+    text: A very tall thin palm. Dead fronds hang below the crown in a thick skirt.

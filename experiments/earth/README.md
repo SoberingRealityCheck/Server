@@ -19,3 +19,14 @@ Makes land anywhere elevation tiles reach, one block to the metre, as a Chunks3 
 Build: `experiments/chunks3/build.py`, then `OUT=atlas.jar minecraft/elysium-atlas/build.sh`, then `./build.sh earthgen.jar atlas.jar`.
 Needs the mods chunks3, elysium_atlas (this branch: it adds `flora/Ground`) and elysium_flora, and the biome mods the
 ecoregion database draws on: Terralith, Biomes O' Plenty, Wilder Wild, Terrestria.
+
+## Land from a tile service
+
+`config/earth_tiles.json` = `{"url": "https://...", "token": "..."}` makes the generator fetch tiles it lacks and keep them in
+`config/earth_tiles` (`HttpTiles`). Never commit that file. Land whose tile cannot be had waits; it is never made up.
+
+## Checking every region
+
+`-Delysium.earth.survey=PLACES.json;OUT.jsonl` on a dedicated server generates a small patch at each place and writes what stands
+there; `tools/survey_report.py OUT.jsonl` lists what looks wrong. 444 places take about ten seconds after boot. Run with the
+pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jungle trees to every region.

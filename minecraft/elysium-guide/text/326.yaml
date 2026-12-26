@@ -1,0 +1,16 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 326
+  title: Sierra Madre Occidental
+  text: High pine and oak country cut by canyons so deep that the bottoms are tropical. The cliffs are
+    old volcanic ash in pink and tan layers.
+species:
+  durango_pine:
+    title: Durango pine
+    text: A straight pine of the high plateau with long needles.
+  arizona_white_oak:
+    title: Arizona white oak
+    text: A grey-leaved oak of the slopes below the pines.
+  quiote:
+    title: Flowering agave
+    text: An agave flowers once, after many years, on a tall mast, and then dies.
