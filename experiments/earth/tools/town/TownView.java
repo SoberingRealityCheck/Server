@@ -32,6 +32,10 @@ public final class TownView {
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
             public int tide(double x, double z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }
+            public dev.elysium.earth.town.Flora flora(int level, double x, double z) {
+                BlockState soil = soil(level, x, z), leaf = Blocks.OAK_LEAVES.defaultBlockState();
+                return new dev.elysium.earth.town.Flora(soil == null ? Blocks.GRASS_BLOCK.defaultBlockState() : soil, soil == null ? Blocks.COARSE_DIRT.defaultBlockState() : soil, new BlockState[]{leaf});
+            }
             public BlockState soil(int level, double x, double z) { return decay(x, z).dust() > 0.45 ? Blocks.SAND.defaultBlockState() : null; }
         }, Long.getLong("seed", 1));
         int x0 = Integer.parseInt(a[2]), z0 = Integer.parseInt(a[3]);
