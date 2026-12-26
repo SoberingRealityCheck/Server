@@ -717,10 +717,18 @@ public final class GearTest extends SurvivalTest {
         noon();
         goTo(ground(valley.getX(), valley.getZ()));
         run("kill @e[type=!player]");
+        ticks(40); // what was killed takes a second to go
         run("gamerule spawn_mobs true");
-        until(6000, () -> !birds().isEmpty());
+        // The mod tries once in 20 s and mostly picks an animal that is no bird, so its own attempt is made many times.
+        int[] tries = {0};
+        on(() -> {
+            Method attempt = Class.forName("dev.birdsandflocks.variant.fabric.mc26_2.bird.BirdNaturalSpawns").getDeclaredMethod("trySpawnFlock", net.minecraft.server.level.ServerLevel.class, net.minecraft.server.level.ServerPlayer.class);
+            attempt.setAccessible(true);
+            while (birds().isEmpty() && tries[0]++ < 2000) attempt.invoke(null, level(), player);
+            return null;
+        });
         List<Mob> birds = on(this::birds);
-        check("a flock comes", !birds.isEmpty(), on(() -> birds.stream().map(GearTest::id).distinct().toList()) + " " + birds.size());
+        check("a flock comes", !birds.isEmpty(), on(() -> birds.stream().map(GearTest::id).distinct().toList()) + " " + birds.size() + " after " + tries[0] + " tries");
         double[] high = {0};
         int[] landed = {0};
         for (int t = 0; t < 240; t++) {
