@@ -22,6 +22,8 @@ final class Region {
     final int id;
     final String name;
     final GroundRules rules;
+    /** Share of the ground under crowns where the region has its trees. */
+    final double treeCover;
     private final double lat0, latStep;
     private final Pick[][][] biomes;
     private final Double[] treeline;
@@ -34,6 +36,7 @@ final class Region {
     Region(int id, JsonObject json, Function<Integer, Holder<Biome>> table, String own, long seed) {
         this.id = id;
         name = json.get("name").getAsString();
+        treeCover = json.has("tree_cover") && !json.get("tree_cover").isJsonNull() ? json.get("tree_cover").getAsDouble() : 0;
         JsonObject b = json.getAsJsonObject("biomes");
         lat0 = b.get("lat0").getAsDouble();
         latStep = b.get("lat_step").getAsDouble();
