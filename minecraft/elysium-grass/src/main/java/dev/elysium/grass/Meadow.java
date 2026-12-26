@@ -2,32 +2,33 @@ package dev.elysium.grass;
 
 /**
  * What the grass is like at a place. Everything comes from ranges and seeded
- * noise, steered by what varies by region: the grass tint (hand-written per
- * region, and it follows the seasons), the biome, and regions.json.
+ * noise: regions.json for the ecoregion and season, the biome, and the grass tint.
  */
-record Meadow(float height, float cards, float width, float lean, float bleach, float straw, float tone, float cover) {
+record Meadow(float height, float cards, float width, float lean, float bleach, float straw, float seedHeads, float tone, float cover) {
     static Meadow at(int x, int z, int tint, Region region) {
         int biome = region.seed();
         float r = (tint >> 16 & 255) / 255F, g = Math.max(1, tint >> 8 & 255) / 255F;
         // red against green: about 0.45 in wet green country, above 1 in tan dry country
         float dry = smooth((r / g - 0.50F) / 0.55F);
         float cover = region.cover();
+        Region.Change season = region.now();
 
         // each biome's own habit, picked from ranges
         float thick = range(0.75F, 1.25F, biome, 2);
-        float clump = clamp(dry * 0.8F + range(-0.15F, 0.35F, biome, 3)) * (1F - cover);
 
         // the lie of the field: broad sweeps, then patches, then single bunches
         float sweep = noise(x, z, 37F, 11);
         float patch = noise(x, z, 9F, 12);
         float bunch = noise(x, z, 2.6F, 13);
 
-        float height = lerp(0.58F, 0.42F, dry * (1F - cover)) * region.height() * lerp(0.65F, 1.35F, 0.55F * sweep + 0.45F * patch);
+        float height = region.height() * season.height() * lerp(0.65F, 1.35F, 0.55F * sweep + 0.45F * patch);
         float even = lerp(0.70F, 1.35F, patch);
         float bunched = 2.6F * smooth((bunch - 0.48F) / 0.16F);
-        float open = lerp(3.3F, 1.9F, dry) * thick * lerp(even, bunched, clump);
-        return new Meadow(height, lerp(open, CLOSED * lerp(0.85F, 1.15F, patch), cover * cover), lerp(0.80F, 1.05F, cover), lerp(0.12F, 0.30F, hash(biome, 5, 5)),
-                dry * range(0.5F, 1.0F, biome, 6) * (1F - cover), clamp(region.straw() * lerp(0.35F, 1.65F, 0.6F * sweep + 0.4F * patch)),
+        // under a quarter cover, bare ground shows and the tufts get few
+        float open = 2.8F * Math.min(1F, cover / 0.25F) * thick * lerp(even, bunched, region.patchy());
+        float straw = Math.min(1F, region.straw() * season.straw());
+        return new Meadow(height, lerp(open, CLOSED * lerp(0.85F, 1.15F, patch), cover * cover), lerp(0.80F, 1.05F, cover), region.lean(),
+                dry * range(0.5F, 1.0F, biome, 6) * (1F - cover), clamp(straw * lerp(0.35F, 1.65F, 0.6F * sweep + 0.4F * patch)), region.seedHeads(),
                 lerp(0.86F, 1.14F, 0.65F * noise(x, z, 23F, 15) + 0.35F * patch), cover);
     }
 

@@ -329,6 +329,8 @@
   shrubs: {texas_ebony: 5, one_seed_juniper: 1}
   shrub_density: 1.8
   ground: {curly_mesquite: 2, sideoats_grama: 1, dead_brush: 0.3}
+  # Grass: coarse clumps on gravel flats among the thorn scrub.
+  grass: {cover: [0.15, 0.35], height: [0.30, 0.50], lean: [0.10, 0.26], straw: [0.45, 0.70], seed_heads: [0.05, 0.20], patchy: [0.60, 0.85]}
   flowers: {indian_blanket: 1, texas_lantana: 1}
   flower_density: 0.5
   cactus: {texas_prickly_pear: 2, lechuguilla: 0.8, maguey: 0.4}

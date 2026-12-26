@@ -159,6 +159,8 @@
   trees: {oregon_white_oak: 6, coast_douglas_fir: 2, bigleaf_maple: 0.8, pacific_madrone: 0.4}
   ground: {idaho_fescue: 2, wild_oats: 1.5, bluejoint: 0.5}
   ground_density: 1.5
+  # Grass: dense meadow grass, tan through the dry summer.
+  grass: {cover: [0.70, 0.95], height: [0.40, 0.65], lean: [0.10, 0.28], straw: [0.45, 0.70], seed_heads: [0.05, 0.15], patchy: [0.10, 0.30]}
   flowers: {camas: 2, lupine: 0.8, california_poppy: 0.2}
   flower_density: 1
   patches:
@@ -401,6 +403,8 @@
   trees: {blue_oak: 5, valley_oak: 1.5, coast_live_oak: 1.5}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1.5}
   ground: {wild_oats: 3, purple_needlegrass: 1}
+  # Grass: smooth golden oat hills under scattered oaks.
+  grass: {cover: [0.65, 0.90], height: [0.35, 0.58], lean: [0.12, 0.32], straw: [0.75, 0.95], seed_heads: [0.05, 0.15], patchy: [0.10, 0.30]}
   flowers: {california_poppy: 2, lupine: 1}
   patches:
     trees: {size: 40, share: 0.45}
@@ -532,6 +536,8 @@
   trees: {valley_oak: 3, fremont_cottonwood: 1.5}
   shrubs: {coyote_willow: 1}
   ground: {wild_oats: 3, purple_needlegrass: 1.5}
+  # Grass: blond wild oats all summer, worn to bare soil in places; green only after the winter rain.
+  grass: {cover: [0.60, 0.90], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.80, 0.95], seed_heads: [0.05, 0.15], patchy: [0.10, 0.35]}
   flowers: {california_poppy: 2, lupine: 1}
   patches:
     trees: {size: 48, share: 0.25}
@@ -604,6 +610,8 @@
     trees: {size: 48, share: 0.3}
   ground: {big_sagebrush: 3, shadscale: 1, rabbitbrush: 0.8, indian_ricegrass: 1, dead_brush: 0.3}
   ground_density: 1.5
+  # Grass: single tufts on bare grey soil between the sagebrush.
+  grass: {cover: [0.08, 0.22], height: [0.22, 0.42], lean: [0.08, 0.22], straw: [0.50, 0.75], seed_heads: [0.02, 0.10], patchy: [0.75, 0.95]}
   flowers: {indian_paintbrush_west: 0.3, scarlet_globemallow: 0.3}
   flower_density: 0.2
   niches:
@@ -634,6 +642,8 @@
   trees: {western_juniper: 1}
   ground: {big_sagebrush: 3, rabbitbrush: 0.8, bitterbrush: 0.8, bluebunch_wheatgrass: 2, idaho_fescue: 1, dead_brush: 0.3}
   ground_density: 1.5
+  # Grass: pale bunchgrass scattered between sagebrush.
+  grass: {cover: [0.18, 0.40], height: [0.25, 0.45], lean: [0.08, 0.24], straw: [0.55, 0.80], seed_heads: [0.02, 0.10], patchy: [0.60, 0.85]}
   flowers: {arrowleaf_balsamroot: 0.6, lupine: 0.3}
   flower_density: 0.3
   patches:
@@ -666,6 +676,8 @@
   # sagebrush to the horizon with bare tan soil between; junipers on the breaks, cottonwoods on the creeks
   trees: {utah_juniper: 3, plains_cottonwood: 1}
   ground: {big_sagebrush: 5, rabbitbrush: 1, western_wheatgrass: 1.5, needle_and_thread: 1, shadscale: 0.5}
+  # Grass: low, wind-combed wheatgrass with bare soil and sage between.
+  grass: {cover: [0.15, 0.35], height: [0.20, 0.38], lean: [0.12, 0.32], straw: [0.35, 0.60], seed_heads: [0.02, 0.10], patchy: [0.55, 0.80]}
   flowers: {indian_paintbrush_west: 0.5}
   flower_density: 0.4
   niches:
@@ -705,6 +717,8 @@
   trees: {ponderosa_pine: 1}
   ground: {bluebunch_wheatgrass: 3, idaho_fescue: 3}
   ground_density: 2
+  # Grass: fine bunchgrass over smooth loess hills, green in spring and pale gold from July.
+  grass: {cover: [0.65, 0.90], height: [0.35, 0.58], lean: [0.14, 0.34], straw: [0.55, 0.80], seed_heads: [0.03, 0.12], patchy: [0.20, 0.45]}
   flowers: {arrowleaf_balsamroot: 1, lupine: 0.6, camas: 0.4}
   patches:
     trees: {size: 40, share: 0.12, outside: 0.01}
@@ -739,6 +753,8 @@
   shrubs: {booth_willow: 1.5, chokecherry: 0.4}
   shrub_density: 0.2
   ground: {rough_fescue: 2, bluebunch_wheatgrass: 2, idaho_fescue: 1, needle_and_thread: 1, big_sagebrush: 0.8}
+  # Grass: even, shin-high fescue on smooth foothills, green in June and tan by August.
+  grass: {cover: [0.60, 0.85], height: [0.30, 0.52], lean: [0.10, 0.28], straw: [0.35, 0.60], seed_heads: [0.05, 0.15], patchy: [0.25, 0.45]}
   flowers: {arrowleaf_balsamroot: 0.8, lupine: 0.5, prairie_crocus: 0.3}
   niches:
     plains_cottonwood: {water: riparian}

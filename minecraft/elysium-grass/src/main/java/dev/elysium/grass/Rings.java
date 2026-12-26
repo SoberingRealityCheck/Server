@@ -39,12 +39,14 @@ final class Rings {
             anchor = null;
             return;
         }
+        if (Seasons.tick(level)) world = null; // the grass is drawn anew for each season
         Vec3 now = mc.gameRenderer.mainCamera().position();
         Vec3 old = level == world ? anchor : null;
         if (old != null && old.distanceToSqr(now) < STEP * STEP) return;
         world = level;
         anchor = now;
         if (old == null) {
+            // compared with nowhere, every section in reach has changed
             change(level, new Vec3(now.x, 1.0E6, now.z), now, now);
             return;
         }

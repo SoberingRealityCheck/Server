@@ -56,6 +56,10 @@ final class GrassModel extends WrapperBlockStateModel {
         FabricBlockGetter biomes = (FabricBlockGetter) level;
         // looked up a few blocks off, so two regions' grass mingles where they meet
         Region region = biomes.hasBiomes() ? biomes.getBiomeFabric(pos.offset(Math.round(10F * Meadow.noise(x, z, 3F, 16)) - 5, 0, Math.round(10F * Meadow.noise(x, z, 3F, 17)) - 5)).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN) : Region.PLAIN;
+        if (region.cover() <= 0F) { // forest floor and desert keep the plain block
+            super.emitQuads(out, level, pos, state, random, cull);
+            return;
+        }
         Meadow m = Meadow.at(x, z, tint, region);
         float near = Rings.keep(x, pos.getY(), z), keep = near * ElysiumGrass.settings.density;
 
@@ -166,18 +170,19 @@ final class GrassModel extends WrapperBlockStateModel {
         // each card is green or dry; some dry ones are the pinkish brown of ripe seed heads
         boolean dead = Meadow.hash(x, z, 1050 + i) < m.straw();
         float straw = dead ? 0.75F + 0.25F * Meadow.hash(x, z, 1060 + i) : 0.35F * m.straw();
-        float ripe = dead ? Meadow.smooth(2F * Meadow.hash(x, z, 1070 + i) - 0.7F) : 0F;
+        float ripe = dead ? Meadow.smooth(2F * (Meadow.hash(x, z, 1070 + i) + m.seedHeads()) - 1.5F) : 0F;
         float bright = m.light() * (dead ? 0.90F : 0.72F + 0.2F * Meadow.hash(x, z, 1000 + i));
         // where grass closes over the ground, little light gets down to the feet
         int foot = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * Math.min(1F, keep)), 0F, 0.6F * straw, 0F);
         int top = shade(tint, bright, 0.18F * m.bleach(), straw, ripe);
+        int tip = Sway.mark(top, h); // the feet stay put
         Material.Baked blade = blades[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
         for (int side = 0; side < 2; side++) { // both sides, since block faces are drawn from the front only
             float s = side == 0 ? 1F : -1F;
-            out.pos(0, cx - dx * s + lx, 1F + h, cz - dz * s + lz).uv(0, 0F, 0F).color(0, top);
+            out.pos(0, cx - dx * s + lx, 1F + h, cz - dz * s + lz).uv(0, 0F, 0F).color(0, tip);
             out.pos(1, cx - dx * s, 1F, cz - dz * s).uv(1, 0F, 1F).color(1, foot);
             out.pos(2, cx + dx * s, 1F, cz + dz * s).uv(2, 1F, 1F).color(2, foot);
-            out.pos(3, cx + dx * s + lx, 1F + h, cz + dz * s + lz).uv(3, 1F, 0F).color(3, top);
+            out.pos(3, cx + dx * s + lx, 1F + h, cz + dz * s + lz).uv(3, 1F, 0F).color(3, tip);
             for (int v = 0; v < 4; v++) out.lightmap(v, light).normal(v, 0F, 1F, 0F);
             finish(out, blade);
         }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compile ../client-overrides/mods/elysium_grass.jar. Plain javac, like elysium-menu/build.sh. The built jar is checked in.
-# Needs Java 25 and MC_CP: a classpath holding the 26.2 client classes, fabric-loader and the Fabric API modules.
+# Needs Java 25 and MC_CP: a classpath holding the 26.2 client classes, fabric-loader, the Fabric API modules and Iris.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"

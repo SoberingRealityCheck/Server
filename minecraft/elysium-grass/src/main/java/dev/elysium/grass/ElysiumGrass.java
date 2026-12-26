@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
@@ -18,14 +19,19 @@ public final class ElysiumGrass implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         settings = Settings.load();
-        if (settings.density <= 0F) return;
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
-            if (!context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
+            if (Sway.moves(context.state())) return new Sway(model, context.state());
+            if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
             for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
             return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"));
         }));
-        ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
+        // the camera is settled by then, and no render pass is open yet
+        LevelExtractionEvents.END_EXTRACTION.register(context -> {
+            Wind.update();
+            WindBuffer.upload();
+        });
+        if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
     }
 
     private static Material.Baked sprite(ModelModifier.AfterBakeBlock.Context context, String name) {
