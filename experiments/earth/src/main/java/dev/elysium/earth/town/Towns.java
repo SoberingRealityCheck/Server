@@ -23,17 +23,20 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 public final class Towns implements Built {
     /** What a town asks about the land it stands in. */
     public interface Land {
-        /** Metres above the sea: the ground, or the water's surface. */
-        double ground(double x, double z);
+        /**
+         * Metres above the sea: the ground, or the water's surface. What takes a level is answered from map tiles of that
+         * level (1 = 4 m, 2 = 16 m). A town seen from afar must ask for coarse ones: the finer lie by the thousand in the view.
+         */
+        double ground(int level, double x, double z);
         /** The same without its small steps, for tunnels. */
         double smooth(double x, double z);
         /** The top solid block as the world is made, and the top water block or {@link Integer#MIN_VALUE}. */
         int surfaceY(int x, int z);
         int waterY(int x, int z);
         boolean wet(double x, double z);
-        boolean desert(double x, double z);
+        boolean desert(int level, double x, double z);
         /** 0..1: how readily plants take over. */
-        double growth(double x, double z);
+        double growth(int level, double x, double z);
     }
 
     private static final int SIZE = Tile.SIZE, M = 12;
@@ -169,12 +172,13 @@ public final class Towns implements Built {
         // The ground floor lies at the middling height of the ground around the outline.
         int n = Math.min(8, to - from);
         double[] at = new double[n + 1];
-        for (int k = 0; k < n; k++) { int p = from + k * (to - from) / n; at[k] = land.ground(o.x[p] / 2.0, o.z[p] / 2.0); }
-        at[n] = land.ground(b.cx, b.cz);
+        int level = Math.max(1, t.level);
+        for (int k = 0; k < n; k++) { int p = from + k * (to - from) / n; at[k] = land.ground(level, o.x[p] / 2.0, o.z[p] / 2.0); }
+        at[n] = land.ground(level, b.cx, b.cz);
         Arrays.sort(at);
         b.base = (int) Math.round(at[(n + 1) / 2]);
-        b.desert = land.desert(b.cx, b.cz);
-        b.growth = Math.clamp(land.growth(b.cx, b.cz) * (0.75 + 0.5 * noise.even(b.cx, b.cz, 240, 4)), 0, 1);
+        b.desert = land.desert(level, b.cx, b.cz);
+        b.growth = Math.clamp(land.growth(level, b.cx, b.cz) * (0.75 + 0.5 * noise.even(b.cx, b.cz, 240, 4)), 0, 1);
         b.coreX = (int) b.cx; b.coreZ = (int) b.cz;
         b.palette = Palette.of(b);
         // The stairs go where there is most room about them. Small buildings have none, and from afar they do not show.
@@ -325,7 +329,7 @@ public final class Towns implements Built {
         for (int e = 0; e < 2; e++) {
             float[] share = o.ends[i];
             int[] at = o.at[i];
-            for (int k = 0; k < 2; k++) if (share[e * 3 + 1 + k] > 0) end[e] += share[e * 3 + 1 + k] * land.ground(at[e * 4 + k * 2] / 2.0, at[e * 4 + k * 2 + 1] / 2.0);
+            for (int k = 0; k < 2; k++) if (share[e * 3 + 1 + k] > 0) end[e] += share[e * 3 + 1 + k] * land.ground(Math.max(1, t.level), at[e * 4 + k * 2] / 2.0, at[e * 4 + k * 2 + 1] / 2.0);
             if (share[e * 3] != 0) { end[e] += 7; grounded = false; }
         }
         // Over wide water long bridges rise to let ships through, and hang from towers; over land they are viaducts.
@@ -387,7 +391,7 @@ public final class Towns implements Built {
         boolean deep = cls == SUBWAY;
         double length = 0, half = deep ? 2.6 : HALF[cls];
         for (int k = from + 1; k < to; k++) length += Math.hypot(o.x[k] - o.x[k - 1], o.z[k] - o.z[k - 1]) / 2;
-        double a = deep ? 0 : land.ground(o.x[from] / 2.0, o.z[from] / 2.0), b = deep ? 0 : land.ground(o.x[to - 1] / 2.0, o.z[to - 1] / 2.0), whole = Math.max(1, length), done = 0;
+        double a = deep ? 0 : land.ground(1, o.x[from] / 2.0, o.z[from] / 2.0), b = deep ? 0 : land.ground(1, o.x[to - 1] / 2.0, o.z[to - 1] / 2.0), whole = Math.max(1, length), done = 0;
         for (int k = from + 1; k < to; k++) {
             double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, bx = o.x[k] / 2.0, bz = o.z[k] / 2.0, before = done;
             paint(t, ax, az, bx, bz, deep ? 6 : half, (at, d, along) -> {
@@ -421,7 +425,7 @@ public final class Towns implements Built {
         int x0 = (int) Math.floor(sx) + 2, z0 = (int) Math.floor(sz), floor = (int) Math.floor(land.smooth(x0, z0) - SUBWAY_DEPTH);
         for (int step = 0; step < 40; step++) {
             int px = x0 + step;
-            if (step > 3 && floor + step > land.ground(px, z0) + 1) break;
+            if (step > 3 && floor + step > land.ground(1, px, z0) + 1) break;
             for (int dz = -1; dz <= 1; dz++) {
                 int col = px - t.x0, row = z0 + dz - t.z0;
                 if (col < 0 || row < 0 || col >= SIZE || row >= SIZE) continue;
@@ -453,8 +457,9 @@ public final class Towns implements Built {
 
     /** What covers a column that no building stands on, or null to leave it to the land. */
     public BlockState cover(int x, int z, int voxel, boolean desert) {
-        Tile t = tile(voxel <= 2 ? 0 : 1, x, z);
-        return voxel > 4 && inside(x, z) < 1.5 ? null : ruins.cover(t, x, z, voxel, desert);
+        if (voxel > 4 && inside(x, z) < 1.5) return null;
+        // Streets are narrower than the wide voxels, and their outlines are a download for every 2 km.
+        return voxel > 8 ? ruins.yard(x, z, 1.5 * roofs(x, z), desert) : ruins.cover(tile(voxel <= 2 ? 0 : 1, x, z), x, z, voxel, desert);
     }
 
     /** How much of the usual trees may stand in a column: none in a building, few on paving. */
