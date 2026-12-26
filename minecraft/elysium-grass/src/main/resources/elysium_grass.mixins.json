@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.elysium.grass.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChunkRendererMixin",
+    "ChunkShaderMixin",
+    "IrisUniformsMixin",
+    "ShaderSourceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
