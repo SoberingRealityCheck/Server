@@ -19,7 +19,12 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
   `Towns.covers(x, z)` says whether a place is inside a town.
 - `Building` works out one building's age: how it stands, its frame, its missing corner.
 - `Palette` picks its blocks: mapped material and colour where known, else a mix that depends on height and climate.
-- `Ruins` says what stands in a column, near and far.
+- `Ruins` says what stands in a column, near and far: frames, walls, streets, tunnels and bridges.
+- `Rooms` divides floors into rooms and leaves a few things in them. No loot and no lights; loot is only in `Finds`.
+
+Long bridges over water hang from cables or stand in girders. Their towers stand where the map has tall, slender
+buildings in the water beside the deck, else at about a quarter and three quarters of the way. Holes in a hanging
+deck leave a way round, so great bridges can be crossed on foot.
 
 Try it on one city: `gather.py --out RAW --lonlat -87.7 41.8 -87.55 41.95`, then `pack.py`, then put the file in a
 tiles folder as `towns/v1/30_-9.etn`.

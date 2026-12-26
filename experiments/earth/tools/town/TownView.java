@@ -26,7 +26,7 @@ public final class TownView {
             public double smooth(double x, double z) { return GROUND; }
             public int surfaceY(int x, int z) { return GROUND; }
             public int waterY(int x, int z) { return Integer.MIN_VALUE; }
-            public boolean wet(double x, double z) { return false; }
+            public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
             public boolean desert(double x, double z) { return Boolean.getBoolean("desert"); }
             public double growth(double x, double z) { return Boolean.getBoolean("desert") ? 0.12 : 0.7; }
         }, 1);
@@ -65,6 +65,10 @@ public final class TownView {
         for (int z = z0 - 700; z < z0 + 700; z += 1) for (int x = x0 - 700; x < x0 + 700; x += 1) {
             String under = towns.under(x, z);
             if (!under.isEmpty()) { kinds.merge(under.split(" ")[0], 1, Integer::sum); if (seen.add(under.split(" ")[0] + (x >> 9) + "," + (z >> 9)) && seen.size() < 30) System.out.println(under + " at " + x + " " + z); }
+        }
+        for (int z = z0 - 700; z < z0 + 700; z += 7) for (int x = x0 - 700; x < x0 + 700; x += 7) {
+            String house = towns.describe(new net.minecraft.core.BlockPos(x, 0, z));
+            if (!house.isEmpty() && !house.contains("FOOTINGS") && kinds.merge("wait " + house.split(" of ")[0], 1, Integer::sum) % 60 == 1) System.out.println("house " + x + " " + z + ": " + house);
         }
         kinds.keySet().removeIf(k -> k.startsWith("wait"));
         System.out.println(kinds);
