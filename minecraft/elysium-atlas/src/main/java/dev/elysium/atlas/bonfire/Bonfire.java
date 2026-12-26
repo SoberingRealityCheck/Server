@@ -67,16 +67,23 @@ public final class Bonfire {
             after.setChanged();
             level.sendBlockUpdated(pos, kindled, kindled, Block.UPDATE_CLIENTS);
         }
-        double x = pos.getX() + 0.5, y = pos.getY() + 0.5, z = pos.getZ() + 0.5;
-        level.sendParticles(EMBER, x, y + 0.6, z, 60, 0.25, 0.7, 0.25, 0);
-        level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7f, 0.6f);
-        level.playSound(null, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 0.8f, 0.6f);
+        flare(level, Vec3.atCenterOf(pos), 1);
         point(level, pos);
         Gates.kindled(level, pos);
     }
 
     /** The bonfire a campfire becomes, whether it was lit or cold. */
     public static BlockState burning(BlockState campfire) { return KINDLED.withPropertiesOf(campfire).setValue(CampfireBlock.LIT, true); }
+
+    /**
+     * The moment an offering of Estus takes: gold sparks climbing and the sound of it, about {@code at}. 1 is a campfire;
+     * something larger, such as a gate, asks for more.
+     */
+    public static void flare(ServerLevel level, Vec3 at, float size) {
+        level.sendParticles(EMBER, at.x, at.y + 0.6 * size, at.z, Math.round(60 * size * size), 0.25 * size, 0.7 * size, 0.25 * size, 0);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7f * size, 0.6f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 0.8f * size, 0.6f);
+    }
 
     /**
      * Sets a bonfire's embers towards the nearest sleeping gate, a moment from now: gates are looked for off the server

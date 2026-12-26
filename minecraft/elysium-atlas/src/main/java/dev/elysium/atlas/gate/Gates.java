@@ -155,15 +155,15 @@ public final class Gates {
         if (tear != null && cold(level, tear).isEmpty()) wake(level, tear, of(level, tear));
     }
 
+    /** The fire of a whole gate: a burst about the tear, and sparks far up between the ribs, seen from outside. */
     private static void flare(ServerLevel level, BlockPos tear) {
+        Bonfire.flare(level, Vec3.atCenterOf(tear), 3);
         double x = tear.getX() + 0.5, y = tear.getY(), z = tear.getZ() + 0.5;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(x, y, z) > 160 * 160) continue;
-            level.sendParticles(player, Bonfire.EMBER, true, true, x, y + 6, z, 500, 1.6, 5, 1.6, 0);
             level.sendParticles(player, Bonfire.EMBER, true, true, x, y + 30, z, 300, 5, 16, 5, 0);
         }
         level.playSound(null, tear, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0f, 0.7f);
-        level.playSound(null, tear, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 2.0f, 0.4f);
     }
 
     /** Opens the gate for good, beginning with the tear at hand. */
