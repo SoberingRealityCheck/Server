@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.elysium.atlas.gate.Gates;
 import dev.elysium.atlas.nether.NetherMap;
 import dev.elysium.atlas.site.Sites;
+import dev.elysium.earth.town.Decay;
 import dev.elysium.earth.town.Towns;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +35,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Where the gates to the Nether stand on the 1:1 Earth, and their halls. The old world ran its lines from city to city,
  * so there is one at the edge of every great city and more along the old highways, close together where roads are and far
- * apart where there are none (data/gates.json). One stands a walk from where new players arrive, one beside each warp station.
+ * apart where there are none (data/gates.json). One stands a walk from where new players arrive, one
+ * some kilometres from each warp station and none closer.
  *
  * <p>Which gates there are, and where their halts lie in the Nether, follows from the seed, the roads and the map of the
  * Nether alone, so the Nether never waits for the Earth's terrain. The hall then takes the best ground within a few
@@ -46,7 +49,7 @@ public final class EarthGates implements Built, Gates.World {
     /** Nearest that two gates may stand. */
     private static final int CLOSE = 12_000;
     /** How far a hall may move from its gate's place to find good ground, and all it can touch from its own middle. */
-    private static final int SEEK = 420, REACH = 120;
+    private static final int SEEK = 420, REACH = GateHall.DEAD + 10;
     /** Pixels of this tile level tell how the ground lies: coarse, so that a far view needs no fine tiles for it. */
     private static final int COARSE = 2;
     private static final int REGION = 1024;
@@ -62,12 +65,11 @@ public final class EarthGates implements Built, Gates.World {
     /** A gate and the hall about it, dug when first asked for. */
     private static final class Placed {
         final Gates.Gate gate;
-        final int seek, keepX, keepZ, keep;
+        final int seek;
         volatile GateHall hall;
-        /** Stays {@code keep} blocks away from (keepX, keepZ), for a gate beside something. */
-        Placed(int x, int z, int seek, int keepX, int keepZ, int keep) {
+        Placed(int x, int z, int seek) {
             gate = new Gates.Gate(Math.floorDiv(x, SCALE), Math.floorDiv(z, SCALE), x, z);
-            this.seek = seek; this.keepX = keepX; this.keepZ = keepZ; this.keep = keep;
+            this.seek = seek;
         }
         boolean near(long x0, long z0, long x1, long z1, int margin) {
             return gate.x() - margin <= x1 && gate.x() + margin >= x0 && gate.z() - margin <= z1 && gate.z() + margin >= z0;
@@ -81,26 +83,47 @@ public final class EarthGates implements Built, Gates.World {
     private final EarthNether nether;
     private final long seed;
     private final java.util.function.Supplier<Towns> towns;
-    private final List<Placed> fixed = new ArrayList<>(), beside = new ArrayList<>();
+    private final BiFunction<Integer, Integer, Decay> climate;
+    private final List<Placed> fixed = new ArrayList<>(), towards = new ArrayList<>();
+    /** Warp stations. No gate stands within {@link #CLEAR} blocks of one; the nearest is a walk of some kilometres away. */
+    private final List<Sites.Spot> stations;
+    private static final int CLEAR = 5_000;
     private final ConcurrentHashMap<Long, List<Placed>> squares = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
     /** The gates that matter to the last square a thread asked about: terrain asks for neighbouring columns in turn. */
     private record Region(int i, int j, List<Placed> gates) {}
     private final ThreadLocal<Region> last = new ThreadLocal<>();
 
-    EarthGates(Land land, Noise noise, OldRoads roads, EarthNether nether, java.util.function.Supplier<Towns> towns, List<Sites.Spot> stations, int[] arrival, long seed) {
-        this.land = land; this.noise = noise; this.roads = roads; this.nether = nether; this.towns = towns; this.seed = seed;
+    EarthGates(Land land, Noise noise, OldRoads roads, EarthNether nether, java.util.function.Supplier<Towns> towns, BiFunction<Integer, Integer, Decay> climate, List<Sites.Spot> stations, int[] arrival, long seed) {
+        this.land = land; this.noise = noise; this.roads = roads; this.nether = nether; this.towns = towns; this.climate = climate; this.seed = seed;
+        this.stations = stations;
         RandomSource r = RandomSource.create(seed ^ 0x47415445L);
-        for (Sites.Spot s : stations) {
-            double turn = r.nextDouble() * 2 * Math.PI, far = 230 + r.nextInt(60);
-            Placed p = new Placed(s.x() + (int) (far * Math.cos(turn)), s.z() + (int) (far * Math.sin(turn)), 160, s.x(), s.z(), 200);
-            fixed.add(p); beside.add(p);
+        for (Sites.Spot s : stations) for (int n = 0; n < 60; n++) {
+            double turn = r.nextDouble() * 2 * Math.PI, far = CLEAR + 1000 + r.nextInt(3500);
+            int x = s.x() + (int) (far * Math.cos(turn)), z = s.z() + (int) (far * Math.sin(turn));
+            // Beside a highway if there is one about.
+            int[] by = n < 40 ? byRoad(x - 1500, z - 1500, 3000, r) : null;
+            if (n < 40 && by == null) continue;
+            if (by != null) { x = by[0]; z = by[1]; }
+            if (n < 59 && (!dry(x, z) || !clear(x, z))) continue;
+            Placed p = new Placed(x, z, SEEK);
+            fixed.add(p); towards.add(p);
+            break;
         }
         for (int n = 0; n < 60; n++) {
             double turn = r.nextDouble() * 2 * Math.PI, far = 1500 + r.nextInt(1500);
             int x = arrival[0] + (int) (far * Math.cos(turn)), z = arrival[1] + (int) (far * Math.sin(turn));
+            // Beside a highway if there is one about, so that a road leads there.
+            double[] on = n < 40 ? roads.nearest(x, z, 1200) : null;
+            if (n < 40 && on == null) continue;
+            if (on != null) {
+                double off = 120 + r.nextInt(130), way = r.nextDouble() * 2 * Math.PI;
+                x = (int) (on[0] + off * Math.cos(way)); z = (int) (on[1] + off * Math.sin(way));
+                double walk = Math.hypot(x - arrival[0], z - arrival[1]);
+                if (walk < 1100 || walk > 3300) continue;
+            }
             if (n < 59 && !dry(x, z)) continue;
-            addApart(new Placed(x, z, SEEK, 0, 0, 0));
+            addApart(new Placed(x, z, SEEK));
             break;
         }
         for (City c : cities()) atEdge(c, r);
@@ -132,12 +155,13 @@ public final class EarthGates implements Built, Gates.World {
             if (by == null && n < 25) continue;
             if (by != null) { x = by[0]; z = by[1]; }
             if (!dry(x, z)) continue;
-            addApart(new Placed(x, z, SEEK, 0, 0, 0));
+            addApart(new Placed(x, z, SEEK));
             return;
         }
     }
 
     private void addApart(Placed p) {
+        if (!clear(p.gate.x(), p.gate.z())) return;
         for (Placed q : fixed) if (Math.hypot(q.gate.x() - p.gate.x(), q.gate.z() - p.gate.z()) < CLOSE) return;
         fixed.add(p);
     }
@@ -161,9 +185,15 @@ public final class EarthGates implements Built, Gates.World {
         });
     }
 
+    private boolean clear(int x, int z) {
+        for (Sites.Spot s : stations) if (Math.hypot(s.x() - x, s.z() - z) < CLEAR + SEEK) return false;
+        return true;
+    }
+
     private List<Placed> alone(int x, int z) {
+        if (!clear(x, z)) return List.of();
         for (Placed p : fixed) if (Math.hypot(p.gate.x() - x, p.gate.z() - z) < CLOSE) return List.of();
-        return List.of(new Placed(x, z, SEEK, 0, 0, 0));
+        return List.of(new Placed(x, z, SEEK));
     }
 
     /** A place a little way off some old highway in a square, or null. */
@@ -213,7 +243,10 @@ public final class EarthGates implements Built, Gates.World {
         return near(x0 * s, z0 * s, (x1 + 1) * s - 1, (z1 + 1) * s - 1, 0).stream().map(p -> p.gate).toList();
     }
 
-    @Override public List<Gates.Gate> besideStations() { return beside.stream().map(p -> p.gate).toList(); }
+    /** Roughly, from the coarsest map: it is asked for gates up to 80 km away. */
+    @Override public int height(Gates.Gate gate) { return (int) land.surface(4, gate.x(), gate.z()); }
+
+    @Override public List<Gates.Gate> nearStations() { return towards.stream().map(p -> p.gate).toList(); }
 
     @Override public List<Gates.Gate> about(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }
 
@@ -230,7 +263,6 @@ public final class EarthGates implements Built, Gates.World {
         for (int n = 0; n < 40; n++) {
             double turn = n * 2.399963, off = p.seek * Math.sqrt(n / 40.0);
             int x = p.gate.x() + (int) (off * Math.cos(turn)), z = p.gate.z() + (int) (off * Math.sin(turn));
-            if (p.keep > 0 && Math.hypot(x - p.keepX, z - p.keepZ) < p.keep) continue;
             double[] h = new double[49];
             int wet = 0;
             for (int k = 0; k < h.length; k++) {
@@ -244,7 +276,7 @@ public final class EarthGates implements Built, Gates.World {
             double score = wet * 60 + ruins * 40 + (h[44] - h[4]) + off / 60;
             if (score < least) { least = score; bx = x; bz = z; base = (int) Math.round(h[24]); }
         }
-        return p.hall = new GateHall(p.gate, bx, bz, base, r.nextLong(), noise);
+        return p.hall = new GateHall(bx, bz, base, r.nextLong(), noise, roads.nearest(bx, bz, 700), climate.apply(bx, bz), (x, z) -> land.surface(0, x, z));
     }
 
     /** The hall whose pit or rim a column lies on: there the land is dry, whatever the map says. */
@@ -266,6 +298,21 @@ public final class EarthGates implements Built, Gates.World {
             if (state != null) return state;
         }
         return null;
+    }
+
+    /** How far along a highway a gate makes itself felt. */
+    private static final int LEADS = 2600;
+    private final ThreadLocal<Region> leading = new ThreadLocal<>();
+
+    /** How strongly the highways here lead to a gate, from 0 where none is near to 1 beside one. */
+    double leads(int x, int z) {
+        int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);
+        Region known = leading.get();
+        if (known == null || known.i != i || known.j != j)
+            leading.set(known = new Region(i, j, near((long) i * REGION, (long) j * REGION, (i + 1L) * REGION - 1, (j + 1L) * REGION - 1, LEADS)));
+        double most = 0;
+        for (Placed p : known.gates) most = Math.max(most, 1 - Math.hypot(p.gate.x() - x, p.gate.z() - z) / LEADS);
+        return most;
     }
 
     /** The share of trees that still stand near a hall. */
