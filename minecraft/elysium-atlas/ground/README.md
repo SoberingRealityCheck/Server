@@ -11,7 +11,9 @@ use the ecoregion's own soil.
 |---|---|
 | `tree_line` | `at` is [latitude, metres]; trees thin out over `blend` metres; `north`/`south` shift it by facing |
 | `scree`, `rock` | slope where soil gives way to loose stone, then to bare rock: [starts, complete] |
-| `rocks` | `patches`: rock bodies about `size` wide with cracks about `joint` apart; `beds`: layers of `thickness`, tilted by `dip` |
+| `soil_holds` | where satellites see plants, slopes below this many degrees keep their soil. For soft hills only: maps also call granite walls grass |
+| `trees_per_chunk` | planting tries per 16 x 16 blocks in a full wood; 6.5 without it. For giants that stand far apart |
+| `rocks` | `patches`: rock bodies about `size` wide with cracks about `joint` apart; `beds`: layers of `thickness`, tilted by `dip`. `stains` (with `patches`): dark streaks about `width` wide running down walls, covering about `share` |
 | `alpine` | ground above the tree line; `rock_share` is bare rock even on gentle slopes |
 | `snow` | summer snow that lingers: none below `from`, all shady ground at `full`; `north` lowers it on north faces |
 | `wet` | ground within `distance` of water and less than `rise` above it |
@@ -19,6 +21,7 @@ use the ecoregion's own soil.
 | `slabs` | bare rock on gentler ground: fades in over 400 m above `above`, and from `min_slope` to 18 degrees steeper, where it covers `share` |
 | `playa` | blocks for dry lake beds; the caller says where they are, from the real outlines (NHD waterbody type 361) |
 | `glacial_water` | `true` where glaciers feed the lakes and rivers: they turn a milky turquoise |
+| `badlands` | soft banded sediment on low, gullied hills: `gullied` is degrees steeper close up than over 250 m [starts, complete], `max_slope` the slope over 250 m where hills become mountains; layers as in `beds` |
 | `facing` | tree and shrub multipliers on north and south faces steeper than `min_slope` |
 | `sources`, `guesses` | where numbers come from, and which are estimated from photos |
 

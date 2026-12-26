@@ -134,7 +134,7 @@ public final class CubicPortals {
      * Waits until the ground about a column can be asked for: nobody has been near where a new portal comes out, so a
      * generator that fetches its data may not have it yet. False when it can't be had, and the portal leads nowhere for now.
      */
-    private static boolean ready(ServerCubeWorld cubes, int x, int z) {
+    public static boolean ready(ServerCubeWorld cubes, int x, int z) {
         CubeGenerator generator = cubes.generator();
         long until = System.currentTimeMillis() + PATIENCE;
         while (true) {

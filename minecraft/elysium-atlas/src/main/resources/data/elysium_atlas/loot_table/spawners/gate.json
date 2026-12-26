@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:spawner",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "elysium_atlas:old_world_common",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "elysium_atlas:spawners/warp_station"
+        }
+      ]
+    }
+  ]
+}

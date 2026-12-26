@@ -11,14 +11,13 @@ import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "src", "main", "resources", "regions.json")
+PALETTES = os.path.join(HERE, "..", "..", "elysium-atlas", "src", "main", "resources", "elysium_atlas", "season_palettes.json")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "elysium-atlas", "variants"))
 sys.dont_write_bytecode = True
 import db, seasons
 import regions as splits
 
 LIMITS = {"cover": (0, 1), "height": (0.1, 1.6), "lean": (0.05, 0.45), "straw": (0, 1), "seed_heads": (0, 1), "patchy": (0, 1)}
-SEASONS = ("spring", "summer", "autumn", "winter")
-MULTIPLIER = (0, 3)
 
 # What each kind of grass (`type` in db/seasons/grass_phenology.yaml) does on open ground.
 #            cover  patchy  straw  seed_heads
@@ -36,13 +35,45 @@ KINDS = {
 HABITAT = {11: 0.75, 13: 0.45}                # tundra, desert and shrub steppe
 BARE_TOPS = ("sand", "coarse_dirt", "gravel", "red_sand", "terracotta")
 
-# Multipliers on straw and height through the year, by when the grass dies back.
-YEAR = {
-    "snow":       {"spring": (0.4, 0.70), "summer": (1.0, 1.0), "autumn": (1.6, 1.00), "winter": (2.0, 0.75)},
-    "mild":       {"spring": (0.4, 0.80), "summer": (1.0, 1.0), "autumn": (1.4, 1.00), "winter": (1.7, 0.85)},
-    "summer_dry": {"spring": (0.2, 0.90), "summer": (1.0, 1.0), "autumn": (1.1, 0.85), "winter": (0.5, 0.60)},
-    "dry":        {"spring": (0.9, 0.80), "summer": (1.0, 1.0), "autumn": (1.1, 0.95), "winter": (1.3, 0.85)},
+# How the blades change through the year, by kind, at the six moments of db/seasons (seasons.KEYS6). When each moment
+# comes is the region's own phase class; colour is not here, it follows the region's palette. Only the shape of each
+# line matters: every curve is divided by its value in mid summer (mid wet in the tropics), where the ranges hold.
+#            spring summer early_autumn autumn late_autumn winter
+HEIGHTS = {
+    "c3":        (0.70, 1.00, 0.95, 0.85, 0.80, 0.65),
+    "c4":        (0.55, 0.90, 1.05, 1.05, 1.00, 0.85),    # up late, tallest at first frost, stands dead all winter
+    "steppe":    (0.75, 1.00, 0.95, 0.90, 0.85, 0.70),
+    "annual":    (0.95, 1.00, 0.80, 0.65, 0.45, 0.50),    # dead and falling from late summer, new shoots with the rain
+    "evergreen": (1.00, 1.00, 1.00, 1.00, 1.00, 0.95),
+    "wetland":   (0.50, 1.00, 1.05, 1.05, 1.00, 0.75),
+    "tundra":    (0.60, 1.00, 1.00, 0.90, 0.80, 0.65),
+    "desert":    (0.85, 1.00, 1.00, 0.95, 0.90, 0.85),
 }
+HEADS = {
+    "c3":        (0.40, 1.00, 0.90, 0.60, 0.40, 0.20),
+    "c4":        (0.10, 0.90, 1.40, 1.50, 1.20, 0.80),
+    "steppe":    (0.60, 1.00, 0.90, 0.70, 0.50, 0.30),
+    "annual":    (1.00, 1.00, 0.70, 0.50, 0.20, 0.10),
+    "evergreen": (1.00, 1.00, 1.00, 1.00, 1.00, 1.00),
+    "wetland":   (0.10, 1.00, 1.30, 1.40, 1.20, 0.90),
+    "tundra":    (0.40, 1.00, 1.00, 0.80, 0.60, 0.40),
+    "desert":    (0.40, 1.00, 1.00, 0.80, 0.60, 0.40),
+}
+# Share of the green blades that have died since summer. The palette shows most of it, but not that pale winter grass is dead.
+DEAD = {
+    "c3":        (0.00, 0.00, 0.00, 0.20, 0.40, 0.65),
+    "c4":        (0.00, 0.00, 0.10, 0.50, 0.80, 0.90),
+    "steppe":    (0.00, 0.00, 0.20, 0.50, 0.65, 0.75),
+    "annual":    (0.00, 0.00, 0.00, 0.00, 0.00, 0.00),
+    "evergreen": (0.00, 0.00, 0.00, 0.00, 0.00, 0.00),
+    "wetland":   (0.00, 0.00, 0.10, 0.50, 0.80, 0.90),
+    "tundra":    (0.00, 0.00, 0.10, 0.50, 0.70, 0.70),
+    "desert":    (0.00, 0.00, 0.00, 0.20, 0.35, 0.45),
+}
+GREEN_WINTER = 0.35                           # share of that where cool-season grass stays green through a mild winter
+SNOW_PRESS = 0.85                             # height left under a snowy winter
+PEAK = {12: 4, 6: 1}                          # mid summer, mid wet
+CURVES = {"straw": (-1, 1), "height": (0.2, 1.6), "seed_heads": (0, 3)}
 
 
 def clamp(v, lo=0.0, hi=1.0):
@@ -105,13 +136,59 @@ def default(eid, eco):
         "straw": spread("straw", straw, 0.25 * straw + 0.04),
         "seed_heads": spread("seed_heads", kind(3) * (0.6 + 0.8 * tall), 0.08),
         "patchy": spread("patchy", 0.5 * kind(1) + 0.5 * (1 - cover), 0.12),
-        "seasons": {s: dict(zip(("straw", "height"), v)) for s, v in YEAR[climate].items()},
     }
 
 
+def dryness(colour):
+    """0 for green, 1 for dead straw: red against green."""
+    r, g = colour >> 16 & 255, max(1, colour >> 8 & 255)
+    return clamp((r / g - 0.62) / 0.60)
+
+
+def year(eid, eco, palette):
+    """The region's curves: 12 steps from early spring, or 6 from early wet. Straw follows the grass colour the atlas mod
+    paints the ground with, so blades and ground turn together: 1 makes all of it dead, -1 none, 0 is as in mid summer."""
+    phase, winter = seasons.classes(eid)[0], seasons.classes(eid)[2]
+    colours = palette["blocks"].get("grass") if palette else None
+    tropical = palette["tropical"] if palette else phase == "tropical"
+    if tropical: phase = "tropical"
+    elif phase == "tropical": phase = "warm"
+    steps, moments = (seasons.TROP if tropical else seasons.SUB), seasons.PHASE[phase]
+    phenology = seasons._load()["grass"]
+    grasses = [(phenology[p]["type"], w) for p, w in eco["ground"].items() if db.plants()[p]["form"] == "grass" and w > 0]
+
+    def through(table, weight=lambda kind, moment: 1):
+        def at(moment):
+            i, total = seasons.KEYS6.index(moment), 0
+            for kind, w in grasses:
+                if winter == "summer_dry" and kind in ("c3", "steppe"): kind = "annual"
+                total += table[kind][i] * w * weight(kind, moment)
+            return total / sum(w for _, w in grasses)
+        return [(at(m[0]) + at(m[1])) / 2 if isinstance(m, tuple) else at(m) for m in (moments[s] for s in steps)]
+
+    def curve(table, weight=lambda kind, moment: 1):
+        out = through(table, weight)
+        return [round(v / out[PEAK[len(out)]], 2) for v in out]
+
+    dead = through(DEAD, lambda kind, _: GREEN_WINTER if kind == "c3" and winter == "mild" else 1)
+    straw = [0] * len(steps)
+    if colours:
+        dry = [dryness(c) for c in colours]
+        now = dry[PEAK[len(dry)]]
+        straw = [0.9 * (d - now) / (1 - now) if d > now else -min(0.95, 1.6 * (now - d) / now) if d < now else 0 for d in dry]
+    straw = [round(s + max(0, d - s) * d, 2) for s, d in zip(straw, dead)]
+    snow = lambda _, moment: SNOW_PRESS if winter == "snow" and moment == "winter" else 1
+    return {"straw": straw, "height": curve(HEIGHTS, snow), "seed_heads": curve(HEADS)}
+
+
 def merge(base, own):
+    """The default with the region's own keys. Its `seasons` give single steps by name: {height: {mid_autumn: 1.2}}."""
     out = {**base, **{k: v for k, v in own.items() if k != "seasons"}}
-    out["seasons"] = {**base["seasons"], **{s: {**base["seasons"].get(s, {}), **v} for s, v in own.get("seasons", {}).items()}}
+    out["seasons"] = {k: list(v) for k, v in base["seasons"].items()}
+    for curve, steps in own.get("seasons", {}).items():
+        names = seasons.TROP if len(base["seasons"]["straw"]) == 6 else seasons.SUB
+        if curve not in CURVES or set(steps) - set(names): raise SystemExit(f"{base['name']}: seasons takes {', '.join(CURVES)}, each by {', '.join(names)}")
+        for step, v in steps.items(): out["seasons"][curve][names.index(step)] = v
     return out
 
 
@@ -123,17 +200,20 @@ def problems(where, grass):
         if not (isinstance(v, list) and len(v) == 2 and all(map(number, v))): yield f"{where}: {k} is a range [low, high], not {v}"
         elif v[0] > v[1]: yield f"{where}: {k} {v} is reversed"
         elif v[0] < lo or v[1] > hi: yield f"{where}: {k} {v} is outside {lo} to {hi}"
-    for s in sorted(set(grass["seasons"]) ^ set(SEASONS)): yield f"{where}: season {s} is unknown or missing"
-    for s, m in grass["seasons"].items():
-        if set(m) != {"straw", "height"}: yield f"{where}: {s} takes straw and height"
-        for k, v in m.items():
-            if not number(v) or not MULTIPLIER[0] <= v <= MULTIPLIER[1]: yield f"{where}: {s} {k} {v} is outside {MULTIPLIER[0]} to {MULTIPLIER[1]}"
+    for c in sorted(set(grass["seasons"]) ^ set(CURVES)): yield f"{where}: curve {c} is unknown or missing"
+    if len({len(v) for v in grass["seasons"].values()}) != 1: yield f"{where}: the curves have different lengths"
+    for c, values in grass["seasons"].items():
+        lo, hi = CURVES[c]
+        for v in values:
+            if not number(v) or not lo <= v <= hi: yield f"{where}: seasons {c} {v} is outside {lo} to {hi}"
 
 
 def table():
     out = {}
+    with open(PALETTES, encoding="utf-8") as f: palettes = json.load(f)["regions"]
     for eid, eco in sorted(db.ecoregions().items()):
-        out[eid] = {"name": eco["name"], **merge(default(eid, eco), eco.get("grass") or {})}
+        base = {"name": eco["name"], **default(eid, eco), "seasons": year(eid, eco, palettes.get(str(eid)))}
+        out[eid] = merge(base, eco.get("grass") or {})
     return out
 
 
