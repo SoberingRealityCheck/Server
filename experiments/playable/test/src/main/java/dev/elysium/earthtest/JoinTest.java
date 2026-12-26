@@ -25,6 +25,7 @@ public final class JoinTest extends SurvivalTest {
     private final BlockingQueue<String> answers = new LinkedBlockingQueue<>();
     private ServerPlayer guest;
     private int asked;
+    private final List<String> expected = new java.util.ArrayList<>();
 
     @Override public void onInitialize() {
         if (System.getProperty("earthtest") == null || PLACES == null) return;
@@ -54,15 +55,16 @@ public final class JoinTest extends SurvivalTest {
 
     /** The client's blocks against the server's, around a place. */
     private void compare(String name, BlockPos middle) {
-        int same = 0, all = 0;
-        String wrong = "";
+        // In one question, because each answer costs the client a frame, which takes a second when drawn in software.
+        StringBuilder blocks = new StringBuilder("blocks");
+        int all = 0;
         for (int dx = -24; dx <= 24; dx += 12) for (int dz = -24; dz <= 24; dz += 12) for (int dy = -6; dy <= 3; dy += 3) {
             BlockPos pos = middle.offset(dx, dy, dz);
-            String theirs = ask("block " + text(pos)), ours = id(pos);
+            blocks.append(' ').append(text(pos)).append(' ').append(id(pos));
             all++;
-            if (theirs.equals(ours)) same++; else wrong = "at " + pos.toShortString() + " it sees " + theirs + ", the server has " + ours;
         }
-        check(name + ": the client sees the server's blocks", same == all, same + " of " + all + " " + wrong);
+        String answer = ask(blocks.toString());
+        check(name + ": the client sees the server's blocks", answer.equals(all + " same"), answer + ", of " + all);
     }
 
     private String viewer() {
@@ -105,6 +107,19 @@ public final class JoinTest extends SurvivalTest {
         run0("gamemode creative " + name);
     }
 
+    /** Each ecoregion is announced to a player once, and never again on coming back. */
+    private void title(String where) {
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("elysium_guide")) return;
+        BlockPos at = on(guest::blockPosition);
+        String place = "elysium:eco/" + Land.await(cubes().generator(), () -> dev.elysium.atlas.flora.Ground.of((net.minecraft.world.level.Level) level()).ecoregion(at.getX(), at.getZ()));
+        if (!expected.contains(place)) expected.add(place);
+        String want = String.join(",", expected);
+        boolean right = asks(60, "titles", want);
+        ticks(200);
+        String seen = ask("titles");
+        check(where + ": each ecoregion has had its title once", right && seen.equals(want), "seen " + seen + ", expected " + want);
+    }
+
     @Override void play() {
         section("spawn", () -> {
             run0("difficulty peaceful");
@@ -115,6 +130,7 @@ public final class JoinTest extends SurvivalTest {
             check("it stands on the ground", until(1200, () -> guest.onGround() && !guest.isInWall()), on(guest::blockPosition).toShortString());
             check("it answers", asks(300, "ready", "yes"), ask("ready"));
         });
+        section("title", () -> title("at the start"));
         section("recipes", this::recipes);
         section("together", () -> {
             player = join("Neighbor");
@@ -140,7 +156,7 @@ public final class JoinTest extends SurvivalTest {
             ticks(40);
             BlockPos under = beside.offset(-2, -1, -2);
             String glow = ask("torch " + text(under));
-            check("the client sees its torch glow within a second", glow.matches("1[34] after \\d{1,3}"), glow + " ms");
+            check("the client sees its torch glow within a second or three frames", glow.matches("1[34] after (\\d{1,3} .*|\\d+ in [0-3] frames.*)"), glow);
             long lit = System.nanoTime();
             check("and the server counts it", until(1200, () -> level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, under.above(2)) >= 13), (System.nanoTime() - lit) / 1_000_000 + " ms later");
             noon();
@@ -175,6 +191,7 @@ public final class JoinTest extends SurvivalTest {
                 on(() -> { guest.getAbilities().flying = true; guest.onUpdateAbilities(); return guest.teleportTo(level(), to.getX() + 0.5, to.getY() + 25, to.getZ() + 0.5, Set.of(), 100, 15, true); });
                 boolean there = asks(240, "near", "yes");
                 check("the client has the land round it", there, (System.nanoTime() - start) / 1_000_000 + " ms");
+                title(name);
                 compare(name, to);
                 log("     picture: " + ask("shot place" + at[0].trim()));
             });
