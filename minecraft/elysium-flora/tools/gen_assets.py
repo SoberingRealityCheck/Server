@@ -198,11 +198,28 @@ def red_earth_texture(seed):
     return img
 
 
-def red_earth():
-    n = "red_earth"
+def red_rock_texture(seed):
+    """Fine-grained red sandstone, the colour of the Jemez cliffs: faint level bedding lines that waver, little contrast."""
+    rng = random.Random(seed)
+    lines = [rng.gauss(0, 5) for _ in range(16)]
+    waves = [(rng.choice((-1, 1)), rng.randint(1, 2), rng.uniform(0, 6.28)) for _ in range(3)]
+    p = rng.uniform(0, 6.28)
+    img = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            bed = lines[(y + round(.7 * math.sin(x * math.pi / 8 + p))) % 16]
+            k = bed + sum(math.sin((a * x + b * y) * math.pi / 8 + q) for a, b, q in waves) * 1.6 + rng.uniform(-4, 4)
+            row.append(tuple(max(0, min(255, round(c + k * s))) for c, s in ((164, 1), (82, .75), (57, .6))) + (255,))
+        img.append(row)
+    return img
+
+
+def ground(n, texture, seed, count, tags):
+    """A full block of soil or rock with a few textures, turned at random, that drops itself."""
     variants = []
-    for i in (0, 1):
-        png(f"assets/{NS}/textures/block/{n}_{i}.png", red_earth_texture(31 + i))
+    for i in range(count):
+        png(f"assets/{NS}/textures/block/{n}_{i}.png", texture(seed + i))
         write(f"assets/{NS}/models/block/{n}_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/{n}_{i}"}})
         variants += [{"model": f"{NS}:block/{n}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
     write(f"assets/{NS}/blockstates/{n}.json", {"variants": {"": variants}})
@@ -211,7 +228,7 @@ def red_earth():
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{n}",
         "pools": [{"rolls": 1.0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{n}"}],
                    "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    for t in ("dirt", "mineable/shovel"):       # dirt: trees and dry plants grow on it
+    for t in tags:
         write(f"data/minecraft/tags/block/{t}.json", {"replace": False, "values": [f"{NS}:{n}"]})
 
 
@@ -464,7 +481,9 @@ def main():
     for name, texture in (("sagebrush", sage_texture), ("rabbitbrush", rabbit_texture)):
         shrub(name, texture)
         lang[f"block.{NS}.{name}"] = name.title()
-    red_earth(); lang[f"block.{NS}.red_earth"] = "Red Earth"
+    ground("red_earth", red_earth_texture, 31, 2, ("dirt", "mineable/shovel"))       # dirt: trees and dry plants grow on it
+    ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
+    lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
     write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():

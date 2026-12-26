@@ -69,12 +69,13 @@ public final class ElysiumFlora implements ModInitializer {
             }
         });
 
-        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = redEarth();
+        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = ground("red_earth", Blocks.COARSE_DIRT), redRock = ground("red_rock", Blocks.TERRACOTTA);
         CreativeModeTabEvents.modifyOutputEvent(
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> {
             content.accept(sagebrush);
             content.accept(rabbitbrush);
             content.insertAfter(Blocks.COARSE_DIRT, redEarth);
+            content.insertAfter(Blocks.TERRACOTTA, redRock);
         });
 
         MULTI_STEM = Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, id("multi_stem"),
@@ -98,10 +99,13 @@ public final class ElysiumFlora implements ModInitializer {
         return block;
     }
 
-    /** Red desert soil. Plants and trees grow on it like coarse dirt, and grass does not spread over it. */
-    private static Block redEarth() {
-        Identifier id = id("red_earth");
-        Block block = Registry.register(BuiltInRegistries.BLOCK, id, new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.COARSE_DIRT)
+    /**
+     * Ground of the red desert, like the block it copies. Red earth copies coarse dirt: plants and trees grow on it, and grass
+     * does not spread over it. Red rock copies terracotta, which is too tan for red cliffs, and red terracotta too scarlet.
+     */
+    private static Block ground(String name, Block like) {
+        Identifier id = id(name);
+        Block block = Registry.register(BuiltInRegistries.BLOCK, id, new Block(BlockBehaviour.Properties.ofFullCopy(like)
                 .mapColor(MapColor.TERRACOTTA_ORANGE).setId(ResourceKey.create(Registries.BLOCK, id))));
         Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
                 new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
