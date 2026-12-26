@@ -392,8 +392,8 @@
     outcrops: few
     strata: [dripstone_block, light_gray_terracotta, white_terracotta, dripstone_block, light_gray_terracotta, brown_terracotta]
     ledges: {every: 3, keep: 0.6}
-    soil: {coarse_dirt: many, gravel: some, sand: few}
-    top: coarse_dirt   # bare tan-brown earth between the shrubs; sand on top read as a beach
+    soil: {gravel: some, sand: few, coarse_dirt: few}
+    top: "elysium_flora:desert_earth"   # pale tan gravel between the shrubs, as in photos; coarse dirt read dark brown
     subsoil: dripstone_block
   micro: {boulders: 0.006, trails: 0.004}
   fauna:
@@ -749,10 +749,10 @@
   name: Longleaf Savanna
   resolve: Southeast US conifer savannas
   tree_cover: 0.24
-  trees: {longleaf_pine: 8, slash_pine: 1, southern_red_oak: 0.6, mossy_live_oak: 0.4}
-  shrubs: {saw_palmetto: 3}
-  shrub_density: 3
-  ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4}
+  trees: {longleaf_pine: 8, slash_pine: 1, sandhill_turkey_oak: 1.6, southern_red_oak: 0.3, mossy_live_oak: 0.4}
+  shrubs: {saw_palmetto: 1}
+  shrub_density: 0.9   # 3 grew a solid hedge in the open sandhills
+  ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4, yaupon: 0.3}
   ground_density: 2.4
   # Grass: knee-high wiregrass under open pines, mostly green.
   grass: {cover: [0.65, 0.90], height: [0.50, 0.80], lean: [0.16, 0.36], straw: [0.15, 0.35], seed_heads: [0.20, 0.40], patchy: [0.25, 0.45]}
@@ -797,15 +797,24 @@
   resolve: "Arizona Mountains forests"
   tree_cover: 0.5
   min_temperature: 0.62   # summer snow only above the highest ground
-  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 1, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1}
+  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 2.2, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1, alligator_juniper: 1, arizona_cypress: 0.2}
   patches:
     trees: {size: 56, share: 0.75, outside: 0.2}
-  shrubs: {gambel_oak: 2}
-  ground: {arizona_fescue: 2, mountain_muhly: 1.5, blue_grama: 1, big_sagebrush: 0.5}
+  shrubs: {gambel_oak: 2, pointleaf_manzanita: 1.2}
+  ground: {arizona_fescue: 2, mountain_muhly: 1.5, blue_grama: 1, sideoats_grama: 0.5, big_sagebrush: 0.5, bracken: 0.4}
+  # Grass: parks of knee-high fescue between the pines, green with the July rains, straw from October (photos: White Mountains, Flagstaff).
+  grass: {cover: [0.55, 0.85], height: [0.35, 0.60], lean: [0.10, 0.28], straw: [0.25, 0.50], seed_heads: [0.20, 0.42], patchy: [0.20, 0.45]}
   flowers: {lupine: 0.5, indian_paintbrush_west: 0.3, desert_marigold: 0.2}
   flower_density: 0.5
-  clumps: {quaking_aspen: {size: 30, share: 0.2, outside: 0.05}}
+  clumps: {quaking_aspen: {size: 38, share: 0.28, outside: 0.04}}      # groves that gild whole slopes in October
   niches:
+    alligator_juniper: {elevation: [1300, 2200]}
+    arizona_cypress: {elevation: [1200, 1900], water: riparian}
+    pointleaf_manzanita: {elevation: [1100, 1950]}
+    sideoats_grama: {elevation: [1000, 2000]}
+    bracken: {elevation: [2100, 2900]}
+    arizona_fescue: {elevation: [1950, 3300]}
+    mountain_muhly: {elevation: [1900, 3000]}
     utah_juniper: {elevation: [1300, 2050]}
     pinyon_pine: {elevation: [1400, 2200]}
     ponderosa_pine: {elevation: [1900, 2700]}
@@ -831,6 +840,7 @@
     strata: [white_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, sandstone, light_gray_terracotta, light_gray_terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, terracotta, terracotta, orange_terracotta, sandstone, sandstone]
     strata_depth: 48
   micro: {boulders: 0.004, fallen_logs: 0.005, trails: 0.006}
+  micro_rock: minecraft:andesite      # weathered volcanic rock
   terrain: {roughness: 0.5, cliffs: 0.7}
   fauna:   # elk is Naturalist's deer; Abert's squirrel is on the wishlist
     - {type: naturalist:deer, weight: 10, group: [2, 6]}
@@ -845,7 +855,7 @@
   tree_cover: 0.55
   tree_density: 1.2
   # closed conifer stands with sharp-edged grass parks; pinyon-juniper and grama foothills carry the High Plains up in
-  trees: {engelmann_spruce: 3, rocky_subalpine_fir: 2.5, yellowstone_lodgepole: 2.5, quaking_aspen: 2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1}
+  trees: {engelmann_spruce: 3, rocky_subalpine_fir: 2.5, yellowstone_lodgepole: 2.5, quaking_aspen: 3.2, douglas_fir: 1, ponderosa_pine: 1.5, pinyon_pine: 1}
   patches:
     trees: {size: 56, share: 0.65, outside: 0.08}
   shrubs: {gambel_oak: 1, common_juniper: 1}
@@ -853,7 +863,7 @@
   ground: {thurber_fescue: 1.33, mountain_muhly: 1, blue_grama: 1, big_sagebrush: 0.5, shrubby_cinquefoil: 0.3}
   flowers: {black_eyed_susan: 0.4, lupine: 0.4, indian_paintbrush_west: 0.3}
   flower_density: 0.8
-  clumps: {quaking_aspen: {size: 36, share: 0.25, outside: 0.05}}
+  clumps: {quaking_aspen: {size: 52, share: 0.32, outside: 0.05}}
   niches:
     pinyon_pine: {elevation: [1600, 2500]}
     ponderosa_pine: {elevation: [1800, 2700]}
@@ -896,8 +906,10 @@
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
   shrubs: {coyote_willow: 1}
-  ground: {big_sagebrush: 2.4, blackbrush: 2, rabbitbrush: 4, mormon_tea: 0.7, indian_ricegrass: 0.4, blue_grama: 0.7, big_galleta: 0.3, dead_brush: 0.2}
+  ground: {big_sagebrush: 2.4, blackbrush: 2, rabbitbrush: 4, mormon_tea: 0.7, indian_ricegrass: 0.4, blue_grama: 1.2, big_galleta: 0.7, dead_brush: 0.2}
   ground_density: 2.8
+  # Grass: thin bunches of grama and galleta on what turf there is, straw for most of the year (photos: Painted Desert, Moab).
+  grass: {cover: [0.40, 0.70], height: [0.25, 0.45], lean: [0.12, 0.30], straw: [0.45, 0.75], seed_heads: [0.20, 0.40], patchy: [0.50, 0.80]}
   flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
   flower_density: 0.1
   cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
@@ -930,12 +942,13 @@
     geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
     rock: [terracotta, brown_terracotta]
     outcrops: some
-    soil: {rooted_dirt: many, "elysium_flora:red_earth": some, packed_mud: few}   # tan and red-brown earth; red sand reads as bright orange in game
-    top: coarse_dirt
+    soil: {"elysium_flora:red_earth": some, coarse_dirt: some, packed_mud: few}   # only between the bedrock provinces of experiments/earth/data/soils; red sand reads as bright orange in game
+    top: "elysium_flora:desert_earth"
     banks: {blocks: [sand, coarse_dirt], distance: 4}
     strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
     strata_depth: 16
   micro: {boulders: 0.006, trails: 0.004}
+  micro_rock: "elysium_flora:red_rock"      # only red rock country has them (boulders in data/soils)
   terrain: {roughness: 0.35, cliffs: 0.6, buttes: 1}
   fauna:   # coyote and California condor are on the wishlist; the vulture stands in for the condor
     - {type: naturalist:lizard, weight: 8, group: [1, 2]}
@@ -957,7 +970,9 @@
   ground: {wiregrass: 3, sawgrass: 1, bracken: 1, leaf_litter: 0.4}
   ground_density: 2.4
   # Grass: wiregrass broken up by saw palmetto (no photo of its own).
-  grass: {cover: [0.50, 0.75], height: [0.45, 0.70], lean: [0.14, 0.32], straw: [0.15, 0.35], seed_heads: [0.15, 0.30], patchy: [0.30, 0.50]}
+  # Florida's winter is brown and green together, not the full tawny of the coastal plain farther north.
+  grass: {cover: [0.50, 0.75], height: [0.45, 0.70], lean: [0.14, 0.32], straw: [0.15, 0.35], seed_heads: [0.15, 0.30], patchy: [0.30, 0.50],
+          seasons: {straw: {late_autumn: 0.45, early_winter: 0.5, mid_winter: 0.55}}}
   flowers: {plains_coreopsis: 1, virginia_iris: 0.4}
   flower_density: 0.6
   niches:
@@ -969,7 +984,7 @@
     shrubs: {size: 26, share: 0.6, outside: 0.1}
   ground_surface:
     geology: White quartz sand over limestone.
-    soil: {podzol: some, sand: some, mud: few}
+    soil: {podzol: some, sand: some}
     subsoil: sand
   micro: {ponds: 0.06, trails: 0.005}
   fauna:
@@ -1005,7 +1020,7 @@
     trees: {size: 28, share: 0.12, outside: 0.01}
   ground_surface:
     geology: Peat over limestone under a sheet of slow water.
-    soil: {mud: many}
+    soil: {mud: some}
   micro: {ponds: 0.22}
   fauna:
   - {type: "naturalist:alligator", weight: 6, group: [1, 2]}
@@ -1026,6 +1041,8 @@
   niches:
     red_mangrove: {water: any}
     ghost_cypress: {water: any}
+  # Open flats behind the mangroves are cordgrass marsh, orange-gold in the dry winter.
+  grass: {cover: [0.30, 0.55], height: [0.50, 0.80], straw: [0.25, 0.45], patchy: [0.35, 0.60]}
   ground_surface:
     geology: Mud and shell over limestone.
     soil: {mud: many, sand: some}

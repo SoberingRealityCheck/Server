@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "elysium_flora:blocks/granite_sand",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "elysium_flora:granite_sand"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

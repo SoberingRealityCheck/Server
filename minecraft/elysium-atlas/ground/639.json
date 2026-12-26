@@ -1,0 +1,19 @@
+{
+ "name": "Hawaiian High Shrublands",
+ "scree": [27, 33],
+ "rock": [40, 50],
+ "rocks": {
+  "layout": "beds",
+  "thickness": [2, 14],
+  "dip": 6,
+  "blocks": ["minecraft:basalt", "minecraft:tuff", "minecraft:smooth_basalt", "minecraft:basalt", "minecraft:brown_terracotta"]
+ },
+ "scree_blocks": ["biomesoplenty:black_sand", "minecraft:coarse_dirt", "minecraft:brown_terracotta", "minecraft:gravel"],
+ "facing": {
+  "min_slope": 10,
+  "north": {"trees": 1.3, "shrubs": 1.2},
+  "south": {"trees": 0.7, "shrubs": 0.8}
+ },
+ "sources": [],
+ "guesses": "Slopes from photos of Haleakala and Mauna Kea: cinder lies smooth up to its angle of repose, about 33 degrees; only flows and crater walls show rock."
+}

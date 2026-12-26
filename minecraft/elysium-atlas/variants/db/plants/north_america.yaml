@@ -49,6 +49,7 @@ ponderosa_pine:
   range: Mogollon Rim, Rockies, Sierra Madre.
   look: Open park-like pine with orange plated bark.
   render: 'ref("elysium_flora:ponderosa_pine")'
+  fallen_log: {terrestria:redwood_log: 1, minecraft:acacia_log: 2}      # cinnamon plates that weather to silver grey
   crown_area: 100
   sapling: spruce_sapling
 
@@ -307,6 +308,18 @@ southern_red_oak:
   render: 'ref("oak")'
   sapling: oak_sapling
   stand_in: Vanilla oak.
+
+sandhill_turkey_oak:
+  name: American turkey oak
+  latin: Quercus laevis
+  form: tree
+  leaf: "#6a8c36"
+  leaf_note: Stiff, deeply cut leaves shaped like a turkey's foot; rust red in autumn, the brown ones hanging into winter.
+  autumn: "#9a4022"
+  range: Dry sand ridges of the longleaf pine country, Virginia to Louisiana.
+  look: Small scrubby oak, knee to house high, under the pines.
+  render: 'tree("oak_log", "oak_leaves", straight(2, 2, 0), blob(2, 2, 0))'
+  sapling: oak_sapling
 
 shumard_oak:
   name: Shumard oak
@@ -605,7 +618,7 @@ black_grama:
   colour: "#b6a878"
   colour_note: Wiry desert grass, straw-coloured outside the summer rains.
   range: Chihuahuan desert flats.
-  render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[2, 1])'
+  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[3, 1, 3])'
 
 tobosa:
   name: Tobosa
@@ -614,7 +627,7 @@ tobosa:
   colour: "#b4a672"
   colour_note: Coarse, straw-coloured when dormant, which is most of the year.
   range: Desert flats and playas, Chihuahuan desert.
-  render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[2, 1])'
+  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[3, 1, 3])'
 
 wiregrass:
   name: Wiregrass
