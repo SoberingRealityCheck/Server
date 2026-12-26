@@ -133,3 +133,27 @@ tzalam:       {spring: "#8ab84a", early_autumn: "#8a9a42", autumn: "#a89a48", la
 gumbo_limbo:  {spring: "#80b040", early_autumn: "#8a9434", autumn: "#b0a038", late_autumn: "#a89040", winter: bare}
 jabin:        {spring: "#86a84a", early_autumn: "#7a8a40", autumn: "#a09448", late_autumn: "#8a7a48", winter: bare}
 dzidzilche:   {spring: "#8ab044", early_autumn: "#8a9040", autumn: "#9a8a44", late_autumn: "#8a7444", winter: bare}
+
+# --- Central America
+cuipo:             {spring: "#94b854", autumn: "#a8a048", late_autumn: bare, winter: bare}      # leafless longer than any neighbour
+purpleheart:       {spring: "#94703c", autumn: "#7a8c3c", late_autumn: "#8c8c40", winter: "#7ea044"}
+ca_spanish_cedar:  {spring: "#80b044", autumn: "#949238", late_autumn: "#a8923c", winter: bare}
+gallinazo:         {spring: "#a0c458", early_autumn: "#8ca844", autumn: "#a8a83c", late_autumn: "#d0b82c", winter: "#e0c42c"}   # yellow dry-season bloom
+ca_laurel:         {spring: "#84ac48", autumn: "#8a9040", late_autumn: "#c8c4a0", winter: "#a89c64"}   # white flowers
+volador:           {spring: "#8cb84a", autumn: "#8c9440", late_autumn: "#a09044", winter: "#a88c48"}
+saman:             {spring: "#84ac44", autumn: "#7c8c3a", late_autumn: "#90903e", winter: "#98904a"}   # briefly thin
+spiny_cedar:       {spring: "#90b44a", autumn: "#a8983c", late_autumn: bare, winter: bare}
+salamo:            {spring: "#88ac50", early_autumn: "#748e44", autumn: "#d8d4b8", late_autumn: "#b8a878", winter: bare}        # white bracts
+cortez_amarillo:   {spring: "#a4b84a", autumn: "#a8983c", late_autumn: bare, winter: "#e8c428"}                               # flowers on bare branches
+panama_tree:       {spring: "#74a444", autumn: "#8c8c38", late_autumn: "#a08838", winter: bare}
+ca_guacimo:        {spring: "#88a84c", autumn: "#8c8c40", late_autumn: "#9a8a48", winter: bare}
+madero_negro:      {spring: "#98bc5c", autumn: "#a0a04c", late_autumn: "#b0a050", winter: "#d8a4b4"}                          # pink bloom
+pacific_mahogany:  {spring: "#80a03c", autumn: "#94883a", late_autumn: "#a88440", winter: bare}
+jicaro:            {spring: "#7c9c44", autumn: "#7c883c", late_autumn: "#8a8644", winter: "#8a8050"}
+motagua_aripin:    {spring: "#98b058", autumn: "#a89c50", late_autumn: "#a8905a", winter: bare}
+skinner_oak:       {spring: "#94b450", autumn: "#7a8c3e", late_autumn: "#94863e", winter: "#a07c3c"}
+xalapa_oak:        {spring: "#a88c4c", autumn: "#8c9040", late_autumn: "#a88438", winter: "#a87034"}
+oaxaca_magnolia:   {spring: "#98bc6c", autumn: "#a8a04c", late_autumn: "#a88844", winter: bare}
+mexican_sycamore:  {spring: "#9cc060", autumn: "#b0a044", late_autumn: "#b88438", winter: bare}
+tropical_hornbeam: {spring: "#a0c85c", autumn: "#b8ac40", late_autumn: "#c89834", winter: bare}
+tuxtla_walnut:     {spring: "#94b854", autumn: "#a8a03c", late_autumn: "#b89838", winter: bare}

@@ -82,3 +82,15 @@ curly_grass_hilaria: {type: c4, spring: "#a4a868", summer: "#a0a860", early_autu
 slender_grama: {type: c4, spring: "#94a854", summer: "#8eaa4c", early_autumn: "#a0a850", autumn: "#b4a45a", late_autumn: "#baa866", winter: "#b4a470"}
 lasiacis: {type: c4, spring: "#649a3e", summer: "#5e9838", early_autumn: "#669838", autumn: "#749640", late_autumn: "#809448", winter: "#848e50"}
 sixweeks_threeawn: {type: annual, spring: "#8ca858", summer: "#aca464", early_autumn: "#bea86c", autumn: "#c0ac74", late_autumn: "#b6a870", winter: "#aca672"}
+
+# --- Central America
+ca_basketgrass: {type: c4, spring: "#6ca044", summer: "#64983c", early_autumn: "#66963c", autumn: "#729440", late_autumn: "#7e9248", winter: "#888e50"}
+ca_carrycillo: {type: c4, spring: "#50963c", summer: "#478e36", early_autumn: "#478e36", autumn: "#4c8c38", late_autumn: "#548a3a", winter: "#5a883c"}
+ca_carpetgrass: {type: c4, spring: "#80b046", summer: "#7aa63e", early_autumn: "#80a440", autumn: "#94a04c", late_autumn: "#a09c56", winter: "#a69a60"}
+zeugites: {type: c4, spring: "#649e4a", summer: "#5c9644", early_autumn: "#5e9444", autumn: "#669246", late_autumn: "#6c9048", winter: "#708e4a"}
+oakwood_bamboo: {type: c3, spring: "#668f46", summer: "#5f8a40", early_autumn: "#5f8a40", autumn: "#648842", late_autumn: "#688644", winter: "#6a8446"}
+paramo_bamboo: {type: c3, spring: "#8c9c54", summer: "#8e9a50", early_autumn: "#949a52", autumn: "#9c9854", late_autumn: "#a29658", winter: "#a4945c"}
+paramo_muhly: {type: c3, spring: "#9a9c58", summer: "#a49a58", early_autumn: "#aa9a5a", autumn: "#b29c60", late_autumn: "#b69e68", winter: "#b29a6c"}
+crinkleawn: {type: c4, spring: "#94a84c", summer: "#a4a44c", early_autumn: "#b0a452", autumn: "#bea25a", late_autumn: "#c4a464", winter: "#bea26e"}
+savanna_beaksedge: {type: wetland, spring: "#88a24c", summer: "#8ca048", early_autumn: "#929e4a", autumn: "#a09c50", late_autumn: "#a89a58", winter: "#a89860"}
+ca_seashore_dropseed: {type: c4, spring: "#90a860", summer: "#92a45c", early_autumn: "#98a25c", autumn: "#a49e60", late_autumn: "#aa9c66", winter: "#a89a6c"}
