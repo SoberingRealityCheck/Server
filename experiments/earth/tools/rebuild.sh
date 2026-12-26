@@ -14,6 +14,7 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 step() { echo "== $1"; shift; "$@" >"$work/log" 2>&1 || { tail -40 "$work/log" | cut -c1-400; echo "failed: $*"; exit 1; }; }
 flora="$repo/minecraft/elysium-flora"; atlas="$repo/minecraft/elysium-atlas"; grass="$repo/minecraft/elysium-grass"; earth="$repo/experiments/earth"
 
+(cd "$flora/tools" && step "tree models" "$py" build_trees.py)
 step "blocks and trees" "$py" "$flora/tools/gen_assets.py"
 step "flora jar" "$flora/build.sh"
 (cd "$flora/src/main/resources" && zip -qr0 "$work/flora.zip" data)

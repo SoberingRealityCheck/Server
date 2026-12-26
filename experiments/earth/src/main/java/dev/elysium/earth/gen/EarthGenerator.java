@@ -500,7 +500,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
         }
-        BlockState town = towns.cover(x, z, voxel);
+        BlockState town = towns.cover(x, z, voxel, false);
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
         BlockState dead = gates.ground(x, z, top);
