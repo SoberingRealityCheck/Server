@@ -65,6 +65,7 @@ uses an existing vanilla or flora-mod feature.
     soil: {gravel: few}              # up to three patch blocks, each none | few | some | many
     top: coarse_dirt                 # optional: the top block everywhere else (deserts: bare soil, no grass)
     subsoil: calcite                 # optional: replaces the dirt under the top block
+  grass: {cover: [0.9, 1.0], height: [0.8, 1.05]}   # optional: the 3D grass of the Elysium Grass mod, see Grass
   also: [minecraft:meadow]    # optional: atlas biomes to claim even if rare (15 m bakes add sub-biomes the globe count lacks)
   lighten: 0.16                      # optional: brighten this region's grass and leaf colours by this share
   why: "One line on what the region is."
@@ -160,6 +161,26 @@ Shares: few 5 %, some 12 %, many 25 % of eligible ground, from normal noises wit
 (`biome_variants.SURFACE_NOISES`). Outcrops are about 15-30 blocks across and soil patches 8-16, so a small area can sit
 above or below its share. Written as a Lithostitched surface rule,
 `data/elysium_atlas/lithostitched/worldgen_modifier/regional_surface.json`.
+
+## Grass
+
+`grass` sets the 3D grass that the client mod `minecraft/elysium-grass` draws on bare grass blocks. Every region gets
+a default from its own grasses, tree cover, habitat and climate (`default` in `elysium-grass/tools/regions.py`);
+name only the keys to change. Each value is a `[low, high]` range, and every biome in the region rolls its own value in it.
+
+| key | limits | meaning |
+|---|---|---|
+| `cover` | 0-1 | 0 no grass, 1 ground fully hidden |
+| `height` | 0.1-1.6 | mean blade height in blocks; 0.58 is the mod's normal |
+| `lean` | 0.05-0.45 | how far the blades tip over |
+| `straw` | 0-1 | share of dead stalks in late summer |
+| `seed_heads` | 0-1 | share of the dead stalks that are ripe pink-brown |
+| `patchy` | 0-1 | 0 even field, 1 separate bunches |
+| `seasons` | 0-3 | single numbers: multipliers on `straw` and `height`, e.g. `{winter: {straw: 2.0, height: 0.75}}` for any of spring, summer, autumn, winter |
+
+After a change run `python3 minecraft/elysium-grass/tools/regions.py`, which writes the mod's `regions.json`. With
+`--check` it writes nothing and fails on a missing region, an unknown key, a reversed range, a value outside the limits
+or a `regions.json` that is out of date. The biome generator does not read this key.
 
 ## Derived colours
 

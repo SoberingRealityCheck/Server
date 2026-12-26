@@ -1,14 +1,19 @@
 package io.github.pirut.chunks3.platform;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
@@ -26,6 +31,21 @@ public interface ClientPlatform {
 
     /** A fluid's still texture on the block atlas. */
     TextureAtlasSprite fluidStill(FluidState fluid, BlockAndTintGetter level, BlockPos pos);
+
+    /**
+     * Draws models that make their own quads for each place, which vanilla's block renderer never asks them for, such as
+     * connected textures or grass. One a mesh: it is not shared between threads.
+     */
+    ModelPainter painter(boolean ambientOcclusion, Function<ChunkSectionLayer, VertexConsumer> layers);
+
+    @FunctionalInterface
+    interface ModelPainter {
+        /** Draws the block at x, y, z of the mesh. */
+        void paint(int x, int y, int z, BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model, long seed);
+    }
+
+    /** The colour multiplier far terrain shows a tinted block with in a biome, where a mod draws the near one in its own colour. */
+    int farTint(BlockState state, Holder<Biome> biome, int tint);
 
     /** A sprite's pixels as loaded, before mipmaps. */
     NativeImage originalImage(SpriteContents contents);

@@ -48,6 +48,8 @@
   trees: {rocky_mountain_juniper: 4, plains_cottonwood: 0.5}
   ground: {western_wheatgrass: 2, blue_grama: 2, needle_and_thread: 1, big_sagebrush: 0.6}
   ground_density: 0.7
+  # Grass: short, thin grass on the clay flats (no photo; thinner Northern Plains).
+  grass: {cover: [0.35, 0.60], height: [0.22, 0.42], lean: [0.10, 0.28], straw: [0.35, 0.60], seed_heads: [0.05, 0.15], patchy: [0.35, 0.55]}
   flowers: {sunflower: 0.3, prairie_bluets: 0.2}
   flower_density: 0.4
   niches:
@@ -102,6 +104,8 @@
   shrubs: {silverberry: 1}
   shrub_density: 0.08
   ground: {western_wheatgrass: 3, needle_and_thread: 1.5, blue_grama: 1, big_bluestem: 0.6, cattail: 1, softstem_bulrush: 0.8}
+  # Grass: lusher than the dry plains around it: denser, greener mixed grass (no photo).
+  grass: {cover: [0.65, 0.90], height: [0.35, 0.62], lean: [0.12, 0.30], straw: [0.20, 0.40], seed_heads: [0.10, 0.20], patchy: [0.15, 0.35]}
   flowers: {prairie_crocus: 0.5, sunflower: 0.5, purple_coneflower: 0.4}
   flower_density: 0.8
   niches:
