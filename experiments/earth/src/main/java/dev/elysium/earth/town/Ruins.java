@@ -28,7 +28,7 @@ final class Ruins {
             BARS = Palette.block("iron_bars"), PARAPET = Palette.block("andesite_wall"), PLANKS = Palette.block("spruce_planks"),
             LICHEN = Palette.block("pale_moss_block"), DEAD = Blocks.DEAD_BUSH.defaultBlockState(), ROOTED = Palette.block("rooted_dirt"), TRUNK = Palette.block("jungle_wood"), TANGLE = Palette.block("mangrove_roots"),
             KELP = Palette.block("dried_kelp_block"), BARNACLE = Palette.block("dead_brain_coral_block"), WEEDY = Palette.block("prismarine"),
-            KUDZU = leaves("oak_leaves"), CROWN = leaves("jungle_leaves");
+            CROWN = leaves("jungle_leaves");
     private static final BlockState[] RUST = {Palette.block("brown_terracotta"), Palette.block("granite"), Palette.block("terracotta"), Palette.block("brown_terracotta")},
             SOOT = {Palette.block("polished_blackstone_bricks"), Palette.block("deepslate_tiles"), Palette.block("black_terracotta")},
             CORAL = {Palette.block("brain_coral_block"), Palette.block("horn_coral_block"), Palette.block("tube_coral_block"), Palette.block("fire_coral_block")},
@@ -75,11 +75,17 @@ final class Ruins {
     // Weather ------------------------------------------------------------------------------------
 
     /** What grows on a floor, a street or a heap here: moss where it is damp, turf, lichen in the cold, bare earth where it is dry. */
-    private static BlockState green(Decay d, double q) {
-        double moss = d.moss(), lichen = 0.9 * d.cold() + 0.08 * d.frost(), turf = d.plants() * (1 - 0.5 * moss), roots = 0.35 * d.roots(), bare = 0.12 + 0.5 * (1 - d.plants());
+    private static BlockState green(Decay d, Flora f, double q) {
+        // Moss makes ground of its own only where it is wet all year; elsewhere the region's turf and earth do.
+        double moss = d.moss() * d.moss(), lichen = 0.9 * d.cold() + 0.08 * d.frost(), turf = d.plants() * (1 - 0.5 * moss), roots = 0.35 * d.roots(), bare = 0.12 + 0.5 * (1 - d.plants());
         q *= moss + lichen + turf + roots + bare;
-        return (q -= moss) < 0 ? MOSS : (q -= turf) < 0 ? GRASS : (q -= lichen) < 0 ? LICHEN : (q -= roots) < 0 ? ROOTED : DIRT;
+        return (q -= moss) < 0 ? MOSS : (q -= turf) < 0 ? f.turf() : (q -= lichen) < 0 ? LICHEN : (q -= roots) < 0 ? ROOTED : f.earth();
     }
+
+    int ground(int x, int z) { return land.surfaceY(x, z); }
+
+    /** What a greened wall looks like from far away. */
+    private static BlockState mantle(Building b) { BlockState leaf = b.flora.leaf(b); return leaf != null ? leaf : b.flora.grassy() ? GRASS : MOSS; }
 
     /** A block of a wall or a frame after its climate has been at it; null where it has burst off. */
     private BlockState weather(BlockState s, Building b, int x, int y, int z) {
@@ -134,7 +140,7 @@ final class Ruins {
         int at = t.at(x, z);
         Building b = t.building(at);
         if (b != null) {
-            if (y0 <= top(t, at) && y0 + 15 >= b.base - b.cellars * b.storey - 1) {
+            if (y0 <= top(t, at) && y0 + 15 >= b.base - b.whole.cellars * b.storey - 1) {
                 if (b.whole.state == Building.State.FRAME) frame(t, at, b, x, z, y0, wide, out); else low(t, at, b, x, z, y0, wide, out);
             }
         } else if (t.fallen(at) != null) lying(t.fallen(at), x, z, y0, wide, out);
@@ -224,16 +230,16 @@ final class Ruins {
                 if (whole == 0 || whole == 1 && noise.even(u, v + 57 * k, 4, 31) < 0.45) continue;
                 boolean bare = bayTop == k;
                 double green = b.growth * (bare ? 0.75 : 0.18);
-                out[n] = noise.even(x, z + 31 * k, 6, 32) < green ? green(b.decay, noise.hash(x, z, 33)) : noise.hash(x + 7L * y, z, 34) < 0.2 ? p.worn() : p.slab();
+                out[n] = noise.even(x, z + 31 * k, 6, 32) < green ? green(b.decay, b.flora, noise.hash(x, z, 33)) : noise.hash(x + 7L * y, z, 34) < 0.2 ? p.worn() : p.slab();
                 continue;
             }
             if (m == 1 && !rim && bayTop == k - 0 && k > 0 && wide == 1 && b.slab(i, j, k) == 2 && noise.even(x, z + 31 * k, 6, 32) < b.growth * 0.6 && noise.hash(x, z, 35) < 0.45) {
-                BlockState under = green(b.decay, noise.hash(x, z, 33));
-                out[n] = under == GRASS ? SHORT_GRASS : under == MOSS ? CARPET : under == DIRT ? DEAD : null;
+                BlockState under = green(b.decay, b.flora, noise.hash(x, z, 33));
+                out[n] = under == GRASS ? SHORT_GRASS : under == MOSS ? CARPET : b.soil != null && under == b.flora.earth() ? DEAD : null;
                 continue;
             }
             // Trees seed themselves on tropical roofs.
-            if (b.decay.roots() > 0.1 && bayTop < k + 1 && bayTop >= k && m <= 3 && noise.even(x, z, 7, 172) < (0.42 - 0.1 * m) * b.decay.roots()) { out[n] = CROWN; continue; }
+            if (b.decay.roots() > 0.1 && bayTop < k + 1 && bayTop >= k && m <= 3 && noise.even(x, z, 7, 172) < (0.42 - 0.1 * m) * b.decay.roots()) { BlockState leaf = b.flora.leaf(b); out[n] = leaf == null ? CROWN : leaf; continue; }
             if (r > open) {
                 BlockState skin = facade(b, x, y, z, k, m, panel, side, inPanel, Math.max(bayTop, lineTop), wide);
                 if (skin != null) { out[n] = skin; continue; }
@@ -282,7 +288,7 @@ final class Ruins {
 
     private BlockState cellar(Building b, boolean rim, boolean post, int x, int y, int z, int r, int m, int s, int cellars, double damp) {
         if (rim || r <= -cellars * s - 1) return r < -cellars * s - 1 ? null : noise.hash(x, 31L * y + z, 42) < 0.2 ? CRACKED : damp < 0.32 * Math.max(b.decay.moss(), 0.7 * b.decay.plants()) ? MOSSY_BRICK : BRICK;
-        if (r == -cellars * s) return damp < 0.35 ? b.decay.dust() > 0.5 ? DIRT : MUD : noise.hash(x, z, 43) < 0.25 ? COBBLE : BRICK;
+        if (r == -cellars * s) return damp < 0.35 ? b.decay.dust() > 0.5 ? b.flora.earth() : MUD : noise.hash(x, z, 43) < 0.25 ? COBBLE : BRICK;
         if (post) return BRICK;
         // Water stands in some of the lowest floors.
         if (b.whole.roll(44) < 0.24 * (1 - b.decay.dust()) && r == -cellars * s + 1) return WATER;
@@ -294,8 +300,8 @@ final class Ruins {
         // Holes down into the cellar, seldom but enough to find a way in.
         if (hollow && noise.even(x, z, 5, 47) < 0.05 + 0.05 * b.wear) return AIR;
         double g = noise.even(x, z, 6, 48), q = noise.hash(x, z, 49);
-        if (!hollow && g < 0.25 + 0.5 * b.growth) return b.soil != null && q < b.decay.dust() ? b.soil : green(b.decay, q);
-        if (hollow && g < 0.35 * b.growth) return green(b.decay, q);
+        if (!hollow && g < 0.25 + 0.5 * b.growth) return b.soil != null && q < b.decay.dust() ? b.soil : green(b.decay, b.flora, q);
+        if (hollow && g < 0.35 * b.growth) return green(b.decay, b.flora, q);
         return q < 0.15 ? b.palette.worn() : q < 0.25 ? GRAVEL : b.palette.slab();
     }
 
@@ -394,7 +400,7 @@ final class Ruins {
             if (r == 0) {
                 double q = noise.hash(x, z, 67);
                 out[n] = rim ? p.trim() : cellars > 0 && noise.even(x, z, 4, 47) < 0.12 ? AIR
-                        : worn < 0.35 + 0.55 * b.growth && cellars == 0 ? b.soil != null && q < 0.75 ? b.soil : green(b.decay, q) : b.kind == Building.HOUSE && !b.burnt && q < 0.8 ? PLANKS : p.slab();
+                        : worn < 0.35 + 0.55 * b.growth && cellars == 0 ? b.soil != null && q < 0.75 ? b.soil : green(b.decay, b.flora, q) : b.kind == Building.HOUSE && !b.burnt && q < 0.8 ? PLANKS : p.slab();
                 continue;
             }
             if (chimney && r <= eaves + 3) { out[n] = Blocks.BRICKS.defaultBlockState(); continue; }
@@ -407,7 +413,7 @@ final class Ruins {
                 continue;
             }
             if (!rim && r <= dune && r < eaves) { out[n] = b.soil; continue; }
-            if (roofed && (r == roof || !flat && r == roof - 1 && in > 0.4)) { out[n] = noise.hash(x, z, 71) < 0.12 * b.growth + 0.4 * b.decay.moss() ? green(b.decay, 0.6 * noise.hash(x, z, 173)) : p.roof()[noise.hash(x + 5L * y, z, 72) < 0.75 ? 0 : p.roof().length - 1]; continue; }
+            if (roofed && (r == roof || !flat && r == roof - 1 && in > 0.4)) { out[n] = noise.hash(x, z, 71) < 0.12 * b.growth + 0.4 * b.decay.moss() ? green(b.decay, b.flora, 0.6 * noise.hash(x, z, 173)) : p.roof()[noise.hash(x + 5L * y, z, 72) < 0.75 ? 0 : p.roof().length - 1]; continue; }
             if (b.state == Building.State.SHELL && !b.burnt && r % s == 0 && r < eaves - 1 && noise.even(x, z + r, 6, 73) > 0.35 + 0.4 * b.wear) { out[n] = b.kind == Building.HOUSE ? PLANKS : p.slab(); continue; }
             if (r <= 2 && !rim && b.state != Building.State.SHELL && r <= 2.6 * noise.at(x, z, 4, 74)) { out[n] = debris(b, x, r, z); continue; }
             if (!rooms || r >= eaves || r % s == 0) continue;
@@ -457,13 +463,14 @@ final class Ruins {
             column(t, x + way.getStepX(), z + way.getStepZ(), y0, 1, wall);
             BlockState vine = Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(way), true);
             // Roots come down from a crown somewhere on the wall, all the way to the ground.
+            BlockState leaf = b.flora.leaf(b);
             double from = b.base + Math.min(26, b.height * (0.4 + 0.6 * noise.hash(x >> 2, z >> 2, 180)));
             for (int n = 0; n < 16; n++) {
                 int y = y0 + n;
                 if (out[n] != null || y <= ground) continue;
                 if (root && y <= from) { out[n] = noise.hash(x + 3L * y, z, 181) < 0.7 ? TRUNK : TANGLE; continue; }
                 if (y <= b.base + 1 || wall[n] == null || wall[n] == b.palette.frame() || !wall[n].canOcclude() || noise.even(x + z, y, 7, 77) >= 0.75) continue;
-                out[n] = noise.even(x + z, y, 5, 182) < 0.55 * d.climbers() ? d.roots() > 0.5 ? CROWN : KUDZU : vine;
+                out[n] = noise.even(x + z, y, 5, 182) < 0.55 * d.climbers() && leaf != null ? leaf : vine;
             }
             return;
         }
@@ -495,7 +502,7 @@ final class Ruins {
                 int q = roof ? across : r;
                 boolean window = m >= 2 && (q & 3) > 0 && (q & 3) < 3;
                 double held = noise.even(k + 0.2 * (b.key & 255), Math.floorDiv(q, 6) + (side ? 40 : 0), 2.3, 194);
-                if (!window && held < 1.1 - 0.6 * b.skin) out[n] = roof && rough < b.growth * 0.45 ? green(b.decay, noise.hash(x, z, 195)) : b.palette.curtain() ? beam(b, x, y, z) : wall(b.palette, x, y, z, b);
+                if (!window && held < 1.1 - 0.6 * b.skin) out[n] = roof && rough < b.growth * 0.45 ? green(b.decay, b.flora, noise.hash(x, z, 195)) : b.palette.curtain() ? beam(b, x, y, z) : wall(b.palette, x, y, z, b);
                 continue;
             }
             if (slab && noise.even(w + 57 * k, r, 6, 196) > 0.12 + 0.55 * b.inside) out[n] = noise.hash(x + 7L * y, z, 34) < 0.2 ? b.palette.worn() : b.palette.slab();
@@ -528,7 +535,7 @@ final class Ruins {
             else if (r > 6 && high > 0 && (r >= high - 2 || Math.floorMod(r, Math.max(12, high / 4)) < 2)) s = body;
             else if (!gap) {
                 if (r == -1) s = edge || worn > 0.2 ? body : null;
-                else if (r == 0) s = (bits & Towns.TRACK) != 0 ? worn < 0.4 * t.decay.green() ? green(t.decay, noise.hash(x, z, 174)) : worn < 0.8 ? GRAVEL : PLANKS : worn < 0.03 && !steel ? AIR : surface(x, z, t.decay);
+                else if (r == 0) s = (bits & Towns.TRACK) != 0 ? worn < 0.4 * t.decay.green() ? green(t.decay, t.flora, noise.hash(x, z, 174)) : worn < 0.8 ? GRAVEL : PLANKS : worn < 0.03 && !steel ? AIR : surface(x, z, t);
                 else if (r == 1 && edge && worn > 0.3) s = steel ? BARS : PARAPET;
             }
             if (s != null) out[n] = s;
@@ -570,7 +577,7 @@ final class Ruins {
             }
             if (shaft && r > 0) { out[n] = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH); continue; }
             if (r == high) { out[n] = lining; continue; }
-            if (r == 0) { out[n] = kind == Tile.DRAIN ? t.decay.dust() > 0.5 ? q < 0.6 ? GRAVEL : DIRT : q < 0.4 ? MUD : MOSSY : kind == Tile.HALL ? q < 0.3 ? COBBLE : SMOOTH : q < 0.75 ? GRAVEL : DIRT; continue; }
+            if (r == 0) { out[n] = kind == Tile.DRAIN ? t.decay.dust() > 0.5 ? q < 0.6 ? GRAVEL : t.flora.earth() : q < 0.4 ? MUD : MOSSY : kind == Tile.HALL ? q < 0.3 ? COBBLE : SMOOTH : q < 0.75 ? GRAVEL : DIRT; continue; }
             boolean pillar = kind == Tile.HALL && Math.floorMod(x, 9) == 0 && Math.floorMod(z, 9) == 0;
             boolean fallen = kind == Tile.BORE && noise.at(x, z, 9, 86) > 0.72 && r < 3 + 2 * q;
             out[n] = pillar ? BRICK : fallen ? COBBLE : AIR;
@@ -592,7 +599,7 @@ final class Ruins {
         double holds = t.paving == null ? 0.6 : (t.paving[at] & 255) / 255.0;
         if (way == Tile.RAIL) {
             double g = noise.even(x, z, 9, 92);
-            return g > holds + 0.25 ? null : noise.hash(x, z, 93) < 0.7 ? GRAVEL : DIRT;
+            return g > holds + 0.25 ? null : noise.hash(x, z, 93) < 0.7 ? GRAVEL : null;
         }
         return pave(x, z, holds, way, t.decay);
     }
@@ -607,15 +614,15 @@ final class Ruins {
         if (w > Math.min(0.7, 1.1 * roofs)) return null;
         // The wind covers a dry town's yards and frost breaks up a cold one's; null leaves the land's own earth or turf.
         if (d.dust() > 0.1 && noise.even(x, z, 17, 177) < 0.75 * d.dust()) return null;
-        if (r < 0.14) return DIRT;
+        if (r < 0.14) return null;
         if (r < 0.36 + 0.2 * d.frost()) return GRAVEL;
         if (r < 0.5 + 0.2 * d.frost()) return COBBLE;
         double q = (r - 0.5) * 2;
-        return q < 0.45 * d.moss() ? MOSSY : q < d.moss() ? MOSS : q < d.moss() + d.cold() ? LICHEN : q < 0.55 ? GRAVEL : null;
+        return q < 0.45 * d.moss() ? MOSSY : q < 0.45 * d.moss() + 0.1 ? GRAVEL : null;
     }
 
-    /** Paving that must not leave a hole. */
-    private BlockState surface(int x, int z, Decay d) { BlockState s = pave(x, z, 0.75, Tile.ROADWAY, d); return s == null ? GRAVEL : s; }
+    /** Paving of a deck, which must not leave a hole. */
+    private BlockState surface(int x, int z, Tile t) { BlockState s = pave(x, z, 0.75, Tile.ROADWAY, t.decay); return s != null ? s : t.decay.green() > 0.3 ? t.flora.turf() : GRAVEL; }
 
     /**
      * What is left of a street here, or null for the land's own ground. Everything comes in sheets, plates and lines with
@@ -630,7 +637,7 @@ final class Ruins {
         }
         // Turf creeps in from the kerbs, and takes the least used streets whole.
         double turf = (0.12 + (1 - holds) * 0.75 + 0.6 * Math.max(0, neglect - 0.4)) * (0.3 + 0.7 * green);
-        if (0.6 * noise.even(x, z, 17, 100) + 0.4 * noise.even(x, z, 5, 101) < turf) return holds < 0.5 || noise.even(x, z, 9, 103) < 0.5 ? null : green(d, noise.even(x, z, 6, 104));
+        if (0.6 * noise.even(x, z, 17, 100) + 0.4 * noise.even(x, z, 5, 101) < turf) return null;
         // The rest has broken into plates some five blocks wide. A few are gone, in groups; the joints fill with weeds and grit.
         double size = 5.5, first = 99, next = 99, lost = 1;
         int ci = (int) Math.floor(x / size), cj = (int) Math.floor(z / size);
@@ -641,7 +648,7 @@ final class Ruins {
         }
         double broken = Math.clamp(0.25 + 0.6 * neglect + 0.4 * d.frost(), 0, 1);
         if (lost < 0.42 * broken) return green > 0.25 && lost < 0.27 * broken ? null : GRAVEL;
-        if (next - first < 0.9 && noise.even(x, z, 30, 85) < 1.1 * broken - 0.25) return noise.even(x, z, 12, 87) < 1.3 * green ? green(d, noise.even(x, z, 6, 88)) : GRAVEL;
+        if (next - first < 0.9 && noise.even(x, z, 30, 85) < 1.1 * broken - 0.25) return noise.even(x, z, 12, 87) < 1.3 * green ? null : GRAVEL;
         double shade = 0.7 * noise.even(x, z, 130, 65) + 0.3 * noise.even(x, z, 11, 66) + 0.35 * d.dust() - 0.12 * green;
         if (way == Tile.SIDEWALK || way == Tile.PLAZA) return FLAGS[Math.clamp((int) (shade * FLAGS.length), 0, FLAGS.length - 1)];
         return ASPHALT[shade < 0.24 ? 0 : shade < 0.7 ? 1 : 2];
@@ -665,7 +672,7 @@ final class Ruins {
             int base = (int) f.base(p[0]), top = (int) f.stands(p[0], p[1], p[2], noise);
             for (int vy = Math.max(0, Math.floorDiv(base + 1 - y0, v)); vy <= Math.min(height - 1, Math.floorDiv(base + top - v / 2 - y0, v)); vy++) {
                 double q = noise.hash(x + 31L * vy, z, 197);
-                out.set(vx, vy, vz, q < 0.3 ? SHADE : q < 0.3 + 0.3 * f.tower.growth ? MOSS : f.tower.palette.curtain() ? f.tower.palette.frame() : f.tower.palette.wall()[0]);
+                out.set(vx, vy, vz, q < 0.3 ? SHADE : q < 0.3 + 0.3 * f.tower.growth ? f.tower.flora.turf() : f.tower.palette.curtain() ? f.tower.palette.frame() : f.tower.palette.wall()[0]);
             }
         }
         if (t.who == null) return;
@@ -697,6 +704,7 @@ final class Ruins {
             double sideX = Math.min(roof(stand[at - 1], b), roof(stand[at + 1], b)), sideZ = Math.min(roof(stand[at - 18], b), roof(stand[at + 18], b));
             int along = sideX <= sideZ ? gz : gx, style = (int) (b.whole.roll(57) * 3);
             boolean corner = sideX < tall && sideZ < tall, green = creeps(b, x, z);
+            BlockState mantle = green ? mantle(b) : null;
             Palette p = b.palette;
             for (int vy = Math.max(0, bottom); vy <= Math.min(height - 1, last); vy++) {
                 int gy = Math.floorDiv(y0, v) + vy;
@@ -712,9 +720,9 @@ final class Ruins {
                     boolean skin = !p.curtain() && held < 0.95 * (1.12 - b.skin);
                     if (solid) s = q > 0.98 - 0.25 * up * up * up ? null : skin ? p.wall()[0] : p.frame();
                     else s = q < 0.2 + thin ? null : skin && q > 0.8 ? p.worn() : SHADE;
-                    if (s != null && green && noise.even(x + z, r, 14, 77) < 0.6) s = MOSS;
+                    if (s != null && green && noise.even(x + z, r, 14, 77) < 0.6) s = mantle;
                 }
-                if (s != null && s != SHADE && s != MOSS) { s = weather(s, b, (int) x, (int) (r + b.base), (int) z); if (s == null) s = CRACKED; }
+                if (s != null && s != SHADE && s != mantle) { s = weather(s, b, (int) x, (int) (r + b.base), (int) z); if (s == null) s = CRACKED; }
                 if (s != null) out.set(vx, vy, vz, s);
             }
         }
@@ -779,7 +787,7 @@ final class Ruins {
                         if (best == null || column[n].canOcclude()) best = column[n];
                     }
                     // At 4 m a voxel holds a whole storey: a lone floor fills it only here and there, as shade, or frames turn into blocks.
-                    if (green && best != null && best != b.palette.frame() && noise.even(x + z, y0 + c * 16 + k * v, 7, 77) < 0.75) best = MOSS;
+                    if (green && best != null && best != b.palette.frame() && noise.even(x + z, y0 + c * 16 + k * v, 7, 77) < 0.75) best = mantle(b);
                     if (best != null && best.canOcclude() && (b == null || y0 + c * 16 + k * v + v - 1 > b.base) && (solid * 2 > v || v < 4 || noise.hash(x + 31L * (y0 + c * 16 + k * v), z, 111) < 0.45)) out.set(vx, c * 16 / v + k, vz, b != null && v >= 4 && solid * 2 <= v && best != MOSS ? SHADE : best);
                 }
             }

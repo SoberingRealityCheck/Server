@@ -14,6 +14,7 @@ import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
 import dev.elysium.earth.town.Decay;
+import dev.elysium.earth.town.Flora;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.FarColumn;
@@ -186,6 +187,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             double[] at = lonLat(i, j);
             Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
             return region.desert() ? region.bare() : null;
+        }
+        @Override public Flora flora(int level, double x, double z) {
+            int i = (int) Math.floor(x), j = (int) Math.floor(z);
+            double[] at = lonLat(i, j);
+            double height = surface(level, x, z);
+            Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], height));
+            Corner corner = corner(Math.floorDiv(i + PLACE / 2, PLACE), Math.floorDiv(j + PLACE / 2, PLACE));
+            BlockState bare = region.bare(), turf = region.desert() ? bare : Blocks.GRASS_BLOCK.defaultBlockState();
+            return new Flora(turf, bare.is(Blocks.GRAVEL) ? region.under() : bare, broadleaves(region.biome(at[1], corner.relief, height)));
         }
     }
 
@@ -616,12 +626,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows,
      * where boulders are few too. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
-        if (towns.built((cx << 4) + 8, (cz << 4) + 8) && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
+        boolean built = towns.built((cx << 4) + 8, (cz << 4) + 8);
         Layer layer = layers.computeIfAbsent(feature, f -> {
             String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
             return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
                     : path.contains("/shrubs") ? Layer.SHRUBS : path.contains("boulders") ? Layer.BOULDERS : Layer.OTHER;
         });
+        // Grass and flowers grow in towns as they do around them; what is bulky stays out of most yards.
+        if (built && layer != Layer.OTHER && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
         if (layer == Layer.OTHER) return true;
         int x = (cx << 4) + 8, z = (cz << 4) + 8;
         double woods = covers.trees(FINE, x, z);
@@ -759,6 +771,27 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             int sum = 0;
             for (int i = 0; i < 64; i++) sum += attempts(t, random);
             return sum / 64.0;
+        });
+    }
+
+    private final ConcurrentHashMap<PlacedFeature, BlockState[]> broadleaves = new ConcurrentHashMap<>();
+    private static final java.util.regex.Pattern NEEDLES = java.util.regex.Pattern.compile("spruce|pine|fir|cedar|juniper|hemlock|larch|redwood|sequoia|cypress|tamarack|yew|palm|joshua|yucca|cactus");
+
+    /** Leaves of the broadleaved trees a biome grows, which also climb its ruins: up to twelve, in proportion to how common each is. */
+    private BlockState[] broadleaves(Pick pick) {
+        if (pick.trees() == null) return new BlockState[0];
+        return broadleaves.computeIfAbsent(pick.trees().value(), t -> {
+            java.util.LinkedHashMap<BlockState, Double> found = new java.util.LinkedHashMap<>();
+            double sum = 0;
+            for (NicheSelectorFeature.Entry entry : config(pick).entries()) {
+                BlockState crown = crownOf(entry.feature().value());
+                if (crown == null || !(crown.getBlock() instanceof LeavesBlock) || NEEDLES.matcher(BuiltInRegistries.BLOCK.getKey(crown.getBlock()).getPath()).find()) continue;
+                found.merge(crown.setValue(LeavesBlock.PERSISTENT, true), (double) entry.weight(), Double::sum);
+                sum += entry.weight();
+            }
+            java.util.List<BlockState> leaves = new java.util.ArrayList<>();
+            for (var one : found.entrySet()) for (long n = Math.max(1, Math.round(12 * one.getValue() / sum)); n > 0; n--) leaves.add(one.getKey());
+            return leaves.toArray(BlockState[]::new);
         });
     }
 
