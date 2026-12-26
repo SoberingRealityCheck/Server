@@ -169,8 +169,9 @@ impl GeoTiff {
             }
             match decoder.read_chunk(index as u32) {
                 Ok(DecodingResult::F32(mut v)) => {
+                    // No land is below -430 m, and some files use -9999 for a hole without saying so.
                     for h in &mut v {
-                        if *h == nodata || !(-12000.0..9000.0).contains(h) {
+                        if *h == nodata || !(-500.0..9000.0).contains(h) {
                             *h = f32::NAN;
                         }
                     }

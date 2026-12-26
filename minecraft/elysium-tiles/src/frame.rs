@@ -43,6 +43,7 @@ impl Frame {
         (r * a.sin(), r * a.cos() - self.r0)
     }
 
+    /// Longitude runs on past -180, down to -280, so that it has no jump inside the map.
     pub fn to_lonlat(&self, x: f64, z: f64) -> (f64, f64) {
         let south = self.r0 + z;
         let t = (x.hypot(south) / self.c).powf(1.0 / self.n);
@@ -51,8 +52,7 @@ impl Frame {
             let s = self.e * f64::sin(lat);
             lat = PI / 2.0 - 2.0 * (t * ((1.0 - s) / (1.0 + s)).powf(self.e / 2.0)).atan();
         }
-        let lon = self.lon0 + (x.atan2(south) / self.n).to_degrees();
-        ((lon + 540.0).rem_euclid(360.0) - 180.0, lat.to_degrees())
+        (self.lon0 + (x.atan2(south) / self.n).to_degrees(), lat.to_degrees())
     }
 }
 

@@ -2,7 +2,8 @@
 //!
 //! In the US the outlines are USGS polygons, cut into cells by `python/water_cells.py`. Elsewhere
 //! they are OpenStreetMap's, from `python/abroad_cells.py`, and where that has none, the land cover
-//! map's. Streams too narrow for an outline are in `creeks.rs`. Heights come from the ground data: USGS survey maps have no
+//! map's. The coast is OpenStreetMap's everywhere. Streams too narrow for an outline are in `creeks.rs`.
+//! Heights come from the ground data: USGS survey maps have no
 //! lake beds, only the flat surface of the water.
 
 use crate::cache::Cache;
@@ -123,6 +124,21 @@ impl Water {
             }
         }
 
+        // The coastline. Where the US map covers the shore it knows better, except on ground this low.
+        for cz in span(w.z0) {
+            for cx in span(w.x0) {
+                let cell = self.cell(h, "sea", zoom, cx, cz)?;
+                for polygon in cell.iter().flat_map(|cell| cell.iter()) {
+                    fill(&polygon.rings, w, |i| {
+                        let rough = unmapped[i] || ground.detail[i] == WORLD_DETAIL;
+                        if kinds[i] == 0 && (rough || ground.heights[i] < 1.0) {
+                            kinds[i] = SEA;
+                        }
+                    });
+                }
+            }
+        }
+
         // Outside the US outlines may be missing, so ask the land cover map too.
         for i in 0..n {
             unmapped[i] |= ground.detail[i] == WORLD_DETAIL;
@@ -136,24 +152,39 @@ impl Water {
                 }
             }
         }
-        // Open sea far from land is on no map at all. There the ground is the sea floor from the
-        // worldwide set, or exactly 0 from USGS (land that low is never exactly 0).
-        let maybe_sea: Vec<bool> = std::iter::zip(&ground.heights, &ground.detail)
-            .map(|(&h, &d)| h == 0.0 || (d == WORLD_DETAIL && h < 0.0))
-            .collect();
-        if kinds.contains(&SEA) || maybe_sea.contains(&true) {
-            let floor = h.world(w)?;
+        // USGS has patches of exactly 0 in the sea; land that low is never exactly 0.
+        let maybe_sea = |i: usize| ground.heights[i] == 0.0 && ground.detail[i] != WORLD_DETAIL;
+        if kinds.contains(&SEA) || (0..n).any(maybe_sea) {
+            let floor = h.sea_floor(w)?;
             for i in 0..n {
-                if kinds[i] == 0 && maybe_sea[i] && (floor[i] < -0.5 || floor[i] == 0.0) {
+                if kinds[i] == 0 && maybe_sea(i) && floor[i] < -0.5 {
                     kinds[i] = SEA;
                 }
+            }
+            for i in 0..n {
                 if kinds[i] == SEA {
-                    if ground.heights[i] > 2.0 {
+                    // The coastline is far better than the worldwide heights, which have false islands.
+                    if ground.detail[i] != WORLD_DETAIL && ground.heights[i] > 2.0 {
                         kinds[i] = 0; // a cliff or pier the outline cut through
                         continue;
                     }
                     water[i] = 0.0;
                     ground.heights[i] = if floor[i] < -0.5 { floor[i] } else { 0.0 };
+                }
+            }
+        }
+
+        // On small islands and beaches the worldwide heights can still be the sea bed's, and a few
+        // pits inland are errors: outside the US, no land here is below -50 m.
+        let below: Vec<usize> = (0..n)
+            .filter(|&i| kinds[i] == 0 && ground.detail[i] == WORLD_DETAIL && ground.heights[i] < 0.0)
+            .collect();
+        if !below.is_empty() {
+            let sea: Vec<f32> = kinds.iter().map(|&k| if k == SEA { 1.0 } else { 0.0 }).collect();
+            let near = average(&sea, w.size, 4, |_| true);
+            for i in below {
+                if near[i] > 0.0 || ground.heights[i] < -50.0 {
+                    ground.heights[i] = 1.0;
                 }
             }
         }

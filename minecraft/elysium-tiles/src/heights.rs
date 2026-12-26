@@ -79,6 +79,7 @@ pub struct Ground {
     pub detail: Vec<u16>,
 }
 
+const SEA_ZOOM: i32 = 7;
 pub const WORLD_DETAIL: u16 = 30;
 
 type Picture = Option<Arc<Vec<f32>>>;
@@ -211,33 +212,40 @@ impl Heights {
                 // Picture pixels are 156 km / 2^zoom wide at the equator, and narrower up north.
                 let lat = (0.5 - at[0].1) * std::f64::consts::TAU;
                 let wanted = (156_543.0 / lat.cosh() / spacing / 1.2).log2().ceil() as i32;
-                let zoom = wanted.clamp(0, WORLD_ZOOM);
-                let across = 1i64 << zoom;
-                let mut held: Vec<((i64, i64), Picture)> = Vec::new();
-                let mut pixel = |col: i64, row: i64| -> Result<f32, String> {
-                    let col = col.rem_euclid(across * 256);
-                    if row < 0 || row >= across * 256 {
-                        return Ok(f32::NAN);
+                out = self.sample_world(at, spacing, wanted.clamp(0, WORLD_ZOOM))?;
+            }
+        }
+        Ok(out)
+    }
+
+    /// The worldwide set at one of its zooms, in web map places from 0 to 1.
+    fn sample_world(&self, at: &[(f64, f64)], spacing: f64, zoom: i32) -> Result<Vec<f32>, String> {
+        let lat = (0.5 - at[0].1) * std::f64::consts::TAU;
+        let mut out = vec![f32::NAN; at.len()];
+        let across = 1i64 << zoom;
+        let mut held: Vec<((i64, i64), Picture)> = Vec::new();
+        let mut pixel = |col: i64, row: i64| -> Result<f32, String> {
+            let col = col.rem_euclid(across * 256);
+            if row < 0 || row >= across * 256 {
+                return Ok(f32::NAN);
+            }
+            let key = (col / 256, row / 256);
+            if held.last().is_none_or(|h| h.0 != key) {
+                match held.iter().position(|h| h.0 == key) {
+                    Some(i) => {
+                        let last = held.len() - 1;
+                        held.swap(i, last);
                     }
-                    let key = (col / 256, row / 256);
-                    if held.last().is_none_or(|h| h.0 != key) {
-                        match held.iter().position(|h| h.0 == key) {
-                            Some(i) => {
-                                let last = held.len() - 1;
-                                held.swap(i, last);
-                            }
-                            None => held.push((key, self.picture(zoom, key.0, key.1)?)),
-                        }
-                    }
-                    let picture = &held.last().unwrap().1;
-                    Ok(picture.as_ref().map_or(f32::NAN, |p| p[(row % 256 * 256 + col % 256) as usize]))
-                };
-                let pixels = (across * 256) as f64;
-                let smooth = 156_543.0 / across as f64 / lat.cosh() > 1.5 * spacing;
-                for (h, &(x, y)) in out.iter_mut().zip(at) {
-                    *h = between(x * pixels, y * pixels, smooth, &mut pixel)?;
+                    None => held.push((key, self.picture(zoom, key.0, key.1)?)),
                 }
             }
+            let picture = &held.last().unwrap().1;
+            Ok(picture.as_ref().map_or(f32::NAN, |p| p[(row % 256 * 256 + col % 256) as usize]))
+        };
+        let pixels = (across * 256) as f64;
+        let smooth = 156_543.0 / across as f64 / lat.cosh() > 1.5 * spacing;
+        for (h, &(x, y)) in out.iter_mut().zip(at) {
+            *h = between(x * pixels, y * pixels, smooth, &mut pixel)?;
         }
         Ok(out)
     }
@@ -288,9 +296,7 @@ impl Heights {
     /// One worldwide picture; red, green and blue spell the height.
     fn picture(&self, zoom: i32, x: i64, y: i64) -> Result<Picture, String> {
         self.pictures.get(&(zoom, x, y), || {
-            let Some(bytes) = self.web.whole(&format!("{WORLD}{zoom}/{x}/{y}.png"))? else {
-                return Ok(None);
-            };
+            let Some(bytes) = self.web.whole(&format!("{WORLD}{zoom}/{x}/{y}.png"))? else { return Ok(None) };
             let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().map_err(|e| e.to_string())?;
             let mut rgb = vec![0; reader.output_buffer_size().ok_or("odd picture")?];
             let info = reader.next_frame(&mut rgb).map_err(|e| e.to_string())?;
@@ -357,13 +363,14 @@ impl Heights {
         Ok(out)
     }
 
-    /// The worldwide set alone, for the sea floor.
-    pub fn world(&self, w: &Window) -> Result<Vec<f32>, String> {
+    /// How deep the sea is, from the worldwide set. Its detailed pictures have 0 in many places
+    /// where the coarser ones know the depth, so we always ask those: about 1 km a pixel.
+    pub fn sea_floor(&self, w: &Window) -> Result<Vec<f32>, String> {
         let at = w.positions(|x, z| {
             let (lon, lat) = self.frame.to_lonlat(x, z);
             to_web(lon, lat)
         });
-        self.sample(&Layer::World, &at, w.spacing)
+        self.sample_world(&at, w.spacing, SEA_ZOOM)
     }
 
     /// Heights at a few single blocks, from the best source at each that suits this spacing.

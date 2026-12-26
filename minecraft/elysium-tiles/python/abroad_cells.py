@@ -2,6 +2,8 @@
 
     python abroad_cells.py cut --out OUT --us OUTLINES [--box WEST SOUTH EAST NORTH]
     python abroad_cells.py packs --out OUT
+    python abroad_cells.py sea --out OUT                                  the sea, also around the US
+    python abroad_cells.py packs --out OUT --areas sea --name sea
     python abroad_cells.py packs --out OUT --areas washes --name washes    after creek_cells.py: the wide washes of the US
 
 We read OpenStreetMap as Overture Maps publishes it: tables on a public server that can be asked for one rectangle.
@@ -27,7 +29,7 @@ import time
 import numpy as np
 import shapely
 
-from water_cells import LAKE, RIVER, MARGIN, cut, encode_rings, project, sample_points, simplify
+from water_cells import LAKE, RIVER, SEA, cut, encode_rings, project, sample_points, simplify
 from water_pack import SIDE
 
 RELEASE = "2026-12-16.0"
@@ -50,6 +52,8 @@ def start(outlines):
     server = pyarrow.fs.S3FileSystem(anonymous=True, region="us-west-2")
     table = pyarrow.dataset.dataset(
         f"overturemaps-us-west-2/release/{RELEASE}/theme=base/type=water/", filesystem=server, format="parquet")
+    if not outlines:
+        return  # only the sea can do without
     with open(outlines, "rb") as file:
         us = shapely.STRtree(shapely.from_wkb(list(pickle.load(file).values())))
 
@@ -120,6 +124,27 @@ def make_areas(shapes, kinds):
     return {cell: (len(pieces), gzip.compress(b"".join(pieces), 1)) for cell, pieces in cells.items()}
 
 
+def cut_sea(west, south, out):
+    """The sea comes as pieces of about 1 x 1 degree that overlap a little. Take those that begin in this square."""
+    import pyarrow.compute as pc
+    path = f"{out}/sea/{west}_{south}.pickle"
+    if os.path.exists(path):
+        return
+    x, y = pc.field("bbox", "xmin"), pc.field("bbox", "ymin")
+    here = (x >= west) & (x < west + SQUARE) & (y >= south) & (y < south + SQUARE)
+    rows = table.to_table(filter=here & (pc.field("subtype") == "ocean"), columns=["geometry"])
+    shapes = shapely.transform(shapely.from_wkb(rows["geometry"].to_numpy(zero_copy_only=False)), project)
+    cells = collections.defaultdict(list)
+    for zoom, (width, _, tolerance) in ZOOMS.items():
+        for shape in shapes:
+            shape = shapely.make_valid(simplify(shape, tolerance), method="structure")
+            for cell, piece in cut(shape, width, shape.bounds):
+                count, rings = encode_rings(piece)
+                if count:
+                    cells[zoom, *cell].append(struct.pack("<BBH", SEA, 0, count) + rings)
+    save(path, {cell: (len(pieces), gzip.compress(b"".join(pieces), 1)) for cell, pieces in cells.items()})
+
+
 def make_lines(shapes, seasonal, path):
     """The same file that creek_cells.read_lines writes. Here a stream may join another one halfway: split that one."""
     starts, ends, feeds, owner, kept, dry = [], [], [], [], [], []
@@ -174,7 +199,7 @@ def make_packs(out, areas, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=["cut", "packs"])
+    parser.add_argument("step", choices=["cut", "sea", "packs"])
     parser.add_argument("--out", required=True)
     parser.add_argument("--us")
     parser.add_argument("--areas", default="areas")
@@ -184,13 +209,14 @@ def main():
     args = parser.parse_args()
     if args.step == "packs":
         return make_packs(args.out, args.areas, args.name)
-    for folder in ("lines", "areas"):
+    for folder in ("lines", "areas", "sea"):
         os.makedirs(f"{args.out}/{folder}", exist_ok=True)
     west, south, east, north = args.box
     squares = [(x, y) for y in range(south - south % 2, north, SQUARE) for x in range(west - west % 2, east, SQUARE)]
     begin, failed = time.time(), []
     with futures.ProcessPoolExecutor(args.workers, initializer=start, initargs=(args.us,)) as pool:
-        jobs = {pool.submit(cut_square, *square, args.out): square for square in squares}
+        work = cut_sea if args.step == "sea" else cut_square
+        jobs = {pool.submit(work, *square, args.out): square for square in squares}
         for number, job in enumerate(futures.as_completed(jobs), 1):
             if job.exception():
                 failed.append(jobs[job])

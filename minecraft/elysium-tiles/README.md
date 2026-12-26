@@ -62,8 +62,11 @@ chunk one fetches it while the other waits.
     cp ABROAD/lines/* CREEKS/lines/
     python python/creek_cells.py packs --out CREEKS # both: widths come from the length of streams above
     python python/abroad_cells.py packs --out CREEKS --areas washes --name washes     # the wide desert washes
+    python python/abroad_cells.py sea --out SEA --box -180 4 -20 86                    # the coastline (10 min)
+    python python/abroad_cells.py sea --out SEA --box 166 40 180 76                    # and across 180 degrees
+    python python/abroad_cells.py packs --out SEA --areas sea --name sea
 
-The data folder then holds `water/`, `abroad/`, `streams/` and `washes/`.
+The data folder then holds `water/`, `abroad/`, `streams/`, `washes/` and `sea/`.
 
 ## The lidar list
 
@@ -82,4 +85,5 @@ The data folder then holds `water/`, `abroad/`, `streams/` and `washes/`.
 - Lake and river beds are unknown: under fresh water, ground = water surface.
 - Stream widths are a guess from the length of streams above, not a measurement.
 - Wide washes outside the US have only a line, at most 15 m wide.
+- The sea floor is about 1 km a pixel, and the map set has none in Maracaibo and Frobisher Bay.
 - Outside the US, a lake that OpenStreetMap lacks comes from 10 m pixels and is not forced flat.

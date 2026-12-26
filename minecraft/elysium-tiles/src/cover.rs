@@ -19,6 +19,7 @@ fn classes(h: &Heights, lonlats: &[(f64, f64)], metres: f64) -> Result<Vec<u8>, 
     for p in lonlats {
         if sheets.last() != Some(&corner(p)) && !sheets.contains(&corner(p)) {
             let (lon, lat) = corner(p);
+            let lon = if lon < -180 { lon + 360 } else { lon };
             let (ew, ns) = (if lon < 0 { 'W' } else { 'E' }, if lat < 0 { 'S' } else { 'N' });
             files.push(h.file(format!("{URL}{ns}{:02}{ew}{:03}_Map.tif", lat.abs(), lon.abs()))?);
             sheets.push(corner(p));
@@ -34,7 +35,7 @@ fn classes(h: &Heights, lonlats: &[(f64, f64)], metres: f64) -> Result<Vec<u8>, 
         let i = sheets.iter().position(|s| *s == corner(p)).unwrap();
         out.push(match &mut readers[i] {
             Some(((file, copy), reader)) => {
-                let (c, r) = file.place(copy, p.0, p.1);
+                let (c, r) = file.place(copy, if p.0 < -180.0 { p.0 + 360.0 } else { p.0 }, p.1);
                 reader.class(c as i64, r as i64)?
             }
             None => 0,
