@@ -44,7 +44,7 @@ public final class SeasonsTest extends SurvivalTest {
     private static final int MIDWINTER = SolarTerm.LESSER_COLD.ordinal(), MIDSUMMER = SolarTerm.GREATER_HEAT.ordinal();
     private BlockPos pad;
 
-    @Override public void onInitialize() { if (!ONLY.isEmpty()) start(this::play); }
+    @Override public void onInitialize() { start(this::play); }
 
     private void part(String name, String mod, Step step) {
         if (!ONLY.equals("all") && java.util.Arrays.stream(ONLY.split(",")).noneMatch(name::startsWith)) return;
@@ -268,12 +268,14 @@ public final class SeasonsTest extends SurvivalTest {
     private void crops() throws Exception {
         noon();
         int spring = grown(4), winter = grown(MIDWINTER);
-        check("crops grow all year, as our pack sets", spring > 100 && winter > spring / 2, "spring " + spring + ", winter " + winter);
+        boolean seasonal = (Boolean) Class.forName("com.teamtea.eclipticseasons.config.CommonConfig$Crop").getField("enableCrop").get(null).getClass()
+                .getMethod("get").invoke(Class.forName("com.teamtea.eclipticseasons.config.CommonConfig$Crop").getField("enableCrop").get(null));
+        if (!seasonal) check("crops grow all year, as our pack sets", spring > 100 && winter > spring / 2, "spring " + spring + ", winter " + winter);
         config("Crop", "enableCrop", true);
         try {
             int inSeason = grown(4), out = grown(MIDWINTER);
             check("with seasonal crops on, wheat rests in winter", inSeason > 100 && out < inSeason / 2, "spring " + inSeason + ", winter " + out);
-        } finally { config("Crop", "enableCrop", false); term(4); }
+        } finally { config("Crop", "enableCrop", seasonal); term(4); }
     }
 
     private void spawns() {

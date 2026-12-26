@@ -12,6 +12,7 @@
     "ecliptic.RainOrSnowMixin"
   ],
   "client": [
+    "ecliptic.ClientLineMixin",
     "ecliptic.CubeSnapshotAccess",
     "ecliptic.CubeViewMixin",
     "ecliptic.CubeRendererMixin",
