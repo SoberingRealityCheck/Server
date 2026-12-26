@@ -202,7 +202,7 @@
 358: {phase: mid, winter: snow}   # North Cascades: continental interior with a full summer
 354: {phase: mid, winter: snow, grass: summer_dry}   # Eastern Cascades: continental interior with a full summer
 357: {phase: mid, winter: summer_dry}   # Klamath Mountains: summer-dry edge of the oceanic belt (Galicia, Willamette, Klamath)
-366: {phase: mid, winter: snow, grass: summer_dry}   # Sierra Nevada: Sierra Nevada and Mediterranean mountains: snow, but dry summers on the grass
+366: {phase: cold, winter: snow, grass: summer_dry}   # Sierra Nevada: almost all above 1,200 m (the foothills are 423 and 424), so snow melts and meadows green in May and June
 356: {phase: cold, winter: snow}   # Great Basin Ranges: short season: green-up in late spring, early autumn
 423: {phase: warm, winter: summer_dry}   # California Oak Woodland: California
 422: {phase: warm, winter: summer_dry}   # Coastal Sage Scrub: California

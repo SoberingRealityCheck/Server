@@ -367,7 +367,7 @@ boreal_larch:
 
 366:  # Sierra: deep conifer green, golden foothills
   regime: temperate
-  grass:        {mid_spring: "#94985c", mid_summer: "#8aa84e", late_summer: "#8fa852", early_autumn: "#a49e5c", mid_autumn: "#aa9a5c", mid_winter: "#9c9668"}   # mountain meadows: greenest in July, after the snow (Tuolumne photos)
+  grass:        {mid_spring: "#a2966a", late_spring: "#949a5c", mid_summer: "#8aa84e", late_summer: "#8fa852", early_autumn: "#a49e5c", mid_autumn: "#aa9a5c", mid_winter: "#9c9668"}   # mountain meadows: greenest in July, after the snow (Tuolumne photos)
   biomesoplenty:pine_leaves: {all: "#557040"}
   biomesoplenty:fir_leaves: {all: "#5a7868"}
   terrestria:redwood_leaves: {all: "#4e7042"}
