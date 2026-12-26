@@ -76,6 +76,10 @@ DEER = {
     # warm grey-brown, cream belly, brown tail with white edge
     "deer_whitetail_eastern": dict(coat=(142, 104, 72), belly=(222, 206, 176), legs=(134, 100, 72), head=(130, 100, 74),
                                    muzzle=(196, 170, 138), antlers=(214, 190, 150), tail=(132, 82, 48), tail_tip=(238, 234, 224)),
+    # the big northern form in its grey winter coat: dark, with a pale muzzle and dark forehead
+    "deer_whitetail_northern": dict(coat=(110, 98, 88), belly=(218, 212, 200), legs=(120, 98, 78), head=(106, 94, 84),
+                                    muzzle=(208, 200, 188), antlers=(196, 170, 130), tail=(92, 68, 52), tail_tip=(242, 240, 234),
+                                    forehead=(70, 56, 46)),
     # smaller-bodied Hill Country form: paler and greyer, pale eye ring
     "deer_whitetail_texas": dict(coat=(156, 134, 108), belly=(228, 218, 196), legs=(160, 134, 104), head=(142, 122, 100),
                                  muzzle=(218, 208, 190), antlers=(220, 204, 170), tail=(124, 104, 84), tail_tip=(240, 238, 230),
@@ -312,6 +316,7 @@ def rabbit(base, coat, ear_tip=None, tail=None):
 RABBIT = {
     "rabbit_jack": dict(coat=(164, 146, 120), ear_tip=(28, 24, 22), tail=(52, 44, 38)),  # black-tailed jackrabbit
     "rabbit_cottontail": dict(coat=(128, 102, 78), tail=(242, 240, 234)),
+    "rabbit_cottontail_eastern": dict(coat=(104, 84, 68), tail=(242, 240, 234)),  # redder and darker than the mountain one
 }
 
 
@@ -372,6 +377,9 @@ SNAKE = {
                               spacing=3, bands=((28, 24, 22), (232, 228, 216))),
     "snake_prairie": dict(coat=(148, 146, 98), blotch=(84, 74, 46), spacing=3),
     "snake_bullsnake": dict(coat=(214, 176, 92), blotch=(70, 46, 28), spacing=2),
+    # black bands on yellow-grey, and an all-black tail before the rattle
+    "snake_timber": dict(coat=(138, 126, 98), blotch=(34, 28, 26), spacing=3, bands=((26, 22, 22), (26, 22, 22))),
+    "snake_pine": dict(coat=(166, 156, 138), blotch=(44, 38, 36), spacing=3),
 }
 
 
@@ -404,6 +412,7 @@ LIZARD = {
     "lizard_collared": dict(coat=(70, 122, 120), legs=(160, 146, 80), collar=(20, 20, 22), spots=(178, 196, 164),
                             tail=(150, 150, 96)),
     "lizard_horned": dict(coat=(142, 112, 86), blotches=(66, 46, 36), spots=(188, 172, 144)),
+    "lizard_fence": dict(coat=(118, 110, 98), blotches=(48, 42, 38)),
     "lizard_whiptail": dict(coat=(62, 52, 40), stripes=(222, 208, 140), tail=(96, 122, 132)),
 }
 
@@ -439,6 +448,9 @@ DUCK = {
     # mottled duck: dark scalloped brown, buff head with a dark cap, yellow bill, purple wing patch
     "duck_mottled": dict(body=(88, 66, 48), head=(184, 150, 108), bill=(234, 190, 48), crown=(70, 52, 38),
                          scallop=(150, 116, 80), wing_patch=(84, 70, 150)),
+    # American black duck: sooty body, paler grey-brown face, olive-yellow bill, violet wing patch
+    "duck_black": dict(body=(50, 40, 35), head=(142, 124, 100), bill=(172, 168, 70), crown=(58, 46, 38),
+                       scallop=(80, 64, 52), wing_patch=(92, 72, 150)),
     # black-bellied whistling duck: chestnut, grey face, red-orange bill, black belly, white wing stripe
     "duck_whistling": dict(body=(98, 62, 46), head=(146, 142, 138), bill=(212, 92, 66), crown=(94, 58, 40),
                            neck=(104, 62, 44), belly=(22, 20, 20), wing_patch=(240, 238, 232)),
