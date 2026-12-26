@@ -135,9 +135,12 @@ public final class LayeredRock implements AreaRule {
         if (voxel <= 4 && 0.7 * n.even(x + 0.6 * z + 31 * k, 3.5 * y - 0.3 * z, 6, g.salt + 6)
                 + 0.3 * n.hash((long) (x + 7919 * y), (long) z, g.salt + 8) < g.stainShare)
             return g.stains[(int) (n.hash(k, 2, g.salt + 7) * g.stains.length)];
-        // A bed keeps its colour for some hundred metres, then may change a little.
-        long stretch = (long) Math.floor(n.at(x, z, 500, g.salt + 3) * 1.5 + n.hash(k, 1, g.salt + 4));
-        return g.blocks[(int) (n.hash(k, stretch, g.salt + 5) * g.blocks.length)];
+        // A bed is a stack of layers about two blocks thick, each with its own draw. One colour for a whole bed left the look
+        // of a cliff, which shows two or three beds, to luck: red in one world, tan in the next. A layer keeps its colour for
+        // some hundred metres, then may change a little.
+        long layer = 64 * k + (long) Math.floor((high - level) * mean / 2 + 0.35 * n.at(x, z, 28, g.salt + 11));
+        long stretch = (long) Math.floor(n.at(x, z, 500, g.salt + 3) * 1.5 + n.hash(layer, 1, g.salt + 4));
+        return g.blocks[(int) (n.hash(layer, stretch, g.salt + 5) * g.blocks.length)];
     }
 
     private static double edge(Group g, long k, double spread, Noise n) { return 0.9 * spread * (n.hash(k, 0, g.salt) - 0.5); }
@@ -148,9 +151,20 @@ public final class LayeredRock implements AreaRule {
      * The lidar smooths a wall into a sheet. This cuts it back where joints run through it, hollows it here and there, and
      * lets each bed stand out over the one above: a ledge at its top, a steep face below.
      */
+    /**
+     * Low lumps on gentle soil. Lidar ground this smooth crosses each whole metre along one long line, which in blocks
+     * reads as a farm terrace; half a metre of unevenness turns the line into ragged patches. Fades out before the cliffs.
+     */
+    private double lumps(double lon, double lat, double x, double z, double slope, long seed) {
+        double gentle = Math.clamp((0.8 - slope) / 0.4, 0, 1);
+        if (gentle == 0) return 0;
+        Noise n = noise(seed);
+        return gentle * inside(lon, lat) * (0.4 * n.at(x, z, 9, 313) + 0.25 * n.at(x, z, 3.5, 314));
+    }
+
     @Override public double height(double lon, double lat, double x, double z, double height, double slope, int voxel, long seed) {
         double steep = Math.clamp((slope - 0.8) / 0.7, 0, 1);
-        if (steep == 0) return height;
+        if (steep == 0) return voxel > 2 ? height : height + lumps(lon, lat, x, z, slope, seed);
         Noise n = noise(seed);
         steep *= inside(lon, lat);
         double contact = contact(lon, x, z, n);
