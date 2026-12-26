@@ -134,8 +134,12 @@ final class Region {
 
     /** Beds where the region's rock is layered, else null: each a few metres thick, gently warped. */
     BlockState bed(double x, double y, double z, Noise noise) {
-        if (strata == null) return null;
-        double depth = (y + 14 * noise.at(x, z, 1300, 41)) / Math.max(4, stratum / strata.length);
+        return strata == null ? null : bed(strata, Math.max(4, stratum / strata.length), x, y, z, noise);
+    }
+
+    /** @param thick metres of one bed */
+    static BlockState bed(BlockState[] strata, double thick, double x, double y, double z, Noise noise) {
+        double depth = (y + 14 * noise.at(x, z, 1300, 41)) / thick;
         long bed = (long) Math.floor(depth + 0.35 * noise.at(x, z, 190, 42));
         // The order repeats with a seeded skip now and then, so that no two cliffs read alike.
         return strata[(int) Math.floorMod(bed + (noise.hash(bed, 0, 43) < 0.25 ? 1 : 0), strata.length)];

@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cross_leaves",
+ "textures": {
+  "all": "elysium_needles:block/needles",
+  "outer_top": "elysium_needles:block/needles_outer_top",
+  "outer_bottom": "elysium_needles:block/needles_outer_bottom"
+ }
+}

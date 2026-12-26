@@ -172,7 +172,11 @@ public final class LeafTints {
         }
     }
 
-    /** Grass, ferns and tall grass: a region's explicit season palette where it has one, else the source underneath. */
+    /** Low evergreen shrubs (creosote, sage, salal) are olive and follow the grass's seasons only in part. */
+    private static final int SHRUB = 0xFF6F8048;
+    private static final float SHRUB_SHARE = 0.55F;
+
+    /** Grass, ferns, tall grass and bushes: a region's explicit season palette where it has one, else the source underneath. */
     public record Grass(BlockTintSource under) implements BlockTintSource {
         @Override public int color(BlockState state) { return under.color(state); }
         @Override public java.util.Set<net.minecraft.world.level.block.state.properties.Property<?>> relevantProperties() { return under.relevantProperties(); }
@@ -184,6 +188,7 @@ public final class LeafTints {
             BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int[] p : STENCIL) {
                 Integer c = SeasonPalettes.colour(biome(cubes, cl, q.set(pos.getX() + p[0], pos.getY(), pos.getZ() + p[1])), null, cl);
+                if (c != null && state.is(net.minecraft.world.level.block.Blocks.BUSH)) c = mix(c, SHRUB, SHRUB_SHARE);
                 if (c != null) { ex++; r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; }
             }
             if (ex == 0) return under.colorInWorld(state, level, pos);
@@ -194,7 +199,14 @@ public final class LeafTints {
 
     private static final java.util.Set<Block> GRASSES = java.util.Set.of(net.minecraft.world.level.block.Blocks.GRASS_BLOCK,
             net.minecraft.world.level.block.Blocks.SHORT_GRASS, net.minecraft.world.level.block.Blocks.TALL_GRASS,
-            net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.LARGE_FERN);
+            net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.LARGE_FERN,
+            net.minecraft.world.level.block.Blocks.BUSH);
+
+    private static int mix(int a, int b, float share) {
+        int o = 0xFF000000;
+        for (int k = 0; k < 24; k += 8) o |= Math.round((a >> k & 255) * (1 - share) + (b >> k & 255) * share) << k;
+        return o;
+    }
 
     /** Vanilla's tint sources for a grass block with the first (the grass colour) wrapped in Grass, or null if not grass. */
     public static List<BlockTintSource> grass(Block b, List<BlockTintSource> vanilla) {
