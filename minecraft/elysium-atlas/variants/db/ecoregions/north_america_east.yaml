@@ -847,7 +847,7 @@
     trees: {size: 40, share: 0.4, outside: 0.03}
   ground_surface:
     geology: Coastal plain sand and salt marsh mud.
-    soil: {mud: some, sand: few}
+    soil: {mud: few, sand: few}
     subsoil: sand
   micro: {ponds: 0.07, trails: 0.004}
   fauna:
