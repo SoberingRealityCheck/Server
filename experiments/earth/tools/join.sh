@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Merge region work from other branches, keeping only its sources: join.sh COMMIT...
-# Generated tables and jars keep this branch's version; run rebuild.sh afterwards. Stops at the first real conflict:
+# Generated tables and the jars made from them keep this branch's version; run rebuild.sh afterwards. Stops at the first real conflict:
 # resolve it, git add, git commit, and run again with the commits that are left.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-made=(':(glob)**/*.jar' minecraft/elysium-atlas/src/main/resources/data/elysium ':(glob)minecraft/elysium-atlas/src/main/resources/elysium_atlas/*.json'
+# Of the jars only those that rebuild.sh makes: the others (animals, guide, ...) come from other threads, finished.
+made=(':(glob)**/elysium_atlas.jar' ':(glob)**/elysium_flora.jar' ':(glob)**/elysium_grass.jar' minecraft/elysium-atlas/src/main/resources/data/elysium ':(glob)minecraft/elysium-atlas/src/main/resources/elysium_atlas/*.json'
   minecraft/elysium-atlas/src/main/resources/resourcepacks/regional_leaves minecraft/elysium-grass/src/main/resources/regions.json experiments/earth/data/regions.json)
 flora=minecraft/elysium-flora/src/main/resources  # some of it is written by hand: only what conflicts is dropped
 [ -z "$(git status --porcelain -uno)" ] || { echo "commit your changes first"; exit 1; }

@@ -39,7 +39,7 @@ final class MapPicture {
                     var surface = gen.farSurface(level, x, z, ground[0], ground[1], 0);
                     BlockState crown = ground[1] > ground[0] ? null : gen.farCanopy(surface, x, z, step), top = crown != null ? crown : surface.top();
                     var biome = surface.biome().value();
-                    if (ground[1] > ground[0]) color = ground[1] == 0 ? SEA : 0x3F6FB5;
+                    if (ground[1] > ground[0]) color = ground[1] == gen.seaLevel() ? SEA : 0x3F6FB5;
                     else if (top.is(Blocks.GRASS_BLOCK)) color = biome.getGrassColor(x, z);
                     else if (top.getBlock() instanceof LeavesBlock) color = dark(biome.getFoliageColor(), 0.55);
                     else color = top.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col;
