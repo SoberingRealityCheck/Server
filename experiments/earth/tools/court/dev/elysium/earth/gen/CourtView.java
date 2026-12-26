@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * out and up are shares of the default camera (1 1 stands on the rim's far side looking down in).
  */
 final class CourtView {
-    static final int W = Integer.getInteger("w", 640), H = W * 3 / 4, REACH = 110, DEEP = 48, TALL = 24;
+    static final int W = Integer.getInteger("w", 640), H = Integer.getInteger("h", W * 3 / 4), REACH = 160, DEEP = 100, TALL = 30;
 
     public static void main(String[] a) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
@@ -48,7 +48,7 @@ final class CourtView {
         }
         for (List<GateHall.Block> cube : court.blocks().values()) for (GateHall.Block b : cube) if (inside(b.x(), b.y(), b.z())) cells[at(b.x(), b.y(), b.z())] = b.state().isAir() ? 0 : colour(b.state());
         int far = colour(land);
-        double ox = 62 * out * Math.cos(turn), oy = 34 * up, oz = 62 * out * Math.sin(turn), yaw = turn + Math.PI, tan = 0.75;
+        double ox = 62 * out * Math.cos(turn), oy = 34 * up, oz = 62 * out * Math.sin(turn), yaw = turn + Math.PI, tan = H > W ? 0.7 * W / H : 0.75;
         double fx = Math.cos(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.sin(yaw) * Math.cos(pitch), rx = -Math.sin(yaw), rz = Math.cos(yaw);
         double ux = -Math.cos(yaw) * Math.sin(pitch), uy = Math.cos(pitch), uz = -Math.sin(yaw) * Math.sin(pitch);
         BufferedImage image = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
@@ -84,7 +84,7 @@ final class CourtView {
         int x = (int) Math.floor(ox), y = (int) Math.floor(oy), z = (int) Math.floor(oz), sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, face = 0;
         double ix = Math.abs(1 / dx), iy = Math.abs(1 / dy), iz = Math.abs(1 / dz);
         double tx = (dx > 0 ? x + 1 - ox : ox - x) * ix, ty = (dy > 0 ? y + 1 - oy : oy - y) * iy, tz = (dz > 0 ? z + 1 - oz : oz - z) * iz, t = 0;
-        for (int n = 0; n < 1200; n++) {
+        for (int n = 0; n < 1600; n++) {
             if (inside(x, y, z) && cells[at(x, y, z)] != 0) return new double[]{ox + dx * t - 1e-3 * dx, oy + dy * t - 1e-3 * dy, oz + dz * t - 1e-3 * dz, cells[at(x, y, z)], face};
             if (tx < ty && tx < tz) { t = tx; tx += ix; x += sx; face = 0; } else if (ty < tz) { t = ty; ty += iy; y += sy; face = 1; } else { t = tz; tz += iz; z += sz; face = 2; }
         }

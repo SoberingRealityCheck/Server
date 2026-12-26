@@ -11,6 +11,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -20,23 +21,25 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * A sunken court of the kingdoms after the old world: a garden dug deep into the ground, out of the wind and out of
- * sight until one stands at its rim. Round its sides stand storeys of fluted columns with dark galleries between them;
- * below, terraces curve about a pool that sits well off the middle, so that they climb high on one side and hardly at all
- * on the other. Straight stairs cut across them and out through the columns to the rim. Some of the wall has come down.
+ * A sunken court of the kingdoms after the old world: a round garden some 180 blocks across and 80 deep, out of sight
+ * until one stands at its rim. Everything in it shares one centre. A pool lies there, in a ring of paved walks; terraces
+ * planted with small trees climb away from it in rings, their faces set with close pilasters and little dark doors; and
+ * above the topmost stand two storeys of fluted columns, each as tall as a great tree, with deep galleries between them.
+ * Straight stairs climb from the pool to doors in the columns, and on through the earth to the land above.
  *
- * <p>Everything is drawn by the seed. The terraces are part of the ground itself, so the region's own soil, grass and
- * flowers grow on them.
+ * <p>The seed draws the sizes, the number of stairs and how they are turned, what lies at the centre, whether part of the
+ * wall has fallen, the stone (by climate) and every tree and vine. The terraces are part of the ground itself, so the
+ * region's own soil and grass grow on them.
  */
 final class SunkenCourt {
-    /** Blocks from the middle that anything dug or built can reach, and where the region's woods are back to themselves. */
-    static final int WIDE = 104, CLEARING = 12;
-    /** How thick the colonnade is, its dark back wall included. */
-    private static final int THICK = 6;
+    /** Blocks from the middle that anything dug or built can reach, and how far from the wall the region's woods stay out. */
+    static final int WIDE = 190, CLEARING = 14;
+    /** How thick the colonnade is, its dark back wall included: the columns stand this far less one out from it. */
+    private static final int THICK = 8, BACK = 6;
+    private static final int CORNICE = 3, PLINTH = 2;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(),
-            MOSS = Blocks.MOSS_BLOCK.defaultBlockState(), DARK = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), SHADE = Blocks.DEEPSLATE_TILES.defaultBlockState(),
-            GILT = Blocks.GILDED_BLACKSTONE.defaultBlockState();
+            MOSS = Blocks.MOSS_BLOCK.defaultBlockState(), SHADE = Blocks.DEEPSLATE_TILES.defaultBlockState(), GILT = Blocks.GILDED_BLACKSTONE.defaultBlockState();
 
     enum Focus { POOL, GREAT_TREE, DRY_BASIN }
 
@@ -45,20 +48,17 @@ final class SunkenCourt {
     private final Noise noise;
     private final Decay decay;
     private final GateHall.Stone stone;
-    private final double radius, stretch, turn, wave2, wave3;
+    /** The colonnade's face, the edge of the floor, and the depth of each terrace. */
+    private final double radius, floorRadius, tread;
+    private final int terraces, riser, storey, attic;
     final int depth;
-    private final double fx, fz, floorRadius;
     final Focus focus;
     private final int pool;
-    /** Outer distance from the pool of each terrace and its height above the floor. */
-    private final double[] reach;
-    private final int[] rise;
-    private final int storey, bay;
-    private final double column;
-    /** Where the wall has fallen: direction, half width in radians, how much of the depth its slope of rubble fills. */
-    private final double[][] falls;
-    /** Stairs as straight lines from near the pool: from x, z, along x, z (unit), length, half width. */
-    private final double[][] stairs;
+    private final int column, gap, stairHalf;
+    private final double[] stairs;
+    private final int bays;
+    /** Where the wall has fallen: direction and half width in radians; null where it all stands. */
+    private final double[] fall;
     private volatile Map<Long, List<GateHall.Block>> cubes;
     private Long2IntOpenHashMap roofs;
     private int highest;
@@ -68,153 +68,133 @@ final class SunkenCourt {
         RandomSource r = RandomSource.create(seed);
         GateHall.Stone[] of = GateHall.stones(decay);
         stone = of[r.nextInt(of.length)];
-        radius = 34 + r.nextInt(23);
-        stretch = 0.82 + 0.4 * r.nextDouble();
-        turn = r.nextDouble() * Math.PI;
-        wave2 = r.nextDouble() * 6.3; wave3 = r.nextDouble() * 6.3;
-        depth = Math.min(28 + r.nextInt(21), (int) (radius * 0.85));
-        double toward = r.nextDouble() * 2 * Math.PI, off = radius * (0.18 + 0.28 * r.nextDouble());
-        fx = x + off * Math.cos(toward); fz = z + off * Math.sin(toward);
-        floorRadius = Math.max(9, radius * (0.24 + 0.14 * r.nextDouble()));
+        radius = 82 + r.nextInt(17);
+        floorRadius = 25 + r.nextInt(6);
+        terraces = 7 + r.nextInt(3);
+        riser = terraces > 8 ? 3 + r.nextInt(2) : 4;
+        tread = (radius - floorRadius) / terraces;
+        storey = 17 + r.nextInt(5);
+        attic = 6 + r.nextInt(3);
+        depth = terraces * riser + PLINTH + 2 * storey + CORNICE + attic;
         int roll = r.nextInt(20);
-        focus = roll < 13 ? Focus.POOL : roll < 16 ? Focus.GREAT_TREE : Focus.DRY_BASIN;
-        pool = 4 + r.nextInt((int) Math.max(1, floorRadius - 7));
-
-        // Terraces, each of its own width and height, as far as the columns need left standing above them.
-        List<double[]> steps = new ArrayList<>();
-        int most = (int) (depth * (0.34 + 0.24 * r.nextDouble())), height = 0, tread = 4 + r.nextInt(3), riser = 2 + r.nextInt(3);
-        for (double q = floorRadius; height < most; ) {
-            q += tread + r.nextInt(3) - 1;
-            steps.add(new double[]{q, height});
-            height += Math.min(most - height, riser + r.nextInt(2));
-        }
-        steps.add(new double[]{1e9, height});
-        reach = steps.stream().mapToDouble(s -> s[0]).toArray();
-        rise = steps.stream().mapToInt(s -> (int) s[1]).toArray();
-
-        storey = 11 + r.nextInt(7);
-        bay = 6 + r.nextInt(3);
-        column = Math.min(bay - 2.4, 2.8 + 1.8 * r.nextDouble());
-
-        int fallen = r.nextInt(5) == 0 ? 0 : r.nextInt(4) == 0 ? 2 : 1;
-        falls = new double[fallen][];
-        for (int i = 0; i < fallen; i++) falls[i] = new double[]{r.nextDouble() * 2 * Math.PI, 0.3 + 0.3 * r.nextDouble(), 0.4 + 0.35 * r.nextDouble()};
-
-        int count = 1 + r.nextInt(3);
-        stairs = new double[count][];
-        double first = r.nextDouble() * 2 * Math.PI;
-        for (int i = 0; i < count; i++) {
-            double a = first + 2 * Math.PI * i / count + 0.8 * (r.nextDouble() - 0.5);
-            // Most run straight out from the pool; some slant across the terraces.
-            double slant = r.nextInt(3) == 0 ? (r.nextBoolean() ? 1 : -1) * (0.45 + 0.35 * r.nextDouble()) : 0.12 * (r.nextDouble() - 0.5);
-            double sx = fx + (pool + 4) * Math.cos(a), sz = fz + (pool + 4) * Math.sin(a), dx = Math.cos(a + slant), dz = Math.sin(a + slant), length = 4;
-            while (length < 2 * WIDE && outside(sx + dx * length, sz + dz * length) < 0) length++;
-            stairs[i] = new double[]{sx, sz, dx, dz, length, 1.6 + r.nextInt(2)};
-        }
+        focus = roll < 14 ? Focus.POOL : roll < 17 ? Focus.GREAT_TREE : Focus.DRY_BASIN;
+        pool = 8 + r.nextInt(4);
+        column = r.nextInt(5) == 0 ? 9 : 7;
+        gap = 4 + r.nextInt(2);
+        stairHalf = 2 + r.nextInt(2) * r.nextInt(2);
+        int ways = r.nextInt(5) == 0 ? 2 : 4;
+        // Along the grid or across its corners, where steps come out straight.
+        double first = r.nextInt(8) * Math.PI / 4;
+        stairs = new double[ways];
+        for (int i = 0; i < ways; i++) stairs[i] = first + 2 * Math.PI * i / ways;
+        // A whole number of bays between one stair and the next, so that each arrives in the middle of a gallery.
+        bays = ways * (int) Math.max(1, Math.round(2 * Math.PI * radius / (column + gap) / ways));
+        fall = r.nextInt(3) == 0 ? new double[]{first + Math.PI / ways + 2 * Math.PI / ways * r.nextInt(ways), 0.16 + 0.16 * r.nextDouble()} : null;
     }
 
     // Plan ---------------------------------------------------------------------------------------
 
+    private double far(double px, double pz) { return Math.hypot(px - x - 0.5, pz - z - 0.5); }
+
     /** Blocks outward of the colonnade's face; negative inside the court. */
-    private double outside(double px, double pz) {
-        double dx = px - x, dz = pz - z, c = Math.cos(turn), s = Math.sin(turn);
-        double u = (dx * c + dz * s) / stretch, w = -dx * s + dz * c, d = Math.hypot(u, w), a = Math.atan2(w, u);
-        return d - radius * (1 + 0.06 * Math.sin(2 * a + wave2) + 0.035 * Math.sin(3 * a + wave3));
-    }
+    private double outside(double px, double pz) { return far(px, pz) - radius; }
 
-    /** The stair a column lies on and how high its walk is there above the floor, or -1. */
-    private double onStair(double px, double pz) {
-        double best = -1;
-        for (double[] s : stairs) {
-            double rx = px - s[0], rz = pz - s[1], along = rx * s[2] + rz * s[3], aside = Math.abs(-rx * s[3] + rz * s[2]);
-            if (aside > s[5] || along < 0) continue;
-            // Even steps from the floor, reaching the rim some way behind the columns.
-            double run = Math.max(s[4] + THICK + 3, depth / 0.75), height = Math.min(depth, along * depth / run);
-            if (along <= run + 2) best = Math.max(best, height);
+    /** Which stair a column lies along: blocks out from the middle, and aside from its line. Null off all of them. */
+    private double[] along(double px, double pz) {
+        double dx = px - x - 0.5, dz = pz - z - 0.5;
+        for (double a : stairs) {
+            double out = dx * Math.cos(a) + dz * Math.sin(a), aside = -dx * Math.sin(a) + dz * Math.cos(a);
+            if (out > 0 && Math.abs(aside) <= stairHalf + 1.5) return new double[]{out, Math.abs(aside)};
         }
-        return best;
+        return null;
     }
 
-    private int terrace(double px, double pz) {
-        double q = Math.hypot(px - fx, pz - fz) + 1.3 * noise.at(px, pz, 19, 301);
-        if (q < floorRadius) return 0;
-        for (int i = 0; ; i++) if (q < reach[i]) return rise[i];
+    /** How high above the floor a stair walks, so far out from the middle: from the floor to the top terrace, on through
+     *  a level passage behind the columns, and then up through the earth to the rim. */
+    private double walk(double out) {
+        double top = terraces * riser;
+        if (out < radius + THICK + 2) return Math.clamp((out - floorRadius + tread / 2) / tread, 0, terraces) * riser;
+        return Math.min(depth, top + (out - radius - THICK - 2) * 0.8);
+    }
+
+    private double reachOfStairs() { return radius + THICK + 2 + (depth - terraces * riser) / 0.8 + 3; }
+
+    /** The stair a column lies on and how high its walk is there, or -1. Only within the court. */
+    private double onStair(double px, double pz) {
+        double[] way = along(px, pz);
+        if (way == null || way[1] > stairHalf || way[0] < floorRadius - tread / 2 || way[0] >= radius + THICK) return -1;
+        return walk(way[0]);
+    }
+
+    private int terrace(double d) {
+        if (d < floorRadius) return 0;
+        return Math.min(terraces, 1 + (int) ((d - floorRadius) / tread)) * riser;
     }
 
     /** Height above the floor of the slope of rubble where the wall has fallen, 0 elsewhere. */
-    private double slide(double px, double pz, double out) {
-        double a = Math.atan2(pz - z, px - x), most = 0;
-        for (double[] f : falls) {
-            double off = Math.abs(Math.atan2(Math.sin(a - f[0]), Math.cos(a - f[0]))) / f[1];
-            if (off >= 1) continue;
-            double back = -out, top = depth * f[2] * (1 - off * off);
-            most = Math.max(most, top - back * 0.7 + 2.2 * noise.at(px, pz, 6, 302));
-        }
-        return most;
+    private double slide(double px, double pz) {
+        if (fall == null) return 0;
+        double a = Math.atan2(pz - z - 0.5, px - x - 0.5), off = Math.abs(Math.atan2(Math.sin(a - fall[0]), Math.cos(a - fall[0]))) / fall[1];
+        double back = radius + THICK - far(px, pz);
+        if (off >= 1 || back < 0) return 0;
+        return Math.max(0, depth * (1 - 0.45 * off * off) - back * 1.25 + 3 * noise.at(px, pz, 7, 302));
     }
+
+    private boolean inBasin(double px, double pz) { return focus != Focus.GREAT_TREE && far(px, pz) < pool; }
 
     /** The ground once dug, at a column whose natural height is given. */
     double ground(int px, int pz, double natural) {
-        double cx = px + 0.5, cz = pz + 0.5, out = outside(cx, cz);
+        double cx = px + 0.5, cz = pz + 0.5, d = far(cx, cz);
         double way = onStair(cx, cz);
-        if (out >= THICK) {
-            if (way >= 0 && way < depth) return base - depth + Math.floor(way);
-            double far = Math.hypot(px - x, pz - z), from = radius * Math.max(1, stretch) * 1.1 + 6, to = WIDE;
-            if (far >= to) return natural;
-            double t = Math.clamp((far - from) / (to - from), 0, 1);
+        double slide = slide(cx, cz);
+        if (d >= radius + THICK) {
+            double from = radius + THICK + 8, to = radius + THICK + 48;
+            if (d >= to) return natural;
+            double t = Math.clamp((d - from) / (to - from), 0, 1);
             t = t * t * (3 - 2 * t);
-            return base * (1 - t) + natural * t;
+            return Math.round(base * (1 - t) + natural * t);
         }
         if (way >= 0) return base - depth + Math.floor(way);
-        // Under the columns the ground is that of the court just inside them; what stands above it is built.
-        double inx = cx, inz = cz;
-        if (out > -0.5) {
-            double d = Math.max(1, Math.hypot(cx - x, cz - z));
-            inx = cx - (cx - x) / d * (out + 0.5); inz = cz - (cz - z) / d * (out + 0.5);
-        }
-        double h = Math.max(terrace(inx, inz), slide(inx, inz, Math.min(0, outside(inx, inz))));
-        if (inBasin(cx, cz)) h = focus == Focus.GREAT_TREE ? 0 : -3;
-        return base - depth + Math.round(h);
+        double h = Math.max(terrace(Math.min(d, radius - 0.5)), slide);
+        if (inBasin(cx, cz)) h = -4;
+        return base - depth + Math.round(Math.min(h, depth));
     }
-
-    private boolean inBasin(double px, double pz) { return focus != Focus.GREAT_TREE && Math.hypot(px - fx, pz - fz) < pool; }
 
     /** What the ground is made of, or null where the region's own soil stays. */
     BlockState cover(int px, int pz, BlockState natural) {
-        double cx = px + 0.5, cz = pz + 0.5, out = outside(cx, cz), q = Math.hypot(cx - fx, cz - fz);
+        double cx = px + 0.5, cz = pz + 0.5, d = far(cx, cz), out = d - radius;
         double mix = 0.55 * noise.even(px, pz, 5, 303) + 0.45 * noise.hash(px, pz, 304);
         if (onStair(cx, cz) >= 0) return paving(mix);
-        if (out > THICK + 4) return null;
-        if (out > -1) return mix < 0.55 - (out > THICK ? 0.25 : 0) ? paving(noise.hash(px, pz, 305)) : null;
-        if (slide(cx, cz, out) > terrace(cx, cz)) return mix < 0.3 ? stone.rubble() : mix < 0.45 ? stone.worn() : mix < 0.55 ? GRAVEL : null;
+        if (out > THICK + 5) return null;
+        if (out > -1) return mix < 0.35 ? paving(noise.hash(px, pz, 305)) : null;
+        if (slide(cx, cz) > terrace(d)) return mix < 0.3 ? stone.rubble() : mix < 0.45 ? stone.worn() : mix < 0.55 ? GRAVEL : null;
         if (inBasin(cx, cz)) return focus == Focus.POOL ? (mix < 0.5 ? GRAVEL : SHADE) : paving(mix);
-        // Walks: round the basin, one ring farther out, and from the basin to each stair.
-        double wear = 0.45 * noise.even(px, pz, 11, 306) + 0.55 * noise.hash(px, pz, 307);
-        boolean walk = q < pool + 3.5 || Math.abs(q - floorRadius + 2) < 1;
-        for (double[] s : stairs) {
-            double ax = s[0] - fx, az = s[1] - fz, t = Math.clamp(((cx - fx) * ax + (cz - fz) * az) / Math.max(1e-6, ax * ax + az * az), 0, 1);
-            walk |= Math.hypot(cx - fx - t * ax, cz - fz - t * az) < 1.6;
+        if (d < floorRadius) {
+            // Walks: an apron round the basin, a ring farther out, and from the basin to the foot of each stair.
+            double ring = (pool + floorRadius) / 2 + 1;
+            boolean walk = d < pool + 3.5 || Math.abs(d - ring) < 1.6;
+            double[] way = along(cx, cz);
+            walk |= way != null && way[1] < 2.2;
+            if (walk && noise.hash(px, pz, 307) < 0.92) return paving(mix);
         }
-        if (walk && wear < 0.72) return paving(mix);
-        // Dressed stone along the lip of each terrace.
-        int here = terrace(cx, cz);
-        if (here > 0 && (terrace(cx + 1, cz) < here || terrace(cx - 1, cz) < here || terrace(cx, cz + 1) < here || terrace(cx, cz - 1) < here))
-            return wear < 0.6 ? stone.trim() : stone.worn();
         return decay.moss() > 0.45 && noise.even(px, pz, 9, 308) < decay.moss() - 0.3 ? MOSS : null;
     }
 
     private BlockState paving(double mix) { return mix < 0.35 ? stone.wall()[0] : mix < 0.55 ? stone.worn() : mix < 0.8 ? stone.rubble() : GRAVEL; }
 
-    /** The share of the region's own trees that stand here: none within the court, where only the court's small ones grow. */
+    /** The share of the region's own trees that stand here: none within the court, where only the court's own grow. */
     double trees(int px, int pz) {
-        double out = outside(px + 0.5, pz + 0.5);
+        double out = outside(px + 0.5, pz + 0.5) - THICK;
         return out < CLEARING ? 0 : Math.min(1, (out - CLEARING) / 24);
     }
 
-    /** Where it is widest and where its pool lies, for those who picture it. */
-    String plan() { return "radius " + (int) radius + " pool " + (int) Math.floor(fx) + " " + (int) Math.floor(fz) + " floor " + (int) floorRadius; }
+    /** Where it is wide and deep, for those who picture it. */
+    String plan() {
+        return "radius " + (int) radius + " floor " + (int) floorRadius + " terraces " + terraces + "x" + riser + " tread " + String.format("%.1f", tread)
+                + " stone " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(stone.wall()[0].getBlock()).getPath() + " stairs " + stairs.length + " from " + (int) Math.toDegrees(stairs[0]) + (fall != null ? " fallen" : "");
+    }
 
-    boolean covers(int px, int pz) { return outside(px + 0.5, pz + 0.5) < THICK + 2 || onStair(px + 0.5, pz + 0.5) >= 0; }
+    boolean covers(int px, int pz) { return outside(px + 0.5, pz + 0.5) < THICK + 2; }
 
     // Building -----------------------------------------------------------------------------------
 
@@ -236,7 +216,7 @@ final class SunkenCourt {
         Pile pile = new Pile();
         risers(pile, r);
         colonnade(pile, r);
-        stairSlabs(pile);
+        climbs(pile, r);
         basin(pile, r);
         gardens(pile, r);
         creepers(pile, r);
@@ -264,99 +244,162 @@ final class SunkenCourt {
         return n < 2 ? stone.worn() : n == 2 ? stone.rubble() : stone.wall()[n % stone.wall().length];
     }
 
+    /** Streaks that run down a face: chosen by where the column of blocks stands, not by its height. */
+    private BlockState streak(int px, int y, int pz, BlockState clean) {
+        double h = noise.hash(px, pz, 330);
+        if (h < 0.14) return noise.hash(px * 31 + y / 5, pz, 331) < 0.6 ? stone.worn() : clean;
+        return noise.hash(px * 17 + y, pz, 332) < 0.06 ? stone.rubble() : clean;
+    }
+
     private int dug(int px, int pz) { return (int) ground(px, pz, base); }
 
     /**
-     * Every face the digging leaves is walled: the terraces with close-set half columns and here and there a low dark door
-     * to a cell behind, the flanks of the stairs and of the cuttings they climb out by, and the fallen slopes as heaped stone.
+     * The faces of the terraces. A lip of dressed stone runs unbroken along each, pilasters stand out from the face at
+     * every other block, and every so often three little doors open side by side.
      */
     private void risers(Pile pile, RandomSource r) {
-        int n = WIDE - 2;
-        int flute = 2 + r.nextInt(2), cellEvery = 9 + r.nextInt(9);
+        int n = (int) radius + THICK, floor = base - depth;
+        int every = 3 + r.nextInt(3);
         for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
             int px = x + dx, pz = z + dz;
-            double out = outside(px + 0.5, pz + 0.5);
-            boolean stair = onStair(px + 0.5, pz + 0.5) >= 0;
+            double d = far(px + 0.5, pz + 0.5);
+            if (d > radius + 0.5 || onStair(px + 0.5, pz + 0.5) >= 0) continue;
             int top = dug(px, pz), low = Math.min(Math.min(dug(px + 1, pz), dug(px - 1, pz)), Math.min(dug(px, pz + 1), dug(px, pz - 1)));
-            if (top - low < 2 || out > THICK + 16 && !stair && top >= base && !besideStair(px, pz)) continue;
-            double a = Math.atan2(pz + 0.5 - fz, px + 0.5 - fx), arc = a * Math.hypot(px + 0.5 - fx, pz + 0.5 - fz);
-            boolean rib = Math.floorMod((int) Math.floor(arc), flute + 1) == 0;
-            boolean fallen = !stair && out <= 0 && slide(px + 0.5, pz + 0.5, out) > terrace(px + 0.5, pz + 0.5);
-            if (fallen) {
-                for (int y = low + 1; y <= top; y++) pile.put(px, y, pz, noise.hash(px * 7 + y, pz, 318) < 0.35 ? GRAVEL : noise.hash(px, pz * 7 + y, 319) < 0.5 ? stone.rubble() : stone.worn());
+            if (slide(px + 0.5, pz + 0.5) > terrace(d)) {
+                for (int y = low + 1; y <= top; y++) pile.put(px, y, pz, noise.hash(px * 7 + y, pz, 318) < 0.3 ? GRAVEL : noise.hash(px, pz * 7 + y, 319) < 0.5 ? stone.rubble() : stone.worn());
                 continue;
             }
-            boolean cell = !stair && out < -2 && Math.floorMod((int) Math.floor(arc), cellEvery) == 1 && noise.hash(px, pz, 309) < 0.8 && top - low >= 3;
-            for (int y = low + 1; y < top; y++) pile.put(px, y, pz, cell && y <= low + 2 ? AIR : rib ? stone.trim() : masonry(r));
-            // The course that shows from above, and a broken stretch of parapet along the lip.
-            if (!stair) {
-                pile.put(px, top, pz, noise.hash(px, pz, 320) < 0.6 ? stone.trim() : stone.worn());
-                if (!rib && out < -1 && noise.even(px, pz, 8, 310) > 0.8) pile.put(px, top + 1, pz, stone.worn());
+            if (top - low < 2) continue;
+            double a = Math.atan2(pz - z, px - x), arc = a * d;
+            int slot = Math.floorMod((int) Math.floor(arc / 3.0), every * 3);
+            // Three doors, then a long blank stretch.
+            boolean door = slot < 3 && Math.floorMod((int) Math.floor(arc), 3) == 1;
+            for (int y = low + 1; y < top; y++) pile.put(px, y, pz, streak(px, y, pz, stone.wall()[0]));
+            pile.put(px, top, pz, noise.hash(px, pz, 320) < 0.75 ? stone.trim() : stone.worn());
+            // The face looks towards the middle: the door goes away from it, the pilaster stands out into it.
+            int sx = (int) Math.round(Math.cos(a)), sz = (int) Math.round(Math.sin(a));
+            if (door && top - low >= 4) {
+                // A cross-shaped opening: a tall slot with an arm to each side.
+                for (int y = low + 1; y < Math.min(top, low + 4); y++) for (int w = -1; w <= 1; w++) {
+                    if (w != 0 && y != low + 2) continue;
+                    int bx = px - sz * w, bz = pz + sx * w;
+                    for (int in = 0; in <= 1; in++) pile.put(bx + sx * in, y, bz + sz * in, AIR);
+                    pile.put(bx + sx * 2, y, bz + sz * 2, SHADE);
+                }
+            }
+        }
+        for (int step = 0; step < terraces; step++) {
+            double at = floorRadius + step * tread;
+            int low = floor + step * riser, high = low + riser;
+            // Set just before the face, two blocks on and one off.
+            int count = (int) (2 * Math.PI * at / 3);
+            for (int i = 0; i < count; i++) {
+                double a = 2 * Math.PI * i / count;
+                if ((int) Math.floor(a * at / 3.0) % (every * 3) < 3) continue;
+                int px = (int) Math.floor(x + 0.5 + (at - 0.8) * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + (at - 0.8) * Math.sin(a));
+                double[] way = along(px + 0.5, pz + 0.5);
+                if (way != null || dug(px, pz) != low || slide(px + 0.5, pz + 0.5) > 0) continue;
+                // Stopping under the lip, which runs on unbroken over them.
+                for (int y = low + 1; y < high - 1; y++) pile.put(px, y, pz, streak(px, y, pz, stone.wall()[0]));
             }
         }
     }
 
-    private boolean besideStair(int px, int pz) {
-        return onStair(px + 1.5, pz + 0.5) >= 0 || onStair(px - 0.5, pz + 0.5) >= 0 || onStair(px + 0.5, pz + 1.5) >= 0 || onStair(px + 0.5, pz - 0.5) >= 0;
-    }
-
-    /** The storeys of fluted columns that hold back the earth, with dark galleries between and cornices over them. */
+    /**
+     * Two storeys of fluted columns on a plinth, a heavy cornice between them and a ribbed attic above, up to the level of
+     * the land. Behind them the galleries run back into the dark.
+     */
     private void colonnade(Pile pile, RandomSource r) {
-        int n = (int) (radius * Math.max(1.1, stretch * 1.1)) + THICK + 2;
-        double mean = 2 * Math.PI * radius;
-        int bays = (int) Math.round(mean * Math.sqrt((1 + stretch * stretch) / 2) / bay);
-        int floor = base - depth, crown = 1 + r.nextInt(3);
+        int n = (int) radius + THICK + 2;
+        int sill = base - depth + terraces * riser;
+        int lower = PLINTH + storey, upper = lower + CORNICE + storey, crown = upper + attic;
+        double pitch = 2 * Math.PI / bays;
         for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
             int px = x + dx, pz = z + dz;
-            double out = outside(px + 0.5, pz + 0.5);
-            if (out < -1 || out >= THICK) continue;
-            double way = onStair(px + 0.5, pz + 0.5);
-            double a = Math.atan2(dz + 0.5, dx + 0.5), at = (a / (2 * Math.PI) + 0.5) * bays;
-            int which = Math.floorMod((int) Math.floor(at), bays);
-            double aside = Math.abs(at - Math.floor(at) - 0.5) * (2 * Math.PI * (radius + out) / bays);
-            // How much of it still stands: each column broken at its own height, and nothing where the wall has fallen.
-            double stands = depth;
-            RandomSource own = RandomSource.create(seed + which * 7919L);
-            if (own.nextInt(6) == 0) stands = depth * (0.35 + 0.6 * own.nextDouble());
-            for (double[] f : falls) {
-                double off = Math.abs(Math.atan2(Math.sin(a - f[0]), Math.cos(a - f[0]))) / f[1];
-                if (off < 1.25) stands = Math.min(stands, depth * (f[2] * 0.7 + Math.max(0, off - 0.6) * 0.9) + 3 * noise.at(px, pz, 4, 311));
+            double d = far(px + 0.5, pz + 0.5), out = d - radius;
+            if (out < -2.5 || out >= THICK) continue;
+            double a = Math.atan2(pz - z, px - x);
+            // Blocks to the side of the middle of the nearest gallery, measured on the face.
+            double turn = (a - stairs[0]) / pitch, aside = Math.abs(turn - Math.round(turn)) * pitch * radius;
+            double galleries = 2 * Math.PI * radius / bays - column;
+            boolean shaft = aside > galleries / 2;
+            // Blocks to the side of the middle of the column.
+            double mid = Math.abs(aside - (galleries + column) / 2);
+            // Flutes: the face steps in and out across a column, and its corners are cut back.
+            int flute = (int) Math.floor(mid + 0.5);
+            double face = flute % 2 == 0 ? 0 : 1;
+            if (mid > column / 2.0 - 0.6) face += 1;
+            double[] way = along(px + 0.5, pz + 0.5);
+            boolean passage = way != null && way[1] <= stairHalf;
+            double broken = 1e9;
+            if (fall != null) {
+                double off = Math.abs(Math.atan2(Math.sin(a - fall[0]), Math.cos(a - fall[0]))) / fall[1];
+                if (off < 1.3) broken = slide(px + 0.5, pz + 0.5) + base - depth - sill + crown * Math.max(0, off - 0.55) * 1.4 + 4 * noise.at(px, pz, 4, 311);
             }
             int from = dug(px, pz) + 1;
-            // Flutes: the face of each column steps in and out, block by block, and its sides are rounded off.
-            boolean shaft = aside <= column / 2 + 0.3;
-            double face = (int) Math.floor(aside * 1.4) % 2 == 0 ? 0 : 0.9;
-            if (shaft && aside > column / 2 - 0.7) face += 0.7;
-            for (int y = from; y <= base + crown; y++) {
-                int k = y - floor, under = Math.floorMod(depth - k, storey);
-                boolean cornice = under < 2 && k < depth;
-                if (k > stands + (out >= 4 ? 2 : 0)) continue;
-                // The stair goes out through the columns under a lintel.
-                if (way >= 0 && y - floor < way + 6) { pile.put(px, y, pz, AIR); continue; }
-                if (k > depth) {
-                    if (out > 0 && out < 1.2 && shaft && k <= depth + crown) pile.put(px, y, pz, k == depth + crown ? stone.trim() : masonry(r));
-                    continue;
+            for (int y = from; y <= base; y++) {
+                int k = y - sill;
+                if (k > broken) continue;
+                if (passage && k <= 7) { pile.put(px, y, pz, AIR); continue; }
+                BlockState state = null;
+                if (k >= crown) {
+                    // The top course, flush with the land.
+                    if (out >= -1) state = out < 1 ? stone.trim() : noise.even(px, pz, 4, 323) < decay.moss() ? MOSS : noise.hash(px, pz, 321) < 0.5 ? paving(noise.hash(px, pz, 322)) : null;
+                } else if (k > upper) {
+                    // The attic: short flat ribs, two blocks wide.
+                    double rib = Math.floorMod((int) Math.floor(a * radius), 4) < 2 ? 0 : 1;
+                    if (out >= rib) state = streak(px, y, pz, out < 2 ? stone.wall()[0] : masonry(r));
+                    else if (k == upper + 1 && out >= -1) state = stone.trim();
+                } else if (k > lower && k <= lower + CORNICE || k <= PLINTH) {
+                    // Cornice and plinth stand out furthest before the columns.
+                    double proud = k <= PLINTH ? -1 : shaft && mid < column / 2.0 ? -2 : -1;
+                    if (out >= proud) state = k == lower + CORNICE || k == PLINTH ? (noise.hash(px, pz, 313) < 0.6 * decay.moss() ? MOSS : stone.trim())
+                            : k == lower + 1 && noise.hash(px, pz, 314) < 0.03 ? GILT : streak(px, y, pz, stone.wall()[0]);
+                    else state = AIR;
+                } else {
+                    boolean head = k > lower - 2 && k <= lower || k > upper - 2 && k <= upper;
+                    boolean foot = k > lower + CORNICE && k <= lower + CORNICE + 2 || k > PLINTH && k <= PLINTH + 2;
+                    if (out >= BACK) state = out < BACK + 1 ? SHADE : masonry(r);
+                    else if (shaft && mid < column / 2.0 + 0.2) {
+                        if (head || foot) { if (out >= -0.6) state = stone.trim(); else state = AIR; }
+                        // Face and groove are of different stone, so the flutes read from far off.
+                        else state = out >= face ? streak(px, y, pz, flute % 2 == 0 || out > face + 1 ? stone.wall()[0] : stone.carved() == stone.trim() ? stone.worn() : stone.rubble()) : AIR;
+                    } else state = AIR;
                 }
-                if (k == depth && out >= 1) pile.put(px, y, pz, noise.hash(px, pz, 321) < 0.45 ? paving(noise.hash(px, pz, 322)) : noise.even(px, pz, 5, 323) < 0.5 ? MOSS : Blocks.COARSE_DIRT.defaultBlockState());
-                else if (out >= 4.2) pile.put(px, y, pz, out < 5.2 ? noise.hash(px * 31 + y, pz, 312) < 0.5 ? SHADE : stone.worn() : masonry(r));
-                else if (cornice) pile.put(px, y, pz, under == 0 ? stone.trim() : out < 0 ? AIR : noise.hash(px, pz, 313) < 0.06 ? GILT : DARK);
-                else if (out < 0) { if (shaft && (under == 2 || under == storey - 1) && face < 0.5) pile.put(px, y, pz, stone.trim()); }
-                else if (shaft && out >= face) pile.put(px, y, pz, under == 2 || under == storey - 1 ? stone.trim() : masonry(r));
-                else pile.put(px, y, pz, AIR);
+                if (state != null) pile.put(px, y, pz, state);
             }
         }
     }
 
-    /** Half steps on the stairs, so they are walked without jumping. */
-    private void stairSlabs(Pile pile) {
+    /** The stairs: half steps between low curbs, and beyond the columns a passage cut up through the earth. */
+    private void climbs(Pile pile, RandomSource r) {
+        int floor = base - depth;
         BlockState slab = slabOf(stone.wall()[0]);
-        for (int dz = -WIDE; dz <= WIDE; dz++) for (int dx = -WIDE; dx <= WIDE; dx++) {
-            double way = onStair(x + dx + 0.5, z + dz + 0.5);
-            if (way < 0 || way >= depth) continue;
-            int y = base - depth + (int) Math.floor(way);
-            if (way - Math.floor(way) >= 0.5) pile.put(x + dx, y + 1, z + dz, slab);
-            // Cleared of anything built over the walk.
-            for (int k = way - Math.floor(way) >= 0.5 ? 2 : 1; k <= 4; k++) pile.put(x + dx, y + k, z + dz, AIR);
+        int n = (int) reachOfStairs();
+        for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
+            int px = x + dx, pz = z + dz;
+            double[] way = along(px + 0.5, pz + 0.5);
+            if (way == null || way[0] < floorRadius - tread / 2 || way[0] > reachOfStairs()) continue;
+            double h = walk(way[0]);
+            int y = floor + (int) Math.floor(h);
+            boolean step = way[1] <= stairHalf, inside = way[0] < radius + THICK;
+            if (step) {
+                pile.put(px, y, pz, paving(0.2 + 0.5 * noise.hash(px, pz, 340)));
+                for (int below = y - 1; below > y - 3; below--) pile.put(px, below, pz, masonry(r));
+                if (h - Math.floor(h) >= 0.5 && h < depth) pile.put(px, y + 1, pz, slab);
+                if (h < depth) for (int k = h - Math.floor(h) >= 0.5 ? 2 : 1; k <= 6; k++) if (!inside || way[0] >= radius - 2) pile.put(px, y + k, pz, AIR);
+            } else if (inside && way[0] < radius - 2.5) {
+                // Curbs, filled down to the terrace they pass over.
+                for (int k = dug(px, pz) + 1; k <= y + 1; k++) pile.put(px, k, pz, streak(px, k, pz, stone.wall()[0]));
+                pile.put(px, y + 2, pz, stone.trim());
+            }
+            if (!step) continue;
+            // Flanks, where a flight runs above the terraces or below them.
+            for (int[] side : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int bx = px + side[0], bz = pz + side[1];
+                double[] other = along(bx + 0.5, bz + 0.5);
+                if (inside && (other == null || other[1] > stairHalf)) for (int k = y + 1; k <= dug(bx, bz); k++) pile.put(bx, k, bz, streak(bx, k, bz, stone.wall()[0]));
+            }
         }
     }
 
@@ -367,60 +410,75 @@ final class SunkenCourt {
         return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
     }
 
-    /** The pool with its stepped lip, or the great tree, at the point the terraces curve about. */
+    /** The pool in its stepped lip, or the great tree. */
     private void basin(Pile pile, RandomSource r) {
-        int floor = base - depth, cx = (int) Math.floor(fx), cz = (int) Math.floor(fz);
+        int floor = base - depth;
         for (int dz = -pool - 4; dz <= pool + 4; dz++) for (int dx = -pool - 4; dx <= pool + 4; dx++) {
-            int px = cx + dx, pz = cz + dz;
-            double q = Math.hypot(px + 0.5 - fx, pz + 0.5 - fz);
-            if (focus == Focus.POOL && q < pool) for (int y = floor - 2; y <= floor - 1; y++) pile.put(px, y, pz, WATER);
-            if (focus != Focus.GREAT_TREE && q >= pool && q < pool + 1.4) {
-                pile.put(px, floor, pz, stone.trim());
-                if (noise.hash(px, pz, 314) < 0.75) pile.put(px, floor + 1, pz, noise.hash(px, pz, 315) < 0.6 ? stone.trim() : stone.worn());
+            int px = x + dx, pz = z + dz;
+            double q = far(px + 0.5, pz + 0.5);
+            if (focus == Focus.GREAT_TREE) continue;
+            if (focus == Focus.POOL && q < pool) for (int y = floor - 3; y <= floor - 1; y++) pile.put(px, y, pz, WATER);
+            // Two courses: an inner ledge level with the walk, and a raised outer lip.
+            if (q >= pool && q < pool + 1) pile.put(px, floor, pz, stone.trim());
+            if (q >= pool + 1 && q < pool + 2.3) {
+                pile.put(px, floor, pz, stone.wall()[0]);
+                pile.put(px, floor + 1, pz, noise.hash(px, pz, 315) < 0.2 ? MOSS : stone.trim());
             }
         }
-        if (focus == Focus.GREAT_TREE) tree(pile, r, cx, floor + 1, cz, 9 + r.nextInt(5), 5.5 + 2.5 * r.nextDouble());
+        if (focus == Focus.GREAT_TREE) tree(pile, r, x, floor + 1, z, 14 + r.nextInt(5), 9 + 3 * r.nextDouble(), Blocks.OAK_LOG, Blocks.OAK_LEAVES);
     }
 
-    /** Small trees gone wild on the terraces and floor, in thickets, with open ground between. */
+    /** Small trees planted along every terrace, and on the floor thickets between the walks. */
     private void gardens(Pile pile, RandomSource r) {
-        int cell = 6, n = (int) (radius * 1.4 / cell) + 1;
-        double much = Math.clamp(0.28 + 0.55 * decay.green() - 0.3 * decay.dust(), 0.16, 0.7);
-        for (int j = -n; j <= n; j++) for (int i = -n; i <= n; i++) {
-            int px = x + i * cell + r.nextInt(cell), pz = z + j * cell + r.nextInt(cell);
-            double out = outside(px + 0.5, pz + 0.5), q = Math.hypot(px - fx, pz - fz);
-            if (out > -4 || q < pool + 6 || noise.even(px, pz, 23, 316) > much || r.nextInt(4) == 0) continue;
-            boolean taken = false;
-            for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) taken |= onStair(px + dx + 0.5, pz + dz + 0.5) >= 0;
-            if (taken || dug(px, pz) != dug(px + 1, pz) || dug(px, pz) != dug(px - 1, pz)) continue;
-            BlockState soil = cover(px, pz, null);
-            if (soil != null && soil != MOSS) continue;
-            // Mostly small; now and then one that has had a century to itself.
-            boolean old = r.nextInt(11) == 0;
-            tree(pile, r, px, dug(px, pz) + 1, pz, old ? 4 + r.nextInt(2) : 2 + r.nextInt(2), old ? 2.8 + r.nextDouble() : 1.3 + 0.9 * r.nextDouble());
+        int floor = base - depth;
+        double much = Math.clamp(0.66 + 0.3 * decay.green() - 0.3 * decay.dust(), 0.35, 0.85);
+        for (int step = 1; step <= terraces; step++) {
+            double a = r.nextDouble(), at = floorRadius + (step - 0.45) * tread;
+            while (a < 2 * Math.PI) {
+                double off = at + (r.nextDouble() - 0.5) * Math.max(0, tread - 5);
+                int px = (int) Math.floor(x + 0.5 + off * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + off * Math.sin(a));
+                // Now and then two or three crowd together.
+                a += (r.nextInt(5) == 0 ? 3.5 : 7 + 7 * r.nextDouble()) / at;
+                if (r.nextDouble() > much) continue;
+                plant(pile, r, px, pz, 2 + r.nextInt(3), 1.9 + 1.3 * r.nextDouble());
+            }
+        }
+        for (int i = (int) (floorRadius * floorRadius * much / 16); i > 0; i--) {
+            double a = r.nextDouble() * 2 * Math.PI, d = pool + 7 + r.nextDouble() * (floorRadius - pool - 9);
+            int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a));
+            if (noise.even(px, pz, 19, 316) < 0.55) plant(pile, r, px, pz, 2 + r.nextInt(3), 2 + 1.8 * r.nextDouble());
         }
     }
 
-    private void tree(Pile pile, RandomSource r, int px, int y, int pz, int trunk, double crown) {
-        var kinds = decay.dust() > 0.45 ? new net.minecraft.world.level.block.Block[][]{{Blocks.ACACIA_LOG, Blocks.ACACIA_LEAVES}, {Blocks.OAK_LOG, Blocks.ACACIA_LEAVES}}
-                : decay.cold() > 0.4 ? new net.minecraft.world.level.block.Block[][]{{Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES}, {Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES}}
-                : new net.minecraft.world.level.block.Block[][]{{Blocks.OAK_LOG, Blocks.OAK_LEAVES}, {Blocks.OAK_LOG, Blocks.AZALEA_LEAVES}, {Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES}};
-        var kind = kinds[r.nextInt(kinds.length)];
-        BlockState log = kind[0].defaultBlockState(), leaves = kind[1].defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        double squash = 0.65 + 0.35 * r.nextDouble(), cy = y + trunk;
+    private void plant(Pile pile, RandomSource r, int px, int pz, int trunk, double crown) {
+        double[] way = along(px + 0.5, pz + 0.5);
+        if (way != null && way[1] < stairHalf + crown || slide(px + 0.5, pz + 0.5) > 0) return;
+        int ground = dug(px, pz);
+        if (dug(px + 1, pz) != ground || dug(px - 1, pz) != ground || dug(px, pz + 1) != ground || dug(px, pz - 1) != ground) return;
+        BlockState soil = cover(px, pz, null);
+        if (soil != null && soil != MOSS) return;
+        Block[][] kinds = decay.dust() > 0.45 ? new Block[][]{{Blocks.ACACIA_LOG, Blocks.ACACIA_LEAVES}, {Blocks.OAK_LOG, Blocks.ACACIA_LEAVES}}
+                : decay.cold() > 0.4 ? new Block[][]{{Blocks.SPRUCE_LOG, Blocks.SPRUCE_LEAVES}, {Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES}}
+                : new Block[][]{{Blocks.OAK_LOG, Blocks.OAK_LEAVES}, {Blocks.OAK_LOG, Blocks.AZALEA_LEAVES}, {Blocks.OAK_LOG, Blocks.AZALEA_LEAVES}, {Blocks.OAK_LOG, Blocks.FLOWERING_AZALEA_LEAVES}};
+        Block[] kind = kinds[r.nextInt(kinds.length)];
+        tree(pile, r, px, ground + 1, pz, trunk, crown, kind[0], kind[1]);
+    }
+
+    private void tree(Pile pile, RandomSource r, int px, int y, int pz, int trunk, double crown, Block wood, Block foliage) {
+        BlockState log = wood.defaultBlockState(), leaves = foliage.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        double squash = 0.65 + 0.25 * r.nextDouble(), cy = y + trunk + crown * squash * 0.5;
         int n = (int) Math.ceil(crown);
         for (int dy = -n; dy <= n; dy++) for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
-            if (dx * dx + dz * dz + dy * dy / (squash * squash) > crown * crown * (0.65 + 0.55 * r.nextDouble())) continue;
+            if (dx * dx + dz * dz + dy * dy / (squash * squash) > crown * crown * (0.75 + 0.4 * r.nextDouble())) continue;
             int bx = px + dx, by = (int) cy + dy, bz = pz + dz;
             if (by > dug(bx, bz) && pile.get(bx, by, bz) == null) pile.put(bx, by, bz, leaves);
         }
-        for (int k = 0; k < trunk; k++) pile.put(px, y + k, pz, log);
+        for (int k = 0; k < trunk + 1; k++) pile.put(px, y + k, pz, log);
     }
 
-    /** Creepers down the columns and terrace faces, as the climate allows. */
+    /** Curtains of creeper down the flanks and faces of the columns and from the cornice, and trails on the terrace walls. */
     private void creepers(Pile pile, RandomSource r) {
-        double much = Math.clamp(0.1 + 0.7 * Math.max(decay.climbers(), decay.moss()) - 0.5 * decay.dust(), 0, 0.6);
-        if (much <= 0) return;
+        double much = Math.clamp(0.45 + 0.5 * Math.max(decay.climbers(), decay.moss()) - 0.5 * decay.dust(), 0.12, 0.85);
         List<long[]> hung = new ArrayList<>();
         for (var e : pile.at.long2ObjectEntrySet()) {
             BlockState s = e.getValue();
@@ -432,10 +490,12 @@ final class SunkenCourt {
         hung.sort(java.util.Arrays::compare);
         for (long[] h : hung) {
             int px = (int) h[0], y = (int) h[1] + base, pz = (int) h[2];
-            if (noise.hash(px * 13 + y, pz, 317) > 0.03 * much || outside(px + 0.5, pz + 0.5) > 1) continue;
-            Direction face = Direction.values()[(int) h[3]];
-            var side = VineBlock.getPropertyForFace(face);
-            for (int k = 0, length = 2 + r.nextInt(9); k < length; k++) {
+            double d = far(px + 0.5, pz + 0.5);
+            // Some stretches are thick with it and some are bare.
+            double here = much * Math.clamp(2.2 * noise.even(px, pz, 13, 317) - 0.4, 0, 1.5);
+            if (d > radius + BACK - 0.5 || noise.hash(px * 13 + y, pz, 318) > (d > radius - 3 ? 0.03 : 0.012) * here) continue;
+            var side = VineBlock.getPropertyForFace(Direction.values()[(int) h[3]]);
+            for (int k = 0, length = 4 + r.nextInt(d > radius - 3 ? 18 : 4); k < length; k++) {
                 BlockState there = pile.get(px, y - k, pz);
                 if (y - k <= dug(px, pz) || there != null && !there.isAir()) break;
                 pile.put(px, y - k, pz, Blocks.VINE.defaultBlockState().setValue(side, true));
@@ -457,12 +517,18 @@ final class SunkenCourt {
         int v = 1 << level, need = Math.max(1, v * v * v / 24);
         Map<Integer, int[]> full = new HashMap<>();
         Map<Integer, BlockState> seen = new HashMap<>();
-        for (List<GateHall.Block> cube : blocks().values()) for (GateHall.Block b : cube) {
+        int wide = 16 << level;
+        for (var cube : blocks().entrySet()) {
+            // Only the cubes that reach into what is asked for.
+            BlockPos c = BlockPos.of(cube.getKey());
+            if ((c.getX() << 4) + 15 < x0 || c.getX() << 4 >= x0 + wide || (c.getZ() << 4) + 15 < z0 || c.getZ() << 4 >= z0 + wide || (c.getY() << 4) + 15 < y0 || c.getY() << 4 >= y0 + height * v) continue;
+            for (GateHall.Block b : cube.getValue()) {
             int vx = Math.floorDiv(b.x() - x0, v), vy = Math.floorDiv(b.y() - y0, v), vz = Math.floorDiv(b.z() - z0, v);
             if (vx < 0 || vz < 0 || vy < 0 || vx > 15 || vz > 15 || vy >= height || b.state().isAir() || b.state().is(Blocks.VINE)) continue;
             int key = (vy * 16 + vz) * 16 + vx;
             full.computeIfAbsent(key, k -> new int[1])[0]++;
             seen.putIfAbsent(key, b.state());
+            }
         }
         full.forEach((key, n) -> { if (n[0] >= need) out.set(key & 15, key >> 8, key >> 4 & 15, seen.get(key)); });
     }

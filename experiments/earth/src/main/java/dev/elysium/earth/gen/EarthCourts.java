@@ -41,7 +41,7 @@ final class EarthCourts implements Built {
             List<SunkenCourt> made = new ArrayList<>();
             for (Asked a : asked) {
                 double[] h = new double[81];
-                for (int k = 0; k < h.length; k++) h[k] = land.surface(0, a.x + (k % 9 - 4) * 16, a.z + (k / 9 - 4) * 16);
+                for (int k = 0; k < h.length; k++) h[k] = land.surface(0, a.x + (k % 9 - 4) * 26, a.z + (k / 9 - 4) * 26);
                 Arrays.sort(h);
                 SunkenCourt court = new SunkenCourt(a.x, a.z, (int) Math.round(h[36]), a.seed * 0x9E3779B97F4A7C15L, noise, climate.apply(a.x, a.z));
                 System.out.println("[courts] " + a.x + " " + a.z + " rim " + court.base + " depth " + court.depth + " " + court.focus + " " + court.plan());
@@ -53,7 +53,7 @@ final class EarthCourts implements Built {
 
     private List<SunkenCourt> over(int x0, int z0, int x1, int z1) {
         if (asked.isEmpty()) return List.of();
-        int w = SunkenCourt.WIDE + 40;
+        int w = SunkenCourt.WIDE + 8;
         return courts().stream().filter(c -> c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0).toList();
     }
 
