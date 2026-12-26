@@ -5,6 +5,7 @@
   name: Shield Forest
   resolve: "Midwest Canadian Shield forests"
   tree_cover: 0.6
+  grass: {cover: [0.35, 0.55], height: [0.4, 0.6], patchy: [0.4, 0.65], straw: [0.2, 0.35], seed_heads: [0.15, 0.3]}
   landscape:              # lichen barrens and muskeg openings in spruce and pine
     size: [110, 340]
     zones:

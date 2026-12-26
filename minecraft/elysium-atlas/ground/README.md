@@ -12,7 +12,7 @@ use the ecoregion's own soil.
 | `tree_line` | `at` is [latitude, metres]; trees thin out over `blend` metres; `north`/`south` shift it by facing |
 | `scree`, `rock` | slope where soil gives way to loose stone, then to bare rock: [starts, complete] |
 | `soil_holds` | where satellites see plants, slopes below this many degrees keep their soil. For soft hills only: maps also call granite walls grass |
-| `trees_per_chunk` | trees planted per 16 x 16 blocks in a full wood, whatever the region's own layer says; without it, that layer or 6.5, whichever is more. For giants that stand far apart |
+| `trees_per_chunk` | trees planted per 16 x 16 blocks in a full wood, whatever the region's own layer says; without it, that layer (often 15 to 20) or 6.5, whichever is more. Giants 2 to 3, slim conifers and aspens 6 to 8: aim for 40 to 65% shade in the survey where satellites see closed forest. Do not write exactly 6.5, which counts as not given. May be a list of [metres above sea level, trees], for woods that close up with height |
 | `rocks` | `patches`: rock bodies about `size` wide with cracks about `joint` apart; `beds`: layers of `thickness`, tilted by `dip`. `stains` (with `patches`): dark streaks about `width` wide running down walls, covering about `share` |
 | `alpine` | ground above the tree line; `rock_share` is bare rock even on gentle slopes |
 | `snow` | summer snow that lingers: none below `from`, all shady ground at `full`; `north` lowers it on north faces |

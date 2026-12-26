@@ -8,6 +8,7 @@ use std::io::Write;
 const URL: &str = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_";
 const TREES: u8 = 10;
 pub const WATER: u8 = 80;
+const MARSH: [u8; 2] = [90, 95]; // reeds and sedges, mangroves
 const OTHER: [u8; 10] = [20, 30, 40, 50, 60, 70, 80, 90, 95, 100];
 
 /// The class at each place, 0 where there is no map (open sea).
@@ -46,9 +47,18 @@ fn classes(h: &Heights, lonlats: &[(f64, f64)], metres: f64) -> Result<Vec<u8>, 
 
 /// Share of water around each pixel of a window, 0..1, with the map's square pixels smoothed off.
 pub fn water_share(h: &Heights, w: &Window) -> Result<Vec<f32>, String> {
+    share_of(h, w, &[WATER])
+}
+
+/// The same for marsh.
+pub fn marsh_share(h: &Heights, w: &Window) -> Result<Vec<f32>, String> {
+    share_of(h, w, &MARSH)
+}
+
+fn share_of(h: &Heights, w: &Window, wanted: &[u8]) -> Result<Vec<f32>, String> {
     let at = w.positions(|x, z| h.frame.to_lonlat(x, z));
     let wet: Vec<f32> =
-        classes(h, &at, w.spacing)?.iter().map(|&c| if c == WATER { 1.0 } else { 0.0 }).collect();
+        classes(h, &at, w.spacing)?.iter().map(|&c| if wanted.contains(&c) { 1.0 } else { 0.0 }).collect();
     let reach = (7.0 / w.spacing).round() as usize;
     Ok(if reach == 0 { wet } else { crate::water::average(&wet, w.size, reach, |_| true) })
 }

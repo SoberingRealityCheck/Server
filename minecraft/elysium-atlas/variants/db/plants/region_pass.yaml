@@ -389,7 +389,7 @@ red_spruce:
   leaf: "#3f5c36"
   leaf_note: Short sharp yellowish-dark green needles.
   range: Highest southern Appalachian peaks, north to Acadia.
-  render: 'ref("spruce")'
+  render: 'ref("elysium_flora:acadian_red_spruce")'
   sapling: spruce_sapling
   stand_in: Vanilla spruce.
 
