@@ -1381,7 +1381,7 @@ ACCENTS = {
     "utah_juniper": ("old", [dead_limbs]),                                           # the bleached snags of canyon rims
     "rocky_mountain_aspen": ("old", [dead_limbs]),                          # die-back in an old clone
     "giant_sequoia": ("old", [lambda t: dead_limbs(t, strip=.9, twigs=1)]),       # snag tops and fire scars of old giants
-    "manzanita": ("mature", [lambda t: flower_clumps(t, "minecraft:flowering_azalea_leaves", chance=.3, cell=1)]),
+    "manzanita": ("mature", [dead_limbs]),                                  # half-dead stems, striped red and grey
     "blue_oak": ("old", [dead_limbs]),                                      # drought kill
 
     "bur_oak": ("old", [dead_limbs]),            # stag-headed after drought or lightning
