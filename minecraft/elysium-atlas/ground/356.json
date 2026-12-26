@@ -1,0 +1,50 @@
+{
+ "name": "Great Basin Ranges",
+ "scree": [30, 37],
+ "rock": [38, 46],
+ "rocks": {
+  "layout": "beds",
+  "thickness": [12, 60],
+  "dip": 14,
+  "blocks": ["minecraft:stone", "minecraft:andesite", "minecraft:stone", "minecraft:tuff"]
+ },
+ "tree_line": {
+  "at": [
+   [37, 3500],
+   [39, 3350],
+   [41, 3150]
+  ],
+  "blend": 250,
+  "north": -50,
+  "south": 100
+ },
+ "scree_blocks": ["minecraft:gravel", "minecraft:gravel", "minecraft:stone"],
+ "alpine": {
+  "rock_share": 0.45,
+  "blocks": ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:grass_block"]
+ },
+ "snow": {
+  "from": 3550,
+  "full": 4600,
+  "north": -250,
+  "max_slope": 45
+ },
+ "wet": {
+  "distance": 25,
+  "rise": 3,
+  "blocks": ["minecraft:grass_block", "minecraft:coarse_dirt"]
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 1.5,
+   "shrubs": 0.7
+  },
+  "south": {
+   "trees": 0.55,
+   "shrubs": 1.2
+  }
+ },
+ "sources": ["https://www.nps.gov/grba/learn/nature/great-basin-flora.htm"],
+ "guesses": "slope limits, bed thickness and dip, facing"
+}

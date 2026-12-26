@@ -1,0 +1,32 @@
+{
+ "name": "Santa Lucia Range",
+ "scree": [36, 42],
+ "rock": [42, 50],
+ "rocks": {
+  "layout": "patches",
+  "size": 1200,
+  "joint": 35,
+  "blocks": ["minecraft:stone", "minecraft:andesite", "minecraft:stone", "minecraft:diorite"]
+ },
+ "scree_blocks": ["minecraft:coarse_dirt", "minecraft:gravel"],
+ "wet": {
+  "distance": 45,
+  "rise": 15,
+  "blocks": ["minecraft:podzol", "minecraft:grass_block"],
+  "trees": 4,
+  "shrubs": 1.0
+ },
+ "facing": {
+  "min_slope": 10,
+  "north": {
+   "trees": 2.2,
+   "shrubs": 0.7
+  },
+  "south": {
+   "trees": 0.35,
+   "shrubs": 1.5
+  }
+ },
+ "sources": ["https://naturalatlas.com/ecoregions/northern-santa-lucia-range-2768478"],
+ "guesses": "slope limits, multipliers"
+}

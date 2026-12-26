@@ -1,0 +1,27 @@
+# Ground rules for the 1:1 world
+
+One JSON file per ecoregion (RESOLVE id). Heights, distances and sizes are real metres, angles are degrees.
+At 1:1 the real elevation supplies the landforms, so these files only say what lies and grows on them.
+`src/main/java/dev/elysium/atlas/GroundRules.java` reads them. It uses Gson and no Minecraft types.
+
+Plants, their height ranges and everyday soil stay in `variants/db/ecoregions`. A rule that returns no block means:
+use the ecoregion's own soil.
+
+| key | meaning |
+|---|---|
+| `tree_line` | `at` is [latitude, metres]; trees thin out over `blend` metres; `north`/`south` shift it by facing |
+| `scree`, `rock` | slope where soil gives way to loose stone, then to bare rock: [starts, complete] |
+| `rocks` | `patches`: rock bodies about `size` wide with cracks about `joint` apart; `beds`: layers of `thickness`, tilted by `dip` |
+| `alpine` | ground above the tree line; `rock_share` is bare rock even on gentle slopes |
+| `snow` | summer snow that lingers: none below `from`, all shady ground at `full`; `north` lowers it on north faces |
+| `wet` | ground within `distance` of water and less than `rise` above it |
+| `meadow`, `bald` | open patches on gentle ground above `above`, covering `share` of it |
+| `slabs` | bare rock on gentler ground: fades in over 400 m above `above`, and from `min_slope` to 18 degrees steeper, where it covers `share` |
+| `playa` | blocks for dry lake beds; the caller says where they are, from the real outlines (NHD waterbody type 361) |
+| `facing` | tree and shrub multipliers on north and south faces steeper than `min_slope` |
+| `sources`, `guesses` | where numbers come from, and which are estimated from photos |
+
+Give the slope and facing measured over about 8 m; over one block every step is a cliff. Facing is degrees clockwise
+from true north, which is up to 17 degrees off the game's north (`WorldFrame.trueNorth`).
+
+`python3 ground/preview.py 366 37.745 -119.55 yosemite.jpg` draws the rules on real elevation, without the game.
