@@ -33,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Where the gates to the Nether stand on the 1:1 Earth, and their halls. The old world ran its lines from city to city,
  * so there is one at the edge of every great city and more along the old highways, close together where roads are and far
- * apart where there are none (data/gates.json). One stands a walk from where new players arrive, one beside each warp station.
+ * apart where there are none (data/gates.json). One stands a walk from where new players arrive, one
+ * some kilometres from each warp station and none closer.
  *
  * <p>Which gates there are, and where their halts lie in the Nether, follows from the seed, the roads and the map of the
  * Nether alone, so the Nether never waits for the Earth's terrain. The hall then takes the best ground within a few
@@ -62,12 +63,11 @@ public final class EarthGates implements Built, Gates.World {
     /** A gate and the hall about it, dug when first asked for. */
     private static final class Placed {
         final Gates.Gate gate;
-        final int seek, keepX, keepZ, keep;
+        final int seek;
         volatile GateHall hall;
-        /** Stays {@code keep} blocks away from (keepX, keepZ), for a gate beside something. */
-        Placed(int x, int z, int seek, int keepX, int keepZ, int keep) {
+        Placed(int x, int z, int seek) {
             gate = new Gates.Gate(Math.floorDiv(x, SCALE), Math.floorDiv(z, SCALE), x, z);
-            this.seek = seek; this.keepX = keepX; this.keepZ = keepZ; this.keep = keep;
+            this.seek = seek;
         }
         boolean near(long x0, long z0, long x1, long z1, int margin) {
             return gate.x() - margin <= x1 && gate.x() + margin >= x0 && gate.z() - margin <= z1 && gate.z() + margin >= z0;
@@ -81,7 +81,10 @@ public final class EarthGates implements Built, Gates.World {
     private final EarthNether nether;
     private final long seed;
     private final java.util.function.Supplier<Towns> towns;
-    private final List<Placed> fixed = new ArrayList<>(), beside = new ArrayList<>();
+    private final List<Placed> fixed = new ArrayList<>(), towards = new ArrayList<>();
+    /** Warp stations. No gate stands within {@link #CLEAR} blocks of one; the nearest is a walk of some kilometres away. */
+    private final List<Sites.Spot> stations;
+    private static final int CLEAR = 5_000;
     private final ConcurrentHashMap<Long, List<Placed>> squares = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
     /** The gates that matter to the last square a thread asked about: terrain asks for neighbouring columns in turn. */
@@ -90,11 +93,19 @@ public final class EarthGates implements Built, Gates.World {
 
     EarthGates(Land land, Noise noise, OldRoads roads, EarthNether nether, java.util.function.Supplier<Towns> towns, List<Sites.Spot> stations, int[] arrival, long seed) {
         this.land = land; this.noise = noise; this.roads = roads; this.nether = nether; this.towns = towns; this.seed = seed;
+        this.stations = stations;
         RandomSource r = RandomSource.create(seed ^ 0x47415445L);
-        for (Sites.Spot s : stations) {
-            double turn = r.nextDouble() * 2 * Math.PI, far = 230 + r.nextInt(60);
-            Placed p = new Placed(s.x() + (int) (far * Math.cos(turn)), s.z() + (int) (far * Math.sin(turn)), 160, s.x(), s.z(), 200);
-            fixed.add(p); beside.add(p);
+        for (Sites.Spot s : stations) for (int n = 0; n < 60; n++) {
+            double turn = r.nextDouble() * 2 * Math.PI, far = CLEAR + 1000 + r.nextInt(3500);
+            int x = s.x() + (int) (far * Math.cos(turn)), z = s.z() + (int) (far * Math.sin(turn));
+            // Beside a highway if there is one about.
+            int[] by = n < 40 ? byRoad(x - 1500, z - 1500, 3000, r) : null;
+            if (n < 40 && by == null) continue;
+            if (by != null) { x = by[0]; z = by[1]; }
+            if (n < 59 && (!dry(x, z) || !clear(x, z))) continue;
+            Placed p = new Placed(x, z, SEEK);
+            fixed.add(p); towards.add(p);
+            break;
         }
         for (int n = 0; n < 60; n++) {
             double turn = r.nextDouble() * 2 * Math.PI, far = 1500 + r.nextInt(1500);
@@ -109,7 +120,7 @@ public final class EarthGates implements Built, Gates.World {
                 if (walk < 1100 || walk > 3300) continue;
             }
             if (n < 59 && !dry(x, z)) continue;
-            addApart(new Placed(x, z, SEEK, 0, 0, 0));
+            addApart(new Placed(x, z, SEEK));
             break;
         }
         for (City c : cities()) atEdge(c, r);
@@ -141,12 +152,13 @@ public final class EarthGates implements Built, Gates.World {
             if (by == null && n < 25) continue;
             if (by != null) { x = by[0]; z = by[1]; }
             if (!dry(x, z)) continue;
-            addApart(new Placed(x, z, SEEK, 0, 0, 0));
+            addApart(new Placed(x, z, SEEK));
             return;
         }
     }
 
     private void addApart(Placed p) {
+        if (!clear(p.gate.x(), p.gate.z())) return;
         for (Placed q : fixed) if (Math.hypot(q.gate.x() - p.gate.x(), q.gate.z() - p.gate.z()) < CLOSE) return;
         fixed.add(p);
     }
@@ -170,9 +182,15 @@ public final class EarthGates implements Built, Gates.World {
         });
     }
 
+    private boolean clear(int x, int z) {
+        for (Sites.Spot s : stations) if (Math.hypot(s.x() - x, s.z() - z) < CLEAR + SEEK) return false;
+        return true;
+    }
+
     private List<Placed> alone(int x, int z) {
+        if (!clear(x, z)) return List.of();
         for (Placed p : fixed) if (Math.hypot(p.gate.x() - x, p.gate.z() - z) < CLOSE) return List.of();
-        return List.of(new Placed(x, z, SEEK, 0, 0, 0));
+        return List.of(new Placed(x, z, SEEK));
     }
 
     /** A place a little way off some old highway in a square, or null. */
@@ -224,7 +242,7 @@ public final class EarthGates implements Built, Gates.World {
 
     @Override public int height(Gates.Gate gate) { return (int) land.surface(COARSE, gate.x(), gate.z()); }
 
-    @Override public List<Gates.Gate> besideStations() { return beside.stream().map(p -> p.gate).toList(); }
+    @Override public List<Gates.Gate> nearStations() { return towards.stream().map(p -> p.gate).toList(); }
 
     @Override public List<Gates.Gate> about(int x0, int z0, int x1, int z1) { return near(x0, z0, x1, z1, 0).stream().map(p -> p.gate).toList(); }
 
@@ -241,7 +259,6 @@ public final class EarthGates implements Built, Gates.World {
         for (int n = 0; n < 40; n++) {
             double turn = n * 2.399963, off = p.seek * Math.sqrt(n / 40.0);
             int x = p.gate.x() + (int) (off * Math.cos(turn)), z = p.gate.z() + (int) (off * Math.sin(turn));
-            if (p.keep > 0 && Math.hypot(x - p.keepX, z - p.keepZ) < p.keep) continue;
             double[] h = new double[49];
             int wet = 0;
             for (int k = 0; k < h.length; k++) {

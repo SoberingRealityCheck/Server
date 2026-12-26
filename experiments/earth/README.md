@@ -42,14 +42,14 @@ pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jun
 | `OldRoads` | motorways, trunk and primary roads, level from side to side on slopes and never lit. How worn they are changes over many hundreds of blocks, and the climate (`town/Decay`) decides how: soil and turf creeping in, sand drifts, plates broken by frost, plants along the cracks, landslips on steep ground. They stop at bridges and at the edge of a ruined town. `data/roads/roads.bin` is made by `bake/bake_roads.py` |
 | `DeepCities` | the deep dark lies under each metro area of at least `ancient_cities_from` people (`data/structures.json`) and nowhere else. `data/metros.json` is made by `bake/bake_metros.py` from published populations (`bake/metros.tsv`), so that the places are those a player finds by looking up a list |
 | `DeepMinds`, `Mind` | a buried computer under each of those cities, in place of vanilla's ancient city: chamber, hung core with the thinking machines, halls of stacks, sculk. Drawn by the seed. `tools/mind/MindView.java` pictures one without the game |
-| `EarthGates`, `GateHall` | the gates to the Nether: one at the edge of each great city, more along the old highways, one a walk from the spawn, one beside each warp station. `apart` in `data/gates.json` is the one number for how common they are. The hall around each tear (pit, ring wall, ribs, rods, cables, guards, dead ground) is drawn by the seed |
+| `EarthGates`, `GateHall` | the gates to the Nether: one at the edge of each great city, more along the old highways, one a walk from the spawn, one 5 to 10 km from each warp station and none closer. `apart` in `data/gates.json` is the one number for how common they are. The hall around each tear (pit, ring wall, ribs, rods, cables, guards, dead ground) is drawn by the seed |
 | `data/structures.json` | the share of its places each structure set keeps, drawn by the seed. Strongholds are off: the warp station holds the End portal |
 
 A gate's tear sleeps until somebody holds any old world part to it (tags `elysium_atlas:old_world_common` and
 `old_world_rare`), from either side. Then it is open for everyone for good. The guards of every hall pay out a part. Each gate
 has its own halt in the Nether at a 200th of its place, so there is no search for a portal. While a world has gates, obsidian
 frames do not light and no ruined portals are made (`Gates` in the atlas mod); portals lit before keep working. Eyes of
-ender point to the nearest warp station; in the Nether they point to the halt of the gate beside it.
+ender point to the nearest warp station; in the Nether they point to the halt of the gate nearest to it.
 
 Four things lead to a gate, none of them written down: a side road from the nearest highway to the hall's ramp; the highways
 within 2.6 km, which have lasted better the nearer they come and carry a copper line in the middle, in longer and longer

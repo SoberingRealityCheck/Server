@@ -140,6 +140,8 @@ public final class TravelTest extends SurvivalTest {
             before = System.currentTimeMillis();
             Gates.Gate told = on(() -> Gates.nearestAsleep(server, spawn.getX(), spawn.getZ())).get(30, java.util.concurrent.TimeUnit.SECONDS);
             check("a fire can ask for the nearest asleep", told != null && told.equals(nearest(gates, spawn)), told + " in " + (System.currentTimeMillis() - before) + " ms");
+            double tower = all.stream().mapToDouble(g -> Math.hypot(g.x() - station.x(), g.z() - station.z())).min().orElse(0);
+            check("none next to the warp station", tower > 5000, (int) tower + " blocks");
             check("no ruined portals", on(() -> cubes().generator().locate(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.RuinedPortalStructure, HOME.getX(), HOME.getZ(), 100)) == null, "");
         });
 
@@ -187,8 +189,8 @@ public final class TravelTest extends SurvivalTest {
             check("to where it left", on(() -> player.blockPosition().closerThan(beside, 6) && !player.isInWall()), on(player::blockPosition) + " gate " + beside);
         });
 
-        section("the gate beside the station, woken from below", () -> {
-            Gates.Gate g = gates.besideStations().getFirst();
+        section("the gate nearest the station, woken from below", () -> {
+            Gates.Gate g = gates.nearStations().getFirst();
             check("eyes of ender point to it", g.haltX() == halt.x() && g.haltZ() == halt.z(), g);
             step(nether(), new BlockPos(halt.x(), 80, halt.z() + 4));
             ticks(60);
@@ -205,7 +207,9 @@ public final class TravelTest extends SurvivalTest {
             check("the tear above is open too", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)), at(up));
             BlockPos out = on(player::blockPosition);
             double far = Math.hypot(out.getX() - station.x(), out.getZ() - station.z());
-            check("beside the station", far > 60 && far < 500 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
+            check("some kilometres from the station", far > 5000 && far < 11_000 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
+            // The tower itself is made only once somebody comes near.
+            goTo(ground(station.x(), station.z() + 90));
             List<Sites.Site> known = on(Sites::stations);
             check("the station has ground", known.size() == 1, known);
             Sites.Site s = known.getFirst();
