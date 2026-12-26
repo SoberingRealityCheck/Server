@@ -92,13 +92,11 @@
   also: *atlas_biomes
   tree_cover: 0.07
   trees: {hi_mamane: 4, hi_naio: 1.5, hi_ohia: 1}
-  shrubs: {hi_pukiawe: 4, hi_scrub_ohia: 1.2, hi_aalii: 1.5}
+  shrubs: {hi_pukiawe: 4, hi_scrub_ohia: 1.2, hi_aalii: 1.5, hi_naenae: 1}
   shrub_cover: 0.12
   shrub_density: 0.9
   ground: {hi_mountain_pili: 2, hi_hairgrass: 2.5, hi_ohelo: 2}
   ground_density: 0.45
-  flowers: {hi_nehe: 0.2}
-  flower_density: 0.05
   cactus: {hi_silversword: 1}
   cactus_density: 0.2
   niches:
@@ -107,7 +105,6 @@
     hi_ohia: {elevation: [1200, 2300]}
     hi_scrub_ohia: {elevation: [1200, 2500]}
     hi_mountain_pili: {elevation: [1500, 3700]}
-    hi_nehe: {elevation: [1000, 1800]}
   landscape:   # bare flows and cinder, shrub pockets, a last open mamane wood
     size: [110, 380]
     zones:

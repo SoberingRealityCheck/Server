@@ -55,7 +55,7 @@ import net.minecraft.world.phys.Vec3;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -70,7 +70,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Path service = config.resolve("earth_tiles.json");
         if (Files.exists(service)) try {
             JsonObject at = JsonParser.parseString(Files.readString(service)).getAsJsonObject();
-            return create(level, new HttpTiles(tiles, at.get("url").getAsString(), at.get("token").getAsString()));
+            return create(level, new HttpTiles(tiles, at.get("url").getAsString(), at.get("token").getAsString(), set == null));
         } catch (IOException | RuntimeException broken) {
             throw new IllegalStateException("cannot use " + service.toAbsolutePath(), broken);
         }
@@ -241,6 +241,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
             return;
         }
+        if (s.ground <= 0.5 && openSea(x, z)) {
+            out[1] = 0;
+            out[0] = (int) Math.round(Math.min(s.ground, -18 - 14 * noise.at(x, z, 700, 51) - 3 * noise.at(x, z, 60, 52)));
+            return;
+        }
         double height = s.ground, bank = s.bank, near = s.nearest;
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
@@ -251,6 +256,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
+    }
+
+    /**
+     * Whether a column without water in the tiles is sea all the same: some seas are missing there, and come as dry land at
+     * height 0. Land below the sea has an ecoregion near it; open sea has none for a kilometre and a half around.
+     */
+    private boolean openSea(int x, int z) {
+        double[] at = lonLat(x, z);
+        double dLat = 1500 / 111_000.0, dLon = dLat / Math.max(0.1, Math.cos(Math.toRadians(at[1])));
+        for (int n = 0; n < 9; n++) if (regions.id(at[0] + (n % 3 - 1) * dLon, at[1] + (n / 3 - 1) * dLat) != 0) return false;
+        return true;
     }
 
     /** What the first area rule with a say makes of a height; the water's edge is left alone. */
@@ -311,7 +327,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (water != DRY) {
             // Worked out here, on a worker, so that the server and render threads find it ready.
             if (voxel == 1) current.at(x, z);
-            Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean : regions.river;
+            Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean
+                    : regions.of(id).rules.glacialWater() ? regions.glacialRiver : regions.river;
             BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
             return new Surface(pick.biome(), bed, water - ground > 12 ? DIRT : GRAVEL, 0, 0, 0, 0, 0, false);
         }
@@ -335,7 +352,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (s.wash && steep < 35) {
             double mix = noise.even(x, z, 11, 19);
             boolean dry = region.desert() || region.treeCover < 0.2;
-            top = dry ? mix < 0.62 ? SAND : mix < 0.85 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+            // Desert sand is tan: white sand alone would draw a chalk line through red country.
+            top = dry ? mix < 0.42 ? Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;
             trees = 0;
@@ -368,7 +386,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             case CoverTiles.BARE -> {
                 double mix = noise.even(x, z, 14, 11);
                 // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
-                double rock = region.desert() ? 0.4 * Math.clamp((steep - 5) / 15, 0, 1) : 0.4;
+                double rock = region.desert() ? 0.4 * Math.clamp((steep - 12) / 16, 0, 1) : 0.4;
                 if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
             }
             default -> {}

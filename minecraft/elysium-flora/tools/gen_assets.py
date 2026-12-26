@@ -430,6 +430,10 @@ FLOORS = {
     "acadian_red_spruce": {"soil": podzol(0.6)},                                                         # needle duff
     "atlantic_white_cedar": {"soil": podzol(0.4)},
     "bear_oak": {"litter": leaf_litter(0.3)},
+    "eastern_white_pine": {"soil": podzol(0.45)},                                                        # 344: needle duff
+    "red_pine": {"soil": podzol(0.55)},
+    "jack_pine": {"soil": podzol(0.15)},                                                                 # open sand shows
+    "black_spruce": {"soil": podzol(0.3)},
 }
 
 
