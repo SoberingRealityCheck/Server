@@ -93,5 +93,5 @@
  },
  "sources": [],
  "guesses": "tree line, snow heights, slope limits, rock patch size, facing",
- "trees_per_chunk": 3.0
+ "trees_per_chunk": 7.5
 }
