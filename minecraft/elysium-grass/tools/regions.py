@@ -255,12 +255,13 @@ def table():
         base = {"name": eco["name"], **default(eid, eco), "seasons": year(eid, eco, palettes.get(str(eid)))}
         out[eid] = merge(base, eco.get("grass") or {})
         out[eid]["bloom"], out[eid]["bloom_others"] = bloom(eid, eco)
+        if len(out[eid]["seasons"]["straw"]) == 6: out[eid]["wet_from"] = seasons.wet_from(eid)
     return out
 
 
 def main():
     regions = table()
-    bad = [p for eid, g in regions.items() for p in problems(f"{eid} {g['name']}", {k: v for k, v in g.items() if k not in ("name", "bloom", "bloom_others")})]
+    bad = [p for eid, g in regions.items() for p in problems(f"{eid} {g['name']}", {k: v for k, v in g.items() if k not in ("name", "bloom", "bloom_others", "wet_from")})]
     text = "{\n" + ",\n".join(f'  "{eid}": {json.dumps(g, ensure_ascii=False)}' for eid, g in regions.items()) + "\n}\n"
     if "--check" in sys.argv and not bad:
         with open(OUT, encoding="utf-8") as f: written = f.read()

@@ -37,7 +37,7 @@ public final class TransitHalts extends Feature<NoneFeatureConfiguration> {
 
     public static Sites.Spot nearest(double x, double z) {
         Gates.World gates = Gates.world();
-        return (gates == null ? all() : gates.besideStations().stream().map(g -> new Sites.Spot(g.haltX(), g.haltZ())).toList()).stream().min(java.util.Comparator.comparingDouble(s -> Math.hypot(s.x() - x, s.z() - z))).orElse(null);
+        return (gates == null ? all() : gates.nearStations().stream().map(g -> new Sites.Spot(g.haltX(), g.haltZ())).toList()).stream().min(java.util.Comparator.comparingDouble(s -> Math.hypot(s.x() - x, s.z() - z))).orElse(null);
     }
 
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {

@@ -34,7 +34,7 @@ final class Rooms {
     /** Whether the walls round a bay still stand on a floor. Whole suites do, or none of their rooms. */
     boolean walled(Building b, int i, int j, int k) {
         if (b.kind == Building.WORKS || b.kind == Building.CHURCH || b.kind == Building.SHED) return false;
-        double keep = 0.62 * (1 - 0.8 * b.wear) * (b.kind == Building.FLATS || b.kind == Building.HOUSE ? 1.35 : 1);
+        double keep = 1.0 * (1 - 1.1 * b.inside) * (b.kind == Building.FLATS || b.kind == Building.HOUSE ? 1.35 : 1);
         return noise.even(i + (b.key & 1023), j + 3.7 * k + (b.key >> 10 & 1023), 2.2, 130) < keep;
     }
 
@@ -48,7 +48,7 @@ final class Rooms {
         }
         if (m > 4) return null;
         long bayKey = b.key + 389L * i + 8111L * j;
-        if (noise.hash(bayKey, k, 132) > 0.62 * (1 - 0.6 * b.wear)) return m == 1 && noise.hash(x, z + 57L * k, 133) < 0.012 ? RUBBLE : null;
+        if (noise.hash(bayKey, k, 132) > 0.85 * (1 - b.inside)) return m == 1 && noise.hash(x, z + 57L * k, 133) < 0.012 ? RUBBLE : null;
         // Turned halfway round in every other bay, so rows do not all face one way.
         boolean turned = noise.hash(bayKey, k, 134) < 0.5;
         double du = u - i * bay, dv = v - j * bay;

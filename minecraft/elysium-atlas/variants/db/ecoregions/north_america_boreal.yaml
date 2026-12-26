@@ -262,11 +262,12 @@
 413:
   name: Low Arctic Tundra
   resolve: "Canadian Low Arctic tundra"
-  ground: {bigelow_sedge: 3, dwarf_birch: 2, arctic_willow: 1, reindeer_lichen: 1}
+  ground: {bigelow_sedge: 3, dwarf_birch: 2, arctic_willow: 1}
   flowers: {cottongrass: 1, mountain_avens: 0.5, purple_saxifrage: 0.5}
+  ground_density: 1.8
   ground_surface:
     geology: "Shield granite under frost-shattered boulders."
-    rock: [granite, stone]
+    rock: [stone, andesite]
     outcrops: some
     soil: {gravel: few}
   why: "Dwarf birch and sedge tundra with lichen on the ridges."
@@ -274,11 +275,12 @@
 414:
   name: Middle Arctic Tundra
   resolve: "Canadian Middle Arctic Tundra"
-  ground: {bigelow_sedge: 3, arctic_willow: 2, reindeer_lichen: 1, dwarf_birch: 0.5}
+  ground: {bigelow_sedge: 3, arctic_willow: 2, dwarf_birch: 0.5}
   flowers: {mountain_avens: 1, purple_saxifrage: 1, arctic_poppy: 0.5}
+  ground_density: 1.8
   ground_surface:
     geology: "Shield rock and frost-sorted gravel."
-    rock: [granite, stone]
+    rock: [stone, andesite]
     outcrops: some
     soil: {gravel: some}
   why: "Sedge and willow tundra with bare frost-heaved gravel."
@@ -301,6 +303,7 @@
   resolve: "Kalaallit Nunaat Arctic steppe"
   ground: {bigelow_sedge: 2, dwarf_birch: 1, arctic_willow: 1}
   flowers: {mountain_avens: 1, purple_saxifrage: 0.5}
+  ground_density: 1.8
   ground_surface:
     geology: "Precambrian gneiss."
     rock: [stone, diorite]
@@ -326,10 +329,11 @@
   resolve: "Ogilvie-MacKenzie alpine tundra"
   tree_cover: 0.1
   trees: {white_spruce: 1}
-  ground: {bigelow_sedge: 2, dwarf_birch: 2, arctic_willow: 1, reindeer_lichen: 1}
+  ground: {bigelow_sedge: 2, dwarf_birch: 2, arctic_willow: 1}
   flowers: {mountain_avens: 1, lupine: 0.3}
   niches:
     white_spruce: {elevation: [0, 1000]}
+  ground_density: 1.8
   ground_surface:
     geology: "Limestone and shale ranges."
     rock: [stone, calcite]
@@ -346,9 +350,10 @@
   flowers: {mountain_avens: 1, lupine: 0.3}
   niches:
     white_spruce: {elevation: [0, 900]}
+  ground_density: 1.8
   ground_surface:
     geology: "Granite and schist; moraine."
-    rock: [granite, stone]
+    rock: [stone, andesite]
     outcrops: many
     soil: {gravel: some}
   why: "Alpine tundra and ice in the highest ranges of North America."
@@ -356,8 +361,9 @@
 411:
   name: Brooks Range Tundra
   resolve: "Brooks-British Range tundra"
-  ground: {bigelow_sedge: 2, dwarf_birch: 1, arctic_willow: 1, reindeer_lichen: 1}
+  ground: {bigelow_sedge: 2, dwarf_birch: 1, arctic_willow: 1}
   flowers: {mountain_avens: 1, purple_saxifrage: 0.5}
+  ground_density: 1.8
   ground_surface:
     geology: "Limestone and shale."
     rock: [stone, calcite]
@@ -370,10 +376,11 @@
   resolve: "Interior Yukon-Alaska alpine tundra"
   tree_cover: 0.1
   trees: {white_spruce: 1}
-  ground: {bigelow_sedge: 2, dwarf_birch: 2, reindeer_lichen: 1}
+  ground: {bigelow_sedge: 2, dwarf_birch: 2}
   flowers: {mountain_avens: 1, fireweed: 0.3}
   niches:
     white_spruce: {elevation: [0, 1000]}
+  ground_density: 1.8
   ground_surface:
     geology: "Metamorphic rock and loess."
     rock: [stone]
@@ -384,8 +391,9 @@
 408:
   name: Arctic Foothills
   resolve: "Arctic foothills tundra"
-  ground: {bigelow_sedge: 3, dwarf_birch: 2, reindeer_lichen: 1}
+  ground: {bigelow_sedge: 3, dwarf_birch: 2}
   flowers: {cottongrass: 2}
+  ground_density: 1.8
   ground_surface:
     geology: "Shale and sandstone under permafrost."
     rock: [stone]
@@ -400,6 +408,7 @@
   flowers: {cottongrass: 1.5}
   niches:
     sphagnum: {water: any}
+  ground_density: 1.8
   ground_surface:
     geology: "Delta silts and peat."
     soil: {mud: few}
@@ -408,8 +417,9 @@
 410:
   name: Beringia Upland Tundra
   resolve: "Beringia upland tundra"
-  ground: {bigelow_sedge: 3, dwarf_birch: 2, reindeer_lichen: 1}
+  ground: {bigelow_sedge: 3, dwarf_birch: 2}
   flowers: {cottongrass: 1.5, mountain_avens: 0.5}
+  ground_density: 1.8
   ground_surface:
     geology: "Volcanic and sedimentary uplands."
     rock: [stone, smooth_basalt]
@@ -422,6 +432,7 @@
   resolve: "Ahklun and Kilbuck Upland Tundra"
   ground: {bigelow_sedge: 2, dwarf_birch: 2, arctic_willow: 1}
   flowers: {cottongrass: 1, mountain_avens: 0.5}
+  ground_density: 1.8
   ground_surface:
     geology: "Greywacke and glacial gravel."
     rock: [stone]
@@ -436,6 +447,7 @@
   flowers: {cottongrass: 2}
   niches:
     sphagnum: {water: any}
+  ground_density: 1.8
   ground_surface:
     geology: "Marine silts and peat."
     soil: {mud: some}
@@ -446,6 +458,7 @@
   resolve: "Aleutian Islands tundra"
   ground: {bluejoint: 3, arctic_willow: 1, dwarf_birch: 1}
   flowers: {lupine: 0.5, fireweed: 0.3}
+  ground_density: 1.8
   ground_surface:
     geology: "Basalt and andesite volcanoes."
     rock: [smooth_basalt, tuff]
@@ -459,9 +472,10 @@
   ground: {bigelow_sedge: 2, arctic_willow: 1}
   flowers: {purple_saxifrage: 1, arctic_poppy: 0.5}
   flower_density: 0.5
+  ground_density: 1.8
   ground_surface:
     geology: "Shield granite."
-    rock: [granite, stone]
+    rock: [stone, andesite]
     outcrops: many
     soil: {gravel: some}
   why: "Bare granite plateau with saxifrage and sedge."
@@ -472,6 +486,7 @@
   ground: {bigelow_sedge: 2, arctic_willow: 1, dwarf_birch: 0.5}
   flowers: {purple_saxifrage: 1, mountain_avens: 0.5}
   flower_density: 0.5
+  ground_density: 1.8
   ground_surface:
     geology: "Archaean gneiss."
     rock: [stone, diorite]
