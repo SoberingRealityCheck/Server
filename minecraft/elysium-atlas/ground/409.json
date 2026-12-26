@@ -1,0 +1,81 @@
+{
+ "name": "Beringia Lowland Tundra",
+ "scree": [
+  34,
+  42
+ ],
+ "rock": [
+  42,
+  52
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 220,
+  "joint": 24,
+  "blocks": [
+   "minecraft:andesite",
+   "minecraft:stone"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:andesite",
+  "minecraft:gravel"
+ ],
+ "wet": {
+  "distance": 22,
+  "rise": 3,
+  "blocks": [
+   "minecraft:mud",
+   "minecraft:moss_block",
+   "minecraft:grass_block"
+  ],
+  "trees": 0,
+  "shrubs": 1.6
+ },
+ "meadow": {
+  "above": -500,
+  "max_slope": 30,
+  "share": 0.9,
+  "size": 90,
+  "trees": 1,
+  "shrubs": 1,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:moss_block"
+  ]
+ },
+ "bald": {
+  "above": -500,
+  "max_slope": 34,
+  "share": 1.0,
+  "size": 40,
+  "trees": 0,
+  "shrubs": 0.3,
+  "blocks": [
+   "minecraft:gravel",
+   "minecraft:gravel",
+   "minecraft:stone",
+   "minecraft:andesite",
+   "minecraft:coarse_dirt"
+  ]
+ },
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 1,
+   "shrubs": 1.3
+  }
+ },
+ "sources": [
+  "geotagged Flickr photos (YFCC100M) by ecoregion and month"
+ ],
+ "guesses": "shares and patch sizes estimated from photos"
+}
