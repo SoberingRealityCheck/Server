@@ -323,7 +323,7 @@ final class Ruins {
         // Creepers hang on the outer wall where plants grow well.
         if (wide > 1 || away > 1.6 || y0 > b.base + b.height + 4 || y0 + 15 <= b.base) return;
         double creep = noise.even(x + 0.5 * z, z, 9, 76);
-        if (creep > 0.42 * b.growth || b.desert) return;
+        if (creep > 0.34 * b.growth || b.desert) return;
         int col = at % Tile.SIZE, row = at / Tile.SIZE;
         for (Direction d : new Direction[]{Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH}) {
             int c = col + d.getStepX(), r = row + d.getStepZ();
@@ -331,7 +331,7 @@ final class Ruins {
             BlockState[] wall = new BlockState[16];
             column(t, x + d.getStepX(), z + d.getStepZ(), y0, 1, wall);
             BlockState vine = Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(d), true);
-            for (int n = 0; n < 16; n++) if (out[n] == null && y0 + n > b.base + 1 && wall[n] != null && wall[n].canOcclude() && noise.even(x + z, y0 + n, 7, 77) < 0.75 && y0 + n > land.surfaceY(x, z)) out[n] = vine;
+            for (int n = 0; n < 16; n++) if (out[n] == null && y0 + n > b.base + 1 && wall[n] != null && wall[n] != b.palette.frame() && wall[n].canOcclude() && noise.even(x + z, y0 + n, 7, 77) < 0.75 && y0 + n > land.surfaceY(x, z)) out[n] = vine;
             return;
         }
     }

@@ -73,7 +73,7 @@ final class Building {
         if (framed) state = State.FRAME;
         else {
             double r = roll(3) * 0.75 + 0.5 * wear;
-            state = r > (small ? 0.62 : 0.78) ? State.FOOTINGS : r > (small ? 0.34 : 0.42) ? State.WALLS : State.SHELL;
+            state = r > (small ? 0.72 : 0.82) ? State.FOOTINGS : r > (small ? 0.40 : 0.44) ? State.WALLS : State.SHELL;
         }
         this.state = state;
         cellars = whole != null ? 0 : metres > 60 ? 2 + (int) (roll(4) * 2) : metres > 16 ? 1 + (int) (roll(4) * 1.6) : this.area > 70 && kind != SHED && kind != WORKS && roll(4) < 0.4 ? 1 : 0;

@@ -48,6 +48,8 @@ public final class Towns implements Built {
     private final TileCache<TownFiles.Far> fars = new TileCache<>(160);
     private final TileCache<Tile> tiles = new TileCache<>(72);
     private final Ruins ruins;
+    private final Finds finds;
+    private final TileCache<Finds.Found> found = new TileCache<>(64);
 
     public Towns(TileSource source, Land land, long seed) {
         files = new TownFiles(source);
@@ -55,6 +57,7 @@ public final class Towns implements Built {
         this.seed = seed;
         noise = new Noise(seed ^ 0x544F574EL);
         ruins = new Ruins(this, land, noise);
+        finds = new Finds(this, ruins, noise);
     }
 
     // Where towns are ----------------------------------------------------------------------------
@@ -455,6 +458,35 @@ public final class Towns implements Built {
         return t.level == 0 && (t.edge != null && t.edge[t.at(x, z)] != -128 || t.way != null && t.way[t.at(x, z)] != 0);
     }
 
+    private Finds.Found found(int x, int z) {
+        int bx = Math.floorDiv(x, TownFiles.BLOCK), bz = Math.floorDiv(z, TownFiles.BLOCK);
+        if (inside(x, z) <= 1 && far(x, z) == null) return Finds.NONE;
+        return found.get(0, bx, bz, () -> {
+            TownFiles.Block block = blocks.get(0, bx, bz, () -> files.block(bx, bz));
+            return block == null ? Finds.NONE : finds.in(block, bx, bz);
+        });
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<List<int[]>>> guards = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The tall buildings with guards in the 2,048 m block of a place: x, y and z of the foot, radius to circle at, height.
+     * Never waits, so the server thread may ask: empty while it is being worked out, and after a failure asked anew.
+     */
+    public List<int[]> guarded(int x, int z) {
+        long key = (long) Math.floorDiv(x, TownFiles.BLOCK) << 32 | Math.floorDiv(z, TownFiles.BLOCK) & 0xFFFFFFFFL;
+        var asked = guards.computeIfAbsent(key, k -> java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            List<int[]> out = new ArrayList<>();
+            for (Finds.Guarded g : found(x, z).guarded()) out.add(new int[]{g.foot().getX(), g.foot().getY(), g.foot().getZ(), g.radius(), g.height()});
+            return out;
+        }));
+        if (asked.isCompletedExceptionally()) { guards.remove(key, asked); return List.of(); }
+        return asked.getNow(List.of());
+    }
+
+    /** Where the stashes in the 2,048 m block of a place are. For checks. */
+    public List<BlockPos> stashes(int x, int z) { return found(x, z).stashes().stream().map(Finds.Stash::at).toList(); }
+
     // Built --------------------------------------------------------------------------------------
 
     @Override public int skyTop(int x, int z) {
@@ -501,6 +533,18 @@ public final class Towns implements Built {
             ruins.column(t, x0 + lx, z0 + lz, y0, column);
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
         }
+        for (Finds.Stash s : found(x0, z0).stashes()) {
+            BlockPos at = s.at();
+            if (at.getX() >> 4 != cx || at.getY() >> 4 != cy || at.getZ() >> 4 != cz) continue;
+            section.setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, s.box(), false);
+            blockEntities.add(Finds.tag(s));
+        }
+    }
+
+    /** For checks: sixteen blocks of a column from y0 up, null where the land is left alone. */
+    public void look(int x, int y0, int z, BlockState[] out) {
+        Tile t = tile(0, x, z);
+        if (t.level >= 0) ruins.column(t, x, z, y0, out);
     }
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
