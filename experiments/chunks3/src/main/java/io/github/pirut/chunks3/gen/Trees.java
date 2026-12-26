@@ -354,7 +354,7 @@ final class Trees {
 
     private boolean survives(BlockState sapling, BlockState top) {
         try {
-            return sapling.canSurvive(new TreeLevel(top, under(top), gen.biomeIds.byIdOrThrow(0), RandomSource.create(0)), BlockPos.ZERO);
+            return sapling.canSurvive(new TreeLevel(top, under(top), gen.biomeIds.byIdOrThrow(0), RandomSource.create(0), gen.level), BlockPos.ZERO);
         } catch (RuntimeException failure) {
             return false;
         }
@@ -566,7 +566,7 @@ final class Trees {
         List<TreeShape> grown = new ArrayList<>();
         for (int attempt = 0; attempt < VARIANTS * 3 && grown.size() < VARIANTS; attempt++) {
             RandomSource random = RandomSource.create(0x54524545L + attempt * 0x9E3779B97F4A7C15L);
-            TreeLevel level = new TreeLevel(top, under, anywhere, random);
+            TreeLevel level = new TreeLevel(top, under, anywhere, random, gen.level);
             try {
                 if (!feature.place(level, new FlatGenerator(anywhere), random, BlockPos.ZERO)) continue;
             } catch (RuntimeException failure) {
@@ -589,6 +589,7 @@ final class Trees {
             if (soil != null && (!fits(kept, owned ? 100 : TALLEST) || kept.values().stream().noneMatch(Trees::woody))) continue;
             grown.add(new TreeShape(kept, bees));
         }
+        if (grown.isEmpty() && owned) Cubic.LOGGER.warn("Tree feature {} grew no shape that fits", feature);
         return grown.toArray(TreeShape[]::new);
     }
 

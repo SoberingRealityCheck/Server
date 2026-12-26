@@ -60,7 +60,11 @@ final class TreeLevel implements WorldGenLevel {
     private final LevelLightEngine light;
     final Long2ObjectLinkedOpenHashMap<BlockState> blocks = new Long2ObjectLinkedOpenHashMap<>();
 
-    TreeLevel(BlockState top, BlockState under, Holder<Biome> biome, RandomSource random) {
+    /** The level the trees are for, whose templates and registries some mods' trees read; null in tests. */
+    @Nullable private final ServerLevel level;
+
+    TreeLevel(BlockState top, BlockState under, Holder<Biome> biome, RandomSource random, @Nullable ServerLevel level) {
+        this.level = level;
         this.top = top;
         this.under = under;
         this.biome = biome;
@@ -119,14 +123,14 @@ final class TreeLevel implements WorldGenLevel {
 
     // The rest of a level, which trees never use -------------------------------------------------
 
-    @Nullable @Override public ServerLevel getLevel() { return null; }
+    @Nullable @Override public ServerLevel getLevel() { return level; }
     @Override public long getSeed() { return 0; }
     @Override public RandomSource getRandom() { return random; }
-    @Override public RegistryAccess registryAccess() { return RegistryAccess.EMPTY; }
+    @Override public RegistryAccess registryAccess() { return level == null ? RegistryAccess.EMPTY : level.registryAccess(); }
     @Override public FeatureFlagSet enabledFeatures() { return FeatureFlags.VANILLA_SET; }
     @Nullable @Override public LevelData getLevelData() { return null; }
     @Override public DifficultyInstance getCurrentDifficultyAt(BlockPos pos) { return new DifficultyInstance(Difficulty.NORMAL, 0L, 0L, 0f); }
-    @Nullable @Override public MinecraftServer getServer() { return null; }
+    @Nullable @Override public MinecraftServer getServer() { return level == null ? null : level.getServer(); }
     @Nullable @Override public ChunkSource getChunkSource() { return null; }
     @Override public WorldBorder getWorldBorder() { return new WorldBorder(); }
     @Nullable @Override public DimensionType dimensionType() { return null; }
