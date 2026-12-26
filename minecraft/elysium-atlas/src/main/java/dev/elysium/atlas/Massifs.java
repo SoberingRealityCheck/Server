@@ -246,13 +246,13 @@ final class Massifs {
         double floor = lerp(s.floorLo, s.floorHi, unit(x, z, 300, 91));
         double warp = 45 * noise(x, z, 350, 92) + 20 * noise(x, z, 130, 93);
         double dr = river.at(x, z) + warp;
-        double cut = smooth((dr - floor) / 170);
+        double cut = smooth((dr - floor) / (s.crest ? 90 + 0.5 * best : 170));
         double dc = creek(x, z);
-        cut = Math.min(cut, smooth((dc - 6) / (30 + (s.crest ? 0.3 : 0.8) * best)));
+        cut = Math.min(cut, smooth((dc - 6) / (30 + (s.crest ? 0.6 : 0.3) * best)));
         // small streams too: their carving would otherwise leave a slot through the mountain
-        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + (s.crest ? 0.4 : 0.8) * best)));
+        cut = Math.min(cut, smooth((stream.at(x, z) - 8 + 0.3 * warp) / (30 + (s.crest ? 0.6 : 0.4) * best)));
         double lake = read(shores, x, z, 16, 1, this::shore)[0];
-        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + (s.crest ? 0.5 : 1.2) * best)));
+        cut = Math.min(cut, smooth((lake - 40 + 0.4 * warp) / (60 + 0.5 * best)));
         return new double[]{best * cut, tree, floor};
     }
 
@@ -300,13 +300,15 @@ final class Massifs {
         if (along >= 1) return 0;
         // spurs: the flank reaches further out on a spur than in a gully, more so lower down
         double spur = 0.75 * (0.5 - Math.abs(noise(a, 0.25 * b, 210, 130))) + 0.3 * (0.5 - Math.abs(noise(a, 0.3 * b, 70, 131)));
-        double across = Math.abs(b + 30 * noise(a, b, 260, 132)) / (0.8 * p.radius);
+        double across = Math.abs(b + 30 * noise(a, b, 260, 132)) / (0.95 * p.radius);
         double v = across * (1 - 1.15 * spur * smooth(across / 0.3));
         if (v >= 1) return 0;
-        double flank = 0.75 * Math.pow(1 - Math.max(0, v), 1.7) + 0.25 * (1 - smooth(v));
-        // horns and notches along the top, fading out down the flanks
-        double horns = 0.6 * (0.45 - Math.abs(noise(a, 0, 150, 133))) + 0.4 * (0.45 - Math.abs(noise(a, 0, 55, 134)));
-        double top = 1 + 0.55 * horns * smooth((flank - 0.45) / 0.55);
+        // concave: a forest apron low down that steepens into bare rock under the crest
+        double flank = 0.9 * Math.pow(1 - Math.max(0, v), 2.4) + 0.1 * (1 - smooth(v));
+        // peaks and cols: folded noise is sharp at its maxima, so the skyline is points with saddles between them
+        double peaks = Math.max(0, 1 - Math.abs(noise(a, 0.2 * b, 340, 133)) / 1.2);
+        double points = Math.max(0, 1 - Math.abs(noise(a, 0.4 * b, 95, 134)) / 1.2);
+        double top = 0.6 + 0.4 * peaks + 0.22 * (points - 0.4) * smooth((flank - 0.3) / 0.5);
         return p.height * flank * top * smooth((1 - along) / 0.55);
     }
 
@@ -473,7 +475,7 @@ final class Massifs {
         if (rise < 14 + 6 * noise(x, z, 70, 109))
             return s.meadows && steepness(x, z) < 0.34 + 0.08 * noise(x, z, 90, 110) && noise(x, z, 75, 111) < 1.0;
         double line = m[1] > 0 ? m[1] : 125;
-        return rise > line - 15 + 18 * noise(x, z, 30, 99) && noise(x, z, 14, 112) < 1.1;
+        return rise > line - 15 + 18 * noise(x, z, 30, 99) && (s.crest || noise(x, z, 14, 112) < 1.1);
     }
 
     /**
@@ -493,7 +495,7 @@ final class Massifs {
                 int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x & 15, z & 15);
                 double slope = steepness(x, z), line = m[1] + 16 * noise(x, z, 45, 99);
                 // alpine sides hold forest and soil on far steeper ground, up to the tree line
-                boolean face = slope > (s.crest && m[0] < line ? 1.75 : 1.0) + 0.15 * noise(x, z, 60, 100);
+                boolean face = slope > (s.crest && m[0] < line ? 2.3 : 1.0) + 0.15 * noise(x, z, 60, 100);
                 // above the line the granite is whole but for a few broad grassy shelves
                 boolean shelf = slope < 0.5 && noise(x, z, 60, 114) > 0.8;
                 boolean rock = m[0] >= 40 && (face || (m[0] >= line && !shelf));

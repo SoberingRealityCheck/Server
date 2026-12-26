@@ -221,7 +221,8 @@
 358:
   name: North Cascades
   resolve: "North Cascades conifer forests"
-  tree_cover: 0.65
+  tree_cover: 0.95
+  tree_density: 1.7
   trees: {western_hemlock: 3, coast_douglas_fir: 3, western_red_cedar: 1, white_fir: 1, subalpine_fir: 2, lodgepole_pine: 1, western_larch: 0.6}
   shrubs: {vine_maple: 0.6}
   ground: {bluejoint: 1, forest_mosses: 1, salal: 1, sword_fern: 1}
@@ -317,10 +318,11 @@
   name: Sierra Nevada
   resolve: "Sierra Nevada forests"
   # blue oak foothills, then the great mixed conifer belt with sequoia groves, then lodgepole among granite domes
-  tree_cover: 0.55
+  tree_cover: 0.85
+  tree_density: 1.7
   rebase: {terralith:stony_spires: minecraft:forest, terralith:temperate_highlands: minecraft:forest, terralith:white_cliffs: minecraft:forest, terralith:haze_mountain: minecraft:forest, terralith:snowy_shield: minecraft:forest, terralith:forested_highlands: minecraft:forest, minecraft:snowy_slopes: minecraft:forest, minecraft:frozen_peaks: minecraft:forest, minecraft:jagged_peaks: minecraft:forest, minecraft:stony_peaks: minecraft:forest, minecraft:snowy_plains: minecraft:forest, minecraft:snowy_taiga: minecraft:forest, minecraft:grove: minecraft:forest, terrestria:snowy_hemlock_treeline: minecraft:forest, terralith:snowy_badlands: minecraft:forest, terralith:windswept_spires: minecraft:forest, terralith:glacial_chasm: minecraft:forest, terralith:frozen_cliffs: minecraft:forest, terralith:rocky_mountains: minecraft:forest, minecraft:windswept_hills: minecraft:forest, minecraft:meadow: minecraft:forest, terralith:blooming_plateau: minecraft:forest, terralith:granite_cliffs: minecraft:forest, terralith:highlands: minecraft:forest, terralith:tropical_jungle: minecraft:forest}
   also: [minecraft:snowy_slopes, minecraft:frozen_peaks, minecraft:jagged_peaks, minecraft:stony_peaks, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:grove, terrestria:snowy_hemlock_treeline, terralith:snowy_badlands, terralith:windswept_spires, terralith:glacial_chasm, terralith:frozen_cliffs, terralith:rocky_mountains, minecraft:windswept_hills, minecraft:meadow, terralith:blooming_plateau, terralith:granite_cliffs, terralith:highlands, terralith:tropical_jungle]
-  min_temperature: 0.5   # summer snow only on the highest ground; atlas detail biomes here are often snowy
+  min_temperature: 0.75  # summer snow only on the highest ground; atlas detail biomes here are often snowy
   trees: {ponderosa_pine: 4, sugar_pine: 1.5, white_fir: 2, giant_sequoia: 1, lodgepole_pine: 3, blue_oak: 1.5}
   shrubs: {manzanita: 2, chamise: 0.5}
   shrub_cover: 0.12
@@ -341,9 +343,9 @@
   ground_surface:
     geology: "Sierra Nevada batholith: pale granite domes, slabs and talus."
     rock: [diorite, andesite]
-    outcrops: some
-    soil: {coarse_dirt: some, gravel: few}
-  micro: {boulders: 0.015, trails: 0.005, fallen_logs: 0.004}
+    outcrops: few
+    soil: {coarse_dirt: few}
+  micro: {boulders: 0.004, trails: 0.005, fallen_logs: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.7}
   fauna:   # marmot and pika are on the wishlist
     - {type: naturalist:deer, weight: 8, group: [2, 4]}
