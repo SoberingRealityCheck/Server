@@ -23,15 +23,20 @@ final class Tile {
     short[] deck;
     int[] span;
     /** Highest block that blocks the sky, filled in as asked. */
-    final java.util.concurrent.atomic.AtomicIntegerArray sky;
+    java.util.concurrent.atomic.AtomicIntegerArray sky;
 
     static final int UNKNOWN = Integer.MIN_VALUE + 1;
     static final Tile EMPTY = new Tile(-1, 0, 0);
 
     Tile(int level, int x0, int z0) {
         this.level = level; this.x0 = x0; this.z0 = z0;
-        sky = level == 0 ? new java.util.concurrent.atomic.AtomicIntegerArray(SIZE * SIZE) : null;
-        if (sky != null) for (int i = 0; i < SIZE * SIZE; i++) sky.setPlain(i, UNKNOWN);
+    }
+
+    /** Call when drawn: only what stands up can block the sky. */
+    void ready() {
+        if (level != 0 || who == null && deck == null) return;
+        sky = new java.util.concurrent.atomic.AtomicIntegerArray(SIZE * SIZE);
+        for (int i = 0; i < SIZE * SIZE; i++) sky.setPlain(i, UNKNOWN);
     }
 
     int at(int x, int z) { return ((z - z0) >> 2 * level) * SIZE + ((x - x0) >> 2 * level); }
