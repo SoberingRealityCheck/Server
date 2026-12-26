@@ -33,8 +33,10 @@ final class Building {
     int tide = Integer.MIN_VALUE;
     double growth;
     final State state;
-    /** Storeys left standing where the rest has gone over (see Fallen), else 0. */
+    /** Storeys left in place where the rest has moved (see {@link Wreck}), else 0. */
     int stump;
+    /** Whether all but one corner has come down in a heap. */
+    boolean slumped;
     /** How the outer walls and the inside have fared, 0 whole to 1 gone. Each has a history of its own: bare bones may stand beside a shut-up building. */
     final double skin, inside;
     /** Blocks between posts, width of a post line, and the numbers wear is drawn from. */
@@ -101,17 +103,16 @@ final class Building {
         stash = (float) roll(12);
     }
 
-    /** Whether it has gone over: slender towers only, and few of them. Call before anything asks for its posts. */
-    void topple(double toll) {
-        if (state != State.FRAME || height < 45 || height > 230 || wide < 13 || long_ > 75 || height < 1.35 * long_ || height < 2.2 * wide || area < 0.6 * wide * long_) return;
-        if (roll(45) < (0.01 + 0.0008 * (height - 45)) * (1 + 2 * toll)) stump = 2 + (int) (roll(46) * Math.min(6, storeys / 4.0));
-    }
-
     /** The same spread of 0..1 with most of it near the ends. */
     private static double extreme(double r) { return r < 0.5 ? 0.5 * Math.pow(2 * r, 1.8) : 1 - 0.5 * Math.pow(2 - 2 * r, 1.8); }
 
     /** A number of its own, 0..1. */
     double roll(int salt) { return noise.hash(key, salt, 77); }
+
+    /** Takes over what was settled for another: the building this is a part of, or a copy. */
+    void like(Building b) {
+        base = b.base; decay = b.decay; flora = b.flora; soil = b.soil; growth = b.growth; burnt = b.burnt; tide = b.tide; coreX = b.coreX; coreZ = b.coreZ; coreRoom = b.coreRoom; palette = b.palette;
+    }
 
     boolean desert() { return soil != null; }
 
@@ -128,7 +129,12 @@ final class Building {
             double half = Math.max(bay, w.long_ / 2), side = (i * bay * Math.cos(w.biteTurn) + j * bay * Math.sin(w.biteTurn)) / half;
             left = Math.min(left, 1 - w.bite + Math.max(0, side + 1 - w.biteReach) * 1.1);
         }
-        if (w.stump > 0) left = Math.min(left, (w.stump + 2.4 * noise.at(i + (key & 255), j, 1.7, 27)) / storeys);
+        if (w.slumped) {
+            // From the ground to the corner that still stands in a few steps.
+            double corner = ((roll(47) < 0.5 ? -1 : 1) * i * bay / Math.max(bay, w.alongU / 2) + (roll(48) < 0.5 ? -1 : 1) * j * bay / Math.max(bay, w.alongV / 2)) / 2;
+            left = Math.min(left, 0.08 + 0.8 * Math.clamp((corner + 0.12 * noise.at(i, j + (key & 255), 1.5, 27) - 0.1) / 0.55, 0, 1));
+        }
+        if (stump > 0) left = Math.min(left, (stump + 2.4 * noise.at(i + (key & 255), j, 1.7, 27)) / storeys);
         return (int) Math.floor(Math.max(storeys > 1 ? 1 : 0.4, storeys * left));
     }
 

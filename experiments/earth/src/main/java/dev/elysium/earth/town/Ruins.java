@@ -61,12 +61,18 @@ final class Ruins {
             case SHELL -> (int) b.height + 6;
             case FRAME -> (b.whole.stump > 0 ? Math.min(b.storeys, b.whole.stump + 3) : b.storeys) * b.storey + 2;
         };
-        else if (t.fallen(at) != null) { Fallen f = t.fallen(at); top = (int) (Math.max(f.base(f.from), Math.max(f.base((f.from + f.to) / 2), f.base(f.to))) + f.most()) + 12; }
         else if (t.edge != null && t.edge[at] != -128) {
             Building n = t.buildings[t.near[at] - 1];
             top = n.base + 9;
             // Creepers reach out one block from a wall.
             if (t.edge[at] >= -3) top = Math.max(top, n.base + 3 + (int) n.height + 6);
+        }
+        Wreck k = t.wreck(at);
+        if (k != null) {
+            int px = 1 << 2 * t.level, half = px / 2;
+            double x = t.x0 + at % Tile.SIZE * px + half + 0.5, z = t.z0 + at / Tile.SIZE * px + half + 0.5;
+            top = Math.max(top, (int) land.ground(Math.max(1, t.level), x, z) + 10);
+            for (Wreck.Length l : k.lengths) { double[] in = l.span(x, z, 3); if (in != null) top = Math.max(top, (int) in[1] + 1); }
         }
         if (t.deck != null && t.deck[at] != Short.MIN_VALUE) top = Math.max(top, t.deck[at] + (t.span[at] >> Towns.HIGH) + 3);
         return top;
@@ -143,8 +149,8 @@ final class Ruins {
             if (y0 <= top(t, at) && y0 + 15 >= b.base - b.whole.cellars * b.storey - 1) {
                 if (b.whole.state == Building.State.FRAME) frame(t, at, b, x, z, y0, wide, out); else low(t, at, b, x, z, y0, wide, out);
             }
-        } else if (t.fallen(at) != null) lying(t.fallen(at), x, z, y0, wide, out);
-        else if (t.edge != null && t.edge[at] != -128) beside(t, at, x, z, y0, wide, out);
+        } else if (t.edge != null && t.edge[at] != -128) beside(t, at, x, z, y0, wide, out);
+        if (t.wreck(at) != null) wreck(t.wreck(at), b, x, z, y0, wide, out);
         if (t.deck != null && t.deck[at] != Short.MIN_VALUE) deck(t, at, x, z, y0, out);
         if (wide == 1 && t.under != null) under(t, at, x, z, y0, out);
     }
@@ -152,7 +158,7 @@ final class Ruins {
     private static boolean same(Tile t, int col, int row, Building b) {
         if (col < 0 || row < 0 || col >= Tile.SIZE || row >= Tile.SIZE) return true;
         Building n = t.building(row * Tile.SIZE + col);
-        return n != null && n.whole == b.whole;
+        return n != null && n.key == b.key;
     }
 
     /** Above which height over the ground floor a column faces the open: 0 on an outer wall, the lower neighbour's roof where a tower steps up. */
@@ -206,7 +212,7 @@ final class Ruins {
         if (lift) coreTop = Math.min(coreTop, Math.max(1, b.post((int) Math.rint(b.u(w.coreX, w.coreZ) / b.bay), (int) Math.rint(b.v(w.coreX, w.coreZ) / b.bay))));
         boolean wet = w.cellars > 0 && land.waterY(x, z) != Integer.MIN_VALUE;
         int cellars = wet ? 0 : w.cellars;
-        double damp = noise.even(x, z, 13, 30);
+        double damp = noise.even(x, z, 13, 30), mound = b.slumped ? mound(b, x, z) : 0;
 
         for (int n = 0; n < 16; n++) {
             int y = y0 + n, r = y - b.base;
@@ -221,6 +227,7 @@ final class Ruins {
                 if (shaft != null) { out[n] = shaft; continue; }
             }
             if (r < 0) { out[n] = cellar(b, rim, onU && onV, x, y, z, r, m, s, cellars, damp); continue; }
+            if (b.slumped && r > 0 && r <= mound) { out[n] = r > mound - 1 && noise.even(x, z, 6, 32) < b.growth ? green(b.decay, b.flora, noise.hash(x, z, 33)) : debris(b, x, r, z); continue; }
             if (r == 0) { out[n] = rim || post ? p.trim() : groundFloor(b, x, z, i, j, cellars > 0); continue; }
             if (post && r <= postTop * s) { out[n] = rim && !p.curtain() ? wall(p, x, y, z, b) : beam(b, x, y, z); continue; }
             if (m == 0) {
@@ -434,7 +441,7 @@ final class Ruins {
         Building b = t.buildings[t.near[at] - 1];
         double away = -t.edge[at] / 2.0;
         boolean tall = b.whole.state == Building.State.FRAME;
-        double reach = tall ? 3 + Math.min(5, b.height / 14) : 2.5;
+        double reach = b.slumped ? 11 : tall ? 3 + Math.min(5, b.height / 14) : 2.5;
         if (b.soil != null && b.decay.dust() > 0.1 && y0 <= b.base + 9 && y0 + 15 >= b.base - 6) {
             // Drifts lean on the side the wind comes from and trail off over ten metres.
             double side = windward(b, x, z), h = b.decay.dust() * ((tall ? 3.2 : 2.2) + 2.6 * side) * (1 - away / 11) + 1.3 * noise.at(x, z, 8, 183) - 0.7;
@@ -442,12 +449,12 @@ final class Ruins {
             if (h >= 0.5 && Math.abs(ground - b.base) <= 4 && land.waterY(x, z) == Integer.MIN_VALUE) for (int y = ground + 1; y <= ground + Math.min(5, Math.round(h)); y++) if (y >= y0 && y < y0 + 16) out[y - y0] = b.soil;
         }
         if (away <= reach && y0 <= b.base + 9 && y0 + 15 >= b.base - 6) {
-            double high = (tall ? 1 + Math.min(3, b.height / 25) : 1.6) * b.wear * 1.3, h = high * (1 - away / reach) + 1.6 * noise.at(x, z, 5, 75) - 0.9;
+            double high = b.slumped ? 4.5 + 2 * noise.even(x, z, 14, 212) : (tall ? 1 + Math.min(3, b.height / 25) : 1.6) * b.wear * 1.3, h = high * (1 - away / reach) + 1.6 * noise.at(x, z, 5, 75) - 0.9;
             if (t.way != null && t.way[at] == Tile.ROADWAY) h -= 0.8;
             if (h >= 0.5) {
                 int ground = land.surfaceY(x, z);
                 if (Math.abs(ground - b.base) <= 4 && land.waterY(x, z) == Integer.MIN_VALUE)
-                    for (int y = ground + 1; y <= ground + Math.min(4, Math.round(h)); y++) if (y >= y0 && y < y0 + 16) out[y - y0] = debris(b, x, y, z);
+                    for (int y = ground + 1; y <= ground + Math.min(b.slumped ? 7 : 4, Math.round(h)); y++) if (y >= y0 && y < y0 + 16) out[y - y0] = debris(b, x, y, z);
             }
         }
         // Creepers hang on the outer wall where plants grow well: vines, whole walls of leaves, roots in the tropics.
@@ -476,50 +483,67 @@ final class Ruins {
         }
     }
 
-    // Fallen towers ------------------------------------------------------------------------------
+    // Failed towers ------------------------------------------------------------------------------
 
-    private void lying(Fallen f, int x, int z, int y0, int wide, BlockState[] out) {
-        double[] p = f.at(x + 0.5, z + 0.5);
-        if (p == null) return;
-        Building b = f.tower;
-        double a = p[0] - f.from, w = p[1], stands = f.stands(p);
-        int base = (int) Math.floor(f.base(p[0])), top = (int) Math.round(stands), ground = land.surfaceY(x, z);
-        if (y0 > Math.max(base + top, ground + 6)) return;
-        if (p[3] > 0) {
-            for (int n = 0; n < 16; n++) if (y0 + n > ground && y0 + n - base <= top) out[n] = debris(b, x, y0 + n - base, z);
-            return;
+    /** What a tower that leans, hangs or lies puts over a column, and what it did to the buildings it struck. */
+    private void wreck(Wreck k, Building b, int x, int z, int y0, int wide, BlockState[] out) {
+        double px = x + 0.5, pz = z + 0.5, dent = 1 + 4 * noise.even(x, z, 6, 205), low = 1e9;
+        int ground = land.surfaceY(x, z);
+        boolean own = b != null && k.is(b), swept = k.swept();
+        if (own && k.stump == 0) for (int n = 0; n < 16; n++) if (y0 + n > b.base) out[n] = null;
+        if (b != null && !own) for (Wreck.Length l : k.lengths) {
+            double[] in = l.span(px, pz, dent);
+            if (in != null) for (int n = 0; n < 16; n++) if (y0 + n > Math.max(b.base, in[0]) && (swept || y0 + n <= in[1])) out[n] = null;
         }
-        // Along the shell, m counts from one old floor to the next; the bays run across it and up.
-        int along = (int) Math.floor(a), k = Math.floorDiv(along, b.storey), m = along - k * b.storey, i = (int) Math.rint(w / b.bay), across = (int) Math.floor(w + f.half);
-        boolean postW = Math.abs(w - i * b.bay) < Math.max(1, wide) / 2.0, side = f.half - Math.abs(w) < Math.max(1.1, wide), slab = wide > 1 ? m < wide : m == 0, way = Math.abs(w) < (p[2] < 4 ? 5 : 2);
-        boolean open = f.open(p[0], w);
-        // Old floors stand up as ribs, each broken off at a height of its own.
-        double rib = noise.hash(k, b.key, 201) < 0.3 ? 0.2 * top : top * (0.72 + 0.36 * noise.even(w + 31 * k, b.key & 1023, 15, 200));
-        double heap = 1.6 + 3 * noise.at(a, w, 7, 192) + (p[2] < 6 ? 2.5 : 0), rough = noise.even(a, w, 9, 193);
-        for (int n = 0; n < 16; n++) {
-            int y = y0 + n, r = y - base;
-            if (y <= ground || r > top) continue;
-            boolean roof = r >= top - (wide - 1), postR = r % 6 == 0;
-            // Through the middle runs the old lift shaft.
-            int step = y - Math.max(base, ground);
-            if (way && step > 0 && step <= 3) { if (step == 1 && heap > 3.6) out[n] = debris(b, x, r, z); continue; }
-            if (r <= heap && (r < 2 || !roof)) { out[n] = debris(b, x, r, z); continue; }
-            if (open) {
-                if ((slab || m == 1) && r <= rib) { if (noise.even(w + 57 * k, r, 9, 196) > 0.08 + 0.2 * b.inside) out[n] = noise.hash(x + 7L * y, z, 34) < 0.2 ? b.palette.worn() : b.palette.slab(); }
-                else if (side && r <= 0.45 * top && !(m >= 2 && r % 4 > 1) || postW && postR && r <= 0.4 * top) out[n] = beam(b, x, y, z);
-                continue;
+        int clear = 0;
+        for (Wreck.Length l : k.lengths) {
+            double[] in = l.span(px, pz, 3);
+            if (in == null) continue;
+            low = Math.min(low, in[0]);
+            for (int n = Math.max(0, (int) Math.floor(in[0] - 0.5 - y0)); n < 16 && y0 + n + 0.5 <= in[1]; n++) {
+                int y = y0 + n;
+                if (y <= ground) continue;
+                double f = l.f(px, y + 0.5, pz), s = l.s(px, y + 0.5, pz), h = l.h(px, y + 0.5, pz), up = l.front - f;
+                if (h < l.from + 2.5 * noise.at(f, s, 5, 206) * (k.stump > 0 ? 1 : 0) || h > l.to + 1.5 * noise.at(f, s, 5, 207)) continue;
+                if (up > k.left(f, s, h, l, noise)) continue;
+                // The shaft in its middle is a way through one that lies down.
+                if (k.how == Wreck.How.FELL && Math.abs(s) < 2 && up >= 1 && up < 4.6) { out[n] = null; clear |= 1 << n; continue; }
+                BlockState is = k.block(f, s, h, l, wide, (at, cube) -> upright(k, at, wide, cube));
+                if (is == null || is.isAir()) continue;
+                // What only stands or grows on a level floor has slid away.
+                if (!is.canOcclude() && !(is.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock)) continue;
+                out[n] = is;
             }
-            if (postW && (roof || postR) || slab && (roof || side)) { out[n] = beam(b, x, y, z); continue; }
-            if (roof || side) {
-                // Once a wall with windows: they look at the sky now, or stand on their sides.
-                int q = roof ? across : r;
-                boolean window = m >= 2 && (q & 3) > 0 && (q & 3) < 3;
-                double held = noise.even(k + 0.2 * (b.key & 255), Math.floorDiv(q, 6) + (side ? 40 : 0), 2.3, 194);
-                if (!window && held < 1.1 - 0.6 * b.skin) out[n] = roof && rough < b.growth * 0.45 ? green(b.decay, b.flora, noise.hash(x, z, 195)) : b.palette.curtain() ? beam(b, x, y, z) : wall(b.palette, x, y, z, b);
-                continue;
-            }
-            if (slab && noise.even(w + 57 * k, r, 6, 196) > 0.12 + 0.55 * b.inside) out[n] = noise.hash(x + 7L * y, z, 34) < 0.2 ? b.palette.worn() : b.palette.slab();
         }
+        // Rubble under and beside what came down to the ground.
+        double[] near = null;
+        for (Wreck.Length l : k.lengths) { double[] in = l.span(px, pz, Wreck.SPILL); if (in != null && (near == null || in[0] < near[0])) near = in; }
+        if (near == null || near[0] > ground + 2 || k.stump == 0 && low == 1e9 && b != null || y0 > ground + 9 || y0 + 15 <= ground) return;
+        double heap = (low < ground + 5 ? 5.5 : 3.8) * noise.even(x, z, 8, 208) - 0.8 * noise.hash(x, z, 209);
+        if (land.waterY(x, z) != Integer.MIN_VALUE) heap *= 0.5;
+        for (int n = Math.max(0, ground + 1 - y0); n < 16 && y0 + n <= ground + heap; n++) if ((clear >> n & 1) == 0 && (out[n] == null || out[n].isAir())) out[n] = debris(k.tower, x, y0 + n, z);
+    }
+
+    /** A cube of the tower as it stood, from its ground floor up. */
+    private void upright(Wreck k, int[] at, int wide, BlockState[] cube) {
+        BlockState[] c = new BlockState[16];
+        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
+            int x = (at[0] << 4) + lx, z = (at[2] << 4) + lz;
+            Tile t = towns.tile(0, x, z);
+            if (t.level < 0) continue;
+            int i = t.at(x, z);
+            Building b = t.building(i);
+            if (b == null || !k.is(b)) continue;
+            Arrays.fill(c, null);
+            frame(t, i, k.upright, x, z, k.upright.base + (at[1] << 4), wide, c);
+            for (int n = 0; n < 16; n++) cube[(n << 4 | lz) << 4 | lx] = c[n];
+        }
+    }
+
+    /** The mound that a slumped building's floors have made, in metres over its ground floor. */
+    private double mound(Building b, int x, int z) {
+        double u = 2 * b.u(x + 0.5, z + 0.5) / b.whole.alongU, v = 2 * b.v(x + 0.5, z + 0.5) / b.whole.alongV, middle = Math.max(0, 1 - 0.6 * (u * u + v * v));
+        return Math.min(b.whole.height * 0.2, 22) * middle * (0.55 + 0.7 * noise.even(x, z, 13, 210)) + 2.5 * noise.at(x, z, 4, 211);
     }
 
     // Bridges ------------------------------------------------------------------------------------
@@ -605,12 +629,11 @@ final class Ruins {
         Decay decay = drowned ? Decay.DROWNED : t.decay;
         int at = t.at(x, z);
         if (t.who != null && t.who[at] != 0) return voxel > 1 ? t.building(at).state == Building.State.FOOTINGS ? COBBLE : null : null;
-        Fallen f = t.fallen(at);
-        if (f != null) {
-            // Little light reaches the ground inside a shell; where the roof is gone, the land comes back in patches.
-            double[] p = f.at(x + 0.5, z + 0.5);
-            boolean dim = p != null && p[3] == 0 && !f.open(p[0], p[1]);
-            return dim || noise.even(x, z, 5, 202) < 0.5 ? noise.hash(x, z, 203) < 0.35 ? GRAVEL : noise.hash(x, z, 203) < 0.6 ? f.tower.flora.earth() : COBBLE : null;
+        Wreck k = t.wreck(at);
+        if (k != null) for (Wreck.Length l : k.lengths) {
+            // Little light reaches the ground under what lies on it.
+            double[] in = l.span(x + 0.5, z + 0.5, 1);
+            if (in != null && in[0] < land.ground(1, x, z) + 5) return noise.hash(x, z, 203) < 0.35 ? GRAVEL : noise.hash(x, z, 203) < 0.6 ? k.tower.flora.earth() : COBBLE;
         }
         int way = t.way == null ? 0 : t.way[at];
         if (way == 0 && t.deck != null && t.deck[at] != Short.MIN_VALUE && t.deck[at] <= land.ground(1, x, z) + 0.6) way = Tile.ROADWAY;
@@ -682,18 +705,26 @@ final class Ruins {
         if (v > 64) return;
         if (v <= 4) { near(v, x0, y0, z0, height, out); return; }
         Tile t = towns.tile(v == 8 ? 1 : 2, x0, z0);
-        if (t.level < 0 || t.who == null && t.deck == null && t.fallen == null) return;
+        if (t.level < 0 || t.who == null && t.deck == null && t.wreck == null) return;
         int px = 1 << 2 * t.level;
         if (t.deck != null) spans(t, v, x0, y0, z0, height, out);
-        if (t.fallen != null) for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
-            int x = x0 + vx * v + v / 2, z = z0 + vz * v + v / 2;
-            Fallen f = t.fallen(t.at(x, z));
-            double[] p = f == null ? null : f.at(x + 0.5, z + 0.5);
-            if (p == null) continue;
-            int base = (int) f.base(p[0]), top = (int) (f.stands(p) * (p[3] == 0 && f.open(p[0], p[1]) ? 0.65 : 1));
-            for (int vy = Math.max(0, Math.floorDiv(base + 1 - y0, v)); vy <= Math.min(height - 1, Math.floorDiv(base + top - v / 2 - y0, v)); vy++) {
-                double q = noise.hash(x + 31L * vy, z, 197);
-                out.set(vx, vy, vz, q < 0.3 ? SHADE : q < 0.3 + 0.3 * f.tower.growth ? f.tower.flora.turf() : f.tower.palette.curtain() ? f.tower.palette.frame() : f.tower.palette.wall()[0]);
+        if (t.wreck != null) for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
+            double x = x0 + (vx + 0.5) * v, z = z0 + (vz + 0.5) * v;
+            Wreck k = t.wreck(t.at((int) x, (int) z));
+            if (k != null) for (Wreck.Length l : k.lengths) {
+                double[] in = l.span(x, z, 0);
+                if (in == null) continue;
+                Palette p = k.tower.palette;
+                for (int vy = Math.max(0, Math.floorDiv((int) Math.max(in[0], k.tower.base - 20) - y0 + v / 2, v)); vy < height; vy++) {
+                    double y = y0 + (vy + 0.5) * v;
+                    if (y > in[1]) break;
+                    double f = l.f(x, y, z), s = l.s(x, y, z), h = l.h(x, y, z), q = noise.hash(x0 + vx + 31L * vy, z0 + vz, 197);
+                    if (l.front - f > k.left(f, s, h, l, noise)) continue;
+                    // Bands of floors, which show which way it has turned.
+                    boolean band = Math.floorMod((int) Math.floor(h / Math.max(v, 4)), 2) == 0;
+                    if (q > 0.97 || !band && q > 0.8) continue;
+                    out.set(vx, vy, vz, band ? !p.curtain() && k.tower.skin < 0.6 ? p.wall()[0] : p.frame() : SHADE);
+                }
             }
         }
         if (t.who == null) return;
@@ -719,6 +750,9 @@ final class Ruins {
             double x = x0 + (vx + 0.5) * v, z = z0 + (vz + 0.5) * v, u = b.u(x, z), w = b.v(x, z);
             boolean frame = b.whole.state == Building.State.FRAME;
             double tall = frame ? b.post((int) Math.rint(u / b.bay), (int) Math.rint(w / b.bay)) * b.storey : b.height * (b.state == Building.State.WALLS ? 0.4 : 0.9);
+            if (b.slumped) tall = Math.max(tall, mound(b, (int) x, (int) z));
+            Wreck k = t.wreck(t.at((int) x, (int) z));
+            if (k != null && k.swept() && !k.is(b)) for (Wreck.Length l : k.lengths) { double[] in = l.span(x, z, 2); if (in != null) tall = Math.min(tall, in[0] - b.base); }
             if (tall < v * 0.5) continue;
             int bottom = Math.floorDiv(b.base + 1 - y0, v), last = Math.floorDiv(b.base + (int) (tall - 0.5 * v) - y0, v);
             // Which way the outer wall faces here, and how far up a lower neighbour hides it.
@@ -787,7 +821,7 @@ final class Ruins {
 
     private void near(int v, int x0, int y0, int z0, int height, Built.Voxels out) {
         Tile t = towns.tile(0, x0, z0);
-        if (t.level < 0 || t.who == null && t.deck == null && t.fallen == null) return;
+        if (t.level < 0 || t.who == null && t.deck == null && t.wreck == null) return;
         if (t.deck != null) spans(t, v, x0, y0, z0, height, out);
         BlockState[] column = new BlockState[16];
         for (int vz = 0; vz < 16; vz++) for (int vx = 0; vx < 16; vx++) {
@@ -795,8 +829,8 @@ final class Ruins {
             if (top == NOTHING) continue;
             Building b = t.building(at);
             boolean green = b != null && t.edge != null && t.edge[at] >= 0 && t.edge[at] < 2 * v && creeps(b, x, z);
-            Fallen lies = t.fallen(at);
-            int low = t.deck != null && t.deck[at] != Short.MIN_VALUE ? y0 : lies != null ? (int) lies.base(lies.from) - 40 : (b != null ? b.base : t.buildings[t.near[at] - 1].base) - 4;
+            Wreck over = t.wreck(at);
+            int low = t.deck != null && t.deck[at] != Short.MIN_VALUE ? y0 : over != null ? over.tower.base - 40 : (b != null ? b.base : t.buildings[t.near[at] - 1].base) - 4;
             for (int c = Math.max(0, Math.floorDiv(low - y0, 16)); c <= Math.floorDiv(top - y0, 16) && c * 16 < height * v; c++) {
                 Arrays.fill(column, null);
                 column(t, x, z, y0 + c * 16, v, column);
