@@ -1,14 +1,14 @@
 //! Puts one tile together and packs it as described in FORMAT.md.
 
 use crate::heights::{FEATHER, Heights, Window};
-use crate::water::{EVEN, SPREAD, Water};
+use crate::water::{EVEN, LOWEST, SPREAD, Water};
 use std::io::Write;
 
 const SIZE: usize = 512;
 const CELL: usize = 32; // pixels per source detail cell
 /// Everything that looks at neighbours must fit in the margin, or tiles would not meet exactly.
 const MARGIN: usize = 64;
-const _: () = assert!(FEATHER + SPREAD as usize + EVEN < MARGIN);
+const _: () = assert!(FEATHER + SPREAD as usize + EVEN < MARGIN && FEATHER + LOWEST + EVEN < MARGIN);
 const DRY: i16 = i16::MIN;
 
 pub struct Maker {

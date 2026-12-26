@@ -16,6 +16,9 @@ const RIVER: u8 = 2;
 const SEA: u8 = 3;
 /// How far a lake may spread past its drawn outline over ground that is just as flat, in pixels.
 pub const SPREAD: u32 = 24;
+/// Land cover outlines climb a little way up the shore, so there the surface is the lowest ground
+/// under water this near, in pixels.
+pub const LOWEST: usize = 16;
 /// Radius for evening out a river's surface where the source is coarse, in pixels.
 pub const EVEN: usize = 8;
 
@@ -116,10 +119,12 @@ impl Water {
         for i in 0..n {
             unmapped[i] |= ground.detail[i] == WORLD_DETAIL;
         }
+        let mut from_cover = vec![false; n];
         if unmapped.contains(&true) {
             for (i, share) in cover::water_share(h, w)?.into_iter().enumerate() {
                 if unmapped[i] && kinds[i] == 0 && share > 0.5 {
                     kinds[i] = if ground.heights[i] < 0.5 { SEA } else { RIVER };
+                    from_cover[i] = kinds[i] == RIVER;
                 }
             }
         }
@@ -148,7 +153,12 @@ impl Water {
         // Rivers slope, so their surface is the ground itself, evened out where the source is coarse.
         if kinds.contains(&RIVER) {
             let even = if w.spacing < 10.0 && ground.detail.iter().any(|&d| d > 1) {
-                average(&ground.heights, w.size, EVEN, |i| kinds[i] == RIVER)
+                let mut rough = ground.heights.clone();
+                if from_cover.contains(&true) {
+                    let low = lowest(&rough, w.size, LOWEST, |i| from_cover[i]);
+                    (0..n).filter(|&i| from_cover[i]).for_each(|i| rough[i] = low[i]);
+                }
+                average(&rough, w.size, EVEN, |i| kinds[i] == RIVER)
             } else {
                 ground.heights.clone()
             };
@@ -270,6 +280,23 @@ fn fill(rings: &[Vec<(i32, i32)>], w: &Window, mut paint: impl FnMut(usize)) {
             }
         }
     }
+}
+
+/// The lowest value in a (2 * reach + 1) square, counting only pixels that are `in_use`.
+fn lowest(values: &[f32], size: usize, reach: usize, in_use: impl Fn(usize) -> bool) -> Vec<f32> {
+    // Along rows first, then along columns of that result: the same answer for far less work.
+    let start: Vec<f32> =
+        (0..values.len()).map(|i| if in_use(i) { values[i] } else { f32::INFINITY }).collect();
+    let pass = |from: &[f32], step: usize, place: fn(usize, usize) -> usize| -> Vec<f32> {
+        (0..from.len())
+            .map(|i| {
+                let k = place(i, size);
+                let (back, ahead) = (reach.min(k), reach.min(size - 1 - k));
+                (0..=back + ahead).map(|j| from[i - back * step + j * step]).fold(f32::INFINITY, f32::min)
+            })
+            .collect()
+    };
+    pass(&pass(&start, 1, |i, size| i % size), size, |i, size| i / size)
 }
 
 /// Mean over a (2 * reach + 1) square, counting only pixels that are `in_use`.
