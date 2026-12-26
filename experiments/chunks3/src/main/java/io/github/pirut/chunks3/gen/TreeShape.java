@@ -133,6 +133,9 @@ final class TreeShape {
 
     int blocks() { return at.length; }
 
+    /** Adds how often each upright state is in the shape. */
+    void count(Object2IntOpenHashMap<BlockState> into) { for (short l : look) into.addTo(palette[0][l], 1); }
+
     /**
      * Writes the blocks that fall in the box (x0..x1, y0..y1, z0..z1) for a tree whose origin is
      * at (ox, oy, oz), turned {@code turn} quarters; {@code ground} gives a column's ground height.

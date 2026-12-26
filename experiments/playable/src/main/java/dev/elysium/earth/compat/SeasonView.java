@@ -34,7 +34,7 @@ public final class SeasonView {
     public static boolean changed() {
         if (wait-- > 0) return false;
         long now = ClientCon.nowSolarTerm.ordinal() * 31L + ClientCon.progress / 10;
-        now = now * 31 + SnowLine.get(false) / LINE_STEP;
+        now = now * 31 + line() / LINE_STEP;
         long cover = 0;
         for (Holder<Biome> biome : SEEN) cover += (biome.hashCode() | 1L) * (depth(biome) / COVER_STEP);
         now = now * 31 + cover;
@@ -46,13 +46,19 @@ public final class SeasonView {
         return true;
     }
 
+    /** The line where the camera is, which serves for all that is in sight. */
+    private static int line() {
+        var eye = Minecraft.getInstance().gameRenderer.mainCamera().blockPosition();
+        return SnowLine.get(false, eye.getX(), eye.getZ());
+    }
+
     private static int depth(Holder<Biome> biome) { return WeatherManager.getSnowDepthAtBiome(Minecraft.getInstance().level, biome.value()); }
 
     /** The part of the ground under snow, 0 to 1. */
     public static float cover(Holder<Biome> biome, int y) {
         if (biome == null || !biome.value().hasPrecipitation()) return 0;
         seen(biome);
-        int line = SnowLine.get(false);
+        int line = line();
         float height = line == SnowLine.NONE ? 0 : Mth.clamp((y - line) / 120F + 0.5F, 0, 1);
         return Math.max(height, Mth.clamp(depth(biome) / 100F, 0, 1));
     }

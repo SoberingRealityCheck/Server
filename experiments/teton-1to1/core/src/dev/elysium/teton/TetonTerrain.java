@@ -32,6 +32,8 @@ public final class TetonTerrain {
         final byte[] cover = new byte[256];
         final int[] thickness = new int[256]; // blocks of cover, counted down from the surface
         final int[] canopy = new int[256]; // top tree block, or Integer.MIN_VALUE
+        final int[] crown = new int[256]; // lowest height with foliage, or Integer.MAX_VALUE
+        final int[] trunk = new int[256]; // top log of a trunk standing here, or Integer.MIN_VALUE
         List<Forest.Tree> trees = List.of();
         int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE, solidRockTop = Integer.MAX_VALUE;
     }
@@ -90,6 +92,16 @@ public final class TetonTerrain {
     /** Highest tree block over (x,z), or Integer.MIN_VALUE where no tree covers it. */
     public int canopyY(int x, int z) {
         return forest == null ? Integer.MIN_VALUE : column(x >> 4, z >> 4).canopy[(z & 15) << 4 | (x & 15)];
+    }
+
+    /** Where a tree's foliage starts over (x,z), its trunk's column included, or Integer.MAX_VALUE where there is none. */
+    public int crownY(int x, int z) {
+        return forest == null ? Integer.MAX_VALUE : column(x >> 4, z >> 4).crown[(z & 15) << 4 | (x & 15)];
+    }
+
+    /** Top of the trunk standing at (x,z), or Integer.MIN_VALUE. */
+    public int trunkY(int x, int z) {
+        return forest == null ? Integer.MIN_VALUE : column(x >> 4, z >> 4).trunk[(z & 15) << 4 | (x & 15)];
     }
 
     /** Share of ground under forest around a point, for views too coarse to hold single trees. */
@@ -223,11 +235,21 @@ public final class TetonTerrain {
 
     private void grow(Column c, int x0, int z0) {
         Arrays.fill(c.canopy, Integer.MIN_VALUE);
+        Arrays.fill(c.crown, Integer.MAX_VALUE);
+        Arrays.fill(c.trunk, Integer.MIN_VALUE);
         c.trees = forest.near(x0, z0, (x, z) -> surfaceY(x, z, 1));
         for (Forest.Tree tree : c.trees) {
             for (int z = Math.max(z0, tree.z() - Forest.REACH); z <= Math.min(z0 + 15, tree.z() + Forest.REACH); z++) {
                 for (int x = Math.max(x0, tree.x() - Forest.REACH); x <= Math.min(x0 + 15, tree.x() + Forest.REACH); x++) {
                     int i = (z - z0) << 4 | (x - x0);
+                    if (x == tree.x() && z == tree.z()) {
+                        c.trunk[i] = tree.top();
+                        if (!tree.snag()) c.crown[i] = Math.min(c.crown[i], tree.base() + tree.crownBase());
+                    } else {
+                        for (int y = tree.base() + tree.crownBase(); y < Math.min(tree.top() + 1, c.crown[i]); y++) {
+                            if (tree.at(x, y, z) != null) c.crown[i] = y;
+                        }
+                    }
                     for (int y = tree.top(); y > Math.max(tree.base(), c.canopy[i]); y--) {
                         if (tree.at(x, y, z) == null) continue;
                         c.canopy[i] = y;

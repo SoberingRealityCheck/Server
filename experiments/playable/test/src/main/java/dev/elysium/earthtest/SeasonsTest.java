@@ -100,7 +100,7 @@ public final class SeasonsTest extends SurvivalTest {
         on(() -> { player.setItemInHand(InteractionHand.MAIN_HAND, stack); player.connection.handleUseItem(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 1, 0, player.getXRot())); return null; });
     }
 
-    private void play() {
+    void play() {
         section("spawn", () -> { player = join("Tester"); run("gamemode creative"); ticks(40); });
         BlockPos base = on(() -> player.blockPosition()).offset(24, 0, 0);
         pad = on(() -> { cubes().loadAround(base); return level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base).above(); });

@@ -4,14 +4,15 @@
 usage: run.py [--out DIR] [--mods JAR ...] [--packs ZIP_OR_DIR ...] [--boots play,reload] [--files DIR] [--limit SECONDS]
 
 --mods   extra mod jars; --packs datapacks for the world; --files a folder copied into the server directory (configs).
-Tiles come from TETON_TILES (default /mnt/project-files/teton-1to1/tiles).
+Tiles come from EARTH_TILES (default /mnt/project-files/earth-1to1/tiles). The generator needs the content mods and the
+pack's settings, so give it assemble.py's server/mods and server/files.
 """
 import argparse, os, pathlib, shutil, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 MC = pathlib.Path("/opt/mc")
 FAPI = MC / "cache/fabric-api-0.161.0+26.2.jar"
-OURS = [HERE.parent / "chunks3/.build/chunks3.jar", HERE / ".build/elysium_earth.jar", HERE / ".build/earthtest.jar"]
+OURS = [HERE.parent / "chunks3/.build/chunks3.jar", HERE / ".build/earthgen.jar", HERE / ".build/elysium_earth.jar", HERE / ".build/earthtest.jar"]
 BAD = ("Mixin apply", "MixinApplyError", "InvalidInjectionException", "@Mixin target", "Exception", "Incompatible mods", "/ERROR]")
 
 
@@ -50,13 +51,13 @@ for p in map(pathlib.Path, a.packs):
     "simulation-distance=6\nspawn-protection=0\npause-when-empty-seconds=-1\nmax-tick-time=-1\nfunction-permission-level=4\n")
 bundle = MC / "bundle/META-INF"
 classpath = ":".join(jars(MC / "libs") + jars(bundle / "libraries"))
-tiles = os.environ.get("TETON_TILES", "/mnt/project-files/teton-1to1/tiles")
+tiles = os.environ.get("EARTH_TILES", "/mnt/project-files/earth-1to1/tiles")
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="")
 ok = True
 for boot in boots:
     log, start = out / f"{boot}.log", time.time()
     with open(log, "w") as f:
-        p = subprocess.Popen(["/opt/jdk25/lib/jvm/bin/java", "-Xmx5G", *os.environ.get("EARTH_JVM", "").split(), f"-Dteton.tiles={tiles}", f"-Dearthtest={boot}",
+        p = subprocess.Popen(["/opt/jdk25/lib/jvm/bin/java", "-Xmx5G", *os.environ.get("EARTH_JVM", "").split(), f"-Delysium.earth.tiles={tiles}", f"-Dearthtest={boot}",
                               f"-Dfabric.gameJarPath={bundle / 'versions/26.2/server-26.2.jar'}", "-cp", classpath,
                               "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"],
                              cwd=server, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env)

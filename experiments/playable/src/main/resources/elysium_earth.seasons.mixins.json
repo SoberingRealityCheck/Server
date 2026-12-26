@@ -9,7 +9,8 @@
     "world.VoidTeleportMixin",
     "ecliptic.MapCheckerMixin",
     "ecliptic.RandomTickMixin",
-    "ecliptic.RainOrSnowMixin"
+    "ecliptic.RainOrSnowMixin",
+    "ecliptic.SnowTermMixin"
   ],
   "client": [
     "ecliptic.ClientLineMixin",

@@ -105,7 +105,7 @@
 
 428:  # Chihuahuan Desert (monsoon = wet)
   regime: tropical
-  grass:        {mid_wet: "#b0ac72", mid_dry: "#c8b488"}
+  grass:        {mid_wet: "#9c9a64", mid_dry: "#bca87c"}
   minecraft:oak_leaves:      {mid_wet: "#77864a", mid_dry: "#86865a"}             # creosote: olive
   minecraft:mangrove_leaves: {mid_wet: "#7ea448", mid_dry: "#9a9268"}             # ocotillo
   minecraft:acacia_leaves:   {mid_wet: "#9ab862", mid_dry: "#a8a874"}
@@ -258,7 +258,7 @@ boreal_larch:
 
 353:  # Southern Rockies
   regime: temperate
-  grass:        {mid_spring: "#8aa858", mid_summer: "#86a452", late_summer: "#b2ac6c", early_autumn: "#b4a266", mid_autumn: "#b09c5c", mid_winter: "#a09878"}
+  grass:        {mid_spring: "#86985e", mid_summer: "#848e5a", late_summer: "#a8a06c", early_autumn: "#b4a266", mid_autumn: "#b09c5c", mid_winter: "#a09878"}
   minecraft:spruce_leaves:     {all: "#3a5a40"}                                        # Engelmann spruce, fir, pinyon
   biomesoplenty:pine_leaves:   {all: "#5a7248"}                                        # ponderosa
   minecraft:birch_leaves:      {early_spring: bare, mid_spring: "#a4c860", mid_summer: "#82ae48", early_autumn: "#d4c040", mid_autumn: "#e8b428", late_autumn: bare, mid_winter: bare}   # aspen gold

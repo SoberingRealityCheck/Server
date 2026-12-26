@@ -6,6 +6,7 @@ import dev.elysium.teton.PlaceholderElevation;
 import dev.elysium.teton.TectonicDetail;
 import dev.elysium.teton.TetonTerrain;
 import dev.elysium.teton.TileElevation;
+import dev.elysium.teton.Zones;
 import io.github.pirut.chunks3.Cubic;
 import io.github.pirut.chunks3.far.Far;
 import io.github.pirut.chunks3.gen.CubeGenerator;
@@ -16,7 +17,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
@@ -25,9 +25,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.IdMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import io.github.pirut.chunks3.mc.Mc;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -44,11 +44,11 @@ public final class TetonGenerator implements CubeGenerator {
     private static final int FINE_DEPTH = 32;
     /** Far levels up to this one (4-block voxels) take their cover from the core. */
     private static final int EXACT_COVER_LEVELS = 2;
-    private static final ResourceKey<Biome> BIOME = Biomes.MEADOW;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
+    private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultBlockState();
     private static final BlockState LEAF = Blocks.SPRUCE_LEAVES.defaultBlockState()
             .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
     /** Height a forest adds to ground seen from too far to hold single trees. */
@@ -71,13 +71,18 @@ public final class TetonGenerator implements CubeGenerator {
     }
 
     private final TetonTerrain terrain;
-    private final Holder<Biome> biome;
+    /** Indexed by {@link Zones.Zone#ordinal}. */
+    private final List<Holder<Biome>> biomes = new ArrayList<>();
+    private final Zones zones;
     private final IdMap<Holder<Biome>> biomeIds;
     private final String fingerprint;
     private final ThreadLocal<byte[]> cubeBuffer = ThreadLocal.withInitial(() -> new byte[4096]);
 
     TetonGenerator(long seed, Registry<Biome> biomes) {
-        this.biome = biomes.getOrThrow(BIOME);
+        for (Zones.Zone zone : Zones.Zone.values()) {
+            this.biomes.add(biomes.getOrThrow(ResourceKey.create(Registries.BIOME,
+                    Identifier.fromNamespaceAndPath("chunks3test", "teton_" + zone.name().toLowerCase(java.util.Locale.ROOT)))));
+        }
         this.biomeIds = biomes.asHolderIdMap();
         Source source = source();
         Path tiles = source.directory();
@@ -90,6 +95,7 @@ public final class TetonGenerator implements CubeGenerator {
                     source().elevation() instanceof dev.elysium.teton.NestedElevation ? "loaded" : "not found");
             this.fingerprint = tiles.toAbsolutePath() + "|" + newest(tiles) + "|" + seed;
         }
+        this.zones = new Zones(elevation, seed);
         this.terrain = new TetonTerrain(elevation, new TectonicDetail(seed), seed);
     }
 
@@ -183,15 +189,15 @@ public final class TetonGenerator implements CubeGenerator {
 
     // Cubes ------------------------------------------------------------------------------------
 
-    @Override public String id() { return "teton-v1"; }
+    @Override public String id() { return "teton-v4"; }
 
     @Override public LevelChunkSection generate(int cubeX, int cubeY, int cubeZ) {
         byte[] cube = cubeBuffer.get();
         terrain.fillCube(cubeX, cubeY, cubeZ, cube);
         boolean uniform = true;
         for (int i = 1; i < 4096 && uniform; i++) uniform = cube[i] == cube[0];
-        if (uniform) return section(STATES[cube[0]]);
-        LevelChunkSection section = section(AIR);
+        if (uniform) return section(STATES[cube[0]], cubeX, cubeZ);
+        LevelChunkSection section = section(AIR, cubeX, cubeZ);
         for (int i = 0; i < 4096; i++) {
             BlockState state = STATES[cube[i]];
             if (state != AIR) section.setBlockState(i & 15, i >> 8, (i >> 4) & 15, state, false);
@@ -201,11 +207,29 @@ public final class TetonGenerator implements CubeGenerator {
     }
 
     /** A section of one block throughout, to be written into if wanted. */
-    private LevelChunkSection section(BlockState fill) {
-        return new LevelChunkSection(Mc.states(fill), Mc.biomes(biomeIds, biome));
+    private LevelChunkSection section(BlockState fill, int cubeX, int cubeZ) {
+        List<Holder<Biome>> cells = biomes(cubeX << 4, cubeZ << 4, 4);
+        var container = Mc.biomes(biomeIds, cells.getFirst());
+        for (int cell = 1; cell < 16; cell++) {
+            if (cells.get(cell) == cells.getFirst()) continue;
+            for (int y = 0; y < 4; y++) container.set(cell & 3, y, cell >> 2, cells.get(cell));
+        }
+        return new LevelChunkSection(Mc.states(fill), container);
     }
 
-    @Override public Holder<Biome> biome(int x, int y, int z) { return biome; }
+    @Override public Holder<Biome> biome(int x, int y, int z) {
+        // The middle of the 4-block cell, as the cubes have it.
+        return biomes.get(zones.at((x & ~3) + 2, (z & ~3) + 2).ordinal());
+    }
+
+    /** The biomes of 4x4 cells, each {@code width} blocks wide, from a north-west corner; x runs fastest. */
+    private List<Holder<Biome>> biomes(int x0, int z0, int width) {
+        List<Holder<Biome>> cells = new ArrayList<>(16);
+        for (int cell = 0; cell < 16; cell++) {
+            cells.add(biomes.get(zones.at(x0 + ((cell & 3) + 0.5) * width, z0 + ((cell >> 2) + 0.5) * width).ordinal()));
+        }
+        return cells;
+    }
 
     
     // Heights ----------------------------------------------------------------------------------
@@ -243,6 +267,9 @@ public final class TetonGenerator implements CubeGenerator {
     private void farColumnCompact(int level, int columnX, int columnZ, FarColumn out) {
         int v = 1 << level, width = 16 * v, x0 = columnX * width, z0 = columnZ * width, half = v >> 1;
         int[] ground = new int[256], water = new int[256], canopy = new int[256];
+        int[] crown = new int[256], trunk = new int[256];
+        java.util.Arrays.fill(crown, Integer.MIN_VALUE);
+        java.util.Arrays.fill(trunk, Integer.MIN_VALUE);
         BlockState[] top = new BlockState[256], under = new BlockState[256];
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         for (int cell = 0; cell < 256; cell++) {
@@ -261,7 +288,24 @@ public final class TetonGenerator implements CubeGenerator {
                 int h = terrain.surfaceY(x, z);
                 top[cell] = solid(terrain.material(x, h, z, h));
                 under[cell] = v > 2 ? STONE : solid(terrain.material(x, h - 2, z, h));
-                canopy[cell] = terrain.canopyY(x, z);
+                // A tree standing in the voxel shows by its trunk's column, else a crown reaching over its middle shows.
+                int tx = x, tz = z;
+                for (int i = 0; i < v * v; i++) {
+                    int bx = x - half + i % v, bz = z - half + i / v, trunkTop = terrain.trunkY(bx, bz);
+                    if (trunkTop <= trunk[cell]) continue;
+                    trunk[cell] = trunkTop;
+                    tx = bx;
+                    tz = bz;
+                }
+                canopy[cell] = terrain.canopyY(tx, tz);
+                crown[cell] = terrain.crownY(tx, tz);
+                if (crown[cell] == Integer.MAX_VALUE) {
+                    // A dead trunk is one block wide: as thick as a voxel it stood out as a brown post.
+                    canopy[cell] = trunk[cell] = Integer.MIN_VALUE;
+                } else if (v > 2) {
+                    // The same for the bare lower trunk: wider voxels show less of it.
+                    crown[cell] = ground[cell] + (crown[cell] - ground[cell]) / 2;
+                }
             } else {
                 BlockState cover = coarseCover(ground, cell, v);
                 top[cell] = cover;
@@ -282,12 +326,12 @@ public final class TetonGenerator implements CubeGenerator {
         out.bottom = bottom;
         List<List<FarSurfacePacket.Run>> runs = new ArrayList<>(256);
         for (int cell = 0; cell < 256; cell++) {
-            out.drops[cell] = drop(Math.max(ground[cell], canopy[cell]), water[cell], base, v);
+            out.drops[cell] = drop(level <= EXACT_COVER_LEVELS ? ground[cell] : Math.max(ground[cell], canopy[cell]), water[cell], base, v);
             List<FarSurfacePacket.Run> column = new ArrayList<>(6);
-            BlockState current = wooded(canopy[cell], ground[cell], base, v,
+            BlockState current = wooded(canopy[cell], crown[cell], trunk[cell], ground[cell], base, v,
                     voxel(ground[cell], water[cell], base, v, top[cell], under[cell]));
             for (int row = 1; row < rows; row++) {
-                BlockState state = wooded(canopy[cell], ground[cell], base + row * v, v,
+                BlockState state = wooded(canopy[cell], crown[cell], trunk[cell], ground[cell], base + row * v, v,
                         voxel(ground[cell], water[cell], base + row * v, v, top[cell], under[cell]));
                 if (state != current) {
                     column.add(new FarSurfacePacket.Run(row, current));
@@ -297,7 +341,8 @@ public final class TetonGenerator implements CubeGenerator {
             column.add(new FarSurfacePacket.Run(rows, current));
             runs.add(column);
         }
-        out.packet = new FarSurfacePacket(level, bottom, rows, out.drops, biome, Collections.nCopies(16, biome), runs);
+        List<Holder<Biome>> cells = biomes(x0, z0, width / 4);
+        out.packet = new FarSurfacePacket(level, bottom, rows, out.drops, cells.getFirst(), cells, runs);
     }
 
     /**
@@ -320,9 +365,12 @@ public final class TetonGenerator implements CubeGenerator {
         return STONE;
     }
 
-    /** Leaves in the voxels from the ground's own up to the canopy's. */
-    private static BlockState wooded(int canopy, int ground, int y0, int v, BlockState bare) {
-        return canopy > ground && y0 <= canopy && y0 + v > ground ? LEAF : bare;
+    /** A voxel with its tree: leaves from the crown's lowest up to the canopy's top, the trunk's log under them. */
+    private static BlockState wooded(int canopy, int crown, int trunk, int ground, int y0, int v, BlockState bare) {
+        // Coarse voxels have no crown height: there the forest takes over the ground's own voxel, or it would not show.
+        boolean open = bare == AIR || crown == Integer.MIN_VALUE;
+        if (open && canopy > ground && y0 <= canopy && y0 + v > Math.max(ground, crown)) return LEAF;
+        return bare == AIR && trunk > ground && y0 <= trunk ? LOG : bare;
     }
 
     private static BlockState solid(Material material) {

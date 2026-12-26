@@ -20,6 +20,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
@@ -76,6 +77,10 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     private final Underground below;
     /** Vanilla's structures, once a server level is attached; until then cubes are terrain only. */
     @Nullable private volatile VanillaStructures vanilla;
+    /** The biomes' own plants, for a generator that wants them, once a level is attached. */
+    @Nullable private volatile FeaturePlants features;
+    /** The level the cubes are for, once attached. */
+    @Nullable volatile ServerLevel level;
     /** Base cubes (before vanilla structures) that structure layout reads, by section key. */
     private final ConcurrentHashMap<Long, LevelChunkSection> bases = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Column> columns = new ConcurrentHashMap<>();
@@ -123,6 +128,45 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     /** Whether the water over a column is iced over: by default wherever its biome freezes. */
     protected boolean iced(Surface surface, int x, int z) { return surface.biome().value().getBaseTemperature() < 0.15f; }
+    /** Receives the trees a generator places itself. */
+    public interface TreePlanter {
+        /** Grows a tree at a column, if its ground suits the sapling the tree's placement names; {@code r} picks its shape and turn. */
+        void plant(int x, int z, PlacedFeature tree, long r);
+    }
+
+    /**
+     * Places the trees rooted in a chunk column, instead of the ones the cover asks for. Returns false (the
+     * default) to leave them to the cover. Called once per column, from any thread, so it must depend on nothing else.
+     */
+    protected boolean ownTrees(int cx, int cz, TreePlanter planter) { return false; }
+
+    /**
+     * Whether the ground's plants, boulders and snow come from each biome's own features, as in a vanilla world,
+     * instead of from the cover's grass and flowers.
+     */
+    protected boolean biomeFeatures() { return false; }
+
+    /** Whether {@link #ownTrees} covers a biome's feature, so that {@link #biomeFeatures} leaves it out. */
+    protected boolean plantsItself(Holder<PlacedFeature> feature) { return false; }
+
+    /** Whether a biome's feature may run in a chunk column at all: no fallen trunks far from any wood, say. */
+    protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return true; }
+
+    /** Whether a block that a biome's feature wrote may stand; false leaves out, say, giant mushrooms. */
+    protected boolean grows(BlockState state) { return true; }
+
+    /** Whether {@link #rock} gives the rock near the surface. */
+    protected boolean ownRock() { return false; }
+
+    /** The rock at a block under the cover, in cliff faces and the first few blocks of ground; only with {@link #ownRock}. */
+    protected BlockState rock(int x, int y, int z) { return STONE; }
+
+    /** Leaves for a far cell of {@code v} blocks (8 or more) that trees cover, or null. */
+    @Nullable protected BlockState farCanopy(Surface surface, int x, int z, int v) { return canopy(surface, x, z, v); }
+
+    /** The commonest leaves of a tree that {@link #ownTrees} plants, or its commonest block if it has none; null if it does not grow. */
+    @Nullable protected final BlockState crownOf(PlacedFeature tree) { return vegetation.crownOf(tree); }
+
     /** The rock layers a column shows in its cliff faces, or null for plain stone. */
     protected Strata.Layers layers(int x, int z) { return null; }
 
@@ -220,7 +264,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     }
 
     /** A column's cover, from the cube column cache when it holds the column. */
-    final Surface coverAt(int x, int z, int ground, int water) {
+    protected final Surface coverAt(int x, int z, int ground, int water) {
         Column cached = columns.get(columnKey(x >> 4, z >> 4));
         if (cached != null) return cached.surface[(z & 15) * 16 + (x & 15)];
         int slope = Math.abs(surfaceY(x + 1, z) - surfaceY(x - 1, z)) + Math.abs(surfaceY(x, z + 1) - surfaceY(x, z - 1));
@@ -296,7 +340,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             // Voxels wider than a tree show forests as leaves: at 8 blocks a voxel above the ground, about a tree's
             // height, so they meet the rasterised trees nearer; wider voxels would stand too tall, so leaves lie on the ground voxel.
             if (v >= 8) {
-                BlockState leaves = water[g] > h ? null : canopy(surface, wx, wz, v);
+                BlockState leaves = water[g] > h ? null : farCanopy(surface, wx, wz, v);
                 if (leaves != null && v == 8) crown[cell] = leaves;
                 else if (leaves != null) top[cell] = leaves;
             }
@@ -313,7 +357,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         // Room for trees: drawn as they are out to 4-block voxels, sequoias out to 16.
         boolean giants = v <= 16 && giants(x0 + width / 2, z0 + width / 2);
         if (giants) max += Sequoia.TALLEST + 1;
-        else if (v <= 4) max += Trees.TALLEST + 1;
+        else if (v <= 4) max += vegetation.tallest(x0, z0, x0 + width - 1, z0 + width - 1, max) + 1;
         else if (v == 8) max += v;
         int bottom = (min - v) >> (level + 4), highest = max >> (level + 4);
         // Columns taller than the section budget keep their top, where the view is.
@@ -326,7 +370,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         // First bounded case: no rasterized trees or vertical strata. Every unsupported case
         // retains the original dense path, including all fine far levels and giant groves.
-        if (packets && v >= 8 && !giants && java.util.Arrays.stream(rock).allMatch(java.util.Objects::isNull)) {
+        if (packets && v >= 8 && !giants && !ownRock() && java.util.Arrays.stream(rock).allMatch(java.util.Objects::isNull)) {
             int[] runOffsets = new int[257];
             long[] packedRuns = new long[1024];
             int totalRuns = 0;
@@ -382,6 +426,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
                     if (state == WATER && ice[cz * 16 + cx] && y0 + v > water[g]) state = Blocks.ICE.defaultBlockState();
                     if (ground[g] >= y0 + v && state != WATER) {
                         if (rock[cz * 16 + cx] != null) state = rock[cz * 16 + cx].at(y0 + (v >> 1));
+                        else if (state == STONE && ownRock()) state = rock(x0 + cx * v + (v >> 1), y0 + (v >> 1), z0 + cz * v + (v >> 1));
                         else if (state == STONE && bedrock(under[cz * 16 + cx])) state = under[cz * 16 + cx];
                     }
                     if (state == AIR && crown[cz * 16 + cx] != null && ground[g] < y0 && ground[g] >= y0 - v) state = crown[cz * 16 + cx];
@@ -499,13 +544,20 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     @Override public LevelChunkSection generate(int cx, int cy, int cz) { return generate(cx, cy, cz, new ArrayList<>(), new ArrayList<>()); }
 
-    @Override public void attach(ServerLevel level) { vanilla = new VanillaStructures(level, new StructureHost(), seed); }
+    @Override public void attach(ServerLevel level) {
+        this.level = level;
+        VanillaStructures.Host host = new StructureHost();
+        if (biomeFeatures()) features = new FeaturePlants(level, host, biomeIds.byIdOrThrow(0), seed);
+        vanilla = new VanillaStructures(level, host, seed);
+    }
 
     @Override public LevelChunkSection generate(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
         LevelChunkSection section = terrain(cx, cy, cz, blockEntities, entities);
         Vegetation.bees(section, cx << 4, cy << 4, cz << 4, blockEntities);
         VanillaStructures structures = vanilla;
         if (structures != null) {
+            FeaturePlants plants = features;
+            if (plants != null) plants.place(section, cx, cy, cz, blockEntities, entities);
             structures.place(section, cx, cy, cz, blockEntities, entities);
             section.recalcBlockCounts();
         }
@@ -622,6 +674,10 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     /** What vanilla structure code reads of this world: the terrain before structures. */
     private final class StructureHost implements VanillaStructures.Host {
+        @Override public boolean plantsItself(Holder<PlacedFeature> feature) { return SurfaceGenerator.this.plantsItself(feature); }
+        @Override public boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return SurfaceGenerator.this.allows(feature, cx, cz); }
+        @Override public boolean grows(BlockState state) { return SurfaceGenerator.this.grows(state); }
+        @Override public boolean missingData(Throwable failure) { return SurfaceGenerator.this.missingData(failure); }
         @Override public int ground(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }
         @Override public Holder<Biome> biome(int x, int y, int z) { return biomeAt(x, y, z); }
@@ -647,6 +703,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
     }
 
+    /** Whether a column drops four blocks or more to a neighbour, so its side shows rock rather than soil. */
+    private static boolean steep(int[] height, int i) {
+        return height[i] - Math.min(Math.min(height[i - 1], height[i + 1]), Math.min(height[i - 18], height[i + 18])) >= 4;
+    }
+
     /** A cube as generated before vanilla structures: terrain, caves, ores, plants and this generator's own structures. */
     private LevelChunkSection terrain(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
         Column col = column(cx, cz);
@@ -664,9 +725,10 @@ public abstract class SurfaceGenerator implements CubeGenerator {
                 Mc.states(AIR),
                 caveBiome != null ? Mc.biomes(biomeIds, caveBiome) : biomes(col, fallback));
         // Empty sky cubes: nothing generated, not even trees, above the tallest possible tree.
-        if (y0 > Math.max(col.max + vegetation.tallest(cx, cz), col.maxWater)) { section.recalcBlockCounts(); return section; }
+        if (y0 > Math.max(col.max + Math.max(vegetation.tallest(x0, z0, x0 + 15, z0 + 15, col.max), features != null ? FeaturePlants.TALLEST : 0), col.maxWater)) { section.recalcBlockCounts(); return section; }
         double[] caveField = y0 > col.max ? null : below.caveField(x0, y0, z0);
         int[] floor = new int[256], roof = new int[256];
+        boolean ownRock = ownRock();
         for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
             int ci = lz * 16 + lx, gi = (lz + 1) * 18 + lx + 1, h = col.height[gi];
             floor[ci] = below.floor(x0 + lx, z0 + lz, h);
@@ -685,9 +747,13 @@ public abstract class SurfaceGenerator implements CubeGenerator {
                     if (depth == 0) state = surface.top();
                     else if (depth < 4) state = surface.under();
                     else state = below.rock(x0 + lx, y, z0 + lz, floor[ci]);
-                    Strata.Layers rock = col.layers[ci];
+                    if (ownRock) {
+                        boolean face = Strata.Layers.face(depth, col.height, gi);
+                        if (depth >= 4 ? depth < 12 || face : face && steep(col.height, gi)) state = rock(x0 + lx, y, z0 + lz);
+                    }
+                    Strata.Layers rock = ownRock ? null : col.layers[ci];
                     if (rock != null && rock.shows(depth, col.height, gi)) state = rock.at(y);
-                    else if (rock == null && depth >= 4 && bedrock(surface.under()) && Strata.Layers.face(depth, col.height, gi)) state = surface.under();
+                    else if (!ownRock && rock == null && depth >= 4 && bedrock(surface.under()) && Strata.Layers.face(depth, col.height, gi)) state = surface.under();
                     // Cave mouths open the top blocks only where nothing grows on them.
                     boolean open = depth >= roof[ci] && (depth > 1 || surface.trees() == 0 && (Underground.rock(surface.top()) || surface.top() == GRAVEL));
                     if (open && state != Underground.BEDROCK && Underground.cave(caveField, lx, ly, lz)) state = Underground.cavity(y, floor[ci]);

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_earthgen",
+  "version": "0.1.0",
+  "name": "Elysium Earth generator",
+  "description": "Land, water, ecoregions and plants of the 1:1 world, for any Chunks3 dimension.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "depends": {
+    "minecraft": "~26.2",
+    "chunks3": "*",
+    "elysium_atlas": "*",
+    "elysium_flora": "*"
+  },
+  "entrypoints": {
+    "main": [
+      "dev.elysium.earth.gen.Probe"
+    ]
+  }
+}

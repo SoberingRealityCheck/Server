@@ -93,7 +93,7 @@ final class FarFaces {
             BakedQuad quad = null;
             for (BlockStateModelPart part : parts) {
                 List<BakedQuad> quads = part.getQuads(direction);
-                if (!quads.isEmpty()) { quad = quads.get(0); break; }
+                if (!quads.isEmpty()) { quad = fullest(quads); break; }
             }
             if (quad == null) for (BlockStateModelPart part : parts) {
                 for (BakedQuad q : part.getQuads(null)) if (q.direction() == direction) { quad = q; break; }
@@ -104,6 +104,15 @@ final class FarFaces {
                     : face(quad.materialInfo().sprite(), quad.materialInfo().isTinted() ? quad.materialInfo().tintIndex() : -1);
         }
         return baked;
+    }
+
+    /** The layer that covers most of a side, the first on a tie: a model may list a thin overlay before its full texture. */
+    private BakedQuad fullest(List<BakedQuad> quads) {
+        BakedQuad best = quads.get(0);
+        for (BakedQuad quad : quads) {
+            if (average(quad.materialInfo().sprite()) >>> 24 > average(best.materialInfo().sprite()) >>> 24) best = quad;
+        }
+        return best;
     }
 
     private Face face(TextureAtlasSprite sprite, int tint) {

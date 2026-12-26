@@ -16,7 +16,15 @@ import net.minecraft.server.level.ServerLevel;
 public final class CubicEngine implements Engine {
     @Override public void register() {
         // Elevation tiles in config/teton_tiles, or -Dteton.tiles=<folder>, swap the test terrain for the Grand Teton.
+        // -Dchunks3test.generator=<class> takes another mod's generator, from its static create(ServerLevel, Path).
         Cubic.register(TestMod.DIMENSION, (level, folder) -> {
+            String other = System.getProperty("chunks3test.generator");
+            if (other != null) try {
+                return (io.github.pirut.chunks3.gen.CubeGenerator) Class.forName(other)
+                        .getMethod("create", ServerLevel.class, java.nio.file.Path.class).invoke(null, level, folder);
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException("cannot make generator " + other, failure);
+            }
             var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
             return System.getProperty("teton.tiles") != null
                     || Files.isDirectory(FabricLoader.getInstance().getConfigDir().resolve("teton_tiles")) ? new TetonGenerator(level.getSeed(), biomes)

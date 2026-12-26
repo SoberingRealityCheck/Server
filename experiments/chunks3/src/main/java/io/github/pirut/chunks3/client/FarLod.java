@@ -59,6 +59,7 @@ final class FarLod {
     private static int drawnFrom, attachments;
     private static final int[] viewport = new int[4];
     private static boolean blend;
+    private static int cover, coverArray;
     /** Water's scratch: the game's depth before far terrain's is laid in, after, and after the water. */
     private static final int[] copies = new int[3], copyBuffers = new int[3];
     private static int copyWidth, copyHeight, copyFormat, waterBuffer, vao, merge, restore;
@@ -181,7 +182,7 @@ final class FarLod {
 
     /**
      * Points far terrain's draw at the pack's targets and far terrain's own depth, at the size the
-     * pack renders at, with the game's depth bound so far terrain stays behind what the game drew.
+     * pack renders at, with its depth filled in wherever the game drew, so far terrain stays behind that.
      * False when the pack's targets can't be used; nothing is then changed.
      */
     static boolean beginDraw(FarPack.Patch patch) {
@@ -198,18 +199,33 @@ final class FarLod {
             buffers[i] = GL30C.GL_COLOR_ATTACHMENT0 + i;
             GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, buffers[i], GL11C.GL_TEXTURE_2D, i < targets.length ? targets[i] : depth, 0);
         }
-        GL20C.glDrawBuffers(buffers);
+        GL20C.glDrawBuffers(GL11C.GL_NONE);
         GL11C.glViewport(0, 0, Math.round(width * patch.scaleX()), Math.round(height * patch.scaleY()));
         // A pack's targets hold encoded data, which blending would mangle.
         blend = GL11C.glIsEnabled(GL11C.GL_BLEND);
         GL11C.glDisable(GL11C.GL_BLEND);
-        GlStateManager._depthFunc(GL11C.GL_GEQUAL);
         bind(GAME_DEPTH_UNIT, gameDepth());
+        int program = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM), array = GL11C.glGetInteger(GL30C.GL_VERTEX_ARRAY_BINDING);
+        if (cover == 0) {
+            cover = GlShaders.link(FULL_SCREEN, COVER, "far terrain cover");
+            coverArray = GL30C.glGenVertexArrays();
+        }
+        GlStateManager._glUseProgram(cover);
+        GL20C.glUniform1i(GL20C.glGetUniformLocation(cover, "earth_Game"), GAME_DEPTH_UNIT);
+        GL30C.glBindVertexArray(coverArray);
+        GlStateManager._disableCull();
+        GlStateManager._depthFunc(GL11C.GL_ALWAYS);
+        GL11C.glDrawArrays(GL11C.GL_TRIANGLES, 0, 3);
+        GlStateManager._enableCull();
+        GL30C.glBindVertexArray(array);
+        GlStateManager._glUseProgram(program);
+        unbind(GAME_DEPTH_UNIT);
+        GlStateManager._depthFunc(GL11C.GL_GEQUAL);
+        GL20C.glDrawBuffers(buffers);
         return true;
     }
 
     static void endDraw() {
-        unbind(GAME_DEPTH_UNIT);
         for (int i = 0; i < attachments; i++) {
             GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0 + i, GL11C.GL_TEXTURE_2D, 0, 0);
         }
@@ -249,6 +265,15 @@ final class FarLod {
     private static final String FULL_SCREEN = """
             #version 330 core
             void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0, 0.0, 1.0); }
+            """;
+    /** The nearest depth there is wherever the game drew, so far terrain never covers it (reversed: the game clears to 0). */
+    private static final String COVER = """
+            #version 330 core
+            uniform sampler2D earth_Game;
+            void main() {
+                if (texelFetch(earth_Game, ivec2(gl_FragCoord.xy), 0).r <= 0.0) discard;
+                gl_FragDepth = 1.0;
+            }
             """;
     /** Far terrain's depth, in the game's projection, where the game drew nothing. Both are reversed. */
     private static final String MERGE = """

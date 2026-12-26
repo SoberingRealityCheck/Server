@@ -35,11 +35,19 @@ public final class Camera implements ClientModInitializer {
     private String last = "";
     private BlockPos at;
     private boolean capturing, done;
+    /** Frames drawn since a view finished loading; -1 while it loads. */
+    private int settled = -1;
+    /** Frames to draw before a picture: more with a shader, whose light and haze build up over several. */
+    private static final int SETTLE = Integer.getInteger("chunks3test.settle", 4);
+    private boolean late;
+    private int loaded;
+    private final Undrawn undrawn = new Undrawn();
     /** -Dchunks3test.watch=FILE keeps the game open after the shots; see {@link #watch}. */
     private final String watchFile = System.getProperty("chunks3test.watch");
     private JsonObject job;
     private int frames;
     private long frameStart;
+    private Flight flight;
 
     @Override
     public void onInitializeClient() {
@@ -53,7 +61,11 @@ public final class Camera implements ClientModInitializer {
         } catch (Exception failure) {
             throw new RuntimeException("cannot read shot list " + path, failure);
         }
-        LevelRenderEvents.END_MAIN.register(context -> frames++);
+        LevelRenderEvents.END_MAIN.register(context -> {
+            frames++;
+            if (settled >= 0) settled++;
+            if (flight != null) flight.frame();
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 tick(client);
@@ -118,6 +130,8 @@ public final class Camera implements ClientModInitializer {
             run(server, "gamerule minecraft:advance_time false");
             run(server, "time set " + Integer.getInteger("chunks3test.time", 6000));
             run(server, "weather clear 100000");
+            // Vines growing in caves below would keep cubes changing, so no view would ever count as finished.
+            run(server, "gamerule minecraft:random_tick_speed 0");
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.bobView().set(false);
             next(mc, server);
@@ -133,16 +147,23 @@ public final class Camera implements ClientModInitializer {
             if (ticks >= timeout) { note("FAIL never arrived in " + dimension); finish(mc); }
             return;
         }
+        if (settled < 0) undrawn.begin();
         boolean there = mc.player.position().distanceToSqr(at.getX() + 0.5, at.getY(), at.getZ() + 0.5) < 4;
         boolean ready = there && TestMod.ENGINE.clientHasCube(at) && TestMod.ENGINE.clientPending() == 0
                 && mc.levelRenderer.hasRenderedAllSections();
         String progress = TestMod.ENGINE.clientProgress();
         stable = ready && progress.equals(last) ? stable + 1 : 0;
         last = progress;
-        if ((ticks >= 100 && stable >= 60) || ticks >= timeout) {
+        if (settled < 0 && ((ticks >= 100 && stable >= 60) || ticks >= timeout)) {
+            undrawn.end();
+            settled = 0;
+            late = ticks >= timeout;
+            loaded = ticks;
+        }
+        if (settled >= SETTLE) {
             String name = shots.get(index).get("name").getAsString();
             Screenshot.grab(out, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
-            note((ticks >= timeout ? "TIMEOUT " : "shot ") + name + " at " + at.toShortString() + " after " + ticks
+            note((late ? "TIMEOUT " : "shot ") + name + " at " + at.toShortString() + " after " + loaded
                     + " ticks, cube here: " + TestMod.ENGINE.clientHasCube(at) + ", " + progress);
             capturing = true;
             ticks = 0;
@@ -154,6 +175,7 @@ public final class Camera implements ClientModInitializer {
         stable = 0;
         last = "";
         capturing = false;
+        settled = -1;
         if (++index >= shots.size()) {
             if (watchFile == null) finish(mc);
             else note("watching " + watchFile);
@@ -172,7 +194,8 @@ public final class Camera implements ClientModInitializer {
 
     /**
      * Runs jobs from the watch file until one says quit, so a shader change needs no restart. A job is
-     * {"name": "a", "reload": true, "commands": ["tp ..."], "props": {"key": "value"}, "wait": 40}: each part is optional except
+     * {"name": "a", "fly": {"dx": 1, "dz": 0, "speed": 60, "legs": 2, "leg_s": 60, "above": 150}, ...} flies out and back
+     * instead, see {@link Flight}; or {"name": "a", "reload": true, "commands": ["tp ..."], "props": {"key": "value"}, "wait": 40}: each part is optional except
      * the name. It writes screenshots/NAME.png, then NAME.done with the frame rate it saw. The file is
      * deleted when read; write it elsewhere and move it into place.
      */
@@ -191,7 +214,15 @@ public final class Camera implements ClientModInitializer {
             ticks = 0;
             frames = 0;
             frameStart = System.nanoTime();
+            if (job.has("fly")) flight = new Flight(job.getAsJsonObject("fly"), mc, this::note);
             return;
+        }
+        if (flight != null) {
+            if (!flight.tick(mc, server)) return;
+            note(flight.summary());
+            flight = null;
+            frames = 0;
+            frameStart = System.nanoTime();
         }
         // Counted in frames, not ticks: a slow software frame can span many ticks.
         if (frames < (job.has("wait") ? job.get("wait").getAsInt() : 40)) return;

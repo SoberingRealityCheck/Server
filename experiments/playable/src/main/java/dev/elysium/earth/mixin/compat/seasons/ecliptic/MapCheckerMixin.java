@@ -95,10 +95,4 @@ abstract class MapCheckerMixin {
     private static void elysium$snowLine(Level level, Biome biome, BlockPos pos, CallbackInfoReturnable<Boolean> info) {
         if (biome.hasPrecipitation() && CubicLevel.of(level) != null && SnowLine.above(pos, !level.isClientSide())) info.setReturnValue(true);
     }
-
-    /** For rain and snow falling, which has no column to go by. The line is NONE outside cubic levels. */
-    @Inject(method = "isAboveSnowLine(Lnet/minecraft/world/level/biome/Biome;IZ)Z", at = @At("HEAD"), cancellable = true)
-    private static void elysium$snowLine(Biome biome, int y, boolean isServer, CallbackInfoReturnable<Boolean> info) {
-        if (biome.hasPrecipitation() && y > SnowLine.get(isServer)) info.setReturnValue(true);
-    }
 }

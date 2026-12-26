@@ -120,10 +120,64 @@ final class Trees {
     Trees(SurfaceGenerator gen) {
         this.gen = gen;
         this.ground = gen::surfaceY;
+        this.owned = gen.biomeFeatures();
     }
 
-    /** How high above the ground the trees around this cube column can reach. */
-    int tallest(int cx, int cz) { return gen.giants((cx << 4) + 8, (cz << 4) + 8) ? Sequoia.TALLEST : TALLEST; }
+    /** How high above {@code ground} the trees in and around a box of columns can reach. */
+    int tallest(int x0, int z0, int x1, int z1, int ground) {
+        if (gen.giants((x0 + x1 + 1) / 2, (z0 + z1 + 1) / 2)) return Sequoia.TALLEST;
+        if (!owned) return TALLEST;
+        int top = 0;
+        for (int cz = Math.floorDiv(z0 - REACH, 16); cz <= Math.floorDiv(z1 + REACH, 16); cz++)
+            for (int cx = Math.floorDiv(x0 - REACH, 16); cx <= Math.floorDiv(x1 + REACH, 16); cx++)
+                for (Planted tree : chunk(cx, cz)) top = Math.max(top, tree.y + tree.shape.maxY - ground);
+        return top;
+    }
+
+    // Trees a generator places itself --------------------------------------------------------------
+
+    /** Whether the generator plants its own trees: settled by the first column asked about. */
+    private final boolean owned;
+    private final ConcurrentHashMap<PlacedFeature, Optional<Added>> planted = new ConcurrentHashMap<>();
+
+    private Optional<Added> planted(PlacedFeature tree) {
+        Optional<Added> known = planted.get(tree);
+        if (known == null) planted.putIfAbsent(tree, known = Optional.ofNullable(added(tree)));
+        return known;
+    }
+
+    private void plant(List<Planted> trees, int x, int z, PlacedFeature feature, long r) {
+        Added tree = planted(feature).orElse(null);
+        if (tree == null) return;
+        int h = gen.surfaceY(x, z), water = gen.waterY(x, z);
+        if ((water == DRY ? 0 : water - h) > tree.deepest) return;
+        Surface surface = gen.coverAt(x, z, h, water);
+        if (!roots(tree, surface.top())) return;
+        TreeShape[] grown = shapes(tree.feature, tree.soil);
+        if (grown.length == 0) return;
+        trees.add(new Planted(x, h + 1, z, grown[(int) Math.floorMod(r >>> 24, grown.length)], (int) (r >>> 34 & 3), r, snowy(surface)));
+    }
+
+    private final ConcurrentHashMap<PlacedFeature, Optional<BlockState>> crowns = new ConcurrentHashMap<>();
+
+    /** The commonest leaves of a tree, or its commonest block if it has none. */
+    @Nullable BlockState crownOf(PlacedFeature feature) {
+        Optional<BlockState> known = crowns.get(feature);
+        if (known != null) return known.orElse(null);
+        Added tree = planted(feature).orElse(null);
+        BlockState most = null;
+        if (tree != null) {
+            var counts = new it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<BlockState>();
+            for (TreeShape shape : shapes(tree.feature, tree.soil)) shape.count(counts);
+            int best = 0;
+            for (var entry : counts.object2IntEntrySet()) {
+                int n = entry.getIntValue() * (entry.getKey().getBlock() instanceof LeavesBlock ? 1000 : 1);
+                if (n > best) { best = n; most = entry.getKey(); }
+            }
+        }
+        crowns.putIfAbsent(feature, Optional.ofNullable(most));
+        return most;
+    }
 
     /**
      * Writes every tree block in the box (x0..x1, y0..y1, z0..z1): ordinary trees first, then
@@ -160,7 +214,8 @@ final class Trees {
         Planted[] cached = chunks.get(key);
         if (cached != null) return cached;
         List<Planted> trees = new ArrayList<>();
-        for (int dz = 0; dz < 16; dz++) for (int dx = 0; dx < 16; dx++) {
+        boolean own = gen.ownTrees(cx, cz, (x, z, tree, r) -> plant(trees, x, z, tree, r));
+        if (!own) for (int dz = 0; dz < 16; dz++) for (int dx = 0; dx < 16; dx++) {
             int x = (cx << 4) + dx, z = (cz << 4) + dz;
             long r = gen.mix(x, 0x54524545L, z);
             // Chances in 65536ths: cover percent x attempts per chunk x 256 / 100, so most columns stop here.
@@ -178,7 +233,7 @@ final class Trees {
             if (grown.length == 0) continue;
             trees.add(new Planted(x, h + 1, z, grown[(int) Math.floorMod(r >>> 24, grown.length)], (int) (r >>> 34 & 3), r, snowy(surface)));
         }
-        if (mostAdded() > 0) for (int dz = 0; dz < 16; dz++) for (int dx = 0; dx < 16; dx++) {
+        if (!own && mostAdded() > 0) for (int dz = 0; dz < 16; dz++) for (int dx = 0; dx < 16; dx++) {
             Planted tree = added((cx << 4) + dx, (cz << 4) + dz);
             if (tree != null) trees.add(tree);
         }
@@ -299,7 +354,7 @@ final class Trees {
 
     private boolean survives(BlockState sapling, BlockState top) {
         try {
-            return sapling.canSurvive(new TreeLevel(top, under(top), gen.biomeIds.byIdOrThrow(0), RandomSource.create(0)), BlockPos.ZERO);
+            return sapling.canSurvive(new TreeLevel(top, under(top), gen.biomeIds.byIdOrThrow(0), RandomSource.create(0), gen.level), BlockPos.ZERO);
         } catch (RuntimeException failure) {
             return false;
         }
@@ -504,16 +559,16 @@ final class Trees {
      * Huge mushrooms get a patch of mycelium under them.
      */
     private TreeShape[] grow(ConfiguredFeature<?, ?> feature, @Nullable BlockState soil) {
-        boolean mud = feature.config() instanceof TreeConfiguration tree && tree.rootPlacer.isPresent();
+        boolean mud = feature.config() instanceof TreeConfiguration tree && tree.rootPlacer != null && tree.rootPlacer.isPresent();
         BlockState top = soil != null ? soil : (mud ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState(), under = soil != null ? under(soil) : (mud ? Blocks.MUD : Blocks.DIRT).defaultBlockState();
         float bees = bees(feature);
         Holder<Biome> anywhere = gen.biomeIds.byIdOrThrow(0);
         List<TreeShape> grown = new ArrayList<>();
         for (int attempt = 0; attempt < VARIANTS * 3 && grown.size() < VARIANTS; attempt++) {
             RandomSource random = RandomSource.create(0x54524545L + attempt * 0x9E3779B97F4A7C15L);
-            TreeLevel level = new TreeLevel(top, under, anywhere, random);
+            TreeLevel level = new TreeLevel(top, under, anywhere, random, gen.level);
             try {
-                if (!feature.place(level, null, random, BlockPos.ZERO)) continue;
+                if (!feature.place(level, new FlatGenerator(anywhere), random, BlockPos.ZERO)) continue;
             } catch (RuntimeException failure) {
                 Cubic.LOGGER.warn("Could not grow tree feature {}", feature, failure);
                 break;
@@ -531,16 +586,17 @@ final class Trees {
                         kept.put(BlockPos.asLong(dx, -1, dz), Blocks.MYCELIUM.defaultBlockState());
             if (kept.isEmpty()) continue;
             // Other mods' trees must fit the reach cubes look for trees in, and must grow a tree, not a patch of flowers.
-            if (soil != null && (!fits(kept) || kept.values().stream().noneMatch(Trees::woody))) continue;
+            if (soil != null && (!fits(kept, owned ? 100 : TALLEST) || kept.values().stream().noneMatch(Trees::woody))) continue;
             grown.add(new TreeShape(kept, bees));
         }
+        if (grown.isEmpty() && owned) Cubic.LOGGER.warn("Tree feature {} grew no shape that fits", feature);
         return grown.toArray(TreeShape[]::new);
     }
 
     /** Whether a grown tree stays within {@link #REACH} of its origin and {@link #TALLEST} above it. */
-    private static boolean fits(Long2ObjectOpenHashMap<BlockState> blocks) {
+    private static boolean fits(Long2ObjectOpenHashMap<BlockState> blocks, int tallest) {
         for (long key : blocks.keySet())
-            if (Math.abs(BlockPos.getX(key)) > REACH || Math.abs(BlockPos.getZ(key)) > REACH || BlockPos.getY(key) > TALLEST) return false;
+            if (Math.abs(BlockPos.getX(key)) > REACH || Math.abs(BlockPos.getZ(key)) > REACH || BlockPos.getY(key) > tallest) return false;
         return true;
     }
 
