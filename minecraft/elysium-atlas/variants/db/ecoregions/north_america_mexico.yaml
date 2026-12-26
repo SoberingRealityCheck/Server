@@ -48,7 +48,7 @@
     - {type: naturalist:vulture, weight: 2, group: [1, 3]}
     - {type: naturalist:boar, weight: 3, group: [3, 5]}   # javelina
     - {type: rabbit, weight: 4, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Saguaro forest over bursage and brittlebush, ironwood down the washes."
 
 426:
@@ -97,7 +97,7 @@
     - {type: naturalist:vulture, weight: 2, group: [1, 3]}
     - {type: rabbit, weight: 4, group: [1, 2]}
     - {type: goat, weight: 1, group: [2, 3]}   # desert bighorn
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Giant cardon and the strange pale cirio among granite boulders."
 
 431:
@@ -132,7 +132,7 @@
     - {type: naturalist:lizard, weight: 6, group: [1, 2]}
     - {type: naturalist:snake, weight: 3, group: [1, 1]}
     - {type: naturalist:vulture, weight: 3, group: [1, 3]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Red volcanic hills, silver brittlebush and cardon above the Sea of Cortez."
 
 324:
@@ -432,7 +432,7 @@
     - {type: naturalist:lizard, weight: 5, group: [1, 2]}
     - {type: naturalist:vulture, weight: 2, group: [1, 3]}
     - {type: rabbit, weight: 3, group: [1, 2]}
-  remove_features: ["minecraft:lake_lava_surface"]
+  remove_features: ["minecraft:lake_lava_surface", "minecraft:patch_pumpkin", "minecraft:brown_mushroom_normal", "minecraft:red_mushroom_normal", "minecraft:brown_mushroom_taiga", "minecraft:red_mushroom_taiga", "biomesoplenty:toadstool_normal"]
   why: "Cardon and copal scrub where the desert meets the tropics."
 
 544:

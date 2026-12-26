@@ -1,5 +1,8 @@
 package dev.elysium.atlas.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import net.minecraft.server.packs.PackType;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -111,9 +114,63 @@ public final class LeafTints {
         return h != null ? h : level.getBiome(pos);
     }
 
+    private static final float[] NO_GAIN = {1, 1, 1};
+    private static final Map<Block, float[]> GAINS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * How much stronger than vanilla's a leaf's tint must be, by channel, to look the same on the texture in use. Tints
+     * are chosen for vanilla's grey leaves; Matcha's spruce is brown and its dark oak a third darker.
+     */
+    private static float[] gain(Block block) {
+        Identifier leaves = BuiltInRegistries.BLOCK.getKey(block);
+        if (!leaves.getNamespace().equals("minecraft")) return NO_GAIN;
+        Minecraft mc = Minecraft.getInstance();
+        // The texture the model shows: a pack may give the block a model with a picture of another name.
+        Identifier texture = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState())
+                .sprite().contents().name().withPath(name -> "textures/" + name + ".png");
+        var vanilla = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES,
+                Identifier.withDefaultNamespace("textures/block/" + leaves.getPath() + ".png"));
+        var used = mc.getResourceManager().getResource(texture);
+        if (vanilla == null || used.isEmpty()) return NO_GAIN;
+        try (InputStream a = vanilla.get(); InputStream b = used.get().open()) {
+            float[] want = mean(a), have = mean(b), out = new float[3];
+            for (int k = 0; k < 3; k++) out[k] = Math.clamp(want[k] / Math.max(1, have[k]), 0.5F, 2.5F);
+            LOG.info("{} are drawn with {}, tints times {}", leaves, texture, java.util.Arrays.toString(out));
+            return out;
+        } catch (IOException unreadable) {
+            LOG.warn("No colour correction for {}", texture, unreadable);
+            return NO_GAIN;
+        }
+    }
+
+    /** The mean red, green and blue of a picture's opaque pixels. */
+    private static float[] mean(InputStream png) throws IOException {
+        try (NativeImage image = NativeImage.read(png)) {
+            float[] sum = new float[3];
+            int n = 0;
+            for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                int c = image.getPixel(x, y);
+                if (c >>> 24 < 128) continue;
+                n++;
+                for (int k = 0; k < 3; k++) sum[k] += c >> 16 - 8 * k & 255;
+            }
+            for (int k = 0; k < 3; k++) sum[k] /= Math.max(1, n);
+            return sum;
+        }
+    }
+
     record Species(Block block, float[] offset, int base) implements BlockTintSource {
         @Override public int color(BlockState state) { return shift(base, offset[0], offset[1], offset[2]); }
-        @Override public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+        @Override public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) { return onTexture(wanted(level, pos)); }
+        private int onTexture(int c) {
+            // Asked for only once a world is drawn: the textures are not loaded yet when the tints are registered.
+            float[] gain = GAINS.computeIfAbsent(block, b -> gain(b));
+            if (gain == NO_GAIN) return c;
+            int out = 0xFF000000;
+            for (int k = 0; k < 3; k++) out |= Math.min(255, Math.round((c >> 16 - 8 * k & 255) * gain[k])) << 16 - 8 * k;
+            return out;
+        }
+        private int wanted(BlockAndTintGetter level, BlockPos pos) {
             int foliage = BiomeColors.getAverageFoliageColor(level, pos);
             ClientLevel cl = Minecraft.getInstance().level;
             if (cl == null) return shift(foliage, offset[0], offset[1], offset[2]);
