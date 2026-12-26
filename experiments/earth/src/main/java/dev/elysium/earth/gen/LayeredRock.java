@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class LayeredRock implements AreaRule {
     /** Rock of one kind and the ground it weathers to. */
     private record Group(double thin, double thick, BlockState[] blocks, double seamShare, BlockState[] seams, double stainShare, BlockState[] stains,
-                         double slickFrom, double slickShare, BlockState[] soils, double[] shares, BlockState[] talus, int salt) {}
+                         double slickFrom, double slickShare, BlockState[] soils, double[] shares, BlockState[] talus, BlockState under, int salt) {}
 
     private final double west, south, east, north, sway, cliffFrom, cliffFull;
     private final double[][] contact, river;
@@ -65,7 +65,7 @@ public final class LayeredRock implements AreaRule {
         for (Map.Entry<String, JsonElement> e : soil.entrySet()) { soils[i] = block(e.getKey()); shares[i++] = e.getValue().getAsDouble(); }
         return new Group(bed[0], bed[1], blocks.toArray(BlockState[]::new), seam.get("share").getAsDouble(), blocks(seam.getAsJsonArray("blocks")),
                 stain.get("share").getAsDouble(), blocks(stain.getAsJsonArray("blocks")),
-                slick.get("from").getAsDouble(), slick.get("share").getAsDouble(), soils, shares, blocks(o.getAsJsonArray("talus")), salt);
+                slick.get("from").getAsDouble(), slick.get("share").getAsDouble(), soils, shares, blocks(o.getAsJsonArray("talus")), block(o.get("under").getAsString()), salt);
     }
 
     private static BlockState block(String name) { return Regions.block("minecraft:" + name); }
@@ -160,10 +160,10 @@ public final class LayeredRock implements AreaRule {
             return new Cover(rock, rock, 0.12);
         }
         if (s.slope() > 22 && rough < 0.6)
-            return new Cover(s.voxel() <= 4 ? g.talus[(int) (n.hash(s.x(), s.z(), 308) * g.talus.length)] : g.talus[0], null, 0.5);
+            return new Cover(s.voxel() <= 4 ? g.talus[(int) (n.hash(s.x(), s.z(), 308) * g.talus.length)] : g.talus[0], g.under, 0.5);
         double at = s.voxel() <= 4 ? 0.8 * n.even(x, z, 11, 309) + 0.2 * n.hash(s.x(), s.z(), 310) : n.even(x, z, 60, 309);
-        for (int i = 0; i < g.soils.length; i++) if ((at -= g.shares[i]) < 0) return new Cover(g.soils[i], null, 1);
-        return new Cover(null, null, 1);
+        for (int i = 0; i < g.soils.length; i++) if ((at -= g.shares[i]) < 0) return new Cover(g.soils[i], g.under, 1);
+        return new Cover(null, g.under, 1);
     }
 
     @Override public BlockState rock(double lon, double lat, int x, int y, int z, long seed) {
