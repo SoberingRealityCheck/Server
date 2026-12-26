@@ -126,6 +126,8 @@ final class Region {
 
     /** Ground rules for a region that has none of its own, from its rock and treeline. */
     private String defaults(JsonObject soil) {
+        JsonArray rock = soil.getAsJsonArray("rock");
+        if (rock.isEmpty()) rock = strings("minecraft:stone");
         JsonObject o = new JsonObject();
         o.addProperty("name", name);
         o.add("scree", numbers(33, 41));
@@ -134,9 +136,9 @@ final class Region {
         rocks.addProperty("layout", "patches");
         rocks.addProperty("size", 260);
         rocks.addProperty("joint", 60);
-        rocks.add("blocks", soil.getAsJsonArray("rock"));
+        rocks.add("blocks", rock);
         o.add("rocks", rocks);
-        o.add("scree_blocks", strings("minecraft:gravel", "minecraft:coarse_dirt", soil.getAsJsonArray("rock").get(0).getAsString()));
+        o.add("scree_blocks", strings("minecraft:gravel", "minecraft:coarse_dirt", rock.get(0).getAsString()));
         JsonArray at = new JsonArray();
         for (int i = 0; i < treeline.length; i++) if (treeline[i] != null) at.add(numbers(lat0 + latStep * (i + 0.5), treeline[i]));
         if (!at.isEmpty()) {

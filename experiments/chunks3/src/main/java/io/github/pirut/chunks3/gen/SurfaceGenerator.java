@@ -79,6 +79,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     @Nullable private volatile VanillaStructures vanilla;
     /** The biomes' own plants, for a generator that wants them, once a level is attached. */
     @Nullable private volatile FeaturePlants features;
+    /** The level the cubes are for, once attached. */
+    @Nullable volatile ServerLevel level;
     /** Base cubes (before vanilla structures) that structure layout reads, by section key. */
     private final ConcurrentHashMap<Long, LevelChunkSection> bases = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Column> columns = new ConcurrentHashMap<>();
@@ -537,6 +539,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     @Override public LevelChunkSection generate(int cx, int cy, int cz) { return generate(cx, cy, cz, new ArrayList<>(), new ArrayList<>()); }
 
     @Override public void attach(ServerLevel level) {
+        this.level = level;
         VanillaStructures.Host host = new StructureHost();
         if (biomeFeatures()) features = new FeaturePlants(level, host, biomeIds.byIdOrThrow(0), seed);
         vanilla = new VanillaStructures(level, host, seed);
