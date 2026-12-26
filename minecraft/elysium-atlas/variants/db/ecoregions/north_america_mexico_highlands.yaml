@@ -214,8 +214,8 @@
     outcrops: some
     strata: [stone, diorite, white_terracotta, stone, terracotta]
     ledges: {every: 4, keep: 0.4}
-    soil: {gravel: some, sand: few}
-    top: coarse_dirt
+    soil: {gravel: few, sand: few}
+    top: "elysium_flora:desert_earth"
   micro: {boulders: 0.008, trails: 0.005}
   terrain: {roughness: 0.35, cliffs: 0.45}
   fauna:

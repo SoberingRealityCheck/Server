@@ -39,7 +39,7 @@
   name: Pacific Coast Forest
   resolve: "Central Pacific Northwest coastal forests"
   tree_cover: 0.88
-  trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 0.8, red_alder: 1.5}
+  trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 1.2, red_alder: 1.5}
   shrubs: {vine_maple: 1}
   shrub_density: 0.35
   ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
@@ -48,7 +48,7 @@
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
   niches:
     sitka_spruce: {elevation: [0, 500]}
-    bigleaf_maple: {elevation: [0, 500]}
+    bigleaf_maple: {elevation: [160, 600]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
   grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
@@ -702,7 +702,7 @@
     geology: Columbia River basalt.
     rock: [smooth_basalt, basalt]
     outcrops: some
-    soil: {coarse_dirt: some, gravel: few, sand: few}
+    soil: {coarse_dirt: some, gravel: few}
     banks: {blocks: [gravel, coarse_dirt], distance: 4}
   micro: {boulders: 0.005, trails: 0.004}
   terrain: {cliffs: 0.5, roughness: 0.25}
@@ -1077,18 +1077,20 @@
   name: Interior BC Mountains
   resolve: "Central British Columbia Mountain forests"
   tree_cover: 0.6
-  trees: {engelmann_spruce: 3, subalpine_fir: 3, lodgepole_pine: 2, douglas_fir: 1, paper_birch: 0.5}
+  trees: {engelmann_spruce: 3, subalpine_fir: 3, lodgepole_pine: 2, douglas_fir: 1, paper_birch: 0.8, quaking_aspen: 1.6}
   ground: {bluejoint: 1, forest_mosses: 1}
   flowers: {fireweed: 1}
   niches:
     lodgepole_pine: {elevation: [0, 1500]}
     douglas_fir: {elevation: [0, 1200]}
     paper_birch: {elevation: [0, 1100]}
+    quaking_aspen: {elevation: [0, 1400]}
     engelmann_spruce: {elevation: [700, 2000]}
     subalpine_fir: {elevation: [900, 2100]}
+  clumps: {quaking_aspen: {size: 40, share: 0.2, outside: 0.02}}
   ground_surface:
     geology: "Granite and metamorphic rock."
-    rock: [granite, stone]
+    rock: [andesite, stone]
     outcrops: some
     soil: {podzol: few}
   why: "Spruce-fir and lodgepole across the interior ranges."
@@ -1097,15 +1099,16 @@
   name: Rocky Mountain Foothills
   resolve: "Alberta-British Columbia foothills forests"
   tree_cover: 0.6
-  trees: {lodgepole_pine: 4, white_spruce: 2, quaking_aspen: 2, subalpine_fir: 1, engelmann_spruce: 1}
+  trees: {lodgepole_pine: 4, white_spruce: 2, quaking_aspen: 3.5, subalpine_fir: 1, engelmann_spruce: 1}
   ground: {rough_fescue: 1, bluejoint: 1}
   flowers: {fireweed: 0.5, lupine: 0.5}
   niches:
-    quaking_aspen: {elevation: [0, 1500]}
+    quaking_aspen: {elevation: [0, 1800]}
     white_spruce: {elevation: [0, 1600]}
     lodgepole_pine: {elevation: [800, 2000]}
     engelmann_spruce: {elevation: [1300, 2200]}
     subalpine_fir: {elevation: [1400, 2300]}
+  clumps: {quaking_aspen: {size: 48, share: 0.3, outside: 0.05}}
   ground_surface:
     geology: "Sandstone and shale of the foothills."
     rock: [stone, sandstone]
@@ -1117,9 +1120,10 @@
   name: Fraser Plateau
   resolve: "Fraser Plateau and Basin conifer forests"
   tree_cover: 0.5
-  trees: {douglas_fir: 3, lodgepole_pine: 3, white_spruce: 1, quaking_aspen: 1}
+  trees: {douglas_fir: 3, lodgepole_pine: 3, white_spruce: 1, quaking_aspen: 1.6}
   ground: {bluebunch_wheatgrass: 1, rough_fescue: 1}
   flowers: {arrowleaf_balsamroot: 0.5}
+  clumps: {quaking_aspen: {size: 32, share: 0.2, outside: 0.01}}
   patches:
     trees: {size: 48, share: 0.6}
   ground_surface:

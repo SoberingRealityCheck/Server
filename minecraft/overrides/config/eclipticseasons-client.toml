@@ -5,3 +5,6 @@
 [Compat.DistantHorizons]
 	# On by default. The mod's own note warns of lag spikes.
 	DistantHorizonsWinterLODForceUpdateAll = false
+[Debug]
+	# Off by default. Snow ends in a ragged fringe on the next block instead of in a straight block edge.
+	SmoothSnowyEdges = true
