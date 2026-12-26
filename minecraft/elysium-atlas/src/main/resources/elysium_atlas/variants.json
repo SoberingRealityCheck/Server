@@ -195431,7 +195431,8 @@
     "minecraft:patch_firefly_bush_near_water",
     "terralith:plains/patch_grass",
     "terralith:plains/patch_tall_grass",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "minecraft:patch_sugar_cane"
    ],
    "why": "A river of sawgrass, with tree islands of palm and cypress and the dead trunks the salt left.",
    "replaces": [
@@ -195489,7 +195490,8 @@
     "minecraft:patch_firefly_bush_near_water",
     "terralith:plains/patch_grass",
     "terralith:plains/patch_tall_grass",
-    "minecraft:lake_lava_surface"
+    "minecraft:lake_lava_surface",
+    "minecraft:patch_sugar_cane"
    ],
    "why": "A river of sawgrass, with tree islands of palm and cypress and the dead trunks the salt left.",
    "replaces": [
