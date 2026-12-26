@@ -118,7 +118,7 @@ public final class EarthTile {
                 if (i % SIZE == 0 && i > 0) before = rises[at + i - SIZE] & 255;
                 before = before + rises[at + i] & 255;
                 rises[at + i] = (byte) before; // the row below needs its first
-                covered |= before <= sea;
+                covered = before <= sea;
             }
             if (!covered) continue;
             if (water[i] == DRY) {

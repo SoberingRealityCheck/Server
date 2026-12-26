@@ -1,5 +1,8 @@
 package dev.elysium.atlas.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import net.minecraft.server.packs.PackType;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -111,9 +114,63 @@ public final class LeafTints {
         return h != null ? h : level.getBiome(pos);
     }
 
+    private static final float[] NO_GAIN = {1, 1, 1};
+    private static final Map<Block, float[]> GAINS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * How much stronger than vanilla's a leaf's tint must be, by channel, to look the same on the texture in use. Tints
+     * are chosen for vanilla's grey leaves; Matcha's spruce is brown and its dark oak a third darker.
+     */
+    private static float[] gain(Block block) {
+        Identifier leaves = BuiltInRegistries.BLOCK.getKey(block);
+        if (!leaves.getNamespace().equals("minecraft")) return NO_GAIN;
+        Minecraft mc = Minecraft.getInstance();
+        // The texture the model shows: a pack may give the block a model with a picture of another name.
+        Identifier texture = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(block.defaultBlockState())
+                .sprite().contents().name().withPath(name -> "textures/" + name + ".png");
+        var vanilla = mc.getVanillaPackResources().getResource(PackType.CLIENT_RESOURCES,
+                Identifier.withDefaultNamespace("textures/block/" + leaves.getPath() + ".png"));
+        var used = mc.getResourceManager().getResource(texture);
+        if (vanilla == null || used.isEmpty()) return NO_GAIN;
+        try (InputStream a = vanilla.get(); InputStream b = used.get().open()) {
+            float[] want = mean(a), have = mean(b), out = new float[3];
+            for (int k = 0; k < 3; k++) out[k] = Math.clamp(want[k] / Math.max(1, have[k]), 0.5F, 2.5F);
+            LOG.info("{} are drawn with {}, tints times {}", leaves, texture, java.util.Arrays.toString(out));
+            return out;
+        } catch (IOException unreadable) {
+            LOG.warn("No colour correction for {}", texture, unreadable);
+            return NO_GAIN;
+        }
+    }
+
+    /** The mean red, green and blue of a picture's opaque pixels. */
+    private static float[] mean(InputStream png) throws IOException {
+        try (NativeImage image = NativeImage.read(png)) {
+            float[] sum = new float[3];
+            int n = 0;
+            for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                int c = image.getPixel(x, y);
+                if (c >>> 24 < 128) continue;
+                n++;
+                for (int k = 0; k < 3; k++) sum[k] += c >> 16 - 8 * k & 255;
+            }
+            for (int k = 0; k < 3; k++) sum[k] /= Math.max(1, n);
+            return sum;
+        }
+    }
+
     record Species(Block block, float[] offset, int base) implements BlockTintSource {
         @Override public int color(BlockState state) { return shift(base, offset[0], offset[1], offset[2]); }
-        @Override public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+        @Override public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) { return onTexture(wanted(level, pos)); }
+        private int onTexture(int c) {
+            // Asked for only once a world is drawn: the textures are not loaded yet when the tints are registered.
+            float[] gain = GAINS.computeIfAbsent(block, b -> gain(b));
+            if (gain == NO_GAIN) return c;
+            int out = 0xFF000000;
+            for (int k = 0; k < 3; k++) out |= Math.min(255, Math.round((c >> 16 - 8 * k & 255) * gain[k])) << 16 - 8 * k;
+            return out;
+        }
+        private int wanted(BlockAndTintGetter level, BlockPos pos) {
             int foliage = BiomeColors.getAverageFoliageColor(level, pos);
             ClientLevel cl = Minecraft.getInstance().level;
             if (cl == null) return shift(foliage, offset[0], offset[1], offset[2]);
@@ -172,7 +229,11 @@ public final class LeafTints {
         }
     }
 
-    /** Grass, ferns and tall grass: a region's explicit season palette where it has one, else the source underneath. */
+    /** Low evergreen shrubs (creosote, sage, salal) are olive and follow the grass's seasons only in part. */
+    private static final int SHRUB = 0xFF6F8048;
+    private static final float SHRUB_SHARE = 0.55F;
+
+    /** Grass, ferns, tall grass and bushes: a region's explicit season palette where it has one, else the source underneath. */
     public record Grass(BlockTintSource under) implements BlockTintSource {
         @Override public int color(BlockState state) { return under.color(state); }
         @Override public java.util.Set<net.minecraft.world.level.block.state.properties.Property<?>> relevantProperties() { return under.relevantProperties(); }
@@ -184,6 +245,7 @@ public final class LeafTints {
             BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int[] p : STENCIL) {
                 Integer c = SeasonPalettes.colour(biome(cubes, cl, q.set(pos.getX() + p[0], pos.getY(), pos.getZ() + p[1])), null, cl);
+                if (c != null && state.is(net.minecraft.world.level.block.Blocks.BUSH)) c = mix(c, SHRUB, SHRUB_SHARE);
                 if (c != null) { ex++; r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; }
             }
             if (ex == 0) return under.colorInWorld(state, level, pos);
@@ -194,7 +256,14 @@ public final class LeafTints {
 
     private static final java.util.Set<Block> GRASSES = java.util.Set.of(net.minecraft.world.level.block.Blocks.GRASS_BLOCK,
             net.minecraft.world.level.block.Blocks.SHORT_GRASS, net.minecraft.world.level.block.Blocks.TALL_GRASS,
-            net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.LARGE_FERN);
+            net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.LARGE_FERN,
+            net.minecraft.world.level.block.Blocks.BUSH);
+
+    private static int mix(int a, int b, float share) {
+        int o = 0xFF000000;
+        for (int k = 0; k < 24; k += 8) o |= Math.round((a >> k & 255) * (1 - share) + (b >> k & 255) * share) << k;
+        return o;
+    }
 
     /** Vanilla's tint sources for a grass block with the first (the grass colour) wrapped in Grass, or null if not grass. */
     public static List<BlockTintSource> grass(Block b, List<BlockTintSource> vanilla) {

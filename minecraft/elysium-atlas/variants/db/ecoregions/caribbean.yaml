@@ -759,7 +759,7 @@
   min_temperature: 0.6   # frost at night on the high valleys, no lasting snow
   rebase: *to_forest
   also: *atlas_biomes
-  tree_cover: 0.45
+  tree_cover: 0.3
   trees: {cb_hispaniolan_pine: 10, cb_hispaniolan_juniper: 0.6, cb_palo_de_viento: 1, cb_ebano_magnolia: 0.8, cb_sierra_palm: 1.2, cb_tree_fern: 0.8, cb_guanito_palm: 0.4, cb_hispaniolan_yacca: 0.5}
   shrubs: {cb_hispaniolan_wax_myrtle: 3}
   shrub_density: 1.8
@@ -784,9 +784,9 @@
   landscape:   # park-like pine over pajon grass, whole valleys of open grass, denser young stands
     size: [130, 400]
     zones:
-    - {share: 0.3, trees: {cover: [0.0, 0.12], patch: none}, shrubs: 0.8, ground: 1.6, flowers: 1.6}
-    - {share: 0.45, trees: {cover: [0.4, 0.58]}, ground: 1.0}
-    - {share: 0.25, trees: {cover: [0.72, 0.9]}, shrubs: 1.2, ground: 0.5, flowers: 0.6}
+    - {share: 0.3, trees: {cover: [0.0, 0.08], patch: none}, shrubs: 0.8, ground: 1.6, flowers: 1.6}
+    - {share: 0.45, trees: {cover: [0.22, 0.38]}, ground: 1.0}
+    - {share: 0.25, trees: {cover: [0.48, 0.64]}, shrubs: 1.2, ground: 0.5, flowers: 0.6}
     creek: {cover: 0.85, shrubs: 2.0}
   ground_surface:
     geology: "Granodiorite and schist ridges over 3000 m; karst in Bahoruco."
