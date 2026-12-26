@@ -28,6 +28,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 API = "https://api.cloudflare.com/client/v4"
@@ -47,8 +48,10 @@ def request(path: str, data: bytes | None = None, method: str | None = None, kin
             with urllib.request.urlopen(req, timeout=600) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code < 500 or attempt == 3:
+            if (e.code < 500 and e.code != 429) or attempt == 3:
                 raise
+            if e.code == 429:  # all threads share one limit on API calls
+                time.sleep(20)
         except urllib.error.URLError:
             if attempt == 3:
                 raise
@@ -109,25 +112,150 @@ def overlay(files: dict, base: Path) -> bytes:
     return buf.getvalue()
 
 
-def submit(job_file: Path) -> str:
+EARTH_TILES = Path("/mnt/project-files/earth-1to1/tiles")
+# How far from the camera the engine reads each tile level, in blocks (chunks3 Far.java, detail 11).
+EARTH_REACH = {0: 768, 1: 3072, 2: 12288, 3: 49152, 4: 98304}
+
+
+EARTH_BUCKET = EARTH_WORKER = "elysium-earth"  # the tile service, ../earth
+
+
+def fetch_tile(name: str) -> Path:
+    """A tile the folder lacks, from the tile service, which makes it on the first request.
+
+    This goes through Cloudflare's API, because cloud threads cannot reach the service's own address.
+    """
+    path = Path.home() / ".cache/elysium-render/tiles" / name
+    if path.exists():
+        return path
+    bucket = f"/accounts/{account()}/r2/buckets/{EARTH_BUCKET}/objects/"
+
+    def stored(key: str) -> bytes | None:
+        try:
+            return request(bucket + urllib.parse.quote(key, safe=""))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            raise
+
+    data = stored(f"tiles/v1/{name}")
+    if data is None:
+        at = f"/accounts/{account()}/workflows/{EARTH_WORKER}-admin/instances"
+        origin = (EARTH_TILES.parent / "private/url.txt").read_text().strip()
+        for attempt in range(4):
+            job = f"tile-{uuid.uuid4().hex[:12]}"
+            api(at, {"instance_id": job, "params": {"op": "tile", "origin": origin, "path": name}})
+            while (run := api(f"{at}/{job}"))["status"] not in {"complete", "errored", "terminated"}:
+                time.sleep(4)
+            made = run.get("output") or {}
+            while isinstance(made, str):
+                made = json.loads(made)
+            if made.get("status") == 200:
+                data = stored(made["key"])
+                break
+            if made.get("status") not in (None, 429, 502, 503):
+                break
+            time.sleep(10 * 2 ** attempt)
+        if data is None:  # never leave it out: the generator would draw open sea there
+            raise SystemExit(f"the tile service did not give {name}: {made.get('status')} {made.get('message', '')}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(f".{uuid.uuid4().hex[:6]}")
+    part.write_bytes(data)
+    part.replace(path)
+    return path
+
+
+def earth_tiles(job: dict, base: Path) -> dict[str, str]:
+    """The elevation and land cover tiles a 1:1 job's cameras can see, as overlay files."""
+    earth = {} if job["earth"] is True else job["earth"]
+    root = (base / earth.get("tiles", EARTH_TILES)).resolve()
+    names = set()
+    for shot in job["shots"]:
+        for level, reach in EARTH_REACH.items():
+            size = 512 * 4 ** level
+            reach += 40 * 4 ** level  # slopes and river banks look a little past the edge
+            for tx in range(int((shot["x"] - reach) // size), int((shot["x"] + reach) // size) + 1):
+                for tz in range(int((shot["z"] - reach) // size), int((shot["z"] + reach) // size) + 1):
+                    # Land cover starts at level 2.
+                    names |= {f"{level}/{tx}_{tz}.{kind}" for kind in (("elt", "elc") if level >= 2 else ("elt",))}
+    files = {f"tiles/{n}": str(root / n) for n in names if (root / n).exists()}
+    if missing := sorted(n for n in names if f"tiles/{n}" not in files):
+        print(f"fetching {len(missing)} of {len(names)} map tiles from the tile service", file=sys.stderr, flush=True)
+        with ThreadPoolExecutor(6) as pool:
+            files |= {f"tiles/{n}": str(p) for n, p in zip(missing, pool.map(fetch_tile, missing))}
+    return files
+
+
+def prepare(job_file: Path) -> tuple[str, dict, bytes | None, dict]:
+    """A job file as the service takes it: id, job, zipped files, and the queue's settings."""
     job = json.loads(job_file.read_text())
-    known = {"pack", "files", "remove", "seed", "level_type", "shader", "shader_options", "dh", "dh_wait_s",
+    known = {"pack", "files", "remove", "seed", "level_type", "shader", "shader_options", "dh", "dh_wait_s", "far", "earth", "shot_timeout_s",
              "commands", "time", "survey", "shots", "size", "load_radius", "settle_frames", "max_minutes", "vcpu", "fresh_world", "label"}
     if extra := set(job) - known:
         raise SystemExit(f"unknown job fields: {sorted(extra)}")
     if not job.get("shots") and not job.get("survey"):
         raise SystemExit("the job needs 'shots' or 'survey'")
     job_id = f"job-{time.strftime('%m%d-%H%M%S', time.gmtime())}-{uuid.uuid4().hex[:4]}"
-    job.setdefault("max_minutes", 22 if job.get("shader") or job.get("dh") else 18)
+    job.setdefault("max_minutes", 60 if job.get("far") else 22 if job.get("shader") or job.get("dh") else 18)
+    if job.get("far"):
+        # Far land sharpens over about three minutes of loading, shared by all the shots.
+        job.setdefault("dh_wait_s", max(90, 240 // max(1, len(job.get("shots") or []))))
+    if job.get("earth"):
+        if job.get("survey") or job.get("far") or job.get("dh"):
+            raise SystemExit("1:1 jobs take 'shots', and draw their own far land: leave out survey, far and dh")
+        job.setdefault("pack", "earth")
+        job["files"] = job.get("files", {}) | earth_tiles(job, job_file.parent)
+    data = None
     if files := job.pop("files", None):
         job["overlay"] = f"in/{job_id}/overlay.zip"
-        upload(job["overlay"], overlay(files, job_file.parent))
+        data = overlay(files, job_file.parent)
     params = {"maxMinutes": job["max_minutes"], "priority": PRIORITY.get(job.get("label"), 8)}
     if "vcpu" in job:
         params["vcpu"] = job.pop("vcpu")
+    return job_id, job, data, params
+
+
+def submit(job_file: Path) -> str:
+    job_id, job, data, params = prepare(job_file)
+    if data is not None:
+        upload(job["overlay"], data)
     upload(f"in/{job_id}/job.json", json.dumps(job).encode())
     api(f"/accounts/{account()}/workflows/{WORKFLOW}/instances", {"instance_id": job_id, "params": params})
     return job_id
+
+
+def run_here(job_file: Path, out: Path | None) -> int:
+    """The same job on this machine: no queue, no core-minutes. Needs what the image has, see README.md."""
+    job_id, job, data, _ = prepare(job_file)
+    out = (out or Path("renders") / job_id).resolve()
+    mc = Path("/opt/mc")
+    if not (mc / "minecraft-client.jar").exists():
+        raise SystemExit("run `bash /mnt/project-files/render-loop/mc-cache/setup.sh` first")
+    if not job.get("earth") and not (mc / "camera.jar").exists():
+        raise SystemExit("--local takes 1:1 jobs; others also need /opt/mc/camera.jar")
+    store = Path.home() / ".cache/elysium-render"
+    pack = store / "packs" / f"{job.get('pack', 'standard')}.mrpack"
+    # Always the current one: a pack can be replaced under the same name.
+    content = download(f"packs/{pack.name}")
+    if content is None:
+        raise SystemExit(f"no pack named {pack.stem!r}")
+    pack.parent.mkdir(parents=True, exist_ok=True)
+    pack.write_bytes(content)
+    given = store / "in" / job_id
+    given.mkdir(parents=True)
+    (given / "job.json").write_text(json.dumps(job))
+    if data is not None:
+        (given / "overlay.zip").write_bytes(data)
+    env = {k: v for k, v in os.environ.items() if k not in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS")}
+    with tempfile.TemporaryDirectory() as work:
+        code = subprocess.run([sys.executable, str(HERE / "image/runner.py")],
+                              env=env | {"STORE_DIR": str(store), "JOB_ID": job_id, "WORK_DIR": work}).returncode
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(store / "out" / job_id, out, dirs_exist_ok=True)
+    shutil.rmtree(store / "out" / job_id)
+    shutil.rmtree(given)
+    print(f"results in {out}/ (contact.jpg first; server.log and client.log if it failed)")
+    return code
 
 
 def fetch_results(job_id: str, out: Path) -> dict | None:
@@ -160,12 +288,18 @@ def get(job_id: str, out: Path | None, wait: bool) -> int:
         time.sleep(15)
     run = r.get("output")
     run = json.loads(run) if isinstance(run, str) else run
+    if run and run.get("state") == "refused":
+        # Cloudflare calls this "complete", because the workflow itself ended normally.
+        print(f"REFUSED: {job_id} never ran and has no pictures. Reason: {run.get('reason', 'none given')}")
+        if "core-minutes" in str(run.get("reason")):
+            print("The daily limit resets at 00:00 UTC. Refused jobs are not kept: submit it again then.")
+        return 2
     result = fetch_results(job_id, out)
     print(json.dumps({"job": job_id, "workflow": r["status"], "run": run, "error": r.get("error")}, indent=1))
     if result is None:
         print("no results yet" if r["status"] not in {"complete", "errored", "terminated"} else "the job produced no results")
         return 1
-    print(json.dumps({k: result[k] for k in ("ok", "error", "missing", "seconds", "world_reused", "timings_s") if k in result}, indent=1))
+    print(json.dumps({k: result[k] for k in ("ok", "error", "missing", "seconds", "world_reused", "far_land", "timings_s") if k in result}, indent=1))
     print(f"results in {out}/ (contact.jpg first; server.log and client.log if it failed)")
     return 0 if result["ok"] else 1
 
@@ -233,6 +367,7 @@ def main() -> int:
     run.add_argument("job", type=Path)
     run.add_argument("--out", type=Path)
     run.add_argument("--no-wait", action="store_true")
+    run.add_argument("--local", action="store_true", help="run on this machine instead of Cloudflare")
     g = sub.add_parser("get")
     g.add_argument("job")
     g.add_argument("--out", type=Path)
@@ -243,6 +378,8 @@ def main() -> int:
     sub.add_parser("deploy").add_argument("--prefetch", type=Path, help="bake this pack's mods into the image")
     a = ap.parse_args()
 
+    if a.do == "run" and a.local:
+        return run_here(a.job, a.out)
     if a.do == "run":
         job_id = submit(a.job)
         print(f"started {job_id}", file=sys.stderr, flush=True)

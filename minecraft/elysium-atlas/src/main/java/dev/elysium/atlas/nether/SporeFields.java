@@ -36,6 +36,9 @@ public final class SporeFields {
 
     public static SporeFields get() { return INSTANCE; }
 
+    /** Forget what was found, when another world is loaded. */
+    void clear() { cells.clear(); }
+
     /** The field whose outline holds this column, or null. */
     public Field at(int bx, int bz) {
         int gx = Math.floorDiv(bx, CELL), gz = Math.floorDiv(bz, CELL);

@@ -1,0 +1,582 @@
+package dev.elysium.earth.town;
+
+import dev.elysium.earth.gen.Noise;
+import dev.elysium.earth.gen.TileCache;
+import dev.elysium.earth.gen.TileSource;
+import dev.elysium.earth.town.TownFiles.Outlines;
+import io.github.pirut.chunks3.CubeLight;
+import io.github.pirut.chunks3.gen.Built;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+
+/**
+ * Every town of the map, in ruins. The outlines and heights of real buildings, the real streets, bridges and railway
+ * tunnels come from {@link TownFiles}; what became of them is worked out here from their place, size and use, so no town
+ * is listed or tuned anywhere. {@link Ruins} says what stands in a column.
+ */
+public final class Towns implements Built {
+    /** What a town asks about the land it stands in. */
+    public interface Land {
+        /** Metres above the sea: the ground, or the water's surface. */
+        double ground(double x, double z);
+        /** The same without its small steps, for tunnels. */
+        double smooth(double x, double z);
+        /** The top solid block as the world is made, and the top water block or {@link Integer#MIN_VALUE}. */
+        int surfaceY(int x, int z);
+        int waterY(int x, int z);
+        boolean wet(double x, double z);
+        boolean desert(double x, double z);
+        /** 0..1: how readily plants take over. */
+        double growth(double x, double z);
+    }
+
+    private static final int SIZE = Tile.SIZE, M = 12;
+    /** Half widths in metres of the paving by street class, as gather.py lists them. */
+    private static final double[] HALF = {6.5, 5.5, 6.5, 5.5, 4.5, 4, 4, 3.5, 3, 2.2, 2.2, 2.2, 2.5};
+    private static final int RAIL = 9, SUBWAY = 12;
+
+    private final TownFiles files;
+    private final Land land;
+    final Noise noise;
+    private final long seed;
+    private final TileCache<TownFiles.Block> blocks = new TileCache<>(24);
+    private final TileCache<TownFiles.Far> fars = new TileCache<>(80);
+    private final TileCache<Tile> tiles = new TileCache<>(72);
+    private final Ruins ruins;
+    private final Finds finds;
+    private final TileCache<Finds.Found> found = new TileCache<>(64);
+
+    public Towns(TileSource source, Land land, long seed) {
+        files = new TownFiles(source);
+        this.land = land;
+        this.seed = seed;
+        noise = new Noise(seed ^ 0x544F574EL);
+        ruins = new Ruins(this, land, noise);
+        finds = new Finds(this, ruins, noise);
+    }
+
+    // Where towns are ----------------------------------------------------------------------------
+
+    private TownFiles.Far far(int x, int z) {
+        int cx = Math.floorDiv(x, TownFiles.CELL), cz = Math.floorDiv(z, TownFiles.CELL);
+        return fars.get(0, cx, cz, () -> files.far(cx, cz));
+    }
+
+    private static int farAt(int x, int z) { return Math.floorMod(z, TownFiles.CELL) / TownFiles.FAR * TownFiles.FAR_SIZE + Math.floorMod(x, TownFiles.CELL) / TownFiles.FAR; }
+
+    /** Whether a place lies inside a town, within its ragged edge. */
+    @Override public boolean covers(int x, int z) { return inside(x, z) > 1; }
+
+    /** How far inside a town: 1 at its edge, more towards the middle, near 0 in open country. */
+    public double inside(int x, int z) {
+        // The edge follows the 64 m squares of the map, so it is frayed between them.
+        int px = x + (int) (40 * noise.at(x, z, 45, 90)), pz = z + (int) (40 * noise.at(x, z, 45, 91));
+        TownFiles.Far far = far(px, pz);
+        return far == null ? 0 : Math.pow(2, ((far.town()[farAt(px, pz)] & 255) - 64) / 16.0);
+    }
+
+    /** Share of the ground that was under roofs, 0..1, by 64 m squares. */
+    public double roofs(int x, int z) {
+        TownFiles.Far far = far(x, z);
+        return far == null ? 0 : (far.roofs()[farAt(x, z)] & 255) / 255.0;
+    }
+
+    // Tiles --------------------------------------------------------------------------------------
+
+    /** The tile of a level (0 = 1 m, 1 = 4 m, 2 = 16 m and tall buildings only) at a place. */
+    Tile tile(int level, int x, int z) {
+        int width = SIZE << 2 * level, tx = Math.floorDiv(x, width), tz = Math.floorDiv(z, width);
+        return tiles.get(level, tx, tz, () -> make(level, tx * width, tz * width));
+    }
+
+    private Tile make(int level, int x0, int z0) {
+        if (far(x0, z0) == null) return Tile.EMPTY;
+        if (level == 2) return tall(x0, z0);
+        int bx = Math.floorDiv(x0, TownFiles.BLOCK), bz = Math.floorDiv(z0, TownFiles.BLOCK);
+        TownFiles.Block block = blocks.get(0, bx, bz, () -> files.block(bx, bz));
+        if (block == null) return Tile.EMPTY;
+        Tile t = new Tile(level, x0, z0);
+        houses(t, block.houses());
+        if (level == 0) edges(t);
+        ways(t, block);
+        return t;
+    }
+
+    private Tile tall(int x0, int z0) {
+        Tile t = new Tile(2, x0, z0);
+        houses(t, far(x0, z0).tall());
+        return t;
+    }
+
+    private void houses(Tile t, Outlines o) {
+        int s = 1 << 2 * t.level, m = t.level == 0 ? M : 0, w = SIZE + 2 * m;
+        int x0 = t.x0 - m * s, z0 = t.z0 - m * s, x1 = x0 + w * s, z1 = z0 + w * s;
+        List<Building> made = new ArrayList<>();
+        List<int[]> spans = new ArrayList<>();
+        Building whole = null;
+        boolean stays = false;
+        for (int i = 0; i < o.count; i++) {
+            int from = o.start[i], to = o.start[i + 1];
+            boolean part = o.part[i] != 0 && whole != null;
+            int lowX = Integer.MAX_VALUE, highX = Integer.MIN_VALUE, lowZ = Integer.MAX_VALUE, highZ = Integer.MIN_VALUE;
+            for (int k = from; k < to; k++) { lowX = Math.min(lowX, o.x[k]); highX = Math.max(highX, o.x[k]); lowZ = Math.min(lowZ, o.z[k]); highZ = Math.max(highZ, o.z[k]); }
+            boolean here = highX / 2 >= x0 && lowX / 2 <= x1 && highZ / 2 >= z0 && lowZ / 2 <= z1;
+            boolean parts = !part && i + 1 < o.count && o.part[i + 1] != 0;
+            if (!here && !part && !parts) { whole = null; continue; }
+            if (part && (!stays || !here)) continue;
+            double mx = (lowX + highX) / 4.0, mz = (lowZ + highZ) / 4.0;
+            Building b = new Building(part ? whole : null, o.x, o.z, from, to, o.height[i], o.kind[i], o.look[i], o.density[i] & 255, o.wall[i], o.roof[i], noise, worn(mx, mz, (o.density[i] & 255) / 255.0));
+            if (!part) { whole = b; stays = stays(b); }
+            if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
+            if (part) { b.base = whole.base; b.desert = whole.desert; b.growth = whole.growth; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
+            else settle(t, b, o, from, to);
+            made.add(b);
+            spans.add(new int[]{from, to});
+        }
+        if (made.isEmpty()) return;
+        Integer[] order = new Integer[made.size()];
+        Arrays.setAll(order, i -> i);
+        Arrays.sort(order, (a, b) -> {
+            int c = Double.compare(made.get(a).height, made.get(b).height);
+            return c != 0 ? c : Long.compare(made.get(a).key, made.get(b).key);
+        });
+        char[] who = new char[w * w];
+        for (int i : order) fill(who, w, x0, z0, s, o, spans.get(i)[0], spans.get(i)[1], (char) (i + 1));
+        t.buildings = made.toArray(Building[]::new);
+        t.who = who;
+    }
+
+    /** Neighbourhoods differ: some quarters have come down much further than the next. */
+    private double worn(double x, double z, double density) {
+        return 0.62 + 0.3 * noise.at(x, z, 420, 1) + 0.14 * noise.at(x, z, 110, 2) - 0.22 * Math.min(1, density * 1.5);
+    }
+
+    /** Most small houses at the edges of towns have left nothing to see; they go by the street rather than one by one. */
+    private boolean stays(Building b) {
+        if (b.kind != Building.HOUSE && b.kind != Building.SHED && b.kind != Building.SHOP || b.height > 11) return true;
+        double share = b.density == 0 ? 0.75 : Math.min(1, 0.3 + 1.5 * b.density) * (b.kind == Building.SHED ? 0.5 : 1);
+        return 0.6 * noise.even(b.cx, b.cz, 260, 3) + 0.4 * b.roll(40) < share;
+    }
+
+    private void settle(Tile t, Building b, Outlines o, int from, int to) {
+        // The ground floor lies at the middling height of the ground around the outline.
+        int n = Math.min(8, to - from);
+        double[] at = new double[n + 1];
+        for (int k = 0; k < n; k++) { int p = from + k * (to - from) / n; at[k] = land.ground(o.x[p] / 2.0, o.z[p] / 2.0); }
+        at[n] = land.ground(b.cx, b.cz);
+        Arrays.sort(at);
+        b.base = (int) Math.round(at[(n + 1) / 2]);
+        b.desert = land.desert(b.cx, b.cz);
+        b.growth = Math.clamp(land.growth(b.cx, b.cz) * (0.75 + 0.5 * noise.even(b.cx, b.cz, 240, 4)), 0, 1);
+        b.coreX = (int) b.cx; b.coreZ = (int) b.cz;
+        b.palette = Palette.of(b);
+        // The stairs go where there is most room about them. Small buildings have none, and from afar they do not show.
+        if (t.level > 0 || b.state != Building.State.FRAME || b.storeys < 2 || b.wide < 9) return;
+        double lowX = 1e18, highX = -1e18, lowZ = 1e18, highZ = -1e18, best = 0;
+        for (int k = from; k < to; k++) { lowX = Math.min(lowX, o.x[k] / 2.0); highX = Math.max(highX, o.x[k] / 2.0); lowZ = Math.min(lowZ, o.z[k] / 2.0); highZ = Math.max(highZ, o.z[k] / 2.0); }
+        for (int j = 1; j < 8; j++) for (int i = 1; i < 8; i++) {
+            double x = lowX + (highX - lowX) * i / 8, z = lowZ + (highZ - lowZ) * j / 8, d = room(o, from, to, x, z);
+            d = Math.min(d, 9) + 0.3 * noise.hash(b.key + i, j, 5);
+            if (d > best) { best = d; b.coreX = (int) Math.floor(x); b.coreZ = (int) Math.floor(z); }
+        }
+        b.coreRoom = (int) best;
+    }
+
+    /** Metres from a point to the outline, or -1 outside it. */
+    private static double room(Outlines o, int from, int to, double x, double z) {
+        double best = 1e18;
+        boolean in = false;
+        for (int i = from, j = to - 1; i < to; j = i++) {
+            double ax = o.x[j] / 2.0, az = o.z[j] / 2.0, bx = o.x[i] / 2.0, bz = o.z[i] / 2.0;
+            if (az > z != bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) in = !in;
+            double dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, f = l2 == 0 ? 0 : Math.clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), ex = x - ax - f * dx, ez = z - az - f * dz;
+            best = Math.min(best, ex * ex + ez * ez);
+        }
+        return in ? Math.sqrt(best) : -1;
+    }
+
+    /** Distance to a line and how far along it, in metres. */
+    private static double[] distance(double x, double z, double ax, double az, double bx, double bz) {
+        double dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 == 0 ? 0 : Math.clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1);
+        return new double[]{Math.hypot(x - ax - t * dx, z - az - t * dz), t * Math.sqrt(l2)};
+    }
+
+    /** Fills an outline: every pixel whose middle lies inside. */
+    private static void fill(char[] who, int w, int x0, int z0, int s, Outlines o, int from, int to, char value) {
+        int lowZ = Integer.MAX_VALUE, highZ = Integer.MIN_VALUE;
+        for (int k = from; k < to; k++) { lowZ = Math.min(lowZ, o.z[k]); highZ = Math.max(highZ, o.z[k]); }
+        int first = Math.max(0, (int) Math.ceil((lowZ / 2.0 - z0) / s - 0.5)), last = Math.min(w - 1, (int) Math.floor((highZ / 2.0 - z0) / s - 0.5));
+        double[] cross = new double[to - from];
+        for (int row = first; row <= last; row++) {
+            double z = z0 + (row + 0.5) * s;
+            int n = 0;
+            for (int i = from, j = to - 1; i < to; j = i++) {
+                double az = o.z[j] / 2.0, bz = o.z[i] / 2.0;
+                if (az > z != bz > z) cross[n++] = (o.x[j] / 2.0 + (o.x[i] - o.x[j]) / 2.0 * (z - az) / (bz - az) - x0) / s;
+            }
+            Arrays.sort(cross, 0, n);
+            for (int k = 0; k + 1 < n; k += 2) {
+                int a = Math.max(0, (int) Math.ceil(cross[k] - 0.5)), b = Math.min(w - 1, (int) Math.floor(cross[k + 1] - 0.5));
+                for (int col = a; col <= b; col++) who[row * w + col] = value;
+            }
+        }
+    }
+
+    /** Distances to the nearest outer wall, then drops the margin that made them agree between tiles. */
+    private void edges(Tile t) {
+        if (t.who == null) return;
+        int w = SIZE + 2 * M;
+        char[] wide = t.who, near = wide.clone();
+        float[] in = new float[w * w], out = new float[w * w];
+        for (int i = 0; i < w * w; i++) {
+            if (wide[i] == 0) { out[i] = M; continue; }
+            Building b = t.buildings[wide[i] - 1].whole;
+            int x = i % w, z = i / w;
+            boolean rim = x > 0 && other(t, wide[i - 1], b) || x < w - 1 && other(t, wide[i + 1], b) || z > 0 && other(t, wide[i - w], b) || z < w - 1 && other(t, wide[i + w], b);
+            in[i] = rim ? 0 : M;
+        }
+        for (int pass = 0; pass < 2; pass++) for (int k = 0; k < w * w; k++) {
+            int i = pass == 0 ? k : w * w - 1 - k, s = pass == 0 ? -1 : 1, x = i % w, z = i / w;
+            for (int n = 0; n < 4; n++) {
+                int dx = n == 0 ? s : n - 2, dz = n == 0 ? 0 : s;
+                if (x + dx < 0 || x + dx >= w || z + dz < 0 || z + dz >= w) continue;
+                int j = (z + dz) * w + x + dx;
+                float step = dx != 0 && dz != 0 ? 1.414f : 1;
+                if (wide[i] == 0) { if (out[j] + step < out[i]) { out[i] = out[j] + step; near[i] = near[j]; } }
+                else if (wide[j] != 0 && in[j] + step < in[i]) in[i] = in[j] + step;
+            }
+        }
+        t.who = new char[SIZE * SIZE]; t.near = new char[SIZE * SIZE]; t.edge = new byte[SIZE * SIZE];
+        for (int z = 0; z < SIZE; z++) for (int x = 0; x < SIZE; x++) {
+            int i = z * SIZE + x, j = (z + M) * w + x + M;
+            t.who[i] = wide[j]; t.near[i] = near[j];
+            t.edge[i] = wide[j] != 0 ? (byte) Math.round(2 * in[j]) : out[j] >= M ? -128 : (byte) Math.round(-2 * out[j]);
+        }
+    }
+
+    private static boolean other(Tile t, char n, Building whole) { return n == 0 || t.buildings[n - 1].whole != whole; }
+
+    // Streets ------------------------------------------------------------------------------------
+
+    private void ways(Tile t, TownFiles.Block block) {
+        Outlines o = block.ways();
+        if (o.count == 0) return;
+        int s = 1 << 2 * t.level;
+        for (int i = 0; i < o.count; i++) {
+            int cls = o.cls[i], from = o.start[i], to = o.start[i + 1];
+            double half = HALF[cls];
+            if (o.flag[i] == 1) { bridge(t, o, i, half); continue; }
+            if (o.flag[i] == 2) { if (t.level == 0) tunnel(t, o, i, block); continue; }
+            if (t.level > 1) continue;
+            if (t.way == null) { t.way = new byte[SIZE * SIZE]; t.paving = new byte[SIZE * SIZE]; }
+            boolean rail = cls >= RAIL;
+            double built = roofs(o.x[(from + to) / 2] / 2, o.z[(from + to) / 2] / 2);
+            double walk = rail || cls <= 1 || built < 0.06 ? 0 : cls == 8 ? 0 : 2.6;
+            // Busy roads were built to last; lanes at the edge of town are mostly soil again.
+            double holds = Math.clamp(0.2 + 1.3 * built + (cls <= 3 ? 0.25 : 0), 0.15, 0.9);
+            for (int k = from + 1; k < to; k++)
+                paint(t, o.x[k - 1] / 2.0, o.z[k - 1] / 2.0, o.x[k] / 2.0, o.z[k] / 2.0, half + walk, (at, d, along) -> {
+                    int what = rail ? Tile.RAIL : cls == 8 ? Tile.PLAZA : d <= half ? Tile.ROADWAY : Tile.SIDEWALK;
+                    int was = t.way[at];
+                    if (was == Tile.ROADWAY && what != Tile.ROADWAY && what != Tile.RAIL) return;
+                    t.way[at] = (byte) what;
+                    t.paving[at] = (byte) Math.max(t.paving[at] & 255, (int) (255 * holds));
+                });
+            if (t.level == 0 && !rail && cls >= 2 && cls <= 4 && built > 0.16) drain(t, o, from, to);
+        }
+    }
+
+    private interface Pen { void at(int index, double distance, double along); }
+
+    private static void paint(Tile t, double ax, double az, double bx, double bz, double half, Pen pen) {
+        int s = 1 << 2 * t.level;
+        int c0 = Math.max(0, (int) Math.floor((Math.min(ax, bx) - half - t.x0) / s)), c1 = Math.min(SIZE - 1, (int) Math.ceil((Math.max(ax, bx) + half - t.x0) / s));
+        int r0 = Math.max(0, (int) Math.floor((Math.min(az, bz) - half - t.z0) / s)), r1 = Math.min(SIZE - 1, (int) Math.ceil((Math.max(az, bz) + half - t.z0) / s));
+        double reach = Math.max(half, 0.5 * s), dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, l = Math.sqrt(l2);
+        for (int row = r0; row <= r1; row++) for (int col = c0; col <= c1; col++) {
+            double x = t.x0 + (col + 0.5) * s - ax, z = t.z0 + (row + 0.5) * s - az, f = l2 == 0 ? 0 : Math.clamp((x * dx + z * dz) / l2, 0, 1);
+            double ex = x - f * dx, ez = z - f * dz, d2 = ex * ex + ez * ez;
+            if (d2 <= reach * reach) pen.at(row * SIZE + col, Math.sqrt(d2), f * l);
+        }
+    }
+
+    // Bits of Tile.span
+    static final int EDGE = 1, PIER = 2, GAP = 4, LEG = 8, STEEL = 16, TRACK = 32, CABLE = 64, HIGH = 8;
+
+    private void bridge(Tile t, Outlines o, int i, double half) {
+        int from = o.start[i], to = o.start[i + 1], cls = o.cls[i];
+        int lowX = Integer.MAX_VALUE, highX = Integer.MIN_VALUE, lowZ = Integer.MAX_VALUE, highZ = Integer.MIN_VALUE;
+        double length = 0;
+        for (int k = from; k < to; k++) {
+            lowX = Math.min(lowX, o.x[k]); highX = Math.max(highX, o.x[k]); lowZ = Math.min(lowZ, o.z[k]); highZ = Math.max(highZ, o.z[k]);
+            if (k > from) length += Math.hypot(o.x[k] - o.x[k - 1], o.z[k] - o.z[k - 1]) / 2;
+        }
+        int width = SIZE << 2 * t.level;
+        if (highX / 2 + 12 < t.x0 || lowX / 2 - 12 > t.x0 + width || highZ / 2 + 12 < t.z0 || lowZ / 2 - 12 > t.z0 + width || length < 6) return;
+        double[] end = new double[2];
+        boolean grounded = true;
+        for (int e = 0; e < 2; e++) {
+            float[] share = o.ends[i];
+            int[] at = o.at[i];
+            for (int k = 0; k < 2; k++) if (share[e * 3 + 1 + k] > 0) end[e] += share[e * 3 + 1 + k] * land.ground(at[e * 4 + k * 2] / 2.0, at[e * 4 + k * 2 + 1] / 2.0);
+            if (share[e * 3] != 0) { end[e] += 7; grounded = false; }
+        }
+        // Over wide water long bridges rise to let ships through, and hang from towers; over land they are viaducts.
+        int wet = 0;
+        double walked = 0;
+        if (length > 200) for (int k = from + 1; k < to; k++) {
+            double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, step = Math.hypot(o.x[k] / 2.0 - ax, o.z[k] / 2.0 - az);
+            for (int n = 1; n < 10; n++) {
+                double f = (n * length / 10 - walked) / Math.max(0.01, step);
+                if (f >= 0 && f < 1 && land.wet(ax + f * (o.x[k] / 2.0 - ax), az + f * (o.z[k] / 2.0 - az))) wet++;
+            }
+            walked += step;
+        }
+        boolean water = wet >= 5;
+        double rise = grounded ? Math.min(water ? 28 : 5, Math.max(0, length - 60) * 0.03) : 0, whole = length;
+        long key = (long) o.x[from] * 31_000_003L + o.z[from];
+        boolean great = water && length > 420 && cls <= 3 && grounded, track = cls >= RAIL, steel = track || great || noise.hash(key, 1, 60) < 0.35;
+        double reach = 26 + 18 * noise.hash(key, 2, 60);
+        int spans = Math.max(1, (int) Math.round(length / reach));
+        double span = length / spans, tower = great ? Math.min(150, 18 + 0.075 * length) : 0, near = 0.27 * length, farther = 0.73 * length;
+        double lost = 0.1 + 0.16 * noise.hash(key, 3, 60);
+        if (t.deck == null) { t.deck = new short[SIZE * SIZE]; t.span = new int[SIZE * SIZE]; Arrays.fill(t.deck, Short.MIN_VALUE); }
+        double done = 0;
+        for (int k = from + 1; k < to; k++) {
+            double before = done, ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, bx = o.x[k] / 2.0, bz = o.z[k] / 2.0;
+            paint(t, ax, az, bx, bz, half + 1, (at, d, along) -> {
+                double p = before + along, f = p / whole;
+                int y = (int) Math.round(end[0] * (1 - f) + end[1] * f + rise * 4 * f * (1 - f));
+                if (t.deck[at] > y) return;
+                double in = p / span - Math.floor(p / span), foot = Math.min(in, 1 - in) * span;
+                int bits = (d > half - 0.6 ? EDGE : 0) | (steel ? STEEL : 0) | (track ? TRACK : 0), high = 0;
+                boolean main = great && p > near && p < farther;
+                if (foot < 1.3 && d < half * 0.75 && !main && p > 4 && p < whole - 4) bits |= PIER;
+                if (great && (Math.abs(p - near) < 2.6 || Math.abs(p - farther) < 2.6)) { high = (int) tower; bits |= d > half - 1.6 ? LEG : 0; }
+                else if (great && d > half - 0.6) {
+                    double c = main ? (p - (near + farther) / 2) / ((farther - near) / 2) : p < near ? p / near : (whole - p) / (whole - farther);
+                    high = (int) Math.round(2 + (tower - 2) * c * c);
+                    bits |= CABLE;
+                }
+                int number = (int) Math.floor(p / span);
+                if (!main && number > 0 && number < spans - 1 && noise.hash(key + number, 4, 60) < lost && foot > 2 + 2.5 * noise.hash(at, y, 61)) bits |= GAP;
+                t.deck[at] = (short) y;
+                t.span[at] = bits | high << HIGH;
+            });
+            done += Math.hypot(bx - ax, bz - az);
+        }
+    }
+
+    // Under the streets --------------------------------------------------------------------------
+
+    static final int SUBWAY_DEPTH = 15, DRAIN_DEPTH = 8;
+
+    private void under(Tile t) {
+        if (t.under == null) { t.under = new byte[SIZE * SIZE]; t.floor = new short[SIZE * SIZE]; }
+    }
+
+    private void tunnel(Tile t, Outlines o, int i, TownFiles.Block block) {
+        int from = o.start[i], to = o.start[i + 1], cls = o.cls[i];
+        boolean deep = cls == SUBWAY;
+        double length = 0, half = deep ? 2.6 : HALF[cls];
+        for (int k = from + 1; k < to; k++) length += Math.hypot(o.x[k] - o.x[k - 1], o.z[k] - o.z[k - 1]) / 2;
+        double a = deep ? 0 : land.ground(o.x[from] / 2.0, o.z[from] / 2.0), b = deep ? 0 : land.ground(o.x[to - 1] / 2.0, o.z[to - 1] / 2.0), whole = Math.max(1, length), done = 0;
+        for (int k = from + 1; k < to; k++) {
+            double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, bx = o.x[k] / 2.0, bz = o.z[k] / 2.0, before = done;
+            paint(t, ax, az, bx, bz, deep ? 6 : half, (at, d, along) -> {
+                int x = t.x0 + at % SIZE, z = t.z0 + at / SIZE;
+                boolean hall = false;
+                if (deep) for (int m = 0; m < block.mark().length && !hall; m++) if (block.mark()[m] == 0) hall = Math.hypot(block.markX()[m] / 2.0 - x, block.markZ()[m] / 2.0 - z) < 55;
+                if (d > (hall ? 6 : half)) return;
+                under(t);
+                if (t.under[at] == Tile.HALL && !hall) return;
+                t.under[at] = (byte) (hall ? Tile.HALL : Tile.BORE);
+                double f = (before + along) / whole;
+                t.floor[at] = (short) Math.floor(deep ? land.smooth(x, z) - SUBWAY_DEPTH : a * (1 - f) + b * f + 1);
+            });
+            done += Math.hypot(bx - ax, bz - az);
+        }
+        if (deep) for (int m = 0; m < block.mark().length; m++) if (block.mark()[m] == 0) stairs(t, o, from, to, block.markX()[m] / 2.0, block.markZ()[m] / 2.0);
+    }
+
+    /** A flight from the nearest point of a line up to the street, eastward. */
+    private void stairs(Tile t, Outlines o, int from, int to, double x, double z) {
+        double best = 40, sx = 0, sz = 0;
+        for (int k = from + 1; k < to; k++) {
+            double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, bx = o.x[k] / 2.0, bz = o.z[k] / 2.0;
+            double[] d = distance(x, z, ax, az, bx, bz);
+            if (d[0] >= best) continue;
+            best = d[0];
+            double f = d[1] / Math.max(0.01, Math.hypot(bx - ax, bz - az));
+            sx = ax + (bx - ax) * f; sz = az + (bz - az) * f;
+        }
+        if (best >= 40) return;
+        int x0 = (int) Math.floor(sx) + 2, z0 = (int) Math.floor(sz), floor = (int) Math.floor(land.smooth(x0, z0) - SUBWAY_DEPTH);
+        for (int step = 0; step < 40; step++) {
+            int px = x0 + step;
+            if (step > 3 && floor + step > land.ground(px, z0) + 1) break;
+            for (int dz = -1; dz <= 1; dz++) {
+                int col = px - t.x0, row = z0 + dz - t.z0;
+                if (col < 0 || row < 0 || col >= SIZE || row >= SIZE) continue;
+                under(t);
+                t.under[row * SIZE + col] = Tile.STAIRS;
+                t.floor[row * SIZE + col] = (short) (floor + step);
+            }
+        }
+    }
+
+    private void drain(Tile t, Outlines o, int from, int to) {
+        for (int k = from + 1; k < to; k++)
+            paint(t, o.x[k - 1] / 2.0, o.z[k - 1] / 2.0, o.x[k] / 2.0, o.z[k] / 2.0, 1.6, (at, d, along) -> {
+                under(t);
+                if (t.under[at] != 0) return;
+                t.under[at] = Tile.DRAIN;
+                t.floor[at] = (short) Math.floor(land.smooth(t.x0 + at % SIZE, t.z0 + at / SIZE) - DRAIN_DEPTH);
+            });
+    }
+
+    // What the land asks -------------------------------------------------------------------------
+
+    /** The top of a building's ground floor where one stands, else {@link #NOTHING}: the land is levelled to it. */
+    public int floor(int x, int z) {
+        Tile t = tile(0, x, z);
+        Building b = t.who == null ? null : t.building(t.at(x, z));
+        return b == null ? NOTHING : b.base;
+    }
+
+    /** What covers a column that no building stands on, or null to leave it to the land. */
+    public BlockState cover(int x, int z, int voxel, boolean desert) {
+        Tile t = tile(voxel <= 2 ? 0 : 1, x, z);
+        return voxel > 4 && inside(x, z) < 1.5 ? null : ruins.cover(t, x, z, voxel, desert);
+    }
+
+    /** How much of the usual trees may stand in a column: none in a building, few on paving. */
+    public double trees(int x, int z) {
+        Tile t = tile(0, x, z);
+        int at = t.level < 0 ? 0 : t.at(x, z);
+        if (t.who != null && t.who[at] != 0) return 0;
+        if (t.deck != null && t.deck[at] != Short.MIN_VALUE) return 0;
+        // Crowns need room beside a wall.
+        if (t.edge != null && t.edge[at] < 0 && t.edge[at] > -5) return 0;
+        return t.way == null || t.way[at] == 0 ? 1 : t.way[at] == Tile.ROADWAY ? 0.35 : 0.6;
+    }
+
+    /** Whether something is built within a chunk column, so that large plants and vanilla structures keep out. */
+    public boolean built(int x, int z) {
+        Tile t = tile(0, x, z);
+        return t.level == 0 && (t.edge != null && t.edge[t.at(x, z)] != -128 || t.way != null && t.way[t.at(x, z)] != 0);
+    }
+
+    private Finds.Found found(int x, int z) {
+        int bx = Math.floorDiv(x, TownFiles.BLOCK), bz = Math.floorDiv(z, TownFiles.BLOCK);
+        if (inside(x, z) <= 1 && far(x, z) == null) return Finds.NONE;
+        return found.get(0, bx, bz, () -> {
+            TownFiles.Block block = blocks.get(0, bx, bz, () -> files.block(bx, bz));
+            return block == null ? Finds.NONE : finds.in(block, bx, bz);
+        });
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<List<int[]>>> guards = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The tall buildings with guards in the 2,048 m block of a place: x, y and z of the foot, radius to circle at, height.
+     * Never waits, so the server thread may ask: empty while it is being worked out, and after a failure asked anew.
+     */
+    public List<int[]> guarded(int x, int z) {
+        long key = (long) Math.floorDiv(x, TownFiles.BLOCK) << 32 | Math.floorDiv(z, TownFiles.BLOCK) & 0xFFFFFFFFL;
+        var asked = guards.computeIfAbsent(key, k -> java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            List<int[]> out = new ArrayList<>();
+            for (Finds.Guarded g : found(x, z).guarded()) out.add(new int[]{g.foot().getX(), g.foot().getY(), g.foot().getZ(), g.radius(), g.height()});
+            return out;
+        }));
+        if (asked.isCompletedExceptionally()) { guards.remove(key, asked); return List.of(); }
+        return asked.getNow(List.of());
+    }
+
+    /** Where the stashes in the 2,048 m block of a place are. For checks. */
+    public List<BlockPos> stashes(int x, int z) { return found(x, z).stashes().stream().map(Finds.Stash::at).toList(); }
+
+    // Built --------------------------------------------------------------------------------------
+
+    @Override public int skyTop(int x, int z) {
+        Tile t = tile(0, x, z);
+        if (t.who == null && t.deck == null) return NOTHING;
+        int at = t.at(x, z), known = t.sky.getPlain(at);
+        if (known != Tile.UNKNOWN) return known;
+        int top = ruins.top(t, at), found = NOTHING;
+        if (top != NOTHING) {
+            BlockState[] column = new BlockState[16];
+            int ground = land.surfaceY(x, z);
+            for (int y0 = top >> 4 << 4; y0 + 15 > ground && found == NOTHING; y0 -= 16) {
+                Arrays.fill(column, null);
+                ruins.column(t, x, z, y0, column);
+                for (int i = 15; i >= 0 && found == NOTHING; i--) if (y0 + i > ground && column[i] != null && CubeLight.opacity(column[i]) > 0) found = y0 + i;
+            }
+        }
+        t.sky.setPlain(at, found);
+        return found;
+    }
+
+    @Override public int top(int x0, int z0, int x1, int z1) {
+        int width = x1 - x0 + 1, level = width <= 64 ? 0 : width <= 128 ? 1 : 2, s = 1 << 2 * level, top = NOTHING;
+        for (int tz = Math.floorDiv(z0, SIZE * s); tz <= Math.floorDiv(z1, SIZE * s); tz++) for (int tx = Math.floorDiv(x0, SIZE * s); tx <= Math.floorDiv(x1, SIZE * s); tx++) {
+            Tile t = tile(level, tx * SIZE * s, tz * SIZE * s);
+            if (t.who == null && t.deck == null && t.under == null && t.way == null) continue;
+            int c0 = Math.max(0, (x0 - t.x0) / s), c1 = Math.min(SIZE - 1, (x1 - t.x0) / s), r0 = Math.max(0, (z0 - t.z0) / s), r1 = Math.min(SIZE - 1, (z1 - t.z0) / s);
+            for (int r = r0; r <= r1; r++) for (int c = c0; c <= c1; c++) {
+                int at = r * SIZE + c;
+                top = Math.max(top, ruins.top(t, at));
+                if (level == 0 && t.under != null && t.under[at] != 0) top = Math.max(top, t.floor[at] + 8);
+            }
+        }
+        return top;
+    }
+
+    @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
+        int x0 = cx << 4, y0 = cy << 4, z0 = cz << 4;
+        Tile t = tile(0, x0, z0);
+        if (t.level < 0) return;
+        BlockState[] column = new BlockState[16];
+        for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
+            Arrays.fill(column, null);
+            ruins.column(t, x0 + lx, z0 + lz, y0, column);
+            for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
+        }
+        for (Finds.Stash s : found(x0, z0).stashes()) {
+            BlockPos at = s.at();
+            if (at.getX() >> 4 != cx || at.getY() >> 4 != cy || at.getZ() >> 4 != cz) continue;
+            section.setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, s.box(), false);
+            blockEntities.add(Finds.tag(s));
+        }
+    }
+
+    /** For checks: the tunnel under a place and its floor. */
+    public String under(int x, int z) {
+        Tile t = tile(0, x, z);
+        int at = t.level < 0 ? 0 : t.at(x, z);
+        return t.under == null || t.under[at] == 0 ? "" : new String[]{"", "bore", "hall", "drain", "stairs"}[t.under[at]] + " " + t.floor[at];
+    }
+
+    /** For checks: sixteen blocks of a column from y0 up, null where the land is left alone. */
+    public void look(int x, int y0, int z, BlockState[] out) {
+        Tile t = tile(0, x, z);
+        if (t.level >= 0) ruins.column(t, x, z, y0, out);
+    }
+
+    @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
+        ruins.far(level, x0, y0, z0, height, out);
+    }
+
+    /** For checks: the building at a place, in words. */
+    public String describe(BlockPos at) {
+        Tile t = tile(0, at.getX(), at.getZ());
+        Building b = t.who == null ? null : t.building(t.at(at.getX(), at.getZ()));
+        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s of %.0f m, %d storeys, %.0f m2, wear %.2f", b.state, b.height, b.storeys, b.area, b.wear);
+    }
+}
