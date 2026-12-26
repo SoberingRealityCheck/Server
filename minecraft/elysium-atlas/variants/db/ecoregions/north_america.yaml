@@ -746,10 +746,10 @@
   name: Longleaf Savanna
   resolve: Southeast US conifer savannas
   tree_cover: 0.24
-  trees: {longleaf_pine: 8, slash_pine: 1, southern_red_oak: 0.6, mossy_live_oak: 0.4}
-  shrubs: {saw_palmetto: 3}
-  shrub_density: 3
-  ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4}
+  trees: {longleaf_pine: 8, slash_pine: 1, sandhill_turkey_oak: 1.6, southern_red_oak: 0.3, mossy_live_oak: 0.4}
+  shrubs: {saw_palmetto: 1}
+  shrub_density: 0.9   # 3 grew a solid hedge in the open sandhills
+  ground: {wiregrass: 4, broomsedge: 2, bracken: 0.6, leaf_litter: 0.4, yaupon: 0.3}
   ground_density: 2.4
   # Grass: knee-high wiregrass under open pines, mostly green.
   grass: {cover: [0.65, 0.90], height: [0.50, 0.80], lean: [0.16, 0.36], straw: [0.15, 0.35], seed_heads: [0.20, 0.40], patchy: [0.25, 0.45]}
@@ -954,7 +954,9 @@
   ground: {wiregrass: 3, sawgrass: 1, bracken: 1, leaf_litter: 0.4}
   ground_density: 2.4
   # Grass: wiregrass broken up by saw palmetto (no photo of its own).
-  grass: {cover: [0.50, 0.75], height: [0.45, 0.70], lean: [0.14, 0.32], straw: [0.15, 0.35], seed_heads: [0.15, 0.30], patchy: [0.30, 0.50]}
+  # Florida's winter is brown and green together, not the full tawny of the coastal plain farther north.
+  grass: {cover: [0.50, 0.75], height: [0.45, 0.70], lean: [0.14, 0.32], straw: [0.15, 0.35], seed_heads: [0.15, 0.30], patchy: [0.30, 0.50],
+          seasons: {straw: {late_autumn: 0.45, early_winter: 0.5, mid_winter: 0.55}}}
   flowers: {plains_coreopsis: 1, virginia_iris: 0.4}
   flower_density: 0.6
   niches:
@@ -966,7 +968,7 @@
     shrubs: {size: 26, share: 0.6, outside: 0.1}
   ground_surface:
     geology: White quartz sand over limestone.
-    soil: {podzol: some, sand: some, mud: few}
+    soil: {podzol: some, sand: some}
     subsoil: sand
   micro: {ponds: 0.06, trails: 0.005}
   fauna:
@@ -1002,7 +1004,7 @@
     trees: {size: 28, share: 0.12, outside: 0.01}
   ground_surface:
     geology: Peat over limestone under a sheet of slow water.
-    soil: {mud: many}
+    soil: {mud: some}
   micro: {ponds: 0.22}
   fauna:
   - {type: "naturalist:alligator", weight: 6, group: [1, 2]}
@@ -1023,6 +1025,8 @@
   niches:
     red_mangrove: {water: any}
     ghost_cypress: {water: any}
+  # Open flats behind the mangroves are cordgrass marsh, orange-gold in the dry winter.
+  grass: {cover: [0.30, 0.55], height: [0.50, 0.80], straw: [0.25, 0.45], patchy: [0.35, 0.60]}
   ground_surface:
     geology: Mud and shell over limestone.
     soil: {mud: many, sand: some}

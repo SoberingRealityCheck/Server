@@ -308,6 +308,18 @@ southern_red_oak:
   sapling: oak_sapling
   stand_in: Vanilla oak.
 
+sandhill_turkey_oak:
+  name: American turkey oak
+  latin: Quercus laevis
+  form: tree
+  leaf: "#6a8c36"
+  leaf_note: Stiff, deeply cut leaves shaped like a turkey's foot; rust red in autumn, the brown ones hanging into winter.
+  autumn: "#9a4022"
+  range: Dry sand ridges of the longleaf pine country, Virginia to Louisiana.
+  look: Small scrubby oak, knee to house high, under the pines.
+  render: 'tree("oak_log", "oak_leaves", straight(2, 2, 0), blob(2, 2, 0))'
+  sapling: oak_sapling
+
 shumard_oak:
   name: Shumard oak
   latin: Quercus shumardii
