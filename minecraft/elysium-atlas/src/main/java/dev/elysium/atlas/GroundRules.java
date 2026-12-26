@@ -117,6 +117,14 @@ public final class GroundRules {
         if (Math.abs(a) < 0.03 && noise(x, y, joint, 24) > 0) {
             return rockBlocks[rockBlocks.length - 1];
         }
+        if (rocks.has("stains")) {
+            // Keyed on x and z only, so on a wall each stain runs down the face; how many there are changes over the wall.
+            JsonObject s = rocks.getAsJsonObject("stains");
+            double width = num(s, "width");
+            if (unit(x, z, width, 30) < num(s, "share") * (0.4 + 1.2 * unit(x + 0.4 * y, z - 0.4 * y, 18 * width, 31))) {
+                return pick(strings(s, "blocks"), x, z, 2.5 * width, 32);
+            }
+        }
         double size = num(rocks, "size");
         // Two rocks meet in a band where they mix, not along a line.
         double mixed = 1.5 * noise(x + 0.5 * y, z - 0.3 * y, size, 25) + 0.16 * noise(x + y, z - y, size / 14, 26)
