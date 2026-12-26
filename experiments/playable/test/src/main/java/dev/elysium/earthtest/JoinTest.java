@@ -91,9 +91,10 @@ public final class JoinTest extends SurvivalTest {
         check("and loses it with the rank", state.equals("off"), state);
         String before = ask("book");
         for (String[] taught : new String[][]{{"minecraft:andesite_slab", "matcha:crafting/andesite_from_andesite_slabs"}, {"minecraft:feather", "elysium_guide:guidebook"},
-                {"minecraft:iron_ingot", "minecraft:bucket"}, {"create:andesite_alloy", "create:crafting/kinetics/shaft"}}) {
-            if (!BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.Identifier.parse(taught[0]))) continue;
+                {"minecraft:iron_ingot", "matcha:crafting/bucket_from_iron"}, {"minecraft:prismarine_crystals", "create:crafting/materials/electron_tube"}, {"create:andesite_alloy", "create:crafting/kinetics/shaft"}}) {
+            if (taught[1].startsWith("create:") && !BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.Identifier.parse("create:shaft"))) continue;
             var recipe = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.parse(taught[1]));
+            if (on(() -> server.getRecipeManager().byKey(recipe).isEmpty())) { check(taught[1] + " exists", false, ""); continue; }
             boolean knew = on(() -> guest.getRecipeBook().contains(recipe));
             run0("give " + name + " " + taught[0]);
             check("holding " + taught[0] + " teaches " + taught[1], until(100, () -> guest.getRecipeBook().contains(recipe)) && !knew, "known before: " + knew);
