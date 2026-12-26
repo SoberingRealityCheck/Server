@@ -884,16 +884,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return false;
     }
 
-    /** -Delysium.earth.arrival=x,z, else the top of Sun Mountain, looking over Santa Fe. */
+    /** -Delysium.earth.arrival=x,z, else the bare top of Buckman Mesa, 26 km north-west of Santa Fe, above the Rio Grande. */
     @Override public int[] arrival() {
         String set = System.getProperty("elysium.earth.arrival");
-        if (set == null) return new int[]{-528_504, 457_392};
+        if (set == null) return new int[]{-548_023, 434_667};
         String[] parts = set.split(",");
         return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
     }
 
-    /** The way a new world's players first look: from Sun Mountain, north-west to Santa Fe. */
-    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 146 : 0; }
+    /** The way a new world's players first look: north from Buckman Mesa, up the Rio Grande to the hills round Taos. */
+    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 180 : 0; }
 
     @Override public String place(int x, int z) {
         double[] at = WorldFrame.toLonLat(x, z);
