@@ -26,6 +26,8 @@ public final class EarthTile {
     public final short[] water;
     /** One bit per pixel: a stream bed that is dry, at least part of the year. Null when the tile has none. */
     private final byte[] washes;
+    /** One bit per pixel: land today, under a raised sea. Null when the tile has none. */
+    private byte[] drowned;
 
     private EarthTile(int level, int tx, int tz, float scale, float offset, boolean wet, boolean washes) {
         this.level = level;
@@ -55,6 +57,12 @@ public final class EarthTile {
     public boolean washAt(int col, int row) {
         int i = row * SIZE + col;
         return washes != null && (washes[i >> 3] >> (i & 7) & 1) != 0;
+    }
+
+    /** Is this land today, but under the sea this tile was read with? */
+    public boolean drownedAt(int col, int row) {
+        int i = row * SIZE + col;
+        return drowned != null && (drowned[i >> 3] >> (i & 7) & 1) != 0;
     }
 
     /** The tile with the sea where it is today. */
@@ -113,6 +121,10 @@ public final class EarthTile {
                 covered |= before <= sea;
             }
             if (!covered) continue;
+            if (water[i] == DRY) {
+                if (drowned == null) drowned = new byte[SIZE * SIZE / 8];
+                drowned[i >> 3] |= (byte) (1 << (i & 7));
+            }
             water[i] = surface;
             if (washes != null) washes[i >> 3] &= (byte) ~(1 << (i & 7));
         }
