@@ -313,7 +313,10 @@ final class Tour {
             run("gamerule minecraft:advance_weather false");
             run("gamerule minecraft:spawn_phantoms false");
             run("weather clear 1000000");
-            run("time set 12750");
+            // A day has 72000 ticks here and its light changes with the season, so dusk is counted back from the night's own mark.
+            run("time set night");
+            long night = on(() -> server.overworld().getOverworldClockTime());
+            run("time set " + (night - 1000));
             run("clear @a");
             run("item replace entity @a hotbar.0 with minecraft:torch");
             List<Shot> made = switch (at) { case FIRE -> fire(); case COMPUTER -> computer(); case STATION -> station(); };
