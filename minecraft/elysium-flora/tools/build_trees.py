@@ -710,21 +710,26 @@ def ghost_cypress(form, seed):
 
 
 def saw_palmetto(form, seed):
-    """Serenoa repens. A waist-high clump of stiff fan leaves on creeping stems, no trunk to speak of."""
-    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
-    n, out = {"young": (3, 1.0), "mature": (5, 1.6), "old": (7, 2.2)}[form]; a0 = r.uniform(0, 6.28)
+    """Serenoa repens. A low clump of stiff fan leaves on creeping stems: no wood shows, and there is sky between fans."""
+    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "biomesoplenty:palm_leaves", seed); r = t.rng
+    n = {"young": 2, "mature": 3, "old": 5}[form]; a0 = r.uniform(0, 6.28)
     t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
+    def put(p):
+        if p not in t.vox: t.vox[p] = "leaf"
+    put((0, 1, 0))                                                # whole blocks read as hedge: keep the clump small and ragged
     for i in range(n):
-        a = a0 + i * 2 * math.pi / n + r.uniform(-.3, .3); L = out * r.uniform(.7, 1.2); y = int(r.integers(0, 2))
-        end = t.path((0, 0, 0), (math.cos(a) * L, y, math.sin(a) * L), "thin"); t.leaves((end[0], end[1] + 1, end[2]), .8, squash=1.6, hole=.35)
-    t.leaves((0, 1, 0), .8, squash=1.3, hole=.2)
+        a = a0 + i * 2 * math.pi / n + r.uniform(-.4, .4)
+        x, z = round(math.cos(a) * 1.3), round(math.sin(a) * 1.3)
+        if x and z: put((x, 0, 0))                                # face-joined steps, or the leaves would decay
+        if x or z: put((x, 0, z))
+        if r.random() < .35: put((x, 1, z))
     return t.finish()
 
 
 def cabbage_palm(form, seed):
     """Sabal palmetto. A tall bare trunk and a small head of separate fans with sky between them: some upright, most arching
     out and hanging at the tip."""
-    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "biomesoplenty:palm_leaves", seed); r = t.rng
     H, L = {"young": (6, 2), "mature": (12, 3), "old": (17, 3)}[form]; H += int(r.integers(-1, 2))
     t.path((0, 0, 0), (0, H - 1, 0), "log")
     steps = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
