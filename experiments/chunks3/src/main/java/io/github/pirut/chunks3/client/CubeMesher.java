@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelLighter;
@@ -210,7 +211,7 @@ final class CubeMesher {
     }
 
     /** The lit 48-block neighbourhood as a vanilla block getter. */
-    private static final class View implements BlockAndTintGetter {
+    private static final class View implements BlockAndTintGetter, FabricBlockGetter {
         private final Snapshot s;
         private final CubeLight.Field field;
         private final int baseX, baseY, baseZ;
@@ -262,8 +263,8 @@ final class CubeMesher {
         }
 
         /** Fabric's biome lookup for models that draw by place, found by name: its interface is mixed into the block getter. */
-        public boolean hasBiomes() { return true; }
-        public Holder<Biome> getBiomeFabric(BlockPos pos) {
+        @Override public boolean hasBiomes() { return true; }
+        @Override public Holder<Biome> getBiomeFabric(BlockPos pos) {
             Holder<Biome> biome = biome(pos.getX(), pos.getY(), pos.getZ());
             return biome != null ? biome : s.biomes[13].get(pos.getX() >> 2 & 3, pos.getY() >> 2 & 3, pos.getZ() >> 2 & 3);
         }

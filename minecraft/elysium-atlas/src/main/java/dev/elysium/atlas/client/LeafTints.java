@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -96,6 +97,20 @@ public final class LeafTints {
         return new float[]{o.get(0).getAsFloat(), o.get(1).getAsFloat(), o.get(2).getAsFloat(), o.size() > 3 ? o.get(3).getAsFloat() : 0};
     }
 
+    /**
+     * Chunks3's block views when level is one of them, else null. Its worlds keep biomes in cubes, which the client level
+     * can't be asked for from here (far terrain has no position at all), so the view is asked instead. Other renderers'
+     * views only reach a block or two past their section, less than the stencil does.
+     */
+    private static FabricBlockGetter cubes(BlockAndTintGetter level) {
+        return level.getClass().getPackageName().startsWith("io.github.pirut.chunks3") && (Object) level instanceof FabricBlockGetter view
+                && view.hasBiomes() ? view : null;
+    }
+    private static Holder<Biome> biome(FabricBlockGetter cubes, ClientLevel level, BlockPos pos) {
+        Holder<Biome> h = cubes == null ? null : cubes.getBiomeFabric(pos);
+        return h != null ? h : level.getBiome(pos);
+    }
+
     record Species(Block block, float[] offset, int base) implements BlockTintSource {
         @Override public int color(BlockState state) { return shift(base, offset[0], offset[1], offset[2]); }
         @Override public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
@@ -104,9 +119,10 @@ public final class LeafTints {
             if (cl == null) return shift(foliage, offset[0], offset[1], offset[2]);
             float dh = 0, ds = 0, dv = 0, ev = 0, r = 0, g = 0, b = 0;
             int ex = 0, er = 0, eg = 0, eb = 0;     // explicit season palette colours on the stencil
+            FabricBlockGetter cubes = cubes(level);
             BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int[] p : STENCIL) {
-                Holder<Biome> h = cl.getBiome(q.set(pos.getX() + p[0], pos.getY(), pos.getZ() + p[1]));
+                Holder<Biome> h = biome(cubes, cl, q.set(pos.getX() + p[0], pos.getY(), pos.getZ() + p[1]));
                 Integer c0 = SeasonPalettes.colour(h, block, cl);
                 if (c0 != null) { ex++; er += (c0 >> 16) & 255; eg += (c0 >> 8) & 255; eb += c0 & 255; continue; }
                 Optional<ResourceKey<Biome>> k = h.unwrapKey();
@@ -164,9 +180,10 @@ public final class LeafTints {
             ClientLevel cl = Minecraft.getInstance().level;
             if (cl == null) return under.colorInWorld(state, level, pos);
             int ex = 0, r = 0, g = 0, b = 0;
+            FabricBlockGetter cubes = cubes(level);
             BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int[] p : STENCIL) {
-                Integer c = SeasonPalettes.colour(cl.getBiome(q.set(pos.getX() + p[0], pos.getY(), pos.getZ() + p[1])), null, cl);
+                Integer c = SeasonPalettes.colour(biome(cubes, cl, q.set(pos.getX() + p[0], pos.getY(), pos.getZ() + p[1])), null, cl);
                 if (c != null) { ex++; r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; }
             }
             if (ex == 0) return under.colorInWorld(state, level, pos);

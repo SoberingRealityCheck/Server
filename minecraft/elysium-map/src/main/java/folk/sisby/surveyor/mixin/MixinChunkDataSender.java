@@ -1,5 +1,6 @@
 package folk.sisby.surveyor.mixin;
 
+import dev.elysium.map.CubicWorld;
 import folk.sisby.surveyor.SurveyorExploration;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.PlayerChunkSender;
@@ -17,6 +18,7 @@ public class MixinChunkDataSender {
 		at = {@At("HEAD")}
 	)
 	private static void sendChunkData(ServerGamePacketListenerImpl handler, ServerLevel world, LevelChunk chunk, CallbackInfo ci) {
+		if (CubicWorld.is(world)) return; // An empty chunk: CubicSurvey reveals land as its cubes are recorded
 		SurveyorExploration.of(handler.getPlayer()).addChunk(chunk.getLevel().dimension(), chunk.getPos(), false);
 	}
 }

@@ -6,6 +6,7 @@ import io.github.pirut.chunks3.platform.ClientPlatform;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -146,10 +147,12 @@ final class FarFaces {
     }
 
     /** A one-biome world for block colour handlers: every position tints as that biome. */
-    private record BiomeView(@Nullable Holder<Biome> biome) implements BlockAndTintGetter {
+    private record BiomeView(@Nullable Holder<Biome> biome) implements BlockAndTintGetter, FabricBlockGetter {
         @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) {
             return biome == null ? 0xFFFFFF : resolver.getColor(biome.value(), pos.getX(), pos.getZ());
         }
+        @Override public boolean hasBiomes() { return biome != null; }
+        @Override @Nullable public Holder<Biome> getBiomeFabric(BlockPos pos) { return biome; }
         @Override public CardinalLighting cardinalLighting() { return CardinalLighting.DEFAULT; }
         @Override public LevelLightEngine getLightEngine() { return Minecraft.getInstance().level.getLightEngine(); }
         @Override @Nullable public BlockEntity getBlockEntity(BlockPos pos) { return null; }

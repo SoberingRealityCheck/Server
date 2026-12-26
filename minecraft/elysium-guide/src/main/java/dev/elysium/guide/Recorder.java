@@ -4,21 +4,25 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /** Each tick on the server: time the spyglass on a species, and note the region each player is in. */
-final class Recorder {
-    static final int HOLD = 40;            // two seconds through the spyglass
-    private static final int LOSE = 8;     // ticks a moving animal may slip out of view without starting over
+public final class Recorder {
+    static final int HOLD = 30;            // a second and a half through the spyglass
+    private static final int STEP = 2;     // ticks between looks
+    private static final int LOSE = 30;    // ticks a target may be out of view without starting over
+    private static final int SWITCH = 10;  // ticks on something else before it takes over
+    private static final int KEEP = 100;   // ticks the glass may be lowered without starting over
     private static final int SETTLE = 100; // ticks in a region before it counts, so borders do not flicker
 
     private static final class Watch {
-        String species;
+        Spyglass.Sighting target;
         int held, lost, eco, stayed, sent = -1;
-        boolean done;
+        boolean done, shown;
     }
 
     private static final Map<UUID, Watch> WATCHES = new HashMap<>();
@@ -48,34 +52,46 @@ final class Recorder {
         }
     }
 
+    /** The animal this player has just finished observing and still has in view, for advancements. */
+    public static Entity observed(ServerPlayer player) {
+        Watch w = WATCHES.get(player.getUUID());
+        if (w == null || !w.done || w.lost > 0 || w.target == null || w.target.entity() < 0 || !player.isScoping()) return null;
+        return player.level().getEntity(w.target.entity());
+    }
+
     private static void spyglass(ServerPlayer player, Watch w) {
         if (!player.isScoping()) {
-            if (w.species != null) { w.species = null; w.held = 0; send(player, new Net.Focus("", 0, HOLD)); }
+            if (w.target == null) return;
+            if (w.shown) { w.shown = false; send(player, Net.Focus.NONE); }
+            // Lowering the glass for a moment keeps the progress so far.
+            if (w.done || ++w.lost > KEEP) w.target = null;
             return;
         }
+        if (player.tickCount % STEP != 0) return;
         Progress progress = ((AttachmentTarget) player).getAttachedOrCreate(ElysiumGuide.PROGRESS);
-        Spyglass.Sighting seen = Spyglass.look(player, progress);
-        if (seen == null || (w.species != null && !seen.species().id().equals(w.species))) {
-            if (w.species != null && ++w.lost <= LOSE) return;
-            if (w.species != null) send(player, new Net.Focus("", 0, HOLD));
-            w.species = null;
+        Spyglass.Sighting seen = Spyglass.look(player, progress, w.target);
+        if (seen != null && w.target != null && seen.species().id().equals(w.target.species().id())) {
+            w.target = seen;
+            w.lost = 0;
+        } else {
+            // A slip off the target, or something else crossing it, does not start over at once.
+            if (w.target != null && (w.lost += STEP) <= (seen == null ? LOSE : SWITCH)) return;
+            if (w.shown) { w.shown = false; send(player, Net.Focus.NONE); }
+            w.target = seen;
             w.held = 0;
+            w.lost = 0;
+            w.done = false;
             if (seen == null) return;
         }
         Guide.Species s = seen.species();
-        if (w.species == null) { w.species = s.id(); w.done = false; w.held = 0; }
-        w.lost = 0;
-        if (w.done) return;
         boolean known = progress.species().containsKey(s.id());
-        // the name stays hidden until the record is complete
-        if (++w.held < HOLD) {
-            if (w.held % 2 == 0) send(player, new Net.Focus(known ? s.name() : "", w.held, HOLD));
-            return;
+        if (!w.done && (w.held += STEP) >= HOLD) {
+            w.done = true;
+            if (!known) ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withSpecies(s.id(), seen.eco()));
+            send(player, new Net.Captured(s.id(), !known, seen.distance(), seen.extent(), seen.entity(), seen.point()));
         }
-        w.done = true;
-        if (!known) ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withSpecies(s.id(), seen.eco()));
-        send(player, new Net.Focus(s.name(), HOLD, HOLD));
-        send(player, new Net.Captured(s.id(), !known, seen.distance(), seen.extent()));
+        w.shown = true;
+        send(player, new Net.Focus(s.id(), s.animal(), known || w.done, Math.min(w.held, HOLD), HOLD, seen.entity(), seen.point(), seen.size()));
     }
 
     private static void send(ServerPlayer player, net.minecraft.network.protocol.common.custom.CustomPacketPayload p) {

@@ -317,8 +317,8 @@ boreal_larch:
 429:  # Canyon Country: straw and grey-tan grass, dusty evergreens, cottonwood gold on the rivers
   regime: temperate
   grass:        {mid_spring: "#a4a874", mid_summer: "#b4a878", mid_autumn: "#b89c6c", mid_winter: "#ac9a80"}
-  wilderwild:cypress_leaves:   {all: "#68744a"}                                        # Utah juniper
-  minecraft:spruce_leaves:     {all: "#90ac84"}                                        # pinyon
+  wilderwild:cypress_leaves:   {all: "#92b04a"}                                        # Utah juniper
+  minecraft:spruce_leaves:     {all: "#a6cc5c"}                                        # pinyon
   minecraft:birch_leaves:      {mid_spring: "#a4c85a", mid_summer: "#74a63c", mid_autumn: "#e4bc30", mid_winter: bare}   # Fremont cottonwood
 
 346:  # Arizona Highlands: grey-green pine, monsoon-green parks, aspen gold
