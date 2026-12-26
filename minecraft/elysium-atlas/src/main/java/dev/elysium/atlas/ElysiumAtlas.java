@@ -71,6 +71,8 @@ public final class ElysiumAtlas implements ModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "drowned"), () -> dev.elysium.atlas.flora.DrownedPlacement.CODEC);
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "hanging_city"),
                 new dev.elysium.atlas.nether.HangingCityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "transit_halt"),
+                new dev.elysium.atlas.nether.TransitHalts(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "star_cavern"),
                 new dev.elysium.atlas.nether.StarCavernFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.SporeBlocks.register();
@@ -96,6 +98,8 @@ public final class ElysiumAtlas implements ModInitializer {
             Atlas.worldSeed = server.getWorldGenSettings().options().seed();
             Atlas.unload();
             dev.elysium.atlas.nether.NetherMap.use(null);
+            dev.elysium.atlas.site.Sites.use(null);
+            EndFall.use(null);
             Atlas.setActive(on);
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));

@@ -36,7 +36,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class CubicPortals {
     /** Player tag: this player's overworld is the cubic world. Tags are saved and survive death. */
     public static final String HOME_TAG = "earthplatform.cubic_home";
-    /** Vanilla's overworld search radius for a portal arriving from the Nether. */
+    /** Vanilla's overworld search radius for a portal arriving from the Nether, at vanilla's scale of 8. */
     private static final int SEARCH = 128;
     /**
      * A wider search before building a new portal. The Nether side of a portal can stand up to 16
@@ -45,6 +45,16 @@ public final class CubicPortals {
      * terrain, often far up or down a slope.
      */
     private static final int LINK_SEARCH = SEARCH + 16 * 8;
+
+    /** Knows the cubic world's portal a player last came in through. */
+    public interface Memory {
+        /** That portal, if {@code netherPortal} is where the player arrived from it, else null. */
+        @Nullable BlockPos origin(ServerPlayer player, BlockPos netherPortal);
+    }
+    private static volatile Memory memory = (player, portal) -> null;
+    /** For worlds whose Nether is so much smaller that portals far apart share one Nether portal. */
+    public static void remember(Memory known) { memory = known; }
+
     /** How far from the target a new portal may move to find level ground. */
     private static final int BUILD_SEARCH = 16;
 
@@ -68,10 +78,17 @@ public final class CubicPortals {
         ServerLevel cubic = cubicLevel(nether);
         if (cubic == null || !(CubicLevel.of(cubic) instanceof ServerCubeWorld cubes)) return null;
         double scale = DimensionType.getTeleportationScale(nether.dimensionType(), cubic.dimensionType());
-        BlockPos target = cubic.getWorldBorder().clampToBounds(entity.getX() * scale, entity.getY(), entity.getZ() * scale);
+        // One step inside a portal must not change where it leads, so at a large scale the portal counts, not the feet.
+        double x = scale > 16 ? portal.getX() : entity.getX(), z = scale > 16 ? portal.getZ() : entity.getZ();
+        BlockPos target = cubic.getWorldBorder().clampToBounds(x * scale, entity.getY(), z * scale);
         Registry registry = Registry.of(cubic);
-        BlockPos found = nearest(cubes, registry, target, SEARCH);
-        if (found == null) found = nearest(cubes, registry, target, LINK_SEARCH);
+        BlockPos origin = entity instanceof ServerPlayer player ? memory.origin(player, portal) : null;
+        BlockPos found = origin == null ? null : nearest(cubes, registry, origin, SEARCH);
+        // Only the next portal block or two: with portals 16 Nether blocks apart shared, as at vanilla's scale, a new
+        // Nether portal could not lead anywhere new for many hundred blocks around.
+        int near = Math.max(SEARCH, (int) (1.5 * scale));
+        if (found == null) found = nearest(cubes, registry, target, near);
+        if (found == null) found = nearest(cubes, registry, target, Math.max(LINK_SEARCH, near));
         boolean home = entity instanceof ServerPlayer player && player.entityTags().contains(HOME_TAG);
         if (found == null && !home) return null;
 

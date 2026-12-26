@@ -97,6 +97,8 @@ final class VanillaStructures {
         default boolean grows(BlockState state) { return true; }
         /** Whether a failure only means the terrain's data is not at hand yet. */
         default boolean missingData(Throwable failure) { return false; }
+        /** Whether a structure set belongs in this world. */
+        default boolean wants(Holder<StructureSet> set) { return true; }
         int ground(int x, int z);
         int water(int x, int z);
         Holder<Biome> biome(int x, int y, int z);
@@ -159,6 +161,7 @@ final class VanillaStructures {
         this.state = ChunkGeneratorStructureState.createForFlat(randomState, seed, new FrameBiomes(0), sets.listElements().map(h -> (Holder<StructureSet>) h));
         List<Kind> found = new ArrayList<>();
         for (Holder<StructureSet> set : state.possibleStructureSets()) {
+            if (!host.wants(set)) continue;
             String id = set.unwrapKey().map(k -> k.identifier().toString()).orElse("");
             StructurePlacement placement = set.value().placement();
             if (placement instanceof ConcentricRingsStructurePlacement)
@@ -258,7 +261,7 @@ final class VanillaStructures {
         for (long[] c : candidates) {
             Kind kind = kinds.get((int) c[1]);
             if (!kind.placement.isStructureChunk(state, (int) c[2], (int) c[3])) continue;
-            Start start = start(kind, (int) c[2], (int) c[3]);
+            Start start = known(() -> start(kind, (int) c[2], (int) c[3]), null);
             if (start == null || !wanted.test(start.start.getStructure())) continue;
             BlockPos centre = start.start.getBoundingBox().getCenter().above(start.frame.shift);
             // Pieces that settle onto the ground as they are placed (temples, shipwrecks) still sit at vanilla's start height here
@@ -288,7 +291,7 @@ final class VanillaStructures {
     }
 
     List<StructureStart> startsAt(int cx, int cz) {
-        List<Start> found = column(cx, cz);
+        List<Start> found = known(() -> column(cx, cz), List.of());
         if (found.isEmpty()) return List.of();
         List<StructureStart> real = new ArrayList<>(found.size());
         for (Start start : found) real.add(real(start));
@@ -300,7 +303,7 @@ final class VanillaStructures {
         for (Kind kind : kinds) {
             if (kind.set.value().structures().stream().noneMatch(e -> e.structure().value() == structure)) continue;
             if (!kind.placement.isStructureChunk(state, chunkX, chunkZ)) continue;
-            Start start = start(kind, chunkX, chunkZ);
+            Start start = known(() -> start(kind, chunkX, chunkZ), null);
             if (start != null && start.start.getStructure() == structure) return real(start);
         }
         return null;
@@ -420,6 +423,16 @@ final class VanillaStructures {
         return (long) kind << 56 | ((long) chunkX & 0xFFFFFFFL) << 28 | (long) chunkZ & 0xFFFFFFFL;
     }
 
+    /** For questions from the running game, which must not fail: {@code otherwise} while the land is not at hand yet. */
+    private <T> T known(java.util.function.Supplier<T> answer, T otherwise) {
+        try {
+            return answer.get();
+        } catch (RuntimeException e) {
+            if (host.missingData(e)) return otherwise;
+            throw e;
+        }
+    }
+
     /** The starts reaching a chunk column, in a fixed order. */
     private List<Start> column(int cx, int cz) {
         long key = ChunkPos.pack(cx, cz);
@@ -460,6 +473,8 @@ final class VanillaStructures {
         try {
             made = makeStart(kind, chunkX, chunkZ);
         } catch (RuntimeException e) {
+            // Land still downloading is no reason to do without the structure for good: whoever asked tries again.
+            if (host.missingData(e)) throw e;
             LOGGER.warn("Cubic world: structure set {} failed to start in chunk {}, {}", kind.set.getRegisteredName(), chunkX, chunkZ, e);
         }
         if (starts.size() > 16384) starts.clear();

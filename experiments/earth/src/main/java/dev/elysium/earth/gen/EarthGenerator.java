@@ -2,14 +2,19 @@ package dev.elysium.earth.gen;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.elysium.atlas.EndFall;
 import dev.elysium.atlas.GroundRules;
 import dev.elysium.atlas.flora.Ground;
 import dev.elysium.atlas.flora.NicheSelectorFeature;
+import dev.elysium.atlas.nether.NetherMap;
+import dev.elysium.atlas.nether.PortalMemory;
+import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.CubeGenerator;
 import io.github.pirut.chunks3.gen.SurfaceGenerator;
+import io.github.pirut.chunks3.portal.CubicPortals;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,16 +28,20 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
 
@@ -66,8 +75,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     public static CubeGenerator create(ServerLevel level, TileSource tiles) {
-        EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles);
+        EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles,
+                level.holderLookup(Registries.BLOCK));
         Ground.LEVELS.put(level, made);
+        NetherMap.use(new EarthNether());
+        CubicPortals.remember(PortalMemory::origin);
+        Sites.use(made.sites);
+        EndFall.use(made.new Below());
         return made;
     }
 
@@ -76,15 +90,37 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final Regions regions;
     private final TectonicDetail crags;
     private final Noise noise;
+    private final EarthSites sites;
+    private final OldRoads roads;
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
-    private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles) {
+    private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks) {
         super(seed, biomes, RandomSource.create(seed));
         land = new Land(tiles);
         covers = new CoverTiles(tiles, seed);
         regions = new Regions(biomes, seed);
         crags = new TectonicDetail(seed);
         noise = new Noise(seed);
+        sites = new EarthSites(land, blocks, seed);
+        add(sites);
+        roads = new OldRoads(noise);
+    }
+
+    /** Where a fall out of the End comes down. */
+    private final class Below implements EndFall.Earth {
+        @Override public int[] ground(double lon, double lat) {
+            if (lon > -30 || lon < -178 || lat < 6) return null;
+            double[] at = WorldFrame.toBlock(lon, lat);
+            return Math.abs(at[0] + 600_000) > 5_500_000 || Math.abs(at[1] + 1_000_000) > 5_100_000 ? null : ground((int) at[0], (int) at[1]);
+        }
+        @Override public int[] ground(int x, int z) {
+            try {
+                return new int[]{x, Math.max(surfaceY(x, z), waterY(x, z)), z};
+            } catch (RuntimeException e) {
+                if (missingData(e)) return LATER;
+                throw e;
+            }
+        }
     }
 
     @Override public String id() { return "earth-v1"; }
@@ -159,6 +195,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         int answered = s.level;
         if (voxel <= 8) height += detail(answered, voxel, cx, cz, height) * Math.clamp((bank - 2) / 12, 0, 1);
         if (voxel <= 4) height = shaped(answered, voxel, x, z, height, bank);
+        height = sites.level(x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered)) y = Math.max(y, (int) Math.round(near));
@@ -294,8 +331,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // Needle litter lies under trees, not out in the open.
         if (top.is(Blocks.PODZOL) && covers.trees(x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
+        OldRoads.Trace road = steep > 40 ? null : roads.at(x, z, voxel, top, region.desert() ? 0 : Math.clamp(0.25 + region.treeCover, 0, 1));
+        if (road != null) {
+            if (road.top() != null) { top = road.top(); under = road.under(); }
+            trees *= road.trees();
+        }
+        if (sites.clear(x, z)) trees = 0;
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
+
+    /** Warp stations hold the End portals; see {@link EarthSites}. */
+    @Override protected boolean wants(Holder<StructureSet> set) { return !set.is(BuiltinStructureSets.STRONGHOLDS); }
 
     // Rock ---------------------------------------------------------------------------------------
 
