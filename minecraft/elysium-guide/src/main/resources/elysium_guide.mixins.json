@@ -2,6 +2,9 @@
   "required": true,
   "package": "dev.elysium.guide.mixin",
   "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ObservedMixin"
+  ],
   "client": [
     "FovMixin",
     "FrameMixin"

@@ -1,0 +1,21 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 435
+  title: Sonoran Desert
+  text: Saguaros stand over grey brittlebush and palo verde, with dark bare ranges rising from the flats.
+    Rain comes twice a year, in winter and in late summer, so this desert is greener than most.
+species:
+  saguaro:
+    title: Saguaro
+    text: The tall ribbed cactus with raised arms. It grows very slowly and often starts life in the shade
+      of a palo verde.
+  palo_verde:
+    title: Palo verde
+    text: Its name means green stick. The green bark makes food for the tree when the tiny leaves have
+      dropped.
+  ironwood:
+    title: Desert ironwood
+    text: A dense grey-green tree of the washes, with wood so heavy that it sinks in water.
+  brittlebush:
+    title: Brittlebush
+    text: A low silver dome that turns solid yellow after a wet winter.

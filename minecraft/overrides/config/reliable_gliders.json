@@ -1,0 +1,10 @@
+{
+  "updraft_strength": 1.0,
+  "updraft_height": 30,
+  "updraft_disabled_dimensions": [
+    "minecraft:the_nether"
+  ],
+  "horizontal_speed": 2.45,
+  "equip_to_chestplate": false,
+  "disable_in_creative": false
+}

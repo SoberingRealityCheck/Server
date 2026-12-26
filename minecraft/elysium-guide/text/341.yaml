@@ -1,0 +1,12 @@
+region:
+  id: 341
+  title: Ozark Mountains
+  text: >-
+    The Boston and Ouachita Mountains. Sandstone ridges, many running east to west in the Ouachitas, carry pine and
+    oak above farmed valleys.
+species:
+  ozark_shortleaf_pine: {title: Shortleaf pine, text: "A straight pine with a short open crown. It holds the dry, sunny ridges."}
+  white_oak: {title: White oak, text: "A long-lived oak with pale bark. Deer, turkeys and bears all eat its acorns."}
+  eastern_redbud: {title: Eastern redbud, text: "A small tree of woodland edges with pink flowers in early spring."}
+  "naturalist:black_bear": {title: American black bear, text: "A good climber that eats mostly plants, nuts and berries."}
+  "naturalist:deer": {title: White-tailed deer, text: "Raises its white tail as a flag when it runs."}

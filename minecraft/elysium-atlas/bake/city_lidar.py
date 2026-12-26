@@ -15,6 +15,7 @@ import numpy as np
 
 INDEX = "https://raw.githubusercontent.com/hobuinc/usgs-lidar/master/boundaries/resources.geojson"
 RES = 1.2          # grid cell and finest point spacing, Web Mercator units (about 1 m on the ground)
+OVER = (1.15, 5.0) # a reading above 1.15 x the mapped height + 5 m is noise, not roof
 TALL = 20.0        # metres: the lidar's shape is used from here up
 STATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cities", "lidar_states.json")   # newer state surveys
 
@@ -109,6 +110,10 @@ def fetch(overture, centre, radius):
     G = 4        # ground is gathered on a grid this many cells wide
     ground = np.full((H // G + 1, W // G + 1), np.inf, np.float32)
     keys = nodes(base, ept, shapely.box(*b.T))
+    # some surveys file the roofs of tall towers as "high noise" (class 18): keep those up to the mapped height
+    cap = features.rasterize(((p, float(v)) for v, p in sorted(zip(np.nan_to_num(mapped) * OVER[0] + OVER[1], local), key=lambda t: t[0])),
+                             out_shape=(H, W), fill=0, dtype="float32")
+    noisy = []
     print(f"{name}: {len(g)} buildings, {len(keys)} tiles to read", flush=True)
 
     def read(k):
@@ -120,7 +125,11 @@ def fetch(overture, centre, radius):
             for las in pool.map(read, keys[n:n + 32]):
                 x = ((np.asarray(las.x) - X0) / RES).astype(int); y = ((np.asarray(las.y) - Y0) / RES).astype(int)
                 z = np.asarray(las.z, np.float32); c = np.asarray(las.classification)
-                ok = (x >= 0) & (x < W) & (y >= 0) & (y < H) & (c != 7) & (c != 18)
+                inside = (x >= 0) & (x < W) & (y >= 0) & (y < H)
+                hi = np.flatnonzero(inside & (c == 18))
+                hi = hi[mask[y[hi], x[hi]]]
+                noisy.append((x[hi], y[hi], z[hi]))
+                ok = inside & (c != 7) & (c != 18)
                 x, y, z, c = x[ok], y[ok], z[ok], c[ok]; points += len(z)
                 gr = c == 2
                 np.minimum.at(ground, (y[gr] // G, x[gr] // G), z[gr])
@@ -130,6 +139,10 @@ def fetch(overture, centre, radius):
     seen = np.isfinite(ground)
     if not seen.any(): return {"source": name, "why": "no ground points"}
     ground = ground[tuple(ndi.distance_transform_edt(~seen, return_distances=False, return_indices=True))]
+    if noisy:
+        x, y, z = (np.concatenate(v) for v in zip(*noisy))
+        keep = z - ground[y // G, x // G] <= cap[y, x]
+        np.maximum.at(top, (y[keep], x[keep]), z[keep])
     yy, xx = np.nonzero(mask & np.isfinite(top))
     hgt = top[yy, xx] - ground[yy // G, xx // G]
     keep = (hgt > 2) & (hgt < 700)
@@ -282,7 +295,13 @@ def apply(overture, F, X0, Z0, idx, h, known):
         if len(got) < 0.5 * len(v): n["kept_no_lidar"] += 1; continue
         roof = float(np.percentile(got, 95)); was = float(known[i])
         if np.isfinite(was) and was >= TALL:
+            limit = was * OVER[0] + OVER[1]
+            if roof > limit and np.median(got) <= limit:          # stray returns above the roof, not a wrong map
+                v = np.where(v <= limit, v, 0); got = v[v > 0]; roof = float(np.percentile(got, 95))
             tallest.append((was, roof, i))
+            if was > 450 and TALL <= roof < 0.5 * was:       # no unfinished tower is this tall: a mast, or a wrong tag
+                hs = h[sl]; hs[m] = np.where(v > 0, np.minimum(v, np.percentile(got, 99)), np.median(got)); n["lidar_shape"] += 1
+                continue
             if roof < 0.75 * was:
                 if roof < max(50.0, 0.5 * was): n["kept_newer_than_lidar"] += 1; continue
                 hs = h[sl]; up = np.minimum(v, np.percentile(got, 99))

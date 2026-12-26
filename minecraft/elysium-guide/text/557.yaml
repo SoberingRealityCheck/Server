@@ -1,0 +1,12 @@
+region:
+  id: 557
+  title: "Sierra Madre de Oaxaca"
+  text: "Steep, largely limestone mountains, mostly in Oaxaca. Humid air from the Gulf feeds cloud forest among the pines and oaks."
+species:
+  weeping_pine: {title: "Mexican weeping pine", text: "Its long, thin needles hang straight down from the branches."}
+  cloud_oak: {title: "Laurel oak", text: "An oak of cool, misty slopes, with narrow leaves."}
+  tree_fern: {title: "Mexican tree fern", text: "A fern with a trunk; the stalks of its huge fronds carry stout black spines."}
+  sweetgum: {title: "Sweetgum", text: "It has star-shaped leaves and spiky round seed balls."}
+  mountain_salvia: {title: "Cardinal sage", text: "A tall sage with velvety red flowers that hummingbirds visit."}
+  "naturalist:boar": {title: "Collared peccary", text: "A pig-like animal with a pale collar that travels in herds. It is not a true pig."}
+  "minecraft:frog": {title: "Frog", text: "Frogs of these cloud forests depend on damp ground and clean streams."}

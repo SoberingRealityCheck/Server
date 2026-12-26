@@ -108,3 +108,28 @@ bigtooth_maple:    {spring: "#90c058", autumn: "#b83a24", late_autumn: "#8a3a28"
 fremont_cottonwood: {spring: "#a0c858", autumn: "#e4bc30", winter: bare}
 coyote_willow:     {spring: "#a8c080", autumn: "#c4a84a", winter: bare}
 vine_maple: {spring: "#a8d070", autumn: "#c8432a", winter: bare}
+
+# --- central and southern Mexico
+copal_bursera:  {spring: "#8ab848", summer: "#6f9436", early_autumn: "#a89c38", autumn: "#b8842c", late_autumn: bare, winter: bare}
+parota:         {spring: "#7ab848", autumn: "#7c9438", late_autumn: "#a0903c", winter: bare}
+cazahuate:      {spring: bare, summer: "#86a456", autumn: "#a8a448", winter: bare}
+pochote_ceiba:  {spring: bare, summer: "#669c3a", autumn: "#b0982c", winter: bare}
+amate_amarillo: {spring: "#78a844", autumn: "#a89c38", winter: bare}
+rosa_morada:    {spring: "#7ab04a", autumn: "#8a9438", late_autumn: "#a08c3c", winter: bare}
+palo_mulato:    {spring: "#80b844", autumn: "#a8a438", winter: bare}
+pongolote:      {spring: bare, summer: "#6aa23c", autumn: "#b4942c", winter: bare}
+tepeguaje:      {spring: "#90b848", autumn: "#988c40", winter: bare}
+cuachalalate:   {spring: bare, summer: "#8a9c48", autumn: "#b08030", winter: bare}
+alvaradoa:      {spring: "#8cb850", autumn: "#a87c40", winter: bare}
+cacaloxochitl:  {spring: bare, summer: "#3e8a30", autumn: "#a0a038", winter: bare}
+palo_dulce:     {spring: "#9cb870", autumn: "#a8984c", winter: bare}
+croton_scrub:   {spring: "#98ac60", autumn: "#b88838", winter: bare}
+bigleaf_oak:     {spring: "#a0c048", early_autumn: "#7a9438", autumn: "#98943a", late_autumn: "#a08038", winter: "#8a6a38"}   # sheds late in the dry season
+andean_alder:    {spring: "#64a040", autumn: "#547c34", late_autumn: "#5e7038", winter: "#6a7a3c"}                            # semi-evergreen
+manteco:         {spring: "#98b850", autumn: "#98a048", late_autumn: "#90905a", winter: bare}
+ceiba:        {spring: "#7ab848", autumn: "#8a9a3a", early_autumn: "#6a9436", late_autumn: "#9a9040", winter: bare}
+mahogany:     {spring: "#8a9a3a", early_autumn: "#4a7a2c", autumn: "#8a8a30", late_autumn: "#a07a30", winter: "#6a9a34"}
+tzalam:       {spring: "#8ab84a", early_autumn: "#8a9a42", autumn: "#a89a48", late_autumn: "#9a8448", winter: bare}
+gumbo_limbo:  {spring: "#80b040", early_autumn: "#8a9434", autumn: "#b0a038", late_autumn: "#a89040", winter: bare}
+jabin:        {spring: "#86a84a", early_autumn: "#7a8a40", autumn: "#a09448", late_autumn: "#8a7a48", winter: bare}
+dzidzilche:   {spring: "#8ab044", early_autumn: "#8a9040", autumn: "#9a8a44", late_autumn: "#8a7444", winter: bare}

@@ -1,0 +1,34 @@
+{
+ "exemplar": "chiapas",
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:dripstone_block",
+  "minecraft:stone",
+  "minecraft:diorite"
+ ],
+ "boost": 24,
+ "wall": {
+  "on": "bends",
+  "height": [
+   34,
+   62
+  ],
+  "share": 0.6,
+  "len": 300,
+  "tiers": [
+   1,
+   3
+  ],
+  "ledge": [
+   5,
+   9
+  ],
+  "talus": 0.18,
+  "face": "tiers"
+ }
+}

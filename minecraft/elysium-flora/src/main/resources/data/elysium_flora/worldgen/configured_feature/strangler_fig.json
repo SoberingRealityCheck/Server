@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/strangler_fig/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/strangler_fig/leaning_1",
+        "weight": 1
+      }
+    ]
+  }
+}
