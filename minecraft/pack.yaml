@@ -48,8 +48,8 @@ mods:
     env: both
     reason: >-
       Required by nearly every other mod here. Marked `both` rather than
-      server-only: the old client list omitted it, but JEI and Jade both
-      need it client-side.
+      server-only: the old client list omitted it, but JEI needs
+      it client-side.
 
   - name: "Lithostitched"
     file: "lithostitched-1.8.0-fabric-26.2.jar"
@@ -104,21 +104,8 @@ mods:
     file: "balm-fabric-26.2-26.2.0.9.jar"
     url: "https://cdn.modrinth.com/data/MBAkmtvl/versions/qLWYe5p7/balm-fabric-26.2-26.2.0.9.jar"
     sha512: "a558ef7b432faf31e4dd35339d8d2b330343c0c84715ed3890eb1c2df5b7914c6f0beae919c8fc33ba8c2bbf6da4fb98c452c8efc5d90338d3051af70e4513a8"
-    env: both
-    reason: >-
-      Multi-loader abstraction layer required by Waystones, which pins
-      `>=26.2.0.6`. Same author, released in lockstep -- bump Waystones,
-      Balm and Shogi together or not at all.
-
-  - name: "Shogi"
-    file: "shogi-fabric-26.2-26.2.0.8.jar"
-    url: "https://cdn.modrinth.com/data/bi4iCmsw/versions/kjPMnetX/shogi-fabric-26.2-26.2.0.8.jar"
-    sha512: "87355753211cf4037ec5dda3aeb50a9d5cfe6de5839e2bba9dfcde2911a3268834a913765b6011599674cce3961314c9d8d78f2cdc242113ef36f70db0910570"
-    env: both
-    reason: >-
-      Rules/effects expression library required by Waystones -- it backs
-      the warp-requirement system (xp costs, cooldowns). Waystones pins
-      `>=26.2.0.5`. Same author as Balm; bump the three together.
+    env: client
+    reason: "Library required by Default Options, which pins it."
 
   - name: "GlitchCore"
     file: "GlitchCore-fabric-26.2-26.2.0.0.0.jar"
@@ -714,7 +701,10 @@ mods:
     url: "https://cdn.modrinth.com/data/u6dRKJwZ/versions/d3HeviSL/jei-26.2-fabric-30.29.0.201.jar"
     sha512: "2279cb0ec4e41d9eebad80c2ecac76d19c8bc8e5aac69ba13f35b77494625c70d66edc74d59959116012bfb2f464b55806dd69fbf6387f25679b1553953e329a"
     env: both
-    reason: "Recipe/item viewer; recipes are server-stored since 1.21.2"
+    reason: >-
+      Recipe/item viewer; recipes are server-stored since 1.21.2. Shown to
+      operators only (JeiOperatorMixin in elysium_atlas); others use the
+      vanilla recipe book.
 
   - name: "JEI WorldGen"
     file: "jeiworldgen-fabric-26.2-1.4.5.jar"
@@ -744,13 +734,6 @@ mods:
       rewrites many of them with a datapack, which a client-only viewer
       cannot see. CAUTION: beta (26.2-2.3.0).
 
-  - name: "Jade"
-    file: "Jade-mc26.2-Fabric-26.2.11.jar"
-    url: "https://cdn.modrinth.com/data/nvQzSEkH/versions/ue8CO97w/Jade-mc26.2-Fabric-26.2.11.jar"
-    sha512: "730e07dd5cbbf850ba0e7fd4852b528867d3e2fc2de63b156c89eee9ee6dd92d882b744f97fe724f2aa0afc5b468577486d9558f80d3e46cc5fa133ba241b9c9"
-    env: both
-    reason: "Hover-to-inspect HUD; server copy adds item storage/brewing data"
-
   - name: "Easy Shulker Boxes"
     file: "EasyShulkerBoxes-v26.2.3-mc26.2.x-Fabric.jar"
     url: "https://cdn.modrinth.com/data/gA5euN8S/versions/tgTqvgZy/EasyShulkerBoxes-v26.2.3-mc26.2.x-Fabric.jar"
@@ -771,16 +754,6 @@ mods:
       Bundle inventory interactions. Same as Easy Shulker Boxes: real
       interactions rather than tooltips, required on both sides per
       upstream.
-
-  - name: "Traveler's Backpack"
-    file: "travelersbackpack-fabric-26.2-11.3.3.jar"
-    url: "https://cdn.modrinth.com/data/rlloIFEV/versions/I6Fg8UrJ/travelersbackpack-fabric-26.2-11.3.3.jar"
-    sha512: "aa2b34ef57aa24d5ee91bb5a899983238bc9476a41f640a571801b336270f8f94941abee5836b7bd4dd9ce6fa7f50167ce88b5fb7ee02bbae9d29565fdd16d03"
-    env: both
-    reason: >-
-      Wearable backpacks with extra storage. Real items and inventory
-      screens, so required on both sides. Needs Fabric API and Forge
-      Config API Port, both above.
 
   - name: "Better Tridents"
     file: "BetterTridents-v26.2.0-mc26.2.x-Fabric.jar"
@@ -866,16 +839,6 @@ mods:
       older Terralith add-on for Treeplacer targets Terralith 2.3.5 on
       1.20.1 and is not used. The filename here has an underscore where
       the download has a space, so launchers get a plain path.
-
-  - name: "Waystones"
-    file: "waystones-fabric-26.2-26.2.0.12.jar"
-    url: "https://cdn.modrinth.com/data/LOpKHB2A/versions/HUacBshD/waystones-fabric-26.2-26.2.0.12.jar"
-    sha512: "8df1076c6bfe80c058b19fe78d1a1dcdd14729656213d0d0573cfee416a9be4927610950e7d3f5990dae677f76e453d3c84549a8b96d54428f577cf0e466082a"
-    env: both
-    reason: >-
-      Teleport between placed waystones. Requires Balm and Shogi above.
-      Fits the pack's slow-travel world: Tectonic makes continents large
-      enough that crossing them repeatedly stops being scenic.
 
   - name: "Ambient Creatures"
     file: "ambient_creatures-0.1.2-beta-26.2.jar"

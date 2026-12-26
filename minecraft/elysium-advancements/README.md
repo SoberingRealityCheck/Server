@@ -22,11 +22,9 @@ steps below the root show from the first visit to the tab; keep the first things
 | Title | Description | Frame | Id |
 |---|---|---|---|
 | Elysium |  | task | `elysium:field/root` |
-| Plenty of Storage | Get a traveler's backpack | task | `elysium:field/trail/backpack` |
 | Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
 | Dedicated Journalist | Craft the Field Guide from a book and a feather | task | `elysium:field/trail/field_guide` |
 | Where Am I??? | Craft a map atlas from a book and a compass | task | `elysium:field/trail/atlas` |
-| Bookmark | Use a waystone | task | `elysium:field/trail/waystone` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
 | Hyah! | Craft a glider from phantom membranes, leather and sticks | task | `elysium:field/flight/glider` |

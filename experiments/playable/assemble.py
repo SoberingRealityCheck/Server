@@ -16,7 +16,9 @@ import argparse, concurrent.futures, json, os, pathlib, shutil, subprocess, zipf
 REPO = pathlib.Path(__file__).resolve().parents[2]
 # Not in the 1:1 pack: Distant Horizons and its add-ons (Chunks3 draws the far terrain, and they crashed Clay's Mac with
 # GLA), C2ME and Chunksmith (they drive vanilla chunk generation), RoadWeaver (plans roads on vanilla terrain).
-LEFT_OUT = ("distanthorizons", "dh-emissive", "seedgen", "ssdh", "c2me", "chunksmith", "roadweaver")
+# Clay cut Waystones (with its library Shogi), Traveler's Backpack and the block tooltip Jade on 2026-12-26.
+LEFT_OUT = ("distanthorizons", "dh-emissive", "seedgen", "ssdh", "c2me", "chunksmith", "roadweaver",
+            "waystones", "shogi", "travelersbackpack", "jade")
 # File name pattern: where it goes. The two packs are named to load after Matcha's, whose recipes and art they change.
 CREATE = {
     "create-fly-*.jar": "mods",
@@ -116,14 +118,17 @@ if "server" in SIDES:
     (out / "server/files/config/voicechat/voicechat-server.properties").write_text("port=-1\n")
 # Our own mods as this checkout has them, which may be newer than the pack's, and the 1:1 world itself. The atlas mod holds
 # the generator's plants and rules, so clients need it too.
-ours = {j.name: j for layer in ("server-overrides", "overrides", "client-overrides") for j in (REPO / "minecraft" / layer / "mods").glob("*.jar") if wanted(j.name)}
+def ours(side):
+    return [j for layer in ("overrides", f"{side}-overrides") for j in (REPO / "minecraft" / layer / "mods").glob("*.jar") if wanted(j.name)] + (
+        [REPO / "minecraft/server-overrides/mods/elysium_atlas.jar"] if side == "client" else [])
+
+
 world = [REPO / "experiments" / j for j in ("chunks3/.build/chunks3.jar", "playable/.build/earthgen.jar", "playable/.build/elysium_earth.jar")]
 for side in SIDES:
     mods = out / side / "mods"
-    for name, jar in ours.items():
-        if (mods / name).exists() or name == "elysium_atlas.jar":
-            (mods / name).unlink(missing_ok=True)
-            shutil.copy(jar, mods / name)
+    for jar in ours(side):
+        (mods / jar.name).unlink(missing_ok=True)
+        shutil.copy(jar, mods / jar.name)
     for jar in world:
         if jar.exists():
             shutil.copy(jar, mods / jar.name)
