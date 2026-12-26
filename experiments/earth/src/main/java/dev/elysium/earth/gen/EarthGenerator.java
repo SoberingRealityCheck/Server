@@ -902,13 +902,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return false;
     }
 
-    /** -Delysium.earth.arrival=x,z, else above Jenny Lake, looking at the Tetons. */
+    /** -Delysium.earth.arrival=x,z, else the top of Sun Mountain, looking over Santa Fe. */
     @Override public int[] arrival() {
         String set = System.getProperty("elysium.earth.arrival");
-        if (set == null) return new int[]{-851_000, -460_600};
+        if (set == null) return new int[]{-528_504, 457_392};
         String[] parts = set.split(",");
         return new int[]{Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim())};
     }
+
+    /** The way a new world's players first look: from Sun Mountain, north-west to Santa Fe. */
+    public float arrivalYaw() { return System.getProperty("elysium.earth.arrival") == null ? 146 : 0; }
 
     @Override public String place(int x, int z) {
         double[] at = WorldFrame.toLonLat(x, z);
