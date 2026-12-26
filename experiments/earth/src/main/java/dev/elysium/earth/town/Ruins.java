@@ -229,6 +229,8 @@ final class Ruins {
         return w[Math.min(w.length - 1, (int) (q * w.length))];
     }
 
+    private static double along(int panel, double in, Building b) { return panel * b.bay + in; }
+
     private BlockState facade(Building b, int x, int y, int z, int k, int m, int panel, int side, double in, int top, int wide) {
         Palette p = b.palette;
         if (k >= top) return null;
@@ -248,7 +250,8 @@ final class Ruins {
         else if (style == 0 || b.kind == Building.FLATS) window = m >= 2 && m < s && (a & 3) >= 1 && (a & 3) <= 2;
         else if (style == 1) window = m >= 2 && a >= 1;
         else window = m >= 1 && m < s && (a & 1) == 1;
-        if (wide >= 4) window = window && noise.hash(x, y, 58) < 0.6;
+        // Voxels are too coarse for a window pattern: sampling it would give blind walls or none.
+        if (wide > 1) window = noise.hash(b.key + (long) Math.floor(along(panel, in, b) / wide), Math.floorDiv(y, wide) + 97L * side, 58) < (p.curtain() ? 0.8 : 0.5);
         if (!window) return wall(p, x, y, z, b);
         return noise.hash(b.key + 3L * panel + side, 5L * k + a / 2, 59) < 0.07 ? p.glass() : null;
     }
