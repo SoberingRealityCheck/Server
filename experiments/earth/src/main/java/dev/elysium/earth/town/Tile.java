@@ -12,6 +12,7 @@ final class Tile {
     Building[] buildings;
     /** What wears down the streets and tunnels here. */
     Decay decay;
+    Flora flora;
     /** What the street is, and how well its paving holds, 0..255. Null without streets. */
     byte[] way, paving;
     /** Metres to the nearest outer wall, in halves: positive inside a building, negative outside; -128 far away. Level 0 only. */

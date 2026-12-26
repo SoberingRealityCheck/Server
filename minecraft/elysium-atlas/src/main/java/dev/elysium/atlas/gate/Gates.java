@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
 import dev.elysium.atlas.bonfire.Bonfire;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
@@ -55,6 +56,9 @@ public final class Gates {
         /** Where a traveller steps out beside the tear, with the land there loaded, or null if it can't be had for now. */
         Vec3 arrival(ServerLevel level, Gate gate);
     }
+
+    /** Estus dust in grains large enough to be seen from outside a gate. */
+    public static final SimpleParticleType SPARK = new SimpleParticleType(true) {};
 
     /** How far from a halt's column its tear reaches, and a little more. */
     private static final int HALT = 8;
@@ -161,7 +165,7 @@ public final class Gates {
         double x = tear.getX() + 0.5, y = tear.getY(), z = tear.getZ() + 0.5;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(x, y, z) > 160 * 160) continue;
-            level.sendParticles(player, Bonfire.EMBER, true, true, x, y + 30, z, 300, 5, 16, 5, 0);
+            level.sendParticles(player, SPARK, true, true, x, y + 34, z, 1000, 5, 15, 5, 0);
         }
         level.playSound(null, tear, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0f, 0.7f);
     }

@@ -1,0 +1,17 @@
+{
+ "name": "Shores of the Great Lakes",
+ "about": "The big lakes have shores of their own, which one gravel strip does not show: cobble coves and rock shelves on Superior, wide sand and dunes on the east side of Lake Michigan, limestone shingle around Door County and Georgian Bay. A lake is told by its water level (metres) inside its box (south, west, north, east). 'kinds' are the shares of each sort of shore, drawn in stretches along it. 'dunes' and 'sandstone' are boxes where the shore is always that. Shares and widths are estimates from shore photos.",
+ "lakes": [
+  {"name": "Superior", "level": 183.2, "box": [46.3, -92.3, 49.1, -84.3], "kinds": {"cobble": 5, "ledge": 3, "sand": 2}},
+  {"name": "Michigan", "level": 176.4, "box": [41.5, -88.1, 46.1, -84.6], "kinds": {"sand": 6, "cobble": 3, "ledge": 1}},
+  {"name": "Huron", "level": 176.4, "box": [43.0, -84.8, 46.4, -79.6], "kinds": {"ledge": 4, "cobble": 4, "sand": 2}},
+  {"name": "Erie", "level": 173.9, "box": [41.3, -83.6, 43.0, -78.8], "kinds": {"sand": 4, "cobble": 4, "ledge": 2}},
+  {"name": "Ontario", "level": 74.8, "box": [43.1, -80.0, 44.3, -76.0], "kinds": {"cobble": 5, "ledge": 3, "sand": 2}}
+ ],
+ "dunes": [[41.55, -87.45, 41.85, -86.7], [41.85, -86.75, 45.0, -85.7], [46.6, -86.2, 46.72, -85.8]],
+ "sandstone": [[46.4, -86.7, 46.68, -86.2], [46.75, -91.1, 47.05, -90.3]],
+ "stretch": [500, 1100],
+ "beach": [4, 16],
+ "shelf": [3, 10],
+ "dune": [90, 420]
+}

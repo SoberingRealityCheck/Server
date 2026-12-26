@@ -25,6 +25,7 @@ final class Building {
     /** Where the stairs are, and metres from there to the nearest wall. */
     int coreX, coreZ, coreRoom;
     Decay decay;
+    Flora flora;
     /** The earth that blows in, or null where turf holds it. */
     BlockState soil;
     boolean burnt;

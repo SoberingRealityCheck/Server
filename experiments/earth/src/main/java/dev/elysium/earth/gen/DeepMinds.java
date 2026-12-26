@@ -72,10 +72,21 @@ final class DeepMinds implements Built {
             BlockState state = p.mind.at((cx << 4) + i - p.x, (cy << 4) + j - p.floor, (cz << 4) + k - p.z);
             if (state != null) section.setBlockState(i, j, k, state, false);
         }
+        if (Greeble.projects()) for (Mind.Projector c : p.mind.projectors()) {
+            int x = p.x + c.x(), y = p.floor + c.y(), z = p.z + c.z();
+            if (x >> 4 == cx && y >> 4 == cy && z >> 4 == cz) blockEntities.add(projector(x, y, z));
+        }
         for (Mind.Cache c : p.mind.caches()) {
             int x = p.x + c.x(), y = p.floor + c.y(), z = p.z + c.z();
             if (x >> 4 == cx && y >> 4 == cy && z >> 4 == cz) blockEntities.add(contents(c, x, y, z));
         }
+    }
+
+    private static CompoundTag projector(int x, int y, int z) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("x", x); tag.putInt("y", y); tag.putInt("z", z);
+        tag.putString("id", Greeble.PROJECTOR.toString());
+        return tag;
     }
 
     private CompoundTag contents(Mind.Cache c, int x, int y, int z) {

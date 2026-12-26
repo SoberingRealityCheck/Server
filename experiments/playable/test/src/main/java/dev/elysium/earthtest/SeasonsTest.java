@@ -158,7 +158,7 @@ public final class SeasonsTest extends SurvivalTest {
             for (int reach = 16384, step = 512; step >= 1; reach = step * 2, step /= 4) {
                 int cx = step == 512 ? pad.getX() : bx, cz = step == 512 ? pad.getZ() : bz;
                 for (int x = cx - reach; x <= cx + reach; x += step) for (int z = cz - reach; z <= cz + reach; z += step) {
-                    int y = cubes().generator().surfaceY(x, z);
+                    int fx = x, fz = z, y = dev.elysium.earth.Land.await(cubes().generator(), () -> cubes().generator().surfaceY(fx, fz));
                     if (y > top) { top = y; bx = x; bz = z; }
                 }
             }

@@ -14,6 +14,7 @@ import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
 import dev.elysium.earth.town.Decay;
+import dev.elysium.earth.town.Flora;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.FarColumn;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -62,7 +64,7 @@ import net.minecraft.world.phys.Vec3;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa"), GraniteDomes.load("llano_domes")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa"), GraniteDomes.load("llano_domes"), LakeShores.load("great_lakes_shores")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -194,6 +196,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             double[] at = lonLat(i, j);
             Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
             return region.desert() ? region.bare() : null;
+        }
+        @Override public Flora flora(int level, double x, double z) {
+            int i = (int) Math.floor(x), j = (int) Math.floor(z);
+            double[] at = lonLat(i, j);
+            double height = surface(level, x, z);
+            Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], height));
+            Corner corner = corner(Math.floorDiv(i + PLACE / 2, PLACE), Math.floorDiv(j + PLACE / 2, PLACE));
+            BlockState bare = region.bare(), turf = region.desert() ? bare : Blocks.GRASS_BLOCK.defaultBlockState();
+            return new Flora(turf, bare.is(Blocks.GRAVEL) ? region.under() : bare, broadleaves(region.biome(at[1], corner.relief, height)));
         }
     }
 
@@ -503,6 +514,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             double turf = switch (covers.kind(level, x, z)) { case CoverTiles.GRASS -> 0.55; case CoverTiles.SHRUBS -> 0.16; default -> 0.05; };
             double woods = covers.trees(level, x, z);
             if (woods > 0) turf = Math.max(turf, 0.8 * woods);
+            if (province != null) turf *= province.turf();
             if (noise.even(x, z, 34, 16) * 0.7 + noise.even(x, z, 7, 17) * 0.3 < turf) top = Blocks.GRASS_BLOCK.defaultBlockState();
         }
         // Soil patches are smaller than a far voxel, where they would only speckle.
@@ -675,12 +687,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows,
      * where boulders are few too. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
-        if (towns.built((cx << 4) + 8, (cz << 4) + 8) && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
+        boolean built = towns.built((cx << 4) + 8, (cz << 4) + 8);
         Layer layer = layers.computeIfAbsent(feature, f -> {
             String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
             return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
                     : path.contains("/shrubs") ? Layer.SHRUBS : path.contains("boulders") ? Layer.BOULDERS : Layer.OTHER;
         });
+        // Grass and flowers grow in towns as they do around them; what is bulky stays out of most yards.
+        if (built && layer != Layer.OTHER && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
         if (layer == Layer.OTHER) return true;
         int x = (cx << 4) + 8, z = (cz << 4) + 8;
         double woods = covers.trees(FINE, x, z);
@@ -711,13 +725,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double shrubs(int x, int z, double woods) {
         double[] at = lonLat(x, z);
         int ground = surfaceY(x, z);
-        Region region = regions.of(regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground + wander(x, z)));
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground + wander(x, z));
+        Region region = regions.of(id);
+        SoilProvinces.Province province = provinces.at(id, at[0], at[1], x, z, noise);
         Land.Sample s = samples.get();
         land.at(0, x + 0.5, z + 0.5, s);
         double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
         double[] g = gradient(0, x + 0.5, z + 0.5, 4);
         double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
-        double chance = region.rules.at(x, z, at[1], ground, judged(region, FINE, x, z, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])))), facing, bank, above, false).shrubs();
+        double chance = region.rules.at(x, z, at[1], ground, judged(region, FINE, x, z, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])))), facing, bank, above, false).shrubs() * (province == null ? 1 : province.shrubs());
         return meadow(x, z, woods) ? 0.12 * chance : chance;
     }
 
@@ -760,7 +776,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (Pick pick : picks) {
             if (!done.add(pick.trees().value())) continue;
             RandomSource random = RandomSource.create(mix(cx, 0x5452L + pick.trees().unwrapKey().map(k -> k.identifier().hashCode()).orElse(0), cz));
-            for (int n = tries(pick, random); n > 0; n--) {
+            for (int n = tries(pick, random, x0 + 8, z0 + 8); n > 0; n--) {
                 int x = x0 + random.nextInt(16), z = z0 + random.nextInt(16);
                 if (waterY(x, z) != DRY) continue;
                 Surface surface = coverAt(x, z, surfaceY(x, z), DRY);
@@ -798,23 +814,26 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Tries per chunk column that make a wood, for the woods of regions whose own layer is thinner than that. */
     private static final double WOOD = 6.5;
 
-    private int tries(Pick pick, RandomSource random) {
-        double wood = wood(pick);
+    private int tries(Pick pick, RandomSource random, int x, int z) {
+        double wood = wood(pick, this, x, z);
         return wood == WOOD && usualTries(pick) >= wood ? attempts(pick.trees().value(), random) : (int) (wood + random.nextDouble());
     }
 
-    /** The mean of {@link #tries(Pick, RandomSource)}, near enough. */
-    private double tries(Pick pick) { return wood(pick) == WOOD ? Math.max(WOOD, usualTries(pick)) : wood(pick); }
+    /** The mean of {@link #tries(Pick, RandomSource, int, int)}, near enough. */
+    private double tries(Pick pick, Ground ground, int x, int z) {
+        double wood = wood(pick, ground, x, z);
+        return wood == WOOD ? Math.max(WOOD, usualTries(pick)) : wood;
+    }
 
-    private final ConcurrentHashMap<PlacedFeature, Double> woods = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<PlacedFeature, Optional<GroundRules>> woods = new ConcurrentHashMap<>();
 
-    /** {@link #WOOD}, the least a wood gets, or exactly what the region's rules say where its trees are giants standing far apart. */
-    private double wood(Pick pick) {
-        return woods.computeIfAbsent(pick.trees().value(), t -> pick.trees().unwrapKey().map(key -> {
+    /** {@link #WOOD}, the least a wood gets, or exactly what the region's rules say, which may change with the height. */
+    private double wood(Pick pick, Ground ground, int x, int z) {
+        GroundRules rules = woods.computeIfAbsent(pick.trees().value(), t -> pick.trees().unwrapKey().map(key -> {
             String[] path = key.identifier().getPath().split("/");
-            if (path.length < 2 || !path[1].matches("\\d+")) return WOOD;
-            return regions.of(Integer.parseInt(path[1])).rules.treesPerChunk(WOOD);
-        }).orElse(WOOD));
+            return path.length < 2 || !path[1].matches("\\d+") ? null : regions.of(Integer.parseInt(path[1])).rules;
+        })).orElse(null);
+        return rules == null ? WOOD : rules.treesPerChunk(WOOD, rules.woodsVary() ? ground.elevation(x, z) : 0);
     }
 
     private final ConcurrentHashMap<PlacedFeature, Double> density = new ConcurrentHashMap<>();
@@ -829,11 +848,32 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         });
     }
 
+    private final ConcurrentHashMap<PlacedFeature, BlockState[]> broadleaves = new ConcurrentHashMap<>();
+    private static final java.util.regex.Pattern NEEDLES = java.util.regex.Pattern.compile("spruce|pine|fir|cedar|juniper|hemlock|larch|redwood|sequoia|cypress|tamarack|yew|palm|joshua|yucca|cactus");
+
+    /** Leaves of the broadleaved trees a biome grows, which also climb its ruins: up to twelve, in proportion to how common each is. */
+    private BlockState[] broadleaves(Pick pick) {
+        if (pick.trees() == null) return new BlockState[0];
+        return broadleaves.computeIfAbsent(pick.trees().value(), t -> {
+            java.util.LinkedHashMap<BlockState, Double> found = new java.util.LinkedHashMap<>();
+            double sum = 0;
+            for (NicheSelectorFeature.Entry entry : config(pick).entries()) {
+                BlockState crown = crownOf(entry.feature().value());
+                if (crown == null || !(crown.getBlock() instanceof LeavesBlock) || NEEDLES.matcher(BuiltInRegistries.BLOCK.getKey(crown.getBlock()).getPath()).find()) continue;
+                found.merge(crown.setValue(LeavesBlock.PERSISTENT, true), (double) entry.weight(), Double::sum);
+                sum += entry.weight();
+            }
+            java.util.List<BlockState> leaves = new java.util.ArrayList<>();
+            for (var one : found.entrySet()) for (long n = Math.max(1, Math.round(12 * one.getValue() / sum)); n > 0; n--) leaves.add(one.getKey());
+            return leaves.toArray(BlockState[]::new);
+        });
+    }
+
     @Override protected BlockState farCanopy(Surface surface, int x, int z, int v) {
         Pick pick = Pick.of(surface.biome());
         if (pick.trees() == null || surface.trees() <= 0) return null;
-        double tries = tries(pick);
         Ground ground = v < 16 ? this : new Afar(scale(v), v);
+        double tries = tries(pick, ground, x, z);
         // Crowns overlap at random: 1 - e^-(trees per column x columns a tree darkens). Trees standing 8 blocks tall show
         // their sides as well, so fewer of them look as dense as leaves lying flat on wider voxels.
         double trees = tries * surface.trees() / 100 * presence(pick, ground, v, x, z) / 256, covered = 1 - Math.exp(-trees * (v == 8 ? 34 : 80));
@@ -851,7 +891,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double presence(Pick pick, Ground ground, int voxel, int x, int z) {
         double usual = NicheSelectorFeature.presence(config(pick), ground, seed, x, z);
         double real = covers.trees(scale(voxel), x, z);
-        double usualTrees = tries(pick), open = Double.isNaN(real) ? usual * usualTries(pick) / usualTrees : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, ground, voxel, x, z));
+        double usualTrees = tries(pick, ground, x, z), open = Double.isNaN(real) ? usual * usualTries(pick) / usualTrees : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, ground, voxel, x, z));
         // Woods have moved into the towns since the map was made: groves where nobody mows any more, open ground between
         // them, and nowhere so thick that small ruins are lost to sight. Counted in trees per chunk column, because three
         // full-grown crowns already close over one, however many the region's own woods would crowd in.
@@ -877,7 +917,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double share = kind == CoverTiles.SHRUBS ? lone.shrubs : kind == CoverTiles.GRASS ? lone.grass : lone.bare;
         // Loose groups with gaps between them, about 15 blocks of ground to a crown.
         double trees = cover * share * 2 * noise.even(x, z, 45, 12) * 256 / 15;
-        return Math.min(1, trees / tries(pick));
+        return Math.min(1, trees / tries(pick, ground, x, z));
     }
     private static final double THIN = 0.2;
 

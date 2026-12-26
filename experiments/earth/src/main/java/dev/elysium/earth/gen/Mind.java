@@ -29,11 +29,11 @@ public final class Mind {
             CRACKED = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(), PLATE = Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
             BRICKS = Blocks.DEEPSLATE_BRICKS.defaultBlockState(), BLACK = Blocks.POLISHED_BLACKSTONE.defaultBlockState(),
             SMOOTH = Blocks.SMOOTH_BASALT.defaultBlockState(), RUBBLE = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), TUFF = Blocks.POLISHED_TUFF.defaultBlockState(),
-            COPPER = named("waxed_oxidized_cut_copper"), COPPER2 = named("waxed_weathered_cut_copper"), PIPE = named("waxed_oxidized_copper"),
-            GRATE = named("waxed_oxidized_copper_grate"), CHAIN = named("iron_chain"), GLASS = Blocks.TINTED_GLASS.defaultBlockState(),
-            WATER = Blocks.WATER.defaultBlockState(), DIM = lamp("waxed_oxidized_copper_bulb"), LIT = lamp("waxed_weathered_copper_bulb"),
-            BRIGHT = lamp("waxed_exposed_copper_bulb"), DEAD = named("waxed_oxidized_copper_bulb"), HEART = Blocks.CRYING_OBSIDIAN.defaultBlockState(),
-            BEAD = Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState(), SCULK = Blocks.SCULK.defaultBlockState(), SENSOR = Blocks.SCULK_SENSOR.defaultBlockState(),
+            COPPER = named("polished_blackstone_bricks"), COPPER2 = named("tuff_bricks"), PIPE = named("polished_basalt"),
+            GRATE = named("chiseled_deepslate"), CHAIN = named("iron_chain"), GLASS = Blocks.TINTED_GLASS.defaultBlockState(),
+            WATER = Blocks.WATER.defaultBlockState(), DIM = lamp("waxed_oxidized_copper_bulb"), LIT = DIM,
+            BRIGHT = DIM, DEAD = named("chiseled_polished_blackstone"), HEART = Blocks.CRYING_OBSIDIAN.defaultBlockState(),
+            SCULK = Blocks.SCULK.defaultBlockState(), SENSOR = Blocks.SCULK_SENSOR.defaultBlockState(),
             SHRIEKER = Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, true), CATALYST = Blocks.SCULK_CATALYST.defaultBlockState(),
             CHEST = Blocks.CHEST.defaultBlockState(), BARREL = Blocks.BARREL.defaultBlockState();
 
@@ -42,6 +42,9 @@ public final class Mind {
 
     /** Something with contents: {@code machine} holds a thinking machine, the others vanilla's ancient city loot. */
     public record Cache(int x, int y, int z, boolean machine) {}
+
+    /** Something that still throws pictures on the walls, and which way. */
+    public record Projector(int x, int y, int z, Direction way) {}
 
     private record Ring(double radius, double nx, double ny, double nz, double ux, double uz, double gapAt, double gap) {}
     private record Cable(double[] points) {}
@@ -54,6 +57,7 @@ public final class Mind {
     private final List<Wing> wings = new ArrayList<>();
     private final List<Cable> cables = new ArrayList<>();
     private final List<Cache> caches = new ArrayList<>();
+    private final List<Projector> projectors = new ArrayList<>();
     private final int reach;
     /** The side the bridge to the core's door comes from. */
     private final Direction door;
@@ -108,6 +112,12 @@ public final class Mind {
             int c = (corner + i) & 3;
             caches.add(new Cache(c < 2 ? in : -in, mid - core + 2, (c & 1) == 0 ? in : -in, true));
         }
+        // Out from under the core's edges: most sides still have one that runs.
+        for (Direction d : Direction.Plane.HORIZONTAL) if (d != door && r.nextInt(4) > 0) {
+            int up = mid - core + 3 + r.nextInt(core);
+            projectors.add(new Projector(d.getStepX() * (core + 1), up, d.getStepZ() * (core + 1), d));
+        }
+        for (Wing wing : wings) for (int[] c : wing.projectors) projectors.add(new Projector(c[0], c[1], c[2], null));
         for (Wing wing : wings) for (int[] c : wing.chests) caches.add(new Cache(c[0], c[1], c[2], false));
     }
 
@@ -116,6 +126,7 @@ public final class Mind {
     public int height() { return high; }
     public int trunkTop() { return top; }
     public List<Cache> caches() { return caches; }
+    public List<Projector> projectors() { return projectors; }
     /** The wings' rooms, for tools and tests: what each is, the middle of its floor, and which way one enters it. */
     public List<String> rooms() { return wings.stream().flatMap(w -> w.rooms().stream()).toList(); }
 
@@ -224,9 +235,10 @@ public final class Mind {
                 if (x * w.getStepX() + z * w.getStepZ() > core && -x * w.getStepZ() + z * w.getStepX() == 0 && noise.hash(x, z, 39) < 0.9) return wing.paint();
             }
             if (walk) return y == 0 ? (noise.hash(x, z, 8) < 0.12 ? GRATE : PLATE) : y == -3 || Math.floorMod(x, 11) == 0 && Math.floorMod(z, 11) == 0 ? BRICKS : WATER;
-            if (y == -3) return noise.hash(x, z, 9) < 0.007 ? LIT : SMOOTH;
+            if (y == -3) return noise.hash(x, z, 9) < 0.002 ? LIT : SMOOTH;
             return WATER;
         }
+        for (Projector p : projectors) if (p.x == x && p.y == y && p.z == z) return Greeble.projector(p.way);
         BlockState state = core(x, y, z);
         if (state != null) return state;
         state = bridge(x, y, z, oct);
@@ -249,8 +261,8 @@ public final class Mind {
     private BlockState wall(int x, int y, int z, double oct) {
         double turn = Math.atan2(z, x), corner = Math.abs(Math.IEEEremainder(turn - Math.PI / 8, Math.PI / 4)) * Math.hypot(x, z);
         double depth = radius - oct, lean = 1.2 + 2.6 * Math.pow(Math.max(0, (y - high * 0.6) / (high * 0.4)), 2);
-        if (corner < 2.6) return depth <= lean + 1 ? (corner < 0.9 && y % 6 < 2 && depth > lean ? noise.hash(x, y, 15) < 0.45 ? DIM : DEAD : BLACK) : AIR;
-        if (depth > 1) return AIR;
+        if (corner < 2.6) return depth <= lean + 1 ? (corner < 0.9 && y % 6 < 2 && depth > lean ? noise.hash(x, y, 15) < 0.05 ? DIM : DEAD : BLACK) : AIR;
+        if (depth > 1) return depth <= 2 && y <= high - 2 ? Greeble.shell(noise, x, y, z) : AIR;
         // Which face of the eight, and how far along it.
         int face = Math.floorMod((int) Math.round(turn / (Math.PI / 4)), 8);
         double fa = face * Math.PI / 4;
@@ -262,7 +274,7 @@ public final class Mind {
             // Memory: rows of small lamps, most of them out.
             if (b % 2 == 0 || a % 2 == 0) return TILES;
             double live = noise.hash(cell + 64L * face, row, 18);
-            return q < live * live * 0.7 ? (q < 0.04 ? LIT : DIM) : DEAD;
+            return q < (live - 0.8) * 0.3 ? DIM : DEAD;
         }
         if (kind < 0.55) return b == 2 || b == 4 && a > 2 || a == 3 && b < 4 ? COPPER2 : TILES;
         if (kind < 0.68) return b % 2 == 0 ? GRATE : SMOOTH;
@@ -283,7 +295,7 @@ public final class Mind {
             // The hatch the spine's ladder comes down through.
             if (dy >= core - 1 && x >= 2 && x <= 3 && z == 0) return x == 2 ? Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST) : AIR;
             boolean seam = Math.min(a, Math.min(b, c)) == 0 || (a == core - 3 || c == core - 3) && b == core;
-            if (seam) return noise.hash(x + 131L * y, z, 19) < 0.62 ? BRIGHT : DEAD;
+            if (seam) return noise.hash(x + 131L * y, z, 19) < 0.1 ? BRIGHT : DEAD;
             if (edge >= core * 2 - 4) return COPPER;
             return noise.hash(x + 131L * y, z, 20) < 0.14 ? PLATE : BLACK;
         }
@@ -292,7 +304,7 @@ public final class Mind {
         if (a <= 1 && c <= 1 && dy >= core - 3) return PIPE;
         if (x == 0 && z == 0 && dy > 1) return CHAIN;
         double heart = Math.sqrt(x * x + (dy + 1) * (dy + 1) + z * z), size = Math.min(3.4, core * 0.4);
-        if (heart < size - 1) return heart < size - 2 ? BEAD : HEART;
+        if (heart < size - 1) return heart < size - 2 ? DIM : HEART;
         if (heart < size) return GLASS;
         if (a <= 1 && c <= 1 && dy < -1) return BLACK;
         return AIR;
@@ -344,7 +356,7 @@ public final class Mind {
         double turn = Math.atan2(along, across);
         if (ring.gap > 0 && Math.abs(Math.IEEEremainder(turn - ring.gapAt, 2 * Math.PI)) < ring.gap / 2) return null;
         int tooth = Math.floorMod((int) Math.floor(turn * ring.radius / 3), 6);
-        if (Math.abs(out) < 0.7 && Math.abs(off) > 0.8) return tooth == 0 ? noise.hash(x, z, 23) < 0.6 ? LIT : DEAD : COPPER2;
+        if (Math.abs(out) < 0.7 && Math.abs(off) > 0.8) return tooth == 0 ? noise.hash(x, z, 23) < 0.08 ? LIT : DEAD : COPPER2;
         return tooth < 2 ? BLACK : COPPER;
     }
 

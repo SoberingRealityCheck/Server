@@ -102,7 +102,7 @@ public final class PlayCamera implements ClientModInitializer {
     /** A new creative world of the default kind, as the title screen makes one. */
     static void make(Minecraft game, TitleScreen title, String name) {
         var settings = new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
-        game.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261226L, true, false), WorldPresets::createNormalWorldDimensions, title);
+        game.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(Long.getLong("earthtest.seed", 20261226L), true, false), WorldPresets::createNormalWorldDimensions, title);
     }
 
     private String label() { return step == 0 ? "start" : places[step - 1].split(",")[0]; }

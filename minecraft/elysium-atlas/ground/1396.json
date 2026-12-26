@@ -1,0 +1,22 @@
+{
+ "name": "Badlands",
+ "scree": [34, 42],
+ "rock": [40, 50],
+ "scree_blocks": ["minecraft:smooth_sandstone", "minecraft:white_terracotta"],
+ "rocks": {
+  "layout": "beds",
+  "thickness": [2, 7],
+  "dip": 2,
+  "blocks": ["minecraft:smooth_sandstone", "minecraft:white_terracotta", "minecraft:sandstone", "minecraft:white_terracotta", "minecraft:dripstone_block", "minecraft:smooth_sandstone", "minecraft:calcite", "minecraft:clay"]
+ },
+ "badlands": {
+  "gullied": [3, 8],
+  "max_slope": 22,
+  "thickness": [2, 7],
+  "dip": 2,
+  "blocks": ["minecraft:smooth_sandstone", "minecraft:white_terracotta", "minecraft:sandstone", "minecraft:white_terracotta", "minecraft:dripstone_block", "minecraft:smooth_sandstone", "minecraft:calcite", "minecraft:clay"]
+ },
+ "facing": {"min_slope": 10, "north": {"trees": 1.4, "shrubs": 1.2}, "south": {"trees": 0.6, "shrubs": 0.8}},
+ "sources": [],
+ "guesses": "blocks and slopes estimated from photos of Badlands National Park and Theodore Roosevelt National Park"
+}
