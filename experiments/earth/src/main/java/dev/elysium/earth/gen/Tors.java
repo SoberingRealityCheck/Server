@@ -155,17 +155,17 @@ final class Tors {
     /** Boulders heaped highest in the middle, in rows along the joints, with gaps down to the pile's core. */
     private void pile(List<Stone> stones, Dice dice, Kind kind, double x, double z, double radius, double height, double joint) {
         double narrow = 0.45 + 0.5 * dice.roll(), cos = Math.cos(joint), sin = Math.sin(joint), foot = place.ground(x, z);
-        double usual = between(kind.stone, 0.25 + 0.5 * dice.roll()), step = usual * 1.45;
+        double usual = between(kind.stone, 0.25 + 0.5 * dice.roll()), step = usual * 1.25;
         for (double u = -radius; u <= radius; u += step) for (double v = -radius * narrow; v <= radius * narrow; v += step) {
             double a = u + (dice.roll() - 0.5) * step * 0.9, b = v + (dice.roll() - 0.5) * step * 0.9;
             double out = Math.hypot(a / radius, b / (radius * narrow)) + 0.35 * (dice.roll() - 0.5);
             if (out >= 1) continue;
             double sx = x + a * cos - b * sin, sz = z + a * sin + b * cos, half = usual * (0.65 + 0.8 * dice.roll() * dice.roll());
-            double lift = height * (1 - out * out) * (0.55 + 0.45 * dice.roll()) - 1.5 * half;
+            double lift = height * (1 - out * out) * (0.45 + 0.55 * dice.roll()) - 1.5 * half;
             stones.add(stone(dice, sx, sz, half, joint, Math.max(place.ground(sx, sz) - 0.3 * half, Math.min(foot, place.ground(sx, sz)) + lift)));
         }
         // The core under them, so that gaps are cracks and not wells.
-        stones.add(new Stone(x, z, radius * 0.92, radius * narrow * 0.92, cos, sin, foot - 1, height * 0.5));
+        stones.add(new Stone(x, z, radius * 0.8, radius * narrow * 0.8, cos, sin, foot - 1, height * 0.25));
     }
 
     private Stone stone(Dice dice, double x, double z, double half, double joint, double foot) {
