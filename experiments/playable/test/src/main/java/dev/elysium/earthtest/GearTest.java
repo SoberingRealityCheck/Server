@@ -172,7 +172,7 @@ public final class GearTest extends SurvivalTest {
             run("gamemode creative");
             goTo(top);
             run("gamemode survival");
-            check("the summit earns Olympian", until(100, () -> done("elysium:field/trail/thin_air_earth")), on(player::blockPosition));
+            check("the summit earns Olympian", until(100, () -> done("elysium:field/trail/thin_air_earth")), on(player::blockPosition) + on(() -> " sees the sky " + level().canSeeSky(player.blockPosition()) + ", on the ground " + player.onGround() + ", light known " + cubes().lightReady(player.blockPosition()) + ", in " + level().getBlockState(player.blockPosition()).getBlock()));
         });
         section("gliders", this::gliders);
         section("cores", this::cores);

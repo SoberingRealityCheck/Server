@@ -3,6 +3,7 @@
 
 usage: assemble.py PACK.mrpack OUT
 Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Downloads go to OUT/cache.
+Build ../chunks3 and this folder first (build.py in each).
 """
 import concurrent.futures, json, pathlib, shutil, subprocess, sys, zipfile
 
@@ -64,5 +65,19 @@ shutil.copytree(raw / "client-overrides/global_packs/required_data", out / "serv
 # Voice chat opens its own UDP port; -1 shares the game's number, so two test servers can run at once.
 (out / "server/files/config/voicechat").mkdir(parents=True, exist_ok=True)
 (out / "server/files/config/voicechat/voicechat-server.properties").write_text("port=-1\n")
+# Our own mods as this checkout has them, which may be newer than the pack's, and the 1:1 world itself. The atlas mod holds
+# the generator's plants and rules, so clients need it too.
+ours = {j.name: j for layer in ("server-overrides", "overrides", "client-overrides") for j in (REPO / "minecraft" / layer / "mods").glob("*.jar") if wanted(j.name)}
+world = [REPO / "experiments" / j for j in ("chunks3/.build/chunks3.jar", "playable/.build/earthgen.jar", "playable/.build/elysium_earth.jar")]
+for side in ("server", "client"):
+    mods = out / side / "mods"
+    for name, jar in ours.items():
+        if (mods / name).exists() or name == "elysium_atlas.jar":
+            shutil.copy(jar, mods / name)
+    for jar in world:
+        if jar.exists():
+            shutil.copy(jar, mods / jar.name)
+        else:
+            print("not built, so not in", side, "mods:", jar)
 for side in ("server", "client"):
     print(side, len(list((out / side / "mods").glob("*.jar"))), "mods")
