@@ -131,7 +131,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(towns);
         tors = new Tors(noise, new TorPlace());
         add(new DeepMinds(deepCities, noise, this::surfaceY));
-        gates = new EarthGates(land, noise, roads, nether, () -> towns, sites.spots(), arrival(), seed);
+        gates = new EarthGates(land, noise, roads, nether, () -> towns, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, sites.spots(), arrival(), seed);
         add(gates);
     }
 

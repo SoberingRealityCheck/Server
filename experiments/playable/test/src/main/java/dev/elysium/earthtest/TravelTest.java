@@ -83,9 +83,20 @@ public final class TravelTest extends SurvivalTest {
         });
     }
 
-    private ItemStack part() {
-        return on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
-                net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
+    /** Hearths about a tear, burning or cold. */
+    private int hearths(ServerLevel in, BlockPos tear, boolean burning) {
+        return on(() -> {
+            int n = 0;
+            for (BlockPos p : BlockPos.betweenClosed(tear.offset(-12, -3, -12), tear.offset(12, 5, 12))) if (in.getBlockState(p).is(burning ? dev.elysium.atlas.bonfire.Bonfire.KINDLED : Blocks.CAMPFIRE)) n++;
+            return n;
+        });
+    }
+
+    /** Offers Estus Ash to a tear until it wakes. Returns how much it took. */
+    private int offer(ServerLevel in, BlockPos tear) {
+        ItemStack ash = new ItemStack(Items.GLOWSTONE_DUST, 16);
+        for (int n = 0; n < 12 && on(() -> asleep(in, tear)); n++) use(in, tear, ash);
+        return 16 - ash.getCount();
     }
 
     private void use(ServerLevel in, BlockPos on, ItemStack stack) {
@@ -172,9 +183,19 @@ public final class TravelTest extends SurvivalTest {
             step(level(), beside);
             use(level(), tear, new ItemStack(Items.FLINT_AND_STEEL));
             check("flint and steel do nothing", on(() -> asleep(level(), tear)), "");
-            ItemStack part = part();
-            use(level(), tear, part);
-            check("an old world part wakes it", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), part);
+            int cold = hearths(level(), tear, false);
+            check("its hearths are cold", cold >= 3 && hearths(level(), tear, true) == 0, cold);
+            ItemStack core = on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
+                    net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
+            use(level(), tear, core);
+            check("an old world part does nothing", on(() -> asleep(level(), tear)) && core.getCount() == 1, core);
+            // One at a hearth itself, as at a campfire, the rest at the tear.
+            BlockPos hearth = on(() -> BlockPos.betweenClosedStream(tear.offset(-12, -3, -12), tear.offset(12, 5, 12)).filter(q -> level().getBlockState(q).is(Blocks.CAMPFIRE)).findFirst().orElseThrow().immutable());
+            ItemStack one = new ItemStack(Items.GLOWSTONE_DUST, 1);
+            use(level(), hearth, one);
+            check("a hearth burns for one Estus Ash and the tear sleeps on", one.isEmpty() && on(() -> level().getBlockState(hearth).is(dev.elysium.atlas.bonfire.Bonfire.KINDLED) && asleep(level(), tear)), at(hearth));
+            int more = offer(level(), tear);
+            check("the last hearth wakes it", more == cold - 1 && on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), more + " more, " + hearths(level(), tear, true) + " burn");
             check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
             step(level(), tear);
             check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
@@ -182,11 +203,21 @@ public final class TravelTest extends SurvivalTest {
             check("to its own halt", Math.abs(there.getX() - g.haltX()) <= 1 && Math.abs(there.getZ() - g.haltZ()) <= 5, there + " halt " + g);
             check("on its feet", on(() -> !player.isInWall() && nether().getBlockState(there.below()).isSolid()), "");
             BlockPos down = halt(g);
-            check("whose tear is open", down != null && on(() -> nether().getBlockState(down).getValue(TearBlock.OPEN)), down);
+            check("whose tear is open and hearths burn", down != null && on(() -> nether().getBlockState(down).getValue(TearBlock.OPEN)) && hearths(nether(), down, false) == 0 && hearths(nether(), down, true) == 3, down);
             ticks(320);
             step(nether(), down);
             check("comes back", moved(Level.OVERWORLD), "");
             check("to where it left", on(() -> player.blockPosition().closerThan(beside, 6) && !player.isInWall()), on(player::blockPosition) + " gate " + beside);
+        });
+
+        section("the orbital key shows a signal", () -> {
+            // The test's player stands on open ground and looks at the sky.
+            goTo(from[0]);
+            ItemStack key = new ItemStack(Items.ENDER_EYE, 3);
+            var did = on(() -> { player.setXRot(-60); player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, key); return key.use(level(), player, net.minecraft.world.InteractionHand.MAIN_HAND); });
+            ticks(5);
+            check("no eye flies and none is used up", key.getCount() == 3 && on(() -> level().getEntitiesOfClass(net.minecraft.world.entity.projectile.EyeOfEnder.class, player.getBoundingBox().inflate(64)).isEmpty()), did);
+            check("the key rests a while", on(() -> player.getCooldowns().isOnCooldown(key)), "");
         });
 
         section("the gate nearest the station, woken from below", () -> {
@@ -199,12 +230,13 @@ public final class TravelTest extends SurvivalTest {
             if (down == null) return;
             check("asleep", on(() -> asleep(nether(), down)), "");
             step(nether(), down.south(3));
-            use(nether(), down, part());
+            int ash = offer(nether(), down);
+            check("three Estus Ash wake it from below", ash == 3 && !on(() -> asleep(nether(), down)), ash);
             step(nether(), down);
             check("leads out", moved(Level.OVERWORLD), on(player::blockPosition));
             ticks(60);
             BlockPos up = on(() -> gates.tear(g));
-            check("the tear above is open too", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)), at(up));
+            check("the tear above is open too, its hearths burning", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)) && hearths(level(), up, false) == 0 && hearths(level(), up, true) >= 3, at(up));
             BlockPos out = on(player::blockPosition);
             double far = Math.hypot(out.getX() - station.x(), out.getZ() - station.z());
             check("some kilometres from the station", far > 5000 && far < 11_000 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");

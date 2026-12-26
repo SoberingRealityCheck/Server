@@ -40,6 +40,9 @@ public final class ElysiumAtlas implements ModInitializer {
                 .register(CreekFlowPayload.TYPE, CreekFlowPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
                 .register(dev.elysium.atlas.gate.GateSky.Payload.TYPE, dev.elysium.atlas.gate.GateSky.Payload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
+                .register(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, dev.elysium.atlas.gate.KeySignal.Payload.CODEC);
+        dev.elysium.atlas.gate.KeySignal.register();
         dev.elysium.atlas.geo.Vents.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
                 new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
@@ -90,6 +93,7 @@ public final class ElysiumAtlas implements ModInitializer {
         dev.elysium.atlas.nether.AlphaBlocks.register();
         dev.elysium.atlas.gate.TearBlock.register();
         dev.elysium.atlas.road.Asphalt.register();
+        dev.elysium.atlas.bonfire.Bonfire.register();
         dev.elysium.atlas.nether.SlagBlocks.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
                 new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));

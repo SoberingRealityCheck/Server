@@ -1,8 +1,9 @@
 package dev.elysium.earth.gen;
 
-import dev.elysium.atlas.gate.Gates;
+import dev.elysium.atlas.bonfire.Bonfire;
 import dev.elysium.atlas.gate.TearBlock;
 import dev.elysium.atlas.site.StationSpawners;
+import dev.elysium.earth.town.Decay;
 import io.github.pirut.chunks3.gen.Built;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -18,14 +19,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * A containment hall that the old world built around a tear, long after both were left alone: a stepped pit with ramps
- * down into it, what stands of a ring wall, high ribs that lean in over the middle, cooling rods, cable runs to the
- * machine that held the tear, and ground about it where nothing much grows. Everything is drawn by the seed: how wide and
- * deep, how many ribs and how high, which have snapped, where the wall is gone and which way the tear stands.
+ * A sanctuary that the kingdoms after the old world raised around a tear, to draw Estus from it: a stepped stone pit with
+ * ramps down into it, a ring wall with arched windows and a gatehouse at every ramp, the high ribs of a vault that has
+ * mostly come down, hearths gone cold about the tear, and ground outside where nothing much grows. One in three was
+ * built onto the frame of an old world building. Everything is drawn by the seed: how wide and deep, round or with
+ * corners, of what stone, how many ribs and how high, which have snapped, and which way the tear stands.
  */
 final class GateHall {
     /** The pit with its level rim, the ground that slopes back to the land's own, and the dead ground around. */
@@ -34,14 +38,30 @@ final class GateHall {
     static final int WIDE = 48;
     private static final int FLOOR = 9, TREADS = 4;
 
-    private static final BlockState TILES = Blocks.DEEPSLATE_TILES.defaultBlockState(), CRACKED = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(),
-            PLATE = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), COBBLED = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), BLACK = Blocks.POLISHED_BLACKSTONE.defaultBlockState(),
-            COPPER = named("waxed_oxidized_cut_copper"), GRATE = named("waxed_oxidized_copper_grate"),
-            ROD = named("waxed_oxidized_lightning_rod"), TUFF = Blocks.TUFF.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(),
-            DIRT = Blocks.COARSE_DIRT.defaultBlockState(), SOUL = Blocks.SOUL_SOIL.defaultBlockState(), SHARD = Blocks.OBSIDIAN.defaultBlockState(), WEEPING = Blocks.CRYING_OBSIDIAN.defaultBlockState();
+    private static final BlockState BLACK = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), GILT = Blocks.GILDED_BLACKSTONE.defaultBlockState(), GOLD = Blocks.GOLD_BLOCK.defaultBlockState(),
+            GRAVEL = Blocks.GRAVEL.defaultBlockState(), DIRT = Blocks.COARSE_DIRT.defaultBlockState(), SOUL = Blocks.SOUL_SOIL.defaultBlockState(),
+            SHARD = Blocks.OBSIDIAN.defaultBlockState(), WEEPING = Blocks.CRYING_OBSIDIAN.defaultBlockState(), AIR = Blocks.AIR.defaultBlockState(),
+            HEARTH = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
 
-    /** The copper family has no constants of its own. */
-    private static BlockState named(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
+    /** What a sanctuary is built of: the walling, what it wears to, its dressed and carved stone, and its timber. */
+    private record Stone(BlockState[] wall, BlockState worn, BlockState rubble, BlockState trim, BlockState carved, BlockState beam) {
+        static Stone of(String wall, String worn, String rubble, String trim, String carved, String beam) {
+            return new Stone(java.util.Arrays.stream(wall.split(" ")).map(GateHall::named).toArray(BlockState[]::new), named(worn), named(rubble), named(trim), named(carved), named(beam));
+        }
+    }
+    private static final Stone[] DRY = {Stone.of("smooth_sandstone cut_sandstone smooth_sandstone", "sandstone", "sandstone", "cut_sandstone", "chiseled_sandstone", "stripped_spruce_log"),
+            Stone.of("mud_bricks packed_mud mud_bricks", "packed_mud", "packed_mud", "smooth_sandstone", "chiseled_sandstone", "stripped_oak_log"),
+            Stone.of("stone_bricks stone_bricks andesite", "cracked_stone_bricks", "cobblestone", "smooth_sandstone", "chiseled_stone_bricks", "stripped_spruce_log")},
+            WET = {Stone.of("stone_bricks stone_bricks andesite", "mossy_stone_bricks", "mossy_cobblestone", "polished_andesite", "chiseled_stone_bricks", "spruce_log"),
+            Stone.of("cobblestone stone_bricks cobblestone", "mossy_cobblestone", "mossy_cobblestone", "stone_bricks", "chiseled_stone_bricks", "dark_oak_log"),
+            Stone.of("tuff_bricks tuff_bricks polished_tuff", "tuff", "tuff", "polished_tuff", "chiseled_tuff_bricks", "dark_oak_log")},
+            FAIR = {Stone.of("stone_bricks stone_bricks stone", "cracked_stone_bricks", "cobblestone", "polished_andesite", "chiseled_stone_bricks", "dark_oak_log"),
+            Stone.of("polished_diorite calcite diorite", "diorite", "diorite", "smooth_stone", "chiseled_stone_bricks", "spruce_log"),
+            Stone.of("tuff_bricks polished_tuff tuff_bricks", "tuff", "cobblestone", "polished_tuff", "chiseled_tuff_bricks", "spruce_log")};
+
+    private static BlockState named(String name) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(name)).orElseThrow(() -> new IllegalStateException("no block " + name)).defaultBlockState();
+    }
 
     final int x, z, base;
     private final int radius, depth;
@@ -50,8 +70,12 @@ final class GateHall {
     private final Noise noise;
     private final Direction.Axis axis;
     private final BlockPos tear;
+    private final Stone stone;
+    /** Corners of the ring wall, or 0 for a round one, and which way the first points. */
+    private final int corners;
+    private final double cornerTurn;
 
-    private record Block(int x, int y, int z, BlockState state) {}
+    record Block(int x, int y, int z, BlockState state) {}
     /** The road that branches off a highway to the hall: its middle line every few blocks, as x height z; empty where no highway is near. */
     private final double[][] spur;
     private static final double SPUR = 2.8, SPUR_BANK = 6;
@@ -62,8 +86,9 @@ final class GateHall {
     private int highest;
 
     /** @param road the nearest place on a highway as x z, or null
+     *  @param decay what the climate does to walls here
      *  @param land height of the natural ground */
-    GateHall(Gates.Gate gate, int x, int z, int base, long seed, Noise noise, double[] road, DoubleBinaryOperator land) {
+    GateHall(int x, int z, int base, long seed, Noise noise, double[] road, Decay decay, DoubleBinaryOperator land) {
         this.x = x; this.z = z; this.base = base; this.seed = seed; this.noise = noise;
         RandomSource r = RandomSource.create(seed);
         radius = 26 + r.nextInt(8);
@@ -73,6 +98,10 @@ final class GateHall {
         for (int i = 0; i < ramps.length; i++) ramps[i] = first + 2 * Math.PI * (i + (i == 0 && road != null ? 0 : 0.5 * (r.nextDouble() - 0.5))) / ramps.length;
         axis = r.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
         tear = new BlockPos(x, base - depth + 1, z);
+        Stone[] of = decay.dust() > 0.45 ? DRY : decay.green() > 0.6 ? WET : FAIR;
+        stone = of[r.nextInt(of.length)];
+        corners = r.nextInt(5) < 2 ? 0 : 5 + r.nextInt(4);
+        cornerTurn = r.nextDouble() * 2 * Math.PI;
         spur = road == null ? new double[0][] : spur(road, land, r);
     }
 
@@ -159,12 +188,18 @@ final class GateHall {
         double d = distance(px, pz);
         if (d >= DEAD) return null;
         double mix = 0.6 * noise.even(px, pz, 6, 211) + 0.4 * noise.hash(px, pz, 212);
-        if (d < radius + 3) return mix < 0.22 ? CRACKED : mix < 0.45 ? TILES : mix < 0.62 ? COBBLED : mix < 0.8 ? TUFF : GRAVEL;
+        if (d < radius + 3) {
+            // Dressed stone along the edge of each tread, and on the floor a ring of dark stone with gold in it.
+            double step = (d - FLOOR) / (radius - FLOOR) * (TREADS + 1);
+            if (Math.abs(d - 4.6) < 0.6) return noise.hash(px, pz, 223) < 0.22 ? GILT : BLACK;
+            if (d > FLOOR && d < radius && step - Math.floor(step) < 0.17 && mix < 0.7) return stone.trim;
+            return mix < 0.4 ? stone.wall[0] : mix < 0.55 ? stone.wall[1] : mix < 0.7 ? stone.worn : mix < 0.86 ? stone.rubble : GRAVEL;
+        }
         double[] way = onSpur(px, pz);
         if (way != null && way[0] < SPUR) {
-            // The line that fed the machine still lies in the paving.
-            if (way[0] < 0.5 && noise.even(px, pz, 14, 218) < 0.85) return noise.even(px, pz, 7, 221) < 0.3 ? COPPER : BLACK;
-            if (way[0] < SPUR - 1.1 * noise.even(px, pz, 11, 219)) return mix < 0.3 ? CRACKED : mix < 0.6 ? TILES : mix < 0.85 ? COBBLED : GRAVEL;
+            // A line of dark stone with a little gold in it runs down the middle.
+            if (way[0] < 0.5 && noise.even(px, pz, 14, 218) < 0.85) return noise.hash(px, pz, 221) < 0.16 ? GILT : BLACK;
+            if (way[0] < SPUR - 1.1 * noise.even(px, pz, 11, 219)) return mix < 0.3 ? stone.worn : mix < 0.6 ? stone.rubble : mix < 0.85 ? stone.wall[0] : GRAVEL;
         }
         // Dead ground, whole near the hall, then in long bays and islands until the living closes over it.
         double dead = 1 - (d - radius) / (DEAD - radius) + 0.3 * noise.at(px, pz, 90, 213) + 0.14 * noise.at(px, pz, 21, 220);
@@ -183,7 +218,7 @@ final class GateHall {
 
     // Building -----------------------------------------------------------------------------------
 
-    private Map<Long, List<Block>> blocks() {
+    Map<Long, List<Block>> blocks() {
         Map<Long, List<Block>> known = cubes;
         if (known != null) return known;
         synchronized (this) { return cubes != null ? cubes : (cubes = build()); }
@@ -202,16 +237,13 @@ final class GateHall {
     private Map<Long, List<Block>> build() {
         RandomSource r = RandomSource.create(seed ^ 0x48414C4CL);
         Pile pile = new Pile();
+        treads(pile, r);
+        ribs(pile, r);
         wall(pile, r);
-        int count = 5 + r.nextInt(4);
-        double first = r.nextDouble() * 2 * Math.PI;
-        for (int i = 0; i < count; i++) {
-            double turn = first + 2 * Math.PI * (i + 0.35 * (r.nextDouble() - 0.5)) / count;
-            rib(pile, r, turn);
-            cable(pile, r, turn);
-        }
-        rods(pile, r);
+        if (r.nextInt(3) == 0) relic(pile, r);
+        rubble(pile, r);
         heart(pile, r);
+        hearths(pile, r);
         guards(r);
 
         Map<Long, List<Block>> made = new java.util.HashMap<>();
@@ -232,79 +264,216 @@ final class GateHall {
         return made;
     }
 
-    /** What is left of a ring wall on the rim: high in places, knee high in others, gone at the ramps. */
+    private BlockState masonry(RandomSource r) {
+        int n = r.nextInt(12);
+        return n < 2 ? stone.worn : n == 2 ? stone.rubble : stone.wall[n % stone.wall.length];
+    }
+
+    /** The pit's risers, faced in stone. */
+    private void treads(Pile pile, RandomSource r) {
+        for (int dz = -radius - 1; dz <= radius + 1; dz++) for (int dx = -radius - 1; dx <= radius + 1; dx++) {
+            int px = x + dx, pz = z + dz, top = dug(px, pz), low = Math.min(Math.min(dug(px + 1, pz), dug(px - 1, pz)), Math.min(dug(px, pz + 1), dug(px, pz - 1)));
+            for (int y = top - 1; y > low; y--) pile.put(px, y, pz, masonry(r));
+        }
+    }
+
+    private double clearOfRamps(double turn, double d) {
+        double least = Double.MAX_VALUE;
+        for (double ramp : ramps) least = Math.min(least, Math.abs(Math.sin((turn - ramp) / 2)) * 2 * d);
+        return least;
+    }
+
+    /** How far out the ring wall's inner face lies: the same all round, or drawn in between corners. */
+    private double face(double turn) {
+        if (corners == 0) return radius + 2;
+        double half = Math.PI / corners, a = Math.floorMod((int) Math.floor((turn - cornerTurn) / half), 2) == 0
+                ? (turn - cornerTurn) - 2 * half * Math.floor((turn - cornerTurn) / (2 * half)) : 2 * half - ((turn - cornerTurn) - 2 * half * Math.floor((turn - cornerTurn) / (2 * half)));
+        // A side is nearest at its middle, where it touches the pit's rim.
+        return Math.min((radius + 1.5) / Math.cos(half - a), radius + 4.5);
+    }
+
+    /** What is left of the ring wall: arched windows between buttresses, battlements, and a gatehouse at every ramp. */
     private void wall(Pile pile, RandomSource r) {
-        int high = 5 + r.nextInt(4);
-        for (int dz = -radius - 6; dz <= radius + 6; dz++) for (int dx = -radius - 6; dx <= radius + 6; dx++) {
-            double d = Math.hypot(dx, dz);
-            if (d < radius + 2 || d > radius + 4.4) continue;
-            double turn = Math.atan2(dz, dx);
-            boolean way = false;
-            for (double ramp : ramps) way |= Math.abs(Math.sin((turn - ramp) / 2)) * 2 * d < 6;
-            double left = 1.6 * noise.even(x + dx, z + dz, 15, 215) - 0.45 + 0.12 * noise.at(x + dx, z + dz, 3, 216);
-            int up = way ? 0 : (int) Math.round(high * Math.min(1, left));
-            for (int k = 1; k <= up; k++)
-                pile.put(x + dx, base + k, z + dz, k == high ? BLACK : k == 3 && d > radius + 3.4 ? COPPER : r.nextInt(5) == 0 ? CRACKED : k % 4 == 0 ? PLATE : TILES);
+        int high = 9 + r.nextInt(6), bays = (int) Math.round(2 * Math.PI * (radius + 3) / (7 + r.nextInt(3))), sill = 3 + r.nextInt(2);
+        double gap = 2 * Math.PI / bays, half = 1.1 + 0.6 * r.nextDouble(), spring = high - 4.5;
+        for (int dz = -radius - 9; dz <= radius + 9; dz++) for (int dx = -radius - 9; dx <= radius + 9; dx++) {
+            double d = Math.hypot(dx, dz), turn = Math.atan2(dz, dx), in = d - face(turn);
+            if (in < 0 || in > 4.2 || d > LAND - 0.5) continue;
+            double way = clearOfRamps(turn, d);
+            if (way < 9.5) continue;
+            double bay = turn / gap, off = (bay - Math.floor(bay) - 0.5) * gap * d;
+            boolean buttress = Math.abs(off) > gap * d / 2 - 0.9;
+            if (in > 2.5 && !buttress) continue;
+            double left = 1.7 * noise.even(x + dx, z + dz, 17, 215) - 0.4 + 0.1 * noise.at(x + dx, z + dz, 3, 216);
+            int up = (int) Math.round((high + 1) * Math.min(1, left));
+            if (in > 2.5) up = Math.min(up, high - 3 - (int) (2 * (in - 2.5)));
+            for (int k = 1; k <= up; k++) {
+                double w = Math.abs(off), arch = spring - k;
+                // Pointed: two arcs that meet above the middle of the window.
+                if (!buttress && k > sill && w < (arch > 0 ? half : half * (1 + arch / 3.2))) continue;
+                if (k == high + 1 && Math.floorMod((int) Math.floor(turn * d / 2), 2) == 0) continue;
+                pile.put(x + dx, base + k, z + dz, k == high ? stone.trim : k == high - 1 && in < 1 ? noise.hash(x + dx, z + dz, 224) < 0.12 ? GILT : BLACK
+                        : k == sill && !buttress ? stone.trim : masonry(r));
+            }
+        }
+        for (double ramp : ramps) gatehouse(pile, r, ramp, high + 5 + r.nextInt(5));
+    }
+
+    /** Two square towers with a pointed arch between them, over the head of a ramp. */
+    private void gatehouse(Pile pile, RandomSource r, double turn, int high) {
+        double[] stands = {high * (r.nextInt(3) == 0 ? 0.3 + 0.4 * r.nextDouble() : 1), high * (r.nextInt(3) == 0 ? 0.3 + 0.4 * r.nextDouble() : 1)};
+        double cos = Math.cos(turn), sin = Math.sin(turn), top = high - 4, foot = radius + 1.5;
+        boolean whole = stands[0] == high && stands[1] == high;
+        for (int dz = -LAND; dz <= LAND; dz++) for (int dx = -LAND; dx <= LAND; dx++) {
+            double out = dx * cos + dz * sin - foot, w = -dx * sin + dz * cos, aside = Math.abs(w);
+            if (out < -0.5 || out > 6 || aside > 9 || Math.hypot(dx, dz) > LAND) continue;
+            if (aside >= 3.6) {
+                boolean shell = aside < 5 || aside > 7.6 || out < 1 || out > 4.6;
+                double tall = stands[w < 0 ? 0 : 1] + (stands[w < 0 ? 0 : 1] < high ? 2 * noise.at(x + dx, z + dz, 3, 225) : 0);
+                for (int k = 1; k <= tall + 1; k++) {
+                    // Hollow, with slits, and merlons on top.
+                    if (!shell && k != (int) (high * 0.55) && k != high) continue;
+                    if (k == high + 1 && Math.floorMod(dx + dz, 3) == 0) continue;
+                    if (Math.abs(aside - 6.3) < 0.5 && k % 6 > 2 && k % 6 < 5) continue;
+                    pile.put(x + dx, base + k, z + dz, k == high || k == 1 ? stone.trim : k == high - 2 ? noise.hash(x + dx, z + dz, 226) < 0.15 ? GILT : BLACK : masonry(r));
+                }
+            } else if (out > 0.8 && out < 4.8) {
+                // The arch: whole between two standing towers, else only the stubs that lean on them.
+                double curve = top * Math.pow(1 - Math.pow(aside / 3.7, 1.7), 0.62);
+                if (!whole && aside < 1.5 + 1.5 * noise.hash(x + dx, z + dz, 227)) continue;
+                for (int k = (int) Math.ceil(Math.max(5, curve)); k <= high - 1; k++)
+                    pile.put(x + dx, base + k, z + dz, k < curve + 1.2 ? aside < 0.6 ? stone.carved : stone.trim : masonry(r));
+            }
         }
     }
 
-    /** A curved arm from the rim up and in over the pit. Some have snapped, and the rest of those lies on the ground. */
-    private void rib(Pile pile, RandomSource r, double turn) {
+    /** The ribs of the vault, that ran up from the rim to a crown over the tear. Built alike, and fallen each in its own way. */
+    private void ribs(Pile pile, RandomSource r) {
         // High enough to stand above the woods from some kilometres away.
-        double foot = radius + 7.5, tip = 5 + r.nextInt(8), high = 62 + r.nextInt(64), bend = 1.8 + r.nextDouble(), twist = (r.nextDouble() - 0.5) * 0.35;
-        double[] collars = new double[1 + r.nextInt(3)];
-        for (int i = 0; i < collars.length; i++) collars[i] = 0.12 + 0.8 * r.nextDouble();
-        double end = r.nextInt(3) == 0 ? 0.3 + 0.4 * r.nextDouble() : 1;
-        for (double t = -0.05; t <= end; t += 0.007) {
-            double u = Math.max(0, t), out = foot - (foot - tip) * Math.pow(u, bend), a = turn + twist * u;
-            double thick = 3.7 - 2.2 * u - (end < 1 && t > end - 0.05 ? 0.6 * r.nextDouble() : 0);
-            pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick, r, TILES, TILES, PLATE, CRACKED, BLACK);
-            // A few collars, and streaks where the plating has come away from the pipes beneath.
-            boolean collar = false;
-            for (double c : collars) collar |= Math.abs(u - c) < 0.006;
-            if (!collar && noise.at(u * 60 + 40 * turn, 9 * turn, 5, 217) > 0.55)
-                pile.ball(x + 0.5 + (out - thick * 0.6) * Math.cos(a), base + 1 + high * t, z + 0.5 + (out - thick * 0.6) * Math.sin(a), 0.8, r, COPPER, GRATE);
-            if (collar) pile.ball(x + 0.5 + out * Math.cos(a), base + 1 + high * t, z + 0.5 + out * Math.sin(a), thick + 0.35, r, COPPER);
-        }
-        if (end == 1) return;
-        // Where the broken part came down, outside the wall.
-        double at = turn + 0.25 + 0.2 * r.nextDouble(), way = at + 1.2 + 0.7 * r.nextDouble();
-        int length = 7 + r.nextInt(7);
-        double px = x + (radius + 7) * Math.cos(at), pz = z + (radius + 7) * Math.sin(at);
-        for (double s = 0; s < length; s += 0.5) {
-            double qx = px + s * Math.cos(way), qz = pz + s * Math.sin(way);
-            if (Math.hypot(qx - x, qz - z) < LAND - 1.5) pile.ball(qx, base + 1.2, qz, 1.5 - 0.06 * s, r, TILES, CRACKED, PLATE);
-        }
-    }
-
-    /** From a rib's foot down over the treads to the middle, wandering, with pieces missing. */
-    private void cable(Pile pile, RandomSource r, double turn) {
-        double sway = r.nextDouble() * 6, wide = 0.05 + 0.1 * r.nextDouble();
-        int before = Integer.MIN_VALUE, gap = 0;
-        for (double d = radius + 5; d > 3.5; d -= 0.4) {
-            double a = turn + wide * Math.sin(d / 4 + sway);
-            int px = (int) Math.floor(x + 0.5 + d * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + d * Math.sin(a)), y = dug(px, pz);
-            if (gap-- > 0) continue;
-            if (r.nextInt(45) == 0) gap = 6;
-            // Hangs down the face of a tread.
-            for (int k = Math.min(y, before); k <= (before == Integer.MIN_VALUE ? y : Math.max(y, before)); k++) if (k >= y) pile.put(px, k, pz, k == y ? GRATE : COPPER);
-            before = y;
-        }
-    }
-
-    /** Cooling rods in stands about the floor, some fallen away. */
-    private void rods(Pile pile, RandomSource r) {
-        int count = 7 + r.nextInt(6);
-        double first = r.nextDouble() * 6;
+        int count = 6 + r.nextInt(4), high = 62 + r.nextInt(64);
+        double first = r.nextDouble() * 2 * Math.PI, bend = 1.6 + 1.6 * r.nextDouble(), tip = 3.5 + 4 * r.nextDouble(), band = 9 + r.nextInt(9);
+        // One course in several is of dark stone with gold in it, the rest of dressed stone.
+        int gilt = 3 + r.nextInt(3);
+        double[] ends = new double[count], turns = new double[count];
         for (int i = 0; i < count; i++) {
-            if (r.nextInt(5) == 0) continue;
-            double a = first + 2 * Math.PI * i / count;
-            int px = (int) Math.round(x + (FLOOR - 1.3) * Math.cos(a)), pz = (int) Math.round(z + (FLOOR - 1.3) * Math.sin(a)), y = base - depth;
-            // The way in and the place where travellers step out stay free.
-            if (exit().distToCenterSqr(px, exit().getY(), pz) < 9 || atRamp(a, FLOOR)) continue;
-            int tall = 3 + r.nextInt(6);
-            pile.put(px, y + 1, pz, COPPER);
-            for (int k = 2; k <= tall; k++) pile.put(px, y + k, pz, ROD);
+            turns[i] = first + 2 * Math.PI * i / count;
+            int lot = r.nextInt(10);
+            ends[i] = lot < 5 ? 1 : lot < 9 ? 0.3 + 0.55 * r.nextDouble() : 0.12;
+        }
+        // One always stands whole, to be seen from afar.
+        ends[r.nextInt(count)] = 1;
+        for (int i = 0; i < count; i++) rib(pile, r, turns[i], high, bend, tip, band, gilt, ends[i]);
+        // Hoops of timber between neighbours, and the crown, where those that carried them still stand.
+        double[] hoops = {0.3 + 0.1 * r.nextDouble(), 0.55 + 0.1 * r.nextDouble(), 0.78};
+        for (int i = 0; i < count; i++) {
+            int j = (i + 1) % count;
+            double least = Math.min(ends[i], ends[j]);
+            for (double hoop : hoops) if (hoop < least) beam(pile, r, turns[i], turns[i] + 2 * Math.PI / count, out(hoop, tip, bend), base + 1 + high * hoop);
+            if (least == 1) for (double a = turns[i]; a < turns[i] + 2 * Math.PI / count; a += 0.04)
+                pile.ball(x + 0.5 + tip * Math.cos(a), base + 1 + high, z + 0.5 + tip * Math.sin(a), 1.3, r, stone.trim, stone.trim, stone.wall[0]);
+        }
+    }
+
+    private double out(double t, double tip, double bend) { return radius + 7.2 - (radius + 7.2 - tip) * Math.pow(Math.max(0, t), bend); }
+
+    private void rib(Pile pile, RandomSource r, double turn, int high, double bend, double tip, double band, int gilt, double end) {
+        double cos = Math.cos(turn), sin = Math.sin(turn);
+        for (double t = -0.05; t <= end; t += 0.4 / high) {
+            double u = Math.max(0, t), out = out(u, tip, bend), y = base + 1 + high * t;
+            // Square in section, deeper than wide, and stepped in as it climbs.
+            double wide = 2.6 - 1.5 * u, deep = 3.5 - 2 * u;
+            double course = (high * u) % band;
+            boolean broken = end < 1 && t > end - 0.06;
+            for (double a = -deep; a <= deep; a += 0.5) for (double w = -wide; w <= wide; w += 0.5) {
+                if (broken && noise.at(x + a * 3 + 40 * turn, y * 2 + w * 3, 3, 228) > 6 * (end - t) / 0.12 - 1) continue;
+                double o = out + a;
+                boolean face = Math.abs(a) > deep - 0.6 || Math.abs(w) > wide - 0.6;
+                BlockState of = course < 1 && u > 0.02 ? (int) (high * u / band) % gilt != 1 ? stone.trim : face && r.nextInt(3) == 0 ? GILT : BLACK : masonry(r);
+                pile.put((int) Math.floor(x + 0.5 + o * cos - w * sin), (int) Math.floor(y), (int) Math.floor(z + 0.5 + o * sin + w * cos), of);
+            }
+        }
+        if (end == 1) {
+            // The gold is still up there for whoever climbs.
+            for (int k = 0; k < 4; k++) pile.put((int) Math.floor(x + 0.5 + tip * cos), base + high + 1 + k, (int) Math.floor(z + 0.5 + tip * sin), k < 3 ? stone.trim : GOLD);
+            return;
+        }
+        // Drums of the fallen part lie outside the wall, in the line they came down in.
+        double way = turn + 0.9 * (r.nextDouble() - 0.5);
+        for (int n = 0, drums = 2 + r.nextInt(4); n < drums; n++) {
+            double at = turn + 0.16 + 0.05 * n, d = radius + 7.5 + 0.8 * r.nextDouble(), size = 1.4 + 0.7 * r.nextDouble();
+            if (clearOfRamps(at, d) > 6) pile.ball(x + d * Math.cos(at) + 1.5 * n * Math.cos(way) * 0.3, base + 0.6, z + d * Math.sin(at), size, r, stone.wall[0], stone.worn, stone.rubble);
+        }
+    }
+
+    /** One bay of a timber hoop, sagging where it has rotted, or gone but for its ends. */
+    private void beam(Pile pile, RandomSource r, double from, double to, double out, double y) {
+        int lot = r.nextInt(5);
+        double x0 = x + 0.5 + out * Math.cos(from), z0 = z + 0.5 + out * Math.sin(from), x1 = x + 0.5 + out * Math.cos(to), z1 = z + 0.5 + out * Math.sin(to), length = Math.hypot(x1 - x0, z1 - z0);
+        double kept = lot == 0 ? 0 : lot < 3 ? 1 : 0.15 + 0.3 * r.nextDouble(), sag = length * 0.03 * r.nextDouble();
+        BlockState log = stone.beam.setValue(RotatedPillarBlock.AXIS, Math.abs(x1 - x0) > Math.abs(z1 - z0) ? Direction.Axis.X : Direction.Axis.Z);
+        for (double s = 0; s <= length; s += 0.4) {
+            double t = s / length;
+            if (Math.min(t, 1 - t) > kept / 2 && kept < 1) continue;
+            pile.put((int) Math.floor(x0 + t * (x1 - x0)), (int) Math.floor(y - 4 * sag * t * (1 - t)), (int) Math.floor(z0 + t * (z1 - z0)), log);
+        }
+    }
+
+    private static final BlockState[][] FRAMES = {{named("light_gray_concrete"), named("stone")}, {named("polished_andesite"), named("andesite")}, {named("gray_concrete"), named("brown_terracotta")}};
+
+    /** The frame of an old world building at the pit's edge, that the sanctuary was built onto: bare floors above, walled up in stone below. */
+    private void relic(Pile pile, RandomSource r) {
+        double turn = 0;
+        for (int n = 0; n < 30; n++) { turn = r.nextDouble() * 2 * Math.PI; if (clearOfRamps(turn, radius) > 24) break; }
+        if (clearOfRamps(turn, radius) <= 21) return;
+        double cos = Math.cos(turn), sin = Math.sin(turn);
+        int floors = 4 + r.nextInt(7), storey = 4 + r.nextInt(2), walled = 2 + r.nextInt(2);
+        BlockState[] frame = FRAMES[r.nextInt(FRAMES.length)];
+        int foot = base - depth;
+        for (int dz = -WIDE; dz <= WIDE; dz++) for (int dx = -WIDE; dx <= WIDE; dx++) {
+            double out = dx * cos + dz * sin - radius + 3, w = -dx * sin + dz * cos;
+            if (out < 0 || out > 10.5 || Math.abs(w) > 10.5) continue;
+            boolean column = (out < 1.5 || out > 9 || Math.abs(out - 5.2) < 0.8) && (Math.abs(w) > 9 || Math.abs(Math.abs(w) - 3.2) < 0.8), edge = out < 1 || out > 9.5 || Math.abs(w) > 9.5;
+            // Whole at one side, down to a few storeys at the other.
+            double left = floors * (0.35 + 0.65 * noise.even(x + dx, z + dz, 13, 229)) + (column ? 0.7 : 0);
+            for (int k = 0; k <= floors * storey; k++) {
+                int floor = k / storey, y = base + k;
+                if (k > left * storey) break;
+                if (column) { pile.put(x + dx, y, z + dz, frame[r.nextInt(5) == 0 ? 1 : 0]); continue; }
+                if (k > 0 && k % storey == 0) { if (noise.even(x + dx + 7 * floor, z + dz, 6, 230) > 0.25) pile.put(x + dx, y, z + dz, frame[r.nextInt(4) == 0 ? 1 : 0]); continue; }
+                boolean window = Math.abs(Math.abs(w) - 6.2) < 1 && k % storey > 1 || Math.abs(w) < 1 && k % storey > 1 && k % storey < storey - 1;
+                if (edge && floor < walled && k > 0 && !window) pile.put(x + dx, y, z + dz, k % storey == storey - 1 ? BLACK : masonry(r));
+                else pile.put(x + dx, y, z + dz, k == 0 ? stone.rubble : AIR);
+            }
+            if (column) for (int y = foot; y < base; y++) if (y > dug(x + dx, z + dz)) pile.put(x + dx, y, z + dz, frame[0]);
+        }
+    }
+
+    /** Heaps of what has fallen, on the rim and on the treads. */
+    private void rubble(Pile pile, RandomSource r) {
+        for (int n = 7 + r.nextInt(8); n > 0; n--) {
+            double a = r.nextDouble() * 2 * Math.PI, d = FLOOR + 3 + (radius - FLOOR + 1) * r.nextDouble();
+            if (clearOfRamps(a, d) < 5) continue;
+            int px = (int) (x + d * Math.cos(a)), pz = (int) (z + d * Math.sin(a));
+            pile.ball(px, dug(px, pz) + 0.7, pz, 0.9 + 1.1 * r.nextDouble(), r, stone.rubble, stone.worn, stone.wall[0], GRAVEL);
+        }
+    }
+
+    /** Cold hearths about the tear, each on a carved block. They burn again when Estus is offered. */
+    private void hearths(Pile pile, RandomSource r) {
+        int count = 3 + r.nextInt(3), y = base - depth;
+        double start = r.nextDouble() * 2 * Math.PI, far = FLOOR - 2;
+        List<BlockPos> set = new ArrayList<>();
+        // Evenly about the floor, except on a ramp's foot or where travellers step out.
+        for (int n = 0; n < 40 && set.size() < count; n++) {
+            double a = start + n * 2.399963;
+            BlockPos at = new BlockPos((int) Math.round(x + far * Math.cos(a)), y + 2, (int) Math.round(z + far * Math.sin(a)));
+            if (atRamp(a, far) || at.distSqr(exit().above()) < 10 || set.stream().anyMatch(o -> o.distSqr(at) < 30)) continue;
+            set.add(at);
+        }
+        for (BlockPos at : set) {
+            for (int k = 1; k <= 2; k++) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) pile.put(at.getX() + i, y + k, at.getZ() + j, AIR);
+            pile.put(at.getX(), y + 1, at.getZ(), stone.carved);
+            pile.put(at.getX(), y + 2, at.getZ(), HEARTH);
         }
     }
 
@@ -313,15 +482,18 @@ final class GateHall {
         return false;
     }
 
-    /** The tear, the broken ring that held it, and the black stone that has grown out of the floor around it. */
+    /** The tear, the pointed arch that framed it, and the black stone that has grown out of the floor around it. */
     private void heart(Pile pile, RandomSource r) {
         int along = axis == Direction.Axis.X ? 1 : 0, across = 1 - along, high = 9 + r.nextInt(5), floor = base - depth;
         double lean = (r.nextDouble() - 0.5) * 3, sway = r.nextDouble() * 6;
-        double middle = high / 2.0 + 0.5, ring = middle + 2.6, from = r.nextDouble() * 6, open = 1.2 + 1.4 * r.nextDouble();
-        for (double a = 0; a < 2 * Math.PI - open; a += 0.05) {
-            double w = ring * Math.cos(from + a), y = middle + ring * Math.sin(from + a);
-            if (y < -0.5) continue;
-            pile.ball(x + 0.5 + along * w, floor + 0.5 + y, z + 0.5 + across * w, 1.05, r, PLATE, TILES, BLACK, (int) (a * 4) % 3 == 0 ? COPPER : CRACKED);
+        double foot = 5.4 + 0.8 * r.nextDouble(), crown = high + 3.5;
+        for (int side = -1; side <= 1; side += 2) {
+            double left = r.nextInt(3) > 0 ? 1 : 0.35 + 0.4 * r.nextDouble();
+            for (double t = 0; t <= left; t += 0.02) {
+                double w = side * foot * Math.pow(1 - Math.pow(t, 2.2), 0.75);
+                boolean ring = (int) (t * 9) % 3 == 1;
+                pile.ball(x + 0.5 + along * w, floor + 0.5 + crown * t, z + 0.5 + across * w, 1.25 - 0.2 * t, r, ring ? BLACK : stone.trim, ring ? GILT : stone.wall[0], ring ? BLACK : stone.trim);
+            }
         }
         for (int n = 9 + r.nextInt(6); n > 0; n--) {
             double w = (r.nextBoolean() ? 1 : -1) * (3 + 3.5 * r.nextDouble()), o = (r.nextDouble() - 0.5) * 4;
@@ -335,7 +507,7 @@ final class GateHall {
         }
     }
 
-    /** What still guards it. Each pays out a part of the old world, so nobody has to look elsewhere for the first one. */
+    /** The dead of that age, who still guard it. Each lot pays out Estus Ash, so nobody has to look elsewhere for an offering. */
     private void guards(RandomSource r) {
         spawners = new ArrayList<>();
         int count = 2 + r.nextInt(2);
@@ -343,7 +515,7 @@ final class GateHall {
         for (int i = 0; i < count; i++) {
             double a = first + 2 * Math.PI * i / count, d = FLOOR + 3 + r.nextInt(Math.max(1, radius - FLOOR - 6));
             int px = (int) Math.round(x + d * Math.cos(a)), pz = (int) Math.round(z + d * Math.sin(a));
-            CompoundTag tag = StationSpawners.tag(r.nextInt(3) == 0 ? "drone" : r.nextBoolean() ? "skeleton" : "zombie", 3 + r.nextInt(3), 1 + r.nextInt(2), "elysium_atlas:spawners/gate");
+            CompoundTag tag = StationSpawners.tag(r.nextBoolean() ? "skeleton" : "zombie", 3 + r.nextInt(3), 1 + r.nextInt(2), "elysium_atlas:spawners/gate");
             tag.putString("id", "minecraft:trial_spawner");
             tag.putInt("x", px); tag.putInt("y", dug(px, pz) + 1); tag.putInt("z", pz);
             spawners.add(tag);
@@ -354,14 +526,24 @@ final class GateHall {
     int top() { blocks(); return highest; }
 
     void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, boolean awake) {
-        for (Block b : blocks().getOrDefault(BlockPos.asLong(cx, cy, cz), List.of()))
-            section.setBlockState(b.x & 15, b.y & 15, b.z & 15, awake && b.state.is(TearBlock.TEAR) ? b.state.setValue(TearBlock.OPEN, true) : b.state, false);
+        for (Block b : blocks().getOrDefault(BlockPos.asLong(cx, cy, cz), List.of())) {
+            BlockState state = !awake ? b.state : b.state.is(TearBlock.TEAR) ? b.state.setValue(TearBlock.OPEN, true) : b.state == HEARTH ? Bonfire.burning(HEARTH) : b.state;
+            section.setBlockState(b.x & 15, b.y & 15, b.z & 15, state, false);
+            if (b.state == HEARTH) blockEntities.add(campfire(b));
+        }
         for (CompoundTag tag : spawners) {
             int px = tag.getIntOr("x", 0), py = tag.getIntOr("y", 0), pz = tag.getIntOr("z", 0);
             if (px >> 4 != cx || py >> 4 != cy || pz >> 4 != cz) continue;
             section.setBlockState(px & 15, py & 15, pz & 15, Blocks.TRIAL_SPAWNER.defaultBlockState(), false);
             blockEntities.add(tag.copy());
         }
+    }
+
+    private static CompoundTag campfire(Block b) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:campfire");
+        tag.putInt("x", b.x); tag.putInt("y", b.y); tag.putInt("z", b.z);
+        return tag;
     }
 
     void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) {

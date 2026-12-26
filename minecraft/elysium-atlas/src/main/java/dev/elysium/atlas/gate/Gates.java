@@ -9,7 +9,11 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
+import dev.elysium.atlas.bonfire.Bonfire;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The gates between a true-scale overworld and its Nether: tears that stand at fixed places, asleep until somebody wakes
- * one with a part of the old world, and open for everyone from then on. Each has its own halt in the Nether, so where a
+ * one with an offering of Estus, and open for everyone from then on. Each has its own halt in the Nether, so where a
  * gate leads never depends on what stands nearby. In a world with gates obsidian frames do not light, and there are no
  * ruined portals.
  */
@@ -110,15 +114,68 @@ public final class Gates {
         }, Util.backgroundExecutor());
     }
 
+    /** How far about a tear its hearths stand, and how far below and above its lowest block. */
+    private static final int HEARTHS = 12, BELOW = 3, ABOVE = 5;
+
+    /** The sleeping tear, lowest block, whose hearths these are, or null. */
+    private static BlockPos sleeper(ServerLevel level, BlockPos near) {
+        Gate gate = of(level, near);
+        BlockPos tear = gate == null ? null : level.dimension() == Level.NETHER ? haltTear(gate) : world.tear(gate);
+        if (tear == null || Math.abs(tear.getX() - near.getX()) > HEARTHS || Math.abs(tear.getZ() - near.getZ()) > HEARTHS || near.getY() < tear.getY() - BELOW || near.getY() > tear.getY() + 16) return null;
+        BlockState state = level.getBlockState(tear);
+        return state.is(TearBlock.TEAR) && !state.getValue(TearBlock.OPEN) ? tear : null;
+    }
+
+    /** The campfires about a tear that are not kindled yet, whoever set them there. */
+    private static List<BlockPos> cold(ServerLevel level, BlockPos tear) {
+        List<BlockPos> found = new java.util.ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(tear.offset(-HEARTHS, -BELOW, -HEARTHS), tear.offset(HEARTHS, ABOVE, HEARTHS)))
+            if (level.getBlockState(p).is(Blocks.CAMPFIRE)) found.add(p.immutable());
+        return found;
+    }
+
+    /**
+     * Takes one measure of Estus held out to a sleeping tear or to a hearth of its: the nearest cold hearth burns, and with
+     * the last of them the gate wakes. With no hearth left standing the tear takes it itself, so a gate can always be woken.
+     *
+     * @return whether anything here takes an offering
+     */
+    public static boolean offer(ServerLevel level, BlockPos at) {
+        BlockPos tear = sleeper(level, at);
+        if (tear == null) return false;
+        BlockPos hearth = cold(level, tear).stream().min(java.util.Comparator.comparingDouble(p -> p.distSqr(at))).orElse(null);
+        if (hearth == null) wake(level, tear, of(level, tear));
+        else Bonfire.kindle(level, hearth, level.getBlockState(hearth));
+        return true;
+    }
+
+    /** A campfire was kindled: if it was a sleeping gate's last cold hearth, the gate wakes. */
+    public static void kindled(ServerLevel level, BlockPos fire) {
+        BlockPos tear = world == null ? null : sleeper(level, fire);
+        if (tear != null && cold(level, tear).isEmpty()) wake(level, tear, of(level, tear));
+    }
+
+    private static void flare(ServerLevel level, BlockPos tear) {
+        double x = tear.getX() + 0.5, y = tear.getY(), z = tear.getZ() + 0.5;
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(x, y, z) > 160 * 160) continue;
+            level.sendParticles(player, Bonfire.EMBER, true, true, x, y + 6, z, 500, 1.6, 5, 1.6, 0);
+            level.sendParticles(player, Bonfire.EMBER, true, true, x, y + 30, z, 300, 5, 16, 5, 0);
+        }
+        level.playSound(null, tear, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0f, 0.7f);
+        level.playSound(null, tear, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 2.0f, 0.4f);
+    }
+
     /** Opens the gate for good, beginning with the tear at hand. */
     static void wake(ServerLevel level, BlockPos tear, Gate gate) {
         Record record = Record.of(level.getServer());
         if (record.awake.add(gate.key())) record.setDirty();
         awake = record.awake;
         open(level, tear);
+        flare(level, tear);
     }
 
-    /** Opens a tear block and all that hang together with it. */
+    /** Opens a tear block and all that hang together with it, and sets its hearths burning. */
     static void open(ServerLevel level, BlockPos from) {
         ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(from));
         Set<BlockPos> seen = new HashSet<>(next);
@@ -132,6 +189,7 @@ public final class Gates {
                 if (seen.add(beside)) next.add(beside);
             }
         }
+        for (BlockPos hearth : cold(level, from)) level.setBlock(hearth, Bonfire.burning(level.getBlockState(hearth)), 2);
     }
 
     /** Opens tears that were written asleep though their gate was woken from the other side. */
