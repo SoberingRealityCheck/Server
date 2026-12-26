@@ -26,8 +26,7 @@
     [-108.75, 37.45, 28],
     [-111.2, 36.2, 22],
     [-110.75, 35.05, 28],
-    [-113.4, 37.15, 20],
-    [-111.78, 34.86, 14]
+    [-113.4, 37.15, 20]
    ],
    "top": "elysium_flora:red_earth",
    "under": "elysium_flora:red_earth",
@@ -135,6 +134,20 @@
    "scree": ["elysium_flora:red_earth", "elysium_flora:desert_earth", "terracotta"],
    "column": "grand_canyon",
    "boulders": 0
+  },
+  {
+   "name": "Red foothills of the rim",
+   "anchors": [
+    [-111.78, 34.86, 14]
+   ],
+   "top": "elysium_flora:red_earth",
+   "under": "elysium_flora:red_earth",
+   "soil": {"packed_mud": 0.07, "grass_block": 0.2, "elysium_flora:red_rock": 0.02},
+   "wash": ["packed_mud", "elysium_flora:red_earth", "sand", "packed_mud", "gravel"],
+   "scree": ["elysium_flora:red_rock", "elysium_flora:red_earth", "elysium_flora:red_earth"],
+   "strata": ["elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "terracotta", "terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "red_terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "orange_terracotta", "elysium_flora:red_rock", "elysium_flora:red_rock", "elysium_flora:red_rock", "terracotta", "white_terracotta"],
+   "bed": 3,
+   "trees": 2.4
   },
   {
    "name": "Lava country",

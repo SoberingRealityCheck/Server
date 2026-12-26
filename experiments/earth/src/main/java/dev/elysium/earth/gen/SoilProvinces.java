@@ -114,19 +114,51 @@ final class SoilProvinces {
         return new Column(datum, west[0], west[1], thick, blocks);
     }
 
+    /** The place last asked about: rock is asked for block by block down a column. */
+    private static final class Last { int ecoregion; double x = Double.NaN, z; Province found; }
+
+    private final ThreadLocal<Last> last = ThreadLocal.withInitial(Last::new);
+
     /** The province of a place, or null. */
     Province at(int ecoregion, double lon, double lat, double x, double z, Noise noise) {
         List<Anchor> all = anchors.computeIfAbsent(ecoregion, SoilProvinces::load);
         if (all.isEmpty()) return null;
+        Last before = last.get();
+        if (before.x == x && before.z == z && before.ecoregion == ecoregion) return before.found;
+        before.ecoregion = ecoregion; before.x = x; before.z = z;
+        return before.found = find(all, lon, lat, x, z, noise);
+    }
+
+    private static Province find(List<Anchor> all, double lon, double lat, double x, double z, Noise noise) {
         // Kilometres: long bends, short ones, and a fringe of patches a few tens of metres wide.
-        double u = 5 * noise.at(x, z, 21000, 70) + 0.7 * noise.at(x, z, 2300, 71) + 0.05 * noise.at(x, z, 45, 72);
-        double v = 5 * noise.at(x, z, 21000, 73) + 0.7 * noise.at(x, z, 2300, 74) + 0.05 * noise.at(x, z, 45, 75);
-        double narrow = 111.3 * Math.cos(Math.toRadians(lat)), best = 1;
+        double u = 5 * noise.at(x, z, 21000, 70), v = 5 * noise.at(x, z, 21000, 73), narrow = 111.3 * Math.cos(Math.toRadians(lat));
+        // Most places lie too far inside a province, or outside all, for the short bends to matter.
+        double low = 1, high = 1;
+        Province sure = null;
+        for (Anchor a : all) {
+            double far = far(a, lon, lat, narrow, u, v), slack = SHORT / a.reach;
+            if (far + slack < high) { high = far + slack; sure = a.province; }
+        }
+        for (Anchor a : all) if (a.province != sure) low = Math.min(low, far(a, lon, lat, narrow, u, v) - SHORT / a.reach);
+        if (high < low || sure == null && low >= 1) return sure;
+
+        u += 0.7 * noise.at(x, z, 2300, 71) + 0.05 * noise.at(x, z, 45, 72);
+        v += 0.7 * noise.at(x, z, 2300, 74) + 0.05 * noise.at(x, z, 45, 75);
+        double best = 1;
         Province found = null;
         for (Anchor a : all) {
-            double e = (lon - a.lon) * narrow + u, n = (lat - a.lat) * 111.1 + v, far = (e * e + n * n) / (a.reach * a.reach);
+            double far = far(a, lon, lat, narrow, u, v);
             if (far < best) { best = far; found = a.province; }
         }
         return found;
+    }
+
+    /** The farthest the short bends and the fringe can move a border, in km. */
+    private static final double SHORT = 0.75 * Math.sqrt(2) + 1e-9;
+
+    /** How far away an anchor is, as a share of its reach. */
+    private static double far(Anchor a, double lon, double lat, double narrow, double u, double v) {
+        double e = (lon - a.lon) * narrow + u, n = (lat - a.lat) * 111.1 + v;
+        return Math.sqrt(e * e + n * n) / a.reach;
     }
 }
