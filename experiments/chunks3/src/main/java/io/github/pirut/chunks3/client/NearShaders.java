@@ -24,6 +24,8 @@ final class NearShaders {
     static final boolean IRIS = Loader.INSTANCE.isModLoaded("iris");
     /** Ints per run of vertices in the list the mesher keeps: end vertex, block id, type and light, local position. */
     static final int SPAN = 4;
+    /** Set in a span's position for quads that cast no shadow. */
+    private static final int NO_SHADOW = 1 << 12;
 
     private NearShaders() {}
 
@@ -39,11 +41,22 @@ final class NearShaders {
     static Matrix4f shadowModelView() { return Iris261.shadowModelView(); }
 
     static void span(IntArrayList spans, int endVertex, Object2IntMap<BlockState> ids, BlockState state, boolean fluid,
-                     int x, int y, int z) {
+                     int x, int y, int z, boolean noShadow) {
         spans.add(endVertex);
         spans.add(ids.getOrDefault(state, -1));
         spans.add((fluid ? 1 : 0xFFFF) | state.getLightEmission() << 16);
-        spans.add(x | y << 4 | z << 8);
+        spans.add(x | y << 4 | z << 8 | (noShadow ? NO_SHADOW : 0));
+    }
+
+    /** How many of the vertices cast shadows. {@link #extend} puts those first. */
+    static int casting(IntArrayList spans) {
+        int casting = 0, from = 0;
+        for (int i = 0; i < spans.size(); i += SPAN) {
+            int end = spans.getInt(i);
+            if ((spans.getInt(i + 3) & NO_SHADOW) == 0) casting += end - from;
+            from = end;
+        }
+        return casting;
     }
 
     /** A block-format quad mesh in Iris's terrain format, in memory the caller frees. */
@@ -75,10 +88,11 @@ final class NearShaders {
             long source = MemoryUtil.memAddress(block), target = MemoryUtil.memAddress(out);
             float[] x = new float[4], y = new float[4], z = new float[4], u = new float[4], v = new float[4];
             Vector3f normal = new Vector3f();
-            int span = 0;
+            int span = 0, casts = 0, rest = casting(spans);
             for (int quad = 0; quad < vertices; quad += 4) {
                 while (quad >= spans.getInt(span)) span += SPAN;
-                int id = spans.getInt(span + 1), type = spans.getInt(span + 2), at = spans.getInt(span + 3);
+                int id = spans.getInt(span + 1), type = spans.getInt(span + 2), at = spans.getInt(span + 3), to4;
+                if ((at & NO_SHADOW) == 0) { to4 = casts; casts += 4; } else { to4 = rest; rest += 4; }
                 for (int i = 0; i < 4; i++) {
                     long p = source + (long) (quad + i) * small;
                     x[i] = MemoryUtil.memGetFloat(p);
@@ -94,7 +108,7 @@ final class NearShaders {
                         x[0], y[0], z[0], u[0], v[0], x[1], y[1], z[1], u[1], v[1], x[2], y[2], z[2], u[2], v[2]);
                 float midU = (u[0] + u[1] + u[2] + u[3]) / 4, midV = (v[0] + v[1] + v[2] + v[3]) / 4;
                 for (int i = 0; i < 4; i++) {
-                    long p = target + (long) (quad + i) * wide;
+                    long p = target + (long) (to4 + i) * wide;
                     // Position, colour, texture and light coordinates lead both formats.
                     MemoryUtil.memCopy(source + (long) (quad + i) * small, p, small);
                     MemoryUtil.memPutInt(p + normalAt, packedNormal);

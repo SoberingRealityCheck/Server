@@ -132,6 +132,22 @@ final class OldRoads {
         return new Tile(pieces.toIntArray(), packed);
     }
 
+    /** How many straight pieces of highway the tile about a place holds: many near cities, none in the wild. */
+    int pieces(int x, int z) { return tile(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)).pieces.length / 5; }
+
+    /** A place on some highway in a square and which way it runs there, as x z dx dz, or null if a few tries find none. */
+    int[] pick(int x0, int z0, int size, net.minecraft.util.RandomSource r) {
+        for (int n = 0; n < 12; n++) {
+            int tx = Math.floorDiv(x0 + r.nextInt(size), TILE), tz = Math.floorDiv(z0 + r.nextInt(size), TILE);
+            int[] p = tile(tx, tz).pieces;
+            for (int m = 0; p.length > 0 && m < 40; m++) {
+                int k = r.nextInt(p.length / 5) * 5, x = tx * TILE + p[k], z = tz * TILE + p[k + 1];
+                if (x >= x0 && z >= z0 && x < x0 + size && z < z0 + size) return new int[]{x, z, p[k + 2] - p[k], p[k + 3] - p[k + 1]};
+            }
+        }
+        return null;
+    }
+
     /** What a road does to a column. {@code top} is null where the natural ground shows; {@code trees} thins the woods. */
     record Trace(BlockState top, BlockState under, double trees) {}
 

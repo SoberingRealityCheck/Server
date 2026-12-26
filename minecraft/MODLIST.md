@@ -11,6 +11,7 @@ Pack version 1.8.0
 |---|---|---|
 | Fabric API | client + server | Required by nearly every other mod here. Marked `both` rather than server-only: the old client list omitted it, but JEI and Jade both need it client-side. |
 | Lithostitched | client + server | Worldgen library required by Terralith and Tectonic |
+| Lootr | client + server | Every player gets their own loot from a container, so the few city stashes (elysium_atlas) are not emptied by whoever gets there first. Applies to vanilla and other mods' loot chests too. |
 | Global Packs | client only | Loads Matcha Flavoured, its resource pack and our world datapacks into singleplayer worlds, which never read the server's world/datapacks. Loads them above mod data, the same order a server uses. It applies to existing worlds too, the next time they open. All rights reserved: linked, not bundled. |
 | Forge Config API Port | client + server | Required by Puzzles Lib. `both` because its dependents (Easy Shulker Boxes, Bundle Upgrade) run on both sides -- a library must go wherever the mods needing it go. |
 | Puzzles Lib | client + server | Required by Easy Shulker Boxes and Bundle Upgrade, both of which run on both sides -- so this must too. |
@@ -39,7 +40,8 @@ Pack version 1.8.0
 | ModernFix-mVUS | client + server | TRIAL (2026-12-22). Community fork of ModernFix with 26.2 builds: lower memory use and faster launch. Both sides, because memory on the client Mac is the limit and singleplayer runs an integrated server. If anything misbehaves, disable options in config/modernfix-mixins.properties before removing it. |
 | Lithium | client + server | Tick/simulation optimization. Both sides so the integrated server in singleplayer gets it; Modrinth marks the client optional. |
 | ZConfig | client + server | Config library required by Fast Noise, Fast Surface and Material Rule Compiler. |
-| Fast Noise | client + server | Faster terrain noise, the largest cost of chunk generation (41% in the October profile). Measured 2026-12-23 together with Fast Surface and Material Rule Compiler: the same 841 atlas chunks took 53-59 s instead of 61-74 s. The blocks match to 99.96%, the same as two runs of the pack without them. Chosen over C2ME, which was no faster and is still an alpha on 26.2. Not yet checked together with SeedGen's distant terrain; if LODs look wrong, remove these three first. |
+| C2ME | server only | TRIAL (2026-12-25). Generates and loads chunks on several threads. Vanilla runs surface, carvers, features and light one at a time, so an 8-core server sat about 3 cores busy. On 3,249 new atlas chunks: 11.7 to 32 chunks a second. Blocks match to 99.96%, the same as two runs without it. Alpha on 26.2; remove it first if chunks look wrong or the server crashes. Server only until tried in singleplayer. |
+| Fast Noise | client + server | Faster terrain noise, the largest cost of chunk generation (41% in the October profile). Measured 2026-12-23 together with Fast Surface and Material Rule Compiler: the same 841 atlas chunks took 53-59 s instead of 61-74 s. The blocks match to 99.96%, the same as two runs of the pack without them. Not yet checked together with SeedGen's distant terrain; if LODs look wrong, remove these three first. |
 | Fast Surface | client + server | Faster surface building. See Fast Noise, above. |
 | Material Rule Compiler | client + server | Compiles the surface rules (25% of generation time in the October profile) instead of interpreting them. 1.1.2 fixes crashes with Lithostitched. See Fast Noise, above. |
 | Krypton | server only | Networking-stack optimization |
@@ -90,6 +92,8 @@ Pack version 1.8.0
 | Default Options | client only | Ships the pack's key layout (client-overrides/config/defaultoptions/keybindings.txt) without an options.txt. New installs get these keys; anyone with an existing options.txt keeps their own. Needs Balm and Fabric API. |
 | 3D Skin Layers | client only | Draws the outer skin layer (hat, jacket, sleeves, pants) as real 3D voxels instead of a flat overlay. Client only. Not tested with Sodium and the shaders yet. |
 | Chat Heads | client only | Shows the sender's head next to each chat message. Client only. The jar is named for 26.1 but Modrinth lists it for 26.2. Sender detection can be wrong on some servers. |
+| Simple Voice Chat | client + server | Proximity voice chat. Both sides. The server needs its UDP port open (default 24454) in docker-compose.yml and the host firewall. On Cloudflare it goes through cloudflare/container/voice_bridge.py. CAUTION: the only 26.2 build is a beta (2.6.24). |
+| Simple Voice Chat Radio | server only | Radio block that streams MP3 stations through voice chat. Server only. CAUTION: built for 26.1.2, not 26.2. Its fabric.mod.json says minecraft >=26.1 so it loads, but nobody has run it on 26.2. If the server crashes at boot, remove this first. |
 | Reliable Gliders | client + server | A simple, balanced glider item. Adds a real item, so both sides. 2.x (2026-12) fixes fall damage after landing on servers, steering with horizontal speed above 1.0, and the glider opening in Creative/Spectator. It is one-handed, and Nether updrafts are off by default. |
 | slab back | client + server | Two slabs craft back into the full block. Picked over Craft Slabs Back Into Blocks because it only needs Fabric API. Side set by --check-env. |
 | World Alive | client only | Regional ambient birds, butterflies and insects, drawn as particles. Replaces Cosy Critters, which it is based on. Client only. MIT. |
@@ -125,8 +129,8 @@ Small mods made for this pack. Source is in `local-mods/`.
 
 | Mod | Side | What it does |
 |---|---|---|
-| Elysium Ambience | client only | Data only. Adds leaf-rustle wind and river rules to AmbientSounds and silences its rain loop (Cool Rain does rain). No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0). |
+| Elysium Ambience | client only | Data only. Adds leaf-rustle wind and river rules to AmbientSounds silences its rain loop (Cool Rain does rain) and keeps ocean waves off rivers, and hushes the ruined cities. No code. River audio is from the Dynamic Surroundings Sounds Pack (GPL-3.0). |
 | Elysium Hull | client + server | Assets only. Tints end stone monochrome grey. End stone bricks are left alone because Matcha uses them as Brown Sandstone. |
 | Elysium Structure Trim | client + server | Data only. Removes off-tone pieces from structure mods: Explorify's black spiral and end shipwreck. No code. |
 
-101 files, 553.2 MiB total download.
+103 files, 558.6 MiB total download.

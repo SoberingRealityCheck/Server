@@ -24,4 +24,5 @@ low bytes of x, low bytes of z, high bytes of x, high bytes of z. The first step
 **Far piece**: 512 x 512 u8 share of ground under roofs per 64 m square; 512 x 512 u8 how far inside a town,
 64 + 16 log2(v), so 64 and up is inside; then a table of the buildings of 18 m and more.
 
-**`towns/v1/cells.bin`**: the cells that have a file, as i32 pairs.
+**On the tile service** the files are joined into bundles, `towns/v1/{n}.bin`. `towns/v1/bundles.bin` says where each cell
+lies: i32 cx, i32 cz, i32 n, i32 offset, for every cell that has a file.
