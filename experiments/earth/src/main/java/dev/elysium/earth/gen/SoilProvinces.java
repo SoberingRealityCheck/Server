@@ -27,8 +27,10 @@ final class SoilProvinces {
      * @param shares of the patches in {@code soils}; what they leave is {@code top}
      * @param trees multiplies the lone trees of open ground; woods that satellites see stay
      * @param boulders multiplies the region's loose boulders, which are of one rock
+     * @param shrubs multiplies the bushes
+     * @param turf multiplies the share of grass a desert keeps
      */
-    record Province(String name, BlockState top, BlockState under, BlockState[] soils, double[] shares, BlockState[] wash, BlockState[] scree, BlockState[] strata, double bed, Column column, double trees, double boulders) {
+    record Province(String name, BlockState top, BlockState under, BlockState[] soils, double[] shares, BlockState[] wash, BlockState[] scree, BlockState[] strata, double bed, Column column, double trees, double boulders, double shrubs, double turf) {
         /** The soil here, or null for the ecoregion's own. Without noise (the far view) only the main soil. */
         BlockState top(double x, double z, Noise noise) {
             if (top == null || noise == null) return top;
@@ -97,7 +99,8 @@ final class SoilProvinces {
                 o.has("scree") ? LayeredRock.blocks(o.getAsJsonArray("scree")) : null,
                 o.has("strata") ? LayeredRock.blocks(o.getAsJsonArray("strata")) : null, o.has("bed") ? o.get("bed").getAsDouble() : 4,
                 o.has("column") ? column(read(o.get("column").getAsString())) : null, o.has("trees") ? o.get("trees").getAsDouble() : 1,
-                o.has("boulders") ? o.get("boulders").getAsDouble() : 1);
+                o.has("boulders") ? o.get("boulders").getAsDouble() : 1,
+                o.has("shrubs") ? o.get("shrubs").getAsDouble() : 1, o.has("turf") ? o.get("turf").getAsDouble() : 1);
     }
 
     private static Column column(JsonObject o) {

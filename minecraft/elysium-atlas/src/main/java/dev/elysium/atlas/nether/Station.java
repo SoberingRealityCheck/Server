@@ -54,6 +54,14 @@ public final class Station {
             int w = (r.nextBoolean() ? 1 : -1) * (3 + r.nextInt(2)), d = r.nextInt(3) - 1, tall = 1 + r.nextInt(4 - Math.abs(d));
             for (int y = 1; y <= tall; y++) level.setBlock(base.offset(w, y, d), (r.nextInt(4) == 0 ? Blocks.CRYING_OBSIDIAN : Blocks.OBSIDIAN).defaultBlockState(), 2);
         }
+        BlockState hearth = Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false);
+        if (open) hearth = dev.elysium.atlas.bonfire.Bonfire.burning(hearth);
+        // Clear of the stone that grew about the tear, and of where travellers step out.
+        for (int[] at : new int[][]{{-5, 3}, {5, 3}, {0, -5}}) {
+            BlockPos p = base.offset(at[0], 1, at[1]);
+            level.setBlock(p, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState(), 2);
+            level.setBlock(p.above(), hearth, 2);
+        }
     }
 
     /** y of the floor of a station at a column: on the ground there, never lower than one block clear of the lava. */
