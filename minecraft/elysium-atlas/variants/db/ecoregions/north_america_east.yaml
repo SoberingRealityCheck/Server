@@ -382,7 +382,7 @@
     creek: {cover: 0.8, shrubs: 1.5}
   tree_density: 1.2
   ground_density: 2.5
-  trees: {sugar_maple: 2.5, northern_red_maple: 2, american_beech: 1.2, yellow_birch: 1, northern_paper_birch: 1.5, eastern_hemlock: 0.8, eastern_white_pine: 0.6, acadian_red_spruce: 5, balsam_fir: 4, fallen_log: 0.3}
+  trees: {sugar_maple: 2.5, northern_red_maple: 1.4, american_beech: 1.2, yellow_birch: 2, northern_paper_birch: 1.5, eastern_hemlock: 0.8, eastern_white_pine: 0.6, acadian_red_spruce: 5, balsam_fir: 4, fallen_log: 0.3}
   shrubs: {witch_hazel: 0.6}
   ground: {christmas_fern: 1, pennsylvania_sedge: 0.7, leaf_litter: 2, lowbush_blueberry: 0.8, sheep_laurel: 0.3}
   flowers: {bunchberry: 1, trillium: 0.4, new_england_aster: 0.2}

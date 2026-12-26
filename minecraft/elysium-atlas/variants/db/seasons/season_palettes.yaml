@@ -533,10 +533,10 @@ boreal_larch:
 338:  # New England-Acadian: orange sugar maple, scarlet red maple, gold birch, tan beech, black-green spruce and fir
   regime: temperate
   grass: {mid_spring: "#7ea84a", mid_summer: "#67903e", mid_autumn: "#998a44", mid_winter: "#8a8460"}
-  minecraft:jungle_leaves: {mid_spring: "#a8a46a", late_spring: "#a6d05c", mid_summer: "#5c9838", early_autumn: "#dca02c", mid_autumn: "#f06818", late_autumn: "#c24a1e", mid_winter: bare}
-  minecraft:dark_oak_leaves: {mid_spring: "#96685a", late_spring: "#b0604a", mid_summer: "#4f8438", early_autumn: "#c04628", mid_autumn: "#d81c20", late_autumn: "#9a2024", mid_winter: bare}
-  minecraft:birch_leaves: {mid_spring: "#a4a872", late_spring: "#aad45c", mid_summer: "#6e9a40", early_autumn: "#c8c038", mid_autumn: "#f4c624", late_autumn: "#c8a030", mid_winter: bare}
-  minecraft:oak_leaves: {mid_spring: "#aa9a76", late_spring: "#b0d870", mid_summer: "#64903c", early_autumn: "#a89a38", mid_autumn: "#c89434", late_autumn: "#a8763c", mid_winter: "#c0a878"}
+  minecraft:jungle_leaves: {mid_spring: "#a8a46a", late_spring: "#a6d05c", mid_summer: "#5c9838", early_autumn: "#dca02c", mid_autumn: "#f28a1c", late_autumn: "#c24a1e", mid_winter: "#93877f"}
+  minecraft:dark_oak_leaves: {mid_spring: "#96685a", late_spring: "#b0604a", mid_summer: "#4f8438", early_autumn: "#c04628", mid_autumn: "#cc3a28", late_autumn: "#9a2024", mid_winter: "#93877f"}
+  minecraft:birch_leaves: {mid_spring: "#a4a872", late_spring: "#aad45c", mid_summer: "#6e9a40", early_autumn: "#c8c038", mid_autumn: "#ffd440", late_autumn: "#c8a030", mid_winter: "#93877f"}
+  minecraft:oak_leaves: {mid_spring: "#aa9a76", late_spring: "#b0d870", mid_summer: "#64903c", early_autumn: "#a89a38", mid_autumn: "#dca838", late_autumn: "#a8763c", mid_winter: "#c0a878"}
   minecraft:spruce_leaves: {all: "#33503a"}
   biomesoplenty:fir_leaves: {all: "#2a4c40"}
   terrestria:hemlock_leaves: {all: "#2e4a38"}
