@@ -61,6 +61,12 @@
     "CubicLocateMixin"
   ],
   "client": [
+    "CubicIrisSourceNamesMixin",
+    "CubicIrisProgramSetMixin",
+    "CubicIrisVoxyMixin",
+    "CubicIrisLodSamplersMixin",
+    "CubicIrisLodUniformsMixin",
+    "IrisRenderTargetsAccess",
     "FrustumAccess",
     "GlCommandEncoderAccess",
     "GlDeviceAccess",

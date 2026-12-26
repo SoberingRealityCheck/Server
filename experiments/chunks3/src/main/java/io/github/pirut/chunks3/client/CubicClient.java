@@ -176,13 +176,18 @@ public final class CubicClient {
         Matrix4f modelView = LevelFrame.modelView, projection = LevelFrame.projection;
         if (opaque) {
             renderer.drawOpaque(camera, frustum, modelView, projection);
-            Gl.bindLevelTarget(false);
-            world.far().draw(camera, frustum, modelView, projection);
-            Gl.unbindLevelTarget();
+            // Far terrain casts no shadows, and binding the level's target would disturb a pack's shadow pass.
+            if (!FarPack.shadowPass()) {
+                Gl.bindLevelTarget(false);
+                world.far().draw(camera, frustum, modelView, projection);
+                Gl.unbindLevelTarget();
+            }
         } else {
-            Gl.bindLevelTarget(true);
-            world.far().drawWater(camera, modelView, projection);
-            Gl.unbindLevelTarget();
+            if (!FarPack.shadowPass()) {
+                Gl.bindLevelTarget(true);
+                world.far().drawWater(camera, modelView, projection);
+                Gl.unbindLevelTarget();
+            }
             renderer.drawTranslucent(camera, frustum, modelView, projection);
         }
     }

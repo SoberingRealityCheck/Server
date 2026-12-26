@@ -1498,6 +1498,8 @@ public final class FarRenderer {
         if (camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
         FarGpu gpu = closed ? null : gpu();
         if (gpu == null) return;
+        int mode = FarPack.mode();
+        if (mode == FarPack.PACK) FarLod.prepare();
         if (uploadedFrame != frame) {
             uploadedFrame = frame;
             long start = System.nanoTime();
@@ -1505,8 +1507,24 @@ public final class FarRenderer {
             Timings.FAR_UPLOAD.since(start);
         }
         long start = System.nanoTime();
-        try { drawColumns(gpu, camera, frustum, modelView, projection); }
+        try {
+            if (mode == FarPack.NONE) {
+                if (FarPack.IRIS) looks.rebind(null);
+                gpu.pack(null);
+                drawColumns(gpu, camera, frustum, modelView, projection);
+            } else if (mode == FarPack.PACK) drawPacked(gpu, camera, frustum, modelView);
+        }
         finally { Timings.FAR_DRAW.since(start); }
+    }
+
+    /** Draws through the shader pack's Voxy code, into its targets and far terrain's own depth. */
+    private void drawPacked(FarGpu gpu, Camera camera, Frustum frustum, Matrix4f modelView) {
+        FarPack.Patch patch = FarIris.current();
+        if (patch == null) return;
+        looks.rebind(FarIris.blockIds());
+        Matrix4f projection = new Matrix4f(FarIris.update().projection);
+        gpu.pack(patch);
+        drawColumns(gpu, camera, frustum, modelView, projection);
     }
 
     private void drawColumns(FarGpu gpu, Camera camera, Frustum frustum, Matrix4f modelView, Matrix4f projection) {
@@ -1566,7 +1584,9 @@ public final class FarRenderer {
         reachLists(position, reach);
         // While the ground near the player loads, far terrain inside the reach leaves the game's blocks alone:
         // those columns go first and on their own; the rest draw as ever.
-        boolean apart = NEAR_GROUND && !near.isEmpty() && settling(now) && FarBlockDepth.copy();
+        FarPack.Patch patch = gpu.packed();
+        boolean apart = patch == null && NEAR_GROUND && !near.isEmpty() && settling(now) && FarBlockDepth.copy();
+        if (patch != null && !FarLod.beginDraw(patch)) return;
         long setting = apart ? Float.floatToIntBits(reach) & 0xFFFFFFFFL | AFTER_NEAR : 0;
         int ranges = 0;
         if (apart) {
@@ -1586,6 +1606,7 @@ public final class FarRenderer {
             finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
             drawCount.submitted(ranges + gpu.ranges);
         }
+        if (patch != null) FarLod.endDraw();
         Gl.invalidate();
     }
 
@@ -2519,9 +2540,14 @@ public final class FarRenderer {
                 any = column.fade != FarGpu.FADE_IN && (column.water != null || column.hasWaterWalls());
             }
         if (!any) return;
+        int mode = FarPack.mode();
+        if (mode == FarPack.SKIP || mode == FarPack.PACK && !FarLod.beginWater()) return;
         long start = System.nanoTime();
         try { drawWaterColumns(camera, modelView, projection); }
-        finally { Timings.FAR_WATER.since(start); }
+        finally {
+            if (mode == FarPack.PACK) FarLod.endWater();
+            Timings.FAR_WATER.since(start);
+        }
     }
 
     private void drawWaterColumns(Camera camera, Matrix4f modelView, Matrix4f projection) {
@@ -2861,5 +2887,7 @@ public final class FarRenderer {
         waterEdges.clear();
         dueColumns.clear();
         if (gpu != null) { gpu.close(); gpu = null; }
+        // Nothing of this world may stay in the depth a pack reads.
+        if (FarPack.IRIS) FarLod.clear();
     }
 }

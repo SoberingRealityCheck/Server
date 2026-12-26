@@ -4,13 +4,18 @@
 Needs the /opt/mc and /opt/jdk25 layout from render-loop/mc-cache/setup.sh.
 Writes .build/chunks3.jar, or .build/javac.log and a per-file error count.
 """
-import collections, pathlib, re, shutil, subprocess, sys, zipfile
+import collections, os, pathlib, re, shutil, subprocess, sys, zipfile
 
 here = pathlib.Path(__file__).resolve().parent
 out = here / ".build"
 classes = out / "classes"
 src, res = here / "src/main/java", here / "src/main/resources"
 cp = pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
+# Iris and Sodium, compiled against only: the mod starts without them (see compat/OptionalMixins).
+shaders = pathlib.Path(os.environ.get("C3_COMPILE_JARS", "/tmp/irisjars"))
+if not list(shaders.glob("iris*.jar")):
+    sys.exit(f"no Iris jar in {shaders}: put the Iris and Sodium jars for 26.2 there, or set C3_COMPILE_JARS")
+cp += "".join(f":{jar}" for jar in sorted(shaders.glob("*.jar")))
 
 shutil.rmtree(classes, ignore_errors=True)
 classes.mkdir(parents=True)
