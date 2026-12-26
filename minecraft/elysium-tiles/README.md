@@ -43,7 +43,7 @@ All are public. Requests go out as "tile-maker" and say nothing about who is ask
    keeps the slope of the survey (`water.rs`).
 4. Draw the streams that are only a line on the map: move each to the lowest ground within 8 m, let its surface only
    fall going down, and cut it into the ground (`creeks.rs`). Level 0 has all of them, level 1 those 3 m and wider.
-4. Cut off the margin and pack it (`tile.rs`).
+5. Cut off the margin and pack it (`tile.rs`).
 
 The margin is the trick that makes tiles meet. Blending and shore fixing look at neighbour pixels, never more than
 56 away. With 64 pixels to spare, two tiles that share a border see the same neighbours there, so they come to the
