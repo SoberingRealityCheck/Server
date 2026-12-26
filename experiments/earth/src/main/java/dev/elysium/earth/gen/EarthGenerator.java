@@ -230,7 +230,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (water != DRY) {
             // Worked out here, on a worker, so that the server and render threads find it ready.
             if (voxel == 1) current.at(x, z);
-            Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean : regions.river;
+            Pick pick = water == 0 || water < 0 && id == 0 ? regions.ocean
+                    : regions.of(id).rules.glacialWater() ? regions.glacialRiver : regions.river;
             BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
             return new Surface(pick.biome(), bed, water - ground > 12 ? DIRT : GRAVEL, 0, 0, 0, 0, 0, false);
         }
