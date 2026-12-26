@@ -54,6 +54,7 @@ public final class TownView {
 
     static void report(Towns towns, int x0, int z0) throws Exception {
         java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+        System.out.println(String.format("inside a town: %.2f (1 is its edge, 0 open country)", towns.inside(x0, z0)));
         for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
             int x = x0 + i * 2048, z = z0 + j * 2048;
             for (var p : towns.stashes(x, z)) System.out.println("stash " + p.toShortString() + " in " + towns.describe(p));
