@@ -289,13 +289,36 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** No giant mushrooms, which come with the dark forest biomes some regions build on. */
     @Override protected boolean grows(BlockState state) { return !(state.getBlock() instanceof HugeMushroomBlock); }
 
-    /** Fallen trunks and stumps lie in woods, thinning out past their edge. */
+    private enum Layer { DEADWOOD, SHRUBS, OTHER }
+
+    /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
-        if (!deadwood.computeIfAbsent(feature, f -> f.unwrapKey().map(k -> k.identifier().getPath()).filter(p -> p.contains("windfall") || p.contains("fallen") || p.contains("stump")).isPresent())) return true;
+        Layer layer = layers.computeIfAbsent(feature, f -> {
+            String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+            return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
+                    : path.contains("/shrubs") ? Layer.SHRUBS : Layer.OTHER;
+        });
+        if (layer == Layer.OTHER) return true;
+        long mix = mix(cx, layer == Layer.SHRUBS ? 0x53485242L : 0x4C4F47L, cz);
         double woods = covers.trees((cx << 4) + 8, (cz << 4) + 8);
-        return Double.isNaN(woods) || Math.floorMod(mix(cx, 0x4C4F47L, cz), 1000) < 1000 * (0.02 + 1.2 * woods);
+        double chance = layer == Layer.SHRUBS ? shrubs((cx << 4) + 8, (cz << 4) + 8, woods) : Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
+        return Math.floorMod(mix, 1000) < 1000 * chance;
     }
-    private final ConcurrentHashMap<Holder<PlacedFeature>, Boolean> deadwood = new ConcurrentHashMap<>();
+
+    /** How likely a patch of shrubs is here, 0..1: what the region's rules say, and few where satellites see open grass. */
+    private double shrubs(int x, int z, double woods) {
+        double[] at = lonLat(x, z);
+        int ground = surfaceY(x, z);
+        Region region = regions.of(regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander(x, z)));
+        Land.Sample s = samples.get();
+        land.at(0, x + 0.5, z + 0.5, s);
+        double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
+        double[] g = gradient(0, x + 0.5, z + 0.5, 4);
+        double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
+        double chance = region.rules.at(x, z, at[1], ground, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))), facing, bank, above, false).shrubs();
+        return woods < 0.15 && covers.kind(x, z) == CoverTiles.GRASS ? 0.12 * chance : chance;
+    }
+    private final ConcurrentHashMap<Holder<PlacedFeature>, Layer> layers = new ConcurrentHashMap<>();
 
     @Override protected boolean ownTrees(int cx, int cz, TreePlanter planter) {
         int x0 = cx << 4, z0 = cz << 4;
