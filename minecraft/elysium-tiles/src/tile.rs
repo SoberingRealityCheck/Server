@@ -8,7 +8,7 @@ const SIZE: usize = 512;
 const CELL: usize = 32; // pixels per source detail cell
 /// Everything that looks at neighbours must fit in the margin, or tiles would not meet exactly.
 const MARGIN: usize = 64;
-const _: () = assert!(FEATHER + SPREAD as usize + EVEN < MARGIN && FEATHER + LOWEST + EVEN < MARGIN);
+const _: () = assert!(FEATHER + SPREAD as usize + EVEN < MARGIN && FEATHER + 4 + LOWEST + EVEN < MARGIN);
 const DRY: i16 = i16::MIN;
 
 pub struct Maker {

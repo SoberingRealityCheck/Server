@@ -134,13 +134,14 @@ def cut_watershed(path, table):
     for line, shape in zip(owner, shapely.from_wkb(shapes)):
         for cell, data in cut(shape, width(fed[line])):
             cells[cell].append(data)
-    return dict(cells)
+    return {cell: (len(lines), gzip.compress(b"".join(lines), 1)) for cell, lines in cells.items()}
 
 
 def outflow(path, table):
     with open(path, "rb") as file:
         network = pickle.load(file)
-    return count_feeds(*network, arrivals(table))[1]
+    leaving = count_feeds(*network, arrivals(table))[1]
+    return {point: km for point, km in leaving.items() if km > 3}  # less would not change a width
 
 
 @functools.lru_cache(1)
@@ -169,13 +170,14 @@ def make_packs(out, workers):
         packs = collections.defaultdict(lambda: collections.defaultdict(list))
         for cells in pool.map(cut_watershed, paths, table, chunksize=4):
             for (cx, cz), lines in cells.items():
-                packs[cx // SIDE, cz // SIDE][cx, cz] += lines
+                packs[cx // SIDE, cz // SIDE][cx, cz].append(lines)
     os.makedirs(f"{out}/creeks", exist_ok=True)
     total = 0
     for (px, pz), cells in packs.items():
         head, body, start = b"", b"", 8 + 16 * len(cells)
         for (cx, cz), lines in sorted(cells.items()):
-            data = gzip.compress(b"CRK1" + struct.pack("<I", len(lines)) + b"".join(lines), 6, mtime=0)
+            data = b"CRK1" + struct.pack("<I", sum(count for count, _ in lines))
+            data = gzip.compress(data + b"".join(gzip.decompress(piece) for _, piece in lines), 6, mtime=0)
             head += struct.pack("<iiII", cx, cz, start + len(body), len(data))
             body += data
         with open(f"{out}/creeks/{px}_{pz}.wpk", "wb") as file:

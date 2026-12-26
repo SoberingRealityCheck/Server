@@ -111,6 +111,7 @@ impl Water {
                         UNSURE => LAKE,
                         known => known,
                     };
+                    let level = if kind == RIVER { f32::NAN } else { level };
                     for i in inside {
                         // Where shapes overlap, a lake beats a river, and a river beats the sea.
                         if kinds[i] == 0 || kind < kinds[i] {
@@ -159,13 +160,19 @@ impl Water {
 
         // Rivers slope, so their surface is the ground itself, evened out where the source is coarse.
         if kinds.contains(&RIVER) {
-            let even = if w.spacing < 10.0 && ground.detail.iter().any(|&d| d > 1) {
+            // Worldwide heights are too rough for that: in a gorge, the walls and trees blur into the river.
+            // There it is the lowest ground nearby, after a little averaging so that one bad pixel can't set it.
+            let blurred: Vec<bool> =
+                (0..n).map(|i| from_cover[i] || kinds[i] == RIVER && ground.detail[i] >= WORLD_DETAIL).collect();
+            let even = if w.spacing < 20.0 && ground.detail.iter().any(|&d| d > 1) {
                 let mut rough = ground.heights.clone();
-                if from_cover.contains(&true) {
-                    let low = lowest(&rough, w.size, LOWEST, |i| from_cover[i]);
-                    (0..n).filter(|&i| from_cover[i]).for_each(|i| rough[i] = low[i]);
+                if blurred.contains(&true) {
+                    let reach = |metres: f64, most: usize| ((metres / w.spacing) as usize).clamp(1, most);
+                    let calm = average(&rough, w.size, reach(16.0, 4), |i| blurred[i]);
+                    let low = lowest(&calm, w.size, reach(64.0, LOWEST), |i| blurred[i]);
+                    (0..n).filter(|&i| blurred[i]).for_each(|i| rough[i] = low[i]);
                 }
-                average(&rough, w.size, EVEN, |i| kinds[i] == RIVER)
+                average(&rough, w.size, reach_even(w.spacing), |i| kinds[i] == RIVER)
             } else {
                 ground.heights.clone()
             };
@@ -174,7 +181,7 @@ impl Water {
                     continue;
                 }
                 let level = if ground.detail[i] > 1 { even[i] } else { ground.heights[i] };
-                if ground.heights[i] > level + 2.0 {
+                if ground.heights[i] > level + if blurred[i] { 25.0 } else { 2.0 } {
                     continue; // a bank, not water
                 }
                 water[i] = level;
@@ -334,6 +341,11 @@ fn lowest(values: &[f32], size: usize, reach: usize, in_use: impl Fn(usize) -> b
             .collect()
     };
     pass(&pass(&start, 1, |i, size| i % size), size, |i, size| i / size)
+}
+
+/// Coarse levels need less evening out: their pixels already are averages.
+fn reach_even(spacing: f64) -> usize {
+    if spacing < 10.0 { EVEN } else { EVEN / 4 }
 }
 
 /// Mean over a (2 * reach + 1) square, counting only pixels that are `in_use`.
