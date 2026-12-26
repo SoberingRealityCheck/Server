@@ -306,7 +306,9 @@ final class Massifs {
         double flank = 0.75 * Math.pow(1 - Math.max(0, v), 1.7) + 0.25 * (1 - smooth(v));
         // horns and notches along the top, fading out down the flanks
         double horns = 0.6 * (0.45 - Math.abs(noise(a, 0, 150, 133))) + 0.4 * (0.45 - Math.abs(noise(a, 0, 55, 134)));
-        double top = 1 + 0.55 * horns * smooth((flank - 0.45) / 0.55);
+        // needles: narrow points standing out of the crest, each with a notch beside it
+        double point = Math.max(0, 1 - 2.2 * Math.abs(noise(a, 0.4 * b, 85, 140)));
+        double top = 1 + (0.6 * horns + 0.38 * (point * point - 0.3)) * smooth((flank - 0.45) / 0.55);
         return p.height * flank * top * smooth((1 - along) / 0.55);
     }
 
