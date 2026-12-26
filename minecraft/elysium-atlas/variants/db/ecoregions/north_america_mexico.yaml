@@ -25,6 +25,12 @@
     jojoba: {elevation: [600, 1400]}
     bajada_creosote: {slope: steep}
     ocotillo: {slope: steep}
+    # the same for the low plants: brittlebush sets the uplands' full density, the rest stand thin on the low flats
+    brittlebush: {elevation: [600, 1400]}
+    white_bursage: {slope: steep}
+    creosote_bush: {slope: steep}
+    big_galleta: {slope: steep}
+    dead_brush: {slope: steep}
     brush_mesquite: {water: riparian}
     organ_pipe: {elevation: [0, 900], slope: any}
   ground_surface:
@@ -282,8 +288,8 @@
     geology: "Limestone ranges and caliche basins."
     rock: [stone, andesite]
     outcrops: few
-    soil: {gravel: few}
-    top: sand
+    soil: {gravel: few, coarse_dirt: few}
+    top: "elysium_flora:desert_earth"   # sand read cream-white, like salt flats
     subsoil: sandstone
   micro: {boulders: 0.005, trails: 0.005}
   terrain: {roughness: 0.3, cliffs: 0.3}

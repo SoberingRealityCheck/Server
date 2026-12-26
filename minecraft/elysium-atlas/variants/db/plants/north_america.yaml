@@ -606,7 +606,7 @@ black_grama:
   colour: "#b6a878"
   colour_note: Wiry desert grass, straw-coloured outside the summer rains.
   range: Chihuahuan desert flats.
-  render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[2, 1])'
+  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[3, 1, 3])'
 
 tobosa:
   name: Tobosa
@@ -615,7 +615,7 @@ tobosa:
   colour: "#b4a672"
   colour_note: Coarse, straw-coloured when dormant, which is most of the year.
   range: Desert flats and playas, Chihuahuan desert.
-  render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[2, 1])'
+  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[3, 1, 3])'
 
 wiregrass:
   name: Wiregrass

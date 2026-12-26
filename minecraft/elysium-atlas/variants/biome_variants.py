@@ -824,8 +824,9 @@ def generate(src, check=False):
         spal, tropical, moves = seasons.palettes(int(eid), prof, leaves_of)
         leaves_here = (lambda p, mv=moves: {mv[p][1]} if p in mv else leaves_of(p))
         if eid not in season_out:
-            season_out[eid] = {"tropical": tropical, "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
-                                                               for b, v in spal.items() if b == "grass" or b in leaf_table}}
+            season_out[eid] = {"tropical": tropical, **({"wet_from": seasons.wet_from(int(eid))} if tropical else {}),
+                               "blocks": {b: [-1 if c == "bare" else int(c[1:], 16) for c in v]
+                                          for b, v in spal.items() if b == "grass" or b in leaf_table}}
         g_hex, f_hex, leaf_hex = db.colours(prof, leaves_here)
         if prof.get("lighten"):          # the shader reads the humid Southeast darker than its photos
             k = 1 + prof["lighten"]; up = lambda h: hexc(tuple(min(255, round(c * k)) for c in rgb(h)))
