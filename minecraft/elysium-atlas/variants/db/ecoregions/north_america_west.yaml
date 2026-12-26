@@ -588,7 +588,8 @@
     geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
     rock: [brown_terracotta, stone]
     outcrops: some
-    soil: {sand: many, coarse_dirt: few, gravel: few}
+    top: sand   # bare fans, not turf
+    soil: {gravel: some, packed_mud: some, coarse_dirt: few}
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
