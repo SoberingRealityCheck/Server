@@ -556,6 +556,7 @@
   name: Ozark Highlands
   resolve: Ozark Highlands mixed forests
   tree_cover: 0.55
+  grass: {cover: [0.4, 0.65], height: [0.4, 0.62], patchy: [0.3, 0.55], straw: [0.25, 0.45], seed_heads: [0.2, 0.35]}
   trees:
     post_oak: 1.5
     tall_white_oak: 3
@@ -638,6 +639,7 @@
   name: Ozark Mountains
   resolve: Ozark Mountain forests
   tree_cover: 0.8
+  grass: {cover: [0.25, 0.45], height: [0.3, 0.48], patchy: [0.4, 0.65], straw: [0.2, 0.35], seed_heads: [0.1, 0.25]}
   tree_density: 1.1
   trees:
     ozark_shortleaf_pine: 4
