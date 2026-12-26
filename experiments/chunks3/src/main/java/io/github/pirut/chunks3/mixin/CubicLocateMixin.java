@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.mixin;
 
+import io.github.pirut.chunks3.gen.Search;
 import com.mojang.datafixers.util.Pair;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
@@ -21,11 +22,14 @@ abstract class CubicLocateMixin {
     private void chunks3$cubicLocate(ServerLevel level, HolderSet<Structure> structures, BlockPos pos, int radius, boolean skipKnown,
                                            CallbackInfoReturnable<Pair<BlockPos, Holder<Structure>>> result) {
         if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return;
-        Pair<BlockPos, Holder<Structure>> best = null;
-        for (Holder<Structure> holder : structures) {
-            BlockPos found = cubes.generator().locate(s -> s == holder.value(), pos.getX(), pos.getZ(), radius);
-            if (found != null && (best == null || found.distSqr(pos) < best.getFirst().distSqr(pos))) best = Pair.of(found, holder);
-        }
-        result.setReturnValue(best);
+        result.setReturnValue(Search.inGameThenBehind(() -> {
+            Pair<BlockPos, Holder<Structure>> best = null;
+            for (Holder<Structure> holder : structures) {
+                BlockPos found = cubes.generator().locate(s -> s == holder.value(), pos.getX(), pos.getZ(), radius);
+                if (found != null && (best == null || found.distSqr(pos) < best.getFirst().distSqr(pos))) best = Pair.of(found, holder);
+            }
+            // Cut short, the nearest of some kinds may be far beyond the nearest of the others.
+            return Search.over() ? null : best;
+        }));
     }
 }

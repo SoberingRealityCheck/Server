@@ -44,11 +44,16 @@ public final class CubicBiomes {
         int[] heights = heights(origin.getY(), verticalStep);
         for (BlockPos.MutableBlockPos step : BlockPos.spiralAround(BlockPos.ZERO, Math.floorDiv(radius, horizontalStep), Direction.EAST, Direction.SOUTH)) {
             int x = origin.getX() + step.getX() * horizontalStep, z = origin.getZ() + step.getZ() * horizontalStep;
-            for (int y : heights) {
-                Holder<Biome> biome = generator.biome(x, y, z);
-                if (biome != null && filter.test(biome)) {
-                    return Pair.of(new BlockPos(x, y == CubeWorld.MAX_Y ? generator.surfaceY(x, z) + 1 : y, z), biome);
+            if (io.github.pirut.chunks3.gen.Search.over()) return null;
+            try {
+                for (int y : heights) {
+                    Holder<Biome> biome = generator.biome(x, y, z);
+                    if (biome != null && filter.test(biome)) {
+                        return Pair.of(new BlockPos(x, y == CubeWorld.MAX_Y ? generator.surfaceY(x, z) + 1 : y, z), biome);
+                    }
                 }
+            } catch (RuntimeException failure) {
+                if (!generator.missingData(failure)) throw failure;
             }
         }
         return null;
