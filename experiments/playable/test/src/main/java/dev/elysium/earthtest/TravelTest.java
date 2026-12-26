@@ -239,7 +239,7 @@ public final class TravelTest extends SurvivalTest {
         List<Holder<Biome>> biomes = new java.util.ArrayList<>();
         for (var p : places) {
             int x = p.getAsJsonArray().get(1).getAsInt(), z = p.getAsJsonArray().get(2).getAsInt();
-            biomes.add(gen.biome(x, gen.surfaceY(x, z), z));
+            biomes.add(dev.elysium.earth.Land.await(gen, () -> gen.biome(x, gen.surfaceY(x, z), z)));
         }
         StringBuilder out = new StringBuilder("set\tspacing_blocks\tfrequency\tshare_of_places\tmean_km\n");
         for (Holder.Reference<StructureSet> set : (Iterable<Holder.Reference<StructureSet>>) level().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements()::iterator) {
@@ -272,12 +272,14 @@ public final class TravelTest extends SurvivalTest {
         check("no vanilla ancient city", gen.locate(s -> s == ancient.value(), first.x(), first.z(), 60) == null, first.name());
         for (var deep : earth.deepCities().all()) {
             int plates = 0, sculk = 0, shriekers = 0, chests = 0, machines = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE;
-            int base = earth.surfaceY(deep.x(), deep.z());
+            int base = dev.elysium.earth.Land.await(gen, () -> earth.surfaceY(deep.x(), deep.z()));
             for (int cx = (deep.x() >> 4) - 5; cx <= (deep.x() >> 4) + 5; cx++) for (int cz = (deep.z() >> 4) - 5; cz <= (deep.z() >> 4) + 5; cz++) {
-                ground = Math.min(ground, earth.surfaceY(cx << 4, cz << 4));
+                int x = cx, z = cz;
+                ground = Math.min(ground, dev.elysium.earth.Land.await(gen, () -> earth.surfaceY(x << 4, z << 4)));
                 for (int cy = (base >> 4) - 14; cy <= base >> 4; cy++) {
+                    int y = cy;
                     List<CompoundTag> at = new java.util.ArrayList<>();
-                    var cube = gen.generate(cx, cy, cz, at, new java.util.ArrayList<>());
+                    var cube = dev.elysium.earth.Land.await(gen, () -> { at.clear(); return gen.generate(x, y, z, at, new java.util.ArrayList<>()); });
                     if (cube == null) continue;
                     for (int i = 0; i < 4096; i++) {
                         var state = cube.getBlockState(i & 15, i >> 8, i >> 4 & 15);
