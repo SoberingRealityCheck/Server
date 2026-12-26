@@ -526,7 +526,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // Woods have moved into the towns since the map was made: groves where nobody mows any more, open
         // ground between them, and nowhere so thick that small ruins are lost to sight.
         double inside = towns.inside(x, z);
-        if (inside > 1 && !Double.isNaN(real)) real = Math.max(Math.min(real, 0.4), townLand.growth(x, z) * 0.55 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
+        if (inside > 1 && !Double.isNaN(real)) real = Math.max(Math.min(real, 0.15), townLand.growth(x, z) * 0.55 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
         return Double.isNaN(real) ? usual * usualTries(pick) / tries(pick) : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
     }
 
