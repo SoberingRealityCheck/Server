@@ -24,6 +24,34 @@ Look at `shots/contact.jpg`, then `shots/screenshots/*.png`. If a job fails,
 `result.json` says why, with `server.log` and `client.log` beside it. Run long
 jobs with `--no-wait` and fetch them later with `render.py get JOB_ID`.
 
+## The 1:1 world
+
+`"earth": true` takes pictures of the true-scale world: the Chunks3 engine and
+the earth generator, with their own far land out to 94 km.
+
+```json
+{"earth": true, "shader": true,
+ "shots": [{"name": "teton", "x": -846500, "z": -459000, "dy": 60, "yaw": 110, "pitch": -2}]}
+```
+
+- x and z are the frame in `minecraft/elysium-tiles/FORMAT.md`; y is metres above sea level.
+- A shot takes `name`, `x`, `z`, `y` or `dy`, `yaw` and `pitch`, in whole numbers. There is no
+  `look`, `pick`, `open`, `survey`, `far` or `dh`.
+- The land comes from `/mnt/project-files/earth-1to1/tiles`. `render.py` sends only the tiles the
+  cameras can see (10-20 MB) and warns where a level has none. For other places, name a folder of
+  the same layout: `"earth": {"tiles": "path"}`.
+- To test your own build, replace a jar by its name in the pack:
+  `"files": {"mods/earthgen.jar": "path"}`. Also `chunks3.jar`, `chunks3test.jar`,
+  `elysium_atlas.jar`, `elysium_flora.jar`, `elysium_fauna.jar`.
+- `earth` can also hold `fov` (default 70, same for all shots), `generator` (a class name) and
+  `props` (Java system properties, such as `{"chunks3.far.detail": "16"}`). `time` defaults to 3000.
+- `python3 earth_pack.py CHECKOUT ILLUMINATE OUT.mrpack` builds the pack, and
+  `render.py pack earth OUT.mrpack` publishes it.
+
+**Without Cloudflare:** `render.py run job.json --local` runs the same 1:1 job on your own cloud
+machine, which costs no core-minutes and works when the day's limit is used up. It needs
+`bash /mnt/project-files/render-loop/mc-cache/setup.sh` once. Run one at a time.
+
 ## Job fields
 
 | field | meaning | default |
@@ -31,11 +59,12 @@ jobs with `--no-wait` and fetch them later with `render.py get JOB_ID`.
 | `shots` | list of cameras, see below | |
 | `survey` | `{"x":, "z":, "radius": 96}`: 4 aerials, top-down, 4 eye-level views | |
 | `pack` | name of a published base pack (`render.py packs`) | `standard` |
-| `files` | `{"mods/x.jar": "path/to/x.jar", ...}` added to or replacing the pack's files. Destinations start with `mods/`, `config/`, `datapacks/`, `shaderpacks/` or `resourcepacks/`; a source can be a folder; sources are relative to the job file | |
+| `files` | `{"mods/x.jar": "path/to/x.jar", ...}` added to or replacing the pack's files. Destinations start with `mods/`, `config/`, `datapacks/`, `shaderpacks/`, `resourcepacks/` or `tiles/`; a source can be a folder; sources are relative to the job file | |
 | `remove` | mods to drop, by part of the file name | |
 | `seed`, `level_type` | the world | `elysium`, the pack's atlas |
 | `shader` | `true` for the pack's Illuminate, or the name of a zip in `shaderpacks/` | off |
-| `shader_options` | `{"OPTION": "value"}` for the shader | |
+| `shader_options` | `{"OPTION": "value"}` for the shader, on top of the pack's own | |
+| `earth` | the 1:1 world, see above | |
 | `dh` | Distant Horizons on (see Limits: no far terrain yet) | off |
 | `commands` | server commands run when the world opens, e.g. a season | |
 | `time` | time of day in ticks. Matcha's days are three times longer than vanilla's, so 17000 is late morning | 17000 |
@@ -92,6 +121,7 @@ under a hash of everything that shapes it (pack, seed, `level_type`, `remove`,
 and the `files` under `mods/`, `config/`, `datapacks/`). A later job with the
 same hash starts from those chunks, so changing only cameras, shader, time or
 commands is much faster. Any change to a mod jar generates a new world.
+1:1 jobs save only the empty world, so all of them start from it, whatever they change.
 
 ## Keep jobs cheap
 
