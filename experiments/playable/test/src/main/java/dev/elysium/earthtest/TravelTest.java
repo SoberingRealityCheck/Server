@@ -2,6 +2,8 @@ package dev.elysium.earthtest;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
+import dev.elysium.atlas.gate.Gates;
+import dev.elysium.atlas.gate.TearBlock;
 import dev.elysium.atlas.nether.NetherMap;
 import dev.elysium.atlas.nether.TransitHalts;
 import dev.elysium.atlas.site.Sites;
@@ -18,6 +20,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -25,8 +29,8 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 /**
- * Crossing the continent: -Dearthtest.travel=PLACES.json. A portal near Santa Fe, the walk through the Nether that eyes of
- * ender point out, the halt beneath the warp station and the way out to it and back. Then how far apart each kind of
+ * Crossing the continent: -Dearthtest.travel=PLACES.json. Where gates stand, one woken and walked through both ways, the way
+ * through the Nether that eyes of ender point out, and the gate beside the warp station woken from below. Then how far apart each kind of
  * structure stands, judged by the biomes at the places in the file ([name, x, z]).
  */
 public final class TravelTest extends SurvivalTest {
@@ -54,14 +58,42 @@ public final class TravelTest extends SurvivalTest {
 
     private boolean moved(net.minecraft.resources.ResourceKey<Level> to) { return until(1200, () -> player.level().dimension() == to); }
 
-    /** Out of the portal for a while, or it does not take the player again. */
-    private void rest(BlockPos beside) {
-        step((ServerLevel) on(player::level), beside);
-        ticks(320);
-    }
 
     private BlockPos ground(int x, int z) {
         return new BlockPos(x, on(() -> Math.max(cubes().generator().surfaceY(x, z), cubes().generator().waterY(x, z))) + 1, z);
+    }
+
+    private Gates.Gate nearest(dev.elysium.earth.gen.EarthGates gates, BlockPos to) {
+        return gates.within(to.getX() - 60_000, to.getZ() - 60_000, to.getX() + 60_000, to.getZ() + 60_000).stream()
+                .min(java.util.Comparator.comparingDouble(g -> Math.hypot(g.x() - to.getX(), g.z() - to.getZ()))).orElseThrow();
+    }
+
+    private boolean asleep(ServerLevel in, BlockPos tear) { return in.getBlockState(tear).is(TearBlock.TEAR) && !in.getBlockState(tear).getValue(TearBlock.OPEN); }
+
+    /** Clear of the tear, in front of it. */
+    private BlockPos side(ServerLevel in, BlockPos tear) {
+        goTo(tear);
+        return on(() -> in.getBlockState(tear).getOptionalValue(TearBlock.AXIS).orElse(Direction.Axis.X)) == Direction.Axis.X ? tear.south(4) : tear.east(4);
+    }
+
+    private BlockPos halt(Gates.Gate g) {
+        return on(() -> {
+            for (int y = 31; y < 110; y++) if (nether().getBlockState(new BlockPos(g.haltX(), y, g.haltZ())).is(TearBlock.TEAR)) return new BlockPos(g.haltX(), y, g.haltZ());
+            return null;
+        });
+    }
+
+    private ItemStack part() {
+        return on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
+                net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
+    }
+
+    private void use(ServerLevel in, BlockPos on, ItemStack stack) {
+        on(() -> {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            return player.gameMode.useItemOn(player, in, stack, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(on), Direction.SOUTH, on, false));
+        });
     }
 
     private void travel() {
@@ -93,49 +125,83 @@ public final class TravelTest extends SurvivalTest {
             check("our own biomes are there", biomes.keySet().stream().filter(b -> b.startsWith("elysium_atlas:")).count() >= 5, "");
         });
 
-        BlockPos a = ground(HOME.getX(), HOME.getZ()), b = ground(HOME.getX() + 900, HOME.getZ());
-        BlockPos[] arrival = new BlockPos[1];
-        section("two portals 900 blocks apart share a Nether portal", () -> {
-            // Beside the frames: one lit around the player would take them before the step into it.
-            goTo(b.offset(0, 0, 3)); pad(b, 6, 8); frame(level(), b, true);
-            goTo(a.offset(0, 0, 3)); pad(a, 6, 8); frame(level(), a, true);
-            check("lights", until(40, () -> level().getBlockState(a).is(Blocks.NETHER_PORTAL)), at(a));
-            step(level(), a);
-            check("goes to the Nether", moved(Level.NETHER), on(() -> player.blockPosition() + " in " + level().getBlockState(player.blockPosition())
-                    + ", portal " + level().getBlockState(a) + ", cooldown " + player.getPortalCooldown() + ", removed " + player.isRemoved()));
-            arrival[0] = on(player::blockPosition);
-            check("arrives at a 200th", Math.abs(arrival[0].getX() - a.getX() / 200) <= 17 && Math.abs(arrival[0].getZ() - a.getZ() / 200) <= 17, arrival[0]);
-            rest(arrival[0].offset(0, 0, 3));
-            step(nether(), arrival[0]);
-            check("comes back", moved(Level.OVERWORLD), "");
-            check("by the first portal", on(() -> player.blockPosition().closerThan(a, 6)), on(player::blockPosition) + " portal " + a);
-            rest(b.offset(0, 0, 3));
-            step(level(), b);
-            check("the second leads to the Nether", moved(Level.NETHER), on(player::blockPosition));
-            BlockPos second = on(player::blockPosition);
-            check("to the same place", second.closerThan(arrival[0], 8), second);
-            rest(second.offset(0, 0, 3));
-            step(nether(), second);
-            moved(Level.OVERWORLD);
-            check("and back to the second", on(() -> player.blockPosition().closerThan(b, 6)), on(player::blockPosition) + " portal " + b);
+        var gates = ((dev.elysium.earth.gen.EarthGenerator) on(() -> cubes().generator())).gates();
+        section("where gates stand", () -> {
+            StringBuilder list = new StringBuilder("halt_x\thalt_z\tx\tz\n");
+            long before = System.currentTimeMillis();
+            var all = gates.within(-6_000_000, -6_000_000, 5_000_000, 4_000_000);
+            log(all.size() + " gates in North America, found in " + (System.currentTimeMillis() - before) + " ms");
+            for (Gates.Gate g : all) list.append(g.haltX()).append('\t').append(g.haltZ()).append('\t').append(g.x()).append('\t').append(g.z()).append('\n');
+            Files.writeString(Path.of("gates.tsv"), list);
+            check("some thousands", all.size() > 1000 && all.size() < 10_000, all.size());
+            BlockPos spawn = on(() -> level().getRespawnData().pos());
+            double first = all.stream().mapToDouble(g -> Math.hypot(g.x() - spawn.getX(), g.z() - spawn.getZ())).min().orElse(1e9);
+            check("one a walk from the spawn", first < 3500, (int) first + " blocks");
+            check("no ruined portals", on(() -> cubes().generator().locate(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.RuinedPortalStructure, HOME.getX(), HOME.getZ(), 100)) == null, "");
         });
 
-        section("the halt and the station", () -> {
+        section("obsidian frames stay dark", () -> {
+            BlockPos a = ground(HOME.getX(), HOME.getZ());
+            goTo(a.offset(0, 0, 3)); pad(a, 6, 8); frame(level(), a, true);
+            ticks(20);
+            check("on the Earth", !on(() -> level().getBlockState(a).is(Blocks.NETHER_PORTAL)), at(a));
+            BlockPos b = new BlockPos(500, 110, 5207);
+            step(nether(), b.offset(0, 0, 3)); ticks(40); frame(nether(), b, true); ticks(20);
+            check("in the Nether", !on(() -> nether().getBlockState(b).is(Blocks.NETHER_PORTAL)), "");
+        });
+
+        BlockPos[] from = new BlockPos[1];
+        section("a gate near the spawn, there and back", () -> {
+            Gates.Gate g = nearest(gates, on(() -> level().getRespawnData().pos()));
+            goTo(ground(g.x(), g.z()));
+            BlockPos tear = on(() -> gates.tear(g));
+            check("its hall is dug", tear != null, g);
+            BlockPos beside = side(level(), tear);
+            goTo(beside);
+            from[0] = beside;
+            log("tear " + tear + ", rim " + on(() -> cubes().generator().surfaceY(tear.getX() + 38, tear.getZ())) + ", floor " + on(() -> cubes().generator().surfaceY(tear.getX(), tear.getZ())));
+            check("the tear sleeps", on(() -> asleep(level(), tear)), at(tear));
+            check("stands clear in front of it", on(() -> !player.isInWall()), at(beside));
+            step(level(), tear); ticks(120);
+            check("asleep it leads nowhere", on(() -> player.level().dimension() == Level.OVERWORLD), "");
+            step(level(), beside);
+            use(level(), tear, new ItemStack(Items.FLINT_AND_STEEL));
+            check("flint and steel do nothing", on(() -> asleep(level(), tear)), "");
+            ItemStack part = part();
+            use(level(), tear, part);
+            check("an old world part wakes it", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && level().getBlockState(tear.above(4)).getOptionalValue(TearBlock.OPEN).orElse(true)), part);
+            step(level(), tear);
+            check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
+            BlockPos there = on(player::blockPosition);
+            check("to its own halt", Math.abs(there.getX() - g.haltX()) <= 1 && Math.abs(there.getZ() - g.haltZ()) <= 5, there + " halt " + g);
+            check("on its feet", on(() -> !player.isInWall() && nether().getBlockState(there.below()).isSolid()), "");
+            BlockPos down = halt(g);
+            check("whose tear is open", down != null && on(() -> nether().getBlockState(down).getValue(TearBlock.OPEN)), down);
+            ticks(320);
+            step(nether(), down);
+            check("comes back", moved(Level.OVERWORLD), "");
+            check("to where it left", on(() -> player.blockPosition().closerThan(beside, 6) && !player.isInWall()), on(player::blockPosition) + " gate " + beside);
+        });
+
+        section("the gate beside the station, woken from below", () -> {
+            Gates.Gate g = gates.besideStations().getFirst();
+            check("eyes of ender point to it", g.haltX() == halt.x() && g.haltZ() == halt.z(), g);
             step(nether(), new BlockPos(halt.x(), 80, halt.z() + 4));
             ticks(60);
-            BlockPos frame = on(() -> {
-                for (int y = 33; y < 60; y++) if (nether().getBlockState(new BlockPos(halt.x() - 1, y, halt.z())).is(Blocks.OBSIDIAN)) return new BlockPos(halt.x(), y + 1, halt.z());
-                return null;
-            });
-            check("a dark frame stands there", frame != null && on(() -> nether().getBlockState(frame)).isAir(), frame);
-            if (frame == null) return;
-            frame(nether(), frame, false);
-            check("it lights", until(40, () -> nether().getBlockState(frame).is(Blocks.NETHER_PORTAL)), "");
-            step(nether(), frame);
-            check("leads out", moved(Level.OVERWORLD), "");
+            BlockPos down = halt(g);
+            check("its halt stands", down != null, halt);
+            if (down == null) return;
+            check("asleep", on(() -> asleep(nether(), down)), "");
+            step(nether(), down.south(3));
+            use(nether(), down, part());
+            step(nether(), down);
+            check("leads out", moved(Level.OVERWORLD), on(player::blockPosition));
+            ticks(60);
+            BlockPos up = on(() -> gates.tear(g));
+            check("the tear above is open too", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)), at(up));
             BlockPos out = on(player::blockPosition);
             double far = Math.hypot(out.getX() - station.x(), out.getZ() - station.z());
-            check("beside the station", far > 60 && far < 400 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
+            check("beside the station", far > 60 && far < 500 && on(() -> !player.isInWall()), out + ", " + (int) far + " blocks off");
             List<Sites.Site> known = on(Sites::stations);
             check("the station has ground", known.size() == 1, known);
             Sites.Site s = known.getFirst();
@@ -163,7 +229,7 @@ public final class TravelTest extends SurvivalTest {
             check("lands on the Earth", moved(Level.OVERWORLD), on(player::blockPosition));
         });
 
-        section("structures", this::structures);
+        if (!Boolean.getBoolean("earthtest.travel.only")) section("structures", this::structures);
     }
 
     /** The mean distance between structures of each kind if all land were like the listed places. */
@@ -216,7 +282,7 @@ public final class TravelTest extends SurvivalTest {
             BlockPos found = gen.locate(s -> s == ancient.value(), deep.x(), deep.z(), 60);
             if (found == null) { log("none under " + deep); continue; }
             have++;
-            if (built++ % 10 != 0) continue;
+            if (built++ % 3 != 0) continue;
             // Blocks of the city itself, how deep its roof lies under the lowest ground above it, and its chests.
             int bricks = 0, sculk = 0, chests = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE, base = earth.surfaceY(found.getX(), found.getZ());
             for (int cx = (found.getX() >> 4) - 8; cx <= (found.getX() >> 4) + 8; cx++) for (int cz = (found.getZ() >> 4) - 8; cz <= (found.getZ() >> 4) + 8; cz++) {

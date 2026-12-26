@@ -86,6 +86,7 @@ public final class ElysiumAtlas implements ModInitializer {
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "alpha_islands"),
                 new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.AlphaBlocks.register();
+        dev.elysium.atlas.gate.TearBlock.register();
         dev.elysium.atlas.nether.SlagBlocks.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
                 new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
@@ -100,6 +101,7 @@ public final class ElysiumAtlas implements ModInitializer {
             dev.elysium.atlas.nether.NetherMap.use(null);
             dev.elysium.atlas.site.Sites.use(null);
             EndFall.use(null);
+            dev.elysium.atlas.gate.Gates.use(null);
             Atlas.setActive(on);
             if (on) {
                 String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
@@ -110,6 +112,7 @@ public final class ElysiumAtlas implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.gate.Gates::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             CreekFlow.forgetEarth();
             Atlas.setActive(false);
