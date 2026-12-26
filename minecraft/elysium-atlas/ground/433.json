@@ -6,10 +6,17 @@
   "layout": "patches",
   "size": 3500,
   "joint": 30,
-  "blocks": ["minecraft:brown_terracotta", "minecraft:stone", "minecraft:brown_terracotta", "minecraft:smooth_basalt"]
+  "blocks": ["minecraft:tuff", "minecraft:dripstone_block", "minecraft:light_gray_terracotta", "minecraft:stone", "minecraft:smooth_basalt"]
  },
- "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt", "minecraft:sand"],
- "playa": ["minecraft:sand", "minecraft:packed_mud", "minecraft:clay"],
+ "scree_blocks": ["minecraft:gravel", "minecraft:dripstone_block", "minecraft:gravel"],
+ "badlands": {
+  "gullied": [4, 9],
+  "max_slope": 14,
+  "thickness": [3, 14],
+  "dip": 9,
+  "blocks": ["minecraft:white_terracotta", "minecraft:light_gray_terracotta", "minecraft:dripstone_block", "minecraft:white_terracotta", "minecraft:light_gray_terracotta"]
+ },
+ "playa": ["minecraft:sand", "minecraft:white_terracotta", "minecraft:clay"],
  "wet": {
   "distance": 12,
   "rise": 2,

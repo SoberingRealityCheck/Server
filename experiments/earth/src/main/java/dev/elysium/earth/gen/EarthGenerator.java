@@ -254,8 +254,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 break;
             }
         }
+        if (!ruled && region.rules.hasBadlands()) {
+            String soft = badlands(region.rules, level, voxel, x, ground, z);
+            if (soft != null) { top = under = Regions.block(soft); trees = 0; ruled = true; }
+        }
         if (!ruled) {
-            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, steep, facing, bank, above, false);
+            GroundRules.Ground rule = region.rules.at(x, z, at[1], ground, judged(region, x, z, steep), facing, bank, above, false);
             trees = rule.trees();
             // Where the map shows woods, soil holds them, with some of the rock still showing through.
             if ((rule.top() != null || rule.kind() == GroundRules.Kind.ROCK || trees < 1) && steep < 46 && covers.trees(x, z) > 0.35 + 0.9 * noise.even(x, z, 9, 13)) trees = Math.max(1, trees);
@@ -296,6 +300,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (top.is(Blocks.PODZOL) && covers.trees(x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
         if (under == null) under = region.under();
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
+    }
+
+    private @org.jspecify.annotations.Nullable String badlands(GroundRules rules, int level, int voxel, int x, int ground, int z) {
+        double close = 0;
+        for (int i = 0; i < 5; i++) {
+            double[] g = gradient(level, x + (i == 1 ? 32 : i == 2 ? -32 : 0) + 0.5, z + (i == 3 ? 32 : i == 4 ? -32 : 0) + 0.5, Math.max(6, voxel));
+            close += Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))) / 5;
+        }
+        double[] g = gradient(level, x + 0.5, z + 0.5, 125);
+        double broad = Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])));
+        return rules.badlands(x, ground, z, close - broad, broad);
     }
 
     // Rock ---------------------------------------------------------------------------------------
@@ -350,6 +365,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return Math.floorMod(mix, 1000) < 1000 * chance;
     }
 
+    /** The slope for the ground rules: gentler where satellites see plants and the region's soil holds on steep hills. */
+    private double judged(Region region, int x, int z, double slope) {
+        int kind = covers.kind(x, z);
+        return kind == CoverTiles.BARE || kind == CoverTiles.SNOW ? slope : region.rules.plantedSlope(slope);
+    }
+
     /** How likely a patch of shrubs is here, 0..1: what the region's rules say, and few where satellites see open grass. */
     private double shrubs(int x, int z, double woods) {
         double[] at = lonLat(x, z);
@@ -360,7 +381,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
         double[] g = gradient(0, x + 0.5, z + 0.5, 4);
         double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
-        double chance = region.rules.at(x, z, at[1], ground, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))), facing, bank, above, false).shrubs();
+        double chance = region.rules.at(x, z, at[1], ground, judged(region, x, z, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])))), facing, bank, above, false).shrubs();
         return meadow(x, z, woods) ? 0.12 * chance : chance;
     }
 

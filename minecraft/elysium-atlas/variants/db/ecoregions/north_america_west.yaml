@@ -104,8 +104,11 @@
   trees: {coast_redwood: 6, coast_douglas_fir: 2, red_alder: 1, bigleaf_maple: 0.5, fallen_log: 0.3}
   patches:
     trees: {size: 128, share: 0.85}
-  ground: {sword_fern: 4, salal: 1, forest_mosses: 1, bluejoint: 0.5}
-  ground_density: 1.3
+  tree_density: 0.6   # at full density the groves are too dark to see
+  shrubs: {vine_maple: 1}
+  shrub_cover: 0.12
+  ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
+  ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
     coast_redwood: {elevation: [0, 750]}
@@ -578,9 +581,10 @@
     utah_juniper: {elevation: [1500, 2200]}
   ground_surface:
     geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
-    rock: [brown_terracotta, stone]
+    rock: [dripstone_block, tuff]   # brown terracotta grades to maroon
     outcrops: some
-    soil: {sand: many, coarse_dirt: few, gravel: few}
+    top: rooted_dirt
+    soil: {dripstone_block: many, gravel: many, light_gray_terracotta: some, sand: few}   # photos: hue 16 to 24, low saturation; packed mud and big sand patches read orange and lemon
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
