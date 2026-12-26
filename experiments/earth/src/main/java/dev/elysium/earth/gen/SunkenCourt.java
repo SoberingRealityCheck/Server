@@ -266,23 +266,38 @@ final class SunkenCourt {
 
     private int dug(int px, int pz) { return (int) ground(px, pz, base); }
 
-    /** The faces of the terraces: close-set half columns, and here and there a low dark door to a cell behind. */
+    /**
+     * Every face the digging leaves is walled: the terraces with close-set half columns and here and there a low dark door
+     * to a cell behind, the flanks of the stairs and of the cuttings they climb out by, and the fallen slopes as heaped stone.
+     */
     private void risers(Pile pile, RandomSource r) {
-        int n = (int) radius + 30;
+        int n = WIDE - 2;
         int flute = 2 + r.nextInt(2), cellEvery = 9 + r.nextInt(9);
         for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) {
             int px = x + dx, pz = z + dz;
-            if (outside(px + 0.5, pz + 0.5) > -1 || onStair(px + 0.5, pz + 0.5) >= 0) continue;
+            double out = outside(px + 0.5, pz + 0.5);
+            boolean stair = onStair(px + 0.5, pz + 0.5) >= 0;
             int top = dug(px, pz), low = Math.min(Math.min(dug(px + 1, pz), dug(px - 1, pz)), Math.min(dug(px, pz + 1), dug(px, pz - 1)));
-            if (top - low < 2 || slide(px + 0.5, pz + 0.5, outside(px + 0.5, pz + 0.5)) > terrace(px + 0.5, pz + 0.5)) continue;
+            if (top - low < 2 || out > THICK + 16 && !stair && top >= base && !besideStair(px, pz)) continue;
             double a = Math.atan2(pz + 0.5 - fz, px + 0.5 - fx), arc = a * Math.hypot(px + 0.5 - fx, pz + 0.5 - fz);
             boolean rib = Math.floorMod((int) Math.floor(arc), flute + 1) == 0;
-            boolean cell = Math.floorMod((int) Math.floor(arc / 1.0), cellEvery) == 1 && noise.hash(px, pz, 309) < 0.8 && top - low >= 3;
+            boolean fallen = !stair && out <= 0 && slide(px + 0.5, pz + 0.5, out) > terrace(px + 0.5, pz + 0.5);
+            if (fallen) {
+                for (int y = low + 1; y <= top; y++) pile.put(px, y, pz, noise.hash(px * 7 + y, pz, 318) < 0.35 ? GRAVEL : noise.hash(px, pz * 7 + y, 319) < 0.5 ? stone.rubble() : stone.worn());
+                continue;
+            }
+            boolean cell = !stair && out < -2 && Math.floorMod((int) Math.floor(arc), cellEvery) == 1 && noise.hash(px, pz, 309) < 0.8 && top - low >= 3;
             for (int y = low + 1; y < top; y++) pile.put(px, y, pz, cell && y <= low + 2 ? AIR : rib ? stone.trim() : masonry(r));
-            if (cell) for (int y = low + 1; y <= low + 2; y++) pile.put(px, y, pz, AIR);
-            // A broken stretch of parapet along the lip.
-            if (!rib && noise.even(px, pz, 8, 310) > 0.8) pile.put(px, top + 1, pz, stone.worn());
+            // The course that shows from above, and a broken stretch of parapet along the lip.
+            if (!stair) {
+                pile.put(px, top, pz, noise.hash(px, pz, 320) < 0.6 ? stone.trim() : stone.worn());
+                if (!rib && out < -1 && noise.even(px, pz, 8, 310) > 0.8) pile.put(px, top + 1, pz, stone.worn());
+            }
         }
+    }
+
+    private boolean besideStair(int px, int pz) {
+        return onStair(px + 1.5, pz + 0.5) >= 0 || onStair(px - 0.5, pz + 0.5) >= 0 || onStair(px + 0.5, pz + 1.5) >= 0 || onStair(px + 0.5, pz - 0.5) >= 0;
     }
 
     /** The storeys of fluted columns that hold back the earth, with dark galleries between and cornices over them. */
@@ -322,7 +337,8 @@ final class SunkenCourt {
                     if (out > 0 && out < 1.2 && shaft && k <= depth + crown) pile.put(px, y, pz, k == depth + crown ? stone.trim() : masonry(r));
                     continue;
                 }
-                if (out >= 4.2) pile.put(px, y, pz, out < 5.2 ? noise.hash(px * 31 + y, pz, 312) < 0.5 ? SHADE : stone.worn() : masonry(r));
+                if (k == depth && out >= 1) pile.put(px, y, pz, noise.hash(px, pz, 321) < 0.45 ? paving(noise.hash(px, pz, 322)) : noise.even(px, pz, 5, 323) < 0.5 ? MOSS : Blocks.COARSE_DIRT.defaultBlockState());
+                else if (out >= 4.2) pile.put(px, y, pz, out < 5.2 ? noise.hash(px * 31 + y, pz, 312) < 0.5 ? SHADE : stone.worn() : masonry(r));
                 else if (cornice) pile.put(px, y, pz, under == 0 ? stone.trim() : out < 0 ? AIR : noise.hash(px, pz, 313) < 0.06 ? GILT : DARK);
                 else if (out < 0) { if (shaft && (under == 2 || under == storey - 1) && face < 0.5) pile.put(px, y, pz, stone.trim()); }
                 else if (shaft && out >= face) pile.put(px, y, pz, under == 2 || under == storey - 1 ? stone.trim() : masonry(r));
