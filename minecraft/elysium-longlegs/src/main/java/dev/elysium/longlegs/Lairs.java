@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Where they turn up. A buried computer is known by what it is made of, waxed oxidised copper with sculk grown over
- * it, deep down: so this mod needs nothing from the world generator, and the odd copper hall a player builds in a
+ * it, out of the sky's sight: so this mod needs nothing from the world generator, and the odd copper hall a player builds in a
  * cave under a sculk patch counts too.
  */
 final class Lairs {
@@ -23,7 +23,8 @@ final class Lairs {
     static void tick(ServerLevel level) {
         if (level.getGameTime() % EVERY != 0 || level.getDifficulty() == Difficulty.PEACEFUL) return;
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || player.getY() > 0) continue;
+            // Out of sight of the sky: a computer under a high plateau is far above sea level.
+            if (player.isSpectator() || level.canSeeSky(player.blockPosition())) continue;
             if (!level.getEntitiesOfClass(Longlegs.class, new AABB(player.blockPosition()).inflate(ALONE)).isEmpty()) continue;
             RandomSource r = level.getRandom();
             for (int tries = 0; tries < 40; tries++) {
