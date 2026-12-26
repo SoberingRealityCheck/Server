@@ -1,0 +1,63 @@
+{
+ "exemplar": "eco353",
+ "hills": 1.0,
+ "floor": 8,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:granite",
+  "minecraft:stone"
+ ],
+ "wall": {
+  "on": "bends",
+  "height": [
+   28,
+   56
+  ],
+  "share": 0.4,
+  "len": 230,
+  "tiers": [
+   1,
+   2
+  ],
+  "face": "tiers",
+  "relief": [
+   14,
+   24
+  ]
+ },
+ "massif": {
+  "zoom": [
+   5,
+   7
+  ],
+  "radius": [
+   520,
+   900
+  ],
+  "height": [
+   260,
+   430
+  ],
+  "tree_line": [
+   190,
+   270
+  ],
+  "floor": [
+   90,
+   200
+  ],
+  "prominence": 6,
+  "rock": [
+   "minecraft:andesite",
+   "minecraft:stone",
+   "minecraft:granite",
+   "minecraft:andesite",
+   "minecraft:tuff"
+  ],
+  "spacing": 1000,
+  "scale": 1.0,
+  "crags": 80
+ }
+}
