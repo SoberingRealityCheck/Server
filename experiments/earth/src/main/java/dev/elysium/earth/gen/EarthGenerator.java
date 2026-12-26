@@ -957,6 +957,20 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override public double latitude(int x, int z) { return broad.latitude(x, z); }
     @Override public double shelter(int x, int z) { return broad.shelter(x, z); }
 
+    /** By the map's own border, without the ragged edge the plants have, so that a stray patch is not another region. */
+    @Override public int ecoregion(int x, int z) {
+        double[] at = lonLat(x, z);
+        int id = regions.id(at[0], at[1]);
+        if (regions.ice(id)) return 0;
+        if (!regions.belted(id)) return id;
+        try {
+            return regions.belt(id, at[0], at[1], elevation(x, z));
+        } catch (RuntimeException late) {
+            if (!missingData(late)) throw late;
+            return 0;
+        }
+    }
+
     /**
      * The ground as the tiles of one level tell it. Woods seen from afar ask the level their own voxels are made from:
      * asking level 1 for them fetched every 4 m tile within the view, thousands of them, before a new place was drawn.

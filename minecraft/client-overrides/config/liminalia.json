@@ -1,8 +1,15 @@
 {
   "general": {
-    "update_checker_enabled": false,
-    "biome_stability_ticks": 200,
-    "biome_cooldown_ticks": 1200,
-    "biome_repeat_cooldown_ticks": 12000
+    "update_checker_enabled": false
+  },
+  "biome_title": {
+    "adaptive_color": false,
+    "color": "F4E7C6"
+  },
+  "discovery": {
+    "enabled": false
+  },
+  "smart_suppression": {
+    "queue_timeout_ticks": 6000
   }
 }

@@ -47,5 +47,13 @@ public final class Net {
         public Type<Here> type() { return TYPE; }
     }
 
+    /** The player has come to a place for the first time: show its name. See {@link Regions#name}. */
+    public record Welcome(Identifier place) implements CustomPacketPayload {
+        public static final Type<Welcome> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "welcome"));
+        public static final StreamCodec<FriendlyByteBuf, Welcome> CODEC = CustomPacketPayload.codec(
+                (p, b) -> b.writeIdentifier(p.place), b -> new Welcome(b.readIdentifier()));
+        public Type<Welcome> type() { return TYPE; }
+    }
+
     private Net() {}
 }
