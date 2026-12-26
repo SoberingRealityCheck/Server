@@ -526,7 +526,7 @@ final class Massifs {
                 }
                 // snowfields: above the line wherever the face is not too steep to hold them, ragged at the lower edge
                 double high = m[0] - s.snow - 30 * noise(x, z, 90, 136) - 12 * noise(x, z, 23, 137);
-                if (high > 0 && slope < 1.1 + Math.min(1.2, high / 80) + 0.9 * noise(x, z, 40, 138)) {
+                if (high > 0 && slope < 0.85 + Math.min(0.5, high / 160) + 0.45 * noise(x, z, 40, 138)) {
                     BlockState old = chunk.getBlockState(p.set(x, top, z));
                     if (!old.isAir() && old.getFluidState().isEmpty()) chunk.setBlockState(p, Blocks.SNOW_BLOCK.defaultBlockState(), 0);
                 } else if (!rock && !scree) {
