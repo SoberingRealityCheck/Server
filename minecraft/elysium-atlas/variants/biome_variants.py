@@ -235,7 +235,7 @@ def palette(foliage, leaves, leaf_table, evergreen=frozenset()):
     h0, s0, v0 = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(foliage)))
     for b, c in sorted(leaves.items()):
         if b not in leaf_table: continue
-        h, sat, v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(c)))
+        h, sat, v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(seasons.needles(b, c))))
         out[b] = [round((h - h0 + 0.5) % 1.0 - 0.5, 4), round(sat / s0, 4), round(v / v0, 4)] + ([1] if b in evergreen else [])
     return out
 

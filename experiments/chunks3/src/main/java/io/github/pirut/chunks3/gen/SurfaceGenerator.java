@@ -103,6 +103,24 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         return sum / norm;
     }
 
+    // What stands in the land --------------------------------------------------------------------
+
+    private final List<Built> built = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Adds something that stands in the land. Call before any cube is made; what is added later is written over the rest. */
+    public final void add(Built what) { built.add(what); }
+
+    private int builtTop(int x0, int z0, int x1, int z1) {
+        int top = Built.NOTHING;
+        for (Built b : built) top = Math.max(top, b.top(x0, z0, x1, z1));
+        return top;
+    }
+
+    @Override public int skyTopY(int x, int z) {
+        int top = surfaceY(x, z);
+        for (Built b : built) top = Math.max(top, b.skyTop(x, z));
+        return top;
+    }
+
     // What subclasses provide -------------------------------------------------------------------
 
     /** Ground height (top solid block) in {@code out[0]} and the top water block in {@code out[1]}, or {@link #DRY}. */
@@ -154,6 +172,15 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     /** Whether a block that a biome's feature wrote may stand; false leaves out, say, giant mushrooms. */
     protected boolean grows(BlockState state) { return true; }
+
+    /** Whether a structure set belongs in this world at all. */
+    protected boolean wants(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set) { return true; }
+
+    /** Whether a structure may start in a chunk its set's placement chose; {@code deep} ones lie at fixed depths underground. */
+    protected boolean keeps(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set, boolean deep, int chunkX, int chunkZ) { return true; }
+
+    /** The level, from -1 to 1, that the deep dark's noise must pass under a column: lower for more of it, 1 for none. */
+    protected double deepDark(int x, int z) { return 0.22; }
 
     /** Whether {@link #rock} gives the rock near the surface. */
     protected boolean ownRock() { return false; }
@@ -359,6 +386,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         if (giants) max += Sequoia.TALLEST + 1;
         else if (v <= 4) max += vegetation.tallest(x0, z0, x0 + width - 1, z0 + width - 1, max) + 1;
         else if (v == 8) max += v;
+        int buildings = builtTop(x0, z0, x0 + width - 1, z0 + width - 1);
+        max = Math.max(max, buildings);
         int bottom = (min - v) >> (level + 4), highest = max >> (level + 4);
         // Columns taller than the section budget keep their top, where the view is.
         bottom = Math.max(bottom, highest - Far.MAX_SECTIONS + 1);
@@ -370,7 +399,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         // First bounded case: no rasterized trees or vertical strata. Every unsupported case
         // retains the original dense path, including all fine far levels and giant groves.
-        if (packets && v >= 8 && !giants && !ownRock() && java.util.Arrays.stream(rock).allMatch(java.util.Objects::isNull)) {
+        if (packets && v >= 8 && !giants && buildings == Built.NOTHING && !ownRock() && java.util.Arrays.stream(rock).allMatch(java.util.Objects::isNull)) {
             int[] runOffsets = new int[257];
             long[] packedRuns = new long[1024];
             int totalRuns = 0;
@@ -435,6 +464,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
                 }
             }
             stack[si] = section;
+        }
+        if (buildings != Built.NOTHING) {
+            Built.Voxels voxels = (vx, vy, vz, state) -> {
+                if (vx >= 0 && vz >= 0 && vx < 16 && vz < 16 && vy >= 0 && vy < sections * 16) stack[vy >> 4].setBlockState(vx, vy & 15, vz, state, false);
+            };
+            for (Built b : built) b.far(level, x0, base, z0, sections * 16, voxels);
         }
         if (v <= 4 || giants) farTrees(level, x0, z0, bottom, stack, v > 4);
         for (LevelChunkSection section : stack) {
@@ -559,8 +594,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             FeaturePlants plants = features;
             if (plants != null) plants.place(section, cx, cy, cz, blockEntities, entities);
             structures.place(section, cx, cy, cz, blockEntities, entities);
-            section.recalcBlockCounts();
         }
+        for (Built b : built) {
+            int top = b.top(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15);
+            if (top != Built.NOTHING && cy << 4 <= top) b.place(section, cx, cy, cz, blockEntities, entities);
+        }
+        if (structures != null || !built.isEmpty()) section.recalcBlockCounts();
         dropStrayBlockEntities(section, cx, cy, cz, blockEntities);
         return section;
     }
@@ -626,10 +665,17 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         for (net.minecraft.core.BlockPos.MutableBlockPos at : net.minecraft.core.BlockPos.spiralAround(net.minecraft.core.BlockPos.ZERO,
                 Math.floorDiv(radius, step), net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH)) {
+            if (Search.over()) return null;
             int x = from.getX() + at.getX() * step, z = from.getZ() + at.getZ() * step;
-            ground(x, z, sample);
+            Holder<Biome> top;
+            try {
+                ground(x, z, sample);
+                top = coverAt(x, z, sample[0], sample[1]).biome();
+            } catch (RuntimeException failure) {
+                if (missingData(failure)) continue;
+                throw failure;
+            }
             int ground = sample[0], water = sample[1];
-            Holder<Biome> top = coverAt(x, z, ground, water).biome();
             if (biomes.test(top)) return com.mojang.datafixers.util.Pair.of(new net.minecraft.core.BlockPos(x, Math.max(ground, water) + 1, z), top);
             // Lush and dripstone caves and the deep dark, every 32 blocks down to vanilla's Y -64 under the local floor.
             if (!caves) continue;
@@ -674,10 +720,13 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     /** What vanilla structure code reads of this world: the terrain before structures. */
     private final class StructureHost implements VanillaStructures.Host {
+        @Override public boolean wants(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set) { return SurfaceGenerator.this.wants(set); }
+        @Override public boolean keeps(Holder<net.minecraft.world.level.levelgen.structure.StructureSet> set, boolean deep, int chunkX, int chunkZ) { return SurfaceGenerator.this.keeps(set, deep, chunkX, chunkZ); }
         @Override public boolean plantsItself(Holder<PlacedFeature> feature) { return SurfaceGenerator.this.plantsItself(feature); }
         @Override public boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return SurfaceGenerator.this.allows(feature, cx, cz); }
         @Override public boolean grows(BlockState state) { return SurfaceGenerator.this.grows(state); }
         @Override public boolean missingData(Throwable failure) { return SurfaceGenerator.this.missingData(failure); }
+        @Override public boolean builtOver(int x, int z) { for (Built b : built) if (b.covers(x, z)) return true; return false; }
         @Override public int ground(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }
         @Override public Holder<Biome> biome(int x, int y, int z) { return biomeAt(x, y, z); }

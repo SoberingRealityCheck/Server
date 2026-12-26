@@ -1,0 +1,27 @@
+# Ruined towns at true scale
+
+Every town and city of North America, in ruins, at its real place in the 1:1 world. No town is listed or tuned:
+the outlines, heights and streets come from Overture Maps (which joins OpenStreetMap, Microsoft, Google and USGS
+data), and what became of each building follows from its place, size and use.
+
+| step | what | time |
+|---|---|---|
+| `bake/gather.py --out RAW` | reads Overture's public files, keeps what lies in the map frame, sorts it into 32,768 m cells | about 25 min, 10 GB |
+| `bake/pack.py RAW PACKS` | drops the lone buildings of open country, guesses missing heights, writes one `.etn` file a cell | see below |
+| `bake/bundle.py PACKS OUT`, then `earth.py put-dir OUT data/towns/v1` (`cloudflare/earth`) | joins the files and puts them on the tile service; the game reads the 2,048 m blocks it needs by byte range | |
+
+Needs `pip install pyarrow shapely pyproj numpy`. Both steps can be stopped and started again.
+
+The game side is `experiments/earth`, package `dev.elysium.earth.town`:
+
+- `TownFiles` reads a cell's file. The layout is in [FORMAT.md](FORMAT.md).
+- `Towns` draws outlines and streets into tiles of 512 x 512 columns, and answers the engine (`Built`) and the land.
+  `Towns.covers(x, z)` says whether a place is inside a town.
+- `Building` works out one building's age: how it stands, its frame, its missing corner.
+- `Palette` picks its blocks: mapped material and colour where known, else a mix that depends on height and climate.
+- `Ruins` says what stands in a column, near and far.
+
+Try it on one city: `gather.py --out RAW --lonlat -87.7 41.8 -87.55 41.95`, then `pack.py`, then put the file in a
+tiles folder as `towns/v1/30_-9.etn`.
+
+Data: © OpenStreetMap contributors and others, via the Overture Maps Foundation (buildings and roads under ODbL).

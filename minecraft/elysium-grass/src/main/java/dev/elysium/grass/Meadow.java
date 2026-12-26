@@ -4,7 +4,7 @@ package dev.elysium.grass;
  * What the grass is like at a place. Everything comes from ranges and seeded
  * noise: regions.json for the ecoregion and season, the biome, and the grass tint.
  */
-record Meadow(float height, float cards, float width, float lean, float bleach, float straw, float seedHeads, float tone, float cover) {
+record Meadow(float height, float cards, float width, float lean, float bleach, float straw, float seedHeads, float tone, float cover, boolean snow) {
     static Meadow at(int x, int z, int tint, Region region) {
         int biome = region.seed();
         float r = (tint >> 16 & 255) / 255F, g = Math.max(1, tint >> 8 & 255) / 255F;
@@ -26,15 +26,20 @@ record Meadow(float height, float cards, float width, float lean, float bleach, 
         float bunched = 2.6F * smooth((bunch - 0.48F) / 0.16F);
         // under a quarter cover, bare ground shows and the tufts get few
         float open = 2.8F * Math.min(1F, cover / 0.25F) * thick * lerp(even, bunched, region.patchy());
-        float straw = Math.min(1F, region.straw() * season.straw());
+        float straw = season.straw(region.straw());
         return new Meadow(height, lerp(open, CLOSED * lerp(0.85F, 1.15F, patch), cover * cover), lerp(0.80F, 1.05F, cover), region.lean(),
-                dry * range(0.5F, 1.0F, biome, 6) * (1F - cover), clamp(straw * lerp(0.35F, 1.65F, 0.6F * sweep + 0.4F * patch)), region.seedHeads(),
-                lerp(0.86F, 1.14F, 0.65F * noise(x, z, 23F, 15) + 0.35F * patch), cover);
+                dry * range(0.5F, 1.0F, biome, 6) * (1F - cover), clamp(straw * lerp(0.35F, 1.65F, 0.6F * sweep + 0.4F * patch)), Math.min(1F, region.seedHeads() * season.seedHeads()),
+                lerp(0.86F, 1.14F, 0.65F * noise(x, z, 23F, 15) + 0.35F * patch), cover, false);
     }
 
     /** The same grass, standing higher. No more than the two blocks a plant can have. */
     Meadow taller(float by) {
-        return new Meadow(Math.min(1.9F, Math.max(0.5F, height * by)), cards, width, lean, bleach, straw, seedHeads, tone, cover);
+        return new Meadow(Math.min(1.9F, Math.max(0.5F, height * by)), cards, width, lean, bleach, straw, seedHeads, tone, cover, snow);
+    }
+
+    /** Pressed down by the snow lying in it. */
+    Meadow snowed() {
+        return new Meadow(height * 0.72F, cards, width, Math.min(0.45F, lean * 1.4F), bleach, straw, seedHeads, tone, cover, true);
     }
 
     /** How far the field as a whole, green and dead together, leans to straw. */

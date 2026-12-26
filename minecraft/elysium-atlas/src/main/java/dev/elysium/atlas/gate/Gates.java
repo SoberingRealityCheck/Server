@@ -1,0 +1,156 @@
+package dev.elysium.atlas.gate;
+
+import com.mojang.serialization.Codec;
+import dev.elysium.atlas.nether.Station;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.LongStream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The gates between a true-scale overworld and its Nether: tears that stand at fixed places, asleep until somebody wakes
+ * one with a part of the old world, and open for everyone from then on. Each has its own halt in the Nether, so where a
+ * gate leads never depends on what stands nearby. In a world with gates obsidian frames do not light, and there are no
+ * ruined portals.
+ */
+public final class Gates {
+    /** A gate: its halt's column in the Nether, which also names it, and about where it stands in the overworld. */
+    public record Gate(int haltX, int haltZ, int x, int z) {
+        long key() { return (long) haltX << 32 | haltZ & 0xFFFFFFFFL; }
+    }
+
+    /** A world with gates. Nothing here waits for terrain, except {@link #tear} and {@link #arrival}. */
+    public interface World {
+        /** The gate whose hall holds this overworld column, or null. */
+        Gate at(int x, int z);
+        /** The gates with halts in a box of Nether columns, bounds included. */
+        List<Gate> halts(int x0, int z0, int x1, int z1);
+        /** The gates beside warp stations. */
+        List<Gate> besideStations();
+        /** The lowest block of a gate's tear, or null while its land is not known. */
+        BlockPos tear(Gate gate);
+        /** Where a traveller steps out beside the tear, with the land there loaded, or null if it can't be had for now. */
+        Vec3 arrival(ServerLevel level, Gate gate);
+    }
+
+    /** How far from a halt's column its tear reaches, and a little more. */
+    private static final int HALT = 8;
+    private static volatile World world;
+    /** Awake gates, for the threads that generate land; null until this server's record is read. */
+    private static volatile Set<Long> awake;
+
+    private Gates() {}
+
+    /** Before levels load: the world that places the gates, or null for one without. */
+    public static void use(World places) { world = places; awake = null; }
+    public static boolean active() { return world != null; }
+    public static World world() { return world; }
+
+    /** The gate a tear belongs to. */
+    public static Gate of(Level level, BlockPos tear) {
+        World w = world;
+        if (w == null) return null;
+        if (level.dimension() != Level.NETHER) return w.at(tear.getX(), tear.getZ());
+        Gate best = null;
+        double least = Double.MAX_VALUE;
+        for (Gate g : w.halts(tear.getX() - HALT, tear.getZ() - HALT, tear.getX() + HALT, tear.getZ() + HALT)) {
+            double d = Math.hypot(g.haltX - tear.getX(), g.haltZ - tear.getZ());
+            if (d < least) { least = d; best = g; }
+        }
+        return best;
+    }
+
+    /** Whether a gate is known to be awake. Safe on any thread; land made before the record is read is opened by {@link #tick}. */
+    public static boolean isAwake(Gate gate) {
+        Set<Long> known = awake;
+        return known != null && known.contains(gate.key());
+    }
+
+    /** Opens the gate for good, beginning with the tear at hand. */
+    static void wake(ServerLevel level, BlockPos tear, Gate gate) {
+        Record record = Record.of(level.getServer());
+        if (record.awake.add(gate.key())) record.setDirty();
+        awake = record.awake;
+        open(level, tear);
+    }
+
+    /** Opens a tear block and all that hang together with it. */
+    static void open(ServerLevel level, BlockPos from) {
+        ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(from));
+        Set<BlockPos> seen = new HashSet<>(next);
+        while (!next.isEmpty() && seen.size() < 4000) {
+            BlockPos at = next.poll();
+            BlockState state = level.getBlockState(at);
+            if (!state.is(TearBlock.TEAR)) continue;
+            if (!state.getValue(TearBlock.OPEN)) level.setBlock(at, state.setValue(TearBlock.OPEN, true), 2);
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                BlockPos beside = p.immutable();
+                if (seen.add(beside)) next.add(beside);
+            }
+        }
+    }
+
+    /** Opens tears that were written asleep though their gate was woken from the other side. */
+    public static void tick(MinecraftServer server) {
+        World w = world;
+        if (w == null || server.getTickCount() % 20 != 0) return;
+        if (awake == null) awake = Record.of(server).awake;
+        if (awake.isEmpty()) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.level();
+            BlockPos at = player.blockPosition();
+            if (level.dimension() == Level.NETHER) {
+                for (Gate g : w.halts(at.getX() - 48, at.getZ() - 48, at.getX() + 48, at.getZ() + 48)) if (isAwake(g)) openAt(level, haltTear(g));
+            } else if (level.dimension() == Level.OVERWORLD) {
+                Gate g = w.at(at.getX(), at.getZ());
+                BlockPos tear = g == null || !isAwake(g) ? null : w.tear(g);
+                if (tear != null) openAt(level, tear);
+            }
+        }
+    }
+
+    private static void openAt(ServerLevel level, BlockPos tear) {
+        if (!level.isLoaded(tear)) return;
+        BlockState state = level.getBlockState(tear);
+        if (state.is(TearBlock.TEAR) && !state.getValue(TearBlock.OPEN)) open(level, tear);
+    }
+
+    private static BlockPos haltTear(Gate g) { return new BlockPos(g.haltX, Station.deck(g.haltX, g.haltZ) + 1, g.haltZ); }
+
+    /** Where a traveller comes out in the Nether. The halt is built if the land there was made without it. */
+    static Vec3 haltArrival(ServerLevel nether, Gate g) {
+        BlockPos tear = haltTear(g);
+        nether.getChunkAt(tear);
+        if (!nether.getBlockState(tear).is(TearBlock.TEAR)) Station.buildHalt(nether, new BlockPos(g.haltX, 0, g.haltZ), true);
+        else openAt(nether, tear);
+        return new Vec3(g.haltX + 0.5, tear.getY(), g.haltZ + 3.5);
+    }
+
+    /** The awake gates, kept with the overworld. */
+    private static final class Record extends SavedData {
+        private static final Codec<Record> CODEC = Codec.LONG_STREAM.fieldOf("awake").codec()
+                .xmap(Record::new, r -> r.awake.stream().mapToLong(Long::longValue));
+        // Saved data must name a data fixer; the command storage's fixes touch nothing in this file.
+        private static final SavedDataType<Record> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath("elysium_atlas", "gates"),
+                Record::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
+        final Set<Long> awake = ConcurrentHashMap.newKeySet();
+        Record() {}
+        Record(LongStream keys) { keys.forEach(awake::add); }
+
+        static Record of(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(TYPE); }
+    }
+}

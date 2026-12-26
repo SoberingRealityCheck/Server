@@ -176,7 +176,7 @@ public final class SeasonsTest extends SurvivalTest {
             BlockPos open = on(() -> level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, place));
             StringBuilder year = new StringBuilder();
             boolean[] snows = new boolean[24];
-            for (int i = 0; i < 24; i++) { term(i); snows[i] = falls(open) == Biome.Precipitation.SNOW; year.append(falls(open).name().charAt(0)); }
+            for (int i = 0; i < 24; i++) { term(i); rainComesHere(open); snows[i] = falls(open) == Biome.Precipitation.SNOW; year.append(falls(open).name().charAt(0)); }
             String name = place == pad ? "valley" : "summit";
             check(name + " has snow in winter", snows[MIDWINTER], "by term from Beginning of Spring: " + year);
             if (place == pad) check("valley has rain in summer", falls(open) != null && !snows[MIDSUMMER] && year.charAt(MIDSUMMER) == 'R', year);
@@ -208,12 +208,22 @@ public final class SeasonsTest extends SurvivalTest {
     }
 
     /** Runs the seasons' weather for a while at once. */
+    /** Moves the clock on by days until the place's region takes part in the rain, as each does only some of the time. */
+    private void rainComesHere(BlockPos pos) {
+        on(() -> {
+            for (int day = 0; day < 400 && !dev.elysium.atlas.RegionRain.reaches(level(), pos); day++)
+                ((net.minecraft.world.level.storage.ServerLevelData) level().getLevelData()).setGameTime(level().getGameTime() + 24_000);
+            return null;
+        });
+    }
+
     private void settle(boolean wet) {
         run(wet ? "weather rain 1000000" : "weather clear 1000000");
         until(200, () -> level().isRaining() == wet);
+        // A biome of ours copies its parent's weather, unless its region sits this rain out.
+        if (wet) rainComesHere(pad);
         on(() -> {
-            for (int i = 0; i < 4000; i++) for (var weather : WeatherManager.getBiomeList(level()))
-                if (weather.biomeHolder.is(MapChecker.getSurfaceBiome(level(), pad))) WeatherManager.runWeather(level(), weather, level().getRandom(), 64);
+            for (int i = 0; i < 250; i++) for (var weather : WeatherManager.getBiomeList(level())) WeatherManager.runWeather(level(), weather, level().getRandom(), 64);
             return null;
         });
     }

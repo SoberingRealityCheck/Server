@@ -1,51 +1,60 @@
 package dev.elysium.grass;
 
 import java.lang.reflect.Method;
-import java.util.Locale;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 
-/** The season from Ecliptic Seasons. Without that mod it is always summer. */
+/** The time of year from Ecliptic Seasons, in its 24 solar terms. Without that mod it is always mid summer. */
 final class Seasons {
-    private static final Object API;
-    private static final Method SEASON;
-    private static volatile Region.Season now = Region.Season.SUMMER;
+    static final int TERMS = 24;
+    /** The middle of summer, which the ranges in regions.json describe. */
+    private static final int SUMMER = 9;
+    private static final Method TERM;
 
     static {
-        Object api = null;
-        Method season = null;
+        Method term = null;
         if (FabricLoader.getInstance().isModLoaded("eclipticseasons")) {
             try {
-                Class<?> type = Class.forName("com.teamtea.eclipticseasons.api.EclipticSeasonsApi");
-                api = type.getMethod("getInstance").invoke(null);
-                season = type.getMethod("getSeason", Level.class);
+                term = Class.forName("com.teamtea.eclipticseasons.api.util.EclipticUtil").getMethod("getNowSolarTerm", Level.class);
             } catch (ReflectiveOperationException | LinkageError e) {
                 ElysiumGrass.LOG.warn("Ecliptic Seasons could not be read; the grass stays as in summer", e);
             }
         }
-        API = api;
-        SEASON = season;
+        TERM = term;
     }
+
+    private record Now(ClientLevel level, long tick, int term) {}
+
+    private static volatile Now now;
+    private static int drawn = -1;
 
     private Seasons() {}
 
-    static Region.Season now() {
-        return now;
+    /** 0 is the beginning of spring. Asked afresh every tick, as others may redraw the land before our own tick. */
+    static int term() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (TERM == null || level == null) return SUMMER;
+        Now n = now;
+        long tick = level.getGameTime();
+        if (n != null && n.level == level && n.tick == tick) return n.term;
+        int term = SUMMER;
+        try {
+            int at = ((Enum<?>) TERM.invoke(null, level)).ordinal();
+            if (at < TERMS) term = at; // the last one stands for a world without seasons
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return n == null ? SUMMER : n.term;
+        }
+        now = new Now(level, tick, term);
+        return term;
     }
 
-    /** True when the season has just changed. */
-    static boolean tick(ClientLevel level) {
-        if (SEASON == null) return false;
-        Region.Season next = Region.Season.SUMMER;
-        try {
-            String name = ((Enum<?>) SEASON.invoke(API, level)).name().toUpperCase(Locale.ROOT);
-            if (!name.equals("NONE")) next = Region.Season.valueOf(name);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
-        boolean changed = next != now;
-        now = next;
+    /** True when the term has changed since the last call. */
+    static boolean changed() {
+        int term = term();
+        boolean changed = term != drawn;
+        drawn = term;
         return changed;
     }
 }

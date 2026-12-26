@@ -1,0 +1,138 @@
+package dev.elysium.earthtest;
+
+import dev.elysium.earth.EarthSpawn;
+import dev.elysium.earth.Land;
+import io.github.pirut.chunks3.CubicLevel;
+import io.github.pirut.chunks3.client.ClientCubeWorld;
+import java.io.File;
+import java.util.Arrays;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+
+/**
+ * -Dearthtest.new=NAME: makes a new world from the title screen as a player would, says where it starts and how long the land
+ * takes, then visits -Dearthtest.places=name,x,z,up,yaw,pitch;... For each it logs the loading time and the frame rate over
+ * -Dearthtest.seconds (20) and takes a picture into screenshots/. Ends in RESULT PASS and closes the game; with
+ * -Dearthtest.stay=true it leaves the game open.
+ */
+public final class PlayCamera implements ClientModInitializer {
+    private static final int LONGEST = Integer.getInteger("earthtest.wait", 6000), SECONDS = Integer.getInteger("earthtest.seconds", 20);
+
+    private final String name = System.getProperty("earthtest.new");
+    private final String[] places = System.getProperty("earthtest.places", "").isBlank() ? new String[0] : System.getProperty("earthtest.places").split(";");
+    private final long[] frames = new long[SECONDS * 1000];
+    private int step = -1, ticks, still, frame;
+    private long since, measuring;
+    private boolean asked, done;
+    private String last = "";
+    /** Where the player is on the way to: a place whose map has to be downloaded first takes the teleport a while. */
+    private int[] going;
+
+    @Override public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        LevelRenderEvents.END_MAIN.register(context -> { if (measuring != 0 && frame < frames.length) frames[frame++] = System.nanoTime(); });
+    }
+
+    private void tick(Minecraft game) {
+        if (done) return;
+        if (!asked && game.gui.screen() instanceof TitleScreen title) {
+            asked = true;
+            SurvivalTest.log("making world " + name);
+            make(game, title, name);
+            since = System.nanoTime();
+            return;
+        }
+        IntegratedServer server = game.getSingleplayerServer();
+        if (game.level == null || game.player == null || server == null) return;
+        if (!(CubicLevel.of(game.level) instanceof ClientCubeWorld cubes)) {
+            SurvivalTest.log("FAIL the new world is not the Earth: " + game.level.dimensionType());
+            end(game, false);
+            return;
+        }
+        if (step == -1) {
+            step = 0;
+            SurvivalTest.log("in the world after " + millis() + " ms, at " + game.player.blockPosition().toShortString());
+            command(server, "gamerule minecraft:advance_time false");
+            command(server, "gamerule minecraft:advance_weather false");
+            command(server, "time set noon");
+            command(server, "weather clear 1000000");
+        }
+        if (measuring != 0) {
+            if (System.nanoTime() - measuring < SECONDS * 1_000_000_000L) return;
+            report(game);
+            measuring = 0;
+            if (step >= places.length) { end(game, true); return; }
+            String[] place = places[step++].split(",");
+            going = new int[]{Integer.parseInt(place[1]), Integer.parseInt(place[2])};
+            server.execute(() -> go(server, place));
+            since = System.nanoTime();
+            ticks = still = 0;
+            return;
+        }
+        if (going != null) {
+            if (Math.abs(game.player.getBlockX() - going[0]) > 32 || Math.abs(game.player.getBlockZ() - going[1]) > 32) return;
+            SurvivalTest.log("at " + label() + " after " + millis() + " ms");
+            going = null;
+        }
+        ticks++;
+        int waiting = cubes.renderer().pendingCount();
+        String far = "far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount(), now = waiting + " cubes to mesh, " + far;
+        // Running water and growing things keep a few cubes changing for ever.
+        still = far.equals(last) && waiting <= 8 && cubes.far().drawnCount() > 0 ? still + 1 : 0;
+        last = far;
+        if (ticks < 100 || still < 40 && ticks < LONGEST) return;
+        SurvivalTest.log((still < 40 ? "NOT DONE " : "loaded ") + label() + " after " + millis() + " ms at " + game.player.blockPosition().toShortString() + ", " + now);
+        frame = 0;
+        measuring = System.nanoTime();
+    }
+
+    /** A new creative world of the default kind, as the title screen makes one. */
+    static void make(Minecraft game, TitleScreen title, String name) {
+        var settings = new LevelSettings(name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
+        game.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261226L, true, false), WorldPresets::createNormalWorldDimensions, title);
+    }
+
+    private String label() { return step == 0 ? "start" : places[step - 1].split(",")[0]; }
+    private long millis() { return (System.nanoTime() - since) / 1_000_000; }
+
+    private void report(Minecraft game) {
+        if (frame > 2) {
+            long[] times = new long[frame - 1];
+            for (int i = 0; i < times.length; i++) times[i] = frames[i + 1] - frames[i];
+            Arrays.sort(times);
+            SurvivalTest.log(String.format("%s: %.1f fps, slowest 1%% %.1f ms, worst %.1f ms", label(), times.length * 1e9 / (frames[frame - 1] - frames[0]),
+                    times[(int) (times.length * 0.99)] / 1e6, times[times.length - 1] / 1e6));
+        }
+        Screenshot.grab(game.gameDirectory, "earth_" + label() + ".png", game.gameRenderer.mainRenderTarget(), 1, saved -> {});
+    }
+
+    private static void go(IntegratedServer server, String[] place) {
+        ServerLevel level = server.overworld();
+        int x = Integer.parseInt(place[1]), z = Integer.parseInt(place[2]);
+        int y = Land.await(EarthSpawn.cubes(level).generator(), () -> EarthSpawn.cubes(level).generator().surfaceY(x, z)) + Integer.parseInt(place[3]);
+        command(server, "gamemode spectator @a");
+        command(server, "tp @a " + x + " " + y + " " + z + " " + place[4] + " " + place[5]);
+    }
+
+    private void end(Minecraft game, boolean passed) {
+        done = true;
+        SurvivalTest.log("RESULT " + (passed ? "PASS" : "FAIL"));
+        if (!Boolean.getBoolean("earthtest.stay")) game.stop();
+    }
+
+    private static void command(IntegratedServer server, String command) {
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
+    }
+}

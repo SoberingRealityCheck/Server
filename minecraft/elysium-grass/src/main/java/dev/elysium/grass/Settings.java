@@ -19,6 +19,8 @@ final class Settings {
     boolean wideFar = true;
     /** Thin tufts out as one over the distance. Off: the older, slower fall. */
     boolean taper = true;
+    /** Share of tufts kept where grass closes over the ground, each a little wider to make up for it. */
+    float closed = 0.7F;
     /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
     int stems = 0;
     /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
@@ -26,9 +28,30 @@ final class Settings {
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 
+    /** False: plain blocks and plants, as without the mod. /grass switches it in game. */
+    boolean on = true;
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private static Path path() {
+        return FabricLoader.getInstance().getConfigDir().resolve("elysium_grass.json");
+    }
+
+    boolean grows() {
+        return on && density > 0F;
+    }
+
+    void save() {
+        try {
+            Files.writeString(path(), GSON.toJson(this));
+        } catch (IOException e) {
+            ElysiumGrass.LOG.warn("elysium_grass.json could not be saved", e);
+        }
+    }
+
     static Settings load() {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("elysium_grass.json");
+        Gson gson = GSON;
+        Path path = path();
         Settings s = null;
         try {
             if (Files.exists(path)) s = gson.fromJson(Files.readString(path), Settings.class);
@@ -43,6 +66,7 @@ final class Settings {
         if (s.region == null) s.region = "";
         s.density = Math.clamp(s.density, 0.0F, 4.0F);
         s.distance = Math.clamp(s.distance, 16, 256);
+        s.closed = Math.clamp(s.closed, 0.3F, 1.0F);
         s.stems = Math.clamp(s.stems, 0, 32);
         return s;
     }

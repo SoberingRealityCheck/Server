@@ -24,8 +24,9 @@ public final class HangingCities {
     private final Map<Long, List<City>> buckets = new HashMap<>();
 
     private HangingCities() {
-        double m = NetherMap.SCALE * Atlas.get().metresPerBlock;
-        try (InputStream in = HangingCities.class.getResourceAsStream("/data/elysium_atlas/nether/cities.tsv.gz");
+        NetherMap.Overworld world = NetherMap.overworld();
+        double m = world != null ? 1 : NetherMap.SCALE * Atlas.get().metresPerBlock;
+        try (InputStream in = world != null ? world.cities() : HangingCities.class.getResourceAsStream("/data/elysium_atlas/nether/cities.tsv.gz");
              BufferedReader r = new BufferedReader(new InputStreamReader(new GZIPInputStream(in), StandardCharsets.UTF_8))) {
             for (String l; (l = r.readLine()) != null; ) {
                 String[] f = l.split("\t");
@@ -39,6 +40,8 @@ public final class HangingCities {
             throw new UncheckedIOException(e);
         }
     }
+
+    static void clear() { instance = null; }
 
     public static HangingCities get() {
         HangingCities h = instance;
