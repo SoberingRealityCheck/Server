@@ -366,9 +366,9 @@ saguaro:
   form: cactus
   niche: {water: dry}
   range: Sonoran desert slopes and bajadas.
-  render: 'ref("terrestria:saguaro_cactus")'
+  look: "One tall ribbed column, arms from half way up on the older ones."
+  render: 'ref("elysium_flora:saguaro")'
   sapling: terrestria:saguaro_cactus_sapling
-  stand_in: Terrestria saguaro.
 
 palo_verde:
   name: Foothill palo verde
