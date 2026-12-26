@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * TILES holds towns/v1/*.etn; y is metres above the ground. One ray per pixel, coloured by the blocks' map colours.
  */
 public final class TownView {
+    static BlockState LAND;
     static final int GROUND = 0, W = 960, H = 540;
 
     public static void main(String[] a) throws Exception {
@@ -29,10 +30,14 @@ public final class TownView {
             public int surfaceY(int x, int z) { return GROUND; }
             public int waterY(int x, int z) { return Integer.MIN_VALUE; }
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
-            public boolean desert(int level, double x, double z) { return Boolean.getBoolean("desert"); }
-            public double growth(int level, double x, double z) { return Boolean.getBoolean("desert") ? 0.12 : 0.7; }
+            public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }
+            public BlockState soil(int level, double x, double z) { return decay(x, z).dust() > 0.45 ? Blocks.SAND.defaultBlockState() : null; }
         }, Long.getLong("seed", 1));
         int x0 = Integer.parseInt(a[2]), z0 = Integer.parseInt(a[3]);
+        double[] at = dev.elysium.earth.WorldFrame.toLonLat(x0, z0);
+        dev.elysium.earth.town.Decay decay = dev.elysium.earth.town.Decay.at(at[0], at[1]);
+        LAND = (decay.dust() > 0.45 ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
+        System.out.println(decay);
         if (a.length == 4) { report(towns, x0, z0); return; }
         double y0 = Double.parseDouble(a[4]), yaw = Math.toRadians(Double.parseDouble(a[5])), pitch = Math.toRadians(Double.parseDouble(a[6])), tan = Math.tan(Math.toRadians(a.length > 7 ? Double.parseDouble(a[7]) : 70) / 2);
         double fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch), rx = -Math.cos(yaw), rz = -Math.sin(yaw);
@@ -68,6 +73,9 @@ public final class TownView {
             String under = towns.under(x, z);
             if (!under.isEmpty()) { kinds.merge(under.split(" ")[0], 1, Integer::sum); if (seen.add(under.split(" ")[0] + (x >> 9) + "," + (z >> 9)) && seen.size() < 30) System.out.println(under + " at " + x + " " + z); }
         }
+        java.util.Set<String> lying = new java.util.TreeSet<>();
+        for (int z = z0 - 2500; z < z0 + 2500; z += 9) for (int x = x0 - 2500; x < x0 + 2500; x += 9) { String d = towns.describe(new net.minecraft.core.BlockPos(x, 0, z)); if (d.startsWith("fallen")) lying.add(d); }
+        lying.forEach(System.out::println);
         for (int z = z0 - 700; z < z0 + 700; z += 7) for (int x = x0 - 700; x < x0 + 700; x += 7) {
             String house = towns.describe(new net.minecraft.core.BlockPos(x, 0, z));
             if (!house.isEmpty() && !house.contains("FOOTINGS") && kinds.merge("wait " + house.split(" of ")[0], 1, Integer::sum) % 60 == 1) System.out.println("house " + x + " " + z + ": " + house);
@@ -98,8 +106,8 @@ public final class TownView {
                     for (int y = 0; y < 16; y++) {
                         BlockState s = c[y];
                         if (s == null && (cy << 4) + y <= GROUND) {
-                            s = (cy << 4) + y == GROUND ? towns.cover((cx << 4) + x, (cz << 4) + z, 1, Boolean.getBoolean("desert")) : Blocks.DIRT.defaultBlockState();
-                            if (s == null) s = Blocks.GRASS_BLOCK.defaultBlockState();
+                            s = (cy << 4) + y == GROUND ? towns.cover((cx << 4) + x, (cz << 4) + z, 1) : Blocks.DIRT.defaultBlockState();
+                            if (s == null) s = LAND;
                         }
                         out[(y * 16 + z) * 16 + x] = s == null || s.isAir() ? 0 : colour(s);
                     }
@@ -139,7 +147,7 @@ public final class TownView {
             return columns.computeIfAbsent((long) Integer.numberOfTrailingZeros(v) << 56 | ((long) cx & 0xFFFFFFF) << 28 | (long) cz & 0xFFFFFFF, k -> {
                 int w = 16 * v, high = (int) Math.ceil(900.0 / w) * 16, y0 = -w;
                 int[] out = new int[high * 256];
-                BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+                BlockState grass = LAND;
                 for (int n = 0; n < 16 * 256; n++) out[n] = colour(grass);
                 towns.far(Integer.numberOfTrailingZeros(v), cx * w, y0, cz * w, high, (vx, vy, vz, s) -> { if (vx >= 0 && vz >= 0 && vx < 16 && vz < 16 && vy >= 0 && vy < high) out[(vy * 16 + vz) * 16 + vx] = s.isAir() ? 0 : colour(s); });
                 return out;

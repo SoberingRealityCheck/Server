@@ -13,6 +13,7 @@ import dev.elysium.atlas.nether.PortalMemory;
 import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
+import dev.elysium.earth.town.Decay;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.FarColumn;
@@ -173,12 +174,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             land.at(BROAD, x, z, s);
             return !Double.isNaN(s.water);
         }
-        @Override public boolean desert(int level, double x, double z) { return region(level, x, z).desert(); }
-        @Override public double growth(int level, double x, double z) { Region r = region(level, x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
-        private Region region(int level, double x, double z) {
+        @Override public Decay decay(double x, double z) { return corner(Math.floorDiv((int) Math.floor(x) + PLACE / 2, PLACE), Math.floorDiv((int) Math.floor(z) + PLACE / 2, PLACE)).decay; }
+        @Override public BlockState soil(int level, double x, double z) {
             int i = (int) Math.floor(x), j = (int) Math.floor(z);
             double[] at = lonLat(i, j);
-            return regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
+            Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
+            return region.desert() ? region.bare() : null;
         }
     }
 
@@ -186,7 +187,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private static final int PLACE = 64;
     /** What changes slowly, worked out at the corners of 64-block squares. */
-    private record Corner(double lon, double lat, double north, int relief) {}
+    private record Corner(double lon, double lat, double north, int relief, Decay decay) {}
     private final ConcurrentHashMap<Long, Corner> corners = new ConcurrentHashMap<>();
 
     private Corner corner(int i, int j) {
@@ -203,7 +204,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             low = Math.min(low, s.ground); high = Math.max(high, s.ground);
         }
         double relief = high - low;
-        Corner made = new Corner(at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2);
+        Corner made = new Corner(at[0], at[1], WorldFrame.trueNorth(x, z), relief < 155 ? 0 : relief < 775 ? 1 : 2, Decay.at(at[0], at[1]));
         if (corners.size() > 65536) corners.clear();
         corners.put(key, made);
         return made;
@@ -474,7 +475,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             if (road.top() != null) { top = road.top(); under = road.under(); }
             trees *= road.trees();
         }
-        BlockState town = towns.cover(x, z, voxel, region.desert());
+        BlockState town = towns.cover(x, z, voxel);
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
         BlockState dead = gates.ground(x, z, top);
@@ -783,7 +784,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // full-grown crowns already close over one, however many the region's own woods would crowd in.
         double inside = towns.inside(x, z);
         if (inside <= 0.25) return open;
-        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * townLand.growth(Math.max(BROAD, scale(voxel)), x, z) * grove;
+        double grove = Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1), trees = 2 * Math.min(Double.isNaN(real) ? 0.2 : real, 0.4) + 3 * Math.max(0.12, townLand.decay(x, z).green()) * grove;
         // The last houses stand in woods that thin out towards the town.
         return open + (Math.min(1, trees / usualTrees) - open) * Math.min(1, 1 + Math.log(inside) / Math.log(4));
     }
