@@ -312,7 +312,7 @@ final class GrassModel extends WrapperBlockStateModel {
         return m.snow() ? mix(colour, 0xFFF4F8FF, by) : colour;
     }
 
-    private static int mix(int a, int b, float t) {
+    static int mix(int a, int b, float t) {
         int c = 0xFF000000;
         for (int shift = 0; shift < 24; shift += 8) c |= Math.round(Meadow.lerp(a >> shift & 255, b >> shift & 255, t)) << shift;
         return c;
