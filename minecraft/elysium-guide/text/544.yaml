@@ -1,0 +1,9 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 544
+  title: Laguna Dry Forest
+  text: Dry tropical forest on the mountains at the Cape, cut off from the mainland forests by the sea.
+species:
+  mauto:
+    title: Mauto
+    text: A feathery-leaved tree that falls bare in the dry season.

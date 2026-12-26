@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_sentry",
+  "version": "${version}",
+  "name": "Elysium Sentry",
+  "description": "Gun drones that guard the outside of tall buildings. Needed on both sides: it adds entities.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.sentry.ElysiumSentry"],
+    "client": ["dev.elysium.sentry.client.ElysiumSentryClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "fabric-api": "*",
+    "minecraft": "~26.2"
+  }
+}

@@ -1,0 +1,15 @@
+# Northern Mexico. Keys match the plant database. Facts partly checked (cactus, boojum, elephant tree, agave, canyon); the rest from general knowledge.
+region:
+  id: 432
+  title: Meseta Central
+  text: A high dry plateau of nopal, creosote and branching yuccas taller than a house.
+species:
+  palma_china:
+    title: Palma china
+    text: A giant yucca with a thick trunk and heavy arms. It hangs out long clusters of white flowers.
+  texas_prickly_pear:
+    title: Nopal
+    text: Flat pads and red fruit. Both are eaten.
+  honey_mesquite:
+    title: Mesquite
+    text: A small tree with very deep roots and sweet pods.

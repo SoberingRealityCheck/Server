@@ -49,6 +49,14 @@
   rebase: {'biomesoplenty:dryland': 'minecraft:desert', 'wilderwild:parched_forest': 'minecraft:desert', 'terralith:sandstone_valley': 'minecraft:desert', 'terralith:shrubland': 'minecraft:desert', 'wilderwild:arid_forest': 'minecraft:desert', 'terralith:fractured_savanna': 'minecraft:desert', 'terralith:savanna_slopes': 'minecraft:desert', 'terralith:savanna_badlands': 'minecraft:desert', 'biomesoplenty:rocky_shrubland': 'minecraft:desert', 'terralith:highlands': 'minecraft:desert', 'terralith:hot_shrubland': 'minecraft:desert', 'terralith:stony_spires': 'minecraft:desert', 'biomesoplenty:lush_desert': 'minecraft:desert', 'minecraft:savanna_plateau': 'minecraft:desert', 'minecraft:wooded_badlands': 'minecraft:desert', 'terralith:granite_cliffs': 'minecraft:desert', 'wilderwild:sparse_forest': 'minecraft:desert'}
   also: [biomesoplenty:dryland, biomesoplenty:lush_desert, biomesoplenty:rocky_shrubland, minecraft:savanna_plateau, minecraft:wooded_badlands, terralith:fractured_savanna, terralith:granite_cliffs, terralith:highlands, terralith:hot_shrubland, terralith:sandstone_valley, terralith:savanna_badlands, terralith:savanna_slopes, terralith:shrubland, terralith:stony_spires, wilderwild:arid_forest, wilderwild:parched_forest, wilderwild:sparse_forest]
   # cardon and cirio over granite boulder fields, elephant trees, palm oases in the canyon floors
+  landscape:              # open pale pavement and boulder ground, a few cardon-cirio stands
+    size: [90, 300]
+    zones:
+    - {share: 0.5, trees: {cover: [0.0, 0.01], patch: none}, shrubs: 0.45, ground: 0.5, flowers: 0.5}
+    - {share: 0.35, trees: {cover: [0.02, 0.05]}, shrubs: 1.0, ground: 1.0, flowers: 1.0}
+    - {share: 0.15, trees: {cover: [0.08, 0.16], patch: {size: [12, 30], share: 0.4}}, shrubs: 1.4, ground: 1.2, flowers: 1.3}
+    creek: {cover: 0.2, shrubs: 1.5}
+    stands: none
   tree_cover: 0.08
   trees: {cardon: 3, boojum: 3, elephant_tree: 1.5, mexican_fan_palm: 1.5, palo_verde: 0.5, organ_pipe: 1}
   shrubs: {ocotillo: 2, bajada_creosote: 3}
@@ -58,7 +66,7 @@
   flowers: {desert_marigold: 1}
   flower_density: 0.3
   cactus: {tree_cholla: 2, shaws_agave: 1.5, barrel_cactus: 1}
-  cactus_density: 1.0
+  cactus_density: 0.45
   niches:
     mexican_fan_palm: {water: riparian}
     boojum: {elevation: [0, 1100]}

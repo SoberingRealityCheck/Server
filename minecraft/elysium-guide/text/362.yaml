@@ -1,0 +1,31 @@
+# Pacific Northwest (branch claude/project-thread-p4eowz). Player-facing guidebook text.
+# Facts are from general knowledge; only two were spot-checked against a source.
+region:
+  id: 362
+  title: Okanogan Dry Forest
+  text: Tawny grass hills with scattered pines, and darker fir in the gullies.
+species:
+  ponderosa_pine:
+    title: Ponderosa pine
+    text: A tall pine of dry country with long needles in bundles. Old trunks turn orange in broad plates that smell faintly
+      of vanilla.
+  douglas_fir:
+    title: Rocky Mountain Douglas fir
+    text: The inland form of Douglas fir, shorter and bluer than the coast tree. It takes cold and drought better.
+  bluebunch_wheatgrass:
+    title: Bluebunch wheatgrass
+    text: A bunchgrass of dry hills, green in spring and tan by late summer. The clumps leave bare soil between them.
+  arrowleaf_balsamroot:
+    title: Arrowleaf balsamroot
+    text: Big yellow daisy flowers over arrow-shaped grey leaves. A deep taproot lets it outlast summer drought.
+  big_sagebrush:
+    title: Big sagebrush
+    text: A grey aromatic shrub that fills whole basins. Its silver hairs save water. It is not a true sage but a relative
+      of daisies.
+  naturalist:deer:
+    title: Deer
+    text: The black-tailed deer west of the mountains and mule deer to the east are forms of one species. They browse at dawn
+      and dusk.
+  naturalist:black_bear:
+    title: Black bear
+    text: 'A good climber that eats mostly plants: berries, roots and grubs, with salmon where the rivers run.'

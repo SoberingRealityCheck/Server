@@ -16,7 +16,9 @@ public final class CityRenderer {
 	/** The widest scale, in chunks per tile, that still draws footprints. */
 	public static final int MAX_GRID_CHUNKS = SurfaceTiling.CITY_TILE_CHUNKS / 2;
 	private static final Identifier WHITE = Identifier.fromNamespaceAndPath("elysium_map", "white.png");
-	private static final int INK = 0x330000, FILL = 0x8A5A3C;
+	private static final int TILE_INK = 0x330000, TILE_FILL = 0x8A5A3C;
+	/** On the charcoal map the streets are drawn with the same stick as everything else. */
+	private static final int CHARCOAL_INK = 0x2E2420, CHARCOAL_FILL = 0x6E625A;
 
 	private CityRenderer() {
 	}
@@ -58,7 +60,8 @@ public final class CityRenderer {
 		for (int z = 0; z < cells; z++) {
 			for (int x = 0; x < cells; x++) built[z][x] = count[z][x] * cells * cells >= 128;
 		}
-		int ink = ARGB.color((int) (alpha * 220), INK), fill = ARGB.color((int) (alpha * 150), FILL);
+		boolean charcoal = folk.sisby.antique_atlas.AntiqueAtlas.CONFIG.sketchMap;
+		int ink = ARGB.color((int) (alpha * 220), charcoal ? CHARCOAL_INK : TILE_INK), fill = ARGB.color((int) (alpha * 150), charcoal ? CHARCOAL_FILL : TILE_FILL);
 		for (int z = 0; z < cells; z++) {
 			int y0 = z * chunkPixels / cells, y1 = (z + 1) * chunkPixels / cells;
 			for (int x = 0; x < cells; ) {

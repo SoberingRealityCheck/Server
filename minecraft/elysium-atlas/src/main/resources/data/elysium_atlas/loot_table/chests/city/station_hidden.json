@@ -1,0 +1,683 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 3,
+    "max": 5
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:torch",
+     "weight": 10,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 12
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:rail",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 16
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:coal",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 6
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_nugget",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 8
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:lantern",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:minecart",
+     "weight": 2
+    }
+   ]
+  },
+  {
+   "rolls": 2,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_13",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_cat",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_blocks",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_chirp",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_far",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_mall",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_mellohi",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_stal",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_strad",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_ward",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_wait",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:music_disc_otherside",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:kebab"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:alban"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:aztec"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:wanderer"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:graham"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:sea"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:sunset"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:courbet"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:match"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:bust"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:painting",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:painting/variant": "minecraft:stage"
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:angler_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:archer_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:arms_up_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:brewer_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:explorer_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:friend_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:heart_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:howl_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:mourner_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:plenty_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:shelter_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:snort_pottery_sherd",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:clock",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:compass",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:spyglass",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:goat_horn",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:map",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:flower_banner_pattern",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:globe_banner_pattern",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:flower_pot",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:name_tag",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "Water line",
+         "author": "a tenant",
+         "pages": [
+          "Marked the stairwell again. Third step this year. Downstairs have moved up with us, and the piano stays where it is."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "Last shift",
+         "author": "night desk",
+         "pages": [
+          "Nobody relieved me. I locked the front, left the key in the usual place and walked to the gate with the others."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "To whoever",
+         "author": "M.",
+         "pages": [
+          "We could not carry it all. Take what you need. Leave the music if you can stand to."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "Gate queue",
+         "author": "number 4411",
+         "pages": [
+          "Day six in line. They say the far side has trees. They say a lot of things. The frame hums all night."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "Roof garden",
+         "author": "the top floor",
+         "pages": [
+          "Beans did well. Tomatoes did not. The birds took the rest and I find I do not mind."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "Inventory",
+         "author": "stores",
+         "pages": [
+          "Counted twice. The numbers are right. There is just nobody left to hand them to."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "For June",
+         "author": "Dad",
+         "pages": [
+          "If you came back: the good tin is where we always hid your birthday things."
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:written_book",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:written_book_content": {
+         "title": "Notice",
+         "author": "building committee",
+         "pages": [
+          "The lifts will not be repaired. Please stop asking. Please look in on the sixth floor."
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 0,
+    "max": 2
+   },
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/canned_apples",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/pickled_carrots",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/pickled_potatoes",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/pickled_mushrooms",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/pickled_tomatoes",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/sweet_berry_jam",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/pumpkin_jam",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/mead",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/honey_ginger_tea",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/molasses",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:food/matcha/cheese",
+     "weight": 3
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:tag",
+     "name": "elysium_atlas:old_world_common",
+     "expand": true,
+     "weight": 100,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 100
+    }
+   ]
+  }
+ ]
+}

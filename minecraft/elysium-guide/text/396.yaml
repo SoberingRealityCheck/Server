@@ -1,0 +1,29 @@
+region:
+  id: 396
+  title: Northern Plains
+  text: Rolling grassland with sandstone-capped buttes. Trees grow mostly along the creeks.
+species:
+  western_wheatgrass:
+    title: Western wheatgrass
+    text: A stiff, blue-green grass that spreads by underground stems.
+  blue_grama:
+    title: Blue grama
+    text: A short grass whose curved seed heads look like little eyelashes.
+  needle_and_thread:
+    title: Needle-and-thread
+    text: Each sharp seed trails a long, twisting thread.
+  plains_cottonwood:
+    title: Plains cottonwood
+    text: A big creekside tree that releases seeds on tufts of white fluff.
+  big_sagebrush:
+    title: Big sagebrush
+    text: A silver-grey shrub with a strong scent and leaves tipped with three small teeth.
+  prairie_crocus:
+    title: Prairie crocus
+    text: A hairy purple flower that opens in early spring, often soon after the snow melts.
+  "naturalist:deer":
+    title: Deer
+    text: Mule deer of the open country have large ears and bound away on all four feet at once.
+  "minecraft:rabbit":
+    title: Cottontail
+    text: A small rabbit with a white puff of a tail that hides in brush.

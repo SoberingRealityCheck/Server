@@ -1,0 +1,56 @@
+# 1:1 world frame and tile format
+
+Fixed on 2026-12-26. Saved worlds depend on it, so do not change it; add a new version instead.
+
+## Frame
+
+- 1 block = 1 projected metre. Block x = east, z = south, Y = metres above sea level.
+- North America: Lambert conformal conic, WGS84, true at 30 N and 50 N, block (0, 0) at 40 N 100 W (Kansas-Nebraska line).
+  PROJ: `+proj=lcc +lat_1=30 +lat_2=50 +lat_0=40 +lon_0=-100 +ellps=WGS84`, z = -northing.
+- Code: `java/dev/elysium/earth/WorldFrame.java`, `src/frame.rs`.
+
+Why this one:
+
+- Shapes and slopes stay true, because it is conformal. Its size error depends only on latitude: within 2% from
+  25 N to 54 N, 5% at Mexico City, 10% at Fairbanks. A straight Mercator would be 35% too large at the Tetons.
+- The play area stays within 6 million blocks of (0, 0), inside the 30 million border and close enough that
+  32-bit coordinates in rendering code lose little precision.
+- Cost: "north" in the game is off true north away from 100 W. By 7 degrees at the Tetons, 17 in New York.
+
+| place         | x          | z          |
+|---------------|------------|------------|
+| Grand Teton   |   -856,468 |   -461,707 |
+| Valles Caldera |   -581,680 |    427,200 |
+| Los Alamos    |   -561,197 |    430,772 |
+| Santa Fe      |   -530,591 |    454,199 |
+| New York      |  2,132,866 |   -396,977 |
+| San Francisco | -1,926,490 |       -969 |
+| Mexico City   |     95,335 |  2,292,777 |
+| Anchorage     | -2,707,307 | -3,165,263 |
+| Honolulu      | -5,789,004 |    118,488 |
+
+The rest of the globe: North America owns the box x -6.2M..5.0M, z -6.2M..4.2M. Other continents get their own
+low-distortion frame in their own box later, with open ocean between boxes. Nothing else is placed yet.
+
+## Tiles
+
+Level 0, 1, 2, 3, 4 = 1, 4, 16, 64, 256 blocks per pixel. Tile (level, tx, tz) is 512 x 512 pixels and starts at
+block (tx * 512 * spacing, tz * 512 * spacing). Indices can be negative. Pixel centres are at +0.5. Row 0 is north.
+File: `{level}/{tx}_{tz}.elt`, little endian.
+
+| bytes | content |
+|-------|---------|
+| 0     | `ELT1` |
+| 4     | u8 level |
+| 5     | u8 flags: bit 0 = has a water raster |
+| 6     | u16 zero |
+| 8     | i32 tx, i32 tz |
+| 16    | f32 scale, f32 offset: metres = value * scale + offset |
+| 24    | zlib stream: 256 x u16 source detail in metres (16 x 16 cells of 32 pixels), ground, water |
+
+Ground and water are 512 x 512 i16, stored as the change from the left neighbour (first column: from the pixel
+above; first pixel: from 0), with all low bytes first and then all high bytes. Water is the water surface, or -32768
+where dry. Under water, ground is the bed if it is known, otherwise equal to the water surface.
+
+Every tile in the box exists. Where the source is coarser than the level, the tile is a smooth interpolation, and the
+source detail cells say how much detail is real.

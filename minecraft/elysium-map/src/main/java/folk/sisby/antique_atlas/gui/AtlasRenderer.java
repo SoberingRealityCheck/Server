@@ -234,6 +234,8 @@ public interface AtlasRenderer {
 	}
 
 	default void renderTiles(GuiGraphicsExtractor context, float alpha) {
+		boolean sketch = AntiqueAtlas.CONFIG.sketchMap && dim() == Level.OVERWORLD;
+		if (sketch) dev.elysium.map.SketchRenderer.render(this, context);
 		int mapStartChunkX = MathUtil.roundToBase(screenXToWorldX(bookX()) >> 4, tileChunks()) - 2 * tileChunks();
 		int mapStartChunkZ = MathUtil.roundToBase(screenYToWorldZ(bookY()) >> 4, tileChunks()) - 2 * tileChunks();
 		int mapEndChunkX = MathUtil.roundToBase(screenXToWorldX(bookX() + bookWidth()) >> 4, tileChunks()) + 2 * tileChunks();
@@ -251,7 +253,8 @@ public interface AtlasRenderer {
 		context.pose().scale(effectiveScale, effectiveScale);
 
 		Map<TileTexture, Collection<SubTile>> tileTextures = new Reference2ObjectArrayMap<>();
-		for (SubTileQuartet subTiles : tiles) {
+		// The sketch draws its own ground, trees and places.
+		if (!sketch) for (SubTileQuartet subTiles : tiles) {
 			for (SubTile subtile : subTiles) {
 				if (subtile == null || subtile.texture == null) continue;
 				tileTextures.computeIfAbsent(subtile.texture, k -> new ArrayList<>()).add(subtile.copy());
@@ -271,7 +274,7 @@ public interface AtlasRenderer {
 		});
 
 		context.pose().popMatrix();
-		if (tileChunks() <= RiverRenderer.MAX_TILE_CHUNKS) RiverRenderer.render(this, context, alpha);
+		if (!sketch && tileChunks() <= RiverRenderer.MAX_TILE_CHUNKS) RiverRenderer.render(this, context, alpha);
 		dev.elysium.map.CityRenderer.render(this, context, alpha);
 	}
 }

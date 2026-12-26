@@ -36,6 +36,8 @@ public final class ElysiumAtlas implements ModInitializer {
     @Override
     public void onInitialize() {
         TintedBlocks.register();
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
+                .register(CreekFlowPayload.TYPE, CreekFlowPayload.CODEC);
         dev.elysium.atlas.geo.Vents.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
                 new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
@@ -61,6 +63,8 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.flora.TrailFeature(dev.elysium.atlas.flora.TrailFeature.Config.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "pond"),
                 new dev.elysium.atlas.flora.PondFeature(dev.elysium.atlas.flora.PondFeature.Config.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "moss_growth"),
+                new dev.elysium.atlas.flora.MossGrowthFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.flora.ScaledCountPlacement.TYPE = Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,
                 Identifier.fromNamespaceAndPath(MOD_ID, "scaled_count"), () -> dev.elysium.atlas.flora.ScaledCountPlacement.CODEC);
         dev.elysium.atlas.flora.DrownedPlacement.TYPE = Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE,
@@ -69,24 +73,44 @@ public final class ElysiumAtlas implements ModInitializer {
                 new dev.elysium.atlas.nether.HangingCityFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "star_cavern"),
                 new dev.elysium.atlas.nether.StarCavernFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.SporeBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "spore_field"),
+                new dev.elysium.atlas.nether.SporeFieldFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "great_roots"),
+                new dev.elysium.atlas.nether.GreatRootsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.GreatRootsBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "folded_ground"),
+                new dev.elysium.atlas.nether.FoldedGroundFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "alpha_islands"),
+                new dev.elysium.atlas.nether.AlphaIslandsFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+        dev.elysium.atlas.nether.AlphaBlocks.register();
+        dev.elysium.atlas.nether.SlagBlocks.register();
+        Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "slag_terraces"),
+                new dev.elysium.atlas.nether.SlagFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         dev.elysium.atlas.nether.StarBirds.register();
         dev.elysium.atlas.nether.Lethe.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             Variants.bind(server.registryAccess());
             boolean on = usesAtlas(server);
             AtlasFluidPicker.atlasSettings = on && overworldGenerator(server) instanceof NoiseBasedChunkGenerator g ? g.generatorSettings().value() : null;
+            Atlas.worldSeed = server.getWorldGenSettings().options().seed();
+            dev.elysium.atlas.nether.GreatRoots.get().clear();
             Atlas.unload();
+            dev.elysium.atlas.nether.SlagFields.get().clear();
+            dev.elysium.atlas.nether.SlagFeature.clear();
             Atlas.setActive(on);
             if (on) {
-                checkProfile(server);
-                attach(server);
-            }
+                String wrong = WorldAtlas.use(server.getWorldPath(LevelResource.ROOT));
+                if (wrong != null) throw new IllegalStateException(wrong);   // singleplayer is stopped earlier, on the world list
+            } else Atlas.use(null);
+            Atlas.setActive(on);
+            if (on) attach(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(ElysiumAtlas::onStarted);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.elysium.atlas.site.StationAdvancement::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Atlas.setActive(false);
-            Atlas.unload();
+            Atlas.use(null);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(
                 Commands.literal("atlas").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -120,31 +144,6 @@ public final class ElysiumAtlas implements ModInitializer {
         return null;
     }
 
-    /**
-     * Before any level loads: refuse a world built with other global settings (scale, sea level, vertical transfer,
-     * tuning), since every new chunk would be at a different height from the old ones. Other differences (areas added
-     * or rebaked) are joined to the explored land instead. -Delysium_atlas.allowProfileChange=true starts anyway.
-     * Worlds stamped before "compat" was recorded are held to the whole profile hash, as they were.
-     */
-    private static void checkProfile(MinecraftServer server) {
-        Atlas a = Atlas.get();
-        Path stamp = server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas.properties");
-        if (!Files.exists(stamp) || Boolean.getBoolean("elysium_atlas.allowProfileChange")) return;
-        Properties p = read(stamp);
-        String was = p.getProperty("compat"), wasHash = p.getProperty("profile_hash");
-        boolean fits = was != null ? was.equals(a.compat) : wasHash == null || a.profileHash == null || wasHash.equals(a.profileHash);
-        if (!fits)
-            throw new IllegalStateException("World was generated with atlas profile " + p.getProperty("profile") + " but the installed atlas (" + a.profileName
-                    + ") differs in scale, sea level, heights or tuning.json. Install the matching atlas or start a new world "
-                    + "(-Delysium_atlas.allowProfileChange=true overrides).");
-    }
-
-    private static Properties read(Path stamp) {
-        Properties p = new Properties();
-        try (var r = Files.newBufferedReader(stamp)) { p.load(r); } catch (IOException e) { throw new UncheckedIOException(e); }
-        return p;
-    }
-
     private static void attach(MinecraftServer server) {
         try {
             Atlas.get().attach(server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas"), true);
@@ -167,7 +166,7 @@ public final class ElysiumAtlas implements ModInitializer {
         Path stamp = server.getWorldPath(LevelResource.ROOT).resolve("elysium_atlas.properties");
         try {
             if (Files.exists(stamp)) {
-                Properties p = read(stamp);
+                Properties p = WorldAtlas.read(stamp);
                 String was = p.getProperty("atlas_version");
                 if (!a.version.equals(was) || a.profileHash != null && !a.profileHash.equals(p.getProperty("profile_hash")))
                     Atlas.LOG.info("The atlas has changed since this world was made ({} -> {}). New land meets explored land over a blended "
@@ -313,7 +312,7 @@ public final class ElysiumAtlas implements ModInitializer {
         int bx = (int) Math.floor(b[0]), bz = (int) Math.floor(b[1]);
         int y = level.getChunk(bx >> 4, bz >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, bx & 15, bz & 15) + 1;
         player.teleportTo(level, bx + 0.5, y, bz + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
-        c.getSource().sendSuccess(() -> Component.literal(String.format("Teleported to %.0f %.0f %.0f", b[0], y, b[1])), true);
+        c.getSource().sendSuccess(() -> Component.literal(String.format("Teleported to %d %d %d", bx, y, bz)), true);
         return 1;
     }
 }

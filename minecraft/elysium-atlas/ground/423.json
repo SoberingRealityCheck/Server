@@ -1,0 +1,32 @@
+{
+ "name": "California Oak Woodland",
+ "scree": [36, 42],
+ "rock": [42, 50],
+ "rocks": {
+  "layout": "patches",
+  "size": 1200,
+  "joint": 25,
+  "blocks": ["minecraft:stone", "minecraft:sandstone", "minecraft:stone"]
+ },
+ "scree_blocks": ["minecraft:coarse_dirt", "minecraft:gravel"],
+ "wet": {
+  "distance": 30,
+  "rise": 4,
+  "blocks": ["minecraft:grass_block", "minecraft:gravel"],
+  "trees": 3,
+  "shrubs": 1.5
+ },
+ "facing": {
+  "min_slope": 8,
+  "north": {
+   "trees": 2.2,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 0.35,
+   "shrubs": 1.2
+  }
+ },
+ "sources": [],
+ "guesses": "everything here is estimated from photos and general notes on north-facing oak woods"
+}

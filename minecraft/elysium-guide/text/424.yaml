@@ -1,0 +1,11 @@
+# Player-facing guidebook text. Facts are from general knowledge and still need a source check.
+region:
+  id: 424
+  title: Mountain Chaparral
+  text: >-
+    Shrubs so thick that you follow the trail or do not pass.
+species:
+  manzanita:
+    title: Manzanita
+    text: >-
+      A shrub with smooth twisting red stems.

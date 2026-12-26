@@ -144,13 +144,13 @@
     bald_cypress: {water: riparian}         # the line of big trees along every clear creek
   ground_surface:
     geology: "Edwards limestone, thin rocky soils; bedded ledges, stepped scarps, white gravel bars in the creeks."
-    rock: [smooth_stone, stone]   # diorite speckles read as snow from above
+    rock: [stone, andesite]   # diorite and smooth stone read as white squares on the ledges
     outcrops: few
     outcrop_size: small
     ledges: {every: 3, keep: 0.3}
-    strata: [smooth_stone, stone, andesite, smooth_stone, diorite, stone]
+    strata: [stone, stone, andesite, smooth_sandstone, stone, tuff]
     subsoil: stone
-    banks: {blocks: [diorite, andesite], distance: 1}   # pale gravel bars; calcite reads as snow, smooth stone as paving
+    banks: {blocks: [stone, andesite], distance: 1}   # plain grey bars; diorite and calcite read as snow
     soil: {coarse_dirt: some}
   micro: {boulders: 0.006, fallen_logs: 0.003, trails: 0.008}   # loose limestone, dead cedar, deer trails
   patches:
@@ -351,7 +351,7 @@
     outcrops: none
     strata: [smooth_sandstone, white_terracotta, terracotta, red_terracotta, red_sandstone, orange_terracotta, red_terracotta]
     soil: {coarse_dirt: few}
-    banks: {blocks: [red_sand, coarse_dirt], distance: 2}
+    banks: {blocks: [sand, coarse_dirt], distance: 2}
   micro: {trails: 0.004}
   fauna:   # pronghorn, prairie dog and burrowing owl are on the wishlist
     - {type: rabbit, weight: 10, group: [1, 3]}
@@ -367,9 +367,9 @@
   tree_cover: 0.035
   trees: {brush_mesquite: 2.5, pinyon_pine: 1, faxon_yucca: 0.8, cottonwood: 1.5}
   shrubs: {bajada_creosote: 9, ocotillo: 0.8, one_seed_juniper: 1}
-  shrub_density: 1.1
+  shrub_density: 1.5
   ground: {black_grama: 1.2, tobosa: 1, dead_brush: 0.6}
-  ground_density: 0.7
+  ground_density: 0.9
   flowers: {desert_marigold: 1, sacred_datura: 0.3}
   flower_density: 0.35
   cactus: {texas_prickly_pear: 2, tree_cholla: 0.8, lechuguilla: 2.5, sotol: 2}
@@ -389,8 +389,8 @@
     outcrops: few
     strata: [dripstone_block, light_gray_terracotta, white_terracotta, dripstone_block, light_gray_terracotta, brown_terracotta]
     ledges: {every: 3, keep: 0.6}
-    soil: {coarse_dirt: some, gravel: some}
-    top: sand
+    soil: {coarse_dirt: many, gravel: some, sand: few}
+    top: coarse_dirt   # bare tan-brown earth between the shrubs; sand on top read as a beach
     subsoil: dripstone_block
   micro: {boulders: 0.006, trails: 0.004}
   fauna:
@@ -893,12 +893,13 @@
   patches:
     trees: {size: 44, share: 0.45, outside: 0.12}
   shrubs: {coyote_willow: 1}
-  ground: {big_sagebrush: 1.5, blackbrush: 2, rabbitbrush: 0.7, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
-  ground_density: 0.7
+  ground: {big_sagebrush: 1.5, blackbrush: 2, rabbitbrush: 1.4, mormon_tea: 0.7, indian_ricegrass: 1.5, blue_grama: 1, big_galleta: 0.7, dead_brush: 0.3}
+  ground_density: 1.1
   flowers: {scarlet_globemallow: 0.6, indian_paintbrush_west: 0.3, desert_marigold: 0.4}
-  flower_density: 0.3
+  flower_density: 0.1
   cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
   cactus_density: 0.35
+  clumps: {rabbitbrush: {size: 28, share: 0.22, outside: 0.03}}
   niches:
     utah_juniper: {elevation: [1300, 2250]}
     pinyon_pine: {elevation: [1600, 2350]}
@@ -919,11 +920,13 @@
     biomesoplenty:highland: terralith:shrubland
     terralith:shield: terralith:shrubland
     terralith:snowy_shield: terralith:shrubland
+    biomesoplenty:pasture: terralith:shrubland   # its barley turned the canyon floors into green fields
   ground_surface:
     geology: "Flat-bedded Mesozoic and Paleozoic sandstones, shales and limestones in cliffs and benches."
     rock: [terracotta, brown_terracotta]
     outcrops: some
-    soil: {red_sand: some, coarse_dirt: many, terracotta: some}
+    soil: {coarse_dirt: many, red_sand: some, terracotta: some}   # the Jemez and Abiquiu red earth
+    top: coarse_dirt
     banks: {blocks: [sand, coarse_dirt], distance: 4}
     strata: &plateau [brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, red_terracotta, brown_terracotta, brown_terracotta, brown_terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, terracotta, white_terracotta, white_terracotta, white_terracotta, sandstone, sandstone, sandstone, sandstone, terracotta, terracotta, terracotta, terracotta, light_gray_terracotta, light_gray_terracotta, terracotta, terracotta, terracotta, terracotta]
     strata_depth: 16

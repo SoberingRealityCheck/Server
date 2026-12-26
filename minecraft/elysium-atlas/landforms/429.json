@@ -1,0 +1,75 @@
+{
+ "exemplar": "canyonlands",
+ "boost": 50,
+ "hills": 0,
+ "floor": 12,
+ "river_width": 1.0,
+ "rock": [
+  "minecraft:terracotta",
+  "minecraft:brown_terracotta",
+  "minecraft:terracotta",
+  "minecraft:orange_terracotta",
+  "minecraft:granite",
+  "minecraft:terracotta",
+  "minecraft:white_terracotta",
+  "minecraft:brown_terracotta"
+ ],
+ "form": [
+  {
+   "cell": 640,
+   "chance": 0.08,
+   "radius": [
+    16,
+    34
+   ],
+   "height": [
+    46,
+    96
+   ],
+   "elongation": [
+    1,
+    1.5
+   ],
+   "sides": [
+    0.45,
+    0.7
+   ],
+   "top": "point",
+   "clear_of_streams": 30
+  }
+ ],
+ "tableland": {
+  "drop": [
+   8,
+   14
+  ],
+  "tier1": [
+   58,
+   86
+  ],
+  "tier2": [
+   32,
+   54
+  ],
+  "gorge": [
+   26,
+   38
+  ],
+  "inner": [
+   16,
+   26
+  ],
+  "basin": [
+   1500,
+   2200
+  ],
+  "mesa": [
+   420,
+   600
+  ],
+  "width": [
+   0.22,
+   0.3
+  ]
+ }
+}

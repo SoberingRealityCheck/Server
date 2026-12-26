@@ -70,3 +70,38 @@ common_reed: {type: wetland, spring: "#8aa85d", summer: "#7a9f5a", early_autumn:
 purple_moor_grass: {type: wetland, spring: "#9a9a68", summer: "#8a9f5a", early_autumn: "#8a9f5a", autumn: "#c0a060", late_autumn: "#c0aa7d", winter: "#c8b080"}
 arizona_fescue: {type: c4, spring: "#989e65", summer: "#8aa45e", early_autumn: "#8aa45e", autumn: "#b0905a", late_autumn: "#b09669", winter: "#b0a080"}
 mountain_brome: {type: c3, spring: "#8ab95c", summer: "#7aa85a", early_autumn: "#7aa85a", autumn: "#87a35a", late_autumn: "#8c9b5d", winter: "#8f8c66"}
+
+# --- central and southern Mexico
+zacaton: {type: c4, spring: "#96a85c", summer: "#a6a45c", early_autumn: "#b0a65c", autumn: "#bca862", late_autumn: "#bea76a", winter: "#b8a472"}
+toluca_fescue: {type: c3, spring: "#8ea866", summer: "#94a064", early_autumn: "#9ea064", autumn: "#a89c62", late_autumn: "#a89a66", winter: "#a2966c"}
+forest_brome: {type: c3, spring: "#72a84a", summer: "#6c9c48", early_autumn: "#74984a", autumn: "#84944e", late_autumn: "#8c9254", winter: "#8c8e5c"}
+forest_lasiacis: {type: c4, spring: "#57963a", summer: "#4f9430", early_autumn: "#4f9430", autumn: "#5a9236", late_autumn: "#66903a", winter: "#6e8e40"}
+pharus_grass: {type: c4, spring: "#4e8c38", summer: "#478a34", early_autumn: "#478a34", autumn: "#4e8836", late_autumn: "#578638", winter: "#5c843a"}
+bahia_grass: {type: c4, spring: "#8aa84a", summer: "#8aa23c", early_autumn: "#96a044", autumn: "#a89c50", late_autumn: "#b09a5c", winter: "#b0a070"}
+curly_grass_hilaria: {type: c4, spring: "#a4a868", summer: "#a0a860", early_autumn: "#aea862", autumn: "#bca866", late_autumn: "#c0ac72", winter: "#b8a87a"}
+slender_grama: {type: c4, spring: "#94a854", summer: "#8eaa4c", early_autumn: "#a0a850", autumn: "#b4a45a", late_autumn: "#baa866", winter: "#b4a470"}
+lasiacis: {type: c4, spring: "#649a3e", summer: "#5e9838", early_autumn: "#669838", autumn: "#749640", late_autumn: "#809448", winter: "#848e50"}
+sixweeks_threeawn: {type: annual, spring: "#8ca858", summer: "#aca464", early_autumn: "#bea86c", autumn: "#c0ac74", late_autumn: "#b6a870", winter: "#aca672"}
+
+# --- Central America
+ca_basketgrass: {type: c4, spring: "#6ca044", summer: "#64983c", early_autumn: "#66963c", autumn: "#729440", late_autumn: "#7e9248", winter: "#888e50"}
+ca_carrycillo: {type: c4, spring: "#50963c", summer: "#478e36", early_autumn: "#478e36", autumn: "#4c8c38", late_autumn: "#548a3a", winter: "#5a883c"}
+ca_carpetgrass: {type: c4, spring: "#80b046", summer: "#7aa63e", early_autumn: "#80a440", autumn: "#94a04c", late_autumn: "#a09c56", winter: "#a69a60"}
+zeugites: {type: c4, spring: "#649e4a", summer: "#5c9644", early_autumn: "#5e9444", autumn: "#669246", late_autumn: "#6c9048", winter: "#708e4a"}
+oakwood_bamboo: {type: c3, spring: "#668f46", summer: "#5f8a40", early_autumn: "#5f8a40", autumn: "#648842", late_autumn: "#688644", winter: "#6a8446"}
+paramo_bamboo: {type: c3, spring: "#8c9c54", summer: "#8e9a50", early_autumn: "#949a52", autumn: "#9c9854", late_autumn: "#a29658", winter: "#a4945c"}
+paramo_muhly: {type: c3, spring: "#9a9c58", summer: "#a49a58", early_autumn: "#aa9a5a", autumn: "#b29c60", late_autumn: "#b69e68", winter: "#b29a6c"}
+crinkleawn: {type: c4, spring: "#94a84c", summer: "#a4a44c", early_autumn: "#b0a452", autumn: "#bea25a", late_autumn: "#c4a464", winter: "#bea26e"}
+savanna_beaksedge: {type: wetland, spring: "#88a24c", summer: "#8ca048", early_autumn: "#929e4a", autumn: "#a09c50", late_autumn: "#a89a58", winter: "#a89860"}
+ca_seashore_dropseed: {type: c4, spring: "#90a860", summer: "#92a45c", early_autumn: "#98a25c", autumn: "#a49e60", late_autumn: "#aa9c66", winter: "#a89a6c"}
+# --- Caribbean and Hawaii
+cb_st_augustine: {type: c4, spring: "#7eae4a", summer: "#7aa848", early_autumn: "#7ca848", autumn: "#86a650", late_autumn: "#90a45a", winter: "#94a262"}
+cb_seashore_dropseed: {type: c4, spring: "#9cac64", summer: "#a0aa68", early_autumn: "#a6aa6a", autumn: "#b0a86e", late_autumn: "#b6aa76", winter: "#b4a87a"}
+cb_bushy_bluestem: {type: c4, spring: "#8cac52", summer: "#92a456", early_autumn: "#a0a258", autumn: "#b09a5a", late_autumn: "#b69462", winter: "#b29a6c"}
+cb_pajon: {type: c4, spring: "#98a65a", summer: "#a2a45c", early_autumn: "#aaa45e", autumn: "#b4a464", late_autumn: "#b8a66c", winter: "#b4a474"}
+cb_olyra: {type: c4, spring: "#629e3e", summer: "#5c9a3a", early_autumn: "#5c9a3a", autumn: "#629838", late_autumn: "#6a963e", winter: "#709444"}
+cb_burgrass: {type: c4, spring: "#92ac54", summer: "#9caa58", early_autumn: "#a4aa5a", autumn: "#b2a662", late_autumn: "#b8a86c", winter: "#b4a474"}
+hi_pili: {type: c4, spring: "#94a456", summer: "#a8a05a", early_autumn: "#b49e5a", autumn: "#c0a05c", late_autumn: "#c4a464", winter: "#c0a26a"}
+hi_hairgrass: {type: c3, spring: "#94a462", summer: "#98a062", early_autumn: "#a0a064", autumn: "#a89e68", late_autumn: "#ac9e6e", winter: "#a89c72"}
+hi_mountain_pili: {type: c3, spring: "#a0a66a", summer: "#a6a46a", early_autumn: "#aca46e", autumn: "#b2a272", late_autumn: "#b4a278", winter: "#b0a07c"}
+hi_ohe: {type: c4, spring: "#64a246", summer: "#5f9e42", early_autumn: "#5f9e42", autumn: "#649c44", late_autumn: "#6a9a48", winter: "#6c984c"}

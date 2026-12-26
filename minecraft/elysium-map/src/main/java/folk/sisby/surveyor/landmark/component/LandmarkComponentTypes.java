@@ -24,6 +24,7 @@ import net.minecraft.util.ProblemReporter.ScopedCollector;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -123,6 +124,23 @@ public class LandmarkComponentTypes {
 		}
 
 		int color = state.getMapColor(world, pos).calculateARGBColor(Brightness.HIGH);
+		if (color != 0) {
+			builder.add(COLOR, color);
+		}
+
+		builder.add(POS, pos);
+		return builder;
+	}
+
+	/** Like forBlock, from the state alone: no world is read, so any thread may have changed the block. No block entity. */
+	public static LandmarkComponentMap.Builder forState(LandmarkComponentMap.Builder builder, BlockState state, BlockPos pos) {
+		ItemStack stack = new ItemStack(state.getBlock());
+		builder.add(NAME, (Component)(!stack.isEmpty() ? stack.getHoverName() : state.getBlock().getName()));
+		if (!stack.isEmpty()) {
+			builder.add(STACK, stack);
+		}
+
+		int color = state.getMapColor(EmptyBlockGetter.INSTANCE, pos).calculateARGBColor(Brightness.HIGH);
 		if (color != 0) {
 			builder.add(COLOR, color);
 		}

@@ -1,0 +1,2289 @@
+{
+  "music.menu": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/menu/beginning_2",
+        "stream": true
+      },
+      {
+        "name": "music/menu/floating_trees",
+        "stream": true
+      },
+      {
+        "name": "music/menu/moog_city_2",
+        "stream": true
+      },
+      {
+        "name": "music/menu/mutation",
+        "stream": true
+      },
+      {
+        "name": "wilderwild:music/cheryltje/better_days_ahead",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "wilderwild:music/ludocrypt/horizon_afoot",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "wilderwild:music/pictochats/espial_title_version",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:rainworld/sundown",
+        "stream": true,
+        "volume": 0.98,
+        "weight": 17
+      }
+    ]
+  },
+  "music.creative": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music.game",
+        "type": "event"
+      },
+      {
+        "name": "music/game/creative/aria_math",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/biome_fest",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/blind_spots",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/dreiton",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/haunt_muskie",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/taswell",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/kayava",
+        "stream": true,
+        "volume": 0.52,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/rooftops",
+        "stream": true,
+        "weight": 3
+      }
+    ]
+  },
+  "music.credits": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/end/alpha",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/deep_ghosts",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 1
+      }
+    ]
+  },
+  "music.dragon": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/end/boss",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/threat-metropolis_night",
+        "stream": true,
+        "volume": 0.52,
+        "weight": 1
+      }
+    ]
+  },
+  "music.end": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/end/the_end",
+        "stream": true,
+        "weight": 6
+      },
+      {
+        "name": "minecraft:rainworld/past_echoes",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/underhang",
+        "stream": true,
+        "volume": 0.83,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/fading_light",
+        "stream": true,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/skywhale_ride",
+        "stream": true,
+        "volume": 0.46,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/stargazer",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/ponder",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "music.game": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/a_familiar_room",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/below_and_above",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/broken_clocks",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/featherfall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/fireflies",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/floating_dream",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/komorebi",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/lilypad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/os_piano",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/puzzlebox",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "music/game/watcher",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/yakusoku",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:rainworld/freq_shift",
+        "stream": true,
+        "volume": 0.52,
+        "weight": 8
+      },
+      {
+        "name": "minecraft:rainworld/big_moth",
+        "stream": true,
+        "volume": 0.74,
+        "weight": 8
+      },
+      {
+        "name": "minecraft:rainworld/lovely_arps",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 7
+      },
+      {
+        "name": "minecraft:rainworld/wind_chimes",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 7
+      },
+      {
+        "name": "minecraft:rainworld/light_beams",
+        "stream": true,
+        "volume": 0.42,
+        "weight": 7
+      }
+    ]
+  },
+  "music.under_water": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/water/axolotl",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/water/dragon_fish",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/water/shuniji",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "wilderwild:music/ludocrypt/dove",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "wilderwild:music/pictochats/espial",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "wilderwild:music/pictochats/anemone",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:rainworld/the_captain",
+        "stream": true,
+        "volume": 0.67,
+        "weight": 6
+      }
+    ]
+  },
+  "music.overworld.meadow": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/downpour",
+        "stream": true,
+        "volume": 0.34,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/lantern_mice",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/silicon",
+        "stream": true,
+        "volume": 0.79,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/the_coast",
+        "stream": true,
+        "volume": 0.58,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/lonesound",
+        "stream": true,
+        "volume": 0.84,
+        "weight": 1
+      }
+    ]
+  },
+  "music.overworld.forest": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/broken_clocks",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/bromeliad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/garbage_worms",
+        "stream": true,
+        "volume": 0.92,
+        "weight": 9
+      },
+      {
+        "name": "minecraft:rainworld/lovely_arps",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 8
+      },
+      {
+        "name": "minecraft:rainworld/sky_sprite",
+        "stream": true,
+        "weight": 8
+      }
+    ]
+  },
+  "music.overworld.flower_forest": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/featherfall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/garbage_worms",
+        "stream": true,
+        "volume": 0.92,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/lovely_arps",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/sky_sprite",
+        "stream": true,
+        "weight": 4
+      }
+    ]
+  },
+  "music.overworld.grove": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/eld_unknown",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/endless",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/infinite_amethyst",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/lilypad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/pokopoko",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:rainworld/garbage_worms",
+        "stream": true,
+        "volume": 0.92,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/lovely_arps",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/sky_sprite",
+        "stream": true,
+        "weight": 5
+      }
+    ]
+  },
+  "music.overworld.jungle": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/wandering_cut",
+        "stream": true,
+        "volume": 0.53,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/metal_canopy",
+        "stream": true,
+        "volume": 0.91,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/proxima",
+        "stream": true,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/garbage_city_shuffle",
+        "stream": true,
+        "volume": 0.74,
+        "weight": 3
+      }
+    ]
+  },
+  "music.overworld.sparse_jungle": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/wandering_cut",
+        "stream": true,
+        "volume": 0.53,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/metal_canopy",
+        "stream": true,
+        "volume": 0.91,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/proxima",
+        "stream": true,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/garbage_city_shuffle",
+        "stream": true,
+        "volume": 0.74,
+        "weight": 3
+      }
+    ]
+  },
+  "music.overworld.bamboo_jungle": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/wandering_cut",
+        "stream": true,
+        "volume": 0.53,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/metal_canopy",
+        "stream": true,
+        "volume": 0.91,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/proxima",
+        "stream": true,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/garbage_city_shuffle",
+        "stream": true,
+        "volume": 0.74,
+        "weight": 3
+      }
+    ]
+  },
+  "music.overworld.swamp": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/all_thats_left",
+        "stream": true,
+        "volume": 0.78,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/nest_in_metal",
+        "stream": true,
+        "volume": 0.44,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/bell_of_gesture",
+        "stream": true,
+        "volume": 0.47,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/bio_bop",
+        "stream": true,
+        "volume": 0.51,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/cup_and_handle",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 1
+      }
+    ]
+  },
+  "music.overworld.old_growth_taiga": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/swaying_fronds",
+        "stream": true,
+        "weight": 7
+      },
+      {
+        "name": "minecraft:rainworld/the_wet_moist",
+        "stream": true,
+        "weight": 7
+      },
+      {
+        "name": "minecraft:rainworld/cup_and_handle",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 7
+      }
+    ]
+  },
+  "music.overworld.desert": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/crescent_dunes",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/fireflies",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/bio-engineering",
+        "stream": true,
+        "volume": 0.84,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/onto_a_new_dawn",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/ambient_arp",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/rain",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/urban_jungle",
+        "stream": true,
+        "volume": 0.65,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/wind_chimes",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 1
+      }
+    ]
+  },
+  "music.overworld.badlands": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/crescent_dunes",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/featherfall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/bio-engineering",
+        "stream": true,
+        "volume": 0.84,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/onto_a_new_dawn",
+        "stream": true,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/ambient_arp",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/rain",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/urban_jungle",
+        "stream": true,
+        "volume": 0.65,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/wind_chimes",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 2
+      }
+    ]
+  },
+  "music.overworld.cherry_grove": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/below_and_above",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/bromeliad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/featherfall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/memories",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/raindeer_ride",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/crystalline",
+        "stream": true,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/evening_at_peace",
+        "stream": true,
+        "volume": 0.33,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/come_and_go",
+        "stream": true,
+        "volume": 0.43,
+        "weight": 3
+      }
+    ]
+  },
+  "music.overworld.frozen_peaks": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/home",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/lilypad",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/stand_tall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/trusted_component",
+        "stream": true,
+        "volume": 0.41,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/chilblain_grace",
+        "stream": true,
+        "volume": 0.83,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/sheer_ice_torrent",
+        "stream": true,
+        "volume": 0.32,
+        "weight": 5
+      }
+    ]
+  },
+  "music.overworld.snowy_slopes": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/pokopoko",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/stand_tall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/trusted_component",
+        "stream": true,
+        "volume": 0.41,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/chilblain_grace",
+        "stream": true,
+        "volume": 0.83,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/sheer_ice_torrent",
+        "stream": true,
+        "volume": 0.32,
+        "weight": 3
+      }
+    ]
+  },
+  "music.overworld.jagged_peaks": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/eld_unknown",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/endless",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/floating_dream",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/pokopoko",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/stand_tall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/stargazer",
+        "stream": true,
+        "weight": 17
+      }
+    ]
+  },
+  "music.overworld.stony_peaks": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/dry_hands",
+        "stream": true
+      },
+      {
+        "name": "music/game/eld_unknown",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/endless",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/haggstrom",
+        "stream": true
+      },
+      {
+        "name": "music/game/living_mice",
+        "stream": true
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/stand_tall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/wet_hands",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/stargazer",
+        "stream": true,
+        "weight": 13
+      }
+    ]
+  },
+  "music.overworld.deep_dark": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/ancestry",
+        "stream": true,
+        "weight": 3
+      },
+      {
+        "name": "music/game/deeper",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/dustcloud",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/ancient",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/flicker",
+        "stream": true,
+        "volume": 0.39,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/sparking_pendulum",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/distance",
+        "stream": true,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:rainworld/light_of_hope",
+        "stream": true,
+        "volume": 0.62,
+        "weight": 1
+      }
+    ]
+  },
+  "music.overworld.dripstone_caves": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "stream": true
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/deeper",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/eld_unknown",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/endless",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/infinite_amethyst",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/pokopoko",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:rainworld/lack_of_comfort",
+        "stream": true,
+        "volume": 0.48,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/mud_pits",
+        "stream": true,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/mist_engine",
+        "stream": true,
+        "volume": 0.9,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/afterhours",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 4
+      }
+    ]
+  },
+  "music.overworld.sulfur_caves": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "stream": true
+      },
+      {
+        "name": "music/game/danny",
+        "stream": true
+      },
+      {
+        "name": "music/game/deeper",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/ebb",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/eld_unknown",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/endless",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/infinite_amethyst",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/key",
+        "stream": true
+      },
+      {
+        "name": "music/game/nightly",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "music/game/oxygene",
+        "stream": true
+      },
+      {
+        "name": "music/game/pokopoko",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/subwoofer_lullaby",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:rainworld/lack_of_comfort",
+        "stream": true,
+        "volume": 0.48,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/freq_shift",
+        "stream": true,
+        "volume": 0.52,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/mud_pits",
+        "stream": true,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/mist_engine",
+        "stream": true,
+        "volume": 0.9,
+        "weight": 4
+      }
+    ]
+  },
+  "music.overworld.lush_caves": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "stream": true,
+        "volume": 0.8
+      },
+      {
+        "name": "music/game/clark",
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/featherfall",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/floating_dream",
+        "stream": true,
+        "volume": 0.5
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/mice_on_venus",
+        "stream": true
+      },
+      {
+        "name": "music/game/minecraft",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/os_piano",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/shores",
+        "stream": true,
+        "volume": 0.4,
+        "weight": 2
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "stream": true,
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/sweden",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/the_wet_moist",
+        "stream": true,
+        "weight": 6
+      },
+      {
+        "name": "minecraft:rainworld/emotion_thread",
+        "stream": true,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:rainworld/maze_of_soil",
+        "stream": true,
+        "weight": 5
+      }
+    ]
+  },
+  "music.nether.nether_wastes": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/nether/ballad_of_the_cats",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/concrete_halls",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/dead_voxel",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/nether_wastes/rubedo",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 6
+      },
+      {
+        "name": "music/game/nether/warmth",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/white_lizard",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/black_moonlight",
+        "stream": true,
+        "volume": 0.51,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/eyes_of_iron",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/random_fate",
+        "stream": true,
+        "volume": 0.79,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:rainworld/grumblebum",
+        "stream": true,
+        "volume": 0.73,
+        "weight": 2
+      }
+    ]
+  },
+  "music.nether.soul_sand_valley": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/nether/ballad_of_the_cats",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/concrete_halls",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/dead_voxel",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/soulsand_valley/so_below",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 7
+      },
+      {
+        "name": "music/game/nether/warmth",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/floes",
+        "stream": true,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/fading_light",
+        "stream": true,
+        "volume": 0.7,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/bloom",
+        "stream": true,
+        "weight": 3
+      }
+    ]
+  },
+  "music.nether.basalt_deltas": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/nether/ballad_of_the_cats",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/concrete_halls",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/dead_voxel",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/soulsand_valley/so_below",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 7
+      },
+      {
+        "name": "music/game/nether/warmth",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/underhang",
+        "stream": true,
+        "volume": 0.83,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/stone_heads",
+        "stream": true,
+        "volume": 0.72,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/efflorescence",
+        "stream": true,
+        "volume": 0.34,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:rainworld/light_of_hope",
+        "stream": true,
+        "volume": 0.62,
+        "weight": 2
+      }
+    ]
+  },
+  "music.nether.crimson_forest": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "music/game/nether/ballad_of_the_cats",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/concrete_halls",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/crimson_forest/chrysopoeia",
+        "stream": true,
+        "volume": 0.5,
+        "weight": 7
+      },
+      {
+        "name": "music/game/nether/dead_voxel",
+        "stream": true
+      },
+      {
+        "name": "music/game/nether/warmth",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/ferrous_forest",
+        "stream": true,
+        "volume": 0.73,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/deep_energy",
+        "stream": true,
+        "volume": 0.29,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:rainworld/orange_lizard",
+        "stream": true,
+        "volume": 0.41,
+        "weight": 3
+      }
+    ]
+  },
+  "music.nether.warped_forest": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "minecraft:rainworld/dark_sus",
+        "stream": true
+      },
+      {
+        "name": "minecraft:rainworld/albino",
+        "stream": true,
+        "volume": 0.74
+      },
+      {
+        "name": "minecraft:rainworld/old_growth",
+        "stream": true,
+        "volume": 0.49
+      },
+      {
+        "name": "minecraft:rainworld/lost_city",
+        "stream": true,
+        "volume": 0.83
+      }
+    ]
+  }
+}
