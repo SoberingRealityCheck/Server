@@ -103,6 +103,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final TectonicDetail crags;
     private final Noise noise;
     private final Tors tors;
+    private final SoilProvinces provinces = new SoilProvinces();
     private final EarthSites sites;
     private final OldRoads roads;
     private final EarthNether nether = new EarthNether();
@@ -382,6 +383,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
         BlockState top = null, under = null;
         double trees = 1;
+        SoilProvinces.Province province = provinces.at(id, at[0], at[1], x, z, noise);
+        BlockState bare = province != null && province.top() != null ? province.top() : region.bare();
         boolean ruled = false;
         // Beds that run only after rain: sand and gravel in dry country, wet stones and leaves under trees.
         if (s.wash && steep < 35) {
@@ -389,8 +392,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             boolean dry = region.desert() || region.treeCover < 0.2;
             // Desert sand is tan: white sand alone would draw a chalk line through red country,
             // and any sand does on grey fans, whose washes are gravel.
-            boolean grey = region.bare().is(BlockTags.TERRACOTTA) || region.bare() == Regions.block("elysium_flora:desert_earth");
-            top = dry ? mix < 0.42 ? grey ? region.bare() : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
+            boolean grey = bare.is(BlockTags.TERRACOTTA) || bare == Regions.block("elysium_flora:desert_earth");
+            BlockState[] wash = province == null ? null : province.wash();
+            top = wash != null ? wash[(int) (mix * 0.999 * wash.length)] : dry ? mix < 0.42 ? grey ? bare : Blocks.PACKED_MUD.defaultBlockState() : mix < 0.66 && !grey ? SAND : mix < 0.88 ? GRAVEL : Blocks.COARSE_DIRT.defaultBlockState()
                     : mix < 0.5 ? GRAVEL : mix < 0.75 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.MUD.defaultBlockState();
             under = GRAVEL;
             trees = 0;
@@ -423,10 +427,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             trees = rule.trees();
             // Where the map shows woods, soil holds them, with some of the rock still showing through.
             if ((rule.top() != null || rule.kind() == GroundRules.Kind.ROCK || trees < 1) && steep < 46 && covers.trees(level, x, z) > 0.35 + 0.9 * noise.even(x, z, 9, 13)) trees = Math.max(1, trees);
-            else if (rule.kind() == GroundRules.Kind.ROCK) top = under = granite != null && rule.top() == null ? tors.block(granite, x, ground, z) : rock(region, x, ground, z);
+            else if (rule.kind() == GroundRules.Kind.ROCK) top = under = granite != null && rule.top() == null ? tors.block(granite, x, ground, z) : rock(region, province, x, ground, z);
             else {
-                if (rule.top() != null) top = Regions.block(rule.top());
-                if (rule.under() != null) under = rule.kind() == GroundRules.Kind.SNOW ? SNOW_BLOCK : rock(region, x, ground - 2, z);
+                BlockState[] scree = province == null || rule.kind() != GroundRules.Kind.SCREE ? null : province.scree();
+                if (scree != null && rule.top() != null) top = scree[voxel > 2 ? 0 : (int) (noise.hash(x, z, 76) * scree.length)];
+                else if (rule.top() != null) top = Regions.block(rule.top());
+                if (rule.under() != null) under = rule.kind() == GroundRules.Kind.SNOW ? SNOW_BLOCK : rock(region, province, x, ground - 2, z);
             }
         }
         // What satellites see where no rule had a say: glaciers and lasting snow, and ground too bare for soil.
@@ -436,7 +442,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 double mix = noise.even(x, z, 14, 11);
                 // On a desert's flats bare ground is earth; its rock comes through as the land steepens.
                 double rock = region.desert() ? 0.4 * Math.clamp((steep - 12) / 16, 0, 1) : 0.4;
-                if (mix < 0.75) { top = mix < rock ? rock(region, x, ground, z) : region.bare(); if (!lones.containsKey(id)) trees *= 0.3; }
+                if (mix < 0.75) { top = mix < rock ? rock(region, province, x, ground, z) : bare; if (!lones.containsKey(id)) trees *= 0.3; }
             }
             default -> {}
         }
@@ -463,11 +469,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 double stretch = noise.even(x, z, 170, 53);
                 worn = 1.7 * stretch * stretch * (covers.kind(level, x, z) == CoverTiles.GRASS ? 0.5 : 1) * (0.7 + Math.min(1, steep / 25));
             }
-            top = region.top(x, z, voxel > 2 ? null : noise, worn);
+            if (province != null && region.desert()) top = province.top(x, z, voxel > 2 ? null : noise);
+            if (top == null) top = region.top(x, z, voxel > 2 ? null : noise, worn);
         }
         // Needle litter lies under trees, not out in the open.
         if (top.is(Blocks.PODZOL) && covers.trees(level, x, z) < 0.2 + 0.3 * noise.even(x, z, 9, 18)) top = Blocks.GRASS_BLOCK.defaultBlockState();
-        if (under == null) under = region.under();
+        if (province != null && covers.trees(level, x, z) < 0.15) trees *= province.trees();
+        BlockState subsoil = province != null && province.under() != null ? province.under() : region.under();
+        if (under == null) under = subsoil;
         // Highways run between towns; inside them the town lays the streets.
         OldRoads.Trace road = steep > 40 || towns.covers(x, z) ? null : roads.at(x, z, voxel, top, region.desert() ? 0 : Math.clamp(0.25 + region.treeCover, 0, 1));
         if (road != null) {
@@ -478,7 +487,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
         BlockState dead = gates.ground(x, z, top);
-        if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? region.under() : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
+        if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? subsoil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
         trees *= gates.trees(x, z);
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
@@ -555,7 +564,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Tors.Kind granite = tors.kind(id);
         int voxel = drawn.get()[0];
         if (granite != null && (voxel <= 2 && tors.top(x + 0.5, z + 0.5) > y - 1 || voxel <= 16 && outcrop(granite, scale(voxel), x, z, y))) return tors.block(granite, x, y, z);
-        return rock(regions.of(id), x, y, z);
+        return rock(regions.of(id), provinces.at(id, at[0], at[1], x, z, noise), x, y, z);
     }
 
     /**
@@ -587,8 +596,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
     }
 
-    private BlockState rock(Region region, int x, int y, int z) {
-        BlockState bed = region.bed(x, y, z, noise);
+    private BlockState rock(Region region, SoilProvinces.Province province, int x, int y, int z) {
+        BlockState bed = null;
+        if (province != null && province.column() != null) {
+            double[] at = lonLat(x, z);
+            bed = province.column().at(at[0], at[1], x, y, z, noise);
+        } else if (province != null && province.strata() != null) bed = Region.bed(province.strata(), province.bed(), x, y, z, noise);
+        if (bed == null) bed = region.bed(x, y, z, noise);
         if (bed != null) return bed;
         BlockState block = Regions.block(region.rules.rockAt(x, y, z));
         // Vanilla's pink granite is right for the red cliffs of low basins; up on the mountains it weathers tan.
