@@ -78,6 +78,7 @@ final class Tour {
     private volatile String broken;
     private int shot, round;
     private double clock, pictured;
+    private String picture;
     private long before, cardSince;
     private float yaw, pitch;
     private final List<Long> frames = new ArrayList<>();
@@ -118,6 +119,11 @@ final class Tour {
         if (!begun) {
             begun = true;
             begin(game, Spot.FIRE);
+        }
+        if (picture != null) {
+            // Between frames, when a shader has finished with the last one.
+            Screenshot.grab(game.gameDirectory, picture, game.gameRenderer.mainRenderTarget(), 1, saved -> {});
+            picture = null;
         }
         if (!running) return;
         settle(game);
@@ -239,7 +245,7 @@ final class Tour {
         for (int i = 0; i < shot; i++) shown += all.get(i).seconds();
         if (pictures > 0 && shown - pictured >= pictures) {
             pictured = shown;
-            Screenshot.grab(game.gameDirectory, String.format("tour_%s_%03d_%s.png", spot.name().toLowerCase(), (int) shown, s.name()), game.gameRenderer.mainRenderTarget(), 1, saved -> {});
+            picture = String.format("tour_%s_%03d_%s.png", spot.name().toLowerCase(), (int) shown, s.name());
         }
     }
 
