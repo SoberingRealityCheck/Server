@@ -716,6 +716,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         @Override public boolean allows(Holder<PlacedFeature> feature, int cx, int cz) { return SurfaceGenerator.this.allows(feature, cx, cz); }
         @Override public boolean grows(BlockState state) { return SurfaceGenerator.this.grows(state); }
         @Override public boolean missingData(Throwable failure) { return SurfaceGenerator.this.missingData(failure); }
+        @Override public boolean builtOver(int x, int z) { for (Built b : built) if (b.covers(x, z)) return true; return false; }
         @Override public int ground(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }
         @Override public Holder<Biome> biome(int x, int y, int z) { return biomeAt(x, y, z); }

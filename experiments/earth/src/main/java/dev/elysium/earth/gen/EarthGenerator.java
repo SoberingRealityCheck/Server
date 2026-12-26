@@ -99,6 +99,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthSites sites;
     private final OldRoads roads;
     private final Towns towns;
+    private final TownLand townLand;
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
 
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks) {
@@ -112,7 +113,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         sites = new EarthSites(land, blocks, seed);
         add(sites);
         roads = new OldRoads(noise);
-        towns = new Towns(tiles, new TownLand(), seed);
+        townLand = new TownLand();
+        towns = new Towns(tiles, townLand, seed);
         add(towns);
     }
 
@@ -149,6 +151,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         @Override public int surfaceY(int x, int z) { return EarthGenerator.this.surfaceY(x, z); }
         @Override public int waterY(int x, int z) { return EarthGenerator.this.waterY(x, z); }
+        @Override public boolean wet(double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(BROAD, x, z, s);
+            return !Double.isNaN(s.water);
+        }
         @Override public boolean desert(double x, double z) { return region(x, z).desert(); }
         @Override public double growth(double x, double z) { Region r = region(x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
         private Region region(double x, double z) {
@@ -585,6 +592,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double presence(Pick pick, int x, int z) {
         double usual = NicheSelectorFeature.presence(config(pick), this, seed, x, z);
         double real = covers.trees(x, z);
+        // Woods have moved into the towns since the map was made: groves where nobody mows any more, open ground between them.
+        double inside = towns.inside(x, z);
+        if (inside > 1 && !Double.isNaN(real)) real = Math.max(real, townLand.growth(x, z) * 0.75 * Math.clamp(1.7 * noise.even(x, z, 55, 20) - 0.45, 0, 1));
         return Double.isNaN(real) ? usual * usualTries(pick) / tries(pick) : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, x, z));
     }
 

@@ -22,6 +22,9 @@ public interface Built {
     /** The height it reaches over a square of columns, bounds included, or {@link #NOTHING}. May be too high, never too low. */
     int top(int x0, int z0, int x1, int z1);
 
+    /** Whether the place is taken: vanilla's surface structures keep out. */
+    default boolean covers(int x, int z) { return false; }
+
     /**
      * Writes its part of a cube: blocks into {@code section}, by position in the cube, and tags at absolute positions inside
      * the cube. Asked for every cube whose square has a {@link #top}, however deep, except those above it.

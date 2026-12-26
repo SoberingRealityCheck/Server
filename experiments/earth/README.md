@@ -46,3 +46,16 @@ that comes out beside the station. A portal in the Nether remembers which overwo
 
 Test, on a dedicated server with the pack: `experiments/playable/run.py` with `-Dearthtest.travel=PLACES.json`
 (`[[x, z], ...]`, the places structures are looked for). Add `-Dearthtest.travel.structures=true` for the structures alone.
+
+## Ruined towns
+
+`dev.elysium.earth.town` puts every town of North America into the world, in ruins, from map data; see
+`minecraft/elysium-towns` for the data and what each class does. Without town files (`towns/v1/*.etn` in the tiles
+folder or on the tile service) the world has no towns.
+
+To see a town without starting the game, on flat ground, in some seconds (`tools/town/TownView.java`):
+
+    CP="$(cat /opt/mc/compile-client.cp):../chunks3/.build/chunks3.jar:earthgen.jar:atlas.jar"
+    javac -cp "$CP" -d out tools/town/TownView.java
+    java -cp "out:$CP" TownView TILES view.png 2131800 -390900 140 190 5     # x z height yaw pitch: Manhattan from the south
+    java -cp "out:$CP" TownView TILES - 1008448 -276630                      # stashes, guarded towers, tunnels nearby

@@ -30,6 +30,7 @@ public final class Towns implements Built {
         /** The top solid block as the world is made, and the top water block or {@link Integer#MIN_VALUE}. */
         int surfaceY(int x, int z);
         int waterY(int x, int z);
+        boolean wet(double x, double z);
         boolean desert(double x, double z);
         /** 0..1: how readily plants take over. */
         double growth(double x, double z);
@@ -45,7 +46,7 @@ public final class Towns implements Built {
     final Noise noise;
     private final long seed;
     private final TileCache<TownFiles.Block> blocks = new TileCache<>(24);
-    private final TileCache<TownFiles.Far> fars = new TileCache<>(160);
+    private final TileCache<TownFiles.Far> fars = new TileCache<>(80);
     private final TileCache<Tile> tiles = new TileCache<>(72);
     private final Ruins ruins;
     private final Finds finds;
@@ -70,7 +71,7 @@ public final class Towns implements Built {
     private static int farAt(int x, int z) { return Math.floorMod(z, TownFiles.CELL) / TownFiles.FAR * TownFiles.FAR_SIZE + Math.floorMod(x, TownFiles.CELL) / TownFiles.FAR; }
 
     /** Whether a place lies inside a town, within its ragged edge. */
-    public boolean covers(int x, int z) { return inside(x, z) > 1; }
+    @Override public boolean covers(int x, int z) { return inside(x, z) > 1; }
 
     /** How far inside a town: 1 at its edge, more towards the middle, near 0 in open country. */
     public double inside(int x, int z) {
@@ -326,10 +327,21 @@ public final class Towns implements Built {
             for (int k = 0; k < 2; k++) if (share[e * 3 + 1 + k] > 0) end[e] += share[e * 3 + 1 + k] * land.ground(at[e * 4 + k * 2] / 2.0, at[e * 4 + k * 2 + 1] / 2.0);
             if (share[e * 3] != 0) { end[e] += 7; grounded = false; }
         }
-        // Long bridges rise to let ships through.
-        double rise = grounded ? Math.min(28, Math.max(0, length - 60) * 0.03) : 0, whole = length;
+        // Over wide water long bridges rise to let ships through, and hang from towers; over land they are viaducts.
+        int wet = 0;
+        double walked = 0;
+        if (length > 200) for (int k = from + 1; k < to; k++) {
+            double ax = o.x[k - 1] / 2.0, az = o.z[k - 1] / 2.0, step = Math.hypot(o.x[k] / 2.0 - ax, o.z[k] / 2.0 - az);
+            for (int n = 1; n < 10; n++) {
+                double f = (n * length / 10 - walked) / Math.max(0.01, step);
+                if (f >= 0 && f < 1 && land.wet(ax + f * (o.x[k] / 2.0 - ax), az + f * (o.z[k] / 2.0 - az))) wet++;
+            }
+            walked += step;
+        }
+        boolean water = wet >= 5;
+        double rise = grounded ? Math.min(water ? 28 : 5, Math.max(0, length - 60) * 0.03) : 0, whole = length;
         long key = (long) o.x[from] * 31_000_003L + o.z[from];
-        boolean great = length > 420 && cls <= 3 && grounded, track = cls >= RAIL, steel = track || great || noise.hash(key, 1, 60) < 0.35;
+        boolean great = water && length > 420 && cls <= 3 && grounded, track = cls >= RAIL, steel = track || great || noise.hash(key, 1, 60) < 0.35;
         double reach = 26 + 18 * noise.hash(key, 2, 60);
         int spans = Math.max(1, (int) Math.round(length / reach));
         double span = length / spans, tower = great ? Math.min(150, 18 + 0.075 * length) : 0, near = 0.27 * length, farther = 0.73 * length;
