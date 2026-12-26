@@ -6,7 +6,7 @@ import com.teamtea.eclipticseasons.common.core.map.MapChecker;
 import dev.elysium.earth.gen.Noise;
 import dev.elysium.earth.mixin.compat.seasons.ecliptic.BiomeSeedAccess;
 import io.github.pirut.chunks3.CubicLevel;
-import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -137,16 +137,16 @@ public final class SnowCover {
         return depth(level, MapChecker.idToBiome(level, slice.getSurfaceFaceBiomeId(pos)).value(), land, pos);
     }
 
-    /** Whether the leaves here are off the tree, as the atlas mod has it. */
-    public static boolean leafless(Level level, IMapSlice slice, BlockState state, BlockPos pos) {
+    /** The share of the leaves here that is off the tree, as the atlas mod has it. */
+    public static float leafless(Level level, IMapSlice slice, BlockState state, BlockPos pos) {
         return leafless(state, MapChecker.idToBiome(level, slice.getSurfaceFaceBiomeId(pos)));
     }
 
     @SuppressWarnings("unchecked")
-    public static boolean leafless(BlockState state, Holder<Biome> biome) {
-        if (!(state.getBlock() instanceof LeavesBlock)) return false;
-        var bare = (BiPredicate<BlockState, Holder<Biome>>) FabricLoader.getInstance().getObjectShare().get("elysium_atlas:bare");
-        return bare != null && bare.test(state, biome);
+    public static float leafless(BlockState state, Holder<Biome> biome) {
+        if (!(state.getBlock() instanceof LeavesBlock)) return 0;
+        var bare = (BiFunction<BlockState, Holder<Biome>, Float>) FabricLoader.getInstance().getObjectShare().get("elysium_atlas:bare");
+        return bare == null || biome == null ? 0 : bare.apply(state, biome);
     }
 
     private static float depth(Level level, Biome biome, Land land, BlockPos pos) {

@@ -26,7 +26,7 @@ abstract class SnowyDispatcherMixin {
         // each leaf block is all snowy or not at all, so the edge of a patch is scattered over a bush instead of cutting it straight
         if (state.getBlock() instanceof LeavesBlock) depth += SCATTER * ((Math.floorMod(seed, 101L) - 50) / 50F);
         // a crown is white on top and dark below: leaves under other leaves carry none, and leafless twigs are whitened by elysium_grass
-        if (depth > 0 && state.getBlock() instanceof LeavesBlock && (slice.getSolidBlockHeight(pos) > pos.getY() || SnowCover.leafless(level, slice, state, pos))) depth = 0;
+        if (depth > 0 && state.getBlock() instanceof LeavesBlock && (slice.getSolidBlockHeight(pos) > pos.getY() || SnowCover.leafless(level, slice, state, pos) > 0)) depth = 0;
         if (!Float.isNaN(depth)) info.setReturnValue(depth > 0 && MapChecker.notLightAbove(level, pos, 4));
     }
 }

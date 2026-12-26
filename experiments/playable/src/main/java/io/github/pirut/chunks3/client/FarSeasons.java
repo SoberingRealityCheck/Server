@@ -22,6 +22,7 @@ public final class FarSeasons {
 
     /** How much of the snow on the ground a leafless crown seems to carry from afar. */
     private static final float TWIGS = 0.4F;
+    private static final int BARK = 0xC8BEB4;
 
     private FarSeasons() {}
 
@@ -78,7 +79,11 @@ public final class FarSeasons {
         int tint = faces.tint(state, biome, face) & 0xFFFFFF;
         float cover = band == Integer.MIN_VALUE ? 0 : 
                 SnowCover.part(SeasonView.cover(biome, Math.floorDiv(band, 2 * LEANS + 1) * BAND + BAND / 2), LEAN * (Math.floorMod(band, 2 * LEANS + 1) - LEANS));
-        if (SnowCover.leafless(state, biome)) cover *= TWIGS;
+        float gone = SnowCover.leafless(state, biome);
+        if (gone > 0) { // near the camera the sun gets into a leafless crown, which makes it paler than the leaves' dark texture
+            cover *= mix(1, TWIGS, gone);
+            tint = mix(tint, BARK, 0.8F * gone);
+        }
         if (cover >= 0.5F) {
             FarFaces.Face snow = faces.face(Blocks.SNOW_BLOCK.defaultBlockState(), Direction.UP);
             int ground = FarMesher.multiply(face.rgb(), tint);
@@ -92,6 +97,8 @@ public final class FarSeasons {
         data[at + 4] = face.rgb() & 0xFFFFFF;
         data[at + 5] = tint;
     }
+
+    private static float mix(float a, float b, float part) { return a + (b - a) * part; }
 
     private static int mix(int a, int b, float part) {
         int out = 0;

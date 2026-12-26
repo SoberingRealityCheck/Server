@@ -3,7 +3,7 @@ package dev.elysium.atlas.client;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.Holder;
-import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.CreekFlowPayload;
 import dev.elysium.atlas.RegionRain;
@@ -31,7 +31,7 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         // for elysium_grass and elysium_earth, which draw leafless crowns as twigs
-        FabricLoader.getInstance().getObjectShare().put("elysium_atlas:bare", (BiPredicate<BlockState, Holder<Biome>>) SeasonPalettes::bare);
+        FabricLoader.getInstance().getObjectShare().put("elysium_atlas:bare", (BiFunction<BlockState, Holder<Biome>, Float>) SeasonPalettes::bare);
         ClientPlayNetworking.registerGlobalReceiver(CreekFlowPayload.TYPE,
                 (p, ctx) -> CreekFlow.receive(p.chunkX(), p.chunkZ(), p.headings()));
         CreekSounds.register();

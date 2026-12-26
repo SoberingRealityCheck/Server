@@ -61,12 +61,22 @@ public final class SeasonPalettes {
         return c == -1 ? bare : c;
     }
 
-    /** Whether these leaves are off the tree in the region of this biome now. */
-    static boolean bare(BlockState state, Holder<Biome> biome) {
+    /** How much of a crown that keeps its dead leaves over winter, as white and post oaks do, is off the tree by then. Mostly young trees and low branches hold on. */
+    private static final float SHED_EARLY = 0.35F, SHED = 0.7F;
+
+    /** The share of these leaves that is off the tree in the region of this biome now. */
+    static float bare(BlockState state, Holder<Biome> biome) {
         ClientLevel level = Minecraft.getInstance().level;
-        Integer c = level == null ? null : colour(biome, state.getBlock(), level);
-        return c != null && c == bare;
+        Region r = level == null ? null : region(biome);
+        int[] p = r == null ? null : r.leaves().get(state.getBlock());
+        if (p == null) return 0F;
+        if (colour(biome, state.getBlock(), level) == bare) return 1F;
+        int sub = now(level).sub();
+        if (r.wetFrom() >= 0 || sub > 0 && sub < 9 || !brown(p[10]) || brown(p[4])) return 0F; // in leaf now, or no autumn at all
+        return sub == 9 ? SHED_EARLY : SHED;
     }
+
+    private static boolean brown(int c) { return c != -1 && (c >> 16 & 255) > (c >> 8 & 255); }
 
     private static Region region(Holder<Biome> h) {
         if (regions == null) load();
