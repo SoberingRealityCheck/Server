@@ -44,13 +44,15 @@ final class GrassModel extends WrapperBlockStateModel {
     private final Material.Baked hanging;
     private final Material.Baked thatch;
     private final Material.Baked stems;
+    private final Material.Baked snow;
 
-    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging, Material.Baked thatch, Material.Baked stems) {
+    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging, Material.Baked thatch, Material.Baked stems, Material.Baked snow) {
         super(wrapped);
         this.blades = blades;
         this.hanging = hanging;
         this.thatch = thatch;
         this.stems = stems;
+        this.snow = snow;
     }
 
     @Override
@@ -89,6 +91,7 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
+        if (Snow.lies(state, pos, biome(level, pos), level.getBrightness(LightLayer.SKY, above))) m = m.snowed();
         int ring = Rings.ring(x, pos.getY(), z);
         float near = Rings.fade(ring), keep = Rings.keep(ring) * ElysiumGrass.settings.density;
         // Too far to tell blades apart, fewer and wider cards cover the same ground.
@@ -103,9 +106,9 @@ final class GrassModel extends WrapperBlockStateModel {
         out.pushTransform(quad -> quad.cullFace() != Direction.UP);
         super.emitQuads(out, level, pos, state, random, cull);
         out.popTransform();
-        int ground = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
+        int ground = m.snow() ? 0xFFFFFFFF : shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
         out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F).color(ground, ground, ground, ground);
-        out.materialBake(thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+        out.materialBake(m.snow() ? snow : thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
 
         if (ElysiumGrass.settings.steps) {
             for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near);
@@ -155,6 +158,11 @@ final class GrassModel extends WrapperBlockStateModel {
         return biomes.getBiomeFabric(near).unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
     }
 
+    private static Holder<Biome> biome(BlockAndTintGetter level, BlockPos pos) {
+        FabricBlockGetter biomes = (FabricBlockGetter) level;
+        return biomes.hasBiomes() ? biomes.getBiomeFabric(pos) : null;
+    }
+
     /** Whether the plant standing on this block is drawn as a bunch of our blades, by the block itself. */
     static boolean bunches(BlockAndTintGetter level, BlockPos ground, BlockState plant) {
         return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS))
@@ -188,7 +196,7 @@ final class GrassModel extends WrapperBlockStateModel {
         float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx; // r: to the right, seen from outside
         int light = light(level, beside);
         float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
-        int foot = shade(tint, bright, 0F, m.dry(), 0F), tip = shade(tint, bright * 0.9F, 0F, m.dry(), 0F);
+        int foot = frost(m, 0.8F, shade(tint, bright, 0F, m.dry(), 0F)), tip = frost(m, 0.3F, shade(tint, bright * 0.9F, 0F, m.dry(), 0F));
         for (int v = 0; v < 4; v++) {
             boolean low = v == 0 || v == 3;
             float r = v < 2 ? -0.5F : 0.5F;
@@ -219,8 +227,8 @@ final class GrassModel extends WrapperBlockStateModel {
             float y = 0.30F * row - 0.02F, h = Math.min(1.1F, m.height() * (0.7F + 0.6F * Meadow.hash(x, z, salt + 2)));
             float o = 0.86F - 0.12F * row, lean = 0.05F + 0.15F * Meadow.hash(x, z, salt + 3), turn = Meadow.hash(x, z, salt + 4) < 0.5F ? 0.03F : -0.03F;
             float slip = 0.3F * (Meadow.hash(x, z, salt + 5) - 0.5F);
-            int foot = shade(tint, GROUND * m.light() * 0.6F, 0F, 0.6F * m.straw(), 0F);
-            int top = shade(tint, m.light() * (dead ? 0.90F : 0.80F), 0F, dead ? 0.85F : 0.35F * m.straw(), dead ? Meadow.hash(x, z, salt + 6) * 0.6F : 0F);
+            int foot = frost(m, 0.6F, shade(tint, GROUND * m.light() * 0.6F, 0F, 0.6F * m.straw(), 0F));
+            int top = frost(m, 0.5F * Meadow.hash(x, z, salt + 7), shade(tint, m.light() * (dead ? 0.90F : 0.80F), 0F, dead ? 0.85F : 0.35F * m.straw(), dead ? Meadow.hash(x, z, salt + 6) * 0.6F : 0F));
             for (int v = 0; v < 4; v++) {
                 boolean high = v == 0 || v == 3;
                 float r = v < 2 ? -0.55F : 0.55F, out1 = o + (v < 2 ? -turn : turn) + (high ? lean : 0F);
@@ -250,8 +258,8 @@ final class GrassModel extends WrapperBlockStateModel {
         float ripe = dead ? Meadow.smooth(2F * (Meadow.hash(x, z, 1070 + i) + m.seedHeads()) - 1.5F) : 0F;
         float bright = m.light() * (dead ? 0.90F : 0.72F + 0.2F * Meadow.hash(x, z, 1000 + i));
         // where grass closes over the ground, little light gets down to the feet
-        int foot = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * near), 0F, 0.6F * straw, 0F);
-        int top = shade(tint, bright, 0.18F * m.bleach(), straw, ripe);
+        int foot = frost(m, 0.75F, shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * near), 0F, 0.6F * straw, 0F));
+        int top = frost(m, 0.6F * Meadow.hash(x, z, 1090 + i), shade(tint, bright, 0.18F * m.bleach(), straw, ripe));
         if (stalks > 0) {
             stand(out, x, z, i, stalks, cx, cz, dx, dz, lx, lz, h, dead, light, foot, top);
             return;
@@ -291,6 +299,11 @@ final class GrassModel extends WrapperBlockStateModel {
                 finish(out, stems, ChunkSectionLayer.SOLID);
             }
         }
+    }
+
+    /** Snow caught in the blades. */
+    private static int frost(Meadow m, float by, int colour) {
+        return m.snow() ? mix(colour, 0xFFF4F8FF, by) : colour;
     }
 
     private static int mix(int a, int b, float t) {
