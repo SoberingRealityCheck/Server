@@ -1,6 +1,7 @@
 //! Puts one tile together and packs it as described in FORMAT.md.
 
 use crate::heights::{FEATHER, Heights, Window};
+use crate::rise::{NEVER, Rise};
 use crate::water::{EVEN, LOWEST, SPREAD, Water};
 use std::io::Write;
 
@@ -14,11 +15,12 @@ const DRY: i16 = i16::MIN;
 pub struct Maker {
     pub heights: Heights,
     water: Water,
+    rise: Rise,
 }
 
 impl Maker {
     pub fn new(heights: Heights) -> Maker {
-        Maker { heights, water: Water::new() }
+        Maker { heights, water: Water::new(), rise: Rise::new() }
     }
 
     pub fn tile(&self, level: u8, tx: i32, tz: i32) -> Result<Vec<u8>, String> {
@@ -60,8 +62,16 @@ impl Maker {
             }));
         }
 
+        // The lowest sea that covers each pixel, one byte each, as the change from the left neighbour like the heights.
+        let rise: Option<Vec<u8>> = self.rise.over(&self.heights, &w, &ground.heights, &water)?;
+        let rise = rise.map(|all| (0..SIZE * SIZE).map(|i| all[inner(i)]).collect::<Vec<u8>>());
+        let rise = rise.filter(|r| r.iter().any(|&r| r != 0 && r != NEVER));
+        if let Some(r) = &rise {
+            raw.extend((0..r.len()).map(|i| r[i].wrapping_sub(before(r, i).unwrap_or(0))));
+        }
+
         let mut out = Vec::from(*b"ELT1");
-        out.extend([level, wet as u8 | (washes as u8) << 1, 0, 0]);
+        out.extend([level, wet as u8 | (washes as u8) << 1 | (rise.is_some() as u8) << 2, 0, 0]);
         out.extend(tx.to_le_bytes());
         out.extend(tz.to_le_bytes());
         out.extend(scale.to_le_bytes());
@@ -75,14 +85,16 @@ impl Maker {
 /// Neighbouring heights are close, so their differences are small numbers that zip well.
 /// All low bytes go first, then all high bytes, which are nearly always 0 or 255.
 fn pack(values: &[i16], out: &mut Vec<u8>) {
-    let change = |i: usize| {
-        let before = match i {
-            0 => 0,
-            _ if i % SIZE == 0 => values[i - SIZE],
-            _ => values[i - 1],
-        };
-        values[i].wrapping_sub(before).to_le_bytes()
-    };
+    let change = |i: usize| values[i].wrapping_sub(before(values, i).unwrap_or(0)).to_le_bytes();
     out.extend((0..values.len()).map(|i| change(i)[0]));
     out.extend((0..values.len()).map(|i| change(i)[1]));
+}
+
+/// The neighbour a pixel is stored as a change from: the left one, or in the first column the one above.
+fn before<T: Copy>(values: &[T], i: usize) -> Option<T> {
+    match i {
+        0 => None,
+        _ if i % SIZE == 0 => Some(values[i - SIZE]),
+        _ => Some(values[i - 1]),
+    }
 }

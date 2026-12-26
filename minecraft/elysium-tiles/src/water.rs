@@ -287,7 +287,7 @@ impl Water {
 pub struct Packs(Cache<String, Option<Arc<Vec<u8>>>>);
 
 impl Packs {
-    fn new() -> Packs {
+    pub fn new() -> Packs {
         Packs(Cache::new(40))
     }
 

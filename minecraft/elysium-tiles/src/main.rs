@@ -7,6 +7,7 @@ mod frame;
 mod geotiff;
 mod heights;
 mod remote;
+mod rise;
 mod tile;
 mod water;
 
@@ -21,6 +22,7 @@ pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 const USAGE: &str = "usage:
   elysium-tiles area --out DIR --levels 0,1,2 --at X,Z --size BLOCKS   tiles around a block, as files
+  elysium-tiles list FILE --out DIR                                    the tiles in a list, one `level tx tz` a line
   elysium-tiles http --port 8080                                      a web server that makes tiles
   elysium-tiles block LON LAT                                         where a place is in the world
 options: --cache DIR (downloads), --data URL_OR_DIR (our water cells), --threads N, --cover (area: land cover too)";
@@ -59,6 +61,16 @@ fn main() -> Result<()> {
                 for tz in span(z) {
                     jobs.extend(span(x).map(|tx| (level, tx, tz)));
                 }
+            }
+            let cover = options.contains_key("cover");
+            area(&new_maker(), &jobs, Path::new(&option("out", "tiles")), threads, cover)
+        }
+        Some("list") if words.len() == 2 => {
+            let mut jobs = Vec::new();
+            for line in std::fs::read_to_string(&words[1])?.lines() {
+                let mut n = line.split_whitespace().map(str::parse::<i32>);
+                let mut next = || n.next().ok_or(USAGE);
+                jobs.push((next()?? as u8, next()??, next()??));
             }
             let cover = options.contains_key("cover");
             area(&new_maker(), &jobs, Path::new(&option("out", "tiles")), threads, cover)
