@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "src", "main", "resources")
 PACK = os.path.join(RES, "resourcepacks", "regional_leaves")
 FOLIAGE_DEFAULT = 0x48B518
-REDWOOD_BARK = 0.45      # share of Terrestria's maroon that redwood bark keeps: real bark is grey-brown
+REDWOOD_BARK = 0.65      # share of Terrestria's maroon that redwood bark keeps: real bark is grey-brown
 GREY_MEAN = 0.566        # vanilla oak_leaves texture mean, so a retextured leaf is as bright as an oak under the same tint
 
 # vanilla leaves with greyscale textures and fixed tints: species colour = the fixed tint
