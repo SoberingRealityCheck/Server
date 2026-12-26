@@ -12,5 +12,7 @@ Client mod. Draws tufts on bare grass blocks. They are part of the chunk's pictu
 
 Settings are in `config/elysium_grass.json`: `density` (0 turns the mod off, 1 is normal) `distance` in blocks, and `steps` (grass hanging over the open sides of grass blocks). Each ecoregion's grass (cover, height, lean, straw, seed heads, patchiness, seasons) is in `src/main/resources/regions.json`, written by `tools/regions.py` from the `grass:` blocks in `elysium-atlas/variants/db/ecoregions`; edit those, then rerun it.
 
+Light: `density` 0.5, `distance` 64. Normal: 1 and 96. Dense: 1.5 and 144.
+
 Needs Fabric API's renderer, which Sodium supplies. Textures come from `tools/blades.py`.
 Build: see `build.sh`.

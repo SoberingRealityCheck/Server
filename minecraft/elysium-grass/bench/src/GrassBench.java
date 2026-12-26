@@ -21,12 +21,9 @@ public final class GrassBench implements ClientModInitializer {
 
     private static final List<Run> RUNS = List.of(
             new Run("off", 0F, 96, false),
-            new Run("steps only", 0.0001F, 16, true),
-            new Run("half density, 96 blocks", 0.5F, 96, true),
-            new Run("normal, 64 blocks", 1F, 64, true),
-            new Run("normal, 96 blocks", 1F, 96, true),
-            new Run("normal, 144 blocks", 1F, 144, true),
-            new Run("double density, 96 blocks", 2F, 96, true),
+            new Run("light", 0.5F, 64, true),
+            new Run("normal", 1F, 96, true),
+            new Run("dense", 1.5F, 144, true),
             new Run("off again", 0F, 96, false));
     private static final int SETTLE = Integer.getInteger("grass.bench.settle", 12) * 20, MEASURE = Integer.getInteger("grass.bench.measure", 15) * 20;
 
@@ -61,6 +58,7 @@ public final class GrassBench implements ClientModInitializer {
         tick = 0;
         fps.clear();
         Settings s = new Settings();
+        s.region = ElysiumGrass.settings.region;
         if (++run < RUNS.size()) {
             Run r = RUNS.get(run);
             s.density = r.density;
