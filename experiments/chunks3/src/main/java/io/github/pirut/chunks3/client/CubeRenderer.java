@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.client;
 
+import com.mojang.blaze3d.IndexType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.PrimitiveTopology;
@@ -510,6 +511,9 @@ public final class CubeRenderer {
         List<DynamicUniforms.Transform> transforms = new ArrayList<>();
         List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>();
         int sequential = 0;
+        // See-through quads nearest first, so what they hide is not shaded.
+        GpuBuffer backwards = type == ChunkSectionLayer.CUTOUT && !shadow && ClientPlatform.INSTANCE.nearestFirst()
+                ? CubeBuffer.Backwards.get(from.stream().mapToInt(mesh -> mesh.buffers[layer] == null ? 0 : mesh.buffers[layer].indexCount).max().orElse(0)) : null;
         for (int n = 0; n < from.size(); n++) {
             Mesh mesh = from.get(backToFront ? from.size() - 1 - n : n);
             CubeBuffer buffer = mesh.buffers[layer];
@@ -524,6 +528,11 @@ public final class CubeRenderer {
                 infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
             }
             if (buffer.indices == null) sequential = Math.max(sequential, count);
+            if (backwards != null && buffer.indices == null && fromTheEnd(mesh, camera)) {
+                draws.add(new RenderPass.Draw<>(0, buffer.vertices, backwards, IndexType.INT, CubeBuffer.Backwards.first(count), count, 0,
+                        (slices, uploader) -> uploader.upload(uniform, slices[slot])));
+                continue;
+            }
             draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, count, 0,
                     (slices, uploader) -> uploader.upload(uniform, slices[slot])));
         }
@@ -544,6 +553,12 @@ public final class CubeRenderer {
             pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
             pass.drawMultipleIndexed(draws, quadIndices, sequential == 0 ? null : quads.type(), List.of(uniform), slices);
         }
+    }
+
+    /** Whether the cube's last quads are its nearest: it lies north or west of the camera, whichever is further. */
+    private static boolean fromTheEnd(Mesh mesh, Vec3 camera) {
+        double dx = mesh.x + 8 - camera.x, dz = mesh.z + 8 - camera.z;
+        return Math.abs(dx) > Math.abs(dz) ? dx < 0 : dz < 0;
     }
 
     /** A buffer made for the other vertex format waits for its cube to be meshed again. */

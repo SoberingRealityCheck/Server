@@ -18,9 +18,9 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed, float dense) {
+    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed, float dense, boolean nearestFirst) {
         Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {
-            this(name, density, distance, steps, wideFar, taper, stems, 1F, 1F);
+            this(name, density, distance, steps, wideFar, taper, stems, 1F, 1F, true);
         }
     }
 
@@ -40,9 +40,9 @@ public final class GrassBench implements ClientModInitializer {
     private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
     private static final String AT = System.getProperty("grass.bench.at");
     private static final List<Run> TRIED = List.of(
-            new Run("thin pictures, as before", 1F, 96, true, true, true, 0, 0.7F, 1F),
-            new Run("dense pictures, 0.55 of the tufts", 1F, 96, true, true, true, 0, 0.7F, 0.55F),
-            new Run("dense pictures, 0.4 of the tufts", 1F, 96, true, true, true, 0, 0.7F, 0.4F));
+            new Run("as before", 1F, 96, true, true, true, 0, 0.7F, 1F, false),
+            new Run("nearest first", 1F, 96, true, true, true, 0, 0.7F, 1F, true),
+            new Run("nearest first, half the tufts, dense pictures", 1F, 96, true, true, true, 0, 0.7F, 0.55F, true));
     private static final List<Run> RUNS = PAIRS == 0 ? ALL : new ArrayList<>();
     static {
         if (PAIRS > 0) {
@@ -144,6 +144,7 @@ public final class GrassBench implements ClientModInitializer {
             s.stems = r.stems;
             s.closed = r.closed;
             s.dense = r.dense;
+            FabricLoader.getInstance().getObjectShare().put("chunks3:nearest_first", r.nearestFirst);
         } else {
             done = true;
             for (int i = 0; PAIRS > 0 && i < TRIED.size(); i++) lines.add(paired(i));

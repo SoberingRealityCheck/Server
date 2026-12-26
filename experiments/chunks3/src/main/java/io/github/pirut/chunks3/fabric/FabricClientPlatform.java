@@ -75,5 +75,8 @@ public final class FabricClientPlatform implements ClientPlatform {
         return FabricLoader.getInstance().getObjectShare().get("chunks3:no_shadow") instanceof Predicate<?> mod && ((Predicate<BlockState>) mod).test(state);
     }
 
+    /** Unless the ObjectShare holds false as {@code chunks3:nearest_first}. */
+    @Override public boolean nearestFirst() { return FabricLoader.getInstance().getObjectShare().get("chunks3:nearest_first") != Boolean.FALSE; }
+
     @Override public NativeImage originalImage(SpriteContents contents) { return ((SpriteContentsAccess) contents).chunks3$originalImage(); }
 }

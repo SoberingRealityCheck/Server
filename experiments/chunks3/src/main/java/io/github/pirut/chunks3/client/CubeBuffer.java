@@ -84,6 +84,38 @@ final class CubeBuffer implements AutoCloseable {
 
 
 
+    /**
+     * Indices that draw a buffer's quads last to first. Meshes are built west to east and north to south, so seen from
+     * the south or east that is back to front, and see-through grass pays for every layer behind the first. A buffer of
+     * n quads is drawn from {@code first(n)}.
+     */
+    static final class Backwards {
+        private static GpuBuffer indices;
+        private static int quads;
+
+        static GpuBuffer get(int indexCount) {
+            int need = indexCount / 6;
+            if (indices != null && !indices.isClosed() && quads >= need) return indices;
+            if (indices != null) indices.close();
+            quads = Math.max(1 << 12, Integer.highestOneBit(Math.max(1, need - 1)) << 1);
+            ByteBuffer data = MemoryUtil.memAlloc(quads * 24);
+            try {
+                for (int quad = quads - 1; quad >= 0; quad--) {
+                    int v = quad * 4;
+                    data.putInt(v).putInt(v + 1).putInt(v + 2).putInt(v + 2).putInt(v + 3).putInt(v);
+                }
+                data.flip();
+                indices = RenderSystem.getDevice().createBuffer(() -> "Chunks3 quads last to first", GpuBuffer.USAGE_INDEX, data);
+            } finally {
+                MemoryUtil.memFree(data);
+            }
+            return indices;
+        }
+
+        /** Valid after {@link #get} for at least as many indices. */
+        static int first(int indexCount) { return quads * 6 - indexCount; }
+    }
+
     /** Indices 0 1 2 2 3 0 for every quad, as 32-bit ints, shared by every opaque layer and by far water ({@link FarWaterBuffers}). */
     static final class QuadIndices {
         static int name;
