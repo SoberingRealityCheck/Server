@@ -22,9 +22,9 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
 - `Ruins` says what stands in a column, near and far: frames, walls, streets, tunnels and bridges.
 - `Rooms` divides floors into rooms and leaves a few things in them. No loot and no lights; loot is only in `Finds`.
 
-Long bridges over water hang from cables or stand in girders. Their towers stand where the map has tall, slender
-buildings in the water beside the deck, else at about a quarter and three quarters of the way. Holes in a hanging
-deck leave a way round, so great bridges can be crossed on foot.
+Bridges over more than 200 m of open water hang from cables; shorter ones may stand in girders. Towers stand where
+the map has tall, slender buildings in the water beside the deck, else near the shores. Holes in a deck over
+water leave a way round, so great bridges can be crossed on foot; viaducts on land lose whole spans.
 
 Try it on one city: `gather.py --out RAW --lonlat -87.7 41.8 -87.55 41.95`, then `pack.py`, then put the file in a
 tiles folder as `towns/v1/30_-9.etn`.
