@@ -797,7 +797,7 @@
   resolve: "Arizona Mountains forests"
   tree_cover: 0.5
   min_temperature: 0.62   # summer snow only above the highest ground
-  trees: {ponderosa_pine: 7, douglas_fir: 1.5, quaking_aspen: 2.2, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1, alligator_juniper: 1, arizona_cypress: 0.2}
+  trees: {ponderosa_pine: 7, douglas_fir: 2.2, quaking_aspen: 4.5, pinyon_pine: 1.5, utah_juniper: 1, engelmann_spruce: 2, rocky_subalpine_fir: 1, alligator_juniper: 1, arizona_cypress: 0.2}
   patches:
     trees: {size: 56, share: 0.75, outside: 0.2}
   shrubs: {gambel_oak: 2, pointleaf_manzanita: 1.2}
@@ -806,7 +806,7 @@
   grass: {cover: [0.55, 0.85], height: [0.35, 0.60], lean: [0.10, 0.28], straw: [0.25, 0.50], seed_heads: [0.20, 0.42], patchy: [0.20, 0.45]}
   flowers: {lupine: 0.5, indian_paintbrush_west: 0.3, desert_marigold: 0.2}
   flower_density: 0.5
-  clumps: {quaking_aspen: {size: 38, share: 0.28, outside: 0.04}}      # groves that gild whole slopes in October
+  clumps: {quaking_aspen: {size: 60, share: 0.28, outside: 0.03}}      # groves that gild whole slopes in October
   niches:
     alligator_juniper: {elevation: [1300, 2200]}
     arizona_cypress: {elevation: [1200, 1900], water: riparian}
@@ -817,10 +817,10 @@
     mountain_muhly: {elevation: [1900, 3000]}
     utah_juniper: {elevation: [1300, 2050]}
     pinyon_pine: {elevation: [1400, 2200]}
-    ponderosa_pine: {elevation: [1900, 2700]}
+    ponderosa_pine: {elevation: [1900, 2550]}
     gambel_oak: {elevation: [1700, 2600]}
     douglas_fir: {elevation: [2350, 3000]}
-    quaking_aspen: {elevation: [2350, 3200]}
+    quaking_aspen: {elevation: [2450, 3150]}
     engelmann_spruce: {elevation: [2850, 3500]}
     rocky_subalpine_fir: {elevation: [2900, 3450]}
     big_sagebrush: {elevation: [1300, 2100]}

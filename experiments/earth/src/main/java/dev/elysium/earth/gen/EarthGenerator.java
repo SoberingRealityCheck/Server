@@ -484,6 +484,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             double turf = switch (covers.kind(level, x, z)) { case CoverTiles.GRASS -> 0.55; case CoverTiles.SHRUBS -> 0.16; default -> 0.05; };
             double woods = covers.trees(level, x, z);
             if (woods > 0) turf = Math.max(turf, 0.8 * woods);
+            if (province != null) turf *= province.turf();
             if (noise.even(x, z, 34, 16) * 0.7 + noise.even(x, z, 7, 17) * 0.3 < turf) top = Blocks.GRASS_BLOCK.defaultBlockState();
         }
         // Soil patches are smaller than a far voxel, where they would only speckle.
@@ -685,13 +686,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double shrubs(int x, int z, double woods) {
         double[] at = lonLat(x, z);
         int ground = surfaceY(x, z);
-        Region region = regions.of(regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground + wander(x, z)));
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[0], at[1], ground + wander(x, z));
+        Region region = regions.of(id);
+        SoilProvinces.Province province = provinces.at(id, at[0], at[1], x, z, noise);
         Land.Sample s = samples.get();
         land.at(0, x + 0.5, z + 0.5, s);
         double bank = s.bank, above = Double.isNaN(s.nearest) ? 1000 : ground - s.nearest;
         double[] g = gradient(0, x + 0.5, z + 0.5, 4);
         double facing = Math.toDegrees(Math.atan2(-g[0], g[1])) - corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).north;
-        double chance = region.rules.at(x, z, at[1], ground, judged(region, FINE, x, z, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])))), facing, bank, above, false).shrubs();
+        double chance = region.rules.at(x, z, at[1], ground, judged(region, FINE, x, z, Math.toDegrees(Math.atan(Math.hypot(g[0], g[1])))), facing, bank, above, false).shrubs() * (province == null ? 1 : province.shrubs());
         return meadow(x, z, woods) ? 0.12 * chance : chance;
     }
 
