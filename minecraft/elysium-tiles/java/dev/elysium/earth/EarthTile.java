@@ -28,6 +28,11 @@ public final class EarthTile {
     private final byte[] washes;
     /** One bit per pixel: land today, under a raised sea. Null when the tile has none. */
     private byte[] drowned;
+    /** What is wet only at times, one byte per pixel: the class in the low two bits, a number above. Null when nothing is. */
+    private byte[] wetness;
+
+    /** Classes of {@link #wetAt}. */
+    public static final int POND = 1, MARSH = 2, PONDS_LIKELY = 3;
 
     private EarthTile(int level, int tx, int tz, float scale, float offset, boolean wet, boolean washes) {
         this.level = level;
@@ -65,6 +70,29 @@ public final class EarthTile {
         return drowned != null && (drowned[i >> 3] >> (i & 7) & 1) != 0;
     }
 
+    /**
+     * Is this ground wet at times? 0 no; POND a pond or playa that dries out; MARSH marsh or wet ground; PONDS_LIKELY small
+     * ponds belong around here that no map shows. Never where there is water already.
+     */
+    public int wetAt(int col, int row) {
+        return wetness == null ? 0 : wetness[row * SIZE + col] & 3;
+    }
+
+    /**
+     * The surface of a POND when it is full, in metres: the same all over one pond. Where that equals the ground, the bed is
+     * not known, as in lakes. For a MARSH the water that stands on it at the wettest. NaN elsewhere.
+     */
+    public double fullAt(int col, int row) {
+        int kind = wetAt(col, row);
+        if (kind != POND && kind != MARSH) return Double.NaN;
+        return groundAt(col, row) + ((wetness[row * SIZE + col] & 255) >> 2) * (double) scale;
+    }
+
+    /** Where PONDS_LIKELY: the share of the ground that such ponds cover, 0 to 0.63. Else 0. */
+    public double pondShareAt(int col, int row) {
+        return wetAt(col, row) != PONDS_LIKELY ? 0 : ((wetness[row * SIZE + col] & 255) >> 2) / 100.0;
+    }
+
     /** The tile with the sea where it is today. */
     public static EarthTile read(byte[] file) throws IOException { return read(file, 0); }
 
@@ -78,12 +106,13 @@ public final class EarthTile {
         int level = in.get(), flags = in.get();
         in.getShort();
         int tx = in.getInt(), tz = in.getInt();
-        boolean wet = (flags & 1) != 0, rise = (flags & 4) != 0 && sea > 0;
+        boolean wet = (flags & 1) != 0, hasRise = (flags & 4) != 0, rise = hasRise && sea > 0, atTimes = (flags & 8) != 0;
         EarthTile tile = new EarthTile(level, tx, tz, in.getFloat(), in.getFloat(), wet || rise, (flags & 2) != 0);
         int pixels = SIZE * SIZE;
         int heights = CELLS * CELLS * 2 + pixels * 2 * (wet ? 2 : 1);
         int washes = heights + (tile.washes == null ? 0 : tile.washes.length);
-        byte[] raw = new byte[washes + (rise ? pixels : 0)];
+        int rises = washes + (hasRise && (rise || atTimes) ? pixels : 0);
+        byte[] raw = new byte[rises + (atTimes ? pixels : 0)];
         Inflater inflater = new Inflater();
         try {
             inflater.setInput(file, 24, file.length - 24);
@@ -104,7 +133,12 @@ public final class EarthTile {
         if (wet) undelta(raw, CELLS * CELLS * 2 + pixels * 2, tile.water);
         else if (rise) Arrays.fill(tile.water, DRY);
         if (tile.washes != null) System.arraycopy(raw, heights, tile.washes, 0, tile.washes.length);
+        if (atTimes) {
+            tile.wetness = Arrays.copyOfRange(raw, rises, raw.length);
+            for (int i = 1; i < pixels; i++) tile.wetness[i] += tile.wetness[i % SIZE == 0 ? i - SIZE : i - 1];
+        }
         if (sea > 0 && tile.water != null) tile.raiseSea(sea, rise ? raw : null, washes);
+        if (tile.drowned != null && tile.wetness != null) tile.keepFromSea();
         return tile;
     }
 
@@ -127,6 +161,20 @@ public final class EarthTile {
             }
             water[i] = surface;
             if (washes != null) washes[i >> 3] &= (byte) ~(1 << (i & 7));
+        }
+    }
+
+    /** Nothing is wet at times under the raised sea, and a pond keeps a pixel away from it, so its water never stands as a wall. */
+    private void keepFromSea() {
+        for (int i = 0; i < wetness.length; i++) {
+            int col = i % SIZE, row = i / SIZE;
+            if (drownedAt(col, row)) {
+                wetness[i] = 0;
+            } else if ((wetness[i] & 3) == POND) {
+                boolean shore = col > 0 && drownedAt(col - 1, row) || col < SIZE - 1 && drownedAt(col + 1, row)
+                    || row > 0 && drownedAt(col, row - 1) || row < SIZE - 1 && drownedAt(col, row + 1);
+                if (shore) wetness[i] = MARSH;
+            }
         }
     }
 
