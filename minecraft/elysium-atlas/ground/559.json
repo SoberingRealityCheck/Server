@@ -1,0 +1,80 @@
+{
+ "name": "Trans-Mexican Volcanic Belt",
+ "scree": [
+  33,
+  41
+ ],
+ "rock": [
+  41,
+  52
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 500,
+  "joint": 50,
+  "blocks": [
+   "minecraft:andesite",
+   "minecraft:stone",
+   "minecraft:tuff"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:andesite",
+  "minecraft:gravel",
+  "minecraft:tuff"
+ ],
+ "tree_line": {
+  "at": [
+   [
+    19,
+    3900
+   ],
+   [
+    21,
+    3820
+   ]
+  ],
+  "blend": 600,
+  "north": -60,
+  "south": 60
+ },
+ "alpine": {
+  "rock_share": 0.3,
+  "blocks": [
+   "minecraft:grass_block",
+   "minecraft:grass_block",
+   "minecraft:coarse_dirt",
+   "minecraft:gravel"
+  ]
+ },
+ "meadow": {
+  "blocks": [
+   "minecraft:grass_block"
+  ],
+  "max_slope": 32,
+  "above": 3300,
+  "share": 0.45,
+  "trees": 0.06,
+  "shrubs": 0.5
+ },
+ "snow": {
+  "from": 4700,
+  "full": 5300,
+  "north": -200,
+  "max_slope": 46
+ },
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 0.75,
+   "shrubs": 1.3
+  }
+ },
+ "sources": [],
+ "guesses": "tree line and summer snow from general knowledge (Hartweg pine ends near 4000 m); open tussock meadows among the high pines read from photos at Paso de Cortes"
+}
