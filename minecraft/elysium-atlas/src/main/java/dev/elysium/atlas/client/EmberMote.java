@@ -21,7 +21,7 @@ public class EmberMote extends SingleQuadParticle {
         this.wayX = wayX;
         this.wayZ = wayZ;
         lifetime = 50 + random.nextInt(50);
-        size = 0.035F + 0.03F * random.nextFloat();
+        size = 0.05F + 0.035F * random.nextFloat();
         quadSize = size;
         hasPhysics = false;
         gravity = 0;
