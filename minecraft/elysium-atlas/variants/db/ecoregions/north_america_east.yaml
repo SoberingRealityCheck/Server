@@ -296,7 +296,7 @@
     sugar_maple: {size: 48, share: 0.25, outside: 0.02}
     american_basswood: {size: 48, share: 0.25, outside: 0.04}
   # Grass: low russet bluestem on sandy openings, some forbs between.
-  grass: {cover: [0.65, 0.90], height: [0.50, 0.78], lean: [0.12, 0.30], straw: [0.20, 0.40], seed_heads: [0.30, 0.50], patchy: [0.15, 0.35]}
+  grass: {cover: [0.65, 0.90], height: [0.50, 0.78], lean: [0.12, 0.30], straw: [0.10, 0.25], seed_heads: [0.20, 0.40], patchy: [0.15, 0.35]}
   patches:
     trees: {size: 40, share: 0.5}
   ground_surface:
