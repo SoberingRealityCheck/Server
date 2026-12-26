@@ -884,3 +884,9 @@ boreal_larch:
 337:  # Mississippi bottomlands: a late, mild autumn. Sweetgum and pecan turn olive and dull gold, only the cypress goes rust.
   regime: temperate
   minecraft:oak_leaves: {mid_spring: "#7eaa45", mid_summer: "#598e37", mid_autumn: "#7c8c38", late_autumn: "#96722e", mid_winter: bare}
+
+551:  # Yucatan dry forest: by April much of the canopy stands grey-brown, as behind Uxmal
+  regime: tropical
+  minecraft:jungle_leaves: {early_wet: "#558b3c", mid_wet: "#50863a", late_wet: "#50863a", early_dry: "#53873a", mid_dry: "#8c9448", late_dry: "#a09a62"}
+  minecraft:acacia_leaves: {early_wet: "#89b148", mid_wet: "#6e8f3f", late_wet: "#6e8f3f", early_dry: "#859241", mid_dry: "#a09058", late_dry: "#b09a74"}
+  minecraft:oak_leaves: {early_wet: "#80b040", mid_wet: "#5e8c34", late_wet: "#5e8c34", early_dry: "#8a9434", mid_dry: "#a89858", late_dry: "#b09a74"}
