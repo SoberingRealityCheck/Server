@@ -81,6 +81,13 @@ final class FarGpu {
     /** The same three, drawing only where the game drew none of its blocks (see {@link FarShaders#GROUND}). */
     private final Program[] vanillaGround = new Program[3];
     private final boolean[] vanillaGroundFailed = new boolean[3];
+    /** The same three through a shader pack's Voxy code, built for one pack pipeline (see {@link #pack}). */
+    private final Program[] packed = new Program[3];
+    private final boolean[] packedFailed = new boolean[3];
+    private final FarIris.Uniforms[] packUniforms = new FarIris.Uniforms[3];
+    @Nullable private FarPack.Patch pack;
+    @Nullable private Object packPipeline;
+    @Nullable private FarIris.Uniforms applied;
     /** How the atlas and the lightmap are sampled: the game keeps filtering in sampler objects, not in its textures. */
     private final int atlasSampler, lightSampler;
     private long quadBytes;
@@ -348,6 +355,12 @@ final class FarGpu {
         GL20C.glUniform1f(program.location("earth_FadeHole"), Far.hole());
         GL30C.glUniform1ui(program.location("earth_Now"), now());
         GL20C.glUniform1fv(program.location("earth_FadeTicks"), fadeTicks);
+        packDone();
+        if (pack != null) {
+            GL20C.glUniform1i(program.location("earth_GameDepth"), FarLod.GAME_DEPTH_UNIT);
+            for (int i = 0; i < packed.length; i++) if (packed[i] == program) applied = packUniforms[i];
+            if (applied != null) applied.apply();
+        }
     }
 
     /** Draws every group as a range of its own, as before build 52, to compare the two (-Dchunks3.far.splitRanges=true). */
@@ -430,6 +443,7 @@ final class FarGpu {
     /** Draws everything queued, ends any recording, and puts GL back as it was. */
     void end() {
         flush();
+        packDone();
         recording = null;
         for (int unit : new int[] {QUAD_UNIT, LOOK_UNIT, COLUMN_UNIT}) bindBuffer(unit, 0);
         restore2d(ATLAS_UNIT);
@@ -579,7 +593,51 @@ final class FarGpu {
 
     // Programs -----------------------------------------------------------------------------------
 
+    /** Draws through this pack code until set otherwise, or with null without a pack. */
+    void pack(@Nullable FarPack.Patch patch) {
+        Object pipeline = patch == null ? null : FarIris.pipelineKey();
+        if (patch != null && (patch != pack && pack != null || pipeline != packPipeline && packPipeline != null)) closePack();
+        pack = patch;
+        if (patch != null) packPipeline = pipeline;
+    }
+
+    private void closePack() {
+        for (int i = 0; i < packed.length; i++) {
+            if (packUniforms[i] != null) packUniforms[i].close();
+            if (packed[i] != null) packed[i].close();
+            packUniforms[i] = null;
+            packed[i] = null;
+            packedFailed[i] = false;
+        }
+        pack = null;
+        packPipeline = null;
+    }
+
+    @Nullable private Program packProgram(int fade) {
+        if (packed[fade] == null && !packedFailed[fade]) {
+            String header = version + FarShaders.fade(fade);
+            try {
+                packed[fade] = Program.link(header + FarIris.jitter(pack.taaOffset()) + FarShaders.VERTEX,
+                        FarShaders.packFragment(header, pack.fragment(), pack.drawBuffers().size()), "far terrain with the shader pack's Voxy code");
+                packUniforms[fade] = FarIris.Uniforms.create(packed[fade].id);
+            } catch (RuntimeException failure) {
+                packedFailed[fade] = true;
+                Cubic.LOGGER.warn("Far terrain's shader pack program failed to build", failure);
+                if (fade == NO_FADE) FarIris.failed(pack);
+            }
+        }
+        return packed[fade];
+    }
+
+    @Nullable FarPack.Patch packed() { return pack; }
+
+    private void packDone() {
+        if (applied != null) applied.done();
+        applied = null;
+    }
+
     @Nullable private Program program(int fade) {
+        if (pack != null) return packProgram(fade);
         if (ground) return groundProgram(fade);
         if (vanilla[fade] == null && !vanillaFailed[fade]) {
             String header = version + FarShaders.fade(fade);
@@ -612,6 +670,7 @@ final class FarGpu {
         arenas.clear();
         columns.close();
         looks.close();
+        closePack();
         for (Program[] programs : new Program[][] {vanilla, vanillaGround})
             for (Program program : programs) if (program != null) program.close();
         GL33C.glDeleteSamplers(atlasSampler);

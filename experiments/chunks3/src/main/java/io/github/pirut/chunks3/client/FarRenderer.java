@@ -742,12 +742,15 @@ public final class FarRenderer {
         masked.remove(column);
     }
 
+    /** The pack's block ids the looks and water are made with; null without a shader pack. */
+    @Nullable private Object2IntMap<BlockState> shaderIds;
+
     /**
      * Takes a shader pack coming, going or remapping its blocks. Far faces only carry look ids, and
      * the looks take the new block ids in place, so only water, which is built in the pack's vertex
      * format, is meshed again. Rebuilding every column cost about a minute at a few frames a second.
      */
-    void shadersChanged(@Nullable Object2IntMap<BlockState> ids) {
+    private void shadersChanged(@Nullable Object2IntMap<BlockState> ids) {
         looks.rebind(ids);
         for (Column column : columns.values()) {
             if (column.building || column.water != null || column.hasWaterWalls()) schedule(column);
@@ -1396,7 +1399,9 @@ public final class FarRenderer {
             if (built.isClosed()) return;
             long start = System.nanoTime();
             try {
-                built.add(FarMesher.build(job));
+                NearShaders.skipExtension(true);
+                try { built.add(FarMesher.build(job)); }
+                finally { NearShaders.skipExtension(false); }
                 Timings.FAR_MESH.since(start);
             }
             catch (Throwable failure) {
@@ -1498,6 +1503,13 @@ public final class FarRenderer {
         if (camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
         FarGpu gpu = closed ? null : gpu();
         if (gpu == null) return;
+        Object2IntMap<BlockState> ids = NearShaders.ids();
+        if (ids != shaderIds) {
+            shaderIds = ids;
+            shadersChanged(ids);
+        }
+        int mode = FarPack.mode();
+        if (mode == FarPack.PACK) FarLod.prepare();
         if (uploadedFrame != frame) {
             uploadedFrame = frame;
             long start = System.nanoTime();
@@ -1505,8 +1517,24 @@ public final class FarRenderer {
             Timings.FAR_UPLOAD.since(start);
         }
         long start = System.nanoTime();
-        try { drawColumns(gpu, camera, frustum, modelView, projection); }
+        try {
+            if (mode == FarPack.NONE) {
+                if (FarPack.IRIS) looks.rebind(null);
+                gpu.pack(null);
+                drawColumns(gpu, camera, frustum, modelView, projection);
+            } else if (mode == FarPack.PACK) drawPacked(gpu, camera, frustum, modelView);
+        }
         finally { Timings.FAR_DRAW.since(start); }
+    }
+
+    /** Draws through the shader pack's Voxy code, into its targets and far terrain's own depth. */
+    private void drawPacked(FarGpu gpu, Camera camera, Frustum frustum, Matrix4f modelView) {
+        FarPack.Patch patch = FarIris.current();
+        if (patch == null) return;
+        looks.rebind(FarIris.blockIds());
+        Matrix4f projection = FarLod.drawProjection(FarIris.update());
+        gpu.pack(patch);
+        drawColumns(gpu, camera, frustum, modelView, projection);
     }
 
     private void drawColumns(FarGpu gpu, Camera camera, Frustum frustum, Matrix4f modelView, Matrix4f projection) {
@@ -1566,7 +1594,9 @@ public final class FarRenderer {
         reachLists(position, reach);
         // While the ground near the player loads, far terrain inside the reach leaves the game's blocks alone:
         // those columns go first and on their own; the rest draw as ever.
-        boolean apart = NEAR_GROUND && !near.isEmpty() && settling(now) && FarBlockDepth.copy();
+        FarPack.Patch patch = gpu.packed();
+        boolean apart = patch == null && NEAR_GROUND && !near.isEmpty() && settling(now) && FarBlockDepth.copy();
+        if (patch != null && !FarLod.beginDraw(patch)) return;
         long setting = apart ? Float.floatToIntBits(reach) & 0xFFFFFFFFL | AFTER_NEAR : 0;
         int ranges = 0;
         if (apart) {
@@ -1586,6 +1616,7 @@ public final class FarRenderer {
             finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
             drawCount.submitted(ranges + gpu.ranges);
         }
+        if (patch != null) FarLod.endDraw();
         Gl.invalidate();
     }
 
@@ -2519,9 +2550,14 @@ public final class FarRenderer {
                 any = column.fade != FarGpu.FADE_IN && (column.water != null || column.hasWaterWalls());
             }
         if (!any) return;
+        int mode = FarPack.mode();
+        if (mode == FarPack.SKIP || mode == FarPack.PACK && !FarLod.beginWater()) return;
         long start = System.nanoTime();
         try { drawWaterColumns(camera, modelView, projection); }
-        finally { Timings.FAR_WATER.since(start); }
+        finally {
+            if (mode == FarPack.PACK) FarLod.endWater();
+            Timings.FAR_WATER.since(start);
+        }
     }
 
     private void drawWaterColumns(Camera camera, Matrix4f modelView, Matrix4f projection) {
@@ -2861,5 +2897,7 @@ public final class FarRenderer {
         waterEdges.clear();
         dueColumns.clear();
         if (gpu != null) { gpu.close(); gpu = null; }
+        // Nothing of this world may stay in the depth a pack reads.
+        if (FarPack.IRIS) FarLod.clear();
     }
 }

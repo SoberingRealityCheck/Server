@@ -6,6 +6,7 @@
  * 16-byte faces, {@link io.github.pirut.chunks3.client.FarGpu} keeps those faces on the GPU and
  * {@link io.github.pirut.chunks3.client.FarShaders} holds its GLSL.
  *
- * <p>Shader packs are not supported in this port.
+ * <p>Under an Iris shader pack far terrain is left out ({@link io.github.pirut.chunks3.client.FarPack}).
+ * Drawing it through the pack's Voxy code is unfinished, behind {@code -Dchunks3.far.packVoxy=true}.
  */
 package io.github.pirut.chunks3.client;

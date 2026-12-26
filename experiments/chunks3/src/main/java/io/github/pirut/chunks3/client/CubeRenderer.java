@@ -3,7 +3,13 @@ package io.github.pirut.chunks3.client;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.client.renderer.RenderPipelines;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.lwjgl.system.MemoryUtil;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -316,7 +322,7 @@ public final class CubeRenderer {
                 (float) camera.x, (float) camera.y, (float) camera.z,
                 world.client().cardinalLighting(), Minecraft.getInstance().options.ambientOcclusion().get(),
                 Minecraft.getInstance().options.cutoutLeaves().get(),
-                center.blockEntities().isEmpty() ? Map.of() : new HashMap<>(center.blockEntities()));
+                center.blockEntities().isEmpty() ? Map.of() : new HashMap<>(center.blockEntities()), shaderIds);
         building.add(key);
         POOL.execute(() -> {
             if (built.isClosed()) return;
@@ -352,8 +358,9 @@ public final class CubeRenderer {
             for (CubeMesher.Layer layer : result.layers()) {
                 CubeBuffer buffer = mesh.buffers[layer.index()];
                 if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer();
-                buffer.upload(layer.mesh());
+                buffer.upload(layer.mesh(), layer.extended());
                 layer.memory().close();
+                MemoryUtil.memFree(layer.extended());
                 present[layer.index()] = true;
             }
             for (int i = 0; i < present.length; i++) {
@@ -374,6 +381,7 @@ public final class CubeRenderer {
         Vec3 position = camera.position();
         if (drawnFrame != frame) {
             drawnFrame = frame;
+            checkShaderPack();
             long start = System.nanoTime();
             upload();
             Timings.CUBE_UPLOAD.since(start);
@@ -385,6 +393,35 @@ public final class CubeRenderer {
         for (Mesh mesh : meshes.values()) see(mesh, frustum, position);
         for (Mesh mesh : retiring.values()) see(mesh, frustum, position);
         visible.sort(Comparator.comparingDouble(mesh -> mesh.distance));
+    }
+
+    /** The pack's block ids the current meshes are made with; null without a shader pack. */
+    private Object2IntMap<BlockState> shaderIds;
+
+    /** A shader pack came, went or changed: every cube is meshed again, in the vertex format it now needs. */
+    private void checkShaderPack() {
+        Object2IntMap<BlockState> ids = NearShaders.ids();
+        if (ids == shaderIds) return;
+        shaderIds = ids;
+        for (long key : compiled) markDirty(key);
+        for (long key : building) markDirty(key);
+    }
+
+    /**
+     * A shader pack's shadow map: the cubes inside Iris's shadow frustum, seen from the light. Not limited to what the
+     * camera sees, since what lies outside the view still shades what is in it.
+     */
+    void drawShadow(boolean opaque, Camera camera) {
+        checkShaderPack();
+        Frustum frustum = NearShaders.shadowFrustum();
+        Vec3 position = camera.position();
+        List<Mesh> casters = new ArrayList<>();
+        for (Mesh mesh : meshes.values()) if (frustum.isVisible(mesh.box)) casters.add(mesh);
+        for (Mesh mesh : retiring.values()) if (frustum.isVisible(mesh.box)) casters.add(mesh);
+        Matrix4f modelView = NearShaders.shadowModelView();
+        for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
+            if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false);
+        }
     }
 
     private void see(Mesh mesh, Frustum frustum, Vec3 position) {
@@ -423,7 +460,7 @@ public final class CubeRenderer {
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             var type = CubeMesher.LAYERS.get(i);
             if (type == ChunkSectionLayer.TRANSLUCENT) continue;
-            draw(i, camera.position(), modelView, projection, false);
+            draw(visible, i, camera.position(), modelView, false);
         }
         Timings.CUBE_DRAW.since(start);
     }
@@ -433,43 +470,66 @@ public final class CubeRenderer {
         if (translucentPass == LevelPasses.current()) return;
         translucentPass = LevelPasses.current();
         prepare(camera, frustum);
-        draw(ChunkSectionLayer.TRANSLUCENT.ordinal(), camera.position(), modelView, projection, true);
+        draw(visible, ChunkSectionLayer.TRANSLUCENT.ordinal(), camera.position(), modelView, true);
     }
 
-    private void draw(int layer, Vec3 camera, Matrix4f modelView, Matrix4f projection, boolean backToFront) {
+    /**
+     * Draws one layer of the given cubes. With the game's own shaders each cube is a {@code ChunkSection}, as the game's
+     * sections are. Under a shader pack the program Iris puts in place of a pipeline takes {@code DynamicTransforms}
+     * instead, as for a moving block, so each cube is drawn with the block pipelines and its offset from the camera.
+     */
+    private void draw(List<Mesh> from, int layer, Vec3 camera, Matrix4f modelView, boolean backToFront) {
+        boolean pack = shaderIds != null;
         boolean any = false;
-        for (Mesh mesh : visible) if (mesh.buffers[layer] != null && mesh.buffers[layer].indexCount > 0) { any = true; break; }
+        for (Mesh mesh : from) if (drawable(mesh.buffers[layer], pack)) { any = true; break; }
         if (!any) return;
         ChunkSectionLayer type = CubeMesher.LAYERS.get(layer);
         Minecraft minecraft = Minecraft.getInstance();
         GpuTextureView atlas = minecraft.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
         int width = atlas.getWidth(0), height = atlas.getHeight(0);
+        String uniform = pack ? "DynamicTransforms" : "ChunkSection";
         List<DynamicUniforms.ChunkSectionInfo> infos = new ArrayList<>();
+        List<DynamicUniforms.Transform> transforms = new ArrayList<>();
         List<RenderPass.Draw<GpuBufferSlice[]>> draws = new ArrayList<>();
         int sequential = 0;
-        for (int n = 0; n < visible.size(); n++) {
-            Mesh mesh = visible.get(backToFront ? visible.size() - 1 - n : n);
+        for (int n = 0; n < from.size(); n++) {
+            Mesh mesh = from.get(backToFront ? from.size() - 1 - n : n);
             CubeBuffer buffer = mesh.buffers[layer];
-            if (buffer == null || buffer.vertices == null || buffer.indexCount == 0) continue;
-            int slot = infos.size();
-            infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
+            if (!drawable(buffer, pack)) continue;
+            int slot = draws.size();
+            if (pack) {
+                transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
+                        new Vector3f((float) (mesh.x - camera.x), (float) (mesh.y - camera.y), (float) (mesh.z - camera.z)),
+                        new Matrix4f()));
+            } else {
+                infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
+            }
             if (buffer.indices == null) sequential = Math.max(sequential, buffer.indexCount);
             draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, buffer.indexCount, 0,
-                    (slices, uploader) -> uploader.upload("ChunkSection", slices[slot])));
+                    (slices, uploader) -> uploader.upload(uniform, slices[slot])));
         }
-        GpuBufferSlice[] slices = RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
+        GpuBufferSlice[] slices = pack
+                ? RenderSystem.getDynamicUniforms().writeTransforms(transforms.toArray(new DynamicUniforms.Transform[0]))
+                : RenderSystem.getDynamicUniforms().writeChunkSections(infos.toArray(new DynamicUniforms.ChunkSectionInfo[0]));
         RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer quadIndices = sequential == 0 ? null : quads.getBuffer(sequential);
         RenderTarget target = (type == ChunkSectionLayer.TRANSLUCENT ? ChunkSectionLayerGroup.TRANSLUCENT : ChunkSectionLayerGroup.OPAQUE).outputTarget();
+        RenderPipeline pipeline = !pack || type == ChunkSectionLayer.TRANSLUCENT ? type.pipeline()
+                : type == ChunkSectionLayer.SOLID ? RenderPipelines.SOLID_BLOCK : RenderPipelines.CUTOUT_BLOCK;
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Chunks3 cubes " + type.label(),
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
             pass.bindTexture("Sampler2", minecraft.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-            pass.setPipeline(type.pipeline());
+            pass.setPipeline(pipeline);
             // The sampler the game drew its own sections of this group with.
             pass.bindTexture("Sampler0", atlas, CubicClient.LevelFrame.sampler);
-            pass.drawMultipleIndexed(draws, quadIndices, sequential == 0 ? null : quads.type(), List.of("ChunkSection"), slices);
+            pass.drawMultipleIndexed(draws, quadIndices, sequential == 0 ? null : quads.type(), List.of(uniform), slices);
         }
+    }
+
+    /** A buffer made for the other vertex format waits for its cube to be meshed again. */
+    private static boolean drawable(CubeBuffer buffer, boolean pack) {
+        return buffer != null && buffer.vertices != null && buffer.indexCount > 0 && buffer.extended == pack;
     }
 
     /**

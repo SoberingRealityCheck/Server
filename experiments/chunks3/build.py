@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
 """Compile Chunks3 for Minecraft 26.2 with plain javac (26.x jars are unobfuscated, nothing to remap).
 
-Needs the /opt/mc and /opt/jdk25 layout from render-loop/mc-cache/setup.sh.
+Needs the /opt/mc and /opt/jdk25 layout from render-loop/mc-cache/setup.sh. Elsewhere (a Mac with the game installed)
+set C3_CLASSPATH to the 26.2 client jar, its libraries, Fabric Loader and the Fabric API modules, joined with ":",
+C3_JAVAC to a JDK 25 javac, and C3_SHADER_JARS to a folder with the Iris and Sodium jars.
 Writes .build/chunks3.jar, or .build/javac.log and a per-file error count.
 """
-import collections, pathlib, re, shutil, subprocess, sys, zipfile
+import collections, os, pathlib, re, shutil, subprocess, sys, zipfile
 
 here = pathlib.Path(__file__).resolve().parent
 out = here / ".build"
 classes = out / "classes"
 src, res = here / "src/main/java", here / "src/main/resources"
-cp = pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
+cp = os.environ.get("C3_CLASSPATH") or pathlib.Path("/opt/mc/compile-client.cp").read_text().strip()
+# Iris and Sodium: compiled against only, never packed. The mod runs without either.
+shader_jars = sorted(pathlib.Path(os.environ.get("C3_SHADER_JARS", "/tmp/irisjars")).glob("*.jar"))
+if not shader_jars:
+    sys.exit("need the Iris and Sodium jars for 26.2 to compile against: put them in /tmp/irisjars or set C3_SHADER_JARS")
+cp = ":".join([cp, *map(str, shader_jars)])
 
 shutil.rmtree(classes, ignore_errors=True)
 classes.mkdir(parents=True)
@@ -19,7 +26,7 @@ files = [str(f) for f in src.rglob("*.java")]
 stub = out / "stubs/javax/annotation/Nullable.java"
 stub.parent.mkdir(parents=True, exist_ok=True)
 stub.write_text("package javax.annotation; public @interface Nullable {}")
-run = subprocess.run(["/opt/jdk25/lib/jvm/bin/javac", "--release", "25", "-proc:none", "-Xmaxerrs", "100000",
+run = subprocess.run([os.environ.get("C3_JAVAC", "/opt/jdk25/lib/jvm/bin/javac"), "--release", "25", "-proc:none", "-Xmaxerrs", "100000",
                       "-Xlint:none", "-d", str(classes), "-cp", cp, str(stub), *files],
                      capture_output=True, text=True)
 (out / "javac.log").write_text(run.stderr)
