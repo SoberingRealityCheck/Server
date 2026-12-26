@@ -110,6 +110,17 @@ public final class JoinTest extends SurvivalTest {
             run0("setblock " + text(beside.offset(0, 0, 2)) + " minecraft:red_bed[facing=east,part=head]");
             ticks(40);
             log("     picture: " + ask("shot together"));
+            if (BuiltInRegistries.BLOCK.containsKey(net.minecraft.resources.Identifier.parse("create:cogwheel"))) {
+                // Create's casings in Matcha's metals, and parts that Create draws by itself.
+                run0("setblock " + text(beside.offset(0, 0, 2)) + " minecraft:air");
+                run0("setblock " + text(beside.offset(-1, 1, 1)) + " minecraft:air");
+                String[] machines = {"create:andesite_casing", "create:brass_casing", "create:large_cogwheel[axis=x]", "create:water_wheel[facing=east]", "create:creative_motor[facing=up]"};
+                for (int i = 0; i < machines.length; i++) run0("setblock " + text(beside.offset(-1, 0, i - 2)) + " " + machines[i]);
+                run0("setblock " + text(beside.offset(-1, 1, 2)) + " create:cogwheel[axis=y]");
+                run0("setblock " + text(beside.offset(-1, 2, 0)) + " create:mechanical_press[facing=north]");
+                ticks(60);
+                log("     picture: " + ask("shot machines"));
+            }
             compare("at spawn", beside.offset(0, 0, 40));
         });
         int number = 0;

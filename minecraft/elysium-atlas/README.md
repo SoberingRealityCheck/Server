@@ -635,3 +635,20 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 - **Only here in the Nether:** water does not evaporate, and no monsters spawn. Beds still explode.
 - **Sky:** `alpha_sky`, `alpha_cloud`, `alpha_sun`, a dome 50 to 118 high. Illuminate 0.6.6 draws them flat and lights
   this biome as a day, telling it apart by its pale blue fog.
+
+## Bonfires (0.27.0)
+
+Offering a lit campfire one item of the tag `elysium_atlas:kindling` (Matcha's Estus Ash, `minecraft:glowstone_dust`)
+turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose embers drift towards the
+nearest gate nobody has woken. Nothing in the game says so.
+
+- `bonfire/Bonfire.java` has the offering (`kindle`, the one place to add an anchor later) and the lean, sixteen ways,
+  looked up again every five seconds through `Gates.nearestAsleep`. In a world without gates, and outside the
+  overworld, the embers rise straight.
+- `Bonfire.flare(level, at, size)` is the burst and sound of an offering taking; gates can use it too. The tag above
+  is `Bonfire.KINDLING`.
+- `client/EmberMote.java` is the spark. `PULL` sets how strongly it bends.
+- Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
+- `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
+- Illuminate lists the block beside `campfire` in `block.properties`.
+- Test: `experiments/playable/run.py` with `-Dearthtest.bonfire=true`.
