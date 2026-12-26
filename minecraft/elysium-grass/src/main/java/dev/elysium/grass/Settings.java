@@ -21,6 +21,9 @@ final class Settings {
     boolean taper = true;
     /** Share of tufts kept where grass closes over the ground, each a little wider to make up for it. */
     float closed = 0.7F;
+    /** Share of tufts kept in thick grass, each drawn with twice the strands. Fewer pixels are drawn
+     * over each other, but the grass stands in clumps with bare ground between. 1: all, with the thin pictures. */
+    float dense = 1F;
     /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
     int stems = 0;
     /** Draw short and tall grass plants as taller bunches of the same blades, where tufts grow. */
@@ -71,6 +74,7 @@ final class Settings {
         s.density = Math.clamp(s.density, 0.0F, 4.0F);
         s.distance = Math.clamp(s.distance, 16, 256);
         s.closed = Math.clamp(s.closed, 0.3F, 1.0F);
+        s.dense = Math.clamp(s.dense, 0.3F, 1.0F);
         s.stems = Math.clamp(s.stems, 0, 32);
         return s;
     }

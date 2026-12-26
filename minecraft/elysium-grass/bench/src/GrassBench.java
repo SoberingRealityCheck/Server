@@ -18,9 +18,9 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed, boolean shadows) {
+    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed, float dense) {
         Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {
-            this(name, density, distance, steps, wideFar, taper, stems, 1F, true);
+            this(name, density, distance, steps, wideFar, taper, stems, 1F, 1F);
         }
     }
 
@@ -39,15 +39,10 @@ public final class GrassBench implements ClientModInitializer {
     private static final boolean COMMAND = Boolean.getBoolean("grass.bench.command");
     private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
     private static final String AT = System.getProperty("grass.bench.at");
-    /**
-     * "a few tufts" has the pieces to draw of the full grass and next to none of its pixels, so it shows what the drawing
-     * itself costs. The second against the first shows what leaving grass out of the shadow map saves.
-     */
     private static final List<Run> TRIED = List.of(
-            new Run("thinned to 0.7, shadow map too", 1F, 96, true, true, true, 0, 0.7F, true),
-            new Run("thinned to 0.7", 1F, 96, true, true, true, 0, 0.7F, false),
-            new Run("thinned to 0.7, 64 blocks", 1F, 64, true, true, true, 0, 0.7F, false),
-            new Run("a few tufts", 0.03F, 96, true, true, true, 0, 0.7F, false));
+            new Run("thin pictures, as before", 1F, 96, true, true, true, 0, 0.7F, 1F),
+            new Run("dense pictures, 0.55 of the tufts", 1F, 96, true, true, true, 0, 0.7F, 0.55F),
+            new Run("dense pictures, 0.4 of the tufts", 1F, 96, true, true, true, 0, 0.7F, 0.4F));
     private static final List<Run> RUNS = PAIRS == 0 ? ALL : new ArrayList<>();
     static {
         if (PAIRS > 0) {
@@ -148,7 +143,7 @@ public final class GrassBench implements ClientModInitializer {
             s.plants = r.taper;
             s.stems = r.stems;
             s.closed = r.closed;
-            s.shadows = r.shadows;
+            s.dense = r.dense;
         } else {
             done = true;
             for (int i = 0; PAIRS > 0 && i < TRIED.size(); i++) lines.add(paired(i));

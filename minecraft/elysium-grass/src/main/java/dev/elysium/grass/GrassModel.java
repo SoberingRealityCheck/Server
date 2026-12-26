@@ -100,6 +100,7 @@ final class GrassModel extends WrapperBlockStateModel {
         // Where grass hides the ground anyway, fewer and wider cards again.
         float closed = Meadow.lerp(1F, ElysiumGrass.settings.closed, m.cover() * m.cover()), wide = (far ? WIDE : 1F) / (float) Math.sqrt(closed);
         keep *= closed;
+        if (dense(m)) keep *= ElysiumGrass.settings.dense;
 
         // The top of the block becomes matted grass in the field's own average
         // colour, so far fields match near ones. Deep in tall grass it is dark.
@@ -265,7 +266,7 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         int tip = Sway.mark(top, h); // the feet stay put
-        Material.Baked blade = blades[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
+        Material.Baked blade = blades[(dense(m) ? 4 : 0) + (dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
         for (int side = 0; side < 2; side++) { // both sides, since block faces are drawn from the front only
             float s = side == 0 ? 1F : -1F;
             out.pos(0, cx - dx * s + lx, 1F + h, cz - dz * s + lz).uv(0, 0F, 0F).color(0, tip);
@@ -299,6 +300,11 @@ final class GrassModel extends WrapperBlockStateModel {
                 finish(out, stems, ChunkSectionLayer.SOLID);
             }
         }
+    }
+
+    /** Whether the tufts stand so close that half of them, with twice the strands, look the same. */
+    private static boolean dense(Meadow m) {
+        return ElysiumGrass.settings.dense < 1F && m.cover() > 0.5F;
     }
 
     /** Snow caught in the blades. */
