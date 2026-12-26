@@ -630,6 +630,14 @@ class Flora:
         elif kind == "fallen_logs":
             sort = wood(prof)
             pl = place(share * 256 / 6) + tail; feat = f"minecraft:fallen_{sort}_tree"
+            main = max((prof.get("trees") or {"": 1}).items(), key=lambda kv: kv[1])[0]
+            logs = db.plants().get(main, {}).get("fallen_log")       # the main tree's own fallen wood: {block: weight}
+            if logs:
+                self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "minecraft:fallen_tree", "config": {
+                    "log_decorators": [], "stump_decorators": [], "log_length": {"type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 12},
+                    "trunk_provider": {"type": "minecraft:weighted_state_provider", "entries": [
+                        {"data": {"Name": b, "Properties": {"axis": "y"}}, "weight": w} for b, w in logs.items()]}}}
+                feat = f"elysium:{key}"
         elif kind == "walls":       # tumbled fieldstone walls: a nearly straight run one block high, with gaps
             self.files[f"data/elysium/worldgen/configured_feature/{key}.json"] = {"type": "elysium_atlas:trail", "config": {
                 "state": {"Name": prof.get("wall_block", "minecraft:mossy_cobblestone")}, "length": 22, "raise": True}}
