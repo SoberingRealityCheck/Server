@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.mixin;
 
+import io.github.pirut.chunks3.gen.Search;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,6 @@ abstract class CubicMapStructureMixin {
         ServerLevel level = (ServerLevel) (Object) this;
         if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return;
         var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        result.setReturnValue(cubes.generator().locate(s -> structures.wrapAsHolder(s).is(tag), pos.getX(), pos.getZ(), radius));
+        result.setReturnValue(Search.inGameThenBehind(() -> cubes.generator().locate(s -> structures.wrapAsHolder(s).is(tag), pos.getX(), pos.getZ(), radius)));
     }
 }
