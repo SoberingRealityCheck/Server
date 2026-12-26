@@ -238,7 +238,7 @@ utah_juniper:
   latin: Juniperus osteosperma
   form: tree
   niche: {water: dry}
-  leaf: "#7a8a5e"
+  leaf: "#86995f"
   leaf_note: Yellow-green scale leaves.
   range: Great Basin and Colorado Plateau.
   render: 'ref("elysium_flora:utah_juniper")'

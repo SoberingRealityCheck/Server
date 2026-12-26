@@ -13,7 +13,7 @@
    "seam": {"share": 0.4, "blocks": ["red_terracotta", "brown_terracotta"]},
    "stain": {"share": 0.3, "blocks": ["orange_terracotta", "terracotta", "orange_terracotta"]},
    "slickrock": {"from": 20, "share": 0.4},
-   "soil": {"terracotta": 0.1, "red_sand": 0.04, "rooted_dirt": 0.31, "coarse_dirt": 0.25, "grass_block": 0.3},
+   "soil": {"terracotta": 0.1, "red_sand": 0.04, "rooted_dirt": 0.36, "coarse_dirt": 0.32, "grass_block": 0.18},
    "under": "terracotta",
    "talus": ["terracotta", "coarse_dirt", "packed_mud"]
   },
