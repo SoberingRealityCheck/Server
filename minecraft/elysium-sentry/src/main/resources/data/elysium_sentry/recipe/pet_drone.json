@@ -1,0 +1,25 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "elysium_gear"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "elysium_gear:carbon_fiber",
+    "T": "elysium_gear:thinking_machine",
+    "R": "minecraft:redstone_block"
+  },
+  "pattern": [
+    "CTC",
+    "TRT",
+    "C C"
+  ],
+  "result": {
+    "id": "elysium_sentry:pet_drone"
+  }
+}

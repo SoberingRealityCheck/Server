@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/cloud_oak/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/forked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/cloud_oak/forked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

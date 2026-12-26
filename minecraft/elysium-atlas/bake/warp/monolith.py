@@ -387,21 +387,12 @@ for i, pz in enumerate((-29, -28, -27)):
     fill(box(-3, 3, 0, i, pz, pz), "cobbled_deepslate")
 fill(box(-3, 3, 3, 12, -34, -27) & ~((y <= 3) & (z >= -27)), "air")
 
-# loot and spawners
+# loot (spawners: spawners.py)
 for px, pz, table in ((-14, -12, "stronghold_library"), (14, -12, "stronghold_corridor"), (0, 13, "stronghold_crossing")):
     block(px, 3, pz, "chest", facing="south" if pz < 0 else "north", type="single", waterlogged="false")
     data(px, 3, pz, Compound({"id": String("minecraft:chest"), "LootTable": String("minecraft:chests/" + table)}))
 
 
-def spawner(px, py, pz, mob):
-    block(px, py, pz, "trial_spawner", ominous="false", trial_spawner_state="waiting_for_players")
-    cfg = Compound({"spawn_potentials": List[Compound]([Compound({"weight": Int(1), "data": Compound({"entity": Compound({"id": String("minecraft:" + mob)})})})])})
-    data(px, py, pz, Compound({"id": String("minecraft:trial_spawner"), "normal_config": cfg, "ominous_config": cfg, "required_player_range": Int(12)}))
-
-
-spawner(0, 3, 3, "blaze")
-spawner(-11, 2, 7, "guardian")
-spawner(11, 2, 7, "guardian")
 
 # ------------------------------------------------------------------ the warp deck and the four arms
 top = shape(3.0) | (arms & (y == DECK))
@@ -534,10 +525,12 @@ for i, name in enumerate(RUST):
     fill(rusty & ~buried & (heat == i), name)
 
 exec((HERE / "floors.py").read_text())
+exec((HERE / "spawners.py").read_text())
 
 pack = Path(sys.argv[1])
 (pack / "data/elysium/structure").mkdir(parents=True, exist_ok=True)
 (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"description": "Elysium warp station test", "min_format": [88, 0], "max_format": [200, 0]}}))
 v.save_nbt(pack / "data/elysium/structure/warp_station.nbt")
 print(v.shape, len(v.block_nbt), int((v.idx != VOID).sum()))
+(pack / "spawners.json").write_text(json.dumps(GROUPS, separators=(",", ":"), default=int))
 (pack / "route.json").write_text(json.dumps([[int(a) for a in p] for p in ROUTE]))

@@ -1,0 +1,23 @@
+{
+  "music.overworld.nostalgic": {
+    "sounds": [
+      {
+        "name": "minecraft:rainworld/garbage_worms",
+        "stream": true,
+        "volume": 0.92,
+        "weight": 8
+      },
+      {
+        "name": "minecraft:rainworld/lovely_arps",
+        "stream": true,
+        "volume": 0.6,
+        "weight": 7
+      },
+      {
+        "name": "minecraft:rainworld/sky_sprite",
+        "stream": true,
+        "weight": 7
+      }
+    ]
+  }
+}

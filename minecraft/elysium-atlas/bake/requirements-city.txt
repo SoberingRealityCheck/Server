@@ -6,4 +6,5 @@ pyproj
 pyarrow
 rasterio
 nbtlib
+laspy[lazrs]
 matplotlib

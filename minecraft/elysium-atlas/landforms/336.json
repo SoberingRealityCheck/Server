@@ -1,0 +1,85 @@
+{
+ "exemplar": "ozarks",
+ "hills": 1.0,
+ "floor": 12,
+ "river_width": 1.3,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:calcite",
+  "minecraft:stone",
+  "minecraft:dripstone_block",
+  "minecraft:andesite"
+ ],
+ "wall": {
+  "on": "valley",
+  "height": [
+   22,
+   42
+  ],
+  "share": [
+   0.5,
+   0.75
+  ],
+  "len": [
+   260,
+   400
+  ],
+  "tiers": [
+   1,
+   3
+  ],
+  "ledge": [
+   5,
+   8
+  ],
+  "face": "tiers"
+ },
+ "boost": 22,
+ "form": {
+  "cell": 110,
+  "chance": 0.3,
+  "radius": [
+   30,
+   60
+  ],
+  "height": [
+   14,
+   28
+  ],
+  "elongation": [
+   1,
+   1.8
+  ],
+  "sides": [
+   0.2,
+   0.5
+  ],
+  "top": "flat",
+  "clear_of_streams": 30
+ },
+ "carve": {
+  "cell": 44,
+  "chance": 0.35,
+  "radius": [
+   6,
+   15
+  ],
+  "depth": [
+   2,
+   5
+  ],
+  "elongation": [
+   1,
+   1.6
+  ],
+  "sides": [
+   0.1,
+   0.3
+  ],
+  "top": "flat",
+  "clear_of_streams": 45
+ }
+}

@@ -1,0 +1,31 @@
+# Pacific Northwest (branch claude/project-thread-p4eowz). Player-facing guidebook text.
+# Facts are from general knowledge; only two were spot-checked against a source.
+region:
+  id: 434
+  title: Snake River Steppe
+  text: Silver sagebrush over black lava rock, with rimrock above the rivers and junipers on the dry slopes.
+species:
+  big_sagebrush:
+    title: Big sagebrush
+    text: A grey aromatic shrub that fills whole basins. Its silver hairs save water. It is not a true sage but a relative
+      of daisies.
+  western_juniper:
+    title: Western juniper
+    text: A tough tree of rimrock and dry slopes. Its blue berries are really small cones, eaten by birds that spread the
+      seeds.
+  bluebunch_wheatgrass:
+    title: Bluebunch wheatgrass
+    text: A bunchgrass of dry hills, green in spring and tan by late summer. The clumps leave bare soil between them.
+  arrowleaf_balsamroot:
+    title: Arrowleaf balsamroot
+    text: Big yellow daisy flowers over arrow-shaped grey leaves. A deep taproot lets it outlast summer drought.
+  idaho_fescue:
+    title: Idaho fescue
+    text: A fine blue-green bunchgrass that carpets cooler slopes and open pine woods.
+  naturalist:deer:
+    title: Deer
+    text: The black-tailed deer west of the mountains and mule deer to the east are forms of one species. They browse at dawn
+      and dusk.
+  minecraft:rabbit:
+    title: Rabbit
+    text: Cottontails and hares keep to brush and grass edges, where cover is close.

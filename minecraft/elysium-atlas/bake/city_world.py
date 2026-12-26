@@ -8,15 +8,18 @@ DIR/profile.json  the base profile with one lens patch and one detail box per ci
                   not overlap: citypatch.fit)
 DIR/report.md   one line per city: core, ring, buildings, what needs a person
 DIR/shots/      a render-service job per city (skyline, from above, street): render.py run DIR/shots/<city>.json
-DIR/atlas/      the atlas, with each city's plan in atlas/cities/<city>/ (copy it to config/elysium_atlas)
+DIR/atlas/      the atlas (terrain, water, regions), with each city's plan in atlas/cities/<city>/ (copy it to
+                config/elysium_atlas)
 
---base gives the scale, the L0 map and any other detail boxes; its own city patches are dropped, so name every city
-the world should hold. L0 grows to take in a city outside it. Water and regions are baked on DIR/atlas afterwards
-with --profile DIR/profile.json, like any atlas. Rerunning resumes: finished steps are skipped unless the bake code,
+--base gives the scale, the L0 map and any other detail boxes. Its patches for listed cities are replaced and its
+others are kept (the Grand Canyon's lens), so name every city the world should hold. L0 grows to take in a city outside it. Each city gets roof colours from aerial photos
+(city_aerial.py) and roof shapes from public lidar (city_lidar.py). The atlas is baked on Cloudflare (../../../cloudflare/bake.py), water and regions included; with
+--terrain-only it is baked here without them. Rerunning resumes: finished steps are skipped unless the bake code,
 a city's settings or the profile changed.
 """
 import argparse, glob, gzip, json, os, shutil, struct, subprocess, sys
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -40,6 +43,8 @@ def combine(base, cities):
     for d in cities:
         own = json.load(open(os.path.join(d, "profile.json")))
         patches.append({**own["city_patches"][0], "blend": "turn"}); box = dict(own["levels"][1]); boxes.append(box)
+    names = {s["name"] for s in patches}      # a base patch that is not a listed city (a canyon lens) stays
+    patches += [s for s in p.get("city_patches") or [] if s["name"] not in names]
     outer = citypatch.fit(patches, p["metres_per_block"])
     ext = list(p["extent"])
     for s, box in zip(patches, boxes):     # room around each city: its own box and a margin of open land
@@ -52,11 +57,50 @@ def combine(base, cities):
     return p, outer
 
 
+def bake_atlas(work, pj, tiles, ram, cloud):
+    """DIR/atlas from the combined profile. Rebakes when the profile or anything the atlas is made from changes."""
+    atlas, done = os.path.join(work, "atlas"), os.path.join(work, ".atlas.done")
+    code = ["bake_atlas.py", "citypatch.py", "placement.py", "treeline.py", "autofine.py"]
+    if cloud: code += ["bake_water.py", "bake_streams.py", "tile_water.py", "bake_regions.py", "bake_detail.py", "../variants/regions.py"]
+    # a city's colours or buildings are not in the key: correcting them must not rebake the terrain
+    key = ("cloud" if cloud else "terrain") + open(pj).read() + "".join(open(os.path.join(HERE, m)).read() for m in code)
+    if not os.path.exists(done) or open(done).read() != key: shutil.rmtree(atlas, ignore_errors=True)
+    print("atlas", flush=True)
+    if cloud:                        # bake.py writes OUT/atlas
+        cmd = ["uv", "run", os.path.join(HERE, "../../../cloudflare/bake.py"), "atlas", os.path.abspath(pj), "--out", os.path.abspath(work)]
+    else:
+        cmd = [sys.executable, os.path.join(HERE, "bake_atlas.py"), atlas, tiles, "--profile", pj]
+    err = CB.run("atlas", cmd, work, key, ram)
+    if err: raise SystemExit(err)
+    return atlas
+
+
+def scans(d):
+    """Roof colours from aerial photos and roof shapes from lidar over the city's core. They depend on where the city
+    is, not on the rest of the bake code. Returns what went wrong, if anything: the bake then keeps the map's values."""
+    c = json.load(open(os.path.join(d, "city.json"))); ov, cj = os.path.join(d, "overture"), os.path.join(d, "city.json")
+    wrong = []
+    for step, sources in (("aerial", ("city_aerial.py",)), ("lidar", ("city_lidar.py", "cities/lidar_states.json"))):
+        key = json.dumps([c["centre"], c["core_m"]]) + "".join(open(os.path.join(HERE, m)).read() for m in sources)
+        err = CB.run(step, [sys.executable, os.path.join(HERE, f"city_{step}.py"), ov, "--city", cj], d, key)
+        if err: wrong.append(err)
+    return "; ".join(wrong)
+
+
+def towers(out):
+    """How the tallest buildings compare with their mapped heights, from the lidar record in the city's plan."""
+    r = (json.load(open(os.path.join(out, "city.json"))).get("stats") or {}).get("lidar")
+    if not r: return "no lidar"
+    top = ", ".join(f"{t['lidar_m']}/{t['map_m']} m" for t in r["tallest_checked"][:3])
+    return f"{r['tall_within_10pct']} of {r['tall_compared']} within 10% (tallest, lidar/map: {top})"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cities", nargs="*"); ap.add_argument("--list", help='file with one "Name,CC" per line, # comments')
     ap.add_argument("--work", required=True); ap.add_argument("--base", required=True)
     ap.add_argument("--tiles", help="Terrarium tile cache (default WORK/tiles)")
+    ap.add_argument("--terrain-only", action="store_true", help="bake the atlas here, without water and regions")
     a = ap.parse_args()
     if a.list: a.cities += [s for s in (l.split("#")[0].strip() for l in open(a.list)) if s]
     if not a.cities: ap.error("no cities")
@@ -76,34 +120,34 @@ def main():
     if folds: raise SystemExit(f"the map folds at {folds}: shrink those cores")
 
     py, script = sys.executable, lambda s: os.path.join(HERE, s)
-    atlas = os.path.join(a.work, "atlas"); ram = {"ELYSIUM_TILE_RAM": os.environ.get("ELYSIUM_TILE_RAM", "6000")}
-    # the terrain depends only on the profile and the terrain code: correcting a city's colours must not rebake it
-    key = open(pj).read() + "".join(open(script(m)).read() for m in ("bake_atlas.py", "citypatch.py", "placement.py")); done = os.path.join(a.work, ".atlas.done")
-    if not os.path.exists(done) or open(done).read() != key: shutil.rmtree(atlas, ignore_errors=True)
-    print("atlas", flush=True)
-    err = CB.run("atlas", [py, script("bake_atlas.py"), atlas, tiles, "--profile", pj], a.work, key, ram)
-    if err: raise SystemExit(err)
+    ram = {"ELYSIUM_TILE_RAM": os.environ.get("ELYSIUM_TILE_RAM", "6000")}
+    with ThreadPoolExecutor(3) as pool:          # lidar is mostly downloading: run it beside the atlas
+        found = [pool.submit(scans, d) for d in dirs]
+        atlas = bake_atlas(a.work, pj, tiles, ram, not a.terrain_only)
+        for d, scan in zip(dirs, found):
+            if scan.result(): print(f"  {os.path.basename(d)}: {scan.result()} (map values used)", flush=True)
 
     failed, rows = [], []
     for d, patch in zip(dirs, prof["city_patches"]):
         slug, ov, lib, cj = os.path.basename(d), os.path.join(d, "overture"), os.path.join(d, "lib"), os.path.join(d, "city.json")
-        out = os.path.join(atlas, "cities", slug); key = stamp + open(cj).read() + open(pj).read()
+        done = "".join(open(f).read() for f in (os.path.join(d, f".{s}.done") for s in ("aerial", "lidar")) if os.path.exists(f))
+        out = os.path.join(atlas, "cities", slug); key = stamp + open(cj).read() + open(pj).read() + done
         if not os.path.exists(os.path.join(out, "city.json")) and os.path.exists(os.path.join(d, ".city.done")): os.remove(os.path.join(d, ".city.done"))
         print(slug, flush=True)
         for step, cmd in (("landmarks", [py, script("city_assets.py"), lib, "--lc", "unused", "--only", "landmarks", "--overture", ov, "--city", cj, "--profile", pj]),
                           ("city", [py, script("bake_city.py"), atlas, lib, tiles, "--city", cj, "--profile", pj, "--overture", ov, "--out", out, "--png", os.path.join(d, "plan.png")])):
             err = CB.run(step, cmd, d, key, ram)
             if err:
-                failed.append(f"{slug}: {err}"); rows.append((patch, "error", "", err)); break
+                failed.append(f"{slug}: {err}"); rows.append((patch, "error", "", "", err)); break
         else:
             r = city_check.main(d, out)
             notes = "; ".join(f"{c['name']} {c['value']}" for c in r["checks"] if c["level"] != "pass")
             print(f"  {r['verdict']} {notes}", flush=True)
             lots = next(c["value"] for c in r["checks"] if c["name"] == "buildings placed")
-            rows.append((patch, r["verdict"], lots, notes))
+            rows.append((patch, r["verdict"], lots, towers(out), notes))
             shots(a.work, slug, out)
-    md = ["| City | Verdict | Core | Ring to | Buildings | Needs attention |", "|---|---|---|---|---|---|"]
-    md += [f"| {p['name']} | {v} | {p['inner_m'] / 1000:.1f} km | {outer[p['name']] / 1000:.0f} km | {n} | {note} |" for p, v, n, note in rows]
+    md = ["| City | Verdict | Core | Ring to | Buildings | Tall buildings | Needs attention |", "|---|---|---|---|---|---|---|"]
+    md += [f"| {p['name']} | {v} | {p['inner_m'] / 1000:.1f} km | {outer[p['name']] / 1000:.0f} km | {n} | {t} | {note} |" for p, v, n, t, note in rows]
     open(os.path.join(a.work, "report.md"), "w").write("\n".join(md) + "\n")
     if failed: raise SystemExit("\n".join(failed))
 
@@ -122,31 +166,49 @@ def downtown(plan):
     return int(x), int(z), int(y)
 
 
-def street_spot(plan, x, z):
-    """(x, z, y to stand at) of the road column nearest a point, so the street view is never inside a building."""
-    m = json.load(open(os.path.join(plan, "city.json"))); n = m["tile_size"]; best = None
-    for tx in {(x - 64) // n, (x + 64) // n}:
-        for tz in {(z - 64) // n, (z + 64) // n}:
+def street_spot(plan, x, z, reach=96):
+    """(x, z, y to stand at, yaw) near a point: on a road, looking along the longest open run of road from there, so
+    the street view is down a street and not into a wall."""
+    m = json.load(open(os.path.join(plan, "city.json"))); n = m["tile_size"]; side = 2 * reach + 1
+    road = np.zeros((side, side), bool); high = np.zeros((side, side), int); x0, z0 = x - reach, z - reach
+    for tx in range(x0 // n, (x + reach) // n + 1):
+        for tz in range(z0 // n, (z + reach) // n + 1):
             f = os.path.join(plan, "tiles", f"{tx}_{tz}.bin.gz")
             if not os.path.exists(f): continue
             a = np.frombuffer(gzip.open(f).read(), np.uint8, 2 * n * n, 8).reshape(2, n, n)
-            zz, xx = np.nonzero(a[0] == 1)
-            if not len(zz): continue
-            d = np.hypot(tx * n + xx - x, tz * n + zz - z); i = int(np.argmin(d))
-            hit = (float(d[i]), int(tx * n + xx[i]), int(tz * n + zz[i]), int(a[1, zz[i], xx[i]]) - m.get("y_offset", 64) + 1)
-            best = min(best or hit, hit)
-    return best[1:] if best else (x, z, None)
+            ax, bx = max(x0, tx * n), min(x + reach + 1, (tx + 1) * n)
+            az, bz = max(z0, tz * n), min(z + reach + 1, (tz + 1) * n)
+            road[az - z0:bz - z0, ax - x0:bx - x0] = a[0, az - tz * n:bz - tz * n, ax - tx * n:bx - tx * n] == 1
+            high[az - z0:bz - z0, ax - x0:bx - x0] = a[1, az - tz * n:bz - tz * n, ax - tx * n:bx - tx * n]
+    inner = road.copy()                      # stand and look two cells clear of the kerb
+    for axis in (0, 1):
+        for d in (-1, 1): inner &= np.roll(road, d, axis)
+    best = None
+    # rows of the turned array are the direction looked along: north (-z), west (-x), south (+z), east (+x)
+    for k, yaw in enumerate((180, 90, 0, -90)):
+        turned = np.rot90(inner, -k)
+        run = np.zeros(turned.shape, int)
+        for row in range(1, side): run[row] = np.where(turned[row - 1], run[row - 1] + 1, 0)
+        run = np.rot90(np.where(turned, run, -1), k)
+        zz, xx = np.nonzero(run >= 0)
+        if not len(zz): continue
+        score = np.minimum(run[zz, xx], 60) - 0.25 * np.hypot(xx - reach, zz - reach)
+        i = int(np.argmax(score))
+        hit = (float(score[i]), int(x0 + xx[i]), int(z0 + zz[i]), int(high[zz[i], xx[i]]) - m.get("y_offset", 64) + 1, yaw)
+        best = max(best or hit, hit)
+    return best[1:] if best else (x, z, None, 180)
 
 
 def shots(work, slug, plan):
     """A render-service job with the three views every city is reviewed by. "pack" is left to the caller."""
     x, z, g = downtown(plan)
-    sx, sz, sy = street_spot(plan, x, z + 40)
-    high = lambda dy: min(g + dy, 188)          # stay under the vanilla clouds, or they hide the city
+    sx, sz, sy, yaw = street_spot(plan, x, z)
+    # stay under the vanilla clouds (y 192) where the ground is low; a high city (Denver) is filmed from above them
+    high = lambda dy: g + dy if g > 110 else min(g + dy, 188)
     job = {"max_minutes": 30, "shots": [
         {"name": f"{slug}_skyline", "x": x + 120, "z": z + 170, "y": high(70), "look": [x, g + 45, z]},
         {"name": f"{slug}_above", "x": x - 90, "z": z - 90, "y": high(105), "look": [x, g, z]},
-        {"name": f"{slug}_street", "x": sx + 0.5, "z": sz + 0.5, "y": sy or g + 3, "yaw": 180, "pitch": -14}]}
+        {"name": f"{slug}_street", "x": sx + 0.5, "z": sz + 0.5, "y": sy or g + 3, "yaw": yaw, "pitch": -14}]}
     os.makedirs(os.path.join(work, "shots"), exist_ok=True)
     json.dump(job, open(os.path.join(work, "shots", slug + ".json"), "w"), indent=1)
 

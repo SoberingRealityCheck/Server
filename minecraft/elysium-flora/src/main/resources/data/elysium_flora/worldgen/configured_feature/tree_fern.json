@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/tree_fern/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/tall_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/tall_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/tree_fern/crooked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

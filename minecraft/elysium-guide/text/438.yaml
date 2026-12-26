@@ -1,0 +1,29 @@
+region:
+  id: 438
+  title: Wyoming Basin
+  text: Wide, windy basins of sagebrush between banded sandstone buttes.
+species:
+  big_sagebrush:
+    title: Big sagebrush
+    text: A silver-grey shrub with a strong scent and leaves tipped with three small teeth.
+  utah_juniper:
+    title: Utah juniper
+    text: A squat tree with shredding bark and berry-like cones, at home on dry slopes.
+  western_wheatgrass:
+    title: Western wheatgrass
+    text: A stiff, blue-green grass that spreads by underground stems.
+  rabbitbrush:
+    title: Rubber rabbitbrush
+    text: A grey-stemmed shrub covered in yellow flowers in late summer and fall.
+  plains_cottonwood:
+    title: Plains cottonwood
+    text: A large tree that grows where its roots can reach water.
+  indian_paintbrush_west:
+    title: Wyoming paintbrush
+    text: The state flower of Wyoming. Its red colour comes mostly from bracts, not petals.
+  "minecraft:rabbit":
+    title: Jackrabbit
+    text: A hare with very long ears that help it shed heat.
+  "naturalist:vulture":
+    title: Turkey vulture
+    text: Soars with its wings in a shallow V, searching for carrion.

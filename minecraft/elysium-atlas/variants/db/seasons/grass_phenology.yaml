@@ -70,3 +70,15 @@ common_reed: {type: wetland, spring: "#8aa85d", summer: "#7a9f5a", early_autumn:
 purple_moor_grass: {type: wetland, spring: "#9a9a68", summer: "#8a9f5a", early_autumn: "#8a9f5a", autumn: "#c0a060", late_autumn: "#c0aa7d", winter: "#c8b080"}
 arizona_fescue: {type: c4, spring: "#989e65", summer: "#8aa45e", early_autumn: "#8aa45e", autumn: "#b0905a", late_autumn: "#b09669", winter: "#b0a080"}
 mountain_brome: {type: c3, spring: "#8ab95c", summer: "#7aa85a", early_autumn: "#7aa85a", autumn: "#87a35a", late_autumn: "#8c9b5d", winter: "#8f8c66"}
+
+# --- central and southern Mexico
+zacaton: {type: c4, spring: "#96a85c", summer: "#a6a45c", early_autumn: "#b0a65c", autumn: "#bca862", late_autumn: "#bea76a", winter: "#b8a472"}
+toluca_fescue: {type: c3, spring: "#8ea866", summer: "#94a064", early_autumn: "#9ea064", autumn: "#a89c62", late_autumn: "#a89a66", winter: "#a2966c"}
+forest_brome: {type: c3, spring: "#72a84a", summer: "#6c9c48", early_autumn: "#74984a", autumn: "#84944e", late_autumn: "#8c9254", winter: "#8c8e5c"}
+forest_lasiacis: {type: c4, spring: "#57963a", summer: "#4f9430", early_autumn: "#4f9430", autumn: "#5a9236", late_autumn: "#66903a", winter: "#6e8e40"}
+pharus_grass: {type: c4, spring: "#4e8c38", summer: "#478a34", early_autumn: "#478a34", autumn: "#4e8836", late_autumn: "#578638", winter: "#5c843a"}
+bahia_grass: {type: c4, spring: "#8aa84a", summer: "#8aa23c", early_autumn: "#96a044", autumn: "#a89c50", late_autumn: "#b09a5c", winter: "#b0a070"}
+curly_grass_hilaria: {type: c4, spring: "#a4a868", summer: "#a0a860", early_autumn: "#aea862", autumn: "#bca866", late_autumn: "#c0ac72", winter: "#b8a87a"}
+slender_grama: {type: c4, spring: "#94a854", summer: "#8eaa4c", early_autumn: "#a0a850", autumn: "#b4a45a", late_autumn: "#baa866", winter: "#b4a470"}
+lasiacis: {type: c4, spring: "#649a3e", summer: "#5e9838", early_autumn: "#669838", autumn: "#749640", late_autumn: "#809448", winter: "#848e50"}
+sixweeks_threeawn: {type: annual, spring: "#8ca858", summer: "#aca464", early_autumn: "#bea86c", autumn: "#c0ac74", late_autumn: "#b6a870", winter: "#aca672"}

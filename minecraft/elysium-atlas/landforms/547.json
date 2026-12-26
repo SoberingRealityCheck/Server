@@ -1,0 +1,15 @@
+{
+ "exemplar": "sierrasur",
+ "hills": 0.8,
+ "floor": 12,
+ "river_width": 1.2,
+ "rock": [
+  "minecraft:stone",
+  "minecraft:andesite",
+  "minecraft:stone",
+  "minecraft:tuff",
+  "minecraft:granite",
+  "minecraft:stone"
+ ],
+ "boost": 28
+}

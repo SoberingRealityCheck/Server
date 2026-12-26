@@ -9,7 +9,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
-version=0.22.2
+version=0.26.0
 out="$here/../server-overrides/mods/elysium_atlas.jar"
 
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
@@ -34,7 +34,7 @@ if [ ! -d "$work/mc" ]; then
 fi
 if [ ! -d "$work/fapi" ]; then
   mkdir -p "$work/fapi"
-  for part in fabric-api-base fabric-data-attachment-api-v1 fabric-command-api-v2 fabric-lifecycle-events-v1 fabric-resource-loader-v1 fabric-object-builder-api-v1 fabric-rendering-v1 fabric-rendering-fluids-v1 fabric-particles-v1; do
+  for part in fabric-api-base fabric-data-attachment-api-v1 fabric-command-api-v2 fabric-lifecycle-events-v1 fabric-resource-loader-v1 fabric-object-builder-api-v1 fabric-rendering-v1 fabric-rendering-fluids-v1 fabric-particles-v1 fabric-networking-api-v1; do
     unzip -qo "$work/fabric-api.jar" "META-INF/jars/$part-*.jar" -d "$work/fapi"
   done
 fi
@@ -58,6 +58,7 @@ mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$cp_list" \
   $(find "$here/src/main/java" -name '*.java')
 cp -r "$here"/src/main/resources/. "$work/classes/"
+python3 "$here/join_landforms.py" "$work/classes/elysium_atlas/landforms.json"
 sed -i.bak "s/\${version}/$version/" "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
 cp "$here/LICENSE" "$work/classes/LICENSE_elysium_atlas"
 

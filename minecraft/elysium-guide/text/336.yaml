@@ -1,0 +1,13 @@
+region:
+  id: 336
+  title: Interior Plateau
+  text: >-
+    Wooded hills and tablelands of old limestone. Water has dissolved the rock into sinkholes, springs and long caves,
+    Mammoth Cave among them.
+species:
+  tulip_tree: {title: Tulip tree, text: "A tall, straight hardwood with tulip-shaped yellow-green flowers high in the crown."}
+  eastern_redbud: {title: Eastern redbud, text: "A small tree with heart-shaped leaves. Pink flowers open along its bare branches in early spring."}
+  pawpaw: {title: Pawpaw, text: "Grows in shady thickets along creeks. Its soft fruit tastes a little like banana and mango."}
+  american_sycamore: {title: American sycamore, text: "The pale, patchy bark marks the course of creeks from far off."}
+  "naturalist:turkey": {title: Wild turkey, text: "Forages in flocks for acorns and seeds, and roosts in trees at night."}
+  "crittersandcompanions:otter": {title: River otter, text: "Fishes the creeks and pools."}

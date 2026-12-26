@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_gear",
+  "version": "${version}",
+  "name": "Elysium Old World Gear",
+  "description": "Carbon fiber and thinking machines, and what you can make with them. Needed on both sides.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.gear.ElysiumGear"],
+    "client": ["dev.elysium.gear.client.ElysiumGearClient"]
+  },
+  "mixins": ["elysium_gear.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*", "reliable_gliders": "*"}
+}

@@ -1,0 +1,12 @@
+region:
+  id: 558
+  title: "Sierra Madre del Sur"
+  text: "Deeply cut ridges of old metamorphic rock and granite above the Pacific, covered in pine and oak forest."
+species:
+  bigleaf_oak: {title: "Magnolia-leaved oak", text: "Its large leathery leaves have yellowish hairs underneath."}
+  egg_cone_pine: {title: "Egg-cone pine", text: "Its egg-shaped cones hang on stalks and can stay closed on the tree for a long time."}
+  montezuma_pine: {title: "Montezuma pine", text: "A tall pine with long needles, usually in bundles of five."}
+  cloud_oak: {title: "Laurel oak", text: "An oak of cool, misty slopes, with narrow leaves."}
+  mauto: {title: "Mauto", text: "A tree of the pea family with fine, feathery leaves and flat seed pods."}
+  "naturalist:deer": {title: "White-tailed deer", text: "It raises the white underside of its tail when it bolts."}
+  "naturalist:boar": {title: "Collared peccary", text: "A pig-like animal with a pale collar that travels in herds. It is not a true pig."}

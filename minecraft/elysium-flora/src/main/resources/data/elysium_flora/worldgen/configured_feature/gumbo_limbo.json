@@ -1,0 +1,67 @@
+{
+  "type": "elysium_flora:template_tree",
+  "config": {
+    "templates": [
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/young_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/young_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/young_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/mature_0",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/mature_1",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/mature_2",
+        "weight": 4
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/old_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/old_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/old_2",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/broad_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/broad_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/leaning_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/leaning_1",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/crooked_0",
+        "weight": 1
+      },
+      {
+        "data": "elysium_flora:tree/gumbo_limbo/crooked_1",
+        "weight": 1
+      }
+    ]
+  }
+}

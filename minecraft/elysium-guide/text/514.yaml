@@ -1,0 +1,29 @@
+region:
+  id: 514
+  title: Veracruz Rainforest
+  text: Wet tropical forest on the Gulf plain, below the Sierra Madre.
+species:
+  ramon:
+    title: Ramón (breadnut)
+    text: An evergreen tree whose fruit feeds monkeys, bats and birds.
+  sapodilla:
+    title: Sapodilla
+    text: A dark-leaved tree with sweet brown fruit and a milky sap used for chewing gum.
+  ceiba:
+    title: Ceiba
+    text: A giant with buttressed roots and a flat crown that rises above the forest.
+  strangler_fig:
+    title: Strangler fig
+    text: It often sprouts high on another tree, then wraps the trunk with its roots.
+  allspice:
+    title: Allspice
+    text: Its dried unripe berries are the spice called allspice.
+  xate_palm:
+    title: Parlour palm
+    text: A small palm of the forest floor, grown around the world as a house plant.
+  "naturalist:boar":
+    title: Peccaries
+    text: Pig-like animals that travel the forest floor in groups.
+  "minecraft:armadillo":
+    title: Nine-banded armadillo
+    text: A small armoured digger that noses through leaf litter for insects.

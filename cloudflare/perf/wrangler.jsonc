@@ -1,0 +1,32 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "elysium-perf",
+	"main": "../src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// No public address. Jobs are started and read through Cloudflare's API,
+	// which already checks the account token (see job.py).
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	"containers": [
+		{
+			"class_name": "Job",
+			"scheduling_policy": "durable_object",
+			"images": { "bench": { "dockerfile": "../container/Dockerfile.perf" }, "flight": { "dockerfile": "../container/Dockerfile.flight" } }
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{ "name": "JOB", "class_name": "Job" },
+			{ "name": "BUDGET", "class_name": "Budget" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Job", "Budget"] }],
+	"workflows": [{ "name": "elysium-perf-job", "binding": "RUN", "class_name": "RunJob" }],
+	"vars": {
+		// Spending guard. Cloudflare's own spending limits do not cover
+		// Containers, so the cap lives here: core-minutes per UTC day, all jobs.
+		// 1000 core-minutes at 4 GiB per core costs about $1.80 at most.
+		"DAILY_CORE_MINUTES": "5000"
+	}
+}

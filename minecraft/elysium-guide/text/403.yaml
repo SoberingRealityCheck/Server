@@ -1,0 +1,32 @@
+# Pacific Northwest (branch claude/project-thread-p4eowz). Player-facing guidebook text.
+# Facts are from general knowledge; only two were spot-checked against a source.
+region:
+  id: 403
+  title: Willamette Valley
+  text: A broad valley of flood-laid soil. White oaks stand alone over grass, with firs on the hills around.
+species:
+  oregon_white_oak:
+    title: Oregon white oak
+    text: A broad, crooked oak of open grassland. Without fire or grazing, taller firs grow up through it and shade it out.
+  camas:
+    title: Common camas
+    text: A blue lily-like flower of wet spring meadows. Its bulb was a staple food across the Northwest, and meadows were
+      tended to keep it growing.
+  coast_douglas_fir:
+    title: Coast Douglas fir
+    text: One of the tallest trees on Earth, with deeply furrowed bark that helps old trunks survive fire. Its cones carry
+      three-pointed bracts that stick out like the tail of a mouse.
+  bigleaf_maple:
+    title: Bigleaf maple
+    text: It has the largest leaves of any maple. In wet forest its limbs carry thick cushions of moss and ferns, and the
+      leaves turn yellow in autumn.
+  idaho_fescue:
+    title: Idaho fescue
+    text: A fine blue-green bunchgrass that carpets cooler slopes and open pine woods.
+  naturalist:deer:
+    title: Deer
+    text: The black-tailed deer west of the mountains and mule deer to the east are forms of one species. They browse at dawn
+      and dusk.
+  minecraft:rabbit:
+    title: Rabbit
+    text: Cottontails and hares keep to brush and grass edges, where cover is close.
