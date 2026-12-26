@@ -3,7 +3,7 @@
  "scree": [40, 46],
  "rock": [47, 55],
  "soil_holds": 50,
- "trees_per_chunk": 1.6,
+ "trees_per_chunk": 2,
  "rocks": {
   "layout": "patches",
   "size": 800,
