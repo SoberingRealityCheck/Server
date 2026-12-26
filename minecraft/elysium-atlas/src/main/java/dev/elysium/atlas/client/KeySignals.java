@@ -74,13 +74,13 @@ public final class KeySignals {
             double left = Math.pow(1 - Math.min(1, age / (double) FOUND), 2);
             hand = p.way() - left * (2 * Math.PI + Math.floorMod((long) (s.start * 1000), 3000) / 1000.0);
         } else hand = s.start + 0.13 * age + 0.8 * Math.sin(age * 0.23);
-        for (int i = 1; i <= 9; i++) dot(level, p, radius * i / 9, hand, 0, 0.013, fade * (found ? 0.95 : 0.6), 2);
+        for (int i = 1; i <= 20; i++) dot(level, p, radius * i / 20, hand, 0, found ? 0.019 : 0.014, fade * (found ? 0.95 : 0.6), 2);
         if (!found) return;
         // Pulses run out along the way and lose themselves some blocks off.
         double run = ((age - FOUND) % 14) / 14.0, out = WIDE + 5.5 * run;
-        for (int i = -4; i <= 4; i++) {
-            double w = 0.05 * i * (1 + run), back = Math.abs(w) * 0.9, d = out - back;
-            level.addParticle(KeySignal.LIGHT, true, false, p.x() + d * Math.cos(hand) - w * Math.sin(hand), p.y(), p.z() + d * Math.sin(hand) + w * Math.cos(hand), 0.018, fade * 0.95 * (1 - run), 3);
+        for (int i = -6; i <= 6; i++) {
+            double w = 0.045 * i * (1 + run), back = Math.abs(w) * 0.9, d = out - back;
+            level.addParticle(KeySignal.LIGHT, true, false, p.x() + d * Math.cos(hand) - w * Math.sin(hand), p.y(), p.z() + d * Math.sin(hand) + w * Math.cos(hand), 0.034, fade * 0.95 * (1 - run), 3);
         }
     }
 

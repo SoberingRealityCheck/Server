@@ -20,8 +20,9 @@ public class SignalMote extends SingleQuadParticle {
         hasPhysics = false;
         gravity = 0;
         xd = yd = zd = 0;
+        // Deep blue, since shader packs brighten what glows until a pale blue is white.
         float white = (float) Math.max(0, bright - 0.6);
-        setColor(0.25F + white, 0.68F + 0.6F * white, 1.0F);
+        setColor(0.03F + 0.25F * white, 0.30F + 0.5F * white, 1.0F);
         setAlpha(this.bright);
     }
 
