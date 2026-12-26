@@ -40,6 +40,7 @@ public final class Camera implements ClientModInitializer {
     private JsonObject job;
     private int frames;
     private long frameStart;
+    private Flight flight;
 
     @Override
     public void onInitializeClient() {
@@ -53,7 +54,10 @@ public final class Camera implements ClientModInitializer {
         } catch (Exception failure) {
             throw new RuntimeException("cannot read shot list " + path, failure);
         }
-        LevelRenderEvents.END_MAIN.register(context -> frames++);
+        LevelRenderEvents.END_MAIN.register(context -> {
+            frames++;
+            if (flight != null) flight.frame();
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 tick(client);
@@ -172,7 +176,8 @@ public final class Camera implements ClientModInitializer {
 
     /**
      * Runs jobs from the watch file until one says quit, so a shader change needs no restart. A job is
-     * {"name": "a", "reload": true, "commands": ["tp ..."], "props": {"key": "value"}, "wait": 40}: each part is optional except
+     * {"name": "a", "fly": {"dx": 1, "dz": 0, "speed": 60, "legs": 2, "leg_s": 60, "above": 150}, ...} flies out and back
+     * instead, see {@link Flight}; or {"name": "a", "reload": true, "commands": ["tp ..."], "props": {"key": "value"}, "wait": 40}: each part is optional except
      * the name. It writes screenshots/NAME.png, then NAME.done with the frame rate it saw. The file is
      * deleted when read; write it elsewhere and move it into place.
      */
@@ -191,7 +196,15 @@ public final class Camera implements ClientModInitializer {
             ticks = 0;
             frames = 0;
             frameStart = System.nanoTime();
+            if (job.has("fly")) flight = new Flight(job.getAsJsonObject("fly"), mc, this::note);
             return;
+        }
+        if (flight != null) {
+            if (!flight.tick(mc, server)) return;
+            note(flight.summary());
+            flight = null;
+            frames = 0;
+            frameStart = System.nanoTime();
         }
         // Counted in frames, not ticks: a slow software frame can span many ticks.
         if (frames < (job.has("wait") ? job.get("wait").getAsInt() : 40)) return;
