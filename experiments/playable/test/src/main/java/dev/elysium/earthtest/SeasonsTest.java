@@ -211,9 +211,11 @@ public final class SeasonsTest extends SurvivalTest {
     private void settle(boolean wet) {
         run(wet ? "weather rain 1000000" : "weather clear 1000000");
         until(200, () -> level().isRaining() == wet);
+        // A biome of ours copies its parent's weather, unless its region sits this rain out: then try another rain.
+        if (wet) for (int day = 0; day < 40 && !on(() -> dev.elysium.atlas.RegionRain.reaches(level(), pad)); day++)
+            on(() -> { ((net.minecraft.world.level.storage.ServerLevelData) level().getLevelData()).setGameTime(level().getGameTime() + 24_000); return null; });
         on(() -> {
-            for (int i = 0; i < 4000; i++) for (var weather : WeatherManager.getBiomeList(level()))
-                if (weather.biomeHolder.is(MapChecker.getSurfaceBiome(level(), pad))) WeatherManager.runWeather(level(), weather, level().getRandom(), 64);
+            for (int i = 0; i < 250; i++) for (var weather : WeatherManager.getBiomeList(level())) WeatherManager.runWeather(level(), weather, level().getRandom(), 64);
             return null;
         });
     }

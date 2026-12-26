@@ -172,7 +172,11 @@ public final class GearTest extends SurvivalTest {
             run("gamemode creative");
             goTo(top);
             run("gamemode survival");
-            check("the summit earns Olympian", until(100, () -> done("elysium:field/trail/thin_air_earth")), on(player::blockPosition) + on(() -> " sees the sky " + level().canSeeSky(player.blockPosition()) + ", on the ground " + player.onGround() + ", light known " + cubes().lightReady(player.blockPosition()) + ", in " + level().getBlockState(player.blockPosition()).getBlock()));
+            check("the summit earns Olympian", until(100, () -> done("elysium:field/trail/thin_air_earth")), on(player::blockPosition) + on(() -> " sees the sky " + level().canSeeSky(player.blockPosition()) + ", on the ground " + player.onGround() + ", light known " + cubes().lightReady(player.blockPosition()) + ", in " + level().getBlockState(player.blockPosition()).getBlock()
+                    + ", listed " + (server.getAdvancements().get(Identifier.parse("elysium:field/trail/thin_air_earth")) != null) + ", ticks " + player.tickCount + ", at " + player.position()));
+            if (!done("elysium:field/trail/thin_air_earth")) for (String part : new String[]{
+                    "\"minecraft:location\":{\"position\":{\"y\":{\"min\":3650}}}", "\"minecraft:location\":{\"can_see_sky\":true}", "\"minecraft:flags\":{\"is_on_ground\":true}"})
+                run("execute as Tester at @s if predicate {condition:\"minecraft:entity_properties\",entity:\"this\",predicate:{" + part + "}} run say holds: " + part.replace('"', ' '));
         });
         section("gliders", this::gliders);
         section("cores", this::cores);
@@ -723,7 +727,8 @@ public final class GearTest extends SurvivalTest {
             on(() -> { for (Mob b : birds) if (b.isAlive()) { high[0] = Math.max(high[0], b.getY() - ground(b.blockPosition().getX(), b.blockPosition().getZ()).getY()); if (b.onGround()) landed[0]++; } return null; });
             ticks(5);
         }
-        check("birds fly", high[0] > 6, String.format("%.0f blocks over the ground at most, on the ground in %d looks", high[0], landed[0]));
+        check("birds fly", high[0] > 6, String.format("%.0f blocks over the ground at most, on the ground in %d looks, ", high[0], landed[0])
+                + on(() -> birds.stream().map(b -> id(b) + " " + b.position() + " " + (b.isAlive() ? "alive" : b.getRemovalReason()) + " after " + b.tickCount + " ticks, player " + (int) b.distanceTo(player) + " away").toList()));
         check("and are not stuck in rock", on(() -> birds.stream().noneMatch(b -> b.isAlive() && b.isInWall())), "");
     }
 

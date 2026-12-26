@@ -1,0 +1,120 @@
+package dev.elysium.earthtest;
+
+import dev.elysium.earth.EarthSpawn;
+import dev.elysium.earth.Land;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * A real client on a dedicated server, beside a stand-in player: -Dearthtest.join=x,z;x,z;... on the server names places to
+ * take the client to. The server asks {@link JoinClient} by system message what it sees and compares that with the truth.
+ */
+public final class JoinTest extends SurvivalTest {
+    static final String ASK = "earthtest? ", ANSWER = "earthtest! ";
+    private static final String PLACES = System.getProperty("earthtest.join");
+
+    private final BlockingQueue<String> answers = new LinkedBlockingQueue<>();
+    private ServerPlayer guest;
+
+    @Override public void onInitialize() {
+        if (System.getProperty("earthtest") == null || PLACES == null) return;
+        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, type) -> { if (message.signedContent().startsWith(ANSWER)) answers.add(message.signedContent().substring(ANSWER.length())); });
+        start(this::play);
+    }
+
+    /** What the client says to a question, or a note that it said nothing. */
+    private String ask(String question) {
+        answers.clear();
+        on(() -> { guest.sendSystemMessage(Component.literal(ASK + question)); return null; });
+        try {
+            String answer = answers.poll(120, TimeUnit.SECONDS);
+            return answer == null ? "no answer" : answer;
+        } catch (InterruptedException stop) { throw new RuntimeException(stop); }
+    }
+
+    private boolean asks(int seconds, String question, String wanted) {
+        for (int i = 0; i < seconds; i++) { if (ask(question).equals(wanted)) return true; ticks(20); }
+        return false;
+    }
+
+    private String id(BlockPos pos) { return BuiltInRegistries.BLOCK.getKey(at(pos).getBlock()).toString(); }
+    private static String text(BlockPos pos) { return pos.getX() + " " + pos.getY() + " " + pos.getZ(); }
+
+    /** The client's blocks against the server's, around a place. */
+    private void compare(String name, BlockPos middle) {
+        int same = 0, all = 0;
+        String wrong = "";
+        for (int dx = -24; dx <= 24; dx += 12) for (int dz = -24; dz <= 24; dz += 12) for (int dy = -6; dy <= 3; dy += 3) {
+            BlockPos pos = middle.offset(dx, dy, dz);
+            String theirs = ask("block " + text(pos)), ours = id(pos);
+            all++;
+            if (theirs.equals(ours)) same++; else wrong = "at " + pos.toShortString() + " it sees " + theirs + ", the server has " + ours;
+        }
+        check(name + ": the client sees the server's blocks", same == all, same + " of " + all + " " + wrong);
+    }
+
+    @Override void play() {
+        section("spawn", () -> {
+            run0("difficulty peaceful");
+            log("waiting for a client");
+            if (!until(24_000, () -> !server.getPlayerList().getPlayers().isEmpty())) throw new IllegalStateException("nobody came");
+            guest = on(() -> server.getPlayerList().getPlayers().getFirst());
+            check("a client joins", true, guest.getScoreboardName() + " at " + on(guest::blockPosition).toShortString());
+            check("it stands on the ground", until(1200, () -> guest.onGround() && !guest.isInWall()), on(guest::blockPosition).toShortString());
+            check("it answers", asks(300, "ready", "yes"), ask("ready"));
+        });
+        section("together", () -> {
+            player = join("Neighbor");
+            run("gamemode creative");
+            run0("gamemode creative " + guest.getScoreboardName());
+            BlockPos beside = on(guest::blockPosition).offset(6, 0, 0);
+            pad(beside, 10, 8);
+            on(() -> { guest.teleportTo(level(), beside.getX() - 4.5, beside.getY(), beside.getZ() + 0.5, Set.of(), -90, 10, true); return player.teleportTo(level(), beside.getX() + 0.5, beside.getY(), beside.getZ() + 0.5, Set.of(), 90, 0, true); });
+            ticks(40);
+            check("the client sees the other player", asks(30, "players", "2"), ask("players"));
+            BlockPos gold = beside.offset(-1, 0, 2);
+            set(gold, Blocks.GOLD_BLOCK);
+            check("it sees a block the other places", asks(20, "block " + text(gold), "minecraft:gold_block"), ask("block " + text(gold)));
+            log("     it breaks that block: " + ask("break " + text(gold)));
+            check("the server has it broken", until(200, () -> level().getBlockState(gold).isAir()), id(gold));
+            run0("give " + guest.getScoreboardName() + " minecraft:emerald_block 5");
+            ticks(20);
+            BlockPos floor = beside.offset(-2, -1, 1);
+            log("     it places a block: " + ask("place " + text(floor)));
+            check("the server has it placed", until(200, () -> level().getBlockState(floor.above()).is(Blocks.EMERALD_BLOCK)), id(floor.above()));
+            log("     picture: " + ask("shot together"));
+            compare("at spawn", beside.offset(0, 0, 40));
+        });
+        int number = 0;
+        for (String place : PLACES.split(";")) {
+            String[] at = place.split(",");
+            String name = "place " + ++number;
+            section(name, () -> {
+                BlockPos column = new BlockPos(Integer.parseInt(at[0].trim()), 0, Integer.parseInt(at[1].trim()));
+                var land = cubes().generator();
+                BlockPos to = Land.await(land, () -> column.atY(Math.max(land.surfaceY(column.getX(), column.getZ()), land.waterY(column.getX(), column.getZ())) + 1));
+                log("     " + land.describe(to));
+                long start = System.nanoTime();
+                on(() -> { guest.getAbilities().flying = true; guest.onUpdateAbilities(); return guest.teleportTo(level(), to.getX() + 0.5, to.getY() + 25, to.getZ() + 0.5, Set.of(), 100, 15, true); });
+                boolean there = asks(240, "near", "yes");
+                check("the client has the land round it", there, (System.nanoTime() - start) / 1_000_000 + " ms");
+                compare(name, to);
+                log("     picture: " + ask("shot place" + at[0].trim()));
+            });
+        }
+        section("things after", () -> log("     the client leaves: " + ask("bye")));
+    }
+
+    private void run0(String command) {
+        on(() -> { server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command); return null; });
+    }
+}

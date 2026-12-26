@@ -10,6 +10,14 @@ import net.minecraft.world.level.Level;
 /** Where the ground is, for data made for an ordinary world with its ground at Y 63. */
 public final class Ground {
     private static final int ORDINARY = 63;
+    /** No ordinary world, ours at 15 m a block included, reaches this. */
+    public static final int ORDINARY_TOP = 1000;
+
+    /** A datapack's range of heights. */
+    public interface Heights {
+        /** Whether it is of real heights, in metres above the sea. */
+        boolean elysium$real();
+    }
 
     private Ground() {}
 

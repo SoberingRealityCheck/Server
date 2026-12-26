@@ -32,6 +32,9 @@ SKIPPED = re.compile(r"(^|/)session\.lock$|^world/datapacks/")
 DATABASE = re.compile(r"(^|/)DistantHorizons\.sqlite[^/]*$")
 CHUNK = 64 * 2**20  # one request to a Worker may carry at most 100 MB
 
+# The 1:1 world (experiments/playable) is the plain "normal" level type, picks its spawn before "Done", and has no Chunksmith.
+EARTH = (SERVER / "config" / "earth_tiles.json").exists()
+
 SAVE_EVERY = float(os.environ.get("SAVE_EVERY", 300))
 SLEEP_AFTER = float(os.environ.get("SLEEP_AFTER", 600))
 HUNG_AFTER = 300
@@ -196,7 +199,8 @@ SAYS = r"\[Server thread/INFO\](?: \([^)]*\))?: "
 
 
 def configure() -> None:
-    level = next(l for l in (SERVER / "server.properties.atlas").read_text().splitlines() if l.startswith("level-type="))
+    level = "level-type=minecraft\\:normal" if EARTH else next(
+        l for l in (SERVER / "server.properties.atlas").read_text().splitlines() if l.startswith("level-type="))
     (SERVER / "eula.txt").write_text("eula=true\n")
     (SERVER / "server.properties").write_text("\n".join([
         level, f"level-seed={os.environ.get('SEED', '')}",
@@ -236,6 +240,8 @@ def warm_up(game: Game) -> None:
 
 def generating(game: Game) -> bool:
     """Is Chunksmith at work? Its answer is either a progress line or "No tasks"."""
+    if EARTH:
+        return False
     try:
         return game.ask("cs progress", r"\[Chunksmith\] (No tasks running|Task running)", 10)[1] == "Task running"
     except TimeoutError:
@@ -317,7 +323,7 @@ def main() -> int:
     game = Game()
     try:
         game.wait(SAYS + r"Done \(", 1100, 0)
-        if not store.files:
+        if not store.files and not EARTH:
             # The atlas mod picks a new world's spawn a few seconds after "Done".
             game.wait(SAYS + "Atlas world: spawn set to", 120, 0)
         sync_allowlist(game)
@@ -325,7 +331,8 @@ def main() -> int:
         game.type("gamerule player_movement_check false")
         # The spawn is in a ruined city, where a random spot nearby can be a tower top.
         game.type("gamerule respawn_radius 0")
-        warm_up(game)
+        if not EARTH:
+            warm_up(game)
     except TimeoutError as e:
         # Nothing was played, so there is nothing to save.
         game.proc.kill()
