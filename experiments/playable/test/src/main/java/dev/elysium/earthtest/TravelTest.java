@@ -336,6 +336,7 @@ public final class TravelTest extends SurvivalTest {
         check("no vanilla ancient city", gen.locate(s -> s == ancient.value(), first.x(), first.z(), 60) == null, first.name());
         for (var deep : earth.deepCities().all()) {
             int plates = 0, sculk = 0, shriekers = 0, chests = 0, machines = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE;
+            String top = "";
             int base = dev.elysium.earth.Land.await(gen, () -> earth.surfaceY(deep.x(), deep.z()));
             for (int cx = (deep.x() >> 4) - 5; cx <= (deep.x() >> 4) + 5; cx++) for (int cz = (deep.z() >> 4) - 5; cz <= (deep.z() >> 4) + 5; cz++) {
                 int x = cx, z = cz;
@@ -347,7 +348,8 @@ public final class TravelTest extends SurvivalTest {
                     if (cube == null) continue;
                     for (int i = 0; i < 4096; i++) {
                         var state = cube.getBlockState(i & 15, i >> 8, i >> 4 & 15);
-                        if (state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.POLISHED_BLACKSTONE)) { plates++; highest = Math.max(highest, (cy << 4) + (i >> 8)); }
+                        // Roofs in the ruined town above are tiled too.
+                        if ((state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.POLISHED_BLACKSTONE)) && (cy << 4) + (i >> 8) < earth.surfaceY((cx << 4) + (i & 15), (cz << 4) + (i >> 4 & 15))) { plates++; if ((cy << 4) + (i >> 8) > highest) { highest = (cy << 4) + (i >> 8); top = state + " at " + ((cx << 4) + (i & 15)) + " " + highest + " " + ((cz << 4) + (i >> 4 & 15)); } }
                         else if (state.is(Blocks.SCULK)) sculk++;
                         else if (state.is(Blocks.SCULK_SHRIEKER)) shriekers++;
                     }
@@ -358,7 +360,7 @@ public final class TravelTest extends SurvivalTest {
                 }
             }
             check(deep.name() + " has a computer below", plates > 5000 && sculk > 500 && machines >= 2 && ground - highest > 15,
-                    plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground");
+                    plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground, " + top);
         }
     }
 }

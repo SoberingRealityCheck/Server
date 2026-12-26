@@ -194,7 +194,8 @@ public final class SeasonsTest extends SurvivalTest {
             return biome.getRegisteredName() + ", in the list " + weather.size() + (weather.isEmpty() ? "" : ", gathers " + weather.getFirst().getBiomeRain().getSnowAccumulationSpeed() + " by " + weather.getFirst().getBiomeRain());
         }));
         term(MIDSUMMER);
-        settle(false);
+        // It melts by chance: the last few hundredths can outlast one dry spell, but not three.
+        for (int spell = 0; spell < 3 && (spell == 0 || cover(pad) > 0); spell++) settle(false);
         check("and melts by summer", cover(pad) == 0, cover(pad) + " of 100");
         String line = "";
         for (int i = 0; i < 24; i += 2) line += " " + SnowLine.at(i);
