@@ -103,6 +103,12 @@ public final class JoinTest extends SurvivalTest {
             long lit = System.nanoTime();
             check("and the server counts it", until(1200, () -> level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, under.above(2)) >= 13), (System.nanoTime() - lit) / 1_000_000 + " ms later");
             noon();
+            // Drawn apart from the blocks round them, by a way Sodium once cut off: look for all five in the picture.
+            String[] drawn = {"minecraft:chest[facing=west]", "minecraft:oak_sign[rotation=4]", "minecraft:decorated_pot", "waystones:waystone[facing=west,half=lower]", "minecraft:red_bed[facing=east,part=foot]"};
+            for (int i = 0; i < drawn.length; i++) run0("setblock " + text(beside.offset(-1, 0, i - 2)) + " " + drawn[i]);
+            run0("setblock " + text(beside.offset(-1, 1, 1)) + " waystones:waystone[facing=west,half=upper]");
+            run0("setblock " + text(beside.offset(0, 0, 2)) + " minecraft:red_bed[facing=east,part=head]");
+            ticks(40);
             log("     picture: " + ask("shot together"));
             compare("at spawn", beside.offset(0, 0, 40));
         });
