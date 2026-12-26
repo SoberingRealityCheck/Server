@@ -561,7 +561,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double woods = covers.trees(FINE, x, z);
         double chance = switch (layer) {
             case SHRUBS -> shrubs(x, z, woods);
-            case BOULDERS -> meadow(x, z, woods) ? 0.08 : 1;
+            case BOULDERS -> lakeBed(x, z) ? 0.02 : meadow(x, z, woods) ? 0.08 : 1;
             default -> Double.isNaN(woods) ? 1 : 0.02 + 1.2 * woods;
         };
         long mix = mix(cx, 0x4C4F47L + layer.ordinal(), cz);
@@ -593,9 +593,18 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
      * The edge wavers, so salt runs out in tongues.
      */
     private boolean playa(Region region, int level, int x, int z) {
-        if (!region.rules.hasPlaya() || covers.kind(level, x, z) != CoverTiles.BARE) return false;
+        if (!region.rules.hasPlaya()) return false;
+        // Shifted a few metres this way and that, so that salt and brush meet raggedly instead of along the map's pixels.
+        int east = (int) Math.round(12 * noise.even(x, z, 5, 61) + 14 * noise.even(x, z, 17, 62) - 13);
+        int south = (int) Math.round(12 * noise.even(x, z, 5, 63) + 14 * noise.even(x, z, 17, 64) - 13);
+        if (covers.kind(level, x + east, z + south) != CoverTiles.BARE) return false;
         double[] g = gradient(level, x + 0.5, z + 0.5, 250);
         return Math.toDegrees(Math.atan(Math.hypot(g[0], g[1]))) < 0.15 + 0.35 * noise.even(x, z, 90, 23);
+    }
+
+    private boolean lakeBed(int x, int z) {
+        double[] at = lonLat(x, z);
+        return playa(regions.of(ecoregion(x, z, at[0], at[1])), FINE, x, z);
     }
 
     /** Open grass on gentle ground, as satellites see it. */
