@@ -31,8 +31,8 @@ public final class WindBuffer {
 
     /**
      * Plants carry each vertex's height in their colour's alpha (see Sway), which
-     * is otherwise always 255. Only the cutout pass is touched, so plain blocks
-     * cost nothing extra. If Sodium's shader has changed, it is left alone.
+     * is otherwise always 255, so plain blocks skip
+     * the wind after one test. If Sodium's shader has changed, it is left alone.
      */
     public static String patch(String source) {
         String at = "vec3 position = _vert_position + translation;", main = "void main() {";
@@ -46,17 +46,15 @@ public final class WindBuffer {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
-        String block = "\n#ifdef ALPHA_CUTOUT\nlayout(std140) uniform " + NAME + " { vec4 elysium_lie; vec4 elysium_gust; vec4 elysium_place; };\n" + wind + "\n#endif\n";
+        String block = "\nlayout(std140) uniform " + NAME + " { vec4 elysium_lie; vec4 elysium_gust; vec4 elysium_place; };\n" + wind + "\n";
         String move = at + """
 
-                #ifdef ALPHA_CUTOUT
-                    float elysium_height = 25.5 - 25.5 * _vert_color.a;
-                    if (elysium_height > 0.05 && elysium_height < 2.05) {
-                        vec4 sway = elysium_sway(position, elysium_height, elysium_lie, elysium_gust, elysium_place);
-                        position += sway.xyz;
-                        _vert_color = vec4(_vert_color.rgb * (1.0 + 0.16 * sway.w * min(elysium_height, 1.0)), 1.0);
-                    }
-                #endif
+                float elysium_height = 25.5 - 25.5 * _vert_color.a;
+                if (elysium_height > 0.05 && elysium_height < 2.05) {
+                    vec4 sway = elysium_sway(position, elysium_height, elysium_lie, elysium_gust, elysium_place);
+                    position += sway.xyz;
+                    _vert_color = vec4(_vert_color.rgb * (1.0 + 0.16 * sway.w * min(elysium_height, 1.0)), 1.0);
+                }
                 """;
         return source.replace(main, block + main).replace(at, move);
     }

@@ -2,6 +2,7 @@
 """Draw the grey grass textures. The game colours them by region (see GrassModel).
 
 blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads.
+stems: solid, one blade a column, for the nearest grass (green left, dry right).
 hanging: turf that hangs over an edge. thatch: matted grass seen from above.
 Each one's solid pixels average 214, which GrassModel.GROUND relies on.
 """
@@ -41,6 +42,11 @@ for n, (count, tall, lean, seeds) in enumerate(KINDS):
             wide = 2 if t < 0.55 or (seeded and t > 0.80 and (y // 2 + int(x0)) % 2) else 1
             v[B - 1 - y, x:x + wide] = shade * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
     save(f"blades_{n}", v, a)
+
+# four pixels a stem, so smaller copies of the texture don't mix them
+rng = np.random.default_rng(45)
+up = 0.85 + 0.2 * np.linspace(1, 0, N)[:, None]
+save("stems", np.repeat(rng.uniform(0.50, 1.12, N // 4), 4)[None, :] * up, np.ones((N, N), bool))
 
 # turf at the bottom of the picture (the block's edge), blade tips of uneven length above it
 rng = np.random.default_rng(50)

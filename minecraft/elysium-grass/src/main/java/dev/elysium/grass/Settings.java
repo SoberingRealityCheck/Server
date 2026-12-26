@@ -19,6 +19,8 @@ final class Settings {
     boolean wideFar = true;
     /** Thin tufts out as one over the distance. Off: the older, slower fall. */
     boolean taper = true;
+    /** Solid blades a tuft in the nearest ring, in place of a see-through picture. 0: pictures everywhere. */
+    int stems = 0;
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 
@@ -39,6 +41,7 @@ final class Settings {
         if (s.region == null) s.region = "";
         s.density = Math.clamp(s.density, 0.0F, 4.0F);
         s.distance = Math.clamp(s.distance, 16, 256);
+        s.stems = Math.clamp(s.stems, 0, 32);
         return s;
     }
 }

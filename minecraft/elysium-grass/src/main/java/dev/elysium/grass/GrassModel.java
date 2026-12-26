@@ -40,12 +40,14 @@ final class GrassModel extends WrapperBlockStateModel {
     private final Material.Baked[] blades;
     private final Material.Baked hanging;
     private final Material.Baked thatch;
+    private final Material.Baked stems;
 
-    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging, Material.Baked thatch) {
+    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging, Material.Baked thatch, Material.Baked stems) {
         super(wrapped);
         this.blades = blades;
         this.hanging = hanging;
         this.thatch = thatch;
+        this.stems = stems;
     }
 
     @Override
@@ -106,13 +108,15 @@ final class GrassModel extends WrapperBlockStateModel {
         }
         if (keep <= 0F) return;
         int light = light(level, above);
+        // Beside the camera, solid blades: the graphics chip skips what is hidden behind them.
+        int stalks = ring == 0 ? ElysiumGrass.settings.stems : 0;
         int most = (int) Math.ceil(m.cards());
         for (int i = 0; i < most; i++) {
             // the last card is there by chance; far away, each drops out at its own distance
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
-            card(out, m, x, z, i, light, tint, near, far ? WIDE : 1F);
+            card(out, m, x, z, i, light, tint, near, far ? WIDE : 1F, stalks);
         }
-        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, 1F);
+        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, 1F, stalks);
     }
 
     private static boolean open(BlockAndTintGetter level, BlockPos pos, BlockState state) {
@@ -183,7 +187,7 @@ final class GrassModel extends WrapperBlockStateModel {
         }
     }
 
-    private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide) {
+    private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide, int stalks) {
         float a = Meadow.hash(x, z, 300 + i) * (float) Math.PI;
         // Stay off the block's axes, so the shader can tell a blade from a block face.
         float off = a % (float) (Math.PI / 2);
@@ -204,6 +208,10 @@ final class GrassModel extends WrapperBlockStateModel {
         // where grass closes over the ground, little light gets down to the feet
         int foot = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * near), 0F, 0.6F * straw, 0F);
         int top = shade(tint, bright, 0.18F * m.bleach(), straw, ripe);
+        if (stalks > 0) {
+            stand(out, x, z, i, stalks, cx, cz, dx, dz, lx, lz, h, dead, light, foot, top);
+            return;
+        }
         int tip = Sway.mark(top, h); // the feet stay put
         Material.Baked blade = blades[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
         for (int side = 0; side < 2; side++) { // both sides, since block faces are drawn from the front only
@@ -217,10 +225,44 @@ final class GrassModel extends WrapperBlockStateModel {
         }
     }
 
+    /** One tuft as solid tapering blades. Half the width at the foot, little at the tips; dry ones keep a thicker seed head. */
+    private void stand(QuadEmitter out, int x, int z, int i, int stalks, float cx, float cz, float dx, float dz, float lx, float lz, float h, boolean dead, int light, int foot, int top) {
+        float wide = 0.5F / stalks, end = dead ? 0.5F : 0.3F;
+        for (int k = 0; k < stalks; k++) {
+            int salt = 2000 + 256 * i + 8 * k;
+            float at = 2F * (k + Meadow.hash(x, z, salt)) / stalks - 1F, tall = h * (0.42F + 0.55F * Meadow.hash(x, z, salt + 1));
+            // off the tuft's line, and each leaning its own way, so no row shows
+            float side = 0.3F * (Meadow.hash(x, z, salt + 2) - 0.5F), own = 0.5F * (Meadow.hash(x, z, salt + 3) - 0.5F), out1 = 0.4F * (Meadow.hash(x, z, salt + 4) - 0.5F);
+            float fx = cx + dx * at - dz * side, fz = cz + dz * at + dx * side, share = tall / h;
+            float tx = fx + lx * share + (dx * own - dz * out1) * share, tz = fz + lz * share + (dz * own + dx * out1) * share;
+            int tint = mix(foot, top, share), tip = Sway.mark(tint, tall);
+            float u = ((dead ? 4 : 0) + (int) (4F * Meadow.hash(x, z, salt + 5))) / 8F;
+            for (int face = 0; face < 2; face++) {
+                float s = face == 0 ? wide : -wide;
+                out.pos(0, tx - dx * s * end, 1F + tall, tz - dz * s * end).uv(0, u + 0.03F, 0.02F).color(0, tip);
+                out.pos(1, fx - dx * s, 1F, fz - dz * s).uv(1, u + 0.03F, 0.98F).color(1, foot);
+                out.pos(2, fx + dx * s, 1F, fz + dz * s).uv(2, u + 0.095F, 0.98F).color(2, foot);
+                out.pos(3, tx + dx * s * end, 1F + tall, tz + dz * s * end).uv(3, u + 0.095F, 0.02F).color(3, tip);
+                for (int v = 0; v < 4; v++) out.lightmap(v, light).normal(v, 0F, 1F, 0F);
+                finish(out, stems, ChunkSectionLayer.SOLID);
+            }
+        }
+    }
+
+    private static int mix(int a, int b, float t) {
+        int c = 0xFF000000;
+        for (int shift = 0; shift < 24; shift += 8) c |= Math.round(Meadow.lerp(a >> shift & 255, b >> shift & 255, t)) << shift;
+        return c;
+    }
+
     private static void finish(QuadEmitter out, Material.Baked sprite) {
+        finish(out, sprite, ChunkSectionLayer.CUTOUT);
+    }
+
+    private static void finish(QuadEmitter out, Material.Baked sprite, ChunkSectionLayer layer) {
         if (counting) COUNT.get()[0]++;
         out.materialBake(sprite, MutableQuadView.BAKE_NORMALIZED);
-        out.cullFace(null).chunkLayer(ChunkSectionLayer.CUTOUT).tintIndex(-1).diffuseShade(false).ambientOcclusion(TriState.FALSE).emit();
+        out.cullFace(null).chunkLayer(layer).tintIndex(-1).diffuseShade(false).ambientOcclusion(TriState.FALSE).emit();
     }
 
     /**

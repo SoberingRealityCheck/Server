@@ -18,19 +18,21 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper) {}
+    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {}
 
     private static final List<Run> RUNS = List.of(
-            new Run("off", 0F, 96, false, false, false),
-            new Run("as first shown", 1F, 96, true, false, false),
-            new Run("wide far blades", 1F, 96, true, true, false),
-            new Run("thin by distance", 1F, 96, true, false, true),
-            new Run("normal (both)", 1F, 96, true, true, true),
-            new Run("light", 0.5F, 64, true, true, true),
-            new Run("dense", 1.5F, 144, true, true, true),
-            new Run("off again", 0F, 96, false, false, false));
+            new Run("off", 0F, 96, false, false, false, 0),
+            new Run("as first shown", 1F, 96, true, false, false, 0),
+            new Run("wide far blades", 1F, 96, true, true, false, 0),
+            new Run("thin by distance", 1F, 96, true, false, true, 0),
+            new Run("normal (both)", 1F, 96, true, true, true, 0),
+            new Run("solid blades, 10", 1F, 96, true, true, true, 10),
+            new Run("solid blades, 16", 1F, 96, true, true, true, 16),
+            new Run("light", 0.5F, 64, true, true, true, 0),
+            new Run("dense", 1.5F, 144, true, true, true, 0),
+            new Run("off again", 0F, 96, false, false, false, 0));
     private static final String AT = System.getProperty("grass.bench.at");
-    private static final int SETTLE = Integer.getInteger("grass.bench.settle", 12) * 20, MEASURE = Integer.getInteger("grass.bench.measure", 15) * 20;
+    private static final int SETTLE = Integer.getInteger("grass.bench.settle", 10) * 20, MEASURE = Integer.getInteger("grass.bench.measure", 12) * 20;
 
     private final List<String> lines = new ArrayList<>();
     private final List<Integer> fps = new ArrayList<>();
@@ -88,6 +90,7 @@ public final class GrassBench implements ClientModInitializer {
             s.steps = r.steps;
             s.wideFar = r.wideFar;
             s.taper = r.taper;
+            s.stems = r.stems;
         } else {
             done = true;
             mc.options.framerateLimit().set(limit);
