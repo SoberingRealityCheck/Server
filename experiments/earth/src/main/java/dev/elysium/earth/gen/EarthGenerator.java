@@ -124,10 +124,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return new double[]{a.lon + (b.lon - a.lon) * u + (c.lon - a.lon) * v, a.lat + (b.lat - a.lat) * u + (c.lat - a.lat) * v};
     }
 
-    /** The ecoregion of a column: the map's kilometre cells, their edges bent and frayed so no border shows as a line. */
+    /**
+     * The ecoregion of a column. One region passes into the next over a few kilometres: long tongues, then patches some
+     * hundred blocks wide, then ragged edges, so that neither the map's kilometre cells nor its border lines show.
+     */
     private int ecoregion(int x, int z, double lon, double lat) {
-        double east = 520 * noise.at(x, z, 1700, 1) + 130 * noise.at(x, z, 210, 2) + 40 * (noise.hash(x, z, 3) - 0.5);
-        double north = 520 * noise.at(x, z, 1700, 4) + 130 * noise.at(x, z, 210, 5) + 40 * (noise.hash(x, z, 6) - 0.5);
+        double east = 1300 * noise.at(x, z, 2100, 1) + 1100 * noise.at(x, z, 420, 2) + 350 * noise.at(x, z, 90, 14) + 60 * (noise.hash(x, z, 3) - 0.5);
+        double north = 1300 * noise.at(x, z, 2100, 4) + 1100 * noise.at(x, z, 420, 5) + 350 * noise.at(x, z, 90, 15) + 60 * (noise.hash(x, z, 6) - 0.5);
         double dLat = north / 111_000, dLon = east / (111_000 * Math.max(0.1, Math.cos(Math.toRadians(lat))));
         int id = regions.id(lon + dLon, lat + dLat);
         return id != 0 ? id : regions.id(lon, lat);
@@ -244,12 +247,19 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             case CoverTiles.SNOW -> { if (steep < 50) { top = under = SNOW_BLOCK; trees = 0; } }
             case CoverTiles.BARE -> {
                 double mix = noise.even(x, z, 14, 11);
-                if (mix < 0.75) { top = mix < 0.4 ? rock(region, x, ground, z) : GRAVEL; trees *= 0.3; }
+                if (mix < 0.75) { top = mix < 0.4 ? rock(region, x, ground, z) : region.bare(); trees *= 0.3; }
             }
             default -> {}
         }
-        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore.
-        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        // Water's edge: gravel and sand bars where the bank is low, broken up along the shore. Marsh and mangrove grow to the water.
+        if (top == null && bank < 5 && above < 2 && noise.even(x, z, 22, 9) < 0.45 && !CoverTiles.soaked(covers.kind(x, z))) { top = noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND; trees = 0; }
+        // Deserts are not bare all over: turf holds where satellites see grassland, thinly under shrubs, and in the washes' woods.
+        if (top == null && region.desert()) {
+            double turf = switch (covers.kind(x, z)) { case CoverTiles.GRASS -> 0.55; case CoverTiles.SHRUBS -> 0.16; default -> 0.05; };
+            double woods = covers.trees(x, z);
+            if (woods > 0) turf = Math.max(turf, 0.8 * woods);
+            if (noise.even(x, z, 34, 16) * 0.7 + noise.even(x, z, 7, 17) * 0.3 < turf) top = Blocks.GRASS_BLOCK.defaultBlockState();
+        }
         // Soil patches are smaller than a far voxel, where they would only speckle.
         if (top == null) top = region.top(x, z, voxel > 2 ? null : noise);
         if (under == null) under = region.under();
@@ -426,6 +436,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (int i = 0; i < 64; i++) sum += covers.trees(x + (i & 7) * side / 8, z + (i >> 3) * side / 8);
         return Math.round(sum / 64 * 1000) / 1000.0;
     }
+
+    /** Whether the ecoregion map has sea here. For checks. */
+    boolean atSea(int x, int z) { double[] at = lonLat(x, z); return regions.id(at[0], at[1]) == 0; }
 
     private Land.Sample sample(int level, int x, int z) {
         Land.Sample s = samples.get();
