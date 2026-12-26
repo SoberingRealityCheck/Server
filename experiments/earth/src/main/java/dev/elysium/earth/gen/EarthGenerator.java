@@ -109,6 +109,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         }
         @Override public int surfaceY(int x, int z) { return EarthGenerator.this.surfaceY(x, z); }
         @Override public int waterY(int x, int z) { return EarthGenerator.this.waterY(x, z); }
+        @Override public boolean wet(double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(BROAD, x, z, s);
+            return !Double.isNaN(s.water);
+        }
         @Override public boolean desert(double x, double z) { return region(x, z).desert(); }
         @Override public double growth(double x, double z) { Region r = region(x, z); return r.desert() ? 0.12 : Math.clamp(0.4 + 0.9 * r.treeCover, 0.4, 1); }
         private Region region(double x, double z) {

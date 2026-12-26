@@ -30,3 +30,16 @@ ecoregion database draws on: Terralith, Biomes O' Plenty, Wilder Wild, Terrestri
 `-Delysium.earth.survey=PLACES.json;OUT.jsonl` on a dedicated server generates a small patch at each place and writes what stands
 there; `tools/survey_report.py OUT.jsonl` lists what looks wrong. 444 places take about ten seconds after boot. Run with the
 pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jungle trees to every region.
+
+## Ruined towns
+
+`dev.elysium.earth.town` puts every town of North America into the world, in ruins, from map data; see
+`minecraft/elysium-towns` for the data and what each class does. Without town files (`towns/v1/*.etn` in the tiles
+folder or on the tile service) the world has no towns.
+
+To see a town without starting the game, on flat ground, in some seconds (`tools/town/TownView.java`):
+
+    CP="$(cat /opt/mc/compile-client.cp):../chunks3/.build/chunks3.jar:earthgen.jar:atlas.jar"
+    javac -cp "$CP" -d out tools/town/TownView.java
+    java -cp "out:$CP" TownView TILES view.png 2131800 -390900 140 190 5     # x z height yaw pitch: Manhattan from the south
+    java -cp "out:$CP" TownView TILES - 1008448 -276630                      # stashes, guarded towers, tunnels nearby

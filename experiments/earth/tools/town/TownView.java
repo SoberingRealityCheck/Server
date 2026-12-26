@@ -26,6 +26,7 @@ public final class TownView {
             public double smooth(double x, double z) { return GROUND; }
             public int surfaceY(int x, int z) { return GROUND; }
             public int waterY(int x, int z) { return Integer.MIN_VALUE; }
+            public boolean wet(double x, double z) { return false; }
             public boolean desert(double x, double z) { return Boolean.getBoolean("desert"); }
             public double growth(double x, double z) { return Boolean.getBoolean("desert") ? 0.12 : 0.7; }
         }, 1);
