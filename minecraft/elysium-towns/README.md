@@ -27,7 +27,8 @@ The game side is `experiments/earth`, package `dev.elysium.earth.town`:
   for 27 cities): dust, frost, salt, fire, cold, moss, plants, climbers, roots. They blend, so no list of regions is
   needed. To change how a climate looks, change the curves in the bake, or `weather`, `green` and `pave` in `Ruins`.
 - `Building` rolls frame, outer walls (`skin`) and inside (`inside`) apart, each mostly near one end of its range.
-- `Fallen` lays a few slender towers down beside their stumps. `TownView TILES - x z` lists those nearby.
+- `Fallen` lays a few slender towers down beside their stumps, in lengths that have each rolled onto an edge. Where the
+  roof is gone the old floors stand as ribs; the lift shaft stays a way through unless a building stopped the fall. `TownView TILES - x z` lists those nearby.
 - `Rooms` divides floors into rooms and leaves a few things in them. No loot and no lights; loot is only in `Finds`.
 
 Bridges over more than 200 m of open water hang from cables; shorter ones may stand in girders. Towers stand where

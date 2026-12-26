@@ -169,7 +169,8 @@ public final class Towns implements Built {
             for (int i = 0; i < w * w; i++) {
                 double x = x0 + (i % w + 0.5) * s, z = z0 + (i / w + 0.5) * s;
                 for (int n = 0; n < towers.length; n++) {
-                    if (who[i] != 0 && made.get(who[i] - 1).height > 1.6 * towers[n].high || towers[n].at(x, z) == null) continue;
+                    double[] p = towers[n].at(x, z);
+                    if (p == null || who[i] != 0 && (p[3] > 0 || made.get(who[i] - 1).height > 1.6 * towers[n].high)) continue;
                     who[i] = 0;
                     int c = i % w - m, r = i / w - m;
                     if (c >= 0 && r >= 0 && c < SIZE && r < SIZE) t.fallen[r * SIZE + c] = (byte) (n + 1);

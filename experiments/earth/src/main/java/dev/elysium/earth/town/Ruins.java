@@ -61,7 +61,7 @@ final class Ruins {
             case SHELL -> (int) b.height + 6;
             case FRAME -> (b.whole.stump > 0 ? Math.min(b.storeys, b.whole.stump + 3) : b.storeys) * b.storey + 2;
         };
-        else if (t.fallen(at) != null) { Fallen f = t.fallen(at); top = (int) (Math.max(f.base(f.from), Math.max(f.base((f.from + f.to) / 2), f.base(f.to))) + f.high * 1.15) + 12; }
+        else if (t.fallen(at) != null) { Fallen f = t.fallen(at); top = (int) (Math.max(f.base(f.from), Math.max(f.base((f.from + f.to) / 2), f.base(f.to))) + f.most()) + 12; }
         else if (t.edge != null && t.edge[at] != -128) {
             Building n = t.buildings[t.near[at] - 1];
             top = n.base + 9;
@@ -482,20 +482,33 @@ final class Ruins {
         double[] p = f.at(x + 0.5, z + 0.5);
         if (p == null) return;
         Building b = f.tower;
-        double a = p[0] - f.from, w = p[1], stands = f.stands(p[0], w, p[2], noise);
+        double a = p[0] - f.from, w = p[1], stands = f.stands(p);
         int base = (int) Math.floor(f.base(p[0])), top = (int) Math.round(stands), ground = land.surfaceY(x, z);
         if (y0 > Math.max(base + top, ground + 6)) return;
+        if (p[3] > 0) {
+            for (int n = 0; n < 16; n++) if (y0 + n > ground && y0 + n - base <= top) out[n] = debris(b, x, y0 + n - base, z);
+            return;
+        }
         // Along the shell, m counts from one old floor to the next; the bays run across it and up.
         int along = (int) Math.floor(a), k = Math.floorDiv(along, b.storey), m = along - k * b.storey, i = (int) Math.rint(w / b.bay), across = (int) Math.floor(w + f.half);
-        boolean postW = Math.abs(w - i * b.bay) < Math.max(1, wide) / 2.0, side = f.half - Math.abs(w) < Math.max(1.1, wide), slab = wide > 1 ? m < wide : m == 0, way = Math.abs(w) < 2;
+        boolean postW = Math.abs(w - i * b.bay) < Math.max(1, wide) / 2.0, side = f.half - Math.abs(w) < Math.max(1.1, wide), slab = wide > 1 ? m < wide : m == 0, way = Math.abs(w) < (p[2] < 4 ? 5 : 2);
+        boolean open = f.open(p[0], w);
+        // Old floors stand up as ribs, each broken off at a height of its own.
+        double rib = noise.hash(k, b.key, 201) < 0.3 ? 0.2 * top : top * (0.72 + 0.36 * noise.even(w + 31 * k, b.key & 1023, 15, 200));
         double heap = 1.6 + 3 * noise.at(a, w, 7, 192) + (p[2] < 6 ? 2.5 : 0), rough = noise.even(a, w, 9, 193);
         for (int n = 0; n < 16; n++) {
             int y = y0 + n, r = y - base;
             if (y <= ground || r > top) continue;
             boolean roof = r >= top - (wide - 1), postR = r % 6 == 0;
             // Through the middle runs the old lift shaft.
-            if (way && r > 0 && r <= 3 && r < top) { if (r <= heap - 2.5) out[n] = debris(b, x, r, z); continue; }
+            int step = y - Math.max(base, ground);
+            if (way && step > 0 && step <= 3) { if (step == 1 && heap > 3.6) out[n] = debris(b, x, r, z); continue; }
             if (r <= heap && (r < 2 || !roof)) { out[n] = debris(b, x, r, z); continue; }
+            if (open) {
+                if ((slab || m == 1) && r <= rib) { if (noise.even(w + 57 * k, r, 9, 196) > 0.08 + 0.2 * b.inside) out[n] = noise.hash(x + 7L * y, z, 34) < 0.2 ? b.palette.worn() : b.palette.slab(); }
+                else if (side && r <= 0.45 * top && !(m >= 2 && r % 4 > 1) || postW && postR && r <= 0.4 * top) out[n] = beam(b, x, y, z);
+                continue;
+            }
             if (postW && (roof || postR) || slab && (roof || side)) { out[n] = beam(b, x, y, z); continue; }
             if (roof || side) {
                 // Once a wall with windows: they look at the sky now, or stand on their sides.
@@ -592,6 +605,13 @@ final class Ruins {
         Decay decay = drowned ? Decay.DROWNED : t.decay;
         int at = t.at(x, z);
         if (t.who != null && t.who[at] != 0) return voxel > 1 ? t.building(at).state == Building.State.FOOTINGS ? COBBLE : null : null;
+        Fallen f = t.fallen(at);
+        if (f != null) {
+            // Little light reaches the ground inside a shell; where the roof is gone, the land comes back in patches.
+            double[] p = f.at(x + 0.5, z + 0.5);
+            boolean dim = p != null && p[3] == 0 && !f.open(p[0], p[1]);
+            return dim || noise.even(x, z, 5, 202) < 0.5 ? noise.hash(x, z, 203) < 0.35 ? GRAVEL : noise.hash(x, z, 203) < 0.6 ? f.tower.flora.earth() : COBBLE : null;
+        }
         int way = t.way == null ? 0 : t.way[at];
         if (way == 0 && t.deck != null && t.deck[at] != Short.MIN_VALUE && t.deck[at] <= land.ground(1, x, z) + 0.6) way = Tile.ROADWAY;
         if (way == 0) {
@@ -670,7 +690,7 @@ final class Ruins {
             Fallen f = t.fallen(t.at(x, z));
             double[] p = f == null ? null : f.at(x + 0.5, z + 0.5);
             if (p == null) continue;
-            int base = (int) f.base(p[0]), top = (int) f.stands(p[0], p[1], p[2], noise);
+            int base = (int) f.base(p[0]), top = (int) (f.stands(p) * (p[3] == 0 && f.open(p[0], p[1]) ? 0.65 : 1));
             for (int vy = Math.max(0, Math.floorDiv(base + 1 - y0, v)); vy <= Math.min(height - 1, Math.floorDiv(base + top - v / 2 - y0, v)); vy++) {
                 double q = noise.hash(x + 31L * vy, z, 197);
                 out.set(vx, vy, vz, q < 0.3 ? SHADE : q < 0.3 + 0.3 * f.tower.growth ? f.tower.flora.turf() : f.tower.palette.curtain() ? f.tower.palette.frame() : f.tower.palette.wall()[0]);
