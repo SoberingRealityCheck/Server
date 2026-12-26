@@ -74,6 +74,7 @@ final class HttpTiles implements TileSource {
         if (whole != null) return whole;
         java.util.Set<Long> cells = towns;
         if (cells == null) {
+            // A service without the list has no town files yet: then there are no towns until the next start, and the land is made.
             java.nio.ByteBuffer list = java.nio.ByteBuffer.wrap(piece("cells.bin", 0, 0)).order(java.nio.ByteOrder.LITTLE_ENDIAN);
             cells = new java.util.HashSet<>();
             while (list.remaining() >= 8) cells.add((long) list.getInt() << 32 | list.getInt() & 0xFFFFFFFFL);
@@ -94,6 +95,7 @@ final class HttpTiles implements TileSource {
                             .header("Authorization", "Bearer " + token).header("User-Agent", "elysium-earth");
                     if (length > 0) request.header("Range", "bytes=" + from + "-" + (from + length - 1));
                     HttpResponse<byte[]> answer = client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+                    if (answer.statusCode() == 404 && length == 0) { mine.complete(new byte[0]); complain(name, new IOException("the service has no towns")); return; }
                     if (answer.statusCode() != (length > 0 ? 206 : 200) || length > 0 && answer.body().length != length) throw new IOException("status " + answer.statusCode());
                     keep(file, answer.body());
                     mine.complete(answer.body());
