@@ -1,5 +1,6 @@
 package dev.elysium.atlas.mixin.compat;
 
+import dev.elysium.atlas.RegionRain;
 import dev.elysium.atlas.Variants;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -42,6 +43,13 @@ abstract class EclipticVariantWeatherMixin {
             Identifier id = (Identifier) location.get(weather);
             Identifier parent = id == null ? null : Variants.parentOf(id);
             if (parent == null || !(lists.get(level) instanceof List<?> list)) return;
+            // A region sitting out the current rain keeps its own state, so no snow piles up there.
+            String[] path = id.getPath().split("/");
+            if (level.isRaining() && path.length > 2 && path[0].equals("eco")
+                    && !RegionRain.takesPart(level, Integer.parseInt(path[1]))) {
+                ci.cancel();
+                return;
+            }
             Registry<Biome> biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
             Biome biome = biomes.getValue(parent);
             int i = biome == null ? -1 : biomes.getId(biome);

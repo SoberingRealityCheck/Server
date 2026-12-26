@@ -7,6 +7,7 @@
 #   ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.2/minecraft-merged-deobf-26.2.jar
 #   JAVA_HOME=/path/to/jdk-25 MC_CLIENT_JAR=/path/to/that.jar ./build.sh
 # Set MC_CP to a ready class path (the render rig's compile-client.cp) to skip the downloads.
+# Also needs Chunks3 to compile against (cubic worlds; never packed): run ../../experiments/chunks3/build.py, or set CHUNKS3_JAR.
 # Set OUT to write the jar somewhere else. Downloads land in .build/ (ignored by git).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -42,13 +43,16 @@ fi
 ann="$work/annotations.jar"
 [ -f "$ann" ] || curl -sfL -o "$ann" https://repo1.maven.org/maven2/org/jetbrains/annotations/26.0.2/annotations-26.0.2.jar
 
+chunks3="${CHUNKS3_JAR:-$here/../../experiments/chunks3/.build/chunks3.jar}"
+if [ ! -f "$chunks3" ]; then echo "Need chunks3.jar: run experiments/chunks3/build.py or set CHUNKS3_JAR" >&2; exit 1; fi
+
 # --- compile ---------------------------------------------------------------
 res="$here/src/main/resources"
 rm -rf "$work/widened" "$work/classes"
 python3 "$here/widen.py" "$client" "$res/elysium_map.accesswidener" "$work/widened"
 mkdir -p "$work/classes/META-INF/jars"
 javac --release 25 -proc:none -nowarn -Xlint:-classfile -d "$work/classes" \
-  -cp "$work/widened:$ann:$(printf '%s:' "$here"/lib/*.jar)$cp_list" $(find "$here/src/main/java" -name '*.java')
+  -cp "$work/widened:$ann:$chunks3:$(printf '%s:' "$here"/lib/*.jar)$cp_list" $(find "$here/src/main/java" -name '*.java')
 cp -r "$res"/. "$work/classes/"
 cp "$here"/lib/*.jar "$work/classes/META-INF/jars/"
 sed -i.bak "s/\${version}/$version/" "$work/classes/fabric.mod.json" && rm "$work/classes/fabric.mod.json.bak"
