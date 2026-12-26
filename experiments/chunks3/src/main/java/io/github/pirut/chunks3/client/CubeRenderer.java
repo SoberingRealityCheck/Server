@@ -374,6 +374,7 @@ public final class CubeRenderer {
                 CubeBuffer buffer = mesh.buffers[layer.index()];
                 if (buffer == null) buffer = mesh.buffers[layer.index()] = new CubeBuffer();
                 buffer.upload(layer.mesh(), layer.extended());
+                buffer.casting = layer.casting();
                 layer.memory().close();
                 MemoryUtil.memFree(layer.extended());
                 present[layer.index()] = true;
@@ -436,7 +437,7 @@ public final class CubeRenderer {
         for (Mesh mesh : retiring.values()) if (frustum.isVisible(mesh.box)) casters.add(mesh);
         Matrix4f modelView = NearShaders.shadowModelView();
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
-            if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false);
+            if ((CubeMesher.LAYERS.get(i) == ChunkSectionLayer.TRANSLUCENT) != opaque) draw(casters, i, position, modelView, false, true);
         }
         Timings.CUBE_SHADOW.since(start);
     }
@@ -477,7 +478,7 @@ public final class CubeRenderer {
         for (int i = 0; i < CubeMesher.LAYERS.size(); i++) {
             var type = CubeMesher.LAYERS.get(i);
             if (type == ChunkSectionLayer.TRANSLUCENT) continue;
-            draw(visible, i, camera.position(), modelView, false);
+            draw(visible, i, camera.position(), modelView, false, false);
         }
         Timings.CUBE_DRAW.since(start);
     }
@@ -487,7 +488,7 @@ public final class CubeRenderer {
         if (translucentPass == LevelPasses.current()) return;
         translucentPass = LevelPasses.current();
         prepare(camera, frustum);
-        draw(visible, ChunkSectionLayer.TRANSLUCENT.ordinal(), camera.position(), modelView, true);
+        draw(visible, ChunkSectionLayer.TRANSLUCENT.ordinal(), camera.position(), modelView, true, false);
     }
 
     /**
@@ -495,10 +496,10 @@ public final class CubeRenderer {
      * sections are. Under a shader pack the program Iris puts in place of a pipeline takes {@code DynamicTransforms}
      * instead, as for a moving block, so each cube is drawn with the block pipelines and its offset from the camera.
      */
-    private void draw(List<Mesh> from, int layer, Vec3 camera, Matrix4f modelView, boolean backToFront) {
+    private void draw(List<Mesh> from, int layer, Vec3 camera, Matrix4f modelView, boolean backToFront, boolean shadow) {
         boolean pack = shaderIds != null;
         boolean any = false;
-        for (Mesh mesh : from) if (drawable(mesh.buffers[layer], pack)) { any = true; break; }
+        for (Mesh mesh : from) if (drawable(mesh.buffers[layer], pack, shadow)) { any = true; break; }
         if (!any) return;
         ChunkSectionLayer type = CubeMesher.LAYERS.get(layer);
         Minecraft minecraft = Minecraft.getInstance();
@@ -512,7 +513,8 @@ public final class CubeRenderer {
         for (int n = 0; n < from.size(); n++) {
             Mesh mesh = from.get(backToFront ? from.size() - 1 - n : n);
             CubeBuffer buffer = mesh.buffers[layer];
-            if (!drawable(buffer, pack)) continue;
+            if (!drawable(buffer, pack, shadow)) continue;
+            int count = shadow ? buffer.casting : buffer.indexCount;
             int slot = draws.size();
             if (pack) {
                 transforms.add(new DynamicUniforms.Transform(new Matrix4f(modelView), new Vector4f(1, 1, 1, 1),
@@ -521,8 +523,8 @@ public final class CubeRenderer {
             } else {
                 infos.add(new DynamicUniforms.ChunkSectionInfo(modelView, mesh.x, mesh.y, mesh.z, 1.0F, width, height));
             }
-            if (buffer.indices == null) sequential = Math.max(sequential, buffer.indexCount);
-            draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, buffer.indexCount, 0,
+            if (buffer.indices == null) sequential = Math.max(sequential, count);
+            draws.add(new RenderPass.Draw<>(0, buffer.vertices, buffer.indices, buffer.indexType, 0, count, 0,
                     (slices, uploader) -> uploader.upload(uniform, slices[slot])));
         }
         GpuBufferSlice[] slices = pack
@@ -545,8 +547,8 @@ public final class CubeRenderer {
     }
 
     /** A buffer made for the other vertex format waits for its cube to be meshed again. */
-    private static boolean drawable(CubeBuffer buffer, boolean pack) {
-        return buffer != null && buffer.vertices != null && buffer.indexCount > 0 && buffer.extended == pack;
+    private static boolean drawable(CubeBuffer buffer, boolean pack, boolean shadow) {
+        return buffer != null && buffer.vertices != null && (shadow ? buffer.casting : buffer.indexCount) > 0 && buffer.extended == pack;
     }
 
     /**

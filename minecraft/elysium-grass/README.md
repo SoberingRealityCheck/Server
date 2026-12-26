@@ -20,7 +20,7 @@ To save frame time: `taper` (on) thins tufts as one over the distance, since a l
 
 Light: `density` 0.5, `distance` 64. Normal: 1 and 96. Dense: 1.5 and 144.
 
-In the 1:1 world, Chunks3 draws the tufts too, thins them by distance and gives far land the colour of the field, through three entries in Fabric's ObjectShare (`chunks3:section`, `chunks3:refresh`, `chunks3:far_tint`). There the grass sways only with a shader on.
+In the 1:1 world, Chunks3 draws the tufts too, thins them by distance and gives far land the colour of the field, through entries in Fabric's ObjectShare (`chunks3:section`, `chunks3:refresh`, `chunks3:far_tint`). A fourth, `chunks3:no_shadow`, keeps the tufts out of the shadow map. There the grass sways only with a shader on.
 
 Needs Fabric API's renderer, which Sodium supplies. Textures come from `tools/blades.py`.
 Build: see `build.sh`.
