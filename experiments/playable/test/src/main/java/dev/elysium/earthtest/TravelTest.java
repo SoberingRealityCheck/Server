@@ -95,11 +95,13 @@ public final class TravelTest extends SurvivalTest {
         BlockPos a = ground(HOME.getX(), HOME.getZ()), b = ground(HOME.getX() + 900, HOME.getZ());
         BlockPos[] arrival = new BlockPos[1];
         section("two portals 900 blocks apart share a Nether portal", () -> {
-            goTo(b); pad(b, 6, 8); frame(level(), b, true);
-            goTo(a); pad(a, 6, 8); frame(level(), a, true);
+            // Beside the frames: one lit around the player would take them before the step into it.
+            goTo(b.offset(0, 0, 3)); pad(b, 6, 8); frame(level(), b, true);
+            goTo(a.offset(0, 0, 3)); pad(a, 6, 8); frame(level(), a, true);
             check("lights", until(40, () -> level().getBlockState(a).is(Blocks.NETHER_PORTAL)), at(a));
             step(level(), a);
-            check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
+            check("goes to the Nether", moved(Level.NETHER), on(() -> player.blockPosition() + " in " + level().getBlockState(player.blockPosition())
+                    + ", portal " + level().getBlockState(a) + ", cooldown " + player.getPortalCooldown() + ", removed " + player.isRemoved()));
             arrival[0] = on(player::blockPosition);
             check("arrives at a 200th", Math.abs(arrival[0].getX() - a.getX() / 200) <= 17 && Math.abs(arrival[0].getZ() - a.getZ() / 200) <= 17, arrival[0]);
             rest(arrival[0].offset(0, 0, 3));
