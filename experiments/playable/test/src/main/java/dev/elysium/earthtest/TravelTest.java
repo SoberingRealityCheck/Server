@@ -70,6 +70,7 @@ public final class TravelTest extends SurvivalTest {
         Sites.Spot station = Sites.nearestStation(HOME.getX(), HOME.getZ()), halt = TransitHalts.nearest(0, 0);
 
         if (Boolean.getBoolean("earthtest.travel.structures")) { section("structures", this::structures); return; }
+        if (Boolean.getBoolean("earthtest.travel.cities")) { section("ancient cities", this::ancientCities); return; }
         section("eyes of ender", () -> {
             log("station " + station + ", halt " + halt);
             BlockPos eye = on(() -> level().findNearestMapStructure(StructureTags.EYE_OF_ENDER_LOCATED, HOME, 100, false));
@@ -194,5 +195,46 @@ public final class TravelTest extends SurvivalTest {
         for (Holder<Biome> b : biomes) counts.merge(b.getRegisteredName(), 1, Integer::sum);
         Files.writeString(Path.of("biomes.txt"), counts.toString().replace(", ", "\n"));
         check("structures measured", true, biomes.size() + " places");
+    }
+
+    /** Where the nearest ancient city stands from places all over the land, asked as /locate asks. */
+    private void ancientCities() throws Exception {
+        JsonArray places = JsonParser.parseString(Files.readString(Path.of(PLACES))).getAsJsonArray();
+        var ancient = on(() -> level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.ANCIENT_CITY));
+        var gen = on(() -> cubes().generator());
+        int near = 0, asked = 0;
+        for (int i = 0; i < places.size() && asked < 20; i += places.size() / 20, asked++) {
+            int x = places.get(i).getAsJsonArray().get(1).getAsInt(), z = places.get(i).getAsJsonArray().get(2).getAsInt();
+            BlockPos found = gen.locate(s -> s == ancient.value(), x, z, 200);
+            if (found != null) near++;
+            log(x + " " + z + ": " + (found == null ? "none near" : (int) Math.hypot(found.getX() - x, found.getZ() - z) + " blocks away"));
+        }
+        check("no ancient cities out in the country", near == 0, near + " near " + asked + " places");
+        if (!(gen instanceof dev.elysium.earth.gen.EarthGenerator earth)) return;
+        int have = 0, built = 0;
+        for (var deep : earth.deepCities().all()) {
+            BlockPos found = gen.locate(s -> s == ancient.value(), deep.x(), deep.z(), 60);
+            if (found == null) { log("none under " + deep); continue; }
+            have++;
+            if (built++ % 10 != 0) continue;
+            // Blocks of the city itself, how deep its roof lies under the lowest ground above it, and its chests.
+            int bricks = 0, sculk = 0, chests = 0, highest = Integer.MIN_VALUE, ground = Integer.MAX_VALUE, base = earth.surfaceY(found.getX(), found.getZ());
+            for (int cx = (found.getX() >> 4) - 8; cx <= (found.getX() >> 4) + 8; cx++) for (int cz = (found.getZ() >> 4) - 8; cz <= (found.getZ() >> 4) + 8; cz++) {
+                ground = Math.min(ground, earth.surfaceY(cx << 4, cz << 4));
+                for (int cy = (base >> 4) - 16; cy <= base >> 4; cy++) {
+                    List<CompoundTag> at = new java.util.ArrayList<>();
+                    var cube = gen.generate(cx, cy, cz, at, new java.util.ArrayList<>());
+                    if (cube == null) continue;
+                    for (int i = 0; i < 4096; i++) {
+                        var state = cube.getBlockState(i & 15, i >> 8, i >> 4 & 15);
+                        if (state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.REINFORCED_DEEPSLATE)) { bricks++; highest = Math.max(highest, (cy << 4) + (i >> 8)); }
+                        else if (state.is(Blocks.SCULK)) sculk++;
+                    }
+                    for (CompoundTag t : at) if (t.getStringOr("id", "?").contains("chest")) chests++;
+                }
+            }
+            check(deep.name() + " has a city below", bricks > 1000 && sculk > 500 && ground - highest > 25, found + ", " + bricks + " bricks, " + sculk + " sculk, " + chests + " chests, roof " + (ground - highest) + " under the lowest ground");
+        }
+        check("one under every metro area", have == earth.deepCities().all().size(), have + " of " + earth.deepCities().all().size());
     }
 }
