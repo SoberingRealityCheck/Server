@@ -534,7 +534,7 @@
   rebase: {terralith:stony_spires: minecraft:plains, terralith:shrubland: minecraft:plains, biomesoplenty:highland: minecraft:plains, biomesoplenty:rocky_shrubland: minecraft:plains, biomesoplenty:woodland: minecraft:plains, minecraft:meadow: minecraft:plains, terralith:highlands: minecraft:plains, terralith:white_cliffs: minecraft:plains, wilderwild:flower_field: minecraft:plains, wilderwild:parched_forest: minecraft:plains}
   also: [biomesoplenty:highland, biomesoplenty:rocky_shrubland, biomesoplenty:woodland, minecraft:meadow, terralith:highlands, terralith:white_cliffs, wilderwild:flower_field, wilderwild:parched_forest]
   min_temperature: 0.6   # summer snow only on the highest ground; atlas detail biomes here are often snowy
-  trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.5}
+  trees: {coast_live_oak: 3, monterey_cypress: 1.5, coast_redwood: 1, valley_oak: 0.2}
   shrubs: {chamise: 2, manzanita: 1, scrub_oak: 1}
   ground: {wild_oats: 2, purple_needlegrass: 2, california_sagebrush: 1.5}
   # Grass: Coast hills: wild oats, green from the winter rain, gold from June.

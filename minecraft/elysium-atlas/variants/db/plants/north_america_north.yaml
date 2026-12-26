@@ -481,7 +481,7 @@ purple_needlegrass:
   colour: "#8fa060"
   colour_note: Fine green bunchgrass, purple awns in spring.
   range: California grasslands.
-  render: 'flowers("short_grass", "short_dry_grass", weights=[2, 1])'
+  render: 'flowers("short_grass", "short_dry_grass", weights=[6, 1])'
 
 wild_oats:
   name: Wild oats
@@ -490,7 +490,7 @@ wild_oats:
   colour: "#b0a868"
   colour_note: Annual grass that cures to gold by early summer; the colour of California hills most of the year.
   range: California grasslands and oak savanna (naturalised).
-  render: 'flowers("short_dry_grass", "tall_dry_grass", "short_grass", weights=[3, 2, 1])'
+  render: 'flowers("short_grass", "short_dry_grass", weights=[6, 1])'
 
 pennsylvania_sedge:
   name: Pennsylvania sedge
