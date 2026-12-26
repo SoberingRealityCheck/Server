@@ -9,7 +9,7 @@
   "blocks": ["minecraft:stone", "minecraft:tuff", "minecraft:stone", "minecraft:andesite"]
  },
  "scree_blocks": ["minecraft:gravel", "minecraft:coarse_dirt"],
- "playa": ["minecraft:clay", "minecraft:sand", "minecraft:packed_mud"],
+ "playa": ["elysium_flora:salt_crust", "elysium_flora:desert_earth", "elysium_flora:salt_crust"],
  "wet": {
   "distance": 20,
   "rise": 2,
