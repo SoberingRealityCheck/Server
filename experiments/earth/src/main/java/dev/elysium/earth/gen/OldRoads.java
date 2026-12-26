@@ -1,5 +1,6 @@
 package dev.elysium.earth.gen;
 
+import dev.elysium.atlas.road.Asphalt;
 import dev.elysium.earth.town.Decay;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -217,7 +218,7 @@ final class OldRoads {
     /** How worn a stretch is, 0 nearly whole to 1 gone. It changes slowly along the road, and not at all across it. */
     private double wear(Place p, Decay d) {
         double stretch = 0.65 * noise.even(p.x, p.z, 1100, 62) + 0.35 * noise.even(p.x, p.z, 260, 63);
-        return Math.clamp(1.35 * stretch - 0.36 + 0.16 * d.green() + 0.1 * d.frost() + 0.12 * d.roots() - 0.1 * d.dust() + 0.05 * p.kind, 0, 1);
+        return Math.clamp(1.35 * stretch - 0.36 + 0.16 * d.green() + 0.1 * d.frost() + 0.12 * d.roots() - 0.28 * d.dust() + 0.05 * p.kind, 0, 1);
     }
 
     /** The nearest place on a highway's middle line as x z, or null if none is within {@code reach} blocks. */
@@ -260,7 +261,7 @@ final class OldRoads {
         // Sand lies across it in long drifts, all the same way as the wind blows.
         if (d.dust() > 0.08) {
             double wind = 0.9 * noise.hash(0, 0, 73) - 0.45, u = x * Math.cos(wind) + z * Math.sin(wind), v = z * Math.cos(wind) - x * Math.sin(wind);
-            if (0.5 + 0.8 * noise.at(u / 3, v, 14, 74) + 0.12 * noise.at(x, z, 5, 91) < d.dust() * (0.1 + 0.55 * wear)) return earth;
+            if (0.5 + 0.8 * noise.at(u / 3, v, 14, 74) + 0.12 * noise.at(x, z, 5, 91) < d.dust() * (0.04 + 0.5 * wear)) return earth;
         }
         // A copper line in the middle, in longer and longer pieces towards the gate.
         if (leads > 0 && voxel <= 2 && off < 0.5 + 0.25 * voxel && noise.even(p.x, p.z, 48, 92) < 0.3 + 0.65 * leads) return new Trace(COPPER, GRAVEL, 0);
@@ -291,14 +292,14 @@ final class OldRoads {
         return new Trace(paving(x, z, d), GRAVEL, 0);
     }
 
-    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState(), TUFF = Blocks.TUFF.defaultBlockState(), ANDESITE = Blocks.ANDESITE.defaultBlockState();
-    private static final BlockState DARK = named("gray_concrete_powder"), COPPER = named("waxed_oxidized_cut_copper");
+    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
+    private static final BlockState COPPER = named("waxed_oxidized_cut_copper");
     private static BlockState named(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
 
-    /** Asphalt as the towns' streets have it, in broad sheets of one shade: bleached by the sun in dry country, darker where it is damp. */
+    /** Asphalt in broad sheets of one shade: bleached by the sun in dry country, darker where it is damp. */
     private BlockState paving(int x, int z, Decay d) {
         double shade = 0.7 * noise.even(x, z, 130, 65) + 0.3 * noise.even(x, z, 11, 66) + 0.35 * d.dust() - 0.12 * d.green();
-        return shade < 0.2 ? DARK : shade < 0.68 ? TUFF : ANDESITE;
+        return (shade < 0.24 ? Asphalt.DARK : shade < 0.7 ? Asphalt.WORN : Asphalt.BLEACHED).defaultBlockState();
     }
 
     /** Loose earth in the colours of the soil around. */
