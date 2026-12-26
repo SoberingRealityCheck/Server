@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
@@ -17,28 +18,37 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps) {}
+    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper) {}
 
     private static final List<Run> RUNS = List.of(
-            new Run("off", 0F, 96, false),
-            new Run("light", 0.5F, 64, true),
-            new Run("normal", 1F, 96, true),
-            new Run("dense", 1.5F, 144, true),
-            new Run("off again", 0F, 96, false));
+            new Run("off", 0F, 96, false, false, false),
+            new Run("as first shown", 1F, 96, true, false, false),
+            new Run("wide far blades", 1F, 96, true, true, false),
+            new Run("thin by distance", 1F, 96, true, false, true),
+            new Run("normal (both)", 1F, 96, true, true, true),
+            new Run("light", 0.5F, 64, true, true, true),
+            new Run("dense", 1.5F, 144, true, true, true),
+            new Run("off again", 0F, 96, false, false, false));
+    private static final String AT = System.getProperty("grass.bench.at");
     private static final int SETTLE = Integer.getInteger("grass.bench.settle", 12) * 20, MEASURE = Integer.getInteger("grass.bench.measure", 15) * 20;
 
     private final List<String> lines = new ArrayList<>();
     private final List<Integer> fps = new ArrayList<>();
     private int tick = -400, run = -1, limit;
+    private long frames, frames0, nanos0;
     private boolean vsync, done;
 
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        LevelExtractionEvents.END_EXTRACTION.register(context -> frames++);
     }
 
     private void tick(Minecraft mc) {
-        if (done || mc.level == null || mc.player == null || ++tick < 0) return;
+        if (done || mc.level == null || mc.player == null) return;
+        // "x y z yaw pitch": where to stand, for worlds saved elsewhere
+        if (tick == -400 && AT != null) mc.player.connection.sendCommand("tp @s " + AT);
+        if (++tick < 0) return;
         if (run < 0) {
             limit = mc.options.framerateLimit().get();
             vsync = mc.options.enableVsync().get();
@@ -47,16 +57,28 @@ public final class GrassBench implements ClientModInitializer {
             next(mc);
             return;
         }
+        if (tick == SETTLE) {
+            frames0 = frames;
+            nanos0 = System.nanoTime();
+        }
         if (tick >= SETTLE && tick % 20 == 0) fps.add(mc.getFps());
         if (tick < SETTLE + MEASURE) return;
         fps.sort(null);
-        lines.add(String.format("%-28s median %d fps, lowest %d, highest %d", RUNS.get(run).name, fps.get(fps.size() / 2), fps.getFirst(), fps.getLast()));
+        double ms = (System.nanoTime() - nanos0) / 1e6 / Math.max(1, frames - frames0);
+        long quads = GrassModel.QUADS.values().stream().mapToLong(Integer::longValue).sum(), blocks = Math.max(1, GrassModel.BLOCKS.sum()), tufted = GrassModel.QUADS.values().stream().filter(q -> q > 0).count();
+        // Sodium keeps 20 bytes a vertex; Iris more, so this is the least it can be
+        lines.add(String.format("%-22s %6.1f fps (%6.3f ms a frame), lowest %d, highest %d; %,d tuft quads on %,d blocks (%.1f builds each), at least %d MB; %.0f ms of chunk building in all, %.1f us a grass block",
+                RUNS.get(run).name, 1000 / ms, ms, fps.getFirst(), fps.getLast(), quads, tufted, blocks / (double) Math.max(1, GrassModel.QUADS.size()), quads * 80 >> 20, GrassModel.NANOS.sum() / 1e6, GrassModel.NANOS.sum() / 1e3 / blocks));
         next(mc);
     }
 
     private void next(Minecraft mc) {
         tick = 0;
         fps.clear();
+        GrassModel.counting = true;
+        GrassModel.QUADS.clear();
+        GrassModel.BLOCKS.reset();
+        GrassModel.NANOS.reset();
         Settings s = new Settings();
         s.region = ElysiumGrass.settings.region;
         if (++run < RUNS.size()) {
@@ -64,11 +86,13 @@ public final class GrassBench implements ClientModInitializer {
             s.density = r.density;
             s.distance = r.distance;
             s.steps = r.steps;
+            s.wideFar = r.wideFar;
+            s.taper = r.taper;
         } else {
             done = true;
             mc.options.framerateLimit().set(limit);
             mc.options.enableVsync().set(vsync);
-            lines.addFirst("At " + mc.player.blockPosition().toShortString() + ", render distance " + mc.options.renderDistance().get() + ", window " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+            lines.addFirst("At " + mc.player.blockPosition().toShortString() + ", render distance " + mc.options.renderDistance().get() + ", focused " + mc.isWindowActive() + ", vsync " + vsync + " and limit " + limit + " lifted, window " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
             Path out = FabricLoader.getInstance().getGameDir().resolve("grass_bench.txt");
             try {
                 Files.write(out, lines);

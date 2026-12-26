@@ -1,5 +1,8 @@
 package dev.elysium.grass;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
@@ -25,6 +28,15 @@ final class GrassModel extends WrapperBlockStateModel {
     /** Average grey of the vanilla block top (147) over that of our blade textures (see tools/blades.py). */
     private static final float GROUND = 147F / 214F;
 
+    /** How much wider cards are past the first ring. There are that many times fewer. */
+    private static final float WIDE = 1.6F;
+
+    /** Kept only while the benchmark runs: quads each block has now, blocks built (some more than once), nanoseconds. */
+    static volatile boolean counting;
+    static final Map<Long, Integer> QUADS = new ConcurrentHashMap<>();
+    static final LongAdder BLOCKS = new LongAdder(), NANOS = new LongAdder();
+    private static final ThreadLocal<int[]> COUNT = ThreadLocal.withInitial(() -> new int[1]);
+
     private final Material.Baked[] blades;
     private final Material.Baked hanging;
     private final Material.Baked thatch;
@@ -38,6 +50,19 @@ final class GrassModel extends WrapperBlockStateModel {
 
     @Override
     public void emitQuads(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
+        if (!counting) {
+            grow(out, level, pos, state, random, cull);
+            return;
+        }
+        COUNT.get()[0] = 0;
+        long start = System.nanoTime();
+        grow(out, level, pos, state, random, cull);
+        NANOS.add(System.nanoTime() - start);
+        BLOCKS.increment();
+        QUADS.put(pos.asLong(), COUNT.get()[0]);
+    }
+
+    private void grow(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
         if (ElysiumGrass.settings.density <= 0F) {
             super.emitQuads(out, level, pos, state, random, cull);
             return;
@@ -61,7 +86,11 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
-        float near = Rings.keep(x, pos.getY(), z), keep = near * ElysiumGrass.settings.density;
+        int ring = Rings.ring(x, pos.getY(), z);
+        float near = Rings.fade(ring), keep = Rings.keep(ring) * ElysiumGrass.settings.density;
+        // Too far to tell blades apart, fewer and wider cards cover the same ground.
+        boolean far = ring > 1 && ElysiumGrass.settings.wideFar;
+        if (far) keep /= WIDE;
 
         // The top of the block becomes matted grass in the field's own average
         // colour, so far fields match near ones. Deep in tall grass it is dark.
@@ -81,9 +110,9 @@ final class GrassModel extends WrapperBlockStateModel {
         for (int i = 0; i < most; i++) {
             // the last card is there by chance; far away, each drops out at its own distance
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
-            card(out, m, x, z, i, light, tint, near);
+            card(out, m, x, z, i, light, tint, near, far ? WIDE : 1F);
         }
-        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F);
+        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, 1F);
     }
 
     private static boolean open(BlockAndTintGetter level, BlockPos pos, BlockState state) {
@@ -154,17 +183,17 @@ final class GrassModel extends WrapperBlockStateModel {
         }
     }
 
-    private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float keep) {
+    private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide) {
         float a = Meadow.hash(x, z, 300 + i) * (float) Math.PI;
         // Stay off the block's axes, so the shader can tell a blade from a block face.
         float off = a % (float) (Math.PI / 2);
         if (off < 0.12F) a += 0.12F;
         else if (off > Math.PI / 2 - 0.12F) a -= 0.12F;
-        float half = 0.5F * m.width() * (0.8F + 0.4F * Meadow.hash(x, z, 400 + i));
+        float half = 0.5F * wide * m.width() * (0.8F + 0.4F * Meadow.hash(x, z, 400 + i));
         float dx = (float) Math.cos(a) * half, dz = (float) Math.sin(a) * half;
         float cx = 0.15F + 0.7F * Meadow.hash(x, z, 500 + i), cz = 0.15F + 0.7F * Meadow.hash(x, z, 600 + i);
         // tufts sink into the ground as they thin out, so none pops in at full height
-        float h = Math.min(1.35F, m.height() * (0.60F + 0.8F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * Math.min(1F, keep)));
+        float h = Math.min(1.35F, m.height() * (0.60F + 0.8F * Meadow.hash(x, z, 700 + i)) * (0.55F + 0.45F * near));
         float lx = (Meadow.hash(x, z, 800 + i) - 0.5F) * 2F * m.lean(), lz = (Meadow.hash(x, z, 900 + i) - 0.5F) * 2F * m.lean();
 
         // each card is green or dry; some dry ones are the pinkish brown of ripe seed heads
@@ -173,7 +202,7 @@ final class GrassModel extends WrapperBlockStateModel {
         float ripe = dead ? Meadow.smooth(2F * (Meadow.hash(x, z, 1070 + i) + m.seedHeads()) - 1.5F) : 0F;
         float bright = m.light() * (dead ? 0.90F : 0.72F + 0.2F * Meadow.hash(x, z, 1000 + i));
         // where grass closes over the ground, little light gets down to the feet
-        int foot = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * Math.min(1F, keep)), 0F, 0.6F * straw, 0F);
+        int foot = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.45F, m.cover() * near), 0F, 0.6F * straw, 0F);
         int top = shade(tint, bright, 0.18F * m.bleach(), straw, ripe);
         int tip = Sway.mark(top, h); // the feet stay put
         Material.Baked blade = blades[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
@@ -189,6 +218,7 @@ final class GrassModel extends WrapperBlockStateModel {
     }
 
     private static void finish(QuadEmitter out, Material.Baked sprite) {
+        if (counting) COUNT.get()[0]++;
         out.materialBake(sprite, MutableQuadView.BAKE_NORMALIZED);
         out.cullFace(null).chunkLayer(ChunkSectionLayer.CUTOUT).tintIndex(-1).diffuseShade(false).ambientOcclusion(TriState.FALSE).emit();
     }

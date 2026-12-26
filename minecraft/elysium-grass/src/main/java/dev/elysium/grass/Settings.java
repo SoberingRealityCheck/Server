@@ -15,6 +15,10 @@ final class Settings {
     int distance = 96;
     /** Let grass hang over the open sides of grass blocks, so steps read as slopes. */
     boolean steps = true;
+    /** Fewer, wider tufts beyond a third of the distance. */
+    boolean wideFar = true;
+    /** Thin tufts out as one over the distance. Off: the older, slower fall. */
+    boolean taper = true;
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 

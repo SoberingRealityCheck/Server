@@ -16,20 +16,44 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Rings {
     private static final int STEP = 16;
-    private static final float[] KEEP = {1.0F, 0.62F, 0.34F, 0.14F, 0F};
+    /** How the grass fades out: how tall it stands, how dark the ground under it is. */
+    private static final float[] FADE = {1.0F, 1.0F, 0.62F, 0.34F, 0.14F, 0F};
+    /**
+     * Share of tufts drawn. Looking across a field, the sight line passes through
+     * more grass the further off it is, so fewer tufts close it just as well:
+     * about one over the distance. Without taper, as many as FADE, to compare.
+     */
+    private static final float[] KEEP = {1.0F, 0.75F, 0.36F, 0.20F, 0.10F, 0F};
+    /** Where each ring ends, from the section's nearest point, as a share of the distance. */
+    private static final float[] REACH = {0.085F, 0.25F, 0.44F, 0.66F, 0.90F};
     private static volatile Vec3 anchor;
     private static ClientLevel world;
 
-    /** Share of tufts to draw at a block: one value for its whole section. */
-    static float keep(int x, int y, int z) {
+    /** The ring a block is in: one for its whole section. 0 is nearest, the last has no tufts. */
+    static int ring(int x, int y, int z) {
         Vec3 a = anchor;
-        return a == null ? 0F : KEEP[ring(a, x >> 4, y >> 4, z >> 4)];
+        return a == null ? REACH.length : ring(a, x >> 4, y >> 4, z >> 4);
+    }
+
+    static float fade(int ring) {
+        return FADE[ring];
+    }
+
+    static float keep(int ring) {
+        return (ElysiumGrass.settings.taper ? KEEP : FADE)[ring];
     }
 
     private static int ring(Vec3 a, int sx, int sy, int sz) {
-        double dx = (sx << 4) + 8 - a.x, dy = (sy << 4) + 8 - a.y, dz = (sz << 4) + 8 - a.z;
+        double dx = beyond((sx << 4) + 8 - a.x), dy = beyond((sy << 4) + 8 - a.y), dz = beyond((sz << 4) + 8 - a.z);
         double d = Math.sqrt(dx * dx + dy * dy + dz * dz) / ElysiumGrass.settings.distance;
-        return d < 0.34 ? 0 : d < 0.56 ? 1 : d < 0.78 ? 2 : d < 1.0 ? 3 : 4;
+        int ring = 0;
+        while (ring < REACH.length && d >= REACH[ring]) ring++;
+        return ring;
+    }
+
+    /** From the middle of a section to its nearest side. */
+    private static double beyond(double toMiddle) {
+        return Math.max(0, Math.abs(toMiddle) - 8);
     }
 
     static void tick(Minecraft mc) {
