@@ -15036,5 +15036,127 @@
    "crown_area": 1,
    "clear_trunk": 10
   }
+ },
+ "saguaro": {
+  "young_0": {
+   "height": 5,
+   "width": 1,
+   "leaves": 0,
+   "wood": 5,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "young_1": {
+   "height": 6,
+   "width": 1,
+   "leaves": 0,
+   "wood": 6,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "young_2": {
+   "height": 6,
+   "width": 1,
+   "leaves": 0,
+   "wood": 6,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "mature_0": {
+   "height": 9,
+   "width": 4,
+   "leaves": 0,
+   "wood": 24,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "mature_1": {
+   "height": 10,
+   "width": 2,
+   "leaves": 0,
+   "wood": 16,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "mature_2": {
+   "height": 10,
+   "width": 3,
+   "leaves": 0,
+   "wood": 17,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "old_0": {
+   "height": 12,
+   "width": 5,
+   "leaves": 0,
+   "wood": 41,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "old_1": {
+   "height": 12,
+   "width": 5,
+   "leaves": 0,
+   "wood": 36,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "old_2": {
+   "height": 12,
+   "width": 5,
+   "leaves": 0,
+   "wood": 39,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "tall_0": {
+   "height": 12,
+   "width": 5,
+   "leaves": 0,
+   "wood": 36,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "tall_1": {
+   "height": 13,
+   "width": 2,
+   "leaves": 0,
+   "wood": 22,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "broad_0": {
+   "height": 8,
+   "width": 7,
+   "leaves": 0,
+   "wood": 29,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "broad_1": {
+   "height": 9,
+   "width": 2,
+   "leaves": 0,
+   "wood": 16,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "clump_0": {
+   "height": 9,
+   "width": 7,
+   "leaves": 0,
+   "wood": 51,
+   "crown_area": 0,
+   "clear_trunk": 0
+  },
+  "clump_1": {
+   "height": 9,
+   "width": 8,
+   "leaves": 0,
+   "wood": 45,
+   "crown_area": 0,
+   "clear_trunk": 0
+  }
  }
 }

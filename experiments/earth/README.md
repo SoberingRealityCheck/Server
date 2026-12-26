@@ -8,7 +8,9 @@ Makes land anywhere elevation tiles reach, one block to the metre, as a Chunks3 
 | `Land` | ground, water and distance to the bank from the tile pyramid (`minecraft/elysium-tiles/FORMAT.md`); a missing tile is answered by the next coarser level |
 | `TileSource` | where tiles come from: a folder now (`-Delysium.earth.tiles` or `config/earth_tiles`), a server later |
 | `Regions`, `Region` | ecoregion of any place, and its biomes, soil, rock and treeline, from `data/` |
-| `data/belts.json` | the region at the foot of another: below a height, between two latitudes, one ecoregion gives way to a second |
+| `data/belts.json` | the region at the foot of another: below a height, between two latitudes (and longitudes, if given), one ecoregion gives way to a second |
+| `data/lone_trees.json` | how many lone trees and tall cacti open country keeps, by ecoregion, where satellites see shrubs, grass or bare ground |
+| `Tors`, `data/tors.json` | seeded boulder piles and loose boulders of weathered granite deserts, where the survey is too coarse to hold the real ones |
 | `GroundRules` (elysium_atlas) | scree, rock, snow, alpine and wet ground, one JSON per ecoregion in `minecraft/elysium-atlas/ground` or `ground/` here; a region without one gets rules made from its soil and treeline |
 | `AreaRule` | code for one area, such as the Jemez; register with `EarthGenerator.addRule` |
 | `LayeredRock` | an area rule for canyon country: rock beds that fold with a contact, slickrock, soil the colour of its rock. One JSON per area in `data/areas` (Jemez so far) |
