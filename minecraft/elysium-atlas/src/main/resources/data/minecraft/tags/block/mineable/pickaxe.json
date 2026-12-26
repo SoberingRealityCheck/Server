@@ -13,6 +13,9 @@
     "elysium_atlas:copper_slag",
     "elysium_atlas:sulphur_slag",
     "elysium_atlas:tempered_slag",
-    "elysium_atlas:ember_slag"
+    "elysium_atlas:ember_slag",
+    "elysium_atlas:dark_asphalt",
+    "elysium_atlas:worn_asphalt",
+    "elysium_atlas:bleached_asphalt"
   ]
 }

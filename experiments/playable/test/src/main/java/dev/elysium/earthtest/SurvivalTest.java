@@ -49,7 +49,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
+    boolean wanted() { return !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -381,13 +381,12 @@ public class SurvivalTest implements ModInitializer {
             goTo(beside);
             run("gamemode survival");
             on(() -> {
-                var part = level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(
-                        net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next();
-                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(part, 2));
-                return player.gameMode.useItemOn(player, level(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLOWSTONE_DUST, 16));
+                for (int n = 0; n < 12 && !level().getBlockState(tear).getValue(TearBlock.OPEN); n++) player.gameMode.useItemOn(player, level(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
                         new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(tear), net.minecraft.core.Direction.SOUTH, tear, false));
+                return null;
             });
-            check("a part of the old world wakes it and is used up", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && player.getMainHandItem().getCount() == 1), at(tear));
+            check("Estus Ash wakes it and is used up", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN) && player.getMainHandItem().getCount() <= 13), at(tear));
             run("gamemode creative");
             on(() -> player.teleportTo(level(), tear.getX() + 0.5, tear.getY(), tear.getZ() + 0.5, java.util.Set.of(), 0, 0, true));
             check("goes to the Nether", untilMoved(Level.NETHER), on(() -> player.level().dimension().identifier() + " " + player.blockPosition()));
@@ -438,7 +437,7 @@ public class SurvivalTest implements ModInitializer {
     /** The gate near the spawn. */
     private Gates.Gate firstGate() {
         BlockPos spawn = on(() -> level().getRespawnData().pos());
-        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().within(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
+        return ((dev.elysium.earth.gen.EarthGenerator) cubes().generator()).gates().about(spawn.getX() - 5000, spawn.getZ() - 5000, spawn.getX() + 5000, spawn.getZ() + 5000).getFirst();
     }
 
     void reload() throws Exception {

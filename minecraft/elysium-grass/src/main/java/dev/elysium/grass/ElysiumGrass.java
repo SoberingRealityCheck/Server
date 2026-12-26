@@ -1,5 +1,6 @@
 package dev.elysium.grass;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.api.ClientModInitializer;
@@ -31,6 +32,7 @@ public final class ElysiumGrass implements ClientModInitializer {
         settings = Settings.load();
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
             if (Sway.moves(context.state())) return new Sway(model, context.state());
+            if (Blossom.is(context.state())) return new Blossom(model);
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
             for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
@@ -53,6 +55,8 @@ public final class ElysiumGrass implements ClientModInitializer {
         // Chunks3 draws the land past the loaded cubes itself, and asks what colour a field is
         if (settings.density > 0F) FabricLoader.getInstance().getObjectShare().put("chunks3:far_tint", (Function<Object[], Integer>) ask ->
                 GrassModel.farTint((BlockState) ask[0], (Holder<Biome>) ask[1], (Integer) ask[2]));
+        // and, where blossom is over, which leaf to draw instead
+        FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) Blossom::far);
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);

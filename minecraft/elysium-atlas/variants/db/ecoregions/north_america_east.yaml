@@ -296,7 +296,7 @@
     sugar_maple: {size: 48, share: 0.25, outside: 0.02}
     american_basswood: {size: 48, share: 0.25, outside: 0.04}
   # Grass: low russet bluestem on sandy openings, some forbs between.
-  grass: {cover: [0.65, 0.90], height: [0.50, 0.78], lean: [0.12, 0.30], straw: [0.20, 0.40], seed_heads: [0.30, 0.50], patchy: [0.15, 0.35]}
+  grass: {cover: [0.65, 0.90], height: [0.50, 0.78], lean: [0.12, 0.30], straw: [0.10, 0.25], seed_heads: [0.20, 0.40], patchy: [0.15, 0.35]}
   patches:
     trees: {size: 40, share: 0.5}
   ground_surface:
@@ -321,6 +321,7 @@
   name: Northwoods
   resolve: "Western Great Lakes forests"
   tree_cover: 0.75
+  grass: {cover: [0.35, 0.6], height: [0.35, 0.55], patchy: [0.45, 0.65], straw: [0.15, 0.3], seed_heads: [0.15, 0.3]}
   landscape:              # closed northwoods broken by bog meadows, burns and bare knobs
     size: [120, 360]
     zones:
@@ -475,6 +476,7 @@
   name: Beech-Maple Forest
   resolve: "Southern Great Lakes forests"
   tree_cover: 0.72
+  grass: {cover: [0.3, 0.55], height: [0.35, 0.6], patchy: [0.35, 0.6], straw: [0.15, 0.3], seed_heads: [0.15, 0.3]}
   tree_density: 1.5
   # flat glacial till: tall straight woodlots, with old farm fields gone to goldenrod between them
   trees: {sugar_maple: 4, american_beech: 3, american_basswood: 1, red_oak: 0.6, american_sycamore: 1, tulip_tree: 0.3}
@@ -682,6 +684,7 @@
   name: Interior Plateau
   resolve: Interior Plateau US Hardwood Forests
   tree_cover: 0.72
+  grass: {cover: [0.3, 0.55], height: [0.32, 0.5], patchy: [0.35, 0.6], straw: [0.2, 0.35], seed_heads: [0.12, 0.25]}
   tree_density: 1.1
   trees:
     tulip_tree: 2.5
@@ -844,7 +847,7 @@
     trees: {size: 40, share: 0.4, outside: 0.03}
   ground_surface:
     geology: Coastal plain sand and salt marsh mud.
-    soil: {mud: some, sand: few}
+    soil: {mud: few, sand: few}
     subsoil: sand
   micro: {ponds: 0.07, trails: 0.004}
   fauna:

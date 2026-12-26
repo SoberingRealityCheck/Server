@@ -1,5 +1,6 @@
 {
  "name": "Puget lowland and southeast Vancouver Island",
+ "trees_per_chunk": 3,
  "scree": [
   42,
   48
