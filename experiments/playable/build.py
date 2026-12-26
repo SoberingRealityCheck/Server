@@ -39,4 +39,5 @@ core = [f for f in (teton / "core/src").rglob("*.java") if "/tools/" not in f.as
 earth = jar("elysium_earth", [*(here / "src/main/java").rglob("*.java"), *core,
             chunks3 / "test/mod/src/main/java/io/github/pirut/chunks3test/cubic/TetonGenerator.java"],
             here / "src/main/resources", [engine])
-jar("earthtest", (here / "test/src/main/java").rglob("*.java"), here / "test/src/main/resources", [engine, earth])
+jar("earthtest", (here / "test/src/main/java").rglob("*.java"), here / "test/src/main/resources",
+    [engine, earth, here.parents[1] / "minecraft/overrides/mods/elysium_map.jar"])  # MapTest checks the map mod

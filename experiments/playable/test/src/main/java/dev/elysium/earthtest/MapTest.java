@@ -1,0 +1,418 @@
+package dev.elysium.earthtest;
+
+import com.google.common.collect.HashBasedTable;
+import dev.elysium.map.CubicSurvey;
+import folk.sisby.surveyor.SurveyorExploration;
+import folk.sisby.surveyor.WorldSummary;
+import folk.sisby.surveyor.packet.C2SKnownTerrainPacket;
+import folk.sisby.surveyor.packet.S2CUpdateRegionPacket;
+import folk.sisby.surveyor.terrain.ChunkSummary;
+import folk.sisby.surveyor.terrain.LayerSummary;
+import folk.sisby.surveyor.terrain.WorldTerrain;
+import folk.sisby.surveyor.util.RaycastUtil;
+import folk.sisby.surveyor.util.RegionPos;
+import io.github.pirut.chunks3.CubeKey;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
+
+/**
+ * Checks what elysium_map records of the cubic world against its blocks: -Dearthtest.map=true with the boots play and
+ * reload. The stand-in players also act as map clients: what they are sent is put through the wire format and compared.
+ */
+public final class MapTest implements ModInitializer {
+    /** Points a walk visits; the seed can be set to try other land. */
+    private static final int STOPS = 4;
+    private static final long SEED = Long.getLong("earthtest.seed", 26);
+    private static final Path SAVED = Path.of("maptest.txt");
+
+    private final SurvivalTest host = new SurvivalTest();
+
+    /** A player and the map its game would hold. */
+    private static final class Client {
+        ServerPlayer player;
+        EmbeddedChannel wire;
+        final Map<ChunkPos, Seen> map = new HashMap<>();
+        int packets, bytes;
+    }
+
+    /** One chunk's record, spelled out. */
+    private record Seen(int[] y, int[] water, String[] block, boolean guess) {}
+
+    private Client tester, friend;
+
+    @Override public void onInitialize() {
+        String mode = System.getProperty("earthtest");
+        if (mode == null || !Boolean.getBoolean("earthtest.map")) return;
+        host.start(() -> { if (mode.equals("play")) play(); else reload(); });
+    }
+
+    // Helpers ---------------------------------------------------------------------------------------
+
+    private WorldTerrain terrain() { return WorldSummary.of(host.level()).terrain(); }
+
+    private Client join(String name) {
+        Client client = new Client();
+        client.player = host.join(name);
+        client.wire = host.wire;
+        host.on(() -> {
+            // Say which messages this game understands, as Fabric's handshake does.
+            client.player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.RegistrationPayload(
+                    net.fabricmc.fabric.impl.networking.RegistrationPayload.REGISTER, List.of(S2CUpdateRegionPacket.ID.id()))));
+            return null;
+        });
+        return client;
+    }
+
+    /** Server thread, each tick: reads map messages, then hands the rest to the survival test's stand-in. */
+    private void pump() {
+        for (Client client : new Client[]{tester, friend}) {
+            if (client == null) continue;
+            List<Object> rest = new ArrayList<>();
+            for (Object sent; (sent = client.wire.readOutbound()) != null; ) {
+                if (sent instanceof ClientboundCustomPayloadPacket(S2CUpdateRegionPacket update)) receive(client, update);
+                else rest.add(sent);
+            }
+            host.player = client.player;
+            for (Object sent : rest) host.answer(sent);
+            client.player.connection.tick();
+        }
+        host.player = tester == null ? null : tester.player;
+        host.wire = null; // both are answered here
+    }
+
+    private void receive(Client client, S2CUpdateRegionPacket sent) {
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(new FriendlyByteBuf(Unpooled.buffer()), host.server.registryAccess());
+        S2CUpdateRegionPacket.CODEC.encode(buffer, sent);
+        client.packets++;
+        client.bytes += buffer.readableBytes();
+        S2CUpdateRegionPacket update = S2CUpdateRegionPacket.CODEC.decode(buffer);
+        if (update.dimension() != Level.OVERWORLD) return;
+        int[] bits = update.set().stream().toArray();
+        for (int i = 0; i < bits.length; i++) {
+            client.map.put(update.regionPos().toChunk(bits[i]), spell(update.chunks().get(i), id -> BuiltInRegistries.BLOCK.byId(update.blockPalette().get(id))));
+        }
+    }
+
+    private static Seen spell(ChunkSummary chunk, java.util.function.IntFunction<Block> blocks) {
+        LayerSummary.Raw raw = chunk.toSingleLayer(null, null, 999); // as the atlas reads it
+        int[] y = new int[256], water = new int[256];
+        String[] block = new String[256];
+        Arrays.fill(y, Integer.MIN_VALUE);
+        if (raw != null) for (int i = 0; i < 256; i++) {
+            if (!raw.exists().get(i)) continue;
+            y[i] = 999 - raw.depths()[i];
+            water[i] = raw.waterDepths()[i];
+            block[i] = BuiltInRegistries.BLOCK.getKey(blocks.apply(raw.blocks()[i])).toString();
+        }
+        return new Seen(y, water, block, chunk.mayBeGuess());
+    }
+
+    /** Server thread. */
+    private Seen stored(ChunkPos pos) {
+        ChunkSummary chunk = terrain().get(pos);
+        if (chunk == null) return null;
+        var palette = terrain().getBlockPalette(pos);
+        return spell(chunk, palette::byId);
+    }
+
+    /** Server thread. The top block of a column and the water over it, read block by block; null if a cube is missing. */
+    private Object[] truth(int x, int z) {
+        int water = 0;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = host.cubes().skyTop(x, z) + 24; ; y--) {
+            BlockState state = host.level().getBlockState(pos.set(x, y, z));
+            if (state.is(Blocks.VOID_AIR)) {
+                if (y > host.cubes().skyTop(x, z)) continue;
+                return null;
+            }
+            if (state.getBlock() == Blocks.WATER) water++;
+            else if (!state.isAir()) return new Object[]{y, water, BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()};
+        }
+    }
+
+    private void settle() {
+        host.ticks(40);
+        host.until(1200, () -> CubicSurvey.stats(host.level())[1] == 0);
+        host.ticks(20);
+    }
+
+    private int ground(int x, int z) { return host.on(() -> Math.max(host.cubes().generator().surfaceY(x, z), host.cubes().generator().waterY(x, z))); }
+
+    private void go(int x, int y, int z) {
+        host.goTo(new BlockPos(x, y, z));
+        settle();
+    }
+
+    /** Compares every real record round the player with the blocks, and with what the player was sent. */
+    private void compare(String where) {
+        host.on(() -> {
+            ChunkPos centre = tester.player.chunkPosition();
+            int columns = 0, wrong = 0, chunks = 0, guesses = 0, missing = 0, unsent = 0, hidden = 0, wet = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+            String first = "";
+            Map<String, Integer> blocks = new TreeMap<>();
+            for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+                if (dx * dx + dz * dz > 49) continue;
+                ChunkPos pos = new ChunkPos(centre.x() + dx, centre.z() + dz);
+                Seen seen = stored(pos);
+                if (seen == null) { missing++; continue; }
+                if (seen.guess) guesses++; else chunks++;
+                Seen sent = tester.map.get(pos);
+                if (sent == null || !Arrays.equals(sent.y, seen.y) || !Arrays.equals(sent.water, seen.water) || !Arrays.equals(sent.block, seen.block) || sent.guess != seen.guess) unsent++;
+                if (!SurveyorExploration.of(tester.player).exploredChunk(Level.OVERWORLD, pos)) unsent++;
+                if (seen.guess) continue;
+                for (int i = 0; i < 256; i++) {
+                    int x = pos.getMinBlockX() + (i >> 4), z = pos.getMinBlockZ() + (i & 15);
+                    Object[] real = truth(x, z);
+                    if (real == null) { hidden++; continue; }
+                    columns++;
+                    if ((int) real[1] > 0) wet++;
+                    low = Math.min(low, (int) real[0]);
+                    high = Math.max(high, (int) real[0]);
+                    blocks.merge(((String) real[2]).replace("minecraft:", ""), 1, Integer::sum);
+                    if (seen.y[i] != (int) real[0] || seen.water[i] != (int) real[1] || !real[2].equals(seen.block[i])) {
+                        if (wrong++ == 0) first = ", first " + x + " " + z + ": map " + seen.y[i] + " " + seen.water[i] + " " + seen.block[i] + ", world " + Arrays.toString(real);
+                    }
+                }
+            }
+            host.check("records match the blocks " + where, wrong == 0 && columns > 20000, wrong + " wrong of " + columns + " columns, Y " + low + " to " + high + ", " + wet + " under water, " + hidden + " out of reach" + first);
+            host.check("chunks round the player are recorded " + where, missing == 0, chunks + " seen, " + guesses + " still surveyed, " + missing + " missing");
+            host.check("the player was sent the same " + where, unsent == 0, unsent + " differ, " + tester.packets + " messages, " + tester.bytes / 1024 + " KB so far");
+            SurvivalTest.log("     blocks: " + blocks);
+            return null;
+        });
+    }
+
+    private void cost(String when) {
+        host.on(() -> {
+            double[] stats = CubicSurvey.stats(host.level());
+            SurvivalTest.log(String.format("     recorder %s: %.0f chunks, %.0f us each on average, slowest %.0f us, slowest tick %.0f us; server tick %.1f ms", when, stats[0], stats[2], stats[3], stats[4], host.server.getAverageTickTimeNanos() / 1e6));
+            return null;
+        });
+    }
+
+    // The scripts -----------------------------------------------------------------------------------
+
+    private void play() {
+        host.section("spawn", () -> {
+            Client client = join("Tester");
+            host.on(() -> { tester = client; return null; });
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> pump());
+            host.ticks(5);
+            host.run("gamemode creative");
+            host.run("gamerule random_tick_speed 0"); // so nothing changes between recording and checking
+            host.run("gamerule mob_griefing false"); // sheep eat grass
+            host.run("difficulty peaceful");
+            BlockPos at = host.on(tester.player::blockPosition);
+            go(at.getX(), at.getY(), at.getZ());
+            compare("at spawn");
+            cost("at spawn");
+        });
+        BlockPos home = host.on(tester.player::blockPosition);
+        Random random = new Random(SEED);
+
+        host.section("walk", () -> {
+            for (int stop = 1; stop <= STOPS; stop++) {
+                int x = home.getX() + random.nextInt(1200, 5000) * (random.nextBoolean() ? 1 : -1), z = home.getZ() + random.nextInt(1200, 5000) * (random.nextBoolean() ? 1 : -1);
+                go(x, ground(x, z) + 2, z);
+                compare("at stop " + stop);
+            }
+            cost("after the walk");
+        });
+
+        host.section("water", () -> {
+            // The nearest open water in a widening search.
+            int[] lake = host.on(() -> {
+                var generator = host.cubes().generator();
+                for (int reach = 64; reach < 12000; reach += 64) for (int i = 0; i < reach * 8; i += 64) {
+                    int side = i / (reach * 2), along = i % (reach * 2) - reach;
+                    int x = home.getX() + (side == 0 ? along : side == 1 ? along : side == 2 ? reach : -reach), z = home.getZ() + (side == 0 ? -reach : side == 1 ? reach : along);
+                    if (generator.waterY(x, z) >= generator.surfaceY(x, z) + 3) return new int[]{x, z, generator.waterY(x, z), generator.surfaceY(x, z)};
+                }
+                return null;
+            });
+            host.check("found water", lake != null, Arrays.toString(lake));
+            if (lake == null) return;
+            go(lake[0], lake[2] + 2, lake[1]);
+            compare("on the water");
+            int[] depth = host.on(() -> { Seen seen = stored(tester.player.chunkPosition()); return new int[]{Arrays.stream(seen.water).max().getAsInt()}; });
+            host.check("water is recorded with its depth", depth[0] >= 3, depth[0] + " deep");
+        });
+
+        host.section("summit", () -> {
+            int[] peak = host.on(() -> { int[] view = {0, 0}; int best = Integer.MIN_VALUE; var generator = host.cubes().generator();
+                for (int x = home.getX() - 12000; x < home.getX() + 12000; x += 100) for (int z = home.getZ() - 12000; z < home.getZ() + 12000; z += 100) {
+                    int y = generator.surfaceY(x, z); if (y > best) { best = y; view[0] = x; view[1] = z; } }
+                return view; });
+            go(peak[0], ground(peak[0], peak[1]) + 2, peak[1]);
+            compare("on the highest ground");
+            cost("after the summit");
+        });
+
+        host.section("far survey", () -> {
+            host.ticks(200);
+            host.on(() -> {
+                ChunkPos centre = tester.player.chunkPosition();
+                int guesses = 0, off = 0;
+                for (int dx = -40; dx <= 40; dx++) for (int dz = -40; dz <= 40; dz++) {
+                    ChunkPos pos = new ChunkPos(centre.x() + dx, centre.z() + dz);
+                    Seen seen = dx * dx + dz * dz <= 1600 ? stored(pos) : null;
+                    if (seen == null || !seen.guess) continue;
+                    guesses++;
+                    int y = host.cubes().generator().surfaceY(pos.getMinBlockX() + 2, pos.getMinBlockZ() + 2);
+                    if (seen.y[2 * 16 + 2] != y || !tester.map.containsKey(pos)) off++;
+                }
+                host.check("land out of sight is surveyed at its real height", guesses > 2000 && off == 0, guesses + " chunks, " + off + " off");
+                return null;
+            });
+        });
+
+        host.section("edits and late cubes", () -> {
+            int x = home.getX() + random.nextInt(100, 300), z = home.getZ() + random.nextInt(100, 300), y = ground(x, z);
+            // High over the ground, whose cubes stay unloaded: the survey stands.
+            go(x, y + 220, z);
+            ChunkPos pos = ChunkPos.containing(new BlockPos(x, y, z));
+            int i = (x & 15) * 16 + (z & 15);
+            int guess = host.on(() -> { Seen seen = stored(pos); return seen == null ? 0 : seen.guess ? 1 : 2; });
+            host.check("ground out of reach is not recorded as empty", guess != 0, new String[]{"nothing", "surveyed", "recorded earlier"}[guess]);
+            go(x, y + 2, z);
+            compare("once its cubes arrive");
+            for (int[] step : new int[][]{{y + 1, 1}, {y + 30, 1}, {y + 30, 0}, {y + 1, 0}, {y, 0}}) {
+                int before = host.on(() -> tester.packets);
+                BlockPos at = new BlockPos(x, step[0], z);
+                for (int up = 1; step[1] == 1 && step[0] > y + 1 && up < 30; up++) host.set(new BlockPos(x, y + up, z), Blocks.GOLD_BLOCK);
+                host.set(at, step[1] == 1 ? Blocks.GOLD_BLOCK : Blocks.AIR);
+                Object[] want = host.on(() -> truth(x, z));
+                boolean shown = host.until(100, () -> stored(pos).y[i] == (int) want[0] && tester.map.get(pos).y[i] == (int) want[0] && want[2].equals(tester.map.get(pos).block[i]));
+                host.check((step[1] == 1 ? "building" : "digging") + " at Y " + step[0] + " shows", shown, Arrays.toString(want) + ", " + (host.on(() -> tester.packets) - before) + " messages");
+            }
+            for (int up = 2; up < 30; up++) host.set(new BlockPos(x, y + up, z), Blocks.AIR);
+            // A slab does not block the sky, but is what the map shows.
+            BlockPos over = new BlockPos(x, y + 12, z);
+            host.set(over, Blocks.STONE_SLAB);
+            host.check("a floating slab shows", host.until(100, () -> stored(pos).y[i] == y + 12), host.on(() -> stored(pos).block[i]));
+            // Left at once after an edit: the change must not be lost with the cubes.
+            host.set(over, Blocks.AIR);
+            host.set(new BlockPos(x, y + 7, z), Blocks.DIAMOND_BLOCK);
+            host.goTo(new BlockPos(x + 3000, ground(x + 3000, z) + 2, z));
+            host.until(200, () -> host.cubes().cube(CubeKey.ofBlock(x, y + 7, z)) == null);
+            settle();
+            host.check("an edit made just before leaving is kept", host.on(() -> stored(pos).y[i]) == y + 7, host.on(() -> stored(pos).y[i] + " " + stored(pos).block[i]));
+        });
+
+        host.section("a second player", () -> {
+            Client client = join("Friend");
+            host.on(() -> { friend = client; return null; });
+            host.ticks(20);
+            host.on(() -> { client.player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new C2SKnownTerrainPacket(HashBasedTable.create()))); return null; });
+            int known = host.on(() -> terrain().bitSet(SurveyorExploration.of(tester.player)).values().stream().mapToInt(java.util.BitSet::cardinality).sum());
+            host.until(2000, () -> friend.map.size() >= known);
+            host.check("a friend who joins gets the map so far", host.on(() -> friend.map.size()) >= known, host.on(() -> friend.map.size()) + " of " + known + " chunks");
+            int x = home.getX() - random.nextInt(5000, 7000), z = home.getZ() + random.nextInt(5000, 7000);
+            go(x, ground(x, z) + 2, z);
+            compare("with a friend far away");
+            ChunkPos here = host.on(tester.player::chunkPosition);
+            host.check("the friend gets it as it is explored", host.on(() -> friend.map.containsKey(here) && Arrays.equals(friend.map.get(here).y, tester.map.get(here).y) && !friend.map.get(here).guess), here);
+            BlockPos built = new BlockPos(x, ground(x, z) + 9, z);
+            host.set(built, Blocks.GOLD_BLOCK);
+            host.check("and a building there", host.until(100, () -> friend.map.get(here).y[(x & 15) * 16 + (z & 15)] == built.getY()), built);
+        });
+
+        host.section("looking", () -> {
+            int hits = 0, tries = 24, reach = 0;
+            for (int n = 0; n < tries; n++) {
+                float yaw = random.nextFloat(360), pitch = random.nextFloat(5, 80);
+                HitResult hit = host.on(() -> {
+                    ServerPlayer player = tester.player;
+                    player.snapTo(player.getX(), player.getY(), player.getZ(), yaw, pitch);
+                    return RaycastUtil.playerViewRaycast(player, 8);
+                });
+                BlockPos at = BlockPos.containing(hit.getLocation().add(host.on(() -> tester.player.getViewVector(1)).scale(0.01)));
+                boolean solid = host.on(() -> hit.getType() == HitResult.Type.BLOCK && !host.level().getBlockState(at).isAir());
+                boolean open = host.on(() -> hit.getType() == HitResult.Type.MISS && (hit.getLocation().distanceTo(tester.player.getEyePosition()) > 90 || !host.cubes().isLoaded(at)));
+                if (solid || open) hits++;
+                if (solid) reach = Math.max(reach, (int) hit.getLocation().distanceTo(host.on(() -> tester.player.getEyePosition())));
+            }
+            host.check("the view ends on real blocks", hits == tries && reach > 2, hits + " of " + tries + ", furthest " + reach + " blocks");
+        });
+
+        host.section("travelling", () -> {
+            // 40 blocks a second for 60 s over new land: the recorder has to keep up without holding a tick.
+            double[] before = host.on(() -> CubicSurvey.stats(host.level()));
+            int x0 = home.getX() + 6000, z0 = home.getZ();
+            go(x0, ground(x0, z0) + 20, z0);
+            List<Double> slow = new ArrayList<>();
+            for (int step = 0; step < 300; step++) {
+                int x = x0 - step * 8;
+                host.on(() -> { long t = System.nanoTime(); CubicSurvey.stats(host.level()); tester.player.teleportTo(x, Math.max(host.cubes().generator().surfaceY(x, z0), 0) + 20, z0); return t; });
+                host.ticks(4);
+                slow.add(host.on(() -> host.server.getAverageTickTimeNanos() / 1e6));
+            }
+            settle();
+            double[] after = host.on(() -> CubicSurvey.stats(host.level()));
+            SurvivalTest.log(String.format("     %.0f chunks recorded, mean tick at worst %.1f ms", after[0] - before[0], slow.stream().mapToDouble(v -> v).max().orElse(0)));
+            compare("after travelling");
+            cost("after travelling");
+            host.check("recording one chunk stays under 1 ms on average", after[2] < 1000, String.format("%.0f us", after[2]));
+        });
+
+        host.section("saving", () -> {
+            host.run("save-all flush");
+            host.ticks(40);
+            host.on(() -> { Files.writeString(SAVED, digest()); return null; });
+            SurvivalTest.log("     " + host.on(this::digest));
+        });
+    }
+
+    /** Server thread. Every record of the overworld, boiled down. */
+    private String digest() {
+        long hash = 0;
+        int guesses = 0, seen = 0;
+        for (var entry : terrain().bitSet((SurveyorExploration) null).entrySet()) for (int bit : entry.getValue().stream().toArray()) {
+            ChunkPos pos = entry.getKey().toChunk(bit);
+            Seen chunk = stored(pos);
+            if (chunk.guess) guesses++; else seen++;
+            hash += (31L * Arrays.hashCode(chunk.y) + Arrays.hashCode(chunk.water)) * 31 + Arrays.hashCode(chunk.block) + pos.pack() * 7919;
+        }
+        return seen + " seen, " + guesses + " surveyed, sum " + Long.toHexString(hash);
+    }
+
+    private void reload() {
+        host.section("after a restart", () -> {
+            String was = Files.readString(SAVED), now = host.on(this::digest);
+            host.check("every record came back", was.equals(now), now + " (saved " + was + ")");
+            Client client = join("Tester");
+            host.on(() -> { tester = client; return null; });
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> pump());
+            host.ticks(5);
+            host.run("gamemode creative");
+            host.on(() -> { client.player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new C2SKnownTerrainPacket(HashBasedTable.create()))); return null; });
+            settle();
+            host.ticks(200);
+            compare("after a restart");
+            cost("after a restart");
+        });
+    }
+}
