@@ -1,6 +1,7 @@
 package dev.elysium.grass;
 
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -52,6 +53,8 @@ public final class ElysiumGrass implements ClientModInitializer {
         // Chunks3 draws the land past the loaded cubes itself, and asks what colour a field is
         if (settings.density > 0F) FabricLoader.getInstance().getObjectShare().put("chunks3:far_tint", (Function<Object[], Integer>) ask ->
                 GrassModel.farTint((BlockState) ask[0], (Holder<Biome>) ask[1], (Integer) ask[2]));
+        // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
+        FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
     }
 

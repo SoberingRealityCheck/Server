@@ -6,6 +6,7 @@ import io.github.pirut.chunks3.fabric.mixin.SpriteContentsAccess;
 import io.github.pirut.chunks3.platform.ClientPlatform;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -66,6 +67,12 @@ public final class FabricClientPlatform implements ClientPlatform {
     @SuppressWarnings("unchecked")
     private static int ask(Function<?, ?> mod, BlockState state, Holder<Biome> biome, int tint) {
         return ((Function<Object[], Integer>) mod).apply(new Object[] {state, biome, tint});
+    }
+
+    /** Another mod's answer: a predicate of the state left in the ObjectShare as {@code chunks3:no_shadow}. */
+    @SuppressWarnings("unchecked")
+    @Override public boolean noShadow(BlockState state) {
+        return FabricLoader.getInstance().getObjectShare().get("chunks3:no_shadow") instanceof Predicate<?> mod && ((Predicate<BlockState>) mod).test(state);
     }
 
     @Override public NativeImage originalImage(SpriteContents contents) { return ((SpriteContentsAccess) contents).chunks3$originalImage(); }

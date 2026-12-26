@@ -18,9 +18,9 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed) {
+    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed, boolean shadows) {
         Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {
-            this(name, density, distance, steps, wideFar, taper, stems, 1F);
+            this(name, density, distance, steps, wideFar, taper, stems, 1F, true);
         }
     }
 
@@ -35,13 +35,19 @@ public final class GrassBench implements ClientModInitializer {
             new Run("light", 0.5F, 64, true, true, true, 0),
             new Run("dense", 1.5F, 144, true, true, true, 0),
             new Run("off again", 0F, 96, false, false, false, 0));
-    /** -Dgrass.bench.pairs=N: off, full, off, thinned in turn, N times, so a machine that speeds up or slows down hides nothing. */
+    /** -Dgrass.bench.pairs=N: off, then each of the settings tried in turn, N times, so a machine that speeds up or slows down hides nothing. */
     private static final boolean COMMAND = Boolean.getBoolean("grass.bench.command");
     private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
     private static final String AT = System.getProperty("grass.bench.at");
+    /**
+     * "a few tufts" has the pieces to draw of the full grass and next to none of its pixels, so it shows what the drawing
+     * itself costs. The second against the first shows what leaving grass out of the shadow map saves.
+     */
     private static final List<Run> TRIED = List.of(
-            new Run("full", 1F, 96, true, true, true, 0, 1F),
-            new Run("closed grass thinned to 0.7", 1F, 96, true, true, true, 0, 0.7F));
+            new Run("thinned to 0.7, shadow map too", 1F, 96, true, true, true, 0, 0.7F, true),
+            new Run("thinned to 0.7", 1F, 96, true, true, true, 0, 0.7F, false),
+            new Run("thinned to 0.7, 64 blocks", 1F, 64, true, true, true, 0, 0.7F, false),
+            new Run("a few tufts", 0.03F, 96, true, true, true, 0, 0.7F, false));
     private static final List<Run> RUNS = PAIRS == 0 ? ALL : new ArrayList<>();
     static {
         if (PAIRS > 0) {
@@ -142,6 +148,7 @@ public final class GrassBench implements ClientModInitializer {
             s.plants = r.taper;
             s.stems = r.stems;
             s.closed = r.closed;
+            s.shadows = r.shadows;
         } else {
             done = true;
             for (int i = 0; PAIRS > 0 && i < TRIED.size(); i++) lines.add(paired(i));
@@ -158,6 +165,6 @@ public final class GrassBench implements ClientModInitializer {
         }
         ElysiumGrass.settings = s;
         mc.levelExtractor.allChanged();
-        Rings.redraw(); // the 1:1 world's cubes, which that does not reach
+        Rings.rebuild(mc); // the 1:1 world's cubes, which that does not reach
     }
 }

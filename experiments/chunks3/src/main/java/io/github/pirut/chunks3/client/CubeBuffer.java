@@ -32,6 +32,8 @@ final class CubeBuffer implements AutoCloseable {
     @Nullable GpuBuffer vertices, indices;
     @Nullable IndexType indexType;
     int indexCount;
+    /** How many of the indices, from the first, cast shadows. Only counted for a shader pack. */
+    int casting;
     /** Whether the vertices are in a shader pack's wider format. */
     boolean extended;
 
@@ -77,7 +79,7 @@ final class CubeBuffer implements AutoCloseable {
         if (vertices != null) vertices.close();
         if (indices != null) indices.close();
         vertices = indices = null;
-        indexCount = 0;
+        indexCount = casting = 0;
     }
 
 
