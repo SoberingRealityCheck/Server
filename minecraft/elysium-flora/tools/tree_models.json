@@ -2484,7 +2484,7 @@
    "height": 18,
    "width": 7,
    "leaves": 116,
-   "wood": 32,
+   "wood": 30,
    "crown_area": 32,
    "clear_trunk": 8
   },
@@ -2492,7 +2492,7 @@
    "height": 18,
    "width": 8,
    "leaves": 135,
-   "wood": 32,
+   "wood": 29,
    "crown_area": 36,
    "clear_trunk": 8
   },
@@ -2500,7 +2500,7 @@
    "height": 18,
    "width": 7,
    "leaves": 123,
-   "wood": 32,
+   "wood": 30,
    "crown_area": 32,
    "clear_trunk": 8
   },
@@ -2508,7 +2508,7 @@
    "height": 21,
    "width": 9,
    "leaves": 245,
-   "wood": 55,
+   "wood": 51,
    "crown_area": 44,
    "clear_trunk": 8
   },
@@ -2516,7 +2516,7 @@
    "height": 22,
    "width": 9,
    "leaves": 250,
-   "wood": 56,
+   "wood": 52,
    "crown_area": 45,
    "clear_trunk": 8
   },
@@ -2524,7 +2524,7 @@
    "height": 21,
    "width": 9,
    "leaves": 245,
-   "wood": 59,
+   "wood": 54,
    "crown_area": 46,
    "clear_trunk": 9
   },
@@ -2532,7 +2532,7 @@
    "height": 21,
    "width": 7,
    "leaves": 134,
-   "wood": 38,
+   "wood": 36,
    "crown_area": 30,
    "clear_trunk": 10
   },
@@ -2540,7 +2540,7 @@
    "height": 20,
    "width": 7,
    "leaves": 143,
-   "wood": 37,
+   "wood": 34,
    "crown_area": 35,
    "clear_trunk": 10
   },
@@ -2548,7 +2548,7 @@
    "height": 18,
    "width": 9,
    "leaves": 131,
-   "wood": 40,
+   "wood": 38,
    "crown_area": 31,
    "clear_trunk": 8
   },
@@ -2556,7 +2556,7 @@
    "height": 17,
    "width": 9,
    "leaves": 136,
-   "wood": 39,
+   "wood": 36,
    "crown_area": 39,
    "clear_trunk": 8
   },
@@ -2564,7 +2564,7 @@
    "height": 17,
    "width": 8,
    "leaves": 116,
-   "wood": 47,
+   "wood": 45,
    "crown_area": 31,
    "clear_trunk": 8
   },
@@ -2572,7 +2572,7 @@
    "height": 18,
    "width": 9,
    "leaves": 139,
-   "wood": 46,
+   "wood": 43,
    "crown_area": 43,
    "clear_trunk": 7
   },
@@ -2580,7 +2580,7 @@
    "height": 22,
    "width": 9,
    "leaves": 163,
-   "wood": 57,
+   "wood": 54,
    "crown_area": 41,
    "clear_trunk": 8
   },
@@ -2588,7 +2588,7 @@
    "height": 22,
    "width": 9,
    "leaves": 192,
-   "wood": 59,
+   "wood": 55,
    "crown_area": 43,
    "clear_trunk": 9
   }
@@ -7158,7 +7158,7 @@
    "height": 17,
    "width": 10,
    "leaves": 238,
-   "wood": 32,
+   "wood": 30,
    "crown_area": 52,
    "clear_trunk": 5
   },
@@ -7166,7 +7166,7 @@
    "height": 17,
    "width": 10,
    "leaves": 244,
-   "wood": 32,
+   "wood": 31,
    "crown_area": 47,
    "clear_trunk": 7
   },
@@ -7174,7 +7174,7 @@
    "height": 16,
    "width": 10,
    "leaves": 228,
-   "wood": 30,
+   "wood": 28,
    "crown_area": 49,
    "clear_trunk": 5
   },
@@ -7182,7 +7182,7 @@
    "height": 21,
    "width": 11,
    "leaves": 439,
-   "wood": 50,
+   "wood": 48,
    "crown_area": 71,
    "clear_trunk": 5
   },
@@ -7190,7 +7190,7 @@
    "height": 21,
    "width": 11,
    "leaves": 415,
-   "wood": 54,
+   "wood": 52,
    "crown_area": 71,
    "clear_trunk": 7
   },
@@ -7198,7 +7198,7 @@
    "height": 21,
    "width": 11,
    "leaves": 443,
-   "wood": 57,
+   "wood": 54,
    "crown_area": 71,
    "clear_trunk": 6
   },
@@ -7206,7 +7206,7 @@
    "height": 20,
    "width": 8,
    "leaves": 229,
-   "wood": 34,
+   "wood": 32,
    "crown_area": 40,
    "clear_trunk": 6
   },
@@ -7214,7 +7214,7 @@
    "height": 21,
    "width": 7,
    "leaves": 205,
-   "wood": 34,
+   "wood": 33,
    "crown_area": 34,
    "clear_trunk": 6
   },
@@ -7222,7 +7222,7 @@
    "height": 17,
    "width": 10,
    "leaves": 238,
-   "wood": 37,
+   "wood": 35,
    "crown_area": 49,
    "clear_trunk": 5
   },
@@ -7230,7 +7230,7 @@
    "height": 18,
    "width": 9,
    "leaves": 220,
-   "wood": 33,
+   "wood": 32,
    "crown_area": 50,
    "clear_trunk": 5
   },
@@ -7238,7 +7238,7 @@
    "height": 17,
    "width": 10,
    "leaves": 223,
-   "wood": 41,
+   "wood": 39,
    "crown_area": 51,
    "clear_trunk": 5
   },
@@ -7246,7 +7246,7 @@
    "height": 18,
    "width": 8,
    "leaves": 210,
-   "wood": 40,
+   "wood": 39,
    "crown_area": 49,
    "clear_trunk": 5
   }

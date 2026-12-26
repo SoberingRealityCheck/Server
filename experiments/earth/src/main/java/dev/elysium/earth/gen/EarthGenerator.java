@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -62,7 +63,7 @@ import net.minecraft.world.phys.Vec3;
  * slopes, heights and shores are made of. Chunks3's SurfaceGenerator builds caves, ores, structures and the far view.
  */
 public final class EarthGenerator extends SurfaceGenerator implements Ground {
-    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa"), GraniteDomes.load("llano_domes")));
+    private static final List<AreaRule> RULES = new CopyOnWriteArrayList<>(List.of(LayeredRock.load("jemez"), LavaFlows.load("taos_gorge"), BareLava.load("mauna_loa"), GraniteDomes.load("llano_domes"), LakeShores.load("great_lakes_shores")));
 
     /** Adds rules for one area. Call before a level loads; rules added first are asked first. */
     public static void addRule(AreaRule rule) { RULES.add(rule); }
@@ -757,7 +758,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (Pick pick : picks) {
             if (!done.add(pick.trees().value())) continue;
             RandomSource random = RandomSource.create(mix(cx, 0x5452L + pick.trees().unwrapKey().map(k -> k.identifier().hashCode()).orElse(0), cz));
-            for (int n = tries(pick, random); n > 0; n--) {
+            for (int n = tries(pick, random, x0 + 8, z0 + 8); n > 0; n--) {
                 int x = x0 + random.nextInt(16), z = z0 + random.nextInt(16);
                 if (waterY(x, z) != DRY) continue;
                 Surface surface = coverAt(x, z, surfaceY(x, z), DRY);
@@ -795,23 +796,26 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Tries per chunk column that make a wood, for the woods of regions whose own layer is thinner than that. */
     private static final double WOOD = 6.5;
 
-    private int tries(Pick pick, RandomSource random) {
-        double wood = wood(pick);
+    private int tries(Pick pick, RandomSource random, int x, int z) {
+        double wood = wood(pick, this, x, z);
         return wood == WOOD && usualTries(pick) >= wood ? attempts(pick.trees().value(), random) : (int) (wood + random.nextDouble());
     }
 
-    /** The mean of {@link #tries(Pick, RandomSource)}, near enough. */
-    private double tries(Pick pick) { return wood(pick) == WOOD ? Math.max(WOOD, usualTries(pick)) : wood(pick); }
+    /** The mean of {@link #tries(Pick, RandomSource, int, int)}, near enough. */
+    private double tries(Pick pick, Ground ground, int x, int z) {
+        double wood = wood(pick, ground, x, z);
+        return wood == WOOD ? Math.max(WOOD, usualTries(pick)) : wood;
+    }
 
-    private final ConcurrentHashMap<PlacedFeature, Double> woods = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<PlacedFeature, Optional<GroundRules>> woods = new ConcurrentHashMap<>();
 
-    /** {@link #WOOD}, the least a wood gets, or exactly what the region's rules say where its trees are giants standing far apart. */
-    private double wood(Pick pick) {
-        return woods.computeIfAbsent(pick.trees().value(), t -> pick.trees().unwrapKey().map(key -> {
+    /** {@link #WOOD}, the least a wood gets, or exactly what the region's rules say, which may change with the height. */
+    private double wood(Pick pick, Ground ground, int x, int z) {
+        GroundRules rules = woods.computeIfAbsent(pick.trees().value(), t -> pick.trees().unwrapKey().map(key -> {
             String[] path = key.identifier().getPath().split("/");
-            if (path.length < 2 || !path[1].matches("\\d+")) return WOOD;
-            return regions.of(Integer.parseInt(path[1])).rules.treesPerChunk(WOOD);
-        }).orElse(WOOD));
+            return path.length < 2 || !path[1].matches("\\d+") ? null : regions.of(Integer.parseInt(path[1])).rules;
+        })).orElse(null);
+        return rules == null ? WOOD : rules.treesPerChunk(WOOD, rules.woodsVary() ? ground.elevation(x, z) : 0);
     }
 
     private final ConcurrentHashMap<PlacedFeature, Double> density = new ConcurrentHashMap<>();
@@ -829,8 +833,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected BlockState farCanopy(Surface surface, int x, int z, int v) {
         Pick pick = Pick.of(surface.biome());
         if (pick.trees() == null || surface.trees() <= 0) return null;
-        double tries = tries(pick);
         Ground ground = v < 16 ? this : new Afar(scale(v), v);
+        double tries = tries(pick, ground, x, z);
         // Crowns overlap at random: 1 - e^-(trees per column x columns a tree darkens). Trees standing 8 blocks tall show
         // their sides as well, so fewer of them look as dense as leaves lying flat on wider voxels.
         double trees = tries * surface.trees() / 100 * presence(pick, ground, v, x, z) / 256, covered = 1 - Math.exp(-trees * (v == 8 ? 34 : 80));
@@ -848,7 +852,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private double presence(Pick pick, Ground ground, int voxel, int x, int z) {
         double usual = NicheSelectorFeature.presence(config(pick), ground, seed, x, z);
         double real = covers.trees(scale(voxel), x, z);
-        double usualTrees = tries(pick), open = Double.isNaN(real) ? usual * usualTries(pick) / usualTrees : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, ground, voxel, x, z));
+        double usualTrees = tries(pick, ground, x, z), open = Double.isNaN(real) ? usual * usualTries(pick) / usualTrees : Math.max(Math.pow(real, 0.8) * (0.6 + 0.4 * usual), scattered(pick, ground, voxel, x, z));
         // Woods have moved into the towns since the map was made: groves where nobody mows any more, open ground between
         // them, and nowhere so thick that small ruins are lost to sight. Counted in trees per chunk column, because three
         // full-grown crowns already close over one, however many the region's own woods would crowd in.
@@ -874,7 +878,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         double share = kind == CoverTiles.SHRUBS ? lone.shrubs : kind == CoverTiles.GRASS ? lone.grass : lone.bare;
         // Loose groups with gaps between them, about 15 blocks of ground to a crown.
         double trees = cover * share * 2 * noise.even(x, z, 45, 12) * 256 / 15;
-        return Math.min(1, trees / tries(pick));
+        return Math.min(1, trees / tries(pick, ground, x, z));
     }
     private static final double THIN = 0.2;
 
