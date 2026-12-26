@@ -28,6 +28,7 @@ steps below the root show from the first visit to the tab; keep the first things
 | Where Am I??? | Craft a map atlas from a book and a compass | task | `elysium:field/trail/atlas` |
 | Bookmark | Use a waystone | task | `elysium:field/trail/waystone` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
+| Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
 | Hyah! | Craft a glider from phantom membranes, leather and sticks | task | `elysium:field/flight/glider` |
 | Airborne | Glide 30 blocks and land | task | `elysium:field/flight/first_flight` |
 | The Long Way Home | Warm air will carry you a very long way | goal | `elysium:field/flight/long_haul` |

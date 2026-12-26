@@ -453,7 +453,7 @@ Clumping: species can grow in their own patches (`clump`: aspen groves, cedar br
 layers can gather into patches with open ground between (`patches`: oak mottes in the Hill Country, meadows between
 Alpine forest). Schema in `variants/db/README.md`.
 
-`variants/biome_variants.py SERVER_JAR TERRALITH_JAR` writes the biome files, features, names and
+`variants/biome_variants.py SERVER_JAR` plus the Terralith, Biomes O' Plenty, Wilder Wild and Terrestria jars and `../overrides/mods/elysium_flora.jar` writes the biome files, features, names and
 `elysium_atlas/variants.json` into `src/main/resources`; `--check` reports stale output. `/atlas variants`
 audits every variant against its parent (tags, spawns, features) and lists only problems. `/atlas here` and
 F3 show the region.
@@ -473,6 +473,16 @@ foliage offset and the season mod's overlay; "bare" crowns show a twig grey-brow
 block with deciduous species in a region, the evergreen is moved to an evergreen-only block there
 (`<plant>__<block>` features). Cherry leaves stay untinted. The season comes from Ecliptic Seasons, two solar terms to a subseason; tropical regions
 are mid wet at midsummer. Without Ecliptic the palettes show mid summer.
+
+## Regional rain
+
+Ecliptic Seasons runs one rain timer for the whole overworld. `RegionRain` decides which regions take part in each
+rain: per day-long window (24000 ticks) a variant region is wet or dry, wet with the chance in
+`region_rain.json` for that month (`bake/region_rain.py`). `RegionRainMixin` gates `Level.precipitationAt` on both
+sides (region looked up from `ecoregions.bin`) and scales the client's rain level (sky darkening, sound, shader `rainStrength`), eased over five seconds at
+borders. Server and client compute the same answer from game time and position. It only acts in worlds with variant
+biomes. Ecliptic's snow depth is per biome: a sitting-out region's variant biomes stop taking the parent's
+weather, so snow stays frozen there. Biomes without a region (rivers, caves, shores) build it up on every storm.
 
 ## Distant Horizons SeedGen
 

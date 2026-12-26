@@ -238,7 +238,7 @@ utah_juniper:
   latin: Juniperus osteosperma
   form: tree
   niche: {water: dry}
-  leaf: "#7a8a5e"
+  leaf: "#86995f"
   leaf_note: Yellow-green scale leaves.
   range: Great Basin and Colorado Plateau.
   render: 'ref("elysium_flora:utah_juniper")'
@@ -315,7 +315,7 @@ rabbitbrush:
   latin: Ericameria nauseosa
   form: shrub_ground
   range: Disturbed ground across the interior West; yellow in autumn.
-  render: 'flowers("bush", ("biomesoplenty:goldenrod", {"half": "lower"}), weights=[2, 1])'
+  render: 'flowers("elysium_flora:rabbitbrush", "short_dry_grass", weights=[12, 1])'
 
 shadscale:
   name: Shadscale
@@ -384,8 +384,8 @@ big_galleta:
   name: Big galleta
   latin: Pleuraphis rigida
   form: grass
-  colour: "#a4a87a"
-  colour_note: Coarse pale grey-green bunchgrass.
+  colour: "#b2a67e"
+  colour_note: Coarse pale bunchgrass, grey-green after rain and straw otherwise.
   range: Mojave and Sonoran deserts.
   render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[3, 1])'
 
@@ -412,8 +412,8 @@ indian_ricegrass:
   name: Indian ricegrass
   latin: Achnatherum hymenoides
   form: grass
-  colour: "#a0a878"
-  colour_note: Pale green bunchgrass with airy seed heads.
+  colour: "#b6aa80"
+  colour_note: Bunchgrass with airy seed heads, green in spring and pale straw after.
   range: Sandy basins of the Great Basin and Colorado Plateau.
   render: 'flowers("short_dry_grass", "tall_dry_grass", weights=[3, 1])'
 

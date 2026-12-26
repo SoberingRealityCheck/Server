@@ -2,7 +2,9 @@ package dev.elysium.atlas.client;
 
 import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.CreekFlowPayload;
+import dev.elysium.atlas.RegionRain;
 import dev.elysium.atlas.nether.Lethe;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -28,6 +30,15 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
                 (p, ctx) -> CreekFlow.receive(p.chunkX(), p.chunkZ(), p.headings()));
         CreekSounds.register();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> CreekFlow.forgetReceived());
+        // ease toward this region's share of the rain over about five seconds
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.level == null || client.player == null) {
+                RegionRain.localShare = 1f;
+                return;
+            }
+            float target = RegionRain.reaches(client.level, client.player.blockPosition()) ? 1f : 0f;
+            RegionRain.localShare += Math.clamp(target - RegionRain.localShare, -0.01f, 0.01f);
+        });
         // vanilla water's own textures, tinted by the biome, so it moves and reflects like any other water
         FluidRenderingRegistry.register(Lethe.SOURCE, Lethe.FLOWING, new FluidModel.Unbaked(
                 new Material(Identifier.withDefaultNamespace("block/water_still")),
