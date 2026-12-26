@@ -59,7 +59,7 @@ public final class Bonfire {
         BlockEntity before = level.getBlockEntity(pos);
         CompoundTag cooking = before == null ? null : before.saveWithoutMetadata(level.registryAccess());
         level.removeBlockEntity(pos);   // first, or changing the block would throw the food on the ground
-        BlockState kindled = KINDLED.withPropertiesOf(campfire);
+        BlockState kindled = burning(campfire);
         level.setBlock(pos, kindled, Block.UPDATE_ALL);
         BlockEntity after = level.getBlockEntity(pos);
         if (after != null && cooking != null) {
@@ -69,7 +69,11 @@ public final class Bonfire {
         }
         flare(level, Vec3.atCenterOf(pos), 1);
         point(level, pos);
+        Gates.kindled(level, pos);
     }
+
+    /** The bonfire a campfire becomes, whether it was lit or cold. */
+    public static BlockState burning(BlockState campfire) { return KINDLED.withPropertiesOf(campfire).setValue(CampfireBlock.LIT, true); }
 
     /**
      * The moment an offering of Estus takes: gold sparks climbing and the sound of it, about {@code at}. 1 is a campfire;
