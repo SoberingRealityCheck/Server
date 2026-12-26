@@ -1,6 +1,7 @@
 package dev.elysium.earth.gen;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.elysium.atlas.flora.NicheSelectorFeature;
@@ -8,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +56,11 @@ final class Regions {
         }
     }
 
+    /** Below a height, between two latitudes, a region gives way to another: the dry foot of a forested range. */
+    private record Belt(double below, double south, double north, int use) {}
+
     private final Map<Integer, Region> regions = new HashMap<>();
+    private final Map<Integer, List<Belt>> belts = new HashMap<>();
     private final Map<Integer, short[]> rasters = new ConcurrentHashMap<>();
     private static final short[] SEA = new short[0];
     final Pick river, ocean, ice;
@@ -70,6 +76,14 @@ final class Regions {
             String own = optional("ground/" + id + ".json");
             regions.put(Integer.parseInt(id), new Region(Integer.parseInt(id), all.getAsJsonObject("units").getAsJsonObject(id), table, own, seed));
         }
+        for (JsonElement e : JsonParser.parseString(text("belts.json")).getAsJsonArray()) {
+            JsonObject b = e.getAsJsonObject();
+            JsonArray lat = b.getAsJsonArray("latitude");
+            int use = b.get("use").getAsInt();
+            if (!regions.containsKey(use)) throw new IllegalStateException("belts.json: no region " + use);
+            belts.computeIfAbsent(b.get("region").getAsInt(), k -> new ArrayList<>())
+                    .add(new Belt(b.get("below").getAsDouble(), lat.get(0).getAsDouble(), lat.get(1).getAsDouble(), use));
+        }
         river = Pick.of(biomes.getOrThrow(Biomes.RIVER));
         ocean = Pick.of(biomes.getOrThrow(Biomes.OCEAN));
         ice = Pick.of(biomes.getOrThrow(Biomes.SNOWY_PLAINS));
@@ -80,6 +94,15 @@ final class Regions {
     Region of(int id) {
         Region region = regions.get(id);
         return region != null ? region : regions.get(OTHERWISE);
+    }
+
+    boolean belted(int id) { return belts.containsKey(id); }
+
+    /** The region that rules at a height: {@code id}, or the one data/belts.json puts at its foot. */
+    int belt(int id, double lat, double height) {
+        List<Belt> all = belts.get(id);
+        if (all != null) for (Belt b : all) if (height < b.below && lat >= b.south && lat < b.north) return b.use;
+        return id;
     }
 
     boolean ice(int id) { return id == ICE; }

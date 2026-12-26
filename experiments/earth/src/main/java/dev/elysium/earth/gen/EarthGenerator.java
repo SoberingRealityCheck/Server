@@ -117,6 +117,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return id != 0 ? id : regions.id(lon, lat);
     }
 
+    private double wander(int x, int z) { return 70 * noise.at(x, z, 420, 7) + 25 * noise.at(x, z, 60, 8); }
+
     // Ground -------------------------------------------------------------------------------------
 
     /** The tile level whose pixels are no wider than a far voxel. */
@@ -178,7 +180,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private Surface cover(int level, int voxel, int x, int z, int ground, int water) {
         double[] at = lonLat(x, z);
-        int id = ecoregion(x, z, at[0], at[1]);
+        // Belts follow the height, wandering by some tens of metres so that no contour shows.
+        double wander = wander(x, z);
+        int id = regions.belt(ecoregion(x, z, at[0], at[1]), at[1], ground + wander);
         if (water != DRY) {
             Pick pick = water <= 0 && id == 0 ? regions.ocean : regions.river;
             BlockState bed = water - ground < 3 ? GRAVEL : noise.even(x, z, 30, 50) < 0.5 ? SAND : water - ground > 12 ? MUD : GRAVEL;
@@ -187,8 +191,6 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (regions.ice(id)) return new Surface(regions.ice.biome(), SNOW_BLOCK, SNOW_BLOCK, 0, 0, 0, 0, 0, false);
         Region region = regions.of(id);
         Corner corner = corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE));
-        // Belts follow the height, wandering by some tens of metres so that no contour shows.
-        double wander = 70 * noise.at(x, z, 420, 7) + 25 * noise.at(x, z, 60, 8);
         Pick pick = region.biome(at[1], corner.relief, ground + wander);
 
         Land.Sample s = samples.get();
@@ -236,6 +238,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected BlockState rock(int x, int y, int z) {
         double[] at = lonLat(x, z);
         int id = ecoregion(x, z, at[0], at[1]);
+        // Only asked near the surface, so the block's own height stands in for the ground's.
+        if (regions.belted(id)) id = regions.belt(id, at[1], y + wander(x, z));
         for (AreaRule rule : RULES) {
             if (!rule.covers(at[0], at[1], id)) continue;
             BlockState state = rule.rock(at[0], at[1], x, y, z, seed);
