@@ -104,7 +104,9 @@ commands is much faster. Any change to a mod jar generates a new world.
 - 12000 core-minutes per UTC day (`wrangler.jsonc`), about $18 at most.
   2026-12-25 only: 24000. A job
   reserves 8 x `max_minutes` while it runs and pays for the minutes it used. A
-  refused job is not queued: submit it again after 00:00 UTC.
+  refused job is not queued: submit it again after 00:00 UTC. `render.py get`
+  says REFUSED with the reason and exits with 2; Cloudflare itself lists such a
+  job as complete.
 - There is no GPU. Shaders run on the CPU.
 - Use `far` for distant terrain. Plain `dh` generates while drawing and is very
   slow.
