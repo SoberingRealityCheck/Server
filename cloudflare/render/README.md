@@ -37,9 +37,10 @@ the earth generator, with their own far land out to 94 km.
 - x and z are the frame in `minecraft/elysium-tiles/FORMAT.md`; y is metres above sea level.
 - A shot takes `name`, `x`, `z`, `y` or `dy`, `yaw` and `pitch`, in whole numbers. There is no
   `look`, `pick`, `open`, `survey`, `far` or `dh`.
-- The land comes from `/mnt/project-files/earth-1to1/tiles`. `render.py` sends only the tiles the
-  cameras can see (10-20 MB) and warns where a level has none. For other places, name a folder of
-  the same layout: `"earth": {"tiles": "path"}`.
+- Any place in North America works. `render.py` sends only the map tiles the cameras can see
+  (10-20 MB): from `/mnt/project-files/earth-1to1/tiles` (Tetons and Jemez), and the rest from the
+  tile service, kept in `~/.cache/elysium-render/tiles`. `"earth": {"tiles": "path"}` looks in your
+  own folder first.
 - To test your own build, replace a jar by its name in the pack:
   `"files": {"mods/earthgen.jar": "path"}`. Also `chunks3.jar`, `chunks3test.jar`,
   `elysium_atlas.jar`, `elysium_flora.jar`, `elysium_fauna.jar`.

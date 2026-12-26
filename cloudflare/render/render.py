@@ -28,6 +28,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 API = "https://api.cloudflare.com/client/v4"
@@ -47,8 +48,10 @@ def request(path: str, data: bytes | None = None, method: str | None = None, kin
             with urllib.request.urlopen(req, timeout=600) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code < 500 or attempt == 3:
+            if (e.code < 500 and e.code != 429) or attempt == 3:
                 raise
+            if e.code == 429:  # all threads share one limit on API calls
+                time.sleep(20)
         except urllib.error.URLError:
             if attempt == 3:
                 raise
@@ -114,29 +117,72 @@ EARTH_TILES = Path("/mnt/project-files/earth-1to1/tiles")
 EARTH_REACH = {0: 768, 1: 3072, 2: 12288, 3: 49152, 4: 98304}
 
 
+EARTH_BUCKET = EARTH_WORKER = "elysium-earth"  # the tile service, ../earth
+
+
+def fetch_tile(name: str) -> Path:
+    """A tile the folder lacks, from the tile service, which makes it on the first request.
+
+    This goes through Cloudflare's API, because cloud threads cannot reach the service's own address.
+    """
+    path = Path.home() / ".cache/elysium-render/tiles" / name
+    if path.exists():
+        return path
+    bucket = f"/accounts/{account()}/r2/buckets/{EARTH_BUCKET}/objects/"
+
+    def stored(key: str) -> bytes | None:
+        try:
+            return request(bucket + urllib.parse.quote(key, safe=""))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            raise
+
+    data = stored(f"tiles/v1/{name}")
+    if data is None:
+        at = f"/accounts/{account()}/workflows/{EARTH_WORKER}-admin/instances"
+        origin = (EARTH_TILES.parent / "private/url.txt").read_text().strip()
+        for attempt in range(4):
+            job = f"tile-{uuid.uuid4().hex[:12]}"
+            api(at, {"instance_id": job, "params": {"op": "tile", "origin": origin, "path": name}})
+            while (run := api(f"{at}/{job}"))["status"] not in {"complete", "errored", "terminated"}:
+                time.sleep(4)
+            made = run.get("output") or {}
+            while isinstance(made, str):
+                made = json.loads(made)
+            if made.get("status") == 200:
+                data = stored(made["key"])
+                break
+            if made.get("status") not in (None, 429, 502, 503):
+                break
+            time.sleep(10 * 2 ** attempt)
+        if data is None:  # never leave it out: the generator would draw open sea there
+            raise SystemExit(f"the tile service did not give {name}: {made.get('status')} {made.get('message', '')}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(f".{uuid.uuid4().hex[:6]}")
+    part.write_bytes(data)
+    part.replace(path)
+    return path
+
+
 def earth_tiles(job: dict, base: Path) -> dict[str, str]:
     """The elevation and land cover tiles a 1:1 job's cameras can see, as overlay files."""
     earth = {} if job["earth"] is True else job["earth"]
     root = (base / earth.get("tiles", EARTH_TILES)).resolve()
-    files, uncovered = {}, set()
+    names = set()
     for shot in job["shots"]:
         for level, reach in EARTH_REACH.items():
             size = 512 * 4 ** level
             reach += 40 * 4 ** level  # slopes and river banks look a little past the edge
-            found = 0
             for tx in range(int((shot["x"] - reach) // size), int((shot["x"] + reach) // size) + 1):
                 for tz in range(int((shot["z"] - reach) // size), int((shot["z"] + reach) // size) + 1):
-                    for kind in ("elt", "elc"):
-                        name = f"{level}/{tx}_{tz}.{kind}"
-                        if f"tiles/{name}" in files or (root / name).exists():
-                            files[f"tiles/{name}"] = str(root / name)
-                            found += kind == "elt"
-            if not found:
-                uncovered.add((shot["name"], level))
-    for name, level in sorted(uncovered):
-        print(f"warning: no level {level} tiles ({4 ** level} m per pixel) around shot {name!r} in {root}", file=sys.stderr)
-    if {(s["name"], level) for s in job["shots"] for level in range(4)} <= uncovered:
-        raise SystemExit("no shot has any elevation tiles, so there is no land to draw")
+                    # Land cover starts at level 2.
+                    names |= {f"{level}/{tx}_{tz}.{kind}" for kind in (("elt", "elc") if level >= 2 else ("elt",))}
+    files = {f"tiles/{n}": str(root / n) for n in names if (root / n).exists()}
+    if missing := sorted(n for n in names if f"tiles/{n}" not in files):
+        print(f"fetching {len(missing)} of {len(names)} map tiles from the tile service", file=sys.stderr, flush=True)
+        with ThreadPoolExecutor(6) as pool:
+            files |= {f"tiles/{n}": str(p) for n, p in zip(missing, pool.map(fetch_tile, missing))}
     return files
 
 
