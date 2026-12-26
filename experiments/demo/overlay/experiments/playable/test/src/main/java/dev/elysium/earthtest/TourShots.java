@@ -102,7 +102,20 @@ final class TourShots {
         TourPath round = other == null ? null : TourPath.find(on, other, rim, 200_000);
         if (round != null) all.add(new Shot("computer-core", 14, t -> origin.add(round.at(round.length() * ease(t / 14))), t -> heart.add(0, -10 + 14 * ease(t / 12), 0), true));
         else all.add(new Shot("computer-core", 10, t -> start, t -> heart.add(0, -10 + 14 * ease(t / 9), 0), true));
-        all.add(hold("computer-beast", 15, start, t -> { Vec3 b = beast.apply(t); return b != null ? b : lair(c)[0]; }));
+        // From the most open floor nearby, so that nothing hides it.
+        BlockPos clear = null;
+        for (int room = 3; room > 0 && clear == null; room--) {
+            int wide = room;
+            // On the floor itself, not down in the pool.
+            clear = TourPath.near((x, y, z) -> {
+                if (y != 1) return false;
+                for (int i = -wide; i <= wide; i++) for (int j = -wide; j <= wide; j++) if (!c.stands(x + i, y, z + j)) return false;
+                return true;
+            }, c.radius() - 9, 1, 0, 6);
+        }
+        Vec3 watch = clear == null ? start : origin.add(Vec3.atBottomCenterOf(clear));
+        SurvivalTest.log("the longlegs is watched from " + watch + (clear == null ? ", with something close by" : ""));
+        all.add(new Shot("computer-beast", 15, t -> watch, t -> { Vec3 b = beast.apply(t); return b != null ? b : lair(c)[0]; }, true));
         double whole = halls.length() - 0.01;
         // The last of the way only: it is long and dark.
         TourPath moved = halls.from(Math.max(0, halls.length() - 46));
@@ -116,7 +129,6 @@ final class TourShots {
         DoubleUnaryOperator sway = t -> { double s = Math.sin(2 * Math.PI * t / 12); return s * (s > 0 ? right : left); };
         all.add(hold("computer-light", 6, at, t -> before.apply(0)));
         all.add(new Shot("computer-follow", 24, t -> at.add(side.scale(sway.applyAsDouble(t))), t -> before.apply(sway.applyAsDouble(t)), false));
-        all.add(hold("computer-lens", 6, at, t -> before.apply(0).lerp(lens, ease((t - 0.5) / 3))));
         return all;
     }
 
