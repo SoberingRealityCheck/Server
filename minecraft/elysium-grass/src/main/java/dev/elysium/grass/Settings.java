@@ -28,9 +28,30 @@ final class Settings {
     /** For testing: use this ecoregion's grass everywhere. Empty: each region has its own. */
     String region = "";
 
+    /** False: plain blocks and plants, as without the mod. /grass switches it in game. */
+    boolean on = true;
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private static Path path() {
+        return FabricLoader.getInstance().getConfigDir().resolve("elysium_grass.json");
+    }
+
+    boolean grows() {
+        return on && density > 0F;
+    }
+
+    void save() {
+        try {
+            Files.writeString(path(), GSON.toJson(this));
+        } catch (IOException e) {
+            ElysiumGrass.LOG.warn("elysium_grass.json could not be saved", e);
+        }
+    }
+
     static Settings load() {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        Path path = FabricLoader.getInstance().getConfigDir().resolve("elysium_grass.json");
+        Gson gson = GSON;
+        Path path = path();
         Settings s = null;
         try {
             if (Files.exists(path)) s = gson.fromJson(Files.readString(path), Settings.class);

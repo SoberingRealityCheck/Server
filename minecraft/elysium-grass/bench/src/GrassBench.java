@@ -36,6 +36,7 @@ public final class GrassBench implements ClientModInitializer {
             new Run("dense", 1.5F, 144, true, true, true, 0),
             new Run("off again", 0F, 96, false, false, false, 0));
     /** -Dgrass.bench.pairs=N: off, full, off, thinned in turn, N times, so a machine that speeds up or slows down hides nothing. */
+    private static final boolean COMMAND = Boolean.getBoolean("grass.bench.command");
     private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
     private static final String AT = System.getProperty("grass.bench.at");
     private static final List<Run> TRIED = List.of(
@@ -73,6 +74,14 @@ public final class GrassBench implements ClientModInitializer {
         // "x y z yaw pitch": where to stand, for worlds saved elsewhere
         if (tick == -400 && AT != null) mc.player.connection.sendCommand("tp @s " + AT);
         if (++tick < 0) return;
+        if (COMMAND) { // only try the /grass switch: twice, five seconds apart
+            if (tick % 100 == 50) {
+                mc.player.connection.sendCommand("grass");
+                ElysiumGrass.LOG.info("BENCH command: on is now {}", ElysiumGrass.settings.on);
+                done = tick > 100;
+            }
+            return;
+        }
         if (run < 0) {
             limit = mc.options.framerateLimit().get();
             vsync = mc.options.enableVsync().get();

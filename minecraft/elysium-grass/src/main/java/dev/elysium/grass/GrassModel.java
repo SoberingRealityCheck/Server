@@ -68,7 +68,7 @@ final class GrassModel extends WrapperBlockStateModel {
     }
 
     private void grow(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
-        if (ElysiumGrass.settings.density <= 0F) {
+        if (!ElysiumGrass.settings.grows()) {
             super.emitQuads(out, level, pos, state, random, cull);
             return;
         }
@@ -132,7 +132,7 @@ final class GrassModel extends WrapperBlockStateModel {
 
     /** The tint that gives a vanilla block top the colour of a whole field of this biome's grass, seen from afar. */
     static int farTint(BlockState state, Holder<Biome> biome, int tint) {
-        if (!state.is(Blocks.GRASS_BLOCK) || state.getValue(BlockStateProperties.SNOWY)) return tint;
+        if (!ElysiumGrass.settings.grows() || !state.is(Blocks.GRASS_BLOCK) || state.getValue(BlockStateProperties.SNOWY)) return tint;
         Region region = biome.unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
         if (region.cover() <= 0F) return tint;
         int r = 0, g = 0, b = 0;
@@ -157,7 +157,7 @@ final class GrassModel extends WrapperBlockStateModel {
 
     /** Whether the plant standing on this block is drawn as a bunch of our blades, by the block itself. */
     static boolean bunches(BlockAndTintGetter level, BlockPos ground, BlockState plant) {
-        return ElysiumGrass.settings.plants && ElysiumGrass.settings.density > 0F && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS))
+        return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS))
                 && level.getBlockState(ground).is(Blocks.GRASS_BLOCK) && Rings.keep(Rings.ring(ground.getX(), ground.getY(), ground.getZ())) > 0F
                 && region(level, ground).cover() > 0F;
     }
