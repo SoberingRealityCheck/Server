@@ -591,8 +591,8 @@
     geology: "Gravel fans below bare ranges of granite, dark basalt and tilted sediments; dune sand in the closed basins."
     rock: [dripstone_block, tuff]   # brown terracotta grades to maroon
     outcrops: some
-    top: rooted_dirt
-    soil: {dripstone_block: many, gravel: many, light_gray_terracotta: some, sand: few}   # photos: hue 16 to 24, low saturation; packed mud and big sand patches read orange and lemon
+    top: light_gray_terracotta   # tan desert floor; the supports_vegetation tag lets shrubs grow on it
+    soil: {gravel: many, dripstone_block: some, coarse_dirt: few}   # dripstone in patches only: over a flat it tiles into stripes; photos: hue 16 to 24, low saturation; rooted dirt and packed mud read orange, sand white or lemon
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
