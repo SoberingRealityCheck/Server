@@ -877,7 +877,7 @@
   flower_density: 0.1
   cactus: {plains_prickly_pear: 3, narrowleaf_yucca: 1}
   cactus_density: 0.35
-  clumps: {rabbitbrush: {size: 28, share: 0.22, outside: 0.03}}
+  clumps: {rabbitbrush: {size: 28, share: 0.55, outside: 0.3}}
   niches:
     utah_juniper: {elevation: [1300, 2250]}
     pinyon_pine: {elevation: [1600, 2350]}
