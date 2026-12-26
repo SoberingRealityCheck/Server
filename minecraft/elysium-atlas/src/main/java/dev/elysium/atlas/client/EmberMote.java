@@ -42,16 +42,16 @@ public class EmberMote extends SingleQuadParticle {
         orbit = 0.12F + 0.45F * random.nextFloat();
         swirl = 0.03F + 0.04F * random.nextFloat();
         phase = random.nextFloat() * Mth.TWO_PI;
-        lifetime = 55 + random.nextInt(45);
+        lifetime = 75 + random.nextInt(65);       // they hang about
         size = 0.055F + 0.05F * random.nextFloat();
         quadSize = size;
         hasPhysics = false;
         xd = (random.nextDouble() - 0.5) * 0.05;
-        yd = 0.05 + 0.04 * random.nextDouble();
+        yd = 0.03 + 0.025 * random.nextDouble();
         zd = (random.nextDouble() - 0.5) * 0.05;
-        // the colour of Matcha's Estus, some nearly white
+        // Estus gold, as lib/light/estus.glsl of Illuminate has it in sRGB, some nearly white
         float pale = random.nextFloat() < 0.2F ? 0.6F : 0.0F;
-        setColor(1.0F, 0.56F + 0.36F * pale, 0.02F + 0.55F * pale);
+        setColor(1.0F, 0.86F + 0.12F * pale, 0.2F + 0.55F * pale);
     }
 
     /** How hard the fire is calling now, 0 to 1: two swells with a breath between. */
@@ -87,7 +87,7 @@ public class EmberMote extends SingleQuadParticle {
         double in = (ring - r) * 0.09;
         double toX = (-rz * spin * swirl + rx * in) / r + dartX;
         double toZ = (rx * spin * swirl + rz * in) / r + dartZ;
-        double toY = 0.022 + 0.02 * Math.sin(age * 0.34 + phase * 2) + dartY;
+        double toY = 0.013 + 0.012 * Math.sin(age * 0.2 + phase * 2) + dartY;   // no weight: it floats
 
         double call = age > 8 ? call() : 0;
         if (call > 0) {
@@ -104,14 +104,14 @@ public class EmberMote extends SingleQuadParticle {
         move(xd, yd, zd);
 
         float spent = (float) age / lifetime;
-        float flicker = 0.75F + 0.25F * Mth.sin(age * 1.7F + phase) + (float) (0.35 * call);
-        quadSize = size * flicker * (1 - 0.6F * spent * spent);
+        quadSize = size * (float) (1 + 0.35 * call)                             // steady: Estus never flickers
+                * (1 - 0.6F * spent * spent);
         setAlpha(Math.min(1, 3 * (1 - spent)));
         // a short tail behind a spark in a hurry
-        if (xd * xd + yd * yd + zd * zd > 0.003) {
-            for (int i = 1; i <= 2; i++) {
-                Minecraft.getInstance().particleEngine.add(new Tail(level, x - xd * i / 2, y - yd * i / 2, z - zd * i / 2,
-                        sprite, this, quadSize * (1 - 0.25F * i), alpha * (0.6F - 0.2F * i)));
+        if (xd * xd + yd * yd + zd * zd > 0.0006) {
+            for (int i = 1; i <= 3; i++) {                   // a thread drawn out behind
+                Minecraft.getInstance().particleEngine.add(new Tail(level, x - xd * i * 0.6, y - yd * i * 0.6, z - zd * i * 0.6,
+                        sprite, this, quadSize * (1 - 0.22F * i), alpha * (0.7F - 0.18F * i)));
             }
         }
     }
@@ -126,7 +126,7 @@ public class EmberMote extends SingleQuadParticle {
         private Tail(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite, EmberMote of, float size, float from) {
             super(level, x, y, z, sprite);
             this.from = from;
-            lifetime = 4;
+            lifetime = 7;
             quadSize = size;
             hasPhysics = false;
             setColor(of.rCol, of.gCol, of.bCol);
