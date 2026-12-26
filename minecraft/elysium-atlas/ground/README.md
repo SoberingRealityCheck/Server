@@ -18,6 +18,7 @@ use the ecoregion's own soil.
 | `meadow`, `bald` | open patches on gentle ground above `above`, covering `share` of it, with their own `blocks` if given |
 | `slabs` | bare rock on gentler ground: fades in over 400 m above `above`, and from `min_slope` to 18 degrees steeper, where it covers `share` |
 | `playa` | blocks for dry lake beds; the caller says where they are, from the real outlines (NHD waterbody type 361) |
+| `glacial_water` | `true` where glaciers feed the lakes and rivers: they turn a milky turquoise |
 | `facing` | tree and shrub multipliers on north and south faces steeper than `min_slope` |
 | `sources`, `guesses` | where numbers come from, and which are estimated from photos |
 
