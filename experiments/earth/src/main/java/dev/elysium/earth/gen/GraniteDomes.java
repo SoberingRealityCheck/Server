@@ -48,7 +48,7 @@ public final class GraniteDomes implements AreaRule {
         pocketShare = p.get("share").getAsDouble(); pockets = LayeredRock.blocks(p.getAsJsonArray("blocks"));
     }
 
-    /** Metres from a dome's centre, or a negative number if the place is near none. */
+    /** Which dome a place is near, or -1. */
     private int near(double lon, double lat) {
         for (int i = 0; i < domes.length; i++) {
             double north = (lat - domes[i][0]) * 111_000, east = (lon - domes[i][1]) * 111_000 * Math.cos(Math.toRadians(lat));
