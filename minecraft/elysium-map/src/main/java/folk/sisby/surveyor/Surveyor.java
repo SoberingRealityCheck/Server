@@ -63,7 +63,8 @@ public class Surveyor implements ModInitializer {
 	}
 
 	public static void checkStructureExploration(ServerLevel world, ServerPlayer player, BlockPos pos) {
-		if (world.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
+		// Looking counts only as far as the blocks are there: in a cubic world every chunk seems to be.
+		if (CubicWorld.is(world) ? CubicWorld.isLoaded(world, pos) : world.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
 			WorldStructures structures = WorldStructures.of(world);
 			if (structures != null) {
 				Registry<Structure> structureRegistry = world.registryAccess().lookupOrThrow(Registries.STRUCTURE);
@@ -150,7 +151,12 @@ public class Surveyor implements ModInitializer {
 		ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.FarSurvey::onTick);
 		if (FabricLoader.getInstance().isModLoaded("chunks3")) {
 			ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.CubicSurvey::onTick);
-			ServerLifecycleEvents.SERVER_STOPPED.register(server -> dev.elysium.map.CubicSurvey.clear());
+			ServerTickEvents.END_LEVEL_TICK.register(dev.elysium.map.VistaSurvey::onTick);
+			ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> server.getAllLevels().forEach(dev.elysium.map.VistaSurvey::save));
+			ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+				dev.elysium.map.CubicSurvey.clear();
+				dev.elysium.map.VistaSurvey.clear();
+			});
 		}
 		dev.elysium.map.AtlasItem.register();
 		ServerTickEvents.END_LEVEL_TICK
@@ -158,6 +164,7 @@ public class Surveyor implements ModInitializer {
 				(EndLevelTick)world -> {
 					if ((world.getGameTime() & 7L) == 0L) {
 						for (ServerPlayer player : world.players()) {
+							if (CubicWorld.is(world)) dev.elysium.map.CubicSurvey.visit(world, player);
 							checkStructureExploration(world, player, player.blockPosition());
 							checkStructureExploration(
 								world, player, BlockPos.containing(RaycastUtil.playerViewRaycast(player, PlayerSummary.of(player).viewDistance()).getLocation())

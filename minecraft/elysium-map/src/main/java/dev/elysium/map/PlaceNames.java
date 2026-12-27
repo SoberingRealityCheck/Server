@@ -42,6 +42,8 @@ public final class PlaceNames {
 	private final Map<String, Place> places = new HashMap<>();
 	private final Map<Identifier, String> names = new HashMap<>();
 	private final Long2ObjectMap<Place> chunks = new Long2ObjectOpenHashMap<>();
+	private final Long2ObjectMap<Map<String, long[]>> vistas = new Long2ObjectOpenHashMap<>();
+	private static final int CELL_CHUNKS = Vista.CELL / 16;
 
 	public void set(ChunkPos pos, @Nullable Identifier biome) {
 		String name = biome == null ? "" : names.computeIfAbsent(biome, PlaceNames::nameOf);
@@ -61,8 +63,27 @@ public final class PlaceNames {
 		}
 	}
 
+	/** Counts what has been seen of a square of distant land ({@link Vista#places}), in place of what was before. */
+	void setVista(long key, Map<String, long[]> seen) {
+		Map<String, long[]> old = vistas.put(key, seen);
+		if (old != null) old.forEach((name, sum) -> count(name, sum, -1));
+		seen.forEach((name, sum) -> count(name, sum, 1));
+	}
+
+	private void count(String name, long[] sum, int sign) {
+		Place place = places.computeIfAbsent(name, Place::new);
+		int weight = sign * CELL_CHUNKS * CELL_CHUNKS;
+		place.count += (int) (weight * sum[0]);
+		place.sumX += weight * (sum[1] * CELL_CHUNKS + sum[0] * (CELL_CHUNKS / 2));
+		place.sumZ += weight * (sum[2] * CELL_CHUNKS + sum[0] * (CELL_CHUNKS / 2));
+	}
+
 	public @Nullable Place at(int chunkX, int chunkZ) {
 		return chunks.get(ChunkPos.pack(chunkX, chunkZ));
+	}
+
+	public @Nullable Place named(String name) {
+		return places.get(name);
 	}
 
 	public Collection<Place> all() {
@@ -70,7 +91,7 @@ public final class PlaceNames {
 	}
 
 	/** "" for biomes that don't name a place. */
-	private static String nameOf(Identifier biome) {
+	static String nameOf(Identifier biome) {
 		boolean region = biome.getNamespace().equals("elysium") && biome.getPath().startsWith("eco/");
 		String key = "biome." + biome.getNamespace() + "." + biome.getPath().replace('/', '.');
 		if (!Language.getInstance().has(key)) return "";

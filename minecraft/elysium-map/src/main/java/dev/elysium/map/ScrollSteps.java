@@ -7,7 +7,7 @@ package dev.elysium.map;
 public final class ScrollSteps {
 	/** Scroll distance for one step, and the shortest time between two steps. */
 	private static final double DISTANCE = 1.0;
-	private static final long PAUSE = 300, FORGET = 400;
+	private static final long PAUSE = 160, FORGET = 400;
 	private double total;
 	private long lastEvent, lastStep;
 
