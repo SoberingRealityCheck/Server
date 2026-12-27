@@ -195,7 +195,7 @@ final class EarthCourts implements Built {
     @Override public boolean covers(int x, int z) { return dug(x, z); }
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
-        for (SunkenCourt c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz);
+        for (SunkenCourt c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz, blockEntities);
     }
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
