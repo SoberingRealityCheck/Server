@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "sleeping_bag_dyed",
+  "result": {
+    "id": "elysium_camp:sleeping_bag"
+  },
+  "target": "elysium_camp:sleeping_bag"
+}

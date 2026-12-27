@@ -15,6 +15,7 @@ public final class ElysiumCamp implements ModInitializer {
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("elysium_camp", path); }
 
     @Override public void onInitialize() {
+        SleepingBag.register();
         ServerTickEvents.END_SERVER_TICK.register(Camps::tick);
         // Whoever joins last still has to find theirs: only someone in creative mode takes the barrel away.
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) ->

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "elysium_camp:item/sleeping_bag",
+    "layer1": "elysium_camp:item/sleeping_bag_overlay"
+  }
+}
