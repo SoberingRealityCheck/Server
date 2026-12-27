@@ -1,5 +1,6 @@
 package dev.elysium.grass;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -13,12 +14,14 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.slf4j.Logger;
@@ -33,13 +36,19 @@ public final class ElysiumGrass implements ClientModInitializer {
     public void onInitializeClient() {
         settings = Settings.load();
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
-            if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context));
+            if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context), tall(context));
             if (Blossom.is(context.state())) return new Blossom(model);
+            if (context.state().getBlock() instanceof LeavesBlock) {
+                Material.Baked[] fans = new Material.Baked[4];
+                for (int i = 0; i < fans.length; i++) fans[i] = sprite(context, "twigs_" + i);
+                return new Twigs(model, context.state(), fans);
+            }
+            if (Moss.is(context.state())) return new Moss(model, context.state(), snow(context));
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
             for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
             return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"), sprite(context, "stems"),
-                    context.baker().materials().get(new Material(Identifier.withDefaultNamespace("block/snow")), () -> "elysium_grass"));
+                    snow(context));
         }));
         ClientCommandRegistrationCallback.EVENT.register((commands, context) -> commands.register(ClientCommands.literal("grass").executes(c -> {
             settings.on = !settings.on;
@@ -59,6 +68,8 @@ public final class ElysiumGrass implements ClientModInitializer {
                 GrassModel.farTint((BlockState) ask[0], (Holder<Biome>) ask[1], (Integer) ask[2]));
         // and, where blossom is over, which leaf to draw instead
         FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) Blossom::far);
+        // and whether a crown is bare here now, or in leaf and so drawn as usual
+        FabricLoader.getInstance().getObjectShare().put("chunks3:near_model", (BiFunction<BlockStateModel, Holder<Biome>, BlockStateModel>) Twigs::near);
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
@@ -69,6 +80,18 @@ public final class ElysiumGrass implements ClientModInitializer {
         return Drift.FROSTED.getOrDefault(Bloom.name(context.state().getBlock()), Map.of()).entrySet().stream()
                 .map(e -> new Drift.Frosted(materials.get(new Material(Identifier.parse(e.getKey())), () -> "elysium_grass").sprite(),
                         materials.get(new Material(Identifier.parse(e.getValue())), () -> "elysium_grass").sprite())).toList();
+    }
+
+    private static Material.Baked[] tall(ModelModifier.AfterBakeBlock.Context context) {
+        // tags such as the flowers' are not known yet while models are baked, so for any plant of two blocks
+        if (!context.state().hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return null;
+        List<Material.Baked> all = new ArrayList<>();
+        for (String kind : Tall.KINDS) for (int i = 0; i < 2; i++) for (String half : List.of("top", "bottom")) all.add(sprite(context, "tall_" + kind + "_" + i + "_" + half));
+        return all.toArray(Material.Baked[]::new);
+    }
+
+    private static Material.Baked snow(ModelModifier.AfterBakeBlock.Context context) {
+        return context.baker().materials().get(new Material(Identifier.withDefaultNamespace("block/snow")), () -> "elysium_grass");
     }
 
     private static Material.Baked sprite(ModelModifier.AfterBakeBlock.Context context, String name) {

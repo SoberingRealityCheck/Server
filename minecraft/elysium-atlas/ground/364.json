@@ -28,7 +28,7 @@
   "rise": 5,
   "blocks": [
    "minecraft:grass_block",
-   "minecraft:moss_block",
+   "minecraft:grass_block",
    "minecraft:gravel"
   ],
   "trees": 0.9,

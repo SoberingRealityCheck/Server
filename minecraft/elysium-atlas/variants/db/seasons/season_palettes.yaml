@@ -246,8 +246,9 @@ boreal_larch:
 336:  # Interior Plateau: sunlit summer hardwoods, brighter than the derived colours (Mammoth Cave photo 0)
   regime: temperate
   grass:                   {mid_spring: "#92c452", mid_summer: "#82b448", late_summer: "#7eaa46", mid_autumn: "#a09a58", mid_winter: "#9a9470"}   # also tints sedge and ferns
-  minecraft:oak_leaves:    {mid_spring: "#9cd450", mid_summer: "#7cb844", late_summer: "#76ae42", early_autumn: "#8a9438", mid_autumn: "#b0722e", late_autumn: "#8e522c", mid_winter: bare}   # oaks, hickory, tulip tree, witch hazel
+  minecraft:oak_leaves:    {mid_spring: "#9cd450", mid_summer: "#7cb844", late_summer: "#76ae42", early_autumn: "#8a9438", mid_autumn: "#c49a38", late_autumn: "#e4842c", mid_winter: bare}   # oaks, hickory, tulip tree, witch hazel
   minecraft:jungle_leaves: {mid_spring: "#98d050", mid_summer: "#78b442", late_summer: "#72aa40", early_autumn: "#b89a34", mid_autumn: "#d8702a", late_autumn: "#b85a2a", mid_winter: bare}   # sugar maple
+  minecraft:birch_leaves:  {mid_spring: "#b0d458", mid_summer: "#74a440", early_autumn: "#a8a834", mid_autumn: "#e8c838", late_autumn: "#f8c032", mid_winter: bare}   # hickory
 
 402:  # High Plains
   regime: temperate
@@ -350,12 +351,12 @@ boreal_larch:
 
 356:  # Great Basin ranges
   regime: temperate
-  grass:        {mid_spring: "#94a460", mid_summer: "#a8a466", late_summer: "#b0a064", mid_autumn: "#a89464", mid_winter: "#a09478"}
+  grass:        {mid_spring: "#a09668", late_spring: "#a09866", early_summer: "#94a460", mid_summer: "#a8a466", late_summer: "#b0a064", mid_autumn: "#a89464", mid_winter: "#a09478"}
   wilderwild:cypress_leaves: {all: "#66724c"}
   minecraft:spruce_leaves: {all: "#526650"}
   biomesoplenty:fir_leaves: {all: "#5c7a6e"}
   biomesoplenty:pine_leaves: {all: "#48603c"}
-  minecraft:birch_leaves: {mid_spring: "#9cc452", mid_summer: "#74a83e", mid_autumn: "#e8c030", mid_winter: bare}
+  minecraft:birch_leaves: {early_spring: bare, early_summer: "#a4c25c", mid_summer: "#7eae44", late_summer: "#76a63e", early_autumn: "#7ea63e", mid_autumn: "#c4b636", late_autumn: "#e8c030", early_winter: bare}   # aspen: leaves out in late May, gold in October
   minecraft:azalea_leaves: {all: "#5c7648"}
   minecraft:mangrove_leaves: {all: "#828c6a"}   # manzanita: grey-green
 
@@ -367,7 +368,7 @@ boreal_larch:
 
 366:  # Sierra: deep conifer green, golden foothills
   regime: temperate
-  grass:        {mid_spring: "#94985c", mid_summer: "#8aa84e", late_summer: "#8fa852", early_autumn: "#a49e5c", mid_autumn: "#aa9a5c", mid_winter: "#9c9668"}   # mountain meadows: greenest in July, after the snow (Tuolumne photos)
+  grass:        {mid_spring: "#a2966a", late_spring: "#a2966a", early_summer: "#949e58", mid_summer: "#8aa84e", late_summer: "#8fa852", early_autumn: "#a49e5c", mid_autumn: "#aa9a5c", mid_winter: "#9c9668"}   # mountain meadows: greenest in July, after the snow (Tuolumne photos)
   biomesoplenty:pine_leaves: {all: "#557040"}
   biomesoplenty:fir_leaves: {all: "#5a7868"}
   terrestria:redwood_leaves: {all: "#4e7042"}
@@ -467,15 +468,15 @@ boreal_larch:
 340:  # Ozark Highlands: olive-green oak-hickory, tan glade grass, dark cedar (photos 0-3)
   regime: temperate
   grass:                   {mid_spring: "#8cb84a", mid_summer: "#8a9e48", late_summer: "#969a4e", mid_autumn: "#b09c58", mid_winter: "#a8986c"}
-  minecraft:oak_leaves:    {mid_spring: "#98c84c", mid_summer: "#64923a", late_summer: "#668c38", early_autumn: "#828c34", mid_autumn: "#b4662a", late_autumn: "#8c5030", mid_winter: bare}
-  minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#8aa448", mid_autumn: "#b09048", mid_winter: bare}   # sycamore
+  minecraft:oak_leaves:    {mid_spring: "#98c84c", mid_summer: "#64923a", late_summer: "#668c38", early_autumn: "#828c34", mid_autumn: "#c49a38", late_autumn: "#e4842c", mid_winter: bare}
+  minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#749a3c", early_autumn: "#a8a034", mid_autumn: "#e8c838", late_autumn: "#f8c032", mid_winter: bare}   # hickory and sycamore
   biomesoplenty:pine_leaves: {all: "#6c9a50"}   # shortleaf pine
 
 341:  # Ozark Mountains: deep blue-green ridges of pine and oak (photos 0, 1, 6)
   regime: temperate
   grass:                   {mid_spring: "#84b44c", mid_summer: "#769a46", late_summer: "#7c9446", mid_autumn: "#a0964e", mid_winter: "#9c9068"}
-  minecraft:oak_leaves:    {mid_spring: "#90c24c", mid_summer: "#548638", late_summer: "#548034", early_autumn: "#788a34", mid_autumn: "#b05c2a", late_autumn: "#844c2e", mid_winter: bare}
-  minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#8aa448", mid_autumn: "#b09048", mid_winter: bare}
+  minecraft:oak_leaves:    {mid_spring: "#90c24c", mid_summer: "#548638", late_summer: "#548034", early_autumn: "#788a34", mid_autumn: "#c49a38", late_autumn: "#e4842c", mid_winter: bare}
+  minecraft:birch_leaves:  {mid_spring: "#a8d060", mid_summer: "#749a3c", early_autumn: "#a8a034", mid_autumn: "#e8c838", late_autumn: "#f8c032", mid_winter: bare}   # hickory and sycamore
   biomesoplenty:pine_leaves: {all: "#668f4c"}   # shortleaf pine
 
 # Pacific Northwest dry side: bunchgrass cures to straw by midsummer. Colours read from the region reference photos

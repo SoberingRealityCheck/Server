@@ -77,6 +77,13 @@ public final class FabricClientPlatform implements ClientPlatform {
                 ? ((BiFunction<BlockState, Holder<Biome>, BlockState>) mod).apply(state, biome) : state;
     }
 
+    /** Another mod's answer: a function of a model and a biome holder left in the ObjectShare as {@code chunks3:near_model}. */
+    @SuppressWarnings("unchecked")
+    @Override public BlockStateModel nearModel(BlockStateModel model, Holder<Biome> biome) {
+        return FabricLoader.getInstance().getObjectShare().get("chunks3:near_model") instanceof BiFunction<?, ?, ?> mod
+                ? ((BiFunction<BlockStateModel, Holder<Biome>, BlockStateModel>) mod).apply(model, biome) : model;
+    }
+
     /** Another mod's answer: a predicate of the state left in the ObjectShare as {@code chunks3:no_shadow}. */
     @SuppressWarnings("unchecked")
     @Override public boolean noShadow(BlockState state) {
