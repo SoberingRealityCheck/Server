@@ -7,7 +7,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LightBlock;
@@ -92,6 +96,11 @@ public final class Station {
             case StationGen.ROD -> Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.DOWN);
             case StationGen.LAMP -> Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 14);
             case StationGen.LANTERN -> Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+            case StationGen.LANTERN_UP -> Blocks.LANTERN.defaultBlockState();
+            // the great window faces south, so its gears turn on a north-south axle
+            case StationGen.COG -> create("large_cogwheel", Blocks.CHISELED_TUFF, Direction.Axis.Z);
+            case StationGen.TANK -> create("industrial_iron_block", Blocks.POLISHED_TUFF, null);
+            case StationGen.GIRDER -> create("metal_girder", Blocks.TUFF_BRICK_WALL, null);
             case StationGen.RUNNER -> Blocks.POLISHED_ANDESITE.defaultBlockState();
             case StationGen.WOOD -> Blocks.DARK_OAK_SLAB.defaultBlockState();
             case StationGen.BARREL -> Blocks.BARREL.defaultBlockState();
@@ -101,6 +110,13 @@ public final class Station {
             case StationGen.RUBBLE -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
             default -> Blocks.AIR.defaultBlockState();
         };
+    }
+
+    /** A part from Create, set along the given axle if it has one; the fallback where the pack lacks Create. */
+    private static BlockState create(String name, Block fallback, Direction.Axis axis) {
+        BlockState part = BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("create", name))
+                .orElse(fallback).defaultBlockState();
+        return axis != null && part.hasProperty(BlockStateProperties.AXIS) ? part.setValue(BlockStateProperties.AXIS, axis) : part;
     }
 
     /** A shape of the carvings' pale stone; the numbering is tools/orbit/mural.py's. */
