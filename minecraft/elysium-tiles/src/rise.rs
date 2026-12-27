@@ -18,6 +18,8 @@ const UNLISTED: u8 = 254;
 /// Width of a cell in blocks, and how many of them a file is wide and high.
 const CELL: f64 = 64.0;
 const CELLS: i32 = 128;
+/// A cell can look blocked where the sea does get in, through a gap or past a bad height. So this many cells around count.
+const NEAR: i32 = 2;
 
 type Square = Option<Arc<Vec<u8>>>;
 
@@ -34,10 +36,10 @@ impl Rise {
     /// For each pixel the lowest sea that covers it in whole metres: 0 where the sea is today. `None` if there is
     /// nothing low around.
     pub fn over(&self, h: &Heights, w: &Window, ground: &[f32], water: &[f32]) -> Result<Option<Vec<u8>>, String> {
-        // The cells under the window, and one more all around.
+        // The cells under the window, and NEAR more all around.
         let cells = |from: f64| {
-            let last = ((from + w.size as f64 * w.spacing) / CELL).floor() as i32 + 1;
-            ((from / CELL).floor() as i32 - 1, last)
+            let last = ((from + w.size as f64 * w.spacing) / CELL).floor() as i32 + NEAR;
+            ((from / CELL).floor() as i32 - NEAR, last)
         };
         let ((x0, x1), (z0, z1)) = (cells(w.x0), cells(w.z0));
         let wide = (x1 - x0 + 1) as usize;
@@ -64,7 +66,7 @@ impl Rise {
         // The cells a pixel touches, and their neighbours: ground in a narrow gully is lower than its cell.
         let near = |from: f64, first: i32, k: usize| {
             let at = |p: f64| ((from + p * w.spacing) / CELL).floor() as i32 - first;
-            (at(k as f64) - 1) as usize..=(at(k as f64 + 0.999) + 1) as usize
+            (at(k as f64) - NEAR) as usize..=(at(k as f64 + 0.999) + NEAR) as usize
         };
         let columns: Vec<_> = (0..w.size).map(|col| near(w.x0, x0, col)).collect();
         let mut out = vec![NEVER; w.size * w.size];
