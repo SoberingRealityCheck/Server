@@ -137,13 +137,19 @@ final class EarthCastles implements Built {
         return asked;
     }
 
+    /** Whether a castle asked for by hand stands where this one would. */
+    private boolean replaced(Castle c) {
+        for (Castle a : asked()) if (a != c && Math.hypot(a.x - c.x, a.z - c.z) < 2 * GROUND + 16) return true;
+        return false;
+    }
+
     private List<Castle> near(long x0, long z0, long x1, long z1) {
         int w = Castle.WIDE + 8;
         List<Castle> found = null;
         for (Castle c : asked()) if (c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
         for (long j = Math.floorDiv(z0 - w, APART); j <= Math.floorDiv(z1 + w, APART); j++)
             for (long i = Math.floorDiv(x0 - w, APART); i <= Math.floorDiv(x1 + w, APART); i++)
-                for (Castle c : square((int) i, (int) j)) if (c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
+                for (Castle c : square((int) i, (int) j)) if (!replaced(c) && c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
         return found == null ? List.of() : found;
     }
 
