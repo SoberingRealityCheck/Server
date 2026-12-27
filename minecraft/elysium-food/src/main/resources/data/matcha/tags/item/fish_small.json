@@ -1,0 +1,22 @@
+{
+  "values": [
+    {"id": "crittersandcompanions:koi_fish", "required": false},
+    {"id": "sealife:anchovy", "required": false},
+    {"id": "sealife:angelfish", "required": false},
+    {"id": "sealife:anglerfish", "required": false},
+    {"id": "sealife:blue_tang", "required": false},
+    {"id": "sealife:butterflyfish", "required": false},
+    {"id": "sealife:damselfish", "required": false},
+    {"id": "sealife:electric_ray", "required": false},
+    {"id": "sealife:goldfish", "required": false},
+    {"id": "sealife:koi", "required": false},
+    {"id": "sealife:lungfish", "required": false},
+    {"id": "sealife:minnow", "required": false},
+    {"id": "sealife:neon_tetra", "required": false},
+    {"id": "sealife:piranha", "required": false},
+    {"id": "sealife:pupfish", "required": false},
+    {"id": "sealife:sardine", "required": false},
+    {"id": "sealife:siamese_fighting_fish", "required": false},
+    {"id": "sealife:trout", "required": false}
+  ]
+}

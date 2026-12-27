@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_food",
+  "version": "${version}",
+  "name": "Elysium Food",
+  "description": "Gives other mods' foods Matcha's healing in place of hunger.",
+  "authors": [
+    "Elysium pack"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.elysium.food.ElysiumFood"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "fabric-api": "*"
+  }
+}
