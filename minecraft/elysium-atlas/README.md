@@ -626,7 +626,8 @@ The Nether's first attempt at copying the overworld: floating grass islands in t
 terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `AlphaTerrain`,
 `AlphaIslandsFeature`, `AlphaBlocks`).
 
-- **Placement:** at most one field per 480 block cell, radius 85 to 215, only where the field is mostly lava and no
+- **Placement:** an easter egg: at most one field per 7,200 block cell (`CELL` in `AlphaIslands`), ten under
+  the whole 1:1 North America. Radius 85 to 215, only where the field is mostly lava and no
   hanging city is overhead. Positions and shapes are fixed by coordinates, not by the world seed.
 - **Terrain:** two 3D noises on a 4x8x4 lattice with a third choosing between them. Per field: how broken up it is,
   how high it rides, 2 to 5 square bites taken out on chunk lines.

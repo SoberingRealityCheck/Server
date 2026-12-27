@@ -5,11 +5,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Where the fields of alpha islands are: over open lava sea, away from the hanging cities, at most one to a grid
- * cell. A pure function of position.
+ * cell. A pure function of position. They are an easter egg, so the cells are huge: ten fields in all under
+ * the North America of the 1:1 world. The Nether's size follows the overworld's scale, so set CELL against that.
  */
 public final class AlphaIslands {
-    private static final int CELL = 480;
-    private static final double CHANCE = 0.7;
+    private static final int CELL = 7200;
+    private static final double CHANCE = 0.3;
+    /** Farthest a field's outline gets from its centre: the largest radius, 214, times 1.2. */
+    private static final int REACH = 257;
+    private static final int ATTEMPTS = 8;
 
     private static final AlphaIslands INSTANCE = new AlphaIslands();
     private final ConcurrentHashMap<Long, Optional<AlphaTerrain>> cells = new ConcurrentHashMap<>();
@@ -21,9 +25,9 @@ public final class AlphaIslands {
 
     /** The field whose outline holds this column, or null. */
     public AlphaTerrain at(int bx, int bz) {
-        int gx = Math.floorDiv(bx, CELL), gz = Math.floorDiv(bz, CELL);
-        for (int j = gz - 1; j <= gz + 1; j++)
-            for (int i = gx - 1; i <= gx + 1; i++) {
+        // almost always one cell: finding a field reads the map far from here, so a cell out of reach is not asked
+        for (int j = Math.floorDiv(bz - REACH, CELL); j <= Math.floorDiv(bz + REACH, CELL); j++)
+            for (int i = Math.floorDiv(bx - REACH, CELL); i <= Math.floorDiv(bx + REACH, CELL); i++) {
                 AlphaTerrain t = cell(i, j);
                 if (t != null && Math.abs(bx - t.x) < t.radius * 1.2 && Math.abs(bz - t.z) < t.radius * 1.2 && t.depth(bx, bz) < 1)
                     return t;
@@ -42,16 +46,16 @@ public final class AlphaIslands {
     }
 
     private static AlphaTerrain find(int i, int j) {
-        long h = StarCaverns.mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL ^ 0xA1FAL);
+        long h = StarCaverns.mix(i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL ^ 0xA1FCL);
         if ((h & 0xffff) / 65536.0 >= CHANCE) return null;
         NetherMap map = NetherMap.get();
-        for (int attempt = 0; attempt < 24; attempt++) {
+        for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
             h = StarCaverns.mix(h + attempt);
-            // crowded country between cities only has room for a small one, so later tries ask for less
-            int radius = 85 + (int) ((h >>> 40 & 0xffff) % Math.max(20, 130 - attempt * 5));
-            int x = i * CELL + (int) (CELL * (0.15 + 0.7 * (h & 0xffff) / 65536.0));
-            int z = j * CELL + (int) (CELL * (0.15 + 0.7 * (h >>> 16 & 0xffff) / 65536.0));
-            if (atSea(map, x, z, radius)) {
+            int radius = 85 + (int) ((h >>> 40 & 0xffff) % 130);
+            int x = i * CELL + (int) (CELL * ((h & 0xffff) / 65536.0));
+            int z = j * CELL + (int) (CELL * ((h >>> 16 & 0xffff) / 65536.0));
+            double middle = map.ground(x, z);
+            if (middle >= 0 && middle < 0.5 && atSea(map, x, z, radius)) {
                 org.slf4j.LoggerFactory.getLogger("elysium_atlas").debug("Alpha islands at {} {} radius {}", x, z, radius);
                 return new AlphaTerrain(x, z, radius, StarCaverns.mix(h));
             }
