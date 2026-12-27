@@ -179,6 +179,11 @@ function wanted(request: Request, pack: Pack): { start: number; end: number; par
 export default class extends WorkerEntrypoint<Env> {
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
+		// The password must never travel unencrypted.
+		if (url.protocol === "http:" && url.hostname !== "localhost") {
+			url.protocol = "https:";
+			return Response.redirect(url.href, 301);
+		}
 		const read = request.method === "GET" || request.method === "HEAD";
 		const file = read && Object.hasOwn(PAGE, url.pathname) ? PAGE[url.pathname] : undefined;
 		if (file) {

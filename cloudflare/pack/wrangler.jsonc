@@ -3,9 +3,9 @@
 	"name": "elysium-pack",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-16",
-	// The page's real address is attached with "publish.py address NAME", so that it
-	// stays out of this public repo. Until then the page is on workers.dev.
-	"workers_dev": true,
+	// The page's address is attached with "publish.py address NAME", so that it stays
+	// out of this public repo. A deploy leaves it as it is.
+	"workers_dev": false,
 	"preview_urls": false,
 	"observability": { "enabled": true },
 	// The page's files are part of the Worker. Workers Assets would serve them for free,
