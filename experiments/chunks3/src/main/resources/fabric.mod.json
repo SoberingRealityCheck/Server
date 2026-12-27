@@ -14,7 +14,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["io.github.pirut.chunks3.fabric.Chunks3Fabric"],
-    "client": ["io.github.pirut.chunks3.fabric.Chunks3FabricClient"]
+    "client": ["io.github.pirut.chunks3.fabric.Chunks3FabricClient"],
+    "sodium:config_api_user": ["io.github.pirut.chunks3.fabric.SodiumPage"]
   },
   "mixins": [
     "${mod_id}.mixins.json",

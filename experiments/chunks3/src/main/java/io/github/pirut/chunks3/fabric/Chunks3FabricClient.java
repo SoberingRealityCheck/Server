@@ -3,6 +3,7 @@ package io.github.pirut.chunks3.fabric;
 import io.github.pirut.chunks3.CubeKey;
 import io.github.pirut.chunks3.client.ClientCubeWorld;
 import io.github.pirut.chunks3.client.CubicClient;
+import io.github.pirut.chunks3.client.FarSettings;
 import io.github.pirut.chunks3.client.Flawless;
 import io.github.pirut.chunks3.client.PerfExportCommand;
 import io.github.pirut.chunks3.compat.CubicCompat;
@@ -28,6 +29,7 @@ public final class Chunks3FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricPayloads.registerClient();
+        FarSettings.load();
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> Flawless.offer());
 
         // For client mods that must not need this one: the loaded section at a place (or null; the whole

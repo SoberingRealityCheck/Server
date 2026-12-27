@@ -415,6 +415,8 @@ public final class FarServer {
             for (int y = y0 + size - 1; y >= y0; y--) {
                 BlockState state = cube.getBlockState(x, y, z);
                 if (state.isAir()) continue;
+                // A voxel of one block would draw a flower or a torch as a whole cube.
+                if (size == 1 && state.getFluidState().isEmpty() && state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).isEmpty()) continue;
                 // Plants and waterlogged blocks under water read as water from afar.
                 boolean isWater = state.getFluidState().is(FluidTags.WATER);
                 if (isWater) water = Math.max(water, y);
