@@ -182,5 +182,10 @@ if a.shader:
     (packs / f"{a.shader.name}.txt").write_text("ILL_WORLD_METRES_PER_BLOCK=1\nILL_EARTH_FRAME=0\n")
     iris = out / "client/files/config/iris.properties"
     iris.write_text("".join(f"shaderPack={a.shader.name}\n" if l.startswith("shaderPack=") else l + "\n" for l in iris.read_text().splitlines()))
+# Wind grows with height, by a scale made for mountains 384 blocks high: here it would blow at full strength everywhere inland.
+wind = out / "client/files/config/livingwind-clientedition-wind-fabric.json"
+settings = json.loads(wind.read_text())
+settings.update({"altitude.minimumY": 500, "altitude.maximumY": 4000})
+wind.write_text(json.dumps(settings, indent=2) + "\n")
 for side in SIDES:
     print(side, len(list((out / side / "mods").glob("*.jar"))), "mods")

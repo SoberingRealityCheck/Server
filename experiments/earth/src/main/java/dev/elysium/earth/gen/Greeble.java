@@ -39,8 +39,9 @@ final class Greeble {
 
     static BlockState facing(BlockState state, Direction d, boolean ahead) { return state.setValue(BlockStateProperties.FACING, ahead ? d : d.getOpposite()); }
 
-    /** A length of pipe lying along a wall. */
-    private static BlockState lying(BlockState wall, Direction along) {
+    /** A length of pipe lying along a wall, on a bracket to it if held says which way that is. */
+    private static BlockState lying(BlockState wall, Direction along, Direction held) {
+        if (held != null) wall = wall.setValue(WallBlock.PROPERTY_BY_DIRECTION.get(held), WallSide.LOW);
         return wall.setValue(WallBlock.UP, false).setValue(WallBlock.PROPERTY_BY_DIRECTION.get(along), WallSide.LOW).setValue(WallBlock.PROPERTY_BY_DIRECTION.get(along.getOpposite()), WallSide.LOW);
     }
 
@@ -68,11 +69,11 @@ final class Greeble {
             return i == 2 && q < 0.35 ? fitting(out, q / 0.35) : null;
         }
         // A conduit round the whole room at one height.
-        if (y == high - 3 && y > 4) return lying(POST2, right);
+        if (y == high - 3 && y > 4) return lying(POST2, right, i % 2 == 0 ? wallward : null);
         if (kind < 0.18) return null;
         if (kind < 0.36) {
             // Conduits, with a junction somewhere.
-            if (j == 0 || j == 2) return i == (int) (kind * 100) % 4 ? CHISEL : lying(j == 0 ? POST : POST2, right);
+            if (j == 0 || j == 2) return i == (int) (kind * 100) % 4 ? CHISEL : lying(j == 0 ? POST : POST2, right, i % 2 == 0 ? wallward : null);
             return null;
         }
         if (kind < 0.56) {
@@ -93,14 +94,14 @@ final class Greeble {
     static BlockState ceiling(Noise noise, long key, int f, int s, int down, Direction ahead) {
         // Beams across, a tray of cables along, and boxes hung between them.
         if (Math.floorMod(f, 6) == 0) return down == 0 ? BLACK : down == 1 && Math.floorMod(s, 6) == 3 ? POST : null;
-        if (down == 0 && Math.abs(s + 2) <= 1) return s == -2 ? lying(POST, ahead) : lying(POST2, ahead);
+        if (down == 0 && Math.abs(s + 2) <= 1) return s == -2 ? lying(POST, ahead, null) : lying(POST2, ahead, null);
         double box = noise.hash(key + Math.floorDiv(f, 3), Math.floorDiv(s, 3), 235);
         int i = Math.floorMod(f, 3), j = Math.floorMod(s, 3);
         if (box < 0.2) {
             if (i > 1 || j > 1) return null;
             return down == 0 ? BLACK : down == 1 ? (box < 0.1 ? DARK : TUFF) : i == 0 && j == 0 ? CHAIN : null;
         }
-        if (box < 0.32) return i == 1 && j == 1 ? down == 0 ? facing(PISTON, Direction.DOWN, true) : down == 1 ? CHAIN : KNOB : null;
+        if (box < 0.32) return i == 1 && j == 1 ? down == 0 ? facing(PISTON, Direction.DOWN, true) : down == 1 ? CHAIN : POST2 : null;
         if (box < 0.5) return down == 0 ? FLAP.setValue(BlockStateProperties.HALF, Half.TOP) : null;
         return box < 0.6 && down < 2 && i == 1 && j == 0 ? BARS : null;
     }
@@ -119,7 +120,7 @@ final class Greeble {
         if (column < 0.16) return Math.floorMod(y, 9) == 4 ? CHISEL : POST;
         if (column < 0.24) return Math.floorMod(y, 7) == 0 ? BLACK : CHAIN;
         if (panel < 0.2) return Math.floorMod(y, 2) == 0 ? SLAB.setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP) : AIR;
-        if (panel < 0.34) return noise.hash(x + 131L * y, z, 242) < 0.6 ? POST2 : BLACK;
+        if (panel < 0.34) return noise.hash(x + 131L * y, z, 242) < 0.6 ? DARK : BLACK;
         return panel < 0.42 ? BARS : AIR;
     }
 }
