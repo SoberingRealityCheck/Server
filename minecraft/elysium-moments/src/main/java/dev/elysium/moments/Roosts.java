@@ -76,12 +76,47 @@ final class Roosts {
                 double a = k * Math.PI / 6, reach = k % 2 == 0 ? 11 : 24;
                 if (Country.wet(level, x + (int) (Math.cos(a) * reach), z + (int) (Math.sin(a) * reach))) wet++;
             }
+            wet += 4 * (1 - near(level, x, z));                       // damp meadow is wet too: rather by the river itself
             if (wet > best) { best = wet; bx = x; bz = z; }
-            if (wet >= 9 && i > 40) break;
+            if (wet >= 13 && i > 40) break;
         }
         roost.dry = best < 0;
         double y = Country.height(level, bx, bz);
         return Double.isNaN(y) ? null : BlockPos.containing(bx, y, bz);
+    }
+
+    /** 0 at open water, 1 away from it. */
+    private static double near(ServerLevel level, int x, int z) {
+        try {
+            return dev.elysium.atlas.flora.Ground.of((net.minecraft.world.level.Level) level).calm(x, z);
+        } catch (RuntimeException late) {
+            return 1;
+        }
+    }
+
+    /** The middle of the widest shallows about, now that the blocks themselves are there to look at; the same place if there are none. */
+    private static BlockPos shallows(ServerLevel level, BlockPos at) {
+        RandomSource r = level.getRandom();
+        BlockPos found = at;
+        int best = 3;
+        for (int i = 0; i < 220; i++) {
+            double turn = r.nextDouble() * Math.PI * 2, far = Math.sqrt(r.nextDouble()) * 110;
+            int x = at.getX() + (int) (Math.cos(turn) * far), z = at.getZ() + (int) (Math.sin(turn) * far), score = depth(level, x, z, at.getY());
+            if (score == 0) continue;
+            for (int k = 0; k < 14; k++) {
+                double a = k * Math.PI / 7, reach = 7 + k % 3 * 9;
+                score += depth(level, x + (int) (Math.cos(a) * reach), z + (int) (Math.sin(a) * reach), at.getY());
+            }
+            if (score > best) { best = score; found = Country.top(level, x, z, at.getY()); }
+        }
+        return found == null ? at : found;
+    }
+
+    /** 3 for water a crane can stand in, 1 for deeper water, 0 for land. */
+    private static int depth(ServerLevel level, int x, int z, int y) {
+        BlockPos p = Country.top(level, x, z, y);
+        if (p == null || level.getFluidState(p.below()).isEmpty()) return 0;
+        return level.getFluidState(p.below(2)).isEmpty() ? 3 : 1;
     }
 
     private static void tick(ServerLevel level, Roost r) {
@@ -108,6 +143,7 @@ final class Roosts {
         if (r.left || best > SEEN * SEEN || !evening && !night) return;
         BlockPos at = Country.top(level, r.at.getX(), r.at.getZ(), r.at.getY());
         if (at == null || !level.isPositionEntityTicking(at)) return;
+        r.at = at = shallows(level, at);
         r.flock = CraneFlock.place(level, at, 220 + level.getRandom().nextInt(200), evening);
     }
 
