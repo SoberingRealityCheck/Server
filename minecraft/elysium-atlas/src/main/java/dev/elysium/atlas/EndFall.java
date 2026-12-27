@@ -1,7 +1,9 @@
 package dev.elysium.atlas;
 
+import dev.elysium.atlas.travel.Passage;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +12,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -69,10 +72,20 @@ public final class EndFall implements ModInitializer {
     }
 
     private static void drop(MinecraftServer server, ServerLevel end, ServerPlayer player) {
+        if (Passage.holds(player)) return;
         double[] point = below(end.getDefaultClockTime());
+        ServerLevel overworld = server.overworld();
+        player.stopRiding();
+        if (Passage.go(player, overworld, () -> look(overworld, player, point)) || Passage.holds(player)) return;
+        // The land below is still loading: hang in the void until it is there.
+        player.setDeltaMovement(Vec3.ZERO);
+        player.teleportTo(player.getX(), CATCH_Y - 1, player.getZ());
+        player.resetFallDistance();
+    }
+
+    private static Passage.Look look(ServerLevel overworld, ServerPlayer player, double[] point) {
         String where = String.format("%.1f°%s %.1f°%s", Math.abs(point[1]), point[1] < 0 ? "S" : "N",
                 Math.abs(point[0]), point[0] < 0 ? "W" : "E");
-        ServerLevel overworld = server.overworld();
         Earth world = earth;
         boolean mapped;
         int x, z, ground;
@@ -83,13 +96,7 @@ public final class EndFall implements ModInitializer {
                 var home = overworld.getRespawnData().pos();
                 at = world.ground(home.getX(), home.getZ());
             }
-            if (at == null || at.length == 0) {
-                // The land below is still loading: hang in the void until it is there.
-                player.setDeltaMovement(Vec3.ZERO);
-                player.teleportTo(player.getX(), CATCH_Y - 1, player.getZ());
-                player.resetFallDistance();
-                return;
-            }
+            if (at == null || at.length == 0) return Passage.Look.LATER;
             x = at[0]; ground = at[1] + 1; z = at[2];
         } else {
             Atlas atlas = Atlas.get();
@@ -100,17 +107,20 @@ public final class EndFall implements ModInitializer {
             z = mapped ? (int) Math.floor(block[1]) : atlas.spawnZ;
             ground = overworld.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1;
         }
-        player.stopRiding();
-        player.teleportTo(overworld, x + 0.5, ground + DROP_HEIGHT, z + 0.5, java.util.Set.of(),
-                player.getYRot(), player.getXRot(), true);
-        player.setDeltaMovement(Vec3.ZERO);
-        player.hurtMarked = true;
-        player.resetFallDistance();
-        // Slow falling drops about 10 blocks a second; 45 seconds covers the whole way down with room to spare.
-        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 45 * 20, 0, false, false, true));
-        player.sendSystemMessage(Component.literal(mapped ? "You fell to " + where
-                : "Nothing is mapped under " + where + " yet. You drift back to spawn."));
-        Atlas.LOG.info("End fall: {} over {} -> {} {} {}{}", player.getName().getString(), where, x,
-                ground + DROP_HEIGHT, z, mapped ? "" : " (unmapped, spawn)");
+        // Both the air they appear in and the ground they come down on.
+        if (!(Passage.ready(overworld, new BlockPos(x, ground + DROP_HEIGHT, z)) & Passage.ready(overworld, new BlockPos(x, ground, z)))) return Passage.Look.LATER;
+        return Passage.Look.open(new TeleportTransition(overworld, new Vec3(x + 0.5, ground + DROP_HEIGHT, z + 0.5), Vec3.ZERO,
+                player.getYRot(), player.getXRot(), arrived -> {
+            player.setCamera(player);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.hurtMarked = true;
+            player.resetFallDistance();
+            // Slow falling drops about 10 blocks a second; 45 seconds covers the whole way down with room to spare.
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 45 * 20, 0, false, false, true));
+            player.sendSystemMessage(Component.literal(mapped ? "You fell to " + where
+                    : "Nothing is mapped under " + where + " yet. You drift back to spawn."));
+            Atlas.LOG.info("End fall: {} over {} -> {} {} {}{}", player.getName().getString(), where, x,
+                    ground + DROP_HEIGHT, z, mapped ? "" : " (unmapped, spawn)");
+        }));
     }
 }

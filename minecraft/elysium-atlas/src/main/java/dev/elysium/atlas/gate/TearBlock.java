@@ -2,6 +2,7 @@ package dev.elysium.atlas.gate;
 
 import com.mojang.serialization.MapCodec;
 import dev.elysium.atlas.bonfire.Bonfire;
+import dev.elysium.atlas.travel.Passage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -116,13 +117,24 @@ public final class TearBlock extends Block implements Portal {
         ServerLevel to = farSide(level);
         Vec3 at = arrival(level, pos);
         if (at == null) {
+            // A player goes through all the same, and is kept safe until the far side is there.
+            if (Passage.hold(entity, to, () -> {
+                Vec3 found = arrival(level, pos);
+                return found == null ? Passage.Look.LATER : Passage.Look.open(through(to, found, entity, TeleportTransition.PLACE_PORTAL_TICKET));
+            })) {
+                entity.getSelfAndPassengers().forEach(TeleportTransition.PLAY_PORTAL_SOUND::onTransition);
+                return null;
+            }
             // Asked again on the next tick: the game starts a cooldown before it asks, which would keep a waiting traveller out.
             entity.setPortalCooldown(0);
             if (entity instanceof ServerPlayer player && player.tickCount % 20 == 0) player.sendOverlayMessage(Component.translatable("block.elysium_atlas.tear.far"));
             return null;
         }
-        return new TeleportTransition(to, at, Vec3.ZERO, entity.getYRot(), entity.getXRot(),
-                TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
+        return through(to, at, entity, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
+    }
+
+    private static TeleportTransition through(ServerLevel to, Vec3 at, Entity entity, TeleportTransition.PostTeleportTransition then) {
+        return new TeleportTransition(to, at, Vec3.ZERO, entity.getYRot(), entity.getXRot(), then);
     }
 
     @Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

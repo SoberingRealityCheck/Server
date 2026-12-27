@@ -3,6 +3,7 @@ package dev.elysium.earth;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.elysium.atlas.travel.Passage;
 import io.github.pirut.chunks3.CubicEvents;
 import io.github.pirut.chunks3.ServerCubeWorld;
 import java.util.Locale;
@@ -17,8 +18,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /atlas goto LAT LON} and {@code /atlas here} on the true-size Earth. The atlas mod has both for its own smaller
@@ -75,10 +79,17 @@ final class EarthCommands {
         int x = (int) Math.floor(at[0]), z = (int) Math.floor(at[1]);
         source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "Getting %.4f, %.4f ready...", lat, lon)).withStyle(ChatFormatting.GRAY), false);
         // The land there may still have to be fetched: waited for off the server thread, which then only asks for its cubes.
-        CompletableFuture.runAsync(() -> EarthSpawn.ready(cubes, x, z, REACH), Util.ioPool()).thenCompose(near -> cubes.readyGround(x, z)).whenCompleteAsync((done, failure) -> {
-            if (failure != null) fail(source, "The map of that place did not arrive. Try again in a moment.");
-            else CubicEvents.arriveWhenReady(source, player, x, z, null);
-        }, source.getServer());
+        CompletableFuture<Void> ground = CompletableFuture.runAsync(() -> EarthSpawn.ready(cubes, x, z, REACH), Util.ioPool()).thenCompose(near -> cubes.readyGround(x, z));
+        ServerLevel to = source.getServer().overworld();
+        Passage.go(player, to, () -> {
+            if (ground.isCompletedExceptionally()) return Passage.Look.shut(Component.literal("The map of that place did not arrive. Try again in a moment."));
+            if (!ground.isDone()) return Passage.Look.LATER;
+            int top = Math.max(cubes.generator().surfaceY(x, z), cubes.generator().waterY(x, z));
+            if (!Passage.ready(to, new BlockPos(x, top, z))) return Passage.Look.LATER;
+            Vec3 stand = CubicEvents.standOn(cubes, x, z);
+            return Passage.Look.open(new TeleportTransition(to, stand, Vec3.ZERO, CubicEvents.lookOut(cubes, stand, player.getYRot()), 0,
+                    arrived -> source.sendSuccess(() -> Component.literal(cubes.generator().describe(BlockPos.containing(stand))), false)));
+        });
         return 1;
     }
 
