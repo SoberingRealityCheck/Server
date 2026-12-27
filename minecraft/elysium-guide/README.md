@@ -19,7 +19,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   `<game dir>/elysium-guide/`; on another one the records are there but the frames are empty.
 - **An animal's bio** starts with one line and grows as the player keeps watching: where it lives once seen in such a
   place, when it is about once seen at that hour and season. `studies.json` has the conditions and the sentences. Small
-  drawings beside the photograph are faint for what is still missing. `Study.witness` lets another mod supply a last part.
+  drawings beside the photograph are faint for what is still missing. The last part is watching the
+  animal feed on its plant, which `../elysium-forage` supplies through `Study.witness` and `Study.onLearned`.
 - Records are saved with the player on the server and survive death. Recording does not require carrying the book.
 
 ## The workshop chapter

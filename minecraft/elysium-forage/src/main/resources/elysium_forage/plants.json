@@ -1,0 +1,27 @@
+{
+  "eaters": ["naturalist:deer", "naturalist:turkey", "naturalist:black_bear", "naturalist:boar", "naturalist:duck"],
+  "plants": {
+    "acorn": {
+      "blocks": ["minecraft:oak_leaves"], "season": "autumn",
+      "drop": "crittersandcompanions:acorn", "chance": 0.05,
+      "recipes": ["minecraft:flour_from_acorns"]
+    },
+    "cone": {
+      "blocks": ["minecraft:spruce_leaves"], "season": "autumn", "regions": [346, 353, 356, 428, 429], "height": [1300, 2600],
+      "drop": "elysium_forage:pinyon_cone", "chance": 0.05,
+      "recipes": ["minecraft:roasted_pinyon_nuts", "minecraft:roasted_pinyon_nuts_from_campfire"]
+    },
+    "pear": {
+      "blocks": ["wilderwild:prickly_pear"], "season": "summer",
+      "recipes": ["minecraft:prickly_pear_jelly"]
+    },
+    "cattail": {
+      "blocks": ["biomesoplenty:cattail", "wilderwild:cattail", "terrestria:cattail"], "season": "autumn",
+      "recipes": ["minecraft:flour_from_cattails"]
+    },
+    "bark": {
+      "blocks": ["minecraft:birch_log", "elysium_flora:thin_birch_log"], "season": "winter",
+      "recipes": ["minecraft:bark_tea"]
+    }
+  }
+}

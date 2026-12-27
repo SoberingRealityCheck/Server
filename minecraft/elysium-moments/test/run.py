@@ -23,7 +23,7 @@ shutil.rmtree(out, ignore_errors=True)
 (out / "mods").mkdir(parents=True)
 for j in (a.layout / "client/mods").glob("*.jar"):
     if a.shader or not re.search(LEFT_OUT, j.name, re.I): shutil.copy(j, out / "mods")
-for name in ("elysium_guide", "elysium_moments"): shutil.copy(here.parents[1] / f"overrides/mods/{name}.jar", out / "mods")
+for name in ("elysium_guide", "elysium_moments", "elysium_forage"): shutil.copy(here.parents[1] / f"overrides/mods/{name}.jar", out / "mods")
 if a.sure:
     plan = json.loads((here.parent / "src/main/resources/elysium_moments/moments.json").read_text())
     for part in plan.values(): part.update({k: 1 for k in ("chance", "forage", "liftoff") if k in part})

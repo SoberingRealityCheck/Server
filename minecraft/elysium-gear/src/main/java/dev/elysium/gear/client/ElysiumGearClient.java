@@ -14,6 +14,7 @@ public final class ElysiumGearClient implements ClientModInitializer {
         ResourceLoader.registerBuiltinPack(ElysiumGear.id("carbon_glider"),
                 FabricLoader.getInstance().getModContainer(ElysiumGear.ID).orElseThrow(), PackActivationType.ALWAYS_ENABLED);
         EntityRendererRegistry.register(ElysiumGear.HOOK, RopeRenderer::new);
+        AimDots.register();
         ClientTickEvents.START_CLIENT_TICK.register(Reel::tick);
     }
 }

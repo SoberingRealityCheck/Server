@@ -36,8 +36,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class GrassModel extends WrapperBlockStateModel {
     /** Depths of snow either side of 0 over which the ground turns from straw to white, and from which on the columns beside can't matter. */
     private static final float EDGE = 6F, SURE = 30F;
-    /** Height of grass up to which it hides nothing of a step behind it, and from which it hides all it can. */
-    private static final float SHORT = 0.25F, HIDES = 0.60F;
     /** Share of the blades that grow round a flower, so that it isn't lost in them. */
     private static final float BESIDE_FLOWER = 0.4F;
     /** How bright the matted ground texture is on average. */
@@ -55,18 +53,18 @@ final class GrassModel extends WrapperBlockStateModel {
     private static final ThreadLocal<int[]> COUNT = ThreadLocal.withInitial(() -> new int[1]);
 
     private final Material.Baked[] blades;
-    private final Material.Baked hanging;
     private final Material.Baked thatch;
     private final Material.Baked stems;
     private final Material.Baked snow;
+    private final Material.Baked snowySide;
 
-    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked hanging, Material.Baked thatch, Material.Baked stems, Material.Baked snow) {
+    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked thatch, Material.Baked stems, Material.Baked snow, Material.Baked snowySide) {
         super(wrapped);
         this.blades = blades;
-        this.hanging = hanging;
         this.thatch = thatch;
         this.stems = stems;
         this.snow = snow;
+        this.snowySide = snowySide;
     }
 
     @Override
@@ -118,11 +116,18 @@ final class GrassModel extends WrapperBlockStateModel {
 
         // The top of the block becomes matted grass in the field's own average
         // colour, so far fields match near ones. Deep in tall grass it is dark.
-        out.pushTransform(quad -> quad.cullFace() != Direction.UP);
-        super.emitQuads(out, level, pos, state, random, cull);
+        // The sides stay the block's own, with their turf in that colour.
+        float bright = m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), bleach = 0.18F * m.bleach();
+        int straw = shade(tint, GROUND * bright, bleach, m.dry(), 0F), turf = shade(tint, bright, bleach, m.dry(), 0F);
+        out.pushTransform(quad -> {
+            if (quad.tintIndex() >= 0) {
+                for (int v = 0; v < 4; v++) quad.color(v, Blossom.times(quad.color(v), turf));
+                quad.tintIndex(-1);
+            }
+            return true;
+        });
+        sides(out, level, pos, state, random, cull, white);
         out.popTransform();
-        int straw = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
-        int ground = frost(m, 1F, straw);
         if (white != null) {
             cover(out, white, mix(straw, 0xFF000000, 1F - THATCH));
         } else {
@@ -130,9 +135,6 @@ final class GrassModel extends WrapperBlockStateModel {
             out.materialBake(thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
         }
 
-        if (ElysiumGrass.settings.steps) {
-            for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near, ground);
-        }
         if (keep <= 0F) return;
         boolean bunch = bunches(level, pos, over);
         if (!bunch && !over.isAir() && !over.canBeReplaced()) keep *= BESIDE_FLOWER;
@@ -162,15 +164,23 @@ final class GrassModel extends WrapperBlockStateModel {
             super.emitQuads(out, level, pos, state, random, cull);
             return;
         }
-        out.pushTransform(quad -> quad.cullFace() != Direction.UP);
-        if (white[0] + white[1] + white[2] + white[3] > 2F) {
-            BlockState snowy = state.setValue(BlockStateProperties.SNOWY, true);
-            ((FabricBlockStateModel) Bloom.model(snowy)).emitQuads(out, level, pos, snowy, random, cull);
-        } else {
-            super.emitQuads(out, level, pos, state, random, cull);
-        }
-        out.popTransform();
+        sides(out, level, pos, state, random, cull, white);
         cover(out, white, shade(tint, 147F / 255F / vanillaTop(), 0F, 0F, 0F));
+    }
+
+    /** The block without its top, as one with snow on it where that covers most of the top. */
+    private void sides(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull, float[] white) {
+        boolean snowy = white != null && white[0] + white[1] + white[2] + white[3] > 2F;
+        out.pushTransform(quad -> quad.cullFace() == null ? !snowy : quad.cullFace() == Direction.DOWN || !snowy && quad.cullFace() != Direction.UP);
+        super.emitQuads(out, level, pos, state, random, cull);
+        out.popTransform();
+        if (!snowy) return;
+        // drawn here, since a resource pack may give a snowy block the same sides as a green one, as Matcha's does
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (cull.test(side)) continue;
+            out.square(side, 0F, 0F, 1F, 1F, 0F).color(-1, -1, -1, -1);
+            out.materialBake(snowySide, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(side).emit();
+        }
     }
 
     /** The top of the block under snow. The snow texture is plain white, so it can take the ground's colour where the snow thins out. */
@@ -250,72 +260,6 @@ final class GrassModel extends WrapperBlockStateModel {
     /** The grass block is solid, so its own light is 0. Use the air's beside it. */
     static int light(BlockAndTintGetter level, BlockPos air) {
         return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, air), level.getBrightness(LightLayer.SKY, air));
-    }
-
-    /**
-     * Grass hanging over an open side, so a one-block step reads as a slope and
-     * not as a dark wall. One card a side, at any distance, since steps are few
-     * and show from far away. Where grass is thin or short the card would show as a board
-     * of strands, so there it is matted ground like the top of the block, and under snow a smooth bank.
-     */
-    private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near, int ground) {
-        BlockPos beside = pos.relative(side);
-        if (!open(level, beside, level.getBlockState(beside)) && !Moss.is(level.getBlockState(beside))) return;
-        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
-        // On a single step even the shortest blades reach the ground, and the
-        // rest goes under it, or stops at bare rock. On a cliff or a bank it is only a fringe.
-        BlockState floor = level.getBlockState(beside.below());
-        boolean grass = floor.is(Blocks.GRASS_BLOCK), step = grass || floor.isSolidRender();
-        float drop = grass ? 1.7F : step ? 1.2F : Meadow.lerp(0.45F, 0.85F, Meadow.hash(x + y * 7, z, 1100 + side.get2DDataValue()));
-        float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx; // r: to the right, seen from outside
-        int light = light(level, beside);
-        float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
-        int foot = frost(m, 0.8F, shade(tint, bright, 0F, m.dry(), 0F)), tip = frost(m, 0.3F, shade(tint, bright * 0.9F, 0F, m.dry(), 0F));
-        boolean bank = step && m.snow() > 0.5F, bare = bank || step && m.cover() * Meadow.clamp((m.height() - SHORT) / (HIDES - SHORT)) < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
-        if (bare) {
-            foot = ground;
-            tip = mix(ground, 0xFF000000, 0.12F);
-        }
-        for (int v = 0; v < 4; v++) {
-            boolean low = v == 0 || v == 3;
-            float r = v < 2 ? -0.5F : 0.5F;
-            // Neighbours share their corners, so no gap opens between them. The foot
-            // of every other corner stands out, which turns each card a little off the
-            // block's axis: the shader tells it from a block face by that.
-            int cx = Math.round(x + 0.5F + nx * 0.5F + rx * r), cz = Math.round(z + 0.5F + nz * 0.5F + rz * r);
-            float o = 0.502F + (low ? ((cx + cz & 1) == 0 ? 0F : 0.12F) + drop * 0.25F + 0.02F * Meadow.hash(cx, cz, 1110) : 0F);
-            // the texture's solid end (v = 1) is at the top edge of the block
-            int corner = low ? (v == 0 ? 1 : 2) : (v == 1 ? 0 : 3);
-            // round an outer corner of the ground, reach out to the next side's card
-            Direction along = r < 0F ? side.getClockWise() : side.getCounterClockWise();
-            if (open(level, pos.relative(along), level.getBlockState(pos.relative(along)))) r = r < 0F ? -o : o;
-            out.pos(corner, 0.5F + nx * o + rx * r, low ? 1F - drop : 1F, 0.5F + nz * o + rz * r);
-            out.uv(corner, v < 2 ? 0F : 1F, low ? 0F : 1F).color(corner, low ? tip : foot).lightmap(corner, light).normal(corner, 0F, 1F, 0F);
-        }
-        finish(out, bank ? snow : bare ? thatch : hanging);
-        if (step && near * m.cover() > 0.1F) climb(out, m, x, z, side, light, tint, near);
-    }
-
-    /** Rows of blades up the face of a step, one behind the other like thatch, so a hillside has no bare bands. */
-    private void climb(QuadEmitter out, Meadow m, int x, int z, Direction side, int light, int tint, float near) {
-        float nx = side.getStepX(), nz = side.getStepZ(), rx = nz, rz = -nx;
-        for (int row = 0; row < 3; row++) {
-            int salt = 1200 + 40 * side.get2DDataValue() + 10 * row;
-            if (Meadow.hash(x, z, salt) > (0.35F + near) * Math.min(1F, 1.5F * m.cover())) continue;
-            boolean dead = Meadow.hash(x, z, salt + 1) < m.straw();
-            float y = 0.30F * row - 0.02F, h = Math.min(1.1F, m.height() * (0.7F + 0.6F * Meadow.hash(x, z, salt + 2)));
-            float o = 0.86F - 0.12F * row, lean = 0.05F + 0.15F * Meadow.hash(x, z, salt + 3), turn = Meadow.hash(x, z, salt + 4) < 0.5F ? 0.03F : -0.03F;
-            float slip = 0.3F * (Meadow.hash(x, z, salt + 5) - 0.5F);
-            int foot = frost(m, 0.6F, shade(tint, GROUND * m.light() * 0.6F, 0F, 0.6F * m.straw(), 0F));
-            int top = frost(m, 0.5F * Meadow.hash(x, z, salt + 7), shade(tint, m.light() * (dead ? 0.90F : 0.80F), 0F, dead ? 0.85F : 0.35F * m.straw(), dead ? Meadow.hash(x, z, salt + 6) * 0.6F : 0F));
-            for (int v = 0; v < 4; v++) {
-                boolean high = v == 0 || v == 3;
-                float r = v < 2 ? -0.55F : 0.55F, out1 = o + (v < 2 ? -turn : turn) + (high ? lean : 0F);
-                out.pos(v, 0.5F + nx * out1 + rx * (r + slip), high ? y + h : y, 0.5F + nz * out1 + rz * (r + slip));
-                out.uv(v, v < 2 ? 0F : 1F, high ? 0F : 1F).color(v, high ? top : foot).lightmap(v, light).normal(v, 0F, 1F, 0F);
-            }
-            finish(out, blades[(dead ? 2 : 0) + (row & 1)]);
-        }
     }
 
     private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide, int stalks) {
