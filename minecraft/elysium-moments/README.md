@@ -9,6 +9,9 @@ Rare scenes with an animal at their centre, set where and when the real animal d
 | Pronghorn | dry, open, nearly level ground | daylight, larger herds in winter | A herd grazes, takes alarm from the nearest animal outward, runs as one body, wheels, and settles again. |
 | Sandhill cranes | the Rio Grande in New Mexico | winter | They sleep standing in shallow water and leave together at sunrise, come back at dusk, and feed in small groups by day. Bosque del Apache and Bernardo always have them; a few other bends of the river do in any one winter. |
 
+The right place, season and hour make a scene possible, not likely: somebody living in elk country meets the stag on one
+dawn in 25 of the season, and a herd on roughly one day in twelve. The cranes' two real winter roosts are the exception.
+
 Regions, times and odds are in `src/main/resources/elysium_moments/moments.json`. Group sizes, spacing, direction,
 length of a run, calls and pauses are drawn anew each time.
 
