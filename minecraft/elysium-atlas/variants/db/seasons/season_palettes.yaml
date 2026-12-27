@@ -355,7 +355,7 @@ boreal_larch:
   minecraft:spruce_leaves: {all: "#526650"}
   biomesoplenty:fir_leaves: {all: "#5c7a6e"}
   biomesoplenty:pine_leaves: {all: "#48603c"}
-  minecraft:birch_leaves: {early_spring: "#918a7e", late_spring: "#918a7e", early_summer: "#a4c25c", mid_summer: "#7eae44", late_summer: "#76a63e", early_autumn: "#7ea63e", mid_autumn: "#c4b636", late_autumn: "#e8c030", early_winter: "#918a7e", mid_winter: "#918a7e"}   # aspen: leaves out in late May, gold in October; pale grey twigs, not the shared dark bare
+  minecraft:birch_leaves: {early_spring: bare, early_summer: "#a4c25c", mid_summer: "#7eae44", late_summer: "#76a63e", early_autumn: "#7ea63e", mid_autumn: "#c4b636", late_autumn: "#e8c030", early_winter: bare}   # aspen: leaves out in late May, gold in October
   minecraft:azalea_leaves: {all: "#5c7648"}
   minecraft:mangrove_leaves: {all: "#828c6a"}   # manzanita: grey-green
 
