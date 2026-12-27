@@ -35,19 +35,52 @@ public final class SketchPainter {
 	}
 
 	/** Structures the map marks. */
-	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, STATION }
+	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, BATTLEFIELD, VILLAGE, HALL, CASTLE, STATION, GATE, TOWER }
 
 	/** A marked place, at a block position. */
 	public record Mark(int x, int z, Sign sign) {
 	}
 
-	/** One chunk. trees is the share of it seen to be under trees, or -1 where nobody has looked. */
-	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city) {
+	/**
+	 * One chunk. trees is the share of it seen to be under trees, or -1 where nobody has looked. built has a bit per column
+	 * inside a building, as water does, and roof is the height of the tallest; city is for worlds that draw buildings elsewhere.
+	 */
+	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof) {
 	}
+
+	/** Land seen from far away, in coarse cells. Distances in blocks; spacing is how far apart the asker's samples are. */
+	public interface Far {
+		Far NONE = new Far() {
+			@Override public boolean isEmpty() { return true; }
+			@Override public float height(double x, double z, double spacing) { return Float.NaN; }
+			@Override public float water(double x, double z, double spacing) { return 0; }
+			@Override public float seen(double x, double z) { return 0; }
+			@Override public @Nullable Growth growth(double x, double z) { return null; }
+		};
+
+		boolean isEmpty();
+
+		/** NaN where nothing is known. */
+		float height(double x, double z, double spacing);
+
+		float water(double x, double z, double spacing);
+
+		float seen(double x, double z);
+
+		@Nullable Growth growth(double x, double z);
+	}
+
+	/** Samples this far apart are read from the distant land even where someone has walked: it is averaged, a chunk is not. */
+	private static final int FAR_SPACING = 64;
+	/** Below this scale single trees are gone. */
+	private static final double SMALL = 0.125;
+
+	/** Below this one, what stood about a castle goes too. */
+	private static final double TINY = 1 / 40.0;
 
 	/** Water share above which a pixel is inked as water. Under half, so a thin stream holds together. */
 	private static final float WET = 0.3f;
-	private static final int PAPER = 0xEBD4A4, LINE = 0x2E2420, SHADE = 0x3C322E, WATER = 0x463E3E;
+	private static final int EMBER = 0xC07A1C, BEAM = 0x2F6690, RUBBER = -1, LINE = 0x2E2420, SHADE = 0x3C322E, WATER = 0x463E3E;
 	/** Paper left around the square for warps, smudges and the blur of the explored edge. */
 	private static final int MARGIN = 48, MASK_CELL = 8, PAD = 8;
 
@@ -58,18 +91,24 @@ public final class SketchPainter {
 	private static final float BOLD = 1.5f;
 
 	private final BiFunction<Integer, Integer, Patch> land; // by chunk position, null where unexplored
+	private final Far far;
 	private final double scale;
 	private final long originX, originZ;
 	private final int size;
 	private final boolean tall;
 
 	private final Grid heights, broad, water;
+	private final @Nullable Grid built; // null without buildings, and where they are too small to draw
 	private final float[] maskNodes;
 	private final long maskX, maskZ;
 	private final int maskSide;
+	/** Whether strokes are being rubbed out rather than drawn, and how thick the pen is. */
+	private boolean rubbing;
+	private float pen = 1;
 
-	private SketchPainter(BiFunction<Integer, Integer, Patch> land, double scale, long originX, long originZ, int size, boolean tall) {
+	private SketchPainter(BiFunction<Integer, Integer, Patch> land, Far far, double scale, long originX, long originZ, int size, boolean tall) {
 		this.land = land;
+		this.far = far;
 		this.tall = tall;
 		this.scale = scale;
 		this.originX = originX;
@@ -79,6 +118,7 @@ public final class SketchPainter {
 		broad = new Grid(heights.values.clone(), heights.first, heights.firstX, heights.firstZ, heights.spacing, heights.width, heights.depth);
 		for (int pass = 0; pass < 12; pass++) blur(broad.values, broad.width); // the lie of a whole hillside
 		water = waterGrid(Math.max(1, (int) Math.round(1 / scale)));
+		built = scale < SMALL ? null : builtGrid(Math.max(1, (int) Math.round(1 / scale)));
 		maskX = Math.floorDiv(originX - MARGIN, MASK_CELL);
 		maskZ = Math.floorDiv(originZ - MARGIN, MASK_CELL);
 		maskSide = (size + 2 * MARGIN) / MASK_CELL + 2;
@@ -89,12 +129,24 @@ public final class SketchPainter {
 	 * Paints the square whose top left is at pixel (originX, originZ) of the world, as straight-alpha ARGB rows.
 	 * {@code tall} is for land at its true height, thousands of blocks high. Returns null if nothing there has been explored.
 	 */
-	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Iterable<Mark> marks, double scale, long originX, long originZ, int size, boolean tall) {
-		SketchPainter painter = new SketchPainter(land, scale, originX, originZ, size, tall);
+	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Far far, Iterable<Mark> marks, double scale, long originX, long originZ, int size, boolean tall) {
+		SketchPainter painter = new SketchPainter(land, far, scale, originX, originZ, size, tall);
 		for (float node : painter.maskNodes) {
 			if (node > 0) return painter.paint(marks);
 		}
+		for (Mark mark : marks) {
+			if (known(mark.sign) && painter.near(mark)) return painter.paint(marks);
+		}
 		return null;
+	}
+
+	/** One mark alone on nothing, for maps that are not sketched. */
+	public static int[] drawing(Sign sign, int size, double scale) {
+		SketchPainter painter = new SketchPainter((x, z) -> null, Far.NONE, 1, 0, 0, size, true);
+		float[] page = new float[size * size * 4];
+		painter.pen = (float) Math.sqrt(scale);
+		painter.sign(page, sign, size / 2.0, size * 0.58, SIGN * scale, random(sign.ordinal(), 7));
+		return painter.argb(page);
 	}
 
 	// ---- data
@@ -130,26 +182,11 @@ public final class SketchPainter {
 				int x = (int) (2 + (grid.firstX + i) * spacing), z = (int) (2 + (grid.firstZ + j) * spacing);
 				Patch patch = land.apply(x >> 4, z >> 4);
 				short y = patch == null ? NO_GROUND : patch.height[((x & 15) >> 2) * 4 + ((z & 15) >> 2)];
-				values[j * width + i] = y == NO_GROUND ? Float.NaN : y;
+				float seen = y == NO_GROUND || spacing >= FAR_SPACING ? far.height(x, z, spacing) : Float.NaN;
+				values[j * width + i] = !Float.isNaN(seen) ? seen : y == NO_GROUND ? Float.NaN : y;
 			}
 		}
-		// Unexplored ground continues what is next to it, so the edge of the map is not a cliff.
-		for (int pass = 0; pass < (tall ? width : 6) && (pass < 6 || anyNaN(values)); pass++) {
-			float[] before = values.clone();
-			for (int i = 0; i < values.length; i++) {
-				if (!Float.isNaN(before[i])) continue;
-				float sum = 0;
-				int count = 0;
-				for (int step : new int[]{-1, 1, -width, width}) {
-					int n = i + step;
-					if (n >= 0 && n < values.length && !Float.isNaN(before[n])) {
-						sum += before[n];
-						count++;
-					}
-				}
-				if (count > 0) values[i] = sum / count;
-			}
-		}
+		spread(values, width, tall ? width : 6);
 		for (int i = 0; i < values.length; i++) {
 			if (Float.isNaN(values[i])) values[i] = 63;
 		}
@@ -158,9 +195,29 @@ public final class SketchPainter {
 		return grid;
 	}
 
-	private static boolean anyNaN(float[] values) {
-		for (float value : values) if (Float.isNaN(value)) return true;
-		return false;
+	/** Unexplored ground continues what is next to it, so the edge of the map is not a cliff. Works outwards a ring at a time. */
+	private static void spread(float[] values, int width, int rings) {
+		int[] steps = {-1, 1, -width, width};
+		java.util.BitSet ring = new java.util.BitSet(values.length);
+		for (int i = 0; i < values.length; i++) if (Float.isNaN(values[i])) for (int step : steps) if (i + step >= 0 && i + step < values.length && !Float.isNaN(values[i + step])) ring.set(i);
+		for (int n = 0; n < rings && !ring.isEmpty(); n++) {
+			int[] cells = ring.stream().toArray();
+			float[] means = new float[cells.length];
+			for (int k = 0; k < cells.length; k++) {
+				float sum = 0;
+				int count = 0;
+				for (int step : steps) {
+					int at = cells[k] + step;
+					if (at < 0 || at >= values.length || Float.isNaN(values[at])) continue;
+					sum += values[at];
+					count++;
+				}
+				means[k] = sum / count;
+			}
+			ring = new java.util.BitSet(values.length);
+			for (int k = 0; k < cells.length; k++) values[cells[k]] = means[k];
+			for (int cell : cells) for (int step : steps) if (cell + step >= 0 && cell + step < values.length && Float.isNaN(values[cell + step])) ring.set(cell + step);
+		}
 	}
 
 	private Grid waterGrid(int spacing) {
@@ -169,7 +226,12 @@ public final class SketchPainter {
 			for (int i = 0; i < grid.width; i++) {
 				int x = (int) ((grid.firstX + i) * spacing), z = (int) ((grid.firstZ + j) * spacing);
 				Patch patch = land.apply((x + spacing / 2) >> 4, (z + spacing / 2) >> 4);
-				if (patch == null || patch.water == null) continue;
+				double midX = x + spacing / 2.0, midZ = z + spacing / 2.0;
+				if (patch == null || spacing >= FAR_SPACING && far.seen(midX, midZ) > 0) {
+					grid.values[j * grid.width + i] = Math.min(1, far.water(midX, midZ, spacing));
+					continue;
+				}
+				if (patch.water == null) continue;
 				float wet;
 				if (spacing >= 16) {
 					int count = 0;
@@ -191,6 +253,29 @@ public final class SketchPainter {
 		}
 		if (spacing <= 2) blur(grid.values, grid.width); // joins water columns that only touch at corners
 		return grid;
+	}
+
+	/** The share of each square of ground that lies inside buildings. */
+	private @Nullable Grid builtGrid(int spacing) {
+		Grid grid = grid(spacing, spacing / 2.0);
+		boolean any = false;
+		for (int j = 0; j < grid.depth; j++) {
+			for (int i = 0; i < grid.width; i++) {
+				int x = (int) ((grid.firstX + i) * spacing), z = (int) ((grid.firstZ + j) * spacing);
+				Patch patch = land.apply(x >> 4, z >> 4);
+				if (patch == null || patch.built == null) continue;
+				int count = 0;
+				for (int dx = 0; dx < spacing; dx++) {
+					for (int dz = 0; dz < spacing; dz++) {
+						int bit = ((z + dz) & 15) * 16 + ((x + dx) & 15);
+						count += (int) (patch.built[bit >> 6] >> (bit & 63) & 1);
+					}
+				}
+				grid.values[j * grid.width + i] = count / (float) (spacing * spacing);
+				any |= count > 0;
+			}
+		}
+		return any ? grid : null;
 	}
 
 	/** Takes out lone bumps and pits (a boulder, a tree without leaf tags) that would each get a ring of their own. */
@@ -223,11 +308,11 @@ public final class SketchPainter {
 		float[] nodes = new float[maskSide * maskSide];
 		for (int j = 0; j < maskSide; j++) {
 			for (int i = 0; i < maskSide; i++) {
-				int known = 0;
+				float known = 0;
 				for (int dx = -2; dx <= 2; dx++) {
 					for (int dz = -2; dz <= 2; dz++) {
 						int x = (int) Math.floor((maskX + i + dx) * MASK_CELL / scale), z = (int) Math.floor((maskZ + j + dz) * MASK_CELL / scale);
-						if (land.apply(x >> 4, z >> 4) != null) known++;
+						known += land.apply(x >> 4, z >> 4) != null ? 1 : clamp(far.seen(x, z) * 2 - 0.5);
 					}
 				}
 				nodes[j * maskSide + i] = known / 25f;
@@ -287,8 +372,8 @@ public final class SketchPainter {
 	/** Blocks of height between contour lines: more when zoomed out. */
 	private int interval() {
 		if (scale >= 1) return 6;
-		// Zooming out must not pack a real mountain's lines into black: the same slope keeps the same gaps.
-		if (tall) return (int) Math.round(6 / scale);
+		// Zooming out must not pack a real mountain's lines into black, but may pack them a little: far out, slopes are averaged.
+		if (tall) return (int) Math.round(6 / Math.pow(scale, 0.84));
 		return scale >= 0.5 ? 8 : scale >= 0.25 ? 12 : scale >= 0.125 ? 16 : scale >= 0.0625 ? 24 : 32;
 	}
 
@@ -372,9 +457,41 @@ public final class SketchPainter {
 				if (wet[n] > WET) ink(page, p, WATER, (float) (0.16 + 0.1 * noise(u, v, 5, 61)) * m);
 			}
 		}
+		if (built != null) buildings(page, mask, side);
 		scribbles(page);
 		marks(page, marks);
 		return argb(page);
+	}
+
+	/** Buildings from above: a shaky outline, the inside hatched one way, a little unevenly from one to the next. */
+	private void buildings(float[] page, float[] mask, int side) {
+		float[] in = new float[side * side];
+		double shake = Math.min(1, scale); // small ones would shake to pieces
+		for (int j = 0; j < side; j++) {
+			for (int i = 0; i < side; i++) {
+				double u = originX + i - PAD + 0.5, v = originZ + j - PAD + 0.5;
+				double bu = u + (noise(u, v, 17, 101) * 1.8 + noise(u, v, 5, 102) * 0.9) * shake;
+				double bv = v + (noise(u, v, 17, 103) * 1.8 + noise(u, v, 5, 104) * 0.9) * shake;
+				in[j * side + i] = built.at(bu / scale, bv / scale);
+			}
+		}
+		float[] edge = in.clone();
+		blur(edge, side);
+		for (int j = 0; j < size; j++) {
+			for (int i = 0; i < size; i++) {
+				int n = (j + PAD) * side + i + PAD, p = j * size + i;
+				float inside = clamp((edge[n] - 0.35f) * 5), m = mask[n];
+				if (m <= 0 || edge[n] <= 0.02f) continue;
+				double u = originX + i + 0.5, v = originZ + j + 0.5;
+				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
+				for (int channel = 0; channel < 4; channel++) page[p * 4 + channel] *= 1 - 0.75f * inside; // the ground's lines stop at the walls
+				float gx = (edge[n + 1] - edge[n - 1]) / 2, gz = (edge[n + side] - edge[n - side]) / 2;
+				// Strokes a few pixels apart, pressed harder here and there and lifted now and then
+				float hatch = clamp((Math.sin((u * 1.15 + v + noise(u, v, 34, 105) * 5) * Math.PI / 3.6) - 0.05) * 1.6) * clamp(0.75 + 1.1 * noise(u, v, 13, 107));
+				ink(page, p, SHADE, inside * (float) (0.16 + 0.4 * hatch * (0.8 + 0.5 * noise(u, v, 40, 106))) * m);
+				ink(page, p, LINE, clamp(Math.sqrt(gx * gx + gz * gz) * 4.2 - 0.25) * clamp(0.92 + 0.5 * grain) * m);
+			}
+		}
 	}
 
 	private int[] argb(float[] page) {
@@ -392,7 +509,7 @@ public final class SketchPainter {
 
 	/** How much of the small art survives at this scale: all close in, none far out. */
 	private double detail() {
-		return scale >= 1 ? 1 : scale >= 0.5 ? 0.8 : scale >= 0.25 ? 0.55 : scale >= 0.125 ? 0.3 : 0;
+		return scale >= 1 ? 1 : scale >= 0.5 ? 0.8 : scale >= 0.25 ? 0.55 : scale >= SMALL ? 0.3 : tall ? 0.3 : 0;
 	}
 
 	/** One chance of a drawing per cell of the paper. Cells just outside are drawn too, so none is cut at a join. */
@@ -400,8 +517,9 @@ public final class SketchPainter {
 		double detail = detail();
 		for (long cz = Math.floorDiv(originZ, SCRIBBLE) - 1; cz <= Math.floorDiv(originZ + size, SCRIBBLE) + 1; cz++) {
 			for (long cx = Math.floorDiv(originX, SCRIBBLE) - 1; cx <= Math.floorDiv(originX + size, SCRIBBLE) + 1; cx++) {
+				if (tall && scale < 0.5 && peak(page, cx, cz)) continue;
 				if (detail > 0) scribble(page, cx, cz, detail);
-				else skyline(page, cx, cz);
+				if (scale < SMALL) skyline(page, cx, cz);
 			}
 		}
 	}
@@ -412,22 +530,28 @@ public final class SketchPainter {
 		return random;
 	}
 
-	private Patch patchAt(double u, double v) {
+	private @Nullable Patch patchAt(double u, double v) {
 		int x = (int) Math.floor(u / scale), z = (int) Math.floor(v / scale);
 		return land.apply(x >> 4, z >> 4);
+	}
+
+	/** Whether a tree drawn here would stand on a roof. */
+	private boolean builtNear(double u, double v) {
+		for (int k = 0; k < 9; k++) if (built.at((u + (k % 3 - 1) * 5) / scale, (v + (k / 3 - 1) * 5) / scale) > 0.3f) return true;
+		return false;
 	}
 
 	private void scribble(float[] page, long cx, long cz, double detail) {
 		java.util.Random random = random(cx, cz);
 		double u = (cx + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE;
 		Patch patch = patchAt(u, v);
-		if (patch == null || patch.city || water.at(u / scale, v / scale) > 0.15f) return;
+		Growth growth = patch != null ? patch.growth : far.growth(u / scale, v / scale);
+		if (growth == null || patch != null && (patch.city || built != null && builtNear(u, v)) || water.at(u / scale, v / scale) > 0.15f) return;
 		float m = mask(u, v);
 		if (m < 0.6f) return;
 		m *= 0.88f;
-		Growth growth = patch.growth;
 		// Seen trees where someone has been, the region's usual cover where not. Woods clump, with glades between.
-		float cover = patch.trees >= 0 ? Math.min(1, patch.trees * 1.4f) : growth.cover;
+		float cover = patch != null && patch.trees >= 0 ? Math.min(1, patch.trees * 1.4f) : growth.cover;
 		double chance = cover < 0.03 ? 0 : cover + noise(u, v, 90, 71) * 0.4;
 		double roll = random.nextDouble(), size = (0.65 + 0.5 * random.nextDouble()) * (0.75 + 0.25 * detail);
 		if (growth.trees != null && roll < chance * detail) {
@@ -437,6 +561,42 @@ public final class SketchPainter {
 		if (random.nextDouble() > 0.16 * detail) return;
 		if (growth.open != null && random.nextBoolean()) glyph(page, growth.open.pick(random.nextFloat()), u, v, size * 0.8, m * 0.85f, random);
 		else dressing(page, growth.ground, u, v, m, random);
+	}
+
+	/** A summit that stands well clear of the land around it: an open wedge with its shaded side hatched. */
+	private boolean peak(float[] page, long cx, long cz) {
+		double u = 0, v = 0;
+		float top = Float.NEGATIVE_INFINITY;
+		for (int i = 0; i < 9; i++) {
+			double tu = (cx + (i % 3 + 0.5) / 3) * SCRIBBLE, tv = (cz + (i / 3 + 0.5) / 3) * SCRIBBLE;
+			float y = broad.at(tu / scale, tv / scale);
+			if (y > top) {
+				top = y;
+				u = tu;
+				v = tv;
+			}
+		}
+		float rise = 0;
+		for (int i = 0; i < 8; i++) {
+			double angle = i * Math.PI / 4;
+			float y = broad.at((u + Math.cos(angle) * SCRIBBLE * 0.9) / scale, (v + Math.sin(angle) * SCRIBBLE * 0.9) / scale);
+			if (y > top) return false;
+			rise += (top - y) / 8;
+		}
+		// Wider views need more of a mountain, though not in proportion: a range should not vanish with distance.
+		if (rise < Math.max(60, 0.055 * SCRIBBLE / Math.pow(scale, 0.75))) return false;
+		float m = mask(u, v);
+		if (m < 0.6f) return false;
+		java.util.Random random = random(cx, cz);
+		double s = 0.8 + 0.45 * random.nextDouble(), lean = (random.nextDouble() - 0.5) * 3, foot = 7.5 + 2 * random.nextDouble();
+		path(page, u, v, s, 0.75f, 0.9f * m, random, -foot, 6, -foot * 0.45, 0.5, lean, -8);
+		path(page, u, v, s, 1.15f, 0.95f * m, random, lean, -8, 2.5 + lean, -3.5, foot * 0.55, -0.5, foot, 6);
+		int hatches = 3 + random.nextInt(2);
+		for (int i = 0; i < hatches; i++) {
+			double t = (i + 0.8) / (hatches + 0.6), hu = lean + (foot - lean) * t, hv = -8 + 14 * t;
+			path(page, u, v, s, 0.5f, 0.7f * m, random, hu - 0.6, hv, hu - 2.6 - t * 1.5, hv + 3.6);
+		}
+		return true;
 	}
 
 	private static double jit(java.util.Random random) {
@@ -459,9 +619,25 @@ public final class SketchPainter {
 
 	/** A line through the given points (pairs of offsets from u, v, in units of s), with a shaky hand. */
 	private void path(float[] page, double u, double v, double s, float radius, float alpha, java.util.Random random, double... points) {
+		path(page, LINE, u, v, s, radius, alpha, random, points);
+	}
+
+	private void path(float[] page, int color, double u, double v, double s, float radius, float alpha, java.util.Random random, double... points) {
+		float thick = radius * pen + (rubbing ? 2.6f : 0), strength = rubbing ? 0.85f : alpha;
+		int ink = rubbing ? RUBBER : color;
 		for (int i = 0; i + 3 < points.length; i += 2) {
-			stroke(page, u + points[i] * s + jit(random) * 0.5, v + points[i + 1] * s + jit(random) * 0.5,
-				u + points[i + 2] * s + jit(random) * 0.5, v + points[i + 3] * s + jit(random) * 0.5, radius, LINE, alpha);
+			double au = u + points[i] * s + jit(random) * 0.5, av = v + points[i + 1] * s + jit(random) * 0.5;
+			double bu = u + points[i + 2] * s + jit(random) * 0.5, bv = v + points[i + 3] * s + jit(random) * 0.5;
+			double length = Math.hypot(bu - au, bv - av);
+			if (length < 9) {
+				stroke(page, au, av, bu, bv, thick, ink, strength);
+				continue;
+			}
+			// Nobody draws a long line straight, or stops it quite where the next one starts.
+			double bow = jit(random) * Math.min(2, length * 0.09), over = 1 + random.nextDouble() * 1.4 / length;
+			double mu = (au + bu) / 2 - (bv - av) / length * bow, mv = (av + bv) / 2 + (bu - au) / length * bow;
+			stroke(page, au, av, mu, mv, thick, ink, strength);
+			stroke(page, mu, mv, mu + (bu - mu) * over, mv + (bv - mv) * over, thick, ink, strength);
 		}
 	}
 
@@ -518,79 +694,192 @@ public final class SketchPainter {
 		}
 	}
 
-	/** Far out, a city is a knot of broken towers. */
+	/** Far out, a city is a knot of broken towers, and a town of low roofs a few gables. */
 	private void skyline(float[] page, long cx, long cz) {
 		java.util.Random random = random(cx, cz);
 		double u = (cx + 0.3 + 0.4 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.3 + 0.4 * random.nextDouble()) * SCRIBBLE;
-		boolean built = false;
-		for (int i = -1; i <= 1 && !built; i++) {
-			for (int j = -1; j <= 1 && !built; j++) {
-				Patch patch = patchAt(u + i * 7, v + j * 7);
-				built = patch != null && patch.city;
+		int found = 0;
+		double height = 0;
+		for (int i = -1; i <= 1; i++) {
+			for (int j = -1; j <= 1; j++) {
+				double tu = u + i * 7, tv = v + j * 7;
+				Patch patch = patchAt(tu, tv);
+				if (patch == null || !patch.city && patch.built == null) continue;
+				found++;
+				height = Math.max(height, patch.city ? 60 : patch.roof - broad.at(tu / scale, tv / scale));
 			}
 		}
-		if (!built || mask(u, v) < 0.3f) return;
+		if (found == 0 || mask(u, v) < 0.3f) return;
+		if (height < 14) {
+			for (int house = 0; house < Math.min(3, 1 + found / 3); house++) {
+				double left = (house - 1) * 7 + random.nextDouble() * 2, foot = 5 - (house & 1) * 5 + jit(random), wide = 5 + random.nextDouble() * 1.5, eaves = foot - 3.5;
+				path(page, u, v, 1, 0.55f, 0.92f, random, left, foot, left, eaves, left + wide / 2, eaves - 3.2 - random.nextDouble(), left + wide, eaves, left + wide, foot, left, foot);
+			}
+			return;
+		}
+		double tall = Math.min(1.5, 0.45 + height / 110);
 		for (int tower = -1; tower <= 1; tower++) {
-			double left = tower * 6 - 2.5, high = -4 - random.nextDouble() * 9;
+			double left = tower * 6 - 2.5, high = (-4 - random.nextDouble() * 9) * tall;
 			path(page, u, v, 1, 0.6f, 0.95f, random, left, 6, left, high, left + 2, high + 2.5, left + 5, high - 1, left + 5, 6);
 		}
+	}
+
+	/** Marks a player has earned, which show wherever they are. */
+	private static boolean known(Sign sign) {
+		return sign == Sign.GATE || sign == Sign.TOWER || sign == Sign.CASTLE;
+	}
+
+	/** Marks shrink as the map zooms out, to half their size at 128 blocks a pixel. */
+	private double shrink() {
+		return Math.max(0.5, Math.min(1, 1 + Math.log(scale) / Math.log(2) / 14));
+	}
+
+	private boolean near(Mark mark) {
+		double u = mark.x * scale - originX, v = mark.z * scale - originZ;
+		return u > -2 * MARK_CELL && u < size + 2 * MARK_CELL && v > -2 * MARK_CELL && v < size + 2 * MARK_CELL;
 	}
 
 	/** Structures, one to a cell of the paper, the same one whichever square is being painted. */
 	private void marks(float[] page, Iterable<Mark> marks) {
 		java.util.Map<Long, Mark> chosen = new java.util.HashMap<>();
+		double shrink = shrink(), cellSize = MARK_CELL * shrink;
 		for (Mark mark : marks) {
-			double u = mark.x * scale, v = mark.z * scale;
-			if (u < originX - 2 * MARK_CELL || u > originX + size + 2 * MARK_CELL || v < originZ - 2 * MARK_CELL || v > originZ + size + 2 * MARK_CELL) continue;
-			long cell = (long) Math.floor(u / MARK_CELL) * 1_000_003L + (long) Math.floor(v / MARK_CELL);
+			// Far out only the landmarks that matter to a traveller stay.
+			if (!near(mark) || scale < SMALL && mark.sign.compareTo(Sign.BATTLEFIELD) < 0 || scale < TINY && mark.sign != Sign.STATION && !known(mark.sign)) continue;
+			if (!known(mark.sign) && mask(mark.x * scale, mark.z * scale) < 0.3f) continue;
+			long cell = (long) Math.floor(mark.x * scale / cellSize) * 1_000_003L + (long) Math.floor(mark.z * scale / cellSize);
 			chosen.merge(cell, mark, (a, b) -> a.sign != b.sign ? (a.sign.compareTo(b.sign) > 0 ? a : b) : (a.x != b.x ? (a.x < b.x ? a : b) : (a.z < b.z ? a : b)));
 		}
-		// Far out only the landmarks that matter to a traveller stay.
-		for (Mark mark : chosen.values()) {
-			if (detail() == 0 && mark.sign != Sign.STATION) continue;
-			double u = mark.x * scale, v = mark.z * scale;
-			if (mask(u, v) < 0.3f) continue;
-			// A patch of bare paper first, so the mark reads over contours and trees.
-			for (int dy = -11; dy <= 11; dy += 3) stroke(page, u - 12, v + dy, u + 12, v + dy, 7f, PAPER, 0.92f);
-			sign(page, mark.sign, u, v, random(mark.x, mark.z));
+		java.util.List<Mark> order = new java.util.ArrayList<>(chosen.values());
+		order.sort(java.util.Comparator.comparingInt(Mark::z).thenComparingInt(Mark::x)); // squares agree on overlaps
+		pen = (float) Math.sqrt(shrink);
+		for (Mark mark : order) {
+			// Contours and trees are rubbed out along the lines of the mark only, so it reads without a box around it.
+			for (int pass = 0; pass < 2; pass++) {
+				rubbing = pass == 0;
+				sign(page, mark.sign, mark.x * scale, mark.z * scale, SIGN * shrink, random(mark.x, mark.z));
+			}
 		}
+		pen = 1;
 	}
 
-	private void sign(float[] page, Sign sign, double u, double v, java.util.Random random) {
+	private void sign(float[] page, Sign sign, double u, double v, double size, java.util.Random random) {
 		switch (sign) {
 			case RUIN -> {
-				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -7, 8, -7, -6, -4, -4, -2, -9, 1, -3, 3, -5, 4, 0, 4, 8, -7, 8);
-				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -3, 8, -3, 3, 0, 3, 0, 8);
-				path(page, u, v, SIGN, 0.8f * BOLD, 1, random, 6, 8, 9, 7, 11, 8);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -7, 8, -7, -6, -4, -4, -2, -9, 1, -3, 3, -5, 4, 0, 4, 8, -7, 8);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, -3, 8, -3, 3, 0, 3, 0, 8);
+				path(page, u, v, size, 0.8f * BOLD, 1, random, 6, 8, 9, 7, 11, 8);
 			}
 			case HOUSES -> {
-				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -11, 7, -11, 0, -6, -5, -1, 0, -1, 7, -11, 7);
-				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, 1, 9, 1, 3, 6, -2, 11, 3, 11, 9, 1, 9);
-				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -7, 7, -7, 3, -5, 3, -5, 7);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, -11, 7, -11, 0, -6, -5, -1, 0, -1, 7, -11, 7);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, 1, 9, 1, 3, 6, -2, 11, 3, 11, 9, 1, 9);
+				path(page, u, v, size, 0.7f * BOLD, 1, random, -7, 7, -7, 3, -5, 3, -5, 7);
 			}
 			case TENT -> {
-				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -10, 7, 0, -8, 10, 7, -10, 7);
-				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -3, 7, 0, -2, 3, 7);
-				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -2, -11, 0, -8, 2, -11);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -10, 7, 0, -8, 10, 7, -10, 7);
+				path(page, u, v, size, 0.7f * BOLD, 1, random, -3, 7, 0, -2, 3, 7);
+				path(page, u, v, size, 0.7f * BOLD, 1, random, -2, -11, 0, -8, 2, -11);
 			}
 			case SHIP -> {
-				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -11, 2, -6, 8, 6, 8, 11, 0, -11, 2);
-				path(page, u, v, SIGN, 0.8f * BOLD, 1, random, -1, 2, 1, -11);
-				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, 1, -10, 8, -4, 0, -3);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -11, 2, -6, 8, 6, 8, 11, 0, -11, 2);
+				path(page, u, v, size, 0.8f * BOLD, 1, random, -1, 2, 1, -11);
+				path(page, u, v, size, 0.7f * BOLD, 1, random, 1, -10, 8, -4, 0, -3);
 			}
 			case TEMPLE -> {
-				path(page, u, v, SIGN, 0.95f * BOLD, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
+			}
+			case CASTLE -> {
+				// A keep on its hill, one corner fallen, between two broken towers of its wall
+				path(page, u, v, size, 1.3f * BOLD, 1, random, -4.6, 5, -4.6, -9, -3, -9, -3, -7, -1.2, -7, -1.2, -9.4, 0.6, -9.4, 1, -5.6, 3, -4, 3.4, -0.6, 4.8, 0.6, 4.8, 5);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -1.2, 5, -1.2, 1.4, 0.2, 0, 1.6, 1.4, 1.6, 5);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, -12, 6.4, -12, -3.6, -10.4, -2.4, -9.4, -4.6, -8, -4, -8, 6);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, 8.4, 6, 8.4, -1, 10, 0.4, 11, -2.4, 12.2, -1.6, 12.2, 6.4);
+				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, -8, 1.4, -6.6, 1.2, -6.4, 2.4, -4.8, 2.2);
+				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, 4.8, 3.6, 6.4, 2.6, 8.4, 3);
+				for (int k = 0; k < 4; k++) path(page, u, v, size, 0.5f * BOLD, 0.65f, random, 2.4 + k * 0.6, -2.4 + k * 1.8, 4 + k * 0.2, -0.2 + k * 1.4);
+				for (int k = 0; k < 5; k++) path(page, u, v, size, 0.5f * BOLD, 0.7f, random, -13 + k * 6 + jit(random), 8.4 + jit(random) * 0.4, -14 + k * 6.4, 11.4);
+				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, -14.5, 8.2, -7, 6.4, 0, 5.6, 7, 6.4, 14.5, 8.4);
+			}
+			case VILLAGE -> {
+				// Two roofs, one down to its rafters, inside a ring wall with a gap
+				path(page, u, v, size, 0.85f * BOLD, 1, random, -7.6, 4, -7.6, -1.6, -4, -5.4, -0.4, -1.6, -0.4, 4, -7.6, 4);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 1.4, 4.6, 1.4, 0, 3.4, -2.4);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 8, 4.6, 8, 0.6, 4.6, -4);
+				path(page, u, v, size, 0.55f * BOLD, 0.85f, random, 3.4, 0.4, 5.4, -3);
+				path(page, u, v, size, 0.55f * BOLD, 0.85f, random, 5.4, 1, 6.6, -1.6);
+				path(page, u, v, size, 0.75f * BOLD, 0.9f, random, -11, 0, -8.8, -5, -4.6, -8, 0.6, -8.8);
+				path(page, u, v, size, 0.75f * BOLD, 0.9f, random, 4, -8.2, 8.4, -6, 11.4, -1.6, 11.8, 3);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, -11.4, 3, -9.8, 7.4, -5.8, 9.8, -2, 10.4, -2, 7.4);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, 2.4, 7.4, 2.4, 10.4, 7, 9.4, 11, 6);
+			}
+			case HALL -> {
+				// A long hall with its roof gone: gable at one end, pillars down the side
+				path(page, u, v, size, 1.1f * BOLD, 1, random, -11, 7, -11, -2.6, -7, -9.4, -3, -2.6, -3, 7);
+				path(page, u, v, size, 0.6f * BOLD, 0.9f, random, -8.6, 7, -8.6, 2.4, -7, 0.4, -5.4, 2.4, -5.4, 7);
+				for (int k = 0; k < 4; k++) {
+					double left = 0.4 + k * 3.6, top = -1.6 - random.nextDouble() * 3.4 + (k == 2 ? 4 : 0);
+					path(page, u, v, size, 1.15f * BOLD, 1, random, left, 6.4 - k * 0.5, left, top);
+				}
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -7, -9.4, -2.6, -9.8, -0.6, -8.8);
+				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, -12.4, 7.2, -3, 7.2, 13, 4.6);
+			}
+			case BATTLEFIELD -> {
+				// A blade and a broken spear left standing, a torn banner, graves
+				path(page, u, v, size, 1.05f * BOLD, 1, random, -1.6, 7.4, -5.6, -4.4);
+				path(page, u, v, size, 1.35f * BOLD, 1, random, -5.8, -5.2, -6.9, -8.4);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -8.2, -3.2, -3, -5.2);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 2, 7, 4.2, -10.4);
+				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, 4.2, -10.4, 10.4, -8.6, 8.4, -6.8, 10, -4.4, 6.4, -5, 3.6, -4);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 8.4, 7, 9.6, 1.6, 8.8, 0.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -12.4, 7.6, -10.6, 5.2, -8.4, 7.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -12.6, 8, -4, 7.2, 4, 7.8, 12.6, 7);
+			}
+			case GATE -> {
+				// The sanctuary as it stands (GateHall): the ring wall, hearths inside, and round them the vault's ribs, each snapped at its own height.
+				if (rubbing) { // and the land seen between the ribs, which would read as one more of them
+					stroke(page, u - 6 * size, v + 4 * size, u - 2 * size, v - 10 * size, (float) (4.6 * size), RUBBER, 0.8f);
+					stroke(page, u + 6 * size, v + 5 * size, u + 3 * size, v - 6 * size, (float) (4.6 * size), RUBBER, 0.8f);
+				}
+				// the ring wall: far side, near side with worn top
+				path(page, u, v, size, 0.5f * BOLD, 0.7f, random, -10, 5.6, -5, 4.2, 0, 3.8, 5, 4.2, 10, 5.6);
+				path(page, u, v, size, 0.7f * BOLD, 0.95f, random, -11.6, 6.4, -9.4, 6, -9, 7.4, -6.6, 7.8, -6.2, 6.8, -4, 7.2, -3.6, 8.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.95f, random, 4, 8.2, 5, 7, 7, 7.6, 8.4, 6.2, 11.6, 6.4);
+				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, -12, 9.4, -7, 11, -2, 11.6, 3, 11.5, 8, 10.8, 12, 9.4);
+				for (int k = 0; k < 5; k++) path(page, u, v, size, 0.45f * BOLD, 0.6f, random, 5.2 + k * 1.2, 10.6 - k * 0.2, 6 + k * 1.2, 8.4 - k * 0.2);
+				path(page, u, v, size, 1.4f * BOLD, 1, random, -12, 9.4, -12.4, 1, -11, -7, -7.4, -13.6);
+				path(page, u, v, size, 0.8f * BOLD, 0.85f, random, -5.4, 4, -5.8, -1, -5.2, -4.6);
+				path(page, u, v, size, 1.5f * BOLD, 1, random, -1.8, 11.6, -1.8, 5.4);
+				path(page, u, v, size, 0.8f * BOLD, 0.85f, random, 4.6, 4, 5, -4, 4, -9.6, 2.2, -12.4);
+				path(page, u, v, size, 1.4f * BOLD, 1, random, 12, 9.4, 12.6, 2, 11.8, -4, 10, -8.4);
+				path(page, u, v, size, 0.5f * BOLD, 0.8f, random, 5, -2, 12, -2.6);
+				for (int k = 0; k < 3; k++) {
+					double fu = -4.5 + k * 3.6 + random.nextDouble() * 1.4, fv = 8.6 + jit(random);
+					path(page, EMBER, u, v, size, 0.85f * BOLD, 1, random, fu, fv, fu + 0.3, fv - 1.6);
+				}
+			}
+			case TOWER -> {
+				path(page, BEAM, u, v, size, 0.75f * BOLD, 0.95f, random, 0, -9, 0.2, -13);
+				path(page, BEAM, u, v, size, 0.7f * BOLD, 0.8f, random, 0, -14.8, 0.1, -18);
+				path(page, BEAM, u, v, size, 0.6f * BOLD, 0.6f, random, 0, -19.6, 0, -21.5);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -5.6, 10, -3.4, 1, -2.2, -7);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, 5.6, 10, 3.4, 1, 2.2, -7);
+				path(page, u, v, size, 0.6f * BOLD, 0.85f, random, -5, 8, 4, 4, -3.4, 0.5, 2.8, -2.6, -2.4, -5.4);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, -2.2, -7, -5.6, -9.4, -6.2, -13, -4.8, -15.5);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, 2.2, -7, 5.6, -9.4, 6.2, -13, 4.8, -15.5);
+				path(page, u, v, size, 0.8f * BOLD, 1, random, -3.4, -7, 3.4, -7.2);
+				for (int i = 0; i < 4; i++) path(page, u, v, size, 0.5f * BOLD, 0.6f, random, 2.2 + i * 0.5, -3 + i * 3.2, 4.2 + i * 0.6, 0.4 + i * 3);
+				path(page, u, v, size, 0.85f * BOLD, 0.95f, random, -10.5, 10.3, 11, 10);
 			}
 			case STATION -> {
 				double lastU = 8, lastV = 0;
 				for (int i = 1; i <= 16; i++) {
 					double nu = Math.cos(i * Math.PI / 8) * 8, nv = Math.sin(i * Math.PI / 8) * 8;
-					path(page, u, v, SIGN, 1.0f * BOLD, 1, random, lastU, lastV, nu, nv);
+					path(page, u, v, size, 1.0f * BOLD, 1, random, lastU, lastV, nu, nv);
 					lastU = nu;
 					lastV = nv;
 				}
-				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, 0, -13, 0, 13);
-				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -13, 0, 13, 0);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, 0, -13, 0, 13);
+				path(page, u, v, size, 0.9f * BOLD, 1, random, -13, 0, 13, 0);
 			}
 		}
 	}
@@ -609,7 +898,12 @@ public final class SketchPainter {
 				double t = length == 0 ? 0 : clamp(((x + 0.5 - au) * du + (y + 0.5 - av) * dv) / length);
 				double ex = x + 0.5 - au - t * du, ey = y + 0.5 - av - t * dv;
 				float a = clamp(radius + 0.5 - Math.sqrt(ex * ex + ey * ey)) * alpha;
-				if (a > 0 && color != PAPER) a *= (float) (0.85 + 0.3 * noise(originX + x, originZ + y, 1.6, 7));
+				if (a > 0 && color == RUBBER) {
+					int p = (y * size + x) * 4;
+					for (int channel = 0; channel < 4; channel++) page[p + channel] *= 1 - a;
+					continue;
+				}
+				if (a > 0) a *= (float) (0.85 + 0.3 * noise(originX + x, originZ + y, 1.6, 7));
 				ink(page, y * size + x, color, a);
 			}
 		}

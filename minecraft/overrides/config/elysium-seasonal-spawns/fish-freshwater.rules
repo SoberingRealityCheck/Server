@@ -30,9 +30,8 @@
 # ---- warm-water fish: slow in the cold, active when it warms ----
 
 [bass]
-animals    = sealife:bass naturalist:bass
+animals    = naturalist:bass
 # naturalist:bass is listed at weight 10 and was up to 75% of fish in a biome. Capped to 6.
-# sealife:bass is already 6, so the cap does nothing to it.
 weight     = 6
 confidence = sourced
 source     = https://ncpedia.org/largemouth-bass-nc-wins
@@ -42,8 +41,7 @@ why        = Largemouth bass spawn in spring. Males move to the shallows as the 
              them. So spring and summer are the busy half and winter is thin. The page
              does not say how thin. Habitat fix: bass do not live in snow country.
              Naturalist puts them in Terralith's ice marsh. That biome gets a
-             small summer chance and nothing else. Both ids share one rule because
-             both mods mean the same fish.
+             small summer chance and nothing else.
 #            spring summer autumn winter
 snowy = 0.0  0.3  0.1  0.0
 any   = 0.9  1.0  0.7  0.2
@@ -63,7 +61,7 @@ why        = All three are carp relatives. Common carp winter in deep water and 
 any = 0.9  1.0  0.7  0.2
 
 [catfish]
-animals    = sealife:catfish naturalist:catfish
+animals    = naturalist:catfish
 confidence = reasoned
 source     = https://www.in-fisherman.com/editorial/the-spring-catfish-spawn-connection/155780
 why        = Catfish gather in deep winter holes and stay put. They start to feed at
@@ -284,7 +282,7 @@ why        = I found no page on wild neon tetra seasons. They are South American
 swamp = 0.7  1.0  0.7  0.1
 
 [piranha]
-animals    = sealife:piranha naturalist:piranha
+animals    = naturalist:piranha
 # naturalist:piranha is weight 8 and about half of all fish in jungle water. Capped to 5.
 weight     = 5
 confidence = guess
@@ -300,3 +298,12 @@ why        = Red-bellied piranha breed twice a year, tied to the flood pulse. Th
              for the piranha's cold limit.
 #           spring summer autumn winter
 swamp = 0.4  1.0  0.4  0.0
+
+# ---- fish the pack has twice ----
+
+[sea-life-doubles]
+animals    = sealife:bass sealife:catfish sealife:piranha sealife:anglerfish
+confidence = reasoned
+why        = Switched off. Naturalist has the same four fish, and one of each is enough.
+any = 0.0  0.0  0.0  0.0
+any = 0.0  0.0

@@ -224,6 +224,12 @@ public final class Land {
         return tile(level, (int) Math.floor(x / width), (int) Math.floor(z / width)) != null;
     }
 
+    /** Has the tiles of a level under a box at hand, and those about them that tell how far water is: before a lock is taken. */
+    void fetch(int level, int x0, int z0, int x1, int z1) {
+        int width = SIZE << 2 * level;
+        for (int tz = Math.floorDiv(z0, width); tz <= Math.floorDiv(z1, width); tz++) for (int tx = Math.floorDiv(x0, width); tx <= Math.floorDiv(x1, width); tx++) prepared(level, tx, tz);
+    }
+
     EarthTile tile(int level, int tx, int tz) {
         return tiles.get(level, tx, tz, () -> {
             byte[] file;

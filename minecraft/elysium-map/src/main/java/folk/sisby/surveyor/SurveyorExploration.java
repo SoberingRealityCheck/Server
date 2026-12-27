@@ -77,7 +77,7 @@ public interface SurveyorExploration {
 
 	default boolean exploredLandmark(ResourceKey<Level> dimension, Landmark landmark) {
 		return landmark.owner().equals(WorldLandmarks.GLOBAL)
-			? landmark.id().getNamespace().equals("elysium_atlas") // that mod only marks what everyone may know
+			? landmark.id().getNamespace().equals("elysium_atlas") // that mod only marks what somebody has been to
 				|| !landmark.components().contains(LandmarkComponentTypes.POS)
 				|| this.exploredChunk(dimension, ChunkPos.containing(landmark.components().get(LandmarkComponentTypes.POS)))
 			: this.sharedPlayers().contains(landmark.owner());
