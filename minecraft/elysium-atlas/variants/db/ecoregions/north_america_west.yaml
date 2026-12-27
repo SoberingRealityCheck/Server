@@ -17,7 +17,7 @@
     western_hemlock: {elevation: [0, 1100]}
     western_red_cedar: {elevation: [0, 900]}
   # Grass: mossy clearings and estuary meadows between the woods.
-  grass: {cover: [0.35, 0.60], height: [0.40, 0.65], lean: [0.12, 0.30], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.30, 0.55]}
+  grass: {cover: [0.35, 0.60], height: [0.40, 0.65], lean: [0.12, 0.30], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.30, 0.55], seasons: {straw: {late_autumn: 0.2, early_winter: 0.25, mid_winter: 0.25, late_winter: 0.2, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: Coast Mountains granite and diorite.
     rock: [andesite, stone]
@@ -41,8 +41,8 @@
   tree_cover: 0.88
   trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 1.2, red_alder: 1.5}
   shrubs: {vine_maple: 1}
-  shrub_density: 0.35
-  ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
+  shrub_density: 0.8
+  ground: {sword_fern: 4, forest_mosses: 2.5, salal: 2.5, red_huckleberry: 1, bluejoint: 0.3}
   ground_density: 12
   flower_density: 0.4
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
@@ -51,12 +51,12 @@
     bigleaf_maple: {elevation: [160, 600]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
-  grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}
+  grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50], seasons: {straw: {late_autumn: 0.2, early_winter: 0.25, mid_winter: 0.25, late_winter: 0.2, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: Coast Range sandstone and basalt.
     rock: [stone, smooth_basalt]
     outcrops: few
-    soil: {podzol: some, moss_block: some}
+    soil: {moss_block: many, podzol: few}
   micro: {fallen_logs: 0.018, trails: 0.004}
   also: ['biomesoplenty:cold_desert', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:ashen_savanna', 'terralith:basalt_cliffs', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:rocky_mountains', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:dunes', 'wilderwild:arid_savanna']
   rebase: {'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:savanna': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:arid_savanna': 'minecraft:forest'}
@@ -114,20 +114,21 @@
   tree_density: 0.6   # at full density the groves are too dark to see
   shrubs: {coyote_brush: 3, vine_maple: 0.5}
   shrub_cover: 0.12
-  ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
-  ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
+  ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.2, forest_mosses: 1, bluejoint: 0.3}
+  ground_density: 11   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
     vine_maple: {water: riparian}
     coast_redwood: {elevation: [0, 750]}
     red_alder: {water: riparian}
   # Grass: open bald ridges above the redwoods.
-  grass: {cover: [0.55, 0.80], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.40, 0.65], seed_heads: [0.05, 0.18], patchy: [0.15, 0.35]}
+  grass: {cover: [0.25, 0.50], height: [0.35, 0.60], lean: [0.14, 0.34], straw: [0.03, 0.15], seed_heads: [0.02, 0.08], patchy: [0.15, 0.35], seasons: {straw: {late_autumn: 0.05, early_winter: 0.1, mid_winter: 0.1, late_winter: 0.1, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: "Franciscan sandstone, shale and chert."
     rock: [stone, andesite]
     outcrops: few
-    soil: {podzol: many, coarse_dirt: few}
+    top: podzol   # needle litter; the 1:1 generator turns it to grass where satellites see few trees
+    soil: {grass_block: some, moss_block: few}
   micro: {fallen_logs: 0.02, trails: 0.005}
   terrain: {roughness: 0.3, cliffs: 0.3}
   fauna:   # Roosevelt elk stand in as deer; banana slug is on the wishlist
@@ -151,7 +152,7 @@
   patches:
     trees: {size: 96, share: 0.75, outside: 0.05}
   # Grass: gravel prairies, tan by late summer.
-  grass: {cover: [0.50, 0.75], height: [0.32, 0.55], lean: [0.10, 0.28], straw: [0.30, 0.50], seed_heads: [0.08, 0.20], patchy: [0.25, 0.45]}
+  grass: {cover: [0.50, 0.75], height: [0.32, 0.55], lean: [0.10, 0.28], straw: [0.30, 0.50], seed_heads: [0.08, 0.20], patchy: [0.25, 0.45], seasons: {straw: {late_autumn: 0.15, early_winter: 0.2, mid_winter: 0.2, late_winter: 0.2, early_spring: 0.0}}}   # rain keeps it green all winter
   ground_surface:
     geology: Glacial outwash and till.
     soil: {coarse_dirt: few, podzol: some}
