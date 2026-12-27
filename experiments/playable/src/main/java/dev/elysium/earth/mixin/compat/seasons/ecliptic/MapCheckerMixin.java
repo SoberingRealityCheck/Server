@@ -1,16 +1,24 @@
 package dev.elysium.earth.mixin.compat.seasons.ecliptic;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import com.teamtea.eclipticseasons.common.core.map.BiomeHolder;
 import com.teamtea.eclipticseasons.common.core.map.MapChecker;
+import com.teamtea.eclipticseasons.common.registry.AttachmentRegistry;
 import dev.elysium.earth.compat.SnowCover;
 import dev.elysium.earth.compat.SnowLine;
 import io.github.pirut.chunks3.CubeWorld;
+import dev.elysium.earth.gen.Patience;
 import io.github.pirut.chunks3.CubicLevel;
+import io.github.pirut.chunks3.ServerCubeWorld;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.spongepowered.asm.mixin.Mixin;
@@ -78,6 +86,21 @@ abstract class MapCheckerMixin {
             if (!MapChecker.isSmallBiome(biome)) return biome;
         }
         return own;
+    }
+
+    /**
+     * The biomes of a chunk are listed as it loads, on the server thread. Land that is not here yet held everyone up a
+     * second and a half for every tile; its list stays as it was and is made when the chunk loads next.
+     */
+    @Inject(method = "getOrUpdateChunkBiomeData", at = @At("HEAD"), cancellable = true)
+    private static void elysium$laterBiomes(ServerLevel level, ChunkAccess chunk, ChunkPos pos, CallbackInfoReturnable<BiomeHolder> info) {
+        if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes) || !cubes.isOwnerThread()) return;
+        int x = pos.getMinBlockX(), z = pos.getMinBlockZ();
+        boolean here = Patience.during(true, () -> {
+            for (int i = 0; i < 4; i++) if (cubes.skyTop(x + 15 * (i & 1), z + 15 * (i >> 1)) < CubeWorld.MIN_Y) return false;
+            return true;
+        });
+        if (!here) info.setReturnValue(((AttachmentTarget) chunk).getAttachedOrCreate(AttachmentRegistry.BIOME_HOLDER));
     }
 
     @Inject(method = {"getSurfaceBiome(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;", "getUnCachedSurfaceBiome"},

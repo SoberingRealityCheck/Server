@@ -25,6 +25,7 @@
     "CubicBuildHeightMixin",
     "CubicPlacementMixin",
     "CubicEntityMixin",
+    "CubicFluidContactMixin",
     "CubicEntityHoldMixin",
     "CubicTravelMixin",
     "CubicRespawnMixin",
