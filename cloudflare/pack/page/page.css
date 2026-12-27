@@ -38,3 +38,6 @@ li a { color: #f0a878; }
 .plain { color: var(--ink); background: #4a3b2e; }
 .plain:hover { background: #5d4c3b; }
 h2 + .person { border-top: 0; }
+#change { margin-top: 16px; }
+#answer { margin-top: 0; }
+#ask:not([hidden]) + #answer { margin-top: 16px; }

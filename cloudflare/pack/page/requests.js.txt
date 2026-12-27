@@ -3,6 +3,7 @@ const problems = {
 	wrong: "That isn't the owner password.",
 	blocked: "Too many wrong tries. Wait an hour, then try again.",
 	slow: "Too many tries at once. Wait a minute, then try again.",
+	changed: "They have just changed that name. Reload the page to see the new one.",
 	server: "The game server didn't confirm the change, so nothing was saved. Try again.",
 };
 const GROUPS = ["waiting", "approved", "declined"];
@@ -38,6 +39,7 @@ function row(person) {
 	const rest = document.createElement("span");
 	const day = new Date(person.asked).toLocaleDateString(undefined, { dateStyle: "medium" });
 	rest.textContent = `${person.real}, ${day}${person.checked ? "" : ". The name couldn't be looked up, so check its spelling."}`;
+	if (person.was) rest.textContent += person.proven ? ` Changed from ${person.was}.` : ` Says this replaces ${person.was}. If so, decline that one.`;
 	about.append(name, rest);
 	made.append(about);
 	if (person.answer !== "approved") made.append(button("Approve", person, "approved"));

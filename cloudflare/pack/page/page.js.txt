@@ -7,6 +7,9 @@ const problems = {
 	real: "Fill in your real name.",
 	nobody: "No Minecraft account has that name. Check the spelling.",
 	full: "No more requests can be sent today. Tell Clay directly.",
+	taken: "There is already a request for that Minecraft name. If it's yours, tell Clay.",
+	locked: "That request can't be changed from here. Tell Clay what to correct.",
+	gone: "Your earlier request isn't there any more. Reload the page and send a new one.",
 	expired: "This page has been open too long. Reload it and enter the password again.",
 };
 const answers = {
@@ -15,6 +18,8 @@ const answers = {
 	declined: (name) => `The request for ${name} wasn't approved. Ask Clay about it.`,
 };
 let expires, ticket;
+/** The Minecraft name of the request being corrected, or null for a new one. */
+let changing = null;
 
 async function post(path, body) {
 	try {
@@ -27,8 +32,20 @@ async function post(path, body) {
 }
 
 function showAnswer({ name, answer }) {
+	changing = null;
 	$("answer").textContent = answers[answer](name);
-	$("ask").hidden = answer === "approved" || answer === "waiting";
+	$("ask").hidden = true;
+	$("change").hidden = false;
+	$("change").onclick = () => {
+		changing = name;
+		$("name").value = name;
+		$("real").value = "";
+		$("send").textContent = "Send the change";
+		$("answer").textContent = answer === "approved" ? "Clay has to approve a different Minecraft name before it can join. The old one is taken off the server." : "";
+		$("ask").hidden = false;
+		$("change").hidden = true;
+		$("name").focus();
+	};
 }
 
 $("door").addEventListener("submit", async (event) => {
@@ -65,7 +82,6 @@ $("door").addEventListener("submit", async (event) => {
 	// Someone who asked before sees the answer so far.
 	const name = localStorage.getItem("name");
 	if (name) {
-		$("name").value = name;
 		const before = await post("/ask", JSON.stringify({ ticket, name }));
 		if (before.answer) showAnswer(before);
 	}
@@ -76,12 +92,15 @@ $("ask").addEventListener("submit", async (event) => {
 	const button = event.target.querySelector("button");
 	button.disabled = true;
 	$("answer").textContent = "";
-	const answer = await post("/ask", JSON.stringify({ ticket, name: $("name").value, real: $("real").value }));
+	const old = changing ? { old: changing, key: localStorage.getItem("key") ?? "" } : {};
+	const answer = await post("/ask", JSON.stringify({ ticket, name: $("name").value, real: $("real").value, ...old }));
 	button.disabled = false;
 	if (answer.problem) {
 		$("answer").textContent = answer.problem;
 		return;
 	}
 	localStorage.setItem("name", answer.name);
+	if (answer.key) localStorage.setItem("key", answer.key);
+	else localStorage.removeItem("key");
 	showAnswer(answer);
 });

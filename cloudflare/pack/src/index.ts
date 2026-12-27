@@ -49,6 +49,10 @@ interface Person {
 	checked: number;
 	answer: Answer;
 	asked: string;
+	/** The name asked for before, if this request replaces another. */
+	was: string | null;
+	/** 1 if that was proven, 0 if the browser only said so. */
+	proven: number;
 	[column: string]: SqlStorageValue;
 }
 
@@ -62,6 +66,10 @@ export class Gate extends DurableObject<Env> {
 		super(ctx, env);
 		ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS count (day TEXT, what TEXT, n REAL, PRIMARY KEY (day, what))");
 		ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS person (id TEXT PRIMARY KEY, name TEXT, real TEXT, checked INTEGER, answer TEXT, asked TEXT)");
+		if (!ctx.storage.sql.exec("SELECT 1 FROM pragma_table_info('person') WHERE name = 'was'").toArray().length) {
+			ctx.storage.sql.exec("ALTER TABLE person ADD COLUMN was TEXT");
+			ctx.storage.sql.exec("ALTER TABLE person ADD COLUMN proven INTEGER DEFAULT 0");
+		}
 	}
 
 	private count(period: string, what: string): number {
@@ -122,32 +130,68 @@ export class Gate extends DurableObject<Env> {
 		this.ctx.storage.kv.delete("packs");
 	}
 
-	person(name: string): Answer | null {
-		return this.ctx.storage.sql.exec<{ answer: Answer }>("SELECT answer FROM person WHERE id = ?", name.toLowerCase()).toArray()[0]?.answer ?? null;
+	person(name: string): { name: string; answer: Answer; asked: string } | null {
+		return this.ctx.storage.sql.exec<{ name: string; answer: Answer; asked: string }>("SELECT name, answer, asked FROM person WHERE id = ?", name.toLowerCase()).toArray()[0] ?? null;
+	}
+
+	/** One more request or correction from this address today, if it may. */
+	private another(who: string): boolean {
+		const day = this.today();
+		if (this.count(day, `ask ${who}`) >= Number(this.env.REQUESTS_PER_ADDRESS)) return false;
+		this.add(day, `ask ${who}`, 1);
+		return true;
+	}
+
+	private insert(name: string, real: string, checked: boolean, was: string | null, proven: boolean): string {
+		const asked = new Date().toISOString();
+		this.ctx.storage.sql.exec(
+			"INSERT INTO person (id, name, real, checked, answer, asked, was, proven) VALUES (?, ?, ?, ?, 'waiting', ?, ?, ?)",
+			name.toLowerCase(), name, real, checked ? 1 : 0, asked, was, proven ? 1 : 0,
+		);
+		return asked;
 	}
 
 	/** Keeps the first request for a name, so nobody can rewrite someone else's. */
-	ask(who: string, name: string, real: string, checked: boolean): Answer | "full" {
+	ask(who: string, name: string, real: string, checked: boolean, was: string | null): { answer: Answer; asked?: string } | "full" {
 		const known = this.person(name);
-		if (known) return known;
-		const day = this.today();
+		if (known) return { answer: known.answer };
 		const waiting = this.ctx.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM person WHERE answer = 'waiting'").one().n;
-		if (waiting >= Number(this.env.MOST_WAITING) || this.count(day, `ask ${who}`) >= Number(this.env.REQUESTS_PER_ADDRESS)) return "full";
-		this.add(day, `ask ${who}`, 1);
-		this.ctx.storage.sql.exec("INSERT INTO person VALUES (?, ?, ?, ?, 'waiting', ?)", name.toLowerCase(), name, real, checked ? 1 : 0, new Date().toISOString());
-		return "waiting";
+		if (waiting >= Number(this.env.MOST_WAITING) || !this.another(who)) return "full";
+		return { answer: "waiting", asked: this.insert(name, real, checked, was, false) };
+	}
+
+	/**
+	 * Corrects a request; the caller has checked that it is the asker's own. Another
+	 * Minecraft name has to be approved again. Says what the answer was before.
+	 */
+	change(who: string, old: string, since: string, name: string, real: string, checked: boolean): { answer: Answer; asked: string; before: Answer } | "gone" | "taken" | "full" {
+		const mine = this.person(old);
+		if (!mine || mine.asked !== since) return "gone";
+		const renamed = mine.name.toLowerCase() !== name.toLowerCase();
+		if (renamed && this.person(name)) return "taken";
+		if (!this.another(who)) return "full";
+		if (!renamed) {
+			const answer = mine.answer === "approved" ? "approved" : "waiting";
+			this.ctx.storage.sql.exec("UPDATE person SET real = ?, answer = ? WHERE id = ?", real, answer, name.toLowerCase());
+			return { answer, asked: mine.asked, before: mine.answer };
+		}
+		this.ctx.storage.sql.exec("DELETE FROM person WHERE id = ?", mine.name.toLowerCase());
+		return { answer: "waiting", asked: this.insert(name, real, checked, mine.name, true), before: mine.answer };
 	}
 
 	people(): Person[] {
-		return this.ctx.storage.sql.exec<Person>("SELECT name, real, checked, answer, asked FROM person ORDER BY asked DESC").toArray();
+		return this.ctx.storage.sql.exec<Person>("SELECT name, real, checked, answer, asked, was, proven FROM person ORDER BY asked DESC").toArray();
 	}
 
-	decide(name: string, answer: Answer | "deleted"): void {
+	/** False if the request is gone, because its asker has just changed the name. */
+	decide(name: string, answer: Answer | "deleted"): boolean {
+		if (!this.person(name)) return false;
 		if (answer === "deleted") {
 			this.ctx.storage.sql.exec("DELETE FROM person WHERE id = ?", name.toLowerCase());
-			return;
+			return true;
 		}
 		this.ctx.storage.sql.exec("UPDATE person SET answer = ? WHERE id = ?", answer, name.toLowerCase());
+		return true;
 	}
 
 	status() {
@@ -329,21 +373,50 @@ export default class extends WorkerEntrypoint<Env> {
 		return (await same(this.env, signature, hex(await sign(this.env, `${purpose} ${until}`, password)))) && Number(until) * 1000 > Date.now();
 	}
 
-	/** A request to join. Without a real name it only looks up the answer so far. */
+	/** Proves to a later visit that a request is its own. It outlives the friends' password. */
+	private async own(name: string, asked: string): Promise<string> {
+		return `${asked}.${hex(await sign(this.env, `own ${name.toLowerCase()} ${asked}`, ""))}`;
+	}
+
+	/**
+	 * A request to join. Without a real name it only looks up the answer so far. With
+	 * "old" it corrects an earlier request: "key" shows that it is the asker's own. Without
+	 * the key it is a new request, and the owner sees which one it says it replaces.
+	 */
 	private async ask(body: string, who: string): Promise<Response> {
 		const given = parse(body);
 		if (!(await this.valid(given.ticket ?? "", "ask", this.env.PASSWORD))) return json({ error: "expired" }, 403);
 		const name = (given.name ?? "").trim();
 		if (!NAME.test(name)) return json({ error: "name" }, 400);
-		const known = await gate(this.env).person(name);
-		if (known) return json({ name, answer: known });
+		const door = gate(this.env);
+		const old = NAME.test(given.old ?? "") ? given.old! : null;
+		const since = (given.key ?? "").slice(0, -65);
+		const mine = old !== null && since !== "" && (await same(this.env, given.key!, await this.own(old, since)));
+		if (given.real === undefined || !mine) {
+			const known = await door.person(name);
+			if (known && old && given.real !== undefined) return json({ error: "locked" }, 409);
+			if (known) return json({ name: known.name, answer: known.answer });
+			if (given.real === undefined) return json({ name, answer: null });
+		}
 		// Control and direction characters could make a name look like something else in the list.
-		const real = (given.real ?? "").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").trim().slice(0, 60);
-		if (!real) return json(given.real === undefined ? { name, answer: null } : { error: "real" }, given.real === undefined ? 200 : 400);
+		const real = given.real.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").trim().slice(0, 60);
+		if (!real) return json({ error: "real" }, 400);
 		const spelled = await minecraftName(name);
 		if (spelled === null) return json({ error: "nobody" }, 404);
-		const answer = await gate(this.env).ask(who, spelled ?? name, real, spelled !== undefined);
-		return answer === "full" ? json({ error: "full" }, 429) : json({ name: spelled ?? name, answer });
+		const right = spelled ?? name;
+		if (!mine) {
+			const made = await door.ask(who, right, real, spelled !== undefined, old);
+			if (made === "full") return json({ error: "full" }, 429);
+			return json({ name: right, answer: made.answer, key: made.asked && (await this.own(right, made.asked)) });
+		}
+		const made = await door.change(who, old, since, right, real, spelled !== undefined);
+		if (typeof made === "string") return json({ error: made }, made === "full" ? 429 : 409);
+		if (made.before === "approved" && right.toLowerCase() !== old.toLowerCase()) {
+			// The old name may be a stranger's, so it must not stay on the server. If this
+			// fails, the workflow is already queued there and still takes the name off.
+			await tellServer(this.env, "disallow", [old]).catch((e) => console.log("taking a changed name off:", String(e)));
+		}
+		return json({ name: right, answer: made.answer, key: await this.own(right, made.asked) });
 	}
 
 	/** Everything behind the owner's own password. */
@@ -368,11 +441,14 @@ export default class extends WorkerEntrypoint<Env> {
 			try {
 				// The server first, so the list never says more than what is true there.
 				if (answer === "approved") await tellServer(this.env, "allow", [name]);
-				else if (before === "approved") await tellServer(this.env, "disallow", [name]);
+				else if (before.answer === "approved") await tellServer(this.env, "disallow", [name]);
 			} catch {
 				return json({ error: "server" }, 502);
 			}
-			await gate(this.env).decide(name, answer);
+			if (!(await gate(this.env).decide(name, answer)) && answer === "approved") {
+				await tellServer(this.env, "disallow", [name]).catch((e) => console.log("taking a changed name off:", String(e)));
+				return json({ error: "changed" }, 409);
+			}
 		}
 		return json({ people: await gate(this.env).people() });
 	}

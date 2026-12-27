@@ -85,7 +85,9 @@ uv run publish.py status
   and Decline. Approve adds the name to the live world's allowlist without waking the
   server. A new world gets all approved names again from `game.py deploy` and
   `publish.py pack`, or by hand from `publish.py allow`. Real names are only in the
-  Durable Object and on that page.
+  Durable Object and on that page. The browser that sent a request holds a key to correct
+  it. A changed Minecraft name waits for approval again, and the old one comes off the
+  allowlist.
 - **Password.** `publish.py password` sets it and ends every link already given out.
   Friends who had it need the new one. `owner-password` does the same for
   `/requests`. Neither is ever in this repo.

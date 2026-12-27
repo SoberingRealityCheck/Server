@@ -34,8 +34,8 @@
 		"WRONG_PER_HOUR": "10",
 		// How long a download link can start or resume a download.
 		"LINK_MINUTES": "120",
-		// New requests to join per UTC day for one internet address, and unanswered in all.
-		"REQUESTS_PER_ADDRESS": "5",
+		// New requests to join and corrections per UTC day for one internet address, and unanswered in all.
+		"REQUESTS_PER_ADDRESS": "10",
 		"MOST_WAITING": "100"
 	}
 	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests) and
