@@ -17,6 +17,7 @@
     uv run game.py where                  which data centre it runs in
     uv run game.py place NAME REGION      create a world name and show where it landed
     uv run game.py saves                  every save, newest first
+    uv run game.py keep KEY               never thin out this save
     uv run game.py rollback KEY           use an older save at the next start
 
 Uses the same key as job.py.
@@ -25,7 +26,7 @@ import json, os, re, subprocess, sys, time, uuid
 
 from job import ENDED, HERE, TOKEN, account, api
 
-OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes"}
+OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes", "keep"}
 
 
 def call(acct: str, op: str, args: list[str]):

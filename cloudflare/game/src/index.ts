@@ -163,19 +163,20 @@ export class World extends DurableObject<Env> {
 
 	/**
 	 * Thins out old saves: every save of the last 24 hours, then one a day for 30
-	 * days. Then deletes chunks that no kept save uses. Runs only while asleep,
+	 * days, and those marked with "game.py keep" for good. Then deletes chunks that no kept save uses. Runs only while asleep,
 	 * when nothing is uploading.
 	 */
 	private async tidy(): Promise<void> {
 		const all = [...(await this.saves())].reverse(); // newest first
 		const latest = await this.get<Save | null>("latest", null);
+		const pinned = new Set(await this.get<string[]>("pinned", []));
 		const days = new Set<string>();
 		const keep: Save[] = [];
 		const drop: [string, Save][] = [];
 		for (const [id, s] of all) {
 			const age = Date.now() - s.at;
 			const day = new Date(s.at).toISOString().slice(0, 10);
-			const wanted = s.key === latest?.key || age < 24 * HOUR || (age < 30 * 24 * HOUR && !days.has(day));
+			const wanted = pinned.has(s.key) || s.key === latest?.key || age < 24 * HOUR || (age < 30 * 24 * HOUR && !days.has(day));
 			if (wanted) {
 				days.add(day);
 				keep.push(s);
@@ -319,6 +320,12 @@ export class World extends DurableObject<Env> {
 			}
 			case "saves":
 				return [...(await this.saves()).values()].reverse();
+			case "keep": {
+				if (![...(await this.saves()).values()].some((s) => s.key === args[0])) throw new Error("No such save");
+				const pinned = [...new Set([...(await this.get<string[]>("pinned", [])), args[0]])];
+				await this.ctx.storage.put("pinned", pinned);
+				return pinned;
+			}
 			case "crashes": {
 				if (args[0]) return (await (await this.env.SAVES.get(inWorld(this.env, args[0])))?.text())?.slice(0, 900_000) ?? "No such report";
 				const page = await this.env.SAVES.list({ prefix: inWorld(this.env, "crashes/") });
