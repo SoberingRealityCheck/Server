@@ -35,14 +35,17 @@ public final class SketchPainter {
 	}
 
 	/** Structures the map marks. */
-	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, STATION, GATE, TOWER }
+	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, BATTLEFIELD, VILLAGE, HALL, CASTLE, STATION, GATE, TOWER }
 
 	/** A marked place, at a block position. */
 	public record Mark(int x, int z, Sign sign) {
 	}
 
-	/** One chunk. trees is the share of it seen to be under trees, or -1 where nobody has looked. */
-	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city) {
+	/**
+	 * One chunk. trees is the share of it seen to be under trees, or -1 where nobody has looked. built has a bit per column
+	 * inside a building, as water does, and roof is the height of the tallest; city is for worlds that draw buildings elsewhere.
+	 */
+	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof) {
 	}
 
 	/** Land seen from far away, in coarse cells. Distances in blocks; spacing is how far apart the asker's samples are. */
@@ -72,6 +75,9 @@ public final class SketchPainter {
 	/** Below this scale single trees are gone. */
 	private static final double SMALL = 0.125;
 
+	/** Below this one, what stood about a castle goes too. */
+	private static final double TINY = 1 / 40.0;
+
 	/** Water share above which a pixel is inked as water. Under half, so a thin stream holds together. */
 	private static final float WET = 0.3f;
 	private static final int EMBER = 0xC07A1C, BEAM = 0x2F6690, RUBBER = -1, LINE = 0x2E2420, SHADE = 0x3C322E, WATER = 0x463E3E;
@@ -92,6 +98,7 @@ public final class SketchPainter {
 	private final boolean tall;
 
 	private final Grid heights, broad, water;
+	private final @Nullable Grid built; // null without buildings, and where they are too small to draw
 	private final float[] maskNodes;
 	private final long maskX, maskZ;
 	private final int maskSide;
@@ -111,6 +118,7 @@ public final class SketchPainter {
 		broad = new Grid(heights.values.clone(), heights.first, heights.firstX, heights.firstZ, heights.spacing, heights.width, heights.depth);
 		for (int pass = 0; pass < 12; pass++) blur(broad.values, broad.width); // the lie of a whole hillside
 		water = waterGrid(Math.max(1, (int) Math.round(1 / scale)));
+		built = scale < SMALL ? null : builtGrid(Math.max(1, (int) Math.round(1 / scale)));
 		maskX = Math.floorDiv(originX - MARGIN, MASK_CELL);
 		maskZ = Math.floorDiv(originZ - MARGIN, MASK_CELL);
 		maskSide = (size + 2 * MARGIN) / MASK_CELL + 2;
@@ -245,6 +253,29 @@ public final class SketchPainter {
 		}
 		if (spacing <= 2) blur(grid.values, grid.width); // joins water columns that only touch at corners
 		return grid;
+	}
+
+	/** The share of each square of ground that lies inside buildings. */
+	private @Nullable Grid builtGrid(int spacing) {
+		Grid grid = grid(spacing, spacing / 2.0);
+		boolean any = false;
+		for (int j = 0; j < grid.depth; j++) {
+			for (int i = 0; i < grid.width; i++) {
+				int x = (int) ((grid.firstX + i) * spacing), z = (int) ((grid.firstZ + j) * spacing);
+				Patch patch = land.apply(x >> 4, z >> 4);
+				if (patch == null || patch.built == null) continue;
+				int count = 0;
+				for (int dx = 0; dx < spacing; dx++) {
+					for (int dz = 0; dz < spacing; dz++) {
+						int bit = ((z + dz) & 15) * 16 + ((x + dx) & 15);
+						count += (int) (patch.built[bit >> 6] >> (bit & 63) & 1);
+					}
+				}
+				grid.values[j * grid.width + i] = count / (float) (spacing * spacing);
+				any |= count > 0;
+			}
+		}
+		return any ? grid : null;
 	}
 
 	/** Takes out lone bumps and pits (a boulder, a tree without leaf tags) that would each get a ring of their own. */
@@ -426,9 +457,41 @@ public final class SketchPainter {
 				if (wet[n] > WET) ink(page, p, WATER, (float) (0.16 + 0.1 * noise(u, v, 5, 61)) * m);
 			}
 		}
+		if (built != null) buildings(page, mask, side);
 		scribbles(page);
 		marks(page, marks);
 		return argb(page);
+	}
+
+	/** Buildings from above: a shaky outline, the inside hatched one way, a little unevenly from one to the next. */
+	private void buildings(float[] page, float[] mask, int side) {
+		float[] in = new float[side * side];
+		double shake = Math.min(1, scale); // small ones would shake to pieces
+		for (int j = 0; j < side; j++) {
+			for (int i = 0; i < side; i++) {
+				double u = originX + i - PAD + 0.5, v = originZ + j - PAD + 0.5;
+				double bu = u + (noise(u, v, 17, 101) * 1.8 + noise(u, v, 5, 102) * 0.9) * shake;
+				double bv = v + (noise(u, v, 17, 103) * 1.8 + noise(u, v, 5, 104) * 0.9) * shake;
+				in[j * side + i] = built.at(bu / scale, bv / scale);
+			}
+		}
+		float[] edge = in.clone();
+		blur(edge, side);
+		for (int j = 0; j < size; j++) {
+			for (int i = 0; i < size; i++) {
+				int n = (j + PAD) * side + i + PAD, p = j * size + i;
+				float inside = clamp((edge[n] - 0.35f) * 5), m = mask[n];
+				if (m <= 0 || edge[n] <= 0.02f) continue;
+				double u = originX + i + 0.5, v = originZ + j + 0.5;
+				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
+				for (int channel = 0; channel < 4; channel++) page[p * 4 + channel] *= 1 - 0.75f * inside; // the ground's lines stop at the walls
+				float gx = (edge[n + 1] - edge[n - 1]) / 2, gz = (edge[n + side] - edge[n - side]) / 2;
+				// Strokes a few pixels apart, pressed harder here and there and lifted now and then
+				float hatch = clamp((Math.sin((u * 1.15 + v + noise(u, v, 34, 105) * 5) * Math.PI / 3.6) - 0.05) * 1.6) * clamp(0.75 + 1.1 * noise(u, v, 13, 107));
+				ink(page, p, SHADE, inside * (float) (0.16 + 0.4 * hatch * (0.8 + 0.5 * noise(u, v, 40, 106))) * m);
+				ink(page, p, LINE, clamp(Math.sqrt(gx * gx + gz * gz) * 4.2 - 0.25) * clamp(0.92 + 0.5 * grain) * m);
+			}
+		}
 	}
 
 	private int[] argb(float[] page) {
@@ -472,12 +535,18 @@ public final class SketchPainter {
 		return land.apply(x >> 4, z >> 4);
 	}
 
+	/** Whether a tree drawn here would stand on a roof. */
+	private boolean builtNear(double u, double v) {
+		for (int k = 0; k < 9; k++) if (built.at((u + (k % 3 - 1) * 5) / scale, (v + (k / 3 - 1) * 5) / scale) > 0.3f) return true;
+		return false;
+	}
+
 	private void scribble(float[] page, long cx, long cz, double detail) {
 		java.util.Random random = random(cx, cz);
 		double u = (cx + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE;
 		Patch patch = patchAt(u, v);
 		Growth growth = patch != null ? patch.growth : far.growth(u / scale, v / scale);
-		if (growth == null || patch != null && patch.city || water.at(u / scale, v / scale) > 0.15f) return;
+		if (growth == null || patch != null && (patch.city || built != null && builtNear(u, v)) || water.at(u / scale, v / scale) > 0.15f) return;
 		float m = mask(u, v);
 		if (m < 0.6f) return;
 		m *= 0.88f;
@@ -625,27 +694,39 @@ public final class SketchPainter {
 		}
 	}
 
-	/** Far out, a city is a knot of broken towers. */
+	/** Far out, a city is a knot of broken towers, and a town of low roofs a few gables. */
 	private void skyline(float[] page, long cx, long cz) {
 		java.util.Random random = random(cx, cz);
 		double u = (cx + 0.3 + 0.4 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.3 + 0.4 * random.nextDouble()) * SCRIBBLE;
-		boolean built = false;
-		for (int i = -1; i <= 1 && !built; i++) {
-			for (int j = -1; j <= 1 && !built; j++) {
-				Patch patch = patchAt(u + i * 7, v + j * 7);
-				built = patch != null && patch.city;
+		int found = 0;
+		double height = 0;
+		for (int i = -1; i <= 1; i++) {
+			for (int j = -1; j <= 1; j++) {
+				double tu = u + i * 7, tv = v + j * 7;
+				Patch patch = patchAt(tu, tv);
+				if (patch == null || !patch.city && patch.built == null) continue;
+				found++;
+				height = Math.max(height, patch.city ? 60 : patch.roof - broad.at(tu / scale, tv / scale));
 			}
 		}
-		if (!built || mask(u, v) < 0.3f) return;
+		if (found == 0 || mask(u, v) < 0.3f) return;
+		if (height < 14) {
+			for (int house = 0; house < Math.min(3, 1 + found / 3); house++) {
+				double left = (house - 1) * 7 + random.nextDouble() * 2, foot = 5 - (house & 1) * 5 + jit(random), wide = 5 + random.nextDouble() * 1.5, eaves = foot - 3.5;
+				path(page, u, v, 1, 0.55f, 0.92f, random, left, foot, left, eaves, left + wide / 2, eaves - 3.2 - random.nextDouble(), left + wide, eaves, left + wide, foot, left, foot);
+			}
+			return;
+		}
+		double tall = Math.min(1.5, 0.45 + height / 110);
 		for (int tower = -1; tower <= 1; tower++) {
-			double left = tower * 6 - 2.5, high = -4 - random.nextDouble() * 9;
+			double left = tower * 6 - 2.5, high = (-4 - random.nextDouble() * 9) * tall;
 			path(page, u, v, 1, 0.6f, 0.95f, random, left, 6, left, high, left + 2, high + 2.5, left + 5, high - 1, left + 5, 6);
 		}
 	}
 
 	/** Marks a player has earned, which show wherever they are. */
 	private static boolean known(Sign sign) {
-		return sign == Sign.GATE || sign == Sign.TOWER;
+		return sign == Sign.GATE || sign == Sign.TOWER || sign == Sign.CASTLE;
 	}
 
 	/** Marks shrink as the map zooms out, to half their size at 128 blocks a pixel. */
@@ -664,7 +745,7 @@ public final class SketchPainter {
 		double shrink = shrink(), cellSize = MARK_CELL * shrink;
 		for (Mark mark : marks) {
 			// Far out only the landmarks that matter to a traveller stay.
-			if (!near(mark) || scale < SMALL && mark.sign != Sign.STATION && !known(mark.sign)) continue;
+			if (!near(mark) || scale < SMALL && mark.sign.compareTo(Sign.BATTLEFIELD) < 0 || scale < TINY && mark.sign != Sign.STATION && !known(mark.sign)) continue;
 			if (!known(mark.sign) && mask(mark.x * scale, mark.z * scale) < 0.3f) continue;
 			long cell = (long) Math.floor(mark.x * scale / cellSize) * 1_000_003L + (long) Math.floor(mark.z * scale / cellSize);
 			chosen.merge(cell, mark, (a, b) -> a.sign != b.sign ? (a.sign.compareTo(b.sign) > 0 ? a : b) : (a.x != b.x ? (a.x < b.x ? a : b) : (a.z < b.z ? a : b)));
@@ -706,6 +787,52 @@ public final class SketchPainter {
 			}
 			case TEMPLE -> {
 				path(page, u, v, size, 0.95f * BOLD, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
+			}
+			case CASTLE -> {
+				// A keep on its hill, one corner fallen, between two broken towers of its wall
+				path(page, u, v, size, 1.3f * BOLD, 1, random, -4.6, 5, -4.6, -9, -3, -9, -3, -7, -1.2, -7, -1.2, -9.4, 0.6, -9.4, 1, -5.6, 3, -4, 3.4, -0.6, 4.8, 0.6, 4.8, 5);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -1.2, 5, -1.2, 1.4, 0.2, 0, 1.6, 1.4, 1.6, 5);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, -12, 6.4, -12, -3.6, -10.4, -2.4, -9.4, -4.6, -8, -4, -8, 6);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, 8.4, 6, 8.4, -1, 10, 0.4, 11, -2.4, 12.2, -1.6, 12.2, 6.4);
+				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, -8, 1.4, -6.6, 1.2, -6.4, 2.4, -4.8, 2.2);
+				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, 4.8, 3.6, 6.4, 2.6, 8.4, 3);
+				for (int k = 0; k < 4; k++) path(page, u, v, size, 0.5f * BOLD, 0.65f, random, 2.4 + k * 0.6, -2.4 + k * 1.8, 4 + k * 0.2, -0.2 + k * 1.4);
+				for (int k = 0; k < 5; k++) path(page, u, v, size, 0.5f * BOLD, 0.7f, random, -13 + k * 6 + jit(random), 8.4 + jit(random) * 0.4, -14 + k * 6.4, 11.4);
+				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, -14.5, 8.2, -7, 6.4, 0, 5.6, 7, 6.4, 14.5, 8.4);
+			}
+			case VILLAGE -> {
+				// Two roofs, one down to its rafters, inside a ring wall with a gap
+				path(page, u, v, size, 0.85f * BOLD, 1, random, -7.6, 4, -7.6, -1.6, -4, -5.4, -0.4, -1.6, -0.4, 4, -7.6, 4);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 1.4, 4.6, 1.4, 0, 3.4, -2.4);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 8, 4.6, 8, 0.6, 4.6, -4);
+				path(page, u, v, size, 0.55f * BOLD, 0.85f, random, 3.4, 0.4, 5.4, -3);
+				path(page, u, v, size, 0.55f * BOLD, 0.85f, random, 5.4, 1, 6.6, -1.6);
+				path(page, u, v, size, 0.75f * BOLD, 0.9f, random, -11, 0, -8.8, -5, -4.6, -8, 0.6, -8.8);
+				path(page, u, v, size, 0.75f * BOLD, 0.9f, random, 4, -8.2, 8.4, -6, 11.4, -1.6, 11.8, 3);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, -11.4, 3, -9.8, 7.4, -5.8, 9.8, -2, 10.4, -2, 7.4);
+				path(page, u, v, size, 1.05f * BOLD, 1, random, 2.4, 7.4, 2.4, 10.4, 7, 9.4, 11, 6);
+			}
+			case HALL -> {
+				// A long hall with its roof gone: gable at one end, pillars down the side
+				path(page, u, v, size, 1.1f * BOLD, 1, random, -11, 7, -11, -2.6, -7, -9.4, -3, -2.6, -3, 7);
+				path(page, u, v, size, 0.6f * BOLD, 0.9f, random, -8.6, 7, -8.6, 2.4, -7, 0.4, -5.4, 2.4, -5.4, 7);
+				for (int k = 0; k < 4; k++) {
+					double left = 0.4 + k * 3.6, top = -1.6 - random.nextDouble() * 3.4 + (k == 2 ? 4 : 0);
+					path(page, u, v, size, 1.15f * BOLD, 1, random, left, 6.4 - k * 0.5, left, top);
+				}
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -7, -9.4, -2.6, -9.8, -0.6, -8.8);
+				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, -12.4, 7.2, -3, 7.2, 13, 4.6);
+			}
+			case BATTLEFIELD -> {
+				// A blade and a broken spear left standing, a torn banner, graves
+				path(page, u, v, size, 1.05f * BOLD, 1, random, -1.6, 7.4, -5.6, -4.4);
+				path(page, u, v, size, 1.35f * BOLD, 1, random, -5.8, -5.2, -6.9, -8.4);
+				path(page, u, v, size, 0.95f * BOLD, 1, random, -8.2, -3.2, -3, -5.2);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 2, 7, 4.2, -10.4);
+				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, 4.2, -10.4, 10.4, -8.6, 8.4, -6.8, 10, -4.4, 6.4, -5, 3.6, -4);
+				path(page, u, v, size, 0.85f * BOLD, 1, random, 8.4, 7, 9.6, 1.6, 8.8, 0.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -12.4, 7.6, -10.6, 5.2, -8.4, 7.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, -12.6, 8, -4, 7.2, 4, 7.8, 12.6, 7);
 			}
 			case GATE -> {
 				// The sanctuary as it stands (GateHall): the ring wall, hearths inside, and round them the vault's ribs, each snapped at its own height.

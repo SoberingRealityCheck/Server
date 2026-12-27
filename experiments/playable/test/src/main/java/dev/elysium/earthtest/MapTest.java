@@ -182,6 +182,24 @@ public final class MapTest implements ModInitializer {
         return SurveyorExploration.of(tester.player).starts().row(Level.OVERWORLD).entrySet().stream().filter(e -> !e.getKey().identifier().getPath().contains("underground") && e.getValue().longStream().mapToObj(ChunkPos::unpack).anyMatch(p -> p.getChessboardDistance(at) < 12)).map(e -> e.getKey().identifier().toString()).toList();
     }
 
+    /** Server thread. Columns within some chunks of a block recorded as inside a building: how many, and how many of them the generator has no building in. */
+    private int[] roofs(int x, int z, int reach) {
+        int[] found = new int[2];
+        for (int cx = (x >> 4) - reach; cx <= (x >> 4) + reach; cx++) for (int cz = (z >> 4) - reach; cz <= (z >> 4) + reach; cz++) {
+            ChunkPos pos = new ChunkPos(cx, cz);
+            ChunkSummary chunk = terrain().get(pos);
+            if (chunk == null) continue;
+            var raw = chunk.toSingleLayer(null, null, 0);
+            var palette = terrain().getBiomePalette(pos);
+            for (int i = 0; i < 256; i++) {
+                if (!raw.exists().get(i) || !palette.registry().getKey(palette.byId(raw.biomes()[i])).getPath().equals("ruined_city")) continue;
+                found[0]++;
+                if (host.cubes().generator().buildingFloor(pos.getMinBlockX() + (i >> 4), pos.getMinBlockZ() + (i & 15)) == Integer.MIN_VALUE) found[1]++;
+            }
+        }
+        return found;
+    }
+
     /** Server thread. The top block of a column and the water over it, read block by block; null if a cube is missing. */
     private Object[] truth(int x, int z) {
         int water = 0;
@@ -414,6 +432,37 @@ public final class MapTest implements ModInitializer {
             host.check("surveyed but not visited, it is not marked", host.on(() -> stored(ChunkPos.containing(place)).guess && visited(place).isEmpty()), place);
             go(x, ground(x, z) + 2, z);
             host.check("visited, it is", host.until(200, () -> !visited(place).isEmpty()), host.on(() -> visited(place)));
+        });
+
+        host.section("city", () -> {
+            // The middle of Santa Fe, unless -Dearthtest.map.city=x,z says another; the tiles must hold its towns.
+            int[] at = Arrays.stream(System.getProperty("earthtest.map.city", "-530574,454211").split(",")).mapToInt(Integer::parseInt).toArray();
+            go(at[0] - 450, ground(at[0] - 450, at[1]) + 40, at[1]);
+            host.until(1200, () -> stored(new ChunkPos(at[0] >> 4, at[1] >> 4)) != null);
+            host.ticks(40);
+            host.check("a city surveyed from afar shows no buildings", host.on(() -> stored(new ChunkPos(at[0] >> 4, at[1] >> 4)).guess && roofs(at[0], at[1], 3)[0] == 0), host.on(() -> roofs(at[0], at[1], 3)[0]));
+            go(at[0], ground(at[0], at[1]) + 40, at[1]);
+            host.until(600, () -> roofs(at[0], at[1], 3)[0] > 500);
+            host.ticks(100);
+            int[] roofs = host.on(() -> roofs(at[0], at[1], 3));
+            host.check("visited, it does", roofs[0] > 500, roofs[0] + " columns of 12544");
+            host.check("only where buildings are", roofs[1] == 0, roofs[1]);
+            double[] cost = host.on(() -> CubicSurvey.stats(host.level()));
+            host.check("recording it is cheap", cost[2] < 1000, String.format("%.0f us a chunk, slowest %.0f, slowest tick %.0f", cost[2], cost[3], cost[4]));
+        });
+
+        // What the generator says it has built: run with -Delysium.earth.castles=x,z,seed, which puts a castle there.
+        if (System.getProperty("elysium.earth.castles") != null) host.section("domains", () -> {
+            int[] at = Arrays.stream(System.getProperty("elysium.earth.castles").split(";")[0].split(",")).mapToInt(Integer::parseInt).toArray();
+            go(at[0] - 700, ground(at[0] - 700, at[1]) + 40, at[1]);
+            host.check("the generator knows of a place", host.until(2400, () -> !host.cubes().generator().places(at[0] - 300, at[1] - 300, at[0] + 300, at[1] + 300).isEmpty()), host.on(() -> host.cubes().generator().places(at[0] - 1500, at[1] - 1500, at[0] + 1500, at[1] + 1500)));
+            var place = host.on(() -> host.cubes().generator().places(at[0] - 300, at[1] - 300, at[0] + 300, at[1] + 300).getFirst());
+            var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("elysium_map", "place/" + place.kind() + "/" + place.at().getX() + "/" + place.at().getZ());
+            java.util.function.Supplier<Boolean> marked = () -> folk.sisby.surveyor.landmark.WorldLandmarks.of(host.level()).get(folk.sisby.surveyor.landmark.WorldLandmarks.GLOBAL, id) != null;
+            host.ticks(100);
+            host.check("from afar it is not marked", !host.on(marked::get), id);
+            go(place.at().getX() + 20, place.at().getY() + 40, place.at().getZ());
+            host.check("up close it is", host.until(400, marked::get), id);
         });
 
         host.section("a second player", () -> {

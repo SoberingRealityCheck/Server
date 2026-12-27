@@ -73,6 +73,16 @@ public interface CubeGenerator {
      */
     default @javax.annotation.Nullable Glimpse glimpse(int level, int x, int z, boolean biome) { return null; }
 
+    /** Top of the ground floor of the building on a column, or {@link Integer#MIN_VALUE} where none was generated. For maps. */
+    default int buildingFloor(int x, int z) { return Integer.MIN_VALUE; }
+    /** Something large that was built, for maps: what it is ({@code castle}, {@code village}, ...) and a block on the ground in its middle. */
+    record Place(String kind, net.minecraft.core.BlockPos at) {}
+    /**
+     * The places whose middle is in a rectangle of blocks, corners included. The server thread asks, about every half second
+     * for each player: must not wait, and leaves out what is not worked out yet.
+     */
+    default List<Place> places(int x0, int z0, int x1, int z1) { return List.of(); }
+
     /** Top block of the sea: players arrive on ground above it. */
     int seaLevel();
     /** Ground too cold or high for a new arrival to start on. */

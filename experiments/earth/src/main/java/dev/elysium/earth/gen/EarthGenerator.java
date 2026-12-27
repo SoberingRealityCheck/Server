@@ -193,6 +193,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** The ruined towns, for what else is built: {@link Towns#covers} says where they are. */
     public Towns towns() { return towns; }
 
+    @Override public int buildingFloor(int x, int z) {
+        int floor = towns.floor(x, z);
+        return floor == Towns.NOTHING ? Integer.MIN_VALUE : floor;
+    }
+
     /** What the towns ask about the land. Heights are of the natural ground, so that asking never comes back here. */
     private final class TownLand implements Towns.Land {
         @Override public double ground(int level, double x, double z) { return surface(level, x, z); }

@@ -68,7 +68,7 @@ public final class SurfaceTiling {
 	private static final Set<String> DRY = Set.of("plains", "sunflower_plains", "meadow", "savanna", "desert", "badlands");
 
 	/** What one chunk holds. water has a bit per column (z * 16 + x) and is null without water. */
-	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome, short @Nullable [] cells, float trees) {
+	private record Chunk(Identifier look, boolean land, short low, short high, short middle, int waterCount, boolean waterWins, boolean icy, long @Nullable [] water, short @Nullable [] roofs, boolean guess, @Nullable Identifier biome, short @Nullable [] cells, float trees, long @Nullable [] built, int roof) {
 	}
 
 	/** Blocks above the streets at which a column counts as a building. */
@@ -120,7 +120,7 @@ public final class SurfaceTiling {
 		chunks.put(key(pos.x(), pos.z()), chunk);
 		places.set(pos, chunk.biome);
 		if (chunk.cells != null) {
-			patches.put(key(pos.x(), pos.z()), new SketchPainter.Patch(chunk.cells, chunk.water, chunk.trees, MapArt.growth(chunk.look, chunk.biome), chunk.roofs != null));
+			patches.put(key(pos.x(), pos.z()), new SketchPainter.Patch(chunk.cells, chunk.water, chunk.trees, MapArt.growth(chunk.look, chunk.biome), chunk.roofs != null, chunk.built, chunk.roof));
 			change(pos.x(), pos.z());
 		}
 		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
@@ -203,6 +203,16 @@ public final class SurfaceTiling {
 
 	/** What the sketch draws for a landmark, or null for one that keeps its own texture. */
 	public static SketchPainter.@Nullable Sign signOf(Identifier landmark) {
+		if (landmark.getNamespace().equals("elysium_map")) {
+			String[] path = landmark.getPath().split("/");
+			return path[0].equals("place") && path.length > 1 ? switch (path[1]) {
+				case "castle" -> SketchPainter.Sign.CASTLE;
+				case "village" -> SketchPainter.Sign.VILLAGE;
+				case "hall" -> SketchPainter.Sign.HALL;
+				case "battlefield" -> SketchPainter.Sign.BATTLEFIELD;
+				default -> SketchPainter.Sign.RUIN;
+			} : null;
+		}
 		if (!landmark.getNamespace().equals("elysium_atlas")) return null;
 		if (landmark.getPath().startsWith("gate/")) return SketchPainter.Sign.GATE;
 		return landmark.getPath().startsWith("warp_tower/") ? SketchPainter.Sign.TOWER : null;
@@ -401,13 +411,17 @@ public final class SurfaceTiling {
 		return false;
 	}
 
+	private static boolean isCity(@Nullable Identifier biome) {
+		return biome != null && biome.getNamespace().equals("elysium_atlas") && CITY.contains(biome.getPath());
+	}
+
 	private static boolean isWaterBiome(Registry<Biome> registry, Biome biome) {
 		Holder<Biome> holder = registry.wrapAsHolder(biome);
 		return holder.is(BiomeTags.IS_RIVER) || holder.is(BiomeTags.IS_OCEAN);
 	}
 
 	private static Chunk read(LayerSummary.@Nullable Raw surface, RegistryPalette<Biome>.ValueView biomes, RegistryPalette<Block>.ValueView blocks, boolean guess) {
-		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null, null, -1);
+		if (surface == null) return new Chunk(FeatureTiles.EMPTY, false, Short.MAX_VALUE, Short.MIN_VALUE, (short) SEA_LEVEL, 0, false, false, null, null, guess, null, null, -1, null, 0);
 		Registry<Biome> registry = biomes.registry();
 		int[] biomeWeight = new int[biomes.size()];
 		int empty = 0, ravine = 0, lava = 0, swampWater = 0, water = 0, ice = 0, groundCount = 0;
@@ -416,6 +430,9 @@ public final class SurfaceTiling {
 		int[] cellSum = new int[16], cellCount = new int[16]; // ground of each 4 x 4 cell (x * 4 + z)
 		long[] mask = new long[4];
 		int treeColumns = 0;
+		// At true height the recorder marks the columns inside buildings (CubicSurvey.markBuildings).
+		long[] built = new long[4];
+		int builtColumns = 0, roof = Integer.MIN_VALUE;
 
 		for (int i = 0; i < 256; i++) { // x * 16 + z
 			if (!surface.exists().get(i)) {
@@ -437,6 +454,14 @@ public final class SurfaceTiling {
 				mask[bit >> 6] |= 1L << (bit & 63);
 			} else if (block.is(Blocks.LAVA)) {
 				lava++;
+			}
+			if (TALL && isCity(registry.getKey(biome))) {
+				int bit = (i & 15) * 16 + (i >> 4); // z * 16 + x
+				built[bit >> 6] |= 1L << (bit & 63);
+				builtColumns++;
+				roof = Math.max(roof, height);
+				lowest = Math.min(lowest, height);
+				continue; // a roof is neither ground nor what grows here
 			}
 			biomeWeight[surface.biomes()[i]] += TerrainTiling.priorityForBiome(registry, biome);
 			lowest = Math.min(lowest, height);
@@ -470,9 +495,10 @@ public final class SurfaceTiling {
 			}
 		}
 		Identifier biomeId = registry.getKey(biomes.byId(best));
+		if (biomeWeight[best] == 0 && builtColumns > 0) biomeId = null; // all roofs: the neighbours name the place
 		short[] roofs = null;
 		// A city nobody has been to is land like any other.
-		if (!guess && biomeId != null && biomeId.getNamespace().equals("elysium_atlas") && CITY.contains(biomeId.getPath())) {
+		if (!TALL && !guess && isCity(biomeId)) {
 			roofs = new short[256]; // z * 16 + x
 			for (int i = 0; i < 256; i++) {
 				boolean dry = surface.exists().get(i) && surface.waterDepths()[i] == 0;
@@ -497,6 +523,6 @@ public final class SurfaceTiling {
 			cells[i] = cellCount[i] < 4 ? SketchPainter.NO_GROUND : (short) Math.round((float) cellSum[i] / cellCount[i]);
 		}
 		return new Chunk(look, land, (short) ground[groundCount / 20], (short) ground[groundCount - 1 - groundCount / 20], (short) ground[groundCount / 2],
-			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId, cells, guess ? -1 : treeColumns / 256f);
+			water, water * TerrainTiling.WATER_PRIORITY > weight, ice * 2 > water, water == 0 ? null : mask, roofs, guess, biomeId, cells, guess ? -1 : treeColumns / 256f, builtColumns == 0 ? null : built, roof);
 	}
 }

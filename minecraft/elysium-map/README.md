@@ -36,6 +36,12 @@ What `dev/elysium/map` adds:
 - Nothing built shows before somebody has been close enough to load it: surface structures once a piece is loaded near the
   player (`CubicSurvey.visit`), buried ones once entered or looked at, cities chunk by chunk (surveyed chunks of a city
   biome are drawn as plain land).
+- Ruined towns of the 1:1 world: `CubicSurvey.markBuildings` records the columns inside buildings that still stand
+  (`CubeGenerator.buildingFloor`) as biome `ruined_city`, which that world doesn't otherwise use. `SketchPainter` hatches
+  them (`buildings`) down to 8 blocks a pixel, and further out draws towers, or gables where nothing is over 14 blocks high.
+- Large places the generator builds itself (`CubeGenerator.places`: castle, village, hall, battlefield) become landmarks
+  `elysium_map:place/<kind>/<x>/<z>` once their middle is loaded. A new kind needs a `Sign`, a line in
+  `SurfaceTiling.signOf` and a name in `lang/en_us.json`; without them it is drawn as a ruin.
 - Marks from `elysium_atlas` (`MapMarks` there): woken gates, their halts in the Nether and warp towers, each once somebody
   has loaded it. From then on everyone's map has it. The sketch draws them itself (`SketchPainter`, `GATE` and
   `TOWER`); the Nether uses that mod's textures, made from the same strokes by `tools/Marks.java`.

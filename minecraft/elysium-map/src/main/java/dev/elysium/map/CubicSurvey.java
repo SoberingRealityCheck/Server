@@ -6,6 +6,9 @@ import folk.sisby.surveyor.SurveyorExploration;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.config.NetworkMode;
 import folk.sisby.surveyor.config.SystemMode;
+import folk.sisby.surveyor.landmark.Landmark;
+import folk.sisby.surveyor.landmark.WorldLandmarks;
+import folk.sisby.surveyor.landmark.component.LandmarkComponentTypes;
 import folk.sisby.surveyor.mixin.AccessAbstractBlock;
 import folk.sisby.surveyor.structure.WorldStructures;
 import folk.sisby.surveyor.terrain.ChunkSummary;
@@ -36,6 +39,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -217,6 +222,10 @@ public final class CubicSurvey {
 			floors[i] = floor == null ? known : floor;
 		}
 		if (seen >= ENOUGH) {
+			if (!markBuildings(pos, floors, biomes)) {
+				due.putIfAbsent(key, now() + EDITED);
+				return;
+			}
 			column.low = seen == 256 ? low : Integer.MIN_VALUE;
 			ChunkSummary fresh = new ChunkSummary(CubicWorld.LAYERS, floors, null);
 			if (old == null || guess || !fresh.sameAs(old)) {
@@ -282,6 +291,38 @@ public final class CubicSurvey {
 		return null;
 	}
 
+	/** Blocks above its ground floor to which some part of a building must reach to count as standing. */
+	private static final int STANDING = 3;
+	private static final ResourceKey<Biome> CITY = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("elysium_atlas", "ruined_city"));
+
+	/**
+	 * Records the columns inside buildings as {@code ruined_city}, a biome this world doesn't otherwise have, so that maps
+	 * can tell them from hills. Returns false if the generator can't say yet.
+	 */
+	private boolean markBuildings(ChunkPos pos, LayerSummary.@Nullable FloorSummary[] floors, RegistryPalette<Biome> biomes) {
+		if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return true;
+		Biome city = level.registryAccess().lookupOrThrow(Registries.BIOME).getValue(CITY);
+		if (city == null) return true;
+		CubeGenerator generator = cubes.generator();
+		BitSet inside = new BitSet(256);
+		boolean stands = false;
+		try {
+			for (int i = 0; i < 256; i++) {
+				int ground = generator.buildingFloor(pos.getMinBlockX() + (i >> 4), pos.getMinBlockZ() + (i & 15));
+				if (ground == Integer.MIN_VALUE || floors[i] == null || floors[i].fluidDepth() > 0) continue;
+				inside.set(i);
+				stands |= floors[i].y() >= ground + STANDING;
+			}
+		} catch (RuntimeException failure) {
+			if (generator.missingData(failure)) return false;
+			throw failure;
+		}
+		if (!stands) return true;
+		int id = biomes.findOrAdd(city);
+		inside.stream().forEach(i -> floors[i] = new LayerSummary.FloorSummary(floors[i].y(), id, floors[i].block(), 0, floors[i].fluidDepth(), 0));
+		return true;
+	}
+
 	private static int biome(CubeWorld cubes, int x, int y, int z, Cube near, RegistryPalette<Biome> biomes) {
 		Holder<Biome> biome = cubes.getNoiseBiome(x >> 2, y >> 2, z >> 2);
 		return biomes.findOrAdd((biome == null ? near.section.getNoiseBiome(x >> 2 & 3, 0, z >> 2 & 3) : biome).value());
@@ -311,6 +352,7 @@ public final class CubicSurvey {
 		ChunkPos centre = player.chunkPosition();
 		int reach = Math.min(Cubic.MAX_HORIZONTAL_RADIUS, level.getServer().getPlayerList().getViewDistance());
 		int round = (int) (level.getGameTime() / 8 % ROUNDS);
+		if (round == 0) places(level, player, reach * 16);
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
 				if (dx * dx + dz * dz > reach * reach || Math.floorMod(dx + 3 * dz, ROUNDS) != round) continue;
@@ -324,6 +366,19 @@ public final class CubicSurvey {
 					exploration.addStructure(level.dimension(), key, start.getChunkPos());
 				}
 			}
+		}
+	}
+
+	/** Marks on the map everyone shares what the generator says it has built about a player, once the middle of it is loaded. */
+	private static void places(ServerLevel level, ServerPlayer player, int reach) {
+		WorldLandmarks marks = WorldLandmarks.of(level);
+		if (marks == null || !(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return;
+		int x = player.getBlockX(), z = player.getBlockZ();
+		for (CubeGenerator.Place place : cubes.generator().places(x - reach, z - reach, x + reach, z + reach)) {
+			BlockPos at = place.at();
+			Identifier id = Identifier.fromNamespaceAndPath("elysium_map", "place/" + place.kind() + "/" + at.getX() + "/" + at.getZ());
+			if (!level.isLoaded(at) || marks.get(WorldLandmarks.GLOBAL, id) != null) continue;
+			marks.put(Landmark.global(id, b -> b.add(LandmarkComponentTypes.POS, at).add(LandmarkComponentTypes.NAME, Component.translatable("map.elysium_map." + place.kind()))));
 		}
 	}
 
