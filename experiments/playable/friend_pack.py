@@ -6,7 +6,7 @@ Mods the pack's own manifest has a download for are fetched by the launcher; eve
 private things (Illuminate, Matcha's metals), so it goes to friends only and never into the repository.
 A tile service token is refused: only a world made on the player's own computer would need one.
 """
-import argparse, hashlib, json, pathlib, struct, zipfile
+import argparse, hashlib, json, pathlib, re, struct, zipfile
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("pack", type=pathlib.Path)
@@ -17,6 +17,13 @@ a = ap.parse_args()
 client, files = a.pack / "client", a.pack / "client/files"
 if (files / "config/earth_tiles.json").exists():
     raise SystemExit("config/earth_tiles.json holds the tile service's token; take it out first")
+for shader in (files / "shaderpacks").glob("*.zip"):
+    # Zipped from its sources instead of by its own tools/build.py, Illuminate lacks what that generates, and Iris turns it off.
+    with zipfile.ZipFile(shader) as z:
+        there = set(z.namelist())
+        lost = {i for n in there if re.search(r"\.(glsl|[vfcg]sh)$", n) for i in re.findall(r'^\s*#include\s+"/([^"]+)"', z.read(n).decode("utf-8", "replace"), re.M) if f"shaders/{i}" not in there}
+    if lost:
+        raise SystemExit(f"{shader.name} lacks files it includes, such as {sorted(lost)[0]}")
 manifest = json.loads((a.pack / "raw/modrinth.index.json").read_text())
 known = {f["hashes"]["sha512"]: f for f in manifest["files"]}
 
