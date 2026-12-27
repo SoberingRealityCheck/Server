@@ -23,6 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -87,7 +88,7 @@ final class RavenGoal extends Goal {
             return InteractionResult.SUCCESS;
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((e, source) -> {
-            if (raven(e) && notes(e).hasAttached(OWES) && e.level() instanceof ServerLevel level) e.spawnAtLocation(level, new ItemStack(Items.EMERALD));
+            if (raven(e) && notes(e).hasAttached(OWES) && e.level() instanceof ServerLevel level) e.spawnAtLocation(level, e.getMainHandItem().copy());
         });
     }
 
@@ -128,6 +129,7 @@ final class RavenGoal extends Goal {
             if (debt.due > now() || !(mob.level().getPlayerByUUID(debt.player) instanceof ServerPlayer p) || p.isSpectator()
                     || p.position().subtract(mob.position()).horizontalDistance() > FOLLOW) return false;
             friend = p;
+            if (mob.getMainHandItem().isEmpty() || mob.getMainHandItem().is(Items.EMERALD)) carry(Gifts.pick((ServerLevel) mob.level(), mob));
             state = State.RETURNING;
             return true;
         }
@@ -207,8 +209,15 @@ final class RavenGoal extends Goal {
         }
     }
 
+    /** In its bill, where everyone can see it. */
+    private void carry(ItemStack item) {
+        mob.setItemSlot(EquipmentSlot.MAINHAND, item);
+        mob.setDropChance(EquipmentSlot.MAINHAND, 0);
+    }
+
     private void accept(UUID player) {
         RandomSource random = mob.getRandom();
+        carry(new ItemStack(Items.EMERALD));
         notes(mob).setAttached(OWES, new Debt(player, now() + 300 + random.nextInt(600)));
         notes(mob).setAttached(CONTENT, now() + (long) (DAY * (0.7 + 0.5 * random.nextDouble())));
         mob.level().playSound(null, mob, SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.5f, 1.7f + random.nextFloat() * 0.3f);
@@ -217,7 +226,8 @@ final class RavenGoal extends Goal {
     private void give() {
         ServerLevel level = (ServerLevel) mob.level();
         notes(mob).removeAttached(OWES);
-        ItemEntity gift = new ItemEntity(level, mob.getX(), mob.getY(), mob.getZ(), Gifts.pick(level, mob));
+        ItemEntity gift = new ItemEntity(level, mob.getX(), mob.getY(), mob.getZ(), mob.getMainHandItem().copy());
+        carry(ItemStack.EMPTY);
         gift.setDeltaMovement(friend.position().subtract(mob.position()).multiply(1, 0, 1).scale(0.06));
         gift.setDefaultPickUpDelay();
         level.addFreshEntity(gift);

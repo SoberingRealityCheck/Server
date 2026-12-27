@@ -38,8 +38,11 @@ content for about a day and leaves Obols alone; other ravens of the flock may st
   tables under `loot_table/gameplay/raven` are written by `tools/data.py`.
 - **Learning it.** On the ground a raven now and then turns over a coin that glints and clinks. Seen through the spyglass, that
   writes the trade into its Field Guide page.
-- A raven that owes a gift remembers it across a restart, waits until the player is within 96 blocks, and drops the Obol if killed.
+- A raven that owes a gift remembers it across a restart, waits until the player is within 96 blocks, and drops what it carries if killed.
 - The raven is the one from Birds and Flocks. Where ravens live is `elysium-atlas/variants/db/birds.yaml`.
+- **Its look** is ours, not Birds and Flocks'. `tools/raven.py` holds the shape and paints the texture; run it after a change, with
+  `--preview OUT.png` for a sheet of poses. `client/RavenModel.java` moves the parts. Wings fold on the ground and spread in flight.
+  The Obol, and later the gift, show in its bill.
 
 ## Build
 

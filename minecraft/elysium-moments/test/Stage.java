@@ -215,6 +215,8 @@ public class Stage implements ClientModInitializer {
                 log("use " + mc.player.getMainHandItem() + ": " + mc.gameMode.interact(mc.player, watched, new net.minecraft.world.phys.EntityHitResult(watched), net.minecraft.world.InteractionHand.MAIN_HAND)
                         + ", " + Math.round(watched.distanceTo(mc.player) * 10) / 10.0 + " away");
             }
+            case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
+            case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(rest));
             case "sneak" -> mc.options.keyShift.setDown(rest.equals("on"));
             case "near" -> server.execute(() -> {                      // near TYPE: where the nearest are, and what lies on the ground
