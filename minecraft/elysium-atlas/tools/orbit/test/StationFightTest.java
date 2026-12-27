@@ -1,5 +1,9 @@
 import com.mojang.authlib.GameProfile;
+import dev.elysium.atlas.orbit.LiftVent;
 import dev.elysium.atlas.orbit.Station;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import java.util.UUID;
@@ -164,6 +168,8 @@ public class StationFightTest implements ModInitializer {
         check("arrives at the receiver gallery", at.distanceTo(want) < 3, at + ", wanted " + want);
         check("stands on the gallery", !on(() -> end().getBlockState(player.blockPosition().below()).isAir()), on(() -> end().getBlockState(player.blockPosition().below())));
 
+        floors();
+
         log("-- the deck");
         double deck = Station.DECK + 1;
         stand(18.5, deck, 0.5);
@@ -234,6 +240,31 @@ public class StationFightTest implements ModInitializer {
             on(() -> { player = server.getPlayerList().getPlayer(player.getUUID()); return null; });
             check("the way out leads home", until(600, () -> player.level().dimension() == Level.OVERWORLD), on(() -> player.level().dimension()));
         }
+    }
+
+    /** The vents: one floor's fight from sealed to open, the lift, and the End's lighter weight. */
+    private void floors() {
+        log("-- a floor's fight");
+        var lifts = Station.of(on(() -> end().getSeed())).lifts;
+        var lift = lifts.stream().filter(l -> l.sealed()).findFirst().orElseThrow();
+        BlockPos vent = new BlockPos(lift.x(), Station.BASE + lift.y(), lift.z());
+        stand(vent.getX() + 4.5, vent.getY() + 1, vent.getZ() + 0.5);
+        check("the floor's vent starts sealed", on(() -> !end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> end().getBlockState(vent)));
+        AABB floor = new AABB(-60, vent.getY(), -60, 60, vent.getY() + lift.rise() - 4, 60);
+        java.util.function.Supplier<List<Mob>> foes = () -> end().getEntitiesOfClass(Mob.class, floor, m -> m.entityTags().contains(LiftVent.FOE));
+        check("coming in wakes the dead", until(200, () -> !foes.get().isEmpty()), on(() -> foes.get().size() + " foes"));
+        ticks(100);
+        check("still sealed while they stand", on(() -> !end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> foes.get().size() + " foes"));
+        on(() -> { foes.get().forEach(m -> m.kill(end())); return null; });
+        check("the vent opens once they are down", until(300, () -> end().getBlockState(vent).getValue(LiftVent.OPEN)), on(() -> end().getBlockState(vent)));
+
+        log("-- the lift");
+        var pig = on(() -> EntityTypes.PIG.spawn(end(), vent.above(), EntitySpawnReason.COMMAND));
+        double[] top = {0};
+        until(400, () -> (top[0] = Math.max(top[0], pig.getY() - vent.getY())) > lift.rise() - 3);
+        check("the vent carries a rider to the floor above", top[0] > lift.rise() - 4, String.format("rose %.1f of %d", top[0], lift.rise()));
+        check("things weigh three quarters as much here", Math.abs(on(pig::getGravity) - 0.06) < 1e-6, on(pig::getGravity));
+        on(() -> { pig.discard(); return null; });
     }
 
     private BlockPos gateway() {

@@ -44,6 +44,7 @@ public final class ElysiumAtlas implements ModInitializer {
                 .register(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, dev.elysium.atlas.gate.KeySignal.Payload.CODEC);
         dev.elysium.atlas.gate.KeySignal.register();
         dev.elysium.atlas.geo.Vents.register();
+        dev.elysium.atlas.orbit.Lifts.register();
         Registry.register(BuiltInRegistries.FEATURE, Identifier.fromNamespaceAndPath(MOD_ID, "geo"),
                 new dev.elysium.atlas.geo.GeoFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
         Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "sample"), AtlasDensityFunction.MAP_CODEC);

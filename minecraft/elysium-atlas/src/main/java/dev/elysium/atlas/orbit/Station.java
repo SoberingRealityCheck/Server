@@ -85,6 +85,7 @@ public final class Station {
             case StationGen.CHAIN -> Blocks.IRON_CHAIN.defaultBlockState();
             case StationGen.CHAIN_X -> Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
             case StationGen.CHAIN_Z -> Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+            case StationGen.VENT -> Lifts.VENT.defaultBlockState();
             case StationGen.BEAM -> Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP);
             case StationGen.STAIR_E, StationGen.STAIR_S, StationGen.STAIR_W, StationGen.STAIR_N ->
                     stair(id - StationGen.STAIR_E, Half.BOTTOM);
@@ -171,6 +172,12 @@ public final class Station {
                     if (id == StationGen.BARS || id == StationGen.WALL) level.getChunk(p).markPosForPostProcessing(p);
                 }
             }
+        // each vent gets its reach, and whether its floor has to be fought first
+        for (StationGen.Lift l : gen.lifts) {
+            if (l.x() < x0 || l.x() > x0 + 15 || l.z() < z0 || l.z() > z0 + 15) continue;
+            level.setBlock(p.set(l.x(), BASE + l.y(), l.z()), Lifts.VENT.defaultBlockState()
+                    .setValue(LiftVent.RISE, l.rise() / 4).setValue(LiftVent.OPEN, !l.sealed()), 2);
+        }
         for (int[] c : gen.crystals) {
             if (c[0] < x0 || c[0] > x0 + 15 || c[2] < z0 || c[2] > z0 + 15) continue;
             level.setBlock(p.set(c[0], BASE + c[1] - 1, c[2]), Blocks.BEDROCK.defaultBlockState(), 2);
