@@ -19,10 +19,16 @@ import net.minecraft.world.phys.Vec3;
 
 /** Fire at a block within reach and swing from it. Jump slings you off with your speed; sneak just drops. */
 public class GrapplingHookItem extends Item {
-    public static final double RANGE = 28;
+    public static final double RANGE = 56;
     private static final int COOLDOWN = 35;
 
     public GrapplingHookItem(Properties properties) { super(properties); }
+
+    /** What the hook would catch, looking this way. The dots at the cursor (client/AimDots) ask the same question. */
+    public static BlockHitResult aim(Level level, Player player, Vec3 eye, Vec3 look) {
+        return level.clip(new ClipContext(eye, eye.add(look.scale(RANGE)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+    }
 
     private static boolean open(Level level, BlockPos p) {
         return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
@@ -31,16 +37,11 @@ public class GrapplingHookItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        BlockHitResult hit = aim(level, player, player.getEyePosition(), player.getLookAngle());
+        // nothing in reach: nothing happens, so no sound, arm swing, cooldown or wear
+        if (hit.getType() == HitResult.Type.MISS) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
-        Vec3 eye = player.getEyePosition();
-        BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(RANGE)),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
-        if (hit.getType() == HitResult.Type.MISS) {
-            level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, pitch);
-            player.getCooldowns().addCooldown(stack, 10);
-            return InteractionResult.SUCCESS;
-        }
         GrappleHook hook = new GrappleHook(ElysiumGear.HOOK, level);
         Vec3 at = hit.getLocation().add(hit.getDirection().getUnitVec3().scale(0.35));
         // caught a wall within reach of its top: pull to the lip and carry the player over it
