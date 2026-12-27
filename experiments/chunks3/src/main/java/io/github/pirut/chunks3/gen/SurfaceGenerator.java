@@ -109,9 +109,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Adds something that stands in the land. Call before any cube is made; what is added later is written over the rest. */
     public final void add(Built what) { built.add(what); }
 
-    private int builtTop(int x0, int z0, int x1, int z1) {
+    private int builtTop(int level, int x0, int z0, int x1, int z1) {
         int top = Built.NOTHING;
-        for (Built b : built) top = Math.max(top, b.top(x0, z0, x1, z1));
+        for (Built b : built) if (level <= b.farthest()) top = Math.max(top, b.top(x0, z0, x1, z1));
         return top;
     }
 
@@ -386,7 +386,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         if (giants) max += Sequoia.TALLEST + 1;
         else if (v <= 4) max += vegetation.tallest(x0, z0, x0 + width - 1, z0 + width - 1, max) + 1;
         else if (v == 8) max += v;
-        int buildings = builtTop(x0, z0, x0 + width - 1, z0 + width - 1);
+        int buildings = builtTop(level, x0, z0, x0 + width - 1, z0 + width - 1);
         max = Math.max(max, buildings);
         int bottom = (min - v) >> (level + 4), highest = max >> (level + 4);
         // Columns taller than the section budget keep their top, where the view is.
@@ -469,7 +469,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             Built.Voxels voxels = (vx, vy, vz, state) -> {
                 if (vx >= 0 && vz >= 0 && vx < 16 && vz < 16 && vy >= 0 && vy < sections * 16) stack[vy >> 4].setBlockState(vx, vy & 15, vz, state, false);
             };
-            for (Built b : built) b.far(level, x0, base, z0, sections * 16, voxels);
+            for (Built b : built) if (level <= b.farthest()) b.far(level, x0, base, z0, sections * 16, voxels);
         }
         if (v <= 4 || giants) farTrees(level, x0, z0, bottom, stack, v > 4);
         for (LevelChunkSection section : stack) {

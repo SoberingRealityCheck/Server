@@ -170,7 +170,7 @@ public final class EarthGates implements Built, Gates.World {
 
     /** The gate of a square of the country, if it has one. */
     private List<Placed> square(int i, int j) {
-        return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+        return Squares.of(squares, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x47415445L));
             // Keeping off the square's edges keeps neighbours apart.
             int x0 = i * APART + CLOSE / 2, z0 = j * APART + CLOSE / 2, size = APART - CLOSE;
