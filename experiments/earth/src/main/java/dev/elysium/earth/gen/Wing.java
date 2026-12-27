@@ -60,7 +60,7 @@ final class Wing {
             CANDLES = block("candle").setValue(CandleBlock.CANDLES, 3), CANDLE_LIT = block("candle").setValue(CandleBlock.CANDLES, 2).setValue(BlockStateProperties.LIT, true);
 
     private static final BlockState IRON = Works.part("industrial_iron_block", WORN), GIRDER = Works.part("metal_girder", BARS), DEPOT = Works.part("depot", STONE),
-            BASIN = Works.part("basin", CAULDRON), TANK = Works.part("fluid_tank", CUT);
+            WINDOW = Works.part("framed_glass", PANE), EAVE = block("polished_blackstone_slab"), BASIN = Works.part("basin", CAULDRON), TANK = Works.part("fluid_tank", CUT);
 
     /** One room: its place on the grid, what it is, which sides open, and the side it is entered from (grid directions). */
     private static final class Room {
@@ -392,7 +392,9 @@ final class Wing {
         if (room.kind == Kind.TRAM && f >= 1 && f <= 7) {
             if (y == -3) return RUBBLE;
             // The car stands on its wheels.
-            if (y >= -1 && (f == 3 || f == 5) && (s == -7 || s == 0)) return BLACK;
+            if (Works.there()) {
+                if (y == 0 && f == 4 && (s == -7 || s == 0)) return Works.part("small_bogey", BLACK, "axis", forward(room).getClockWise().getAxis().getSerializedName());
+            } else if (y >= -1 && (f == 3 || f == 5) && (s == -7 || s == 0)) return BLACK;
             if (y == -2) return f == 4 || Math.floorMod(s, 3) == 0 ? PLATE : RUBBLE;
             BlockState track = f == 4 && y == -1 ? Works.part("track", AIR, "shape", forward(room).getAxis() == Direction.Axis.X ? "zo" : "xo") : AIR;
             if (track != AIR) return noise.hash(f, Math.floorDiv(s, 3) + room.key, 215) < 0.93 ? track : AIR;
@@ -516,14 +518,25 @@ final class Wing {
             }
             case TRAM -> {
                 // Platform edge, a shelter, and the car that never left.
+                if (f == -1 && y == 1 && s == 4) return Works.part("track_station", GIRDER);
                 if (f == -1 && y == 1 && a > 3 && Math.floorMod(s, 2) == 0) return GIRDER;
-                if (f >= 2 && f <= 6 && s >= -9 && s <= 2) {
+                if (f >= 2 && f <= 6 && s >= -9 && s <= 2 && y <= 6) {
                     boolean side = f == 2 || f == 6, end = s == -9 || s == 2;
-                    if (y == 1 && (s == -7 || s == 0) && (f == 3 || f == 5)) return BLACK;
-                    if (y == 1) return CUT;
-                    if (y == 5) return IRON;
-                    if (y <= 4 && (side || end)) return side && f == 2 && (s == -4 || s == -3) ? AIR : y >= 3 && Math.floorMod(s, 3) != 0 ? (noise.hash(x, z + y, 221) < 0.3 ? null : PANE) : IRON;
-                    if (y == 2 && f == 5 && Math.floorMod(s, 2) == 0) return seat(room, "dark_oak_stairs", 1);
+                    // Built of what Create makes trains of, for whoever comes to take it apart: casings at the wheels,
+                    // one door of the two, one set of controls. The rest is plate and glass.
+                    String on = forward(room).getClockWise().getSerializedName(), out = forward(room).getOpposite().getSerializedName();
+                    if (y == 1) return (s == -7 || s == 0) && f >= 3 && f <= 5 ? Works.part("railway_casing", BLACK) : side || end ? IRON : CUT;
+                    // A roof that curves down to the sides and the ends.
+                    if (y == 5) return side || end ? EAVE : IRON;
+                    if (y == 6) return f >= 3 && f <= 5 && s > -8 && s < 1 ? EAVE : null;
+                    if (f == 2 && (s == -4 || s == -3) && y <= 4) {
+                        if (y == 4) return IRON;
+                        return s == -4 ? Works.part("train_door", AIR, "facing", out, "half", y == 2 ? "lower" : "upper", "hinge", "left") : AIR;
+                    }
+                    if (side || end) return y >= 3 && y <= 4 && Math.floorMod(s, 3) != 0 ? (noise.hash(x, z + y, 221) < 0.3 ? null : WINDOW) : IRON;
+                    if (y == 2 && f == 4 && s == 1) return Works.part("controls", TABLE_LEG, "facing", on);
+                    if (y == 2 && f == 4 && s == 0) return Works.part("black_seat", seat(room, "dark_oak_stairs", -2));
+                    if (y == 2 && f == 5 && s < 0 && Math.floorMod(s, 2) == 0) return Works.part("gray_seat", seat(room, "dark_oak_stairs", 1));
                 }
                 if (f == -8 && a >= 4 && a <= 8) return y == 1 ? seat(room, "dark_oak_stairs", -1) : null;
                 // Where the line ran on, the tunnel has closed.
