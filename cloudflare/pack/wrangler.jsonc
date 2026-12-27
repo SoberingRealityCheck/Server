@@ -18,7 +18,11 @@
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gate"] }],
 	// Private: the bucket has no public address of its own.
 	"r2_buckets": [{ "binding": "PACKS", "bucket_name": "elysium-pack" }],
-	"workflows": [{ "name": "elysium-pack-admin", "binding": "ADMIN", "class_name": "Admin" }],
+	"workflows": [
+		{ "name": "elysium-pack-admin", "binding": "ADMIN", "class_name": "Admin" },
+		// The game server's own admin, for its allowlist.
+		{ "name": "elysium-game-admin", "binding": "GAME", "class_name": "Admin", "script_name": "elysium-game" }
+	],
 	// A first, approximate brake in front of the exact counts in Gate.
 	"ratelimits": [{ "name": "BRAKE", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } }],
 	"vars": {
@@ -29,7 +33,11 @@
 		// Wrong passwords per hour for one internet address.
 		"WRONG_PER_HOUR": "10",
 		// How long a download link can start or resume a download.
-		"LINK_MINUTES": "120"
+		"LINK_MINUTES": "120",
+		// New requests to join per UTC day for one internet address, and unanswered in all.
+		"REQUESTS_PER_ADDRESS": "5",
+		"MOST_WAITING": "100"
 	}
-	// Secrets: PASSWORD (what friends type) and LINK_KEY (random, signs the links).
+	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests) and
+	// LINK_KEY (random, signs the links).
 }

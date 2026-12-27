@@ -3,12 +3,32 @@ const problems = {
 	wrong: "That isn't the password.",
 	blocked: "Too many wrong tries. Wait an hour, then try again.",
 	slow: "Too many tries at once. Wait a minute, then try again.",
+	name: "A Minecraft name has 3 to 16 letters, digits or underscores.",
+	real: "Fill in your real name.",
+	nobody: "No Minecraft account has that name. Check the spelling.",
+	full: "No more requests can be sent today. Tell Clay directly.",
+	expired: "This page has been open too long. Reload it and enter the password again.",
 };
-let expires;
+const answers = {
+	waiting: (name) => `Your request for ${name} is in. Clay will look at it.`,
+	approved: (name) => `${name} is approved and can join the server.`,
+	declined: (name) => `The request for ${name} wasn't approved. Ask Clay about it.`,
+};
+let expires, ticket;
 
-function show(id) {
-	for (const other of ["door", "none", "pack"]) $(other).hidden = other !== id;
-	(id === "door" ? $("password") : $(id)).focus();
+async function post(path, body) {
+	try {
+		const response = await fetch(path, { method: "POST", body });
+		const answer = await response.json();
+		return response.ok ? answer : { problem: problems[answer.error] ?? "Something went wrong. Try again." };
+	} catch {
+		return { problem: "Couldn't reach the page. Check your connection and try again." };
+	}
+}
+
+function showAnswer({ name, answer }) {
+	$("answer").textContent = answers[answer](name);
+	$("ask").hidden = answer === "approved" || answer === "waiting";
 }
 
 $("door").addEventListener("submit", async (event) => {
@@ -16,28 +36,52 @@ $("door").addEventListener("submit", async (event) => {
 	const button = event.target.querySelector("button");
 	button.disabled = true;
 	$("message").textContent = "";
-	try {
-		const response = await fetch("/unlock", { method: "POST", body: $("password").value });
-		const answer = await response.json();
-		if (!response.ok) {
-			$("message").textContent = problems[answer.error] ?? "Something went wrong. Try again.";
-			$("password").select();
-			return;
-		}
-		if (!answer.pack) return show("none");
+	const answer = await post("/unlock", $("password").value);
+	button.disabled = false;
+	if (answer.problem) {
+		$("message").textContent = answer.problem;
+		$("password").select();
+		return;
+	}
+	ticket = answer.ticket;
+	if (answer.pack) {
 		const { version, size, published } = answer.pack;
 		$("get").href = answer.link;
 		const day = new Date(published).toLocaleDateString(undefined, { dateStyle: "long" });
 		$("about").textContent = `Version ${version}, ${Math.round(size / 1e6)} MB, from ${day}. Works on Windows and Mac.`;
-		show("pack");
-		clearTimeout(expires);
-		expires = setTimeout(() => {
-			show("door");
-			$("message").textContent = "The download link has expired. Open the page again for a new one.";
-		}, answer.minutes * 60000);
-	} catch {
-		$("message").textContent = "Couldn't reach the page. Check your connection and try again.";
-	} finally {
-		button.disabled = false;
 	}
+	$("door").hidden = true;
+	$("join").hidden = false;
+	$(answer.pack ? "none" : "pack").hidden = true;
+	$(answer.pack ? "pack" : "none").hidden = false;
+	$(answer.pack ? "pack" : "none").focus({ preventScroll: true });
+	clearTimeout(expires);
+	expires = setTimeout(() => {
+		for (const id of ["join", "none", "pack"]) $(id).hidden = true;
+		$("door").hidden = false;
+		$("message").textContent = "The download link has expired. Open the page again for a new one.";
+	}, answer.minutes * 60000);
+
+	// Someone who asked before sees the answer so far.
+	const name = localStorage.getItem("name");
+	if (name) {
+		$("name").value = name;
+		const before = await post("/ask", JSON.stringify({ ticket, name }));
+		if (before.answer) showAnswer(before);
+	}
+});
+
+$("ask").addEventListener("submit", async (event) => {
+	event.preventDefault();
+	const button = event.target.querySelector("button");
+	button.disabled = true;
+	$("answer").textContent = "";
+	const answer = await post("/ask", JSON.stringify({ ticket, name: $("name").value, real: $("real").value }));
+	button.disabled = false;
+	if (answer.problem) {
+		$("answer").textContent = answer.problem;
+		return;
+	}
+	localStorage.setItem("name", answer.name);
+	showAnswer(answer);
 });

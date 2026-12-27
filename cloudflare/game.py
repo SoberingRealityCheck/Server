@@ -51,6 +51,9 @@ def main() -> int:
         # For a while commands can still reach the old version, and so the old world.
         while code == 0 and call(acct, "status", []).get("world") != world:
             time.sleep(5)
+        if code == 0:
+            # A new world has an empty allowlist. This also works before the pack is published.
+            subprocess.run([sys.executable, HERE / "publish.py", "allow"], check=False)
         return code
     out = call(acct, op, args)
     print(out if isinstance(out, str) else json.dumps(out, indent=2))

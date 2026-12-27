@@ -8,7 +8,9 @@
     uv run publish.py status                         current pack, downloads and wrong passwords today
     uv run publish.py withdraw                       take the packs off the page
     uv run publish.py deploy                         deploy the page
-    uv run publish.py password                       set a new password (it asks for it)
+    uv run publish.py password                       set a new friends' password (it asks for it)
+    uv run publish.py owner-password                 set the one that opens /requests
+    uv run publish.py allow                          put all approved players on the server's allowlist again
     uv run publish.py address NAME                   serve the page at this hostname
 
 "pack" refuses unless the game server is running the world named by --version, so
@@ -90,7 +92,7 @@ def deploy(acct: str) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="op", required=True)
-    for op in ("status", "withdraw", "deploy", "password"):
+    for op in ("status", "withdraw", "deploy", "password", "owner-password", "allow"):
         sub.add_parser(op)
     sub.add_parser("address").add_argument("name")
     one = sub.add_parser("pack")
@@ -102,11 +104,11 @@ def main() -> int:
     acct = account()
     if a.op == "deploy":
         return deploy(acct)
-    if a.op == "password":
+    if a.op in ("password", "owner-password"):
         word = (getpass.getpass("New password: ") if sys.stdin.isatty() else sys.stdin.readline()).strip()
         if len(word) < 12:
             raise SystemExit("Use at least 12 characters; a few random words are easy to pass on")
-        secret(acct, "PASSWORD", word)
+        secret(acct, "PASSWORD" if a.op == "password" else "OWNER_PASSWORD", word)
         print("Set")
         return 0
     if a.op == "address":

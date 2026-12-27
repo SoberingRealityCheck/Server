@@ -80,8 +80,15 @@ uv run publish.py status
 - **Cost.** R2 doesn't charge for download traffic. At the daily limit a month is under
   a million R2 reads, $0.36 at most. Requests that are refused still run the Worker, at
   $0.30 a million after the 10 million a month that are included.
+- **Requests to join.** After the password, friends can ask to join with their Minecraft
+  name and real name. `/requests` lists them behind the owner's own password, for Approve
+  and Decline. Approve adds the name to the live world's allowlist without waking the
+  server. A new world gets all approved names again from `game.py deploy` and
+  `publish.py pack`, or by hand from `publish.py allow`. Real names are only in the
+  Durable Object and on that page.
 - **Password.** `publish.py password` sets it and ends every link already given out.
-  Friends who had it need the new one. It is never in this repo.
+  Friends who had it need the new one. `owner-password` does the same for
+  `/requests`. Neither is ever in this repo.
 - **Address.** `publish.py address NAME`. A Worker's web address can't share a hostname
   with Spectrum applications, so it can't be the name the game server is on.
 

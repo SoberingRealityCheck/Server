@@ -4,10 +4,14 @@
  *   browser -> GET /         the page (page/)
  *           -> POST /unlock  the password; answers with a signed link
  *           -> GET /get/...  the file, streamed from a private R2 bucket
+ *           -> POST /ask     a request to join the server
+ *   owner   -> /requests     lists the requests; Approve puts the name on the game
+ *                            server's allowlist through elysium-game-admin
  *   publish.py -> Cloudflare API -> Admin (Workflow) -> R2 and Gate
  *
  * - Gate, one Durable Object, holds everything that must be counted exactly:
- *   wrong passwords, bytes handed out today, and which pack is current. A request
+ *   wrong passwords, bytes handed out today, and which pack is current. It also
+ *   keeps the requests, with real names, which only /requests ever shows. A request
  *   that is over a limit never reaches R2.
  * - Publishing has no web address. Only the account's API key can start Admin.
  */
@@ -17,6 +21,8 @@ import html from "../page/index.html";
 import mesa from "../page/mesa.jpg";
 import css from "../page/page.css";
 import script from "../page/page.js.txt";
+import requestsHtml from "../page/requests.html";
+import requestsScript from "../page/requests.js.txt";
 import title from "../page/title.png";
 
 interface Pack {
@@ -33,7 +39,21 @@ interface Pack {
 
 type Grant = { ok: true; pack: Pack } | { ok: false; why: "gone" | "address" | "everyone" };
 
-const HOUR = 3_600_000;
+type Answer = "waiting" | "approved" | "declined";
+
+interface Person {
+	/** As Minecraft spells it. */
+	name: string;
+	real: string;
+	/** Whether the name was found; 0 means the lookup didn't answer. */
+	checked: number;
+	answer: Answer;
+	asked: string;
+	[column: string]: SqlStorageValue;
+}
+
+/** Names also go to the game server's console, so nothing else may pass. */
+const NAME = /^[A-Za-z0-9_]{3,16}$/;
 /** Small pieces count as this much, so a flood of tiny ranges also uses up the limit. */
 const LEAST = 1_000_000;
 
@@ -41,6 +61,7 @@ export class Gate extends DurableObject<Env> {
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
 		ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS count (day TEXT, what TEXT, n REAL, PRIMARY KEY (day, what))");
+		ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS person (id TEXT PRIMARY KEY, name TEXT, real TEXT, checked INTEGER, answer TEXT, asked TEXT)");
 	}
 
 	private count(period: string, what: string): number {
@@ -101,10 +122,41 @@ export class Gate extends DurableObject<Env> {
 		this.ctx.storage.kv.delete("packs");
 	}
 
+	person(name: string): Answer | null {
+		return this.ctx.storage.sql.exec<{ answer: Answer }>("SELECT answer FROM person WHERE id = ?", name.toLowerCase()).toArray()[0]?.answer ?? null;
+	}
+
+	/** Keeps the first request for a name, so nobody can rewrite someone else's. */
+	ask(who: string, name: string, real: string, checked: boolean): Answer | "full" {
+		const known = this.person(name);
+		if (known) return known;
+		const day = this.today();
+		const waiting = this.ctx.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM person WHERE answer = 'waiting'").one().n;
+		if (waiting >= Number(this.env.MOST_WAITING) || this.count(day, `ask ${who}`) >= Number(this.env.REQUESTS_PER_ADDRESS)) return "full";
+		this.add(day, `ask ${who}`, 1);
+		this.ctx.storage.sql.exec("INSERT INTO person VALUES (?, ?, ?, ?, 'waiting', ?)", name.toLowerCase(), name, real, checked ? 1 : 0, new Date().toISOString());
+		return "waiting";
+	}
+
+	people(): Person[] {
+		return this.ctx.storage.sql.exec<Person>("SELECT name, real, checked, answer, asked FROM person ORDER BY asked DESC").toArray();
+	}
+
+	decide(name: string, answer: Answer | "deleted"): void {
+		if (answer === "deleted") {
+			this.ctx.storage.sql.exec("DELETE FROM person WHERE id = ?", name.toLowerCase());
+			return;
+		}
+		this.ctx.storage.sql.exec("UPDATE person SET answer = ? WHERE id = ?", answer, name.toLowerCase());
+	}
+
 	status() {
 		const day = this.today();
 		const wrong = this.ctx.storage.sql.exec<{ n: number }>("SELECT COALESCE(SUM(n), 0) AS n FROM count WHERE what LIKE 'wrong %'").one().n;
-		return { packs: this.packs(), packsSentToday: Number(this.count(day, "sent").toFixed(2)), wrongPasswordsToday: wrong };
+		const requests = Object.fromEntries(
+			this.ctx.storage.sql.exec<{ answer: string; n: number }>("SELECT answer, COUNT(*) AS n FROM person GROUP BY answer").toArray().map((row) => [row.answer, row.n]),
+		);
+		return { packs: this.packs(), requests, packsSentToday: Number(this.count(day, "sent").toFixed(2)), wrongPasswordsToday: wrong };
 	}
 }
 
@@ -123,9 +175,9 @@ function address(request: Request): string {
 
 const text = new TextEncoder();
 
-/** Tied to the password too, so changing it ends every link already given out. */
-async function sign(env: Env, message: string): Promise<ArrayBuffer> {
-	const key = await crypto.subtle.importKey("raw", text.encode(`${env.LINK_KEY}\n${env.PASSWORD}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+/** Tied to a password too, so changing it ends everything signed with it. */
+async function sign(env: Env, message: string, password = env.PASSWORD): Promise<ArrayBuffer> {
+	const key = await crypto.subtle.importKey("raw", text.encode(`${env.LINK_KEY}\n${password}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 	return crypto.subtle.sign("HMAC", key, text.encode(message));
 }
 
@@ -134,6 +186,36 @@ const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map((b) => b.toSt
 /** Compares signatures of both sides, so timing says nothing about the text. */
 async function same(env: Env, a: string, b: string): Promise<boolean> {
 	return crypto.subtle.timingSafeEqual(await sign(env, `compare ${a}`), await sign(env, `compare ${b}`));
+}
+
+/** Puts names on the game server's allowlist or takes them off. It doesn't wake the server. */
+async function tellServer(env: Env, op: "allow" | "disallow", names: string[]): Promise<void> {
+	const run = await env.GAME.create({ id: `${op}-${crypto.randomUUID().slice(0, 13)}`, params: { op, args: names.filter((n) => NAME.test(n)) } });
+	for (let tries = 0; tries < 40; tries++) {
+		const { status } = await run.status();
+		if (status === "complete") return;
+		if (status === "errored" || status === "terminated") break;
+		await scheduler.wait(500);
+	}
+	throw new Error("the game server didn't confirm the change");
+}
+
+/**
+ * Minecraft's own spelling of a name, null if nobody has it, undefined without an answer.
+ * Mojang's own service refuses requests from Workers, so this asks playerdb.co, a public
+ * lookup that passes them on. It gets the Minecraft name and nothing else.
+ */
+async function minecraftName(name: string): Promise<string | null | undefined> {
+	try {
+		const found = await fetch(`https://playerdb.co/api/player/minecraft/${name}`, { signal: AbortSignal.timeout(5000) });
+		const { code, data } = (await found.json()) as { code?: string; data?: { player?: { username?: unknown } } };
+		if (code === "minecraft.invalid_username") return null;
+		const spelled = data?.player?.username;
+		if (typeof spelled === "string" && spelled.toLowerCase() === name.toLowerCase()) return spelled;
+	} catch {
+		// Clay sees that the name wasn't checked.
+	}
+	return undefined;
 }
 
 const PRIVATE = {
@@ -150,6 +232,8 @@ const PAGE: Record<string, [type: string, body: string | ArrayBuffer]> = {
 	"/": ["text/html; charset=utf-8", html],
 	"/page.css": ["text/css; charset=utf-8", css],
 	"/page.js": ["text/javascript; charset=utf-8", script],
+	"/requests": ["text/html; charset=utf-8", requestsHtml],
+	"/requests.js": ["text/javascript; charset=utf-8", requestsScript],
 	"/icon.png": ["image/png", icon],
 	"/title.png": ["image/png", title],
 	"/mesa.jpg": ["image/jpeg", mesa],
@@ -164,6 +248,16 @@ const PAGE_HEADERS = {
 	"x-content-type-options": "nosniff",
 	"x-robots-tag": "noindex, nofollow",
 };
+
+/** The text fields of a JSON object; anything else counts as empty. */
+function parse(body: string): Record<string, string | undefined> {
+	try {
+		const given: unknown = JSON.parse(body);
+		return Object.fromEntries(Object.entries(given ?? {}).filter(([, value]) => typeof value === "string"));
+	} catch {
+		return {};
+	}
+}
 
 /** The part of the file asked for, or null if there is no such part. */
 function wanted(request: Request, pack: Pack): { start: number; end: number; partial: boolean } | null {
@@ -191,34 +285,96 @@ export default class extends WorkerEntrypoint<Env> {
 			return new Response(request.method === "HEAD" ? null : file[1], { headers: { ...PAGE_HEADERS, "content-type": file[0], "cache-control": cache } });
 		}
 		const unlock = url.pathname === "/unlock" && request.method === "POST";
+		const ask = url.pathname === "/ask" && request.method === "POST";
+		const owner = /^\/requests\/(open|list|decide)$/.exec(url.pathname)?.[1];
 		const link = /^\/get\/(\d{10})\/([0-9a-f]{64})\/([0-9a-f]{64})$/.exec(url.pathname);
-		if (!unlock && !(link && read)) return plain("Not found", 404);
-		if (!this.env.PASSWORD || !this.env.LINK_KEY) return plain("Not set up yet", 503);
+		if (!unlock && !ask && !(owner && request.method === "POST") && !(link && read)) return plain("Not found", 404);
+		if (!this.env.PASSWORD || !this.env.LINK_KEY || !this.env.OWNER_PASSWORD) return plain("Not set up yet", 503);
 		const who = address(request);
 		if (!(await this.env.BRAKE.limit({ key: who })).success) {
-			return unlock ? json({ error: "slow" }, 429) : plain("Too many requests. Wait a minute and try again.", 429, { "retry-after": "60" });
+			return !link ? json({ error: "slow" }, 429) : plain("Too many requests. Wait a minute and try again.", 429, { "retry-after": "60" });
 		}
-		return unlock ? this.unlock(request, url, who) : this.send(request, link!, who);
-	}
+		if (link) return this.send(request, link, who);
 
-	private async unlock(request: Request, url: URL, who: string): Promise<Response> {
-		// Only this page may ask, so another site can't use up a visitor's tries.
+		// Only these pages may post, so another site can't act for a visitor.
 		if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, 403);
 		const length = Number(request.headers.get("content-length") ?? NaN);
-		if (!(length > 0 && length <= 1000)) return json({ error: "size" }, 413);
-		const given = (await request.text()).trim();
+		if (!(length >= 0 && length <= 1000)) return json({ error: "size" }, 413);
+		const body = await request.text();
+		if (unlock) return this.unlock(body.trim(), who);
+		if (ask) return this.ask(body, who);
+		return this.owner(owner!, body, request, who);
+	}
+
+	private async unlock(given: string, who: string): Promise<Response> {
 		const { ok, blocked, pack } = await gate(this.env).attempt(who, await same(this.env, given, this.env.PASSWORD));
 		if (blocked) return json({ error: "blocked" }, 429);
 		if (!ok) return json({ error: "wrong" }, 403);
-		if (!pack) return json({ pack: null });
 		const minutes = Number(this.env.LINK_MINUTES);
 		const until = Math.floor(Date.now() / 1000) + minutes * 60;
+		const ticket = `${until}.${hex(await sign(this.env, `ask ${until}`))}`;
+		if (!pack) return json({ minutes, ticket, pack: null });
 		const signature = hex(await sign(this.env, `get ${until} ${pack.sha256}`));
 		return json({
 			link: `/get/${until}/${pack.sha256}/${signature}`,
 			minutes,
+			ticket,
 			pack: { version: pack.version, size: pack.size, published: pack.published, file: pack.file, sha256: pack.sha256 },
 		});
+	}
+
+	/** Is this "expiry.signature" one we made, and still good? */
+	private async valid(token: string, purpose: string, password: string): Promise<boolean> {
+		const [, until = "", signature = ""] = /^(\d{10})\.([0-9a-f]{64})$/.exec(token) ?? [];
+		return (await same(this.env, signature, hex(await sign(this.env, `${purpose} ${until}`, password)))) && Number(until) * 1000 > Date.now();
+	}
+
+	/** A request to join. Without a real name it only looks up the answer so far. */
+	private async ask(body: string, who: string): Promise<Response> {
+		const given = parse(body);
+		if (!(await this.valid(given.ticket ?? "", "ask", this.env.PASSWORD))) return json({ error: "expired" }, 403);
+		const name = (given.name ?? "").trim();
+		if (!NAME.test(name)) return json({ error: "name" }, 400);
+		const known = await gate(this.env).person(name);
+		if (known) return json({ name, answer: known });
+		// Control and direction characters could make a name look like something else in the list.
+		const real = (given.real ?? "").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").trim().slice(0, 60);
+		if (!real) return json(given.real === undefined ? { name, answer: null } : { error: "real" }, given.real === undefined ? 200 : 400);
+		const spelled = await minecraftName(name);
+		if (spelled === null) return json({ error: "nobody" }, 404);
+		const answer = await gate(this.env).ask(who, spelled ?? name, real, spelled !== undefined);
+		return answer === "full" ? json({ error: "full" }, 429) : json({ name: spelled ?? name, answer });
+	}
+
+	/** Everything behind the owner's own password. */
+	private async owner(what: string, body: string, request: Request, who: string): Promise<Response> {
+		const secret = this.env.OWNER_PASSWORD;
+		if (what === "open") {
+			const { ok, blocked } = await gate(this.env).attempt(who, await same(this.env, body.trim(), secret));
+			if (!ok) return json({ error: blocked ? "blocked" : "wrong" }, blocked ? 429 : 403);
+			const age = 30 * 86_400;
+			const until = Math.floor(Date.now() / 1000) + age;
+			const response = json({ ok: true });
+			response.headers.set("set-cookie", `owner=${until}.${hex(await sign(this.env, `owner ${until}`, secret))}; Path=/requests; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`);
+			return response;
+		}
+		const cookie = /(?:^|; )owner=([^;]*)/.exec(request.headers.get("cookie") ?? "")?.[1] ?? "";
+		if (!(await this.valid(cookie, "owner", secret))) return json({ error: "closed" }, 401);
+		if (what === "decide") {
+			const { name = "", answer } = parse(body);
+			if (answer !== "approved" && answer !== "declined" && answer !== "deleted") return json({ error: "answer" }, 400);
+			const before = NAME.test(name) ? await gate(this.env).person(name) : null;
+			if (!before) return json({ error: "nobody" }, 404);
+			try {
+				// The server first, so the list never says more than what is true there.
+				if (answer === "approved") await tellServer(this.env, "allow", [name]);
+				else if (before === "approved") await tellServer(this.env, "disallow", [name]);
+			} catch {
+				return json({ error: "server" }, 502);
+			}
+			await gate(this.env).decide(name, answer);
+		}
+		return json({ people: await gate(this.env).people() });
 	}
 
 	private async send(request: Request, link: RegExpExecArray, who: string): Promise<Response> {
@@ -257,6 +413,7 @@ export default class extends WorkerEntrypoint<Env> {
 
 type Order =
 	| { op: "status" }
+	| { op: "allow" }
 	| { op: "withdraw" }
 	| { op: "publish"; upload: string; pieces: number; version: string; world: string; file: string; size: number; sha256: string };
 
@@ -294,6 +451,13 @@ export class Admin extends WorkflowEntrypoint<Env, Order> {
 			await step.do("make current", async () => {
 				const keep = (await gate(this.env).publish(pack)).map((p) => p.key);
 				await this.clear(keep);
+			});
+		}
+		if (order.op === "publish" || order.op === "allow") {
+			// A new world starts with an empty allowlist.
+			await step.do("allow approved players", { retries: { limit: 3, delay: "5 seconds" }, timeout: "2 minutes" }, async () => {
+				const names = (await gate(this.env).people()).filter((p) => p.answer === "approved").map((p) => p.name);
+				if (names.length) await tellServer(this.env, "allow", names);
 			});
 		}
 		if (order.op === "withdraw") {

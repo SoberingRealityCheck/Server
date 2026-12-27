@@ -2,4 +2,5 @@
 interface Env {
 	PASSWORD: string;
 	LINK_KEY: string;
+	OWNER_PASSWORD: string;
 }
