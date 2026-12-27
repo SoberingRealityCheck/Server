@@ -147,6 +147,7 @@ why        = Switched off. The pack has two penguins and keeps the Friends & Foe
              which has an egg, a feather and an effect for players to use.
 #             spring summer autumn winter
 any = 0.0  0.0  0.0  0.0
+any = 0.0  0.0
 
 [mammoth]
 animals    = naturalist:mammoth

@@ -1,7 +1,11 @@
 package dev.elysium.earthtest;
 
 import com.google.common.collect.HashBasedTable;
+import dev.elysium.earth.WorldFrame;
 import dev.elysium.map.CubicSurvey;
+import dev.elysium.map.Vista;
+import dev.elysium.map.VistaPacket;
+import dev.elysium.map.VistaSurvey;
 import folk.sisby.surveyor.SurveyorExploration;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.packet.C2SKnownTerrainPacket;
@@ -55,6 +59,8 @@ public final class MapTest implements ModInitializer {
         ServerPlayer player;
         EmbeddedChannel wire;
         final Map<ChunkPos, Seen> map = new HashMap<>();
+        final Map<Long, Vista> views = new HashMap<>();
+        int viewBytes;
         int packets, bytes;
     }
 
@@ -80,7 +86,7 @@ public final class MapTest implements ModInitializer {
         host.on(() -> {
             // Say which messages this game understands, as Fabric's handshake does.
             client.player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.RegistrationPayload(
-                    net.fabricmc.fabric.impl.networking.RegistrationPayload.REGISTER, List.of(S2CUpdateRegionPacket.ID.id()))));
+                    net.fabricmc.fabric.impl.networking.RegistrationPayload.REGISTER, List.of(S2CUpdateRegionPacket.ID.id(), VistaPacket.ID.id()))));
             return null;
         });
         return client;
@@ -93,6 +99,7 @@ public final class MapTest implements ModInitializer {
             List<Object> rest = new ArrayList<>();
             for (Object sent; (sent = client.wire.readOutbound()) != null; ) {
                 if (sent instanceof ClientboundCustomPayloadPacket(S2CUpdateRegionPacket update)) receive(client, update);
+                else if (sent instanceof ClientboundCustomPayloadPacket(VistaPacket view)) receive(client, view);
                 else rest.add(sent);
             }
             host.player = client.player;
@@ -114,6 +121,37 @@ public final class MapTest implements ModInitializer {
         for (int i = 0; i < bits.length; i++) {
             client.map.put(update.regionPos().toChunk(bits[i]), spell(update.chunks().get(i), id -> BuiltInRegistries.BLOCK.byId(update.blockPalette().get(id))));
         }
+    }
+
+    private void receive(Client client, VistaPacket view) {
+        client.viewBytes += view.packed().length;
+        try { client.views.put(Vista.key(view.x(), view.z()), Vista.unpack(view.x(), view.z(), view.packed())); }
+        catch (java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+
+    /** Whether the player's map shows the distant land at a place, and how high; null if not. */
+    private Integer shown(Client client, double latitude, double longitude) {
+        double[] at = WorldFrame.toBlock(longitude, latitude);
+        int x = (int) Math.floor(at[0]), z = (int) Math.floor(at[1]);
+        Vista square = client.views.get(Vista.key(Math.floorDiv(x, Vista.WIDTH), Math.floorDiv(z, Vista.WIDTH)));
+        int cell = Math.floorMod(z, Vista.WIDTH) / Vista.CELL * Vista.SIDE + Math.floorMod(x, Vista.WIDTH) / Vista.CELL;
+        return square == null || !square.seen.get(cell) ? null : (int) square.height[cell];
+    }
+
+    /** Cells of distant land the player's map shows east of x. */
+    private static long beyond(Client client, double x) {
+        return client.views.values().stream().mapToLong(v -> v.seen.stream().filter(i -> v.x * (double) Vista.WIDTH + i % Vista.SIDE * Vista.CELL > x).count()).sum();
+    }
+
+    private double[] look(String from) {
+        long start = System.nanoTime();
+        host.ticks(20);
+        host.until(4000, () -> VistaSurvey.of(host.level()).stats()[4] == 0);
+        host.ticks(200); // and it is sent
+        double[] stats = host.on(() -> VistaSurvey.of(host.level()).stats());
+        SurvivalTest.log(String.format("     view from %s: %.0f squares read at %.0f us, %.0f km2 seen, %d squares and %d KB sent, done in %d s", from, stats[0], stats[3],
+                stats[2] * 0.128 * 0.128, host.on(() -> tester.views.size()), host.on(() -> tester.viewBytes / 1024), (System.nanoTime() - start) / 1_000_000_000));
+        return stats;
     }
 
     private static Seen spell(ChunkSummary chunk, java.util.function.IntFunction<Block> blocks) {
@@ -138,12 +176,36 @@ public final class MapTest implements ModInitializer {
         return spell(chunk, palette::byId);
     }
 
+    /** Server thread. The structures starting about here that are on the player's map. */
+    private List<String> visited(BlockPos start) {
+        ChunkPos at = ChunkPos.containing(start);
+        return SurveyorExploration.of(tester.player).starts().row(Level.OVERWORLD).entrySet().stream().filter(e -> !e.getKey().identifier().getPath().contains("underground") && e.getValue().longStream().mapToObj(ChunkPos::unpack).anyMatch(p -> p.getChessboardDistance(at) < 12)).map(e -> e.getKey().identifier().toString()).toList();
+    }
+
+    /** Server thread. Columns within some chunks of a block recorded as inside a building: how many, and how many of them the generator has no building in. */
+    private int[] roofs(int x, int z, int reach) {
+        int[] found = new int[2];
+        for (int cx = (x >> 4) - reach; cx <= (x >> 4) + reach; cx++) for (int cz = (z >> 4) - reach; cz <= (z >> 4) + reach; cz++) {
+            ChunkPos pos = new ChunkPos(cx, cz);
+            ChunkSummary chunk = terrain().get(pos);
+            if (chunk == null) continue;
+            var raw = chunk.toSingleLayer(null, null, 0);
+            var palette = terrain().getBiomePalette(pos);
+            for (int i = 0; i < 256; i++) {
+                if (!raw.exists().get(i) || !palette.registry().getKey(palette.byId(raw.biomes()[i])).getPath().equals("ruined_city")) continue;
+                found[0]++;
+                if (host.cubes().generator().buildingFloor(pos.getMinBlockX() + (i >> 4), pos.getMinBlockZ() + (i & 15)) == Integer.MIN_VALUE) found[1]++;
+            }
+        }
+        return found;
+    }
+
     /** Server thread. The top block of a column and the water over it, read block by block; null if a cube is missing. */
     private Object[] truth(int x, int z) {
         int water = 0;
         Object[] cover = null;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int y = host.cubes().skyTop(x, z) + 24; ; y--) {
+        for (int y = host.cubes().skyTop(x, z) + 48; ; y--) {
             BlockState state = host.level().getBlockState(pos.set(x, y, z));
             if (state.is(Blocks.VOID_AIR)) {
                 if (y > host.cubes().skyTop(x, z)) continue;
@@ -234,11 +296,30 @@ public final class MapTest implements ModInitializer {
             host.run("difficulty peaceful");
             BlockPos at = host.on(tester.player::blockPosition);
             go(at.getX(), at.getY(), at.getZ());
+            // A new world's first cubes take a while: compare what was seen, not what was only surveyed.
+            host.until(2400, () -> { ChunkPos centre = tester.player.chunkPosition(); for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+                Seen seen = dx * dx + dz * dz > 49 ? null : stored(new ChunkPos(centre.x() + dx, centre.z() + dz));
+                if (dx * dx + dz * dz <= 49 && (seen == null || seen.guess)) return false; } return true; });
+            settle();
             compare("at spawn");
             cost("at spawn");
         });
         BlockPos home = host.on(tester.player::blockPosition);
         Random random = new Random(SEED);
+
+        host.section("view", () -> {
+            double[] mesa = look("the start");
+            Integer baldy = host.on(() -> shown(tester, 35.8322, -105.7581)), plains = host.on(() -> shown(tester, 35.594, -105.222));
+            host.check("a mountain 38 km away is on the map", baldy != null && baldy > 3500, baldy);
+            host.check("the plains behind the mountains are not", plains == null, plains);
+            double[] top = WorldFrame.toBlock(-105.7581, 35.8322);
+            long behind = host.on(() -> beyond(tester, top[0] + 4000));
+            go((int) top[0], ground((int) top[0], (int) top[1]) + 2, (int) top[1]);
+            double[] summit = look("Santa Fe Baldy");
+            long now = host.on(() -> beyond(tester, top[0] + 4000));
+            host.check("the land behind them is, once you stand on top", now > 2000 && now > 10 * behind, "cells east of the crest: " + behind + ", then " + now);
+            host.check("the player was sent all of it", host.on(() -> tester.views.values().stream().mapToLong(v -> v.seen.cardinality()).sum()) == (long) summit[2] && summit[2] > mesa[2], (long) summit[2]);
+        });
 
         host.section("walk", () -> {
             for (int stop = 1; stop <= STOPS; stop++) {
@@ -329,6 +410,61 @@ public final class MapTest implements ModInitializer {
             host.check("an edit made just before leaving is kept", host.on(() -> stored(pos).y[i]) == y + 7, host.on(() -> stored(pos).y[i] + " " + stored(pos).block[i]));
         });
 
+        host.section("places", () -> {
+            // A structure: surveyed from a distance it is on no map, and once it is loaded and seen it is.
+            var gen = host.on(() -> host.cubes().generator());
+            var kinds = host.on(() -> host.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE));
+            BlockPos found = null;
+            for (int radius = 100; found == null && radius <= 400; radius += 50) { // land still being fetched is passed over
+                int reach = radius;
+                found = dev.elysium.earth.Land.await(gen, () -> gen.locate(s -> s.step() == net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES
+                        && !kinds.getKey(s).getPath().contains("underground"), home.getX(), home.getZ(), reach));
+                if (found == null) host.ticks(40);
+            }
+            BlockPos place = found;
+            host.check("a structure somewhere about", place != null, place);
+            int x = place.getX(), z = place.getZ();
+            go(x - 450, ground(x - 450, z) + 2, z);
+            host.ticks(100);
+            host.on(() -> { tester.player.snapTo(tester.player.getX(), tester.player.getY(), tester.player.getZ(), -90, 0); return null; });
+            host.until(1200, () -> stored(ChunkPos.containing(place)) != null);
+            host.ticks(40);
+            host.check("surveyed but not visited, it is not marked", host.on(() -> stored(ChunkPos.containing(place)).guess && visited(place).isEmpty()), place);
+            go(x, ground(x, z) + 2, z);
+            host.check("visited, it is", host.until(200, () -> !visited(place).isEmpty()), host.on(() -> visited(place)));
+        });
+
+        host.section("city", () -> {
+            // The middle of Santa Fe, unless -Dearthtest.map.city=x,z says another; the tiles must hold its towns.
+            int[] at = Arrays.stream(System.getProperty("earthtest.map.city", "-530574,454211").split(",")).mapToInt(Integer::parseInt).toArray();
+            go(at[0] - 450, ground(at[0] - 450, at[1]) + 40, at[1]);
+            host.until(1200, () -> stored(new ChunkPos(at[0] >> 4, at[1] >> 4)) != null);
+            host.ticks(40);
+            host.check("a city surveyed from afar shows no buildings", host.on(() -> stored(new ChunkPos(at[0] >> 4, at[1] >> 4)).guess && roofs(at[0], at[1], 3)[0] == 0), host.on(() -> roofs(at[0], at[1], 3)[0]));
+            go(at[0], ground(at[0], at[1]) + 40, at[1]);
+            host.until(600, () -> roofs(at[0], at[1], 3)[0] > 500);
+            host.ticks(100);
+            int[] roofs = host.on(() -> roofs(at[0], at[1], 3));
+            host.check("visited, it does", roofs[0] > 500, roofs[0] + " columns of 12544");
+            host.check("only where buildings are", roofs[1] == 0, roofs[1]);
+            double[] cost = host.on(() -> CubicSurvey.stats(host.level()));
+            host.check("recording it is cheap", cost[2] < 1000, String.format("%.0f us a chunk, slowest %.0f, slowest tick %.0f", cost[2], cost[3], cost[4]));
+        });
+
+        // What the generator says it has built: run with -Delysium.earth.castles=x,z,seed, which puts a castle there.
+        if (System.getProperty("elysium.earth.castles") != null) host.section("domains", () -> {
+            int[] at = Arrays.stream(System.getProperty("elysium.earth.castles").split(";")[0].split(",")).mapToInt(Integer::parseInt).toArray();
+            go(at[0] - 700, ground(at[0] - 700, at[1]) + 40, at[1]);
+            host.check("the generator knows of a place", host.until(2400, () -> !host.cubes().generator().places(at[0] - 300, at[1] - 300, at[0] + 300, at[1] + 300).isEmpty()), host.on(() -> host.cubes().generator().places(at[0] - 1500, at[1] - 1500, at[0] + 1500, at[1] + 1500)));
+            var place = host.on(() -> host.cubes().generator().places(at[0] - 300, at[1] - 300, at[0] + 300, at[1] + 300).getFirst());
+            var id = net.minecraft.resources.Identifier.fromNamespaceAndPath("elysium_map", "place/" + place.kind() + "/" + place.at().getX() + "/" + place.at().getZ());
+            java.util.function.Supplier<Boolean> marked = () -> folk.sisby.surveyor.landmark.WorldLandmarks.of(host.level()).get(folk.sisby.surveyor.landmark.WorldLandmarks.GLOBAL, id) != null;
+            host.ticks(100);
+            host.check("from afar it is not marked", !host.on(marked::get), id);
+            go(place.at().getX() + 20, place.at().getY() + 40, place.at().getZ());
+            host.check("up close it is", host.until(400, marked::get), id);
+        });
+
         host.section("a second player", () -> {
             Client client = join("Friend");
             host.on(() -> { friend = client; return null; });
@@ -403,7 +539,7 @@ public final class MapTest implements ModInitializer {
             if (chunk.guess) guesses++; else seen++;
             hash += (31L * Arrays.hashCode(chunk.y) + Arrays.hashCode(chunk.water)) * 31 + Arrays.hashCode(chunk.block) + pos.pack() * 7919;
         }
-        return seen + " seen, " + guesses + " surveyed, sum " + Long.toHexString(hash);
+        return seen + " seen, " + guesses + " surveyed, sum " + Long.toHexString(hash) + ", " + (long) VistaSurvey.of(host.level()).stats()[2] + " cells of view";
     }
 
     private void reload() {
