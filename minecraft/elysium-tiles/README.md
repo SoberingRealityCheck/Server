@@ -65,9 +65,14 @@ chunk one fetches it while the other waits.
     python python/abroad_cells.py sea --out SEA --box -180 4 -20 86                    # the coastline (10 min)
     python python/abroad_cells.py sea --out SEA --box 166 40 180 76                    # and across 180 degrees
     python python/abroad_cells.py packs --out SEA --areas sea --name sea
+    python python/wet_cells.py us --out WET --us OUT/outlines.pickle            # ponds that dry out, playas, marsh (45 min)
+    python python/wet_cells.py abroad --out WET --us OUT/outlines.pickle        # (30 min)
+    python python/wet_cells.py satellite --out WET --us OUT/outlines.pickle     # (an hour or two)
+    python python/abroad_cells.py packs --out WET --areas wet --name wet
+    python python/wet_cells.py share --out WET --data packs                     # small ponds that no map shows
     python python/reach.py pick --out REACH        # where a higher sea gets in, from finished tiles: see its first lines
 
-The data folder then holds `water/`, `abroad/`, `streams/`, `washes/` and `sea/`.
+The data folder then holds `water/`, `abroad/`, `streams/`, `washes/`, `sea/` and `wet/`.
 
 ## The lidar list
 
@@ -83,6 +88,7 @@ The data folder then holds `water/`, `abroad/`, `streams/`, `washes/` and `sea/`
 
 ## Known gaps
 
+- Seasonal ponds outside the US come from 30 m satellite pixels: nothing under 1000 square metres, and blurred shores.
 - Lake and river beds are unknown: under fresh water, ground = water surface.
 - Stream widths are a guess from the length of streams above, not a measurement.
 - Wide washes outside the US have only a line, at most 15 m wide.

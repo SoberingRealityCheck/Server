@@ -488,10 +488,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             trees = 0;
             ruled = true;
         } else if (!Double.isNaN(s.bed) && !region.rules.hasPlaya() && steep < 20) {
-            // A pond without its water: cracked mud where it stood longest, turf creeping in from the shore. Deserts keep pale earth.
-            double patch = noise.even(x, z, voxel > 2 ? 90 : 17, 57), grain = voxel > 2 ? patch : noise.hash(x, z, 58);
-            if (region.desert()) top = patch < 0.45 ? Blocks.PACKED_MUD.defaultBlockState() : bare;
-            else if (patch < 0.3 + 0.5 * Math.min(1, s.bed)) top = grain < 0.55 ? Blocks.MUD.defaultBlockState() : grain < 0.85 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
+            // A pond without its water: broad stretches of one earth, pale in open country, with turf creeping in from the shore.
+            double patch = noise.even(x, z, 60, 57);
+            boolean open = region.desert() || region.treeCover < 0.2;
+            if (region.desert() || patch < 0.45 + 0.5 * Math.min(1, s.bed))
+                top = open ? patch < 0.12 ? Blocks.PACKED_MUD.defaultBlockState() : Regions.block("elysium_flora:desert_earth") : patch < 0.6 ? Blocks.MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
             trees = 0;
             ruled = true;
         } else if (!RULES.isEmpty()) {
@@ -545,7 +546,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (top == null && bank < (region.treeCover > 0.5 ? 1 : 2) + 3.5 * noise.even(x, z, 40, 18) && above < 2 && noise.even(x, z, 22, 9) < (region.treeCover > 0.5 ? 0.25 : 0.45) && !CoverTiles.soaked(covers.kind(level, x, z))) {
             // White sand belongs to dry country and the sea; bars under mountain woods are stones.
             boolean stony = region.treeCover > 0.5 && nearest > 60;
-            top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
+            // Ponds that come and go have no waves to wash sand clean: their rims are mud.
+            if (land.pondBy(level, x + 0.5, z + 0.5, bank)) top = Blocks.MUD.defaultBlockState();
+            else top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
             trees = 0;
         }
         // Deserts are not bare all over: turf holds where satellites see grassland, thinly under shrubs, and in the washes' woods.

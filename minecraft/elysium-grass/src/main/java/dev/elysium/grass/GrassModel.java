@@ -35,6 +35,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class GrassModel extends WrapperBlockStateModel {
     /** Depths of snow either side of 0 over which the ground turns from straw to white, and from which on the columns beside can't matter. */
     private static final float EDGE = 6F, SURE = 30F;
+    /** Height of grass up to which it hides nothing of a step behind it, and from which it hides all it can. */
+    private static final float SHORT = 0.25F, HIDES = 0.60F;
     /** Share of the blades that grow round a flower, so that it isn't lost in them. */
     private static final float BESIDE_FLOWER = 0.4F;
     /** How bright the matted ground texture is on average. */
@@ -225,7 +227,7 @@ final class GrassModel extends WrapperBlockStateModel {
     /**
      * Grass hanging over an open side, so a one-block step reads as a slope and
      * not as a dark wall. One card a side, at any distance, since steps are few
-     * and show from far away. Where grass is thin the card would show as a board
+     * and show from far away. Where grass is thin or short the card would show as a board
      * of strands, so there it is matted ground like the top of the block, and under snow a smooth bank.
      */
     private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near, int ground) {
@@ -241,7 +243,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int light = light(level, beside);
         float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
         int foot = frost(m, 0.8F, shade(tint, bright, 0F, m.dry(), 0F)), tip = frost(m, 0.3F, shade(tint, bright * 0.9F, 0F, m.dry(), 0F));
-        boolean bank = step && m.snow() > 0.5F, bare = bank || step && m.cover() < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
+        boolean bank = step && m.snow() > 0.5F, bare = bank || step && m.cover() * Meadow.clamp((m.height() - SHORT) / (HIDES - SHORT)) < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
         if (bare) {
             foot = ground;
             tip = mix(ground, 0xFF000000, 0.12F);
