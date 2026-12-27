@@ -13,6 +13,10 @@ Two materials and what they make. Needed on client and server. Built jar: `../ov
 | Longshot book | book, 3 carbon fiber, string | crossbow: bolts 1.5x faster and further, same damage |
 | EMP book | book, thinking machine, carbon fiber, redstone | crossbow: drones, phantoms, vexes, ghasts, blazes and breezes drop and stop for 1-2 s. Never players |
 
+Leather repair: two worn leather pieces of the same kind combine in a crafting grid, as in vanilla. Matcha's `pack.mcmeta` turns vanilla's
+`repair_item` off for every item, since it would strip Matcha's stats. Ours (`PatchUpRecipe`) keeps stats, look and dye. The tag
+`elysium_gear:patch_up` lists what it works on; add items there to widen it.
+
 The pet drone uses these materials and lives in `elysium-sentry`.
 
 - The carbon glider is Reliable Gliders' own item with `custom_data {elysium_carbon: true}`, so dye, damage,

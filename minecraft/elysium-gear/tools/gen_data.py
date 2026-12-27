@@ -43,6 +43,10 @@ data("recipe/grappling_hook", {
     "result": {"id": GEAR + "grappling_hook"},
 })
 
+# two worn pieces of leather armor make one better piece (PatchUpRecipe); Matcha turns vanilla's repair off
+data("recipe/patch_up", {"type": GEAR + "patch_up"})
+data("tags/item/patch_up", {"values": [f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots")]})
+
 
 def unlock(recipe, item, ns="elysium_gear"):
     """Shows a recipe in the recipe book once you have held its telling ingredient."""
