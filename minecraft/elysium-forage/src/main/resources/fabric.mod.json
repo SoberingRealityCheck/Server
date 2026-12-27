@@ -3,11 +3,11 @@
   "id": "elysium_forage",
   "version": "${version}",
   "name": "Elysium Forage",
-  "description": "Animals seen eating wild plants teach what the plants are good for.",
+  "description": "Animals seen eating wild plants teach what the plants are good for, and ravens trade.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {"main": ["dev.elysium.forage.ElysiumForage"]},
   "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*", "elysium_guide": ">=0.4.0", "elysium_atlas": "*"},
-  "recommends": {"naturalist": "*", "crittersandcompanions": "*", "biomesoplenty": "*", "wilderwild": "*"}
+  "recommends": {"birdsandflocks": "*", "naturalist": "*", "crittersandcompanions": "*", "biomesoplenty": "*", "wilderwild": "*"}
 }

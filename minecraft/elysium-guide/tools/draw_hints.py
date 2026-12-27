@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources/assets/elysium_guide/textures/gui/hints.png")
 ORDER = ["woods", "edge", "open", "water", "rock", "ridge", "dry", "snow", "dawn", "day", "dusk", "night",
-         "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark"]
+         "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark", "coin"]
 CELL, K = 64, 6
 
 
@@ -123,6 +123,10 @@ def draw(name):
         for x, y, w in ((12, 7, 4), (17, 11, 3), (12, 24, 3.5), (17, 27, 3)): p.line([(x, y), (x + w, y)], 1.6)
         p.line([(13, 14), (15.5, 13), (18.5, 14.5), (18, 18), (16, 21), (13.5, 19.5), (13, 14)], 1.3)
         p.line([(15, 15), (15, 19)], 1); p.line([(17, 15), (16.6, 18.5)], 1)
+    elif name == "coin":
+        p.arc(16, 16, 10.5, 0, 360, 1.8, 10.5); p.arc(16, 16, 8, 0, 360, 1, 8)
+        p.line([(16, 10), (12.5, 16), (16, 22), (19.5, 16), (16, 10)], 1.4)
+        for x, y in ((27.5, 5.5), (30, 10)): p.line([(x - 1.5, y), (x + 1.5, y)], 1); p.line([(x, y - 1.5), (x, y + 1.5)], 1)
     return p.im.filter(ImageFilter.GaussianBlur(1.6)).resize((CELL, CELL), Image.LANCZOS)
 
 

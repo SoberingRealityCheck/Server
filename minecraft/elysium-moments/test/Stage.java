@@ -74,6 +74,20 @@ public class Stage implements ClientModInitializer {
         lines = List.of("wait 100000");
     }
 
+    /** What a raven is up to with its Obols. */
+    private static String flying(Entity e) {
+        try {
+            var c = Class.forName("dev.elysium.forage.RavenGoal");
+            var all = c.getDeclaredField("RAVENS");
+            all.setAccessible(true);
+            Object goal = ((Map<?, ?>) all.get(null)).get(e);
+            if (goal == null) return "";
+            var state = c.getDeclaredField("state");
+            state.setAccessible(true);
+            return " " + state.get(goal) + (e.onGround() ? " on the ground" : "");
+        } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
+    }
+
     /** False to be asked again next tick. */
     private boolean step(Minecraft mc, IntegratedServer server, String verb, String rest, long now) {
         String[] a = rest.split("\\s+");
@@ -191,6 +205,49 @@ public class Stage implements ClientModInitializer {
                 for (int i = 0; i < Integer.parseInt(a[1]); i++)
                     for (var d : net.minecraft.world.level.block.Block.getDrops(state, server.overworld(), sp.blockPosition(), null)) sum.merge(d.getItem().toString(), d.getCount(), Integer::sum);
                 log("drops " + rest + " at " + sp.blockPosition().toShortString() + ": " + sum);
+            });
+            case "toss" -> server.execute(() -> {                      // toss ITEM N: throws it down, as with the drop key
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                sp.drop(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(a[0])), Integer.parseInt(a[1])), false, true);
+            });
+            case "use" -> {                                            // use: right-clicks the watched animal with what is in hand
+                if (watched == null) return true;
+                log("use " + mc.player.getMainHandItem() + ": " + mc.gameMode.interact(mc.player, watched, new net.minecraft.world.phys.EntityHitResult(watched), net.minecraft.world.InteractionHand.MAIN_HAND)
+                        + ", " + Math.round(watched.distanceTo(mc.player) * 10) / 10.0 + " away");
+            }
+            case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(rest));
+            case "sneak" -> mc.options.keyShift.setDown(rest.equals("on"));
+            case "near" -> server.execute(() -> {                      // near TYPE: where the nearest are, and what lies on the ground
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                StringBuilder out = new StringBuilder("near");
+                for (Entity e : server.overworld().getEntities(sp, sp.getBoundingBox().inflate(80, 110, 80))) {
+                    boolean item = e instanceof net.minecraft.world.entity.item.ItemEntity;
+                    if (!item && !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals(rest)) continue;
+                    Vec3 d = e.position().subtract(sp.position());
+                    out.append(String.format(" | %s %.1f %.1f %.1f%s", item ? ((net.minecraft.world.entity.item.ItemEntity) e).getItem() : e.getStringUUID().substring(0, 4), d.x, d.y, d.z, item ? "" : flying(e)));
+                }
+                log(out + " | carrying " + sp.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).map(Object::toString).toList());
+            });
+            case "gifts" -> server.execute(() -> {                     // gifts RAVENS EACH: what so many ravens of this place would bring
+                try {
+                    ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                    var pick = Class.forName("dev.elysium.forage.Gifts").getDeclaredMethod("pick", net.minecraft.server.level.ServerLevel.class, Entity.class);
+                    pick.setAccessible(true);
+                    var type = BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse("birdsandflocks:sable_raven"));
+                    var all = new java.util.TreeMap<String, Integer>();
+                    for (int i = 0; i < Integer.parseInt(a[0]); i++) {
+                        Entity raven = type.create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                        raven.setPos(sp.position());
+                        var own = new java.util.TreeMap<String, Integer>();
+                        for (int k = 0; k < Integer.parseInt(a[1]); k++) {
+                            String id = BuiltInRegistries.ITEM.getKey(((net.minecraft.world.item.ItemStack) pick.invoke(null, server.overworld(), raven)).getItem()).toString().replace("minecraft:", "");
+                            own.merge(id, 1, Integer::sum);
+                            all.merge(id, 1, Integer::sum);
+                        }
+                        if (i < 4) log("one raven: " + own);
+                    }
+                    log("gifts: " + all);
+                } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
             });
             case "learn" -> server.execute(() -> {                     // learn ECO SPECIES PARTS: writes it into the book
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();

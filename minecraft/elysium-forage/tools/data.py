@@ -32,6 +32,22 @@ RECIPES = {
 }
 NAMES = {"pinyon_cone": "Pinyon Cone", "roasted_pinyon_nuts": "Roasted Pinyon Nuts", "prickly_pear_jelly": "Prickly Pear Jelly", "bark_tea": "Bark Tea"}
 
+# What ravens bring besides plants: item, weight, most at once. Which table is Gifts.java's choice.
+RAVEN = {
+    "keepsake": [("minecraft:feather", 8, 3), ("minecraft:bone", 7, 2), ("minecraft:flint", 5, 2), ("minecraft:string", 4, 3), (ACORN, 5, 3),
+                 ("naturalist:antler", 5, 1), ("naturalist:tooth", 4, 2), ("naturalist:snail_shell", 4, 1), ("naturalist:fur", 3, 2),
+                 ("minecraft:egg", 3, 1), ("minecraft:rabbit_foot", 2, 1), ("minecraft:honeycomb", 3, 2), ("crittersandcompanions:dragonfly_wing", 3, 2)],
+    "shiny": [("minecraft:copper_nugget", 7, 5), ("minecraft:iron_nugget", 7, 5), ("minecraft:gold_nugget", 6, 4), ("minecraft:amethyst_shard", 5, 2),
+              ("minecraft:quartz", 4, 2), ("minecraft:lapis_lazuli", 4, 3), ("minecraft:glass_bottle", 4, 1), ("minecraft:raw_copper", 3, 1),
+              ("crittersandcompanions:pearl", 1, 1)],
+    "old_world": [("minecraft:iron_chain", 4, 2), ("minecraft:redstone", 5, 4), ("minecraft:glass_pane", 5, 2), ("minecraft:candle", 4, 1),
+                  ("minecraft:name_tag", 3, 1), ("minecraft:compass", 3, 1), ("minecraft:clock", 3, 1), ("minecraft:lead", 3, 1), ("minecraft:brush", 2, 1),
+                  *[(f"minecraft:{n}_pottery_sherd", 1, 1) for n in ("explorer", "heart", "friend", "howl", "plenty", "shelter", "archer", "mourner")],
+                  ("#elysium_atlas:old_world_common", 2, 1)],
+    "treasure": [*[(f"minecraft:music_disc_{n}", 1, 1) for n in ("13", "cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "wait")],
+                 ("minecraft:diamond", 5, 1), ("minecraft:spyglass", 3, 1), ("#elysium_atlas:old_world_common", 4, 1)],
+}
+
 PALETTE = {".": None, "k": "#2e1d14", "d": "#4d3020", "b": "#7a4c2c", "m": "#9c6a3d", "l": "#c4935a", "h": "#e4c186",
            "g": "#cfe3e6", "w": "#f4fbfa", "e": "#8fb0b8", "o": "#5f7f88", "c": "#8a5a34", "C": "#b58149",
            "p": "#8f1743", "P": "#c22a5d", "r": "#e8598a", "t": "#8d4f1c", "T": "#b9742c", "y": "#d99a48"}
@@ -112,7 +128,16 @@ def dump(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
+def raven(entries):
+    def entry(name, weight, most):
+        e = {"type": "minecraft:tag", "name": name[1:], "expand": True} if name[0] == "#" else {"type": "minecraft:item", "name": name}
+        if most > 1: e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}}]
+        return {**e, "weight": weight}
+    return {"type": "minecraft:gift", "pools": [{"rolls": 1, "entries": [entry(*e) for e in entries]}]}
+
+
 def main():
+    for name, entries in RAVEN.items(): dump(RES / f"data/elysium_forage/loot_table/gameplay/raven/{name}.json", raven(entries))
     for name, r in RECIPES.items(): dump(RES / f"data/minecraft/recipe/{name}.json", r)
     # Read only where Create is present.
     dump(RES / "data/minecraft/recipe/flour_from_washed_acorns.json", {

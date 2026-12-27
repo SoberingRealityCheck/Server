@@ -4,6 +4,8 @@ Some wild plants have a use the game doesn't mention. Animals feed on them, and 
 spyglass gets the plant's recipe in the recipe book and a line on the animal's Field Guide page. The recipes work all along
 for anyone who guesses them.
 
+## Plants
+
 | Plant | Watched | Makes |
 | --- | --- | --- |
 | Oak acorns | deer, turkey, black bear, feral hog | 3 acorns and a water bucket: Matcha's flour |
@@ -22,7 +24,24 @@ With Create, washing an acorn in a fan's stream gives flour half the time.
   `doing` word in the Field Guide's `studies.json`.
 - **Hidden recipes.** They sit in the `minecraft` namespace under an advancement nobody can earn. The atlas mod gives away
   any other recipe for picking up its ingredient (`RecipeUnlocks`).
-- `/forage` (operators) has animals feed whenever they can, for a test.
+- `/forage` (operators) has animals feed, and ravens play with their coins, whenever they can, for a test.
+
+## Ravens
+
+A raven takes an Obol (Matcha's emerald) that a player throws down in the open, or holds out to it while sneaking up. It
+flies off, and 15 to 45 seconds later it comes back and drops something it has found at the player's feet. After that it is
+content for about a day and leaves Obols alone; other ravens of the flock may still want one.
+
+- **Gifts.** A flower, cutting, sapling or nut that grows in this ecoregion, a keepsake (feathers, bones, shed antler), something
+  shiny, or a small thing of the old world. One in 25 is better: a music disc, a diamond, a spyglass, carbon fiber.
+- **Taste.** Each raven leans to its own kinds of gift, drawn from its id. Odds and saplings are in `ravens.json`, the
+  tables under `loot_table/gameplay/raven` are written by `tools/data.py`.
+- **Learning it.** On the ground a raven now and then turns over a coin that glints and clinks. Seen through the spyglass, that
+  writes the trade into its Field Guide page.
+- A raven that owes a gift remembers it across a restart, waits until the player is within 96 blocks, and drops the Obol if killed.
+- The raven is the one from Birds and Flocks. Where ravens live is `elysium-atlas/variants/db/birds.yaml`.
+
+## Build
 
 Build with `./build.sh` after the Field Guide. `tools/data.py` writes the recipes, models, names and textures.
 

@@ -33,15 +33,20 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Wild plants with a use that nobody tells you about. Some animals feed on them; a player who watches one do it through the
  * spyglass gets a line on its Field Guide page and the plant's recipe in the recipe book. The recipes work all along.
+ * Ravens trade as well: {@link RavenGoal}.
  */
 public final class ElysiumForage implements ModInitializer {
     public static final String ID = "elysium_forage";
+    static final Logger LOG = LoggerFactory.getLogger(ID);
     /** One of Matcha's hearts: this much healing at Regeneration III. */
     private static final int HEART = 24;
 
@@ -55,6 +60,8 @@ public final class ElysiumForage implements ModInitializer {
         item("bark_tea", food(Consumables.defaultDrink().consumeSeconds(1.2f), 3, new MobEffectInstance(MobEffects.REGENERATION, 300, 0, false, false, true))
                 .usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16));
 
+        Gifts.load();
+        RavenGoal.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> { if (Plant.ALL.isEmpty()) Plant.load(); });
         ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
             if (e instanceof PathfinderMob mob && Plant.EATERS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType())))

@@ -5,7 +5,7 @@
 #   JAVA_HOME=/path/to/jdk-25 MC_CP="$(cat /opt/mc/compile-client.cp)" ./build.sh
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-version=0.1.0
+version=0.2.0
 out="$here/../overrides/mods/elysium_forage.jar"
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 guide="$here/../overrides/mods/elysium_guide.jar"
