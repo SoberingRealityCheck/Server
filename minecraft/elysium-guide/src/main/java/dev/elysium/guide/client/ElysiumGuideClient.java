@@ -6,12 +6,15 @@ import dev.elysium.guide.GuidebookItem;
 import dev.elysium.guide.Net;
 import dev.elysium.guide.Progress;
 import dev.elysium.guide.Study;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +27,9 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.List;
 
 public final class ElysiumGuideClient implements ClientModInitializer {
+    /** Takes a picture through the spyglass. Not a mouse button: a trackpad cannot press both at once. */
+    static final KeyMapping PHOTO = new KeyMapping("key.elysium_guide.photo", InputConstants.Type.KEYSYM, InputConstants.KEY_RETURN,
+            KeyMapping.Category.register(ElysiumGuide.id("guide")));
     private static final int SHOW_DONE = 60, REGION_WAIT = 100;
 
     private static Net.Focus focus = Net.Focus.NONE;
@@ -53,6 +59,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        KeyMappingHelper.registerKeyMapping(PHOTO);
         GuidebookItem.open = () -> {
             if (ClientPlayNetworking.canSend(Net.Read.TYPE)) ClientPlayNetworking.send(new Net.Read());
             Minecraft.getInstance().setScreenAndShow(new GuideScreen());
@@ -88,15 +95,15 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     }
 
     /**
-     * The attack key while looking through the spyglass takes the picture of what is being observed, in place of the last one:
-     * an animal as it stands in the ring, or whole where it is too near to fit, and a plant whole. The game does not attack while an item is in use; the key is
-     * let go as well, so that lowering the glass with it still held breaks nothing.
+     * The photo key while looking through the spyglass takes the picture of what is being observed, in place of the last one:
+     * an animal as it stands in the ring, or whole where it is too near to fit, and a plant whole. A player may give it the same
+     * button as attack; that is then let go as well, so that lowering the glass with it still held breaks nothing.
      */
     private static void snap(Minecraft mc) {
-        if (mc.player == null || mc.gui.screen() != null || !mc.player.isScoping()) return;
         boolean pressed = false;
-        while (mc.options.keyAttack.consumeClick()) pressed = true;
-        if (mc.options.keyAttack.isDown()) mc.options.keyAttack.setDown(false);
+        while (PHOTO.consumeClick()) pressed = true;              // emptied at all times, or an old press would go off when the glass is raised
+        if (mc.player == null || mc.gui.screen() != null || !mc.player.isScoping()) return;
+        if (PHOTO.same(mc.options.keyAttack)) mc.options.keyAttack.setDown(false);
         if (!pressed || shoot >= 0 || hidden || focus.species().isEmpty() || progress() == null) return;
         shootKey = focus.species();
         shootEntity = focus.entity();
@@ -219,7 +226,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
                     : Component.translatable(focus.animal() ? "elysium_guide.observing.animal" : "elysium_guide.observing.plant");
             g.centeredText(mc.font, label, cx, y - 2, 0xffffffff);
             if (focus.animal() && done && Photos.get(progress().id(), focus.species()) == null)
-                g.centeredText(mc.font, Component.translatable("elysium_guide.snap", mc.options.keyAttack.getTranslatedKeyMessage()), cx, y + 9, 0xffb8b8b8);
+                g.centeredText(mc.font, Component.translatable("elysium_guide.snap", PHOTO.getTranslatedKeyMessage()), cx, y + 9, 0xffb8b8b8);
             if (done) return;
             g.fill(cx - 31, y + 9, cx + 31, y + 13, 0xa0000000);
             g.fill(cx - 30, y + 10, cx - 30 + 60 * focus.ticks() / focus.need(), y + 12, 0xffffe29a);

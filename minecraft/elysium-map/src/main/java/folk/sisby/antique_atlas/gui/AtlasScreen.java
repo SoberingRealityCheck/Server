@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -361,6 +362,7 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 			return markerModal.mouseClicked(event, doubled);
 		}
 		if (super.mouseClicked(event, doubled)) return true;
+		if (mouseState > GLFW.GLFW_MOUSE_BUTTON_2 && control(k -> k.matchesMouse(event))) return true; // Left and right belong to the map itself.
 
 		// If clicked on the map, start dragging
 		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == GLFW.GLFW_MOUSE_BUTTON_2) {
@@ -439,26 +441,35 @@ public class AtlasScreen extends GuiComponent implements AtlasRenderer {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if ((AntiqueAtlasKeybindings.ATLAS_KEYMAPPING.matches(event) && this.markerModal.getParent() == null)) {
+		if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
 			onClose();
 			return true;
 		}
-		switch (event.key()) {
-			case GLFW.GLFW_KEY_UP -> navigateMap(0, NAVIGATE_STEP);
-			case GLFW.GLFW_KEY_DOWN -> navigateMap(0, -NAVIGATE_STEP);
-			case GLFW.GLFW_KEY_LEFT -> navigateMap(NAVIGATE_STEP, 0);
-			case GLFW.GLFW_KEY_RIGHT -> navigateMap(-NAVIGATE_STEP, 0);
-			case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
-			case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.widestTile));
-			case GLFW.GLFW_KEY_TAB -> {
-				List<ResourceKey<Level>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(minecraft.getConnection());
-				if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
-			}
-			case GLFW.GLFW_KEY_ESCAPE -> onClose();
+		if (markerModal.getParent() != null) return super.keyPressed(event); // The keys are for writing the marker's name.
+		if (control(k -> k.matches(event))) return true;
+		switch (event.key()) { // The number pad works too, whatever the keys are set to.
+			case GLFW.GLFW_KEY_KP_ADD -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
+			case GLFW.GLFW_KEY_KP_SUBTRACT -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.widestTile));
 			default -> {
 				return super.keyPressed(event);
 			}
 		}
+		return true;
+	}
+
+	/** Does what the pressed key or mouse button is set to do. False if it is set to nothing here. */
+	private boolean control(Predicate<KeyMapping> pressed) {
+		if (pressed.test(AntiqueAtlasKeybindings.ATLAS_KEYMAPPING)) onClose();
+		else if (pressed.test(AntiqueAtlasKeybindings.NORTH)) navigateMap(0, NAVIGATE_STEP);
+		else if (pressed.test(AntiqueAtlasKeybindings.SOUTH)) navigateMap(0, -NAVIGATE_STEP);
+		else if (pressed.test(AntiqueAtlasKeybindings.WEST)) navigateMap(NAVIGATE_STEP, 0);
+		else if (pressed.test(AntiqueAtlasKeybindings.EAST)) navigateMap(-NAVIGATE_STEP, 0);
+		else if (pressed.test(AntiqueAtlasKeybindings.ZOOM_IN)) zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
+		else if (pressed.test(AntiqueAtlasKeybindings.ZOOM_OUT)) zoomOut(true, (1 << AntiqueAtlas.CONFIG.widestTile));
+		else if (pressed.test(AntiqueAtlasKeybindings.NEXT_DIMENSION)) {
+			List<ResourceKey<Level>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(minecraft.getConnection());
+			if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
+		} else return false;
 		return true;
 	}
 

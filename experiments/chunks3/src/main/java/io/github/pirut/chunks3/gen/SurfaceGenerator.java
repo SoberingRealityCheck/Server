@@ -560,7 +560,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         if (h < y0) return ceiling == Integer.MAX_VALUE ? AIR : WATER;
         if (h < y0 + v || y0 + v == ceiling) return top;
-        return h < y0 + 2 * v || y0 + 2 * v == ceiling ? under : STONE;
+        // Real ground has a few blocks of soil, which show in steps and banks where a voxel is one block.
+        return h < y0 + Math.max(2 * v, 4) || y0 + 2 * v == ceiling ? under : STONE;
     }
 
     /**
@@ -586,7 +587,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     }
 
     /**
-     * Rasterises the real trees into voxels of 2 or 4 blocks, or only the sequoias into wider
+     * Rasterises the real trees into voxels of 1, 2 or 4 blocks, or only the sequoias into wider
      * ones: a voxel turns to leaves or log once a quarter of it is (an eighth for sequoias, whose
      * crowns are looser than a voxel that wide).
      */
@@ -604,6 +605,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (block instanceof LeavesBlock || block instanceof HugeMushroomBlock) { leafCount[i]++; leafKind[i] = state; }
             else if (block instanceof RotatedPillarBlock && block != Blocks.MUDDY_MANGROVE_ROOTS) { logCount[i]++; logKind[i] = state; }
             else if (block == Blocks.SNOW) snowCount[i]++;
+            // Trunks and branches thinner than a block, from other mods: a voxel of one block can show them, where a wider one would be mostly air.
+            else if (v == 1 && bulky(state)) { logCount[i]++; logKind[i] = state; }
         };
         vegetation.trees(x0, baseY, z0, x0 + width - 1, baseY + height * v - 1, z0 + width - 1, giantsOnly, sink);
         int quarter = Math.max(1, v * v * v / (giantsOnly ? 8 : 4));
@@ -612,7 +615,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             int vx = i & 15, vz = i >> 4 & 15, vy = i >> 8;
             LevelChunkSection section = stack[vy >> 4];
             if (!section.getBlockState(vx, vy & 15, vz).isAir()) continue;
-            BlockState state = leafCount[i] >= quarter ? leafKind[i] : crownAt(leafKind, i, vx, vz);
+            BlockState state = leafCount[i] >= quarter ? leafKind[i] : v == 1 ? null : crownAt(leafKind, i, vx, vz);
             if (state == null) state = logKind[i];
             // Crowns' top leaves under snow that covers a quarter of the voxel, lying in it or just above, show white;
             // the leaves below them stay green, as the trees' sides do nearer.
@@ -622,6 +625,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (state == leafKind[i] && !covered && snow > 0 && snow * 4 >= v * v) state = SNOW_BLOCK;
             if (state != null) section.setBlockState(vx, vy & 15, vz, state, false);
         }
+    }
+
+    /** Whether a block fills enough of its place to stand for it: a thin log, but no vine or carpet. */
+    private static boolean bulky(BlockState state) {
+        var shape = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
+        return !shape.isEmpty() && shape.bounds().getYsize() >= 0.25;
     }
 
     /**

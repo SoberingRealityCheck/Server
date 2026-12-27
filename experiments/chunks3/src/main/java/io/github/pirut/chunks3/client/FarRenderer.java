@@ -135,6 +135,8 @@ public final class FarRenderer {
     private double spread;
     /** The columns the zoomed view wants, and those it would want but for {@link FarZoom#MAX_COLUMNS}, for the debug screen. */
     private int zoomWanted, zoomSeen;
+    /** The columns the last plan wanted for the zoomed view, which are asked for and meshed before all others: they are what the player looks at. */
+    private LongOpenHashSet zoomedKeys = new LongOpenHashSet();
     /** The zoomed view as the player has it, of which the plan counts as much zoom as it can (see {@link #zoom}). */
     @Nullable private FarZoom zoomView;
     /** Columns the view wants at their own level, and how many of them are drawn: how settled the far terrain is. */
@@ -253,7 +255,7 @@ public final class FarRenderer {
      * The finest level whose column under the camera a walk asks for: only a level above the finest
      * one drawn, level 1 at the least, is ever split (see {@link Far#refined}).
      */
-    private static final int WALK_LEVEL = Far.MIN_LEVEL + 1;
+    private static final int WALK_LEVEL = Far.RING_LEVEL + 1;
     private boolean walkBand, walked;
     /** The fade clock when the last walk ran, and how long after that the first fade it saw under way ends, or MAX_VALUE. */
     private int walkNow, walkLeft = Integer.MAX_VALUE;
@@ -313,7 +315,7 @@ public final class FarRenderer {
     private int waterPass = -1;
     private int ticks, frame, uploadedFrame = -1, replaced;
     /** The finest level asked for and drawn; coarser while the player is high up or fast (see {@link #finest}). */
-    private int finest = Far.MIN_LEVEL;
+    private int finest = Far.RING_LEVEL;
     /** Meshes handed to the workers and not yet taken back, so the nearest due columns go first. */
     private int meshing;
     /** How long the last frame took, so uploads keep pace however low the frame rate goes. */
@@ -796,8 +798,8 @@ public final class FarRenderer {
         double normal = 1 / Math.tan(Math.toRadians(Math.max(Minecraft.getInstance().options.fov().get(), 70)) / 2);
         var eye = player.getEyePosition();
         double height = eye.y - ground(player.getBlockX(), player.getBlockZ(), eye.y);
-        zoomView = ZOOM ? FarZoom.at(focal / normal, spread * focal / normal, eye.x, eye.y, eye.z, height,
-                player.getYRot(), player.getXRot(), zoomView) : null;
+        zoomView = ZOOM && FarSettings.zoom() != FarSettings.Zoom.OFF ? FarZoom.at(focal / normal, spread * focal / normal, eye.x, eye.y, eye.z, height,
+                player.getYRot(), player.getXRot(), FarSettings.zoom().steps, zoomView) : null;
         // The plan works out how much of the zoom counts; unzoomed, the walk drops it at once.
         if (zoomView == null) zoom = null;
     }
@@ -924,6 +926,7 @@ public final class FarRenderer {
             zoomSeen = seen.size();
         }
         this.zoom = zoom;
+        zoomedKeys = zoomed;
         zoomWanted = zoomed.size();
         wanted = counts[0];
         planSize = counts[4];
@@ -938,9 +941,10 @@ public final class FarRenderer {
         Long2LongOpenHashMap order = new Long2LongOpenHashMap(missing.size());
         for (int i = 0; i < missing.size(); i++) order.put(missing.getLong(i), priority(missing.getLong(i), bx, bz));
         missing.unstableSort((a, b) -> Long.compare(order.get(a), order.get(b)));
-        // Already in order.
-        missing.addAll(zoomMissing);
+        // What the player zooms in on comes first, already in order. Behind the rest it waited for land out of view,
+        // which after arriving somewhere new takes minutes to come. Until coarser columns are here to split, there is none.
         plan.clear();
+        plan.addAll(zoomMissing);
         plan.addAll(missing);
         planned = 0;
     }
@@ -1005,7 +1009,7 @@ public final class FarRenderer {
      * half the speed, so the levels do not flicker at the edge.
      */
     static int finest(double height, double blocksPerSecond, int current) {
-        int finest = Far.MIN_LEVEL;
+        int finest = Far.RING_LEVEL;
         int hole = Far.hole();
         while (finest < Far.MAX_LEVEL && hole * Far.width(finest) * (finest < current ? 0.8 : 1.0) <= height) finest++;
         double slack = current > finest ? 0.5 : 1.0;
@@ -1337,7 +1341,10 @@ public final class FarRenderer {
         long[] order = new long[count];
         for (int i = 0; i < count; i++) {
             Column column = due.get(i);
-            order[i] = (column.drawnPick == pickSerial ? 0 : 1L << 40) + priority(column.key, bx, bz);
+            order[i] = priority(column.key, bx, bz);
+            // The zoomed view's first, coarsest first as they are asked for.
+            if (zoomedKeys.contains(column.key)) order[i] += ((long) (Far.MAX_LEVEL - column.level) << 34) - (1L << 40);
+            else if (column.drawnPick != pickSerial) order[i] += 1L << 40;
         }
         for (int i : FarOrder.first(order, free)) submit(due.get(i));
     }

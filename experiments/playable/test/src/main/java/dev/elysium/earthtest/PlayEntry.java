@@ -6,6 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 public final class PlayEntry implements ClientModInitializer {
     @Override public void onInitializeClient() {
         if (Boolean.getBoolean("earthtest.nomap")) { new NoMapCamera().start(); return; }
+        if (System.getProperty("earthtest.zoom") != null) { new ZoomCamera().start(); return; }
         if (System.getProperty("earthtest.new") != null) new PlayCamera().onInitializeClient();
     }
 }

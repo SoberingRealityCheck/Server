@@ -17,6 +17,7 @@
     uv run game.py where                  which data centre it runs in
     uv run game.py place NAME REGION      create a world name and show where it landed
     uv run game.py saves                  every save, newest first
+    uv run game.py keep KEY               never thin out this save
     uv run game.py rollback KEY           use an older save at the next start
 
 Uses the same key as job.py.
@@ -25,7 +26,7 @@ import json, os, re, subprocess, sys, time, uuid
 
 from job import ENDED, HERE, TOKEN, account, api
 
-OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes"}
+OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes", "keep"}
 
 
 def call(acct: str, op: str, args: list[str]):
@@ -48,10 +49,17 @@ def main() -> int:
     acct = account()
     if op == "deploy":
         env = {**os.environ, "CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": acct, "WRANGLER_SEND_METRICS": "false"}
-        code = subprocess.run(["npx", "wrangler", "deploy"], cwd=HERE / "game", env=env).returncode
+        build = time.strftime("%Y%m%dT%H%M%S", time.gmtime())
+        code = subprocess.run(["npx", "wrangler", "deploy", "--var", f"BUILD:{build}"], cwd=HERE / "game", env=env).returncode
         world = re.search(r'"WORLD_NAME": "([^"]+)"', (HERE / "game" / "wrangler.jsonc").read_text())[1]
-        # For a while commands can still reach the old version, and so the old world.
-        while code == 0 and call(acct, "status", []).get("world") != world:
+        # For a minute or two commands can still reach the old version. It would wake the old world, or the old mods.
+        until = time.time() + 600
+        while code == 0:
+            now = call(acct, "status", [])
+            if now.get("world") == world and now.get("build") == build:
+                break
+            if time.time() > until:
+                raise SystemExit("deployed, but the old version still answers: do not wake it yet")
             time.sleep(5)
         return code
     out = call(acct, op, args)
