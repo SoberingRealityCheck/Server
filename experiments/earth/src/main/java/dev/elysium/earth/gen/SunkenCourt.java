@@ -10,9 +10,12 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -62,6 +65,10 @@ final class SunkenCourt {
     /** Where the wall has fallen: direction and half width in radians; null where it all stands. */
     private final double[] fall;
     private volatile Map<Long, List<GateHall.Block>> cubes;
+    /** The block entities of what is kept in the hidden rooms, by cube. */
+    private Map<Long, List<CompoundTag>> kept;
+    /** The doorways that lead somewhere, and what each leads to. */
+    private final List<String> rooms = new ArrayList<>();
     private Long2IntOpenHashMap roofs;
     private int highest;
 
@@ -223,6 +230,11 @@ final class SunkenCourt {
         basin(pile, r);
         gardens(pile, r);
         creepers(pile, r);
+        // Drawn apart, so that the rooms do not reshuffle the rest of the court.
+        Map<Long, List<CompoundTag>> tags = new HashMap<>();
+        chambers(pile, RandomSource.create(seed ^ 0x524F4F4DL), tags);
+        kept = tags;
+        System.out.println("[courts] " + x + " " + z + " rooms " + rooms);
 
         Map<Long, List<GateHall.Block>> made = new HashMap<>();
         Long2IntOpenHashMap top = new Long2IntOpenHashMap();
@@ -511,13 +523,136 @@ final class SunkenCourt {
         }
     }
 
+    // Hidden rooms -------------------------------------------------------------------------------
+
+    private enum Room { STORE, HOARD, TOMB, SHRINE }
+
+    /**
+     * A few of the little doors in the terraces go somewhere: a passage under the terrace above to a low room with what
+     * was left there. Which doors, how many and what lies behind them is the seed's to say.
+     */
+    private void chambers(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags) {
+        rooms.clear();
+        int want = 3 + r.nextInt(3);
+        List<Double> taken = new ArrayList<>();
+        boolean hoard = false;
+        for (int tries = 0; tries < 200 && taken.size() < want; tries++) {
+            double a = r.nextDouble() * 2 * Math.PI;
+            if (taken.stream().anyMatch(t -> Math.abs(Math.atan2(Math.sin(a - t), Math.cos(a - t))) < 0.5)) continue;
+            int step = r.nextInt(terraces - 2);
+            Room kind = Room.values()[r.nextInt(4)];
+            if (kind == Room.HOARD && hoard) kind = Room.STORE;
+            if (!room(pile, r, tags, a, step, kind)) continue;
+            hoard |= kind == Room.HOARD;
+            taken.add(a);
+        }
+    }
+
+    private boolean room(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags, double a, int step, Room kind) {
+        // Outward along the grid, whichever way is nearest, so that the passage can be walked.
+        Direction in = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? (Math.cos(a) > 0 ? Direction.EAST : Direction.WEST) : Math.sin(a) > 0 ? Direction.SOUTH : Direction.NORTH;
+        Direction side = in.getClockWise();
+        double at = floorRadius + step * tread - 2.5;
+        int px = (int) Math.floor(x + 0.5 + at * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + at * Math.sin(a));
+        int low = dug(px, pz), march = 0;
+        while (march < 9 && dug(px, pz) <= low) { px += in.getStepX(); pz += in.getStepZ(); march++; }
+        if (march == 0 || dug(px, pz) - low != riser) return false;
+        int passage = (int) Math.ceil(tread) + r.nextInt(3), half = 2 + r.nextInt(2), length = 5 + r.nextInt(3), high = 3 + r.nextInt(2);
+        // Everything must lie under the ground, off the stairs and short of the columns.
+        for (int i = 0; i <= passage + length; i++) for (int w = -(i < passage ? 1 : half + 1); w <= (i < passage ? 1 : half + 1); w++) {
+            int bx = px + in.getStepX() * i + side.getStepX() * w, bz = pz + in.getStepZ() * i + side.getStepZ() * w;
+            int roof = low + (i < passage ? 3 : high + 1);
+            if (along(bx + 0.5, bz + 0.5) != null || slide(bx + 0.5, bz + 0.5) > 0 || far(bx + 0.5, bz + 0.5) > radius - 2 || dug(bx, bz) < roof) return false;
+        }
+        for (int i = 0; i <= passage + length; i++) {
+            boolean chamber = i >= passage;
+            int wide = chamber ? half + 1 : 1;
+            for (int w = -wide; w <= wide; w++) {
+                int bx = px + in.getStepX() * i + side.getStepX() * w, bz = pz + in.getStepZ() * i + side.getStepZ() * w;
+                boolean wall = Math.abs(w) == wide || i == passage + length;
+                if (i == passage) wall = Math.abs(w) > 0;
+                int top = chamber ? high : 2;
+                pile.put(bx, low, bz, paving(noise.hash(bx, bz, 350)));
+                // Where the passage opens into the room, the end wall closes all but the way through.
+                for (int y = low + 1; y <= low + top; y++) pile.put(bx, y, bz, wall || i == passage && y > low + 2 ? masonry(r) : AIR);
+                pile.put(bx, low + top + 1, bz, i == passage - 1 || i == 1 ? stone.trim() : masonry(r));
+            }
+        }
+        // The doorway, cut like every other: a slot with an arm to each side.
+        for (int y = low + 1; y <= low + Math.min(3, riser - 1); y++) pile.put(px, y, pz, AIR);
+        for (int w = -1; w <= 1; w += 2) {
+            pile.put(px + side.getStepX() * w, low + 2, pz + side.getStepZ() * w, AIR);
+            pile.put(px + side.getStepX() * w + in.getStepX(), low + 2, pz + side.getStepZ() * w + in.getStepZ(), SHADE);
+        }
+        furnish(pile, r, tags, kind, px, low, pz, in, passage, half, length);
+        rooms.add(kind + " " + px + " " + (low + 1) + " " + pz + " " + in.getName());
+        return true;
+    }
+
+    private void furnish(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags, Room kind, int px, int low, int pz, Direction in, int passage, int half, int length) {
+        Direction side = in.getClockWise();
+        // A block so far into the room from its door, and so far to one side.
+        java.util.function.BiFunction<Integer, Integer, BlockPos> spot = (i, w) -> new BlockPos(px + in.getStepX() * (passage + i) + side.getStepX() * w, low + 1,
+                pz + in.getStepZ() * (passage + i) + side.getStepZ() * w);
+        int back = length - 1, middle = length / 2;
+        switch (kind) {
+            case STORE -> {
+                for (int w = -half; w <= half; w += 2) keep(pile, tags, spot.apply(back, w), Blocks.BARREL.defaultBlockState(), "store", r);
+                candles(pile, r, spot.apply(middle, -half));
+            }
+            case HOARD -> {
+                BlockPos p = spot.apply(back, 0);
+                pile.put(p.getX(), p.getY(), p.getZ(), GILT);
+                keep(pile, tags, p.above(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite()), "hoard", r);
+                for (int w = -1; w <= 1; w += 2) candles(pile, r, spot.apply(back, w * half));
+            }
+            case TOMB -> {
+                // Clear of the way in.
+                for (int i = Math.max(2, middle - 1); i <= middle + 1; i++) {
+                    BlockPos p = spot.apply(i, 0);
+                    pile.put(p.getX(), p.getY(), p.getZ(), stone.trim());
+                    pile.put(p.getX(), p.getY() + 1, p.getZ(), slabOf(stone.wall()[0]));
+                }
+                keep(pile, tags, spot.apply(back, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite()), "tomb", r);
+                candles(pile, r, spot.apply(back, -1));
+                candles(pile, r, spot.apply(back, 1));
+            }
+            case SHRINE -> {
+                BlockPos p = spot.apply(back, 0);
+                pile.put(p.getX(), p.getY(), p.getZ(), GILT);
+                pile.put(p.getX(), p.getY() + 1, p.getZ(), Blocks.LANTERN.defaultBlockState());
+                keep(pile, tags, spot.apply(back - 1, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite()), "shrine", r);
+                for (int w = -1; w <= 1; w += 2) candles(pile, r, spot.apply(back, w * (half - 1)));
+            }
+        }
+    }
+
+    private void candles(Pile pile, RandomSource r, BlockPos p) {
+        pile.put(p.getX(), p.getY(), p.getZ(), Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 1 + r.nextInt(3)).setValue(CandleBlock.LIT, true));
+    }
+
+    private void keep(Pile pile, Map<Long, List<CompoundTag>> tags, BlockPos p, BlockState box, String table, RandomSource r) {
+        pile.put(p.getX(), p.getY(), p.getZ(), box);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", box.is(Blocks.BARREL) ? "minecraft:barrel" : "minecraft:chest");
+        tag.putInt("x", p.getX()); tag.putInt("y", p.getY()); tag.putInt("z", p.getZ());
+        tag.putString("LootTable", "elysium_atlas:chests/court/" + table);
+        tag.putLong("LootTableSeed", r.nextLong());
+        tags.computeIfAbsent(BlockPos.asLong(p.getX() >> 4, p.getY() >> 4, p.getZ() >> 4), k -> new ArrayList<>()).add(tag);
+    }
+
+    /** The rooms that were made: kind, doorway and which way it leads. */
+    List<String> rooms() { blocks(); return rooms; }
+
     // Into the world -----------------------------------------------------------------------------
 
     int roof(int px, int pz) { blocks(); return roofs.get(BlockPos.asLong(px, 0, pz)); }
     int top() { blocks(); return highest; }
 
-    void place(LevelChunkSection section, int cx, int cy, int cz) {
-        for (GateHall.Block b : blocks().getOrDefault(BlockPos.asLong(cx, cy, cz), List.of()))
+    void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities) {
+        Map<Long, List<GateHall.Block>> made = blocks();
+        for (CompoundTag tag : kept.getOrDefault(BlockPos.asLong(cx, cy, cz), List.of())) blockEntities.add(tag.copy());
+        for (GateHall.Block b : made.getOrDefault(BlockPos.asLong(cx, cy, cz), List.of()))
             section.setBlockState(b.x() & 15, b.y() & 15, b.z() & 15, b.state(), false);
     }
 
