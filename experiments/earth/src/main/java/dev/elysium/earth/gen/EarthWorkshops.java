@@ -93,7 +93,8 @@ public final class EarthWorkshops implements Built {
         double[] h = new double[25];
         for (int k = 0; k < h.length; k++) {
             land.at(level, x + (k % 5 - 2) * GROUND / 2, z + (k / 5 - 2) * GROUND / 2, s);
-            if (!Double.isNaN(s.water)) return null;
+            // A creek could run between two samples: none may come within a sample's step.
+            if (!Double.isNaN(s.water) || s.bank < GROUND / 2 + 2) return null;
             h[k] = s.ground;
         }
         java.util.Arrays.sort(h);
