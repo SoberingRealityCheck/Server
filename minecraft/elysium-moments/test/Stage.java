@@ -161,6 +161,37 @@ public class Stage implements ClientModInitializer {
                 } catch (java.io.IOException e) { log("photo none"); }
                 if (watched instanceof net.minecraft.world.entity.LivingEntity l) log("health " + l.getHealth() + " of " + l.getMaxHealth() + ", using item " + mc.player.isUsingItem());
             }
+            case "recipes" -> server.execute(() -> {                   // recipes: which of the forage recipes exist, and which the player's book shows
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                StringBuilder out = new StringBuilder(rest + " recipes");
+                for (String id : List.of("flour_from_acorns", "roasted_pinyon_nuts", "roasted_pinyon_nuts_from_campfire", "prickly_pear_jelly", "flour_from_cattails", "bark_tea")) {
+                    var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.withDefaultNamespace(id));
+                    out.append(" ").append(id).append(server.getRecipeManager().byKey(key).isEmpty() ? "=MISSING" : sp.getRecipeBook().contains(key) ? "=shown" : "=hidden");
+                }
+                log(out + " | carrying " + sp.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).map(Object::toString).toList());
+            });
+            case "craft" -> server.execute(() -> {                     // craft ITEM ITEM ...: what a crafting table makes of them
+                var items = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+                for (String i : a) items.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(i))));
+                while (items.size() < 9) items.add(net.minecraft.world.item.ItemStack.EMPTY);
+                var grid = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, items);
+                var found = server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, server.overworld());
+                log("craft " + rest + " = " + found.map(r -> r.value().assemble(grid) + " by " + r.id().identifier() + ", leaves " + r.value().getRemainingItems(grid).stream().filter(i -> !i.isEmpty()).toList()).orElse("nothing"));
+            });
+            case "eat" -> server.execute(() -> {                       // eat ITEM: what is left and what it does
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                sp.removeAllEffects();
+                var left = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(rest))).finishUsingItem(server.overworld(), sp);
+                log("eat " + rest + ": left " + left + ", " + sp.getActiveEffects());
+            });
+            case "drops" -> server.execute(() -> {                     // drops BLOCK N: what breaking N of them here gives
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                var state = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(a[0])).defaultBlockState();
+                var sum = new java.util.TreeMap<String, Integer>();
+                for (int i = 0; i < Integer.parseInt(a[1]); i++)
+                    for (var d : net.minecraft.world.level.block.Block.getDrops(state, server.overworld(), sp.blockPosition(), null)) sum.merge(d.getItem().toString(), d.getCount(), Integer::sum);
+                log("drops " + rest + " at " + sp.blockPosition().toShortString() + ": " + sum);
+            });
             case "learn" -> server.execute(() -> {                     // learn ECO SPECIES PARTS: writes it into the book
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
                 AttachmentTarget t = (AttachmentTarget) sp;

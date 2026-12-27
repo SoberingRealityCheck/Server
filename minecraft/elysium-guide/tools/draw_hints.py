@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources/assets/elysium_guide/textures/gui/hints.png")
 ORDER = ["woods", "edge", "open", "water", "rock", "ridge", "dry", "snow", "dawn", "day", "dusk", "night",
-         "spring", "summer", "autumn", "winter"]
+         "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark"]
 CELL, K = 64, 6
 
 
@@ -101,6 +101,28 @@ def draw(name):
             c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
             p.line([(16, 16), (16 + 12 * c, 16 + 12 * s)], 1.5)
             for t in (-35, 35): p.line([(16 + 7 * c, 16 + 7 * s), (16 + 7 * c + 4 * math.cos(math.radians(a + t)), 16 + 7 * s + 4 * math.sin(math.radians(a + t)))], 1.2)
+    elif name == "acorn":
+        p.arc(16, 13, 8, 180, 360, 1.7, 6); p.line([(8, 13), (16, 15), (24, 13)], 1.5); p.line([(16, 7), (17.5, 3)], 1.7)
+        p.line([(9.5, 14), (10, 20), (13, 25), (16, 28.5), (19, 25), (22, 20), (22.5, 14)], 1.6)
+        for x in (12, 16, 20): p.line([(x, 9), (x + 1, 12)], 1)
+    elif name == "cone":
+        p.line([(16, 4), (10, 10), (7.5, 18), (10, 25), (16, 28), (22, 25), (24.5, 18), (22, 10), (16, 4)], 1.5)
+        for y, h in ((10, 5), (15, 7.5), (20, 7.8), (25, 5.5)):
+            for i in range(3):
+                x = 16 - h + h * 2 * i / 3; p.arc(x + h / 3, y - 1, h / 3, 0, 180, 1.2, 2.6)
+    elif name == "pear":
+        p.arc(13, 21, 6.5, 0, 360, 1.7, 8); p.arc(22, 11.5, 4.6, 0, 360, 1.6, 6); p.arc(9.5, 9.5, 2.3, 0, 360, 1.4, 3.2); p.arc(24.5, 3.6, 1.5, 0, 360, 1.2, 2)
+        for x, y in ((11, 18), (15, 17), (12, 23), (16, 24), (22, 10), (21, 14)): p.line([(x - 1, y), (x + 1, y)], 0.9); p.line([(x, y - 1), (x, y + 1)], 0.9)
+    elif name == "cattail":
+        for x, t in ((12, 9), (20, 5)):
+            p.line([(16, 29), (x, t + 9), (x, t - 3)], 1.3)
+            for dx in (-1.1, 0, 1.1): p.line([(x + dx, t), (x + dx, t + 8)], 1.9)
+        p.line([(15, 29), (8, 20), (5, 12)], 1.3); p.line([(17, 29), (25, 21), (28, 14)], 1.3)
+    elif name == "bark":
+        p.line([(11, 3), (10.5, 16), (11, 29)], 1.8); p.line([(21, 3), (21.5, 16), (21, 29)], 1.8)
+        for x, y, w in ((12, 7, 4), (17, 11, 3), (12, 24, 3.5), (17, 27, 3)): p.line([(x, y), (x + w, y)], 1.6)
+        p.line([(13, 14), (15.5, 13), (18.5, 14.5), (18, 18), (16, 21), (13.5, 19.5), (13, 14)], 1.3)
+        p.line([(15, 15), (15, 19)], 1); p.line([(17, 15), (16.6, 18.5)], 1)
     return p.im.filter(ImageFilter.GaussianBlur(1.6)).resize((CELL, CELL), Image.LANCZOS)
 
 

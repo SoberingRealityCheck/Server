@@ -119,7 +119,7 @@ public final class Recorder {
         send(player, new Net.Focus(s.id(), s.animal(), known || w.done, Math.min(w.held, HOLD), HOLD, seen.entity(), seen.point(), seen.size()));
     }
 
-    /** Staying on an animal teaches more of it, a part at a time. What it does counts the moment it is seen. */
+    /** Staying on an animal teaches more of it, a part at a time. */
     private static void study(ServerPlayer player, Watch w, Spyglass.Sighting seen, Progress progress) {
         if (seen.entity() < 0) return;
         Study study = Study.of(seen.species());
@@ -128,12 +128,12 @@ public final class Recorder {
         Entity e = missing == 0 ? null : player.level().getEntity(seen.entity());
         if (e == null) return;
         int earned = 0;
-        if ((missing & Study.DOING) != 0 && study.shows(Study.DOING, e)) earned = Study.DOING;
-        else if (w.studied % WATCH == 0)
-            for (int part : new int[]{Study.WHERE, Study.WHEN})
+        if (w.studied % WATCH == 0)
+            for (int part : new int[]{Study.DOING, Study.WHERE, Study.WHEN})
                 if (earned == 0 && (missing & part) != 0 && study.shows(part, e)) earned = part;
         if (earned == 0) return;
         ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withParts(seen.species().id(), earned));
+        Study.learned(player, study, earned);
         send(player, new Net.Captured(seen.species().id(), false, earned, seen.distance(), seen.extent(), seen.entity(), seen.point()));
     }
 
