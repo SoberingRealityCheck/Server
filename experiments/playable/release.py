@@ -76,6 +76,8 @@ def server():
     step("server image", sys.executable, "experiments/playable/image.py", a.out)
     if a.deploy:
         game = REPO / "cloudflare"
+        if '"running": false' not in step_quiet(game):
+            sys.exit("the server is running: see that nobody plays, then game.py sleep, which saves")
         step("deploy", sys.executable, "game.py", "deploy", cwd=game)
         step("wake", sys.executable, "game.py", "wake", cwd=game)
         start = time.time()

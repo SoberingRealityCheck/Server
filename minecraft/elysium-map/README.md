@@ -12,6 +12,7 @@ One jar for both sides. Both keep their package names, so their history can be c
 Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `overrides/mods/elysium_map.jar`; replaces Ultimate Map Atlases.
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
+- All its keys are in Controls, under "Atlas": opening it, and moving, zooming and changing dimension while it is open.
 - Zoom with the scroll wheel or +/-, out to 4096 chunks per tile (`widestTile`). A world one block to the metre
   opens at 32, about 15 km across the page, and keeps its zoom until you leave. A trackpad swipe is rate-limited (`ScrollSteps`).
 - Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of generated
