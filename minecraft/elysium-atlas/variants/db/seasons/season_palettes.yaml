@@ -394,7 +394,7 @@ boreal_larch:
 
 359:  # redwood coast: green all year
   regime: temperate
-  grass:        {mid_spring: "#76ac48", mid_summer: "#92a254", late_summer: "#9c9e5a", mid_autumn: "#a0985a", mid_winter: "#6e9c4c"}
+  grass:        {mid_spring: "#76a848", mid_summer: "#7a9e4c", late_summer: "#7e9a4e", mid_autumn: "#7e9650", mid_winter: "#6e9c4c"}   # shaded floor: stays green
   terrestria:redwood_leaves: {all: "#3c603c"}
   biomesoplenty:fir_leaves: {all: "#3c6438"}
   minecraft:oak_leaves: {mid_spring: "#74ac44", mid_summer: "#548438", mid_autumn: "#a89038", mid_winter: bare}
