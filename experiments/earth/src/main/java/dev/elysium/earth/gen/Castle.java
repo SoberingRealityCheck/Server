@@ -585,6 +585,8 @@ final class Castle extends Ruin {
             double rise = k - h;
             if (rise > 0.25 && rise <= 4.2) return Math.abs(rise - 0.5) < 0.26 ? slab(px, y, pz) : AIR;
             if (rise > -0.75 && rise <= 0.25) return trim(px, y, pz);
+            // Where a window opens beside it the stair still has stone under it.
+            if (rise > -2.75 && rise <= -0.75 && (state == null || state.isAir())) state = wall(px, y, pz, 6);
         }
         return state;
     }
