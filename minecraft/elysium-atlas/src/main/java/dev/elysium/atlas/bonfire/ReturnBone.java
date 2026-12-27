@@ -1,5 +1,6 @@
 package dev.elysium.atlas.bonfire;
 
+import dev.elysium.atlas.travel.Passage;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -139,13 +140,25 @@ public final class ReturnBone extends Item {
         if (!(user instanceof ServerPlayer player) || spent) return stack;
         ServerLevel home = player.level().getServer().overworld();
         Optional<BlockPos> fire = fire(stack);
-        Optional<Vec3> stand = fire.flatMap(at -> Rest.home(home, at));
-        if (stand.isEmpty()) {          // that fire is out or gone: nothing happens but a dull sound
-            level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
-            return stack;
-        }
-        player.teleport(new TeleportTransition(home, stand.get(), Vec3.ZERO, player.getYRot(), 0, TeleportTransition.DO_NOTHING));
-        Bonfire.flare(home, stand.get(), 0.6f);
-        return stack.transmuteCopy(BURNT);
+        if (fire.isEmpty()) return stack;
+        Passage.go(player, home, () -> {
+            if (!Passage.ready(home, fire.get())) return Passage.Look.LATER;
+            Optional<Vec3> stand = Rest.home(home, fire.get());
+            if (stand.isEmpty()) {          // that fire is out or gone: nothing happens but a dull sound
+                player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
+                return Passage.Look.shut(null);
+            }
+            return Passage.Look.open(new TeleportTransition(home, stand.get(), Vec3.ZERO, player.getYRot(), 0, arrived -> {
+                Bonfire.flare(home, stand.get(), 0.6f);
+                burnOut(player, stack);
+            }));
+        });
+        return stack;
+    }
+
+    /** The bone burns out only once its holder has come home. */
+    private static void burnOut(ServerPlayer player, ItemStack bone) {
+        Inventory bag = player.getInventory();
+        for (int i = 0; i < bag.getContainerSize(); i++) if (bag.getItem(i) == bone) bag.setItem(i, bone.transmuteCopy(BURNT));
     }
 }

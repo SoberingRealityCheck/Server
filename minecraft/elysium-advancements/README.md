@@ -42,7 +42,7 @@ a Matcha title.
 | Where Am I??? | Craft a map atlas from a book and a compass | task | `elysium:field/trail/atlas` |
 | Dedicated Journalist | Craft the Field Guide from a book and a feather | task | `elysium:field/trail/field_guide` |
 | Touch Grass | Break tall grass with a hoe, then craft it with two sticks to start a fire | task | `elysium:field/trail/touch_grass` |
-| Bonfire Lit | Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there. Follow its embers | goal | `elysium:field/trail/bonfire` |
+| Bonfire Lit | Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there | goal | `elysium:field/trail/bonfire` |
 | Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |

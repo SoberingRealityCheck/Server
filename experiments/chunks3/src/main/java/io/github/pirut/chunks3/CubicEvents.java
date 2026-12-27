@@ -186,7 +186,7 @@ public final class CubicEvents {
      * of snow leave room) and not on powder snow, which a player sinks into and freezes in; else on
      * top of whatever stands there, such as a tree, with a drift underfoot packed firm.
      */
-    private static Vec3 standOn(ServerCubeWorld cubes, int x, int z) {
+    public static Vec3 standOn(ServerCubeWorld cubes, int x, int z) {
         CubeGenerator generator = cubes.generator();
         int ground = Math.max(generator.surfaceY(x, z), generator.waterY(x, z));
         cubes.loadAround(new BlockPos(x, ground, z));
