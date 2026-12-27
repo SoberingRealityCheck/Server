@@ -659,9 +659,9 @@ boreal_larch:
 
 370:  # Central Shield Forest
   regime: boreal
-  grass: {mid_spring: "#998a60", late_spring: "#8c9452", early_summer: "#739a48", mid_summer: "#628a42", late_summer: "#768c42", early_autumn: "#aa9444", mid_autumn: "#a48a4c", late_autumn: "#9c8a5c", mid_winter: "#988e74"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
-  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#998a60", late_spring: "#8c9452", early_summer: "#739a48", mid_summer: "#628a42", late_summer: "#768c42", early_autumn: "#808e42", mid_autumn: "#a48a4c", late_autumn: "#9c8a5c", mid_winter: "#988e74"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#83943c", mid_autumn: "#d89c28", late_autumn: "#d89c28", mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#909d39", mid_autumn: "#e4ac22", late_autumn: "#e4ac22", mid_winter: bare}
   minecraft:spruce_leaves: {all: "#3c5c3e"}
   biomesoplenty:fir_leaves: {all: "#335a3e"}
 
@@ -682,8 +682,8 @@ boreal_larch:
 
 374:  # Labrador Taiga
   regime: boreal
-  grass: {mid_spring: "#918461", late_spring: "#8b8253", early_summer: "#7b8e49", mid_summer: "#658845", late_summer: "#798a43", early_autumn: "#b18f3f", mid_autumn: "#9d7e49", late_autumn: "#968259", mid_winter: "#978e77"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#918461", late_spring: "#8b8253", early_summer: "#7b8e49", mid_summer: "#658845", late_summer: "#798a43", early_autumn: "#8d8c42", mid_autumn: "#9d7e49", late_autumn: "#968259", mid_winter: "#978e77"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#90983a", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#36523c"}
   biomesoplenty:fir_leaves: {all: "#335a3e"}
 
@@ -697,23 +697,23 @@ boreal_larch:
 
 376:  # Boreal Plains
   regime: boreal
-  grass: {mid_spring: "#9f8d5e", late_spring: "#929750", early_summer: "#799d46", mid_summer: "#688d40", late_summer: "#7c8f40", early_autumn: "#b09742", mid_autumn: "#aa8d4a", late_autumn: "#a28d5a", mid_winter: "#9e9172"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
-  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
-  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#a8a03c", mid_autumn: "#b08a34", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#9f8d5e", late_spring: "#929750", early_summer: "#799d46", mid_summer: "#688d40", late_summer: "#7c8f40", early_autumn: "#899140", mid_autumn: "#aa8d4a", late_autumn: "#a28d5a", mid_winter: "#9e9172"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#88963c", mid_autumn: "#d89c28", late_autumn: "#d89c28", mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#949e38", mid_autumn: "#e4ac22", late_autumn: "#e4ac22", mid_winter: bare}
+  minecraft:oak_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#8cb04c", mid_summer: "#4e7a36", late_summer: "#54783a", early_autumn: "#69823a", mid_autumn: "#b08a34", late_autumn: "#b08a34", mid_winter: bare}
   minecraft:spruce_leaves: {all: "#3e5c42"}
 
 378:  # Slave Lake Taiga
   regime: boreal
-  grass: {mid_spring: "#978961", late_spring: "#8a9353", early_summer: "#719949", mid_summer: "#608943", late_summer: "#748b43", early_autumn: "#a89345", mid_autumn: "#a2894d", late_autumn: "#9a895d", mid_winter: "#968d75"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
-  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#d6b82e", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#978961", late_spring: "#8a9353", early_summer: "#719949", mid_summer: "#608943", late_summer: "#748b43", early_autumn: "#898e44", mid_autumn: "#a2894d", late_autumn: "#9a895d", mid_winter: "#968d75"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#949a3a", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  biomesoplenty:yellow_autumn_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#a4c458", mid_summer: "#74963e", late_summer: "#7e963c", early_autumn: "#a1a436", mid_autumn: "#e4ac22", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#3e5c42"}
 
 379:  # Northern Taiga
   regime: boreal
-  grass: {mid_spring: "#8e7e5b", late_spring: "#8a7c4f", early_summer: "#808c49", mid_summer: "#6e8641", late_summer: "#78843d", early_autumn: "#a4622d", mid_autumn: "#8e5e37", late_autumn: "#8c724b", mid_winter: "#988c73"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#8e7e5b", late_spring: "#8a7c4f", early_summer: "#808c49", mid_summer: "#6e8641", late_summer: "#78843d", early_autumn: "#8a7637", mid_autumn: "#8e5e37", late_autumn: "#8c724b", mid_winter: "#988c73"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#949a3a", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#38543a"}
 
 380:  # Northern Cordillera
@@ -725,20 +725,20 @@ boreal_larch:
 
 381:  # Northwest Taiga
   regime: boreal
-  grass: {mid_spring: "#968861", late_spring: "#899253", early_summer: "#709849", mid_summer: "#5f8843", late_summer: "#738a43", early_autumn: "#a79245", mid_autumn: "#a1884d", late_autumn: "#99885d", mid_winter: "#958c75"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#968861", late_spring: "#899253", early_summer: "#709849", mid_summer: "#5f8843", late_summer: "#738a43", early_autumn: "#888d44", mid_autumn: "#a1884d", late_autumn: "#99885d", mid_winter: "#958c75"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#949a3a", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#3a583e"}
 
 382:  # Hudson Bay Lowlands
   regime: boreal
-  grass: {mid_spring: "#948660", late_spring: "#8e8452", early_summer: "#7e9048", mid_summer: "#688a44", late_summer: "#7c8c42", early_autumn: "#b4913e", mid_autumn: "#a08048", late_autumn: "#998458", mid_winter: "#9a9076"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#948660", late_spring: "#8e8452", early_summer: "#7e9048", mid_summer: "#688a44", late_summer: "#7c8c42", early_autumn: "#928e40", mid_autumn: "#a08048", late_autumn: "#998458", mid_winter: "#9a9076"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#949a3a", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#36523c"}
 
 383:  # Watson Highlands
   regime: boreal
-  grass: {mid_spring: "#8c7d5c", late_spring: "#887b50", early_summer: "#7e8b4a", mid_summer: "#6c8542", late_summer: "#76833e", early_autumn: "#a2612e", mid_autumn: "#8c5d38", late_autumn: "#8a714c", mid_winter: "#968b74"}
-  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#c8ac34", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
+  grass: {mid_spring: "#8c7d5c", late_spring: "#887b50", early_summer: "#7e8b4a", mid_summer: "#6c8542", late_summer: "#76833e", early_autumn: "#887538", mid_autumn: "#8c5d38", late_autumn: "#8a714c", mid_winter: "#968b74"}
+  minecraft:birch_leaves: {mid_spring: bare, late_spring: bare, early_summer: "#9cc052", mid_summer: "#6c9440", late_summer: "#728e3e", early_autumn: "#949a3a", mid_autumn: "#d89c28", late_autumn: bare, mid_winter: bare}
   minecraft:spruce_leaves: {all: "#3e5c42"}
 
 404:  # Ahklun Tundra
