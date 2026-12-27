@@ -708,7 +708,7 @@ public final class SketchPainter {
 				path(page, u, v, size, 0.95f * BOLD, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
 			}
 			case GATE -> {
-				// The sanctuary as it stands (GateHall): the ring wall, hearths inside, and over them the vault's ribs, one snapped.
+				// The sanctuary as it stands (GateHall): the ring wall, hearths inside, and round them the vault's ribs, each snapped at its own height.
 				if (rubbing) { // and the land seen between the ribs, which would read as one more of them
 					stroke(page, u - 6 * size, v + 4 * size, u - 2 * size, v - 10 * size, (float) (4.6 * size), RUBBER, 0.8f);
 					stroke(page, u + 6 * size, v + 5 * size, u + 3 * size, v - 6 * size, (float) (4.6 * size), RUBBER, 0.8f);
@@ -719,12 +719,12 @@ public final class SketchPainter {
 				path(page, u, v, size, 0.7f * BOLD, 0.95f, random, 4, 8.2, 5, 7, 7, 7.6, 8.4, 6.2, 11.6, 6.4);
 				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, -12, 9.4, -7, 11, -2, 11.6, 3, 11.5, 8, 10.8, 12, 9.4);
 				for (int k = 0; k < 5; k++) path(page, u, v, size, 0.45f * BOLD, 0.6f, random, 5.2 + k * 1.2, 10.6 - k * 0.2, 6 + k * 1.2, 8.4 - k * 0.2);
-				path(page, u, v, size, 1.3f * BOLD, 1, random, -11.8, 9.4, -11.8, 2, -10.4, -5, -7, -11.4, -1.6, -16.4);
-				path(page, u, v, size, 0.7f * BOLD, 0.85f, random, -5.8, 4, -5.8, -4, -4.4, -11, -1.4, -15.8);
-				path(page, u, v, size, 1.5f * BOLD, 1, random, 3.2, 11.8, 3.4, 3, 2.4, -7, -1, -16.6);
-				path(page, u, v, size, 1.2f * BOLD, 1, random, 11.8, 9.4, 12, 3, 11.2, -3.4);
-				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, 11.4, -3.6, 10.2, -5.2);
-				path(page, u, v, size, 0.5f * BOLD, 0.8f, random, -10.8, -3, -5.8, -3.6, 2.8, -3.2);
+				path(page, u, v, size, 1.4f * BOLD, 1, random, -12, 9.4, -12.4, 1, -11, -7, -7.4, -13.6);
+				path(page, u, v, size, 0.8f * BOLD, 0.85f, random, -5.4, 4, -5.8, -1, -5.2, -4.6);
+				path(page, u, v, size, 1.5f * BOLD, 1, random, -1.8, 11.6, -1.8, 5.4);
+				path(page, u, v, size, 0.8f * BOLD, 0.85f, random, 4.6, 4, 5, -4, 4, -9.6, 2.2, -12.4);
+				path(page, u, v, size, 1.4f * BOLD, 1, random, 12, 9.4, 12.6, 2, 11.8, -4, 10, -8.4);
+				path(page, u, v, size, 0.5f * BOLD, 0.8f, random, 5, -2, 12, -2.6);
 				for (int k = 0; k < 3; k++) {
 					double fu = -4.5 + k * 3.6 + random.nextDouble() * 1.4, fv = 8.6 + jit(random);
 					path(page, EMBER, u, v, size, 0.85f * BOLD, 1, random, fu, fv, fu + 0.3, fv - 1.6);
