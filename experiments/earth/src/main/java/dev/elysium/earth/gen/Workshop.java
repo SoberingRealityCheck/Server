@@ -738,7 +738,12 @@ final class Workshop {
             // Sand and leaves gather along the walls.
             if (u < 1 || v < 1 || u > length - 2 || v > width - 2 || near || !p.empty(u, 1, v)) continue;
             double drift = noise.even(px(u, v), pz(u, v), 4, 427) + (u == 1 || v == 1 || u == length - 2 || v == width - 2 ? 0.2 : 0);
-            if (decay.dust() > 0.4 && drift > 1.05 - 0.6 * decay.dust()) { p.put(u, 1, v, Blocks.SAND.defaultBlockState()); if (p.get(u, 0, v) == null) p.put(u, 0, v, Blocks.SAND.defaultBlockState()); }
+            if (decay.dust() > 0.4 && drift > 1.05 - 0.6 * decay.dust()) {
+                // Heaped against a wall, elsewhere only over the floor: a lone block of sand looks like a crate.
+                boolean wallside = u == 1 || v == 1 || u == length - 2 || v == width - 2;
+                p.put(u, 0, v, Blocks.SAND.defaultBlockState());
+                if (wallside) p.put(u, 1, v, Blocks.SAND.defaultBlockState());
+            }
             else if (p.get(u, 0, v) != null && p.get(u, 0, v).is(Blocks.MOSS_BLOCK) && p.r.nextInt(4) == 0) p.put(u, 1, v, Blocks.MOSS_CARPET.defaultBlockState());
         }
     }
