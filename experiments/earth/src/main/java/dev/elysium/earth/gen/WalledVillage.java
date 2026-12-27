@@ -173,6 +173,18 @@ final class WalledVillage extends Ruin {
         return pile.finish(this::dug);
     }
 
+    @Override int[] approach() { return new int[]{(int) street[0][0], (int) street[0][1]}; }
+    @Override java.util.Map<String, int[]> landmarks() {
+        var marks = new java.util.LinkedHashMap<String, int[]>();
+        int fx = (int) street[64][0], fz = (int) street[64][1], tx = (int) Math.floor(tower[0]), tz = (int) Math.floor(tower[1]);
+        marks.put("market", new int[]{x + 9, dug(x + 9, z) + 1, z});
+        marks.put("far gate", new int[]{fx, dug(fx, fz) + 1, fz});
+        marks.put("tower", new int[]{tx, (int) Math.round(eased(tower[0], tower[1])) + 1, tz});
+        if (noise.hash(7, 0, 715) >= 0.4) marks.put("belfry", new int[]{tx, (int) Math.round(eased(tower[0], tower[1])) + (int) tower[3] - 8, tz});
+        for (int i = 0; i < 3 && i < houses.size(); i++) marks.put("house " + i, new int[]{houses.get(i).x, houses.get(i).floor + 1, houses.get(i).z});
+        return marks;
+    }
+
     private double toGate(double a) {
         double best = 9;
         for (double g : gates) best = Math.min(best, Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))));
@@ -296,7 +308,7 @@ final class WalledVillage extends Ruin {
         double radius = tower[2];
         int high = (int) tower[3], foot = (int) Math.round(eased(tower[0], tower[1])), n = (int) radius + 4;
         double lost = noise.hash(7, 0, 715) < 0.4 ? high * (0.5 + 0.35 * noise.hash(8, 0, 715)) : 1e9;
-        double door = Math.atan2(z - tower[1], x - tower[0]), tread = radius - 2.6;
+        double door = Math.atan2(z - tower[1], x - tower[0]), turnUp = 8;
         for (int px = (int) tower[0] - n; px <= tower[0] + n; px++) for (int pz = (int) tower[1] - n; pz <= tower[1] + n; pz++) {
             double dx = px + 0.5 - tower[0], dz = pz + 0.5 - tower[1], d = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
             for (int y = Math.min(dug(px, pz), foot) - 3; y <= foot + high + 13; y++) {
@@ -310,8 +322,8 @@ final class WalledVillage extends Ruin {
                     if (k > high - 8 && k < high - 1 && side < 1.5 && k < high - 3 + 2 * (1 - side)) state = AIR;
                     if (d < radius - 1.5 && k > 0 && k < high && k != high - 9) state = AIR;
                     // A stair of single blocks winds up inside.
-                    if (d < radius - 1.5 && d > radius - 3 && k > 0 && k <= high - 9) {
-                        double rise = Math.floorMod((long) ((a - door + 0.6) * 1000), 6283L) / 1000.0 * tread, whole = 2 * Math.PI * tread, from = Math.floor(rise + 1 + Math.floor((k - rise - 1 + 0.999) / whole) * whole);
+                    if (d < radius - 1.5 && d > radius - 3.5 && k > 0 && k <= high - 9) {
+                        double rise = Math.floorMod((long) ((a - door - 0.7) * 1000), 6283L) / 6283.0 * turnUp, whole = turnUp, from = Math.floor(rise + 1 + Math.floor((k - rise - 1 + 0.999) / whole) * whole);
                         if (k == from) state = trim(px, y, pz); else if (k == high - 9 && k - from < 4) state = AIR;
                     }
                     double front = Math.abs(Math.atan2(Math.sin(a - door), Math.cos(a - door))) * d;

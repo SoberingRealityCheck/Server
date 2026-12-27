@@ -8,20 +8,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Whether castles can be walked: from outside the gate, one block up or three down at a time, to every hall, the roof and the crypt. CastleWalk FIRST LAST */
-final class CastleWalk {
+/**
+ * Whether ruins can be walked: from outside, one block up or three down at a time, to every place that should be reached;
+ * and how many of their blocks hang on nothing. RuinWalk FIRST LAST, with -Dkind as for {@link RuinView}
+ */
+final class RuinWalk {
     static final int REACH = 120, DEEP = 60, TALL = 110, SIDE = 2 * REACH;
 
     public static void main(String[] a) {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        int[] missed = new int[7];
-        String[] names = {"gate", "hall", "second", "third", "roof", "crypt", "wall walk"};
+        var asked = new java.util.TreeMap<String, int[]>();
+        int hanging = 0;
         int from = Integer.parseInt(a[0]), to = Integer.parseInt(a[1]);
         for (int seed = from; seed <= to; seed++) {
             Noise noise = new Noise(seed);
-            var land = RuinView.hill(noise);
-            Castle c = new Castle(0, 0, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed), noise, Decay.at(-106 + seed % 30, 36 + seed % 9), land);
+Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed), noise, Decay.at(-106 + seed % 30, 36 + seed % 9));
+            var land = c.land;
             BitSet solid = new BitSet(SIDE * SIDE * (DEEP + TALL));
             for (int z = -REACH; z < REACH; z++) for (int x = -REACH; x < REACH; x++) for (int y = -DEEP, h = (int) c.ground(x, z, land.applyAsDouble(x + 0.5, z + 0.5)) - c.base; y <= h && y < TALL; y++) solid.set(at(x, y, z));
             for (var cube : c.blocks().cubes().values()) for (var b : cube) {
@@ -56,7 +59,7 @@ final class CastleWalk {
                 }
             }
             if (Boolean.getBoolean("profile")) {
-                int[] e = c.landmarks()[0];
+                int[] e = c.landmarks().values().iterator().next();
                 for (int y = e[1] - c.base + 9; y > e[1] - c.base - 14; y--) {
                     StringBuilder row = new StringBuilder(String.format("%4d ", y));
                     for (int i = 0; i <= 60; i++) { int x = (int) Math.floor(start[0] + 0.5 + (e[0] - start[0]) * i / 48.0), z = (int) Math.floor(start[1] + 0.5 + (e[2] - start[1]) * i / 48.0); row.append(seen.get(at(x, y, z)) ? 'o' : solid.get(at(x, y, z)) ? '#' : '.'); }
@@ -64,16 +67,41 @@ final class CastleWalk {
                 }
             }
             StringBuilder lost = new StringBuilder();
-            int[][] spots = c.landmarks();
-            for (int i = 0; i < spots.length; i++) {
-                int[] s = spots[i];
+            for (var spot : c.landmarks().entrySet()) {
+                int[] s = spot.getValue(), tally = asked.computeIfAbsent(spot.getKey(), k -> new int[2]);
                 boolean got = false;
                 for (int d = 0; d < 125 && !got; d++) got = seen.get(at(s[0] + d % 5 - 2, s[1] - c.base + d / 25 - 2, s[2] + d / 5 % 5 - 2));
-                if (!got) { missed[i]++; lost.append(' ').append(names[i]); }
+                tally[1]++;
+                if (got) tally[0]++; else lost.append(' ').append(spot.getKey());
             }
+            int loose = loose(c);
+            hanging += loose;
+            if (loose > 0) lost.append(" | hanging ").append(loose);
             if (!lost.isEmpty()) System.out.println("seed " + seed + " cannot reach" + lost);
         }
-        for (int i = 0; i < names.length; i++) System.out.println(names[i] + ": " + (to - from + 1 - missed[i]) + " of " + (to - from + 1));
+        asked.forEach((name, n) -> System.out.println(name + ": " + n[0] + " of " + n[1]));
+        System.out.println("blocks that hang on nothing: " + hanging);
+    }
+
+    /** Blocks no face of which leads, from block to block, to the ground. */
+    private static int loose(Ruin c) {
+        var left = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        var queue = new it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue();
+        for (var cube : c.blocks().cubes().values()) for (var b : cube) {
+            if (b.state().isAir()) continue;
+            long key = BlockPos.asLong(b.x(), b.y() - c.base, b.z());
+            if (b.y() <= c.dug(b.x(), b.z()) + 1) queue.enqueue(key); else left.add(key);
+        }
+        while (!queue.isEmpty()) {
+            long at = queue.dequeueLong();
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) { long next = BlockPos.offset(at, d); if (left.remove(next)) queue.enqueue(next); }
+        }
+        if (Boolean.getBoolean("name")) {
+            var kinds = new java.util.TreeMap<String, Integer>();
+            for (var cube : c.blocks().cubes().values()) for (var b : cube) if (left.contains(BlockPos.asLong(b.x(), b.y() - c.base, b.z()))) kinds.merge(b.state().getBlock().getDescriptionId(), 1, Integer::sum);
+            System.out.println("hanging: " + kinds);
+        }
+        return left.size();
     }
 
     static int at(int x, int y, int z) { return ((y + DEEP) * SIDE + z + REACH) * SIDE + x + REACH; }

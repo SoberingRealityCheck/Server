@@ -83,8 +83,9 @@ final class GrandHall extends Ruin {
     @Override int summit() { return base + high + nave + 34; }
     @Override String plan() { return "grand hall gloom " + (int) (100 * gloom) + " length " + length + " nave " + nave + " aisle " + aisle + " bay " + bay + " high " + high + " along " + (alongX ? "x" : "z") + " front " + front; }
 
-    /** Middle of the floor by the front, and of the round end, for pictures and walks. */
-    int[] door() { return alongX ? new int[]{x - front * (length - 2), z} : new int[]{x, z - front * (length - 2)}; }
+    private int[] place(int u, int y, int w) { return alongX ? new int[]{x + front * u, y, z + w} : new int[]{x + w, y, z + front * u}; }
+    @Override int[] approach() { int[] p = place(-length - 24, 0, 0); return new int[]{p[0], p[2]}; }
+    @Override java.util.Map<String, int[]> landmarks() { return java.util.Map.of("nave", place(-length + 5, base + 1, 0), "round end", place(length - 6, base + 1, 0), "aisle", place(-length / 2, base + 1, (fallW > 0 ? -1 : 1) * (nave + 2 + aisle / 2))); }
 
     @Override protected boolean black(int px, int y, int pz) {
         return gloom > 0.5 && noise.even(px + pz * 0.6, y * 0.55 + pz * 0.8, 15, 504) > 1.35 - 0.8 * gloom;

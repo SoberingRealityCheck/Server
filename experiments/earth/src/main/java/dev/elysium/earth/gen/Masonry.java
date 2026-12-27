@@ -64,6 +64,7 @@ final class Masonry {
             if (state != null) return state;
             return py <= land[(pz - z0) * wide + px - x0] ? null : AIR;
         }, this::put);
+        sweep((px, pz) -> land[(pz - z0) * wide + px - x0]);
         roofs.defaultReturnValue(Built.NOTHING);
         for (var e : at.long2ObjectEntrySet()) {
             int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()) + base, z = BlockPos.getZ(e.getLongKey());
@@ -76,6 +77,22 @@ final class Masonry {
             if (y > roofs.get(column)) roofs.put(column, y);
         }
         return this;
+    }
+
+    /** Takes away what no chain of blocks joins to the ground: ivy and steps whose wall has gone, and crumbs they touched. */
+    private void sweep(IntBinaryOperator land) {
+        var left = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        var queue = new it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue();
+        for (var e : at.long2ObjectEntrySet()) {
+            long key = e.getLongKey();
+            if (e.getValue().isAir()) continue;
+            if (BlockPos.getY(key) + base <= land.applyAsInt(BlockPos.getX(key), BlockPos.getZ(key)) + 1) queue.enqueue(key); else left.add(key);
+        }
+        while (!queue.isEmpty()) {
+            long key = queue.dequeueLong();
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) { long next = BlockPos.offset(key, d); if (left.remove(next)) queue.enqueue(next); }
+        }
+        for (long key : left) at.put(key, AIR);
     }
 
     Map<Long, List<GateHall.Block>> cubes() { return cubes; }

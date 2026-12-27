@@ -38,12 +38,8 @@ final class RuinView {
             long start = System.nanoTime();
             double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed);
             long own = seed * 0x9E3779B97F4A7C15L;
-            Ruin castle = switch (System.getProperty("kind", "castle")) {
-                case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, land = swells(noise));
-                case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, land = swells(noise));
-                case "village" -> new WalledVillage(0, 0, seed, own, gloom, noise, decay, land = swells(noise));
-                default -> new Castle(0, 0, own, gloom, noise, decay, land);
-            };
+            Ruin castle = made(seed, own, gloom, noise, decay);
+            land = castle.land;
             var cubes = castle.blocks().cubes();
             System.out.println(seed + " " + castle.plan() + " blocks " + cubes.values().stream().mapToInt(List::size).sum() + " in " + (System.nanoTime() - start) / 1000000 + " ms");
             int[] cells = fill(castle, cubes.values(), land, decay);
@@ -56,6 +52,16 @@ final class RuinView {
             }
         }
         ImageIO.write(sheet, "png", new java.io.File(a[0]));
+    }
+
+    /** A ruin of the kind asked for, on ground such as it would pick. */
+    static Ruin made(long seed, long own, double gloom, Noise noise, Decay decay) {
+        return switch (System.getProperty("kind", "castle")) {
+            case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, swells(noise));
+            case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
+            case "village" -> new WalledVillage(0, 0, seed, own, gloom, noise, decay, swells(noise));
+            default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
+        };
     }
 
     /** Easy ground. */

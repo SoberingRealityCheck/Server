@@ -670,15 +670,20 @@ final class Castle extends Ruin {
     /** Which way the gate looks, in radians. */
     double looks() { return out; }
 
-    /** A place on the road before the gate, for the walking test. */
-    int[] approach() { return new int[]{(int) Math.floor(gateX + 34 * Math.cos(out)), (int) Math.floor(gateZ + 34 * Math.sin(out))}; }
+    @Override int[] approach() { return new int[]{(int) Math.floor(gateX + 34 * Math.cos(out)), (int) Math.floor(gateZ + 34 * Math.sin(out))}; }
 
-    /** Where one should be able to walk: the ward, the three halls, the roof, the crypt and the top of a wall. */
-    int[][] landmarks() {
+    @Override java.util.Map<String, int[]> landmarks() {
         int kx = (int) Math.floor(keepX), kz = (int) Math.floor(keepZ), far = (int) (keep * 0.55), whole = breached == gate ? (gate + 1) % corners.length : gate;
         double[] p = corners[whole], q = corners[(whole + 1) % corners.length];
-        return new int[][]{{(int) Math.floor(gateX - 14 * Math.cos(out)), threshold + 1, (int) Math.floor(gateZ - 14 * Math.sin(out))}, {kx, base + 1, kz}, {kx, base + floors[1] + 1, kz}, {kx, base + floors[2] + 1, kz},
-                {kx + far, base + floors[3] + 1, kz}, {kx, base - 14, kz}, {(int) Math.floor(p[0] + 0.25 * (q[0] - p[0])), walk(whole, 0.25) + 1, (int) Math.floor(p[1] + 0.25 * (q[1] - p[1]))}};
+        var marks = new java.util.LinkedHashMap<String, int[]>();
+        marks.put("gate", new int[]{(int) Math.floor(gateX - 14 * Math.cos(out)), threshold + 1, (int) Math.floor(gateZ - 14 * Math.sin(out))});
+        marks.put("hall", new int[]{kx, base + 1, kz});
+        marks.put("second", new int[]{kx, base + floors[1] + 1, kz});
+        marks.put("third", new int[]{kx, base + floors[2] + 1, kz});
+        if (lost == 0) marks.put("roof", new int[]{kx + far, base + floors[3] + 1, kz});
+        marks.put("crypt", new int[]{kx, base - 14, kz});
+        marks.put("wall walk", new int[]{(int) Math.floor(p[0] + 0.25 * (q[0] - p[0])), walk(whole, 0.25) + 1, (int) Math.floor(p[1] + 0.25 * (q[1] - p[1]))});
+        return marks;
     }
 
     // Into the world -----------------------------------------------------------------------------

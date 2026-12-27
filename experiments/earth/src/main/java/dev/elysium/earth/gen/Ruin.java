@@ -52,6 +52,9 @@ abstract class Ruin {
     abstract int summit();
     /** What it is like, for those who picture it. */
     abstract String plan();
+    /** A place outside from which one would walk up, as x and z, and where one should be able to get to from there: for the walking test. */
+    int[] approach() { return new int[]{x, z}; }
+    java.util.Map<String, int[]> landmarks() { return java.util.Map.of(); }
     protected abstract Masonry build();
     /** Whether the black has a stone. */
     protected abstract boolean black(int px, int y, int pz);
