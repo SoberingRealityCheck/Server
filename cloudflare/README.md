@@ -1,12 +1,14 @@
 # Cloudflare
 
-Two Workers live here:
+Three Workers live here:
 
 - **`elysium-game`** (`game/`, `game.py`): the game server players join.
 - **`elysium-jobs`** (`src/`, `job.py`, `bake.py`): one-off jobs, such as atlas and city
   bakes and the speed test.
+- **`elysium-pack`** (`pack/`, `publish.py`): the page where friends download the
+  client pack with a password.
 
-Both use the key described under "Set up once".
+All use the key described under "Set up once".
 
 ## Game server
 
@@ -54,6 +56,34 @@ uv run game.py            # lists every command
   gives each player's datagrams to the Worker, which carries them over TCP to
   `container/voice_bridge.py`, which puts them back into UDP (`game/src/voice.ts`).
   Voice never wakes a sleeping server. Worker UDP is in public beta.
+
+## Pack download page
+
+```
+browser -> Worker -> Gate (Durable Object: counts and limits) -> private R2 bucket
+```
+
+```bash
+uv run game.py deploy                                       # the server first
+uv run publish.py pack CLIENT.mrpack --version WORLD_NAME   # then the pack that matches it
+uv run publish.py status
+```
+
+- **Matches the server.** `pack` refuses unless the live world is the one named by
+  `--version`. It checks the stored file's hash before friends see it.
+- **Private.** The file has no address of its own. The right password gives a signed
+  link that starts or resumes a download for 2 hours. The pack before stays, so running
+  downloads can finish; older ones are deleted.
+- **Limits**, in `pack/wrangler.jsonc`: 10 wrong passwords an hour for one address, 5
+  packs a day for one address, 25 packs a day for everyone together. Bytes are taken off
+  the limit before they are sent, so broken-off downloads count in full.
+- **Cost.** R2 doesn't charge for download traffic. At the daily limit a month is under
+  a million R2 reads, $0.36 at most. Requests that are refused still run the Worker, at
+  $0.30 a million after the 10 million a month that are included.
+- **Password.** `publish.py password` sets it and ends every link already given out.
+  Friends who had it need the new one. It is never in this repo.
+- **Address.** `publish.py address NAME`. A Worker's web address can't share a hostname
+  with Spectrum applications, so it can't be the name the game server is on.
 
 ## Atlas and city bakes
 

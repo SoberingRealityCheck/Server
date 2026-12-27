@@ -1,0 +1,129 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""Deploy the pack download page and publish client packs on it.
+
+    uv run publish.py pack PACK.mrpack --version V   make this the pack friends download
+    uv run publish.py status                         current pack, downloads and wrong passwords today
+    uv run publish.py withdraw                       take the packs off the page
+    uv run publish.py deploy                         deploy the page
+    uv run publish.py password                       set a new password (it asks for it)
+    uv run publish.py address NAME                   serve the page at this hostname
+
+"pack" refuses unless the game server is running the world named by --version, so
+the page always matches the server. --world NAME checks for another world name, and
+--any-world skips the check. A new password also ends every link already given out.
+Uses the same key as job.py.
+"""
+import argparse, getpass, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid
+from pathlib import Path
+
+from game import call as game
+from job import API, ENDED, HERE, TOKEN, account, api
+
+WORKER = BUCKET = "elysium-pack"
+PIECE = 90 * 1024 * 1024      # R2 wants every piece but the last to be the same size
+
+
+def admin(acct: str, order: dict) -> dict:
+    path = f"/accounts/{acct}/workflows/elysium-pack-admin/instances"
+    run = f"{order['op']}-{uuid.uuid4().hex[:12]}"
+    api(path, {"instance_id": run, "params": order})
+    while (r := api(f"{path}/{run}"))["status"] not in ENDED:
+        time.sleep(2)
+    if r["status"] != "complete":
+        raise SystemExit(f"{order['op']} failed: {json.dumps(r.get('error'))}")
+    out = r["output"]
+    while isinstance(out, str):
+        out = json.loads(out)
+    return out
+
+
+def put(acct: str, key: str, data: bytes) -> None:
+    url = f"{API}/accounts/{acct}/r2/buckets/{BUCKET}/objects/{urllib.parse.quote(key)}"
+    for wait in (5, 20, 60, 0):
+        try:
+            req = urllib.request.Request(url, data=data, method="PUT", headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/octet-stream"})
+            with urllib.request.urlopen(req, timeout=600):
+                return
+        except OSError as e:
+            if not wait:
+                raise SystemExit(f"Could not upload {key}: {e}")
+            time.sleep(wait)
+
+
+def publish(acct: str, path: Path, version: str, world: str | None) -> dict:
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", version):
+        raise SystemExit("A version is letters, digits, dots, dashes and underscores")
+    if world:
+        live = game(acct, "status", []).get("world")
+        if live != world:
+            raise SystemExit(f"The server runs {live}, not {world}. Deploy the server first, or see --help.")
+    upload, whole, size, pieces = uuid.uuid4().hex[:12], hashlib.sha256(), 0, 0
+    with path.open("rb") as f:
+        while data := f.read(PIECE):
+            whole.update(data)
+            size += len(data)
+            put(acct, f"upload/{upload}/{pieces}", data)
+            pieces += 1
+            print(f"{size / 1e6:.0f} MB sent", file=sys.stderr, flush=True)
+    return admin(acct, {"op": "publish", "upload": upload, "pieces": pieces, "version": version, "world": world or "",
+                        "file": f"elysium-{version}.mrpack", "size": size, "sha256": whole.hexdigest()})
+
+
+def secret(acct: str, name: str, value: str) -> None:
+    api(f"/accounts/{acct}/workers/scripts/{WORKER}/secrets", {"name": name, "text": value, "type": "secret_text"}, "PUT")
+
+
+def deploy(acct: str) -> int:
+    buckets = f"/accounts/{acct}/r2/buckets"
+    if BUCKET not in {b["name"] for b in api(f"{buckets}?name_contains={BUCKET}")["buckets"]}:
+        api(buckets, {"name": BUCKET})
+    env = {**os.environ, "CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": acct, "WRANGLER_SEND_METRICS": "false"}
+    code = subprocess.run(["npx", "wrangler", "deploy"], cwd=HERE / "pack", env=env).returncode
+    if code == 0 and "LINK_KEY" not in {s["name"] for s in api(f"/accounts/{acct}/workers/scripts/{WORKER}/secrets")}:
+        secret(acct, "LINK_KEY", secrets.token_hex(32))
+    return code
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="op", required=True)
+    for op in ("status", "withdraw", "deploy", "password"):
+        sub.add_parser(op)
+    sub.add_parser("address").add_argument("name")
+    one = sub.add_parser("pack")
+    one.add_argument("file", type=Path)
+    one.add_argument("--version", required=True)
+    one.add_argument("--world")
+    one.add_argument("--any-world", action="store_true")
+    a = p.parse_args()
+    acct = account()
+    if a.op == "deploy":
+        return deploy(acct)
+    if a.op == "password":
+        word = (getpass.getpass("New password: ") if sys.stdin.isatty() else sys.stdin.readline()).strip()
+        if len(word) < 12:
+            raise SystemExit("Use at least 12 characters; a few random words are easy to pass on")
+        secret(acct, "PASSWORD", word)
+        print("Set")
+        return 0
+    if a.op == "address":
+        zones = [z for z in api("/zones?per_page=50") if a.name == z["name"] or a.name.endswith("." + z["name"])]
+        if not zones:
+            raise SystemExit(f"No zone on this account holds {a.name}")
+        # Without the override flags, Cloudflare refuses a name that is already in use.
+        api(f"/accounts/{acct}/workers/domains", {"hostname": a.name, "service": WORKER, "zone_id": zones[0]["id"], "environment": "production"}, "PUT")
+        print(f"https://{a.name}")
+        return 0
+    if a.op == "pack":
+        out = publish(acct, a.file, a.version, None if a.any_world else a.world or a.version)
+    else:
+        out = admin(acct, {"op": a.op})
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,29 @@
+:root { color-scheme: dark; --ink: #f4efe4; --soft: #cfc6b4; --panel: rgb(28 23 18 / .86); --clay: #d9824a; --edge: #5d4c3b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+	margin: 0; min-height: 100vh; min-height: 100dvh; padding: 24px 16px;
+	display: grid; grid-template-columns: minmax(0, 500px); place-content: center;
+	background: #2a211a url(/mesa.jpg) center / cover fixed;
+	color: var(--ink); font: 17px/1.55 system-ui, sans-serif;
+}
+main { min-width: 0; }
+h1 { margin: 0 0 20px; }
+h1 img { display: block; width: 100%; max-width: 420px; margin: auto; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgb(0 0 0 / .35)); }
+h2 { margin: 0 0 8px; font-size: 22px; }
+form, section { background: var(--panel); border: 2px solid var(--edge); padding: 24px; outline: none; }
+label { display: block; margin-bottom: 8px; font-weight: 600; }
+.row { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; padding: 12px; font: inherit; color: var(--ink); background: #14100c; border: 2px solid var(--edge); border-radius: 0; }
+button, .button { padding: 12px 20px; font: inherit; font-weight: 700; color: #1d120a; background: var(--clay); border: 0; border-radius: 0; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #ec9a64; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.button { display: block; text-align: center; font-size: 19px; }
+p { margin: 12px 0 0; }
+#message:empty { display: none; }
+#about, .small { color: var(--soft); font-size: 15px; }
+#about { text-align: center; }
+ol { margin: 20px 0 0; padding-left: 22px; }
+li + li { margin-top: 10px; }
+li a { color: #f0a878; }

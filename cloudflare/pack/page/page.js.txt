@@ -1,0 +1,43 @@
+const $ = (id) => document.getElementById(id);
+const problems = {
+	wrong: "That isn't the password.",
+	blocked: "Too many wrong tries. Wait an hour, then try again.",
+	slow: "Too many tries at once. Wait a minute, then try again.",
+};
+let expires;
+
+function show(id) {
+	for (const other of ["door", "none", "pack"]) $(other).hidden = other !== id;
+	(id === "door" ? $("password") : $(id)).focus();
+}
+
+$("door").addEventListener("submit", async (event) => {
+	event.preventDefault();
+	const button = event.target.querySelector("button");
+	button.disabled = true;
+	$("message").textContent = "";
+	try {
+		const response = await fetch("/unlock", { method: "POST", body: $("password").value });
+		const answer = await response.json();
+		if (!response.ok) {
+			$("message").textContent = problems[answer.error] ?? "Something went wrong. Try again.";
+			$("password").select();
+			return;
+		}
+		if (!answer.pack) return show("none");
+		const { version, size, published } = answer.pack;
+		$("get").href = answer.link;
+		const day = new Date(published).toLocaleDateString(undefined, { dateStyle: "long" });
+		$("about").textContent = `Version ${version}, ${Math.round(size / 1e6)} MB, from ${day}. Works on Windows and Mac.`;
+		show("pack");
+		clearTimeout(expires);
+		expires = setTimeout(() => {
+			show("door");
+			$("message").textContent = "The download link has expired. Open the page again for a new one.";
+		}, answer.minutes * 60000);
+	} catch {
+		$("message").textContent = "Couldn't reach the page. Check your connection and try again.";
+	} finally {
+		button.disabled = false;
+	}
+});

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elysium</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/page.css">
+<script src="/page.js" defer></script>
+<main>
+	<h1><img src="/title.png" alt="Elysium"></h1>
+
+	<form id="door">
+		<label for="password">Password</label>
+		<div class="row">
+			<input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required autofocus>
+			<button>Open</button>
+		</div>
+		<p id="message" role="status"></p>
+	</form>
+
+	<section id="none" hidden tabindex="-1">
+		<h2>No pack is out yet</h2>
+		<p>The password is right. Check back here once you hear that the server is ready.</p>
+	</section>
+
+	<section id="pack" hidden tabindex="-1">
+		<a id="get" class="button">Download the pack</a>
+		<p id="about"></p>
+		<ol>
+			<li>Before you start, send Clay your Minecraft name so the server lets you in. You need Minecraft: Java Edition.</li>
+			<li>Import the file you downloaded in <a href="https://modrinth.com/app" rel="noreferrer">Modrinth App</a> or <a href="https://prismlauncher.org" rel="noreferrer">Prism Launcher</a>. Don't unzip it.</li>
+			<li>In the launcher's settings for this pack, set memory to 6 GB. A computer with 16 GB is best.</li>
+			<li>Start the game and join Elysium from the multiplayer list. The server sleeps when nobody is on, so your first try may only wake it. Try again after about 70 seconds.</li>
+		</ol>
+		<p class="small">When the server gets a new version, come back here for the new pack.</p>
+	</section>
+</main>
+</html>
