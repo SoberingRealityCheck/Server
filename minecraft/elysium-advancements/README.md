@@ -3,7 +3,10 @@
 The "Elysium" advancement tab. A Fabric mod with data, a few icons and no code, so it works on the server and in
 singleplayer (files in `world/datapacks` only reach the server's world).
 
-Everything here only notices what a player does. There are no rewards, recipes or restrictions.
+The advancements only notice what a player does. There are no rewards, recipes or restrictions. The one thing that
+changes play is the grass block's drops (`turf`): dug with a hoe it also gives a tuft of grass. Most
+of the tall grass a player sees is drawn on the block by `elysium_grass` and cannot be cut, and Matcha's first fire
+starts from cut grass (hoe, grass, tinder from grass and two sticks, campfire).
 
 ## Change or add one
 
@@ -15,7 +18,8 @@ Also rerun it after `elysium-atlas` adds biomes to an ecoregion listed in `REGIO
 ## Order
 
 Crafting the Atlas comes first, then the Field Guide, and every branch grows from the Field Guide entry (`START`).
-The game shows entries up to two steps past the last one earned, so a new player sees only those two; making the Atlas
+The game shows entries up to two steps past the last one earned, so a new player sees only those two and
+Touch Grass, which hangs off the Atlas because a first night needs a fire; making the Atlas
 shows the first entry of each branch, and making the Field Guide shows the next ones. Order hides entries, it does not
 block them: something done early still counts and appears at once. Both entries want the item crafted, not found, so the
 spawn camp's barrel should hold the ingredients.
@@ -37,6 +41,7 @@ a Matcha title.
 | Elysium |  | task | `elysium:field/root` |
 | Where Am I??? | Craft a map atlas from a book and a compass | task | `elysium:field/trail/atlas` |
 | Dedicated Journalist | Craft the Field Guide from a book and a feather | task | `elysium:field/trail/field_guide` |
+| Touch Grass | Break tall grass with a hoe, then craft it with two sticks to start a fire | task | `elysium:field/trail/touch_grass` |
 | Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
