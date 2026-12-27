@@ -664,3 +664,10 @@ nearest gate nobody has woken. Nothing in the game says so.
 - `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
 - Illuminate lists the block beside `campfire` in `block.properties`.
 - Test: `experiments/playable/run.py` with `-Dearthtest.bonfire=true`.
+
+## Flickering flames
+
+`client/FlameLight.java` finds the torches, lanterns, candles, campfires and fires near the camera (cubic world
+included) and hands their places and flicker to any shader program declaring `elysiumFlames`; Illuminate's
+`lib/light/flicker.glsl` reads them. Firelight does the same for the game's own shaders, but cannot see the cubic
+world or reach a shader pack's lighting. Bonfires hold still on purpose.
