@@ -15,7 +15,6 @@ import org.joml.Matrix4fc;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL12C;
 import org.lwjgl.opengl.GL13C;
-import org.lwjgl.opengl.GL14C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.opengl.GL33C;
@@ -60,9 +59,11 @@ final class FarLod {
     private static final int[] viewport = new int[4];
     private static boolean blend;
     private static int cover, coverArray;
-    /** Water's scratch: the game's depth before far terrain's is laid in, after, and after the water. */
-    private static final int[] copies = new int[3], copyBuffers = new int[3];
-    private static int copyWidth, copyHeight, copyFormat, waterBuffer, vao, merge, restore;
+    /** The part of the targets the pack draws in, from the corner. */
+    private static int drawnWidth, drawnHeight;
+    /** Water's scratch: a colour texture with the game's depth after the water. */
+    private static int after, afterBuffer;
+    private static int afterWidth, afterHeight, waterBuffer, vao, merge, copy, restore;
     private static boolean waterFailed;
 
     private FarLod() {}
@@ -201,6 +202,9 @@ final class FarLod {
         }
         GL20C.glDrawBuffers(GL11C.GL_NONE);
         GL11C.glViewport(0, 0, Math.round(width * patch.scaleX()), Math.round(height * patch.scaleY()));
+        // A pixel more, for a pack that rounds up.
+        drawnWidth = Math.min(width, (int) Math.ceil(width * patch.scaleX()) + 1);
+        drawnHeight = Math.min(height, (int) Math.ceil(height * patch.scaleY()) + 1);
         // A pack's targets hold encoded data, which blending would mangle.
         blend = GL11C.glIsEnabled(GL11C.GL_BLEND);
         GL11C.glDisable(GL11C.GL_BLEND);
@@ -275,33 +279,46 @@ final class FarLod {
                 gl_FragDepth = 1.0;
             }
             """;
-    /** Far terrain's depth, in the game's projection, where the game drew nothing. Both are reversed. */
-    private static final String MERGE = """
+    /** Far terrain's stored depth in the game's projection. Both are reversed. */
+    private static final String GAME_DEPTH = """
             #version 330 core
             uniform sampler2D earth_Far;
-            uniform sampler2D earth_Before;
             // Near and far planes: far terrain's own near, the game's near, and the far they share.
             uniform vec3 earth_Planes;
-            void main() {
-                ivec2 at = ivec2(gl_FragCoord.xy);
-                float stored = texelFetch(earth_Far, at, 0).r;
-                if (stored <= 0.0 || texelFetch(earth_Before, at, 0).r > 0.0) discard;
+            float gameDepth(float stored) {
                 float far = earth_Planes.z;
                 float distance = earth_Planes.x * far / (stored * (far - earth_Planes.x) + earth_Planes.x);
-                gl_FragDepth = earth_Planes.y * (far - distance) / (distance * (far - earth_Planes.y));
+                return earth_Planes.y * (far - distance) / (distance * (far - earth_Planes.y));
             }
             """;
-    /** Takes it out again, leaving what the water wrote. */
-    private static final String RESTORE = """
+    /** Lays far terrain's depth in the game's, which a depth test keeps wherever the game drew something nearer. */
+    private static final String MERGE = GAME_DEPTH + """
+            void main() {
+                float stored = texelFetch(earth_Far, ivec2(gl_FragCoord.xy), 0).r;
+                if (stored <= 0.0) discard;
+                gl_FragDepth = gameDepth(stored);
+            }
+            """;
+    /** Copies the game's depth to a colour texture, as {@link #RESTORE} can't read the depth it writes. */
+    private static final String COPY = """
             #version 330 core
-            uniform sampler2D earth_Far;
-            uniform sampler2D earth_Before;
-            uniform sampler2D earth_Merged;
+            uniform sampler2D earth_Game;
+            out float earth_copy;
+            void main() { earth_copy = texelFetch(earth_Game, ivec2(gl_FragCoord.xy), 0).r; }
+            """;
+    /**
+     * Takes far terrain's depth out again, leaving what the water wrote. Water on a pixel is nearer than its bed by at
+     * least {@link FarRenderer}'s lift, 1.5e-5 of the distance; the same depth worked out twice, or stored in 24 bits,
+     * differs by less than the margin here.
+     */
+    private static final String RESTORE = GAME_DEPTH + """
             uniform sampler2D earth_After;
             void main() {
                 ivec2 at = ivec2(gl_FragCoord.xy);
-                if (texelFetch(earth_Far, at, 0).r <= 0.0 || texelFetch(earth_Before, at, 0).r > 0.0
-                        || texelFetch(earth_After, at, 0).r != texelFetch(earth_Merged, at, 0).r) discard;
+                float stored = texelFetch(earth_Far, at, 0).r;
+                if (stored <= 0.0) discard;
+                float laid = gameDepth(stored);
+                if (abs(texelFetch(earth_After, at, 0).r - laid) > laid * 4e-6 + EARTH_STEP) discard;
                 gl_FragDepth = 0.0;
             }
             """;
@@ -315,7 +332,8 @@ final class FarLod {
         try {
             if (merge == 0) {
                 merge = GlShaders.link(FULL_SCREEN, MERGE, "far water depth merge");
-                restore = GlShaders.link(FULL_SCREEN, RESTORE, "far water depth restore");
+                copy = GlShaders.link(FULL_SCREEN, COPY, "far water depth copy");
+                restore = GlShaders.link(FULL_SCREEN, RESTORE.replace("EARTH_STEP", depthStep()), "far water depth restore");
                 vao = GL30C.glGenVertexArrays();
                 waterBuffer = GL30C.glGenFramebuffers();
             }
@@ -324,53 +342,33 @@ final class FarLod {
             Cubic.LOGGER.warn("Far water is left out under shader packs: its depth pass failed to build", failure);
             return false;
         }
-        int game = gameDepth();
-        int bound = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
-        GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, game);
-        int format = GL11C.glGetTexLevelParameteri(GL11C.GL_TEXTURE_2D, 0, GL11C.GL_TEXTURE_INTERNAL_FORMAT);
-        GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, bound);
-        if (copies[0] == 0 || copyWidth != width || copyHeight != height || copyFormat != format) {
-            copyWidth = width;
-            copyHeight = height;
-            copyFormat = format;
-            boolean stencil = format == GL30C.GL_DEPTH24_STENCIL8 || format == GL30C.GL_DEPTH32F_STENCIL8;
-            for (int i = 0; i < copies.length; i++) {
-                if (copies[i] != 0) GL11C.glDeleteTextures(copies[i]);
-                if (copyBuffers[i] == 0) copyBuffers[i] = GL30C.glGenFramebuffers();
-                copies[i] = stencil
-                        ? texture(format, GL30C.GL_DEPTH_STENCIL, format == GL30C.GL_DEPTH24_STENCIL8 ? GL30C.GL_UNSIGNED_INT_24_8 : GL30C.GL_FLOAT_32_UNSIGNED_INT_24_8_REV, width, height)
-                        : texture(format, GL11C.GL_DEPTH_COMPONENT, GL11C.GL_FLOAT, width, height);
-            }
-        }
-        copy(game, 0);
-        Matrices m = FarIris.update();
-        fullScreen(merge, game, m);
-        copy(game, 1);
+        fullScreen(merge, gameDepth(), FarIris.update());
         return true;
     }
 
     static void endWater() {
+        if (after == 0 || afterWidth != width || afterHeight != height) {
+            if (after != 0) GL11C.glDeleteTextures(after);
+            if (afterBuffer == 0) afterBuffer = GL30C.glGenFramebuffers();
+            afterWidth = width;
+            afterHeight = height;
+            after = texture(GL30C.GL_R32F, GL11C.GL_RED, GL11C.GL_FLOAT, width, height);
+        }
         int game = gameDepth();
-        copy(game, 2);
+        fullScreen(copy, game, MATRICES);
         fullScreen(restore, game, MATRICES);
     }
 
-    private static void copy(int game, int into) {
-        int read = GL11C.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING), draw = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
-        boolean scissor = GL11C.glIsEnabled(GL11C.GL_SCISSOR_TEST);
-        GL11C.glDisable(GL11C.GL_SCISSOR_TEST);
-        GlStateManager._depthMask(true);
-        GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, waterBuffer);
-        GL30C.glFramebufferTexture2D(GL30C.GL_READ_FRAMEBUFFER, GL30C.GL_DEPTH_ATTACHMENT, GL11C.GL_TEXTURE_2D, game, 0);
-        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, copyBuffers[into]);
-        GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_DEPTH_ATTACHMENT, GL11C.GL_TEXTURE_2D, copies[into], 0);
-        GL30C.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL11C.GL_DEPTH_BUFFER_BIT, GL11C.GL_NEAREST);
-        GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, read);
-        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, draw);
-        if (scissor) GL11C.glEnable(GL11C.GL_SCISSOR_TEST);
+    /** Two steps of the game's depth buffer when it holds whole numbers; a float one needs no such margin. */
+    private static String depthStep() {
+        int bound = GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D);
+        GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, gameDepth());
+        int format = GL11C.glGetTexLevelParameteri(GL11C.GL_TEXTURE_2D, 0, GL11C.GL_TEXTURE_INTERNAL_FORMAT);
+        GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, bound);
+        return format == GL30C.GL_DEPTH_COMPONENT32F || format == GL30C.GL_DEPTH32F_STENCIL8 ? "0.0" : "1.2e-7";
     }
 
-    /** A full-screen depth-only pass into the game's depth. */
+    /** One pass over what the pack draws: into the game's depth, or out of it for {@link #copy}. */
     private static void fullScreen(int program, int game, Matrices m) {
         int draw = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING), used = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
         int array = GL11C.glGetInteger(GL30C.GL_VERTEX_ARRAY_BINDING), func = GL11C.glGetInteger(GL11C.GL_DEPTH_FUNC);
@@ -378,36 +376,38 @@ final class FarLod {
         boolean scissor = GL11C.glIsEnabled(GL11C.GL_SCISSOR_TEST);
         int[] port = new int[4];
         GL11C.glGetIntegerv(GL11C.GL_VIEWPORT, port);
-        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, waterBuffer);
-        GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_DEPTH_ATTACHMENT, GL11C.GL_TEXTURE_2D, game, 0);
-        GL20C.glDrawBuffers(GL11C.GL_NONE);
+        boolean copying = program == copy;
+        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, copying ? afterBuffer : waterBuffer);
+        if (copying) GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_COLOR_ATTACHMENT0, GL11C.GL_TEXTURE_2D, after, 0);
+        else GL30C.glFramebufferTexture2D(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_DEPTH_ATTACHMENT, GL11C.GL_TEXTURE_2D, game, 0);
+        GL20C.glDrawBuffers(copying ? GL30C.GL_COLOR_ATTACHMENT0 : GL11C.GL_NONE);
         GlStateManager._glUseProgram(program);
         GL30C.glBindVertexArray(vao);
-        GL11C.glViewport(0, 0, width, height);
+        GL11C.glViewport(0, 0, drawnWidth, drawnHeight);
         GL11C.glDisable(GL11C.GL_CULL_FACE);
         GL11C.glDisable(GL11C.GL_SCISSOR_TEST);
         GlStateManager._enableDepthTest();
-        GlStateManager._depthFunc(GL11C.GL_ALWAYS);
+        GlStateManager._depthFunc(program == merge ? GL11C.GL_GREATER : GL11C.GL_ALWAYS);
         GlStateManager._depthMask(true);
-        boolean merging = program == merge;
-        bind(0, depth);
-        bind(1, copies[0]);
-        if (!merging) {
-            bind(2, copies[1]);
-            bind(3, copies[2]);
-        }
-        GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_Far"), 0);
-        GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_Before"), 1);
-        if (merging) {
+        boolean blending = GL11C.glIsEnabled(GL11C.GL_BLEND);
+        GL11C.glDisable(GL11C.GL_BLEND);
+        if (copying) GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
+        bind(0, copying ? game : depth);
+        if (copying) GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_Game"), 0);
+        else {
+            GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_Far"), 0);
             // The game's near plane, from its projection's third column.
             float near = m.game.m32() / (m.game.m22() - 1.0F);
             GL20C.glUniform3f(GL20C.glGetUniformLocation(program, "earth_Planes"), NEAR, near, FarRenderer.DEPTH_FAR);
-        } else {
-            GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_Merged"), 2);
-            GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_After"), 3);
+        }
+        if (program == restore) {
+            bind(1, after);
+            GL20C.glUniform1i(GL20C.glGetUniformLocation(program, "earth_After"), 1);
         }
         GL11C.glDrawArrays(GL11C.GL_TRIANGLES, 0, 3);
-        for (int unit = 0; unit < (merging ? 2 : 4); unit++) unbind(unit);
+        if (program == restore) unbind(1);
+        unbind(0);
+        if (blending) GL11C.glEnable(GL11C.GL_BLEND);
         GlStateManager._depthFunc(func);
         if (!test) GlStateManager._disableDepthTest();
         if (cull) GL11C.glEnable(GL11C.GL_CULL_FACE);
