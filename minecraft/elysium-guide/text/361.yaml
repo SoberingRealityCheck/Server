@@ -23,6 +23,11 @@ species:
   minecraft:goat:
     title: Mountain goat
     text: A sure-footed white climber of cliffs and high ledges.
+  "elysium_fauna:deer/elk":
+    title: Elk
+    latin: Cervus canadensis
+    text: >-
+      The largest deer after the moose. Its winter coat has a dark mane, and its rump is pale.
 departures:
 - Mountain goats use the vanilla goat.
 - Beargrass is drawn with lily of the valley.

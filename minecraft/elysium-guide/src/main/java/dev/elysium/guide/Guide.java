@@ -48,12 +48,13 @@ public final class Guide {
 
     private static final Map<Integer, Set<String>> PLANT_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** A chapter's entry for an animal: the exact skin if it has it, else its animal of that type. */
+    /** A chapter's entry for an animal: the exact skin if it has it, else its animal of that type. Either may be null. */
     static Species find(Chapter chapter, String skin, String entity) {
         if (chapter == null) return null;
         if (skin != null)
             for (Species s : chapter.species()) if (s.id().equals(skin)) return s;
-        for (Species s : chapter.species()) if (entity.equals(s.entity())) return s;
+        if (entity != null)
+            for (Species s : chapter.species()) if (entity.equals(s.entity())) return s;
         return null;
     }
 
