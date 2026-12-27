@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write ../overrides/mods/elysium_advancements.jar: the Elysium advancement tab.
 
-A Fabric mod with data and no code. It is a jar and not a datapack because world/datapacks
+A Fabric mod with data, a few icons and no code. It is a jar and not a datapack because world/datapacks
 only reaches the server's world; a mod's data also loads in singleplayer.
 
     python3 elysium-advancements/build.py          write the jar
@@ -16,10 +16,12 @@ import sys
 import zipfile
 from pathlib import Path
 
+import icons
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "overrides" / "mods" / "elysium_advancements.jar"
 BIOMES = HERE.parent / "elysium-atlas" / "src" / "main" / "resources" / "data" / "elysium" / "worldgen" / "biome"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 NS = "elysium"
 TAB = "field"  # ids are elysium:field/<key>
 
@@ -76,6 +78,10 @@ def has(items):
     return crit("inventory_changed", items=[{"items": items}])
 
 
+def crafted(recipe):
+    return crit("recipe_crafted", recipe_id=recipe)
+
+
 def spyglass(entity, **extra):
     """Look at an entity through a spyglass, up to 100 blocks away (the game's own limit)."""
     target = {"minecraft:entity_type": entity, **{f"minecraft:{k}": v for k, v in extra.items()}}
@@ -102,48 +108,72 @@ def region(name):
     return crit("location", player=[me(location={"biomes": f"#{NS}:region/{name}"})])
 
 
+# --- icons ------------------------------------------------------------------
+# An icon is an item id, or one of these. Both only change how a sheet of paper is drawn, so a missing
+# mod or picture costs the icon and not the advancement.
+
+
+def looks_like(model):
+    """Any item model by id."""
+    return {"id": "minecraft:paper", "components": {"minecraft:item_model": model}}
+
+
+def drawn(name):
+    """One of our own pictures, from icons.py."""
+    if name not in icons.ICONS:
+        raise SystemExit(f"no icon {name} in icons.py")
+    return looks_like(f"{NS}:icon/{name}")
+
+
+CARBON_GLIDER = {"id": "reliable_gliders:glider", "components": {"minecraft:custom_model_data": {"strings": ["carbon"]}}}
+
 # --- the tab ----------------------------------------------------------------
 # key, parent, title, description, icon, frame, mods it needs, criteria.
 # Criteria are all required. Collection criteria are named by what they record (an entity id, a region),
 # so a guidebook can read them from the player's advancement progress.
+
+START = "trail/field_guide"  # the entry every branch grows from
 
 ADVANCEMENTS = [
     ("root", None,
      "Elysium", "", "minecraft:mossy_cobblestone", "task", [],
      {"tick": crit("tick")}),
 
+    # The first two. Everything else hangs off the second, and the game shows entries two steps ahead, so a new
+    # player sees only these until the atlas is made.
+    ("trail/atlas", "root",
+     "Where Am I???", "Craft a map atlas from a book and a compass",
+     "elysium_map:atlas", "task", ["elysium_map"], {"atlas": crafted("elysium_map:atlas")}),
+    ("trail/field_guide", "trail/atlas",
+     "Dedicated Journalist", "Craft the Field Guide from a book and a feather",
+     "elysium_guide:guidebook", "task", ["elysium_guide"], {"guide": crafted("elysium_guide:guidebook")}),
+
     # On the trail
-    ("trail/under_the_stars", "root",
+    ("trail/under_the_stars", START,
      "Goodnight, Moon", "Sleep under the open sky",
      "minecraft:green_bed", "task", [],
      {"slept": crit("slept_in_bed", player=[me(location={"can_see_sky": True})])}),
-    ("trail/field_guide", "root",
-     "Dedicated Journalist", "Craft the Field Guide from a book and a feather",
-     "elysium_guide:guidebook", "task", ["elysium_guide"], {"guide": has("elysium_guide:guidebook")}),
-    ("trail/atlas", "root",
-     "Where Am I???", "Craft a map atlas from a book and a compass",
-     "elysium_map:atlas", "task", ["elysium_map"], {"atlas": has("elysium_map:atlas")}),
-    ("trail/thin_air", "root",
+    ("trail/thin_air", START,
      "Olympian", "The air is thin",
-     "minecraft:snow_block", "task", [],
+     drawn("summit"), "task", [],
      {"summit": stand(340, {"condition": "minecraft:inverted", "term": IN_CITY})}),
     # The same on the 1:1 Earth, at real heights: the valley floor is near 2000 there and the summit near 4200.
-    ("trail/thin_air_earth", "root",
+    ("trail/thin_air_earth", START,
      "Olympian", "The air is thin",
-     "minecraft:snow_block", "task", ["elysium_earth"], {"summit": stand(3650)}),
+     drawn("summit"), "task", ["elysium_earth"], {"summit": stand(3650)}),
 
     # Flight
-    ("flight/glider", "root",
+    ("flight/glider", START,
      "Hyah!", "Craft a glider from phantom membranes, leather and sticks",
      "reliable_gliders:glider", "task", ["reliable_gliders"],
-     {"built": crit("recipe_crafted", recipe_id="reliable_gliders:glider")}),
+     {"built": crafted("reliable_gliders:glider")}),
     ("flight/first_flight", "flight/glider",
      "Airborne", "Glide 30 blocks and land",
-     "minecraft:leather_boots", "task", ["reliable_gliders"], {"landed": glide(30)}),
+     "minecraft:feather", "task", ["reliable_gliders"], {"landed": glide(30)}),
     ("flight/long_haul", "flight/first_flight",
      "The Long Way Home",
      "Warm air will carry you a very long way",
-     "minecraft:feather", "goal", ["reliable_gliders"], {"landed": glide(500)}),
+     "minecraft:wind_charge", "goal", ["reliable_gliders"], {"landed": glide(500)}),
 
     ("flight/core", "flight/glider",
      "Yeet", "Get an Unstable Core from a machine",
@@ -151,9 +181,9 @@ ADVANCEMENTS = [
      {"core": has("elysium_thermal:unstable_core")}),
 
     # Ruins
-    ("ruins/city", "root",
+    ("ruins/city", START,
      "Ozymandias", "Look on my works, ye Mighty, and despair.",
-     "minecraft:iron_bars", "task", [], {"entered": crit("location", player=[IN_CITY])}),
+     drawn("tower"), "task", [], {"entered": crit("location", player=[IN_CITY])}),
     ("ruins/warp_station", "ruins/city",
      "Access Control", "A path upwards",
      "minecraft:ender_eye", "goal", [],
@@ -162,7 +192,7 @@ ADVANCEMENTS = [
     # Two steps below the city, so it shows only once the city is found (the game reveals two steps ahead).
     ("ruins/observation_deck", "ruins/warp_station",
      "Perch", "Stand on a ruined tower above Y 200",
-     "minecraft:lightning_rod", "goal", [], {"climbed": stand(200, IN_CITY)}),
+     drawn("perch"), "goal", [], {"climbed": stand(200, IN_CITY)}),
 
     # Old world gear. Loaded only once elysium_gear is in the pack.
     ("gear/carbon", "ruins/city",
@@ -184,7 +214,7 @@ ADVANCEMENTS = [
              "elysium_gear:force_shield", "elysium_gear:longshot", "elysium_gear:emp"]}]}}])}),
     ("gear/carbon_glider", "flight/glider",
      "Patched with Care", "Upgrade your Glider",
-     "reliable_gliders:glider", "goal", ["elysium_gear", "reliable_gliders"],
+     CARBON_GLIDER, "goal", ["elysium_gear", "reliable_gliders"],
      {"glider": crit("inventory_changed", items=[{"items": "reliable_gliders:glider", "predicates": {
          "minecraft:custom_data": {"elysium_carbon": True}}}])}),
     ("gear/pet_drone", "gear/thinking",
@@ -193,22 +223,22 @@ ADVANCEMENTS = [
      {"drone": has("elysium_sentry:pet_drone")}),
 
     # Through the spyglass
-    ("watch/spyglass", "root",
+    ("watch/spyglass", START,
      "Argus",
      "Get a spyglass",
      "minecraft:spyglass", "task", [], {"spyglass": has("minecraft:spyglass")}),
     ("watch/bird", "watch/spyglass",
      "Good Morning, Bird",
      "Observe a bird through a spyglass",
-     "minecraft:feather", "task", [], {"bird": spyglass("#elysium:birds")}),
+     drawn("songbird"), "task", [], {"bird": spyglass("#elysium:birds")}),
     ("watch/waterside", "watch/bird",
      "Puddle Neighbours",
      "Observe a heron, a duck and a gull",
-     "minecraft:lily_pad", "task", ["birdsandflocks"],
+     looks_like("naturalist:duck_spawn_egg"), "task", ["birdsandflocks"],
      {k: spyglass(f"#elysium:{k}s") for k in ("heron", "duck", "gull")}),
     ("watch/owl", "watch/bird",
      "Who? Who?", "Observe an owl",
-     "minecraft:clock", "task", ["birdsandflocks"],
+     drawn("owl"), "task", ["birdsandflocks"],
      {"birdsandflocks:dusk_owl": spyglass("birdsandflocks:dusk_owl")}),
     ("watch/life_list", "watch/waterside",
      "Everyone's Here",
@@ -216,32 +246,32 @@ ADVANCEMENTS = [
      "minecraft:writable_book", "challenge", ["birdsandflocks"], {b: spyglass(b) for b in BIRDS_AND_FLOCKS}),
     ("watch/bear", "watch/spyglass",
      "Personal Space", "Observe a bear from at least 20 blocks away",
-     "minecraft:sweet_berries", "task", [],
+     looks_like("naturalist:bear_spawn_egg"), "task", [],
      {"bear": spyglass("#elysium:bears", distance={"absolute": {"min": 20}})}),
     ("watch/whale", "watch/spyglass",
      "A Very Big Sigh", "Watch the open sea for a spout",
-     "minecraft:nautilus_shell", "task", ["naturalist"], {"naturalist:whale": spyglass("naturalist:whale")}),
+     looks_like("naturalist:whale_spawn_egg"), "task", ["naturalist"], {"naturalist:whale": spyglass("naturalist:whale")}),
     ("watch/safari", "watch/bear",
      "The Long Grass",
      "Observe an elephant, giraffe, hippo, lion, rhino and zebra",
-     "minecraft:acacia_sapling", "goal", ["naturalist"],
+     looks_like("naturalist:lion_spawn_egg"), "goal", ["naturalist"],
      {f"naturalist:{a}": spyglass(f"naturalist:{a}")
       for a in ("elephant", "giraffe", "hippo", "lion", "rhino", "zebra")}),
 
-    # Regions. The hub comes first so all five places show from the start.
-    ("regions/grand_tour", "root",
+    # Regions. The hub comes first so every place shows with it.
+    ("regions/grand_tour", START,
      "Postcards",
      "Visit the Northeast, Texas and Yellowstone",
-     "minecraft:filled_map", "challenge", [], {r: region(r) for r in REGIONS if r not in UNREACHABLE}),
+     drawn("postcard"), "challenge", [], {r: region(r) for r in REGIONS if r not in UNREACHABLE}),
     ("regions/northeast", "regions/grand_tour",
      "Old Colonies", "Red leaves and old stone walls, far to the east",
-     "minecraft:pumpkin", "task", [], {"northeast": region("northeast")}),
+     drawn("maple"), "task", [], {"northeast": region("northeast")}),
     ("regions/texas", "regions/grand_tour",
      "Lone Star", "Blue flowers along southern roads",
-     "minecraft:cornflower", "task", [], {"texas": region("texas")}),
+     drawn("bluebonnet"), "task", [], {"texas": region("texas")}),
     ("regions/yellowstone", "regions/grand_tour",
      "Wolf... Quest?", "Up north, the ground still steams",
-     "minecraft:magma_block", "task", [], {"yellowstone": region("yellowstone")}),
+     "minecraft:wolf_spawn_egg", "task", [], {"yellowstone": region("yellowstone")}),
     ("regions/alps", "regions/grand_tour",
      "Sugared Peaks",
      "Snowy peaks across the eastern ocean",
@@ -267,10 +297,10 @@ def optional(ids):
     return {"values": [{"id": i, "required": False} for i in ids]}
 
 
-def files() -> dict[str, dict]:
+def files() -> dict[str, dict | bytes]:
     out = {"fabric.mod.json": {
         "schemaVersion": 1, "id": "elysium_advancements", "version": VERSION, "name": "Elysium Advancements",
-        "description": "The Elysium advancement tab. Data only. On both sides so it also works in singleplayer.",
+        "description": "The Elysium advancement tab. No code. On both sides so it also works in singleplayer.",
         "authors": ["Elysium pack"], "license": "MIT", "environment": "*",
         "depends": {"fabricloader": ">=0.19.0", "fabric-api": "*", "minecraft": "~26.2"}}}
     data = f"data/{NS}"
@@ -299,13 +329,21 @@ def files() -> dict[str, dict]:
                 "condition": "fabric:all_mods_loaded", "values": [WITHOUT[key]]}})
         if parent:
             adv["parent"] = f"{NS}:{TAB}/{parent}"
-        adv["display"] = {"icon": {"id": icon}, "title": title, "description": desc, "frame": frame}
+        adv["display"] = {"icon": {"id": icon} if isinstance(icon, str) else icon, "title": title, "description": desc, "frame": frame}
         if not parent:
             adv["display"].update(background="minecraft:block/moss_block", show_toast=False, announce_to_chat=False)
         if key in HIDDEN:
             adv["display"]["hidden"] = True
         adv["criteria"] = criteria
         out[f"{data}/advancement/{TAB}/{key}.json"] = adv
+
+    assets = f"assets/{NS}"
+    for name in icons.ICONS:
+        out[f"{assets}/items/icon/{name}.json"] = {
+            "model": {"type": "minecraft:model", "model": f"{NS}:item/icon/{name}"}}
+        out[f"{assets}/models/item/icon/{name}.json"] = {
+            "parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/icon/{name}"}}
+        out[f"{assets}/textures/item/icon/{name}.png"] = icons.png(name)
     return out
 
 
@@ -319,7 +357,7 @@ def main() -> None:
         for name, obj in sorted(files().items()):
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))  # fixed time: same input, same jar
             info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, json.dumps(obj, indent=2) + "\n")
+            z.writestr(info, obj if isinstance(obj, bytes) else json.dumps(obj, indent=2) + "\n")
     print(f"wrote {OUT} ({OUT.stat().st_size // 1024} KB, {len(ADVANCEMENTS)} advancements)")
 
 
