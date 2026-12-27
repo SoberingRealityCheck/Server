@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 /**
- * A new player starts with empty hands and finds their Atlas and Field Guide in a surveyor's camp beside the spawn
- * point. {@link Camps} puts one up wherever the world's spawn is; {@link Camp} decides what it looks like.
+ * A new player starts with empty hands and finds what their Atlas and Field Guide are made of in a surveyor's camp
+ * beside the spawn point. {@link Camps} puts one up wherever the world's spawn is; {@link Camp} decides what it looks like.
  */
 public final class ElysiumCamp implements ModInitializer {
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("elysium_camp", path); }
