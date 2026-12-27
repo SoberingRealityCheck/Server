@@ -8,6 +8,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import dev.elysium.atlas.travel.Passage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -121,6 +122,62 @@ public final class JoinTest extends SurvivalTest {
         check(where + ": each ecoregion has had its title once", right && seen.equals(want), "seen " + seen + ", expected " + want);
     }
 
+    private boolean held() { return on(() -> Passage.holds(guest)); }
+
+    /** Kept behind the loading screen on the way to land that isn't made: give the server an empty tile folder and a slow tile service. */
+    private void kept() {
+        long since = System.nanoTime();
+        check("the screen is down after joining", asks(60, "screen", "none"), (System.nanoTime() - since) / 1_000_000 + " ms");
+        var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+        run0("gamemode survival " + guest.getScoreboardName());
+        net.minecraft.world.phys.Vec3 home = on(guest::position);
+
+        on(() -> Passage.hold(guest, nether, () -> Passage.Look.LATER));
+        ticks(60);
+        check("the Nether's screen is up", ask("snap kept-nether").equals("KeptScreen"), ask("screen"));
+        ticks(220);
+        ask("snap kept-long");
+        check("turning back is offered", asks(30, "press", "pressed"), "");
+        check("and lets go", until(100, () -> !Passage.holds(guest)) && on(guest::position).distanceTo(home) < 1, on(guest::position));
+        check("with the screen down", asks(20, "screen", "none"), ask("screen"));
+
+        BlockPos there = new BlockPos(700, 90, 5207);
+        on(() -> { nether.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, net.minecraft.world.level.ChunkPos.containing(there), 2);
+            return Passage.go(guest, nether, () -> Passage.ready(nether, there) ? Passage.Look.open(new net.minecraft.world.level.portal.TeleportTransition(nether, net.minecraft.world.phys.Vec3.atBottomCenterOf(there),
+                    net.minecraft.world.phys.Vec3.ZERO, 0, 0, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING)) : Passage.Look.LATER); });
+        check("on to the Nether", until(1200, () -> guest.level() == nether), "");
+        run0("gamemode creative " + guest.getScoreboardName());
+        check("which the client says it has", until(1200, () -> !Passage.holds(guest)), "");
+        check("no screen there", asks(30, "screen", "none"), ask("screen"));
+
+        int number = 0;
+        for (String place : PLACES.split(";")) {
+            String name = "far-" + ++number;
+            int x = Integer.parseInt(place.split(",")[0].trim()), z = Integer.parseInt(place.split(",")[1].trim());
+            int y = Land.await(cubes().generator(), () -> cubes().generator().surfaceY(x, z)) + 20;
+            long start = System.nanoTime();
+            run0("tp " + guest.getScoreboardName() + " 0 90 5207");
+            until(1200, () -> guest.getX() < 10 && !Passage.holds(guest));
+            asks(30, "screen", "none");
+            start = System.nanoTime();
+            worst = 0;
+            run0("execute in minecraft:overworld run tp " + guest.getScoreboardName() + " " + x + " " + y + " " + z);
+            check(name + ": kept", held(), "");
+            ticks(20);
+            log("     seen on the way: " + ask("snap " + name + "-way"));
+            boolean came = until(2400, () -> guest.level() == level() && !Passage.holds(guest));
+            check(name + ": arrives and is let go once drawn", came, (System.nanoTime() - start) / 1_000_000 + " ms, longest tick " + worst + " ms");
+            log("     seen on arrival: " + ask("snap " + name + "-there"));
+            check(name + ": the land is there", ask("near").equals("yes") || ask("ready").equals("yes"), "");
+        }
+        BlockPos hop = on(guest::blockPosition).offset(900, 300, 0);
+        run0("tp " + guest.getScoreboardName() + " " + text(hop));
+        ticks(20);
+        log("     within a world, seen on the way: " + ask("snap hop-way"));
+        check("a jump within a world lets go too", until(2400, () -> guest.getX() > hop.getX() - 2 && !Passage.holds(guest)), "");
+        check("with the screen down", asks(20, "screen", "none"), ask("snap hop-there"));
+    }
+
     @Override void play() {
         section("spawn", () -> {
             run0("difficulty peaceful");
@@ -131,6 +188,7 @@ public final class JoinTest extends SurvivalTest {
             check("it stands on the ground", until(1200, () -> guest.onGround() && !guest.isInWall()), on(guest::blockPosition).toShortString());
             check("it answers", asks(300, "ready", "yes"), ask("ready"));
         });
+        section("behind the loading screen", this::kept);
         section("title", () -> title("at the start"));
         section("recipes", this::recipes);
         section("together", () -> {

@@ -666,6 +666,21 @@ nearest gate nobody has woken. Nothing in the game says so.
 - Illuminate lists the block beside `campfire` in `block.properties`.
 - Test: `experiments/playable/run.py` with `-Dearthtest.bonfire=true`.
 
+### Long journeys: `travel/Passage`
+
+Gates, bonfire travel, the return bone, the fall from the End and `/atlas goto` ask `Passage` to move someone. In the 1:1 world
+`elysium_earth`'s `Keeping` answers, and also catches every other long teleport of a player (`/tp`, End portals, mods):
+
+- Whoever goes to land that isn't made yet stays where they are behind a loading screen, frozen, unseen, untouchable and no target,
+  and is moved once the far side is ready. A mount and everyone on it wait together. They stay kept until their own game has drawn
+  the land. "Turn back" is offered after ten seconds, and after two minutes (`-Delysium.passage.patience`, in ticks) they are let go.
+- Because the body never leaves before the way is open, whoever disconnects, or a server that stops, leaves them where they were.
+- A `Way` is asked every tick and must never wait; it answers `LATER`, open or shut.
+- Respawning gets its land ready from the moment of death, and waits on the death screen if it isn't.
+- Without a keeper (the 15 m world) everything goes at once, as before.
+- Tests, with an empty `EARTH_TILES` folder and a tile service that answers slowly: `run.py` with `-Dearthtest.passage=true
+  -Delysium.passage.patience=600`; in the real client, `-Dearthtest.join=x,z -Dearthtest.only=behind` with `look.py --join`.
+
 ## Flickering flames
 
 `client/FlameLight.java` finds the torches, lanterns, candles, campfires and fires near the camera (cubic world
