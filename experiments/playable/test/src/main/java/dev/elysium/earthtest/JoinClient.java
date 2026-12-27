@@ -93,9 +93,9 @@ public final class JoinClient implements ClientModInitializer {
         } catch (ClassNotFoundException absent) { return "absent"; } catch (ReflectiveOperationException broken) { return "broken: " + broken; }
     }
 
-    /** Land sent by the server: below ground nothing is air that far down but caves, so any of three blocks will do. */
+    /** Land sent by the server: below ground so any block below will do; a sunken court is some 90 deep. */
     private static boolean loaded(Minecraft game, BlockPos pos) {
-        for (int down = 1; down < 40; down++) if (!game.level.getBlockState(pos.below(down)).isAir()) return true;
+        for (int down = 1; down < 120; down++) if (!game.level.getBlockState(pos.below(down)).isAir()) return true;
         return false;
     }
 

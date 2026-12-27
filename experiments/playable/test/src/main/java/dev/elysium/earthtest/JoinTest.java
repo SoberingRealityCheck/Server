@@ -51,6 +51,7 @@ public final class JoinTest extends SurvivalTest {
     }
 
     private String id(BlockPos pos) { return BuiltInRegistries.BLOCK.getKey(at(pos).getBlock()).toString(); }
+    private static String number(String place) { return place.substring(place.indexOf(' ') + 1); }
     private static String text(BlockPos pos) { return pos.getX() + " " + pos.getY() + " " + pos.getZ(); }
 
     /** The client's blocks against the server's, around a place. */
@@ -193,7 +194,7 @@ public final class JoinTest extends SurvivalTest {
                 check("the client has the land round it", there, (System.nanoTime() - start) / 1_000_000 + " ms");
                 title(name);
                 compare(name, to);
-                log("     picture: " + ask("shot place" + at[0].trim()));
+                log("     picture: " + ask("shot place" + number(name)) + ", from " + on(() -> guest.blockPosition().toShortString() + " in " + level().getBlockState(guest.blockPosition()).getBlock()));
             });
         }
         section("things after", () -> log("     the client leaves: " + ask("bye")));

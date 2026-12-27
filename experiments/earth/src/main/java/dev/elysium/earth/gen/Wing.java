@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -50,8 +51,8 @@ final class Wing {
             BARS = block("iron_bars"), CHAIN = block("iron_chain"), GLASS = block("tinted_glass"), PANE = block("glass"),
             WATER = Blocks.WATER.defaultBlockState(), WEB = block("cobweb"), DIM = lit("waxed_oxidized_copper_bulb"), LAMP = DIM,
             DEAD = block("chiseled_polished_blackstone"), RAIL = block("rail"), TABLE_LEG = block("dark_oak_fence"), TABLE = block("dark_oak_pressure_plate"),
-            BOARD = top("dark_oak_slab"), BUNK = block("dark_oak_slab"), BUNK_HIGH = top("dark_oak_slab"), BLANKET = block("gray_carpet"), PILLOW = block("light_gray_carpet"),
-            POT = block("potted_dead_bush"), DEAD_BUSH = block("dead_bush"), CAULDRON = block("cauldron"), ANVIL = block("chipped_anvil"), GRIND = block("grindstone"),
+            BOARD = top("dark_oak_slab"), BUNK = block("dark_oak_slab"), BUNK_HIGH = top("dark_oak_slab"), PLANKS = block("dark_oak_planks"), BLANKET = block("gray_carpet"), PILLOW = block("light_gray_carpet"),
+            POT = block("potted_dead_bush"), DEAD_BUSH = block("dead_bush"), CAULDRON = block("cauldron"), ANVIL = block("chipped_anvil"), WHEEL = block("grindstone").setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR),
             BENCH = block("crafting_table"), SHELF = block("chiseled_deepslate"),
             CANDLES = block("candle").setValue(CandleBlock.CANDLES, 3), CANDLE_LIT = block("candle").setValue(CandleBlock.CANDLES, 2).setValue(BlockStateProperties.LIT, true);
 
@@ -133,11 +134,14 @@ final class Wing {
             int want = room.kind == goal ? 2 : r.nextInt(3) == 0 ? 1 : 0;
             for (int i = 0; i < want; i++) {
                 room.stocked = true;
-                int f = 1, s = (i & 1) == 0 ? -9 : 8;
+                int f = chestRow(room), s = (i & 1) == 0 ? -9 : 8;
                 chests.add(place(room, f, s, 1));
             }
         }
     }
+
+    /** How far into a room its chests stand: on solid floor, short of the tram's trench and the pumps' pool. */
+    private static int chestRow(Room room) { return room.kind == Kind.TRAM ? -3 : room.kind == Kind.PUMPS ? -8 : 1; }
 
     private Room join(Room from, int a, int b) {
         Room known = rooms[a][b];
@@ -171,6 +175,14 @@ final class Wing {
 
     /** The furthest out any room of it can be. */
     int length() { return GAP + DEEP * CELL; }
+
+    /** The columns all of it lies within: least x and z, greatest x and z. */
+    int[] bounds() {
+        int far = start + DEEP * CELL, half = ACROSS * CELL / 2 + 1, ax = way.getStepX(), az = way.getStepZ(), near = start;
+        int x0 = ax == 0 ? -half : Math.min(ax * near, ax * far), x1 = ax == 0 ? half : Math.max(ax * near, ax * far);
+        int z0 = az == 0 ? -half : Math.min(az * near, az * far), z1 = az == 0 ? half : Math.max(az * near, az * far);
+        return new int[]{x0 - 1, z0 - 1, x1 + 1, z1 + 1};
+    }
 
     boolean touches(int x0, int z0, int x1, int z1) {
         int far = start + DEEP * CELL, half = ACROSS * CELL / 2 + 1;
@@ -222,6 +234,8 @@ final class Wing {
             double q = noise.hash(x, z, 206);
             return q < 0.06 ? CRACKED : q < 0.09 ? GRATE : (Math.floorMod(f, 6) == 0 || Math.floorMod(s, 6) == 0) ? PLATE : TILES;
         }
+        // A way through to whatever was left behind.
+        if (room.stocked && f == chestRow(room) - 1 && Math.abs(s) <= 9 && y <= 2) return AIR;
         // What has come down.
         if (room.fallen > 0) {
             double heap = (noise.at(x, z, 9, 207) - (0.75 - room.fallen)) * 14;
@@ -234,8 +248,6 @@ final class Wing {
         if (y > high - 4 && noise.hash(x, z, 212) < 0.006) return CHAIN;
         // The projector, where one was hung: high up at the near end, throwing down the room.
         if (room.shows && f == -5 && s == 0 && y >= high - 2) return y == high - 2 ? Greeble.projector(forward(room)) : CHAIN;
-        // A way through to whatever was left behind.
-        if (room.stocked && f == 0 && Math.abs(s) <= 9 && y <= 2) return AIR;
         BlockState thing = furnish(room, f, s, y, x, z);
         if (thing != null) return thing;
         // Fittings all along the walls, clear of the doors; more of them overhead, and a few underfoot.
@@ -254,7 +266,7 @@ final class Wing {
             BlockState hung = Greeble.ceiling(noise, room.key, f, s, high - y, forward(room));
             if (hung != null) return hung;
         }
-        if (y == 1 && Math.abs(f) > 1 && Math.abs(s) > 1) {
+        if (y == 1 && Math.abs(f) > 1 && Math.abs(s) > 1 && sunken(room, f, s, 0) == null) {
             BlockState laid = Greeble.floor(noise, room.key, f, s);
             if (laid != null) return laid;
         }
@@ -279,6 +291,8 @@ final class Wing {
         }
         if (room.kind == Kind.TRAM && f >= 1 && f <= 7) {
             if (y == -3) return RUBBLE;
+            // The car stands on its wheels.
+            if (y >= -1 && (f == 3 || f == 5) && (s == -7 || s == 0)) return BLACK;
             if (y == -2) return f == 4 || Math.floorMod(s, 3) == 0 ? PLATE : RUBBLE;
             if (y == -1) {
                 // The rails run across the room, whichever way it is turned.
@@ -314,7 +328,7 @@ final class Wing {
                 }
                 // Switches and catches on the racks' faces.
                 int gap = Math.floorMod(f, 5);
-                if ((gap == 2 || gap == 4) && a >= 4 && a <= 8 && f > -9 && f < 9 && y <= 6 && q < 0.3)
+                if ((gap == 2 || gap == 4) && a >= 4 && a <= 8 && f > -8 && f < 9 && y <= 6 && q < 0.3)
                     return Greeble.fitting(gap == 2 ? forward(room) : forward(room).getOpposite(), q / 0.3);
                 // A service ladder frame left against one stack.
                 if (a == 2 && f == -4 && y <= 7) return BARS;
@@ -323,10 +337,11 @@ final class Wing {
                 if (Math.floorMod(s, 4) == 0 && s != 0 && a <= 8 && Math.abs(f) <= 8) {
                     if (y > 6) return null;
                     if (y == 1 || y == 6) return TUFF;
+                    if (Math.floorMod(f, 4) == 0) return PIPE;
                     if (y % 2 == 0) return q < 0.45 ? SHELF : q < 0.75 ? Greeble.facing(Greeble.OBSERVER, forward(room).getClockWise(), q < 0.6) : null;
-                    return Math.floorMod(f, 4) == 0 ? CHAIN : GLASS;
+                    return GLASS;
                 }
-                if (s == 2 && f == 5) return y == 1 ? BOARD : y == 2 ? CANDLES : null;
+                if (s == 2 && f == 5) return y == 1 ? PLANKS : y == 2 ? CANDLES : null;
             }
             case CANTEEN -> {
                 if (a >= 4 && a <= 8 && Math.abs(f) <= 8 && Math.floorMod(f, 6) == 2) {
@@ -347,11 +362,11 @@ final class Wing {
                     int k = Math.floorMod(f, 4);
                     if (k == 0) return y <= 2 && a == 10 ? block("barrel") : y == 3 && a == 10 && q < 0.3 ? CANDLES : null;
                     if (k <= 2) {
-                        if (y == 1) return BUNK;
+                        if (y == 1) return PLANKS;
                         if (y == 2) return a == 10 ? PILLOW : bay < 0.6 ? BLANKET : null;
                         if (y == 3) return BUNK_HIGH;
                         if (y == 4) return a == 10 ? PILLOW : bay > 0.45 ? BLANKET : null;
-                    } else if (a == 7 && y <= 4) return TABLE_LEG;
+                    } else if (a == 7 && y <= 4) return PIPE;
                 }
                 if (Math.abs(f - 3) <= 1 && a <= 1 && s != -1) return y == 1 ? TABLE_LEG : y == 2 ? (f == 3 && s == 0 ? CANDLE_LIT : TABLE) : null;
             }
@@ -361,7 +376,7 @@ final class Wing {
                     int dy = y - 4, df = f - at;
                     if (a >= 2 && a <= 11 && df * df + dy * dy <= 5) return Math.floorMod(s, 5) == 0 ? CUT : PIPE;
                     if (a == 6 && df == 0 && y >= 1 && y < 4) return PLATE;
-                    if (a == 6 && df == 0 && y == 7) return GRIND;
+                    if (a == 6 && df == 0 && y == 7) return WHEEL;
                 }
                 if (a >= 9 && a <= 10 && f >= -6 && f <= 9 && y == 1 && Math.floorMod(f, 2) == 0) return BARS;
                 if (a == 1 && f >= -6 && f <= 9 && y == 1 && noise.hash(room.key + f, s, 220) < 0.8) return BARS;
@@ -380,13 +395,14 @@ final class Wing {
                     if (a == 7 && k == 2 && y == 4) return torn ? null : CHAIN;
                     if (torn && y == 2 && q < 0.3) return block("sculk_vein").setValue(BlockStateProperties.DOWN, true);
                 }
-                if (f == 9 && a <= 4) return y == 1 ? (a == 0 ? ANVIL : a == 2 ? BENCH : STONE) : y == 2 && a == 3 && q < 0.6 ? GRIND : null;
+                if (f == 9 && a <= 4) return y == 1 ? (a == 0 ? ANVIL : a == 2 ? BENCH : STONE) : y == 2 && a == 3 && q < 0.6 ? WHEEL : null;
                 if (a == 2 && f == -2 && y >= 6) return y == 6 ? ANVIL : CHAIN;
             }
             case CONTROL -> {
                 // A wall of readouts, two rows of desks facing it, and chairs as they were pushed back.
+                if (f == 10 && a % 3 == 0 && a <= 9 && y == 1) return CUT;
                 if (f == 10 && a <= 9 && y >= 2 && y <= 8) return y == 2 || y == 8 || a == 9 ? CUT : q < 0.03 ? DIM : q < 0.2 ? DEAD : GLASS;
-                if ((f == 5 || f == -1) && a >= 2 && a <= 8) return y == 1 ? BOARD : y == 2 && q < 0.25 ? block("lever").setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR) : null;
+                if ((f == 5 || f == -1) && a >= 2 && a <= 8) return y == 1 ? a % 3 == 2 ? PLANKS : BOARD : y == 2 && q < 0.25 ? block("lever").setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR) : null;
                 if ((f == 3 || f == -3) && a >= 2 && a <= 8 && Math.floorMod(s, 3) == 0 && y == 1) return q < 0.8 ? seat(room, "dark_oak_stairs", -1) : seat(room, "dark_oak_stairs", q < 0.9 ? 2 : -2);
             }
             case TRAM -> {
@@ -405,11 +421,11 @@ final class Wing {
                 if (f >= 1 && f <= 7 && a >= 9 && y <= 6 - (a - 9) + 2 * noise.at(x, z, 3, 222)) return RUBBLE;
             }
             case CHECKPOINT -> {
-                if (f == 0 && a > 1) return y <= 4 ? BARS : y == 5 ? CUT : null;
-                if (f == 0 && a == 1 && y == 2) return CHAIN;
+                if (f == 0 && a > 1) return a == 2 && y <= 4 ? CUT : y <= 4 ? BARS : y == 5 ? CUT : null;
+                if (f == 0 && a == 1 && y == 2) return CHAIN.setValue(BlockStateProperties.AXIS, forward(room).getClockWise().getAxis());
                 // Furniture dragged across the way, from the inside.
-                if (f == -3 && a <= 4 && s != 2 && y <= 1 + (q < 0.35 ? 1 : 0)) return q < 0.3 ? BOARD : q < 0.55 ? block("barrel") : q < 0.75 ? TABLE_LEG : RUBBLE;
-                if (f >= 3 && f <= 6 && s >= 4 && s <= 8) return y == 1 && f == 3 ? STONE : y == 2 && f == 3 && s != 6 ? PANE : y == 4 ? PLATE : y == 1 && f == 5 && s == 6 ? seat(room, "dark_oak_stairs", 1) : null;
+                if (f == -3 && a <= 4 && s != 2 && y <= 1 + (q < 0.35 ? 1 : 0)) return y == 2 && q < 0.2 ? BUNK : q < 0.55 ? block("barrel") : q < 0.75 ? TABLE_LEG : RUBBLE;
+                if (f >= 3 && f <= 6 && s >= 4 && s <= 8) return (f == 3 || f == 6) && (s == 4 || s == 8) && y <= 3 ? PIPE : y == 1 && f == 3 ? STONE : y == 2 && f == 3 && s != 6 ? PANE : y == 4 ? PLATE : y == 1 && f == 5 && s == 6 ? seat(room, "dark_oak_stairs", 1) : null;
             }
             case COMMONS -> {
                 // A garden under lamps that have mostly failed, and the candles someone set out in it.
