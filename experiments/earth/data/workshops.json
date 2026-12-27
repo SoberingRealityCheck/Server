@@ -1,0 +1,48 @@
+{
+  "about": "Workshops of the after age, each round one seized machine of Create's (EarthWorkshops.java, Workshop.java). A square of 'apart' blocks holds at most one, 'share' of them do where the ground allows; by a highway if one crosses the square, else only 'lonely' of them. Neighbouring squares never show the same machine. flat is how far the ground may stray under the building.",
+  "apart": 7000,
+  "share": 0.75,
+  "lonely": 0.35,
+  "flat": 3,
+  "trades_about": "What a machine was making when it stopped: 'in' went in, 'out' came out. Each must be a real recipe of the pack; WorkshopTest checks them. weight is how common; dry and wet scale it for climates (1 leaves it alone).",
+  "trades": {
+    "mechanical_press": [
+      {"in": ["minecraft:resin_brick"], "out": ["create:iron_sheet"], "weight": 3},
+      {"in": ["minecraft:copper_ingot"], "out": ["create:copper_sheet"], "weight": 2},
+      {"in": ["minecraft:sugar_cane"], "out": ["minecraft:paper"], "weight": 2, "dry": 0.3}
+    ],
+    "mechanical_mixer": [
+      {"in": ["minecraft:resin_brick", "minecraft:cobblestone", "minecraft:cobblestone"], "out": ["create:andesite_alloy"], "weight": 2},
+      {"in": ["minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:coal", "minecraft:coal"], "out": ["minecraft:resin_brick"], "heated": true, "weight": 2}
+    ],
+    "millstone": [
+      {"in": ["minecraft:wheat"], "out": ["create:wheat_flour"], "weight": 4, "dry": 0.4},
+      {"in": ["minecraft:bone"], "out": ["minecraft:bone_meal"], "weight": 1},
+      {"in": ["minecraft:cactus"], "out": ["minecraft:green_dye"], "weight": 2, "wet": 0},
+      {"in": ["minecraft:cobblestone"], "out": ["minecraft:gravel"], "weight": 1}
+    ],
+    "crushing_wheel": [
+      {"in": ["minecraft:raw_iron"], "out": ["create:crushed_raw_iron"], "weight": 2},
+      {"in": ["minecraft:raw_copper"], "out": ["create:crushed_raw_copper"], "weight": 2},
+      {"in": ["minecraft:gravel"], "out": ["minecraft:sand"], "weight": 1}
+    ],
+    "mechanical_saw": [
+      {"in": ["minecraft:spruce_log"], "out": ["minecraft:stripped_spruce_log"], "weight": 2, "dry": 0.4},
+      {"in": ["minecraft:oak_log"], "out": ["minecraft:stripped_oak_log"], "weight": 2},
+      {"in": ["create:andesite_alloy"], "out": ["create:shaft"], "weight": 1}
+    ],
+    "encased_fan": [
+      {"in": ["create:crushed_raw_iron"], "out": ["minecraft:iron_nugget"], "weight": 2},
+      {"in": ["create:crushed_raw_copper"], "out": ["minecraft:copper_nugget"], "weight": 2},
+      {"in": ["minecraft:sand"], "out": ["minecraft:clay_ball"], "weight": 1}
+    ],
+    "deployer": [
+      {"in": ["create:shaft"], "held": "minecraft:oak_planks", "out": ["create:cogwheel"], "weight": 1},
+      {"in": ["create:shaft"], "held": "minecraft:spruce_planks", "out": ["create:cogwheel"], "weight": 1}
+    ],
+    "spout": [
+      {"in": ["minecraft:glass_bottle"], "out": ["minecraft:honey_bottle"], "weight": 2},
+      {"in": ["minecraft:apple"], "out": ["create:honeyed_apple"], "weight": 1}
+    ]
+  }
+}

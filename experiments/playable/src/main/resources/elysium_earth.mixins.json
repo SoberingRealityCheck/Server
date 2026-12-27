@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.elysium.earth.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["BiomeHeightMixin", "InitialSpawnMixin", "RegionRainMixin", "SpawnFinderMixin"],
+  "mixins": ["BiomeHeightMixin", "InitialSpawnMixin", "RegionRainMixin", "SpawnFinderMixin", "WorkerDismountMixin"],
   "injectors": { "defaultRequire": 1 }
 }

@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 
-/** Tells each player's game which gates lie about them, so that the sky over a gate can be stained from far away. */
+/** Tells each player's game which gates nobody has woken yet lie about them, so that the sky over them can be stained from far away. */
 public final class GateSky {
     /** Blocks from which the stain can be seen, and how far a player moves before they are told afresh. */
     public static final int SEEN = 80_000;
@@ -50,6 +50,9 @@ public final class GateSky {
     /** Whether gates stain the sky of a world: any but the Nether and the End. */
     public static boolean has(Level level) { return level.dimension() != Level.NETHER && level.dimension() != Level.END; }
 
+    /** Tells everyone afresh on the next round. */
+    static void refresh() { told.clear(); }
+
     static void tick(MinecraftServer server, Gates.World world) {
         if (server.getTickCount() % 40 != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -69,9 +72,10 @@ public final class GateSky {
         }
     }
 
-    private static Payload about(Gates.World world, int x, int z) {
+    /** What a player there is told. May read maps: not for the server thread. */
+    public static Payload about(Gates.World world, int x, int z) {
         int reach = SEEN + AFRESH;
-        return new Payload(world.about(x - reach, z - reach, x + reach, z + reach).stream()
+        return new Payload(world.about(x - reach, z - reach, x + reach, z + reach).stream().filter(g -> !Gates.isAwake(g))
                 .sorted(Comparator.comparingDouble(g -> Math.hypot((double) g.x() - x, (double) g.z() - z))).limit(MOST)
                 .map(g -> new Stain(g.x(), world.height(g), g.z(), (Long.hashCode(g.key() * 0x9E3779B97F4A7C15L) & 0xFFFF) / 65535F)).toList());
     }

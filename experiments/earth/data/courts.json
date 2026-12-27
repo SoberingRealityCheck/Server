@@ -1,0 +1,6 @@
+{
+  "about": "Sunken courts: one in a square of this many blocks, if the roll and the ground allow. flat is how far the land may differ from the rim.",
+  "apart": 14000,
+  "share": 0.8,
+  "flat": 7
+}

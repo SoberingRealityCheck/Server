@@ -17,14 +17,16 @@ It does three separate things:
 
 3. **How often you meet any of them.** A scale on every peaceful cap, plus
    quiet and lively patches of ground (`density.properties`). See "Density".
+   Land animals come as rare sightings instead. See "Herds".
 
-It is a small server-side Fabric mod. It needs Ecliptic Seasons for the
+It is a small Fabric mod. The world's side does the work, so a dedicated server
+needs it and so does a player's own copy of the game for single-player. It needs Ecliptic Seasons for the
 calendar. It works with Respawning Animals, which is what makes animals
 come and go in the first place.
 
-- **The rules you edit:** `../server-overrides/config/elysium-seasonal-spawns/*.rules`
+- **The rules you edit:** `../overrides/config/elysium-seasonal-spawns/*.rules`
 - **Why each animal has the numbers it has:** [ANIMALS.md](ANIMALS.md)
-- **The built jar (checked in):** `../server-overrides/mods/elysium-seasonal-spawns.jar`
+- **The built jar (checked in):** `../overrides/mods/elysium-seasonal-spawns.jar`
 
 ## What it does, and what it does not
 
@@ -120,30 +122,55 @@ dimensions are left alone.
 - **Quiet patches.** The ground is cut into irregular patches about 160
   blocks apart. A share of them (`quiet`) spawns nothing. Each category has its
   own patches, and each patch redraws after 20 to 50 minutes.
-- **Group size.** A lively patch cuts groups to 3 to 6, so most herds stay whole.
-- **New land.** The game also places animals as it creates a chunk. Those never
-  pass through the spawn tick (and Respawning Animals does not stop them in this
-  pack), so quiet patches and group size are applied there too. In a test they
-  were most of the animals met on new land.
+- **Group size.** A lively patch cuts groups to 3 to 6.
 
 Patches come from the world seed, position and game time. Animals already
 in a world stay. Delete the file to turn it all off.
-
-Land animals are tuned by walking, because standing counts hide most of the
-change. Two copies of one world, the same four routes over new land (spawn,
-Hill Country, Ozarks, Rockies), 1032 blocks each, a fake player at walking
-pace, 2026-12-25:
-
-| | old rules | these rules |
-|---|---|---|
-| Land animals met within 48 blocks | 244 | 131 |
-| Food animals on the route from spawn | 64 | 19 |
-| Mean group, per route | 2.5 to 3.2 | 2.1 to 3.4 |
 
 The other categories were counted standing at 7 sites with an earlier setting
 (groups of 2 to 4). Sums over the sites, day: bats and bugs 106 to 35, glares
 30 to 6, fish 22 to 0.3 (one water site, in a quiet patch), monsters 490 to
 493.
+
+## Herds
+
+Land animals should be sightings: something to come across, in a dense herd, after a
+stretch of nothing. The `herd.` lines in `density.properties` set that.
+
+- The land is cut into cells of 256 blocks. For 20 to 50 minutes a cell holds one
+  sighting or nothing. Then it draws again.
+- How likely a cell is to hold one follows the country around it (`herd.share`,
+  `herd.country`), so there are rich valleys and long empty stretches.
+- A sighting is one kind of animal, drawn by its weight in the biome times the season's
+  chance. Animals listed in groups of 3 or more come as a herd, larger than listed
+  (`herd.growth`). Kinds in `herd.alone` are often met alone: deer, which all have
+  antlers here, about two times in three.
+- A Naturalist herd has one look, so elk do not mix with mule deer.
+- New land: the game places animals as it makes a chunk, outside the spawn tick. The
+  chunk that holds a sighting's spot places the whole herd and other chunks place only
+  birds. A herd may stand under trees, where the game finds it too dark for animals.
+- Land that exists already: the spawn tick completes the herd near its spot, out of sight.
+  A herd is placed once, so one that was hunted does not grow back at once.
+- Birds keep to the quiet patches. They have flocks of their own.
+
+`/seasonalspawns here` names the nearest sighting. Without the `herd.` lines, animals
+are scattered over lively patches as before.
+
+Measured on foot in the 1:1 world over new land, 12 places from the Sierra to the
+Adirondacks, 1200 blocks each, animals within 64 blocks (2026-12-27):
+
+| | the game's own spawns | herds |
+|---|---|---|
+| Land animals met | 651 | 62 |
+| Groups met | 276, one every 52 blocks | 27, one every 530 blocks |
+| Birds met | 389 | 128 |
+| Monsters within 128 blocks at night (3 other places) | 70.7 | 70.6 |
+
+The herds column was taken just before herds could stand in the shade of woods, so
+wooded land now has a few more. Worked out from the rule alone over 2000 worlds, a player
+running from any point passes within 64 blocks of a sighting after 500 blocks (median)
+and in 9 cases of 10 within 1900. To repeat: `experiments/playable/run.py` with
+`-Dearthtest.spawns=` (see `SpawnTest.java`), then `experiments/playable/tools/sightings.py`.
 
 ## Edit the rules
 
@@ -356,6 +383,10 @@ Files:
 | File | Job |
 |---|---|
 | `.../Density.java` | Quiet patches, group sizes and cap scales. No Minecraft. |
+| `.../Herds.java` | Where sightings are and how large. No Minecraft. |
+| `.../HerdSpawns.java` | Puts them into the game. |
+| `.../Looks.java` | One look for a whole Naturalist herd. |
+| `.../Settings.java` | Reads `density.properties` and collects mistakes. |
 | `src/elysium/seasonalspawns/Rules.java` | The rule data and `chance()`. |
 | `.../RuleParser.java` | Text in, `Rules` out, or a list of `file:line: message`. |
 | `.../Capacity.java` | The cap math: weight sum, fraction, cap. No Minecraft. |
@@ -509,8 +540,8 @@ Not tested:
   rule steps at the season boundary. It does not ease in.
 - `mangrove_swamp` is tropical in this pack. Frogs, alligators and tortoises
   there only see 2-number rows.
-- Chunk-generation spawns skip the season rules and weight caps. Density
-  patches do apply to them.
+- With herds, a season changes which animal a sighting is, not how many sightings
+  there are.
 
 ## Ideas not built
 

@@ -109,9 +109,9 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** Adds something that stands in the land. Call before any cube is made; what is added later is written over the rest. */
     public final void add(Built what) { built.add(what); }
 
-    private int builtTop(int x0, int z0, int x1, int z1) {
+    private int builtTop(int level, int x0, int z0, int x1, int z1) {
         int top = Built.NOTHING;
-        for (Built b : built) top = Math.max(top, b.top(x0, z0, x1, z1));
+        for (Built b : built) if (level <= b.farthest()) top = Math.max(top, b.top(x0, z0, x1, z1));
         return top;
     }
 
@@ -386,7 +386,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         if (giants) max += Sequoia.TALLEST + 1;
         else if (v <= 4) max += vegetation.tallest(x0, z0, x0 + width - 1, z0 + width - 1, max) + 1;
         else if (v == 8) max += v;
-        int buildings = builtTop(x0, z0, x0 + width - 1, z0 + width - 1);
+        int buildings = builtTop(level, x0, z0, x0 + width - 1, z0 + width - 1);
         max = Math.max(max, buildings);
         int bottom = (min - v) >> (level + 4), highest = max >> (level + 4);
         // Columns taller than the section budget keep their top, where the view is.
@@ -469,7 +469,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             Built.Voxels voxels = (vx, vy, vz, state) -> {
                 if (vx >= 0 && vz >= 0 && vx < 16 && vz < 16 && vy >= 0 && vy < sections * 16) stack[vy >> 4].setBlockState(vx, vy & 15, vz, state, false);
             };
-            for (Built b : built) b.far(level, x0, base, z0, sections * 16, voxels);
+            for (Built b : built) if (level <= b.farthest()) b.far(level, x0, base, z0, sections * 16, voxels);
         }
         if (v <= 4 || giants) farTrees(level, x0, z0, bottom, stack, v > 4);
         for (LevelChunkSection section : stack) {
@@ -599,7 +599,48 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         vanilla = new VanillaStructures(level, host, seed);
     }
 
+    /** Cubes as drawn, before {@link Settled} has been over them: their neighbours look at them, and most are asked for themselves soon after. */
+    private record Draft(LevelChunkSection section, List<CompoundTag> blockEntities, List<CompoundTag> entities) {}
+    private final ConcurrentHashMap<Long, Draft> drafts = new ConcurrentHashMap<>();
+
+    private Draft draft(int cx, int cy, int cz) {
+        long key = SectionPos.asLong(cx, cy, cz);
+        Draft made = drafts.get(key);
+        if (made != null) return made;
+        List<CompoundTag> blockEntities = new ArrayList<>(), entities = new ArrayList<>();
+        made = new Draft(draw(cx, cy, cz, blockEntities, entities), blockEntities, entities);
+        if (drafts.size() > 1024) drafts.clear();
+        drafts.put(key, made);
+        return made;
+    }
+
     @Override public LevelChunkSection generate(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
+        Draft draft = drafts.get(SectionPos.asLong(cx, cy, cz));
+        LevelChunkSection drawn, section;
+        if (draft != null) {
+            drawn = draft.section;
+            section = copy(drawn);
+            for (CompoundTag tag : draft.blockEntities) blockEntities.add(tag.copy());
+            for (CompoundTag tag : draft.entities) entities.add(tag.copy());
+        } else section = drawn = draw(cx, cy, cz, blockEntities, entities);
+        if (level != null && Settled.concerns(level, drawn)) {
+            if (section == drawn) section = copy(drawn);
+            Settled.settle(level, this, (x, y, z) -> draft(x, y, z).section, drawn, section, cx, cy, cz);
+            section.recalcBlockCounts();
+        }
+        dropStrayBlockEntities(section, cx, cy, cz, blockEntities);
+        return section;
+    }
+
+    /** A copy to change or hand out. Counted again, because mods keep counts of their own that a plain copy lacks: without Lithium's, changing a block throws. */
+    private static LevelChunkSection copy(LevelChunkSection section) {
+        LevelChunkSection copy = section.copy();
+        copy.recalcBlockCounts();
+        return copy;
+    }
+
+    /** A cube with all that is built and grows in it, each written over the last. */
+    private LevelChunkSection draw(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
         LevelChunkSection section = terrain(cx, cy, cz, blockEntities, entities);
         Vegetation.bees(section, cx << 4, cy << 4, cz << 4, blockEntities);
         VanillaStructures structures = vanilla;
@@ -613,7 +654,6 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (top != Built.NOTHING && cy << 4 <= top) b.place(section, cx, cy, cz, blockEntities, entities);
         }
         if (structures != null || !built.isEmpty()) section.recalcBlockCounts();
-        dropStrayBlockEntities(section, cx, cy, cz, blockEntities);
         return section;
     }
 
@@ -740,6 +780,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         @Override public boolean grows(BlockState state) { return SurfaceGenerator.this.grows(state); }
         @Override public boolean missingData(Throwable failure) { return SurfaceGenerator.this.missingData(failure); }
         @Override public boolean builtOver(int x, int z) { for (Built b : built) if (b.covers(x, z)) return true; return false; }
+        @Override public boolean cleared(int x, int z) { return SurfaceGenerator.this.cleared(x, z); }
         @Override public int ground(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }
         @Override public Holder<Biome> biome(int x, int y, int z) { return biomeAt(x, y, z); }

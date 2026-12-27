@@ -15,8 +15,11 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.nio.ByteBuffer;
 import org.lwjgl.system.MemoryUtil;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.minecraft.client.Minecraft;
@@ -32,6 +35,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.dispatch.SingleVariant;
 import net.minecraft.client.renderer.block.dispatch.WeightedVariants;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -62,18 +66,18 @@ final class CubeMesher {
     static final List<ChunkSectionLayer> LAYERS = List.of(ChunkSectionLayer.values());
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-    /** Copied on the client thread; the worker only reads it. */
+    /** Copied on the client thread; the worker only reads it. {@code skies}: the tops as {@link OpenSky} has them, to light it by. */
     record Snapshot(long key, int version, int cx, int cy, int cz,
                     @Nullable PalettedContainer<BlockState>[] states, @Nullable PalettedContainerRO<Holder<Biome>>[] biomes,
-                    @Nullable int[][] tops, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
+                    @Nullable int[][] tops, @Nullable int[][] skies, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
                     boolean ambientOcclusion, boolean cutoutLeaves, boolean farLeaves, Map<BlockPos, BlockEntity> blockEntities,
                     @Nullable Object2IntMap<BlockState> shaderIds) {}
 
     /** {@code extended}: the vertices again in a shader pack's format, or null without a pack. */
     /** @param casting how many of the indices, from the first, cast shadows */
     record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting) {}
-    /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. */
-    record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves) {
+    /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. {@code moving}: see {@link MovingTextures}. */
+    record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves, List<TextureAtlasSprite> moving) {
         void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
     }
 
@@ -85,16 +89,27 @@ final class CubeMesher {
     private static final boolean SKIP_BURIED = !"false".equals(System.getProperty("chunks3.cubes.skipBuried"));
 
     static Built build(Snapshot s) {
-        CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, CubeLight.FAST_LIGHT);
+        CubeLight.Field field = CubeLight.light(s.states, s.skies, s.cy, CubeLight.FAST_LIGHT);
         View view = new View(s, field);
         NearShaders.skipExtension(true);
         FarLeaves.meshing(s.farLeaves);
         try {
-            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field), leaves(field), s.farLeaves);
+            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field), leaves(field), s.farLeaves, moving(field));
         } finally {
             FarLeaves.meshing(false);
             NearShaders.skipExtension(false);
         }
+    }
+
+    private static List<TextureAtlasSprite> moving(CubeLight.Field field) {
+        Set<BlockState> states = Collections.newSetFromMap(new IdentityHashMap<>());
+        BlockState last = AIR;
+        for (int y = 16; y < 32; y++) for (int z = 16; z < 32; z++) for (int x = 16; x < 32; x++) {
+            BlockState state = field.states[CubeLight.index(x, y, z)];
+            if (state != last && !state.isAir()) states.add(state);
+            last = state;
+        }
+        return states.isEmpty() ? MovingTextures.NONE : MovingTextures.of(states);
     }
 
     private static boolean leaves(CubeLight.Field field) {

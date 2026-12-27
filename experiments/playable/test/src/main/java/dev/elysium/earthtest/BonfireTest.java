@@ -2,6 +2,8 @@ package dev.elysium.earthtest;
 
 import dev.elysium.atlas.bonfire.Bonfire;
 import dev.elysium.atlas.bonfire.KindledCampfireBlock;
+import dev.elysium.atlas.bonfire.ReturnBone;
+import dev.elysium.atlas.bonfire.Travel;
 import dev.elysium.atlas.gate.Gates;
 import dev.elysium.atlas.gate.TearBlock;
 import java.util.Comparator;
@@ -61,6 +63,14 @@ public final class BonfireTest extends SurvivalTest {
     private void bonfire() {
         player = join("Keeper");
         run("gamemode survival");
+        if (Boolean.getBoolean("earthtest.cold")) {     // for a tile service that answers slowly and an empty tile folder
+            section("out of a gate nobody has been near", () -> {
+                BlockPos spawn = on(() -> level().getRespawnData().pos());
+                back(on(() -> Gates.world().about(spawn.getX() - 100_000, spawn.getZ() - 100_000, spawn.getX() + 100_000, spawn.getZ() + 100_000)).stream()
+                        .filter(g -> Math.hypot(g.x() - spawn.getX(), g.z() - spawn.getZ()) > 20_000).findFirst().orElseThrow());
+            });
+            return;
+        }
         BlockPos spawn = on(() -> level().getRespawnData().pos());
         BlockPos fire = new BlockPos(spawn.getX() + 12, on(() -> cubes().generator().surfaceY(spawn.getX() + 12, spawn.getZ())) + 2, spawn.getZ());
         goTo(fire.offset(0, 0, 3));
@@ -108,9 +118,7 @@ public final class BonfireTest extends SurvivalTest {
             goTo(new BlockPos(first[0].x(), on(() -> cubes().generator().surfaceY(first[0].x(), first[0].z())) + 2, first[0].z()));
             BlockPos tear = on(() -> gates.tear(first[0]));
             goTo(tear.south(4));
-            var part = on(() -> new ItemStack(level().registryAccess().lookupOrThrow(Registries.ITEM).getTagOrEmpty(net.minecraft.tags.TagKey.create(Registries.ITEM,
-                    net.minecraft.resources.Identifier.parse("elysium_atlas:old_world_common"))).iterator().next()));
-            use(tear, part);
+            for (int ash = 0; ash < 12 && !on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN)); ash++) use(tear, new ItemStack(Items.GLOWSTONE_DUST));
             check("woken", on(() -> level().getBlockState(tear).getValue(TearBlock.OPEN)), at(tear));
             Gates.Gate next = sleeping(fire);
             check("another is nearest asleep", !next.equals(first[0]), next);
@@ -118,6 +126,204 @@ public final class BonfireTest extends SurvivalTest {
             int want = sector(fire, next);
             boolean turned = until(260, () -> level().getBlockState(fire).getValue(KindledCampfireBlock.LEAN) == want);
             check("the embers turn to it", turned, "lean " + lean(fire) + ", want " + want);
+        });
+
+        section("riders made with new land", () -> {
+            // As a strider's rider that already sits on something: made on a worker, far from anything loaded.
+            var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+            int[] loaded = new int[1];
+            for (int n = 0; n < 200; n++) {
+                BlockPos at = new BlockPos(200_000 + n * 64, 70, 200_000);
+                var made = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                    var type = net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION;
+                    var rider = net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN.create(nether, type);
+                    var seat = net.minecraft.world.entity.EntityTypes.CHICKEN.create(nether, type);
+                    var strider = net.minecraft.world.entity.EntityTypes.STRIDER.create(nether, type);
+                    for (var one : java.util.List.of(rider, seat, strider)) one.snapTo(at.getX(), at.getY(), at.getZ(), 0, 0);
+                    return rider.startRiding(seat, true, false) && rider.startRiding(strider, true, false) && rider.getVehicle() == strider && seat.getPassengers().isEmpty();
+                });
+                if (!made.get(60, java.util.concurrent.TimeUnit.SECONDS)) loaded[0] += 1000;
+                if (on(() -> nether.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4) != null)) loaded[0]++;
+            }
+            check("change mounts without asking for the live world", loaded[0] == 0, loaded[0]);
+        });
+
+        section("through the gate", () -> {
+            BlockPos tear = on(() -> Gates.world().tear(first[0]));
+            goTo(tear.south(4));
+            passes("in", tear);
+            back(first[0]);
+            run("gamemode survival @a");
+        });
+
+        resting(fire);
+    }
+
+    /** Out of the Nether through a gate, opened from below if it sleeps. */
+    private void back(Gates.Gate g) {
+        var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+        run("gamemode creative @a");       // it may stand in rock here
+        on(() -> player.teleportTo(nether, g.haltX() + 0.5, 80, g.haltZ() + 4.5, java.util.Set.of(), 0, 0, true));
+        ticks(60);
+        BlockPos down = on(() -> BlockPos.betweenClosedStream(new BlockPos(g.haltX(), 30, g.haltZ()), new BlockPos(g.haltX(), 120, g.haltZ()))
+                .filter(q -> nether.getBlockState(q).is(TearBlock.TEAR)).findFirst().map(BlockPos::immutable).orElse(null));
+        check("its halt stands", down != null, g);
+        on(() -> { for (int ash = 0; ash < 12 && !nether.getBlockState(down).getValue(TearBlock.OPEN); ash++) Gates.offer(nether, down); return null; });
+        check("its tear is open below", on(() -> nether.getBlockState(down).getValue(TearBlock.OPEN)), "");
+        passes("out", down);
+        BlockPos up = on(() -> Gates.world().tear(g));
+        check("beside its own tear", on(() -> up != null && player.blockPosition().closerThan(up, 12) && !player.isInWall()), on(player::blockPosition) + " tear " + up);
+    }
+
+    /** Walks into an open tear and waits for the other side; the world must go on meanwhile. */
+    private void passes(String way, BlockPos tear) {
+        var from = on(() -> (net.minecraft.server.level.ServerLevel) player.level());
+        ticks(320);             // the rest after an earlier trip
+        worst = 0;
+        long start = System.currentTimeMillis();
+        on(() -> player.teleportTo(from, tear.getX() + 0.5, tear.getY(), tear.getZ() + 0.5, java.util.Set.of(), 0, 0, true));
+        boolean moved = until(2400, () -> player.level() != from);
+        long took = System.currentTimeMillis() - start, stop = worst;
+        check("the way " + way + " leads through", moved, took + " ms");
+        check("the world goes on meanwhile", stop < 1500, "longest stop " + stop + " ms");
+    }
+
+    private void perish() {
+        player = on(() -> {
+            var made = server.getPlayerList().respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+            made.connection.player = made;          // the caller's job: in the game the packet handler does it
+            made.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+            return made;
+        });
+        ticks(40);
+    }
+
+    private double from(BlockPos at) { return on(() -> Math.sqrt(player.distanceToSqr(Vec3.atBottomCenterOf(at)))); }
+
+    private BlockPos wakesAt() { return on(() -> player.getRespawnConfig() == null ? null : player.getRespawnConfig().respawnData().pos()); }
+
+    private boolean has(net.minecraft.world.item.Item item) { return on(() -> player.getInventory().hasAnyMatching(s -> s.is(item))); }
+
+    private void resting(BlockPos fire) {
+        BlockPos bed = fire.offset(-4, 0, 4);
+        section("resting", () -> {
+            run("gamemode survival @a");
+            goTo(fire.offset(0, 0, 2));
+            on(() -> {
+                player.setRespawnPosition(new net.minecraft.server.level.ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(
+                        level().dimension(), bed, 0, 0), true), false);
+                return null;
+            });
+            use(fire, ItemStack.EMPTY);
+            check("an empty hand rests: the player wakes here", fire.equals(wakesAt()), wakesAt());
+            goTo(fire.offset(0, 0, 40));
+            perish();
+            check("after dying, by the fire", from(fire) < 3.5, from(fire));
+            BlockState lit = at(fire);
+            on(() -> level().setBlockAndUpdate(fire, lit.setValue(CampfireBlock.LIT, false)));
+            perish();
+            check("the fire out, back to the bed", from(bed) < 3.5 && bed.equals(wakesAt()), wakesAt() + " " + from(bed));
+            on(() -> level().setBlockAndUpdate(fire, lit));
+        });
+
+        section("the way-home bone", () -> {
+            goTo(fire.offset(0, 0, 2));
+            on(() -> {
+                player.getInventory().clearContent();
+                player.getInventory().setItem(5, new ItemStack(Items.GLOWSTONE_DUST, 3));
+                return null;
+            });
+            use(fire, new ItemStack(Items.BONE));
+            check("a bone chars for one Estus Ash", has(ReturnBone.CHARRED) && on(() -> player.getInventory().countItem(Items.GLOWSTONE_DUST)) == 2, on(() -> player.getMainHandItem()));
+            use(fire, new ItemStack(Items.BONE));
+            check("only one bone", on(() -> player.getInventory().countItem(ReturnBone.CHARRED)) == 1, "");
+            BlockPos away = fire.offset(0, 0, 300);
+            goTo(new BlockPos(away.getX(), on(() -> cubes().generator().surfaceY(away.getX(), away.getZ())) + 2, away.getZ()));
+            int slot = on(() -> player.getInventory().findSlotMatchingItem(new ItemStack(ReturnBone.CHARRED)) );
+            ItemStack bone = on(() -> {
+                ItemStack found = ItemStack.EMPTY;
+                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                    ItemStack s = player.getInventory().getItem(i);
+                    if (s.is(ReturnBone.CHARRED)) { found = s.copy(); player.getInventory().setItem(i, ItemStack.EMPTY); }
+                }
+                player.setItemInHand(InteractionHand.MAIN_HAND, found);
+                return found;
+            });
+            check("it remembers its fire", ReturnBone.fire(bone).map(fire::equals).orElse(false), ReturnBone.fire(bone));
+            on(() -> player.gameMode.useItem(player, level(), player.getMainHandItem(), InteractionHand.MAIN_HAND));
+            ticks(100);
+            check("held, it is still working", on(() -> player.isUsingItem()), "");
+            on(() -> player.hurtServer(level(), level().damageSources().generic(), 1));
+            ticks(130);
+            check("a blow breaks it off", from(fire) > 250 && on(() -> player.getMainHandItem().is(ReturnBone.CHARRED)), from(fire));
+            on(() -> player.gameMode.useItem(player, level(), player.getMainHandItem(), InteractionHand.MAIN_HAND));
+            ticks(230);
+            check("held ten seconds, home", from(fire) < 3.5, from(fire));
+            check("and burnt out", has(ReturnBone.BURNT) && !has(ReturnBone.CHARRED), on(() -> player.getMainHandItem()));
+            on(() -> {          // carried, not held: an empty hand is what rests
+                for (int i = 0; i < 9; i++) {
+                    if (player.getInventory().getItem(i).is(ReturnBone.BURNT)) {
+                        player.getInventory().setItem(20, player.getInventory().getItem(i).copy());
+                        player.getInventory().setItem(i, ItemStack.EMPTY);
+                    }
+                }
+                return null;
+            });
+            use(fire, ItemStack.EMPTY);
+            check("resting relights it", has(ReturnBone.CHARRED) && !has(ReturnBone.BURNT), "");
+            use(fire, new ItemStack(Items.IRON_SHOVEL));
+            check("a shovel still puts a bonfire out", !at(fire).getValue(CampfireBlock.LIT), at(fire));
+        });
+
+        section("travel between bonfires", () -> {
+            BlockPos far = fire.offset(0, 0, 400);
+            BlockPos other = new BlockPos(far.getX(), on(() -> cubes().generator().surfaceY(far.getX(), far.getZ())) + 1, far.getZ());
+            goTo(other.offset(0, 0, 2));
+            on(() -> {
+                level().setBlockAndUpdate(other.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                return level().setBlockAndUpdate(other, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+            });
+            use(other, new ItemStack(Items.GLOWSTONE_DUST));
+            check("a fire you kindle is remembered", on(() -> Travel.fires(player).contains(other)), on(() -> Travel.fires(player)));
+            goTo(fire.offset(0, 0, 2));         // first: the far ground is not loaded
+            on(() -> level().setBlockAndUpdate(fire, at(fire).setValue(CampfireBlock.LIT, true)));
+            check("no travel while the dragon lives", !on(() -> Travel.open(player, level(), fire)), "");
+            run("kill @e[type=ender_dragon]");
+            on(() -> {
+                var end = server.getLevel(net.minecraft.world.level.Level.END).getDragonFight();
+                try {
+                    var slain = end.getClass().getDeclaredField("hasPreviouslyKilledDragon");
+                    slain.setAccessible(true);
+                    slain.setBoolean(end, true);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+                return null;
+            });
+            check("after it, the fires are offered", on(() -> Travel.open(player, level(), fire) && player.containerMenu != player.inventoryMenu), "");
+            Runnable pick = () -> on(() -> {
+                Travel.open(player, level(), fire);
+                player.containerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+                return null;
+            });
+            on(() -> {
+                player.getInventory().clearContent();
+                return null;
+            });
+            pick.run();
+            ticks(20);
+            check("no fare, no trip", from(fire) < 3.5, from(fire));
+            on(() -> {
+                player.getInventory().setItem(20, new ItemStack(Items.BLAZE_ROD, 2));
+                return null;
+            });
+            pick.run();
+            ticks(60);
+            check("picking one goes there", from(other) < 3.5, from(other));
+            check("for one Stabilized Estus", on(() -> player.getInventory().countItem(Items.BLAZE_ROD)) == 1, on(() -> player.getInventory().getItem(20)));
+            goTo(fire.offset(0, 0, 2));
+            on(() -> level().removeBlock(fire, false));
+            check("a broken fire is not travelled to", !on(() -> Travel.go(player, fire)), "");
         });
     }
 }

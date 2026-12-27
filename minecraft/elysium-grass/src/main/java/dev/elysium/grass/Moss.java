@@ -44,8 +44,10 @@ final class Moss extends WrapperBlockStateModel {
         }
         BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
         int moss = source == null ? colour : Blossom.times(colour, source.colorInWorld(state, level, pos));
+        // deep in snow its shaded edges would draw a grey outline on the white ground
+        boolean edges = Math.min(Math.min(white[0], white[1]), Math.min(white[2], white[3])) < 0.99F;
         for (Direction side : Direction.values()) {
-            if (side == Direction.DOWN) continue;
+            if (side == Direction.DOWN || side != Direction.UP && !edges) continue;
             if (side == Direction.UP) out.square(side, 0F, 0F, 1F, 1F, 1F - THICK);
             else out.square(side, 0F, 0F, 1F, THICK, 0F);
             for (int v = 0; v < 4; v++) out.color(v, GrassModel.mix(moss, 0xFFFFFFFF, GrassModel.corner(white, out.x(v), out.z(v))));

@@ -21,10 +21,9 @@ public final class TownView {
     static BlockState LAND;
     static final int GROUND = 0, W = 960, H = 540;
 
-    public static void main(String[] a) throws Exception {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
-        Towns towns = new Towns(new TileSource.Folder(Path.of(a[0])), new Towns.Land() {
+    /** The towns of a folder of tiles, standing on flat ground. */
+    static Towns towns(String tiles) {
+        return new Towns(new TileSource.Folder(Path.of(tiles)), new Towns.Land() {
             public double ground(int level, double x, double z) { return GROUND; }
             public double smooth(double x, double z) { return GROUND; }
             public int surfaceY(int x, int z) { return GROUND; }
@@ -32,8 +31,18 @@ public final class TownView {
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
             public int tide(double x, double z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }
+            public dev.elysium.earth.town.Flora flora(int level, double x, double z) {
+                BlockState soil = soil(level, x, z), leaf = Blocks.OAK_LEAVES.defaultBlockState();
+                return new dev.elysium.earth.town.Flora(soil == null ? Blocks.GRASS_BLOCK.defaultBlockState() : soil, soil == null ? Blocks.COARSE_DIRT.defaultBlockState() : soil, new BlockState[]{leaf});
+            }
             public BlockState soil(int level, double x, double z) { return decay(x, z).dust() > 0.45 ? Blocks.SAND.defaultBlockState() : null; }
         }, Long.getLong("seed", 1));
+    }
+
+    public static void main(String[] a) throws Exception {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        Towns towns = towns(a[0]);
         int x0 = Integer.parseInt(a[2]), z0 = Integer.parseInt(a[3]);
         double[] at = dev.elysium.earth.WorldFrame.toLonLat(x0, z0);
         dev.elysium.earth.town.Decay decay = dev.elysium.earth.town.Decay.at(at[0], at[1]);
@@ -75,7 +84,7 @@ public final class TownView {
             if (!under.isEmpty()) { kinds.merge(under.split(" ")[0], 1, Integer::sum); if (seen.add(under.split(" ")[0] + (x >> 9) + "," + (z >> 9)) && seen.size() < 30) System.out.println(under + " at " + x + " " + z); }
         }
         java.util.Set<String> lying = new java.util.TreeSet<>();
-        for (int z = z0 - 2500; z < z0 + 2500; z += 9) for (int x = x0 - 2500; x < x0 + 2500; x += 9) { String d = towns.describe(new net.minecraft.core.BlockPos(x, 0, z)); if (d.startsWith("fallen")) lying.add(d); }
+        for (int z = z0 - 2500; z < z0 + 2500; z += 9) for (int x = x0 - 2500; x < x0 + 2500; x += 9) { String d = towns.describe(new net.minecraft.core.BlockPos(x, 0, z)); if (d.startsWith("wreck")) lying.add(d); }
         lying.forEach(System.out::println);
         for (int z = z0 - 700; z < z0 + 700; z += 7) for (int x = x0 - 700; x < x0 + 700; x += 7) {
             String house = towns.describe(new net.minecraft.core.BlockPos(x, 0, z));

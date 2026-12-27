@@ -32,6 +32,8 @@ What `dev/elysium/map` adds:
   tile the names are written on the map. Names are read from the biomes' translations.
 - `FarSurvey` samples ground and water every 4 blocks, so rivers show on land nobody has loaded.
 - `AtlasItem`: the atlas.
+- Marks from `elysium_atlas` (`MapMarks` there): woken gates and warp towers. They show whether or not the land under them is
+  explored; that mod only sends what everyone may know. Drawings: its `tools/map_marks.py`.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.
 - `SurfaceTiling`: hills from the relief of each 4 x 4 chunk cell. Mountain drawings only on ridges and summits.
@@ -56,7 +58,7 @@ Chunks3 keeps a tall world's blocks in 16-block cubes, so its chunks look empty 
 - Columns wait in a queue: 20 ticks after a cube arrives, 40 after an edit, and about 1 ms of recording a tick.
 - Cubes load about 96 blocks above and below a player. Ground further down keeps its far survey until they come closer.
 - `FarSurvey` takes heights from the world's generator. `SketchPainter` and `SurfaceTiling` have a `tall` mode with wider contours.
-- Structure and waystone marks are coded but untested here: the Teton world has neither.
+- Structure marks are coded but untested here: the Teton world has none.
 
 Test: `EARTH_JVM=-Dearthtest.map=true python3 experiments/playable/run.py` with this jar in `--mods` (`MapTest`).
 
@@ -90,9 +92,8 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
 - Trees come from each ecoregion's species in `map_art.json` (`python3 tools/gen_art.py` after region changes):
   conifer, broadleaf, spreading, palm, cactus, yucca, snag, shrub. Where a chunk has been seen, the share of it under
   trees sets how thick they stand; elsewhere the region's tree cover does. They thin out as you zoom away.
-- Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station, standing stone).
-  Underground ones are left out. Waystones are found in the loaded chunks around the player, under trees too, and kept in
-  `elysium_waystones.txt` with the map records; a waystone open to the sky also shows from the records alone.
+- Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station).
+  Underground ones are left out.
 - Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
 - The Nether still uses tiles. `sketchMap = false` in the Antique Atlas config brings the old tiles back.
 

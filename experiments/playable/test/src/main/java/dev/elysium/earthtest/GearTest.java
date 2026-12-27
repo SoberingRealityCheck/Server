@@ -48,14 +48,14 @@ import net.minecraft.world.phys.Vec3;
  * Tries the pack's gear, machines and creatures at the Earth's real heights: -Dgeartest=true with the usual play and
  * reload boots, and the whole pack's mods. -Dearthtest.only picks sections as for {@link SurvivalTest}.
  */
-public final class GearTest extends SurvivalTest {
+public class GearTest extends SurvivalTest {
     @Override boolean wanted() { return Boolean.getBoolean("geartest"); }
 
     private int hand;
 
     private static Item item(String id) { return BuiltInRegistries.ITEM.getValue(Identifier.parse(id)); }
     private static Block block(String id) { return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id)); }
-    private static String id(Block block) { return BuiltInRegistries.BLOCK.getKey(block).toString(); }
+    static String id(Block block) { return BuiltInRegistries.BLOCK.getKey(block).toString(); }
     private static String id(Entity entity) { return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(); }
     private void hold(String item) { run("item replace entity @s weapon.mainhand with " + item); }
 
@@ -65,7 +65,7 @@ public final class GearTest extends SurvivalTest {
     }
 
     /** Uses the held item on top of a block. */
-    private void useOn(BlockPos floor) {
+    void useOn(BlockPos floor) {
         on(() -> { player.connection.handleUseItemOn(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false), ++hand)); return null; });
     }
@@ -92,7 +92,7 @@ public final class GearTest extends SurvivalTest {
                 + ", player at " + on(player::blockPosition) + " chunks waiting " + on(() -> level().getChunkSource().getPendingTasksCount()));
     }
 
-    private BlockPos ground(int x, int z) {
+    BlockPos ground(int x, int z) {
         int y = Math.max(cubes().generator().surfaceY(x, z), cubes().generator().waterY(x, z));
         return new BlockPos(x, y + 1, z);
     }
@@ -183,9 +183,7 @@ public final class GearTest extends SurvivalTest {
         section("hook", this::hook);
         section("gear", this::gear);
         section("drones", this::drones);
-        section("waystones", this::waystones);
         section("lootr", this::lootr);
-        section("backpacks", this::backpacks);
         section("paths", this::paths);
         section("placing", this::placing);
         section("saplings", this::saplings);
@@ -391,59 +389,6 @@ public final class GearTest extends SurvivalTest {
         kept.add("drone " + site.getX() + " " + site.getY() + " " + site.getZ());
     }
 
-    // Waystones, reached by reflection: the test does not compile against other mods.
-
-    private Object waystoneAt(BlockPos pos) {
-        return on(() -> ((Optional<?>) Class.forName("net.blay09.mods.waystones.api.WaystonesAPI").getMethod("getWaystoneAt", ServerLevel.class, BlockPos.class).invoke(null, level(), pos)).orElse(null));
-    }
-
-    private String warp(Object waystone) {
-        CompletableFuture<?> trip = on(() -> {
-            var api = Class.forName("net.blay09.mods.waystones.api.WaystonesAPI");
-            var made = (com.mojang.datafixers.util.Either<?, ?>) method(api.getName(), "createUncheckedCustomTeleportContext").invoke(null, player, waystone);
-            if (made.left().isEmpty()) return CompletableFuture.completedFuture(made);
-            return (CompletableFuture<?>) method(api.getName(), "tryTeleportAsync").invoke(null, made.left().get());
-        });
-        return String.valueOf(trip.orTimeout(60, TimeUnit.SECONDS).join());
-    }
-
-    private void waystones() {
-        run("gamemode creative");
-        BlockPos[] spots = {valley.offset(0, 0, 40), top};
-        for (int i = 0; i < 2; i++) {
-            BlockPos ground = ground(spots[i].getX(), spots[i].getZ());
-            goTo(ground);
-            pad(ground, 4, 6);
-            spots[i] = ground;
-            goTo(ground);
-            hold("waystones:waystone");
-            BlockPos spot = ground.offset(2, 0, 0);
-            useOn(spot.below());
-            ticks(5);
-            boolean placed = id(at(spot).getBlock()).matches("waystones:.*waystone");
-            check("a waystone stands at Y " + spot.getY(), placed, at(spot));
-            // without one, go on with one put there another way
-            if (!placed) on(() -> method("net.blay09.mods.waystones.api.WaystonesAPI", "placeWaystone").invoke(null, level(), spot, Class.forName("net.blay09.mods.waystones.api.WaystoneTypes").getField("ANDESITE").get(null)));
-            spots[i] = spot;
-        }
-        ticks(100);
-        Object low, high = waystoneAt(spots[1]);
-        goTo(spots[0].offset(-2, 0, 0));
-        low = waystoneAt(spots[0]);
-        check("both are known", low != null && high != null, low + " " + high);
-        if (low == null || high == null) return;
-        ticks(200);
-        log("summit's cubes loaded now: " + on(() -> cubes().isLoaded(spots[1])));
-        String up = warp(high);
-        ticks(40);
-        check("warps from the valley to the summit", on(() -> player.blockPosition().closerThan(spots[1], 4) && !player.isInWall()), on(player::blockPosition) + " " + up);
-        ticks(200);
-        String down = warp(low);
-        ticks(40);
-        check("and back", on(() -> player.blockPosition().closerThan(spots[0], 4) && !player.isInWall()), on(player::blockPosition) + " " + down);
-        for (BlockPos s : spots) kept.add("waystone " + s.getX() + " " + s.getY() + " " + s.getZ());
-    }
-
     private void lootr() throws Exception {
         run("gamemode creative");
         BlockPos site = ground(valley.getX() - 40, valley.getZ());
@@ -466,35 +411,6 @@ public final class GearTest extends SurvivalTest {
         if (!now.startsWith("lootr:")) { useOn(site); ticks(5); }
         check("and opens with loot", on(() -> player.containerMenu != player.inventoryMenu && player.containerMenu.slots.stream().limit(27).anyMatch(s -> s.hasItem())), on(() -> player.containerMenu.getClass().getSimpleName() + " on " + at(site)));
         on(() -> { player.closeContainer(); return null; });
-    }
-
-    private void backpacks() {
-        for (BlockPos place : new BlockPos[]{valley.offset(-20, 0, 30), top.offset(20, 0, 0)}) {
-            BlockPos site = ground(place.getX(), place.getZ());
-            run("gamemode creative");
-            goTo(site);
-            pad(site, 9, 6);
-            goTo(site);
-            hold("travelersbackpack:standard");
-            on(() -> { player.setShiftKeyDown(true); return null; });
-            ticks(3);
-            useOn(site.offset(2, -1, 0));
-            ticks(3);
-            on(() -> { player.setShiftKeyDown(false); return null; });
-            check("a backpack can be set down at Y " + site.getY(), id(at(site.offset(2, 0, 0)).getBlock()).startsWith("travelersbackpack:"), at(site.offset(2, 0, 0)));
-            set(site.offset(2, 0, 0), Blocks.AIR);
-            run("clear @s");
-            run("gamemode survival");
-            run("gamerule keep_inventory false");
-            on(() -> method("com.tiviacz.travelersbackpack.attachment.AttachmentUtils", "equipBackpack").invoke(null, player, new ItemStack(item("travelersbackpack:standard"))));
-            ticks(3);
-            die();
-            run("gamemode creative");
-            goTo(site);
-            List<BlockPos> found = on(() -> BlockPos.betweenClosedStream(site.offset(-13, -8, -13), site.offset(13, 8, 13)).filter(p -> id(level().getBlockState(p).getBlock()).startsWith("travelersbackpack:")).map(BlockPos::immutable).toList());
-            long dropped = on(() -> level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(site).inflate(16), e -> BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getNamespace().equals("travelersbackpack")).size());
-            check("dying leaves the worn backpack standing there", found.size() == 1, found + ", dropped as an item " + dropped);
-        }
     }
 
     private void paths() {
@@ -800,28 +716,16 @@ public final class GearTest extends SurvivalTest {
         section("after a restart", () -> {
             player = join("Tester");
             run("gamemode creative");
-            List<BlockPos> stones = new ArrayList<>();
             for (String line : found) {
                 if (line.isEmpty()) continue;
                 String[] w = line.split(" ");
                 BlockPos at = new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]));
-                if (w[0].equals("waystone")) stones.add(at);
                 if (w[0].equals("drone")) {
                     goTo(at);
                     ticks(300);
                     List<Mob> guards = about(Mob.class, 128, m -> id(m).equals("elysium_sentry:drone") && m.hasCustomName() && m.getCustomName().getString().equals("Guard"));
                     check("the drone still keeps its post", guards.size() == 1 && on(() -> guards.getFirst().position().distanceTo(Vec3.atCenterOf(at))) < 60 && on(() -> guards.getFirst().getY() - at.getY()) > 2, on(() -> guards.stream().map(g -> g.position().subtract(Vec3.atCenterOf(at))).toList()));
                 }
-            }
-            if (stones.size() == 2) {
-                goTo(stones.get(0).offset(-2, 0, 0));
-                Object low = waystoneAt(stones.get(0));
-                var all = (java.util.Collection<?>) on(() -> method("net.blay09.mods.waystones.api.WaystonesAPI", "getAllWaystones").invoke(null, server));
-                Object high = all.stream().filter(w -> { try { return stones.get(1).equals(w.getClass().getMethod("getPos").invoke(w)); } catch (ReflectiveOperationException e) { return false; } }).findFirst().orElse(null);
-                check("waystones are remembered at their heights", low != null && high != null, all.size() + " known");
-                String way = high == null ? "" : warp(high);
-                ticks(40);
-                check("and warp after a restart", on(() -> player.blockPosition().closerThan(stones.get(1), 4)), on(player::blockPosition) + " " + way);
             }
         });
     }

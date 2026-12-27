@@ -14,6 +14,7 @@ import dev.elysium.atlas.site.Sites;
 import dev.elysium.earth.WorldFrame;
 import dev.elysium.earth.gen.Regions.Pick;
 import dev.elysium.earth.town.Decay;
+import dev.elysium.earth.town.Flora;
 import dev.elysium.earth.town.Towns;
 import dev.elysium.teton.TectonicDetail;
 import io.github.pirut.chunks3.gen.FarColumn;
@@ -112,6 +113,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final OldRoads roads;
     private final EarthNether nether = new EarthNether();
     private final EarthGates gates;
+    private final EarthCourts courts;
+    private final EarthWorkshops workshops;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -137,10 +140,36 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(new DeepMinds(deepCities, noise, this::surfaceY));
         gates = new EarthGates(land, noise, roads, nether, () -> towns, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, sites.spots(), arrival(), seed);
         add(gates);
+        courts = new EarthCourts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                this::free, seed);
+        add(courts);
+        workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                this::clearOfAll, seed);
+        add(workshops);
     }
+
+    /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
+    private boolean free(int x, int z, int reach) {
+        for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.4) return false;
+        return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !openSea(x, z);
+    }
+
+    /** Whether a workshop may stand here: out of the towns, off the highways, and in no court, gate or site. */
+    private boolean clearOfAll(int x, int z, int reach) {
+        for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.15) return false;
+        return roads.nearest(x, z, reach + 12) == null && !sites.within(x, z, reach + 100) && !courts.within(x, z, reach + 40)
+                && gates.about(x - 900, z - 900, x + 900, z + 900).isEmpty() && !openSea(x, z);
+    }
+
+    /** Where the workshops of the after age stand. */
+    public EarthWorkshops workshops() { return workshops; }
 
     /** Where the gates to the Nether stand. */
     public EarthGates gates() { return gates; }
+
+    EarthCourts courts() { return courts; }
+    EarthSites sites() { return sites; }
+    OldRoads roads() { return roads; }
 
     /** Where a fall out of the End comes down. */
     private final class Below implements EndFall.Earth {
@@ -192,6 +221,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             double[] at = lonLat(i, j);
             Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], surface(level, x, z)));
             return region.desert() ? region.bare() : null;
+        }
+        @Override public Flora flora(int level, double x, double z) {
+            int i = (int) Math.floor(x), j = (int) Math.floor(z);
+            double[] at = lonLat(i, j);
+            double height = surface(level, x, z);
+            Region region = regions.of(regions.belt(ecoregion(i, j, at[0], at[1]), at[0], at[1], height));
+            Corner corner = corner(Math.floorDiv(i + PLACE / 2, PLACE), Math.floorDiv(j + PLACE / 2, PLACE));
+            BlockState bare = region.bare(), turf = region.desert() ? bare : Blocks.GRASS_BLOCK.defaultBlockState();
+            return new Flora(turf, bare.is(Blocks.GRAVEL) ? region.under() : bare, broadleaves(region.biome(at[1], corner.relief, height)));
         }
     }
 
@@ -259,6 +297,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** A voxel one block wide: the land around a player. */
     private static final int FINE = 1;
 
+    /**
+     * Courts and workshops find their places by looking at the land in detail, squares and squares of it. So only voxels
+     * read from tiles as fine as that may ask for them: the far view would otherwise fetch a detailed map to the horizon,
+     * where neither would show.
+     */
+    private static boolean courtsShow(int voxel) { return scale(voxel) <= EarthCourts.COARSE; }
+    private static boolean workshopsShow(int voxel) { return scale(voxel) <= EarthWorkshops.COARSE; }
+
     @Override protected void ground(int x, int z, int[] out) { ground(0, 1, x, z, out); }
     @Override protected void farGround(int level, int x, int z, int[] out) { ground(tiles(level), 1 << level, x, z, out); }
 
@@ -267,14 +313,15 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         // Buildings stand on level ground; yards slope to it within a few blocks by themselves, as the floor is at middling height.
         if (voxel > 4 || out[1] != DRY) return;
         int floor = towns.floor(x, z);
-        if (floor != Towns.NOTHING && !gates.dug(x, z)) out[0] = floor;
+        if (floor != Towns.NOTHING && !gates.dug(x, z) && !courts.dug(x, z)) out[0] = floor;
     }
 
     private void natural(int level, int voxel, int x, int z, int[] out) {
         Land.Sample s = samples.get();
         double cx = x + 0.5, cz = z + 0.5;
         land.at(level, cx, cz, s);
-        if (!Double.isNaN(s.water) && !gates.dug(x, z)) {
+        boolean dug = gates.dug(x, z) || courtsShow(voxel) && courts.dug(x, z);
+        if (!Double.isNaN(s.water) && !dug) {
             out[1] = (int) Math.round(s.water);
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
             if (!s.drowned || voxel > 4) return;
@@ -298,9 +345,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
         if (voxel <= 4) height = graded(answered, x, z, height, bank);
         height = gates.level(x, z, sites.level(x, z, height));
+        if (courtsShow(voxel)) height = courts.level(x, z, height);
+        if (workshopsShow(voxel)) height = workshops.level(x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
-        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !gates.dug(x, z)) y = Math.max(y, (int) Math.round(near));
+        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !dug) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
     }
@@ -552,6 +601,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState dead = road != null && road.top() != null && !gates.dug(x, z) ? null : gates.ground(x, z, top);
         if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? subsoil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
         trees *= gates.trees(x, z);
+        BlockState court = courtsShow(voxel) ? courts.ground(x, z, top) : null;
+        if (court != null) { top = court; if (voxel == 1) under = court.is(Blocks.MOSS_BLOCK) ? subsoil : court; }
+        if (courtsShow(voxel)) trees *= courts.trees(x, z);
+        if (workshopsShow(voxel)) trees *= workshops.trees(x, z);
+        BlockState yard = workshopsShow(voxel) ? workshops.ground(x, z) : null;
+        if (yard != null) top = yard;
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
@@ -565,7 +620,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override protected boolean keeps(Holder<StructureSet> set, boolean deep, int chunkX, int chunkZ) {
         if (deep) return true;
         String name = set.getRegisteredName();
-        return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150);
+        return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
+                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60);
     }
 
     /** Only under the great cities. */
@@ -688,12 +744,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Fallen trunks and stumps lie in woods, thinning out past their edge; shrubs follow the ground rules and keep out of meadows,
      * where boulders are few too. */
     @Override protected boolean allows(Holder<PlacedFeature> feature, int cx, int cz) {
-        if (towns.built((cx << 4) + 8, (cz << 4) + 8) && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
+        boolean built = towns.built((cx << 4) + 8, (cz << 4) + 8);
         Layer layer = layers.computeIfAbsent(feature, f -> {
             String path = f.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
             return path.contains("windfall") || path.contains("fallen") || path.contains("stump") ? Layer.DEADWOOD
                     : path.contains("/shrubs") ? Layer.SHRUBS : path.contains("boulders") ? Layer.BOULDERS : Layer.OTHER;
         });
+        // Grass and flowers grow in towns as they do around them; what is bulky stays out of most yards.
+        if (built && layer != Layer.OTHER && Math.floorMod(mix(cx, 0x544FL, cz), 100) < 70) return false;
         if (layer == Layer.OTHER) return true;
         int x = (cx << 4) + 8, z = (cz << 4) + 8;
         double woods = covers.trees(FINE, x, z);
@@ -847,6 +905,27 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         });
     }
 
+    private final ConcurrentHashMap<PlacedFeature, BlockState[]> broadleaves = new ConcurrentHashMap<>();
+    private static final java.util.regex.Pattern NEEDLES = java.util.regex.Pattern.compile("spruce|pine|fir|cedar|juniper|hemlock|larch|redwood|sequoia|cypress|tamarack|yew|palm|joshua|yucca|cactus");
+
+    /** Leaves of the broadleaved trees a biome grows, which also climb its ruins: up to twelve, in proportion to how common each is. */
+    private BlockState[] broadleaves(Pick pick) {
+        if (pick.trees() == null) return new BlockState[0];
+        return broadleaves.computeIfAbsent(pick.trees().value(), t -> {
+            java.util.LinkedHashMap<BlockState, Double> found = new java.util.LinkedHashMap<>();
+            double sum = 0;
+            for (NicheSelectorFeature.Entry entry : config(pick).entries()) {
+                BlockState crown = crownOf(entry.feature().value());
+                if (crown == null || !(crown.getBlock() instanceof LeavesBlock) || NEEDLES.matcher(BuiltInRegistries.BLOCK.getKey(crown.getBlock()).getPath()).find()) continue;
+                found.merge(crown.setValue(LeavesBlock.PERSISTENT, true), (double) entry.weight(), Double::sum);
+                sum += entry.weight();
+            }
+            java.util.List<BlockState> leaves = new java.util.ArrayList<>();
+            for (var one : found.entrySet()) for (long n = Math.max(1, Math.round(12 * one.getValue() / sum)); n > 0; n--) leaves.add(one.getKey());
+            return leaves.toArray(BlockState[]::new);
+        });
+    }
+
     @Override protected BlockState farCanopy(Surface surface, int x, int z, int v) {
         Pick pick = Pick.of(surface.biome());
         if (pick.trees() == null || surface.trees() <= 0) return null;
@@ -926,6 +1005,20 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     @Override public double slope(int x, int z) { return broad.slope(x, z); }
     @Override public double latitude(int x, int z) { return broad.latitude(x, z); }
     @Override public double shelter(int x, int z) { return broad.shelter(x, z); }
+
+    /** By the map's own border, without the ragged edge the plants have, so that a stray patch is not another region. */
+    @Override public int ecoregion(int x, int z) {
+        double[] at = lonLat(x, z);
+        int id = regions.id(at[0], at[1]);
+        if (regions.ice(id)) return 0;
+        if (!regions.belted(id)) return id;
+        try {
+            return regions.belt(id, at[0], at[1], elevation(x, z));
+        } catch (RuntimeException late) {
+            if (!missingData(late)) throw late;
+            return 0;
+        }
+    }
 
     /**
      * The ground as the tiles of one level tell it. Woods seen from afar ask the level their own voxels are made from:

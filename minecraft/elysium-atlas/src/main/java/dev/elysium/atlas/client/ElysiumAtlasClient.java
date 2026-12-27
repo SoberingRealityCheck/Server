@@ -37,6 +37,7 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
         CreekSounds.register();
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.GateSky.Payload.TYPE, (p, ctx) -> GateStains.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(GateStains::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(FlameLight::tick);
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, (p, ctx) -> KeySignals.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(KeySignals::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { CreekFlow.forgetReceived(); GateStains.forget(); KeySignals.forget(); });
@@ -56,6 +57,9 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
                 new Material(Identifier.withDefaultNamespace("block/water_overlay")), BlockTintSources.water()));
         ParticleProviderRegistry.getInstance().register(Lethe.MOTE, sprites ->
                 (type, level, x, y, z, xd, yd, zd, random) -> new LetheMote(level, x, y, z, sprites.get(random), random));
+        Wind.claim();
+        ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.gate.Gates.SPARK, sprites ->
+                (type, level, x, y, z, xd, yd, zd, random) -> new EmberMote(level, x, y, z, xd, zd, sprites.get(random), random).scale(3.5f));
         ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.bonfire.Bonfire.EMBER, sprites ->
                 (type, level, x, y, z, xd, yd, zd, random) -> new EmberMote(level, x, y, z, xd, zd, sprites.get(random), random));
         ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.gate.KeySignal.LIGHT, sprites ->

@@ -1,21 +1,76 @@
 {
-  "water.stream": {
-    "subtitle": "subtitles.elysium_atlas.water.stream",
+  "water.river": {
+    "subtitle": "subtitles.elysium_atlas.water.river",
     "sounds": [
       {
-        "name": "elysium_atlas:water/stream",
+        "name": "elysium_atlas:water/river0",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "elysium_atlas:water/river1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "elysium_atlas:water/river2",
         "stream": false,
         "attenuation_distance": 20
       }
     ]
   },
-  "water.stream_bed": {
-    "subtitle": "subtitles.elysium_atlas.water.stream",
+  "water.creek": {
+    "subtitle": "subtitles.elysium_atlas.water.creek",
     "sounds": [
       {
-        "name": "elysium_atlas:water/stream_bed",
+        "name": "elysium_atlas:water/creek0",
         "stream": false,
         "attenuation_distance": 20
+      },
+      {
+        "name": "elysium_atlas:water/creek1",
+        "stream": false,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "elysium_atlas:water/creek2",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "water.rapids": {
+    "subtitle": "subtitles.elysium_atlas.water.rapids",
+    "sounds": [
+      {
+        "name": "elysium_atlas:water/rapids0",
+        "stream": false,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "elysium_atlas:water/rapids1",
+        "stream": false,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "elysium_atlas:water/rapids2",
+        "stream": false,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "water.cascade": {
+    "subtitle": "subtitles.elysium_atlas.water.cascade",
+    "sounds": [
+      {
+        "name": "elysium_atlas:water/cascade0",
+        "stream": false,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "elysium_atlas:water/cascade1",
+        "stream": false,
+        "attenuation_distance": 24
       }
     ]
   },
@@ -23,17 +78,17 @@
     "subtitle": "subtitles.elysium_atlas.water.waterfall",
     "sounds": [
       {
-        "name": "elysium_atlas:water/waterfall",
+        "name": "elysium_atlas:water/waterfall0",
         "stream": false,
         "attenuation_distance": 36
-      }
-    ]
-  },
-  "water.waterfall_bed": {
-    "subtitle": "subtitles.elysium_atlas.water.waterfall",
-    "sounds": [
+      },
       {
-        "name": "elysium_atlas:water/waterfall_bed",
+        "name": "elysium_atlas:water/waterfall1",
+        "stream": false,
+        "attenuation_distance": 36
+      },
+      {
+        "name": "elysium_atlas:water/waterfall2",
         "stream": false,
         "attenuation_distance": 36
       }
