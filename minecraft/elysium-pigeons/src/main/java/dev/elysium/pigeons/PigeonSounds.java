@@ -20,6 +20,8 @@ public final class PigeonSounds {
     /** Heard from further than the usual 16 blocks, so a roof flock can be found by ear. */
     private static final SoundEvent COO = register("entity.pigeon.coo", 28);
     private static final SoundEvent FLAP = register("entity.pigeon.flap", 16);
+    static final SoundEvent EAT = register("entity.pigeon.eat", 16);
+    public static final SoundEvent HURT = register("entity.pigeon.hurt", 16), DEATH = register("entity.pigeon.death", 16);
     /** A perched bird coos about this often, in ticks. */
     private static final int COO_EVERY = 240;
     /** Ticks between wingbeat sounds; the clip is about 9 ticks long. */
@@ -48,7 +50,7 @@ public final class PigeonSounds {
         }
     }
 
-    private static void play(ServerLevel level, SmallBird bird, SoundEvent sound, float volume) {
+    static void play(ServerLevel level, SmallBird bird, SoundEvent sound, float volume) {
         float pitch = 0.92f + bird.getRandom().nextFloat() * 0.16f;
         level.playSound(null, bird.getX(), bird.getY(), bird.getZ(), sound, SoundSource.NEUTRAL, volume, pitch);
     }

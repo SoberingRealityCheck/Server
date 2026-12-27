@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "envelope:has_content",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "envelope:item/letter_and_quill"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "envelope:item/letter_and_quill_content"
+    }
+  }
+}

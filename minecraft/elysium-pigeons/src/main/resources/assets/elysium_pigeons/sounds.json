@@ -1,10 +1,80 @@
 {
   "entity.pigeon.coo": {
     "subtitle": "subtitles.elysium_pigeons.coo",
-    "sounds": ["elysium_pigeons:coo_city", "elysium_pigeons:coo_wood"]
+    "sounds": [
+      {
+        "name": "elysium_pigeons:coo1",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo2",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo3",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo4",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo5",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo6",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo7",
+        "volume": 0.75,
+        "weight": 4
+      },
+      {
+        "name": "elysium_pigeons:coo8",
+        "volume": 1.0,
+        "weight": 1
+      },
+      {
+        "name": "elysium_pigeons:coo9",
+        "volume": 1.0,
+        "weight": 1
+      }
+    ]
   },
   "entity.pigeon.flap": {
     "subtitle": "subtitles.elysium_pigeons.flap",
-    "sounds": ["elysium_pigeons:flap"]
+    "sounds": [
+      "elysium_pigeons:flap"
+    ]
+  },
+  "entity.pigeon.eat": {
+    "subtitle": "subtitles.elysium_pigeons.eat",
+    "sounds": [
+      "mob/parrot/eat1",
+      "mob/parrot/eat2",
+      "mob/parrot/eat3"
+    ]
+  },
+  "entity.pigeon.hurt": {
+    "subtitle": "subtitles.elysium_pigeons.hurt",
+    "sounds": [
+      "elysium_pigeons:hurt1",
+      "elysium_pigeons:hurt2"
+    ]
+  },
+  "entity.pigeon.death": {
+    "subtitle": "subtitles.elysium_pigeons.death",
+    "sounds": [
+      "elysium_pigeons:death1",
+      "elysium_pigeons:death2"
+    ]
   }
 }

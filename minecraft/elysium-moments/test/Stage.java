@@ -215,6 +215,16 @@ public class Stage implements ClientModInitializer {
                 log("use " + mc.player.getMainHandItem() + ": " + mc.gameMode.interact(mc.player, watched, new net.minecraft.world.phys.EntityHitResult(watched), net.minecraft.world.InteractionHand.MAIN_HAND)
                         + ", " + Math.round(watched.distanceTo(mc.player) * 10) / 10.0 + " away");
             }
+            case "call" -> server.execute(() -> {                      // call CLASS REST: another mod's own test, CLASS.run(ServerPlayer, String), added with --with
+                try {
+                    log(a[0] + " " + Class.forName(a[0]).getMethod("run", ServerPlayer.class, String.class).invoke(null, server.getPlayerList().getPlayers().getFirst(), rest.substring(a[0].length()).strip()));
+                } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            });
+            case "right" -> log("right " + mc.player.getMainHandItem() + ": " + mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));     // right-clicks the air
+            case "place" -> {                                          // right-clicks the block under the crosshair with what is in hand
+                if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) log("place " + mc.player.getMainHandItem() + ": " + mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+            }
+            case "shut" -> mc.setScreenAndShow(null);
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "slot" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(rest));

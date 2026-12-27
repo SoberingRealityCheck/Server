@@ -408,17 +408,27 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-mail/
+
+Mail by pigeon: our port of Envelope (GPL-3.0) to 26.2 and the 1:1 world. Mod id `envelope`. Client + server.
+
+- Source, changes and tests: `elysium-mail/README.md`. No trip takes longer than about 20 minutes; both numbers are settings.
+- Rebuild with `elysium-mail/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_mail.jar`.
+
 ### elysium-pigeons/
 
-Small flocks of pigeons on the rooftops of the atlas city biomes (`ruined_city`, `drowned_city`). Client + server.
+Small flocks of pigeons on the rooftops of the ruined cities: the towns of the 1:1 world, or the atlas city biomes
+(`ruined_city`, `drowned_city`) elsewhere. Client + server.
 
-- A pigeon is Birds and Flocks' cloud dove (model and behaviour) with its own entity id and texture.
+- A pigeon is Birds and Flocks' cloud dove (flight, flocking, flying off from anyone who walks up) with its own entity id and the
+  look, voice, sitting and seed eating of Envelope's pigeon. GPL-3.0 because of that part.
 - Rarity is set by the constants at the top of `CitySpawner.java`: every 10 s a player has a 1 in 4 chance of a new
   flock of 2-4, up to 6 birds within 96 blocks. 95% of flocks go on open roofs at least 12 blocks above the street.
   Pigeons with no player within 128 blocks are removed.
-- Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_pigeons.jar`.
-  Depends on Birds and Flocks 0.1.7 exactly; repaint the texture with `tools/gen_texture.py`.
-- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sound sources in `CREDITS.md`).
+- Hand-fed seeds win one over, one time in four (`Befriending.java`): it becomes the mail mod's pigeon in the same color.
+- Rebuild with `elysium-pigeons/build.sh` (plain javac, needs Java 25) after `elysium-mail/build.sh`. Writes
+  `overrides/mods/elysium_pigeons.jar`. Depends on Birds and Flocks 0.1.7 exactly.
+- Perched birds coo now and then and flying birds flap (`PigeonSounds.java`; sources in `CREDITS.md`).
 
 ### elysium-advancements/
 

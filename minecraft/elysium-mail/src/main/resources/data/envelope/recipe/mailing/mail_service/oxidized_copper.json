@@ -1,0 +1,12 @@
+{
+  "type": "envelope:mail_crafting",
+  "address": "envelope:mail_service",
+  "ingredients": [
+    "minecraft:copper_block",
+    "minecraft:copper_block"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:oxidized_copper"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "minecraft:honeycomb",
+    "I": "#c:ingots/iron",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " P ",
+    " I ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "envelope:seal_stamp"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "envelope",
+  "version": "${version}",
+  "name": "Envelope (Elysium port)",
+  "description": "Mail carried by pigeons. Envelope 0.8.2 by mortuusars, ported to Minecraft 26.2, with travel times for a world of true size. Contains Mortaar (MIT).",
+  "authors": [
+    "mortuusars",
+    "ceit.wonders",
+    "Elysium"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/envelope",
+    "sources": "https://github.com/SoberingRealityCheck/Server"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "icon.png",
+  "environment": "*",
+  "provides": [
+    "mortaar"
+  ],
+  "entrypoints": {
+    "main": [
+      "io.github.mortuusars.mortaar.fabric.MortaarFabric",
+      "io.github.mortuusars.envelope.fabric.EnvelopeFabric"
+    ],
+    "client": [
+      "io.github.mortuusars.mortaar.fabric.MortaarFabricClient",
+      "io.github.mortuusars.envelope.fabric.EnvelopeFabricClient"
+    ]
+  },
+  "mixins": [
+    "envelope-common.mixins.json",
+    "envelope-fabric.mixins.json",
+    "mortaar-common.mixins.json",
+    "mortaar-fabric.mixins.json"
+  ],
+  "accessWidener": "envelope.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "fabric-api": "*",
+    "forgeconfigapiport": "*"
+  },
+  "custom": {
+    "lithium:options": {
+      "mixin.ai.poi": false
+    }
+  }
+}
