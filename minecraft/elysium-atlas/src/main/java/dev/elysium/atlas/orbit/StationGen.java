@@ -765,6 +765,103 @@ public final class StationGen {
                     if (inside(x, z, a, diag)) put(x, x, foot, head, z, z, HULL);
             facade(a, diag, foot, last ? DECK - 4 : head);
         }
+        crown();
+    }
+
+    /**
+     * What keeps the drums from reading as boxes: a tall pointed gable over each great face, a spindle tower on
+     * each corner that runs well past the deck above and the drum below, and curved ribs that gather each drum's
+     * underside into the one beneath.
+     */
+    private void crown() {
+        int a = CONFESSION.a + WALL_THICK + 1;
+        // gables, two orders deep, with a lancet fan inside
+        int half = 38 + rng.nextInt(8), high = 34 + rng.nextInt(10);
+        for (int side = 0; side < 4; side++) {
+            for (int v = -half; v <= half; v++) {
+                double e = Math.abs(v) / (double) half;
+                int rise = (int) Math.round(high * Math.pow(1 - e, 0.7)), next = (int) Math.round(high * Math.pow(Math.max(0, 1 - (Math.abs(v) + 1.0) / half), 0.7));
+                int prev = (int) Math.round(high * Math.pow(Math.min(1, 1 - (Math.abs(v) - 1.0) / half), 0.7));
+                for (int y = next; y <= Math.max(rise, next); y++)
+                    for (int u = a - 1; u <= a + 2; u++) face(side, u, DECK + y, v, u > a ? TRIM : TILE);
+                if (v % 9 == 0) {
+                    for (int y = 0; y < rise; y++) face(side, a, DECK + y, v, y % 8 == 0 ? TRIM : WALL);
+                    for (int d = 1; d <= (v == 0 ? 14 : 6); d++) face(side, a + 1, DECK + rise + d, v, d < 4 ? TRIM : d < 10 ? WALL : ROD);
+                }
+                if (prev < 0) break;
+            }
+        }
+        // the east, west and north faces swell out, curved both in plan and in height, ribbed like a lantern
+        int foot = CONFESSION.floor - 22, head = DECK - 4;
+        for (int side : new int[]{0, 2, 3})
+            for (int y = foot; y <= head; y++) {
+                double up = Math.pow(Math.sin(Math.PI * (0.04 + 0.9 * (y - foot) / (double) (head - foot))), 0.7);
+                for (int v = -66; v <= 66; v++) {
+                    double belly = 19 * up * Math.cos(v * Math.PI / 140.0);
+                    int k = Math.floorMod(v, 11), out = (int) Math.round(belly);
+                    boolean rib = k == 0;
+                    int from = y >= CONFESSION.floor - 3 ? a : a - 8;
+                    for (int u = from; u < a + out; u++) face(side, u, y, v, HULL);
+                    boolean light = k >= 4 && k <= 7 && (y - foot) % 26 > 4 && (y - foot) % 26 < 20 - Math.abs(2 * k - 11);
+                    if (out > 0) face(side, a + out, y, v, rib ? TRIM : light ? (k == 5 && (y - foot) % 9 == 3 ? WARM : RECESS) : (y - foot) % 26 == 0 ? TRIM : TILE);
+                    if (rib) {
+                        face(side, a + out + 1, y, v, (y - foot) % 26 > 17 ? WALL : TRIM);
+                        if (y == foot) for (int d = 1; d <= 10 + rng.nextInt(9); d++) face(side, a + out + 1, y - d, v, d < 7 ? TRIM : WALL);
+                    }
+                }
+            }
+        // corner towers
+        int c = (CONFESSION.diag + (int) (WALL_THICK * 1.5)) / 2;
+        for (int sx = -1; sx <= 1; sx += 2)
+            for (int sz = -1; sz <= 1; sz += 2)
+                spindle(sx * c, sz * c, DECK + 30 + rng.nextInt(16), DECK, CONFESSION.floor - 50 - rng.nextInt(24), 12);
+        ribs(CONFESSION.a + WALL_THICK, DRAW.a + WALL_THICK, CONFESSION.floor - 3, 40);
+        ribs(DRAW.a + WALL_THICK, DEPARTURES.a + WALL_THICK, DRAW.floor - 3, 26);
+        ribs(DEPARTURES.a + WALL_THICK, 26, DEPARTURES.floor - 3, 44);
+    }
+
+    /** Waisted and finned: widest at {@code mid}, drawn out to a point above and below. */
+    private void spindle(int cx, int cz, int top, int mid, int bottom, int r) {
+        for (int y = bottom; y <= top; y++) {
+            double d = y >= mid ? (y - mid) / (double) (top - mid + 1) : (mid - y) / (double) (mid - bottom + 1);
+            double swell = Math.abs(Math.sin(Math.PI * ((y - mid) / 23.0 + 0.5)));
+            double rr = r * Math.pow(1 - d, 0.55) * (0.62 + 0.38 * swell), fin = rr + 1 + 2 * (1 - swell);
+            int n = (int) Math.ceil(fin);
+            for (int x = -n; x <= n; x++)
+                for (int z = -n; z <= n; z++) {
+                    double h = Math.hypot(x, z), turn = Math.atan2(z, x) * 8 / (2 * Math.PI) + 8, off = Math.abs(turn - Math.floor(turn) - 0.5);
+                    if (h <= rr) blk(cx + x, y, cz + z, h < rr - 1.3 ? HULL : swell > 0.8 && off < 0.2 ? WARM : swell < 0.2 ? TRIM : TILE);
+                    else if (h <= fin && off > 0.5 - 0.75 / Math.max(1.5, h)) blk(cx + x, y, cz + z, TRIM);
+                }
+        }
+        for (int k = 1; k <= 12; k++) {
+            blk(cx, top + k, cz, k < 8 ? WALL : ROD);
+            blk(cx, bottom - k, cz, k < 8 ? WALL : ROD);
+        }
+    }
+
+    /** Curved ribs from the rim of one drum down and in to the wall of the narrower one below it. */
+    private void ribs(int from, int to, int y, int drop) {
+        for (int k = 0; k < 16; k++) {
+            double a = k * Math.PI / 8, cos = Math.cos(a), sin = Math.sin(a);
+            double stretch = 1 / Math.max(Math.abs(cos), Math.abs(sin));
+            stretch = Math.min(stretch, 1.25);
+            int px = 0, py = 0, pz = 0;
+            for (int i = 0; i <= 80; i++) {
+                double t = i / 80.0, r = (to + (from - 1 - to) * Math.cos(t * Math.PI / 2)) * stretch;
+                int x = (int) Math.round(r * cos), z = (int) Math.round(r * sin), yy = y - (int) Math.round(drop * Math.sin(t * Math.PI / 2));
+                if (i == 0) { px = x; py = y; pz = z; }
+                // one face at a time
+                while (px != x || py != yy || pz != z) {
+                    if (py != yy) py += Integer.signum(yy - py);
+                    else if (px != x) px += Integer.signum(x - px);
+                    else pz += Integer.signum(z - pz);
+                    for (int w = 0; w <= (t < 0.5 ? 2 : 1); w++) blk(px, py - w, pz, w == 0 ? TRIM : TILE);
+                }
+                if (i % 16 == 8)
+                    for (int d = 3; d <= 9; d++) blk(px, py - d, pz, d < 6 ? WALL : d < 9 ? TILE : ROD);
+            }
+        }
     }
 
     /**
