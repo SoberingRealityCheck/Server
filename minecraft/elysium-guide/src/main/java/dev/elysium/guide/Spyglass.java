@@ -109,7 +109,7 @@ final class Spyglass {
         int eco = Regions.at(level, e.getX(), e.getZ());
         if (eco == 0) eco = Regions.at(level, player.getX(), player.getZ());
         Study.Alias alias = Study.alias(e.getType());
-        String type = alias == null ? type(e) : alias.entity(), skin = alias == null ? Guide.SKINS.get(variant(e)) : alias.species();
+        String type = alias == null ? type(e) : alias.entity(), skin = skin(e);
 
         Guide.Species s = skin == null ? null : Guide.find(Guide.CHAPTERS.get(eco), skin, null);
         if (s == null && skin != null)                                              // a stray from another region is still itself
@@ -121,7 +121,13 @@ final class Spyglass {
         return new Sighting(s, eco, distance, extent, e.getId(), box.getCenter(), (float) size / 2);
     }
 
-    private static String type(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
+    /** The species id of the regional skin an animal wears, or null. */
+    static String skin(Entity e) {
+        Study.Alias alias = Study.alias(e.getType());
+        return alias == null ? Guide.SKINS.get(variant(e)) : alias.species();
+    }
+
+    static String type(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
 
     /** The regional skin an animal wears: Naturalist's variant name, or the vanilla variant of cows, pigs and wolves. */
     private static String variant(Entity e) {

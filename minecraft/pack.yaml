@@ -300,6 +300,9 @@ mods:
   # bugling elk stag, a pronghorn herd, sandhill cranes on the Rio Grande), built
   # by elysium-moments/build.sh and shipped as overrides/mods/elysium_moments.jar
   # (both sides: it adds entities). It needs Elysium Guide.
+  # Animals that teach the use of wild plants are our own mod, built by
+  # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
+  # needs the Field Guide and the atlas mod.
 
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py

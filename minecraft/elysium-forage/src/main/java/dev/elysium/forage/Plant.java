@@ -1,0 +1,74 @@
+package dev.elysium.forage;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.elysium.atlas.flora.Ground;
+import dev.elysium.guide.Regions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * A wild plant that some animal eats, from plants.json. The Field Guide's studies name it by the same word. Several trees
+ * share one kind of leaves, so a plant can be narrowed to its ecoregions and to the heights it grows at.
+ */
+record Plant(Set<Block> blocks, String season, Set<Integer> regions, int low, int high, Identifier drop, float chance, List<Identifier> recipes) {
+    static final Map<String, Plant> ALL = new HashMap<>();
+    static final Set<Identifier> EATERS = new HashSet<>();
+
+    static void load() {
+        try (var in = new InputStreamReader(Plant.class.getResourceAsStream("/elysium_forage/plants.json"), StandardCharsets.UTF_8)) {
+            JsonObject all = JsonParser.parseReader(in).getAsJsonObject();
+            for (String id : list(all, "eaters")) EATERS.add(Identifier.parse(id));
+            for (var e : all.getAsJsonObject("plants").entrySet()) {
+                JsonObject o = e.getValue().getAsJsonObject();
+                Set<Block> blocks = new HashSet<>();
+                for (String id : list(o, "blocks")) BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).ifPresent(blocks::add);
+                Set<Integer> regions = new HashSet<>();
+                for (String r : list(o, "regions")) regions.add(Integer.parseInt(r));
+                List<String> height = list(o, "height");
+                ALL.put(e.getKey(), new Plant(blocks, o.get("season").getAsString(), regions,
+                        height.isEmpty() ? Integer.MIN_VALUE : Integer.parseInt(height.get(0)), height.isEmpty() ? Integer.MAX_VALUE : Integer.parseInt(height.get(1)),
+                        o.has("drop") ? Identifier.parse(o.get("drop").getAsString()) : null, o.has("chance") ? o.get("chance").getAsFloat() : 0,
+                        list(o, "recipes").stream().map(Identifier::parse).toList()));
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("elysium_forage: cannot read plants.json", e);
+        }
+    }
+
+    private static List<String> list(JsonObject o, String key) {
+        List<String> out = new ArrayList<>();
+        if (o.has(key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(e.getAsString());
+        return out;
+    }
+
+    boolean is(Level level, BlockPos pos, BlockState state) { return blocks.contains(state.getBlock()) && grows(level, pos); }
+
+    /** Whether this plant is the one that these blocks stand for here. Heights are metres, so they only count at 1:1. */
+    boolean grows(Level level, BlockPos pos) {
+        if (regions.isEmpty()) return true;
+        try {
+            if (!regions.contains(Regions.at(level, pos.getX(), pos.getZ()))) return false;
+            return Ground.of(level) == null || pos.getY() >= low && pos.getY() <= high;
+        } catch (RuntimeException e) {                             // the map of this place is still loading
+            return false;
+        }
+    }
+
+    Item dropped() { return drop == null ? null : BuiltInRegistries.ITEM.getOptional(drop).orElse(null); }
+}

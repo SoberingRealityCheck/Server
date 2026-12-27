@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
@@ -17,14 +18,15 @@ import java.util.function.Predicate;
 
 /**
  * What there is to learn about one animal after the first sighting: found where it belongs, at its own hour or season, and,
- * for a few, caught at the one thing it is known for. From studies.json, by species id or else by entity id.
+ * for some, seen doing the thing that teaches the player something. From studies.json, by species id or else by entity id.
  */
 public record Study(List<String> where, List<String> hours, List<String> seasons, String doing, Map<Integer, String> bio) {
     /** The parts beyond the sighting itself, as bits of {@link Progress#parts}. */
     public static final int WHERE = 1, WHEN = 2, DOING = 4;
     /** Margin drawings in the order of textures/gui/hints.png (tools/draw_hints.py). */
     public static final List<String> ICONS = List.of("woods", "edge", "open", "water", "rock", "ridge", "dry", "snow",
-            "dawn", "day", "dusk", "night", "spring", "summer", "autumn", "winter");
+            "dawn", "day", "dusk", "night", "spring", "summer", "autumn", "winter",
+            "acorn", "cone", "pear", "cattail", "bark", "coin");
     private static final Study NONE = new Study(List.of(), List.of(), List.of(), "", Map.of());
 
     private static final Map<String, Study> BOOK = new HashMap<>();
@@ -33,7 +35,16 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
     record Alias(String species, String entity) {}
     private static final Map<EntityType<?>, Alias> ALIASES = new HashMap<>();
 
-    /** For other mods: tells the guide when an animal is in the middle of its signature moment. */
+    /** Told on the server when a player learns a part of an animal's page. */
+    public interface Lesson { void learned(ServerPlayer player, Study study, int part); }
+    private static final List<Lesson> LESSONS = new ArrayList<>();
+
+    /** For other mods: hear of every part a player learns. */
+    public static void onLearned(Lesson lesson) { LESSONS.add(lesson); }
+
+    static void learned(ServerPlayer player, Study study, int part) { for (Lesson l : LESSONS) l.learned(player, study, part); }
+
+    /** For other mods: tells the guide when an animal is in the middle of what its "doing" is about. */
     public static void witness(EntityType<?> type, Predicate<Entity> doing) { ACTS.put(type, doing); }
 
     /** For other mods: this entity is to be recorded as a species, and failing a page for it, as an entity of another type. */
@@ -69,6 +80,12 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
     public static Study of(Guide.Species s) {
         Study own = BOOK.get(s.id());
         return own != null ? own : s.entity() == null ? NONE : BOOK.getOrDefault(s.entity(), NONE);
+    }
+
+    /** What there is to learn from this very animal, by its regional skin first. */
+    public static Study of(Entity e) {
+        Study own = BOOK.get(Spyglass.skin(e));
+        return own != null ? own : BOOK.getOrDefault(Spyglass.type(e), NONE);
     }
 
     /** The parts this animal has at all. */
