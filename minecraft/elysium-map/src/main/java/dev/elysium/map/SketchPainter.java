@@ -708,28 +708,26 @@ public final class SketchPainter {
 				path(page, u, v, size, 0.95f * BOLD, 1, random, -11, 8, -7, 8, -7, 3, -4, 3, -4, -2, -1, -2, -1, -7, 2, -7, 2, -2, 5, -2, 5, 3, 8, 3, 8, 8, -11, 8);
 			}
 			case GATE -> {
-				// A tall broken gate of stone: two posts, a cracked lintel with one end gone, and a scrawl of dark between.
-				double[] scrawl = new double[22];
-				for (int i = 0; i < scrawl.length; i += 2) {
-					scrawl[i] = (i / 2 % 2 == 0 ? -4 : 4) + jit(random);
-					scrawl[i + 1] = -7.5 + i * 0.72 + jit(random) * 0.8;
+				// The sanctuary as it stands (GateHall): the ring wall, hearths inside, and over them the vault's ribs, one snapped.
+				if (rubbing) { // and the land seen between the ribs, which would read as one more of them
+					stroke(page, u - 6 * size, v + 4 * size, u - 2 * size, v - 10 * size, (float) (4.6 * size), RUBBER, 0.8f);
+					stroke(page, u + 6 * size, v + 5 * size, u + 3 * size, v - 6 * size, (float) (4.6 * size), RUBBER, 0.8f);
 				}
-				path(page, u, v, size, 0.6f * BOLD, 0.8f, random, scrawl);
-				path(page, u, v, size, 0.5f * BOLD, 0.6f, random, -4, -3, 3.6, 7.5);
-				path(page, u, v, size, 0.5f * BOLD, 0.6f, random, -1, -7.5, 4, 1);
-				path(page, u, v, size, 0.85f * BOLD, 1, random, -8.6, 9, -8.2, 1, -8, -8.6);
-				path(page, u, v, size, 0.85f * BOLD, 1, random, -5, 9, -5.2, 0, -5, -8.6);
-				path(page, u, v, size, 0.85f * BOLD, 1, random, 5, 9, 5.2, 1, 5, -8.6);
-				path(page, u, v, size, 0.95f * BOLD, 1, random, 8.7, 9, 8.2, 2, 8.3, -8.6);
-				path(page, u, v, size, 0.5f * BOLD, 0.8f, random, -8.2, 3, -5.2, 2.4);
-				path(page, u, v, size, 0.5f * BOLD, 0.8f, random, 5.2, -2.4, 8.2, -2);
-				path(page, u, v, size, 0.95f * BOLD, 1, random, 1, -8.6, -11.4, -8.7, -11.8, -12.8, -1, -13.2, 0.8, -11, -0.6, -8.8);
-				path(page, u, v, size, 0.95f * BOLD, 1, random, 2.6, -8.8, 3.4, -11.4, 2.6, -13.6, 7.4, -13.8, 9.2, -11.6, 8.4, -8.7, 2.6, -8.8);
-				path(page, u, v, size, 0.8f * BOLD, 1, random, 11, 9.4, 10.6, 6.4, 14, 5.6, 15, 9.2, 11, 9.4); // the fallen end
-				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, -12.5, 9.6, -3, 9.3, 4, 9.7, 16.5, 9.8);
-				for (int i = 0; i < 4; i++) {
-					double fu = (random.nextDouble() - 0.5) * 6, fv = -5.5 + i * 3.4 + random.nextDouble();
-					path(page, EMBER, u, v, size, 0.85f * BOLD, 1, random, fu, fv, fu + 0.4, fv - 1.5);
+				// the ring wall: far side, near side with worn top
+				path(page, u, v, size, 0.5f * BOLD, 0.7f, random, -10, 5.6, -5, 4.2, 0, 3.8, 5, 4.2, 10, 5.6);
+				path(page, u, v, size, 0.7f * BOLD, 0.95f, random, -11.6, 6.4, -9.4, 6, -9, 7.4, -6.6, 7.8, -6.2, 6.8, -4, 7.2, -3.6, 8.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.95f, random, 4, 8.2, 5, 7, 7, 7.6, 8.4, 6.2, 11.6, 6.4);
+				path(page, u, v, size, 0.75f * BOLD, 0.95f, random, -12, 9.4, -7, 11, -2, 11.6, 3, 11.5, 8, 10.8, 12, 9.4);
+				for (int k = 0; k < 5; k++) path(page, u, v, size, 0.45f * BOLD, 0.6f, random, 5.2 + k * 1.2, 10.6 - k * 0.2, 6 + k * 1.2, 8.4 - k * 0.2);
+				path(page, u, v, size, 1.3f * BOLD, 1, random, -11.8, 9.4, -11.8, 2, -10.4, -5, -7, -11.4, -1.6, -16.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.85f, random, -5.8, 4, -5.8, -4, -4.4, -11, -1.4, -15.8);
+				path(page, u, v, size, 1.5f * BOLD, 1, random, 3.2, 11.8, 3.4, 3, 2.4, -7, -1, -16.6);
+				path(page, u, v, size, 1.2f * BOLD, 1, random, 11.8, 9.4, 12, 3, 11.2, -3.4);
+				path(page, u, v, size, 0.7f * BOLD, 0.9f, random, 11.4, -3.6, 10.2, -5.2);
+				path(page, u, v, size, 0.5f * BOLD, 0.8f, random, -10.8, -3, -5.8, -3.6, 2.8, -3.2);
+				for (int k = 0; k < 3; k++) {
+					double fu = -4.5 + k * 3.6 + random.nextDouble() * 1.4, fv = 8.6 + jit(random);
+					path(page, EMBER, u, v, size, 0.85f * BOLD, 1, random, fu, fv, fu + 0.3, fv - 1.6);
 				}
 			}
 			case TOWER -> {
