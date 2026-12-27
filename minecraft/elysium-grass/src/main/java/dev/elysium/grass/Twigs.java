@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 final class Twigs extends WrapperBlockStateModel {
     /** Blocks along the side of a cube whose twigs share their thickness and colour, about a crown. */
     private static final int CROWN = 9;
-    private static final int WHITE = 0xFFF4F8FF, BARK = 0xFF756B60;
+    private static final int WHITE = 0xFFF4F8FF, BARK = 0xFF726E6A;
     private static BiFunction<BlockState, Holder<Biome>, Float> bare;
 
     private final BlockState state;
@@ -57,24 +57,32 @@ final class Twigs extends WrapperBlockStateModel {
         Holder<Biome> biome = GrassModel.biome(level, pos);
         float gone = bare(state, biome);
         int crown = Math.floorDiv(pos.getX(), CROWN) * 31 + Math.floorDiv(pos.getY(), CROWN + 5), across = Math.floorDiv(pos.getZ(), CROWN);
-        if (gone > 0F && gone < 1F) gone += 0.5F * (Meadow.hash(crown, across, 1498) - 0.5F); // dead leaves hold on to some trees more than others, in clumps
-        if (gone <= 0F || gone < 1F && Meadow.hash((pos.getX() >> 1) * 31 + (pos.getY() >> 1) * 17, pos.getZ() >> 1, 1499) > gone) {
+        if (gone <= 0F) {
             super.emitQuads(out, level, pos, state, random, cull);
+            return;
+        }
+        if (holds(pos, gone)) { // the faces between two such leaves are most of them, and never seen
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            super.emitQuads(out, level, pos, state, random, side -> side != null && (cull.test(side)
+                    || level.getBlockState(at.setWithOffset(pos, side)).is(state.getBlock()) && holds(at, gone)));
             return;
         }
         int x = pos.getX() * 31 + pos.getY() * 17, z = pos.getZ();
         int distance = state.getValue(LeavesBlock.DISTANCE);
+        boolean inside = true;
+        for (Direction to : Direction.values()) inside &= level.getBlockState(pos.relative(to)).getBlock() instanceof LeavesBlock;
         // crowns differ in how dense they are, and all thin out towards the tips
-        float keep = Meadow.lerp(0.34F, 0.56F, Meadow.hash(crown, across, 1500)) * (distance <= 2 ? 1F : Meadow.lerp(0.95F, 0.70F, Meadow.clamp((distance - 2) / 4F)));
+        float keep = (inside ? 0.5F : 1F) * Meadow.lerp(0.15F, 0.27F, Meadow.hash(crown, across, 1500)) * (distance <= 2 ? 1F : Meadow.lerp(0.95F, 0.70F, Meadow.clamp((distance - 2) / 4F)));
         if (Meadow.hash(x, z, 1501) > keep) return;
 
-        int tint = GrassModel.mix(BARK, Meadow.hash(crown, across, 1502) < 0.5F ? 0xFF453E39 : 0xFF938D85, 0.45F * Meadow.hash(crown, across, 1503));
+        int tint = GrassModel.mix(BARK, Meadow.hash(crown, across, 1502) < 0.5F ? 0xFF45403C : 0xFF94908B, 0.45F * Meadow.hash(crown, across, 1503));
         float snow = Snow.depth(level, state, pos, biome, level.getBrightness(LightLayer.SKY, pos.above()));
-        int foot = GrassModel.mix(tint, 0xFF2E2620, 0.25F), tip = GrassModel.mix(tint, WHITE, 0.55F * Meadow.clamp(snow / 25F) * Meadow.hash(x, z, 1504));
+        float frost = Meadow.clamp(snow / 25F) * Meadow.lerp(0.4F, 1F, Meadow.hash(x, z, 1504));
+        int foot = GrassModel.mix(GrassModel.mix(tint, 0xFF2A2725, 0.25F), WHITE, 0.25F * frost), tip = GrassModel.mix(tint, WHITE, 0.75F * frost);
 
         Vector3f way = away(level, pos, distance);
         way.add(0.8F * (Meadow.hash(x, z, 1505) - 0.5F), 0.55F + 0.5F * (Meadow.hash(x, z, 1506) - 0.5F), 0.8F * (Meadow.hash(x, z, 1507) - 0.5F)).normalize();
-        float turn = Meadow.hash(x, z, 1508) * (float) Math.PI, length = 1.5F + 0.6F * Meadow.hash(x, z, 1509);
+        float turn = Meadow.hash(x, z, 1508) * (float) Math.PI, length = 2.3F + 0.9F * Meadow.hash(x, z, 1509);
         Vector3f side = Math.abs(way.y) < 0.95F ? new Vector3f(way).cross(0F, 1F, 0F).normalize() : new Vector3f(1F, 0F, 0F);
         side.rotateAxis(turn, way.x, way.y, way.z);
         int light = GrassModel.light(level, pos);
@@ -82,6 +90,13 @@ final class Twigs extends WrapperBlockStateModel {
             fan(out, fans[(int) (Meadow.hash(x, z, 1510 + i) * 3.999F)], way, side, length, foot, tip, light);
             side.rotateAxis((float) Math.PI / 2, way.x, way.y, way.z);
         }
+    }
+
+    /** Whether a leaf stays on over winter where the share {@code gone} falls: more on some trees than others, and in clumps. */
+    private static boolean holds(BlockPos pos, float gone) {
+        if (gone >= 1F) return false;
+        float tree = Meadow.hash(Math.floorDiv(pos.getX(), CROWN) * 31 + Math.floorDiv(pos.getY(), CROWN + 5), Math.floorDiv(pos.getZ(), CROWN), 1498);
+        return Meadow.hash((pos.getX() >> 1) * 31 + (pos.getY() >> 1) * 17, pos.getZ() >> 1, 1499) > gone + 0.5F * (tree - 0.5F);
     }
 
     /** Away from the wood: towards leaves that are further from a log, which each leaf block counts. */
