@@ -419,7 +419,7 @@
     geology: "Pale limestone and quartzite ranges with scree and cliff bands."
     rock: [stone, andesite]
     outcrops: some
-    soil: {"elysium_flora:stony_desert": some, coarse_dirt: some}
+    soil: {"elysium_flora:stony_desert": many}
   micro: {boulders: 0.01, trails: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.6}
   fauna:
@@ -672,7 +672,7 @@
     rock: [stone, tuff]
     outcrops: none   # alluvial basins: rock shows on the ranges, where the slope brings it out
     top: elysium_flora:desert_earth   # pale silt between the sagebrush
-    soil: {grass_block: many, "elysium_flora:stony_desert": few, coarse_dirt: few}
+    soil: {grass_block: many, "elysium_flora:stony_desert": few}
     banks: {blocks: [sand, coarse_dirt], distance: 5}
   micro: {boulders: 0.004, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.3}
