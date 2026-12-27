@@ -24,7 +24,9 @@ final class OpenSky {
     interface Changed { void column(int cubeX, int cubeZ, int[] old, int[] now); }
 
     /** Ticks in which every column is looked at once more, as the season sheds leaves without a block changing. */
-    private static final int ROUND = 100;
+    private static final int ROUND = 400;
+    /** Columns worked out again in one tick at most, as a dense wood takes 0.1 ms each. One a cube is lit by meanwhile is worked out then. */
+    private static final int PER_TICK = 8;
 
     private final ClientCubeWorld world;
     private final Changed changed;
@@ -56,8 +58,10 @@ final class OpenSky {
         int step = ticks % ROUND;
         if (step == 0) { round.clear(); round.addAll(columns.keySet()); }
         for (int i = step; i < round.size(); i += ROUND) if (columns.containsKey(round.getLong(i))) stale.add(round.getLong(i));
-        if (stale.isEmpty()) return;
-        for (long key : stale.toLongArray()) work(CubeKey.columnX(key), CubeKey.columnZ(key), key, columns.get(key));
+        for (int n = 0; n < PER_TICK && !stale.isEmpty(); n++) {
+            long key = stale.iterator().nextLong();
+            work(CubeKey.columnX(key), CubeKey.columnZ(key), key, columns.get(key));
+        }
     }
 
     @Nullable private int[] work(int cubeX, int cubeZ, long key, @Nullable int[] known) {
