@@ -29,6 +29,7 @@ def draw(name, dark, bright, purple, alpha, sparks, seed):
     fade = 0.25 + 0.75 * np.clip(np.minimum(edge[:, None], edge[None, :]), 0, 1)
     vein = np.exp(-(waves(rng, 7, 0.6, 1.8) * 3) ** 2)
     light = np.clip(0.34 + fade * (0.16 * waves(rng, 6, 0.4, 1.2) + 0.2 * (vein - 0.35)) + 0.05 * rng.standard_normal((1, SIZE, SIZE)), 0, 1)
+    light = light ** 1.6 + 0.3 * fade * vein ** 3
     hue = np.clip(0.4 + 0.35 * fade * waves(rng, 5, 0.4, 1.0), 0, 1)[..., None]
     top = np.array(bright) * (1 - hue) + np.array(purple) * hue
     rgb = np.array(dark) + (top - np.array(dark)) * light[..., None]
@@ -41,5 +42,5 @@ def draw(name, dark, bright, purple, alpha, sparks, seed):
     Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA").save(OUT / f"{name}.png")
 
 
-draw("tear", (58, 3, 20), (236, 34, 52), (176, 22, 150), 235, 5, 3)
-draw("tear_asleep", (18, 3, 12), (130, 14, 36), (92, 14, 84), 222, 0, 4)
+draw("tear", (14, 1, 7), (190, 16, 30), (110, 12, 100), 240, 5, 3)
+draw("tear_asleep", (18, 3, 12), (74, 8, 22), (54, 8, 50), 222, 0, 4)

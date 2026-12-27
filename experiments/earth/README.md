@@ -43,6 +43,7 @@ pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jun
 | `DeepCities` | the deep dark lies under each metro area of at least `ancient_cities_from` people (`data/structures.json`) and nowhere else. `data/metros.json` is made by `bake/bake_metros.py` from published populations (`bake/metros.tsv`), so that the places are those a player finds by looking up a list |
 | `DeepMinds`, `Mind` | a buried computer under each of those cities, in place of vanilla's ancient city: chamber, hung core with the thinking machines, halls of stacks, sculk. Drawn by the seed. `tools/mind/MindView.java` pictures one without the game |
 | `EarthGates`, `GateHall` | the gates to the Nether: one at the edge of each great city, more along the old highways, one a walk from the spawn, one 5 to 10 km from each warp station and none closer. `apart` in `data/gates.json` is the one number for how common they are. The sanctuary around each tear, raised by the kingdoms after the old world (stepped pit, ring wall and gatehouses, ribs of a fallen vault, hearths, guards, dead ground; one in three grown onto an old world frame), is drawn by the seed, its stone picked by the climate. `tools/gate/.../GateView.java` pictures several without the game |
+| `EarthCourts`, `SunkenCourt` | sunken courts of the after age: about 180 blocks across and 80 deep, on broad flat ground away from towns, highways, gates and sites. `data/courts.json` sets how far apart. `tools/court/.../CourtView.java` pictures seeds without the game; `-Delysium.earth.courts=x,z,seed` puts one where it is wanted |
 | `data/structures.json` | the share of its places each structure set keeps, drawn by the seed. Strongholds are off: the warp station holds the End portal |
 
 A gate's tear sleeps until Estus is offered to it (item tag `elysium_atlas:kindling`, Estus Ash), from either side. Three to
@@ -57,7 +58,8 @@ station, or in the Nether to the halt of the gate nearest to it. It gives no dis
 Four things lead to a gate, none of them written down: a side road from the nearest highway to the hall's ramp; the highways
 within 2.6 km, which have lasted better the nearer they come and carry a thin line of dark stone with a little gold in the middle, in longer and longer
 pieces; ribs 62 to 125 blocks high in dead ground reaching some 380 blocks every way; and a stain in the sky from up to 80 km
-(`GateSky` in the atlas mod sends each player the gates about them, `GateStains` hands the nearest four to Iris as uniforms
+while nobody has woken the gate; then it clears for everyone and `MapMarks` puts the gate on the shared map
+(`GateSky` in the atlas mod sends each player the sleeping gates about them, `GateStains` hands the nearest four to Iris as uniforms
 `elysium_gate_0`..`3` and `elysium_gate_looks`, Illuminate draws it). `Gates.nearestAsleep` answers which gate is nearest that
 nobody has woken.
 

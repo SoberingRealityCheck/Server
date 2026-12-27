@@ -8,7 +8,7 @@ from PIL import Image
 
 ASSETS = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/elysium_atlas/textures"
 # Colour by brightness: deep amber at the edge of the flame, Estus gold, then nearly white at its heart. No red.
-RAMP = [(0.0, (116, 70, 0)), (0.35, (186, 118, 0)), (0.6, (240, 168, 0)), (0.8, (255, 198, 8)), (1.0, (255, 232, 110))]
+RAMP = [(0.0, (108, 82, 0)), (0.35, (182, 142, 0)), (0.6, (238, 198, 0)), (0.8, (255, 224, 36)), (1.0, (255, 244, 150))]
 # The flame stands this many times as tall as vanilla's, so that a bonfire is known from far off whatever the light.
 TALL = 1.45
 

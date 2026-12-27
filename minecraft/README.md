@@ -577,9 +577,9 @@ and re-importing. In exchange, deploys never wait on Modrinth's modpack
 review queue, and the server installs from a local file rather than
 depending on an external service at boot.
 
-Distant Horizons, JEI, and Jade are marked `both` because they genuinely
-need a copy on each side -- the server generates LOD data, stores
-recipes, and supplies block metadata; the client renders it.
+Distant Horizons and JEI are marked `both` because they genuinely
+need a copy on each side -- the server generates LOD data and stores
+recipes; the client renders them.
 
 ## Changing the pack
 

@@ -40,6 +40,8 @@ public final class Towns implements Built {
         Decay decay(double x, double z);
         /** The bare earth of desert country, which the wind carries into its ruins; null where turf covers the ground. */
         BlockState soil(int level, double x, double z);
+        /** What the ecoregion here grows. */
+        Flora flora(int level, double x, double z);
     }
 
     private static final int SIZE = Tile.SIZE, M = 12;
@@ -53,7 +55,7 @@ public final class Towns implements Built {
     private final long seed;
     private final TileCache<TownFiles.Block> blocks = new TileCache<>(24);
     private final TileCache<TownFiles.Far> fars = new TileCache<>(80);
-    private final TileCache<Fallen[]> toppled = new TileCache<>(24);
+    private final TileCache<List<Wreck>> wrecks = new TileCache<>(24);
     private final TileCache<Tile> tiles = new TileCache<>(72);
     private final Ruins ruins;
     private final Finds finds;
@@ -110,6 +112,7 @@ public final class Towns implements Built {
         if (block == null) return Tile.EMPTY;
         Tile t = new Tile(level, x0, z0);
         t.decay = land.decay(x0 + (SIZE << 2 * level) / 2.0, z0 + (SIZE << 2 * level) / 2.0);
+        t.flora = land.flora(Math.max(1, level), x0 + (SIZE << 2 * level) / 2.0, z0 + (SIZE << 2 * level) / 2.0);
         houses(t, block.houses());
         if (level == 0) edges(t);
         ways(t, block);
@@ -140,17 +143,20 @@ public final class Towns implements Built {
             if (!here && !part && !parts) { whole = null; continue; }
             if (part && (!stays || !here)) continue;
             Building b = build(o, i, part ? whole : null);
-            // Where there is no room to fall it still stands.
-            if (b.stump > 0) { Fallen f = Fallen.of(b, land); if (f == null || !within(f, Math.floorDiv(t.x0, TownFiles.CELL), Math.floorDiv(t.z0, TownFiles.CELL))) b.stump = 0; }
+            if (!part && b.height >= 45) {
+                Wreck k = wreck(b);
+                if (k != null && k.how == Wreck.How.SLUMPED) b.slumped = true; else if (k != null) b.stump = Math.max(1, k.stump);
+            }
             if (!part) { whole = b; stays = stays(b); }
             if (!stays || !here) { if (!part && stays) settle(t, b, o, from, to); continue; }
-            if (part) { b.base = whole.base; b.decay = whole.decay; b.soil = whole.soil; b.growth = whole.growth; b.burnt = whole.burnt; b.tide = whole.tide; b.coreX = whole.coreX; b.coreZ = whole.coreZ; b.coreRoom = whole.coreRoom; b.palette = whole.palette; }
+            if (part) b.like(whole);
             else settle(t, b, o, from, to);
             made.add(b);
             spans.add(new int[]{from, to});
         }
-        Fallen[] towers = lying(x0, z0, w * s);
-        if (made.isEmpty() && towers.length == 0) return;
+        List<Wreck> over = new ArrayList<>();
+        for (Wreck k : wrecks(t.x0, t.z0)) if (k.near(t.x0 + SIZE * s / 2.0, t.z0 + SIZE * s / 2.0, SIZE * s / 2.0) && over.size() < 127) over.add(k);
+        if (made.isEmpty() && over.isEmpty()) return;
         Integer[] order = new Integer[made.size()];
         Arrays.setAll(order, i -> i);
         Arrays.sort(order, (a, b) -> {
@@ -159,55 +165,72 @@ public final class Towns implements Built {
         });
         char[] who = new char[w * w];
         for (int i : order) fill(who, w, x0, z0, s, o, spans.get(i)[0], spans.get(i)[1], (char) (i + 1));
-        if (towers.length > 0) {
-            // What a tower came down on is gone; one it could not break stopped it.
-            t.towers = towers;
-            t.fallen = new byte[SIZE * SIZE];
-            for (int i = 0; i < w * w; i++) {
-                double x = x0 + (i % w + 0.5) * s, z = z0 + (i / w + 0.5) * s;
-                for (int n = 0; n < towers.length; n++) {
-                    if (who[i] != 0 && made.get(who[i] - 1).height > 1.6 * towers[n].high || towers[n].at(x, z) == null) continue;
-                    who[i] = 0;
-                    int c = i % w - m, r = i / w - m;
-                    if (c >= 0 && r >= 0 && c < SIZE && r < SIZE) t.fallen[r * SIZE + c] = (byte) (n + 1);
-                    break;
-                }
+        if (!over.isEmpty()) {
+            t.wrecks = over.toArray(Wreck[]::new);
+            t.wreck = new byte[SIZE * SIZE];
+            for (int n = 0; n < t.wrecks.length; n++) for (Wreck.Length l : t.wrecks[n].lengths) {
+                int reach = (int) l.reach() + 1, c0 = Math.max(0, Math.floorDiv((int) l.hx - reach - t.x0, s)), c1 = Math.min(SIZE - 1, Math.floorDiv((int) l.hx + reach - t.x0, s));
+                int r0 = Math.max(0, Math.floorDiv((int) l.hz - reach - t.z0, s)), r1 = Math.min(SIZE - 1, Math.floorDiv((int) l.hz + reach - t.z0, s));
+                for (int r = r0; r <= r1; r++) for (int c = c0; c <= c1; c++)
+                    if (t.wreck[r * SIZE + c] == 0 && l.span(t.x0 + (c + 0.5) * s, t.z0 + (r + 0.5) * s, Wreck.SPILL) != null) t.wreck[r * SIZE + c] = (byte) (n + 1);
             }
         }
         t.buildings = made.toArray(Building[]::new);
         t.who = who;
     }
 
-    /** The fallen towers that reach into a square. They are found from the whole map cell's tall buildings, so every tile agrees on them. */
-    private Fallen[] lying(int x0, int z0, int wide) {
-        // The margin of a tile may lie in the next cell; a tower that would cross into another cell still stands.
-        int cx = Math.floorDiv(x0 + wide / 2, TownFiles.CELL), cz = Math.floorDiv(z0 + wide / 2, TownFiles.CELL);
-        Fallen[] all = toppled.get(0, cx, cz, () -> {
+    /** The failed towers of a map cell. They are found from the cell's tall buildings alone, so every tile agrees on them. */
+    private List<Wreck> wrecks(int x, int z) {
+        int cx = Math.floorDiv(x, TownFiles.CELL), cz = Math.floorDiv(z, TownFiles.CELL);
+        return wrecks.get(0, cx, cz, () -> {
             TownFiles.Far far = far(cx * TownFiles.CELL, cz * TownFiles.CELL);
-            if (far == null) return new Fallen[0];
+            List<Wreck> found = new ArrayList<>();
+            if (far == null) return found;
             Outlines o = far.tall();
-            List<Fallen> found = new ArrayList<>();
             for (int i = 0; i < o.count; i++) {
                 if (o.part[i] != 0 || i + 1 < o.count && o.part[i + 1] != 0 || o.height[i] < 450) continue;
                 Building b = build(o, i, null);
-                Fallen f = b.stump == 0 ? null : Fallen.of(b, land);
-                if (f == null || !within(f, cx, cz)) continue;
                 settle(null, b, o, o.start[i], o.start[i + 1]);
-                found.add(f);
+                int self = i;
+                int[][] near = new int[1][];
+                Wreck w = Wreck.of(b, b.decay.toll(), land, (px, pz) -> tallest(o, near[0] != null ? near[0] : (near[0] = around(o, self, b.cx, b.cz)), px, pz));
+                // One that would reach another cell stands: its tiles would not know of it.
+                if (w == null || !within(w, cx, cz) || tallest(o, near[0] != null ? near[0] : around(o, self, b.cx, b.cz), b.cx, b.cz) > 0) continue;
+                w.upright = build(o, i, b);
+                w.upright.like(b);
+                if (w.how == Wreck.How.SLUMPED) b.slumped = true; else b.stump = Math.max(1, w.stump);
+                found.add(w);
             }
-            return found.toArray(Fallen[]::new);
+            return found;
         });
-        List<Fallen> here = new ArrayList<>();
-        for (Fallen f : all) {
-            double reach = f.half + 0.2 * (f.to - f.from) + 8, mx = f.tower.cx + f.ax * (f.from + f.to) / 2, mz = f.tower.cz + f.az * (f.from + f.to) / 2, r = (f.to - f.from) / 2 + reach;
-            if (mx + r > x0 && mx - r < x0 + wide && mz + r > z0 && mz - r < z0 + wide && here.size() < 127) here.add(f);
-        }
-        return here.toArray(Fallen[]::new);
     }
 
-    private static boolean within(Fallen f, int cx, int cz) {
-        for (double a : new double[]{0, f.to + 40}) if (Math.floorDiv((int) (f.tower.cx + f.ax * a), TownFiles.CELL) != cx || Math.floorDiv((int) (f.tower.cz + f.az * a), TownFiles.CELL) != cz) return false;
+    /** What became of a building, or null while it stands. Outlines in the far view are a little simpler, so their towers are known by place and height. */
+    private Wreck wreck(Building b) {
+        for (Wreck k : wrecks((int) b.cx, (int) b.cz)) if (k.is(b)) return k;
+        return null;
+    }
+
+    /** The buildings of a list within reach of one, itself left out. */
+    private static int[] around(Outlines o, int self, double x, double z) {
+        return java.util.stream.IntStream.range(0, o.count).filter(i -> i != self && Math.abs(o.x[o.start[i]] / 2.0 - x) < 450 && Math.abs(o.z[o.start[i]] / 2.0 - z) < 450).toArray();
+    }
+
+    private static double tallest(Outlines o, int[] of, double x, double z) {
+        double best = 0;
+        for (int i : of) if (o.height[i] > best * 10 && room(o, o.start[i], o.start[i + 1], x, z) >= 0) best = o.height[i] / 10.0;
+        return best;
+    }
+
+    private static boolean within(Wreck w, int cx, int cz) {
+        int edge = 64;
+        if (!inCell(w.tower.cx, w.tower.cz, cx, cz, edge + w.tower.long_)) return false;
+        for (Wreck.Length l : w.lengths) if (!inCell(l.hx, l.hz, cx, cz, edge) || !inCell(l.endX, l.endZ, cx, cz, edge + w.tower.long_)) return false;
         return true;
+    }
+    private static boolean inCell(double x, double z, int cx, int cz, double edge) {
+        double u = x - (double) cx * TownFiles.CELL, v = z - (double) cz * TownFiles.CELL;
+        return u > edge && v > edge && u < TownFiles.CELL - edge && v < TownFiles.CELL - edge;
     }
 
     private Building build(Outlines o, int i, Building whole) {
@@ -217,7 +240,6 @@ public final class Towns implements Built {
         x /= to - from; z /= to - from;
         double toll = land.decay(x, z).toll();
         Building b = new Building(whole, o.x, o.z, from, to, o.height[i], o.kind[i], o.look[i], density, o.wall[i], o.roof[i], noise, worn(x, z, density / 255.0) + toll);
-        if (whole == null && !(i + 1 < o.count && o.part[i + 1] != 0)) b.topple(toll);
         return b;
     }
 
@@ -245,6 +267,7 @@ public final class Towns implements Built {
         b.base = (int) Math.round(at[(n + 1) / 2]);
         b.decay = land.decay(b.cx, b.cz);
         b.soil = land.soil(level, b.cx, b.cz);
+        b.flora = land.flora(level, b.cx, b.cz);
         if (b.decay.salt() > 0.02) b.tide = land.tide(b.cx, b.cz);
         // Fire takes whole quarters and jumps a house here and there.
         b.burnt = b.decay.fire() > 0 && 0.8 * noise.even(b.cx, b.cz, 380, 6) + 0.2 * b.roll(41) < 0.5 * b.decay.fire();
@@ -633,7 +656,7 @@ public final class Towns implements Built {
     public double trees(int x, int z) {
         Tile t = tile(0, x, z);
         int at = t.level < 0 ? 0 : t.at(x, z);
-        if (t.who != null && t.who[at] != 0 || t.fallen(at) != null) return 0;
+        if (t.who != null && t.who[at] != 0 || t.wreck(at) != null) return 0;
         if (t.deck != null && t.deck[at] != Short.MIN_VALUE) return 0;
         // Crowns need room beside a wall.
         if (t.edge != null && t.edge[at] < 0 && t.edge[at] > -5) return 0;
@@ -643,7 +666,7 @@ public final class Towns implements Built {
     /** Whether something is built within a chunk column, so that large plants and vanilla structures keep out. */
     public boolean built(int x, int z) {
         Tile t = tile(0, x, z);
-        return t.level == 0 && (t.fallen(t.at(x, z)) != null || t.edge != null && t.edge[t.at(x, z)] != -128 || t.way != null && t.way[t.at(x, z)] != 0);
+        return t.level == 0 && (t.wreck(t.at(x, z)) != null || t.edge != null && t.edge[t.at(x, z)] != -128 || t.way != null && t.way[t.at(x, z)] != 0);
     }
 
     private Finds.Found found(int x, int z) {
@@ -679,7 +702,7 @@ public final class Towns implements Built {
 
     @Override public int skyTop(int x, int z) {
         Tile t = tile(0, x, z);
-        if (t.who == null && t.deck == null && t.fallen == null) return NOTHING;
+        if (t.who == null && t.deck == null && t.wreck == null) return NOTHING;
         int at = t.at(x, z), known = t.sky.getPlain(at);
         if (known != Tile.UNKNOWN) return known;
         int top = ruins.top(t, at), found = NOTHING;
@@ -700,7 +723,7 @@ public final class Towns implements Built {
         int width = x1 - x0 + 1, level = width <= 64 ? 0 : width <= 128 ? 1 : 2, s = 1 << 2 * level, top = NOTHING;
         for (int tz = Math.floorDiv(z0, SIZE * s); tz <= Math.floorDiv(z1, SIZE * s); tz++) for (int tx = Math.floorDiv(x0, SIZE * s); tx <= Math.floorDiv(x1, SIZE * s); tx++) {
             Tile t = tile(level, tx * SIZE * s, tz * SIZE * s);
-            if (t.who == null && t.deck == null && t.under == null && t.way == null && t.fallen == null) continue;
+            if (t.who == null && t.deck == null && t.under == null && t.way == null && t.wreck == null) continue;
             int c0 = Math.max(0, (x0 - t.x0) / s), c1 = Math.min(SIZE - 1, (x1 - t.x0) / s), r0 = Math.max(0, (z0 - t.z0) / s), r1 = Math.min(SIZE - 1, (z1 - t.z0) / s);
             for (int r = r0; r <= r1; r++) for (int c = c0; c <= c1; c++) {
                 int at = r * SIZE + c;
@@ -766,8 +789,13 @@ public final class Towns implements Built {
     public String describe(BlockPos at) {
         Tile t = tile(0, at.getX(), at.getZ());
         Building b = t.who == null ? null : t.building(t.at(at.getX(), at.getZ()));
-        Fallen f = t.level < 0 ? null : t.fallen(t.at(at.getX(), at.getZ()));
-        if (f != null) return String.format(java.util.Locale.ROOT, "fallen tower of %.0f m, from %.0f %.0f, lying %.2f %.2f, %.0f m long, %.0f broad, %.0f high", f.tower.height, f.tower.cx, f.tower.cz, f.ax, f.az, f.to - f.from, 2 * f.half, f.high);
-        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s %s of %.0f m, %d storeys of %d and %d cellars, %.0f m2, wear %.2f, stairs at %d %d", KINDS[b.kind], b.state, b.height, b.storeys, b.storey, b.cellars, b.area, b.wear, b.whole.coreX, b.whole.coreZ);
+        Wreck k = t.level < 0 ? null : t.wreck(t.at(at.getX(), at.getZ()));
+        if (k == null && b != null && b.slumped) k = wreck(b);
+        if (k != null) {
+            StringBuilder s = new StringBuilder(String.format(java.util.Locale.ROOT, "wreck %s of %.0f m at %.0f %.0f, %.0f by %.0f, stump of %d m", k.how, k.tower.height, k.tower.cx, k.tower.cz, k.tower.alongU, k.tower.alongV, k.stump * k.tower.storey));
+            for (Wreck.Length l : k.lengths) s.append(String.format(java.util.Locale.ROOT, "; %.0f m from %.0f %.0f %.0f to %.0f %.0f %.0f", l.to - l.from, l.hx, l.hy, l.hz, l.endX, l.endY, l.endZ));
+            return s.toString();
+        }
+        return b == null ? "" : String.format(java.util.Locale.ROOT, "%s %s of %.0f m, %d storeys of %d and %d cellars, %.0f m2, wear %.2f, stairs at %d %d", KINDS[b.kind], b.state, b.height, b.storeys, b.storey, b.whole.cellars, b.area, b.wear, b.whole.coreX, b.whole.coreZ);
     }
 }

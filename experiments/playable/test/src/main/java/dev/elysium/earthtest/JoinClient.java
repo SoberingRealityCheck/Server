@@ -21,12 +21,17 @@ public final class JoinClient implements ClientModInitializer {
     /** The least and most ticks a picture waits for the land in sight. */
     private static final int LEAST = 100, LONGEST = Integer.getInteger("earthtest.wait", 1200);
 
+    /** The place titles put up so far, by {@link dev.elysium.earthtest.mixin.TitlesMixin}. */
+    public static final java.util.List<String> titles = new java.util.concurrent.CopyOnWriteArrayList<>();
+    public static String told;
+
     /** The question being answered; the server asks one at a time. */
     private String number = "";
     private String shot;
     private int waited, still;
     private BlockPos torch;
     private long torchSince;
+    private int frames, torchFrames, torchWaiting;
 
     @Override public void onInitializeClient() {
         if (OUT == null) return;
@@ -43,6 +48,7 @@ public final class JoinClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("earthtest", "frames"), (graphics, delta) -> frames++);
     }
 
     private void say(Minecraft game, String answer) { game.player.connection.sendChat(JoinTest.ANSWER + number + " " + answer); }
@@ -56,18 +62,40 @@ public final class JoinClient implements ClientModInitializer {
             case "near" -> loaded(game, game.player.blockPosition().below(26)) && loaded(game, game.player.blockPosition().offset(24, -26, 24)) && loaded(game, game.player.blockPosition().offset(-24, -26, -24)) ? "yes" : "no";
             case "players" -> "" + game.level.players().size();
             case "block" -> BuiltInRegistries.BLOCK.getKey(game.level.getBlockState(pos(words)).getBlock()).toString();
+            case "blocks" -> {
+                int same = 0;
+                String wrong = "";
+                for (int i = 1; i < words.length; i += 4) {
+                    String seen = answer(game, new String[]{"block", words[i], words[i + 1], words[i + 2]});
+                    if (seen.equals(words[i + 3])) same++; else wrong = ", but " + seen + " at " + words[i] + " " + words[i + 1] + " " + words[i + 2] + " for " + words[i + 3];
+                }
+                yield same + " same" + wrong;
+            }
             case "break" -> "" + game.gameMode.startDestroyBlock(pos(words), Direction.UP);
             case "place" -> "" + game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos(words)).add(0, 0.5, 0), Direction.UP, pos(words), false));
-            case "torch" -> { torch = pos(words).above(2); torchSince = System.nanoTime(); yield answer(game, new String[]{"place", words[1], words[2], words[3]}).startsWith("Success") ? null : "not placed"; }
+            case "torch" -> { torch = pos(words).above(2); torchSince = System.nanoTime(); torchFrames = frames; torchWaiting = cubes(game).renderer().pendingCount(); yield answer(game, new String[]{"place", words[1], words[2], words[3]}).startsWith("Success") ? null : "not placed"; }
+            case "inventory" -> { game.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(game.player)); yield "open"; }
+            case "close" -> { game.gui.setScreen(null); yield "closed"; }
+            case "jei" -> jei();
+            case "book" -> "" + game.player.getRecipeBook().getCollections().stream().mapToInt(c -> c.getRecipes().size()).sum();
+            case "titles" -> titles.isEmpty() ? "none" : String.join(",", titles);
             case "shot" -> { shot = words[1]; waited = still = 0; yield null; }
             case "bye" -> { say(game, "bye"); SurvivalTest.log("RESULT PASS"); game.execute(game::stop); yield null; }
             default -> "what?";
         };
     }
 
-    /** Land sent by the server: below ground nothing is air that far down but caves, so any of three blocks will do. */
+    /** Whether JEI, the recipe viewer, runs: it is for operators alone. */
+    private static String jei() {
+        try {
+            var runtime = (java.util.Optional<?>) Class.forName("mezz.jei.common.Internal").getMethod("getOptionalJeiRuntime").invoke(null);
+            return runtime.isPresent() ? "on" : "off";
+        } catch (ClassNotFoundException absent) { return "absent"; } catch (ReflectiveOperationException broken) { return "broken: " + broken; }
+    }
+
+    /** Land sent by the server: below ground so any block below will do; a sunken court is some 90 deep. */
     private static boolean loaded(Minecraft game, BlockPos pos) {
-        for (int down = 1; down < 40; down++) if (!game.level.getBlockState(pos.below(down)).isAir()) return true;
+        for (int down = 1; down < 120; down++) if (!game.level.getBlockState(pos.below(down)).isAir()) return true;
         return false;
     }
 
@@ -75,7 +103,7 @@ public final class JoinClient implements ClientModInitializer {
         if (torch != null && game.level != null) {
             int light = game.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, torch);
             long ms = (System.nanoTime() - torchSince) / 1_000_000;
-            if (light >= 13 || ms > 60_000) { torch = null; say(game, light + " after " + ms); }
+            if (light >= 13 || ms > 60_000) { torch = null; say(game, light + " after " + ms + " in " + (frames - torchFrames) + " frames behind " + torchWaiting + " cubes at " + game.getFps() + " fps"); }
         }
         if (shot == null || game.level == null) return;
         var cubes = cubes(game);
