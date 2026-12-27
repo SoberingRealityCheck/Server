@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compile the mod into ../server-overrides/mods/elysium-seasonal-spawns.jar,
+# Compile the mod into ../overrides/mods/elysium-seasonal-spawns.jar,
 # run the self-test, then print the rule table.
 # Plain javac. No gradle. Not run by build.py. The built jar is checked in.
 #
@@ -12,8 +12,8 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
-rules_dir="$here/../server-overrides/config/elysium-seasonal-spawns"
-out="$here/../server-overrides/mods/elysium-seasonal-spawns.jar"
+rules_dir="$here/../overrides/config/elysium-seasonal-spawns"
+out="$here/../overrides/mods/elysium-seasonal-spawns.jar"
 
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 major="$(javac -version 2>&1 | sed -E 's/javac ([0-9]+).*/\1/')"

@@ -78,6 +78,7 @@ public final class SelfTest {
         capacityChecks();
         weightChecks();
         densityChecks();
+        herdChecks();
 
         System.out.println(checks + " checks, " + failed + " failed");
         if (failed > 0) {
@@ -187,6 +188,57 @@ public final class SelfTest {
         file.setProperty("typo", "1");
         Density.Result bad = Density.parse(file);
         check("every mistake is reported", bad.errors().size() == 3 && bad.density() == null, bad.errors().toString());
+    }
+
+    private static void herdChecks() {
+        Properties file = new Properties();
+        file.putAll(Map.of("patch.blocks", "160", "patch.minutes", "20-50", "group.max", "2-4",
+                "default.scale", "0.35", "default.quiet", "0.6", "herd.blocks", "256", "herd.share", "0.3-0.8",
+                "herd.country", "1500", "herd.growth", "1.5-2.5", "herd.largest", "12"));
+        file.put("herd.alone", "t:deer 0.6, t:boar 0.2");
+        file.put("herd.free", "birds");
+        Density.Result good = Density.parse(file);
+        check("herd settings parse", good.errors().isEmpty(), good.errors().toString());
+        Herds herds = good.density().herds();
+        check("a mod can be left out", herds.covers("t:deer") && !herds.covers("birds:crow"), "");
+
+        int side = 256 * 100;
+        var all = herds.within(1, -side / 2, -side / 2, side / 2 - 1, side / 2 - 1, 0);
+        double share = all.size() / 10_000.0;
+        check("the share of cells is the middle of the range", Math.abs(share - 0.55) < 0.04, String.valueOf(share));
+        for (Herds.Sighting s : all.subList(0, 200)) {
+            check("asking for the spot alone finds the same sighting", s.equals(herds.in(1, s.x(), s.z(), s.x(), s.z(), 0)), s.toString());
+        }
+        var later = herds.within(1, -side / 2, -side / 2, side / 2 - 1, side / 2 - 1, 20L * 60 * 60);
+        check("within an hour every sighting is another", all.stream().noneMatch(later::contains), "");
+        check("another seed gives other sightings",
+                herds.within(2, -side / 2, -side / 2, side / 2 - 1, side / 2 - 1, 0).stream().noneMatch(all::contains), "");
+
+        // country: 20 x 20 squares of 1280 blocks, 25 cells each. An even spread would keep close to 14 in every one.
+        int[] counts = new int[400];
+        all.forEach(s -> counts[(s.x() + side / 2) / 1280 * 20 + (s.z() + side / 2) / 1280]++);
+        java.util.Arrays.sort(counts);
+        check("some country is rich and some is poor", counts[40] <= 10 && counts[360] >= 17, counts[40] + " and " + counts[360]);
+
+        int solo = 0;
+        int largest = 0;
+        for (Herds.Sighting s : all) {
+            int deer = herds.size(s, "t:deer", 2, 4);
+            solo += deer == 1 ? 1 : 0;
+            largest = Math.max(largest, herds.size(s, "t:cow", 4, 9));
+            check("a deer herd is a herd", deer == 1 || deer >= 3 && deer <= 10, String.valueOf(deer));
+            check("bears do not herd", herds.size(s, "t:bear", 1, 2) <= 2, "");
+        }
+        check("deer are alone as often as asked", Math.abs((double) solo / all.size() - 0.6) < 0.03, solo + "/" + all.size());
+        check("no herd over the largest", largest == 12, String.valueOf(largest));
+
+        file.setProperty("herd.alone", "deer 0.6, t:boar 7");
+        file.setProperty("herd.share", "0.5-1.5");
+        file.setProperty("herd.blokcs", "3");
+        Density.Result bad = Density.parse(file);
+        check("every herd mistake is reported", bad.errors().size() == 4, bad.errors().toString());
+        file.keySet().removeIf(key -> key.toString().startsWith("herd."));
+        check("herds are off without their settings", Density.parse(file).density().herds() == null, "");
     }
 
     private static void capacityChecks() {
