@@ -29,6 +29,11 @@ public class CraneFlock extends Entity {
     private static final EntityDataAccessor<Long> CAME = SynchedEntityData.defineId(CraneFlock.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> LEAVES = SynchedEntityData.defineId(CraneFlock.class, EntityDataSerializers.LONG);
 
+    /** On most mornings they go a skein at a time over this many seconds; 0 when the whole roost goes up at once. */
+    private static final EntityDataAccessor<Float> DRIFT = SynchedEntityData.defineId(CraneFlock.class, EntityDataSerializers.FLOAT);
+    /** When whoever was still standing on such a morning was put up. */
+    private static final EntityDataAccessor<Long> FLUSHED = SynchedEntityData.defineId(CraneFlock.class, EntityDataSerializers.LONG);
+
     private Flight flight;
     private int murmur = 20;
     /** For the client's renderer: what it worked out about each bird. */
@@ -47,6 +52,8 @@ public class CraneFlock extends Entity {
         b.define(ROOST, BlockPos.ZERO);
         b.define(CAME, 0L);
         b.define(LEAVES, STAYING);
+        b.define(DRIFT, 0f);
+        b.define(FLUSHED, STAYING);
     }
 
     /** Puts a flock on a roost. arriving: it comes in over the next minute and a half; else it has been there for hours. */
@@ -75,14 +82,30 @@ public class CraneFlock extends Entity {
     public double gone(float partial) { return staying() ? -1 : (level().getGameTime() - entityData.get(LEAVES) + partial) / 20.0; }
     public boolean staying() { return entityData.get(LEAVES) == STAYING; }
 
-    void leave() {
-        if (!staying() || !(level() instanceof ServerLevel level)) return;
-        entityData.set(LEAVES, level.getGameTime() + 10);
-        Sounds.play(level, position().add(0, 3, 0), Sounds.LIFTOFF, 0.97f + random.nextFloat() * 0.06f);
+    /** Seconds a bird has been in the air, negative while it stands. leaves: its place in the wave when all go at once. */
+    public double up(int bird, double leaves, double gone) {
+        float drift = entityData.get(DRIFT);
+        if (gone < 0 || drift == 0) return gone < 0 ? -1 : gone - leaves;
+        double own = leaves + flight.unit(bird / Flight.SKEIN, 60) * drift;
+        long flushed = entityData.get(FLUSHED);
+        return gone - (flushed == STAYING ? own : Math.min(own, (flushed - entityData.get(LEAVES)) / 20.0 + leaves));
     }
 
-    /** For the Field Guide: the flock is going up. */
-    boolean witnessed() { return !staying() && gone(0) > 1 && gone(0) < 40; }
+    /** An ordinary morning: skein after skein, without any stir. */
+    void drift(float seconds) {
+        if (!staying()) return;
+        entityData.set(DRIFT, seconds);
+        entityData.set(LEAVES, level().getGameTime() + 10);
+    }
+
+    /** All that are still here go up together. */
+    void leave() {
+        if (!(level() instanceof ServerLevel level)) return;
+        if (staying()) entityData.set(LEAVES, level.getGameTime() + 10);
+        else if (entityData.get(DRIFT) > 0 && entityData.get(FLUSHED) == STAYING) entityData.set(FLUSHED, level.getGameTime() + 10);
+        else return;
+        Sounds.play(level, position().add(0, 3, 0), Sounds.LIFTOFF, 0.97f + random.nextFloat() * 0.06f);
+    }
 
     @Override
     public void tick() {
@@ -93,23 +116,36 @@ public class CraneFlock extends Entity {
                 Sounds.play(level, position().add(0, 2, 0), Sounds.ROOST, 0.95f + random.nextFloat() * 0.1f);
                 murmur = 130 + random.nextInt(90);
             }
-            if (tickCount % 5 == 0) for (ServerPlayer p : level.players()) {
-                if (p.isSpectator()) continue;
-                double keep = p.isShiftKeyDown() ? 5 : p.isSprinting() || p.isPassenger() || p.isFallFlying() ? 27 : 15;
-                if (Math.abs(p.getY() - getY()) < 30 && nearest(p.position()) < keep) { leave(); break; }
-            }
+            if (startled(level)) leave();
             return;
         }
         double s = gone(0);
+        float drift = entityData.get(DRIFT);
+        if (drift > 0) {
+            if (s < drift && startled(level)) leave();
+            if (s < drift && random.nextInt(170) == 0) Sounds.play(level, position().add(0, 6, 0), Sounds.CRANE, 0.93f + random.nextFloat() * 0.14f);
+            if (s > LASTS + drift) discard();
+            return;
+        }
         setPos(roost().add(flight.middle(s)));
         if (s > 6 && random.nextInt(26) == 0)
             Sounds.play(level, roost().add(flight.leaving(random.nextInt(flight.count), Vec3.ZERO, s - 4)), Sounds.CRANE, 0.93f + random.nextFloat() * 0.14f);
         if (s > LASTS) discard();
     }
 
+    private boolean startled(ServerLevel level) {
+        if (tickCount % 5 == 0) for (ServerPlayer p : level.players()) {
+            if (p.isSpectator()) continue;
+            double keep = p.isShiftKeyDown() ? 5 : p.isSprinting() || p.isPassenger() || p.isFallFlying() ? 27 : 15;
+            if (Math.abs(p.getY() - getY()) < 30 && nearest(p.position()) < keep) return true;
+        }
+        return false;
+    }
+
+    /** To the nearest bird still standing. */
     private double nearest(Vec3 to) {
-        double best = 1e9;
-        for (int i = 0; i < flight.count; i += 3) best = Math.min(best, roost().add(flight.place(i, 0)).subtract(to).horizontalDistance());
+        double best = 1e9, gone = gone(0);
+        for (int i = 0; i < flight.count; i += 3) if (up(i, 0, gone) <= 0) best = Math.min(best, roost().add(flight.place(i, 0)).subtract(to).horizontalDistance());
         return best;
     }
 

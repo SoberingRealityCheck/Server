@@ -36,7 +36,6 @@ final class GuideScreen extends Screen {
     private static int chapter;           // 0 = contents, WORKSHOP = the workshop
     private static String species;
     private static int scroll, listScroll;
-    private static boolean photo;         // the page shows the photograph large instead of the drawing
 
     private final List<Link> links = new ArrayList<>();
 
@@ -157,7 +156,7 @@ final class GuideScreen extends Screen {
                 g.fill(x, ly + 9, x + TEXT, ly + 10, SOFT);
             } else if (row.species() != null) {
                 String id = row.species().id();
-                link(g, clip(row.species().name(), TEXT - 6), x + 6, ly, mx, my, () -> { species = id; photo = false; });
+                link(g, clip(row.species().name(), TEXT - 6), x + 6, ly, mx, my, () -> { species = id; });
             }
         }
         if (listScroll + fit < rows.size()) g.text(font, "▼", x + TEXT - 6, y + 192, SOFT, false);
@@ -167,40 +166,25 @@ final class GuideScreen extends Screen {
         link(g, "‹ " + Component.translatable("elysium_guide.list").getString(), x, y + 192, mx, my, () -> species = null);
         g.text(font, clip(s.name(), TEXT), x, y, INK, false);
         wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
-        if (s.animal()) study(g, p, s, x, y + 21, mx, my);
-        else photo(g, p, s.id(), x + 27, y + 24, 80, 80);
-        wrapped(g, Component.literal(s.text()), x, y + 111, INK, 9);
+        photo(g, p, s.id(), x + (s.animal() ? 17 : 27), y + 24, s.animal() ? 84 : 80, s.animal() ? 84 : 80);
+        if (s.animal()) hints(g, p, s, x + TEXT - 17, y + 22, mx, my);
+        wrapped(g, Component.literal(Study.of(s).bio(s.text(), p.parts(s.id()))), x, y + 114, INK, 8);
     }
 
-    /**
-     * The drawing of an animal, as finished as what the player has learned of it, with the small margin drawings beside it:
-     * faint where something is still to be found out. The player's photograph is kept as a small print; a click swaps them.
-     */
-    private void study(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
+    /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
+    private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
         Study study = Study.of(s);
-        int have = p.parts(s.id());
-        Identifier plate = Plates.get(p.id(), s, study.stage(have));
-        if (photo) photo(g, p, s.id(), x + 17, y + 3, 80, 80);
-        else if (plate != null) g.blit(RenderPipelines.GUI_TEXTURED, plate, x, y, 0, 0, Plates.W, Plates.H, Plates.W, Plates.H);
-        int margin = x + TEXT - 18, row = y - 2;
         for (int part : new int[]{Study.WHERE, Study.WHEN, Study.DOING}) {
             if ((study.parts() & part) == 0) continue;
+            boolean have = (p.parts(s.id()) & part) != 0;
             for (String icon : study.icons(part)) {
-                hint(g, icon, margin + 1, row, 16, (have & part) != 0 ? INK : 0x5580684a);
+                hint(g, icon, x, y, 16, have ? INK : 0x5580684a);
                 // An earned one says what it stands for; a faint one keeps that to itself.
-                if ((have & part) != 0 && mx >= margin && mx < margin + 18 && my >= row && my < row + 16)
+                if (have && mx >= x && mx < x + 18 && my >= y && my < y + 16)
                     g.setTooltipForNextFrame(font, Component.translatable("elysium_guide.hint." + icon), mx, my);
-                row += 17;
+                y += 20;
             }
         }
-        if (Photos.get(p.id(), s.id()) == null) { photo = false; return; }
-        int py = y + Plates.H - 19;
-        boolean over = mx >= margin - 1 && mx < margin + 19 && my >= py - 1 && my < py + 19;
-        g.fill(margin - 1, py - 1, margin + 19, py + 19, over ? 0xffffffff : 0xfffaf4e2);
-        g.outline(margin - 1, py - 1, 20, 20, 0xff96805c);
-        if (!photo) g.blit(RenderPipelines.GUI_TEXTURED, Photos.get(p.id(), s.id()), margin + 1, py + 1, 0, 0, 16, 16, 16, 16);
-        else if (plate != null) g.blit(RenderPipelines.GUI_TEXTURED, plate, margin + 1, py + 3, 0, 0, 16, 12, 16, 12);
-        area(margin - 1, py - 1, 20, 20, () -> photo = !photo);
     }
 
     private static final Identifier HINTS = ElysiumGuide.id("textures/gui/hints.png");

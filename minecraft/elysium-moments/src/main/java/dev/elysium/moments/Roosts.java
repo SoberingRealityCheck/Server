@@ -16,6 +16,7 @@ import java.util.Map;
 /**
  * The cranes of the Middle Rio Grande. Real ones winter there from November to the end of January, tens of thousands about the
  * Bosque del Apache: so a flock stands at that place every night of those weeks, and at a few others up the river that change.
+ * On most mornings they trickle away; now and then the whole roost goes up at once.
  */
 final class Roosts {
     private static final double SEEN = 330;
@@ -133,7 +134,10 @@ final class Roosts {
         boolean morning = Almanac.morning(level, r.at);
         if (r.flock != null && !r.flock.isRemoved()) {
             if (!r.flock.staying()) r.left = true;
-            else if (morning && sun > r.lift) r.flock.leave();
+            else if (morning && sun > r.lift) {
+                if (level.getRandom().nextDouble() < Plan.LIFTOFF) r.flock.leave();
+                else r.flock.drift(420 + level.getRandom().nextInt(420));
+            }
             else if (best > 460 * 460) r.flock.discard();
             return;
         }

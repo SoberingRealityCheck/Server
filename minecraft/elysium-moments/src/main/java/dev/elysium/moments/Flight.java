@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Flight {
     /** Birds of one skein, which find each other in the air and leave in a line. */
-    private static final int SKEIN = 19;
+    static final int SKEIN = 19;
 
     public final int seed, count;
     /** The way they leave, and the way they come in from, in radians; the direction the roost lies along. */

@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources/assets/elysium_guide/textures/gui/hints.png")
 ORDER = ["woods", "edge", "open", "water", "rock", "ridge", "dry", "snow", "dawn", "day", "dusk", "night",
-         "spring", "summer", "autumn", "winter", "call", "run", "lift"]
+         "spring", "summer", "autumn", "winter"]
 CELL, K = 64, 6
 
 
@@ -101,15 +101,6 @@ def draw(name):
             c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
             p.line([(16, 16), (16 + 12 * c, 16 + 12 * s)], 1.5)
             for t in (-35, 35): p.line([(16 + 7 * c, 16 + 7 * s), (16 + 7 * c + 4 * math.cos(math.radians(a + t)), 16 + 7 * s + 4 * math.sin(math.radians(a + t)))], 1.2)
-    elif name == "call":
-        p.line([(3, 21), (7, 19.5), (13, 13.5)]); p.line([(3, 28), (7, 25), (13, 19.5)]); p.line([(7, 19.5), (9, 21.6), (7, 25)], 1.2)
-        for r in (5, 9.5, 14): p.arc(13, 15, r, -58, 18, 1.5)
-    elif name == "run":
-        for x, y in ((6, 25), (13, 18), (19, 13), (26, 6)):
-            for s in (-1, 1): p.line([(x + s * 0.7, y + 3), (x + s * 2.3, y + 1), (x + s * 1, y - 3)], 1.9)
-    elif name == "lift":
-        for x, y, k in ((16, 20, 1), (8, 11, 0.6), (24, 8, 0.6)):
-            p.line([(x - 11 * k, y - 3 * k), (x - 6 * k, y - 6.5 * k), (x, y), (x + 6 * k, y - 6.5 * k), (x + 11 * k, y - 3 * k)], 1.1 + 0.8 * k)
     return p.im.filter(ImageFilter.GaussianBlur(1.6)).resize((CELL, CELL), Image.LANCZOS)
 
 

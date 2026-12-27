@@ -69,8 +69,6 @@ public class Elk extends Animal {
 
     public byte act() { return entityData.get(ACT); }
 
-    /** For the Field Guide: he is at it, or was a moment ago. */
-    boolean witnessed() { return act() != CALM || since < 50; }
 
     private void act(byte what, int ticks) {
         entityData.set(ACT, what);

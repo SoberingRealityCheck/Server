@@ -26,7 +26,7 @@ for j in (a.layout / "client/mods").glob("*.jar"):
 for name in ("elysium_guide", "elysium_moments"): shutil.copy(here.parents[1] / f"overrides/mods/{name}.jar", out / "mods")
 if a.sure:
     plan = json.loads((here.parent / "src/main/resources/elysium_moments/moments.json").read_text())
-    for part in plan.values(): part.update({k: 1 for k in ("chance", "forage") if k in part})
+    for part in plan.values(): part.update({k: 1 for k in ("chance", "forage", "liftoff") if k in part})
     (out / "elysium_moments").mkdir()
     (out / "elysium_moments/moments.json").write_text(json.dumps(plan))
     subprocess.run([jdk / "jar", "uf", out / "mods/elysium_moments.jar", "-C", out, "elysium_moments/moments.json"], check=True, env=env)

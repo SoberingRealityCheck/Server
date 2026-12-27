@@ -27,6 +27,8 @@ final class Plan {
     static final List<int[]> ALWAYS, RIVER;
     static final int OTHERS;
     static final double FORAGE;
+    /** The share of mornings on which the whole roost goes up at once. */
+    static final double LIFTOFF;
 
     static {
         try (var in = new InputStreamReader(Plan.class.getResourceAsStream("/elysium_moments/moments.json"), StandardCharsets.UTF_8)) {
@@ -44,6 +46,7 @@ final class Plan {
             RIVER = places(crane, "river");
             OTHERS = crane.get("others").getAsInt();
             FORAGE = crane.get("forage").getAsDouble();
+            LIFTOFF = crane.get("liftoff").getAsDouble();
         } catch (IOException e) {
             throw new UncheckedIOException("moments.json", e);
         }

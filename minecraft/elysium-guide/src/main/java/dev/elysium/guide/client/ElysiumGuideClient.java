@@ -37,6 +37,10 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static Vec3 shootPoint;
     private static double shootHalf;          // tangent of half the angle the photograph takes in
     private static String shootKey;
+    private static boolean ringed;           // the picture is what the ring shows, not framed for the player
+    private static final float SCOPE = 0.1f;  // the spyglass's own narrowing of the view
+    private static final int FLASH = 6;
+    private static int flash;
 
     private static int here, waited;
     private static boolean hidden;
@@ -59,7 +63,8 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             newRecord = p.isNew();
             Progress progress = progress();
             boolean missing = progress != null && !java.nio.file.Files.exists(Photos.file(progress.id(), p.species()));
-            if ((p.isNew() || missing || (p.earned() & Study.DOING) != 0) && shoot < 0) {      // the moment makes the better picture
+            if (p.entity() < 0 && (p.isNew() || missing) && shoot < 0) {      // plants hold still for it; an animal's picture is the player's to take
+                ringed = false;
                 shootKey = p.species();
                 shootEntity = p.entity();
                 shootPoint = p.point();
@@ -73,12 +78,41 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
         ClientPlayNetworking.registerGlobalReceiver(Net.Welcome.TYPE, (p, ctx) -> Titles.arrived(p.place()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            release(); Plates.forget(); here = 0; Titles.forget(); WorkshopSpread.forget();
+            release(); here = 0; Titles.forget(); WorkshopSpread.forget();
             if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0;
             focus = Net.Focus.NONE;
         });
+        ClientTickEvents.START_CLIENT_TICK.register(ElysiumGuideClient::snap);
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
         HudElementRegistry.addLast(ElysiumGuide.id("record"), (g, delta) -> hud(g, delta.getGameTimeDeltaPartialTick(false)));
+    }
+
+    /**
+     * The attack key while looking through the spyglass takes the picture of what is being observed, in place of the last one:
+     * an animal as it stands in the ring, or whole where it is too near to fit, and a plant whole. The game does not attack while an item is in use; the key is
+     * let go as well, so that lowering the glass with it still held breaks nothing.
+     */
+    private static void snap(Minecraft mc) {
+        if (mc.player == null || mc.gui.screen() != null || !mc.player.isScoping()) return;
+        boolean pressed = false;
+        while (mc.options.keyAttack.consumeClick()) pressed = true;
+        if (mc.options.keyAttack.isDown()) mc.options.keyAttack.setDown(false);
+        if (!pressed || shoot >= 0 || hidden || focus.species().isEmpty() || progress() == null) return;
+        shootKey = focus.species();
+        shootEntity = focus.entity();
+        shootPoint = focus.point();
+        float distance = (float) mc.player.getEyePosition().distanceTo(where(shootEntity, shootPoint, 1)), extent = focus.size() * 3.6f + 0.5f;
+        double ring = Math.tan(Math.toRadians(mc.options.fov().get()) * SCOPE / 2) * CROP;
+        ringed = focus.entity() >= 0 && extent / 2 / Math.max(1, distance) < ring;     // too near to fit: widen the view instead
+        if (ringed) {
+            Shutter.zoom = SCOPE;                                 // the spyglass's own, held should the player lower it now
+            if (!mc.gui.hud.isHidden()) { mc.gui.hud.toggle(); Shutter.hid = true; }
+            shoot = 1;
+        } else {
+            frame(distance, shootEntity >= 0 ? extent : Math.max(2.5f, focus.size() * 5));
+        }
+        mc.player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.9f);
+        flash = FLASH;
     }
 
     /** A shutter moment: hide the HUD and zoom so the subject, which may be off the crosshair, is in the picture. */
@@ -116,6 +150,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     /** Takes the photograph around the subject, as large a share of the screen as it now fills. */
     private static void photograph(Progress progress) {
+        if (ringed) { Photos.take(progress.id(), shootKey, CROP, 0, 0.5, 192, 192); return; }
         double[] at = project(where(shootEntity, shootPoint, 1), 1);
         double crop = at == null ? CROP : Math.max(0.15, Math.min(0.95, shootHalf / at[3]));
         double x = at == null ? 0 : at[0], y = at == null ? 0 : at[1];
@@ -130,7 +165,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     private static void tick(Minecraft mc) {
         if (doneFor > 0) doneFor--;
-        Plates.tick();
+        if (flash > 0 && shoot < 0) flash--;
         Progress progress = progress();
         if (progress == null) return;
 
@@ -171,6 +206,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static void hud(GuiGraphicsExtractor g, float partial) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || (shoot >= 0)) return;           // keep our own text out of the photograph
+        if (flash > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), flash * 20 << 24 | 0xffffff);
         int cx = g.guiWidth() / 2, y = g.guiHeight() - 34;
         boolean scoping = mc.player.isScoping(), done = focus.ticks() >= focus.need();
         if (scoping && !focus.species().isEmpty()) marker(g, partial, done ? 0xffffe29a : 0xd0ffffff);
@@ -182,6 +218,8 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             Component label = focus.known() ? name(focus.species())
                     : Component.translatable(focus.animal() ? "elysium_guide.observing.animal" : "elysium_guide.observing.plant");
             g.centeredText(mc.font, label, cx, y - 2, 0xffffffff);
+            if (focus.animal() && done && Photos.get(progress().id(), focus.species()) == null)
+                g.centeredText(mc.font, Component.translatable("elysium_guide.snap", mc.options.keyAttack.getTranslatedKeyMessage()), cx, y + 9, 0xffb8b8b8);
             if (done) return;
             g.fill(cx - 31, y + 9, cx + 31, y + 13, 0xa0000000);
             g.fill(cx - 30, y + 10, cx - 30 + 60 * focus.ticks() / focus.need(), y + 12, 0xffffe29a);

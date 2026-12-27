@@ -8,7 +8,6 @@
   "client": [
     "FovMixin",
     "FrameMixin",
-    "PipAccessor",
     "TitlePlaceMixin",
     "TitleTextMixin",
     "TitleTimingMixin"

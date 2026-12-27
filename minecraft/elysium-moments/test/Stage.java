@@ -142,6 +142,7 @@ public class Stage implements ClientModInitializer {
                     }
                 } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
             }
+            case "click" -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(0));     // the attack key, once
             case "scope" -> { use = rest.equals("on"); mc.player.getInventory().setSelectedSlot(0); }
             case "count" -> {
                 int n = 0; double y = 0;
@@ -152,6 +153,13 @@ public class Stage implements ClientModInitializer {
                 Progress p = ((AttachmentTarget) mc.player).getAttached(ElysiumGuide.PROGRESS);
                 log(rest + " | sun " + Almanac.sun(mc.level, mc.player.blockPosition()) + " " + Almanac.hour(mc.level, mc.player.blockPosition()) + " term " + Almanac.term(mc.level) + " " + Almanac.season(mc.level)
                         + " | seen " + (p == null ? "" : p.species().keySet() + " parts " + p.parts()) + " | server sun " + Almanac.sun(server.overworld(), mc.player.blockPosition()));
+            }
+            case "photo" -> {                                          // photo NAME: the picture on disk, and the watched animal's health
+                try (var files = java.nio.file.Files.walk(mc.gameDirectory.toPath().resolve("elysium-guide"))) {
+                    for (var p : files.filter(p -> p.getFileName().toString().equals(rest + ".png")).toList())
+                        log("photo " + java.util.Arrays.hashCode(java.nio.file.Files.readAllBytes(p)));
+                } catch (java.io.IOException e) { log("photo none"); }
+                if (watched instanceof net.minecraft.world.entity.LivingEntity l) log("health " + l.getHealth() + " of " + l.getMaxHealth() + ", using item " + mc.player.isUsingItem());
             }
             case "learn" -> server.execute(() -> {                     // learn ECO SPECIES PARTS: writes it into the book
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();

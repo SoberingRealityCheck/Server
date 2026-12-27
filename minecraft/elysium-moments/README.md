@@ -7,10 +7,11 @@ Rare scenes with an animal at their centre, set where and when the real animal d
 |---|---|---|---|
 | Elk stag | mountain regions of the Rockies | dawn, early September to early November | One stag on a ridge, bugling. The call carries far past where he can be seen. Now and then a second stag comes and they lock antlers. |
 | Pronghorn | dry, open, nearly level ground | daylight, larger herds in winter | A herd grazes, takes alarm from the nearest animal outward, runs as one body, wheels, and settles again. |
-| Sandhill cranes | the Rio Grande in New Mexico | winter | They sleep standing in shallow water and leave together at sunrise, come back at dusk, and feed in small groups by day. Bosque del Apache and Bernardo always have them; a few other bends of the river do in any one winter. |
+| Sandhill cranes | the Rio Grande in New Mexico | winter | They sleep standing in shallow water and leave at sunrise, on most days a few at a time over some ten minutes and on about one in eight all together, come back at dusk, and feed in small groups by day. Bosque del Apache and Bernardo always have them; a few other bends of the river do in any one winter. |
 
 The right place, season and hour make a scene possible, not likely: somebody living in elk country meets the stag on one
-dawn in 25 of the season, and a herd on roughly one day in twelve. The cranes' two real winter roosts are the exception.
+dawn in 25 of the season, and a herd on roughly one day in twelve. The cranes are at their two real winter roosts
+every night of the season; the lift-off of the whole roost is the rare part, unless somebody walks into it.
 
 Regions, times and odds are in `src/main/resources/elysium_moments/moments.json`. Group sizes, spacing, direction,
 length of a run, calls and pauses are drawn anew each time.
@@ -21,7 +22,7 @@ leave them alone.
 
 Operators can stage one: `/moment elk`, `rivals`, `pronghorn`, `cranes`, `cranes landing`, `cranes feeding`,
 `cranes roost` (goes to where they sleep), and
-`/moment startle` for whatever is standing about.
+`/moment startle` for whatever is standing about, `/moment drift` for cranes on an ordinary morning.
 
 ## Building
 

@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
@@ -20,13 +19,13 @@ import java.util.function.Predicate;
  * What there is to learn about one animal after the first sighting: found where it belongs, at its own hour or season, and,
  * for a few, caught at the one thing it is known for. From studies.json, by species id or else by entity id.
  */
-public record Study(List<String> where, List<String> hours, List<String> seasons, String doing, String plate) {
+public record Study(List<String> where, List<String> hours, List<String> seasons, String doing, Map<Integer, String> bio) {
     /** The parts beyond the sighting itself, as bits of {@link Progress#parts}. */
     public static final int WHERE = 1, WHEN = 2, DOING = 4;
     /** Margin drawings in the order of textures/gui/hints.png (tools/draw_hints.py). */
     public static final List<String> ICONS = List.of("woods", "edge", "open", "water", "rock", "ridge", "dry", "snow",
-            "dawn", "day", "dusk", "night", "spring", "summer", "autumn", "winter", "call", "run", "lift");
-    private static final Study NONE = new Study(List.of(), List.of(), List.of(), "", "");
+            "dawn", "day", "dusk", "night", "spring", "summer", "autumn", "winter");
+    private static final Study NONE = new Study(List.of(), List.of(), List.of(), "", Map.of());
 
     private static final Map<String, Study> BOOK = new HashMap<>();
     private static final Map<EntityType<?>, Predicate<Entity>> ACTS = new HashMap<>();
@@ -46,8 +45,12 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
         try (var in = new InputStreamReader(Study.class.getResourceAsStream("/elysium_guide/studies.json"), StandardCharsets.UTF_8)) {
             for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) {
                 JsonObject o = e.getValue().getAsJsonObject();
+                Map<Integer, String> bio = new HashMap<>();
+                JsonObject words = o.getAsJsonObject("bio");
+                for (var part : Map.of("where", WHERE, "when", WHEN, "doing", DOING).entrySet())
+                    if (words != null && words.has(part.getKey())) bio.put(part.getValue(), words.get(part.getKey()).getAsString());
                 Study s = new Study(list(o, "where"), list(o, "hours"), list(o, "seasons"),
-                        o.has("doing") ? o.get("doing").getAsString() : "", o.has("plate") ? o.get("plate").getAsString() : "");
+                        o.has("doing") ? o.get("doing").getAsString() : "", Map.copyOf(bio));
                 for (List<String> icons : List.of(s.where, s.hours, s.seasons, s.doing.isEmpty() ? List.<String>of() : List.of(s.doing)))
                     if (!ICONS.containsAll(icons)) throw new IllegalStateException(e.getKey() + ": unknown word in " + icons);
                 BOOK.put(e.getKey(), s);
@@ -68,10 +71,9 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
         return own != null ? own : s.entity() == null ? NONE : BOOK.getOrDefault(s.entity(), NONE);
     }
 
-    /** The parts this animal has at all. A moment only counts where the mod that stages it is installed. */
+    /** The parts this animal has at all. */
     public int parts() {
-        boolean staged = !doing.isEmpty() && (plate.isEmpty() || BuiltInRegistries.ENTITY_TYPE.containsKey(net.minecraft.resources.Identifier.parse(plate)));
-        return (where.isEmpty() ? 0 : WHERE) | (hours.isEmpty() && seasons.isEmpty() ? 0 : WHEN) | (staged ? DOING : 0);
+        return (where.isEmpty() ? 0 : WHERE) | (hours.isEmpty() && seasons.isEmpty() ? 0 : WHEN) | (doing.isEmpty() ? 0 : DOING);
     }
 
     /** The margin drawings of one part, the most telling first. */
@@ -84,11 +86,12 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
         return out;
     }
 
-    /** How finished the drawing is, 1 (pencil) to 4 (colour plate), with these parts learned. */
-    public int stage(int have) {
-        int all = Integer.bitCount(parts()), got = Integer.bitCount(have & parts());
-        if (got == all) return 4;
-        return got == 0 ? 1 : all == 3 ? got + 1 : 3;
+    /** What the page says with these parts learned: each adds a sentence or two to the opening line. */
+    public String bio(String opening, int have) {
+        StringBuilder out = new StringBuilder(opening);
+        for (int part : new int[]{WHERE, WHEN, DOING})
+            if ((have & part) != 0 && bio.containsKey(part)) out.append(out.isEmpty() ? "" : " ").append(bio.get(part));
+        return out.toString();
     }
 
     /** Whether this animal shows one part right now. */

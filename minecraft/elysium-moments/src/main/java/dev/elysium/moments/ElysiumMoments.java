@@ -54,14 +54,11 @@ public final class ElysiumMoments implements ModInitializer {
         FabricDefaultAttributeRegistry.register(CRANE, Crane.attributes());
         Sounds.register();
 
-        // The Field Guide: which page each belongs on, and when its moment is happening.
+        // The Field Guide: which page each belongs on. The scenes themselves are extras and complete nothing.
         Study.alias(ELK, "elysium_fauna:deer/elk", "naturalist:deer");
         Study.alias(PRONGHORN, "elysium_moments:pronghorn", "elysium_moments:pronghorn");
         Study.alias(CRANE, "elysium_moments:crane", "elysium_moments:crane");
         Study.alias(CRANE_FLOCK, "elysium_moments:crane", "elysium_moments:crane");
-        Study.witness(ELK, e -> ((Elk) e).witnessed());
-        Study.witness(PRONGHORN, e -> ((Pronghorn) e).act() == Pronghorn.RUN);
-        Study.witness(CRANE_FLOCK, e -> ((CraneFlock) e).witnessed());
 
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             if (level.dimension() != Level.OVERWORLD) return;
@@ -79,6 +76,7 @@ public final class ElysiumMoments implements ModInitializer {
                         .then(Commands.literal("landing").executes(c -> flock(c.getSource(), true)))
                         .then(Commands.literal("roost").executes(c -> roost(c.getSource())))
                         .then(Commands.literal("feeding").executes(c -> feeding(c.getSource()))))
+                .then(Commands.literal("drift").executes(c -> drift(c.getSource())))
                 .then(Commands.literal("startle").executes(c -> startle(c.getSource())))));
     }
 
@@ -131,6 +129,13 @@ public final class ElysiumMoments implements ModInitializer {
     private static int feeding(CommandSourceStack s) {
         Vec3 at = ahead(s, 24);
         return say(s, "Cranes feeding", Roosts.group(s.getLevel(), (int) at.x, (int) at.z, 6, false));
+    }
+
+    /** Has roosting cranes leave the way they do on most mornings. */
+    private static int drift(CommandSourceStack s) {
+        int n = 0;
+        for (CraneFlock f : s.getLevel().getEntitiesOfClass(CraneFlock.class, AABB.ofSize(s.getPosition(), 400, 200, 400))) { f.drift(60); n++; }
+        return say(s, "They go a few at a time", n);
     }
 
     /** Sets off whatever is standing about. */

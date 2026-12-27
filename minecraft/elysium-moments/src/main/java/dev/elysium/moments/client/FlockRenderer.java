@@ -74,7 +74,7 @@ class FlockRenderer extends EntityRenderer<CraneFlock, FlockRenderer.State> {
         for (int i = 0; i < cast.birds.length; i++) {
             Bird b = cast.birds[i];
             if (b.stands == null) continue;
-            double before = b.lands - here, after = gone < 0 ? -1 : gone - b.leaves;
+            double before = b.lands - here, after = e.up(i, b.leaves, gone);
             if (before > 42) continue;                                                      // not in sight yet
             boolean air = before > 0 || after > 0;
             Vec3 at = position(cast.flight, i, b, before, after);
