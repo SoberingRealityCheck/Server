@@ -10,6 +10,7 @@ import io.github.pirut.chunks3.CubeWorld;
 import dev.elysium.earth.gen.Patience;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -99,7 +100,7 @@ abstract class MapCheckerMixin {
             for (int i = 0; i < 4; i++) if (cubes.skyTop(x + 15 * (i & 1), z + 15 * (i >> 1)) < CubeWorld.MIN_Y) return false;
             return true;
         });
-        if (!here) info.setReturnValue(chunk.getAttachedOrCreate(AttachmentRegistry.BIOME_HOLDER));
+        if (!here) info.setReturnValue(((AttachmentTarget) chunk).getAttachedOrCreate(AttachmentRegistry.BIOME_HOLDER));
     }
 
     @Inject(method = {"getSurfaceBiome(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;", "getUnCachedSurfaceBiome"},
