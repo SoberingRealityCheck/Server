@@ -149,7 +149,8 @@ public final class TravelTest extends SurvivalTest {
             for (int z = -3000; z < 3000; z += 25) for (int x = -6000; x < 6000; x += 25)
                 biomes.merge(source.getNoiseBiome(x >> 2, 12, z >> 2, nether().getChunkSource().randomState().sampler()).getRegisteredName(), 1, Integer::sum);
             log("Nether biomes: " + biomes);
-            check("our own biomes are there", biomes.keySet().stream().filter(b -> b.startsWith("elysium_atlas:")).count() >= 5, "");
+            // alpha islands are too rare to be counted on here
+            for (String ours : new String[]{"hanging_city", "ice_line", "slag_terraces", "spore_field"}) check("our own " + ours + " is there", biomes.containsKey("elysium_atlas:" + ours), "");
         });
 
         var gates = ((dev.elysium.earth.gen.EarthGenerator) on(() -> cubes().generator())).gates();
@@ -215,8 +216,10 @@ public final class TravelTest extends SurvivalTest {
             check("awake it leaves the sky", !stained(gates, g), "");
             check("the map has it, above and below", tear.equals(marked(level(), mark(g))) && marked(nether(), mark(g)) != null, marked(level(), mark(g)) + " " + marked(nether(), mark(g)));
             check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
+            worst = 0;
             step(level(), tear);
             check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
+            check("the world does not stop for it", worst < 1500, worst + " ms");
             BlockPos there = on(player::blockPosition);
             check("to its own halt", Math.abs(there.getX() - g.haltX()) <= 1 && Math.abs(there.getZ() - g.haltZ()) <= 5, there + " halt " + g);
             check("on its feet", on(() -> !player.isInWall() && nether().getBlockState(there.below()).isSolid()), "");
@@ -251,8 +254,10 @@ public final class TravelTest extends SurvivalTest {
             int ash = offer(nether(), down);
             check("three Estus Ash wake it from below", ash == 3 && !on(() -> asleep(nether(), down)), ash);
             check("the map has it before anyone saw it from above", marked(level(), mark(g)) != null, marked(level(), mark(g)));
+            worst = 0;
             step(nether(), down);
             check("leads out", moved(Level.OVERWORLD), on(player::blockPosition));
+            check("the world does not stop while the land there is made", worst < 1500, worst + " ms");
             ticks(60);
             BlockPos up = on(() -> gates.tear(g));
             check("the tear above is open too, its hearths burning", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)) && hearths(level(), up, false) == 0 && hearths(level(), up, true) >= 3, at(up));
