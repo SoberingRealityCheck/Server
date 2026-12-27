@@ -317,6 +317,11 @@ export class World extends DurableObject<Env> {
 			}
 			case "saves":
 				return [...(await this.saves()).values()].reverse();
+			case "crashes": {
+				if (args[0]) return (await (await this.env.SAVES.get(inWorld(this.env, args[0])))?.text())?.slice(0, 900_000) ?? "No such report";
+				const page = await this.env.SAVES.list({ prefix: inWorld(this.env, "crashes/") });
+				return page.objects.map((o) => o.key.slice(inWorld(this.env, "").length)).reverse();
+			}
 			case "rollback": {
 				if (this.container.running) throw new Error("Put the server to sleep first");
 				const save = [...(await this.saves()).values()].find((s) => s.key === args[0]);
@@ -361,6 +366,11 @@ export class Saves extends WorkerEntrypoint<Env, { run: number }> {
 		}
 		if (route === "GET blobs" && /^[0-9a-f]{64}$/.test(id)) return found(await this.env.SAVES.get(inWorld(this.env, blobKey(id))));
 		if (route === "GET manifests" && /^[\w.-]+$/.test(id)) return found(await this.env.SAVES.get(inWorld(this.env, `manifests/${id}`)));
+		if (route === "PUT crashes" && (id === "crashed" || id === "hung")) {
+			const key = `crashes/${new Date().toISOString().replace(/[:.]/g, "-")}-run${run}-${id}.txt`;
+			await this.env.SAVES.put(inWorld(this.env, key), await request.arrayBuffer());
+			return new Response(key);
+		}
 		if (route === "POST commit") {
 			const { reason, files } = await request.json<Manifest & { reason: string }>();
 			const key = `manifests/${new Date().toISOString().replace(/[:.]/g, "-")}-run${run}.json`;

@@ -12,6 +12,7 @@
     uv run game.py console stay-awake 120 do not sleep for 120 minutes
     uv run game.py console threads        what the server is busy with, when it does not answer
     uv run game.py log [LINES]            the server's own log
+    uv run game.py crashes [KEY]          reports of past crashes, newest first, or one of them
     uv run game.py probe [NAME]           what a player sees in the list, or on joining
     uv run game.py where                  which data centre it runs in
     uv run game.py place NAME REGION      create a world name and show where it landed
@@ -24,7 +25,7 @@ import json, os, re, subprocess, sys, time, uuid
 
 from job import ENDED, HERE, TOKEN, account, api
 
-OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place"}
+OPS = {"status", "allow", "disallow", "wake", "sleep", "console", "log", "probe", "saves", "rollback", "where", "place", "crashes"}
 
 
 def call(acct: str, op: str, args: list[str]):
