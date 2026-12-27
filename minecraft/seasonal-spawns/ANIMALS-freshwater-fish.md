@@ -21,6 +21,9 @@ Rules: `fish-freshwater.rules`. Mods: SeaLife (v26.2.0) and Naturalist
   Naturalist's `has_*` tags. Terralith and Biomes O' Plenty biomes are
   mostly left out.
 
+The pack has bass, catfish and piranha twice, and anglerfish too. SeaLife's four are
+switched off, so the "SeaLife" lines under them no longer apply.
+
 ### Bass (`sealife:bass`, `naturalist:bass`)
 
 - **In the pack.** SeaLife: forest, plains, swamp, meadow, river.
