@@ -26,5 +26,6 @@ public final class EarthMod implements ModInitializer {
         LoadedBlockEntities.register();
         PassagePayloads.register();
         Keeping.register();
+        EarthCommands.register();
     }
 }

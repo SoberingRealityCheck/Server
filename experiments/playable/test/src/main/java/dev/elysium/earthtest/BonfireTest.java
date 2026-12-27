@@ -149,6 +149,7 @@ public final class BonfireTest extends SurvivalTest {
         });
 
         section("through the gate", () -> {
+            run("gamemode creative @a");       // four blocks south of the tear may be rock
             BlockPos tear = on(() -> Gates.world().tear(first[0]));
             goTo(tear.south(4));
             passes("in", tear);

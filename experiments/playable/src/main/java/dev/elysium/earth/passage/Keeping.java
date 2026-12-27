@@ -2,6 +2,7 @@ package dev.elysium.earth.passage;
 
 import dev.elysium.atlas.travel.Passage;
 import dev.elysium.atlas.travel.Passage.Way;
+import dev.elysium.earth.gen.Patience;
 import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.CubicLevel;
 import io.github.pirut.chunks3.ServerCubeWorld;
@@ -19,6 +20,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +46,8 @@ public final class Keeping implements Passage.Keeper {
     private static final int PATIENCE = Integer.getInteger("elysium.passage.patience", 2400), SETTLING = 700;
     /** Ticks before a move within a world puts up the screen: most are over sooner, and would only flash it. */
     private static final int QUIET = 4;
+    /** Chunks from the middle of the End that the dragon's fight needs. */
+    private static final int ARENA = 8;
 
     public static final Keeping INSTANCE = new Keeping();
 
@@ -68,6 +72,15 @@ public final class Keeping implements Passage.Keeper {
         Arrived(ServerPlayer player, Entity mount) { this.player = player; this.mount = mount; }
     }
 
+    /** Someone dead, and whether they have asked to live again. */
+    private static final class Fallen {
+        final ServerPlayer player;
+        int age;
+        boolean asked;
+        Fallen(ServerPlayer player) { this.player = player; }
+    }
+
+    private final Map<UUID, Fallen> fallen = new HashMap<>();
     private final List<Trip> trips = new ArrayList<>();
     private final Map<UUID, Arrived> arrived = new HashMap<>();
     /** Everyone and everything kept, by entity; read by other threads too. */
@@ -75,6 +88,8 @@ public final class Keeping implements Passage.Keeper {
     private final Map<Long, CompletableFuture<Void>> ground = new HashMap<>();
     /** Set while a kept traveller is moved, so that their move isn't caught again. */
     private boolean moving;
+    /** Set while someone comes back to life whose land is ready. */
+    private boolean reviving;
 
     private Keeping() {}
 
@@ -163,23 +178,73 @@ public final class Keeping implements Passage.Keeper {
             CompletableFuture<Void> wide = ground.get(column);
             return wide == null || wide.isDone();
         }
-        ChunkPos middle = ChunkPos.containing(pos);
+        // The dragon's fight looks at its whole island as soon as anyone is there, and made it while the server waited.
+        return chunks(level, ChunkPos.containing(pos), 1) & (level.dimension() != Level.END || chunks(level, ChunkPos.ZERO, ARENA));
+    }
+
+    /** Whether the chunks about one are loaded; asks for them if not. */
+    private static boolean chunks(ServerLevel level, ChunkPos middle, int reach) {
         boolean ready = true;
-        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+        for (int dz = -reach; dz <= reach; dz++) for (int dx = -reach; dx <= reach; dx++)
             ready &= level.getChunkSource().getChunkNow(middle.x() + dx, middle.z() + dz) != null;
-        if (!ready) level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, middle, 2);
+        if (!ready) level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, middle, reach + 1);
         return ready;
+    }
+
+    // Coming back to life ------------------------------------------------------------------------
+
+    /**
+     * A dead player asks to live again. False while the land where they will is being made, which is asked for from the moment
+     * they die: they stay on the screen that told them of their death, and are let through by {@link #tick}.
+     */
+    public boolean mayRespawn(ServerPlayer player) {
+        if (reviving || player.isAlive() && !player.wonGame) return true;
+        Fallen fallen = this.fallen.computeIfAbsent(player.getUUID(), id -> new Fallen(player));
+        if (fallen.age > PATIENCE || homeReady(player)) { this.fallen.remove(player.getUUID()); return true; }
+        fallen.asked = true;
+        return false;
+    }
+
+    private boolean homeReady(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        var own = player.getRespawnConfig();
+        var home = own == null ? server.getRespawnData() : own.respawnData();
+        ServerLevel level = server.getLevel(home.dimension());
+        return level == null || ready(level, home.pos());
+    }
+
+    private void revive(MinecraftServer server) {
+        for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers()))
+            if (!player.isAlive()) fallen.computeIfAbsent(player.getUUID(), id -> new Fallen(player));
+        for (var it = List.copyOf(fallen.entrySet()).iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            Fallen f = entry.getValue();
+            if (f.player.connection == null || f.player.connection.player != f.player || f.player.hasDisconnected()) { fallen.remove(entry.getKey()); continue; }
+            f.age++;
+            if (!(homeReady(f.player) || f.age > PATIENCE) || !f.asked) continue;
+            fallen.remove(entry.getKey());
+            reviving = true;
+            try {
+                Patience.during(false, () -> {
+                    f.player.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+                    return null;
+                });
+            } finally {
+                reviving = false;
+            }
+        }
     }
 
     // On the way ---------------------------------------------------------------------------------
 
     private void tick(MinecraftServer server) {
+        revive(server);
         for (Trip trip : List.copyOf(trips)) if (trips.contains(trip)) step(trip);
         for (Arrived a : List.copyOf(arrived.values())) if (++a.age > SETTLING || !canKeep(a.player)) {
             if (a.age > SETTLING) LOG.warn("{} arrived at {} but their game never said it was ready", a.player.getPlainTextName(), a.player.blockPosition().toShortString());
             settled(a.player);
         }
-        if (trips.isEmpty()) ground.clear();
+        if (trips.isEmpty() && fallen.isEmpty()) ground.clear();
     }
 
     private void step(Trip trip) {
@@ -233,7 +298,8 @@ public final class Keeping implements Passage.Keeper {
         moving = true;
         Entity there;
         try {
-            there = trip.traveller.teleport(to);
+            // A tick never waits for map tiles and is left where it is instead; nobody may be left halfway.
+            there = Patience.during(false, () -> trip.traveller.teleport(to));
         } finally {
             moving = false;
         }
@@ -276,5 +342,5 @@ public final class Keeping implements Passage.Keeper {
         free(player);
     }
 
-    private void clear() { trips.clear(); arrived.clear(); kept.clear(); ground.clear(); }
+    private void clear() { trips.clear(); fallen.clear(); arrived.clear(); kept.clear(); ground.clear(); }
 }

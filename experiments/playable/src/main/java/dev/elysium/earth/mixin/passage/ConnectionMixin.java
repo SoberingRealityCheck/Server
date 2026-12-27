@@ -3,6 +3,7 @@ package dev.elysium.earth.mixin.passage;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.elysium.earth.passage.Keeping;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -31,5 +32,11 @@ abstract class ConnectionMixin {
     private void elysium$standStill(ServerPlayer player, Operation<Void> tick) {
         if (Keeping.INSTANCE.holds(player)) resetFlyingTicks();
         else tick.call(player);
+    }
+
+    /** Living again asks for the land there, which held the whole server up for ten seconds. */
+    @Inject(method = "handleClientCommand", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;resetLastActionTime()V"), cancellable = true)
+    private void elysium$readyFirst(ServerboundClientCommandPacket packet, CallbackInfo info) {
+        if (packet.getAction() == ServerboundClientCommandPacket.Action.PERFORM_RESPAWN && !Keeping.INSTANCE.mayRespawn(player)) info.cancel();
     }
 }

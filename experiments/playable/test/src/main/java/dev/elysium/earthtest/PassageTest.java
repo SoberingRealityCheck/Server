@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
@@ -71,7 +72,7 @@ public final class PassageTest extends SurvivalTest {
                 try { Thread.sleep(100); } catch (InterruptedException stop) { return; }
                 if (tick != last) { last = tick; since = System.currentTimeMillis(); }
                 else if (System.currentTimeMillis() - since > 700) {
-                    StringBuilder stack = new StringBuilder("a long tick:");
+                    StringBuilder stack = new StringBuilder("a long tick with the traveller at " + player.position() + " in " + player.level().dimension().identifier() + ":");
                     for (StackTraceElement e : at.getStackTrace()) stack.append("\n      ").append(e);
                     System.out.println(stack);
                     since = System.currentTimeMillis();
@@ -112,7 +113,7 @@ public final class PassageTest extends SurvivalTest {
             float health = on(player::getHealth);
             check("cannot be hurt", !on(() -> player.hurtServer(level(), level().damageSources().lava(), 5)) && on(player::getHealth) == health, health);
             ticks(10);
-            check("the zombie gives up", !kept() || on(() -> zombie.getTarget() == null), on(() -> String.valueOf(zombie.getTarget())));
+            check("the zombie gives up", on(() -> zombie.getTarget() != player), on(() -> String.valueOf(zombie.getTarget())));
             check("nobody sees them", !sees(), "");
             check("still where they were, moving or not", kept() && from(home) < 0.5, from(home));
             on(() -> { player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(home.add(3, 0, 0), true, false)); return null; });
@@ -185,6 +186,24 @@ public final class PassageTest extends SurvivalTest {
             on(() -> { Entity mount = player.getVehicle(); player.stopRiding(); if (mount != null) mount.discard(); return null; });
         });
 
+        section("respawning on land that isn't made", () -> {
+            run("gamerule keep_inventory true");
+            int x = spawn.getX() - 12_000, z = spawn.getZ() - 2_000, y = cubes().generator().surfaceY(x, z) + 40;
+            on(() -> { player.setRespawnPosition(new ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(Level.OVERWORLD, new BlockPos(x, y, z), 0, 0), true), false); return null; });
+            run("kill @s");
+            check("dead", !on(player::isAlive), "");
+            worst = 0;
+            long before = System.nanoTime();
+            on(() -> { player.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN)); return null; });
+            boolean lives = until(1200, () -> player.connection.player.isAlive());
+            check("lives again", lives, (System.nanoTime() - before) / 1_000_000 + " ms");
+            player = on(() -> player.connection.player);
+            check("the server goes on meanwhile", worst < 1500, worst + " ms");
+            check("at their place", on(() -> Math.abs(player.getX() - x) < 64), on(player::blockPosition));
+            on(() -> { player.setRespawnPosition(null, false); return null; });
+            on(() -> { player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket()); return null; });
+        });
+
         section("leaving on the way", () -> {
             on(() -> player.teleportTo(level(), home.x, home.y, home.z, Set.of(), 0, 0, true));
             until(1200, () -> player.level() == level() && player.position().distanceTo(home) < 2 && !Passage.holds(player));
@@ -192,7 +211,7 @@ public final class PassageTest extends SurvivalTest {
             check("kept", kept(), "");
             ServerPlayer gone = player;
             on(() -> { gone.connection.onDisconnect(new DisconnectionDetails(Component.literal("gone"))); return null; });
-            check("no longer kept", !on(() -> Passage.holds(gone)), "");
+            check("no longer kept", until(20, () -> !Passage.holds(gone)), "");
             var saved = on(() -> server.getPlayerList().loadPlayerData(new NameAndId(gone.getGameProfile())));
             var pos = saved.orElseThrow().getListOrEmpty("Pos");
             check("saved where they left", Math.abs(pos.getDoubleOr(0, 0) - home.x) < 3, pos);

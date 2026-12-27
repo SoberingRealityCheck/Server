@@ -37,8 +37,12 @@ public final class TileCache<T> {
         }
         T value;
         try {
+            // Another thread is at it, perhaps for a second or more; one that may not wait asks again later.
+            if (mine == null && Patience.none() && !future.isDone()) throw new TileSource.Missing("tile " + level + "/" + tx + "_" + tz + " is being read", null);
             value = DataWaits.join(future);
         } catch (CompletionException failure) {
+            // Another thread's failure is told anew, or a report shows how that thread got here and not who fell over it.
+            if (mine == null && failure.getCause() instanceof TileSource.Missing missing) throw new TileSource.Missing(missing.getMessage(), missing);
             throw failure.getCause() instanceof RuntimeException cause ? cause : failure;
         }
         recent[slot] = key; recent[slot + 1] = value;
