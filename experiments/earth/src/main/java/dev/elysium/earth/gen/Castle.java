@@ -261,8 +261,8 @@ final class Castle extends Ruin {
 
     /** Leaded glass, much of it gone, so that day falls into the halls in shafts. The black has kept its panes, and made them dark. */
     private BlockState pane(int px, int y, int pz) {
-        if (noise.even(px + pz, y * 0.8, 6, 425) < 0.5 - 0.2 * gloom) return AIR;
-        return noise.even(px - pz, y * 0.5, 14, 426) < 0.75 * gloom ? GLASS : PANE;
+        if (noise.even(px + pz, y * 0.8, 6, 425) < 0.55 - 0.15 * gloom) return AIR;
+        return noise.even(px - pz, y * 0.5, 14, 426) < 0.4 * gloom ? GLASS : PANE;
     }
 
     // Building -----------------------------------------------------------------------------------
@@ -483,8 +483,8 @@ final class Castle extends Ruin {
                     double skin = body + spread + (course ? 0.9 : 0);
                     if (d <= skin || rib) state = course && d > body - 0.5 || rib && (into > 5.9 && d > body + reach - 1.5) ? tracery(px, y, pz) : wall(px, y, pz, 5);
                     // Tall windows between the buttresses, cut back in two steps to dark glass.
-                    double low = storey == 0 ? 9 : 5, topmost = tall - 4, width = Math.min(3.6, pitch * body / 2 - 2.8);
-                    if (state != null && !rib && up > low && up < tall - 1 && k > 7) {
+                    double low = storey == 0 ? 4 : 5, topmost = tall - 4, width = Math.min(3.6, pitch * body / 2 - 2.8);
+                    if (state != null && !rib && up > low && up < tall - 1 && k > 4) {
                         double head = topmost - Math.pow(between / width, 1.5) * 4.5;
                         boolean mullion = between < 0.55 && width > 2;
                         if (between < width + 0.9 && up < head + 1.3 && d > body - 0.6) state = tracery(px, y, pz);
