@@ -31,6 +31,7 @@ public final class ElysiumGuide implements ModInitializer {
     @Override
     public void onInitialize() {
         Guide.load();
+        Study.load();
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id("guidebook"));
         Registry.register(BuiltInRegistries.ITEM, key, new GuidebookItem(new Item.Properties().setId(key).stacksTo(1)));
         PROGRESS = AttachmentRegistry.create(id("progress"), b -> b.persistent(Progress.CODEC).copyOnDeath()
