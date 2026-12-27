@@ -231,6 +231,26 @@ public final class EarthCastles implements Built {
         return near(x - reach, z - reach, x + reach, z + reach).stream().flatMap(c -> c instanceof Country land ? land.places().stream() : java.util.stream.Stream.of(c)).map(c -> new Spot(c.getClass().getSimpleName(), c.x, c.base, c.z, (int) Math.ceil(c.wide))).toList();
     }
 
+    /** A ruin worth a mark on a map, by what it is, with the ground in its middle. */
+    public record Known(String kind, int x, int y, int z) {}
+
+    /** The castles, villages, halls and battlefields in a box, of those laid out so far: never waits for the map. */
+    public List<Known> known(int x0, int z0, int x1, int z1) {
+        List<Known> found = new ArrayList<>();
+        if (raisedAsked) for (Ruin c : asked) mark(c, x0, z0, x1, z1, found);
+        for (long j = Math.floorDiv(z0 - AFIELD, APART); j <= Math.floorDiv(z1 + AFIELD, APART); j++) for (long i = Math.floorDiv(x0 - AFIELD, APART); i <= Math.floorDiv(x1 + AFIELD, APART); i++) {
+            List<Ruin> square = squares.get(i << 32 | j & 0xFFFFFFFFL);
+            if (square != null && !square.isEmpty() && !(raisedAsked && replaced(square.get(0)))) for (Ruin c : square) if (!raisedAsked || !replaced(c)) mark(c, x0, z0, x1, z1, found);
+        }
+        return found;
+    }
+
+    private static void mark(Ruin c, int x0, int z0, int x1, int z1, List<Known> found) {
+        if (c.x < x0 || c.x > x1 || c.z < z0 || c.z > z1) return;
+        String kind = c instanceof Castle ? "castle" : c instanceof WalledVillage ? "village" : c instanceof GrandHall ? "hall" : c instanceof Battlefield ? "battlefield" : null;
+        if (kind != null) found.add(new Known(kind, c.x, c.dug(c.x, c.z), c.z));
+    }
+
     /** What may reach a column: terrain asks for neighbouring columns in turn. */
     private List<Ruin> here(int x, int z) {
         int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);

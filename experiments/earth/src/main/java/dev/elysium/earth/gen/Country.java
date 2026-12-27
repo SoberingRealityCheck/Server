@@ -67,6 +67,7 @@ final class Country extends Ruin {
     Country(List<Ruin> domain, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator ground, Land map, EarthCastles.Free free, JsonObject data) {
         super(domain.get(0).x, domain.get(0).z, reach(domain), seed, gloom, noise, decay, ground);
         this.domain = List.copyOf(domain); this.map = map; this.free = free; this.data = data;
+        like(domain.get(0));
         hedges = decay.green() > 0.4 && decay.dust() < 0.45;
     }
 
@@ -79,7 +80,12 @@ final class Country extends Ruin {
     private Plan laid() {
         Plan known = plan;
         if (known != null) return known;
-        synchronized (this) { return plan != null ? plan : (plan = new Surveyor().survey()); }
+        synchronized (this) {
+            if (plan != null) return plan;
+            plan = new Surveyor().survey();
+        }
+        System.out.println("[castles] of " + x + " " + z + " " + plan());
+        return plan;
     }
 
     private static long key(double a, double b, int cell) { return (long) Math.floorDiv((int) Math.floor(a), cell) << 32 | Math.floorDiv((int) Math.floor(b), cell) & 0xFFFFFFFFL; }
@@ -610,7 +616,7 @@ final class Country extends Ruin {
                     j = Math.min(n - 1, j + 1);
                     int a = Math.max(0, i - 1);
                     double[] p = even.get(a), q = even.get(j);
-                    places.add(new Bridge(p[0], p[1], Math.round(level[a]), q[0], q[1], Math.round(level[j]), seed + 7000 + places.size(), gloom, noise, decay, land));
+                    places.add(new Bridge(p[0], p[1], Math.round(level[a]), q[0], q[1], Math.round(level[j]), seed + 7000 + places.size(), gloom, noise, decay, land).like(domain.get(0)));
                 } else j = i + 1;
                 for (int k = i; k < j; k++) {
                     double[] p = even.get(k), q = even.get(k + 1);
@@ -658,7 +664,7 @@ final class Country extends Ruin {
             return best;
         }
 
-        void settle(double px, double pz, double toward, Trade trade) { places.add(new Homestead((int) px, (int) pz, toward, trade, seed + 9000 + places.size(), gloom, noise, decay, land)); }
+        void settle(double px, double pz, double toward, Trade trade) { places.add(new Homestead((int) px, (int) pz, toward, trade, seed + 9000 + places.size(), gloom, noise, decay, land).like(domain.get(0))); }
 
         /** The trades that want room stand along the lanes before the gates, closer together the nearer they are. */
         void before(WalledVillage village) {

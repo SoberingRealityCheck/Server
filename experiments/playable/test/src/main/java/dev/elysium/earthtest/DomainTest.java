@@ -61,8 +61,8 @@ public final class DomainTest extends GearTest {
         until(400, () -> cubes().readyAround(box) && level().isPositionEntityTicking(box));
         Find found = boxes.get(box);
         run("gamemode survival");
-        useOn(box);
-        ticks(3);
+        // The pack swaps a chest for one with loot for each player, and a click may fall just then.
+        for (int n = 0; n < 3 && on(() -> player.containerMenu == player.inventoryMenu); n++) { useOn(box); ticks(5); }
         int items = on(() -> player.containerMenu == player.inventoryMenu ? -1 : (int) player.containerMenu.slots.stream().limit(27).filter(s -> s.hasItem()).count());
         on(() -> { player.closeContainer(); return null; });
         run("gamemode spectator");
@@ -110,6 +110,27 @@ public final class DomainTest extends GearTest {
         run("gamemode spectator");
     }
 
+    /** Faces a player could see in the 128 blocks about a place, which is what drawing it costs, in thousands. */
+    private long faces(BlockPos middle) {
+        BlockPos stop = middle.above(30);
+        arrive(stop);
+        until(600, () -> { for (int k = 0; k < 9; k++) if (!cubes().readyAround(middle.offset(56 * (k % 3 - 1), 0, 56 * (k / 3 - 1)))) return false; return true; });
+        return on(() -> {
+            long seen = 0;
+            var at = new BlockPos.MutableBlockPos();
+            for (int x = middle.getX() - 64; x < middle.getX() + 64; x++) for (int z = middle.getZ() - 64; z < middle.getZ() + 64; z++) {
+                int ground = cubes().generator().surfaceY(x, z);
+                for (int y = ground - 6; y < Math.max(ground + 40, middle.getY() + 90); y++) {
+                    BlockState state = level().getBlockState(at.set(x, y, z));
+                    if (state.isAir()) continue;
+                    if (!state.isSolidRender() && state.getCollisionShape(level(), at).isEmpty()) { seen += 4; continue; }
+                    for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) { BlockState by = level().getBlockState(at.set(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ())); if (!by.isSolidRender()) seen++; }
+                }
+            }
+            return seen / 1000;
+        });
+    }
+
     @Override void play() {
         String[] at = PLACE.split(",");
         int x = Integer.parseInt(at[0].trim()), z = Integer.parseInt(at[1].trim());
@@ -135,6 +156,10 @@ public final class DomainTest extends GearTest {
             }
             for (EarthCastles.Spot ruin : domain)
                 log("   " + ruin.kind() + ": " + boxes.values().stream().filter(f -> f.ruin == ruin).count() + " boxes, " + spawners.values().stream().filter(f -> f.ruin == ruin).count() + " spawners");
+        });
+        section("what it costs to draw", () -> {
+            for (int[] by : new int[][]{{-3000, 0}, {3000, 0}, {0, -3000}, {0, 3000}}) log("   open country: " + faces(ground(x + by[0], z + by[1])) + " thousand faces");
+            for (EarthCastles.Spot ruin : domain) log("   " + ruin.kind() + ": " + faces(new BlockPos(ruin.x(), ruin.y(), ruin.z())) + " thousand faces");
         });
         section("its chests open filled", () -> {
             check("there are chests or barrels", !boxes.isEmpty(), boxes.size());

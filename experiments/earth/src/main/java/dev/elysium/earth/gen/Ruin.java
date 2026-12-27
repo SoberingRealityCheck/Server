@@ -30,7 +30,7 @@ abstract class Ruin {
     protected final Decay decay;
     /** Height of the natural ground. */
     protected final DoubleBinaryOperator land;
-    protected final GateHall.Stone stone;
+    protected GateHall.Stone stone;
     private volatile Masonry made;
 
     Ruin(int x, int z, int wide, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
@@ -40,6 +40,9 @@ abstract class Ruin {
         GateHall.Stone[] of = GateHall.stones(decay);
         stone = of[RandomSource.create(seed).nextInt(of.length)];
     }
+
+    /** Built of the same stone as another, from the same quarry. */
+    <T extends Ruin> T like(Ruin other) { stone = other.stone; @SuppressWarnings("unchecked") T self = (T) this; return self; }
 
     /** The ground once built on, at a column whose natural height is given. */
     abstract double ground(int px, int pz, double natural);
