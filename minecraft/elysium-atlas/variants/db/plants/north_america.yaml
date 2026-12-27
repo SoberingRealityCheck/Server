@@ -780,8 +780,8 @@ woolly_desert_marigold:
   latin: Baileya pleniradiata
   form: flower
   range: Sandy flats and washes of the Mojave and Sonoran deserts.
-  render: 'flowers("friendsandfoes:buttercup", "short_dry_grass", weights=[1, 2])'
-  stand_in: Friends and Foes buttercup.
+  render: 'flowers("wilderwild:marigold", "short_dry_grass", weights=[1, 2])'
+  stand_in: Wilder Wild marigold.
 
 mexican_gold_poppy:   # an annual that is over by May, unlike the California poppy of the coast
   name: Mexican gold poppy
