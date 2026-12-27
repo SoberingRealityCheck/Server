@@ -14,6 +14,7 @@ public class StationDump {
             int bad = 0;
             for (long seed = 0; seed < Long.parseLong(args[1]); seed++) {
                 StationGen s = StationGen.build(seed);
+                if (s.swept > 2000 || seed < 8) System.out.println("seed " + seed + " swept " + s.swept + " unsupported blocks");
                 if (!s.walkable()) {
                     bad++;
                     System.out.println("seed " + seed + " is not walkable " + s.halls.size() + " halls");

@@ -388,6 +388,43 @@ def cut(scene):
     return cells
 
 
+# ---- baking for the station ---------------------------------------------------------------------------------
+
+BW, BH = 65, 49          # blocks: what fits a mural hall wall
+FACINGS = ("east", "south", "west", "north")
+SHAPES = ("straight", "inner_left", "inner_right", "outer_left", "outer_right")
+
+
+def code(state, gold):
+    if gold:
+        return 43
+    if state == "full":
+        return 0
+    if state.startswith("slab"):
+        return 1 if "bottom" in state else 2
+    props = dict(p.split("=") for p in state[state.index("[") + 1:-1].split(","))
+    return 3 + FACINGS.index(props["facing"]) * 10 + (props["half"] == "top") * 5 + SHAPES.index(props["shape"])
+
+
+def bake(path):
+    """All six scenes as (x, y, z, code) bytes, for StationGen. Drawn full size, then brought down to the wall."""
+    global W, H
+    out = bytearray()
+    for scene in SCENES:
+        s = scene()
+        s.depth = np.asarray(Image.fromarray(s.depth).resize((BW * 2, BH * 2), Image.BILINEAR), np.float32)
+        s.gold = np.asarray(Image.fromarray(s.gold).resize((BW * 2, BH * 2), Image.NEAREST))
+        full = W, H
+        W, H = BW, BH
+        cells = [(x, y, z, code(st, g)) for (x, y, z), (st, g) in sorted(cut(s).items()) if st != "air"]
+        W, H = full
+        out += len(cells).to_bytes(4, "big")
+        for c in cells:
+            out += bytes(c)
+    open(path, "wb").write(out)
+    print(len(out), "bytes")
+
+
 def block(state, gold, with_gold):
     if gold and with_gold:          # metal, not lamps: lit froglight drowns the carving round it
         return "gold_block"
@@ -422,10 +459,14 @@ def shade(scene, path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")
+    ap.add_argument("--bake", action="store_true", help="write all six to OUT for the station")
     ap.add_argument("--preview")
     ap.add_argument("--scene", type=int, default=5, help="1 to 6, read upward")
     ap.add_argument("--sheet", help="draw all six previews into one picture")
     a = ap.parse_args()
+    if a.bake:
+        bake(a.out)
+        raise SystemExit
     if a.sheet:
         sheet = Image.new("RGB", (PW * 9 + 24, PH * 6 + 12), "black")
         for i, scene in enumerate(SCENES):

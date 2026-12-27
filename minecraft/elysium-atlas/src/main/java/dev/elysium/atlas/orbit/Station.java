@@ -11,11 +11,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.Vec3;
 
@@ -67,6 +69,7 @@ public final class Station {
 
     /** The old world's stone: a warm grey that reads against space, dark only in its recesses. */
     private static BlockState state(byte id) {
+        if (id >= StationGen.MURAL && id <= StationGen.MURAL_GOLD) return carving(id - StationGen.MURAL);
         return switch (id) {
             case StationGen.TILE -> Blocks.TUFF_BRICKS.defaultBlockState();
             case StationGen.TRIM -> Blocks.POLISHED_TUFF.defaultBlockState();
@@ -76,6 +79,8 @@ public final class Station {
             case StationGen.COLD -> Blocks.SEA_LANTERN.defaultBlockState();
             case StationGen.WARM -> Blocks.SHROOMLIGHT.defaultBlockState();
             case StationGen.CHAIN -> Blocks.IRON_CHAIN.defaultBlockState();
+            case StationGen.CHAIN_X -> Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+            case StationGen.CHAIN_Z -> Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
             case StationGen.BEAM -> Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP);
             case StationGen.STAIR_E, StationGen.STAIR_S, StationGen.STAIR_W, StationGen.STAIR_N ->
                     stair(id - StationGen.STAIR_E, Half.BOTTOM);
@@ -96,6 +101,20 @@ public final class Station {
             case StationGen.RUBBLE -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
             default -> Blocks.AIR.defaultBlockState();
         };
+    }
+
+    /** A shape of the carvings' pale stone; the numbering is tools/orbit/mural.py's. */
+    private static BlockState carving(int code) {
+        if (code == 43) return Blocks.GOLD_BLOCK.defaultBlockState();
+        if (code == 0) return Blocks.POLISHED_DIORITE.defaultBlockState();
+        if (code < 3) return Blocks.POLISHED_DIORITE_SLAB.defaultBlockState()
+                .setValue(SlabBlock.TYPE, code == 1 ? SlabType.BOTTOM : SlabType.TOP);
+        int k = code - 3;
+        Direction facing = new Direction[]{Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH}[k / 10];
+        StairsShape shape = new StairsShape[]{StairsShape.STRAIGHT, StairsShape.INNER_LEFT, StairsShape.INNER_RIGHT,
+                StairsShape.OUTER_LEFT, StairsShape.OUTER_RIGHT}[k % 5];
+        return Blocks.POLISHED_DIORITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing)
+                .setValue(StairBlock.HALF, k / 5 % 2 == 0 ? Half.BOTTOM : Half.TOP).setValue(StairBlock.SHAPE, shape);
     }
 
     /** side: 0 to 3 for east, south, west, north, the way the tall side of the stair faces. */

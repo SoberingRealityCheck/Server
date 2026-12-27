@@ -27,7 +27,8 @@ public final class StationGen {
             UNDER_E = 21, UNDER_S = 22, UNDER_W = 23, UNDER_N = 24,   // stairs upside down
             SLAB_LOW = 25, SLAB_HIGH = 26, WALL = 27, ROD = 28,
             LAMP = 29,                                                 // unseen light
-            LANTERN = 30;
+            LANTERN = 30, CHAIN_X = 31, CHAIN_Z = 32,                    // chains lying on a floor
+            MURAL = 40, MURAL_GOLD = 83;                               // 40..82 are the carvings' stone shapes
 
     public static final int W = 441, H = 496, C = W / 2;
     /** Top surface of the ring deck. */
@@ -124,11 +125,12 @@ public final class StationGen {
             flyer(tierAt(tiers, y).r - 1, ARM - pendR + 2, y, y - pick(4, 14), 4 - i, i == 0 ? 4 : 2);
         }
         receiver();
+        windowLights();       // before the halls are carved, so only the outer skin can be lit
         interior(tiers);
         greatWindow(tiers.get(0));
         greatAlcove();
         restraints();
-        windowLights();
+        sweep();
     }
 
     /**
@@ -508,6 +510,7 @@ public final class StationGen {
                     face(GREAT, out - 3, y + dy, v, TILE);
                 } else if (off < 0.6 && d > radius * 0.24 && d < radius * 0.64) face(GREAT, out - 3, y + dy, v, WALL);
                 else if (Math.abs(off - 1.6) < 0.5 && d > radius * 0.3 && d < radius * 0.56) face(GREAT, out - 4, y + dy, v, BARS);
+                else if (off < 0.6 && d >= radius * 0.64) face(GREAT, out - 3, y + dy, v, TRIM);   // out to the rim
                 else if (d < radius * 0.1) face(GREAT, out - 2, y + dy, v, COLD);
                 else if (d < radius * 0.24 && off < 0.9) face(GREAT, out - 3, y + dy, v, TRIM);
             }
@@ -529,8 +532,10 @@ public final class StationGen {
             }
         }
         if (best == null) return;
-        int reach = Math.max(4, (int) (greatFace * 0.52)) - 4;
-        for (int v = -greatR + 3; v <= greatR - 3; v++)
+        boolean nave = best.kind.equals("mural");
+        int reach = nave ? 34 : Math.max(4, (int) (greatFace * 0.52)) - 4;
+        int across = nave ? Math.min(13, greatR - 3) : greatR - 3;
+        for (int v = -across; v <= across; v++)
             for (int y = best.y + 1; y <= best.y + best.height - 2; y++) {
                 if (Math.hypot(v, y - greatY) > greatR - 3) continue;
                 for (int u = reach; u <= greatFace - 5; u++) {
@@ -637,6 +642,12 @@ public final class StationGen {
             for (int w = 0; w <= c; w++) {
                 int up = (c - w) * 2;
                 for (int sg = -1; sg <= 1; sg += 2) {
+                    if (up > 0) {          // tracery under the pitch, so no stone of it hangs free
+                        box.put(sg * w, sg * w, y + 1, y + up, r, r, WALL);
+                        box.put(sg * w, sg * w, y + 1, y + up, -r, -r, WALL);
+                        box.put(r, r, y + 1, y + up, sg * w, sg * w, WALL);
+                        box.put(-r, -r, y + 1, y + up, sg * w, sg * w, WALL);
+                    }
                     box.put(sg * w, sg * w, y + 1 + up, y + 1 + up, r, r, SLAB_LOW);
                     box.put(sg * w, sg * w, y + 1 + up, y + 1 + up, -r, -r, SLAB_LOW);
                     box.put(r, r, y + 1 + up, y + 1 + up, sg * w, sg * w, SLAB_LOW);
@@ -687,20 +698,64 @@ public final class StationGen {
         arrival = new int[]{r - 2, 0};
     }
 
-    /** The old world held something here: chains from the pinnacles towards the plinth, most of them snapped. */
+    /** The old world held something here: chains from the pinnacles towards the plinth, snapped and lying. */
     private void restraints() {
         for (int[] c : crystals) {
-            double len = Math.hypot(c[0], c[2]);
-            boolean whole = rng.nextInt(4) == 0;
-            double reach = whole ? 0.75 : span(0.12, 0.4);
-            int anchor = DECK + 9;
-            for (int k = 3; k < len * reach; k++) {
-                double f = k / len;
-                int x = (int) Math.round(c[0] * (1 - f)), z = (int) Math.round(c[2] * (1 - f));
-                int y = (int) Math.round(anchor - f * 6 - Math.sin(f * Math.PI) * 2);
-                if (at(x, y, z) == AIR) blk(x, y, z, CHAIN);
+            double reach = rng.nextInt(4) == 0 ? 0.75 : span(0.12, 0.4);
+            int x = c[0], z = c[2], tx = (int) Math.round(c[0] * (1 - reach)), tz = (int) Math.round(c[2] * (1 - reach));
+            // in straight runs, so every link meets the next
+            while (x != tx || z != tz) {
+                boolean alongX = Math.abs(tx - x) * Math.abs(c[2]) >= Math.abs(tz - z) * Math.abs(c[0]) && x != tx || z == tz;
+                if (alongX) x += Integer.signum(tx - x);
+                else z += Integer.signum(tz - z);
+                if (at(x, DECK + 1, z) == AIR && at(x, DECK, z) != AIR) blk(x, DECK + 1, z, alongX ? CHAIN_X : CHAIN_Z);
             }
         }
+    }
+
+    /** How many unsupported blocks the last sweep took away. */
+    public int swept;
+
+    private static boolean real(byte m) { return m != AIR && m != BEAM && m != LAMP; }
+
+    /**
+     * Nothing floats. A hanging chain must run up into something solid, and every block must reach the spire
+     * through blocks that share a face or an edge. Whatever fails is removed.
+     */
+    private void sweep() {
+        for (int x = 0; x < W; x++)
+            for (int z = 0; z < W; z++)
+                for (int y = H - 1; y >= 0; y--) {
+                    int i = (x * H + y) * W + z;
+                    if (grid[i] == CHAIN && !real(get(x, y + 1, z))) {
+                        grid[i] = AIR;
+                        swept++;
+                    }
+                }
+        boolean[] held = new boolean[grid.length];
+        int[] stack = new int[grid.length / 4];
+        int top = 0;
+        stack[top] = (C * H + DECK) * W + C;
+        held[stack[top++]] = true;
+        while (top > 0) {
+            int i = stack[--top], z = i % W, y = i / W % H, x = i / W / H;
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dz = -1; dz <= 1; dz++) {
+                        int steps = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+                        if (steps == 0 || steps == 3 || !real(get(x + dx, y + dy, z + dz))) continue;
+                        int j = ((x + dx) * H + y + dy) * W + z + dz;
+                        if (!held[j]) {
+                            held[j] = true;
+                            stack[top++] = j;
+                        }
+                    }
+        }
+        for (int i = 0; i < grid.length; i++)
+            if (!held[i] && real(grid[i])) {
+                grid[i] = AIR;
+                swept++;
+            }
     }
 
     // ---- the inside ------------------------------------------------------------------------------------------
@@ -793,8 +848,9 @@ public final class StationGen {
         while (first < tiers.get(tiers.size() - 1).bottom + 2 || footprint(tiers, first, first + 12)[0] < 7
                 || footprint(tiers, first, first + 24)[1] < 11) first += 4;
         List<Integer> levels = new ArrayList<>(List.of(first));
-        while (levels.get(levels.size() - 1) < DECK) {
-            int left = DECK - levels.get(levels.size() - 1);
+        int ordinary = DECK - 3 * MURAL_HEIGHT;
+        while (levels.get(levels.size() - 1) < ordinary) {
+            int left = ordinary - levels.get(levels.size() - 1);
             List<Integer> fits = new ArrayList<>();
             for (int h : new int[]{16, 24, 32}) {
                 int rest = left - h;
@@ -804,6 +860,8 @@ public final class StationGen {
             }
             levels.add(levels.get(levels.size() - 1) + (fits.isEmpty() ? left : fits.get(rng.nextInt(fits.size()))));
         }
+        int firstMural = levels.size() - 1;
+        for (int k = 1; k <= 3; k++) levels.add(ordinary + k * MURAL_HEIGHT);
 
         int neckExit = rng.nextInt(4), neck = first - GALLERY;
         int[] landing = turret(0, 0, GALLERY, neck, neckExit, 1)[1];
@@ -834,7 +892,20 @@ public final class StationGen {
                 if (Math.max(Math.abs(SIDES[s][0] * d - here[0]), Math.abs(SIDES[s][1] * d - here[1])) >= 8) spots.add(s);
             int side = spots.isEmpty() ? (prev + 2) % 4 : spots.get(rng.nextInt(spots.size()));
             int cx = SIDES[side][0] * d, cz = SIDES[side][1] * d, turn = rng.nextBoolean() ? 1 : -1;
+            boolean mural = i >= firstMural;
+            if (mural || i == firstMural - 1) {
+                // the stairs of the mural halls stand at the two ends of the nave
+                side = here[1] > 0 ? 3 : 1;
+                cx = 0;
+                cz = SIDES[side][1] * (mural ? 29 : Math.min(d, 29));
+                if (Math.abs(cz - here[1]) < 8) cz = SIDES[side = (side + 2) % 4][1] * 29;
+            }
             int[] next = {cx, cz, y, h, (side + 2) % 4, turn};
+            if (mural) {
+                for (int x = -M; x <= M; x++)
+                    for (int z = -M; z <= M; z++) mask[cell(x, z)] = Math.abs(x) <= 14 && Math.abs(z) <= 34;
+                put(-18, 18, y, y + h - 1, -36, 36, BRICK);
+            }
 
             for (int[] t : new int[][]{here, {cx, cz}})
                 for (int x = t[0] - 4; x <= t[0] + 4; x++)
@@ -857,7 +928,10 @@ public final class StationGen {
                 for (int k = deal.size() - 1; k > 0; k--) Collections.swap(deal, k, rng.nextInt(k + 1));
             }
             String kind = deal.remove(deal.size() - 1);
-            windows(y, h, reach, width, kind.equals("gallery"));
+            if (mural) {
+                deal.add(kind);
+                kind = "mural";
+            } else windows(y, h, reach, width, kind.equals("gallery"));
             put(cx - 3, cx + 3, y - 1, y - 1, cz - 3, cz + 3, HULL);
             int[][] steps = turret(cx, cz, y, h, next[4], turn);
             int[] entry = steps[0], exit = steps[1];
@@ -879,8 +953,11 @@ public final class StationGen {
             for (int[] p : walk)
                 if (at(p[0], y, p[1]) == floorBlock) blk(p[0], y, p[1], RUNNER);
 
-            vault(y, h, mask, keep, new int[][]{{cx, cz}, here}, (byte) floorBlock);
-            furnish(kind, y, h, mask, keep);
+            if (mural) muralHall(y, h, i - firstMural, keep, new int[][]{{cx, cz}, here});
+            else {
+                vault(y, h, mask, keep, new int[][]{{cx, cz}, here}, (byte) floorBlock);
+                furnish(kind, y, h, mask, keep);
+            }
             halls.add(new Hall(y, h, kind, landing, entry));
             prev = side;
             here = new int[]{cx, cz};
@@ -936,6 +1013,66 @@ public final class StationGen {
         for (int n = to; n != from; n = prev[n]) path.add(new int[]{n / N - M, n % N - M});
         path.add(a);
         return path;
+    }
+
+    private static final int MURAL_HEIGHT = 56, MURAL_W = 65, MURAL_H = 49;
+
+    /** The carvings, baked by tools/orbit/mural.py: six of {x, y, z, shape}. Null without the mod's resources. */
+    private static final int[][][] MURALS = murals();
+
+    private static int[][][] murals() {
+        try (var in = StationGen.class.getResourceAsStream("/station/murals.bin")) {
+            if (in == null) return null;
+            var data = new java.io.DataInputStream(in);
+            int[][][] all = new int[6][][];
+            for (int i = 0; i < 6; i++) {
+                all[i] = new int[data.readInt()][4];
+                for (int[] c : all[i])
+                    for (int k = 0; k < 4; k++) c[k] = data.readUnsignedByte();
+            }
+            return all;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * A nave with a story carved into each long wall, read upward: the earlier scene on the west wall, the next
+     * facing it. Nothing else stands in the way of them.
+     */
+    private void muralHall(int y, int h, int pair, Set<Integer> keep, int[][] stairs) {
+        int top = y + h - 2, spring = top - 6;
+        for (int x = -14; x <= 14; x++)
+            for (int z = -34; z <= 34; z++) {
+                if (inStair(stairs, x, z)) continue;
+                boolean rib = Math.floorMod(z, 11) == 0;
+                int soffit = spring + (int) Math.round(6 * Math.pow(1 - Math.abs(x) / 15.0, 0.55)) - (rib ? 2 : 0);
+                for (int yy = soffit; yy <= top; yy++) blk(x, yy, z, yy > soffit ? RECESS : rib ? TRIM : TILE);
+                if (at(x, y, z) != RUNNER && !isStair(at(x, y, z)))
+                    blk(x, y, z, Math.abs(x) == 10 || rib ? TRIM : Math.abs(x) > 10 ? RECESS : TILE);
+            }
+        for (int wall = -1; wall <= 1; wall += 2) {
+            // a niche the size of the carving, dark behind it
+            put(Math.min(wall * 15, wall * 17), Math.max(wall * 15, wall * 17), y + 2, y + 2 + MURAL_H, -MURAL_W / 2, MURAL_W / 2, AIR);
+            put(wall * 18, wall * 18, y + 1, y + 3 + MURAL_H, -MURAL_W / 2 - 1, MURAL_W / 2 + 1, RECESS);
+            put(Math.min(wall * 15, wall * 17), Math.max(wall * 15, wall * 17), y + 1, y + 1, -MURAL_W / 2 - 1, MURAL_W / 2 + 1, TRIM);
+            int rot = wall > 0 ? 1 : 3;                      // the baked carving faces south
+            if (MURALS != null)
+                for (int[] c : MURALS[pair * 2 + (wall > 0 ? 1 : 0)]) {
+                    int m = c[3] == 43 ? MURAL_GOLD : MURAL + c[3];
+                    if (c[3] >= 3 && c[3] < 43) m = MURAL + 3 + Math.floorMod((c[3] - 3) / 10 + rot, 4) * 10 + (c[3] - 3) % 10;
+                    blk(wall * (17 - c[2]), y + 2 + c[1], wall * (c[0] - MURAL_W / 2), m);
+                }
+            // light from one end and above, so the relief throws its own shadow
+            for (int yy = y + 6; yy < y + MURAL_H; yy += 9) {
+                blk(wall * 11, yy, -31, LAMP);
+                blk(wall * 11, yy, -10, LAMP);
+                if ((yy - y) % 18 == 6) blk(wall * 11, yy, 14, LAMP);
+            }
+        }
+        for (int z = -22; z <= 22; z += 11)
+            for (int x = -7; x <= 7; x++)
+                if (Math.abs(x) > 2 && !keep.contains(cell(x, z + 5)) && at(x, y + 1, z + 5) == AIR) blk(x, y + 1, z + 5, SLAB_LOW);
     }
 
     /**
