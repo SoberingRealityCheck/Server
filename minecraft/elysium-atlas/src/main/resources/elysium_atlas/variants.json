@@ -85754,6 +85754,12 @@
    ],
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -85804,6 +85810,12 @@
     "terralith:shrubland"
    ],
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,
@@ -85856,6 +85868,12 @@
    ],
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -85906,6 +85924,12 @@
     "biomesoplenty:woodland"
    ],
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,
@@ -85958,6 +85982,12 @@
    ],
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -86008,6 +86038,12 @@
     "biomesoplenty:prairie"
    ],
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,
@@ -86060,6 +86096,12 @@
    ],
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -86111,6 +86153,12 @@
    ],
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -86154,6 +86202,12 @@
    ],
    "why": "Big Bend: evenly spaced creosote on pale gravel, ocotillo, yucca and lechuguilla on the slopes, a green ribbon along water.",
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,
@@ -86206,6 +86260,12 @@
    ],
    "why": "Big Bend: evenly spaced creosote on pale gravel, ocotillo, yucca and lechuguilla on the slopes, a green ribbon along water.",
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,
@@ -86260,6 +86320,12 @@
    "why": "Big Bend: evenly spaced creosote on pale gravel, ocotillo, yucca and lechuguilla on the slopes, a green ribbon along water.",
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -86309,6 +86375,12 @@
    ],
    "why": "Big Bend: evenly spaced creosote on pale gravel, ocotillo, yucca and lechuguilla on the slopes, a green ribbon along water.",
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,
@@ -86362,6 +86434,12 @@
    "why": "Big Bend: evenly spaced creosote on pale gravel, ocotillo, yucca and lechuguilla on the slopes, a green ribbon along water.",
    "fauna": [
     {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
+    {
      "type": "naturalist:vulture",
      "weight": 3,
      "min": 1,
@@ -86410,6 +86488,12 @@
    ],
    "why": "Big Bend: evenly spaced creosote on pale gravel, ocotillo, yucca and lechuguilla on the slopes, a green ribbon along water.",
    "fauna": [
+    {
+     "type": "naturalist:boar",
+     "weight": 4,
+     "min": 2,
+     "max": 5
+    },
     {
      "type": "naturalist:vulture",
      "weight": 3,

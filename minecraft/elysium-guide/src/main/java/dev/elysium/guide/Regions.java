@@ -16,7 +16,7 @@ public final class Regions {
     /** Chapter numbers for places that are not ecoregions; text/9001.yaml and up. */
     private static final int SPORE_FIELDS = 9001;
 
-    static int at(Level level, double x, double z) {
+    public static int at(Level level, double x, double z) {
         Ground earth = Ground.of(level);
         if (earth != null) return earth.ecoregion((int) Math.floor(x), (int) Math.floor(z));
         if (level.dimension() == Level.NETHER)
