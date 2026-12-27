@@ -47,6 +47,9 @@ public final class Bonfire {
         // Fabric adds the method to the class at run time; a plain javac build has to be told.
         ((net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType) (Object) net.minecraft.world.level.block.entity.BlockEntityTypes.CAMPFIRE).addValidBlock(KINDLED);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("ember"), EMBER);
+        ReturnBone.register();
+        Rest.register();
+        Travel.register();
     }
 
     /** Whether this is a campfire that would take what is held out to it. */
@@ -54,22 +57,33 @@ public final class Bonfire {
         return state.is(Blocks.CAMPFIRE) && state.getValue(CampfireBlock.LIT) && stack.is(KINDLING);
     }
 
+    /** A fire on a moving ship cannot be a bonfire: a ship is a camp and never a hearth. */
+    public static boolean aboard(Level level, BlockPos pos) { return Ships.aboard(level, pos); }
+
     /** Turns a lit campfire into a bonfire, keeping whatever was cooking on it. */
     public static void kindle(ServerLevel level, BlockPos pos, BlockState campfire) {
+        swap(level, pos, burning(campfire));
+        flare(level, Vec3.atCenterOf(pos), 1);
+        point(level, pos);
+        Gates.kindled(level, pos);
+    }
+
+    /** A bonfire built into a ship goes back to being a campfire, still burning if it was. */
+    static void unkindle(ServerLevel level, BlockPos pos, BlockState kindled) {
+        swap(level, pos, Blocks.CAMPFIRE.withPropertiesOf(kindled));
+    }
+
+    private static void swap(ServerLevel level, BlockPos pos, BlockState next) {
         BlockEntity before = level.getBlockEntity(pos);
         CompoundTag cooking = before == null ? null : before.saveWithoutMetadata(level.registryAccess());
         level.removeBlockEntity(pos);   // first, or changing the block would throw the food on the ground
-        BlockState kindled = burning(campfire);
-        level.setBlock(pos, kindled, Block.UPDATE_ALL);
+        level.setBlock(pos, next, Block.UPDATE_ALL);
         BlockEntity after = level.getBlockEntity(pos);
         if (after != null && cooking != null) {
             after.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), cooking));
             after.setChanged();
-            level.sendBlockUpdated(pos, kindled, kindled, Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(pos, next, next, Block.UPDATE_CLIENTS);
         }
-        flare(level, Vec3.atCenterOf(pos), 1);
-        point(level, pos);
-        Gates.kindled(level, pos);
     }
 
     /** The bonfire a campfire becomes, whether it was lit or cold. */
@@ -80,7 +94,7 @@ public final class Bonfire {
      * something larger, such as a gate, asks for more.
      */
     public static void flare(ServerLevel level, Vec3 at, float size) {
-        level.sendParticles(EMBER, at.x, at.y + 0.6 * size, at.z, Math.round(60 * size * size), 0.25 * size, 0.7 * size, 0.25 * size, 0);
+        level.sendParticles(EMBER, at.x, at.y + 0.6 * size, at.z, Math.round(160 * size * size), 0.25 * size, 0.7 * size, 0.25 * size, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7f * size, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 0.8f * size, 0.6f);
     }

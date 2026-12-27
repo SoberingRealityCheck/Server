@@ -13,9 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Blocks, creatures and gear that hold themselves to the level's height: give them the cubic one. */
 @Pseudo
 @Mixin(targets = {
-        "net.blay09.mods.waystones.block.WaystoneBlockBase",
-        "com.tiviacz.travelersbackpack.util.BackpackDeathHelper",
-        "com.tiviacz.travelersbackpack.entity.BackpackItemEntity",
         "dev.birdsandflocks.variant.fabric.mc26_2.bird.BirdLandingSites",
         "dev.birdsandflocks.variant.fabric.mc26_2.bird.FlockFollowGoal",
         "dev.birdsandflocks.variant.fabric.mc26_2.bird.SkyFlightGoal",

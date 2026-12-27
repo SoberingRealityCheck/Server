@@ -113,13 +113,9 @@ ADVANCEMENTS = [
      {"tick": crit("tick")}),
 
     # On the trail
-    ("trail/backpack", "root",
-     "Plenty of Storage", "Get a traveler's backpack",
-     "travelersbackpack:standard", "task", ["travelersbackpack"],
-     {"backpack": crit("inventory_changed", items=[{"items": "#elysium:backpacks"}])}),
-    ("trail/under_the_stars", "trail/backpack",
+    ("trail/under_the_stars", "root",
      "Goodnight, Moon", "Sleep under the open sky",
-     "travelersbackpack:green_sleeping_bag", "task", ["travelersbackpack"],
+     "minecraft:green_bed", "task", [],
      {"slept": crit("slept_in_bed", player=[me(location={"can_see_sky": True})])}),
     ("trail/field_guide", "root",
      "Dedicated Journalist", "Craft the Field Guide from a book and a feather",
@@ -127,11 +123,6 @@ ADVANCEMENTS = [
     ("trail/atlas", "root",
      "Where Am I???", "Craft a map atlas from a book and a compass",
      "elysium_map:atlas", "task", ["elysium_map"], {"atlas": has("elysium_map:atlas")}),
-    ("trail/waystone", "trail/atlas",
-     "Bookmark", "Use a waystone",
-     "waystones:mossy_andesite_waystone", "task", ["waystones"],
-     {"waystone": crit("any_block_use", location=[{"condition": "minecraft:location_check",
-                                                   "predicate": {"block": {"blocks": "#waystones:waystones"}}}])}),
     ("trail/thin_air", "root",
      "Olympian", "The air is thin",
      "minecraft:snow_block", "task", [],
@@ -285,8 +276,6 @@ def files() -> dict[str, dict]:
     data = f"data/{NS}"
     for name, ids in ENTITY_TAGS.items():
         out[f"{data}/tags/entity_type/{name}.json"] = optional(ids)
-    out[f"{data}/tags/item/backpacks.json"] = optional(
-        ["travelersbackpack:standard", "#travelersbackpack:custom_travelers_backpack"])
     out[f"{data}/tags/worldgen/biome/ruined_cities.json"] = optional(
         ["elysium_atlas:ruined_city", "elysium_atlas:drowned_city"])
     for name, ecos in REGIONS.items():
