@@ -21,6 +21,7 @@ MAX_REACH, MAX_HEIGHT = 15, 34
 CACTUS = "terrestria:saguaro_cactus"
 WOOD, DEAD, SNAG = ("log", "thin", "dead", "snag", "cactus"), "elysium_flora:thin_acacia_log", "minecraft:acacia_wood"   # grey bark
 YELLOW = "biomesoplenty:yellow_autumn_leaves"   # second leaf block for bloom; its colour is fixed in every season
+NO_WOOD = {"terrestria:yucca_palm_wood", "terrestria:sakura_wood", "terrestria:small_oak_wood"}   # a name the game lacks is left out of a template, so limbs vanish
 DIRS = {"east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0), "south": (0, 0, 1), "north": (0, 0, -1)}
 
 
@@ -37,6 +38,7 @@ class Tree:
     def __init__(self, log, thin, leaves, seed):
         self.stems = [(0, 0, 0)]                                     # where wood may stand on the ground by itself
         self.bark, self.wood = set(), log.replace("_log", "_wood")   # bark on all faces: limbs, roots and buttresses show no cut ends
+        if self.wood in NO_WOOD: self.wood = log
         self.blocks_of = {"log": log, "thin": thin, "leaf": leaves}
         self.vox, self.axis, self.link = {}, {}, collections.defaultdict(set)
         self.tone, self.alt = {}, {}                                 # leaf -> 1 sun, 2 shade, 3 pale (LeafTone); leaf -> second block

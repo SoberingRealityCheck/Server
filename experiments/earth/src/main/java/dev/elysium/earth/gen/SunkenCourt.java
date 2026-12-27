@@ -235,6 +235,7 @@ final class SunkenCourt {
         chambers(pile, RandomSource.create(seed ^ 0x524F4F4DL), tags);
         kept = tags;
         System.out.println("[courts] " + x + " " + z + " rooms " + rooms);
+        mend(pile);
 
         Map<Long, List<GateHall.Block>> made = new HashMap<>();
         Long2IntOpenHashMap top = new Long2IntOpenHashMap();
@@ -252,6 +253,20 @@ final class SunkenCourt {
         roofs = top;
         highest = high;
         return made;
+    }
+
+    /** Joins or clears loose stones. Lamps, plants and anything else not a full block is left as it is. */
+    private void mend(Pile pile) {
+        int[] low = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, high = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (long key : pile.at.keySet()) {
+            int[] p = {BlockPos.getX(key), BlockPos.getY(key) + base, BlockPos.getZ(key)};
+            for (int i = 0; i < 3; i++) { low[i] = Math.min(low[i], p[i]); high[i] = Math.max(high[i], p[i]); }
+        }
+        BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        Mend.all(low[0], low[1], low[2], high[0], high[1], high[2], 3, 3, s -> !s.isSolidRender(), (px, py, pz) -> {
+            BlockState state = pile.get(px, py, pz);
+            return state != null ? state : py <= dug(px, pz) ? null : air;
+        }, pile::put);
     }
 
     private BlockState masonry(RandomSource r) {

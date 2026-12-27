@@ -95,6 +95,8 @@ final class VanillaStructures {
         default boolean allows(Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> feature, int cx, int cz) { return true; }
         /** Whether a block that a feature wrote may stand. */
         default boolean grows(BlockState state) { return true; }
+        /** Whether a structure cuts the ground away at a column. */
+        boolean cleared(int x, int z);
         /** Whether something large is built here, so that no village or outpost starts on it. */
         default boolean builtOver(int x, int z) { return false; }
         /** Whether a failure only means the terrain's data is not at hand yet. */
