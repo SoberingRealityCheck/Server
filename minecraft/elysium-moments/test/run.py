@@ -15,6 +15,7 @@ LEFT_OUT = r"dynamic-fps|modernfix|^iris"          # these sleep or stall in a w
 ap = argparse.ArgumentParser()
 ap.add_argument("layout", type=pathlib.Path); ap.add_argument("script", type=pathlib.Path); ap.add_argument("out", type=pathlib.Path)
 ap.add_argument("--sure", action="store_true", help="every chance in moments.json is 1, to see the scenes come about by themselves")
+ap.add_argument("--with", dest="more", type=pathlib.Path, action="append", default=[], help="another mod's test class, for the direction `call`")
 ap.add_argument("--shader", action="store_true"); ap.add_argument("--size", default="1280x720"); ap.add_argument("--limit", type=int, default=900)
 a = ap.parse_args()
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="4")
@@ -35,7 +36,7 @@ shutil.copytree(a.layout / "client/files", out, dirs_exist_ok=True)
 classes = out / ".stage"
 classes.mkdir()
 cp = ":".join([(mc / "compile-client.cp").read_text().strip(), *map(str, (out / "mods").glob("*.jar"))])
-subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-Xlint:-classfile", "-nowarn", "-d", classes, "-cp", cp, here / "Stage.java"], check=True, env=env)
+subprocess.run([jdk / "javac", "--release", "25", "-proc:none", "-Xlint:-classfile", "-nowarn", "-d", classes, "-cp", cp, here / "Stage.java", *a.more], check=True, env=env)
 (classes / "fabric.mod.json").write_text(json.dumps({"schemaVersion": 1, "id": "moments_stage", "version": "1", "environment": "client", "entrypoints": {"client": ["Stage"]}}))
 subprocess.run([jdk / "jar", "cf", out / "mods/stage.jar", "-C", classes, "."], check=True, env=env)
 (out / "options.txt").write_text('version:4903\nrenderDistance:10\nsimulationDistance:10\nmaxFps:30\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\nguiScale:3\n'

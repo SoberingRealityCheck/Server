@@ -8,7 +8,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.build"
-version=0.2.0
+version=0.3.0
 out="$here/../overrides/mods/elysium_pigeons.jar"
 
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
@@ -37,12 +37,13 @@ fi
 #   ~/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar
 client="${MC_CLIENT_JAR:-$work/mc-merged.jar}"
 if [ ! -f "$client" ]; then echo "Need the 26.2 client classes: set MC_CLIENT_JAR or copy the jar to $work/mc-merged.jar" >&2; exit 1; fi
-cp_list="$here/../overrides/mods/birdsandflocks-26.x-0.1.7.jar:$client:$work/loader.jar:$work/mixin.jar:$work/mc/META-INF/versions/26.2/server-26.2.jar"
+# elysium_mail is built first: ../elysium-mail/build.sh
+cp_list="$here/../overrides/mods/birdsandflocks-26.x-0.1.7.jar:$here/../overrides/mods/elysium_mail.jar:$client:$work/loader.jar:$work/mixin.jar:$work/mc/META-INF/versions/26.2/server-26.2.jar"
 for j in $(find "$work/fapi" "$work/mc/META-INF/libraries" -name '*.jar'); do
   cp_list="$cp_list:$j"
 done
 
-# --- compile, jar (the texture is checked in; tools/gen_texture.py repaints it) ----------------------------------------------
+# --- compile, jar ----------------------------------------------------
 rm -rf "$work/classes"
 mkdir -p "$work/classes"
 javac --release 25 -proc:none -Xlint:-classfile -d "$work/classes" -cp "$cp_list" \

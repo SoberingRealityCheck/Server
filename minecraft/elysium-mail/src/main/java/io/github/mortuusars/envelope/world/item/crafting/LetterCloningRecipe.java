@@ -1,0 +1,104 @@
+package io.github.mortuusars.envelope.world.item.crafting;
+
+import net.minecraft.world.item.ItemStackTemplate;
+import io.github.mortuusars.envelope.Envelope;
+import io.github.mortuusars.envelope.world.item.LetterAndQuillItem;
+import io.github.mortuusars.envelope.world.item.LetterItem;
+import io.github.mortuusars.envelope.world.item.mail.Mail;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public class LetterCloningRecipe extends CustomRecipe {
+	public boolean matches(CraftingInput input, Level level) {
+		int copies = 0;
+		ItemStack sourceStack = ItemStack.EMPTY;
+
+		for (ItemStack stack : input.items()) {
+            if (stack.isEmpty()) {
+				continue;
+            }
+
+            if (stack.getItem() instanceof LetterItem) {
+                if (!sourceStack.isEmpty()) {
+                    return false;
+                }
+                sourceStack = stack;
+            } else {
+                if (!(stack.getItem() instanceof LetterAndQuillItem)) {
+                    return false;
+                }
+
+                copies++;
+            }
+        }
+
+		return !sourceStack.isEmpty() && copies > 0;
+	}
+
+	public @NotNull ItemStack assemble(CraftingInput input) {
+		int copies = 0;
+		ItemStack sourceStack = ItemStack.EMPTY;
+
+		for (ItemStack stack : input.items()) {
+            if (stack.isEmpty()) {
+				continue;
+            }
+
+			if (stack.getItem() instanceof LetterItem) {
+                if (!sourceStack.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+
+                sourceStack = stack;
+            } else {
+				if (!(stack.getItem() instanceof LetterAndQuillItem)) {
+                    return ItemStack.EMPTY;
+                }
+
+                copies++;
+            }
+        }
+
+		if (!sourceStack.isEmpty() && copies > 0) {
+			return Mail.of(Envelope.Items.LETTER)
+				.name(sourceStack.get(DataComponents.ITEM_NAME))
+				.letterContent(sourceStack.get(Envelope.DataComponents.LETTER_CONTENT))
+				.itemStack();
+		}
+
+        return ItemStack.EMPTY;
+    }
+
+	public @NotNull NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+		NonNullList<ItemStack> items = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+
+		for (int i = 0; i < items.size(); i++) {
+			ItemStack stack = input.getItem(i);
+			@Nullable ItemStackTemplate remainingItem = stack.getItem().getCraftingRemainder();
+			if (remainingItem != null) {
+				items.set(i, remainingItem.create());
+			} else if (stack.getItem() instanceof LetterItem) {
+				items.set(i, stack.copyWithCount(1));
+				break;
+			}
+		}
+
+		return items;
+	}
+
+	@Override
+	public @NotNull RecipeSerializer<LetterCloningRecipe> getSerializer() {
+		return Envelope.RecipeSerializers.LETTER_CLONING.get();
+	}
+
+}
