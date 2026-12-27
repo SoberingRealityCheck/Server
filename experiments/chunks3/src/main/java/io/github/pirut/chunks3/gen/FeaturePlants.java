@@ -5,6 +5,8 @@ import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.mc.Nbt;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -167,8 +169,9 @@ final class FeaturePlants {
         Long2ObjectOpenHashMap<Patch> made = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<ShortArrayList> at = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<List<BlockState>> states = new Long2ObjectOpenHashMap<>();
+        LongOpenHashSet uprooted = uprooted(world);
         for (var entry : world.blocks.long2ObjectEntrySet()) {
-            if (!host.grows(entry.getValue())) continue;
+            if (!host.grows(entry.getValue()) || uprooted.contains(entry.getLongKey())) continue;
             BlockPos real = world.at(entry.getLongKey());
             int x = real.getX(), y = real.getY(), z = real.getZ();
             if (!CubeWorld.inRange(y) || Math.abs((x >> 4) - cx) > 1 || Math.abs((z >> 4) - cz) > 1) continue;
@@ -183,6 +186,28 @@ final class FeaturePlants {
             if (patch != null) patch.blockEntities.add(tag);
         }
         return made;
+    }
+
+    private static boolean woody(BlockState state) { return state.is(BlockTags.LOGS) || state.getBlock() instanceof LeavesBlock; }
+
+    /** The shrubs with wood where a structure cuts the ground away, whole: they would be left in the air. {@link Trees#place} leaves trees out there too. */
+    private LongOpenHashSet uprooted(StructureLevel world) {
+        LongOpenHashSet out = new LongOpenHashSet();
+        LongArrayList open = new LongArrayList();
+        for (var entry : world.blocks.long2ObjectEntrySet()) {
+            if (!entry.getValue().is(BlockTags.LOGS)) continue;
+            BlockPos real = world.at(entry.getLongKey());
+            if (host.cleared(real.getX(), real.getZ()) && out.add(entry.getLongKey())) open.add(entry.getLongKey());
+        }
+        while (!open.isEmpty()) {
+            BlockPos at = world.at(open.removeLong(open.size() - 1));
+            for (int i = 0; i < 27; i++) {
+                long next = world.key(at.getX() + i % 3 - 1, at.getY() + i / 3 % 3 - 1, at.getZ() + i / 9 - 1);
+                BlockState state = world.blocks.get(next);
+                if (state != null && woody(state) && out.add(next)) open.add(next);
+            }
+        }
+        return out;
     }
 
     /** The terrain without caves, which open only under bare rock. */

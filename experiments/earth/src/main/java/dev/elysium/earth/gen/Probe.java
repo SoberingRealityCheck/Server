@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * -Delysium.earth.probe=x,z[;x,z...]: on the first tick, generates a 6 x 6 patch of cube columns at each place from the
+ * -Delysium.earth.probe=x,z[;x,z...]: on the first tick, generates a patch of cube columns, 6 x 6 or -Delysium.earth.probe.size, at each place from the
  * tree tops to 400 blocks down, prints what it is made of by depth and how long that and the far view take, and stops.
  */
 public final class Probe implements ModInitializer {
@@ -41,7 +41,7 @@ public final class Probe implements ModInitializer {
     private static void probe(MinecraftServer server, String place, int pass) {
         String[] p = place.split(",");
         // The second pass, on fresh ground beside the first, times warm code.
-        int x = Integer.parseInt(p[0]) + pass * 512, z = Integer.parseInt(p[1]), n = 6;
+        int x = Integer.parseInt(p[0]) + pass * 512, z = Integer.parseInt(p[1]), n = Integer.getInteger("elysium.earth.probe.size", 6);
         for (ServerLevel level : server.getAllLevels()) {
             if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator)) continue;
             CubeGenerator gen = world.generator();

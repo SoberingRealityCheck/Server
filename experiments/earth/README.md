@@ -33,6 +33,17 @@ ecoregion database draws on: Terralith, Biomes O' Plenty, Wilder Wild, Terrestri
 there; `tools/survey_report.py OUT.jsonl` lists what looks wrong. 444 places take about ten seconds after boot. Run with the
 pack's `minecraft/overrides/config`: without it Wilder Wild adds baobabs and jungle trees to every region.
 
+## Nothing floats
+
+`tools/floating.py LAYOUT --tiles CONFIG --at NAME,X,Z` generates a square of cubes at each place, without a player, and lists every
+block and plant that nothing holds up. `--places FILE` also takes "the nearest gates, courts, sites, roads or structures"; `--regions N`
+takes random places in every ecoregion; `--map` prints each loose piece layer by layer. What is kept on purpose: the null ship, whose
+rock is weightless, and gravel over caves, as in vanilla.
+
+Three things keep the land free of them. `Settled` (chunks3), the last step of a cube, removes plants that would drop at a block
+update. `Mend` joins or clears loose pieces of gates, courts, wrecks and warp stations, and runs their chains up to a ceiling. `Loose`
+finds the pieces for it. A block name the game lacks loads as air, so a tree model with one loses its limbs without an error.
+
 ## The Nether, warp stations, old highways and structures
 
 | part | what it does |

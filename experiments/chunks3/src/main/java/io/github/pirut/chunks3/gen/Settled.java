@@ -20,14 +20,15 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowyBlock;
-import net.minecraft.world.level.block.SugarCaneBlock;
-import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -72,8 +73,10 @@ final class Settled implements LevelReader {
 
     /** Whether a cube holds anything that could come loose. */
     static boolean concerns(ServerLevel level, LevelChunkSection section) {
-        return section.maybeHas(state -> needy(level, state));
+        return section.maybeHas(state -> sand(state) || state.getBlock() instanceof LeavesBlock || needy(level, state));
     }
+
+    private static boolean sand(BlockState state) { return state.is(Blocks.SAND) || state.is(Blocks.RED_SAND); }
 
     private static boolean needy(ServerLevel level, BlockState state) {
         if (state.isAir()) return false;
@@ -96,21 +99,40 @@ final class Settled implements LevelReader {
         for (int i = 0; i < 4096; i++) {
             int lx = i & 15, lz = i >> 4 & 15, ly = i >> 8;
             BlockState state = drawnHere.getBlockState(lx, ly, lz);
-            if (state.isAir() || !needy(level, state)) continue;
+            boolean sand = sand(state), leaves = state.getBlock() instanceof LeavesBlock;
+            if (!sand && !leaves && (state.isAir() || !needy(level, state))) continue;
             int x = (cx << 4) + lx, y = (cy << 4) + ly, z = (cz << 4) + lz;
-            if (at.holds(state, x, y, z)) continue;
-            section.setBlockState(lx, ly, lz, at.instead(state, x, y, z), false);
+            if (sand) {
+                // As vanilla does: a roof of sand over a cave would come down, so its underside is stone.
+                if (at.drawn(x, y - 1, z).isAir()) put(section, lx, ly, lz, (state.is(Blocks.SAND) ? Blocks.SANDSTONE : Blocks.RED_SANDSTONE).defaultBlockState());
+                continue;
+            }
+            if (leaves ? at.joined(x, y, z) : at.holds(state, x, y, z)) continue;
+            put(section, lx, ly, lz, at.instead(state, x, y, z));
             if (ly == 0) continue;
             BlockState below = section.getBlockState(lx, ly - 1, lz);
-            if (below.hasProperty(SnowyBlock.SNOWY) && below.getValue(SnowyBlock.SNOWY)) section.setBlockState(lx, ly - 1, lz, below.setValue(SnowyBlock.SNOWY, false), false);
+            if (below.hasProperty(SnowyBlock.SNOWY) && below.getValue(SnowyBlock.SNOWY)) put(section, lx, ly - 1, lz, below.setValue(SnowyBlock.SNOWY, false));
         }
     }
+
+    /** Past the section's own setter, where Lithium keeps counts that a copied section does not have yet; they are made anew afterwards. */
+    private static void put(LevelChunkSection section, int x, int y, int z, BlockState state) { section.getStates().getAndSetUnchecked(x, y, z, state); }
 
     /** What stands in for a loose block: the short kind of a tall plant that lost its top, else nothing (or the water it stood in). */
     private BlockState instead(BlockState state, int x, int y, int z) {
         Block small = state.is(Blocks.TALL_GRASS) ? Blocks.SHORT_GRASS : state.is(Blocks.LARGE_FERN) ? Blocks.FERN : state.is(Blocks.TALL_SEAGRASS) ? Blocks.SEAGRASS : null;
         if (small != null && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER && stays(small.defaultBlockState(), x, y, z)) return small.defaultBlockState();
         return state.getFluidState().createLegacyBlock();
+    }
+
+    /** Whether a leaf has anything at all beside it. One that has not was left over where trees and buildings cut into each other. */
+    private boolean joined(int x, int y, int z) {
+        for (Direction d : Direction.values()) {
+            // This cube's own blocks first: the next cube may not have been drawn yet.
+            if ((x + d.getStepX() >> 4) == cx && (y + d.getStepY() >> 4) == cy && (z + d.getStepZ() >> 4) == cz && !drawn(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()).isAir()) return true;
+        }
+        for (Direction d : Direction.values()) if (!drawn(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()).isAir()) return true;
+        return false;
     }
 
     private boolean holds(BlockState state, int x, int y, int z) {
@@ -141,7 +163,9 @@ final class Settled implements LevelReader {
             // A plant on stone or planks is out of place, not loose: ruins and rocky deserts have them.
             Block block = state.getBlock();
             if (block instanceof DoublePlantBlock && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER) return false;
-            return (block instanceof VegetationBlock || block instanceof CactusBlock || block instanceof SugarCaneBlock) && footing(pos.below());
+            // Other mods' cacti are neither class; what is fixed to a wall or hangs needs more than ground under it.
+            boolean fixed = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) || state.hasProperty(BlockStateProperties.HANGING) || block instanceof VineBlock || block instanceof MultifaceBlock;
+            return !fixed && footing(pos.below());
         } catch (UnsupportedOperationException asksMore) {
             return true;
         } finally {
@@ -161,7 +185,8 @@ final class Settled implements LevelReader {
         int dx = (x >> 4) - cx, dy = (y >> 4) - cy, dz = (z >> 4) - cz;
         LevelChunkSection section = own;
         if ((dx | dy | dz) != 0) {
-            if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(dz) > 1) return AIR;
+            // Kelp and vines can run on through more than one whole cube.
+            if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(dz) > 1) return drawn.cube(cx + dx, cy + dy, cz + dz).getBlockState(x & 15, y & 15, z & 15);
             int i = (dy + 1) * 9 + (dz + 1) * 3 + dx + 1;
             section = beside[i];
             if (section == null) section = beside[i] = drawn.cube(cx + dx, cy + dy, cz + dz);

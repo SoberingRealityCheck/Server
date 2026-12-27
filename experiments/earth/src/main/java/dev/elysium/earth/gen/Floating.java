@@ -31,12 +31,9 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BigDripleafBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LilyPadBlock;
-import net.minecraft.world.level.block.SugarCaneBlock;
-import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -308,7 +305,7 @@ final class Floating {
             light = 0;
             if (state.canSurvive(reader, pos)) return;
             light = 15;
-            boolean footing = (state.getBlock() instanceof VegetationBlock || state.getBlock() instanceof CactusBlock || state.getBlock() instanceof SugarCaneBlock) && below != null && below.isFaceSturdy(reader, pos.below(), Direction.UP);
+            boolean footing = !state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && !state.hasProperty(BlockStateProperties.HANGING) && below != null && below.isFaceSturdy(reader, pos.below(), Direction.UP);
             if (!state.canSurvive(reader, pos)) tell(footing ? "misplaced" : "unsupported", name, x, y, z, "on " + (below == null ? "air" : name(below)));
         } catch (RuntimeException asksMore) {
             counts.computeIfAbsent("untested", k -> new TreeMap<>()).merge(name + " " + asksMore, 1, Integer::sum);
