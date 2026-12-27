@@ -1,7 +1,11 @@
 package dev.elysium.earthtest;
 
 import com.google.common.collect.HashBasedTable;
+import dev.elysium.earth.WorldFrame;
 import dev.elysium.map.CubicSurvey;
+import dev.elysium.map.Vista;
+import dev.elysium.map.VistaPacket;
+import dev.elysium.map.VistaSurvey;
 import folk.sisby.surveyor.SurveyorExploration;
 import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.packet.C2SKnownTerrainPacket;
@@ -55,6 +59,8 @@ public final class MapTest implements ModInitializer {
         ServerPlayer player;
         EmbeddedChannel wire;
         final Map<ChunkPos, Seen> map = new HashMap<>();
+        final Map<Long, Vista> views = new HashMap<>();
+        int viewBytes;
         int packets, bytes;
     }
 
@@ -80,7 +86,7 @@ public final class MapTest implements ModInitializer {
         host.on(() -> {
             // Say which messages this game understands, as Fabric's handshake does.
             client.player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new net.fabricmc.fabric.impl.networking.RegistrationPayload(
-                    net.fabricmc.fabric.impl.networking.RegistrationPayload.REGISTER, List.of(S2CUpdateRegionPacket.ID.id()))));
+                    net.fabricmc.fabric.impl.networking.RegistrationPayload.REGISTER, List.of(S2CUpdateRegionPacket.ID.id(), VistaPacket.ID.id()))));
             return null;
         });
         return client;
@@ -93,6 +99,7 @@ public final class MapTest implements ModInitializer {
             List<Object> rest = new ArrayList<>();
             for (Object sent; (sent = client.wire.readOutbound()) != null; ) {
                 if (sent instanceof ClientboundCustomPayloadPacket(S2CUpdateRegionPacket update)) receive(client, update);
+                else if (sent instanceof ClientboundCustomPayloadPacket(VistaPacket view)) receive(client, view);
                 else rest.add(sent);
             }
             host.player = client.player;
@@ -114,6 +121,37 @@ public final class MapTest implements ModInitializer {
         for (int i = 0; i < bits.length; i++) {
             client.map.put(update.regionPos().toChunk(bits[i]), spell(update.chunks().get(i), id -> BuiltInRegistries.BLOCK.byId(update.blockPalette().get(id))));
         }
+    }
+
+    private void receive(Client client, VistaPacket view) {
+        client.viewBytes += view.packed().length;
+        try { client.views.put(Vista.key(view.x(), view.z()), Vista.unpack(view.x(), view.z(), view.packed())); }
+        catch (java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+
+    /** Whether the player's map shows the distant land at a place, and how high; null if not. */
+    private Integer shown(Client client, double latitude, double longitude) {
+        double[] at = WorldFrame.toBlock(longitude, latitude);
+        int x = (int) Math.floor(at[0]), z = (int) Math.floor(at[1]);
+        Vista square = client.views.get(Vista.key(Math.floorDiv(x, Vista.WIDTH), Math.floorDiv(z, Vista.WIDTH)));
+        int cell = Math.floorMod(z, Vista.WIDTH) / Vista.CELL * Vista.SIDE + Math.floorMod(x, Vista.WIDTH) / Vista.CELL;
+        return square == null || !square.seen.get(cell) ? null : (int) square.height[cell];
+    }
+
+    /** Cells of distant land the player's map shows east of x. */
+    private static long beyond(Client client, double x) {
+        return client.views.values().stream().mapToLong(v -> v.seen.stream().filter(i -> v.x * (double) Vista.WIDTH + i % Vista.SIDE * Vista.CELL > x).count()).sum();
+    }
+
+    private double[] look(String from) {
+        long start = System.nanoTime();
+        host.ticks(20);
+        host.until(4000, () -> VistaSurvey.of(host.level()).stats()[4] == 0);
+        host.ticks(200); // and it is sent
+        double[] stats = host.on(() -> VistaSurvey.of(host.level()).stats());
+        SurvivalTest.log(String.format("     view from %s: %.0f squares read at %.0f us, %.0f km2 seen, %d squares and %d KB sent, done in %d s", from, stats[0], stats[3],
+                stats[2] * 0.128 * 0.128, host.on(() -> tester.views.size()), host.on(() -> tester.viewBytes / 1024), (System.nanoTime() - start) / 1_000_000_000));
+        return stats;
     }
 
     private static Seen spell(ChunkSummary chunk, java.util.function.IntFunction<Block> blocks) {
@@ -143,7 +181,7 @@ public final class MapTest implements ModInitializer {
         int water = 0;
         Object[] cover = null;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int y = host.cubes().skyTop(x, z) + 24; ; y--) {
+        for (int y = host.cubes().skyTop(x, z) + 48; ; y--) {
             BlockState state = host.level().getBlockState(pos.set(x, y, z));
             if (state.is(Blocks.VOID_AIR)) {
                 if (y > host.cubes().skyTop(x, z)) continue;
@@ -234,11 +272,30 @@ public final class MapTest implements ModInitializer {
             host.run("difficulty peaceful");
             BlockPos at = host.on(tester.player::blockPosition);
             go(at.getX(), at.getY(), at.getZ());
+            // A new world's first cubes take a while: compare what was seen, not what was only surveyed.
+            host.until(2400, () -> { ChunkPos centre = tester.player.chunkPosition(); for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+                Seen seen = dx * dx + dz * dz > 49 ? null : stored(new ChunkPos(centre.x() + dx, centre.z() + dz));
+                if (dx * dx + dz * dz <= 49 && (seen == null || seen.guess)) return false; } return true; });
+            settle();
             compare("at spawn");
             cost("at spawn");
         });
         BlockPos home = host.on(tester.player::blockPosition);
         Random random = new Random(SEED);
+
+        host.section("view", () -> {
+            double[] mesa = look("the start");
+            Integer baldy = host.on(() -> shown(tester, 35.8322, -105.7581)), plains = host.on(() -> shown(tester, 35.594, -105.222));
+            host.check("a mountain 38 km away is on the map", baldy != null && baldy > 3500, baldy);
+            host.check("the plains behind the mountains are not", plains == null, plains);
+            double[] top = WorldFrame.toBlock(-105.7581, 35.8322);
+            long behind = host.on(() -> beyond(tester, top[0] + 4000));
+            go((int) top[0], ground((int) top[0], (int) top[1]) + 2, (int) top[1]);
+            double[] summit = look("Santa Fe Baldy");
+            long now = host.on(() -> beyond(tester, top[0] + 4000));
+            host.check("the land behind them is, once you stand on top", now > 2000 && now > 10 * behind, "cells east of the crest: " + behind + ", then " + now);
+            host.check("the player was sent all of it", host.on(() -> tester.views.values().stream().mapToLong(v -> v.seen.cardinality()).sum()) == (long) summit[2] && summit[2] > mesa[2], (long) summit[2]);
+        });
 
         host.section("walk", () -> {
             for (int stop = 1; stop <= STOPS; stop++) {
@@ -403,7 +460,7 @@ public final class MapTest implements ModInitializer {
             if (chunk.guess) guesses++; else seen++;
             hash += (31L * Arrays.hashCode(chunk.y) + Arrays.hashCode(chunk.water)) * 31 + Arrays.hashCode(chunk.block) + pos.pack() * 7919;
         }
-        return seen + " seen, " + guesses + " surveyed, sum " + Long.toHexString(hash);
+        return seen + " seen, " + guesses + " surveyed, sum " + Long.toHexString(hash) + ", " + (long) VistaSurvey.of(host.level()).stats()[2] + " cells of view";
     }
 
     private void reload() {

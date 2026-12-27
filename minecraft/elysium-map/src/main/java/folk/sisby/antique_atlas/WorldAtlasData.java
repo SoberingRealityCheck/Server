@@ -202,7 +202,13 @@ public class WorldAtlasData {
 		}
 	}
 
+	/** Whether the charcoal map draws this landmark itself, so its texture is not wanted. */
+	public boolean isSketched(Landmark landmark) {
+		return AntiqueAtlas.CONFIG.sketchMap && this == WORLDS.get(Level.OVERWORLD) && SurfaceTiling.signOf(landmark.id()) != null;
+	}
+
 	public void addLandmarkMarker(Landmark landmark, MarkerTexture texture) {
+		surface.sign(landmark.id(), landmark.get(LandmarkComponentTypes.POS));
 		landmarkMarkers.computeIfAbsent(landmark.owner(), t -> new ConcurrentHashMap<>()).put(landmark.id(), Pair.of(landmark, texture));
 	}
 
@@ -242,6 +248,7 @@ public class WorldAtlasData {
 
 	public void onLandmarksRemoved(WorldSummary summary, Multimap<UUID, Identifier> landmarks) {
 		landmarks.forEach((type, pos) -> {
+			surface.sign(pos, null);
 			if (landmarkMarkers.containsKey(type)) {
 				landmarkMarkers.get(type).remove(pos);
 				if (landmarkMarkers.get(type).isEmpty()) landmarkMarkers.remove(type);

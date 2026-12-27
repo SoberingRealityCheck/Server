@@ -18,11 +18,14 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
@@ -87,8 +90,11 @@ public final class SurfaceTiling {
 
 	/** What {@link SketchPainter} draws from, read on its thread. */
 	private final Map<Long, SketchPainter.Patch> patches = new ConcurrentHashMap<>();
-	/** When each square of 16 x 16 chunks last changed, counted in chunks read. */
-	private final Long2LongOpenHashMap changed = new Long2LongOpenHashMap();
+	/** When each square of 16 x 16 chunks last changed, counted in chunks read, and the same of squares 16 and 256 times as wide. */
+	private final Long2LongOpenHashMap[] changed = {new Long2LongOpenHashMap(), new Long2LongOpenHashMap(), new Long2LongOpenHashMap()};
+	private final FarLand far = new FarLand();
+	/** Marks other mods put on the map for everyone, drawn in the sketch's own hand. */
+	private final Map<Identifier, SketchPainter.Mark> signs = new ConcurrentHashMap<>();
 	private long stamp;
 	/** Structures to mark, by their starting chunk. */
 	private final Map<Long, SketchPainter.Mark> structures = new ConcurrentHashMap<>();
@@ -115,7 +121,7 @@ public final class SurfaceTiling {
 		places.set(pos, chunk.biome);
 		if (chunk.cells != null) {
 			patches.put(key(pos.x(), pos.z()), new SketchPainter.Patch(chunk.cells, chunk.water, chunk.trees, MapArt.growth(chunk.look, chunk.biome), chunk.roofs != null));
-			changed.put(key(pos.x() >> 4, pos.z() >> 4), ++stamp);
+			change(pos.x(), pos.z());
 		}
 		if (chunk.roofs == null ? city.remove(key(pos.x(), pos.z())) : city.add(key(pos.x(), pos.z()))) {
 			cityCounts.addTo(key(pos.x() >> REGION_SHIFT, pos.z() >> REGION_SHIFT), chunk.roofs == null ? -1 : 1);
@@ -168,7 +174,47 @@ public final class SurfaceTiling {
 		SketchPainter.Sign sign = sign(structure.getPath());
 		if (sign == null) return;
 		structures.put(key(pos.x(), pos.z()), new SketchPainter.Mark(pos.getMinBlockX() + 8, pos.getMinBlockZ() + 8, sign));
-		changed.put(key(pos.x() >> 4, pos.z() >> 4), ++stamp);
+		change(pos.x(), pos.z());
+	}
+
+	private void change(int chunkX, int chunkZ) {
+		stamp++;
+		for (int i = 0; i < changed.length; i++) changed[i].put(key(chunkX >> 4 * i + 4, chunkZ >> 4 * i + 4), stamp);
+	}
+
+	/** Takes in distant land the server has sent. */
+	public void see(Vista vista) {
+		far.put(vista);
+		places.setVista(vista.key(), far.places(vista.key()));
+		int chunks = Vista.WIDTH / 16;
+		// And the edges of the squares round it, whose rivers may join up with it
+		for (int x = -16; x <= chunks; x += 16) for (int z = -16; z <= chunks; z += 16) change(vista.x * chunks + x, vista.z * chunks + z);
+	}
+
+	public FarLand far() {
+		return far;
+	}
+
+	/** The name of the place at a block. */
+	public PlaceNames.@Nullable Place placeAt(int x, int z) {
+		PlaceNames.Place near = places.at(x >> 4, z >> 4);
+		return near != null ? near : places.named(far.nameAt(x, z));
+	}
+
+	/** What the sketch draws for a landmark, or null for one that keeps its own texture. */
+	public static SketchPainter.@Nullable Sign signOf(Identifier landmark) {
+		if (!landmark.getNamespace().equals("elysium_atlas")) return null;
+		if (landmark.getPath().startsWith("gate/")) return SketchPainter.Sign.GATE;
+		return landmark.getPath().startsWith("warp_tower/") ? SketchPainter.Sign.TOWER : null;
+	}
+
+	/** Puts a landmark into the sketch, moves it, or with a null position takes it out. */
+	public void sign(Identifier landmark, @Nullable BlockPos pos) {
+		SketchPainter.Sign sign = signOf(landmark);
+		if (sign == null) return;
+		SketchPainter.Mark old = pos == null ? signs.remove(landmark) : signs.put(landmark, new SketchPainter.Mark(pos.getX(), pos.getZ(), sign));
+		if (old != null) change(old.x() >> 4, old.z() >> 4);
+		if (pos != null) change(pos.getX() >> 4, pos.getZ() >> 4);
 	}
 
 	private static SketchPainter.@Nullable Sign sign(String name) {
@@ -182,7 +228,10 @@ public final class SurfaceTiling {
 	}
 
 	public Iterable<SketchPainter.Mark> marks() {
-		return structures.values();
+		if (signs.isEmpty()) return structures.values();
+		List<SketchPainter.Mark> all = new ArrayList<>(structures.values());
+		all.addAll(signs.values());
+		return all;
 	}
 
 	public long stamp() {
@@ -191,9 +240,12 @@ public final class SurfaceTiling {
 
 	/** Whether any chunk in the rectangle may have been read after the given stamp. */
 	public boolean changedSince(long since, int x0, int z0, int x1, int z1) {
-		for (int x = x0 >> 4; x <= x1 >> 4; x++) {
-			for (int z = z0 >> 4; z <= z1 >> 4; z++) {
-				if (changed.get(key(x, z)) > since) return true;
+		int level = 0;
+		while (level < changed.length - 1 && x1 - x0 >> 4 * level + 4 > 24) level++;
+		int shift = 4 * level + 4;
+		for (int x = x0 >> shift; x <= x1 >> shift; x++) {
+			for (int z = z0 >> shift; z <= z1 >> shift; z++) {
+				if (changed[level].get(key(x, z)) > since) return true;
 			}
 		}
 		return false;

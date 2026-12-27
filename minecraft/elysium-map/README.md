@@ -12,7 +12,8 @@ One jar for both sides. Both keep their package names, so their history can be c
 Stages 1 to 5 of the plan are done, minus names and ruin tiles. In the pack as `overrides/mods/elysium_map.jar`; replaces Ultimate Map Atlases.
 
 - The atlas is an item: book + compass. Use it, or press M while it is in the inventory.
-- Zoom with the scroll wheel or +/-, out to 128 chunks per tile. A trackpad swipe is rate-limited (`ScrollSteps`).
+- Zoom with the scroll wheel or +/-, out to 4096 chunks per tile (`widestTile`). A world one block to the metre
+  opens at 32, about 15 km across the page, and keeps its zoom until you leave. A trackpad swipe is rate-limited (`ScrollSteps`).
 - Ruined cities (atlas biomes `ruined_city`, `drowned_city`): up to 16 chunks per tile, building footprints of generated
   chunks (`CityRenderer`); from 32, a city skyline tile like any other drawing (`SurfaceTiling.isCity`).
 
@@ -33,7 +34,8 @@ What `dev/elysium/map` adds:
 - `FarSurvey` samples ground and water every 4 blocks, so rivers show on land nobody has loaded.
 - `AtlasItem`: the atlas.
 - Marks from `elysium_atlas` (`MapMarks` there): woken gates and warp towers. They show whether or not the land under them is
-  explored; that mod only sends what everyone may know. Drawings: its `tools/map_marks.py`.
+  explored; that mod only sends what everyone may know. The sketch draws them itself (`SketchPainter`, `GATE` and
+  `TOWER`); the Nether uses that mod's textures, made from the same strokes by `tools/Marks.java`.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.
 - `SurfaceTiling`: hills from the relief of each 4 x 4 chunk cell. Mountain drawings only on ridges and summits.
@@ -59,6 +61,13 @@ Chunks3 keeps a tall world's blocks in 16-block cubes, so its chunks look empty 
 - Cubes load about 96 blocks above and below a player. Ground further down keeps its far survey until they come closer.
 - `FarSurvey` takes heights from the world's generator. `SketchPainter` and `SurfaceTiling` have a `tall` mode with wider contours.
 - Structure marks are coded but untested here: the Teton world has none.
+- `VistaSurvey` sketches what a player can see from where they stand, out to `sightRadius` km (Surveyor config, default 60),
+  in cells of 128 blocks (`Vista`). Within 6 km everything is drawn; beyond, only land in line of sight (`Sightline`), so
+  climbing reveals country. Read from the generator's far levels (`CubeGenerator.glimpse`), never generated. Shared by all
+  players, saved under `vista/`, about 2 KB per 4 km square, sent as `VistaPacket`.
+- `FarLand` is the client's side: averaged as the map zooms out, rivers joined where the samples miss them.
+- Far out, summits standing clear of their surroundings get a peak drawing (`SketchPainter.peak`).
+- The Nether is matched at 200:1 when changing dimension on the map.
 
 Test: `EARTH_JVM=-Dearthtest.map=true python3 experiments/playable/run.py` with this jar in `--mods` (`MapTest`).
 
@@ -92,7 +101,8 @@ contours with shaded slopes, inked water, a ragged explored edge, and small draw
 - Trees come from each ecoregion's species in `map_art.json` (`python3 tools/gen_art.py` after region changes):
   conifer, broadleaf, spreading, palm, cactus, yucca, snag, shrub. Where a chunk has been seen, the share of it under
   trees sets how thick they stand; elsewhere the region's tree cover does. They thin out as you zoom away.
-- Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station).
+- Structures are marked from their starting chunk by name (ruin, houses, tent, ship, temple, station). Ink under a mark is
+  rubbed out along its strokes, so it has no box. Marks shrink to half size as the map zooms out.
   Underground ones are left out.
 - Squares of 256 x 256 screen pixels are painted on a background thread and kept as textures.
 - The Nether still uses tiles. `sketchMap = false` in the Antique Atlas config brings the old tiles back.
