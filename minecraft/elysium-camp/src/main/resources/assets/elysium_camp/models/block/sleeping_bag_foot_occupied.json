@@ -1,0 +1,129 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "elysium_camp:block/sleeping_bag_quilt",
+    "quilt": "elysium_camp:block/sleeping_bag_quilt",
+    "straw": "elysium_camp:block/sleeping_bag_straw",
+    "pillow": "elysium_camp:block/sleeping_bag_pillow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        7.75,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            7.75
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            7.75
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        7.25,
+        17
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            7.25
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            15,
+            0,
+            16,
+            7.25
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            15,
+            0,
+            16,
+            7.25
+          ],
+          "texture": "#quilt",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}
