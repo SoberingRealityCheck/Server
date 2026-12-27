@@ -1,0 +1,151 @@
+package dev.elysium.earthtest;
+
+import dev.elysium.earth.gen.EarthCastles;
+import dev.elysium.earth.gen.EarthGenerator;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.TrialSpawnerBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerState;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * A fallen domain on a server: -Dearthtest.domain=x,z names its castle (-Delysium.earth.castles=x,z,seed puts one there).
+ * Times the arrival at each of its ruins against open country, opens every chest and barrel by hand, and fights one trial
+ * spawner of each ruin until it pays out.
+ */
+public final class DomainTest extends GearTest {
+    private static final String PLACE = System.getProperty("earthtest.domain");
+    /** How far a domain reaches from its castle. */
+    private static final int AFIELD = 1200;
+
+    @Override boolean wanted() { return PLACE != null; }
+
+    private record Find(EarthCastles.Spot ruin, String kind, String table) {}
+
+    private final Map<BlockPos, Find> boxes = new LinkedHashMap<>(), spawners = new LinkedHashMap<>();
+
+    /** Milliseconds until the cubes round a place are there, and the longest tick meanwhile. */
+    private long[] arrive(BlockPos pos) {
+        worst = 0;
+        long start = System.nanoTime();
+        on(() -> player.teleportTo(level(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), 0, 0, true));
+        boolean there = until(1200, () -> cubes().readyAround(pos));
+        return new long[]{there ? (System.nanoTime() - start) / 1_000_000 : -1, worst};
+    }
+
+    /** Notes the boxes and trial spawners of a ruin that are loaded now. */
+    private void look(EarthCastles.Spot ruin) {
+        on(() -> {
+            cubes().cubes().forEach(cube -> cube.blockEntities().forEach((pos, entity) -> {
+                if (Math.abs(pos.getX() - ruin.x()) > ruin.wide() || Math.abs(pos.getZ() - ruin.z()) > ruin.wide()) return;
+                String id = id(entity.getBlockState().getBlock());
+                boolean box = id.endsWith("chest") || id.endsWith("barrel");
+                if (!box && !id.endsWith("trial_spawner")) return;
+                String table = box ? entity.saveWithoutMetadata(level().registryAccess()).getStringOr("LootTable", "no table") : "";
+                (box ? boxes : spawners).putIfAbsent(pos.immutable(), new Find(ruin, id, table));
+            }));
+            return null;
+        });
+    }
+
+    private void open(BlockPos box, Map<String, int[]> kinds) {
+        goTo(box);
+        until(400, () -> cubes().readyAround(box) && level().isPositionEntityTicking(box));
+        Find found = boxes.get(box);
+        run("gamemode survival");
+        useOn(box);
+        ticks(3);
+        int items = on(() -> player.containerMenu == player.inventoryMenu ? -1 : (int) player.containerMenu.slots.stream().limit(27).filter(s -> s.hasItem()).count());
+        on(() -> { player.closeContainer(); return null; });
+        run("gamemode spectator");
+        int[] sum = kinds.computeIfAbsent(found.ruin.kind() + ": " + found.kind + " " + found.table, k -> new int[4]);
+        sum[0]++;
+        if (items < 0) sum[1]++; else if (items == 0) sum[2]++; else sum[3] += items;
+    }
+
+    /** Somewhere to stand within a few blocks of a spawner, in sight of it. */
+    private BlockPos beside(BlockPos spawner) {
+        return on(() -> {
+            for (int reach = 2; reach <= 5; reach++) for (BlockPos p : BlockPos.betweenClosed(spawner.offset(-reach, -1, -reach), spawner.offset(reach, 1, reach)))
+                if (level().getBlockState(p).isAir() && level().getBlockState(p.above()).isAir() && level().getBlockState(p.below()).isSolid()
+                        && Math.max(Math.abs(p.getX() - spawner.getX()), Math.abs(p.getZ() - spawner.getZ())) == reach) return p.immutable();
+            return null;
+        });
+    }
+
+    private TrialSpawnerState state(BlockPos spawner) {
+        BlockState there = level().getBlockState(spawner);
+        return there.hasProperty(TrialSpawnerBlock.STATE) ? there.getValue(TrialSpawnerBlock.STATE) : null;
+    }
+
+    private void fight(BlockPos spawner) {
+        String where = spawners.get(spawner).ruin.kind() + " spawner";
+        goTo(spawner.above(3));
+        until(400, () -> cubes().readyAround(spawner) && level().isPositionEntityTicking(spawner));
+        BlockPos feet = beside(spawner);
+        check(where + " has a place to stand beside it", feet != null, spawner.toShortString());
+        if (feet == null) return;
+        goTo(feet);
+        run("effect give @s minecraft:resistance 600 4 true");
+        run("gamemode survival");
+        boolean woke = until(300, () -> state(spawner) == TrialSpawnerState.ACTIVE);
+        check(where + " wakes for a player", woke, on(() -> state(spawner)));
+        Set<String> kinds = new java.util.TreeSet<>();
+        int[] fallen = {0};
+        boolean paid = woke && until(1600, () -> {
+            for (Mob mob : level().getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(spawner).inflate(14)))
+                if (mob.isAlive() && mob.tickCount > 20) { kinds.add(mob.getType().toShortString()); fallen[0]++; mob.kill(level()); }
+            return state(spawner) == TrialSpawnerState.COOLDOWN;
+        });
+        List<String> loot = on(() -> level().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(spawner).inflate(8)).stream().map(i -> i.getItem().toString()).distinct().toList());
+        check(where + " sends its dead and pays out", paid && fallen[0] > 0, fallen[0] + " of " + kinds + ", on the floor or picked up: " + loot + ", state " + on(() -> state(spawner)));
+        run("gamemode spectator");
+    }
+
+    @Override void play() {
+        String[] at = PLACE.split(",");
+        int x = Integer.parseInt(at[0].trim()), z = Integer.parseInt(at[1].trim());
+        player = join("Tester");
+        run("gamemode spectator");
+        run("difficulty normal");
+        List<EarthCastles.Spot> domain = on(() -> ((EarthGenerator) cubes().generator()).castles().spots(x, z, AFIELD));
+        section("the domain is there", () -> {
+            check("it has a castle", domain.stream().anyMatch(r -> r.kind().equals("Castle")), domain);
+            List<long[]> plain = new ArrayList<>();
+            for (int[] by : new int[][]{{-3000, 0}, {3000, 0}, {0, -3000}, {0, 3000}}) plain.add(arrive(ground(x + by[0], z + by[1])));
+            log("   open country: ms until there, longest tick " + plain.stream().map(java.util.Arrays::toString).toList());
+            for (EarthCastles.Spot ruin : domain) {
+                long[] took = arrive(new BlockPos(ruin.x(), ruin.y() + 2, ruin.z()));
+                log("   " + ruin.kind() + ": ms until there, longest tick " + java.util.Arrays.toString(took));
+                check(ruin.kind() + " arrives", took[0] >= 0, took[0] + " ms");
+                int step = 64, out = ruin.wide() / step;
+                for (int dy = -16; dy <= 48; dy += 64) for (int i = -out; i <= out; i++) for (int k = -out; k <= out; k++) {
+                    arrive(new BlockPos(ruin.x() + i * step, ruin.y() + dy, ruin.z() + k * step));
+                    ticks(4);
+                    look(ruin);
+                }
+            }
+            for (EarthCastles.Spot ruin : domain)
+                log("   " + ruin.kind() + ": " + boxes.values().stream().filter(f -> f.ruin == ruin).count() + " boxes, " + spawners.values().stream().filter(f -> f.ruin == ruin).count() + " spawners");
+        });
+        section("its chests open filled", () -> {
+            check("there are chests or barrels", !boxes.isEmpty(), boxes.size());
+            Map<String, int[]> kinds = new TreeMap<>();
+            for (BlockPos box : boxes.keySet()) open(box, kinds);
+            kinds.forEach((kind, n) -> check(kind, n[1] == 0 && n[2] < n[0], n[0] + " of them: " + n[1] + " did not open, " + n[2] + " empty, " + n[3] + " stacks in the others"));
+        });
+        section("its dead rise", () -> {
+            check("there are spawners", !spawners.isEmpty(), spawners.size());
+            Map<String, Integer> tried = new TreeMap<>();
+            for (BlockPos spawner : spawners.keySet()) if (tried.merge(spawners.get(spawner).ruin.kind(), 1, Integer::sum) <= 2) fight(spawner);
+        });
+    }
+}

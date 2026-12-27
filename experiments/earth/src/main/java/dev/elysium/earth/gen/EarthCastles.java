@@ -27,15 +27,17 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * <p>A castle does not stand alone. Its {@link WalledVillage} lies below the gate, a {@link GrandHall} stands somewhere apart,
  * and a {@link Battlefield} lies across the way to it: wherever the ground near by is easy enough, by the shares in the data.
  *
+ * <p>A {@link Country} of lanes, homesteads and old fields ties them together.
+ *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.castles=x,z,seed;x,z,seed
  */
-final class EarthCastles implements Built {
+public final class EarthCastles implements Built {
     private static final JsonObject DATA = read();
     private static final int APART = DATA.get("apart").getAsInt();
     private static final double SHARE = DATA.get("share").getAsDouble(), STRONG = DATA.get("strong").getAsDouble(),
             FADED = DATA.getAsJsonArray("gloom").get(0).getAsDouble(), BLACK = DATA.getAsJsonArray("gloom").get(1).getAsDouble();
     /** The widest a castle gets; how far from it what belongs to it may reach; and tiles of this level tell how strong a place is. */
-    private static final int GROUND = Castle.WIDE, AFIELD = 1000, COARSE = 2, ROUGH = 3, TRIES = 160;
+    private static final int GROUND = Castle.WIDE, AFIELD = 1000, BEYOND = 1500, COARSE = 2, ROUGH = 3, TRIES = 160;
     /** The far view draws a castle this far out: a landmark, meant to be seen from the next ridge and beyond. */
     private static final int FARTHEST = 5;
 
@@ -124,7 +126,8 @@ final class EarthCastles implements Built {
             int[] at = easy(r, domain, GrandHall.WIDE, 56, 9, out, Math.PI, 300, AFIELD - GrandHall.WIDE);
             if (at != null) domain.add(new GrandHall(at[0], at[1], seed + 3, gloom, noise, decay, ground));
         }
-        for (Ruin one : domain) System.out.println("[castles] " + one.x + " " + one.base + " " + one.z + (one == castle ? " strength " + (int) strength(COARSE, x, z) : " of " + x + " " + z) + " " + one.plan());
+        domain.add(new Country(domain, seed + 4, gloom, noise, decay, ground, land, free, DATA.getAsJsonObject("country")));
+        for (Ruin one : domain) if (!(one instanceof Country)) System.out.println("[castles] " + one.x + " " + one.base + " " + one.z + (one == castle ? " strength " + (int) strength(COARSE, x, z) : " of " + x + " " + z) + " " + one.plan());
         return domain;
     }
 
@@ -150,6 +153,8 @@ final class EarthCastles implements Built {
                 fits = Double.isNaN(s.water);
                 low = Math.min(low, s.ground); high = Math.max(high, s.ground);
             }
+            // A stream is too narrow for that map to show.
+            for (int k = 0; k < 49 && fits; k++) { land.at(1, x + (k % 7 - 3) * across / 3.0, z + (k / 7 - 3) * across / 3.0, s); fits = Double.isNaN(s.water); }
             if (fits && high - low <= uneven) found.add(new double[]{high - low + 4 * r.nextDouble(), x, z});
         }
         found.sort((a, b) -> Double.compare(a[0], b[0]));
@@ -196,24 +201,35 @@ final class EarthCastles implements Built {
 
     /** Whether a castle asked for by hand stands where this one would. */
     private boolean replaced(Ruin c) {
-        for (Ruin a : asked()) if (a != c && Math.hypot(a.x - c.x, a.z - c.z) < a.wide + c.wide + 16) return true;
+        for (Ruin a : asked()) if (a != c && !(a instanceof Country) && Math.hypot(a.x - c.x, a.z - c.z) < a.wide + c.wide + 16) return true;
         return false;
     }
 
     private static boolean touches(Ruin c, long x0, long z0, long x1, long z1) { int w = c.wide + 8; return c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0; }
 
     private List<Ruin> near(long x0, long z0, long x1, long z1) {
-        int w = AFIELD + 8;
+        int w = BEYOND + 8;
         List<Ruin> found = null;
         for (Ruin c : asked()) if (touches(c, x0, z0, x1, z1)) (found == null ? found = new ArrayList<>(1) : found).add(c);
         for (long j = Math.floorDiv(z0 - w, APART); j <= Math.floorDiv(z1 + w, APART); j++)
             for (long i = Math.floorDiv(x0 - w, APART); i <= Math.floorDiv(x1 + w, APART); i++)
-                for (Ruin c : square((int) i, (int) j)) if (touches(c, x0, z0, x1, z1) && !replaced(c)) (found == null ? found = new ArrayList<>(1) : found).add(c);
+                for (Ruin c : square((int) i, (int) j)) if (touches(c, x0, z0, x1, z1) && !replaced(c) && !replaced(square((int) i, (int) j).get(0))) (found == null ? found = new ArrayList<>(1) : found).add(c);
         return found == null ? List.of() : found;
     }
 
     /** Middles of the castles, villages, halls and battlefields within so many blocks, for checks. */
     List<int[]> about(int x, int z, int reach) { return near(x - reach, z - reach, x + reach, z + reach).stream().map(c -> new int[]{c.x, c.z}).toList(); }
+
+    /** All of a domain near its castle, for looking at. */
+    List<Ruin> domain(int x, int z) { return near(x - AFIELD, z - AFIELD, x + AFIELD, z + AFIELD); }
+
+    /** One ruin of a domain: which it is, its middle and floor, and how far it reaches. */
+    public record Spot(String kind, int x, int y, int z, int wide) {}
+
+    /** The ruins within so many blocks, for tests on a server. */
+    public List<Spot> spots(int x, int z, int reach) {
+        return near(x - reach, z - reach, x + reach, z + reach).stream().flatMap(c -> c instanceof Country land ? land.places().stream() : java.util.stream.Stream.of(c)).map(c -> new Spot(c.getClass().getSimpleName(), c.x, c.base, c.z, (int) Math.ceil(c.wide))).toList();
+    }
 
     /** What may reach a column: terrain asks for neighbouring columns in turn. */
     private List<Ruin> here(int x, int z) {
@@ -244,7 +260,7 @@ final class EarthCastles implements Built {
 
     /** Whether something else built at a place would stand in a castle or under its walls. */
     boolean within(int x, int z, int margin) {
-        for (Ruin c : near(x, z, x, z)) if (Math.hypot(c.x - x, c.z - z) < c.wide + margin) return true;
+        for (Ruin c : near(x, z, x, z)) if (c.within(x, z, margin)) return true;
         return false;
     }
 
@@ -270,7 +286,7 @@ final class EarthCastles implements Built {
 
     @Override public int top(int x0, int z0, int x1, int z1) {
         int top = NOTHING;
-        for (Ruin c : over(x0, z0, x1, z1)) top = Math.max(top, c.summit());
+        for (Ruin c : over(x0, z0, x1, z1)) top = Math.max(top, c.summit(x0, z0, x1, z1));
         return top;
     }
 

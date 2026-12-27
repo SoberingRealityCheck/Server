@@ -4,5 +4,6 @@
   "share": 0.85,
   "strong": 26,
   "gloom": [0, 1],
-  "domain": {"village": 0.85, "battlefield": 0.8, "hall": 0.75}
+  "domain": {"village": 0.85, "battlefield": 0.8, "hall": 0.75},
+  "country": {"about": "how many cottages stand along the lanes near the village, and how many farms out among the fields", "cottages": [6, 11], "farms": [3, 6]}
 }

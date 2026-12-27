@@ -23,15 +23,12 @@ final class WalledVillage extends Ruin {
     static final int WIDE = 116;
     private static final BlockState PATH = Blocks.DIRT_PATH.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState();
 
-    /** A house: middle, floor, half length and half width, whether it lies along x, which end is round, eaves over the floor, and how whole it is, 0 to 1. */
-    private record House(int x, int z, int floor, int length, int half, boolean alongX, int round, int eaves, double whole, int door) {}
-
     private final double size, turn;
     /** The two gates as directions from the middle. */
     private final double[] gates;
     private final double[][] street;
     private final double[] tower;
-    private final List<House> houses = new ArrayList<>();
+    private final List<Cottage> houses = new ArrayList<>();
     private final int gateHigh, wallHigh, posts;
 
     /** @param toward the direction of the castle, in radians */
@@ -63,6 +60,7 @@ final class WalledVillage extends Ruin {
         for (int i = 0; i < 24 && way(x + 15 * Math.cos(side), z + 15 * Math.sin(side)) < 8.5; i++) side += 0.26;
         tower = new double[]{Math.floor(x + 15 * Math.cos(side)) + 0.5, Math.floor(z + 15 * Math.sin(side)) + 0.5, 4.6 + r.nextDouble(), 24 + r.nextInt(12)};
         settle(r);
+        work(r);
     }
 
     /** Blocks from the middle to the wall, that way. */
@@ -97,13 +95,35 @@ final class WalledVillage extends Ruin {
                 double px = hx + i * (alongX ? length + 1.0 : half + 1.0), pz = hz + j * (alongX ? half + 1.0 : length + 1.0);
                 fits = way(px, pz) > 3.4 && lane(px, pz) > 2 && in(px, pz) > 7;
             }
-            for (House h : houses) fits &= Math.abs(h.x - hx) > (h.alongX ? h.length : h.half) + (alongX ? length : half) + 3 || Math.abs(h.z - hz) > (h.alongX ? h.half : h.length) + (alongX ? half : length) + 3;
+            for (Cottage h : houses) fits &= Math.abs(h.x() - hx) > (h.alongX() ? h.length() : h.half()) + (alongX ? length : half) + 3 || Math.abs(h.z() - hz) > (h.alongX() ? h.half() : h.length()) + (alongX ? half : length) + 3;
             if (!fits) continue;
             double whole = Math.clamp(0.15 + 0.9 * r.nextDouble() - 0.25 * gloom, 0, 1);
             // The door looks to whichever street is nearer.
             int door = alongX ? near(hx, hz + half + 3) < near(hx, hz - half - 3) ? 1 : -1 : near(hx + half + 3, hz) < near(hx - half - 3, hz) ? 1 : -1;
-            houses.add(new House(hx, hz, (int) Math.round(eased(hx, hz)), length, half, alongX, r.nextBoolean() ? 1 : -1, 3 + r.nextInt(3), whole, door));
+            houses.add(new Cottage(hx, hz, (int) Math.round(eased(hx, hz)), length, half, alongX, r.nextBoolean() ? 1 : -1, 3 + r.nextInt(3), whole, door, Trade.HOME));
         }
+    }
+
+    /** What each house was for: the inn is the largest, and the town cannot do without the first few trades. */
+    private void work(RandomSource r) {
+        if (houses.isEmpty()) return;
+        int inn = 0;
+        for (int i = 1; i < houses.size(); i++) if (houses.get(i).length() * houses.get(i).half() > houses.get(inn).length() * houses.get(inn).half()) inn = i;
+        List<Trade> rest = new ArrayList<>(List.of(Trade.WEAVER, Trade.COOPER, Trade.BREWER, Trade.APOTHECARY, Trade.CHANDLER, Trade.FLETCHER, Trade.MASON, Trade.SCRIBE));
+        java.util.Collections.shuffle(rest, new java.util.Random(r.nextLong()));
+        rest.addAll(0, List.of(Trade.SMITH, Trade.BAKER));
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < houses.size(); i++) if (i != inn) order.add(i);
+        java.util.Collections.shuffle(order, new java.util.Random(r.nextLong()));
+        houses.set(inn, houses.get(inn).as(Trade.INN));
+        for (int n = 0; n < order.size() && n < rest.size() && n < 2 + houses.size() * 0.55; n++) houses.set(order.get(n), houses.get(order.get(n)).as(rest.get(n)));
+    }
+
+    @Override boolean open(int px, int pz) {
+        double cx = px + 0.5, cz = pz + 0.5;
+        if (near(cx, cz) < 3.2 || in(cx, cz) < 4 || Math.hypot(cx - x, cz - z) < 13 || Math.hypot(cx - tower[0], cz - tower[1]) < 11) return false;
+        for (Cottage h : houses) if (h.outside(cx, cz) < 0.6) return false;
+        return true;
     }
 
     private double near(double px, double pz) { return Math.min(way(px, pz), lane(px, pz)); }
@@ -116,28 +136,17 @@ final class WalledVillage extends Ruin {
         return base * (1 - t) + sum / 9 * t;
     }
 
-    private static double u(House h, double px, double pz) { return h.alongX ? px - h.x - 0.5 : pz - h.z - 0.5; }
-    private static double w(House h, double px, double pz) { return h.alongX ? pz - h.z - 0.5 : px - h.x - 0.5; }
-    /** Blocks outside a house's walls; negative within. */
-    private static double outside(House h, double u, double w) {
-        double end = u * h.round - (h.length - h.half);
-        return end > 0 ? Math.hypot(end, w) - h.half : Math.max(Math.abs(w) - h.half, -u * h.round - h.length);
-    }
-
     @Override double ground(int px, int pz, double natural) {
         double cx = px + 0.5, cz = pz + 0.5, in = in(cx, cz);
         if (in < -16) return natural;
         double t = Math.clamp((in + 16) / 14, 0, 1), h = natural * (1 - t) + eased(cx, cz) * t;
-        double off = 6, floor = 0;
-        for (House o : houses) { double d = outside(o, u(o, cx, cz), w(o, cx, cz)); if (d < off) { off = d; floor = o.floor; } }
-        if (off < 6) { double k = Math.clamp((off - 1.5) / 4.5, 0, 1); h = floor * (1 - k) + h * k; }
-        return Math.round(h);
+        return Math.round(Cottage.level(houses, cx, cz, h));
     }
 
     @Override BlockState cover(int px, int pz) {
         double cx = px + 0.5, cz = pz + 0.5, in = in(cx, cz), mix = 0.6 * noise.even(px, pz, 5, 701) + 0.4 * noise.hash(px, pz, 702), d = Math.hypot(cx - x, cz - z);
         if (in < -14) return null;
-        for (House h : houses) { double off = outside(h, u(h, cx, cz), w(h, cx, cz)); if (off < 0) return mix < 0.75 - 0.35 * decay.green() * (1 - h.whole) ? paving(px, pz) : null; }
+        for (Cottage h : houses) { double off = h.outside(cx, cz); if (off < 0) return mix < 0.75 - 0.35 * decay.green() * (1 - h.whole()) ? paving(px, pz) : null; }
         if (d < 12.5) return mix < 0.8 - 0.3 * decay.green() ? Math.floorMod((int) d, 4) == 0 ? stone.trim() : paving(px, pz) : null;
         double way = Math.min(way(cx, cz) - 2.6, in > 0 ? lane(cx, cz) - 1.5 : 9);
         if (way < 0) return mix < 0.4 ? paving(px, pz) : mix < 0.7 ? GRAVEL : mix < 0.82 ? PATH : null;
@@ -148,14 +157,14 @@ final class WalledVillage extends Ruin {
         double cx = px + 0.5, cz = pz + 0.5, in = in(cx, cz);
         if (in < 0) return Math.clamp((-in - 8) / 14, 0, 1) * Math.clamp((way(cx, cz) - 5) / 7, 0, 1);
         if (in < 8 || Math.hypot(cx - x, cz - z) < 22 || way(cx, cz) < 6 || lane(cx, cz) < 4) return 0;
-        for (House h : houses) if (outside(h, u(h, cx, cz), w(h, cx, cz)) < 4) return 0;
+        for (Cottage h : houses) if (h.outside(cx, cz) < 4) return 0;
         return 0.5 * (1 - gloom);
     }
 
     @Override boolean covers(int px, int pz) { return in(px + 0.5, pz + 0.5) > -5; }
     @Override int summit() { return base + 75; }
     @Override String plan() {
-        return "village gloom " + (int) (100 * gloom) + " size " + (int) size + " houses " + houses.size() + " gates " + (int) Math.toDegrees(gates[0]) + " " + (int) Math.toDegrees(gates[1]) + " tower " + (int) tower[0] + " " + (int) tower[1] + " high " + (int) tower[3];
+        return "village gloom " + (int) (100 * gloom) + " size " + (int) size + " houses " + houses.stream().map(h -> h.trade().name().toLowerCase()).toList() + " gates " + (int) Math.toDegrees(gates[0]) + " " + (int) Math.toDegrees(gates[1]) + " tower " + (int) tower[0] + " " + (int) tower[1] + " high " + (int) tower[3];
     }
     @Override protected boolean black(int px, int y, int pz) { return gloom > 0.6 && noise.even(px + pz * 0.6, y * 0.55 + pz * 0.8, 15, 704) > 1.5 - 0.85 * gloom; }
 
@@ -164,16 +173,26 @@ final class WalledVillage extends Ruin {
         Masonry pile = new Masonry(base);
         wall(pile);
         for (int i = 0; i < 2; i++) gate(pile, r, gates[i]);
-        for (House h : houses) house(pile, r, h);
+        for (Cottage h : houses) h.build(this, pile, r);
         belfry(pile);
         cross(pile);
-        for (int i = 0; i < Math.min(3, houses.size()); i++) { House h = houses.get(r.nextInt(houses.size())); if (pile.get(h.x, h.floor + 1, h.z) == null) chest(pile, r, h.x, h.floor + 1, h.z, "store"); }
-        if (gloom > 0.35) for (int i = 0; i < 1 + (int) (3 * gloom); i++) { double[] p = street[10 + r.nextInt(44)]; int qx = (int) p[0], qz = (int) p[1]; if (Math.hypot(qx - x, qz - z) > 8) dead(pile, r, qx, dug(qx, qz) + 1, qz, "zombie"); }
+        for (Cottage h : houses) Trades.dress(this, pile, r, h, h.trade() != Trade.HOME && r.nextInt(3) == 0);
+        List<int[]> risen = new ArrayList<>();
+        if (gloom > 0.35) for (int i = 0; i < 1 + (int) (3 * gloom); i++) {
+            double[] p = street[10 + r.nextInt(44)];
+            int qx = (int) p[0], qz = (int) p[1];
+            // One waking must not wake the next.
+            if (Math.hypot(qx - x, qz - z) < 8 || risen.stream().anyMatch(o -> Math.hypot(o[0] - qx, o[1] - qz) < 18)) continue;
+            risen.add(new int[]{qx, qz});
+            dead(pile, r, qx, dug(qx, qz) + 1, qz, "zombie");
+        }
         ivy(pile, r);
         return pile.finish(this::dug);
     }
 
     @Override int[] approach() { return new int[]{(int) street[0][0], (int) street[0][1]}; }
+    /** The same before the other gate. */
+    int[] beyond() { return new int[]{(int) street[64][0], (int) street[64][1]}; }
     @Override java.util.Map<String, int[]> landmarks() {
         var marks = new java.util.LinkedHashMap<String, int[]>();
         int fx = (int) street[64][0], fz = (int) street[64][1], tx = (int) Math.floor(tower[0]), tz = (int) Math.floor(tower[1]);
@@ -181,7 +200,7 @@ final class WalledVillage extends Ruin {
         marks.put("far gate", new int[]{fx, dug(fx, fz) + 1, fz});
         marks.put("tower", new int[]{tx, (int) Math.round(eased(tower[0], tower[1])) + 1, tz});
         if (noise.hash(7, 0, 715) >= 0.4) marks.put("belfry", new int[]{tx, (int) Math.round(eased(tower[0], tower[1])) + (int) tower[3] - 8, tz});
-        for (int i = 0; i < 3 && i < houses.size(); i++) marks.put("house " + i, new int[]{houses.get(i).x, houses.get(i).floor + 1, houses.get(i).z});
+        for (int i = 0; i < 3 && i < houses.size(); i++) marks.put("house " + i, new int[]{houses.get(i).x(), houses.get(i).floor() + 1, houses.get(i).z()});
         return marks;
     }
 
@@ -249,58 +268,6 @@ final class WalledVillage extends Ruin {
                 pile.put(px, y, pz, state);
             }
         }
-    }
-
-    private void house(Masonry pile, RandomSource r, House h) {
-        BlockState[] wood = decay.dust() > 0.45 ? new BlockState[]{Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), Blocks.SPRUCE_PLANKS.defaultBlockState()} : new BlockState[]{Blocks.DARK_OAK_LOG.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState()};
-        BlockState infill = decay.dust() > 0.45 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
-        int frame = 3 + r.nextInt(2), ridge = h.eaves + (int) (h.half * 1.5) + 1;
-        long own = r.nextLong();
-        boolean burnt = r.nextDouble() < 0.15 + 0.4 * gloom;
-        for (int i = -h.length - 1; i <= h.length + 1; i++) for (int j = -h.half - 2; j <= h.half + 2; j++) {
-            int px = h.alongX ? h.x + i : h.x + j, pz = h.alongX ? h.z + j : h.z + i;
-            double off = outside(h, i, j), end = i * h.round - (h.length - h.half), across = end > 0 ? Math.hypot(end, j) : Math.abs(j);
-            double stands = ridge * (h.whole * 1.5 - 0.15 + 0.75 * (noise.even(px, pz, 8, 710) - 0.35)) + noise.at(px, pz, 2, 711);
-            boolean gable = i * h.round <= -h.length + 1 && i * h.round >= -h.length, cruck = Math.floorMod(i + h.length, frame) == 0 && end <= 0;
-            int ground = Math.min(dug(px, pz), h.floor);
-            double slope = h.eaves + (h.half + 0.5 - across) * 1.5;
-            for (int k = ground - h.floor - 2; k <= ridge + 3; k++) {
-                int y = h.floor + k;
-                BlockState state = null;
-                if (off <= 0 && off > -1.01 && !gable) {
-                    if (k <= h.eaves) {
-                        // Stone below, timber and plaster above.
-                        boolean stoneTo = k <= 2 || end > 0, stud = Math.floorMod(i + h.length, 2) == 0;
-                        state = stoneTo ? wall(px, y, pz, 4) : cruck || k == h.eaves ? wood[0] : stud && k == 3 ? wood[1] : infill;
-                        if (k >= 2 && k <= 3 && !cruck && end <= 0 && Math.floorMod(i + h.length, frame) == frame / 2) state = AIR;
-                    }
-                } else if (gable && Math.abs(j) <= h.half + 1) {
-                    // Gables climb in steps past the roof.
-                    double top = h.eaves + 2 + Math.floor((h.half + 1 - Math.abs(j)) / 1.5) * 2.2;
-                    if (k <= top) state = k > top - 1 ? trim(px, y, pz) : wall(px, y, pz, 4);
-                    if (k > h.eaves && k < h.eaves + 3 && Math.abs(j) < 1) state = AIR;
-                }
-                // The crucks curve from the walls' feet to the ridge, and stand longest.
-                if (cruck && !gable && off <= -1 && k > 0) {
-                    double t = k / (double) (ridge - 0.5), curve = (h.half - 0.8) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.1)), 0.75);
-                    if (t <= 1 && Math.abs(Math.abs(j) - curve) < 0.95 && (h.whole > 0.25 || noise.hash(own + i, j > 0 ? 1 : 0, 712) < 0.6 || k < ridge / 2)) { pile.put(px, y, pz, burnt ? Blocks.POLISHED_BASALT.defaultBlockState() : wood[0]); continue; }
-                }
-                if (off <= 1 && !gable && k >= h.eaves && Math.abs(k - slope) < 0.8 && k <= ridge && noise.even(px, pz, 6, 713) < h.whole * 1.1 - 0.25) { pile.put(px, y, pz, burnt && noise.hash(px, pz, 714) < 0.5 ? Blocks.BLACKSTONE.defaultBlockState() : wood[1]); continue; }
-                if (state != null && (k <= stands || k <= 0)) pile.put(px, y, pz, state);
-            }
-        }
-        // The door, on the street's side, and the hearth in the round end with its chimney.
-        for (int j = h.half - 1; j <= h.half + 1; j++) for (int i = 0; i <= 1; i++) for (int k = 1; k <= 3; k++) {
-            int px = h.alongX ? h.x + i : h.x + j * h.door, pz = h.alongX ? h.z + j * h.door : h.z + i;
-            if (pile.get(px, h.floor + k, pz) != null && j <= h.half) pile.put(px, h.floor + k, pz, AIR);
-        }
-        int e = h.round * h.length, chimney = ridge + 3 - (h.whole < 0.4 ? r.nextInt(ridge) : 0);
-        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -2; k <= chimney - Math.abs(i) - Math.abs(j); k++) {
-            int px = h.alongX ? h.x + e + i : h.x + j, pz = h.alongX ? h.z + j : h.z + e + i;
-            boolean flue = i == -h.round && j == 0 && k > 0 && k < 3;
-            pile.put(px, h.floor + k, pz, flue ? AIR : k == chimney - 1 ? trim(px, h.floor + k, pz) : wall(px, h.floor + k, pz, 5));
-        }
-        if (r.nextInt(3) == 0) { int i = -h.round * (h.length - 3), px = h.alongX ? h.x + i : h.x + h.half - 2, pz = h.alongX ? h.z + h.half - 2 : h.z + i; pile.put(px, h.floor + 1, pz, Blocks.BARREL.defaultBlockState()); }
     }
 
     /** The bell tower on the market: round, banded, open arches at the top and a cone, the bell still hanging in some. */

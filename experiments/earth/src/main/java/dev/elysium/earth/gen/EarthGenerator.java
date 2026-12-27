@@ -172,7 +172,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public EarthGates gates() { return gates; }
 
     EarthCourts courts() { return courts; }
-    EarthCastles castles() { return castles; }
+    public EarthCastles castles() { return castles; }
     EarthSites sites() { return sites; }
     OldRoads roads() { return roads; }
 

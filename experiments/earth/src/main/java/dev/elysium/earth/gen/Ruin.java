@@ -55,6 +55,14 @@ abstract class Ruin {
     /** A place outside from which one would walk up, as x and z, and where one should be able to get to from there: for the walking test. */
     int[] approach() { return new int[]{x, z}; }
     java.util.Map<String, int[]> landmarks() { return java.util.Map.of(); }
+    /** Whether something may be set down in the open at a column: off the ways, and in nobody's house. */
+    boolean open(int px, int pz) { return true; }
+    /** Whether it has shaped the ground of a column. */
+    boolean claims(int px, int pz) { return Math.hypot(px - x, pz - z) < wide + 2 && ground(px, pz, 1e6) != 1e6; }
+    /** Whether something else built at a place would stand in it or under its walls. */
+    boolean within(int px, int pz, int margin) { return Math.hypot(x - px, z - pz) < wide + margin; }
+    /** The highest it may reach over a stretch of ground. */
+    int summit(int x0, int z0, int x1, int z1) { return summit(); }
     protected abstract Masonry build();
     /** Whether the black has a stone. */
     protected abstract boolean black(int px, int y, int pz);
@@ -130,11 +138,14 @@ abstract class Ruin {
         }
     }
 
-    protected void chest(Masonry pile, RandomSource r, int px, int y, int pz, String table) {
-        pile.put(px, y, pz, Blocks.CHEST.defaultBlockState());
+    protected void chest(Masonry pile, RandomSource r, int px, int y, int pz, String table) { store(pile, r, px, y, pz, Blocks.CHEST.defaultBlockState(), "chest", "elysium_atlas:chests/court/" + table); }
+
+    /** A chest or barrel with something in it. */
+    protected void store(Masonry pile, RandomSource r, int px, int y, int pz, BlockState box, String kind, String table) {
+        pile.put(px, y, pz, box);
         CompoundTag tag = new CompoundTag();
-        tag.putString("id", "minecraft:chest");
-        tag.putString("LootTable", "elysium_atlas:chests/court/" + table);
+        tag.putString("id", "minecraft:" + kind);
+        tag.putString("LootTable", table);
         tag.putLong("LootTableSeed", r.nextLong());
         pile.tag(px, y, pz, tag);
     }

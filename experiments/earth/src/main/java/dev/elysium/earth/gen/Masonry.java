@@ -65,6 +65,11 @@ final class Masonry {
             return py <= land[(pz - z0) * wide + px - x0] ? null : AIR;
         }, this::put);
         sweep((px, pz) -> land[(pz - z0) * wide + px - x0]);
+        return sorted();
+    }
+
+    /** Sorts everything into cubes as it is: for what is drawn a patch at a time, with each patch seeing only its share. */
+    Masonry sorted() {
         roofs.defaultReturnValue(Built.NOTHING);
         for (var e : at.long2ObjectEntrySet()) {
             int x = BlockPos.getX(e.getLongKey()), y = BlockPos.getY(e.getLongKey()) + base, z = BlockPos.getZ(e.getLongKey());

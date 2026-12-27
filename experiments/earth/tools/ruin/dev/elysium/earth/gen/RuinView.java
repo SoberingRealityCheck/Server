@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Pictures of castles and halls (-Dkind=hall, battle, village) without the game, on a made-up hill, in some seconds:
+ * Pictures of castles and halls (-Dkind=hall, battle, village, homestead) without the game, on a made-up hill, in some seconds:
  *   RuinView OUT.png COLUMNS VIEWS seed:lon:lat[:gloom]...
  * VIEWS is a list of out,up,turn,pitch[,slice]: blocks from the middle, blocks over the summit, degrees about it and down.
  * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
@@ -60,6 +60,7 @@ final class RuinView {
             case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, swells(noise));
             case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
             case "village" -> new WalledVillage(0, 0, seed, own, gloom, noise, decay, swells(noise));
+            case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, noise, decay, swells(noise));
             default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
         };
     }
