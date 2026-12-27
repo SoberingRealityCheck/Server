@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** The camp's barrel. It is a Lootr barrel, so every player who opens it finds their own two books, compass and feather: an Atlas and a Field Guide to craft. */
+/** The camp's barrel. It is a Lootr barrel, so every player who opens it finds their own makings of an Atlas, a Field Guide and a spyglass. */
 final class Barrel {
     private static final ResourceKey<LootTable> CONTENTS = ResourceKey.create(Registries.LOOT_TABLE, ElysiumCamp.id("camp"));
 

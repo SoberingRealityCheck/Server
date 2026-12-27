@@ -194,6 +194,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     /** The same for a far level's voxel centre; levels with big voxels may use coarser, cheaper data. */
     protected Surface farSurface(int level, int x, int z, int ground, int water, int slope) { return surface(x, z, ground, water, slope); }
 
+    @Override public Glimpse glimpse(int level, int x, int z, boolean biome) {
+        int[] at = new int[2];
+        farGround(level, x, z, at);
+        return new Glimpse(at[0], at[1], biome ? farSurface(level, x, z, at[0], at[1], 0).biome() : null);
+    }
+
     /** Columns at most two above this level keep caves well under the ground, so seabeds and shores hold their water. */
     protected abstract int shoreLevel();
 

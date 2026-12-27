@@ -1,10 +1,13 @@
 # Surveyor's camp
 
 A new player starts with empty hands. A small abandoned camp stands beside the world's spawn point, and the Lootr barrel
-in its tent holds what an
-Atlas and a Field Guide are made of: two books, a compass and a feather. Each player gets their own, so a late arrival
-does not find it empty. Players craft both themselves (book + compass, book + feather).
-Vanilla recipe discovery shows both recipes once the ingredients are picked up. Nothing in game explains any of it.
+in its tent holds what an Atlas, a Field Guide and a spyglass are made of: two books, a compass, a feather, two copper
+ingots and a block of glass. Each player gets their own, so a late arrival does not find it empty. Players craft all
+three themselves (book + compass, book + feather, glass above two copper ingots at a crafting table). The recipe book shows each recipe once
+its ingredients are picked up; Matcha teaches the spyglass to whoever holds glass. Nothing else in game explains any of it.
+
+The barrel keeps the name of its loot table, not a list of items, and Lootr fills it when a player first opens it. A changed
+`camp.json` therefore reaches a world that already has its camp, for everyone who has not opened the barrel yet.
 
 - **Where** (`Camp.choose`): the flattest, most open site 8 to 26 blocks from the spawn point that can be seen from it.
 - **What** (`Camp.pitch`): a ridge tent, wall tent or lean-to of wool stairs, each tall enough to walk into; canvas and bedroll colours, patches,
