@@ -92,7 +92,7 @@ boar:
     name: Javelina (collared peccary)
     latin: Pecari tajacu
     texture: boar_javelina
-    range: {437: 10}
+    range: {428: 10, 437: 10}
 
 cow:
   longhorn:
