@@ -10,4 +10,5 @@ python3 "$here/build.py"
 if command -v uv >/dev/null; then (cd "$here/../../minecraft" && uv run --script build.py >/dev/null)
 else (cd "$here/../../minecraft" && python3 build.py >/dev/null); fi
 python3 "$here/assemble.py" "$here/../../minecraft/dist/pack.mrpack" "$out" --client-only "$@"
-rm -rf "$out/raw" "$here/../../minecraft/.cache"  # the mods stay in OUT, linked from there
+rm -rf "$out/raw"
+# minecraft/.cache holds the downloaded mods, linked from OUT, so it takes no room of its own: the next build needs no download.
