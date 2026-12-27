@@ -16,7 +16,8 @@ Only the 1:1 world has them. Nothing is looked for unless a player is near, and 
 once nobody is close. They carry the tag `elysium_moment` and the spawn reason `EVENT`, so mods that count or thin out wildlife can
 leave them alone.
 
-Operators can stage one: `/moment elk`, `rivals`, `pronghorn`, `cranes`, `cranes landing`, `cranes feeding`, and
+Operators can stage one: `/moment elk`, `rivals`, `pronghorn`, `cranes`, `cranes landing`, `cranes feeding`,
+`cranes roost` (goes to where they sleep), and
 `/moment startle` for whatever is standing about.
 
 ## Building

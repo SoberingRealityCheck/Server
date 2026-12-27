@@ -77,6 +77,7 @@ public final class ElysiumMoments implements ModInitializer {
                 .then(Commands.literal("pronghorn").executes(c -> herd(c.getSource())))
                 .then(Commands.literal("cranes").executes(c -> flock(c.getSource(), false))
                         .then(Commands.literal("landing").executes(c -> flock(c.getSource(), true)))
+                        .then(Commands.literal("roost").executes(c -> roost(c.getSource())))
                         .then(Commands.literal("feeding").executes(c -> feeding(c.getSource()))))
                 .then(Commands.literal("startle").executes(c -> startle(c.getSource())))));
     }
@@ -117,6 +118,14 @@ public final class ElysiumMoments implements ModInitializer {
         Vec3 at = ahead(s, 60);
         BlockPos p = Country.top(level, (int) at.x, (int) at.z, Double.isNaN(Country.height(level, (int) at.x, (int) at.z)) ? at.y : Country.height(level, (int) at.x, (int) at.z));
         return say(s, "A flock of cranes", p == null || CraneFlock.place(level, p, 220 + level.getRandom().nextInt(200), landing) == null ? 0 : 1);
+    }
+
+    /** Goes to where they really sleep, in the weeks they are here. */
+    private static int roost(CommandSourceStack s) {
+        BlockPos at = Roosts.nearest(s.getLevel(), s.getPosition());
+        if (at == null) { s.sendFailure(Component.literal("No cranes sleep near here in these weeks")); return 0; }
+        if (s.getEntity() != null) s.getEntity().teleportTo(at.getX() + 70, at.getY() + 25, at.getZ());
+        return say(s, "Cranes sleep at " + at.toShortString(), 1);
     }
 
     private static int feeding(CommandSourceStack s) {

@@ -38,6 +38,7 @@ public class Stage implements ClientModInitializer {
     private long until, since;
     private boolean asked, use;
     private Entity watched;
+    private Vec3 ride;
 
     @Override
     public void onInitializeClient() {
@@ -113,6 +114,25 @@ public class Stage implements ClientModInitializer {
                 } else log("watching " + rest + " at " + (int) best);
                 since = 0;
             }
+            case "stag" -> server.execute(() -> {                      // goes within sight of the stag that chose its own place, if there is one
+                try {
+                    var f = Class.forName("dev.elysium.moments.Stags").getDeclaredField("STAGS");
+                    f.setAccessible(true);
+                    for (Object list : ((Map<?, ?>) f.get(null)).values()) for (Object stag : (List<?>) list) {
+                        int[] at = new int[3];
+                        for (String n : new String[]{"x", "y", "z"}) {
+                            var c = stag.getClass().getDeclaredField(n);
+                            c.setAccessible(true);
+                            at[n.charAt(0) - 'x'] = ((Number) c.get(stag)).intValue();
+                        }
+                        log("a stag at " + at[0] + " " + at[1] + " " + at[2] + " chosen from " + mc.player.blockPosition().toShortString());
+                        command(server, "tp @a " + (at[0] + 34) + " " + (at[1] + 6) + " " + (at[2] + 12));
+                        return;
+                    }
+                    log("NO STAG");
+                } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            });
+            case "ride" -> ride = rest.equals("off") ? null : new Vec3(Double.parseDouble(a[0]), Double.parseDouble(a[1]), Double.parseDouble(a[2]));     // ride DX DY DZ|off: stay there beside the watched one
             case "scope" -> { use = rest.equals("on"); mc.player.getInventory().setSelectedSlot(0); }
             case "count" -> {
                 int n = 0; double y = 0;
@@ -158,6 +178,7 @@ public class Stage implements ClientModInitializer {
     }
 
     private void aim(Minecraft mc) {
+        if (ride != null) mc.player.setPos(watched.position().add(ride));
         Vec3 to = watched.position().add(0, watched.getBbHeight() * 0.6, 0).subtract(mc.player.getEyePosition());
         mc.player.setYRot((float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90);
         mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));

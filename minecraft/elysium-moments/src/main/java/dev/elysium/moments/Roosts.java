@@ -25,6 +25,7 @@ final class Roosts {
         final long seed;
         BlockPos at;
         CraneFlock flock;
+        boolean dry;                     // no water after all
         boolean left;                    // gone for the day
         double lift;                     // the sun's height at which they go
         Roost(int x, int z, long seed) { this.x = x; this.z = z; this.seed = seed; }
@@ -63,6 +64,8 @@ final class Roosts {
 
     /** The shallowest, wettest ground within a walk of the place on the map. The river keeps its own course, so it is looked for. */
     private static BlockPos settle(ServerLevel level, Roost roost) {
+        for (int i = 0; i < 9; i++)                                  // the whole of it has to be there to be compared
+            if (Double.isNaN(Country.height(level, roost.x + (i % 3 - 1) * 1600, roost.z + (i / 3 - 1) * 1600))) return null;
         RandomSource r = RandomSource.create(roost.seed);
         int best = -1, bx = roost.x, bz = roost.z;
         for (int i = 0; i < 260; i++) {
@@ -76,6 +79,7 @@ final class Roosts {
             if (wet > best) { best = wet; bx = x; bz = z; }
             if (wet >= 9 && i > 40) break;
         }
+        roost.dry = best < 0;
         double y = Country.height(level, bx, bz);
         return Double.isNaN(y) ? null : BlockPos.containing(bx, y, bz);
     }
@@ -88,6 +92,7 @@ final class Roosts {
             if (dx * dx + dz * dz < best) { best = dx * dx + dz * dz; near = p; }
         }
         if (near == null) return;
+        if (r.dry) return;
         if (r.at == null) { r.at = settle(level, r); return; }
         float sun = Almanac.sun(level, r.at);
         boolean morning = Almanac.morning(level, r.at);
@@ -131,6 +136,12 @@ final class Roosts {
             made++;
         }
         return made;
+    }
+
+    /** The nearest place cranes sleep at these days, or null. */
+    static BlockPos nearest(ServerLevel level, Vec3 to) {
+        return ROOSTS.getOrDefault(level, List.of()).stream().filter(r -> r.at != null && !r.dry).map(r -> r.at)
+                .min(java.util.Comparator.comparingDouble(at -> at.distToCenterSqr(to))).orElse(null);
     }
 
     private Roosts() {}

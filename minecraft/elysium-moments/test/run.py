@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays SCRIPT (directions, one a line: see Stage.java) in the real client in a new 1:1 world, and keeps the pictures.
 
-usage: run.py LAYOUT SCRIPT OUT [--shader] [--size 1280x720] [--limit SECONDS]
+usage: run.py LAYOUT SCRIPT OUT [--shader] [--sure] [--size 1280x720] [--limit SECONDS]
 
 LAYOUT is what experiments/playable/assemble.py wrote (its client folder is used). Needs /opt/mc, Java 25 and xvfb.
 FABRIC_LOADER names a loader jar to use instead of the one there.
@@ -14,6 +14,7 @@ jdk = pathlib.Path("/opt/jdk25/lib/jvm/bin")
 LEFT_OUT = r"dynamic-fps|modernfix|^iris"          # these sleep or stall in a window nobody looks at
 ap = argparse.ArgumentParser()
 ap.add_argument("layout", type=pathlib.Path); ap.add_argument("script", type=pathlib.Path); ap.add_argument("out", type=pathlib.Path)
+ap.add_argument("--sure", action="store_true", help="every chance in moments.json is 1, to see the scenes come about by themselves")
 ap.add_argument("--shader", action="store_true"); ap.add_argument("--size", default="1280x720"); ap.add_argument("--limit", type=int, default=900)
 a = ap.parse_args()
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="4")
@@ -23,6 +24,12 @@ shutil.rmtree(out, ignore_errors=True)
 for j in (a.layout / "client/mods").glob("*.jar"):
     if a.shader or not re.search(LEFT_OUT, j.name, re.I): shutil.copy(j, out / "mods")
 for name in ("elysium_guide", "elysium_moments"): shutil.copy(here.parents[1] / f"overrides/mods/{name}.jar", out / "mods")
+if a.sure:
+    plan = json.loads((here.parent / "src/main/resources/elysium_moments/moments.json").read_text())
+    for part in plan.values(): part.update({k: 1 for k in ("chance", "forage") if k in part})
+    (out / "elysium_moments").mkdir()
+    (out / "elysium_moments/moments.json").write_text(json.dumps(plan))
+    subprocess.run([jdk / "jar", "uf", out / "mods/elysium_moments.jar", "-C", out, "elysium_moments/moments.json"], check=True, env=env)
 if not list((out / "mods").glob("fabric-api*")): shutil.copy(next((mc / "cache").glob("fabric-api-*.jar")), out / "mods")
 shutil.copytree(a.layout / "client/files", out, dirs_exist_ok=True)
 classes = out / ".stage"
