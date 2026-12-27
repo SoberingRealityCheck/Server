@@ -22,5 +22,6 @@ public final class EarthMod implements ModInitializer {
                 FabricLoader.getInstance().getModContainer("elysium_earth").orElseThrow(), PackActivationType.ALWAYS_ENABLED);
         Cubic.register(Level.OVERWORLD, EarthGenerator::create);
         LoadedBlockEntities.register();
+        EarthCommands.register();
     }
 }
