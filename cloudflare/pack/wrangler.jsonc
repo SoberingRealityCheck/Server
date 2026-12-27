@@ -1,0 +1,43 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "elysium-pack",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// The page's address is attached with "publish.py address NAME", so that it stays
+	// out of this public repo. A deploy leaves it as it is.
+	"workers_dev": false,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	// The page's files are part of the Worker. Workers Assets would serve them for free,
+	// but its upload uses a second token, which a cloud thread's network replaces.
+	"rules": [
+		{ "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.txt"], "fallthrough": true },
+		{ "type": "Data", "globs": ["**/*.jpg", "**/*.png"], "fallthrough": true }
+	],
+	"durable_objects": { "bindings": [{ "name": "GATE", "class_name": "Gate" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gate"] }],
+	// Private: the bucket has no public address of its own.
+	"r2_buckets": [{ "binding": "PACKS", "bucket_name": "elysium-pack" }],
+	"workflows": [
+		{ "name": "elysium-pack-admin", "binding": "ADMIN", "class_name": "Admin" },
+		// The game server's own admin, for its allowlist.
+		{ "name": "elysium-game-admin", "binding": "GAME", "class_name": "Admin", "script_name": "elysium-game" }
+	],
+	// A first, approximate brake in front of the exact counts in Gate.
+	"ratelimits": [{ "name": "BRAKE", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } }],
+	"vars": {
+		// Whole packs per UTC day, for everyone together. It holds even if the password leaks.
+		"PACKS_PER_DAY": "25",
+		// Whole packs per UTC day for one internet address.
+		"PACKS_PER_ADDRESS": "5",
+		// Wrong passwords per hour for one internet address.
+		"WRONG_PER_HOUR": "10",
+		// How long a download link can start or resume a download.
+		"LINK_MINUTES": "120",
+		// New requests to join and corrections per UTC day for one internet address, and unanswered in all.
+		"REQUESTS_PER_ADDRESS": "10",
+		"MOST_WAITING": "100"
+	}
+	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests) and
+	// LINK_KEY (random, signs the links).
+}

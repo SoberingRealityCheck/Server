@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elysium</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/page.css">
+<script src="/page.js" defer></script>
+<main>
+	<h1><img src="/title.png" alt="Elysium"></h1>
+
+	<form id="door">
+		<label for="password">Password</label>
+		<div class="row">
+			<input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required autofocus>
+			<button>Open</button>
+		</div>
+		<p id="message" role="status"></p>
+	</form>
+
+	<section id="join" hidden>
+		<h2>Ask to join the server</h2>
+		<form id="ask">
+			<label for="name">Minecraft name</label>
+			<input id="name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" title="3 to 16 letters, digits or underscores" required>
+			<label for="real">Your real name</label>
+			<input id="real" autocomplete="name" maxlength="60" required>
+			<p class="small">Only Clay sees your real name.</p>
+			<button id="send">Send request</button>
+		</form>
+		<p id="answer" role="status"></p>
+		<button id="change" class="plain" hidden>Change my request</button>
+	</section>
+
+	<section id="none" hidden tabindex="-1">
+		<h2>No pack is out yet</h2>
+		<p>You can already ask to join. Check back here once you hear that the server is ready.</p>
+	</section>
+
+	<section id="pack" hidden tabindex="-1">
+		<a id="get" class="button">Download the pack</a>
+		<p id="about"></p>
+		<ol>
+			<li>Ask to join above. The server lets you in once Clay approves. You need Minecraft: Java Edition.</li>
+			<li>Import the file you downloaded in <a href="https://modrinth.com/app" rel="noreferrer">Modrinth App</a> or <a href="https://prismlauncher.org" rel="noreferrer">Prism Launcher</a>. Don't unzip it.</li>
+			<li>In the launcher's settings for this pack, set memory to 6 GB. A computer with 16 GB is best.</li>
+			<li>Start the game and join Elysium from the multiplayer list. The server sleeps when nobody is on, so your first try may only wake it. Try again after about 70 seconds.</li>
+		</ol>
+		<p class="small">When the server gets a new version, come back here for the new pack.</p>
+	</section>
+</main>
+</html>
