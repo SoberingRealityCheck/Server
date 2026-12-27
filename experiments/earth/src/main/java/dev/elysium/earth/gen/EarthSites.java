@@ -167,6 +167,13 @@ final class EarthSites implements Built, Sites.World {
 
     @Override public List<Sites.Spot> spots() { return spots; }
 
+    /** What stands within so many blocks, by the name of its template, for checks. */
+    Map<String, int[]> about(int x, int z, int reach) {
+        Map<String, int[]> found = new java.util.TreeMap<>();
+        for (Placed p : near(x - reach, z - reach, x + reach, z + reach, 0)) found.putIfAbsent(p.template, new int[]{p.x, p.z, p.reach()});
+        return found;
+    }
+
     @Override public List<Sites.Site> stations() {
         return fixed.stream().filter(p -> p.template.equals(Sites.STATION) && p.base != null).map(EarthSites::site).toList();
     }

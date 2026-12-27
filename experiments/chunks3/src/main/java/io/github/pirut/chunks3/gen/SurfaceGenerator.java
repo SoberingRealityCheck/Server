@@ -599,7 +599,48 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         vanilla = new VanillaStructures(level, host, seed);
     }
 
+    /** Cubes as drawn, before {@link Settled} has been over them: their neighbours look at them, and most are asked for themselves soon after. */
+    private record Draft(LevelChunkSection section, List<CompoundTag> blockEntities, List<CompoundTag> entities) {}
+    private final ConcurrentHashMap<Long, Draft> drafts = new ConcurrentHashMap<>();
+
+    private Draft draft(int cx, int cy, int cz) {
+        long key = SectionPos.asLong(cx, cy, cz);
+        Draft made = drafts.get(key);
+        if (made != null) return made;
+        List<CompoundTag> blockEntities = new ArrayList<>(), entities = new ArrayList<>();
+        made = new Draft(draw(cx, cy, cz, blockEntities, entities), blockEntities, entities);
+        if (drafts.size() > 1024) drafts.clear();
+        drafts.put(key, made);
+        return made;
+    }
+
     @Override public LevelChunkSection generate(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
+        Draft draft = drafts.get(SectionPos.asLong(cx, cy, cz));
+        LevelChunkSection drawn, section;
+        if (draft != null) {
+            drawn = draft.section;
+            section = copy(drawn);
+            for (CompoundTag tag : draft.blockEntities) blockEntities.add(tag.copy());
+            for (CompoundTag tag : draft.entities) entities.add(tag.copy());
+        } else section = drawn = draw(cx, cy, cz, blockEntities, entities);
+        if (level != null && Settled.concerns(level, drawn)) {
+            if (section == drawn) section = copy(drawn);
+            Settled.settle(level, this, (x, y, z) -> draft(x, y, z).section, drawn, section, cx, cy, cz);
+            section.recalcBlockCounts();
+        }
+        dropStrayBlockEntities(section, cx, cy, cz, blockEntities);
+        return section;
+    }
+
+    /** A copy to change or hand out. Counted again, because mods keep counts of their own that a plain copy lacks: without Lithium's, changing a block throws. */
+    private static LevelChunkSection copy(LevelChunkSection section) {
+        LevelChunkSection copy = section.copy();
+        copy.recalcBlockCounts();
+        return copy;
+    }
+
+    /** A cube with all that is built and grows in it, each written over the last. */
+    private LevelChunkSection draw(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
         LevelChunkSection section = terrain(cx, cy, cz, blockEntities, entities);
         Vegetation.bees(section, cx << 4, cy << 4, cz << 4, blockEntities);
         VanillaStructures structures = vanilla;
@@ -613,7 +654,6 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (top != Built.NOTHING && cy << 4 <= top) b.place(section, cx, cy, cz, blockEntities, entities);
         }
         if (structures != null || !built.isEmpty()) section.recalcBlockCounts();
-        dropStrayBlockEntities(section, cx, cy, cz, blockEntities);
         return section;
     }
 

@@ -131,6 +131,9 @@ final class EarthCourts implements Built {
         return found == null ? List.of() : found;
     }
 
+    /** Middles of the courts within so many blocks, for checks. */
+    List<int[]> about(int x, int z, int reach) { return near(x - reach, z - reach, x + reach, z + reach).stream().map(c -> new int[]{c.x, c.z}).toList(); }
+
     /** Courts that may reach a column: terrain asks for neighbouring columns in turn. */
     private List<SunkenCourt> here(int x, int z) {
         int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);

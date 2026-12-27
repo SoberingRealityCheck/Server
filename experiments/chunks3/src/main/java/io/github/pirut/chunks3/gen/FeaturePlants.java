@@ -85,12 +85,14 @@ final class FeaturePlants {
         }
     }
 
-    /** Trees stay whole, and small plants and leaves only fill open space. */
+    /** Trees stay whole, and small plants and leaves only fill open space: of two plants in one place the first stays. */
     private static boolean keeps(BlockState old, BlockState state) {
         if (old.isAir()) return false;
         if (old.is(BlockTags.LOGS) || old.getBlock() instanceof LeavesBlock) return true;
         boolean solid = state.isSolidRender() || state.is(BlockTags.LOGS);
-        return !solid && !old.canBeReplaced() && !state.isAir() && old.isSolidRender();
+        if (solid || state.isAir()) return false;
+        // Leaves and cacti push grass aside. What is only water, or thin snow, is open space for all.
+        return state.blocksMotion() ? old.isSolidRender() : !old.liquid() && !old.is(Blocks.SNOW);
     }
 
     private Long2ObjectOpenHashMap<Patch> column(int cx, int cz) {
