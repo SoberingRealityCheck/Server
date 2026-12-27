@@ -115,7 +115,7 @@
   shrubs: {coyote_brush: 3, vine_maple: 0.5}
   shrub_cover: 0.12
   ground: {sword_fern: 5, salal: 2, red_huckleberry: 1.2, pacific_rhododendron: 0.8, forest_mosses: 1, bluejoint: 0.3}
-  ground_density: 4   # waist-high ferns and berry bushes fill the floor between the trunks
+  ground_density: 11   # waist-high ferns and berry bushes fill the floor between the trunks
   flowers: {lupine: 0.2, california_poppy: 0.2}
   niches:
     vine_maple: {water: riparian}
@@ -127,7 +127,8 @@
     geology: "Franciscan sandstone, shale and chert."
     rock: [stone, andesite]
     outcrops: few
-    soil: {podzol: many, coarse_dirt: few}
+    top: podzol   # needle litter; the 1:1 generator turns it to grass where satellites see few trees
+    soil: {grass_block: some, moss_block: few}
   micro: {fallen_logs: 0.02, trails: 0.005}
   terrain: {roughness: 0.3, cliffs: 0.3}
   fauna:   # Roosevelt elk stand in as deer; banana slug is on the wishlist
