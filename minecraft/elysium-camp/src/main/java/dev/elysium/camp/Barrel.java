@@ -21,7 +21,7 @@ final class Barrel {
     private Barrel() {}
 
     static void set(ServerLevel level, BlockPos pos, long seed) {
-        Block lootr = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("lootr", "lootr_barrel"));
+        Block lootr = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("lootr", "barrel"));
         // Without Lootr it is an ordinary barrel, and only the first to open it finds anything.
         BlockState state = (lootr == Blocks.AIR ? Blocks.BARREL : lootr).defaultBlockState();
         level.setBlock(pos, state.setValue(BlockStateProperties.FACING, Direction.UP), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
