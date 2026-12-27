@@ -167,6 +167,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** Where the gates to the Nether stand. */
     public EarthGates gates() { return gates; }
 
+    EarthCourts courts() { return courts; }
+    EarthSites sites() { return sites; }
+    OldRoads roads() { return roads; }
+
     /** Where a fall out of the End comes down. */
     private final class Below implements EndFall.Earth {
         @Override public int[] ground(double lon, double lat) {
