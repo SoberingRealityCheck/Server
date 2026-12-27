@@ -18,23 +18,23 @@ import net.minecraft.client.Minecraft;
  * machine that slows down as it warms up shows.
  */
 public final class GrassBench implements ClientModInitializer {
-    private record Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems, float closed, boolean shadows) {
-        Run(String name, float density, int distance, boolean steps, boolean wideFar, boolean taper, int stems) {
-            this(name, density, distance, steps, wideFar, taper, stems, 1F, true);
+    private record Run(String name, float density, int distance, boolean wideFar, boolean taper, int stems, float closed, boolean shadows) {
+        Run(String name, float density, int distance, boolean wideFar, boolean taper, int stems) {
+            this(name, density, distance, wideFar, taper, stems, 1F, true);
         }
     }
 
     private static final List<Run> ALL = List.of(
-            new Run("off", 0F, 96, false, false, false, 0),
-            new Run("as first shown", 1F, 96, true, false, false, 0),
-            new Run("wide far blades", 1F, 96, true, true, false, 0),
-            new Run("thin by distance", 1F, 96, true, false, true, 0),
-            new Run("normal (both)", 1F, 96, true, true, true, 0),
-            new Run("solid blades, 10", 1F, 96, true, true, true, 10),
-            new Run("solid blades, 16", 1F, 96, true, true, true, 16),
-            new Run("light", 0.5F, 64, true, true, true, 0),
-            new Run("dense", 1.5F, 144, true, true, true, 0),
-            new Run("off again", 0F, 96, false, false, false, 0));
+            new Run("off", 0F, 96, false, false, 0),
+            new Run("as first shown", 1F, 96, false, false, 0),
+            new Run("wide far blades", 1F, 96, true, false, 0),
+            new Run("thin by distance", 1F, 96, false, true, 0),
+            new Run("normal (both)", 1F, 96, true, true, 0),
+            new Run("solid blades, 10", 1F, 96, true, true, 10),
+            new Run("solid blades, 16", 1F, 96, true, true, 16),
+            new Run("light", 0.5F, 64, true, true, 0),
+            new Run("dense", 1.5F, 144, true, true, 0),
+            new Run("off again", 0F, 96, false, false, 0));
     /** -Dgrass.bench.pairs=N: off, then each of the settings tried in turn, N times, so a machine that speeds up or slows down hides nothing. */
     private static final boolean COMMAND = Boolean.getBoolean("grass.bench.command");
     private static final int PAIRS = Integer.getInteger("grass.bench.pairs", 0);
@@ -44,10 +44,10 @@ public final class GrassBench implements ClientModInitializer {
      * itself costs. The second against the first shows what leaving grass out of the shadow map saves.
      */
     private static final List<Run> TRIED = List.of(
-            new Run("thinned to 0.7, shadow map too", 1F, 96, true, true, true, 0, 0.7F, true),
-            new Run("thinned to 0.7", 1F, 96, true, true, true, 0, 0.7F, false),
-            new Run("thinned to 0.7, 64 blocks", 1F, 64, true, true, true, 0, 0.7F, false),
-            new Run("a few tufts", 0.03F, 96, true, true, true, 0, 0.7F, false));
+            new Run("thinned to 0.7, shadow map too", 1F, 96, true, true, 0, 0.7F, true),
+            new Run("thinned to 0.7", 1F, 96, true, true, 0, 0.7F, false),
+            new Run("thinned to 0.7, 64 blocks", 1F, 64, true, true, 0, 0.7F, false),
+            new Run("a few tufts", 0.03F, 96, true, true, 0, 0.7F, false));
     private static final List<Run> RUNS = PAIRS == 0 ? ALL : new ArrayList<>();
     static {
         if (PAIRS > 0) {
@@ -142,7 +142,6 @@ public final class GrassBench implements ClientModInitializer {
             Run r = RUNS.get(run);
             s.density = r.density;
             s.distance = r.distance;
-            s.steps = r.steps;
             s.wideFar = r.wideFar;
             s.taper = r.taper;
             s.plants = r.taper;
