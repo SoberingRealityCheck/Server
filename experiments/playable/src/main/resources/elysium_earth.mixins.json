@@ -4,5 +4,6 @@
   "package": "dev.elysium.earth.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["BiomeHeightMixin", "InitialSpawnMixin", "RegionRainMixin", "SpawnFinderMixin", "WorkerDismountMixin"],
+  "client": ["NewWorldMixin", "OpenWorldMixin"],
   "injectors": { "defaultRequire": 1 }
 }

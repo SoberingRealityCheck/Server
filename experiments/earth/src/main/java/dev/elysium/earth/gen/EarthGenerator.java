@@ -87,6 +87,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return create(level, folder, new TileSource.Folder(tiles));
     }
 
+    /** Whether this game has elevation tiles or a service to fetch them from. Without either, no world can be opened here. */
+    public static boolean mapped() {
+        String set = System.getProperty("elysium.earth.tiles");
+        Path config = FabricLoader.getInstance().getConfigDir();
+        return Files.exists(config.resolve("earth_tiles.json")) || Files.isDirectory(set != null ? Path.of(set) : config.resolve("earth_tiles"));
+    }
+
     public static CubeGenerator create(ServerLevel level, Path folder, TileSource tiles) {
         EarthGenerator made = new EarthGenerator(level.getSeed(), level.registryAccess().lookupOrThrow(Registries.BIOME), tiles,
                 level.holderLookup(Registries.BLOCK), SeaLevel.of(folder));
