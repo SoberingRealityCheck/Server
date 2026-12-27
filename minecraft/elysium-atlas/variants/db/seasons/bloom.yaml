@@ -40,6 +40,8 @@ cottongrass: [5, 8]          # the white seed heads
 crown_daisy: [3, 6]
 daylily: [6, 8]
 desert_marigold: [3, 10]
+mexican_gold_poppy: [3, 4]
+woolly_desert_marigold: [3, 10]
 drummond_phlox: [3, 6]
 echium: [3, 6]
 edelweiss: [7, 9]

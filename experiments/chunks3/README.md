@@ -29,3 +29,18 @@ Runs on an Apple M4 Pro without shaders (about 190 fps at 2560x1440). Left out: 
 Sable and Create Aeronautics (airships) work in cubic levels (`compat/SableCompat`, `mixin/compat/Sable*` and
 `Simulated*`). While Sable is installed a cubic level reports Y -64 to 319, the room its ship plots need. Air pressure
 falls by the real atmosphere's scale height, 8.4 km (`dimension_physics` data).
+
+## Changing the generator or the map under a world
+
+A world keeps the land players visited. Each visited 16 by 16 column has a note of its ground, water and sky top
+(`explored/` in the dimension's folder, `gen/Explored.java`), with the edition that made it: a checksum of the mods and
+datapacks and the map's version. The generator keeps to the notes, so rock, air and the far view made later fit the saved
+ground. New land leans to meet land of another edition over 48 to 192 blocks. Treetops, and ruins of up to 256 columns that
+a player saw one end of, are saved whole once players have left.
+
+Check it with `experiments/earth/tools/joins.py` (raised, lowered and slightly different maps).
+
+Not to be changed in a world meant to last: its seed, the map projection and Y scale, the sea level (`sea_level.txt`), and
+the names of blocks and biomes, as saved cubes lose what they can't find. Not covered: the Nether, a river that moves
+sideways (it ends in a bank), towns, sunken courts, gates and workshops whose place or height changes near visited land,
+colours and plants (they change in a line), and land visited before the notes existed.

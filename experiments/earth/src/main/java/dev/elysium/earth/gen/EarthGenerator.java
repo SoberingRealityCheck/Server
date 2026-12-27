@@ -101,6 +101,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     private final Land land;
+    private final String edition;
     private final Current current;
     private final CoverTiles covers;
     private final Regions regions;
@@ -123,6 +124,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks, int sea) {
         super(seed, biomes, RandomSource.create(seed));
+        edition = tiles.edition();
         land = new Land(tiles, sea, seed, this::dryness);
         current = new Current(land);
         covers = new CoverTiles(tiles, seed);
@@ -145,9 +147,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 this::free, seed);
         add(courts);
         workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
-                this::clearOfAll, seed);
+                (x, z, reach) -> clearOfAll(x, z, reach) && !castles().seated(x, z, reach), seed);
         add(workshops);
-        castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+        castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
                 (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
         add(castles);
     }
@@ -158,7 +160,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !openSea(x, z);
     }
 
-    /** Whether a workshop may stand here: out of the towns, off the highways, and in no court, gate or site. */
+    /** Whether a workshop or a castle may stand here: out of the towns, off the highways, and in no court, gate or site. */
     private boolean clearOfAll(int x, int z, int reach) {
         for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.15) return false;
         return roads.nearest(x, z, reach + 12) == null && !sites.within(x, z, reach + 100) && !courts.within(x, z, reach + 40)
@@ -312,6 +314,17 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** A voxel one block wide: the land around a player. */
     private static final int FINE = 1;
 
+    /**
+     * Courts and workshops find their places by looking at the land in detail, squares and squares of it. So only voxels
+     * read from tiles as fine as that may ask for them: the far view would otherwise fetch a detailed map to the horizon,
+     * where neither would show.
+     */
+    private static boolean courtsShow(int voxel) { return scale(voxel) <= EarthCourts.COARSE; }
+    private static boolean workshopsShow(int voxel) { return scale(voxel) <= EarthWorkshops.COARSE; }
+
+    /** The map's version, which goes up whenever any of it changes; its tiles come anew at the next start. */
+    @Override public String edition() { return edition; }
+
     @Override protected void ground(int x, int z, int[] out) { ground(0, 1, x, z, out); }
     @Override protected void farGround(int level, int x, int z, int[] out) { ground(tiles(level), 1 << level, x, z, out); }
 
@@ -327,7 +340,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Land.Sample s = samples.get();
         double cx = x + 0.5, cz = z + 0.5;
         land.at(level, cx, cz, s);
-        if (!Double.isNaN(s.water) && !gates.dug(x, z) && !courts.dug(x, z)) {
+        boolean dug = gates.dug(x, z) || courtsShow(voxel) && courts.dug(x, z);
+        if (!Double.isNaN(s.water) && !dug) {
             out[1] = (int) Math.round(s.water);
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
             if (!s.drowned || voxel > 4) return;
@@ -350,10 +364,13 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
         if (voxel <= 4) height = graded(answered, x, z, height, bank);
-        height = castles.level(x, z, workshops.level(x, z, courts.level(x, z, gates.level(x, z, sites.level(x, z, height)))));
+        height = gates.level(x, z, sites.level(x, z, height));
+        if (courtsShow(voxel)) height = courts.level(x, z, height);
+        if (workshopsShow(voxel)) height = workshops.level(x, z, height);
+        if (EarthCastles.shows(scale(voxel))) height = castles.level(EarthCastles.close(scale(voxel)), x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
-        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !gates.dug(x, z) && !courts.dug(x, z)) y = Math.max(y, (int) Math.round(near));
+        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !dug) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
     }
@@ -503,10 +520,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
             trees = 0;
             ruled = true;
         } else if (!Double.isNaN(s.bed) && !region.rules.hasPlaya() && steep < 20) {
-            // A pond without its water: cracked mud where it stood longest, turf creeping in from the shore. Deserts keep pale earth.
-            double patch = noise.even(x, z, voxel > 2 ? 90 : 17, 57), grain = voxel > 2 ? patch : noise.hash(x, z, 58);
-            if (region.desert()) top = patch < 0.45 ? Blocks.PACKED_MUD.defaultBlockState() : bare;
-            else if (patch < 0.3 + 0.5 * Math.min(1, s.bed)) top = grain < 0.55 ? Blocks.MUD.defaultBlockState() : grain < 0.85 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
+            // A pond without its water: broad stretches of one earth, pale in open country, with turf creeping in from the shore.
+            double patch = noise.even(x, z, 60, 57);
+            boolean open = region.desert() || region.treeCover < 0.2;
+            if (region.desert() || patch < 0.45 + 0.5 * Math.min(1, s.bed))
+                top = open ? patch < 0.12 ? Blocks.PACKED_MUD.defaultBlockState() : Regions.block("elysium_flora:desert_earth") : patch < 0.6 ? Blocks.MUD.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
             trees = 0;
             ruled = true;
         } else if (!RULES.isEmpty()) {
@@ -560,7 +578,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (top == null && bank < (region.treeCover > 0.5 ? 1 : 2) + 3.5 * noise.even(x, z, 40, 18) && above < 2 && noise.even(x, z, 22, 9) < (region.treeCover > 0.5 ? 0.25 : 0.45) && !CoverTiles.soaked(covers.kind(level, x, z))) {
             // White sand belongs to dry country and the sea; bars under mountain woods are stones.
             boolean stony = region.treeCover > 0.5 && nearest > 60;
-            top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
+            // Ponds that come and go have no waves to wash sand clean: their rims are mud.
+            if (land.pondBy(level, x + 0.5, z + 0.5, bank)) top = Blocks.MUD.defaultBlockState();
+            else top = stony || noise.even(x, z, 9, 10) < 0.5 ? GRAVEL : SAND;
             trees = 0;
         }
         // Deserts are not bare all over: turf holds where satellites see grassland, thinly under shrubs, and in the washes' woods.
@@ -602,12 +622,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState dead = road != null && road.top() != null && !gates.dug(x, z) ? null : gates.ground(x, z, top);
         if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? subsoil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
         trees *= gates.trees(x, z);
-        BlockState court = courts.ground(x, z, top);
+        BlockState court = courtsShow(voxel) ? courts.ground(x, z, top) : null;
         if (court != null) { top = court; if (voxel == 1) under = court.is(Blocks.MOSS_BLOCK) ? subsoil : court; }
-        trees *= courts.trees(x, z) * workshops.trees(x, z) * castles.trees(x, z);
-        BlockState yard = workshops.ground(x, z);
+        if (courtsShow(voxel)) trees *= courts.trees(x, z);
+        if (workshopsShow(voxel)) trees *= workshops.trees(x, z);
+        BlockState yard = workshopsShow(voxel) ? workshops.ground(x, z) : null;
+        if (EarthCastles.shows(scale(voxel))) trees *= castles.trees(EarthCastles.close(scale(voxel)), x, z);
         if (yard != null) top = yard;
-        BlockState keep = castles.ground(x, z);
+        BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
         if (keep != null) { top = keep; if (voxel == 1) under = keep; }
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }

@@ -775,6 +775,22 @@ desert_marigold:
   render: 'flowers("wilderwild:marigold", "short_dry_grass", weights=[1, 2])'
   stand_in: Wilder Wild marigold.
 
+woolly_desert_marigold:
+  name: Woolly desert marigold
+  latin: Baileya pleniradiata
+  form: flower
+  range: Sandy flats and washes of the Mojave and Sonoran deserts.
+  render: 'flowers("wilderwild:marigold", "short_dry_grass", weights=[1, 2])'
+  stand_in: Wilder Wild marigold.
+
+mexican_gold_poppy:   # an annual that is over by May, unlike the California poppy of the coast
+  name: Mexican gold poppy
+  latin: Eschscholzia californica subsp. mexicana
+  form: flower
+  clump: {size: 24, share: 0.3, outside: 0.05}
+  range: Desert slopes of Arizona, Sonora and the Mojave.
+  render: 'flowers("biomesoplenty:orange_cosmos")'
+
 drummond_phlox:
   name: Drummond phlox
   latin: Phlox drummondii
@@ -1047,7 +1063,7 @@ tall_hickory:
   leaf_note: Compound leaves, clear gold in autumn.
   range: Upland oak woods across the eastern half.
   look: Straight narrow hickory with its crown held high.
-  render: 'tree("oak_log", "oak_leaves", straight(9, 3, 2), blob(2, 4, 0))'
+  render: 'tree("oak_log", "birch_leaves", straight(9, 3, 2), blob(2, 4, 0))'
   sapling: oak_sapling
 
 # Central prairies (388, 392, 395, 387)

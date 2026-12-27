@@ -21,7 +21,7 @@ final class CountryView {
         String[] at = a[1].split(":");
         Decay decay = Decay.at(Double.parseDouble(at[0]), Double.parseDouble(at[1]));
         Land land = new Land(new TileSource.Folder(Path.of(a[0])), 0, 1, (px, pz) -> 0.5);
-        var castles = new EarthCastles(land, new Noise(1), (px, pz) -> decay, (px, pz, r) -> true, 1);
+        var castles = new EarthCastles(land, new Noise(1), (px, pz) -> decay, (px, pz, r) -> true, (px, pz, r) -> true, 1);
         int[] mid = java.util.Arrays.stream(System.getProperty("elysium.earth.castles").split(",")).mapToInt(Integer::parseInt).toArray();
         int reach = Integer.parseInt(a[3]), side = 2 * reach;
         long start = System.nanoTime();
@@ -37,10 +37,10 @@ final class CountryView {
             Land.Sample s = samples.get();
             land.at(0, x + 0.5, z + 0.5, s);
             boolean wet = !Double.isNaN(s.water);
-            int h = (int) Math.round(wet ? s.water : castles.level(x, z, s.ground));
-            BlockState cover = wet ? Blocks.WATER.defaultBlockState() : castles.ground(x, z);
+            int h = (int) Math.round(wet ? s.water : castles.level(true, x, z, s.ground));
+            BlockState cover = wet ? Blocks.WATER.defaultBlockState() : castles.ground(true, x, z);
             int c = RuinView.colour(cover != null ? cover : top);
-            if (!wet && castles.trees(x, z) > 0.2 && (x * 31 + z * 17 & 7) == 0) c = 0x2F5A1E;
+            if (!wet && castles.trees(true, x, z) > 0.2 && (x * 31 + z * 17 & 7) == 0) c = 0x2F5A1E;
             high[j * side + i] = h; colours[j * side + i] = c;
         } });
         System.out.println("ground in " + (System.nanoTime() - start) / 1000000 + " ms for " + side * side);
@@ -67,14 +67,14 @@ final class CountryView {
             int mx = (int) v[0], mz = (int) v[1], r = RuinView.REACH;
             Land.Sample m = new Land.Sample();
             land.at(1, mx, mz, m);
-            int base = (int) castles.level(mx, mz, m.ground);
+            int base = (int) castles.level(true, mx, mz, m.ground);
             int[] cells = new int[4 * r * r * (RuinView.DEEP + RuinView.TALL)];
             IntStream.range(-r, r).parallel().forEach(z -> { for (int x = -r; x < r; x++) {
                 Land.Sample s = samples.get();
                 land.at(0, mx + x + 0.5, mz + z + 0.5, s);
                 boolean wet = !Double.isNaN(s.water);
-                int h = (int) Math.round(wet ? s.water : castles.level(mx + x, mz + z, s.ground)) - base;
-                BlockState cover = wet ? Blocks.WATER.defaultBlockState() : castles.ground(mx + x, mz + z);
+                int h = (int) Math.round(wet ? s.water : castles.level(true, mx + x, mz + z, s.ground)) - base;
+                BlockState cover = wet ? Blocks.WATER.defaultBlockState() : castles.ground(true, mx + x, mz + z);
                 for (int y = -RuinView.DEEP; y <= h && y < RuinView.TALL; y++) cells[RuinView.at(x, y, z)] = RuinView.colour(y < h - 2 ? Blocks.STONE.defaultBlockState() : y < h ? Blocks.DIRT.defaultBlockState() : cover != null ? cover : top);
             } });
             for (Masonry one : all) for (var cube : one.cubes().values()) for (var b : cube)

@@ -87,6 +87,12 @@ final class HttpTiles implements TileSource {
         }
     }
 
+    /** As last heard from the service, which may be out of reach just now; the tiles kept here are of that version then. */
+    @Override public String edition() {
+        try { return "map " + Files.readString(folder.root().resolve("version")).strip(); }
+        catch (IOException none) { return ""; }
+    }
+
     @Override public byte[] read(int level, int tx, int tz) throws IOException {
         byte[] file = get(level, tx, tz, ".elt");
         // Whoever walks here needs what lies around it next.

@@ -1,0 +1,63 @@
+{
+ "bugle": {
+  "subtitle": "subtitles.elysium_moments.bugle",
+  "sounds": [
+   "elysium_moments:bugle1",
+   "elysium_moments:bugle2",
+   "elysium_moments:bugle3",
+   "elysium_moments:bugle4",
+   "elysium_moments:bugle5",
+   "elysium_moments:bugle6",
+   "elysium_moments:bugle7"
+  ]
+ },
+ "bugle_far": {
+  "subtitle": "subtitles.elysium_moments.bugle",
+  "sounds": [
+   "elysium_moments:bugle_far1",
+   "elysium_moments:bugle_far2",
+   "elysium_moments:bugle_far3",
+   "elysium_moments:bugle_far4",
+   "elysium_moments:bugle_far5",
+   "elysium_moments:bugle_far6",
+   "elysium_moments:bugle_far7"
+  ]
+ },
+ "antlers": {
+  "subtitle": "subtitles.elysium_moments.antlers",
+  "sounds": [
+   "elysium_moments:antlers1",
+   "elysium_moments:antlers2",
+   "elysium_moments:antlers3",
+   "elysium_moments:antlers4",
+   "elysium_moments:antlers5"
+  ]
+ },
+ "crane_call": {
+  "subtitle": "subtitles.elysium_moments.crane",
+  "sounds": [
+   "elysium_moments:crane_call1",
+   "elysium_moments:crane_call2",
+   "elysium_moments:crane_call3",
+   "elysium_moments:crane_call4",
+   "elysium_moments:crane_call5",
+   "elysium_moments:crane_call6",
+   "elysium_moments:crane_call7",
+   "elysium_moments:crane_call8"
+  ]
+ },
+ "crane_roost": {
+  "subtitle": "subtitles.elysium_moments.cranes",
+  "sounds": [
+   "elysium_moments:crane_roost1",
+   "elysium_moments:crane_roost2",
+   "elysium_moments:crane_roost3"
+  ]
+ },
+ "crane_liftoff": {
+  "subtitle": "subtitles.elysium_moments.crane_liftoff",
+  "sounds": [
+   "elysium_moments:crane_liftoff1"
+  ]
+ }
+}

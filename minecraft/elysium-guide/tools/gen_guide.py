@@ -175,6 +175,7 @@ def main():
                     out["latin"] = s.get("latin", "")
                 elif ":" in sid:
                     out["entity"] = sid
+                    if "latin" in s: out["latin"] = s["latin"]
                 elif sid in plants:
                     p = plants[sid]
                     out["latin"] = p.get("latin", "")

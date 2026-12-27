@@ -80,6 +80,7 @@ final class Country extends Ruin {
     private Plan laid() {
         Plan known = plan;
         if (known != null) return known;
+        for (int level = 1; level <= 2; level++) map.fetch(level, x - wide, z - wide, x + wide, z + wide);  // no download while others wait
         synchronized (this) {
             if (plan != null) return plan;
             plan = new Surveyor().survey();

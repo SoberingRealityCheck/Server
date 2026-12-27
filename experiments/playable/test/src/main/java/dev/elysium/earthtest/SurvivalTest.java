@@ -49,7 +49,7 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return System.getProperty("earthtest.shops") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.domain") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
+    boolean wanted() { return System.getProperty("earthtest.spawns") == null && System.getProperty("earthtest.shops") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.domain") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
@@ -233,7 +233,7 @@ public class SurvivalTest implements ModInitializer {
         BlockPos pad = on(() -> { cubes().loadAround(base); return new BlockPos(base.getX(), level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ()) + 1, base.getZ()); });
         run("gamemode creative");
         goTo(pad);
-        pad(pad, 12, 12);
+        pad(pad, 12, 40);           // clear of the crowns of tall trees about it
 
         section("heights and light", () -> {
             check("getHeight is the floor's top", on(() -> level().getHeight(Heightmap.Types.MOTION_BLOCKING, pad.getX(), pad.getZ())) == pad.getY(), pad);

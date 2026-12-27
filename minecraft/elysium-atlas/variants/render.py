@@ -13,7 +13,14 @@ these names available. Block and feature ids without a namespace are minecraft:.
 """
 
 
-def _id(s): return s if ":" in s else "minecraft:" + s
+# The mods our plants may be made of: those fabric.mod.json requires. A block of any other stops every world without that mod.
+SOURCES = {"minecraft", "biomesoplenty", "wilderwild", "terrestria", "terralith", "elysium", "elysium_flora", "elysium_atlas"}
+
+
+def _id(s):
+    if ":" not in s: return "minecraft:" + s
+    if s.split(":")[0] not in SOURCES: raise SystemExit(f"{s}: plants and soils may only use blocks of {', '.join(sorted(SOURCES))}")
+    return s
 
 
 DIRT = {"type": "minecraft:rule_based_state_provider", "rules": [{"if_true": {"type": "minecraft:not", "predicate": {

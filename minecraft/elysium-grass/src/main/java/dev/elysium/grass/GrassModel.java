@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.client.renderer.v1.model.FabricBlockStateModel;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -35,6 +36,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class GrassModel extends WrapperBlockStateModel {
     /** Depths of snow either side of 0 over which the ground turns from straw to white, and from which on the columns beside can't matter. */
     private static final float EDGE = 6F, SURE = 30F;
+    /** Height of grass up to which it hides nothing of a step behind it, and from which it hides all it can. */
+    private static final float SHORT = 0.25F, HIDES = 0.60F;
     /** Share of the blades that grow round a flower, so that it isn't lost in them. */
     private static final float BESIDE_FLOWER = 0.4F;
     /** How bright the matted ground texture is on average. */
@@ -98,7 +101,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int x = pos.getX(), z = pos.getZ();
         Region region = region(level, pos);
         if (region.cover() <= 0F) { // forest floor and desert keep the plain block
-            super.emitQuads(out, level, pos, state, random, cull);
+            plain(out, level, pos, state, random, cull, tint);
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
@@ -120,10 +123,12 @@ final class GrassModel extends WrapperBlockStateModel {
         out.popTransform();
         int straw = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
         int ground = frost(m, 1F, straw);
-        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F);
-        // the snow texture is plain white, so it can take the straw's colour where the snow thins out
-        for (int v = 0; v < 4; v++) out.color(v, white == null ? straw : mix(mix(straw, 0xFF000000, 1F - THATCH), 0xFFFFFFFF, corner(white, out.x(v), out.z(v))));
-        out.materialBake(white == null ? thatch : snow, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+        if (white != null) {
+            cover(out, white, mix(straw, 0xFF000000, 1F - THATCH));
+        } else {
+            out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F).color(straw, straw, straw, straw);
+            out.materialBake(thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+        }
 
         if (ElysiumGrass.settings.steps) {
             for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near, ground);
@@ -148,6 +153,31 @@ final class GrassModel extends WrapperBlockStateModel {
             }
         }
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, stalks);
+    }
+
+    /** The block without tall grass on it. Ecliptic Seasons' own snow does not reach a wrapped block, so it is drawn here as well. */
+    private void plain(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull, int tint) {
+        float[] white = white(level, state, pos);
+        if (white == null) {
+            super.emitQuads(out, level, pos, state, random, cull);
+            return;
+        }
+        out.pushTransform(quad -> quad.cullFace() != Direction.UP);
+        if (white[0] + white[1] + white[2] + white[3] > 2F) {
+            BlockState snowy = state.setValue(BlockStateProperties.SNOWY, true);
+            ((FabricBlockStateModel) Bloom.model(snowy)).emitQuads(out, level, pos, snowy, random, cull);
+        } else {
+            super.emitQuads(out, level, pos, state, random, cull);
+        }
+        out.popTransform();
+        cover(out, white, shade(tint, 147F / 255F / vanillaTop(), 0F, 0F, 0F));
+    }
+
+    /** The top of the block under snow. The snow texture is plain white, so it can take the ground's colour where the snow thins out. */
+    private void cover(QuadEmitter out, float[] white, int ground) {
+        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F);
+        for (int v = 0; v < 4; v++) out.color(v, mix(ground, 0xFFFFFFFF, corner(white, out.x(v), out.z(v))));
+        out.materialBake(snow, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
     }
 
     /** The mean grey of the vanilla block top over that of the one in use, or 0 until it is asked for. */
@@ -225,7 +255,7 @@ final class GrassModel extends WrapperBlockStateModel {
     /**
      * Grass hanging over an open side, so a one-block step reads as a slope and
      * not as a dark wall. One card a side, at any distance, since steps are few
-     * and show from far away. Where grass is thin the card would show as a board
+     * and show from far away. Where grass is thin or short the card would show as a board
      * of strands, so there it is matted ground like the top of the block, and under snow a smooth bank.
      */
     private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near, int ground) {
@@ -241,7 +271,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int light = light(level, beside);
         float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
         int foot = frost(m, 0.8F, shade(tint, bright, 0F, m.dry(), 0F)), tip = frost(m, 0.3F, shade(tint, bright * 0.9F, 0F, m.dry(), 0F));
-        boolean bank = step && m.snow() > 0.5F, bare = bank || step && m.cover() < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
+        boolean bank = step && m.snow() > 0.5F, bare = bank || step && m.cover() * Meadow.clamp((m.height() - SHORT) / (HIDES - SHORT)) < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
         if (bare) {
             foot = ground;
             tip = mix(ground, 0xFF000000, 0.12F);

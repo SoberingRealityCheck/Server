@@ -988,7 +988,7 @@
   also: *dry_biomes
   # rain-shadow valley: grey organ pipes and woolly columns among mesquite, bright guayacan, ground bromeliads on bare dirt
   tree_cover: 0.2
-  trees: {motagua_organ_pipe: 3, woolly_column: 1.8, motagua_mesquite: 2, motagua_aripin: 2.5, huisache: 1.6, cb_holywood: 1.4, cascalote: 1.2, pacific_mahogany: 0.3, savanna_oak: 0.3, ca_guacimo: 0.3}
+  trees: {motagua_organ_pipe: 1.2, woolly_column: 0.6, motagua_mesquite: 2, motagua_aripin: 2.5, huisache: 1.6, cb_holywood: 1.4, cascalote: 1.2, pacific_mahogany: 0.3, savanna_oak: 0.3, ca_guacimo: 0.3}
   shrubs: {cacaloxochitl: 1.2, palo_brasil: 1.4, bullhorn_acacia: 0.6}
   shrub_density: 1.2
   ground: {sixweeks_threeawn: 1.8, slender_grama: 1, dead_brush: 0.9}

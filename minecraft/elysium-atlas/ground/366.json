@@ -39,7 +39,7 @@
  "wet": {
   "distance": 60,
   "rise": 4,
-  "blocks": ["minecraft:grass_block", "minecraft:grass_block", "minecraft:moss_block"]
+  "blocks": ["minecraft:grass_block"]
  },
  "slabs": {
   "above": 2000,

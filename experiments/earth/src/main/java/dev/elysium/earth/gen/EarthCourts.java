@@ -30,7 +30,8 @@ final class EarthCourts implements Built {
     private static final int APART = DATA.get("apart").getAsInt();
     private static final double SHARE = DATA.get("share").getAsDouble(), FLAT = DATA.get("flat").getAsDouble();
     /** The widest a court gets, out to the foot of the land about it; and pixels of this tile level tell how flat it is. */
-    private static final int GROUND = 150, COARSE = 2, ROUGH = 3, TRIES = 24;
+    static final int COARSE = 2;
+    private static final int GROUND = 150, ROUGH = 3, TRIES = 24;
     /** The far view draws a court's stonework only this near: beyond it the hole and its terraces are in the land itself. */
     private static final int FARTHEST = 2;
 
@@ -93,7 +94,7 @@ final class EarthCourts implements Built {
 
     /** The court of a square of the country, if it has one. */
     private List<SunkenCourt> square(int i, int j) {
-        return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+        return Squares.of(squares, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x434F5552L));
             if (r.nextDouble() >= SHARE) return List.of();
             // Keeping off the square's edges keeps neighbours apart.
@@ -201,8 +202,9 @@ final class EarthCourts implements Built {
         for (SunkenCourt c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz, blockEntities);
     }
 
+    @Override public int farthest() { return FARTHEST; }
+
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
-        if (level > FARTHEST) return;
         int wide = 16 << level;
         for (SunkenCourt c : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) c.far(level, x0, y0, z0, height, out);
     }
