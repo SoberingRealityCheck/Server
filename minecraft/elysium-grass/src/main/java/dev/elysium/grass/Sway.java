@@ -1,5 +1,6 @@
 package dev.elysium.grass;
 
+import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
@@ -24,10 +25,16 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
  * down from 255, too little to see.
  */
 final class Sway extends WrapperBlockStateModel {
+    /** Whether a plant in snow is being drawn, whose stand-in out of bloom is another of these and must not sink again. */
+    private static final ThreadLocal<boolean[]> WITHIN = ThreadLocal.withInitial(() -> new boolean[1]);
+
     private final float floor;
 
-    Sway(BlockStateModel wrapped, BlockState state) {
+    private final List<Drift.Frosted> frosted;
+
+    Sway(BlockStateModel wrapped, BlockState state, List<Drift.Frosted> frosted) {
         super(wrapped);
+        this.frosted = frosted;
         floor = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? 1F : 0F;
     }
 
@@ -45,6 +52,23 @@ final class Sway extends WrapperBlockStateModel {
     public void emitQuads(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull) {
         BlockPos root = pos.below((int) floor);
         if (GrassModel.bunches(level, root.below(), state)) return;
+        boolean[] within = WITHIN.get();
+        Drift drift = within[0] ? null : Drift.at(level, root);
+        if (drift == null) {
+            draw(out, level, pos, state, random, cull, root);
+            return;
+        }
+        within[0] = true;
+        out.pushTransform(quad -> drift.settle(quad, state, level, pos, floor, frosted));
+        try {
+            draw(out, level, pos, state, random, cull, root);
+        } finally {
+            out.popTransform();
+            within[0] = false;
+        }
+    }
+
+    private void draw(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull, BlockPos root) {
         Bloom.Look look = Bloom.look(state, root, GrassModel.biome(level, root));
         if (look != Bloom.Look.FLOWER) {
             if (floor > 0F) return;
@@ -73,6 +97,7 @@ final class Sway extends WrapperBlockStateModel {
     @Override
     public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
         if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || Bloom.flower(state)) return null; // drawn or not, by place
+        if (Drift.at(level, pos.below((int) floor)) != null) return null;
         Object key = super.createGeometryKey(level, pos, state, random);
         return key == null ? null : new Key(key, floor);
     }

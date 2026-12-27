@@ -1,8 +1,10 @@
 package io.github.pirut.chunks3.client;
 
 import dev.elysium.earth.compat.SeasonView;
+import dev.elysium.earth.compat.SnowCover;
 import dev.elysium.earth.mixin.compat.seasons.ecliptic.FarFacesAccess;
 import io.github.pirut.chunks3.far.Far;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -14,6 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class FarSeasons {
     /** Heights a look with snow on it is shared over, in blocks. */
     public static final int BAND = 64;
+    /** Steps, to each side of none, in which the land and the drifts help or hinder snow, and how much of SnowCover's one is. */
+    private static final int LEANS = 3;
+    private static final double LEAN = 1.3;
 
     private FarSeasons() {}
 
@@ -40,7 +45,23 @@ public final class FarSeasons {
         FarColumnMesh column = (FarColumnMesh) mesh;
         var job = column.job;
         int y = (job.bottom() * Far.SIZE + column.tops[cell] + 1) * column.v;
-        return ((SnowyLooks) (Object) job.looks()).elysium$snowy(job.faces(), state, biome, job.textured(), Math.floorDiv(y, BAND));
+        return ((SnowyLooks) (Object) job.looks()).elysium$snowy(job.faces(), state, biome, job.textured(),
+                Math.floorDiv(y, BAND) * (2 * LEANS + 1) + lean(column, cell) + LEANS);
+    }
+
+    private static int lean(FarColumnMesh column, int cell) {
+        int x = cell & 15, z = cell >> 4, v = column.v, reach = v <= 2 ? 2 : v <= 4 ? 1 : 0, count = 0;
+        double dx = 0, dz = 0;
+        for (int nz = Math.max(0, z - reach); nz <= Math.min(15, z + reach); nz++) for (int nx = Math.max(0, x - reach); nx <= Math.min(15, x + reach); nx++) {
+            int code = column.normals[nz * 16 + nx];
+            double a = ((code & 63) - 32) / 31.0, b = ((code >> 6) - 32) / 31.0, up = Math.sqrt(Math.max(0.05, 1 - a * a - b * b));
+            dx -= a / up;
+            dz -= b / up;
+            count++;
+        }
+        double steps = SnowCover.lean(dx / count, dz / count)
+                + SnowCover.drift(Minecraft.getInstance().level, column.job.x0() + x * v + v / 2, column.job.z0() + z * v + v / 2, v);
+        return Math.clamp(Math.round(steps / LEAN), -LEANS, LEANS);
     }
 
     /**
@@ -52,7 +73,8 @@ public final class FarSeasons {
         state = FarFaces.shown(state, biome);
         FarFaces.Face face = faces.face(state, Direction.from3DDataValue(side));
         int tint = faces.tint(state, biome, face) & 0xFFFFFF;
-        float cover = band == Integer.MIN_VALUE ? 0 : SeasonView.cover(biome, band * BAND + BAND / 2);
+        float cover = band == Integer.MIN_VALUE ? 0 : 
+                SnowCover.part(SeasonView.cover(biome, Math.floorDiv(band, 2 * LEANS + 1) * BAND + BAND / 2), LEAN * (Math.floorMod(band, 2 * LEANS + 1) - LEANS));
         if (cover >= 0.5F) {
             FarFaces.Face snow = faces.face(Blocks.SNOW_BLOCK.defaultBlockState(), Direction.UP);
             int ground = FarMesher.multiply(face.rgb(), tint);

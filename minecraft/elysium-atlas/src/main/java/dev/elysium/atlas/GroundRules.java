@@ -160,8 +160,14 @@ public final class GroundRules {
         return gentle + (slope - gentle) * smooth((slope - holds) / 6);
     }
 
-    /** Trees tried per 16 x 16 blocks in a full wood. */
-    public double treesPerChunk(double usual) { return rules.has("trees_per_chunk") ? num(rules, "trees_per_chunk") : usual; }
+    /** Trees tried per 16 x 16 blocks in a full wood, {@code height} metres up. */
+    public double treesPerChunk(double usual, double height) {
+        if (!rules.has("trees_per_chunk")) return usual;
+        return woodsVary() ? interpolate(rules.getAsJsonArray("trees_per_chunk"), height) : num(rules, "trees_per_chunk");
+    }
+
+    /** Whether {@link #treesPerChunk} depends on the height. */
+    public boolean woodsVary() { return rules.has("trees_per_chunk") && rules.get("trees_per_chunk").isJsonArray(); }
 
     public boolean hasPlaya() { return rules.has("playa"); }
     public boolean hasBadlands() { return rules.has("badlands"); }
@@ -204,13 +210,13 @@ public final class GroundRules {
         return north > 0 ? num(o, "north") * north : num(o, "south") * -north;
     }
 
-    private static double interpolate(JsonArray at, double latitude) {
+    private static double interpolate(JsonArray at, double where) {
         double[] before = null;
         for (var e : at) {
             double[] here = {e.getAsJsonArray().get(0).getAsDouble(), e.getAsJsonArray().get(1).getAsDouble()};
-            if (latitude <= here[0]) {
+            if (where <= here[0]) {
                 return before == null ? here[1]
-                        : before[1] + (here[1] - before[1]) * (latitude - before[0]) / (here[0] - before[0]);
+                        : before[1] + (here[1] - before[1]) * (where - before[0]) / (here[0] - before[0]);
             }
             before = here;
         }

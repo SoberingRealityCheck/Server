@@ -91,6 +91,9 @@
    "shrubs": 1.3
   }
  },
- "sources": [],
- "guesses": "tree line, snow heights, slope limits, rock patch size, facing"
+ "sources": [
+  "https://en.wikipedia.org/wiki/Biogeoclimatic_zones_of_British_Columbia"
+ ],
+ "guesses": "tree line agrees with the BC alpine zone starting near 1500 m in the dry north; in between is a guess; snow heights, slope limits, meadows, rock patches, facing are guesses",
+ "trees_per_chunk": 7.5
 }

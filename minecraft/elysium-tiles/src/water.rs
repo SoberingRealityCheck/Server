@@ -32,10 +32,10 @@ pub const EVEN: usize = 8;
 /// Cells come in bundles of this many each way.
 const PACK: i32 = 16;
 
-struct Polygon {
-    kind: u8,
-    samples: Vec<(i32, i32)>, // points well inside a lake, in quarter blocks
-    rings: Vec<Vec<(i32, i32)>>,
+pub struct Polygon {
+    pub kind: u8,
+    pub samples: Vec<(i32, i32)>, // points well inside a lake, in quarter blocks
+    pub rings: Vec<Vec<(i32, i32)>>,
 }
 
 pub struct Water {
@@ -314,7 +314,7 @@ fn find_in_pack(pack: &[u8], cx: i32, cz: i32) -> Option<&[u8]> {
 }
 
 /// Read a cell file; the layout is in `python/water_cells.py`. `None` if it is damaged.
-fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
+pub fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
     let mut rest = bytes.strip_prefix(b"WCL1")?;
     let mut take = |n: usize| -> Option<&[u8]> {
         let (head, tail) = rest.split_at_checked(n)?;
@@ -340,7 +340,7 @@ fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
 }
 
 /// Call `paint` for every pixel whose centre is inside the rings (a ring inside a ring is a hole).
-fn fill(rings: &[Vec<(i32, i32)>], w: &Window, mut paint: impl FnMut(usize)) {
+pub fn fill(rings: &[Vec<(i32, i32)>], w: &Window, mut paint: impl FnMut(usize)) {
     // Each row collects the places where an edge crosses it; pixels lie between pairs of crossings.
     let mut rows: Vec<Vec<f64>> = vec![Vec::new(); w.size];
     let place = |p: (i32, i32)| {
