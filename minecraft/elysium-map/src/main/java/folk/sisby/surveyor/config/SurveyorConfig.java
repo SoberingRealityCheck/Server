@@ -24,6 +24,10 @@ public class SurveyorConfig extends WrappedConfig {
 	@Comment("The same in an atlas world's Nether, where a chunk is 200 times as far in the overworld. 0 leaves loaded chunks only.")
 	public int netherRevealRadius = 16;
 
+	@Comment("Kilometres to which land in a player's line of sight is sketched onto the map, in a world one block to the metre. 0 turns this off.")
+	@IntegerRange(min = 0, max = 200)
+	public int sightRadius = 60;
+
 	public SystemMode terrain = SystemMode.DYNAMIC;
 	@Comments({@Comment({"Structure system - records structure identifiers and piece data for specialized maps and utilities to render"}), @Comment({"DISABLED prevents loading, FROZEN loads but prevents updates, DYNAMIC loads with addons or on servers, ENABLED always loads"})})
 	public SystemMode structures = SystemMode.DYNAMIC;
