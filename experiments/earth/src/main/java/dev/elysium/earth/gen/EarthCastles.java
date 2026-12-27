@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
+import java.util.function.DoubleBinaryOperator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,9 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * the country: ground that falls away on every side, with room for a ward on top (data/castles.json). They keep out of
  * towns and off highways and other builds. Which squares have one, and where, follows from the seed and the coarse map.
  *
+ * <p>A castle does not stand alone. Its {@link WalledVillage} lies below the gate, a {@link GrandHall} stands somewhere apart,
+ * and a {@link Battlefield} lies across the way to it: wherever the ground near by is easy enough, by the shares in the data.
+ *
  * <p>One can also be asked for, to be looked at: -Delysium.earth.castles=x,z,seed;x,z,seed
  */
 final class EarthCastles implements Built {
@@ -30,8 +34,8 @@ final class EarthCastles implements Built {
     private static final int APART = DATA.get("apart").getAsInt();
     private static final double SHARE = DATA.get("share").getAsDouble(), STRONG = DATA.get("strong").getAsDouble(),
             FADED = DATA.getAsJsonArray("gloom").get(0).getAsDouble(), BLACK = DATA.getAsJsonArray("gloom").get(1).getAsDouble();
-    /** The widest a castle gets; and tiles of this level tell how strong a place is. */
-    private static final int GROUND = Castle.WIDE, COARSE = 2, ROUGH = 3, TRIES = 160;
+    /** The widest a castle gets; how far from it what belongs to it may reach; and tiles of this level tell how strong a place is. */
+    private static final int GROUND = Castle.WIDE, AFIELD = 1000, COARSE = 2, ROUGH = 3, TRIES = 160;
     /** The far view draws a castle this far out: a landmark, meant to be seen from the next ridge and beyond. */
     private static final int FARTHEST = 5;
 
@@ -51,11 +55,11 @@ final class EarthCastles implements Built {
     private final BiFunction<Integer, Integer, Decay> climate;
     private final Free free;
     private final long seed;
-    private final List<Castle> asked = new ArrayList<>();
+    private final List<Ruin> asked = new ArrayList<>();
     private final List<long[]> wanted = new ArrayList<>();
-    private final ConcurrentHashMap<Long, List<Castle>> squares = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, List<Ruin>> squares = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
-    private record Region(int i, int j, List<Castle> castles) {}
+    private record Region(int i, int j, List<Ruin> castles) {}
     private final ThreadLocal<Region> last = new ThreadLocal<>();
     private static final int REGION = 512;
     private volatile boolean raisedAsked;
@@ -94,18 +98,67 @@ final class EarthCastles implements Built {
     /** How dark a castle has gone, of any seed. */
     static double gloom(long seed) { return FADED + (BLACK - FADED) * RandomSource.create(seed ^ 0x474C4F4FL).nextDouble(); }
 
-    private Castle raise(int x, int z, long seed) {
-        Castle castle = new Castle(x, z, seed, gloom(seed), noise, climate.apply(x, z), (px, pz) -> {
+    /** A castle and what belongs to it, the castle first. */
+    private List<Ruin> raise(int x, int z, long seed) {
+        Decay decay = climate.apply(x, z);
+        DoubleBinaryOperator ground = (px, pz) -> {
             Land.Sample s = samples.get();
             land.at(1, px, pz, s);
             return s.ground;
-        });
-        System.out.println("[castles] " + x + " " + castle.base + " " + z + " strength " + (int) strength(COARSE, x, z) + " " + castle.plan());
-        return castle;
+        };
+        double gloom = gloom(seed);
+        List<Ruin> domain = new ArrayList<>();
+        Castle castle = new Castle(x, z, seed, gloom, noise, decay, ground);
+        domain.add(castle);
+        RandomSource r = RandomSource.create(seed ^ 0x444F4D41494EL);
+        double out = castle.looks();
+        if (r.nextDouble() < share("village")) {
+            int[] at = easy(r, domain, WalledVillage.WIDE, 74, 15, out, 0.9, 290, 520);
+            if (at != null) domain.add(new WalledVillage(at[0], at[1], Math.atan2(z - at[1], x - at[0]), seed + 1, gloom, noise, decay, ground));
+        }
+        if (r.nextDouble() < share("battlefield")) {
+            int[] at = easy(r, domain, Battlefield.WIDE, 60, 14, out, 0.7, 270, 800);
+            if (at != null) domain.add(new Battlefield(at[0], at[1], Math.atan2(z - at[1], x - at[0]), seed + 2, gloom, noise, decay, ground));
+        }
+        if (r.nextDouble() < share("hall")) {
+            int[] at = easy(r, domain, GrandHall.WIDE, 56, 9, out, Math.PI, 300, AFIELD - GrandHall.WIDE);
+            if (at != null) domain.add(new GrandHall(at[0], at[1], seed + 3, gloom, noise, decay, ground));
+        }
+        for (Ruin one : domain) System.out.println("[castles] " + one.x + " " + one.base + " " + one.z + (one == castle ? " strength " + (int) strength(COARSE, x, z) : " of " + x + " " + z) + " " + one.plan());
+        return domain;
+    }
+
+    private static double share(String of) { return DATA.getAsJsonObject("domain").get(of).getAsDouble(); }
+
+    /**
+     * The easiest ground near a castle, or null: dry, clear of what else is built, and nowhere more than so many blocks
+     * higher in one place than another.
+     */
+    private int[] easy(RandomSource r, List<Ruin> domain, int wide, int across, double uneven, double toward, double spread, double from, double to) {
+        Ruin castle = domain.get(0);
+        Land.Sample s = samples.get();
+        List<double[]> found = new ArrayList<>();
+        for (int n = 0; n < 90; n++) {
+            double a = toward + spread * (2 * r.nextDouble() - 1), d = from + (to - from) * r.nextDouble();
+            int x = (int) (castle.x + d * Math.cos(a)), z = (int) (castle.z + d * Math.sin(a));
+            boolean fits = true;
+            for (Ruin o : domain) fits &= Math.hypot(o.x - x, o.z - z) > o.wide + wide + 4;
+            double low = 1e9, high = -1e9;
+            for (int k = 0; k < 17 && fits; k++) {
+                double b = k * Math.PI / 4, e = k == 16 ? 0 : k < 8 ? across : across / 2.0;
+                land.at(COARSE, x + e * Math.cos(b), z + e * Math.sin(b), s);
+                fits = Double.isNaN(s.water);
+                low = Math.min(low, s.ground); high = Math.max(high, s.ground);
+            }
+            if (fits && high - low <= uneven) found.add(new double[]{high - low + 4 * r.nextDouble(), x, z});
+        }
+        found.sort((a, b) -> Double.compare(a[0], b[0]));
+        for (double[] f : found.subList(0, Math.min(6, found.size()))) if (free.at((int) f[1], (int) f[2], wide)) return new int[]{(int) f[1], (int) f[2]};
+        return null;
     }
 
     /** The castle of a square of the country, if it has one. */
-    private List<Castle> square(int i, int j) {
+    private List<Ruin> square(int i, int j) {
         return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x43415354L));
             if (r.nextDouble() >= SHARE) return List.of();
@@ -126,42 +179,44 @@ final class EarthCastles implements Built {
             found.sort((a, b) -> Double.compare(b[0], a[0]));
             for (double[] f : found.subList(0, Math.min(12, found.size()))) {
                 int x = (int) f[1], z = (int) f[2];
-                if (strength(COARSE, x, z) >= STRONG && free.at(x, z, GROUND)) return List.of(raise(x, z, r.nextLong()));
+                if (strength(COARSE, x, z) >= STRONG && free.at(x, z, GROUND)) return raise(x, z, r.nextLong());
             }
             return List.of();
         });
     }
 
-    private List<Castle> asked() {
+    private List<Ruin> asked() {
         if (raisedAsked) return asked;
         synchronized (this) {
-            if (!raisedAsked) for (long[] w : wanted) asked.add(raise((int) w[0], (int) w[1], w[2] * 0x9E3779B97F4A7C15L));
+            if (!raisedAsked) for (long[] w : wanted) asked.addAll(raise((int) w[0], (int) w[1], w[2] * 0x9E3779B97F4A7C15L));
             raisedAsked = true;
         }
         return asked;
     }
 
     /** Whether a castle asked for by hand stands where this one would. */
-    private boolean replaced(Castle c) {
-        for (Castle a : asked()) if (a != c && Math.hypot(a.x - c.x, a.z - c.z) < 2 * GROUND + 16) return true;
+    private boolean replaced(Ruin c) {
+        for (Ruin a : asked()) if (a != c && Math.hypot(a.x - c.x, a.z - c.z) < a.wide + c.wide + 16) return true;
         return false;
     }
 
-    private List<Castle> near(long x0, long z0, long x1, long z1) {
-        int w = Castle.WIDE + 8;
-        List<Castle> found = null;
-        for (Castle c : asked()) if (c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
+    private static boolean touches(Ruin c, long x0, long z0, long x1, long z1) { int w = c.wide + 8; return c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0; }
+
+    private List<Ruin> near(long x0, long z0, long x1, long z1) {
+        int w = AFIELD + 8;
+        List<Ruin> found = null;
+        for (Ruin c : asked()) if (touches(c, x0, z0, x1, z1)) (found == null ? found = new ArrayList<>(1) : found).add(c);
         for (long j = Math.floorDiv(z0 - w, APART); j <= Math.floorDiv(z1 + w, APART); j++)
             for (long i = Math.floorDiv(x0 - w, APART); i <= Math.floorDiv(x1 + w, APART); i++)
-                for (Castle c : square((int) i, (int) j)) if (!replaced(c) && c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0) (found == null ? found = new ArrayList<>(1) : found).add(c);
+                for (Ruin c : square((int) i, (int) j)) if (touches(c, x0, z0, x1, z1) && !replaced(c)) (found == null ? found = new ArrayList<>(1) : found).add(c);
         return found == null ? List.of() : found;
     }
 
-    /** Middles of the castles within so many blocks, for checks. */
+    /** Middles of the castles, villages, halls and battlefields within so many blocks, for checks. */
     List<int[]> about(int x, int z, int reach) { return near(x - reach, z - reach, x + reach, z + reach).stream().map(c -> new int[]{c.x, c.z}).toList(); }
 
-    /** Courts that may reach a column: terrain asks for neighbouring columns in turn. */
-    private List<Castle> here(int x, int z) {
+    /** What may reach a column: terrain asks for neighbouring columns in turn. */
+    private List<Ruin> here(int x, int z) {
         int i = Math.floorDiv(x, REGION), j = Math.floorDiv(z, REGION);
         Region known = last.get();
         if (known == null || known.i != i || known.j != j)
@@ -169,33 +224,32 @@ final class EarthCastles implements Built {
         return known.castles;
     }
 
-    private List<Castle> over(int x0, int z0, int x1, int z1) {
-        List<Castle> close = x1 - x0 < REGION && Math.floorDiv(x0, REGION) == Math.floorDiv(x1, REGION) && Math.floorDiv(z0, REGION) == Math.floorDiv(z1, REGION)
+    private List<Ruin> over(int x0, int z0, int x1, int z1) {
+        List<Ruin> close = x1 - x0 < REGION && Math.floorDiv(x0, REGION) == Math.floorDiv(x1, REGION) && Math.floorDiv(z0, REGION) == Math.floorDiv(z1, REGION)
                 ? here(x0, z0) : near(x0, z0, x1, z1);
         if (close.isEmpty()) return close;
-        int w = Castle.WIDE;
-        return close.stream().filter(c -> c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0).toList();
+        return close.stream().filter(c -> touches(c, x0, z0, x1, z1)).toList();
     }
 
     double level(int x, int z, double height) {
-        for (Castle c : over(x, z, x, z)) height = c.ground(x, z, height);
+        for (Ruin c : over(x, z, x, z)) height = c.ground(x, z, height);
         return height;
     }
 
     /** Whether the land here is the castle's own. */
     boolean built(int x, int z) {
-        for (Castle c : over(x, z, x, z)) if (c.covers(x, z)) return true;
+        for (Ruin c : over(x, z, x, z)) if (c.covers(x, z)) return true;
         return false;
     }
 
     /** Whether something else built at a place would stand in a castle or under its walls. */
     boolean within(int x, int z, int margin) {
-        for (Castle c : near(x, z, x, z)) if (Math.hypot(c.x - x, c.z - z) < GROUND + margin) return true;
+        for (Ruin c : near(x, z, x, z)) if (Math.hypot(c.x - x, c.z - z) < c.wide + margin) return true;
         return false;
     }
 
     BlockState ground(int x, int z) {
-        for (Castle c : over(x, z, x, z)) {
+        for (Ruin c : over(x, z, x, z)) {
             BlockState state = c.cover(x, z);
             if (state != null) return state;
         }
@@ -204,31 +258,31 @@ final class EarthCastles implements Built {
 
     double trees(int x, int z) {
         double share = 1;
-        for (Castle c : over(x, z, x, z)) share = Math.min(share, c.trees(x, z));
+        for (Ruin c : over(x, z, x, z)) share = Math.min(share, c.trees(x, z));
         return share;
     }
 
     @Override public int skyTop(int x, int z) {
         int top = NOTHING;
-        for (Castle c : over(x, z, x, z)) top = Math.max(top, c.roof(x, z));
+        for (Ruin c : over(x, z, x, z)) top = Math.max(top, c.roof(x, z));
         return top;
     }
 
     @Override public int top(int x0, int z0, int x1, int z1) {
         int top = NOTHING;
-        for (Castle c : over(x0, z0, x1, z1)) top = Math.max(top, c.summit());
+        for (Ruin c : over(x0, z0, x1, z1)) top = Math.max(top, c.summit());
         return top;
     }
 
     @Override public boolean covers(int x, int z) { return built(x, z); }
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
-        for (Castle c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz, blockEntities);
+        for (Ruin c : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) c.place(section, cx, cy, cz, blockEntities);
     }
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
         if (level > FARTHEST) return;
         int wide = 16 << level;
-        for (Castle c : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) c.far(level, x0, y0, z0, height, out);
+        for (Ruin c : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) c.far(level, x0, y0, z0, height, out);
     }
 }

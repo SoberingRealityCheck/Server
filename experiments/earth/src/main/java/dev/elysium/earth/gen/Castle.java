@@ -667,6 +667,9 @@ final class Castle extends Ruin {
         }
     }
 
+    /** Which way the gate looks, in radians. */
+    double looks() { return out; }
+
     /** A place on the road before the gate, for the walking test. */
     int[] approach() { return new int[]{(int) Math.floor(gateX + 34 * Math.cos(out)), (int) Math.floor(gateZ + 34 * Math.sin(out))}; }
 
