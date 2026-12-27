@@ -160,8 +160,8 @@ for side in SIDES:
         else:
             print("not built, so not in", side, "mods:", jar)
 # Our own resource packs likewise: green conifer needles over Matcha's brown ones, for one.
-for ours_pack in (REPO / "minecraft/client-overrides/global_packs/required_resources").iterdir():
-    shutil.copytree(ours_pack, out / "client/files/global_packs/required_resources" / ours_pack.name, dirs_exist_ok=True)
+for folder in ("global_packs/required_resources", "resourcepacks"):
+    shutil.copytree(REPO / "minecraft/client-overrides" / folder, out / "client/files" / folder, dirs_exist_ok=True)
 for jar in a.client_mod:
     shutil.copy(jar, out / "client/mods" / jar.name)
 for pattern, file in create.items():
