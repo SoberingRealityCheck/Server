@@ -65,6 +65,7 @@ public final class WorkshopTest extends SurvivalTest {
                 var e = level().getBlockEntity(p);
                 if (e != null && name(e.getBlockState()).startsWith("create:")) all.append(e.saveWithoutMetadata(level().registryAccess()));
             }
+            for (ItemEntity e : level().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(8))) all.append('"').append(BuiltInRegistries.ITEM.getKey(e.getItem().getItem())).append('"');
             return all.toString();
         });
     }
@@ -124,6 +125,20 @@ public final class WorkshopTest extends SurvivalTest {
                 BlockPos motor = s.relative(side);
                 int sheets = goods(s).split("\"" + out.getFirst() + "\"", -1).length;
                 run("setblock " + motor.getX() + " " + motor.getY() + " " + motor.getZ() + " create:creative_motor[facing=" + side.getOpposite().getName() + "]{ScrollValue:128}");
+                // A belt has to run as well before the press lets go of what lies on it.
+                on(() -> {
+                    for (BlockPos p : BlockPos.betweenClosed(s.offset(-6, -2, -6), s.offset(6, -2, 6))) {
+                        if (!level().getBlockState(p).toString().contains("part=start")) continue;
+                        Direction across = side.getClockWise();
+                        for (Direction d : new Direction[]{across, across.getOpposite(), side, side.getOpposite()}) {
+                            BlockState belt = level().getBlockState(p);
+                            if (belt.toString().contains("facing=" + d.getName()) || belt.toString().contains("facing=" + d.getOpposite().getName())) continue;
+                            run("setblock " + p.relative(d).toShortString().replace(",", "") + " create:creative_motor[facing=" + d.getOpposite().getName() + "]{ScrollValue:32}");
+                            return true;
+                        }
+                    }
+                    return false;
+                });
                 boolean done = until(400, () -> goods(s).split("\"" + out.getFirst() + "\"", -1).length > sheets);
                 check("turned again, the press finishes its sheet", done, name(at(table)) + " " + holds(s));
             });

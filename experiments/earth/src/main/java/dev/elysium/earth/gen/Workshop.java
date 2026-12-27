@@ -67,6 +67,9 @@ final class Workshop {
     private final int axle;
     /** Where the walls gave way: along, across, and how far about. */
     private final double[] fallen;
+    /** What stands in the yard along the side away from a water wheel, in pieces of Create's: a siding, a tank, a store or nothing. */
+    private enum Yard { SIDING, TANK, STORE, NONE }
+    private final Yard yard;
     private volatile Map<Long, List<Thing>> cubes;
     private Long2IntOpenHashMap roofs;
     private int highest;
@@ -97,15 +100,17 @@ final class Workshop {
         // Away from the machine, at one corner or part way along a side.
         double at = m > length / 2 ? r.nextDouble() * 3 : length - 1 - r.nextDouble() * 3;
         fallen = new double[]{at, r.nextBoolean() ? 0 : width - 1, 4 + 5 * r.nextDouble()};
+        double beside = r.nextDouble();
+        yard = beside < 0.45 ? Yard.SIDING : beside < 0.62 ? Yard.TANK : beside < 0.75 ? Yard.STORE : Yard.NONE;
     }
 
     /** Where to stand to see the machine, and the hall from its yard: x z yaw each, for pictures. */
-    String views() { return look(m + 4, row + (row > middle ? -3 : 3), m, row) + " " + look(length + 13, -15, length / 2, middle) + " " + look(-15, -15, length / 2, middle); }
+    String views() { return look(m + 4, row + (row > middle ? -3 : 3), m, row) + " " + look(length + 13, -15, length / 2, middle) + " " + look(-15, -15, length / 2, middle) + " " + look(length + 4, width + 12, length / 2, width + 1); }
     private String look(int u, int v, int tu, int tv) {
         return px(u, v) + " " + pz(u, v) + " " + Math.round(Math.toDegrees(Math.atan2(px(u, v) - px(tu, tv), pz(tu, tv) - pz(u, v))));
     }
 
-    String plan() { return machine.id() + " " + trade.in + " > " + trade.out + ", " + length + "x" + width + "x" + wall + " " + drive + " turn " + turn; }
+    String plan() { return machine.id() + " " + trade.in + " > " + trade.out + ", " + length + "x" + width + "x" + wall + " " + drive + " " + yard + " turn " + turn; }
 
     // Which way it lies --------------------------------------------------------------------------
 
@@ -136,7 +141,7 @@ final class Workshop {
     /** Blocks out from the hall and its yard. */
     private double outside(double px, double pz) {
         double[] at = inside(px, pz);
-        double du = Math.max(Math.max(-4 - at[0], at[0] - (length + 3)), 0), dv = Math.max(Math.max(-5 - at[1], at[1] - (width + 3)), 0);
+        double du = Math.max(Math.max(-4 - at[0], at[0] - (length + 3)), 0), dv = Math.max(Math.max(-5 - at[1], at[1] - (width + (yard == Yard.NONE ? 3 : 6))), 0);
         return Math.hypot(du, dv);
     }
 
@@ -234,6 +239,7 @@ final class Workshop {
         rubble(pile);
         leftovers(pile);
         if (drive == Drive.WATER) race(pile); else sails(pile);
+        yard(pile);
         int[] line = works(pile);
         shafts(pile, line);
         growth(pile);
@@ -438,6 +444,70 @@ final class Workshop {
                 for (int w = 1; w <= 2; w++) if (k > 1 && p.r.nextDouble() < (w == 1 ? 0.75 : 0.45))
                     p.put(-2, axle + dh * k + du * w, middle + du * k - dh * w, p.r.nextDouble() < 0.4 ? cloth : frame);
             }
+        }
+    }
+
+    // The yard -----------------------------------------------------------------------------------
+
+    private void yard(Pile p) {
+        int lane = width + 3;
+        switch (yard) {
+            case SIDING -> siding(p, lane);
+            case TANK -> {
+                int side = 2, high = 2 + p.r.nextInt(3), from = 2 + p.r.nextInt(length - 6);
+                for (int u = from - 1; u <= from + side; u++) for (int v = lane - 1; v <= lane + side; v++) if (noise.hash(px(u, v), pz(u, v), 430) < 0.85) p.put(u, 0, v, masonry(u, 0, v));
+                tank(p, from, 1, lane, side, high);
+            }
+            case STORE -> store(p, 2 + p.r.nextInt(length - 8), 1, lane, 2, 3 + p.r.nextInt(3));
+            case NONE -> {}
+        }
+    }
+
+    /** A length of track with pieces gone, and sometimes the truck that was being loaded when the work stopped. */
+    private void siding(Pile p, int lane) {
+        int from = -3 + p.r.nextInt(4), to = length + 2 - p.r.nextInt(4), long_ = 5 + p.r.nextInt(3), truck = from + 1 + p.r.nextInt(Math.max(1, to - from - long_ - 1));
+        boolean stands = p.r.nextInt(10) < 7;
+        for (int u = truck - 1; u <= truck + long_; u++) for (int v = lane - 1; v <= lane + 1; v++) stands &= p.empty(u, 1, v);
+        BlockState rail = with(create("track"), "shape", way(1, 0).getAxis() == Direction.Axis.X ? "xo" : "zo");
+        int gone = 0;
+        for (int u = from; u <= to; u++) {
+            for (int v = lane - 1; v <= lane + 1; v++) if (noise.hash(px(u, v), pz(u, v), 431) < (v == lane ? 0.9 : 0.55)) p.put(u, 0, v, GRAVEL);
+            boolean under = stands && u >= truck && u < truck + long_;
+            if (gone == 0 && p.r.nextInt(7) == 0) gone = 1 + p.r.nextInt(3);
+            if (gone > 0 && !under) { gone--; continue; }
+            if (p.empty(u, 1, lane)) p.put(u, 1, lane, rail);
+        }
+        if (!stands) return;
+        BlockState bogey = with(create("small_bogey"), "axis", way(1, 0).getAxis().getName()), casing = create("andesite_casing"), planks = plain("minecraft:" + wood + "_planks");
+        p.put(truck + 1, 2, lane, bogey);
+        p.put(truck + long_ - 2, 2, lane, bogey);
+        for (int u = truck; u < truck + long_; u++) for (int v = lane - 1; v <= lane + 1; v++) {
+            boolean frame = v == lane || u == truck || u == truck + long_ - 1;
+            if (frame || p.r.nextInt(5) > 0) p.put(u, 3, v, frame ? casing : planks);
+        }
+        int load = p.r.nextInt(4), at = truck + 1 + p.r.nextInt(long_ - 4), side = lane - p.r.nextInt(2);
+        if (load == 0) tank(p, at, 4, side, 2, 2);
+        else if (load == 1) store(p, at, 4, side, 2, 3);
+        else for (int u = truck; u < truck + long_; u++) for (int v = lane - 1; v <= lane + 1; v++)
+            // Loose stone or timber, most of it gone since.
+            if (p.get(u, 3, v) != null && p.r.nextInt(5) < 2) p.put(u, 4, v, load == 2 ? stone.rubble() : log(U));
+    }
+
+    /** A square tank, which joins up by itself once the game runs. */
+    private void tank(Pile p, int u0, int h0, int v0, int side, int high) {
+        for (int u = u0; u < u0 + side; u++) for (int v = v0; v < v0 + side; v++) for (int h = 0; h < high; h++) {
+            CompoundTag tag = new CompoundTag();
+            tag.putBoolean("Uninitialized", true); tag.putBoolean("Window", false);
+            p.put(u, h0 + h, v, with(with(with(create("fluid_tank"), "bottom", h == 0), "top", h == high - 1), "shape", "plain"), tag);
+        }
+    }
+
+    /** A vault lying along the hall. It joins up as a tank does. */
+    private void store(Pile p, int u0, int h0, int v0, int side, int length) {
+        for (int u = u0; u < u0 + length; u++) for (int v = v0; v < v0 + side; v++) for (int h = 0; h < side; h++) {
+            CompoundTag tag = new CompoundTag();
+            tag.putBoolean("Uninitialized", true);
+            p.put(u, h0 + h, v, along("item_vault", U), tag);
         }
     }
 
