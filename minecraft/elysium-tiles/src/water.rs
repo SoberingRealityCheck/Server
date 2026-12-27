@@ -32,10 +32,10 @@ pub const EVEN: usize = 8;
 /// Cells come in bundles of this many each way.
 const PACK: i32 = 16;
 
-struct Polygon {
-    kind: u8,
-    samples: Vec<(i32, i32)>, // points well inside a lake, in quarter blocks
-    rings: Vec<Vec<(i32, i32)>>,
+pub struct Polygon {
+    pub kind: u8,
+    pub samples: Vec<(i32, i32)>, // points well inside a lake, in quarter blocks
+    pub rings: Vec<Vec<(i32, i32)>>,
 }
 
 pub struct Water {
@@ -149,6 +149,16 @@ impl Water {
                 if unmapped[i] && kinds[i] == 0 && share > 0.5 {
                     kinds[i] = if ground.heights[i] < 0.5 { SEA } else { RIVER };
                     from_cover[i] = kinds[i] == RIVER;
+                }
+            }
+        }
+        // The drawn coast can lie a little off the real one. The strip of water between them is sea, not a river.
+        if from_cover.contains(&true) {
+            let coast = self.coastal_water(h, w)?;
+            for i in 0..n {
+                if from_cover[i] && coast(i) {
+                    kinds[i] = SEA;
+                    from_cover[i] = false;
                 }
             }
         }
@@ -283,6 +293,61 @@ impl Water {
     }
 }
 
+/// Water on the land cover map this near the drawn sea, and joined to it, is sea too. In metres.
+const OFF_COAST: f64 = 304.0;
+
+impl Water {
+    /// Tells for each pixel of the window if it is in or next to land cover water that the sea reaches within OFF_COAST.
+    fn coastal_water(&self, h: &Heights, w: &Window) -> Result<impl Fn(usize) -> bool, String> {
+        // A coarser and wider window. It lies on the same grid for every tile, so neighbours agree.
+        let spacing = w.spacing.max(8.0);
+        let steps = (OFF_COAST / spacing).ceil() as usize;
+        let start = |from: f64| (from / spacing).floor() * spacing - (steps + 2) as f64 * spacing;
+        let size = (w.size as f64 * w.spacing / spacing).ceil() as usize + 2 * steps + 5;
+        let wide = Window { x0: start(w.x0), z0: start(w.z0), spacing, size };
+
+        let (zoom, cell_size) = if w.spacing <= 16.0 { (0, 8192.0) } else { (1, 131_072.0) };
+        let span = |from: f64| {
+            (from / cell_size).floor() as i32..=((from + size as f64 * spacing) / cell_size).floor() as i32
+        };
+        let mut reached = vec![false; size * size];
+        for cz in span(wide.z0) {
+            for cx in span(wide.x0) {
+                let cell = self.cell(h, "sea", zoom, cx, cz)?;
+                for polygon in cell.iter().flat_map(|cell| cell.iter()) {
+                    fill(&polygon.rings, &wide, |i| reached[i] = true);
+                }
+            }
+        }
+        if reached.contains(&true) {
+            let wet = cover::water_share(h, &wide)?;
+            let mut edge: Vec<usize> = (0..size * size).filter(|&i| reached[i]).collect();
+            for _ in 0..steps {
+                let mut next = Vec::new();
+                for i in edge {
+                    let (c, r) = (i % size, i / size);
+                    for r in r.saturating_sub(1)..(r + 2).min(size) {
+                        for c in c.saturating_sub(1)..(c + 2).min(size) {
+                            let j = r * size + c;
+                            if !reached[j] && wet[j] > 0.5 {
+                                reached[j] = true;
+                                next.push(j);
+                            }
+                        }
+                    }
+                }
+                edge = next;
+            }
+        }
+        let (x0, z0, fine, across) = (w.x0, w.z0, w.spacing, w.size);
+        Ok(move |i: usize| {
+            let place = |k: usize, from: f64, first: f64| ((from + (k as f64 + 0.5) * fine - first) / spacing) as usize;
+            let (c, r) = (place(i % across, x0, wide.x0), place(i / across, z0, wide.z0));
+            (r - 1..=r + 1).any(|r| (c - 1..=c + 1).any(|c| reached[r * size + c]))
+        })
+    }
+}
+
 /// The bundles of cells made by the scripts in `python/`.
 pub struct Packs(Cache<String, Option<Arc<Vec<u8>>>>);
 
@@ -314,7 +379,7 @@ fn find_in_pack(pack: &[u8], cx: i32, cz: i32) -> Option<&[u8]> {
 }
 
 /// Read a cell file; the layout is in `python/water_cells.py`. `None` if it is damaged.
-fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
+pub fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
     let mut rest = bytes.strip_prefix(b"WCL1")?;
     let mut take = |n: usize| -> Option<&[u8]> {
         let (head, tail) = rest.split_at_checked(n)?;
@@ -340,7 +405,7 @@ fn parse(bytes: &[u8]) -> Option<Vec<Polygon>> {
 }
 
 /// Call `paint` for every pixel whose centre is inside the rings (a ring inside a ring is a hole).
-fn fill(rings: &[Vec<(i32, i32)>], w: &Window, mut paint: impl FnMut(usize)) {
+pub fn fill(rings: &[Vec<(i32, i32)>], w: &Window, mut paint: impl FnMut(usize)) {
     // Each row collects the places where an edge crosses it; pixels lie between pairs of crossings.
     let mut rows: Vec<Vec<f64>> = vec![Vec::new(); w.size];
     let place = |p: (i32, i32)| {

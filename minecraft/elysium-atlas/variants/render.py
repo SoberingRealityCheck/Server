@@ -13,7 +13,14 @@ these names available. Block and feature ids without a namespace are minecraft:.
 """
 
 
-def _id(s): return s if ":" in s else "minecraft:" + s
+# The mods our plants may be made of: those fabric.mod.json requires. A block of any other stops every world without that mod.
+SOURCES = {"minecraft", "biomesoplenty", "wilderwild", "terrestria", "terralith", "elysium", "elysium_flora", "elysium_atlas"}
+
+
+def _id(s):
+    if ":" not in s: return "minecraft:" + s
+    if s.split(":")[0] not in SOURCES: raise SystemExit(f"{s}: plants and soils may only use blocks of {', '.join(sorted(SOURCES))}")
+    return s
 
 
 DIRT = {"type": "minecraft:rule_based_state_provider", "rules": [{"if_true": {"type": "minecraft:not", "predicate": {
@@ -38,7 +45,10 @@ def tree(log, leaves, trunk, foliage, size=None, decorators=(), vines=True):
 def straight(base, a=0, b=0): return {"type": "minecraft:straight_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
 def forking(base, a=0, b=0): return {"type": "minecraft:forking_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
 def fancy(base, a=0, b=0): return {"type": "minecraft:fancy_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
-def blob(r, h=3, off=0): return {"type": "minecraft:blob_foliage_placer", "radius": r, "offset": off, "height": h}
+def blob(r, h=3, off=0):
+    """A round crown. The order is radius, height, offset; an offset above the height lifts the crown off its trunk."""
+    if off > h: raise ValueError(f"blob({r}, {h}, {off}): offset above height, the crown would float; the order is radius, height, offset")
+    return {"type": "minecraft:blob_foliage_placer", "radius": r, "offset": off, "height": h}
 def bushf(r, h=2, off=1): return {"type": "minecraft:bush_foliage_placer", "radius": r, "offset": off, "height": h}
 def acaciaf(r, off=0): return {"type": "minecraft:acacia_foliage_placer", "radius": r, "offset": off}
 def pinef(r, h, off=1): return {"type": "minecraft:pine_foliage_placer", "radius": r, "offset": off, "height": h}

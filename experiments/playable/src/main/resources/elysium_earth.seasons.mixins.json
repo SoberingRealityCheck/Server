@@ -7,6 +7,7 @@
   "mixins": [
     "world.GroundLevelMixin", "world.HeightRangeMixin",
     "world.VoidTeleportMixin",
+    "ecliptic.BiomeSeedAccess",
     "ecliptic.MapCheckerMixin",
     "ecliptic.RandomTickMixin",
     "ecliptic.RainOrSnowMixin",
@@ -17,6 +18,7 @@
     "ecliptic.CubeSnapshotAccess",
     "ecliptic.CubeViewMixin",
     "ecliptic.CubeRendererMixin",
+    "ecliptic.SnowyDispatcherMixin",
     "ecliptic.FarFacesAccess",
     "ecliptic.FarLooksMixin",
     "ecliptic.FarColumnMeshMixin"

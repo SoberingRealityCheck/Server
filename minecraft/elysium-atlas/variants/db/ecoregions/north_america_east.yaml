@@ -383,7 +383,7 @@
     creek: {cover: 0.8, shrubs: 1.5}
   tree_density: 1.2
   ground_density: 2.5
-  trees: {sugar_maple: 2.5, northern_red_maple: 2, american_beech: 1.2, yellow_birch: 1, northern_paper_birch: 1.5, eastern_hemlock: 0.8, eastern_white_pine: 0.6, acadian_red_spruce: 5, balsam_fir: 4, fallen_log: 0.3}
+  trees: {sugar_maple: 2.5, northern_red_maple: 1.4, american_beech: 1.2, yellow_birch: 2, northern_paper_birch: 1.5, eastern_hemlock: 0.8, eastern_white_pine: 0.6, acadian_red_spruce: 5, balsam_fir: 4, fallen_log: 0.3}
   shrubs: {witch_hazel: 0.6}
   ground: {christmas_fern: 1, pennsylvania_sedge: 0.7, leaf_litter: 2, lowbush_blueberry: 0.8, sheep_laurel: 0.3}
   flowers: {bunchberry: 1, trillium: 0.4, new_england_aster: 0.2}
@@ -425,12 +425,12 @@
   name: Boreal Transition
   resolve: "Eastern Canadian Forest-Boreal transition"
   tree_cover: 0.85
-  trees: {balsam_fir: 3, white_spruce: 2, eastern_white_pine: 1.5, paper_birch: 2, quaking_aspen: 1, yellow_birch: 0.7, sugar_maple: 0.7, black_spruce: 1}
+  trees: {eastern_balsam_fir: 3, white_spruce: 2, eastern_white_pine: 1.5, paper_birch: 2, quaking_aspen: 1, yellow_birch: 0.7, sugar_maple: 0.7, eastern_black_spruce: 1}
   shrubs: {green_alder: 1}
   ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1, bracken: 0.7}
   flowers: {fireweed: 0.15}
   ground_density: 2            # floor still read as bare grass block at eye level (r1)
-  clumps: {balsam_fir: {size: 28, share: 0.45}, eastern_white_pine: {size: 24, share: 0.3}}
+  clumps: {eastern_balsam_fir: {size: 28, share: 0.45}, eastern_white_pine: {size: 24, share: 0.3}}
   ground_surface:
     geology: "Shield granite and Appalachian sediments."
     rock: [granite, stone]
@@ -449,12 +449,12 @@
     - {share: 0.36, trees: {cover: 0.7}, shrubs: 1.1}
     - {share: 0.5, trees: {cover: 0.91}, shrubs: 0.7, ground: 0.8, flowers: 0.6}
     creek: {cover: 0.85, shrubs: 1.6}
-  trees: {balsam_fir: 6, acadian_red_spruce: 5, black_spruce: 4, white_spruce: 3, northern_paper_birch: 1, northern_red_maple: 0.5, tamarack: 1, northern_white_cedar: 0.5}
+  trees: {eastern_balsam_fir: 6, acadian_red_spruce: 5, eastern_black_spruce: 4, white_spruce: 3, northern_paper_birch: 1, northern_red_maple: 0.5, tamarack: 1, northern_white_cedar: 0.5}
   ground: {forest_mosses: 1, bluejoint: 1, lowbush_blueberry: 2, labrador_tea: 1.5, sphagnum: 1, sheep_laurel: 0.7}
   ground_density: 3   # region pass r1: still read as lawn; knee-high heath
   flowers: {fireweed: 0.3, bunchberry: 0.5, canada_goldenrod: 0.3}
   niches:
-    black_spruce: {water: any}   # upland and bog alike here
+    eastern_black_spruce: {water: any}   # upland and bog alike here
   tree_density: 1.1
   patches:   # region pass r0-r1: mostly forest, with open heath and bog barrens between
     trees: {size: 40, share: 0.85, outside: 0.1}
@@ -543,7 +543,7 @@
   tree_cover: 0.93
   tree_density: 1.7
   # deep dissected plateau: tulip tree columns over a layered forest, hemlock in the gorges, sandstone rims
-  trees: {tulip_tree: 3, sugar_maple: 1.5, american_beech: 1.2, american_basswood: 1, red_oak: 0.6, eastern_hemlock: 1.5, american_sycamore: 1.5, eastern_dogwood: 1.2, fallen_log: 0.3}
+  trees: {tulip_tree: 3, sugar_maple: 1.5, red_maple: 0.8, american_beech: 1.2, american_basswood: 1, red_oak: 0.6, eastern_hemlock: 1.5, american_sycamore: 1.5, eastern_dogwood: 1.2, fallen_log: 0.3}
   shrubs: {rosebay_rhododendron: 1}
   shrub_density: 2
   ground: {leaf_litter: 2, christmas_fern: 1.5, pennsylvania_sedge: 0.5}
@@ -767,7 +767,7 @@
   tree_cover: 0.56
   tree_density: 1.2
   # moraine hills: second-growth oak wood around the old field oaks, meadows, pitch pine on the sand
-  trees: {red_oak: 2, white_oak: 1.5, wolf_white_oak: 0.5, mockernut_hickory: 1.2, red_maple: 1.5, pitch_pine: 1.2, eastern_dogwood: 1}
+  trees: {red_oak: 2, white_oak: 1.5, wolf_white_oak: 0.5, mockernut_hickory: 1.2, red_maple: 2.4, pitch_pine: 1.2, eastern_dogwood: 1}
   ground: {leaf_litter: 2, lowbush_blueberry: 1, pennsylvania_sedge: 1, little_bluestem: 2}
   ground_density: 2   # knee-high old-field grass
   flowers: {canada_goldenrod: 2, new_england_aster: 1.2, wild_columbine: 0.3, common_eastern_firefly_bush: 0.4}
