@@ -304,6 +304,10 @@ mods:
   # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
   # needs the Field Guide and the atlas mod.
 
+  # Elysium Food is NOT listed here either. It is our own mod (other mods' foods
+  # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
+  # overrides/mods/elysium_food.jar (both sides: item components have to match).
+
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
