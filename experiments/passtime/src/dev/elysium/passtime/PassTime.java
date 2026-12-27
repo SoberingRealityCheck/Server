@@ -65,6 +65,7 @@ public final class PassTime {
     }
 
     public static void frameBegin() {
+        Walk.begin();
         if (!on) {
             file = System.getProperty("elysium.passtime");
             if (file == null || file.isEmpty()) return;
@@ -86,6 +87,7 @@ public final class PassTime {
     }
 
     public static void frameEnd() {
+        Walk.end();
         if (!on) return;
         close();
         whole += (last - frameStart) / 1e6;
