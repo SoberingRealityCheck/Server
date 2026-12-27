@@ -1,10 +1,12 @@
 {
   "item.elysium_guide.guidebook": "Field Guide",
+  "key.category.elysium_guide.guide": "Field Guide",
+  "key.elysium_guide.photo": "Take Photo (Spyglass)",
   "elysium_guide.observing.animal": "Observing an animal…",
   "elysium_guide.observing.plant": "Observing a plant…",
   "elysium_guide.recorded": "Recorded: %s",
   "elysium_guide.known": "%s",
-  "elysium_guide.intro": "Stand in a new ecoregion to open its chapter. Hold a spyglass on a plant or animal until it is recorded. Keep watching an animal, and come back to it, and its page fills in.",
+  "elysium_guide.intro": "Stand in a new ecoregion to open its chapter. Hold a spyglass on a plant or animal until it is recorded, and press %s to photograph it. Keep watching an animal, and come back to it, and its page fills in.",
   "elysium_guide.contents": "Chapters: %s",
   "elysium_guide.back": "Contents",
   "elysium_guide.list": "List",

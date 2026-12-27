@@ -13,7 +13,7 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   Brackets mark what is being observed. A slip off the target, or lowering the glass for a moment, keeps the progress.
 - **Any animal of any mod** can be recorded. One with no page is listed under "Also seen" where it was first observed.
 - Vanilla "observe X" advancements also accept an animal observed this way.
-- **Pictures:** with the spyglass up, the attack key photographs what is being observed: an animal as the ring shows it (or
+- **Pictures:** with the spyglass up, the photo key (Enter; Controls, under "Field Guide") photographs what is being observed: an animal as the ring shows it (or
   whole, if it is too near to fit), a plant framed whole. A new picture replaces the old one, and an animal's page keeps an empty frame until the first. A
   plant is also photographed by itself when first recorded. Pictures are saved on the player's own computer in
   `<game dir>/elysium-guide/`; on another one the records are there but the frames are empty.

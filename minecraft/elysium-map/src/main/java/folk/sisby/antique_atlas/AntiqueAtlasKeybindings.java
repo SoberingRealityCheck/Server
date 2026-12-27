@@ -8,10 +8,20 @@ import net.minecraft.client.Minecraft;
 
 
 public class AntiqueAtlasKeybindings {
-	public static final KeyMapping ATLAS_KEYMAPPING = new KeyMapping("key.antique_atlas.open", InputConstants.Type.KEYSYM, 77, KeyMapping.Category.register(AntiqueAtlas.id("atlas")));
+	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(AntiqueAtlas.id("atlas"));
+	public static final KeyMapping ATLAS_KEYMAPPING = key("open", InputConstants.KEY_M);
+	/** These work only while the atlas is open (AtlasScreen), so they may share a key with something in the world. */
+	public static final KeyMapping NORTH = key("north", InputConstants.KEY_UP), SOUTH = key("south", InputConstants.KEY_DOWN),
+		WEST = key("west", InputConstants.KEY_LEFT), EAST = key("east", InputConstants.KEY_RIGHT),
+		ZOOM_IN = key("zoom_in", InputConstants.KEY_EQUALS), ZOOM_OUT = key("zoom_out", InputConstants.KEY_MINUS),
+		NEXT_DIMENSION = key("next_dimension", InputConstants.KEY_TAB);
+
+	private static KeyMapping key(String name, int key) {
+		return new KeyMapping("key.antique_atlas." + name, InputConstants.Type.KEYSYM, key, CATEGORY);
+	}
 
 	public static void init() {
-		KeyMappingHelper.registerKeyMapping(ATLAS_KEYMAPPING);
+		for (KeyMapping k : new KeyMapping[]{ATLAS_KEYMAPPING, NORTH, SOUTH, WEST, EAST, ZOOM_IN, ZOOM_OUT, NEXT_DIMENSION}) KeyMappingHelper.registerKeyMapping(k);
 		ClientTickEvents.END_CLIENT_TICK.register(AntiqueAtlasKeybindings::onClientTick);
 	}
 
