@@ -242,7 +242,8 @@ final class Wing {
         if (du < 0 && entered(room) && doorway(dv, y, 0) || du >= 0 && room.out && doorway(dv, y, 0) || dv < 0 && room.left && doorway(du, y, 0) || dv >= 0 && room.right && doorway(du, y, 0)) return true;
         if (du == -12 || du == 11 || dv == -12 || dv == 11) return false;
         double u = du + 0.5, v = dv + 0.5, p = room.from == 0 ? u : room.from == 1 ? v : -v, q = room.from == 0 ? v : room.from == 1 ? -u : u;
-        double out = rib(room, p, q) ? 1 : 0;
+        // The ribs stand out further overhead, where nobody has to pass them.
+        double out = rib(room, p, q) ? y > 4 ? 2 : 1 : 0;
         return inside(room, p, q, y) > out && y <= ceiling(room, p, q) - out;
     }
 
@@ -321,9 +322,10 @@ final class Wing {
         }
         // Services run along the ceiling of every room: a duct, cables, hangers.
         int over = over(room, du, dv);
+        boolean across = room.kind == Kind.PUMPS || room.kind == Kind.TRAM || room.kind == Kind.COMMONS || room.kind == Kind.CANTEEN;
         if (y == over && y > 5) {
-            if (Math.abs(s - 7) <= 1) return s == 7 && Math.floorMod(f, 5) == 0 ? GRATE : PIPE;
-            if ((s == -7 || s == -5) && noise.hash(ax, z, 210) < 0.92) return BLACK;
+            if (!across && Math.abs(s - 7) <= 1) return s == 7 && Math.floorMod(f, 5) == 0 ? GRATE : PIPE;
+            if (!across && (s == -7 || s == -5) && noise.hash(ax, z, 210) < 0.92) return BLACK;
             if (s == 0 && Math.floorMod(f, 8) == 4) return noise.hash(room.key, f, 211) < 0.08 ? DIM : DEAD;
         }
         if (y > over - 4 && y > 4 && noise.hash(x, z, 212) < 0.006) return CHAIN;
@@ -332,7 +334,8 @@ final class Wing {
         BlockState thing = furnish(room, f, s, y, x, z);
         if (thing != null) return thing;
         // Fittings all along the walls, clear of the doors; more of them overhead, and a few underfoot.
-        for (Direction side : Direction.Plane.HORIZONTAL) {
+        // Overhead the vault is left bare, so that its shape shows.
+        if (y <= 6) for (Direction side : Direction.Plane.HORIZONTAL) {
             int su = side.getStepX() * way.getStepX() + side.getStepZ() * way.getStepZ(), sv = -side.getStepX() * way.getStepZ() + side.getStepZ() * way.getStepX();
             if (open(room, du + su, dv + sv, y)) continue;
             // Clear of the ways through.
@@ -342,7 +345,7 @@ final class Wing {
             if (fitted != null) return fitted;
             break;
         }
-        if (y >= over - 2 && y >= 5) {
+        if (y >= over - 2 && y >= 5 && over >= room.kind.high - 3) {
             BlockState hung = Greeble.ceiling(noise, room.key, f, s, over - y, forward(room));
             if (hung != null) return hung;
         }
@@ -350,7 +353,7 @@ final class Wing {
             BlockState laid = Greeble.floor(noise, room.key, f, s);
             if (laid != null) return laid;
         }
-        if (y == over && noise.hash(x, z, 213) < 0.03) return WEB;
+        if (y == over && noise.hash(x, z, 213) < 0.01) return WEB;
         return AIR;
     }
 
@@ -360,7 +363,7 @@ final class Wing {
         boolean frame = (du == -12 && entered(room) || du == 11 && room.out) && doorway(dv, y, 1) || (dv == -12 && room.left || dv == 11 && room.right) && doorway(du, y, 1);
         if (frame) return y == 7 ? DEAD : CUT;
         double u = du + 0.5, v = dv + 0.5, p = room.from == 0 ? u : room.from == 1 ? v : -v, q = room.from == 0 ? v : room.from == 1 ? -u : u;
-        if (rib(room, p, q)) return y % 5 == 4 ? noise.hash(ax, z, 203) < 0.03 ? DIM : DEAD : BLACK;
+        if (rib(room, p, q)) return y % 5 == 4 ? noise.hash(ax, z, 203) < 0.03 ? DIM : DEAD : noise.hash(ax, z, 204) < 0.1 ? WORN : TUFF;
         // The screens: they cover the whole curve of the wall ahead.
         if (room.kind == Kind.CONTROL && p > 3 && y >= 2 && y <= ceiling(room, p, q) - 1) {
             double lit = noise.hash(ax, z, 216);
@@ -425,7 +428,7 @@ final class Wing {
                     double unit = noise.hash(room.key + Math.floorDiv(f, 5) * 97L + s / 2, y / 2, 224);
                     if (q < 0.006) return DIM;
                     return unit < 0.22 ? GLASS : unit < 0.25 ? Works.part("item_vault", TUFF, "axis", forward(room).getAxis().getSerializedName()) : unit < 0.42 ? Greeble.facing(Greeble.OBSERVER, forward(room), Math.floorMod(f, 5) == 1)
-                            : unit < 0.55 ? Greeble.facing(Greeble.PISTON, forward(room), Math.floorMod(f, 5) == 1) : unit < 0.68 ? DEAD : unit < 0.8 ? SMOOTH : BLACK;
+                            : unit < 0.55 ? GRATE : unit < 0.68 ? DEAD : unit < 0.8 ? SMOOTH : BLACK;
                 }
                 // Switches and catches on the racks' faces.
                 int gap = Math.floorMod(f, 5);
@@ -538,7 +541,7 @@ final class Wing {
                 double ring = Math.hypot(f, s);
                 if (ring >= 2.8 && ring < 6.9 && a > 1 && Math.abs(f) > 1) {
                     boolean rim = ring < 3.7 || ring >= 5.9 || a == 2 || Math.abs(f) == 2;
-                    if (y == 1) return rim ? STONE : block("rooted_dirt");
+                    if (y == 1) return rim ? TUFF : block("rooted_dirt");
                     if (y == 2 && !rim) return q < 0.35 ? DEAD_BUSH : q < 0.45 ? CANDLES : null;
                 }
                 if (a == 8 && Math.abs(f) <= 4 && y == 1) return seat(room, "dark_oak_stairs", s > 0 ? 2 : -2);

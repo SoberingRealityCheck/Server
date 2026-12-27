@@ -22,9 +22,9 @@ final class Greeble {
 
     private static BlockState block(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
 
-    static final BlockState OBSERVER = block("observer"), PISTON = block("piston");
+    static final BlockState OBSERVER = block("observer");
     private static final BlockState AIR = Blocks.AIR.defaultBlockState(), POST = block("polished_blackstone_wall"), POST2 = block("deepslate_tile_wall"), BARS = block("iron_bars"),
-            CHAIN = block("iron_chain"), FLAP = block("iron_trapdoor"), BUTTON = block("polished_blackstone_button"), LEVER = block("lever"), HOOK = block("tripwire_hook"),
+            CHAIN = block("iron_chain"), FLAP = block("dark_oak_trapdoor"), BUTTON = block("polished_blackstone_button"), LEVER = block("lever"), HOOK = block("tripwire_hook"),
             BLACK = block("polished_blackstone"), CHISEL = block("chiseled_polished_blackstone"), DARK = block("chiseled_deepslate"), TUFF = block("chiseled_tuff"),
             SLAB = block("polished_blackstone_slab"), STAIRS = block("polished_blackstone_stairs"), KNOB = block("heavy_core"), ROD = block("polished_basalt"),
             CABLE = block("black_carpet"), GRIND = block("grindstone");
@@ -104,7 +104,7 @@ final class Greeble {
             if (i > 1 || j > 1) return null;
             return down == 0 ? BLACK : down == 1 ? (box < 0.1 ? DARK : TUFF) : i == 0 && j == 0 ? CHAIN : null;
         }
-        if (box < 0.32) return i == 1 && j == 1 ? down == 0 ? facing(PISTON, Direction.DOWN, true) : down == 1 ? CHAIN : POST2 : null;
+        if (box < 0.32) return i == 1 && j == 1 ? down == 0 ? CHISEL : down == 1 ? CHAIN : POST2 : null;
         if (box < 0.5) return down == 0 ? FLAP.setValue(BlockStateProperties.HALF, Half.TOP) : null;
         return box < 0.6 && down < 2 && i == 1 && j == 0 ? BARS : null;
     }
