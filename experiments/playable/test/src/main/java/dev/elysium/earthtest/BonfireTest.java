@@ -63,6 +63,14 @@ public final class BonfireTest extends SurvivalTest {
     private void bonfire() {
         player = join("Keeper");
         run("gamemode survival");
+        if (Boolean.getBoolean("earthtest.cold")) {     // for a tile service that answers slowly and an empty tile folder
+            section("out of a gate nobody has been near", () -> {
+                BlockPos spawn = on(() -> level().getRespawnData().pos());
+                back(on(() -> Gates.world().about(spawn.getX() - 100_000, spawn.getZ() - 100_000, spawn.getX() + 100_000, spawn.getZ() + 100_000)).stream()
+                        .filter(g -> Math.hypot(g.x() - spawn.getX(), g.z() - spawn.getZ()) > 20_000).findFirst().orElseThrow());
+            });
+            return;
+        }
         BlockPos spawn = on(() -> level().getRespawnData().pos());
         BlockPos fire = new BlockPos(spawn.getX() + 12, on(() -> cubes().generator().surfaceY(spawn.getX() + 12, spawn.getZ())) + 2, spawn.getZ());
         goTo(fire.offset(0, 0, 3));
@@ -120,7 +128,64 @@ public final class BonfireTest extends SurvivalTest {
             check("the embers turn to it", turned, "lean " + lean(fire) + ", want " + want);
         });
 
+        section("riders made with new land", () -> {
+            // As a strider's rider that already sits on something: made on a worker, far from anything loaded.
+            var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+            int[] loaded = new int[1];
+            for (int n = 0; n < 200; n++) {
+                BlockPos at = new BlockPos(200_000 + n * 64, 70, 200_000);
+                var made = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                    var type = net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION;
+                    var rider = net.minecraft.world.entity.EntityTypes.ZOMBIFIED_PIGLIN.create(nether, type);
+                    var seat = net.minecraft.world.entity.EntityTypes.CHICKEN.create(nether, type);
+                    var strider = net.minecraft.world.entity.EntityTypes.STRIDER.create(nether, type);
+                    for (var one : java.util.List.of(rider, seat, strider)) one.snapTo(at.getX(), at.getY(), at.getZ(), 0, 0);
+                    return rider.startRiding(seat, true, false) && rider.startRiding(strider, true, false) && rider.getVehicle() == strider && seat.getPassengers().isEmpty();
+                });
+                if (!made.get(60, java.util.concurrent.TimeUnit.SECONDS)) loaded[0] += 1000;
+                if (on(() -> nether.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4) != null)) loaded[0]++;
+            }
+            check("change mounts without asking for the live world", loaded[0] == 0, loaded[0]);
+        });
+
+        section("through the gate", () -> {
+            BlockPos tear = on(() -> Gates.world().tear(first[0]));
+            goTo(tear.south(4));
+            passes("in", tear);
+            back(first[0]);
+            run("gamemode survival @a");
+        });
+
         resting(fire);
+    }
+
+    /** Out of the Nether through a gate, opened from below if it sleeps. */
+    private void back(Gates.Gate g) {
+        var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+        run("gamemode creative @a");       // it may stand in rock here
+        on(() -> player.teleportTo(nether, g.haltX() + 0.5, 80, g.haltZ() + 4.5, java.util.Set.of(), 0, 0, true));
+        ticks(60);
+        BlockPos down = on(() -> BlockPos.betweenClosedStream(new BlockPos(g.haltX(), 30, g.haltZ()), new BlockPos(g.haltX(), 120, g.haltZ()))
+                .filter(q -> nether.getBlockState(q).is(TearBlock.TEAR)).findFirst().map(BlockPos::immutable).orElse(null));
+        check("its halt stands", down != null, g);
+        on(() -> { for (int ash = 0; ash < 12 && !nether.getBlockState(down).getValue(TearBlock.OPEN); ash++) Gates.offer(nether, down); return null; });
+        check("its tear is open below", on(() -> nether.getBlockState(down).getValue(TearBlock.OPEN)), "");
+        passes("out", down);
+        BlockPos up = on(() -> Gates.world().tear(g));
+        check("beside its own tear", on(() -> up != null && player.blockPosition().closerThan(up, 12) && !player.isInWall()), on(player::blockPosition) + " tear " + up);
+    }
+
+    /** Walks into an open tear and waits for the other side; the world must go on meanwhile. */
+    private void passes(String way, BlockPos tear) {
+        var from = on(() -> (net.minecraft.server.level.ServerLevel) player.level());
+        ticks(320);             // the rest after an earlier trip
+        worst = 0;
+        long start = System.currentTimeMillis();
+        on(() -> player.teleportTo(from, tear.getX() + 0.5, tear.getY(), tear.getZ() + 0.5, java.util.Set.of(), 0, 0, true));
+        boolean moved = until(2400, () -> player.level() != from);
+        long took = System.currentTimeMillis() - start, stop = worst;
+        check("the way " + way + " leads through", moved, took + " ms");
+        check("the world goes on meanwhile", stop < 1500, "longest stop " + stop + " ms");
     }
 
     private void perish() {

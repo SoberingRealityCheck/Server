@@ -13,11 +13,14 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 /**
  * Parts of the Create mod for what the old world built: rails, tanks, plate, shafts. None of them turns. Create is an
- * option of the pack, so each part names a vanilla block to stand in for it. Only what its first tier of machines is
- * made of: nothing that needs a found part, brass or its like may lie about for the taking.
+ * option of the pack, so each part names a vanilla block to stand in for it. Mostly what its first tier
+ * of machines is made of. The tram is the exception, on purpose: it can be taken apart for real train parts.
  */
 final class Works {
     private static final Map<Block, Optional<String>> ENTITIES = new ConcurrentHashMap<>();
+
+    /** Whether Create is in the pack. */
+    static boolean there() { return BuiltInRegistries.BLOCK.containsKey(Identifier.fromNamespaceAndPath("create", "track")); }
 
     /** A part in a state given as name, value, name, value; or the other block where Create is not there. */
     static BlockState part(String name, BlockState otherwise, String... set) {

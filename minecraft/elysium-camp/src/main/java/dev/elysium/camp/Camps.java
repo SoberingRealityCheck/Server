@@ -31,7 +31,7 @@ final class Camps {
             // The same world and spawn point always get the same camp.
             RandomSource random = RandomSource.create(level.getSeed() * 31 + spawn.asLong() * 0x9E3779B97F4A7C15L);
             BlockPos at = Camp.build(level, spawn, random);
-            record.built(spawn);
+            record.built(spawn, at);
             if (at == null) LOG.warn("No dry ground for a camp about the spawn point {}", spawn.toShortString());
             else LOG.info("Surveyor's camp at {} for the spawn point {}", at.toShortString(), spawn.toShortString());
         } catch (RuntimeException failure) {

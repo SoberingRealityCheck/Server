@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -29,7 +30,7 @@ final class Loose {
 
     static long key(int x, int y, int z) { return BlockPos.asLong(x, y, z); }
 
-    private static boolean solid(BlockState s) { return s != null && !s.isAir() && s.getFluidState().isEmpty(); }
+    private static boolean solid(BlockState s) { return s != null && !s.isAir() && !(s.getBlock() instanceof LiquidBlock); }
 
     /** The one side a block needs holding on, or null where any will do. */
     private static Direction held(BlockState s) {

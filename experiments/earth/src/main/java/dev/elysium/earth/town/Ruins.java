@@ -487,7 +487,7 @@ final class Ruins {
 
     /** What a tower that leans, hangs or lies puts over a column, and what it did to the buildings it struck. */
     private void wreck(Wreck k, Building b, int x, int z, int y0, int wide, BlockState[] out) {
-        double px = x + 0.5, pz = z + 0.5, dent = 1 + 4 * noise.even(x, z, 6, 205), low = 1e9;
+        double px = x + 0.5, pz = z + 0.5, dent = Math.max(0, 5.5 * noise.even(x, z, 6, 205) - 1), low = 1e9; // where it is 0 the two touch, and hold each other
         int ground = land.surfaceY(x, z);
         boolean own = b != null && k.is(b), swept = k.swept();
         if (own && k.stump == 0) for (int n = 0; n < 16; n++) if (y0 + n > b.base) out[n] = null;
@@ -504,7 +504,13 @@ final class Ruins {
                 int y = y0 + n;
                 if (y <= ground) continue;
                 double f = l.f(px, y + 0.5, pz), s = l.s(px, y + 0.5, pz), h = l.h(px, y + 0.5, pz), up = l.front - f;
-                if (h < l.from + 2.5 * noise.at(f, s, 5, 206) * (k.stump > 0 ? 1 : 0) || h > l.to + 1.5 * noise.at(f, s, 5, 207)) continue;
+                // Two posts through its middle have bent but not parted. They carry the rest, and cross beams set them down on what it hit.
+                if (k.stump > 0 && h >= l.from - 4 && h <= l.to && Math.abs(Math.abs(s) - Math.max(3, 0.4 * l.side)) < 0.9) {
+                    double beam = (h - l.from) % 14;
+                    if (h > l.from && Math.abs(f) < 0.9 || h <= l.from + 1 && up >= 0 && up < 1.8 || h > l.from && beam < 1.8 && up >= 0 && f > 0) { out[n] = beam(k.tower, x, y, z); continue; }
+                }
+                // Its torn end reaches down into what it broke from, and still hangs on there.
+                if (h < l.from - (k.stump > 0 ? 2.5 - 2.5 * noise.at(f, s, 5, 206) : 0) || h > l.to + 1.5 * noise.at(f, s, 5, 207)) continue;
                 if (up > k.left(f, s, h, l, noise)) continue;
                 // The shaft in its middle is a way through one that lies down.
                 if (k.how == Wreck.How.FELL && Math.abs(s) < 2 && up >= 1 && up < 4.6) { out[n] = null; clear |= 1 << n; continue; }
@@ -514,6 +520,19 @@ final class Ruins {
                 if (!is.canOcclude() && !(is.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock)) continue;
                 out[n] = is;
             }
+        }
+        // Its own stump holds it by the same two posts.
+        if (low < 1e9 && own && k.stump > 0) {
+            Wreck.Length l = k.lengths[0];
+            double s = l.s(px, low + 1, pz), h = l.h(px, low + 1, pz);
+            if (h <= l.from + 1 && Math.abs(Math.abs(s) - Math.max(3, 0.4 * l.side)) < 0.9)
+                for (int n = Math.max(0, b.base + (k.stump - 4) * b.storey - y0); n < 16 && y0 + n <= low + 2; n++) if (y0 + n > b.base && (out[n] == null || out[n].isAir())) out[n] = beam(b, x, y0 + n, z);
+        }
+        // What it came to rest on: the posts of a building underneath still stand, up into it.
+        if (low < 1e9 && b != null && !own && b.whole.state == Building.State.FRAME) {
+            double u = b.u(px, pz), v = b.v(px, pz), line = Math.max(b.line, wide) / 2;
+            if (Math.abs(u - Math.rint(u / b.bay) * b.bay) <= line && Math.abs(v - Math.rint(v / b.bay) * b.bay) <= line)
+                for (int n = Math.max(0, b.base + 1 - y0); n < 16 && y0 + n <= Math.min(low + 5, b.base + b.storeys * b.storey); n++) if (out[n] == null || out[n].isAir()) out[n] = beam(b, x, y0 + n, z);
         }
         // Rubble under and beside what came down to the ground.
         double[] near = null;
