@@ -56,6 +56,10 @@ public class SurvivalTest implements ModInitializer {
     /** Times the server put the player back somewhere: teleports, and moves it did not accept. */
     volatile int corrections;
 
+    /** The longest time between two ticks since this was last set to 0, in milliseconds. */
+    volatile long worst;
+    private long ticked;
+
     /** Server thread, each tick: answers what a real client would, and ticks the player as its connection does. */
     void pump() {
         if (wire == null || player == null || player.connection == null) return;
@@ -92,7 +96,7 @@ public class SurvivalTest implements ModInitializer {
 
     /** Runs a script beside the server once it is up, then stops the server. */
     void start(Step steps) {
-        ServerTickEvents.END_SERVER_TICK.register(s -> { pump(); tick++; synchronized (this) { notifyAll(); } });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { long now = System.nanoTime(); if (ticked != 0) worst = Math.max(worst, (now - ticked) / 1_000_000); ticked = now; pump(); tick++; synchronized (this) { notifyAll(); } });
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             Thread thread = new Thread(() -> {
