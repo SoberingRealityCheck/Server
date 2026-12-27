@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Pictures of castles and halls (-Dkind=hall) without the game, on a made-up hill, in some seconds:
+ * Pictures of castles and halls (-Dkind=hall, battle, village) without the game, on a made-up hill, in some seconds:
  *   RuinView OUT.png COLUMNS VIEWS seed:lon:lat[:gloom]...
  * VIEWS is a list of out,up,turn,pitch[,slice]: blocks from the middle, blocks over the summit, degrees about it and down.
  * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
@@ -40,6 +40,8 @@ final class RuinView {
             long own = seed * 0x9E3779B97F4A7C15L;
             Ruin castle = switch (System.getProperty("kind", "castle")) {
                 case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, land = swells(noise));
+                case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, land = swells(noise));
+                case "village" -> new WalledVillage(0, 0, seed, own, gloom, noise, decay, land = swells(noise));
                 default -> new Castle(0, 0, own, gloom, noise, decay, land);
             };
             var cubes = castle.blocks().cubes();
