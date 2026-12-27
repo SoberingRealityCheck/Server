@@ -40,7 +40,7 @@ PHASE = {
     "cold": dict(early_spring="winter", mid_spring="winter", late_spring="spring", early_summer="spring",
                  mid_summer="summer", late_summer="summer", early_autumn="early_autumn", mid_autumn="autumn",
                  late_autumn="late_autumn", early_winter="winter", mid_winter="winter", late_winter="winter"),
-    "mid": dict(early_spring=("winter", "spring"), mid_spring="spring", late_spring=("spring", "summer"),
+    "mid": dict(early_spring="winter", mid_spring="spring", late_spring=("spring", "summer"),
                 early_summer="summer", mid_summer="summer", late_summer="summer", early_autumn="early_autumn",
                 mid_autumn="autumn", late_autumn="late_autumn", early_winter="winter", mid_winter="winter", late_winter="winter"),
     "warm": dict(early_spring="spring", mid_spring=("spring", "summer"), late_spring="summer", early_summer="summer",
@@ -188,6 +188,15 @@ def expand(pal, subs):
     return out
 
 
+def wintry(pal, phase, winter):
+    """A hand palette for grass that says nothing of January and February: blending on to spring would green them a month or
+    two early. Where winters are cold grass stays as in mid winter through January and has only begun to turn in February."""
+    if phase == "warm" and winter != "snow" or phase == "tropical" or "all" in pal or "mid_winter" not in pal: return pal
+    spring = next((pal[s] for s in SUB[1:6] if s in pal), None)
+    if spring is None: return pal
+    return {"late_winter": pal["mid_winter"], "early_spring": mix(pal.get("late_winter", pal["mid_winter"]), spring, .15), **pal}
+
+
 def palettes(eid, prof, leaves_of):
     """({block or "grass": [colour or "bare"] * 12 or 6}, tropical, moves) for one region."""
     P = db.plants(); ph, w, gw = classes(eid)
@@ -214,6 +223,6 @@ def palettes(eid, prof, leaves_of):
         if None not in v: out[lb] = v
     for k, v in (hand or {}).items():
         if k == "regime" or not isinstance(v, dict): continue
-        e = expand(v, subs)
+        e = expand(wintry(v, ph, gw) if k == "grass" else v, subs)
         if e and (k == "grass" or k in out): out[k] = e
     return {k: [needles(k, c) for c in v] for k, v in out.items()}, tropical, mv

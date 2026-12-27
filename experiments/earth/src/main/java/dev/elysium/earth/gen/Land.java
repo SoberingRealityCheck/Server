@@ -107,6 +107,23 @@ public final class Land {
         }
     }
 
+    /** Whether the water {@code bank} metres away is a pond that dries out at times. */
+    public boolean pondBy(int level, double x, double z, double bank) {
+        for (; level < LEVELS; level++) {
+            int spacing = 1 << 2 * level;
+            if (tile(level, (int) Math.floor(x / spacing / SIZE), (int) Math.floor(z / spacing / SIZE)) == null) continue;
+            double reach = bank + 1.5 * spacing;
+            for (int n = 0; n < 8; n++) {
+                int col = (int) Math.floor((x + reach * Math.cos(n * Math.PI / 4)) / spacing), row = (int) Math.floor((z + reach * Math.sin(n * Math.PI / 4)) / spacing);
+                EarthTile t = tile(level, Math.floorDiv(col, SIZE), Math.floorDiv(row, SIZE));
+                int kind = t == null ? 0 : t.wetAt(Math.floorMod(col, SIZE), Math.floorMod(row, SIZE));
+                if (kind == EarthTile.POND || kind == EarthTile.PONDS_LIKELY) return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
     /** Surface height alone, water or ground, straight between pixels: for slopes, which are asked for far more often. */
     public double surface(int level, double x, double z) {
         for (; level < LEVELS; level++) {

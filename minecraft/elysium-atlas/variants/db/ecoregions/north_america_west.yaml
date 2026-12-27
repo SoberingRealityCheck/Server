@@ -419,7 +419,7 @@
     geology: "Pale limestone and quartzite ranges with scree and cliff bands."
     rock: [stone, andesite]
     outcrops: some
-    soil: {gravel: some, coarse_dirt: some}
+    soil: {"elysium_flora:stony_desert": many}
   micro: {boulders: 0.01, trails: 0.004}
   terrain: {roughness: 0.45, cliffs: 0.6}
   fauna:
@@ -621,7 +621,7 @@
     trees: {size: 64, share: 0.4, outside: 0.04}
   ground: {creosote_bush: 3, white_bursage: 2, brittlebush: 1.5, big_galleta: 0.7, mormon_tea: 0.3, dead_brush: 0.5}   # brittlebush holds the rocky slopes creosote leaves
   ground_density: 0.8
-  flowers: {desert_marigold: 1, california_poppy: 1.5}
+  flowers: {woolly_desert_marigold: 1, mexican_gold_poppy: 1.5}
   flower_density: 0.5
   cactus: {tree_cholla: 1, plains_prickly_pear: 0.6, narrowleaf_yucca: 1}
   cactus_density: 0.4
@@ -633,7 +633,7 @@
     rock: [dripstone_block, tuff]   # brown terracotta grades to maroon
     outcrops: some
     top: elysium_flora:desert_earth   # tan desert floor; vanilla terracottas read pink here
-    soil: {gravel: some, dripstone_block: few, coarse_dirt: few}   # dripstone in patches only: over a flat it tiles into stripes; photos: hue 16 to 24, low saturation; rooted dirt and packed mud read orange, sand white or lemon
+    soil: {"elysium_flora:stony_desert": some, "elysium_flora:granite_sand": few, dripstone_block: few}   # dripstone in patches only: over a flat it tiles into stripes; photos: hue 16 to 24, low saturation; rooted dirt and packed mud read orange, sand white or lemon
     banks: {blocks: [sand, sandstone], distance: 6}
   micro: {boulders: 0.008, trails: 0.003}
   terrain: {roughness: 0.3, cliffs: 0.4}
@@ -672,7 +672,7 @@
     rock: [stone, tuff]
     outcrops: none   # alluvial basins: rock shows on the ranges, where the slope brings it out
     top: elysium_flora:desert_earth   # pale silt between the sagebrush
-    soil: {grass_block: many, coarse_dirt: few, gravel: few}
+    soil: {grass_block: many, "elysium_flora:stony_desert": few}
     banks: {blocks: [sand, coarse_dirt], distance: 5}
   micro: {boulders: 0.004, trails: 0.004}
   terrain: {roughness: 0.3, cliffs: 0.3}
