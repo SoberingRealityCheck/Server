@@ -62,10 +62,10 @@ final class CubeMesher {
     static final List<ChunkSectionLayer> LAYERS = List.of(ChunkSectionLayer.values());
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-    /** Copied on the client thread; the worker only reads it. */
+    /** Copied on the client thread; the worker only reads it. {@code skies}: the tops as {@link OpenSky} has them, to light it by. */
     record Snapshot(long key, int version, int cx, int cy, int cz,
                     @Nullable PalettedContainer<BlockState>[] states, @Nullable PalettedContainerRO<Holder<Biome>>[] biomes,
-                    @Nullable int[][] tops, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
+                    @Nullable int[][] tops, @Nullable int[][] skies, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
                     boolean ambientOcclusion, boolean cutoutLeaves, boolean farLeaves, Map<BlockPos, BlockEntity> blockEntities,
                     @Nullable Object2IntMap<BlockState> shaderIds) {}
 
@@ -85,7 +85,7 @@ final class CubeMesher {
     private static final boolean SKIP_BURIED = !"false".equals(System.getProperty("chunks3.cubes.skipBuried"));
 
     static Built build(Snapshot s) {
-        CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, CubeLight.FAST_LIGHT);
+        CubeLight.Field field = CubeLight.light(s.states, s.skies, s.cy, CubeLight.FAST_LIGHT);
         View view = new View(s, field);
         NearShaders.skipExtension(true);
         FarLeaves.meshing(s.farLeaves);

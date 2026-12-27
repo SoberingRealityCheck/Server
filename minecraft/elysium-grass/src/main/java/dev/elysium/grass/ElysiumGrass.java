@@ -70,6 +70,8 @@ public final class ElysiumGrass implements ClientModInitializer {
         FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) Blossom::far);
         // and whether a crown is bare here now, or in leaf and so drawn as usual
         FabricLoader.getInstance().getObjectShare().put("chunks3:near_model", (BiFunction<BlockStateModel, Holder<Biome>, BlockStateModel>) Twigs::near);
+        // and how much of the sky is seen through it
+        FabricLoader.getInstance().getObjectShare().put("chunks3:sky_through", (BiFunction<BlockState, Holder<Biome>, Float>) Twigs::bare);
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);

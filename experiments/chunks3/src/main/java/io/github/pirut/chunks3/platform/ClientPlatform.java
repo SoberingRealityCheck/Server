@@ -56,6 +56,9 @@ public interface ClientPlatform {
      */
     BlockStateModel nearModel(BlockStateModel model, Holder<Biome> biome);
 
+    /** The share of these leaves, 0 to 1, that is off the tree in a biome now, as another mod says. The sky is seen through it. */
+    float skyThrough(BlockState leaves, Holder<Biome> biome);
+
     /** Whether a block's see-through quads can be left out of a shader pack's shadow map, as another mod says of its grass. */
     boolean noShadow(BlockState state);
 
