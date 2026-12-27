@@ -29,16 +29,19 @@ public final class Net {
         public Type<Focus> type() { return TYPE; }
     }
 
-    /** The spyglass has held long enough on a species: take its photograph. isNew is false for a retake. */
-    public record Captured(String species, boolean isNew, float distance, float extent, int entity, Vec3 point)
+    /**
+     * The spyglass has held long enough on a species: take its photograph. isNew is false for a retake.
+     * earned holds the parts of its study just learned.
+     */
+    public record Captured(String species, boolean isNew, int earned, float distance, float extent, int entity, Vec3 point)
             implements CustomPacketPayload {
         public static final Type<Captured> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "captured"));
         public static final StreamCodec<FriendlyByteBuf, Captured> CODEC = CustomPacketPayload.codec(
                 (p, b) -> {
-                    b.writeUtf(p.species); b.writeBoolean(p.isNew); b.writeFloat(p.distance); b.writeFloat(p.extent);
+                    b.writeUtf(p.species); b.writeBoolean(p.isNew); b.writeVarInt(p.earned); b.writeFloat(p.distance); b.writeFloat(p.extent);
                     b.writeVarInt(p.entity); Vec3.STREAM_CODEC.encode(b, p.point);
                 },
-                b -> new Captured(b.readUtf(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readVarInt(), Vec3.STREAM_CODEC.decode(b)));
+                b -> new Captured(b.readUtf(), b.readBoolean(), b.readVarInt(), b.readFloat(), b.readFloat(), b.readVarInt(), Vec3.STREAM_CODEC.decode(b)));
         public Type<Captured> type() { return TYPE; }
     }
 

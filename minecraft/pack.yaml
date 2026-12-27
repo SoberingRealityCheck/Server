@@ -296,6 +296,11 @@ mods:
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
   # and shipped as overrides/mods/elysium_tab.jar (both sides).
 
+  # Elysium Moments is NOT listed here either. It is our own mod (rare scenes: a
+  # bugling elk stag, a pronghorn herd, sandhill cranes on the Rio Grande), built
+  # by elysium-moments/build.sh and shipped as overrides/mods/elysium_moments.jar
+  # (both sides: it adds entities). It needs Elysium Guide.
+
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).

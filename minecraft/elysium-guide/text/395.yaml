@@ -25,6 +25,16 @@ species:
     title: Frog
     text: >-
       Lives in the wet meadows between dunes.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      It crawls under fences instead of jumping them.
+  "elysium_moments:crane":
+    title: Sandhill crane
+    latin: Antigone canadensis
+    text: >-
+      It stops here on the way north in spring. The rust on its back is mud that it paints on itself.
 departures:
-  - Sandhill crane, pronghorn and grouse are on the wishlist.
+  - Grouse are on the wishlist.
   - Lakes are placed by rule, not at their real outlines.
