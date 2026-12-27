@@ -9,6 +9,7 @@ LAYOUT     what experiments/playable/assemble.py wrote; the 1:1 jars are taken f
 --places   a list as gen/Floating.java reads it: places, or gates, courts, sites, roads and structures near a point
 --tiles    config/earth_tiles.json of the tile service (never committed)
 --engine   another build of the engine, to compare with
+--map      print every floating piece layer by layer into OUT/SEED/log.txt
 --report   only sums up results written before
 What the words mean is in gen/Floating.java. "deep" is more than 6 blocks under the ground's surface.
 """
@@ -69,6 +70,7 @@ def look(a, seed, places):
     pathlib.Path(tiles).mkdir(parents=True, exist_ok=True)
     with open(log, "w") as f:
         subprocess.run([JAVA, f"-Xmx{os.environ.get('EARTH_HEAP', '8G')}", f"-Delysium.earth.tiles={tiles}", f"-Delysium.earth.floating={out / 'places.json'};{result}",
+                        f"-Delysium.earth.floating.map={str(a.map).lower()}",
                         f"-Dfabric.gameJarPath={MC / 'bundle/META-INF/versions/26.2/server-26.2.jar'}", "-cp", ":".join(jars),
                         "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"], cwd=server, stdout=f, stderr=subprocess.STDOUT,
                        stdin=subprocess.DEVNULL, env=dict(os.environ, JAVA_TOOL_OPTIONS=""), timeout=a.limit)
@@ -110,6 +112,7 @@ def main():
     p.add_argument("--tiles", type=pathlib.Path)
     p.add_argument("--engine", type=pathlib.Path)
     p.add_argument("--only", nargs="*")
+    p.add_argument("--map", action="store_true")
     p.add_argument("--out", default="/tmp/floating")
     p.add_argument("--port", default="25591")
     p.add_argument("--limit", type=int, default=3000)

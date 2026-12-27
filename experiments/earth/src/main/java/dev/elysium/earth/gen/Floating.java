@@ -251,7 +251,32 @@ final class Floating {
             }
         }
         String what = near[start] ? "corner" : "adrift", most = made.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+        if (Boolean.getBoolean("elysium.earth.floating.map")) map(piece, what + " " + most);
         tell(what, most, start % side, start / (side * side), start / side % side, piece.size() + " blocks " + made + " under it " + under(start));
+    }
+
+    /** Prints a piece and what is around it, layer by layer from the top; its own blocks are in capitals. */
+    private void map(List<Integer> piece, String title) {
+        int[] low = {side, high, side}, top = {0, 0, 0};
+        for (int i : piece) {
+            int[] p = {i % side, i / (side * side), i / side % side};
+            for (int k = 0; k < 3; k++) { low[k] = Math.min(low[k], p[k]); top[k] = Math.max(top[k], p[k]); }
+        }
+        StringBuilder out = new StringBuilder("[floating] " + title + " from " + (x0 + low[0]) + " " + (y0 + low[1]) + " " + (z0 + low[2]) + "\n");
+        Map<String, Character> signs = new TreeMap<>();
+        var own = new java.util.HashSet<>(piece);
+        for (int y = Math.min(high - 1, top[1] + 1); y >= Math.max(0, low[1] - 10); y--) {
+            out.append("y ").append(y0 + y).append('\n');
+            for (int z = Math.max(0, low[2] - 2); z <= Math.min(side - 1, top[2] + 2); z++) {
+                for (int x = Math.max(0, low[0] - 2); x <= Math.min(side - 1, top[0] + 2); x++) {
+                    int i = at(x, y, z);
+                    char sign = states[i] == null ? '.' : signs.computeIfAbsent(name(states[i]), n -> (char) ('a' + signs.size()));
+                    out.append(own.contains(i) ? Character.toUpperCase(sign) : sign);
+                }
+                out.append('\n');
+            }
+        }
+        System.out.println(out.append(signs));
     }
 
     /** What is below a block, as far as the first solid one. */

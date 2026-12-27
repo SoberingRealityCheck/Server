@@ -151,10 +151,10 @@ final class Settled implements LevelReader {
 
     private boolean footing(BlockPos pos) { return getBlockState(pos).isFaceSturdy(this, pos, Direction.UP); }
 
-    /** The game lets a carpet of moss lie on a blade of grass. */
+    /** The game lets a carpet of moss lie on a blade of grass, or on water. */
     private boolean soft(int x, int y, int z) {
         BlockState below = drawn(x, y, z);
-        return below.getFluidState().isEmpty() && below.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        return below.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
     }
 
     private BlockState drawn(int x, int y, int z) {
