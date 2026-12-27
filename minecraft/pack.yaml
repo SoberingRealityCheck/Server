@@ -882,10 +882,10 @@ mods:
       47 real animals (bears, deer, snakes, sharks, big cats and more).
       Spawns by biome tag, and its own tags already list Terralith
       biomes. Adds real entities, so both sides.
-      Mobs that overlap other mods are switched off in
-      server-overrides/config/naturalist-server.properties: dragonfly
-      and snail (Critters and Companions), capybara (Ambient
-      Creatures), crab (Friends & Foes).
+      Its dragonfly is switched off in
+      overrides/config/naturalist-server.properties, in favour of
+      Critters and Companions'. The snail overlaps too, but regional
+      animal lists name Naturalist's.
 
   - name: "Friends & Foes"
     file: "friendsandfoes-fabric-5.0.9+mc26.2.jar"
