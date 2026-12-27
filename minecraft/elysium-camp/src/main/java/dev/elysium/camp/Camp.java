@@ -13,7 +13,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * One camp: a tent of wool stairs open towards the spawn point, a bedroll in it, a dead campfire before it, the satchel,
+ * One camp: a tent of wool stairs open towards the spawn point, a bedroll in it, a dead campfire before it, the barrel,
  * a surveyor's stake to catch the eye, and whatever else this one's owner left behind.
  *
  * <p>A camp is planned in its own frame: {@code side} runs to the right of someone looking out of the tent, and
@@ -30,7 +29,17 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * else follows the lie of the land.
  */
 final class Camp {
-    private enum Tent { RIDGE, PUP, LEAN_TO }
+    /** All tall enough to walk into. The number is how far each reaches to either side of its middle. */
+    private enum Tent {
+        RIDGE(3), WALL(2), LEAN_TO(3);
+
+        final int half;
+
+        Tent(int half) { this.half = half; }
+    }
+
+    /** Blocks of air made above the tent's floor: the tallest roof and one to spare. */
+    private static final int HEADROOM = 6;
 
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Blocks searched above and below the spawn point for ground. */
@@ -43,6 +52,7 @@ final class Camp {
     private final BlockPos spawn;
     private Direction out, side;
     private int centreX, centreZ, floor;
+    private BlockPos barrel;
 
     private Camp(ServerLevel level, BlockPos spawn, RandomSource random) {
         this.level = level;
@@ -50,20 +60,20 @@ final class Camp {
         this.random = random;
     }
 
-    /** Builds the camp for a spawn point and says where, or null where there is no dry ground at all. */
+    /** Builds the camp for a spawn point and says where its barrel stands, or null where there is no dry ground at all. */
     static BlockPos build(ServerLevel level, BlockPos spawn, RandomSource random) {
         Camp camp = new Camp(level, spawn, random);
         Wood wood = Wood.about(level, spawn);
         Tent tent = Tent.values()[random.nextInt(Tent.values().length)];
-        int length = 3 + random.nextInt(2);
-        if (!camp.choose(length)) return null;
+        int length = 4 + random.nextInt(2);
+        if (!camp.choose(tent.half, length)) return null;
         camp.pitch(tent, length, wood);
         camp.tread(length);
-        return new BlockPos(camp.centreX, camp.floor + 1, camp.centreZ);
+        return camp.barrel;
     }
 
     /** Tries many places about the spawn point and keeps the most level, open and visible one. */
-    private boolean choose(int length) {
+    private boolean choose(int half, int length) {
         double best = Double.MAX_VALUE;
         int bestX = 0, bestZ = 0, bestFloor = 0;
         Direction bestOut = null;
@@ -76,12 +86,12 @@ final class Camp {
             centreZ = z;
             List<Integer> heights = new ArrayList<>();
             int blocked = 0, holes = 0;
-            for (int s = -3; s <= 3; s++)
+            for (int s = -half - 1; s <= half + 1; s++)
                 for (int o = -length; o <= 4; o++) {
                     Integer ground = ground(s, o);
                     if (ground == null) { holes++; continue; }
                     heights.add(ground);
-                    for (int y = 1; y <= 3; y++) {
+                    for (int y = 1; y <= 5; y++) {
                         BlockState state = level.getBlockState(at(s, o, ground + y));
                         if (state.is(BlockTags.LOGS)) blocked += 8;
                         else if (state.is(BlockTags.LEAVES)) blocked += y > 1 ? 1 : 0;
@@ -95,8 +105,8 @@ final class Camp {
             for (int h : heights) rough += Math.abs(h - middle);
             double score = rough * 1.0 + blocked * 1.5 + holes * 20 + far * 0.8 + Math.abs(middle + 1 - spawn.getY()) * 1.5;
             // The flag must show from the spawn point, and better the tent with it.
-            if (!seen(middle + 4)) score += 80;
-            if (!seen(middle + 2)) score += 30;
+            if (!seen(middle + 6)) score += 80;
+            if (!seen(middle + 3)) score += 30;
             score += Math.max(0, middle + 1 - spawn.getY() - 1) * 4;
             if (score < best) {
                 best = score;
@@ -170,7 +180,7 @@ final class Camp {
                 int from = ground == null ? floor - 4 : ground;
                 for (int y = from + 1; y < floor; y++) set(at(s, o, y), under);
                 if (from != floor) set(at(s, o, floor), top);
-                for (int y = floor + 4; y > floor; y--) clear(at(s, o, y));
+                for (int y = floor + HEADROOM; y > floor; y--) clear(at(s, o, y));
             }
     }
 
@@ -189,7 +199,7 @@ final class Camp {
      * faint line of a path towards the spawn point. Without it brush hides the camp.
      */
     private void tread(int length) {
-        double radius = 5 + random.nextDouble() * 2;
+        double radius = 6 + random.nextDouble() * 2;
         for (int s = -8; s <= 8; s++)
             for (int o = -length - 3; o <= 9; o++) {
                 double far = Math.hypot(s, o - 1);
@@ -219,7 +229,7 @@ final class Camp {
             // Two blocks of growth at most: anything higher is a tree's crown.
             for (int up = 2; up >= 1; up--) {
                 BlockState over = level.getBlockState(pos.above(up));
-                boolean plant = over.getFluidState().isEmpty() && !over.is(ElysiumCamp.satchel) && !over.is(BlockTags.WOOL_CARPETS)
+                boolean plant = over.getFluidState().isEmpty() && !over.hasBlockEntity() && !over.is(BlockTags.WOOL_CARPETS)
                         && !over.is(Blocks.CAMPFIRE) && !(over.getBlock() instanceof net.minecraft.world.level.block.ButtonBlock)
                         && (over.is(BlockTags.LEAVES) || !over.isAir() && over.getCollisionShape(level, pos.above(up)).isEmpty());
                 if (plant) set(pos.above(up), Blocks.AIR.defaultBlockState());
@@ -241,80 +251,89 @@ final class Camp {
     private <T> T pick(T[] from) { return from[random.nextInt(from.length)]; }
 
     private void pitch(Tent tent, int length, Wood wood) {
-        int half = tent == Tent.PUP ? 1 : 2;
-        level(half, length);
+        level(tent.half, length);
         String canvas = pick(CANVAS), patch = pick(CANVAS);
-        // Years of weather: the odd patch, and a piece or two gone.
-        int[] gone = {random.nextFloat() < 0.6f ? 1 : 0};
+        // Years of weather: the odd patch, and a piece or two gone from overhead.
+        int[] gone = {random.nextInt(3)};
         int back = -length + 1, y = floor + 1;
         for (int o = back; o <= 0; o++) {
+            boolean rear = o < 0;
             switch (tent) {
+                // Steep sides to a ridge: three blocks of headroom along the middle.
                 case RIDGE -> {
-                    cloth(at(-2, o, y), canvas, patch, side, false, gone);
-                    cloth(at(2, o, y), canvas, patch, side.getOpposite(), false, gone);
-                    cloth(at(-1, o, y + 1), canvas, patch, side, o < 0, gone);
-                    cloth(at(1, o, y + 1), canvas, patch, side.getOpposite(), o < 0, gone);
-                    cloth(at(0, o, y + 2), canvas, patch, null, o < 0, gone);
+                    for (int step = 0; step < 3; step++) {
+                        cloth(at(step - 3, o, y + step), canvas, patch, side, rear && step > 0, gone);
+                        cloth(at(3 - step, o, y + step), canvas, patch, side.getOpposite(), rear && step > 0, gone);
+                    }
+                    cloth(at(0, o, y + 3), canvas, patch, null, rear, gone);
                 }
-                case PUP -> {
-                    cloth(at(-1, o, y), canvas, patch, side, false, gone);
-                    cloth(at(1, o, y), canvas, patch, side.getOpposite(), false, gone);
-                    cloth(at(0, o, y + 1), canvas, patch, null, o < 0, gone);
+                // Upright walls under a low flat crown.
+                case WALL -> {
+                    for (int s : new int[]{-2, 2}) {
+                        cloth(at(s, o, y), canvas, patch, null, false, gone, "");
+                        cloth(at(s, o, y + 1), canvas, patch, null, false, gone, "");
+                    }
+                    cloth(at(-2, o, y + 2), canvas, patch, side, false, gone);
+                    cloth(at(2, o, y + 2), canvas, patch, side.getOpposite(), false, gone);
+                    for (int s = -1; s <= 1; s++) cloth(at(s, o, y + 3), canvas, patch, null, rear, gone);
                 }
                 case LEAN_TO -> {}
             }
         }
+        BlockState cloth = wool(canvas, "").defaultBlockState();
         if (tent == Tent.LEAN_TO) {
-            for (int s = -2; s <= 2; s++) {
-                cloth(at(s, back - 1, y), canvas, patch, out, false, gone);
-                cloth(at(s, back, y + 1), canvas, patch, out, true, gone);
-                cloth(at(s, back + 1, y + 2), canvas, patch, null, true, gone);
+            // A back wall, and a roof rising from it to two posts out front.
+            for (int s = -3; s <= 3; s++) {
+                set(at(s, back - 1, y), cloth);
+                set(at(s, back - 1, y + 1), cloth);
+                cloth(at(s, back - 1, y + 2), canvas, patch, out, false, gone);
+                cloth(at(s, back, y + 3), canvas, patch, out, true, gone);
+                cloth(at(s, back + 1, y + 4), canvas, patch, null, true, gone);
+                cloth(at(s, back + 2, y + 4), canvas, patch, null, true, gone);
             }
-            for (int s : new int[]{-2, 2}) {
-                set(at(s, back + 1, y), wood.fence().defaultBlockState());
-                set(at(s, back + 1, y + 1), wood.fence().defaultBlockState());
-            }
+            for (int s : new int[]{-3, 3})
+                for (int up = 0; up < 4; up++) set(at(s, back + 2, y + up), wood.fence().defaultBlockState());
         } else {
             // The back is laced shut, and a pole holds it up.
-            if (tent == Tent.RIDGE) {
-                set(at(-1, back - 1, y), wool(canvas, "").defaultBlockState());
-                set(at(1, back - 1, y), wool(canvas, "").defaultBlockState());
-                set(at(0, back - 1, y), wool(canvas, "").defaultBlockState());
-                set(at(0, back - 1, y + 1), wool(canvas, "_slab").defaultBlockState());
-            } else set(at(0, back - 1, y), wool(canvas, "_slab").defaultBlockState());
-            set(at(0, back, y), wood.fence().defaultBlockState());
-            if (tent == Tent.RIDGE) set(at(0, back, y + 1), wood.fence().defaultBlockState());
+            for (int s = -2; s <= 2; s++)
+                for (int up = 0; up < 3; up++)
+                    if (tent == Tent.RIDGE ? Math.abs(s) + up <= 2 : Math.abs(s) + up <= 3) set(at(s, back - 1, y + up), cloth);
+            for (int up = 0; up < 3; up++) set(at(0, back, y + up), wood.fence().defaultBlockState());
         }
-        furnish(tent, length, wood, half);
+        furnish(tent, length, wood);
     }
 
     private void cloth(BlockPos pos, String canvas, String patch, Direction rises, boolean mayBeGone, int[] gone) {
+        cloth(pos, canvas, patch, rises, mayBeGone, gone, rises == null ? "_slab" : "_stairs");
+    }
+
+    private void cloth(BlockPos pos, String canvas, String patch, Direction rises, boolean mayBeGone, int[] gone, String shape) {
         if (mayBeGone && gone[0] > 0 && random.nextFloat() < 0.09f) {
             gone[0]--;
             return;
         }
         String colour = random.nextFloat() < 0.08f ? patch : canvas;
-        BlockState state = wool(colour, rises == null ? "_slab" : "_stairs").defaultBlockState();
+        BlockState state = wool(colour, shape).defaultBlockState();
         if (rises != null && state.getBlock() instanceof StairBlock) state = state.setValue(StairBlock.FACING, rises);
         set(pos, state);
     }
 
-    private void furnish(Tent tent, int length, Wood wood, int half) {
-        int y = floor + 1, hand = random.nextBoolean() ? 1 : -1;
-        // The bedroll: a blanket with its end still rolled.
-        int bed = tent == Tent.PUP ? 0 : -hand;
-        int foot = -length + 2;
+    private void furnish(Tent tent, int length, Wood wood) {
+        int y = floor + 1, hand = random.nextBoolean() ? 1 : -1, half = tent.half;
+        // The bedroll, along the side under the low cloth: a blanket with its end still rolled.
+        int bed = -hand * (tent == Tent.WALL ? 1 : 2), foot = -length + 2;
         String blanket = pick(BLANKET);
-        set(at(bed, foot, y), vanilla(blanket + "_carpet").defaultBlockState());
-        set(at(bed, foot + 1, y), wool(blanket, "_slab").defaultBlockState());
+        for (int i = 0; i < 2; i++) set(at(bed, foot + i, y), vanilla(blanket + "_carpet").defaultBlockState());
+        set(at(bed, foot + 2, y), wool(blanket, "_slab").defaultBlockState());
 
-        // The satchel, at the mouth of the tent where it can't be missed.
-        BlockState bag = ElysiumCamp.satchel.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out);
-        BlockPos satchel = at(tent == Tent.PUP ? 0 : hand, 0, y);
-        set(satchel, bag);
+        // The barrel, just inside the mouth where it can't be missed.
+        barrel = at(hand, 0, y);
+        Barrel.set(level, barrel, random.nextLong());
+        // Sometimes the work table is still standing at the back.
+        if (random.nextFloat() < 0.6f) set(at(hand, -length + 1 + (tent == Tent.LEAN_TO ? 0 : 1), y), Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
 
         // A dead fire out front, with a few stones kicked about it.
-        int fireSide = random.nextInt(3) - 1, fireOut = 2 + random.nextInt(2);
+        int fireSide = random.nextInt(3) - 1, fireOut = 3 + random.nextInt(2);
         put(fireSide, fireOut, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false).setValue(CampfireBlock.FACING, out));
         for (int i = random.nextInt(4); i > 0; i--)
             put(fireSide + random.nextInt(3) - 1, fireOut + random.nextInt(3) - 1,
@@ -333,7 +352,7 @@ final class Camp {
         int stakeSide = -hand * (half + 1 + random.nextInt(2)), stakeOut = 1 + random.nextInt(2);
         Integer ground = ground(stakeSide, stakeOut);
         if (ground != null) {
-            int tall = 3 + random.nextInt(2);
+            int tall = 5 + random.nextInt(2);
             for (int i = 1; i <= tall; i++) {
                 clear(at(stakeSide, stakeOut, ground + i));
                 set(at(stakeSide, stakeOut, ground + i), wood.fence().defaultBlockState());
@@ -343,7 +362,6 @@ final class Camp {
 
         // Whatever else was left behind, each somewhere about the tent.
         List<BlockState> left = new ArrayList<>();
-        if (random.nextFloat() < 0.5f) left.add(Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
         if (random.nextFloat() < 0.35f) left.add(Blocks.CAULDRON.defaultBlockState());
         if (random.nextFloat() < 0.6f) {
             BlockState log = wood.log().defaultBlockState();
