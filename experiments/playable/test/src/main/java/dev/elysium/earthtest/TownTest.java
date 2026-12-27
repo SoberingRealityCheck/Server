@@ -97,6 +97,55 @@ public final class TownTest extends SurvivalTest {
         return b.toString().replace("minecraft:", "");
     }
 
+    /** Whether the town put or dug something at a place or in the two blocks under it. */
+    private boolean built(BlockPos p) {
+        BlockState[] plan = new BlockState[16];
+        land().towns().look(p.getX(), p.getY() - 2, p.getZ(), plan);
+        return plan[0] != null || plan[1] != null || plan[2] != null;
+    }
+
+    private boolean raised(BlockPos p) {
+        BlockState[] plan = new BlockState[16];
+        land().towns().look(p.getX(), p.getY(), p.getZ(), plan);
+        return plan[0] != null;
+    }
+
+    /** Plants that could not stay where they are, and pieces that touch neither the edge of 81 x 81 columns nor anything that does; in {@code wild} those the town has no part in. */
+    private void floating(BlockPos middle, List<String> plants, List<String> wild, List<String> pieces) {
+        int side = 81, high = 130, x0 = middle.getX() - 40, y0 = middle.getY() - 30, z0 = middle.getZ() - 40;
+        BlockState[] all = new BlockState[side * side * high];
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int n = 0; n < all.length; n++) {
+            BlockState s = level().getBlockState(p.set(x0 + n % side, y0 + n / (side * side), z0 + n / side % side));
+            boolean plant = s.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock || s.getBlock() instanceof net.minecraft.world.level.block.VineBlock || s.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock;
+            // Mushrooms stay in daylight until something beside them changes.
+            if (plant && s.getFluidState().isEmpty() && !(s.getBlock() instanceof net.minecraft.world.level.block.MushroomBlock) && !level().getBlockState(p.below()).is(Blocks.VOID_AIR) && !s.canSurvive(level(), p))
+                (built(p) ? plants : wild).add(name(s) + " on " + name(level().getBlockState(p.below())) + " at " + p.toShortString());
+            // Cubes that are not here count as something to hold on to.
+            all[n] = s.is(Blocks.VOID_AIR) ? s : plant || s.isAir() || !s.getFluidState().isEmpty() ? null : s;
+        }
+        boolean[] seen = new boolean[all.length];
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+        for (int pass = 0; pass < 2; pass++) for (int first = 0; first < all.length; first++) {
+            int fx = first % side, fz = first / side % side, fy = first / (side * side);
+            if (all[first] == null || seen[first] || pass == 0 && !all[first].is(Blocks.VOID_AIR) && fx > 0 && fz > 0 && fx < side - 1 && fz < side - 1 && fy > 0 && fy < high - 1) continue;
+            seen[first] = true;
+            queue.add(first);
+            int size = 0;
+            while (!queue.isEmpty()) {
+                int n = queue.poll(), nx = n % side, nz = n / side % side, ny = n / (side * side);
+                size++;
+                for (var d : net.minecraft.core.Direction.values()) {
+                    int mx = nx + d.getStepX(), my = ny + d.getStepY(), mz = nz + d.getStepZ(), m = (my * side + mz) * side + mx;
+                    if (mx < 0 || my < 0 || mz < 0 || mx >= side || my >= high || mz >= side || seen[m] || all[m] == null) continue;
+                    seen[m] = true;
+                    queue.add(m);
+                }
+            }
+            if (pass == 1) (raised(new BlockPos(x0 + fx, y0 + fy, z0 + fz)) ? pieces : wild).add(size + " from " + name(all[first]) + " at " + (x0 + fx) + ", " + (y0 + fy) + ", " + (z0 + fz));
+        }
+    }
+
     private static String name(BlockState s) { return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(); }
 
     @Override void play() {
@@ -132,6 +181,15 @@ public final class TownTest extends SurvivalTest {
             check("drones circle the tower", !guards.isEmpty(), guards.size() + " at " + t[0] + ", " + t[2] + ", height " + t[4]);
             check("none is stuck in a wall", on(() -> guards.stream().noneMatch(Entity::isInWall)), guards.size());
             notes.add("tower " + t[0] + " " + t[1] + " " + t[2] + " " + t[3] + " " + t[4] + " " + guards.size());
+        });
+        section("nothing floats", () -> {
+            BlockPos middle = on(() -> new BlockPos(x, cubes().generator().surfaceY(x, z) + 2, z));
+            visit(middle);
+            List<String> plants = new ArrayList<>(), wild = new ArrayList<>(), pieces = new ArrayList<>();
+            on(() -> { floating(middle, plants, wild, pieces); return 0; });
+            log("   where the town built nothing, " + wild.size() + " more plants or pieces of trees lack their ground " + wild.subList(0, Math.min(4, wild.size())));
+            check("plants have their ground", plants.isEmpty(), plants.size() + " " + plants.subList(0, Math.min(8, plants.size())));
+            check("no block hangs in the air", pieces.isEmpty(), pieces.size() + " " + pieces.subList(0, Math.min(8, pieces.size())));
         });
         section("light and blocks", () -> {
             BlockPos middle = on(() -> new BlockPos(x, cubes().generator().surfaceY(x, z) + 2, z));

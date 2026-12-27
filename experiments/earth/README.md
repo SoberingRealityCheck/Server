@@ -80,6 +80,8 @@ To see a town without starting the game, on flat ground, in some seconds (`tools
     java -cp "out:$CP" TownView TILES view.png 2131800 -390900 140 190 5     # x z height yaw pitch: Manhattan from the south
     java -cp "out:$CP" TownView TILES - 1008448 -276630                      # stashes, guarded towers, tunnels nearby
 
+`FloatCheck TILES x z [x z ...]`, beside it, lists blocks and plants of a town that nothing holds up; there should be none.
+
 Two switches for judging a change: `-Dseed=N` draws another world's ruins, to look for repetition, and `-Dfar=true`
 draws what lies past 200 m in far voxels, as the game does. Compare the same view with and without it: the last line
 of output says how much of the sky is covered, which should agree.
