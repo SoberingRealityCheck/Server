@@ -15,6 +15,9 @@ public interface TileSource {
     /** A piece of a town file (minecraft/elysium-towns/FORMAT.md), or null where the cell has none. */
     default byte[] town(int cx, int cz, int from, int length) throws IOException { return null; }
 
+    /** A name for the version of the map, or empty where there is only the one. */
+    default String edition() { return ""; }
+
     /** The folder town files are kept in, by the version of their data. */
     String TOWNS = "towns/v1";
 

@@ -101,6 +101,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     }
 
     private final Land land;
+    private final String edition;
     private final Current current;
     private final CoverTiles covers;
     private final Regions regions;
@@ -122,6 +123,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     private EarthGenerator(long seed, Registry<Biome> biomes, TileSource tiles, HolderGetter<Block> blocks, int sea) {
         super(seed, biomes, RandomSource.create(seed));
+        edition = tiles.edition();
         land = new Land(tiles, sea, seed, this::dryness);
         current = new Current(land);
         covers = new CoverTiles(tiles, seed);
@@ -304,6 +306,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
      */
     private static boolean courtsShow(int voxel) { return scale(voxel) <= EarthCourts.COARSE; }
     private static boolean workshopsShow(int voxel) { return scale(voxel) <= EarthWorkshops.COARSE; }
+
+    /** The map's version, which goes up whenever any of it changes; its tiles come anew at the next start. */
+    @Override public String edition() { return edition; }
 
     @Override protected void ground(int x, int z, int[] out) { ground(0, 1, x, z, out); }
     @Override protected void farGround(int level, int x, int z, int[] out) { ground(tiles(level), 1 << level, x, z, out); }

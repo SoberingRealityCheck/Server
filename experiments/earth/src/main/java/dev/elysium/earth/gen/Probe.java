@@ -20,8 +20,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  */
 public final class Probe implements ModInitializer {
     @Override public void onInitialize() {
-        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map"), floating = System.getProperty("elysium.earth.floating");
-        if (at == null && survey == null && map == null && floating == null) return;
+        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map"), floating = System.getProperty("elysium.earth.floating"), joins = System.getProperty("elysium.earth.joins");
+        if (at == null && survey == null && map == null && floating == null && joins == null) return;
         boolean[] done = new boolean[1];
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done[0]) return;
@@ -30,6 +30,7 @@ public final class Probe implements ModInitializer {
                 if (map != null) Survey.maps(server, map);
                 if (survey != null) Survey.run(server, survey);
                 if (floating != null) Floating.run(server, floating);
+                if (joins != null) Joins.run(server, joins);
                 if (at != null) for (String place : at.split(";")) for (int pass = 0; pass < 2; pass++) probe(server, place, pass);
             } catch (RuntimeException | java.io.IOException failure) {
                 failure.printStackTrace();
