@@ -3,7 +3,7 @@
 
 blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads.
 stems: solid, one blade a column, for the nearest grass (green left, dry right).
-hanging: turf that hangs over an edge. thatch: matted grass seen from above.
+thatch: matted grass seen from above.
 Each one's solid pixels average 214, which GrassModel.GROUND relies on.
 """
 from pathlib import Path
@@ -47,15 +47,6 @@ for n, (count, tall, lean, seeds) in enumerate(KINDS):
 rng = np.random.default_rng(45)
 up = 0.85 + 0.2 * np.linspace(1, 0, N)[:, None]
 save("stems", np.repeat(rng.uniform(0.50, 1.12, N // 4), 4)[None, :] * up, np.ones((N, N), bool))
-
-# turf at the bottom of the picture (the block's edge), blade tips of uneven length above it
-rng = np.random.default_rng(50)
-v = np.zeros((N, N)); a = np.zeros((N, N), bool)
-for x in range(N):
-    length = int(rng.integers(18, 33)); shade = rng.uniform(0.72, 1.12)
-    for y in range(length):
-        v[N - 1 - y, x] = shade * rng.uniform(0.92, 1.06); a[N - 1 - y, x] = True
-save("hanging", v, a)
 
 # short strokes in all directions, wrapping at the edges
 rng = np.random.default_rng(60)
