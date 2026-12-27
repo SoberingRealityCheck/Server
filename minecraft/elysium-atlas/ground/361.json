@@ -96,8 +96,9 @@
   }
  },
  "sources": [
-  "https://www.nps.gov/parkhistory/online_books/natural/10/nh10c2.htm"
+  "https://www.nps.gov/parkhistory/online_books/natural/10/nh10c2.htm",
+  "https://www.nature.com/articles/s41598-020-66277-2"
  ],
- "guesses": "tree line away from Glacier NP, snow heights, slope limits, meadows, rock patches, facing",
+ "guesses": "tree line published for Glacier NP and the Canadian Rockies mean; other latitudes are a guess; snow heights, slope limits, meadows, rock patches, facing are guesses",
  "trees_per_chunk": 6
 }

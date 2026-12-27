@@ -526,7 +526,7 @@
   also: *montane_biomes
   # quetzal forest: bromeliad-hung Bentham oak, magnolia and wild avocado, with fir, cypress and Hartweg pine on the cold summits
   tree_cover: 0.82
-  trees: {bentham_oak: 5, guatemalan_magnolia: 2, aguacatillo: 1.8, sweetgum: 1.8, skinner_oak: 1.2, highland_tree_fern: 1.5, mountain_aralia: 1, guatemalan_fir: 2.5, mexican_cypress: 1.2, hartweg_pine: 1, mano_de_leon: 0.8, winters_bark: 0.6, nargusta: 0.8}
+  trees: {egg_cone_pine: 8, bentham_oak: 5, guatemalan_magnolia: 2, aguacatillo: 1.8, sweetgum: 1.8, skinner_oak: 1.2, highland_tree_fern: 1.5, mountain_aralia: 1, guatemalan_fir: 2.5, mexican_cypress: 1.2, hartweg_pine: 1, mano_de_leon: 0.8, winters_bark: 0.6, nargusta: 0.8}
   shrubs: {fuchsia_tree: 1.6, mountain_melastome: 1, paramo_arbutus: 0.6, xate_palm: 0.8}
   shrub_density: 1.9
   ground: {zeugites: 3, forest_brome: 1, highland_tongue_fern: 1.4, chain_fern: 0.6, forest_mosses: 1.6, leaf_litter: 1.2}
@@ -534,6 +534,7 @@
   flowers: {sobralia: 1, ca_wax_mallow: 1, volcano_lupine: 0.6, garden_dahlia: 0.6}
   flower_density: 0.6
   niches:
+    egg_cone_pine: {elevation: [600, 2100]}
     nargusta: {elevation: [0, 1000]}
     aguacatillo: {elevation: [700, 2000]}
     skinner_oak: {elevation: [700, 2200]}

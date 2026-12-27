@@ -90,7 +90,9 @@
    "shrubs": 1.3
   }
  },
- "sources": [],
- "guesses": "tree line, snow heights, slope limits, rock patch size, facing",
+ "sources": [
+  "https://www.nature.com/articles/s41598-020-66277-2"
+ ],
+ "guesses": "tree line near 51 N matches the Canadian Rockies mean of 2155 m; its change with latitude is a guess; snow heights, slope limits, meadows, rock patches, facing are guesses",
  "trees_per_chunk": 8
 }
