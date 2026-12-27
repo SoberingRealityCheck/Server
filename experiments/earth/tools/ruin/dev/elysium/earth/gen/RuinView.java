@@ -1,0 +1,147 @@
+package dev.elysium.earth.gen;
+
+import dev.elysium.earth.town.Decay;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.List;
+import java.util.function.DoubleBinaryOperator;
+import java.util.stream.IntStream;
+import javax.imageio.ImageIO;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Pictures of castles and halls (-Dkind=hall, battle, village, homestead) without the game, on a made-up hill, in some seconds:
+ *   RuinView OUT.png COLUMNS VIEWS seed:lon:lat[:gloom]...
+ * VIEWS is a list of out,up,turn,pitch[,slice]: blocks from the middle, blocks over the summit, degrees about it and down.
+ * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
+ */
+final class RuinView {
+    static final int W = Integer.getInteger("w", 640), H = Integer.getInteger("h", W * 3 / 4), REACH = 170, DEEP = 70, TALL = 170;
+
+    public static void main(String[] a) throws Exception {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        int columns = Integer.parseInt(a[1]);
+        String[] views = a[2].split(";");
+        int count = (a.length - 3) * views.length;
+        BufferedImage sheet = new BufferedImage(W * columns, H * ((count + columns - 1) / columns), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        int n = 0;
+        for (int i = 3; i < a.length; i++) {
+            String[] at = a[i].split(":");
+            long seed = Long.parseLong(at[0]);
+            Decay decay = Decay.at(Double.parseDouble(at[1]), Double.parseDouble(at[2]));
+            Noise noise = new Noise(seed);
+            DoubleBinaryOperator land = hill(noise);
+            long start = System.nanoTime();
+            double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed);
+            long own = seed * 0x9E3779B97F4A7C15L;
+            Ruin castle = made(seed, own, gloom, noise, decay);
+            land = castle.land;
+            var cubes = castle.blocks().cubes();
+            System.out.println(seed + " " + castle.plan() + " blocks " + cubes.values().stream().mapToInt(List::size).sum() + " in " + (System.nanoTime() - start) / 1000000 + " ms");
+            int[] cells = fill(castle, cubes.values(), land, decay);
+            for (String view : views) {
+                double[] v = java.util.Arrays.stream(view.split(",")).mapToDouble(Double::parseDouble).toArray();
+                g.drawImage(view(cells, castle.base, v), W * (n % columns), H * (n / columns), null);
+                g.setColor(Color.BLACK);
+                g.drawString(seed + "", W * (n % columns) + 6, H * (n / columns) + 14);
+                n++;
+            }
+        }
+        ImageIO.write(sheet, "png", new java.io.File(a[0]));
+    }
+
+    /** A ruin of the kind asked for, on ground such as it would pick. */
+    static Ruin made(long seed, long own, double gloom, Noise noise, Decay decay) {
+        return switch (System.getProperty("kind", "castle")) {
+            case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, swells(noise));
+            case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));
+            case "village" -> new WalledVillage(0, 0, seed, own, gloom, noise, decay, swells(noise));
+            case "homestead" -> new Homestead(0, 0, seed, List.of(Trade.FARM, Trade.MILLER, Trade.SHEPHERD, Trade.POTTER, Trade.TANNER, Trade.WOODCUTTER, Trade.BEEKEEPER, Trade.HOME).get((int) seed % 8), own, gloom, noise, decay, swells(noise));
+            default -> new Castle(0, 0, own, gloom, noise, decay, hill(noise));
+        };
+    }
+
+    /** Easy ground. */
+    static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
+
+    /** A hill with a flat top, broader one way than the other, falling faster on some sides. */
+    static DoubleBinaryOperator hill(Noise noise) {
+        double wide = 58 + 26 * noise.hash(1, 0, 1), steep = 16 + 26 * noise.hash(2, 0, 1), way = Math.PI * noise.hash(3, 0, 1), high = 28 + 24 * noise.hash(4, 0, 1);
+        return (x, z) -> {
+            double u = x * Math.cos(way) + z * Math.sin(way), w = -x * Math.sin(way) + z * Math.cos(way), d = Math.hypot(u, w * 1.25) + 9 * noise.at(x, z, 34, 2);
+            double t = 1 / (1 + Math.exp((d - wide) / steep * 4));
+            return high * (t - 1 / (1 + Math.exp(-wide / steep * 4))) + 2.5 * noise.at(x, z, 26, 3);
+        };
+    }
+
+    static int[] fill(Ruin castle, java.util.Collection<List<GateHall.Block>> cubes, DoubleBinaryOperator land, Decay decay) {
+        int side = 2 * REACH, b = castle.base;
+        int[] cells = new int[side * side * (DEEP + TALL)];
+        BlockState top = (decay.dust() > 0.45 ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
+        IntStream.range(-REACH, REACH).parallel().forEach(z -> { for (int x = -REACH; x < REACH; x++) {
+            int h = (int) castle.ground(x, z, land.applyAsDouble(x + 0.5, z + 0.5)) - b;
+            BlockState cover = castle.cover(x, z);
+            for (int y = -DEEP; y <= h && y < TALL; y++) cells[at(x, y, z)] = colour(y < h - 2 ? Blocks.STONE.defaultBlockState() : y < h ? Blocks.DIRT.defaultBlockState() : cover != null ? cover : top);
+        } });
+        for (var cube : cubes) for (GateHall.Block k : cube) if (inside(k.x(), k.y() - b, k.z())) cells[at(k.x(), k.y() - b, k.z())] = k.state().isAir() ? 0 : colour(k.state());
+        return cells;
+    }
+
+    static BufferedImage view(int[] cells, int base, double[] v) {
+        double turn = Math.toRadians(v[2]), pitch = -Math.toRadians(v[3]), yaw = turn + Math.PI, tan = 0.75;
+        double ox = v[0] * Math.cos(turn), oy = v[1], oz = v[0] * Math.sin(turn), slice = v.length > 4 ? v[4] : 1e9;
+        double fx = Math.cos(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.sin(yaw) * Math.cos(pitch), rx = -Math.sin(yaw), rz = Math.cos(yaw);
+        double ux = -Math.cos(yaw) * Math.sin(pitch), uy = Math.cos(pitch), uz = -Math.sin(yaw) * Math.sin(pitch);
+        BufferedImage image = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
+        IntStream.range(0, H).parallel().forEach(py -> {
+            for (int px = 0; px < W; px++) {
+                double sx = (px + 0.5 - W / 2.0) / (W / 2.0) * tan, sy = (H / 2.0 - py - 0.5) / (W / 2.0) * tan;
+                double dx = fx + rx * sx + ux * sy, dy = fy + uy * sy, dz = fz + rz * sx + uz * sy, sox = ox, soy = oy, soz = oz;
+                if (slice < 1e8) {
+                    // Start on the cutting plane.
+                    double t = (v[0] - slice) / -(dx * Math.cos(turn) + dz * Math.sin(turn));
+                    sox += dx * t; soy += dy * t; soz += dz * t;
+                }
+                double[] hit = trace(cells, sox, soy, soz, dx, dy, dz);
+                int c = 0xBFD0DE;
+                if (hit != null) {
+                    int face = (int) hit[4];
+                    double light = face == 1 ? 1 : face == 0 ? 0.72 : 0.85;
+                    if (slice > 1e8 && trace(cells, hit[0], hit[1], hit[2], 0.5, 0.7, 0.35) != null) light *= 0.6;
+                    c = shade((int) hit[3], light);
+                }
+                image.setRGB(px, py, c);
+            }
+        });
+        return image;
+    }
+
+    static boolean inside(int x, int y, int z) { return x >= -REACH && x < REACH && z >= -REACH && z < REACH && y >= -DEEP && y < TALL; }
+    static int at(int x, int y, int z) { return ((y + DEEP) * 2 * REACH + z + REACH) * 2 * REACH + x + REACH; }
+    static int colour(BlockState s) {
+        int c = s.getBlock().defaultMapColor().col;
+        // Deepslate's own colour on a map is all one grey.
+        if (s.is(Blocks.POLISHED_DEEPSLATE)) c = 0x5C5C62;
+        if (s.is(Blocks.DEEPSLATE_BRICKS)) c = 0x47474A;
+        if (s.is(Blocks.POLISHED_BLACKSTONE_BRICKS)) c = 0x302B33;
+        if (s.is(Blocks.DEEPSLATE_TILES) || s.is(Blocks.CRACKED_DEEPSLATE_TILES)) c = 0x36363A;
+        if (s.is(Blocks.TINTED_GLASS)) c = 0x1C1720;
+        return 0xFF000000 | (c == 0 ? 0x9FB0B8 : c);
+    }
+    static int shade(int c, double by) { return (int) ((c >> 16 & 255) * by) << 16 | (int) ((c >> 8 & 255) * by) << 8 | (int) ((c & 255) * by); }
+
+    static double[] trace(int[] cells, double ox, double oy, double oz, double dx, double dy, double dz) {
+        int x = (int) Math.floor(ox), y = (int) Math.floor(oy), z = (int) Math.floor(oz), sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, face = 0;
+        double ix = Math.abs(1 / dx), iy = Math.abs(1 / dy), iz = Math.abs(1 / dz);
+        double tx = (dx > 0 ? x + 1 - ox : ox - x) * ix, ty = (dy > 0 ? y + 1 - oy : oy - y) * iy, tz = (dz > 0 ? z + 1 - oz : oz - z) * iz, t = 0;
+        for (int n = 0; n < 1400; n++) {
+            if (inside(x, y, z) && cells[at(x, y, z)] != 0) return new double[]{ox + dx * t - 1e-3 * dx, oy + dy * t - 1e-3 * dy, oz + dz * t - 1e-3 * dz, cells[at(x, y, z)], face};
+            if (tx < ty && tx < tz) { t = tx; tx += ix; x += sx; face = 0; } else if (ty < tz) { t = ty; ty += iy; y += sy; face = 1; } else { t = tz; tz += iz; z += sz; face = 2; }
+        }
+        return null;
+    }
+}
