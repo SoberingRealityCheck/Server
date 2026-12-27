@@ -1,0 +1,39 @@
+{
+ "name": "Belizean Pine Savanna",
+ "scree": [
+  33,
+  41
+ ],
+ "rock": [
+  41,
+  52
+ ],
+ "trees_per_chunk": 1.2,
+ "rocks": {
+  "layout": "patches",
+  "size": 120,
+  "joint": 20,
+  "blocks": [
+   "minecraft:granite",
+   "minecraft:stone"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:coarse_dirt",
+  "minecraft:sand",
+  "minecraft:gravel"
+ ],
+ "facing": {
+  "min_slope": 12,
+  "north": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  }
+ },
+ "sources": [],
+ "guesses": "Open pine savanna from photos; trees_per_chunk judged in game."
+}

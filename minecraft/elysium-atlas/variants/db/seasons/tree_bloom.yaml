@@ -1,0 +1,12 @@
+# Trees whose crowns carry a second leaf block for their blossom, and the first and last month it is out, for the middle of
+# their range. Approximate, from general flora knowledge. elysium-grass/tools/regions.py moves the months like bloom.yaml's.
+# `block` is the blossom and `leaf` the tree's own leaf: the grass mod tells the species by the two together, so no two
+# trees may share both. Names are those in the game now: trees still say yellow_autumn_leaves, which became yellow_maple_leaves.
+# Out of bloom the blossom is drawn as `leaf`; the block itself stays. In bloom it is drawn as `show`
+# in the colour `tint`, where given, for a block that is mostly green.
+brush_huisache: {block: "biomesoplenty:yellow_maple_leaves", leaf: "minecraft:mangrove_leaves", months: [2, 3]}
+eastern_dogwood: {block: "biomesoplenty:snowblossom_leaves", leaf: "minecraft:oak_leaves", months: [4, 5]}
+eastern_redbud: {block: "minecraft:flowering_azalea_leaves", leaf: "minecraft:oak_leaves", months: [4, 4], show: "minecraft:cherry_leaves", tint: "#dcaede"}      # late March and April, before the leaves
+pongolote: {block: "biomesoplenty:yellow_maple_leaves", leaf: "minecraft:jungle_leaves", months: [1, 3]}       # dry season, on bare wood
+rosa_morada: {block: "minecraft:cherry_leaves", leaf: "minecraft:dark_oak_leaves", months: [2, 4]}              # dry season
+tulip_tree: {block: "biomesoplenty:yellow_maple_leaves", leaf: "minecraft:acacia_leaves", months: [5, 6]}

@@ -10,15 +10,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 
 /**
- * The deep dark lies under the great cities and nowhere else, with one ancient city in each. The metro areas come from
+ * The deep dark lies under the great cities and nowhere else, with one buried computer ({@link DeepMinds}) in each. The metro areas come from
  * data/metros.json (bake/bake_metros.py); where under the city it lies and how far it spreads are the seed's.
  */
 public final class DeepCities {
-    /** Always deep dark this near the middle: the ancient city starts within one cell of its placement grid, 24 chunks. */
+    /** Always deep dark this near the middle, far past anything built there. */
     private static final int HEART = 700;
     /** How far the middle strays from the city's own, and how far beyond the heart the last pockets lie, in blocks. */
     private static final int STRAY = 900, LEAST = 300, MOST = 1300;
@@ -60,14 +58,5 @@ public final class DeepCities {
             if (far < d.reach) return -EDGE + 2 * EDGE * (far - HEART) / (d.reach - HEART);
         }
         return NONE;
-    }
-
-    /** Whether an ancient city may start in a chunk its grid chose: the one chunk of the cell under a city's middle. */
-    boolean here(StructurePlacement placement, int chunkX, int chunkZ) {
-        if (!(placement instanceof RandomSpreadStructurePlacement grid)) return level(chunkX << 4, chunkZ << 4) == ALL;
-        int s = grid.spacing();
-        for (Deep d : all)
-            if (Math.floorDiv(d.x >> 4, s) == Math.floorDiv(chunkX, s) && Math.floorDiv(d.z >> 4, s) == Math.floorDiv(chunkZ, s)) return true;
-        return false;
     }
 }

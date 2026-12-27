@@ -47,6 +47,15 @@ public interface ClientPlatform {
     /** The colour multiplier far terrain shows a tinted block with in a biome, where a mod draws the near one in its own colour. */
     int farTint(BlockState state, Holder<Biome> biome, int tint);
 
+    /** The block far terrain draws in this one's place in a biome, where a mod draws the near one as another by the time of year. */
+    BlockState farState(BlockState state, Holder<Biome> biome);
+
+    /**
+     * The model to draw a block of leaves with in a biome. A mod that draws them its own way for a part of the year can give
+     * back the usual model for the rest, which draws faster and takes what other mods add to it, such as snow.
+     */
+    BlockStateModel nearModel(BlockStateModel model, Holder<Biome> biome);
+
     /** Whether a block's see-through quads can be left out of a shader pack's shadow map, as another mod says of its grass. */
     boolean noShadow(BlockState state);
 

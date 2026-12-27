@@ -43,6 +43,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,13 +66,14 @@ final class CubeMesher {
     record Snapshot(long key, int version, int cx, int cy, int cz,
                     @Nullable PalettedContainer<BlockState>[] states, @Nullable PalettedContainerRO<Holder<Biome>>[] biomes,
                     @Nullable int[][] tops, float camX, float camY, float camZ, CardinalLighting cardinalLighting,
-                    boolean ambientOcclusion, boolean cutoutLeaves, Map<BlockPos, BlockEntity> blockEntities,
+                    boolean ambientOcclusion, boolean cutoutLeaves, boolean farLeaves, Map<BlockPos, BlockEntity> blockEntities,
                     @Nullable Object2IntMap<BlockState> shaderIds) {}
 
     /** {@code extended}: the vertices again in a shader pack's format, or null without a pack. */
     /** @param casting how many of the indices, from the first, cast shadows */
     record Layer(int index, MeshData mesh, ByteBufferBuilder memory, @Nullable ByteBuffer extended, int casting) {}
-    record Built(long key, int version, List<Layer> layers, byte[] light) {
+    /** {@code leaves}: whether there are any, and {@code farLeaves}: whether they are meshed as {@link FarLeaves} does. */
+    record Built(long key, int version, List<Layer> layers, byte[] light, boolean leaves, boolean farLeaves) {
         void free() { for (Layer layer : layers) { layer.mesh.close(); layer.memory.close(); MemoryUtil.memFree(layer.extended); } }
     }
 
@@ -86,11 +88,21 @@ final class CubeMesher {
         CubeLight.Field field = CubeLight.light(s.states, s.tops, s.cy, CubeLight.FAST_LIGHT);
         View view = new View(s, field);
         NearShaders.skipExtension(true);
+        FarLeaves.meshing(s.farLeaves);
         try {
-            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field));
+            return new Built(s.key, s.version, mesh(s, field, view), CubeLight.centre(field), leaves(field), s.farLeaves);
         } finally {
+            FarLeaves.meshing(false);
             NearShaders.skipExtension(false);
         }
+    }
+
+    private static boolean leaves(CubeLight.Field field) {
+        if (FarLeaves.FROM <= 0) return false;
+        for (int y = 16; y < 32; y++) for (int z = 16; z < 32; z++) for (int x = 16; x < 32; x++) {
+            if (field.states[CubeLight.index(x, y, z)].getBlock() instanceof LeavesBlock) return true;
+        }
+        return false;
     }
 
     private static List<Layer> mesh(Snapshot s, CubeLight.Field field, View view) {
@@ -129,6 +141,10 @@ final class CubeMesher {
                 BlockStateModel model = models.get(state);
                 long seed = state.getSeed(pos);
                 boolean plain = plain(model);
+                if (!plain && state.getBlock() instanceof LeavesBlock) {
+                    model = ClientPlatform.INSTANCE.nearModel(model, view.getBiomeFabric(pos));
+                    plain = plain(model);
+                }
                 if (SKIP_BURIED && plain && buried(state, view, pos, near)) {
                     // Every face is hidden, so only the quads no face hides could show.
                     random.setSeed(seed);
@@ -136,7 +152,7 @@ final class CubeMesher {
                     model.collectParts(random, parts);
                     if (noUnculled(parts)) continue;
                 }
-                boolean solid = ModelBlockRenderer.forceOpaque(s.cutoutLeaves, state);
+                boolean solid = ModelBlockRenderer.forceOpaque(s.cutoutLeaves && !(s.farLeaves && FarLeaves.SOLID), state);
                 if (plain || solid) {
                     blockRenderer.tesselateBlock(solid ? opaque : quads, x, y, z, view, pos, state, model, seed);
                 } else {

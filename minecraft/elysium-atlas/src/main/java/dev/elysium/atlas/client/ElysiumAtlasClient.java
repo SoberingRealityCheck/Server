@@ -1,5 +1,9 @@
 package dev.elysium.atlas.client;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.core.Holder;
+import java.util.function.BiFunction;
 import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.CreekFlowPayload;
 import dev.elysium.atlas.RegionRain;
@@ -26,10 +30,16 @@ import net.minecraft.resources.Identifier;
 public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        // for elysium_grass and elysium_earth, which draw leafless crowns as twigs
+        FabricLoader.getInstance().getObjectShare().put("elysium_atlas:bare", (BiFunction<BlockState, Holder<Biome>, Float>) SeasonPalettes::bare);
         ClientPlayNetworking.registerGlobalReceiver(CreekFlowPayload.TYPE,
                 (p, ctx) -> CreekFlow.receive(p.chunkX(), p.chunkZ(), p.headings()));
         CreekSounds.register();
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> CreekFlow.forgetReceived());
+        ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.GateSky.Payload.TYPE, (p, ctx) -> GateStains.receive(p));
+        ClientTickEvents.END_CLIENT_TICK.register(GateStains::tick);
+        ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, (p, ctx) -> KeySignals.receive(p));
+        ClientTickEvents.END_CLIENT_TICK.register(KeySignals::tick);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { CreekFlow.forgetReceived(); GateStains.forget(); KeySignals.forget(); });
         // ease toward this region's share of the rain over about five seconds
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.level == null || client.player == null) {
@@ -46,6 +56,10 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
                 new Material(Identifier.withDefaultNamespace("block/water_overlay")), BlockTintSources.water()));
         ParticleProviderRegistry.getInstance().register(Lethe.MOTE, sprites ->
                 (type, level, x, y, z, xd, yd, zd, random) -> new LetheMote(level, x, y, z, sprites.get(random), random));
+        ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.bonfire.Bonfire.EMBER, sprites ->
+                (type, level, x, y, z, xd, yd, zd, random) -> new EmberMote(level, x, y, z, xd, zd, sprites.get(random), random));
+        ParticleProviderRegistry.getInstance().register(dev.elysium.atlas.gate.KeySignal.LIGHT, sprites ->
+                (type, level, x, y, z, size, bright, ticks, random) -> new SignalMote(level, x, y, z, size, bright, ticks, sprites.get(random), random));
         ModelLayerRegistry.registerModelLayer(StarBirdRenderer.LAYER, StarBirdModel::layer);
         EntityRendererRegistry.register(dev.elysium.atlas.nether.StarBirds.TYPE, StarBirdRenderer::new);
         // Built in and always on, so profiles whose options.txt predates a pack still get it. The music mix lives
