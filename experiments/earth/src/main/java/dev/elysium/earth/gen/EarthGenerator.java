@@ -114,6 +114,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthNether nether = new EarthNether();
     private final EarthGates gates;
     private final EarthCourts courts;
+    private final EarthWorkshops workshops;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -142,6 +143,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         courts = new EarthCourts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
                 this::free, seed);
         add(courts);
+        workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                this::clearOfAll, seed);
+        add(workshops);
     }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
@@ -149,6 +153,16 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.4) return false;
         return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !openSea(x, z);
     }
+
+    /** Whether a workshop may stand here: out of the towns, off the highways, and in no court, gate or site. */
+    private boolean clearOfAll(int x, int z, int reach) {
+        for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.15) return false;
+        return roads.nearest(x, z, reach + 12) == null && !sites.within(x, z, reach + 100) && !courts.within(x, z, reach + 40)
+                && gates.about(x - 900, z - 900, x + 900, z + 900).isEmpty() && !openSea(x, z);
+    }
+
+    /** Where the workshops of the after age stand. */
+    public EarthWorkshops workshops() { return workshops; }
 
     /** Where the gates to the Nether stand. */
     public EarthGates gates() { return gates; }
@@ -310,7 +324,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
         if (voxel <= 4) height = graded(answered, x, z, height, bank);
-        height = courts.level(x, z, gates.level(x, z, sites.level(x, z, height)));
+        height = workshops.level(x, z, courts.level(x, z, gates.level(x, z, sites.level(x, z, height))));
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !gates.dug(x, z) && !courts.dug(x, z)) y = Math.max(y, (int) Math.round(near));
@@ -557,7 +571,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         trees *= gates.trees(x, z);
         BlockState court = courts.ground(x, z, top);
         if (court != null) { top = court; if (voxel == 1) under = court.is(Blocks.MOSS_BLOCK) ? subsoil : court; }
-        trees *= courts.trees(x, z);
+        trees *= courts.trees(x, z) * workshops.trees(x, z);
+        BlockState yard = workshops.ground(x, z);
+        if (yard != null) top = yard;
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
@@ -572,7 +588,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
-                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
+                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60);
     }
 
     /** Only under the great cities. */
