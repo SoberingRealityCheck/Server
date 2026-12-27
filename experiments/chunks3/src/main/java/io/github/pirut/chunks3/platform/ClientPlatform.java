@@ -55,4 +55,6 @@ public interface ClientPlatform {
 
     /** A sprite's pixels as loaded, before mipmaps. */
     NativeImage originalImage(SpriteContents contents);
+    /** The picture at each mip level, the first as loaded; only the first without mipmaps. */
+    NativeImage[] mipImages(SpriteContents contents);
 }

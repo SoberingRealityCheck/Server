@@ -1,5 +1,8 @@
 package dev.elysium.grass;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
@@ -18,6 +21,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
@@ -146,7 +150,32 @@ final class GrassModel extends WrapperBlockStateModel {
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, stalks);
     }
 
-    /** The tint that gives a vanilla block top the colour of a whole field of this biome's grass, seen from afar. */
+    /** The mean grey of the vanilla block top over that of the one in use, or 0 until it is asked for. */
+    private static volatile float vanilla;
+
+    /** Asks for the block top's brightness anew: the resource packs may have changed. */
+    static void forgetTop() { vanilla = 0F; }
+
+    /** Near ground is drawn with our own texture, which stands for vanilla's block top, but far land with the pack's own (Matcha's is brighter). */
+    private static float vanillaTop() {
+        float known = vanilla;
+        if (known != 0F) return known;
+        known = 1F;
+        var file = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace("textures/block/grass_block_top.png"));
+        if (file.isPresent()) try (InputStream in = file.get().open(); NativeImage top = NativeImage.read(in)) {
+            long sum = 0;
+            for (int y = 0; y < top.getHeight(); y++) for (int x = 0; x < top.getWidth(); x++) {
+                int c = top.getPixel(x, y);
+                sum += (c >> 16 & 255) + (c >> 8 & 255) + (c & 255);
+            }
+            known = Math.clamp(147F * 3F * top.getWidth() * top.getHeight() / Math.max(1, sum), 0.5F, 2F);
+        } catch (IOException e) {
+            ElysiumGrass.LOG.warn("The grass block's texture could not be read; far fields may differ in brightness", e);
+        }
+        return vanilla = known;
+    }
+
+    /** The tint that gives the block top in use the colour of a whole field of this biome's grass, seen from afar. */
     static int farTint(BlockState state, Holder<Biome> biome, int tint) {
         if (!ElysiumGrass.settings.grows() || !state.is(Blocks.GRASS_BLOCK) || state.getValue(BlockStateProperties.SNOWY)) return tint;
         Region region = biome.unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
@@ -154,7 +183,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int r = 0, g = 0, b = 0;
         for (int i = 0; i < 64; i++) { // the average over a few of the field's sweeps
             Meadow m = Meadow.at((i & 7) * 23, (i >> 3) * 23, tint, region);
-            int one = shade(tint, m.light(), 0.18F * m.bleach(), m.dry(), 0F);
+            int one = shade(tint, m.light() * vanillaTop(), 0.18F * m.bleach(), m.dry(), 0F);
             r += one >> 16 & 255;
             g += one >> 8 & 255;
             b += one & 255;

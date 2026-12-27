@@ -33,21 +33,26 @@ public final class ElysiumGrass implements ClientModInitializer {
     @SuppressWarnings("unchecked")
     public void onInitializeClient() {
         settings = Settings.load();
-        ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
-            if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context), tall(context));
-            if (Blossom.is(context.state())) return new Blossom(model);
-            if (Moss.is(context.state())) return new Moss(model, context.state(), snow(context));
-            if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
-            Material.Baked[] blades = new Material.Baked[4];
-            for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
-            return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"), sprite(context, "stems"),
-                    snow(context));
-        }));
+        ModelLoadingPlugin.register(plugin -> {
+            GrassModel.forgetTop();
+            plugin.modifyBlockModelAfterBake().register((model, context) -> {
+                if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context), tall(context));
+                if (Blossom.is(context.state())) return new Blossom(model);
+                if (Moss.is(context.state())) return new Moss(model, context.state(), snow(context));
+                if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
+                Material.Baked[] blades = new Material.Baked[4];
+                for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
+                return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"), sprite(context, "stems"),
+                        snow(context));
+            });
+        });
         ClientCommandRegistrationCallback.EVENT.register((commands, context) -> commands.register(ClientCommands.literal("grass").executes(c -> {
             settings.on = !settings.on;
             settings.save();
             c.getSource().getClient().levelExtractor.allChanged();
             Rings.redraw();
+            // the 1:1 world works out its far land's colours afresh
+            if (FabricLoader.getInstance().getObjectShare().get("elysium:far_colours") instanceof Runnable far) far.run();
             c.getSource().sendFeedback(Component.literal(settings.on ? "Tall grass is on" : "Tall grass is off"));
             return 1;
         })));
