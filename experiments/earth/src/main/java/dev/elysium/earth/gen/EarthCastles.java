@@ -54,7 +54,14 @@ public final class EarthCastles implements Built {
     }
 
     /** Whether nothing else has a claim on the ground within so many blocks of a place. */
-    interface Free { boolean at(int x, int z, int reach); }
+    interface Free {
+        boolean at(int x, int z, int reach);
+
+        /** Asks all over a stretch of ground, so that the maps of towns and other builds it reads are at hand: before a lock is taken. */
+        default void fetch(int x, int z, int reach) {
+            for (int i = -reach; i <= reach; i += 250) for (int j = -reach; j <= reach; j += 250) at(x + i, z + j, 125);
+        }
+    }
 
     private final Land land;
     private final Noise noise;
@@ -122,9 +129,11 @@ public final class EarthCastles implements Built {
     private List<Ruin> domain(Seat seat) {
         List<Ruin> known = domains.get(seat);
         if (known != null) return known;
-        // The tiles first, with no lock held: others must not wait for a download. Then only one lays it out.
+        // The maps first, with no lock held: others must not wait for a download. Then only one lays it out.
         int reach = AFIELD + GROUND;
         for (int level = CLOSE; level <= COARSE; level++) land.fetch(level, seat.x - reach, seat.z - reach, seat.x + reach, seat.z + reach);
+        climate.apply(seat.x, seat.z);
+        free.fetch(seat.x, seat.z, reach);
         return domains.computeIfAbsent(seat, s -> raise(s.x, s.z, s.seed));
     }
 
@@ -133,6 +142,7 @@ public final class EarthCastles implements Built {
         List<Ruin> known = outlines.get(seat);
         if (known != null) return known;
         land.fetch(COARSE, seat.x - GROUND, seat.z - GROUND, seat.x + GROUND, seat.z + GROUND);
+        climate.apply(seat.x, seat.z);
         return outlines.computeIfAbsent(seat, s -> List.of(new Castle(s.x, s.z, s.seed, gloom(s.seed), noise, climate.apply(s.x, s.z), ground(COARSE))));
     }
 
