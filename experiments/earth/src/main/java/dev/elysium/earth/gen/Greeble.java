@@ -29,6 +29,8 @@ final class Greeble {
             SLAB = block("polished_blackstone_slab"), STAIRS = block("polished_blackstone_stairs"), KNOB = block("heavy_core"), ROD = block("polished_basalt"),
             CABLE = block("black_carpet"), GRIND = block("grindstone");
 
+    private static final BlockState BEAM = Works.part("industrial_iron_block", BLACK);
+
     /** Whether the projector mod is there; without it a dead housing hangs in its place. */
     static boolean projects() { return BuiltInRegistries.BLOCK.containsKey(PROJECTOR); }
 
@@ -50,6 +52,7 @@ final class Greeble {
 
     /** Something small fixed to an upright face, sticking out of it: q from 0 to 1 picks what. */
     static BlockState fitting(Direction out, double q) {
+        if (q < 0.06) return Works.part("speedometer", flat(out), "facing", out.getSerializedName());
         if (q < 0.4) return BUTTON.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL).setValue(BlockStateProperties.HORIZONTAL_FACING, out);
         if (q < 0.55) return LEVER.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL).setValue(BlockStateProperties.HORIZONTAL_FACING, out);
         if (q < 0.7) return HOOK.setValue(BlockStateProperties.HORIZONTAL_FACING, out);
@@ -82,7 +85,7 @@ final class Greeble {
             if (j == 3) return i == 1 ? KNOB : null;
             if (j == 2) return STAIRS.setValue(BlockStateProperties.HORIZONTAL_FACING, wallward);
             if (row > 0 && j == 0) return STAIRS.setValue(BlockStateProperties.HORIZONTAL_FACING, wallward).setValue(BlockStateProperties.HALF, Half.TOP);
-            return q < 0.35 ? facing(OBSERVER, out, true) : q < 0.6 ? DARK : q < 0.8 ? CHISEL : BLACK;
+            return q < 0.05 ? Works.part("encased_fan", DARK, "facing", out.getSerializedName()) : q < 0.35 ? facing(OBSERVER, out, true) : q < 0.6 ? DARK : q < 0.8 ? CHISEL : BLACK;
         }
         if (kind < 0.66) return j < 3 && i < 3 ? flat(out) : null;
         if (kind < 0.9) return q < 0.55 ? fitting(out, q / 0.55) : null;
@@ -93,7 +96,7 @@ final class Greeble {
     /** Under a ceiling: down is 0 against it, f and s the room's own coordinates. */
     static BlockState ceiling(Noise noise, long key, int f, int s, int down, Direction ahead) {
         // Beams across, a tray of cables along, and boxes hung between them.
-        if (Math.floorMod(f, 6) == 0) return down == 0 ? BLACK : down == 1 && Math.floorMod(s, 6) == 3 ? POST : null;
+        if (Math.floorMod(f, 6) == 0) return down == 0 ? BEAM : down == 1 && Math.floorMod(s, 6) == 3 ? POST : null;
         if (down == 0 && Math.abs(s + 2) <= 1) return s == -2 ? lying(POST, ahead, null) : lying(POST2, ahead, null);
         double box = noise.hash(key + Math.floorDiv(f, 3), Math.floorDiv(s, 3), 235);
         int i = Math.floorMod(f, 3), j = Math.floorMod(s, 3);
