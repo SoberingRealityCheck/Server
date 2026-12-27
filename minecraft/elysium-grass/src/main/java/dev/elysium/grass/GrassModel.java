@@ -218,7 +218,7 @@ final class GrassModel extends WrapperBlockStateModel {
     }
 
     /** The grass block is solid, so its own light is 0. Use the air's beside it. */
-    private static int light(BlockAndTintGetter level, BlockPos air) {
+    static int light(BlockAndTintGetter level, BlockPos air) {
         return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, air), level.getBrightness(LightLayer.SKY, air));
     }
 

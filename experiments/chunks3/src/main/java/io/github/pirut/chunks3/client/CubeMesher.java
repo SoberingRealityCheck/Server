@@ -156,6 +156,10 @@ final class CubeMesher {
                 BlockStateModel model = models.get(state);
                 long seed = state.getSeed(pos);
                 boolean plain = plain(model);
+                if (!plain && state.getBlock() instanceof LeavesBlock) {
+                    model = ClientPlatform.INSTANCE.nearModel(model, view.getBiomeFabric(pos));
+                    plain = plain(model);
+                }
                 if (SKIP_BURIED && plain && buried(state, view, pos, near)) {
                     // Every face is hidden, so only the quads no face hides could show.
                     random.setSeed(seed);
