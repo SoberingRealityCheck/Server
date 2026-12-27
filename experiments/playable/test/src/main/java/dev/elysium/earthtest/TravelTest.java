@@ -362,5 +362,10 @@ public final class TravelTest extends SurvivalTest {
             check(deep.name() + " has a computer below", plates > 5000 && sculk > 500 && machines >= 2 && ground - highest > 15,
                     plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground, " + top);
         }
+        // Here with every mod's own shapes, which the tool that looks at computers without the game does not have.
+        for (long seed = 1; seed <= 12; seed++) {
+            var left = new dev.elysium.earth.gen.Mind(seed, 120).left();
+            check("nothing floats in computer " + seed, left.isEmpty(), left.size() + " groups" + (left.isEmpty() ? "" : ", one at " + java.util.Arrays.toString(left.getFirst().getFirst())));
+        }
     }
 }
