@@ -68,6 +68,9 @@ final class Spyglass {
         if (seenAnimal != null && off == 0) return seenAnimal;
         Sighting plant = plant(player, progress, from, aim, held);
         if (seenAnimal == null) return plant;
+        // Someone still studying this animal is not looking at the bush in front of it.
+        if (held != null && held.entity() >= 0 && held.species().id().equals(seenAnimal.species().id())
+                && (Study.of(seenAnimal.species()).parts() & ~progress.parts(seenAnimal.species().id())) != 0) return seenAnimal;
         // A plant squarely under the crosshair that is still unrecorded beats an animal already recorded off to one side.
         if (plant != null && progress.species().containsKey(seenAnimal.species().id())
                 && !progress.species().containsKey(plant.species().id())) return plant;

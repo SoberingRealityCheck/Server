@@ -103,9 +103,9 @@ final class Herd {
         ServerPlayer threat = null;
         double alarm = 0;
         if (age % 4 == 0) for (ServerPlayer p : level.players()) {
-            if (p.isSpectator()) continue;
             double d = Math.sqrt(herd.stream().mapToDouble(e -> e.distanceToSqr(p)).min().orElse(1e12));
             near = Math.min(near, d);
+            if (p.isSpectator()) continue;
             double keep = p.isShiftKeyDown() ? 14 : p.isSprinting() || p.isPassenger() || p.isFallFlying() ? 55 : 38;
             if (d / keep < 1 && (threat == null || keep - d > alarm)) { threat = p; alarm = keep - d; }
         }
