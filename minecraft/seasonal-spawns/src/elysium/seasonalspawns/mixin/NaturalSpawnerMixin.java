@@ -3,15 +3,22 @@ package elysium.seasonalspawns.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import elysium.seasonalspawns.HerdSpawns;
 import elysium.seasonalspawns.SeasonalSpawns;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,8 +52,8 @@ abstract class NaturalSpawnerMixin {
             return;
         }
         Optional<MobSpawnSettings.SpawnerData> picked = cir.getReturnValue();
-        if (picked.isPresent() && !SeasonalSpawns.allows(level, pos, picked.get().type(), category, random)) {
-            cir.setReturnValue(Optional.empty());
+        if (picked.isPresent()) {
+            cir.setReturnValue(SeasonalSpawns.pick(level, pos, category, picked.get(), random));
         }
     }
 
@@ -65,7 +72,7 @@ abstract class NaturalSpawnerMixin {
             MobSpawnSettings.SpawnerData data, Operation<Integer> original,
             @Local(argsOnly = true) MobCategory category, @Local(argsOnly = true) ServerLevel level,
             @Local(argsOnly = true) BlockPos start) {
-        return SeasonalSpawns.groupSize(level, start, category, original.call(data));
+        return SeasonalSpawns.groupSize(level, start, data, category, original.call(data));
     }
 
     @WrapOperation(method = "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;"
@@ -78,34 +85,68 @@ abstract class NaturalSpawnerMixin {
             MobSpawnSettings.SpawnerData data, Operation<Integer> original,
             @Local(argsOnly = true) MobCategory category, @Local(argsOnly = true) ServerLevel level,
             @Local(argsOnly = true) BlockPos start) {
-        return SeasonalSpawns.groupSize(level, start, category, original.call(data));
+        return SeasonalSpawns.groupSize(level, start, data, category, original.call(data));
     }
 
     // ---- animals placed with a new chunk -------------------------------
 
     @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/biome/MobSpawnSettings;getCreatureProbability()F"))
-    private static float elysium$quietChunk(
-            MobSpawnSettings settings, Operation<Float> original,
-            @Local(argsOnly = true) ServerLevelAccessor level, @Local(argsOnly = true) ChunkPos chunk) {
-        return SeasonalSpawns.generationChance(level.getLevel(), chunk, original.call(settings));
+    private static float elysium$herdHere(
+            MobSpawnSettings settings, Operation<Float> original, @Local(argsOnly = true) ServerLevelAccessor level,
+            @Local(argsOnly = true) Holder<Biome> biome, @Local(argsOnly = true) ChunkPos chunk) {
+        return SeasonalSpawns.generationChance(level.getLevel(), biome, chunk, original.call(settings));
+    }
+
+    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/util/random/WeightedList;getRandom(Lnet/minecraft/util/RandomSource;)Ljava/util/Optional;"))
+    private static Optional<MobSpawnSettings.SpawnerData> elysium$herdAnimal(
+            WeightedList<MobSpawnSettings.SpawnerData> list, RandomSource random,
+            Operation<Optional<MobSpawnSettings.SpawnerData>> original, @Local(argsOnly = true) ServerLevelAccessor level,
+            @Local(argsOnly = true) Holder<Biome> biome, @Local(argsOnly = true) ChunkPos chunk) {
+        return HerdSpawns.generated(level.getLevel(), biome, chunk, () -> original.call(list, random));
     }
 
     @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/biome/MobSpawnSettings$SpawnerData;minCount()I"))
-    private static int elysium$smallerGeneratedMin(
-            MobSpawnSettings.SpawnerData data, Operation<Integer> original,
-            @Local(argsOnly = true) ServerLevelAccessor level, @Local(argsOnly = true) ChunkPos chunk) {
-        return SeasonalSpawns.groupSize(
-                level.getLevel(), chunk.getMiddleBlockPosition(0), MobCategory.CREATURE, original.call(data));
+    private static int elysium$generatedMin(
+            MobSpawnSettings.SpawnerData data, Operation<Integer> original, @Local(argsOnly = true) ServerLevelAccessor level,
+            @Local(argsOnly = true) Holder<Biome> biome, @Local(argsOnly = true) ChunkPos chunk) {
+        return SeasonalSpawns.generatedGroup(level.getLevel(), biome, chunk, data, original.call(data));
     }
 
     @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/biome/MobSpawnSettings$SpawnerData;maxCount()I"))
-    private static int elysium$smallerGeneratedMax(
-            MobSpawnSettings.SpawnerData data, Operation<Integer> original,
-            @Local(argsOnly = true) ServerLevelAccessor level, @Local(argsOnly = true) ChunkPos chunk) {
-        return SeasonalSpawns.groupSize(
-                level.getLevel(), chunk.getMiddleBlockPosition(0), MobCategory.CREATURE, original.call(data));
+    private static int elysium$generatedMax(
+            MobSpawnSettings.SpawnerData data, Operation<Integer> original, @Local(argsOnly = true) ServerLevelAccessor level,
+            @Local(argsOnly = true) Holder<Biome> biome, @Local(argsOnly = true) ChunkPos chunk) {
+        return SeasonalSpawns.generatedGroup(level.getLevel(), biome, chunk, data, original.call(data));
+    }
+
+    /** Woods are too dark for the game's rule on new land, so a herd there would be one animal in a gap. */
+    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/SpawnPlacements;checkSpawnRules(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)Z"))
+    private static boolean elysium$herdInShade(
+            EntityType<?> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random,
+            Operation<Boolean> original) {
+        return original.call(type, level, reason, pos, random) || HerdSpawns.standsHere(level, type, pos);
+    }
+
+    @WrapOperation(method = "spawnMobsForChunkGeneration", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/ServerLevelAccessor;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"))
+    private static void elysium$generatedPlaced(ServerLevelAccessor level, Entity animal, Operation<Void> original) {
+        HerdSpawns.placing(level.getLevel(), animal);
+        original.call(level, animal);
+    }
+
+    @WrapOperation(method = "spawnCategoryForPosition(Lnet/minecraft/world/entity/MobCategory;"
+            + "Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;"
+            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/NaturalSpawner$SpawnPredicate;"
+            + "Lnet/minecraft/world/level/NaturalSpawner$AfterSpawnCallback;)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"))
+    private static void elysium$placed(ServerLevel level, Entity animal, Operation<Void> original) {
+        HerdSpawns.placing(level, animal);
+        original.call(level, animal);
     }
 }

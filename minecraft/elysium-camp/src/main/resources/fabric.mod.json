@@ -3,7 +3,7 @@
   "id": "elysium_camp",
   "version": "0.1.0",
   "name": "Elysium Surveyor's Camp",
-  "description": "An abandoned surveyor's camp beside the spawn point, with a Lootr barrel that gives each player an Atlas and a Field Guide.",
+  "description": "An abandoned surveyor's camp beside the spawn point, with a Lootr barrel that gives each player the makings of an Atlas and a Field Guide.",
   "authors": ["Elysium pack"],
   "license": "MIT",
   "environment": "*",

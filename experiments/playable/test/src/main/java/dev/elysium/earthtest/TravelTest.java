@@ -149,7 +149,8 @@ public final class TravelTest extends SurvivalTest {
             for (int z = -3000; z < 3000; z += 25) for (int x = -6000; x < 6000; x += 25)
                 biomes.merge(source.getNoiseBiome(x >> 2, 12, z >> 2, nether().getChunkSource().randomState().sampler()).getRegisteredName(), 1, Integer::sum);
             log("Nether biomes: " + biomes);
-            check("our own biomes are there", biomes.keySet().stream().filter(b -> b.startsWith("elysium_atlas:")).count() >= 5, "");
+            // alpha islands are too rare to be counted on here
+            for (String ours : new String[]{"hanging_city", "ice_line", "slag_terraces", "spore_field"}) check("our own " + ours + " is there", biomes.containsKey("elysium_atlas:" + ours), "");
         });
 
         var gates = ((dev.elysium.earth.gen.EarthGenerator) on(() -> cubes().generator())).gates();

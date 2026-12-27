@@ -21,8 +21,8 @@ public final class FarSeasons {
     private static final double LEAN = 1.3;
 
     /** How much of the snow on the ground a leafless crown seems to carry from afar. */
-    private static final float TWIGS = 0.4F;
-    private static final int BARK = 0xC8BEB4;
+    private static final float TWIGS = 0.5F;
+    private static final int BARK = 0xC4C0BC;
 
     private FarSeasons() {}
 

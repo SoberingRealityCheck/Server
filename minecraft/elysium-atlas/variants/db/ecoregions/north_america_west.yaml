@@ -41,8 +41,8 @@
   tree_cover: 0.88
   trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 1.2, red_alder: 1.5}
   shrubs: {vine_maple: 1}
-  shrub_density: 0.35
-  ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
+  shrub_density: 0.8
+  ground: {sword_fern: 4, forest_mosses: 2.5, salal: 2.5, red_huckleberry: 1, bluejoint: 0.3}
   ground_density: 12
   flower_density: 0.4
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
@@ -56,7 +56,7 @@
     geology: Coast Range sandstone and basalt.
     rock: [stone, smooth_basalt]
     outcrops: few
-    soil: {podzol: some, moss_block: some}
+    soil: {moss_block: many, podzol: few}
   micro: {fallen_logs: 0.018, trails: 0.004}
   also: ['biomesoplenty:cold_desert', 'biomesoplenty:highland', 'biomesoplenty:lush_desert', 'biomesoplenty:moor', 'biomesoplenty:muskeg', 'minecraft:badlands', 'minecraft:desert', 'minecraft:eroded_badlands', 'minecraft:meadow', 'minecraft:savanna', 'minecraft:wooded_badlands', 'terralith:ancient_sands', 'terralith:arid_highlands', 'terralith:ashen_savanna', 'terralith:basalt_cliffs', 'terralith:cold_shrubland', 'terralith:desert_canyon', 'terralith:desert_spires', 'terralith:gravel_desert', 'terralith:lush_desert', 'terralith:rocky_mountains', 'terralith:rocky_shrubland', 'terralith:savanna_badlands', 'terralith:savanna_slopes', 'terralith:siberian_taiga', 'terralith:tropical_jungle', 'terralith:white_mesa', 'terralith:wintry_forest', 'terralith:wintry_lowlands', 'terrestria:dunes', 'wilderwild:arid_savanna']
   rebase: {'biomesoplenty:cold_desert': 'minecraft:forest', 'biomesoplenty:highland': 'minecraft:forest', 'biomesoplenty:lush_desert': 'minecraft:forest', 'biomesoplenty:moor': 'minecraft:forest', 'biomesoplenty:muskeg': 'minecraft:forest', 'minecraft:badlands': 'minecraft:forest', 'minecraft:desert': 'minecraft:forest', 'minecraft:eroded_badlands': 'minecraft:forest', 'minecraft:meadow': 'minecraft:forest', 'minecraft:savanna': 'minecraft:forest', 'minecraft:wooded_badlands': 'minecraft:forest', 'terralith:ancient_sands': 'minecraft:forest', 'terralith:arid_highlands': 'minecraft:forest', 'terralith:ashen_savanna': 'minecraft:forest', 'terralith:basalt_cliffs': 'minecraft:forest', 'terralith:cold_shrubland': 'minecraft:forest', 'terralith:desert_canyon': 'minecraft:forest', 'terralith:desert_spires': 'minecraft:forest', 'terralith:forested_highlands': 'minecraft:forest', 'terralith:gravel_desert': 'minecraft:forest', 'terralith:haze_mountain': 'minecraft:forest', 'terralith:lush_desert': 'minecraft:forest', 'terralith:rocky_mountains': 'minecraft:forest', 'terralith:rocky_shrubland': 'minecraft:forest', 'terralith:savanna_badlands': 'minecraft:forest', 'terralith:savanna_slopes': 'minecraft:forest', 'terralith:siberian_taiga': 'minecraft:forest', 'terralith:stony_spires': 'minecraft:forest', 'terralith:temperate_highlands': 'minecraft:forest', 'terralith:tropical_jungle': 'minecraft:forest', 'terralith:white_cliffs': 'minecraft:forest', 'terralith:white_mesa': 'minecraft:forest', 'terralith:windswept_spires': 'minecraft:forest', 'terralith:wintry_forest': 'minecraft:forest', 'terralith:wintry_lowlands': 'minecraft:forest', 'terrestria:dunes': 'minecraft:forest', 'wilderwild:arid_savanna': 'minecraft:forest'}

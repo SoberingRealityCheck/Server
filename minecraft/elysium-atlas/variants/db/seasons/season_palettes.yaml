@@ -524,7 +524,7 @@ boreal_larch:
   wilderwild:cypress_leaves: {all: "#557a3c"}
 351:  # Olympic coast, Vancouver Island, Oregon and Washington coast
   regime: temperate
-  grass: {mid_spring: "#72ac48", mid_summer: "#80a44c", late_summer: "#94a456", mid_autumn: "#7e9e4c", mid_winter: "#6c984c"}
+  grass: {mid_spring: "#5f9640", mid_summer: "#5c8a40", late_summer: "#668a44", mid_autumn: "#628640", mid_winter: "#567c3e"}   # fern green, deep under the trees
 364:  # Puget Sound: prairies and lawns go tan in August and green again with the October rain
   regime: temperate
   grass: {mid_spring: "#78ac4a", mid_summer: "#9ea658", late_summer: "#b4a668", mid_autumn: "#8a9e52", mid_winter: "#70984e"}
