@@ -891,3 +891,44 @@ boreal_larch:
   minecraft:jungle_leaves: {early_wet: "#558b3c", mid_wet: "#50863a", late_wet: "#50863a", early_dry: "#53873a", mid_dry: "#8c9448", late_dry: "#a09a62"}
   minecraft:acacia_leaves: {early_wet: "#89b148", mid_wet: "#6e8f3f", late_wet: "#6e8f3f", early_dry: "#859241", mid_dry: "#a09058", late_dry: "#b09a74"}
   minecraft:oak_leaves: {early_wet: "#80b040", mid_wet: "#5e8c34", late_wet: "#5e8c34", early_dry: "#8a9434", mid_dry: "#a89858", late_dry: "#b09a74"}
+
+519:  # Yucatan moist forest: thins to olive late in the dry season, not black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#83a93e", mid_wet: "#548631", late_wet: "#548631", early_dry: "#758b31", mid_dry: "#a5893b", late_dry: "#8c9050"}
+  minecraft:acacia_leaves: {early_wet: "#8ab84a", mid_wet: "#6f9a42", late_wet: "#6f9a42", early_dry: "#8a9a42", mid_dry: "#9a8448", late_dry: "#8c9050"}
+
+515:  # Veracruz montane: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#9daf54", mid_wet: "#639d3c", late_wet: "#639d3c", early_dry: "#979d39", mid_dry: "#838c46", late_dry: "#8c9050"}
+  minecraft:birch_leaves: {early_wet: "#98bd5a", mid_wet: "#7fa44c", late_wet: "#7fa44c", early_dry: "#90a548", mid_dry: "#838c46", late_dry: "#8c9050"}
+
+453:  # Chimalapas montane: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#92bd54", mid_wet: "#5f963c", late_wet: "#5f963c", early_dry: "#8e9739", mid_dry: "#838c46", late_dry: "#8c9050"}
+  minecraft:birch_leaves: {early_wet: "#98bc6c", mid_wet: "#7ea45c", late_wet: "#7ea45c", early_dry: "#8fa256", mid_dry: "#838c46", late_dry: "#8c9050"}
+
+487:  # Oaxaca montane: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:birch_leaves: {early_wet: "#93b85e", mid_wet: "#7ea452", late_wet: "#7ea452", early_dry: "#8ca44e", mid_dry: "#838c46", late_dry: "#8c9050"}
+  minecraft:oak_leaves: {early_wet: "#859a4a", mid_wet: "#5a8e3a", late_wet: "#5a8e3a", early_dry: "#828f38", mid_dry: "#838c46", late_dry: "#8c9050"}
+
+452:  # Chiapas montane: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#86b350", mid_wet: "#579039", late_wet: "#579039", early_dry: "#899236", mid_dry: "#838c46", late_dry: "#8c9050"}
+  minecraft:birch_leaves: {early_wet: "#a0c85c", mid_wet: "#80a84c", late_wet: "#80a84c", early_dry: "#96aa47", mid_dry: "#838c46", late_dry: "#8c9050"}
+
+494:  # Peten-Veracruz moist: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#87a13c", mid_wet: "#49802f", late_wet: "#49802f", early_dry: "#5f832f", mid_dry: "#838c46", late_dry: "#6a9a34"}
+
+501:  # Tuxtlas: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#90ba51", mid_wet: "#63953d", late_wet: "#63953d", early_dry: "#8e983a", mid_dry: "#838c46", late_dry: "#8c9050"}
+
+514:  # Veracruz moist: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#85a53d", mid_wet: "#4e8330", late_wet: "#4e8330", early_dry: "#6a8730", mid_dry: "#838c46", late_dry: "#6a9a34"}
+
+502:  # Chiapas Pacific: moist forest thins to olive late in the dry season, not orange or black
+  regime: tropical
+  minecraft:oak_leaves: {early_wet: "#82a948", mid_wet: "#66903e", late_wet: "#66903e", early_dry: "#6f8e3e", mid_dry: "#838c46", late_dry: "#8c9050"}
