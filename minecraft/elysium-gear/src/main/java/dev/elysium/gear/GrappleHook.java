@@ -26,8 +26,8 @@ public class GrappleHook extends Entity {
     private static final EntityDataAccessor<Integer> LEDGE = SynchedEntityData.defineId(GrappleHook.class, EntityDataSerializers.INT);
     /** Ticks the hook takes to fly out; the pull starts when it lands. */
     public static final int TRAVEL = 4;
-    /** The rope lets go on its own after this long. */
-    private static final int LIFE = 90;
+    /** The rope lets go on its own after this long: enough to reel in from full range with a swing on the way. */
+    private static final int LIFE = 150;
     private Vec3 launch;
 
     public GrappleHook(EntityType<? extends GrappleHook> type, Level level) {
