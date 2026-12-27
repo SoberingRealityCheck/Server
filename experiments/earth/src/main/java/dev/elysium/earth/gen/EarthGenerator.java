@@ -116,6 +116,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthGates gates;
     private final EarthCourts courts;
     private final EarthWorkshops workshops;
+    private final EarthCastles castles;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -146,8 +147,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
                 this::free, seed);
         add(courts);
         workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
-                this::clearOfAll, seed);
+                (x, z, reach) -> clearOfAll(x, z, reach) && !castles().seated(x, z, reach), seed);
         add(workshops);
+        castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
+                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
+        add(castles);
     }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
@@ -156,7 +160,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !openSea(x, z);
     }
 
-    /** Whether a workshop may stand here: out of the towns, off the highways, and in no court, gate or site. */
+    /** Whether a workshop or a castle may stand here: out of the towns, off the highways, and in no court, gate or site. */
     private boolean clearOfAll(int x, int z, int reach) {
         for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.15) return false;
         return roads.nearest(x, z, reach + 12) == null && !sites.within(x, z, reach + 100) && !courts.within(x, z, reach + 40)
@@ -170,6 +174,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public EarthGates gates() { return gates; }
 
     EarthCourts courts() { return courts; }
+    public EarthCastles castles() { return castles; }
+
+    /** For the map: the castles, villages, halls and battlefields laid out so far. */
+    @Override public List<Place> places(int x0, int z0, int x1, int z1) {
+        return castles.known(x0, z0, x1, z1).stream().map(k -> new Place(k.kind(), new BlockPos(k.x(), k.y(), k.z()))).toList();
+    }
     EarthSites sites() { return sites; }
     OldRoads roads() { return roads; }
 
@@ -357,6 +367,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         height = gates.level(x, z, sites.level(x, z, height));
         if (courtsShow(voxel)) height = courts.level(x, z, height);
         if (workshopsShow(voxel)) height = workshops.level(x, z, height);
+        if (EarthCastles.shows(scale(voxel))) height = castles.level(EarthCastles.close(scale(voxel)), x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !dug) y = Math.max(y, (int) Math.round(near));
@@ -616,7 +627,10 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (courtsShow(voxel)) trees *= courts.trees(x, z);
         if (workshopsShow(voxel)) trees *= workshops.trees(x, z);
         BlockState yard = workshopsShow(voxel) ? workshops.ground(x, z) : null;
+        if (EarthCastles.shows(scale(voxel))) trees *= castles.trees(EarthCastles.close(scale(voxel)), x, z);
         if (yard != null) top = yard;
+        BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
+        if (keep != null) { top = keep; if (voxel == 1) under = keep; }
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
@@ -631,7 +645,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
-                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60);
+                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60)
+                && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
     }
 
     /** Only under the great cities. */

@@ -113,6 +113,7 @@ final class Floating {
         switch (kind) {
             case "gates" -> { for (Gates.Gate g : whole(gen, () -> gen.gates().about(x - reach, z - reach, x + reach, z + reach))) found.add(new Place("gate", g.x(), g.z(), 6)); }
             case "courts" -> { for (int[] c : whole(gen, () -> gen.courts().about(x, z, reach))) found.add(new Place("court", c[0], c[1], 8)); }
+            case "castles" -> { for (int[] c : whole(gen, () -> gen.castles().about(x, z, reach))) found.add(new Place("castle", c[0], c[1], 8)); }
             case "sites" -> { for (var s : whole(gen, () -> gen.sites().about(x, z, reach)).entrySet()) found.add(new Place(s.getKey(), s.getValue()[0], s.getValue()[1], (s.getValue()[2] >> 4) + 2)); }
             case "roads" -> {
                 var random = net.minecraft.util.RandomSource.create(x * 31L + z);
