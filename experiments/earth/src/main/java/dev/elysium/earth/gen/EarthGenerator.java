@@ -297,6 +297,14 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     /** A voxel one block wide: the land around a player. */
     private static final int FINE = 1;
 
+    /**
+     * Courts and workshops find their places by looking at the land in detail, squares and squares of it. So only voxels
+     * read from tiles as fine as that may ask for them: the far view would otherwise fetch a detailed map to the horizon,
+     * where neither would show.
+     */
+    private static boolean courtsShow(int voxel) { return scale(voxel) <= EarthCourts.COARSE; }
+    private static boolean workshopsShow(int voxel) { return scale(voxel) <= EarthWorkshops.COARSE; }
+
     @Override protected void ground(int x, int z, int[] out) { ground(0, 1, x, z, out); }
     @Override protected void farGround(int level, int x, int z, int[] out) { ground(tiles(level), 1 << level, x, z, out); }
 
@@ -312,7 +320,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         Land.Sample s = samples.get();
         double cx = x + 0.5, cz = z + 0.5;
         land.at(level, cx, cz, s);
-        if (!Double.isNaN(s.water) && !gates.dug(x, z) && !courts.dug(x, z)) {
+        boolean dug = gates.dug(x, z) || courtsShow(voxel) && courts.dug(x, z);
+        if (!Double.isNaN(s.water) && !dug) {
             out[1] = (int) Math.round(s.water);
             out[0] = Math.min(out[1] - 1, (int) Math.round(s.ground));
             if (!s.drowned || voxel > 4) return;
@@ -335,10 +344,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
         if (voxel <= 4) height = graded(answered, x, z, height, bank);
-        height = workshops.level(x, z, courts.level(x, z, gates.level(x, z, sites.level(x, z, height))));
+        height = gates.level(x, z, sites.level(x, z, height));
+        if (courtsShow(voxel)) height = courts.level(x, z, height);
+        if (workshopsShow(voxel)) height = workshops.level(x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
-        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !gates.dug(x, z) && !courts.dug(x, z)) y = Math.max(y, (int) Math.round(near));
+        if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !dug) y = Math.max(y, (int) Math.round(near));
         out[0] = y;
         out[1] = DRY;
     }
@@ -590,10 +601,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState dead = road != null && road.top() != null && !gates.dug(x, z) ? null : gates.ground(x, z, top);
         if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? subsoil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
         trees *= gates.trees(x, z);
-        BlockState court = courts.ground(x, z, top);
+        BlockState court = courtsShow(voxel) ? courts.ground(x, z, top) : null;
         if (court != null) { top = court; if (voxel == 1) under = court.is(Blocks.MOSS_BLOCK) ? subsoil : court; }
-        trees *= courts.trees(x, z) * workshops.trees(x, z);
-        BlockState yard = workshops.ground(x, z);
+        if (courtsShow(voxel)) trees *= courts.trees(x, z);
+        if (workshopsShow(voxel)) trees *= workshops.trees(x, z);
+        BlockState yard = workshopsShow(voxel) ? workshops.ground(x, z) : null;
         if (yard != null) top = yard;
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }

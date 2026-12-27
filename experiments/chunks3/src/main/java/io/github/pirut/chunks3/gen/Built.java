@@ -31,6 +31,12 @@ public interface Built {
      */
     void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities);
 
+    /**
+     * The last far level it shows at. Beyond it nothing here is asked, not even {@link #top}: what looks closely at the
+     * land to find its places must not do so as far as the horizon.
+     */
+    default int farthest() { return Integer.MAX_VALUE; }
+
     /** Takes one far voxel, by its index from the corner. Voxels outside the box are ignored. */
     interface Voxels { void set(int vx, int vy, int vz, BlockState state); }
 

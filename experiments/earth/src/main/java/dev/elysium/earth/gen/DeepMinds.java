@@ -113,5 +113,8 @@ final class DeepMinds implements Built {
         return tag;
     }
 
+    /** All of it is underground. */
+    @Override public int farthest() { return -1; }
+
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {}
 }
