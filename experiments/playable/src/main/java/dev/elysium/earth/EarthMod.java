@@ -2,6 +2,8 @@ package dev.elysium.earth;
 
 import dev.elysium.earth.compat.LoadedBlockEntities;
 import dev.elysium.earth.gen.EarthGenerator;
+import dev.elysium.earth.passage.Keeping;
+import dev.elysium.earth.passage.PassagePayloads;
 import io.github.pirut.chunks3.Cubic;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -22,5 +24,7 @@ public final class EarthMod implements ModInitializer {
                 FabricLoader.getInstance().getModContainer("elysium_earth").orElseThrow(), PackActivationType.ALWAYS_ENABLED);
         Cubic.register(Level.OVERWORLD, EarthGenerator::create);
         LoadedBlockEntities.register();
+        PassagePayloads.register();
+        Keeping.register();
     }
 }

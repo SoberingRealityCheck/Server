@@ -1,5 +1,6 @@
 package dev.elysium.atlas.bonfire;
 
+import dev.elysium.atlas.travel.Passage;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -97,28 +98,33 @@ public final class Travel {
         return stack;
     }
 
-    /** Goes to the fire at {@code there}; a fire that has been broken is forgotten. */
+    /**
+     * Goes to the fire at {@code there}, once the land about it is there; a fire that has been broken is forgotten. False
+     * if it is known at once that the trip can't be made.
+     */
     public static boolean go(ServerPlayer player, BlockPos there) {
         ServerLevel level = player.level().getServer().overworld();
         if (!player.hasInfiniteMaterials() && !player.getInventory().hasAnyMatching(s -> s.is(FARE))) {
             player.sendOverlayMessage(Component.literal("Needs a Stabilized Estus"));
             return false;
         }
-        Optional<Vec3> stand = Rest.home(level, there);
-        if (stand.isEmpty()) {
-            if (!level.getBlockState(there).is(Bonfire.KINDLED)) {
-                List<BlockPos> fires = new ArrayList<>(fires(player));
-                fires.remove(there);
-                keep(player, fires);
+        return Passage.go(player, level, () -> {
+            if (!Passage.ready(level, there)) return Passage.Look.LATER;
+            Optional<Vec3> stand = Rest.home(level, there);
+            if (stand.isEmpty()) {
+                if (!level.getBlockState(there).is(Bonfire.KINDLED)) {
+                    List<BlockPos> fires = new ArrayList<>(fires(player));
+                    fires.remove(there);
+                    keep(player, fires);
+                }
+                player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
+                return Passage.Look.shut(Component.literal("That fire is out"));
             }
-            player.sendOverlayMessage(Component.literal("That fire is out"));
-            level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 0.7f);
-            return false;
-        }
-        player.teleport(new TeleportTransition(level, stand.get(), Vec3.ZERO, player.getYRot(), 0, TeleportTransition.DO_NOTHING));
-        Bonfire.flare(level, stand.get(), 0.6f);
-        if (!player.hasInfiniteMaterials()) pay(player);
-        return true;
+            return Passage.Look.open(new TeleportTransition(level, stand.get(), Vec3.ZERO, player.getYRot(), 0, arrived -> {
+                Bonfire.flare(level, stand.get(), 0.6f);
+                if (!player.hasInfiniteMaterials()) pay(player);
+            }));
+        });
     }
 
     private static void pay(ServerPlayer player) {
