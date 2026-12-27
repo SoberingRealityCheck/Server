@@ -1,10 +1,13 @@
 package dev.elysium.guide;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 /** Server to client messages. Discoveries themselves travel with the synced Progress. */
 public final class Net {
@@ -45,6 +48,29 @@ public final class Net {
         public static final StreamCodec<FriendlyByteBuf, Here> CODEC = CustomPacketPayload.codec(
                 (p, b) -> b.writeVarInt(p.eco), b -> new Here(b.readVarInt()));
         public Type<Here> type() { return TYPE; }
+    }
+
+    /** The player has come to a place for the first time: show its name. See {@link Regions#name}. */
+    public record Welcome(Identifier place) implements CustomPacketPayload {
+        public static final Type<Welcome> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "welcome"));
+        public static final StreamCodec<FriendlyByteBuf, Welcome> CODEC = CustomPacketPayload.codec(
+                (p, b) -> b.writeIdentifier(p.place), b -> new Welcome(b.readIdentifier()));
+        public Type<Welcome> type() { return TYPE; }
+    }
+
+    /** The book was opened: the client asks for its workshop pages. */
+    public record Read() implements CustomPacketPayload {
+        public static final Type<Read> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "read"));
+        public static final StreamCodec<FriendlyByteBuf, Read> CODEC = StreamCodec.unit(new Read());
+        public Type<Read> type() { return TYPE; }
+    }
+
+    /** Every workshop page open to this player. */
+    public record Pages(List<WorkshopPage> pages) implements CustomPacketPayload {
+        public static final Type<Pages> TYPE = new Type<>(Identifier.fromNamespaceAndPath("elysium_guide", "pages"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Pages> CODEC = CustomPacketPayload.codec(
+                (p, b) -> WorkshopPage.list(b, p.pages, w -> w.write(b)), b -> new Pages(WorkshopPage.list(b, WorkshopPage::read)));
+        public Type<Pages> type() { return TYPE; }
     }
 
     private Net() {}

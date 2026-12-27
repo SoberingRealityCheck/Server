@@ -1,5 +1,8 @@
 package dev.elysium.grass;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
@@ -18,16 +21,24 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** The grass block's own model, with tufts standing on it. Runs on the chunk building threads. */
 final class GrassModel extends WrapperBlockStateModel {
+    /** Depths of snow either side of 0 over which the ground turns from straw to white, and from which on the columns beside can't matter. */
+    private static final float EDGE = 6F, SURE = 30F;
+    /** Share of the blades that grow round a flower, so that it isn't lost in them. */
+    private static final float BESIDE_FLOWER = 0.4F;
+    /** How bright the matted ground texture is on average. */
+    private static final float THATCH = 0.84F;
     /** Average grey of the vanilla block top (147) over that of our blade textures (see tools/blades.py). */
     private static final float GROUND = 147F / 214F;
 
@@ -91,7 +102,8 @@ final class GrassModel extends WrapperBlockStateModel {
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
-        if (Snow.lies(state, pos, biome(level, pos), level.getBrightness(LightLayer.SKY, above))) m = m.snowed();
+        float[] white = white(level, state, pos);
+        if (white != null) m = m.snowed((white[0] + white[1] + white[2] + white[3]) / 4F);
         int ring = Rings.ring(x, pos.getY(), z);
         float near = Rings.fade(ring), keep = Rings.keep(ring) * ElysiumGrass.settings.density;
         // Too far to tell blades apart, fewer and wider cards cover the same ground.
@@ -106,14 +118,19 @@ final class GrassModel extends WrapperBlockStateModel {
         out.pushTransform(quad -> quad.cullFace() != Direction.UP);
         super.emitQuads(out, level, pos, state, random, cull);
         out.popTransform();
-        int ground = m.snow() ? 0xFFFFFFFF : shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
-        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F).color(ground, ground, ground, ground);
-        out.materialBake(m.snow() ? snow : thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+        int straw = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
+        int ground = frost(m, 1F, straw);
+        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F);
+        // the snow texture is plain white, so it can take the straw's colour where the snow thins out
+        for (int v = 0; v < 4; v++) out.color(v, white == null ? straw : mix(mix(straw, 0xFF000000, 1F - THATCH), 0xFFFFFFFF, corner(white, out.x(v), out.z(v))));
+        out.materialBake(white == null ? thatch : snow, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
 
         if (ElysiumGrass.settings.steps) {
             for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near, ground);
         }
         if (keep <= 0F) return;
+        boolean bunch = bunches(level, pos, over);
+        if (!bunch && !over.isAir() && !over.canBeReplaced()) keep *= BESIDE_FLOWER;
         int light = light(level, above);
         // Beside the camera, solid blades: the graphics chip skips what is hidden behind them.
         int stalks = ring == 0 ? ElysiumGrass.settings.stems : 0;
@@ -123,7 +140,7 @@ final class GrassModel extends WrapperBlockStateModel {
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
             card(out, m, x, z, i, light, tint, near, wide, stalks);
         }
-        if (bunches(level, pos, over)) {
+        if (bunch) {
             // a grass plant: a few cards standing above the rest
             Meadow plant = m.taller(over.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) ? 1.7F : 1.25F);
             for (int i = 0; i < 3; i++) {
@@ -133,7 +150,32 @@ final class GrassModel extends WrapperBlockStateModel {
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, stalks);
     }
 
-    /** The tint that gives a vanilla block top the colour of a whole field of this biome's grass, seen from afar. */
+    /** The mean grey of the vanilla block top over that of the one in use, or 0 until it is asked for. */
+    private static volatile float vanilla;
+
+    /** Asks for the block top's brightness anew: the resource packs may have changed. */
+    static void forgetTop() { vanilla = 0F; }
+
+    /** Near ground is drawn with our own texture, which stands for vanilla's block top, but far land with the pack's own (Matcha's is brighter). */
+    private static float vanillaTop() {
+        float known = vanilla;
+        if (known != 0F) return known;
+        known = 1F;
+        var file = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace("textures/block/grass_block_top.png"));
+        if (file.isPresent()) try (InputStream in = file.get().open(); NativeImage top = NativeImage.read(in)) {
+            long sum = 0;
+            for (int y = 0; y < top.getHeight(); y++) for (int x = 0; x < top.getWidth(); x++) {
+                int c = top.getPixel(x, y);
+                sum += (c >> 16 & 255) + (c >> 8 & 255) + (c & 255);
+            }
+            known = Math.clamp(147F * 3F * top.getWidth() * top.getHeight() / Math.max(1, sum), 0.5F, 2F);
+        } catch (IOException e) {
+            ElysiumGrass.LOG.warn("The grass block's texture could not be read; far fields may differ in brightness", e);
+        }
+        return vanilla = known;
+    }
+
+    /** The tint that gives the block top in use the colour of a whole field of this biome's grass, seen from afar. */
     static int farTint(BlockState state, Holder<Biome> biome, int tint) {
         if (!ElysiumGrass.settings.grows() || !state.is(Blocks.GRASS_BLOCK) || state.getValue(BlockStateProperties.SNOWY)) return tint;
         Region region = biome.unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
@@ -141,7 +183,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int r = 0, g = 0, b = 0;
         for (int i = 0; i < 64; i++) { // the average over a few of the field's sweeps
             Meadow m = Meadow.at((i & 7) * 23, (i >> 3) * 23, tint, region);
-            int one = shade(tint, m.light(), 0.18F * m.bleach(), m.dry(), 0F);
+            int one = shade(tint, m.light() * vanillaTop(), 0.18F * m.bleach(), m.dry(), 0F);
             r += one >> 16 & 255;
             g += one >> 8 & 255;
             b += one & 255;
@@ -165,17 +207,18 @@ final class GrassModel extends WrapperBlockStateModel {
 
     /** Whether the plant standing on this block is drawn as a bunch of our blades, by the block itself. */
     static boolean bunches(BlockAndTintGetter level, BlockPos ground, BlockState plant) {
-        return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS) || Bloom.look(plant, ground.above(), biome(level, ground)) != Bloom.Look.FLOWER)
+        return ElysiumGrass.settings.plants && ElysiumGrass.settings.grows() && (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.TALL_GRASS) || !Tall.is(plant) && Bloom.look(plant, ground.above(), biome(level, ground)) != Bloom.Look.FLOWER)
                 && level.getBlockState(ground).is(Blocks.GRASS_BLOCK) && Rings.keep(Rings.ring(ground.getX(), ground.getY(), ground.getZ())) > 0F
                 && region(level, ground).cover() > 0F;
     }
 
+    /** Air or a plant to walk through. Flowers and saplings can't be built over as grass can, but show the ground as well. */
     private static boolean open(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        return state.isAir() || state.getFluidState().isEmpty() && state.canBeReplaced() && state.getCollisionShape(level, pos).isEmpty();
+        return state.isAir() || state.getFluidState().isEmpty() && (state.canBeReplaced() || state.getBlock() instanceof VegetationBlock) && state.getCollisionShape(level, pos).isEmpty();
     }
 
     /** The grass block is solid, so its own light is 0. Use the air's beside it. */
-    private static int light(BlockAndTintGetter level, BlockPos air) {
+    static int light(BlockAndTintGetter level, BlockPos air) {
         return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, air), level.getBrightness(LightLayer.SKY, air));
     }
 
@@ -183,11 +226,11 @@ final class GrassModel extends WrapperBlockStateModel {
      * Grass hanging over an open side, so a one-block step reads as a slope and
      * not as a dark wall. One card a side, at any distance, since steps are few
      * and show from far away. Where grass is thin the card would show as a board
-     * of strands, so there it is matted ground like the top of the block.
+     * of strands, so there it is matted ground like the top of the block, and under snow a smooth bank.
      */
     private void hang(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, Direction side, int tint, Meadow m, float near, int ground) {
         BlockPos beside = pos.relative(side);
-        if (!open(level, beside, level.getBlockState(beside))) return;
+        if (!open(level, beside, level.getBlockState(beside)) && !Moss.is(level.getBlockState(beside))) return;
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
         // On a single step even the shortest blades reach the ground, and the
         // rest goes under it, or stops at bare rock. On a cliff or a bank it is only a fringe.
@@ -198,7 +241,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int light = light(level, beside);
         float bright = GROUND * m.light() * Meadow.lerp(1F, 0.75F, m.cover() * near);
         int foot = frost(m, 0.8F, shade(tint, bright, 0F, m.dry(), 0F)), tip = frost(m, 0.3F, shade(tint, bright * 0.9F, 0F, m.dry(), 0F));
-        boolean bare = step && !m.snow() && m.cover() < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
+        boolean bank = step && m.snow() > 0.5F, bare = bank || step && m.cover() < 0.55F + 0.2F * Meadow.hash(x, z, 1120);
         if (bare) {
             foot = ground;
             tip = mix(ground, 0xFF000000, 0.12F);
@@ -219,7 +262,7 @@ final class GrassModel extends WrapperBlockStateModel {
             out.pos(corner, 0.5F + nx * o + rx * r, low ? 1F - drop : 1F, 0.5F + nz * o + rz * r);
             out.uv(corner, v < 2 ? 0F : 1F, low ? 0F : 1F).color(corner, low ? tip : foot).lightmap(corner, light).normal(corner, 0F, 1F, 0F);
         }
-        finish(out, bare ? thatch : hanging);
+        finish(out, bank ? snow : bare ? thatch : hanging);
         if (step && near * m.cover() > 0.1F) climb(out, m, x, z, side, light, tint, near);
     }
 
@@ -307,12 +350,49 @@ final class GrassModel extends WrapperBlockStateModel {
         }
     }
 
-    /** Snow caught in the blades. */
-    private static int frost(Meadow m, float by, int colour) {
-        return m.snow() ? mix(colour, 0xFFF4F8FF, by) : colour;
+    /**
+     * How white the block's top is at its corners (west to east, then north to south), 0 to 1, or null for no snow. A corner
+     * is the average of the four columns that meet there, so that blocks side by side agree and a patch ends softly.
+     */
+    static float[] white(BlockAndTintGetter level, BlockState state, BlockPos pos) {
+        float own = depth(level, state, pos);
+        if (own <= -SURE || Float.isNaN(own)) return null;
+        if (own >= SURE) return new float[] {1F, 1F, 1F, 1F};
+        float[] near = new float[9], white = new float[4];
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 9; i++) near[i] = i == 4 ? own : depth(level, state, at.setWithOffset(pos, i % 3 - 1, 0, i / 3 - 1));
+        float most = 0F;
+        for (int c = 0; c < 4; c++) {
+            int first = (c & 1) + (c >> 1) * 3, count = 0;
+            float sum = 0F;
+            for (int i : new int[] {first, first + 1, first + 3, first + 4}) {
+                if (Float.isNaN(near[i])) continue;
+                sum += near[i];
+                count++;
+            }
+            white[c] = Meadow.smooth((sum / count + EDGE) / (2F * EDGE));
+            most = Math.max(most, white[c]);
+        }
+        return most > 0F ? white : null;
     }
 
-    private static int mix(int a, int b, float t) {
+    static float corner(float[] white, float x, float z) {
+        return white[(x > 0.5F ? 1 : 0) + (z > 0.5F ? 2 : 0)];
+    }
+
+    /** Snow at a column, below 0 where it is short of lying, or NaN under a higher block, which says nothing of the ground beside it. */
+    private static float depth(BlockAndTintGetter level, BlockState state, BlockPos pos) {
+        BlockPos above = pos.above();
+        if (level.getBlockState(above).isSolidRender()) return Float.NaN;
+        return Snow.raw(level, state, pos, biome(level, pos), level.getBrightness(LightLayer.SKY, above));
+    }
+
+    /** Snow caught in the blades. */
+    private static int frost(Meadow m, float by, int colour) {
+        return m.snow() > 0F ? mix(colour, 0xFFF4F8FF, by * m.snow()) : colour;
+    }
+
+    static int mix(int a, int b, float t) {
         int c = 0xFF000000;
         for (int shift = 0; shift < 24; shift += 8) c |= Math.round(Meadow.lerp(a >> shift & 255, b >> shift & 255, t)) << shift;
         return c;

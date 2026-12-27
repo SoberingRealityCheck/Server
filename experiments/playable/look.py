@@ -8,6 +8,7 @@ PlayCamera.java; pass it in EARTH_JVM). With -Dearthtest.views in EARTH_JVM it p
 (SeasonsCamera.java).
 
 --join   joins a server running JoinTest (run.py with EARTH_JVM="-Dearthtest.join=x,z;x,z") and answers it instead.
+--record WAV  plays the sound into a file. With -Dearthtest.sounds=true in EARTH_JVM the log says what plays and why.
 Needs xvfb; draws in software, so give it time. Pictures end up in DIR/screenshots.
 """
 import argparse, os, pathlib, shutil, subprocess, sys, time
@@ -19,6 +20,7 @@ OURS = [MC / "cache/fabric-api-0.161.0+26.2.jar", HERE.parent / "chunks3/.build/
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("world", nargs="?")
 ap.add_argument("--join")
+ap.add_argument("--record")
 ap.add_argument("--heap", default="5G")
 ap.add_argument("--out", default="/tmp/look")
 ap.add_argument("--mods", nargs="*", default=[])
@@ -38,11 +40,14 @@ if a.world and not new:
     shutil.copytree(a.world, out / "saves/earth", ignore=shutil.ignore_patterns("session.lock"))
 (out / "options.txt").write_text(
     'version:4903\nrenderDistance:8\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\nrenderClouds:"false"\npauseOnLostFocus:false\n'
-    'onboardAccessibility:false\nskipMultiplayerWarning:true\nnarrator:0\nsoundCategory_master:0.0\ntutorialStep:none\ninactivityFpsLimit:"afk"\n')
+    'onboardAccessibility:false\nskipMultiplayerWarning:true\nnarrator:0\nsoundCategory_master:1.0\ntutorialStep:none\ninactivityFpsLimit:"afk"\n')
 jars = lambda folder: [str(p) for p in sorted(folder.rglob("*.jar"))]
 libraries = [j for j in jars(MC / "bundle/META-INF/libraries") if "osx" not in j and "aarch_64" not in j]
 width, height = a.size.split("x")
 env = dict(os.environ, JAVA_TOOL_OPTIONS="", _JAVA_OPTIONS="", LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="4")
+conf = out / "alsoft.conf"
+conf.write_text(f"[general]\ndrivers=wave\nchannels=stereo\n[wave]\nfile={pathlib.Path(a.record).resolve()}\n" if a.record else "[general]\ndrivers=null\n")
+env["ALSOFT_CONF"] = str(conf)
 log, start = out / "client.log", time.time()
 with open(log, "w") as f:
     p = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", "/opt/jdk25/lib/jvm/bin/java", f"-Xmx{a.heap}", *os.environ.get("EARTH_JVM", "").split(),

@@ -11,12 +11,16 @@ Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Mods that mine
 linked from its cache; others go to OUT/cache.
 Build ../chunks3 and this folder first (build.py in each).
 """
-import argparse, concurrent.futures, json, os, pathlib, shutil, subprocess, zipfile
+import argparse, concurrent.futures, hashlib, json, os, pathlib, shutil, subprocess, sys, zipfile
+
+import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 # Not in the 1:1 pack: Distant Horizons and its add-ons (Chunks3 draws the far terrain, and they crashed Clay's Mac with
 # GLA), C2ME and Chunksmith (they drive vanilla chunk generation), RoadWeaver (plans roads on vanilla terrain).
-LEFT_OUT = ("distanthorizons", "dh-emissive", "seedgen", "ssdh", "c2me", "chunksmith", "roadweaver")
+# Clay cut Waystones (with its library Shogi), Traveler's Backpack and the block tooltip Jade on 2026-12-26.
+LEFT_OUT = ("distanthorizons", "dh-emissive", "seedgen", "ssdh", "c2me", "chunksmith", "roadweaver",
+            "waystones", "shogi", "travelersbackpack", "jade")
 # File name pattern: where it goes. The two packs are named to load after Matcha's, whose recipes and art they change.
 CREATE = {
     "create-fly-*.jar": "mods",
@@ -54,6 +58,14 @@ cache.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(pack) as z:
     z.extractall(raw)
 files = [f for f in json.loads((raw / "modrinth.index.json").read_text())["files"] if wanted(f["path"])]
+# Mods that pack.yaml has gained since the pack file was built.
+known = {pathlib.Path(f["path"]).name for f in files}
+for mod in yaml.safe_load((REPO / "minecraft/pack.yaml").read_text())["mods"]:
+    if mod["file"] not in known and wanted(mod["file"]):
+        print("not in the pack file, added:", mod["file"])
+        other = {"client": "server", "server": "client"}.get(mod["env"])
+        files.append({"path": "mods/" + mod["file"], "hashes": {"sha512": mod["sha512"]}, "downloads": [mod["url"]],
+                      "env": {other: "unsupported"} if other else {}})
 
 
 SIDES = ("client",) if a.client_only else ("server", "client")
@@ -68,13 +80,21 @@ def link(source, target):
         shutil.copy(source, target)
 
 
+def intact(file, f):
+    if "fileSize" in f:
+        return file.is_file() and file.stat().st_size == f["fileSize"]
+    return file.is_file() and hashlib.sha512(file.read_bytes()).hexdigest() == f["hashes"]["sha512"]
+
+
 def fetch(f):
     built = REPO / "minecraft/.cache" / f["hashes"]["sha512"][:16] / pathlib.Path(f["path"]).name
-    if built.is_file() and built.stat().st_size == f["fileSize"]:
+    if intact(built, f):
         return built
     target = cache / pathlib.Path(f["path"]).name
-    if not target.exists() or target.stat().st_size != f["fileSize"]:
+    if not intact(target, f):
         subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), f["downloads"][0]], check=True)
+        if not intact(target, f):
+            sys.exit(f"{target.name} is not the file the pack names")
     return target
 
 
@@ -95,6 +115,10 @@ for side in SIDES:
     for layer in ("overrides", f"{side}-overrides"):
         if (raw / layer).is_dir():
             shutil.copytree(raw / layer, rest, dirs_exist_ok=True)
+    # The repository's own settings over the pack file's, which may be older.
+    for layer in ("overrides", "client-overrides") if side == "client" else ("overrides",):
+        if (REPO / "minecraft" / layer / "config").is_dir():
+            shutil.copytree(REPO / "minecraft" / layer / "config", rest / "config", dirs_exist_ok=True)
     if side == "server":
         # A client pack has no server overrides: take them from the repository.
         shutil.copytree(REPO / "minecraft/server-overrides", rest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("world", "elysium_atlas.jar", "DistantHorizons.toml", "tectonic.json"))
@@ -112,14 +136,24 @@ if "server" in SIDES:
     (out / "server/files/config/voicechat/voicechat-server.properties").write_text("port=-1\n")
 # Our own mods as this checkout has them, which may be newer than the pack's, and the 1:1 world itself. The atlas mod holds
 # the generator's plants and rules, so clients need it too.
-ours = {j.name: j for layer in ("server-overrides", "overrides", "client-overrides") for j in (REPO / "minecraft" / layer / "mods").glob("*.jar") if wanted(j.name)}
+def ours(side):
+    return [j for layer in ("overrides", f"{side}-overrides") for j in (REPO / "minecraft" / layer / "mods").glob("*.jar") if wanted(j.name)] + (
+        [REPO / "minecraft/server-overrides/mods/elysium_atlas.jar"] if side == "client" else [])
+
+
 world = [REPO / "experiments" / j for j in ("chunks3/.build/chunks3.jar", "playable/.build/earthgen.jar", "playable/.build/elysium_earth.jar")]
 for side in SIDES:
     mods = out / side / "mods"
-    for name, jar in ours.items():
-        if (mods / name).exists() or name == "elysium_atlas.jar":
-            (mods / name).unlink(missing_ok=True)
-            shutil.copy(jar, mods / name)
+    for jar in ours(side):
+        (mods / jar.name).unlink(missing_ok=True)
+        shutil.copy(jar, mods / jar.name)
+    # Mods of nothing but data and assets, which the pack zips up from their folders.
+    for source in (REPO / "minecraft/local-mods").iterdir():
+        if json.loads((source / "fabric.mod.json").read_text()).get("environment", "*") in ("*", side) and wanted(f"{source.name}.jar"):
+            with zipfile.ZipFile(mods / f"{source.name}.jar", "w", zipfile.ZIP_DEFLATED) as jar:
+                for file in sorted(source.rglob("*")):
+                    if file.is_file():
+                        jar.write(file, file.relative_to(source))
     for jar in world:
         if jar.exists():
             shutil.copy(jar, mods / jar.name)
@@ -155,5 +189,10 @@ if a.shader:
     (packs / f"{a.shader.name}.txt").write_text("ILL_WORLD_METRES_PER_BLOCK=1\nILL_EARTH_FRAME=0\n")
     iris = out / "client/files/config/iris.properties"
     iris.write_text("".join(f"shaderPack={a.shader.name}\n" if l.startswith("shaderPack=") else l + "\n" for l in iris.read_text().splitlines()))
+# Wind grows with height, by a scale made for mountains 384 blocks high: here it would blow at full strength everywhere inland.
+wind = out / "client/files/config/livingwind-clientedition-wind-fabric.json"
+settings = json.loads(wind.read_text())
+settings.update({"altitude.minimumY": 500, "altitude.maximumY": 4000})
+wind.write_text(json.dumps(settings, indent=2) + "\n")
 for side in SIDES:
     print(side, len(list((out / side / "mods").glob("*.jar"))), "mods")

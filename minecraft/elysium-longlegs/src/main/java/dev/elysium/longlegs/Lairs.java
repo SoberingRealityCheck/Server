@@ -1,7 +1,6 @@
 package dev.elysium.longlegs;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Where they turn up. A buried computer is known by what it is made of, waxed oxidised copper with sculk grown over
- * it, out of the sky's sight: so this mod needs nothing from the world generator, and the odd copper hall a player builds in a
+ * Where they turn up. A buried computer is known by what it is made of, plates of blackstone and tuff with sculk grown over
+ * it, out of the sky's sight: so this mod needs nothing from the world generator, and the odd stone hall a player builds in a
  * cave under a sculk patch counts too.
  */
 final class Lairs {
@@ -38,14 +37,14 @@ final class Lairs {
     }
 
     private static boolean machine(ServerLevel level, BlockPos at, RandomSource r) {
-        int copper = 0, sculk = 0;
-        for (int i = 0; i < 160 && (copper < 3 || sculk < 3); i++) {
+        int plate = 0, sculk = 0;
+        for (int i = 0; i < 160 && (plate < 3 || sculk < 3); i++) {
             BlockPos p = at.offset(r.nextInt(17) - 8, r.nextInt(9) - 4, r.nextInt(17) - 8);
             if (!level.isLoaded(p)) continue;
             BlockState s = level.getBlockState(p);
             if (s.is(Blocks.SCULK)) sculk++;
-            else if (BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().startsWith("waxed_")) copper++;
+            else if (s.is(Blocks.POLISHED_BLACKSTONE) || s.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || s.is(Blocks.TUFF_BRICKS) || s.is(Blocks.POLISHED_TUFF) || s.is(Blocks.DEEPSLATE_TILES)) plate++;
         }
-        return copper >= 3 && sculk >= 3;
+        return plate >= 3 && sculk >= 3;
     }
 }

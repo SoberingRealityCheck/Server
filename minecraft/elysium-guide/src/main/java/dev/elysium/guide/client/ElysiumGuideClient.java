@@ -20,9 +20,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
-import java.util.HashSet;
-import java.util.Set;
-
 public final class ElysiumGuideClient implements ClientModInitializer {
     private static final int SHOW_DONE = 60, REGION_WAIT = 100;
 
@@ -40,8 +37,6 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static int here, waited;
     private static boolean hidden;
     private static long mark;
-    private static final Set<Integer> announced = new HashSet<>();
-    private static boolean primed;
 
     static Progress progress() {
         var player = Minecraft.getInstance().player;
@@ -50,7 +45,11 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        GuidebookItem.open = () -> Minecraft.getInstance().setScreenAndShow(new GuideScreen());
+        GuidebookItem.open = () -> {
+            if (ClientPlayNetworking.canSend(Net.Read.TYPE)) ClientPlayNetworking.send(new Net.Read());
+            Minecraft.getInstance().setScreenAndShow(new GuideScreen());
+        };
+        ClientPlayNetworking.registerGlobalReceiver(Net.Pages.TYPE, (p, ctx) -> WorkshopSpread.pages = p.pages());
         ClientPlayNetworking.registerGlobalReceiver(Net.Focus.TYPE, (p, ctx) -> focus = p);
         ClientPlayNetworking.registerGlobalReceiver(Net.Captured.TYPE, (p, ctx) -> {
             newRecord = p.isNew();
@@ -67,9 +66,10 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
+        ClientPlayNetworking.registerGlobalReceiver(Net.Welcome.TYPE, (p, ctx) -> Titles.arrived(p.place()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            release(); here = 0;
-            if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0; primed = false; announced.clear();
+            release(); here = 0; Titles.forget(); WorkshopSpread.forget();
+            if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0;
             focus = Net.Focus.NONE;
         });
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
@@ -135,13 +135,6 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             release();
         }
 
-        // announce regions as they are added, but not the ones already known on joining
-        if (!primed) { announced.addAll(progress.regions()); primed = true; }
-        for (int eco : progress.regions()) {
-            Guide.Chapter c = Guide.CHAPTERS.get(eco);
-            if (announced.add(eco) && c != null)
-                mc.player.sendOverlayMessage(Component.translatable("elysium_guide.region", c.title()));
-        }
         if (shoot < 0) regionPhoto(mc, progress);
     }
 

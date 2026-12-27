@@ -26,6 +26,8 @@ get "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.19.5/fabric-loader-
 get "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.4%2Bmixin.0.8.7/sponge-mixin-0.17.4%2Bmixin.0.8.7.jar" mixin.jar
 get "https://repo1.maven.org/maven2/io/github/llamalad7/mixinextras-fabric/0.5.5/mixinextras-fabric-0.5.5.jar" mixinextras.jar
 get "https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar" mc-bundle.jar
+get "https://repo1.maven.org/maven2/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1.jar" lwjgl.jar
+get "https://repo1.maven.org/maven2/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1.jar" lwjgl-opengl.jar
 get "https://cdn.modrinth.com/data/P7dR8mSH/versions/ewUK83HI/fabric-api-0.161.0%2B26.2.jar" fabric-api.jar
 get "https://cdn.modrinth.com/data/YL57xq9U/versions/gxZWWnKH/iris-fabric-1.11.4%2Bmc26.2.jar" iris.jar
 
@@ -44,7 +46,7 @@ fi
 #   ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.2/minecraft-merged-deobf-26.2.jar
 client="${MC_CLIENT_JAR:-$work/mc-merged.jar}"
 if [ ! -f "$client" ]; then echo "Need the 26.2 client classes: set MC_CLIENT_JAR or copy the jar to $work/mc-merged.jar" >&2; exit 1; fi
-cp_list="$client:$work/loader.jar:$work/mixin.jar:$work/mixinextras.jar:$work/iris.jar:$here/../overrides/mods/elysium_map.jar:$work/mc/META-INF/versions/26.2/server-26.2.jar"
+cp_list="$client:$work/loader.jar:$work/mixin.jar:$work/mixinextras.jar:$work/iris.jar:$work/lwjgl.jar:$work/lwjgl-opengl.jar:$here/../overrides/mods/elysium_map.jar:$work/mc/META-INF/versions/26.2/server-26.2.jar"
 for j in $(find "$work/fapi" "$work/mc/META-INF/libraries" -name '*.jar'); do
   cp_list="$cp_list:$j"
 done

@@ -35,7 +35,7 @@ public final class SketchPainter {
 	}
 
 	/** Structures the map marks. */
-	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, STATION, STONE }
+	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, STATION }
 
 	/** A marked place, at a block position. */
 	public record Mark(int x, int z, Sign sign) {
@@ -547,7 +547,7 @@ public final class SketchPainter {
 		}
 		// Far out only the landmarks that matter to a traveller stay.
 		for (Mark mark : chosen.values()) {
-			if (detail() == 0 && mark.sign != Sign.STATION && mark.sign != Sign.STONE) continue;
+			if (detail() == 0 && mark.sign != Sign.STATION) continue;
 			double u = mark.x * scale, v = mark.z * scale;
 			if (mask(u, v) < 0.3f) continue;
 			// A patch of bare paper first, so the mark reads over contours and trees.
@@ -591,11 +591,6 @@ public final class SketchPainter {
 				}
 				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, 0, -13, 0, 13);
 				path(page, u, v, SIGN, 0.9f * BOLD, 1, random, -13, 0, 13, 0);
-			}
-			case STONE -> {
-				path(page, u, v, SIGN, 1.0f * BOLD, 1, random, -5, 8, -4, -5, 0, -9, 4, -5, 5, 8, -5, 8);
-				path(page, u, v, SIGN, 0.8f * BOLD, 1, random, 0, -5, 2.5, -1, 0, 3, -2.5, -1, 0, -5);
-				path(page, u, v, SIGN, 0.7f * BOLD, 1, random, -9, 9, 9, 9);
 			}
 		}
 	}

@@ -1,5 +1,6 @@
 {
  "name": "North Cascades",
+ "trees_per_chunk": 3,
  "scree": [34, 40],
  "rock": [42, 50],
  "rocks": {

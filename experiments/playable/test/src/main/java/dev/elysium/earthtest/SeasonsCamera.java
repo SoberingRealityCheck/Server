@@ -38,6 +38,9 @@ public final class SeasonsCamera implements ClientModInitializer {
     /** The least ticks a view is given, and the longest wait for it to stop changing. */
     private static final int LEAST = 260, LONGEST = Integer.getInteger("earthtest.wait", 3600);
 
+    /** {@code -Dearthtest.hours=noon,midnight}: the hour of each of the times, in turn, as {@code /time set} takes it. */
+    private static final String[] HOURS = System.getProperty("earthtest.hours", "noon").split(",");
+
     private final File out = new File(System.getProperty("earthtest.look", "."));
     private int step = -1, ticks, still;
     private boolean making = Boolean.getBoolean("earthtest.make");
@@ -78,6 +81,10 @@ public final class SeasonsCamera implements ClientModInitializer {
             next(game, server);
             return;
         }
+        // {@code earthtest.do}: commands run once at each view when its land has come, such as placing a tree to look at, with + for spaces
+        if (ticks == 200 && step % TIMES.length == 0) for (String one : System.getProperty("earthtest.do", "").split(";")) {
+            if (!one.isBlank()) command(server, "execute as @p at @s run " + one.replace('+', ' ').strip());
+        }
         String now = cubes.renderer().pendingCount() + " cubes to mesh, far " + cubes.far().drawnCount() + " of " + cubes.far().columnCount();
         still = now.equals(last) && now.startsWith("0 ") ? still + 1 : 0;
         last = now;
@@ -94,6 +101,7 @@ public final class SeasonsCamera implements ClientModInitializer {
         if (++step >= VIEWS.length * TIMES.length) { SurvivalTest.log("RESULT PASS"); game.stop(); return; }
         View view = VIEWS[step / TIMES.length];
         Time time = TIMES[step % TIMES.length];
+        command(server, "time set " + HOURS[step % TIMES.length % HOURS.length]);
         server.execute(() -> {
             ServerLevel level = server.overworld();
             SolarDataManager year = SolarDataManager.get(level);

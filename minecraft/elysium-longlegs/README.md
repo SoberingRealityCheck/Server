@@ -7,7 +7,7 @@ A blind creature of the buried computers: a knot of sculk on 7 to 10 long legs, 
   whoever made it. Step away quietly during the windup and it misses.
 - What it catches it drags in and bites. 7 damage makes it let go.
 - 40 health. Drops sculk, sometimes an echo shard. Gone on Peaceful.
-- It spawns only out of sight of the sky, among waxed copper with sculk on it, at most one within 80 blocks of a player.
+- It spawns only out of sight of the sky, among blackstone, tuff or deepslate plate with sculk on it, at most one within 80 blocks of a player.
 
 The legs are not animated by keyframes: the client finds each a hold and steps it as the body moves (`Legs.java`).
 

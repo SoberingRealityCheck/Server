@@ -537,11 +537,12 @@ at 1.5 blocks/s. Nothing is added to world generation. Rivers, lakes and vanilla
 On a dedicated server the directions are sent per chunk (`CreekSendMixin`, 256 bytes before compression, only for chunks
 with creeks), so the client needs this jar too but no bake.
 
-The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays two separate
-sounds (our own, made by `tools/make_water_sounds.py`): `water.stream` from level water only and `water.waterfall` from
-steps only, each with its own position, range (20 and 36 blocks) and subtitle, at most three of each, on the Ambient
-slider. Each has a second `_bed` event for its background layer; a resource pack replaces either sound by overriding
-its two events. It also throws splash particles off each step.
+The carver pours falling water down level steps of up to 4 blocks. `client/CreekSounds` plays recordings of real water:
+`water.river`, `water.creek` or `water.rapids` from level water, by how far its surface falls within hearing and how
+broad it is, and `water.cascade` or `water.waterfall` from steps, by their height. Each has two or three takes, picked by
+where the water lies, a range of its own (20 to 36 blocks) and a subtitle; at most three streams and three falls play at
+once, on the Ambient slider. `tools/make_water_sounds.py` cuts the takes and lists their sources, all CC0. It also throws
+splash particles off each step.
 
 Not done: drifting leaves, water animals holding position, the larger streams and rivers.
 
@@ -625,7 +626,8 @@ The Nether's first attempt at copying the overworld: floating grass islands in t
 terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `AlphaTerrain`,
 `AlphaIslandsFeature`, `AlphaBlocks`).
 
-- **Placement:** at most one field per 480 block cell, radius 85 to 215, only where the field is mostly lava and no
+- **Placement:** an easter egg: at most one field per 7,200 block cell (`CELL` in `AlphaIslands`), ten under
+  the whole 1:1 North America. Radius 85 to 215, only where the field is mostly lava and no
   hanging city is overhead. Positions and shapes are fixed by coordinates, not by the world seed.
 - **Terrain:** two 3D noises on a 4x8x4 lattice with a third choosing between them. Per field: how broken up it is,
   how high it rides, 2 to 5 square bites taken out on chunk lines.
@@ -639,7 +641,7 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 ## Bonfires (0.27.0)
 
 Offering a lit campfire one item of the tag `elysium_atlas:kindling` (Matcha's Estus Ash, `minecraft:glowstone_dust`)
-turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose embers drift towards the
+turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose gold dust drifts towards the
 nearest gate nobody has woken. Nothing in the game says so.
 
 - `bonfire/Bonfire.java` has the offering (`kindle`, the one place to add an anchor later) and the lean, sixteen ways,
@@ -647,8 +649,26 @@ nearest gate nobody has woken. Nothing in the game says so.
   overworld, the embers rise straight.
 - `Bonfire.flare(level, at, size)` is the burst and sound of an offering taking; gates can use it too. The tag above
   is `Bonfire.KINDLING`.
-- `client/EmberMote.java` is the spark. `PULL` sets how strongly it bends.
+- `client/EmberMote.java` is one grain of the gold dust: it drifts with its neighbours, ripples with light and every
+  few seconds calls towards the gate.
+- `bonfire/Rest.java`: an empty hand on a kindled fire makes it where you wake, like a bed (whichever was used last).
+  If it is out or gone, you fall back to your bed or the world spawn. Resting also relights the return bone.
+- `bonfire/ReturnBone.java`: a bone held to a kindled fire with one Estus Ash in the inventory is charred and tied to
+  that fire. Holding use for 10 s goes there (damage stops it) and burns it out. One bone per player; sneak-use on
+  another burning kindled fire ties it there.
+- `bonfire/Travel.java`: once the dragon has been slain, sneak and use an empty hand on a bonfire to pick another one
+  you kindled, for one Stabilized Estus (tag `elysium_atlas:travel_fare`). Fires kindled before 0.27.0's travel was added
+  are not on the list.
+- `bonfire/Ships.java`: no bonfire aboard a Create Aeronautics ship; one built into a ship becomes a plain campfire.
+- `tools/estus_items.py` draws the three Estus items and the two bones (pack `elysium-estus`).
 - Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
 - `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
 - Illuminate lists the block beside `campfire` in `block.properties`.
 - Test: `experiments/playable/run.py` with `-Dearthtest.bonfire=true`.
+
+## Flickering flames
+
+`client/FlameLight.java` finds the torches, lanterns, candles, campfires and fires near the camera (cubic world
+included) and hands their places and flicker to any shader program declaring `elysiumFlames`; Illuminate's
+`lib/light/flicker.glsl` reads them. Firelight does the same for the game's own shaders, but cannot see the cubic
+world or reach a shader pack's lighting. Bonfires hold still on purpose.

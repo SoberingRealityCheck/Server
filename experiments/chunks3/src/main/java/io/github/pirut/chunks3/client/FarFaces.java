@@ -44,6 +44,11 @@ final class FarFaces {
     private final ConcurrentHashMap<TintKey, Integer> tints = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<TextureAtlasSprite, Integer> averages = new ConcurrentHashMap<>();
 
+    /** The block whose look this one has in a biome now; mostly itself. */
+    static BlockState shown(BlockState state, @Nullable Holder<Biome> biome) {
+        return biome == null ? state : ClientPlatform.INSTANCE.farState(state, biome);
+    }
+
     Face face(BlockState state, Direction direction) {
         Face[] cached = faces.get(state);
         if (cached == null) cached = faces.computeIfAbsent(state, this::bake);
@@ -125,25 +130,35 @@ final class FarFaces {
         return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(name);
     }
 
-    /** Mean ARGB of a sprite's first frame: colour over its mostly opaque pixels, alpha over all of them. */
+    /**
+     * Mean ARGB of a sprite's first frame: colour over its mostly opaque pixels, alpha over all of them. The colour is that
+     * of the smaller copies the game draws from a distance: it darkens leaves there by a fifth to stand for the gaps
+     * between them, and far leaves in their full colour stood out from the loaded ones.
+     */
     private int average(TextureAtlasSprite sprite) {
         return averages.computeIfAbsent(sprite, unused -> {
-            try {
-                NativeImage image = ClientPlatform.INSTANCE.originalImage(sprite.contents());
-                int width = sprite.contents().width(), height = sprite.contents().height();
-                long r = 0, g = 0, b = 0, n = 0, a = 0;
-                for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
-                    int abgr = net.minecraft.util.ARGB.toABGR(image.getPixel(x, y));
-                    a += abgr >>> 24;
-                    if ((abgr >>> 24) < 128) continue;
-                    r += abgr & 255; g += abgr >> 8 & 255; b += abgr >> 16 & 255; n++;
-                }
-                int alpha = (int) (a / Math.max(1, (long) width * height)) << 24;
-                return n == 0 ? alpha | 0xFFFFFF : alpha | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
-            } catch (RuntimeException unreadable) {
-                return 0xFF808080;
-            }
+            int whole = average(sprite, ClientPlatform.INSTANCE.originalImage(sprite.contents()), 0);
+            NativeImage[] smaller = ClientPlatform.INSTANCE.mipImages(sprite.contents());
+            if (smaller.length < 2 || sprite.contents().width() < 2 || sprite.contents().height() < 2) return whole;
+            return whole & 0xFF000000 | average(sprite, smaller[1], 1) & 0xFFFFFF;
         });
+    }
+
+    private static int average(TextureAtlasSprite sprite, NativeImage image, int level) {
+        try {
+            int width = sprite.contents().width() >> level, height = sprite.contents().height() >> level;
+            long r = 0, g = 0, b = 0, n = 0, a = 0;
+            for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+                int abgr = net.minecraft.util.ARGB.toABGR(image.getPixel(x, y));
+                a += abgr >>> 24;
+                if ((abgr >>> 24) < 128) continue;
+                r += abgr & 255; g += abgr >> 8 & 255; b += abgr >> 16 & 255; n++;
+            }
+            int alpha = (int) (a / Math.max(1, (long) width * height)) << 24;
+            return n == 0 ? alpha | 0xFFFFFF : alpha | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
+        } catch (RuntimeException unreadable) {
+            return 0xFF808080;
+        }
     }
 
     /** A one-biome world for block colour handlers: every position tints as that biome. */

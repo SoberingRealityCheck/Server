@@ -49,12 +49,16 @@ public class SurvivalTest implements ModInitializer {
     EmbeddedChannel wire;
 
     /** Whether this is the test to run: others that build on it have a switch of their own. */
-    boolean wanted() { return !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
+    boolean wanted() { return System.getProperty("earthtest.shops") == null && !Boolean.getBoolean("earthtest.machines") && !Boolean.getBoolean("earthtest.surface") && !Boolean.getBoolean("geartest") && !Boolean.getBoolean("earthtest.map") && System.getProperty("earthtest.seasons") == null && System.getProperty("earthtest.court") == null && System.getProperty("earthtest.far") == null && System.getProperty("earthtest.town") == null && System.getProperty("earthtest.join") == null && !Boolean.getBoolean("earthtest.bonfire") && System.getProperty("earthtest.travel") == null && System.getProperty("earthtest.town") == null; }
 
     /** What the player reports each tick instead of standing still, while a test moves them. */
     volatile Runnable moves;
     /** Times the server put the player back somewhere: teleports, and moves it did not accept. */
     volatile int corrections;
+
+    /** The longest time between two ticks since this was last set to 0, in milliseconds. */
+    volatile long worst;
+    private long ticked;
 
     /** Server thread, each tick: answers what a real client would, and ticks the player as its connection does. */
     void pump() {
@@ -92,7 +96,7 @@ public class SurvivalTest implements ModInitializer {
 
     /** Runs a script beside the server once it is up, then stops the server. */
     void start(Step steps) {
-        ServerTickEvents.END_SERVER_TICK.register(s -> { pump(); tick++; synchronized (this) { notifyAll(); } });
+        ServerTickEvents.END_SERVER_TICK.register(s -> { long now = System.nanoTime(); if (ticked != 0) worst = Math.max(worst, (now - ticked) / 1_000_000); ticked = now; pump(); tick++; synchronized (this) { notifyAll(); } });
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             Thread thread = new Thread(() -> {

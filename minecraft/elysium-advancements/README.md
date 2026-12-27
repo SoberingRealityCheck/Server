@@ -1,6 +1,6 @@
 # elysium-advancements
 
-The "Elysium" advancement tab. A Fabric mod with data and no code, so it works on the server and in
+The "Elysium" advancement tab. A Fabric mod with data, a few icons and no code, so it works on the server and in
 singleplayer (files in `world/datapacks` only reach the server's world).
 
 Everything here only notices what a player does. There are no rewards, recipes or restrictions.
@@ -12,21 +12,32 @@ Everything here only notices what a player does. There are no rewards, recipes o
 
 Also rerun it after `elysium-atlas` adds biomes to an ecoregion listed in `REGIONS`: the region tags are built from its biome files.
 
+## Order
+
+Crafting the Atlas comes first, then the Field Guide, and every branch grows from the Field Guide entry (`START`).
+The game shows entries up to two steps past the last one earned, so a new player sees only those two; making the Atlas
+shows the first entry of each branch, and making the Field Guide shows the next ones. Order hides entries, it does not
+block them: something done early still counts and appears at once. Both entries want the item crafted, not found, so the
+spawn camp's barrel should hold the ingredients.
+
+## Icons
+
+An icon is an item id, `looks_like("mod:item")` (any item model, such as Naturalist's animal faces) or `drawn("name")`
+(a 16 x 16 picture written as text in `icons.py`). Avoid full blocks and plain items that do not say what to do, and
+remember that Matcha redraws some vanilla items: its ender eye is a key.
+
 ## The set
 
 Titles and descriptions are Clay's own wording: keep it as written. For new entries, state the goal where a
 player would get stuck and stay vague where finding out is the fun. Don't reuse
-a Matcha title. Entries one or two
-steps below the root show from the first visit to the tab; keep the first things a new player needs there.
+a Matcha title.
 
 | Title | Description | Frame | Id |
 |---|---|---|---|
 | Elysium |  | task | `elysium:field/root` |
-| Plenty of Storage | Get a traveler's backpack | task | `elysium:field/trail/backpack` |
-| Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
-| Dedicated Journalist | Craft the Field Guide from a book and a feather | task | `elysium:field/trail/field_guide` |
 | Where Am I??? | Craft a map atlas from a book and a compass | task | `elysium:field/trail/atlas` |
-| Bookmark | Use a waystone | task | `elysium:field/trail/waystone` |
+| Dedicated Journalist | Craft the Field Guide from a book and a feather | task | `elysium:field/trail/field_guide` |
+| Goodnight, Moon | Sleep under the open sky | task | `elysium:field/trail/under_the_stars` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air` |
 | Olympian | The air is thin | task | `elysium:field/trail/thin_air_earth` |
 | Hyah! | Craft a glider from phantom membranes, leather and sticks | task | `elysium:field/flight/glider` |
@@ -60,7 +71,7 @@ steps below the root show from the first visit to the tab; keep the first things
 - Keys in `HIDDEN` stay off the tab until earned (Olympian). Perch is a child of the warp station entry so that it appears only after the ruined city is found: the game shows an entry once one of the two above it is done.
 - The Alps and Japan are written but listed in `UNREACHABLE`, so they are not loaded on the North America map.
 - Matcha Flavoured removes the vanilla advancement tabs, so nothing here can use a vanilla parent.
-- An advancement that needs a mod carries a load condition for it and for its ancestors' mods. Tag entries are all optional. Dropping a mod removes its advancements and leaves the rest.
+- An advancement that needs a mod carries a load condition for it and for its ancestors' mods. Tag entries are all optional. Dropping a mod removes its advancements and leaves the rest, except `elysium_map` and `elysium_guide`: the whole tab hangs from their entries.
 - Collection criteria are named by what they record: an entity id (`birdsandflocks:dusk_owl`) or a region (`japan`). A guidebook can read them from the player's advancement progress.
 - Glides count on landing, from the point where the player left the ground, with the glider still in hand. The glider drops 1 block per 4.4 forward, so 500 blocks needs a launch about 115 blocks up.
 - Regions are RESOLVE ecoregions, which ignore borders. "Texas" also covers the parts of those ecoregions in Oklahoma, Louisiana and Mexico, and leaves out far West Texas and the Panhandle.
