@@ -1,6 +1,8 @@
 package dev.elysium.earth.mixin.compat.seasons.ecliptic;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.teamtea.eclipticseasons.common.core.map.MapChecker;
+import dev.elysium.earth.compat.SnowCover;
 import dev.elysium.earth.compat.SnowLine;
 import io.github.pirut.chunks3.CubeWorld;
 import io.github.pirut.chunks3.CubicLevel;
@@ -15,6 +17,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -94,5 +97,14 @@ abstract class MapCheckerMixin {
             at = @At("HEAD"), cancellable = true)
     private static void elysium$snowLine(Level level, Biome biome, BlockPos pos, CallbackInfoReturnable<Boolean> info) {
         if (biome.hasPrecipitation() && CubicLevel.of(level) != null && SnowLine.above(pos, !level.isClientSide())) info.setReturnValue(true);
+    }
+
+    /** Whoever asks without a view of the land, as the server does, gets the same drifts without the slopes. */
+    @ModifyVariable(method = {
+            "shouldSnowAt(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/RandomSource;J)Z",
+            "shouldSnowAt(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/RandomSource;J)Z"},
+            at = @At("HEAD"), argsOnly = true)
+    private static long elysium$need(long seed, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
+        return CubicLevel.of(level) == null ? seed : (long) SnowCover.need(level, pos.getX(), pos.getZ());
     }
 }

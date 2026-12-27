@@ -198,6 +198,26 @@ lizard:
     latin: Aspidoscelis inornatus
     texture: lizard_whiptail
     range: {402: 3, 428: 5}
+  western_fence_lizard:
+    name: Western fence lizard
+    latin: Sceloporus occidentalis
+    texture: lizard_fence
+    range: {424: 10, 422: 10, 430: 4}
+  great_basin_collared_lizard:
+    name: Great Basin collared lizard
+    latin: Crotaphytus bicinctores
+    texture: lizard_collared
+    range: {430: 3, 433: 4, 435: 2}
+  desert_horned_lizard:
+    name: Desert horned lizard
+    latin: Phrynosoma platyrhinos
+    texture: lizard_horned
+    range: {430: 4, 433: 5, 435: 4}
+  tiger_whiptail:
+    name: Tiger whiptail
+    latin: Aspidoscelis tigris
+    texture: lizard_whiptail
+    range: {430: 3, 433: 6, 435: 6, 426: 10, 431: 10, 607: 10}
 
 duck:
   mottled_duck:

@@ -10,6 +10,7 @@ mod remote;
 mod rise;
 mod tile;
 mod water;
+mod wet;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
