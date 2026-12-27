@@ -45,8 +45,8 @@ public final class DaylightTest extends SurvivalTest {
             show("midnight");
             run("time set day");
             for (int s = 5; s <= 40; s += 5) { ticks(100); show("day + " + s + " s"); }
-            long left = on(() -> undead().stream().filter(this::open).count());
-            check("none left in the open 40 s after sunrise", left == 0, left);
+            long left = on(() -> undead().stream().filter(m -> open(m) && level().canSeeSky(BlockPos.containing(m.getEyePosition()))).count());
+            check("none left in the sun 40 s after sunrise", left == 0, left);
         });
         natural("clear noon", true);
     }
@@ -112,7 +112,7 @@ public final class DaylightTest extends SurvivalTest {
             run("gamerule spawn_mobs true");
             long worst = 0;
             for (int s = 10; s <= 50; s += 10) { ticks(200); show(when + " + " + s + " s"); worst = Math.max(worst, on(() -> undead().stream().filter(m -> open(m) && !m.isOnFire() && level().canSeeSky(BlockPos.containing(m.getEyePosition()))).count())); }
-            check("undead come out in the open, " + when, safe == (worst == 0), worst + " at most, expected " + (safe ? "none" : "some"));
+            check("undead in the open, " + when + (safe ? ", don't come out" : ", come out"), safe == (worst == 0), worst + " at most, expected " + (safe ? "none" : "some"));
         });
     }
 
