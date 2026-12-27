@@ -19,7 +19,8 @@ The barrel keeps the name of its loot table, not a list of items, and Lootr fill
 
 ## Sleeping bag
 
-`elysium_camp:sleeping_bag`: three leather over three dry grass, short or tall (grass dries over a campfire). It is laid out and slept in
+`elysium_camp:sleeping_bag`: three leather over three dry grass. Matcha's Tattered and Sturdy Leather both
+do, and so does short or tall dry grass (grass dries over a campfire). It is laid out and slept in
 like a bed, under the same rules (Matcha's, so also by day), but never sets the respawn point: a bed or bonfire used before stays the
 one. Any mix of dyes colours it, as with leather armour, a cauldron washes it plain, and it keeps its colour when picked up.
 Where a bed explodes it does nothing.

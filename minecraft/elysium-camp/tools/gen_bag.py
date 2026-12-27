@@ -146,8 +146,10 @@ write("assets/elysium_camp/lang/en_us.json", {"block.elysium_camp.sleeping_bag":
 
 # ---- recipes: a leather shell over a bed of dry grass; any mix of dyes colours it, and a cauldron washes it out
 write("data/elysium_camp/tags/item/bedding.json", {"values": ["minecraft:short_dry_grass", "minecraft:tall_dry_grass"]})
+# Matcha has two leathers: Tattered (rabbit hide; rabbits, sheep, zombies) and Sturdy (cows, horses). Either will do.
+write("data/elysium_camp/tags/item/bag_leather.json", {"values": ["minecraft:leather", "minecraft:rabbit_hide"]})
 write("data/elysium_camp/recipe/sleeping_bag.json", {"type": "minecraft:crafting_shaped", "category": "misc",
-      "key": {"L": "minecraft:leather", "G": "#elysium_camp:bedding"}, "pattern": ["LLL", "GGG"], "result": {"id": BAG}})
+      "key": {"L": "#elysium_camp:bag_leather", "G": "#elysium_camp:bedding"}, "pattern": ["LLL", "GGG"], "result": {"id": BAG}})
 write("data/elysium_camp/recipe/sleeping_bag_dyed.json", {"type": "minecraft:crafting_dye", "dye": "#minecraft:dyes",
       "group": "sleeping_bag_dyed", "result": {"id": BAG}, "target": BAG})
 write("data/minecraft/tags/item/cauldron_can_remove_dye.json", {"values": [BAG]})
@@ -161,7 +163,7 @@ def unlock(recipe, *items):
         "rewards": {"recipes": [f"elysium_camp:{recipe}"]}})
 
 
-unlock("sleeping_bag", "minecraft:leather", "#elysium_camp:bedding")
+unlock("sleeping_bag", "#elysium_camp:bag_leather", "#elysium_camp:bedding")
 unlock("sleeping_bag_dyed", BAG)
 write("data/elysium_camp/loot_table/blocks/sleeping_bag.json", {"type": "minecraft:block", "pools": [{
     "rolls": 1, "conditions": [{"condition": "minecraft:survives_explosion"}],

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "L": "minecraft:leather",
+    "L": "#elysium_camp:bag_leather",
     "G": "#elysium_camp:bedding"
   },
   "pattern": [
