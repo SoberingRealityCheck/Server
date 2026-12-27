@@ -27,7 +27,9 @@ public final class JoinClient implements ClientModInitializer {
 
     /** The question being answered; the server asks one at a time. */
     private String number = "";
-    private String shot;
+    private String shot, snap;
+    private int snapTicks;
+    private long snapSince;
     private int waited, still;
     private BlockPos torch;
     private long torchSince;
@@ -80,6 +82,12 @@ public final class JoinClient implements ClientModInitializer {
             case "book" -> "" + game.player.getRecipeBook().getCollections().stream().mapToInt(c -> c.getRecipes().size()).sum();
             case "titles" -> titles.isEmpty() ? "none" : String.join(",", titles);
             case "shot" -> { shot = words[1]; waited = still = 0; yield null; }
+            case "screen" -> game.gui.screen() == null ? "none" : game.gui.screen().getClass().getSimpleName();
+            case "snap" -> { snap = words[1]; snapTicks = 0; snapSince = System.nanoTime(); yield null; }
+            case "press" -> {
+                for (var part : game.gui.screen().children()) if (part instanceof net.minecraft.client.gui.components.Button button && button.visible) { button.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0)); yield "pressed"; }
+                yield "no button";
+            }
             case "bye" -> { say(game, "bye"); SurvivalTest.log("RESULT PASS"); game.execute(game::stop); yield null; }
             default -> "what?";
         };
@@ -100,6 +108,12 @@ public final class JoinClient implements ClientModInitializer {
     }
 
     private void tick(Minecraft game) {
+        // A few frames on, so that the picture shows what is on the screen now.
+        if (snap != null && ++snapTicks > 25 && System.nanoTime() - snapSince > 1_500_000_000L) {
+            Screenshot.grab(new File(OUT), snap + ".png", game.gameRenderer.mainRenderTarget(), 1, saved -> {});
+            snap = null;
+            say(game, answer(game, new String[]{"screen"}));
+        }
         if (torch != null && game.level != null) {
             int light = game.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, torch);
             long ms = (System.nanoTime() - torchSince) / 1_000_000;

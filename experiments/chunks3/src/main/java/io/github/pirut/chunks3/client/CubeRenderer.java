@@ -140,6 +140,14 @@ public final class CubeRenderer {
     /** Cubes whose current contents are drawn here; read only. */
     LongOpenHashSet compiledCubes() { return compiled; }
 
+    /** Whether every cube about a block is here and drawn as it now is, so that a loading screen can go. */
+    public boolean drawnAround(BlockPos pos, int wide, int high) {
+        int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
+        for (int dy = -high; dy <= high; dy++) for (int dz = -wide; dz <= wide; dz++) for (int dx = -wide; dx <= wide; dx++)
+            if (!compiled.contains(CubeKey.pack(cx + dx, cy + dy, cz + dz))) return false;
+        return true;
+    }
+
     /** Counts up whenever a cube is compiled again or stops being drawn, so far terrain re-masks only then. */
     int compiledVersion() { return compiledVersion; }
 

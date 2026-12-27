@@ -21,7 +21,7 @@ import icons
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "overrides" / "mods" / "elysium_advancements.jar"
 BIOMES = HERE.parent / "elysium-atlas" / "src" / "main" / "resources" / "data" / "elysium" / "worldgen" / "biome"
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 NS = "elysium"
 TAB = "field"  # ids are elysium:field/<key>
 
@@ -183,7 +183,7 @@ ADVANCEMENTS = [
     # Offering Estus turns the campfire into its own block before the game asks what the ash was used on.
     ("trail/bonfire", "trail/touch_grass",
      "Bonfire Lit",
-     "Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there. Follow its embers",
+     "Use Estus Ash on a lit campfire, then touch it with an empty hand to respawn there",
      drawn("bonfire"), "goal", ["elysium_atlas"],
      {"kindled": crit("item_used_on_block", location=[
          {"condition": "minecraft:location_check",
