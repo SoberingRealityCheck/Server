@@ -1,0 +1,167 @@
+import com.teamtea.eclipticseasons.common.core.solar.SolarDataManager;
+import dev.elysium.earth.EarthSpawn;
+import dev.elysium.earth.Land;
+import dev.elysium.guide.Almanac;
+import dev.elysium.guide.ElysiumGuide;
+import dev.elysium.guide.Progress;
+import io.github.pirut.chunks3.CubicLevel;
+import io.github.pirut.chunks3.client.ClientCubeWorld;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+/** Plays a list of directions (see run.py) in a new single-player 1:1 world and photographs what they say. */
+public class Stage implements ClientModInitializer {
+    private List<String> lines;
+    private int at;
+    private long until, since;
+    private boolean asked, use;
+    private Entity watched;
+
+    @Override
+    public void onInitializeClient() {
+        try { lines = Files.readAllLines(Path.of(System.getProperty("stage.script"))); } catch (Exception e) { throw new IllegalStateException(e); }
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+
+    private static void log(String s) { System.out.println("[stage] " + s); }
+
+    private void tick(Minecraft mc) {
+        if (!asked && mc.gui.screen() instanceof TitleScreen title) {
+            asked = true;
+            var settings = new LevelSettings("stage", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows().createFreshLevel("stage", settings, new WorldOptions(Long.getLong("stage.seed", 7), true, false), WorldPresets::createNormalWorldDimensions, title);
+            return;
+        }
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (mc.level == null || mc.player == null || server == null) return;
+        if (watched != null && watched.isAlive()) aim(mc);
+        mc.options.keyUse.setDown(use);
+        long now = server.overworld().getGameTime();
+        if (now < until) return;
+        while (at < lines.size()) {
+            String line = lines.get(at).strip();
+            if (line.isEmpty() || line.startsWith("#")) { at++; continue; }
+            if (!step(mc, server, line.split("\\s+", 2)[0], line.contains(" ") ? line.split("\\s+", 2)[1] : "", now)) return;
+            at++;
+            if (now < until) return;
+        }
+        log("RESULT PASS");
+        mc.stop();
+        at = 0;
+        lines = List.of("wait 100000");
+    }
+
+    /** False to be asked again next tick. */
+    private boolean step(Minecraft mc, IntegratedServer server, String verb, String rest, long now) {
+        String[] a = rest.split("\\s+");
+        switch (verb) {
+            case "go" -> {                                             // go x z up yaw pitch: over the ground there
+                int x = Integer.parseInt(a[0]), z = Integer.parseInt(a[1]);
+                if (since == 0) {
+                    since = now;
+                    server.execute(() -> {
+                        var land = EarthSpawn.cubes(server.overworld()).generator();
+                        int y = Land.await(land, () -> Math.max(land.surfaceY(x, z), land.waterY(x, z))) + Integer.parseInt(a[2]);
+                        command(server, "tp @a " + x + " " + y + " " + z + " " + a[3] + " " + a[4]);
+                    });
+                }
+                if (Math.abs(mc.player.getBlockX() - x) > 40 || Math.abs(mc.player.getBlockZ() - z) > 40 || now - since < 80) return false;
+                if (CubicLevel.of(mc.level) instanceof ClientCubeWorld c && c.renderer().pendingCount() > 30 && now - since < 2400) return false;
+                log("at " + mc.player.blockPosition().toShortString() + " after " + (now - since) + " ticks");
+                since = 0;
+            }
+            case "wait" -> until = now + Integer.parseInt(a[0]);
+            case "do" -> server.execute(() -> command(server, rest));
+            case "term" -> server.execute(() -> {                      // term N: 0 is the start of spring, 14 of September
+                SolarDataManager year = SolarDataManager.get(server.overworld());
+                year.setSolarTermsDay(Integer.parseInt(rest) * year.getSolarTermLastingDays() + 3);
+                year.sendAndUpdate(server.overworld());
+            });
+            case "shot" -> Screenshot.grab(mc.gameDirectory, rest + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {});
+            case "watch" -> {                                          // watch TYPE|none: keep the crosshair on the nearest
+                watched = null;
+                if (rest.equals("none")) return true;
+                double best = 1e9;
+                for (Entity e : mc.level.entitiesForRendering())
+                    if (BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals(rest) && e.distanceTo(mc.player) < best) { best = e.distanceTo(mc.player); watched = e; }
+                if (watched == null) {
+                    if (since == 0) since = now;
+                    if (now - since < 200) return false;
+                    log("NOT THERE " + rest);
+                } else log("watching " + rest + " at " + (int) best);
+                since = 0;
+            }
+            case "scope" -> { use = rest.equals("on"); mc.player.getInventory().setSelectedSlot(0); }
+            case "count" -> {
+                int n = 0; double y = 0;
+                for (Entity e : mc.level.entitiesForRendering()) if (BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals(rest)) { n++; y += e.getDeltaMovement().horizontalDistance(); }
+                log(rest + ": " + n + ", moving " + Math.round(y / Math.max(1, n) * 100) / 100.0);
+            }
+            case "say" -> {
+                Progress p = ((AttachmentTarget) mc.player).getAttached(ElysiumGuide.PROGRESS);
+                log(rest + " | sun " + Almanac.sun(mc.level, mc.player.blockPosition()) + " " + Almanac.hour(mc.level, mc.player.blockPosition()) + " term " + Almanac.term(mc.level) + " " + Almanac.season(mc.level)
+                        + " | seen " + (p == null ? "" : p.species().keySet() + " parts " + p.parts()) + " | server sun " + Almanac.sun(server.overworld(), mc.player.blockPosition()));
+            }
+            case "learn" -> server.execute(() -> {                     // learn ECO SPECIES PARTS: writes it into the book
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                AttachmentTarget t = (AttachmentTarget) sp;
+                Progress p = t.getAttachedOrCreate(ElysiumGuide.PROGRESS);
+                int eco = Integer.parseInt(a[0]);
+                if (!p.regions().contains(eco)) p = p.withRegion(eco);
+                p = p.withSpecies(a[1], eco);
+                Map<String, Integer> parts = new java.util.HashMap<>(p.parts());
+                parts.put(a[1], Integer.parseInt(a[2]));
+                t.setAttached(ElysiumGuide.PROGRESS, new Progress(p.id(), p.species(), p.regions(), parts));
+            });
+            case "book" -> {                                           // book ECO SPECIES | book shut
+                if (rest.equals("shut")) { mc.setScreenAndShow(null); return true; }
+                try {
+                    Class<?> c = Class.forName("dev.elysium.guide.client.GuideScreen");
+                    set(c, "chapter", Integer.parseInt(a[0]));
+                    set(c, "species", a[1]);
+                    var make = c.getDeclaredConstructor();
+                    make.setAccessible(true);
+                    mc.setScreenAndShow((Screen) make.newInstance());
+                } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            }
+            default -> throw new IllegalArgumentException(verb);
+        }
+        return true;
+    }
+
+    private static void set(Class<?> c, String name, Object v) throws ReflectiveOperationException {
+        Field f = c.getDeclaredField(name);
+        f.setAccessible(true);
+        f.set(null, v);
+    }
+
+    private void aim(Minecraft mc) {
+        Vec3 to = watched.position().add(0, watched.getBbHeight() * 0.6, 0).subtract(mc.player.getEyePosition());
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90);
+        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+    }
+
+    private static void command(IntegratedServer server, String c) { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), c); }
+}

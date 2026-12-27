@@ -1,0 +1,23 @@
+{
+  "elysium_fauna:deer/elk": {"where": ["edge", "open", "ridge"], "hours": ["dawn", "dusk"], "seasons": ["autumn"], "doing": "call", "plate": "elysium_moments:elk"},
+  "elysium_moments:pronghorn": {"where": ["open"], "hours": ["day"], "doing": "run", "plate": "elysium_moments:pronghorn"},
+  "elysium_moments:crane": {"where": ["water"], "hours": ["dawn", "dusk"], "seasons": ["winter"], "doing": "lift", "plate": "elysium_moments:crane"},
+
+  "crittersandcompanions:otter": {"where": ["water"], "hours": ["dawn", "dusk"]},
+  "minecraft:armadillo": {"where": ["dry", "open", "edge"], "hours": ["night", "dusk"]},
+  "minecraft:cow": {"where": ["open"], "hours": ["day"]},
+  "minecraft:fox": {"where": ["edge", "woods", "snow"], "hours": ["dusk", "night", "dawn"]},
+  "minecraft:frog": {"where": ["water"], "hours": ["night", "dusk"], "seasons": ["spring", "summer"]},
+  "minecraft:goat": {"where": ["ridge", "rock"], "hours": ["day"]},
+  "minecraft:rabbit": {"where": ["open", "edge", "dry"], "hours": ["dawn", "dusk"]},
+  "minecraft:wolf": {"where": ["woods", "edge", "snow"], "hours": ["night", "dusk", "dawn"]},
+  "naturalist:alligator": {"where": ["water"], "hours": ["day"], "seasons": ["summer", "spring"]},
+  "naturalist:black_bear": {"where": ["woods", "edge"], "hours": ["dusk", "dawn"], "seasons": ["autumn", "summer", "spring"]},
+  "naturalist:boar": {"where": ["woods", "edge"], "hours": ["dusk", "night", "dawn"]},
+  "naturalist:deer": {"where": ["edge", "woods"], "hours": ["dusk", "dawn"]},
+  "naturalist:duck": {"where": ["water"], "hours": ["day", "dawn"]},
+  "naturalist:lizard": {"where": ["rock", "dry"], "hours": ["day"], "seasons": ["summer", "spring", "autumn"]},
+  "naturalist:snake": {"where": ["rock", "dry", "open"], "hours": ["dusk", "day"], "seasons": ["summer", "spring", "autumn"]},
+  "naturalist:turkey": {"where": ["edge", "woods"], "hours": ["dawn", "day"]},
+  "naturalist:vulture": {"where": ["open", "ridge", "rock"], "hours": ["day"]}
+}

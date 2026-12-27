@@ -34,3 +34,8 @@ species:
     title: Black bear
     text: >-
       Eats acorns and berries in autumn. It usually leaves first.
+  "elysium_fauna:deer/elk":
+    title: Elk
+    latin: Cervus canadensis
+    text: >-
+      The largest deer here. It summers in high meadows and drifts down to the pines when the snow comes.

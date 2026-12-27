@@ -5,6 +5,7 @@ import dev.elysium.guide.Guide;
 import dev.elysium.guide.GuidebookItem;
 import dev.elysium.guide.Net;
 import dev.elysium.guide.Progress;
+import dev.elysium.guide.Study;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -20,11 +21,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import java.util.List;
+
 public final class ElysiumGuideClient implements ClientModInitializer {
     private static final int SHOW_DONE = 60, REGION_WAIT = 100;
 
     private static Net.Focus focus = Net.Focus.NONE;
     private static String doneName = "";
+    private static List<String> earned = List.of();
     private static boolean newRecord;
     private static final double CROP = 0.56;          // share of screen height inside the spyglass ring
     private static final int SETTLE = 10, FRAMES = 3; // ticks for the zoom to finish, then frames to draw it
@@ -55,20 +59,21 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             newRecord = p.isNew();
             Progress progress = progress();
             boolean missing = progress != null && !java.nio.file.Files.exists(Photos.file(progress.id(), p.species()));
-            if ((p.isNew() || missing) && shoot < 0) {
+            if ((p.isNew() || missing || (p.earned() & Study.DOING) != 0) && shoot < 0) {      // the moment makes the better picture
                 shootKey = p.species();
                 shootEntity = p.entity();
                 shootPoint = p.point();
                 frame(p.distance(), p.extent());
             }
             doneName = p.species();
+            earned = p.earned() == 0 ? List.of() : icons(p.species(), p.earned());
             doneFor = SHOW_DONE;
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
         ClientPlayNetworking.registerGlobalReceiver(Net.Welcome.TYPE, (p, ctx) -> Titles.arrived(p.place()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            release(); here = 0; Titles.forget(); WorkshopSpread.forget();
+            release(); Plates.forget(); here = 0; Titles.forget(); WorkshopSpread.forget();
             if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0;
             focus = Net.Focus.NONE;
         });
@@ -125,6 +130,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     private static void tick(Minecraft mc) {
         if (doneFor > 0) doneFor--;
+        Plates.tick();
         Progress progress = progress();
         if (progress == null) return;
 
@@ -171,6 +177,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         if (doneFor > 0 && !doneName.isEmpty()) {
             String key = newRecord ? "elysium_guide.recorded" : "elysium_guide.known";
             g.centeredText(mc.font, Component.translatable(key, name(doneName)), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
+            for (int i = 0; i < earned.size(); i++) GuideScreen.hint(g, earned.get(i), cx - earned.size() * 9 + i * 18 + 1, y - 19, 16, 0xffffe29a);
         } else if (scoping && !focus.species().isEmpty()) {
             Component label = focus.known() ? name(focus.species())
                     : Component.translatable(focus.animal() ? "elysium_guide.observing.animal" : "elysium_guide.observing.plant");
@@ -179,6 +186,16 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             g.fill(cx - 31, y + 9, cx + 31, y + 13, 0xa0000000);
             g.fill(cx - 30, y + 10, cx - 30 + 60 * focus.ticks() / focus.need(), y + 12, 0xffffe29a);
         }
+    }
+
+    /** The margin drawings of the parts just learned. */
+    private static List<String> icons(String species, int parts) {
+        for (Guide.Chapter c : Guide.CHAPTERS.values())
+            for (Guide.Species s : c.species())
+                if (s.id().equals(species))
+                    return java.util.stream.IntStream.of(Study.WHERE, Study.WHEN, Study.DOING).filter(b -> (parts & b) != 0).boxed()
+                            .flatMap(b -> Study.of(s).icons(b).stream()).toList();
+        return List.of();
     }
 
     /** Corner brackets around whatever is being observed. */

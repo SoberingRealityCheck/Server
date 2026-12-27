@@ -38,6 +38,11 @@ species:
     title: Turkey vulture
     text: >-
       Rides warm air for hours, searching for carrion.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      Neither a deer nor a true antelope, but the last of its own family.
 departures:
-  - Pronghorn and prairie dog are on the wishlist.
+  - Prairie dog is on the wishlist.
   - The snake uses Naturalist's own model and is not a specific rattlesnake.

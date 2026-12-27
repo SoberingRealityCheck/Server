@@ -27,3 +27,8 @@ species:
   "naturalist:vulture":
     title: Turkey vulture
     text: Soars with its wings in a shallow V, searching for carrion.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      Herds walk well over a hundred kilometres between summer and winter range, by paths thousands of years old.

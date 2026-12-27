@@ -1,7 +1,9 @@
 package dev.elysium.guide.client;
 
 import dev.elysium.guide.Guide;
+import dev.elysium.guide.ElysiumGuide;
 import dev.elysium.guide.Progress;
+import dev.elysium.guide.Study;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -34,6 +36,7 @@ final class GuideScreen extends Screen {
     private static int chapter;           // 0 = contents, WORKSHOP = the workshop
     private static String species;
     private static int scroll, listScroll;
+    private static boolean photo;         // the page shows the photograph large instead of the drawing
 
     private final List<Link> links = new ArrayList<>();
 
@@ -154,7 +157,7 @@ final class GuideScreen extends Screen {
                 g.fill(x, ly + 9, x + TEXT, ly + 10, SOFT);
             } else if (row.species() != null) {
                 String id = row.species().id();
-                link(g, clip(row.species().name(), TEXT - 6), x + 6, ly, mx, my, () -> species = id);
+                link(g, clip(row.species().name(), TEXT - 6), x + 6, ly, mx, my, () -> { species = id; photo = false; });
             }
         }
         if (listScroll + fit < rows.size()) g.text(font, "▼", x + TEXT - 6, y + 192, SOFT, false);
@@ -164,8 +167,45 @@ final class GuideScreen extends Screen {
         link(g, "‹ " + Component.translatable("elysium_guide.list").getString(), x, y + 192, mx, my, () -> species = null);
         g.text(font, clip(s.name(), TEXT), x, y, INK, false);
         wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
-        photo(g, p, s.id(), x + 27, y + 24, 80, 80);
+        if (s.animal()) study(g, p, s, x, y + 21, mx, my);
+        else photo(g, p, s.id(), x + 27, y + 24, 80, 80);
         wrapped(g, Component.literal(s.text()), x, y + 111, INK, 9);
+    }
+
+    /**
+     * The drawing of an animal, as finished as what the player has learned of it, with the small margin drawings beside it:
+     * faint where something is still to be found out. The player's photograph is kept as a small print; a click swaps them.
+     */
+    private void study(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
+        Study study = Study.of(s);
+        int have = p.parts(s.id());
+        Identifier plate = Plates.get(p.id(), s, study.stage(have));
+        if (photo) photo(g, p, s.id(), x + 17, y + 3, 80, 80);
+        else if (plate != null) g.blit(RenderPipelines.GUI_TEXTURED, plate, x, y, 0, 0, Plates.W, Plates.H, Plates.W, Plates.H);
+        int margin = x + TEXT - 18, row = y - 2;
+        for (int part : new int[]{Study.WHERE, Study.WHEN, Study.DOING}) {
+            if ((study.parts() & part) == 0) continue;
+            for (String icon : study.icons(part)) {
+                hint(g, icon, margin + 1, row, 16, (have & part) != 0 ? INK : 0x5580684a);
+                row += 17;
+            }
+        }
+        if (Photos.get(p.id(), s.id()) == null) { photo = false; return; }
+        int py = y + Plates.H - 19;
+        boolean over = mx >= margin - 1 && mx < margin + 19 && my >= py - 1 && my < py + 19;
+        g.fill(margin - 1, py - 1, margin + 19, py + 19, over ? 0xffffffff : 0xfffaf4e2);
+        g.outline(margin - 1, py - 1, 20, 20, 0xff96805c);
+        if (!photo) g.blit(RenderPipelines.GUI_TEXTURED, Photos.get(p.id(), s.id()), margin + 1, py + 1, 0, 0, 16, 16, 16, 16);
+        else if (plate != null) g.blit(RenderPipelines.GUI_TEXTURED, plate, margin + 1, py + 3, 0, 0, 16, 12, 16, 12);
+        area(margin - 1, py - 1, 20, 20, () -> photo = !photo);
+    }
+
+    private static final Identifier HINTS = ElysiumGuide.id("textures/gui/hints.png");
+
+    /** One of the small margin drawings, in any colour. */
+    static void hint(GuiGraphicsExtractor g, String icon, int x, int y, int size, int colour) {
+        int i = Study.ICONS.indexOf(icon);
+        if (i >= 0) g.blit(RenderPipelines.GUI_TEXTURED, HINTS, x, y, i * size, 0, size, size, size * Study.ICONS.size(), size, colour);
     }
 
     private void photo(GuiGraphicsExtractor g, Progress p, String key, int x, int y, int w, int h) {
