@@ -46,6 +46,23 @@ public interface CubeGenerator {
     default void attach(ServerLevel level) {}
     /** Generated ground height (top solid block) for a column. */
     int surfaceY(int x, int z);
+    /** What this generator is made of beyond the mods installed, such as the version of its map: another answer means the same place may come out different. */
+    default String edition() { return ""; }
+    /** Hands over the notes on land already visited, which the generator must keep to. Called once, before {@link #attach}. */
+    default void remember(Explored explored) {}
+    /** A height, by cube Y, above which a cube column holds nothing generated. May be too high, never too low. */
+    default int highestCube(int cubeX, int cubeZ) {
+        int high = Integer.MIN_VALUE;
+        for (int i = 0; i < 256; i++) high = Math.max(high, skyTopY((cubeX << 4) + (i & 15), (cubeZ << 4) + (i >> 4)));
+        return high >> 4;
+    }
+    /**
+     * What stands on the ground of a cube column and reaches past it, such as a ruin: for each, the cube columns it covers and
+     * its lowest and highest cube Y. Whoever sees one end should find the rest unchanged later. Slow; call off-thread.
+     */
+    default List<Whole> wholes(int cubeX, int cubeZ) { return List.of(); }
+    /** Something built, by the {@link io.github.pirut.chunks3.CubeKey#column} of each cube column it covers. */
+    record Whole(it.unimi.dsi.fastutil.longs.LongList columns, int low, int high) {}
     /**
      * Lowest generated ground of a 16 by 16 cube column, for telling which cubes lie buried under it. Slow the first
      * time for a column; call off-thread.
