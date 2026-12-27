@@ -65,6 +65,23 @@ public interface CubeGenerator {
      * worker threads.
      */
     void farColumn(int level, int columnX, int columnZ, FarColumn out);
+    /** One point of distant land: its ground, the top water block over it (or {@link Integer#MIN_VALUE}) and its biome (null when not asked for). */
+    record Glimpse(int ground, int water, @javax.annotation.Nullable net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {}
+    /**
+     * What a far level shows at a point, for maps of land nobody has been to. As cheap as the far view, and from the same
+     * data; the biome costs several times the height. Null where the generator can't say. Any thread; fails like {@link #farColumn}.
+     */
+    default @javax.annotation.Nullable Glimpse glimpse(int level, int x, int z, boolean biome) { return null; }
+
+    /** Top of the ground floor of the building on a column, or {@link Integer#MIN_VALUE} where none was generated. For maps. */
+    default int buildingFloor(int x, int z) { return Integer.MIN_VALUE; }
+    /** Something large that was built, for maps: what it is ({@code castle}, {@code village}, ...) and a block on the ground in its middle. */
+    record Place(String kind, net.minecraft.core.BlockPos at) {}
+    /**
+     * The places whose middle is in a rectangle of blocks, corners included. The server thread asks, about every half second
+     * for each player: must not wait, and leaves out what is not worked out yet.
+     */
+    default List<Place> places(int x0, int z0, int x1, int z1) { return List.of(); }
 
     /** Top block of the sea: players arrive on ground above it. */
     int seaLevel();

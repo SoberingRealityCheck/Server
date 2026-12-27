@@ -173,6 +173,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     EarthCourts courts() { return courts; }
     public EarthCastles castles() { return castles; }
+
+    /** For the map: the castles, villages, halls and battlefields laid out so far. */
+    @Override public List<Place> places(int x0, int z0, int x1, int z1) {
+        return castles.known(x0, z0, x1, z1).stream().map(k -> new Place(k.kind(), new BlockPos(k.x(), k.y(), k.z()))).toList();
+    }
     EarthSites sites() { return sites; }
     OldRoads roads() { return roads; }
 
@@ -197,6 +202,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
 
     /** The ruined towns, for what else is built: {@link Towns#covers} says where they are. */
     public Towns towns() { return towns; }
+
+    @Override public int buildingFloor(int x, int z) {
+        int floor = towns.floor(x, z);
+        return floor == Towns.NOTHING ? Integer.MIN_VALUE : floor;
+    }
 
     /** What the towns ask about the land. Heights are of the natural ground, so that asking never comes back here. */
     private final class TownLand implements Towns.Land {

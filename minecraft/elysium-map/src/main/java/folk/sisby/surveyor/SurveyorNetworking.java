@@ -49,6 +49,7 @@ public class SurveyorNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(SyncLandmarksAddedPacket.ID, SyncLandmarksAddedPacket.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SyncLandmarksRemovedPacket.ID, SyncLandmarksRemovedPacket.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SyncLandmarksRequestedPacket.ID, SyncLandmarksRequestedPacket.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(dev.elysium.map.VistaPacket.ID, dev.elysium.map.VistaPacket.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(S2CUpdateRegionPacket.ID, S2CUpdateRegionPacket.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(S2CStructuresAddedPacket.ID, S2CStructuresAddedPacket.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(S2CGroupChangedPacket.ID, S2CGroupChangedPacket.CODEC);

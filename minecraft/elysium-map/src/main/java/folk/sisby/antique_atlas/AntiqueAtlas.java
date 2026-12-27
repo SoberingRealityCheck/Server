@@ -15,10 +15,12 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
@@ -106,10 +108,20 @@ public class AntiqueAtlas implements ClientModInitializer {
 			Multimap<UUID, Identifier> landmarks = HashMultimap.create(k);
 			onClientThread(() -> WorldAtlasData.getOrCreate(s.dimension()).onLandmarksRemoved(s, landmarks));
 		});
+		ClientPlayNetworking.registerGlobalReceiver(dev.elysium.map.VistaPacket.ID, (packet, context) -> {
+			try {
+				WorldAtlasData.getOrCreate(Level.OVERWORLD).surface().see(dev.elysium.map.Vista.unpack(packet.x(), packet.z(), packet.packed()));
+			} catch (java.io.IOException e) {
+				LOGGER.error("[Elysium Map] A piece of the view came broken", e);
+			}
+		});
 		ClientTickEvents.END_LEVEL_TICK.register(w -> SurveyorClient.getSummaries(Minecraft.getInstance().getConnection()).values().forEach(s -> WorldAtlasData.getOrCreate(s.dimension()).tick(s)));
 		CommonLifecycleEvents.TAGS_LOADED.register((manager, client) -> Minecraft.getInstance().execute(() -> BiomeTileProviders.getInstance().registerFallbacks(manager.lookupOrThrow(Registries.BIOME))));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BiomeTileProviders.getInstance().clearFallbacks());
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> WorldAtlasData.WORLDS.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			WorldAtlasData.WORLDS.clear();
+			AtlasScreen.forgetZoom();
+		});
 
 		WorldSummary.enableTerrain();
 		WorldSummary.enableStructures();
