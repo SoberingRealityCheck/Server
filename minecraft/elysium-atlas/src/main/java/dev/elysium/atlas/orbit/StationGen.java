@@ -52,7 +52,6 @@ public final class StationGen {
     public int[] arrival;
 
     public record Hall(int y, int height, String kind) {}
-    private record Tier(int top, int bottom, int r, int armW) {}
     /** A vent at {x, y, z} throwing a player {@code rise} blocks; a sealed one waits for its floor to be fought. */
     public record Lift(int x, int y, int z, int rise, boolean sealed) {}
     public final List<Lift> lifts = new ArrayList<>();
@@ -108,10 +107,11 @@ public final class StationGen {
         four(u0, u1, y0, y1, -v, -v, m);
     }
 
-    private void octagon(int y, int r, int m) {
+    /** A round slab. */
+    private void disc(int y, int r, int m) {
         for (int x = -r; x <= r; x++)
             for (int z = -r; z <= r; z++)
-                if (Math.abs(x) + Math.abs(z) <= (int) (r * 1.45)) blk(x, y, z, m);
+                if (x * x + z * z <= r * r + r) blk(x, y, z, m);
     }
 
     private int pick(int a, int b) { return a + rng.nextInt(b - a + 1); }
@@ -121,68 +121,25 @@ public final class StationGen {
     // ---- the outside -----------------------------------------------------------------------------------------
 
     private void run() {
+        shape();
         ring();
-        List<Tier> tiers = spire();
+        body();
         int pendR = pick(10, 13), pendLen = pick(180, 240);
         double transept = span(0.22, 0.3);
         int broken = rng.nextDouble() < 0.75 ? rng.nextInt(4) : -1;
         for (int side = 0; side < 4; side++)
+            if (side != 2)           // nothing hangs in front of the great window
             turretPendant(side, pendR, DECK - 8, side < 2 ? pendLen : (int) (pendLen * transept), side == broken);
         int flyers = pick(2, 3);
         for (int i = 0; i < flyers; i++) {
             int y = DECK - 42 - i * pick(40, 48);
-            Room drum = y >= CONFESSION.floor ? CONFESSION : y >= DRAW.floor ? DRAW : DEPARTURES;
-            flyer(drum.a + WALL_THICK, ARM - pendR + 2, y, y - pick(4, 14), 4 - i, 2);
+            flyer((int) radius(y) - 1, ARM - pendR + 2, y, y - pick(4, 14), 4 - i, 2);
             arms(2, ARM - pendR + 1, ARM, y - 1, y, -1, 1, TRIM);     // the collar it lands on
         }
         receiver();
-        drums();
-        windowLights();       // before the halls are carved, so only the outer skin can be lit
         interior();
         restraints();
         sweep();
-    }
-
-    /**
-     * Windows still lit, so the outside reads against the dark. Some stretches of a face have power and most do not.
-     * Only solid blocks change, so nothing about the walk does. None on the ring's level.
-     */
-    private void windowLights() {
-        double powered = span(0.4, 0.6), share = span(0.35, 0.55);
-        int storey = pick(5, 7), bay = pick(3, 4);
-        java.util.Map<Integer, Integer> stretches = new java.util.HashMap<>();
-        for (int y = TIP + 8; y < DECK - 16; y += storey)
-            for (int x = -ARM; x <= ARM; x++)
-                for (int z = -ARM; z <= ARM; z++) {
-                    if (!wall(x, y, z) || !wall(x, y + 1, z)) continue;
-                    for (int d = 0; d < 4; d++) {
-                        int dx = SIDES[d][0], dz = SIDES[d][1];
-                        if (Math.floorMod(dx == 0 ? x : z, bay) != 0 || !open(x, y, z, dx, dz)) continue;
-                        // 0: dark stretch, else the light its windows burn with
-                        int light = stretches.computeIfAbsent((y / (storey * 3)) * 4 + d,
-                                k -> rng.nextDouble() > powered ? (int) AIR : rng.nextInt(6) == 0 ? (int) COLD : (int) WARM);
-                        if (light != AIR && rng.nextDouble() < share) put(x, x, y, y + 1, z, z, light);
-                        break;
-                    }
-                }
-    }
-
-    private boolean wall(int x, int y, int z) {
-        byte m = at(x, y, z);
-        return m == HULL || m == TILE || m == BRICK || m == RECESS;
-    }
-
-    /** Open sky for a good way out from this face. */
-    private boolean open(int x, int y, int z, int dx, int dz) {
-        for (int k = 1; k <= 14; k++)
-            if (at(x + dx * k, y, z + dz * k) != AIR && at(x + dx * k, y, z + dz * k) != LAMP) return false;
-        return true;
-    }
-
-    private static Tier tierAt(List<Tier> tiers, int y) {
-        for (Tier t : tiers)
-            if (y >= t.bottom && y <= t.top) return t;
-        return y > tiers.get(0).top ? tiers.get(0) : tiers.get(tiers.size() - 1);
     }
 
     /**
@@ -291,14 +248,14 @@ public final class StationGen {
         keel(false, ARM + 10, 15, 17, pick(9, 13), 34, pick(16, 20));
         // where the arms cross, the deck stays open
         for (int x = -half - 1; x <= half + 1; x++) put(x, x, DECK + 1, DECK + 40, -half - 1, half + 1, AIR);
-        int a = CONFESSION.a + WALL_THICK, diag = CONFESSION.diag + (int) (WALL_THICK * 1.5), bays = new int[]{8, 12, 16}[rng.nextInt(3)];
+        int a = 106, bays = new int[]{8, 12, 16}[rng.nextInt(3)];
         for (int x = -a; x <= a; x++)
             for (int z = -a; z <= a; z++) {
-                if (!inside(x, z, a, diag)) continue;
                 double d = Math.hypot(x, z);
+                if (d > a) continue;
                 put(x, x, DECK - 3, DECK, z, z, HULL);
                 if (Math.abs(d % 9) < 1) blk(x, DECK, z, TRIM);
-                if (!inside(x, z, a - 1, diag - 2)) {
+                if (d > a - 1.3) {
                     // a run of pointed arches round the arena
                     double t = (Math.atan2(z, x) * a / 7) % 1;
                     double p = Math.abs((t + 1) % 1 - 0.5) * 2;          // 0 mid-arch, 1 on a post
@@ -322,22 +279,6 @@ public final class StationGen {
                 else if (off < 1.2 && d > 11) blk(x, DECK, z, BRICK);
                 else if (Math.abs(off - 3) < 0.6 && d > 22) blk(x, DECK, z, RECESS);
             }
-        for (int k = 0; k < bays * 2; k++) {
-            double ang = Math.PI * (k + 0.5) / bays, cos = Math.cos(ang), sin = Math.sin(ang);
-            int length = k % 2 == 0 ? 22 : 11;
-            for (int d = -2; d <= length; d++) {
-                int w = (int) Math.round(Math.PI * a / bays * 0.42 * (1 - Math.pow(Math.max(0, d) / (double) length, 0.8)));
-                for (int v = -w; v <= w; v++) {
-                    int x = (int) Math.round((a + d) * cos - v * sin), z = (int) Math.round((a + d) * sin + v * cos);
-                    put(x, x, DECK - (Math.abs(v) < 2 ? 3 : 1), DECK, z, z, v == 0 || Math.abs(v) == w ? TRIM : TILE);
-                }
-            }
-            int x = (int) Math.round((a + length) * cos), z = (int) Math.round((a + length) * sin);
-            for (int d = 1; d <= length / 2; d++) blk(x, DECK + d, z, d < length / 3 ? WALL : ROD);
-            for (int d = 4; d <= 4 + length / 2; d++) blk(x, DECK - d, z, d < 4 + length / 3 ? WALL : ROD);
-            blk(x, DECK - 2, z, TRIM);
-            blk(x, DECK - 3, z, TRIM);
-        }
         for (int k = 0; k < bays; k++) {
             double ang = 2 * Math.PI * (k + 0.5) / bays;
             int x = (int) Math.round(64 * Math.cos(ang)), z = (int) Math.round(64 * Math.sin(ang));
@@ -361,203 +302,17 @@ public final class StationGen {
             else blk(x, DECK + height + 1, z, COLD);
         }
         // the plinth at the centre: the game's exit portal comes down on it
-        octagon(DECK + 1, 9, BRICK);
-        octagon(DECK + 2, 7, BRICK);
-        octagon(DECK + 2, 4, RECESS);
-    }
-
-    private void pinnacle(int u, int v, int top, int length, int r) {
-        int shaft = (int) (length * 0.55);
-        for (int y = top - length; y <= top; y++) {
-            int d = top - y;
-            int rr = d < shaft ? r : Math.max(0, (int) Math.round(r * (1 - (double) (d - shaft) / (length - shaft))));
-            four(u - rr, u + rr, y, y, v - rr, v + rr, TILE);
-            four(u - rr, u + rr, y, y, -v - rr, -v + rr, TILE);
-        }
-        for (int d : new int[]{2, shaft}) {
-            int rr = r + 1;
-            four(u - rr, u + rr, top - d, top - d, v - rr, v + rr, TRIM);
-            four(u - rr, u + rr, top - d, top - d, -v - rr, -v + rr, TRIM);
-        }
-    }
-
-    private void lancet(int face, int v, int yTop, int yBot, int half, int depth, boolean pierce, boolean lit) {
-        int point = half * 2 + 1;
-        for (int y = yBot - 1; y <= yTop + 1; y++) {
-            int k = y - yBot;
-            int w = k >= point ? half : Math.floorDiv((int) Math.floor(k * (half + 0.5)), point);
-            int frame = k >= point ? half + 1 : w + 1;
-            if (w >= 0 && k >= 0 && y <= yTop) {
-                four(face - depth + 1, face, y, y, v - w, v + w, AIR);
-                if (!pierce) four(face - depth, face - depth, y, y, v - w, v + w, RECESS);
-            }
-            for (int s = -1; s <= 1; s += 2) {
-                int vv = v + s * Math.min(frame, half + 1);
-                four(face + 1, face + 1, y, y, vv, vv, TRIM);
-            }
-        }
-        if (half >= 2) {
-            four(face - 1, face - 1, yBot + 2, yTop, v, v, TRIM);
-            for (int k = 0; k < half; k++)
-                for (int s = -1; s <= 1; s += 2) four(face - 1, face - 1, yTop - k, yTop - k, v + s * k, v + s * k, TRIM);
-        }
-        if (lit) four(face - depth + 1, face - depth + 1, yTop - 2, yTop - 2, v, v, WARM);
-    }
-
-    private void rose(int face, int y, int radius, int spokes, double phase) {
-        for (int dv = -radius - 2; dv <= radius + 2; dv++)
-            for (int dy = -radius - 2; dy <= radius + 2; dy++) {
-                double d = Math.hypot(dv, dy);
-                if (d > radius + 2.3) continue;
-                double a = Math.atan2(dy, dv) + phase;
-                double turn = a * spokes / (2 * Math.PI);
-                boolean spoke = Math.abs(turn - Math.floor(turn) - 0.5)
-                        > 0.5 - 0.42 * spokes / (2 * Math.PI * Math.max(d, 1));
-                boolean rim = radius <= d || Math.abs(d - radius * 0.55) < 0.8 || d < radius * 0.18 + 0.8;
-                four(face - 3, face, y + dy, y + dy, dv, dv, AIR);
-                if (d >= radius) four(face - 3, face + (d < radius + 1.3 ? 2 : 1), y + dy, y + dy, dv, dv,
-                        d < radius + 1.3 ? TRIM : TILE);
-                else if (rim || spoke) four(face - 1, face, y + dy, y + dy, dv, dv, TRIM);
-            }
-    }
-
-    private List<Tier> spire() {
-        int n = pick(3, 4), r0 = pick(40, 46), lancets = pick(1, 3), pierceFrom = pick(1, 3);
-        int course = rng.nextBoolean() ? 9 : pick(10, 17), blade = pick(60, 80);
-        double shrink = span(0.66, 0.9), taper = span(0.45, 0.68), armFrac = span(0.34, 0.46);
-        double finDrop = span(0.12, 0.34), lit = span(0, 0.18), pinLen = span(0.45, 0.95);
-        int yTop = FLOOR_1 - 4, total = yTop - TIP - blade;
-        double sum = 0;
-        for (int i = 0; i < n; i++) sum += Math.pow(shrink, i);
-        List<Tier> tiers = new ArrayList<>();
-        int y = yTop;
-        for (int i = 0; i < n; i++) {
-            int h = Math.max(14, (int) (Math.pow(shrink, i) / sum * total));
-            int r = Math.max(7, (int) Math.round(r0 * (1 - (double) i / n * taper)));
-            int armW = Math.max(2, (int) Math.round(r * armFrac));
-            int y0 = y - h;
-            tiers.add(new Tier(y, y0, r, armW));
-            int core = Math.max(4, (int) (r * 0.52));
-            for (int yy = y0; yy <= y; yy++) octagon(yy, core, TILE);
-            for (int k = 2; k < core - 1; k += 3) {
-                int u = k + (int) (core * 0.45) - 1, v = (int) (core * 1.45) - u, drop = pick(2, 8);
-                for (int sx = -1; sx <= 1; sx += 2)
-                    for (int sz = -1; sz <= 1; sz += 2)
-                        put(sx * u, sx * u, y0 - drop / 2, y - 8 - drop, sz * (v + 1), sz * (v + 1), BRICK);
-            }
-            four(0, r - 3, y0, y, -armW, armW, TILE);
-            blades(r, armW, y0, y, h, finDrop);
-            int diag = (int) (core * 0.72) + 1;
-            for (int s = -1; s <= 1; s += 2)
-                for (int t = -1; t <= 1; t += 2) put(s * diag - 1, s * diag + 1, y0 - 3, y - 2, t * diag - 1, t * diag + 1, TRIM);
-            int count = armW >= 7 ? lancets : 1;
-            int half = Math.min(4, Math.max(1, (2 * armW - 2) / (count * 2 + 1) / 2 + (count == 1 ? 1 : 0)));
-            double width = 2.0 * armW / count;
-            for (int k = 0; k < count; k++) {
-                int v = (int) Math.round(-armW + width * (k + 0.5));
-                if (h > 26) lancet(r - 1, v, y - 7, y0 + h / 4, half, 4, i >= pierceFrom, rng.nextDouble() < lit);
-            }
-            for (int yy = y - 12; yy > y0 + 6; yy -= course) {
-                four(r - 3, r, yy, yy, armW - 1, armW, TRIM);
-                four(r - 3, r, yy, yy, -armW, -armW + 1, TRIM);
-            }
-            for (int k = 0; k < 3; k++) {
-                int out = k == 1 ? 2 : 1;
-                four(0, r + out, y - k, y - k, -armW - out, armW + out, k == 1 ? TRIM : BRICK);
-            }
-            for (int k = 0; k < armW + 3; k++)
-                for (int s = -1; s <= 1; s += 2) {
-                    int vv = s * (armW + 1 - k);
-                    four(r, r + 1, y - 3 - (int) (k * 1.6) - 1, y - 3 - (int) (k * 1.6), vv, vv, TRIM);
-                }
-            if (i > 0) pinnacle(r - 1, armW + 2, y - 3, (int) (h * pinLen), r > 14 ? 1 : 0);
-            y = y0;
-        }
-        tail(tiers.get(n - 1), span(0.4, 0.6));
-        return tiers;
+        disc(DECK + 1, 9, BRICK);
+        disc(DECK + 2, 7, BRICK);
+        disc(DECK + 2, 4, RECESS);
     }
 
     // ---- the carving ------------------------------------------------------------------------------------------
 
-    /** A block on one face of the spire: u out from the axis, v along the face (to the viewer's left). */
-    private void face(int side, int u, int y, int v, int m) {
-        blk(u * SIDES[side][0] - v * SIDES[side][1], y, u * SIDES[side][1] + v * SIDES[side][0], m);
-    }
-
-    private static final int[] FLUTE = {4, 1, 3, 2, 1, 4, 2, 1, 3, 2};
-
-    /** Layers: hanging fluted blades of many depths, longest in the middle, under stacked chevrons. */
-    private void blades(int r, int armW, int y0, int y, int h, double finDrop) {
-        int[] drop = new int[armW + 1], tip = new int[armW + 1];
-        for (int v = 0; v <= armW; v++) {
-            double edge = (double) v / armW;
-            drop[v] = (int) ((1 - Math.pow(edge, 1.5)) * h * finDrop) + rng.nextInt(4);
-            tip[v] = 2 + rng.nextInt(6);
-        }
-        int crown = y - 14;
-        for (int side = 0; side < 4; side++) {
-            int in = (side + 2) % 4;
-            for (int v = -armW; v <= armW; v++) {
-                int w = Math.abs(v), depth = FLUTE[w % FLUTE.length], foot = y0 - drop[w], base = r - 3;
-                for (int yy = foot; yy < crown + w / 2; yy++) {
-                    for (int k = 0; k < depth; k++) face(side, base + k, yy, v, TRIM);
-                    boolean band = Math.floorMod(yy + w * 3, 11) == 0;
-                    face(side, base + depth, yy, v, band ? SLAB_HIGH : w % 2 == 1 ? WALL : TILE);
-                }
-                face(side, base + depth, foot - 1, v, UNDER_E + in);
-                for (int k = 0; k < depth; k++) face(side, base + k, foot - 1, v, TILE);
-                for (int k = 0; k < tip[w]; k++)
-                    face(side, base + depth, foot - 2 - k, v, k < tip[w] / 3 ? TILE : k < tip[w] - 1 ? WALL : ROD);
-            }
-            for (int n = 0; n < 4; n++)
-                for (int v = -armW - 1 + n; v <= armW + 1 - n; v++) {
-                    int yy = crown + n * 3 + Math.abs(v) / 2, u = r + n;
-                    int toward = v > 0 ? (side + 1) % 4 : (side + 3) % 4;
-                    for (int k = r - 3; k < u; k++) face(side, k, yy, v, RECESS);
-                    face(side, u, yy, v, v % 2 == 0 ? SLAB_LOW : TRIM);
-                    face(side, u, yy + 1, v, STAIR_E + toward);
-                    face(side, u, yy - 1, v, UNDER_E + toward);
-                }
-            // the flanks of each arm: ribs and hanging points, so no face is left flat
-            for (int u = (int) (r * 0.5); u < r - 3; u += 3)
-                for (int s = -1; s <= 1; s += 2) {
-                    int v = s * (armW + 1), foot = y0 - rng.nextInt(7), low = (int) (r * 0.5);
-                    for (int yy = foot; yy < crown - (u - low) % 9; yy++)
-                        face(side, u, yy, v, Math.floorMod(yy + u, 13) == 0 ? TILE : WALL);
-                    face(side, u, crown - (u - low) % 9, v, UNDER_E + (s > 0 ? (side + 3) % 4 : (side + 1) % 4));
-                    face(side, u, foot - 1, v, ROD);
-                }
-            // unseen lamps, so the carving casts its own shade
-            for (int yy = y - 4; yy > y0; yy -= 13) {
-                face(side, r + 7, yy, armW + 4, LAMP);
-                face(side, r + 9, yy - 6, -armW - 2, LAMP);
-            }
-        }
-    }
 
     /** South: the spire's short side turret is there, so nothing long hangs in front of the wheel. */
     private static final int GREAT = 1;
     private int greatY, greatR, greatFace;
-
-    private void tail(Tier last, double shortBlade) {
-        int base = last.bottom + 2, r = last.r;
-        for (int pass = 0; pass < 2; pass++) {
-            int sides = pass == 0 ? 2 : 4;
-            int start = pass == 0 ? TIP : TIP + (int) ((base - TIP) * shortBlade);
-            for (int yy = start; yy < base; yy++) {
-                double f = (double) (yy - TIP) / (base - TIP), g = (double) (yy - start) / (base - start);
-                int inner = 3 + (int) (2 * (1 - f));
-                int out = inner + 1 + (int) ((r - 4) * Math.pow(g, 0.8));
-                int thick = Math.max(0, (int) Math.round((out - inner) * 0.3));
-                arms(sides, inner, out, yy, yy, -thick, thick, TILE);
-                for (int k = 0, v = -thick; v <= thick; k++, v += 2)
-                    if (g > 0.07 * (Math.abs(v) + k % 2)) arms(sides, inner, out + 1 - Math.abs(v) / 2, yy, yy, v, v, BRICK);
-                if (g > 0.12) arms(sides, out, out + 1, yy, yy, 0, 0, TRIM);
-                if ((base - yy) % 19 < 2 && f > 0.2) arms(sides, 0, inner, yy, yy, 0, 0, TRIM);
-            }
-        }
-        put(-3, 3, GALLERY + 1, base - 1, -3, 3, TRIM);
-    }
 
     private void flyer(int u0, int u1, int from, int to, int width, int sides) {
         int n = (u1 - u0) * 3;
@@ -610,12 +365,12 @@ public final class StationGen {
     /** Where the warp tether arrives: a gallery with a door, and claws round the beam. */
     private void receiver() {
         int r = pick(11, 14), y = GALLERY, claw = pick(28, 40);
-        octagon(y - 1, r - 2, BRICK);
-        octagon(y, r, HULL);
+        disc(y - 1, r - 2, BRICK);
+        disc(y, r, HULL);
         for (int x = -r; x <= r; x++)
             for (int z = -r; z <= r; z++) {
-                int ax = Math.abs(x), az = Math.abs(z), oct = (int) (r * 1.45);
-                if (ax + az <= oct && (Math.max(ax, az) == r || ax + az >= oct - 1)) blk(x, y + 1, z, TRIM);
+                double d = Math.hypot(x, z);
+                if (d <= r + 0.4 && d > r - 1.1) blk(x, y + 1, z, TRIM);
             }
         for (int[] uv : new int[][]{{r, (int) (r * 0.45)}, {(int) (r * 0.45), r}})
             for (int sx = -1; sx <= 1; sx += 2)
@@ -705,122 +460,107 @@ public final class StationGen {
 
     private static boolean isStair(byte m) { return m >= STAIR_E && m <= STAIR_N; }
 
-    /** The last vent comes out through an open flower: eight tall ribs curling back, the four ways off between. */
-    private void flower(int cx, int cz) {
-        for (int k = 0; k < 8; k++) {
-            double a = Math.PI / 8 + k * Math.PI / 4;
-            int height = k % 2 == 0 ? 15 : 11;
-            int x = (int) Math.round(6.4 * Math.cos(a)), y = DECK, z = (int) Math.round(6.4 * Math.sin(a));
-            blk(cx + x, y, cz + z, TRIM);
-            for (int i = 1; i <= 52; i++) {
-                // up and out, then the tip curls over and hangs
-                double t = Math.min(1, i / 40.0), curl = Math.max(0, i - 40) / 12.0;
-                double r = 6.4 + 6 * t * t + 2.5 * curl, up = height * t * (1.7 - 0.7 * t) - 4 * curl * curl;
-                int tx = (int) Math.round(r * Math.cos(a)), tz = (int) Math.round(r * Math.sin(a)), ty = DECK + (int) Math.round(up);
-                // one face at a time, so that no block hangs by a corner
-                while (x != tx || y != ty || z != tz) {
-                    if (y != ty) y += Integer.signum(ty - y);
-                    else if (x != tx) x += Integer.signum(tx - x);
-                    else z += Integer.signum(tz - z);
-                    blk(cx + x, y, cz + z, t < 0.75 ? TRIM : WALL);
-                }
-            }
-            blk(cx + x, y - 1, cz + z, LANTERN);
-        }
-    }
-
-    // ---- the three halls ------------------------------------------------------------------------------------
-
-    /*
-     * One plan, three sizes. Each hall is a great eight-sided room inside a drum of its own, its floor laid out
-     * around the axis. From the bottom: the departures, where the old world left; the draw, where it took its
-     * power; the confession, with the whole story round the walls under one vault. You cross each hall to reach
-     * the next vent. x east, z south.
-     */
-    private static final int FLOOR_1 = GALLERY + 216, FLOOR_2 = FLOOR_1 + 40, FLOOR_3 = FLOOR_2 + 48;
-    /** Apothem, and the limit of |x| + |z|, inside each hall; the roof slab starts at {@code top + 1}. */
-    private record Room(int floor, int top, int a, int diag) {
-        boolean in(int x, int z) { return inside(x, z, a, diag); }
-        /** 0 on the axis, 1 on the wall. */
-        double out(int x, int z) { return Math.max(Math.max(Math.abs(x), Math.abs(z)) / (double) a, (Math.abs(x) + Math.abs(z)) / (double) diag); }
-    }
-    private static final Room DEPARTURES = new Room(FLOOR_1, FLOOR_1 + 35, 48, 68);
-    private static final Room DRAW = new Room(FLOOR_2, FLOOR_2 + 43, 58, 82);
-    private static final Room CONFESSION = new Room(FLOOR_3, DECK - 4, 82, 154);
-    private static final Room[] ROOMS = {DEPARTURES, DRAW, CONFESSION};
-    private static final int WALL_THICK = 5, VENT_R = 5;
-
-    private static boolean inside(int x, int z, int a, int diag) {
-        return Math.abs(x) <= a && Math.abs(z) <= a && Math.abs(x) + Math.abs(z) <= diag;
-    }
-
-    /** The drums, solid, with their carved outsides. The halls are cut into them afterwards. */
-    private void drums() {
-        for (Room r : ROOMS) {
-            int a = r.a + WALL_THICK, diag = r.diag + (int) (WALL_THICK * 1.5);
-            boolean last = r == CONFESSION;
-            int foot = r.floor - 3, head = last ? DECK : r.top + 4;
-            for (int x = -a; x <= a; x++)
-                for (int z = -a; z <= a; z++)
-                    if (inside(x, z, a, diag)) put(x, x, foot, head, z, z, HULL);
-            facade(a, diag, foot, last ? DECK - 4 : head);
-        }
-        crown();
-    }
+    // ---- the body ---------------------------------------------------------------------------------------------
 
     /**
-     * What keeps the drums from reading as boxes: a tall pointed gable over each great face, a spindle tower on
-     * each corner that runs well past the deck above and the drum below, and curved ribs that gather each drum's
-     * underside into the one beneath.
+     * The whole spire is one turned form: nothing in it is square in plan. Its radius swells round each hall,
+     * flares into the one above like the cup of a chalice, and draws down to a needle at the tip.
+     * Pairs of {height, radius}; a smooth curve runs through them.
      */
-    private void crown() {
-        int a = CONFESSION.a + WALL_THICK + 1;
-        // gables, two orders deep, with a lancet fan inside
-        int half = 38 + rng.nextInt(8), high = 34 + rng.nextInt(10);
-        for (int side = 0; side < 4; side++) {
-            for (int v = -half; v <= half; v++) {
-                double e = Math.abs(v) / (double) half;
-                int rise = (int) Math.round(high * Math.pow(1 - e, 0.7)), next = (int) Math.round(high * Math.pow(Math.max(0, 1 - (Math.abs(v) + 1.0) / half), 0.7));
-                int prev = (int) Math.round(high * Math.pow(Math.min(1, 1 - (Math.abs(v) - 1.0) / half), 0.7));
-                for (int y = next; y <= Math.max(rise, next); y++)
-                    for (int u = a - 1; u <= a + 2; u++) face(side, u, DECK + y, v, u > a ? TRIM : TILE);
-                if (v % 9 == 0) {
-                    for (int y = 0; y < rise; y++) face(side, a, DECK + y, v, y % 8 == 0 ? TRIM : WALL);
-                    for (int d = 1; d <= (v == 0 ? 14 : 6); d++) face(side, a + 1, DECK + rise + d, v, d < 4 ? TRIM : d < 10 ? WALL : ROD);
-                }
-                if (prev < 0) break;
-            }
-        }
-        // the east, west and north faces swell out, curved both in plan and in height, ribbed like a lantern
-        int foot = CONFESSION.floor - 22, head = DECK - 4;
-        for (int side : new int[]{0, 2, 3})
-            for (int y = foot; y <= head; y++) {
-                double up = Math.pow(Math.sin(Math.PI * (0.04 + 0.9 * (y - foot) / (double) (head - foot))), 0.7);
-                for (int v = -66; v <= 66; v++) {
-                    double belly = 19 * up * Math.cos(v * Math.PI / 140.0);
-                    int k = Math.floorMod(v, 11), out = (int) Math.round(belly);
-                    boolean rib = k == 0;
-                    int from = y >= CONFESSION.floor - 3 ? a : a - 8;
-                    for (int u = from; u < a + out; u++) face(side, u, y, v, HULL);
-                    boolean light = k >= 4 && k <= 7 && (y - foot) % 26 > 4 && (y - foot) % 26 < 20 - Math.abs(2 * k - 11);
-                    if (out > 0) face(side, a + out, y, v, rib ? TRIM : light ? (k == 5 && (y - foot) % 9 == 3 ? WARM : RECESS) : (y - foot) % 26 == 0 ? TRIM : TILE);
-                    if (rib) {
-                        face(side, a + out + 1, y, v, (y - foot) % 26 > 17 ? WALL : TRIM);
-                        if (y == foot) for (int d = 1; d <= 10 + rng.nextInt(9); d++) face(side, a + out + 1, y - d, v, d < 7 ? TRIM : WALL);
-                    }
-                }
-            }
-        // corner towers
-        int c = (CONFESSION.diag + (int) (WALL_THICK * 1.5)) / 2;
-        for (int sx = -1; sx <= 1; sx += 2)
-            for (int sz = -1; sz <= 1; sz += 2)
-                spindle(sx * c, sz * c, DECK + 30 + rng.nextInt(16), DECK, CONFESSION.floor - 50 - rng.nextInt(24), 12);
-        ribs(CONFESSION.a + WALL_THICK, DRAW.a + WALL_THICK, CONFESSION.floor - 3, 40);
-        ribs(DRAW.a + WALL_THICK, DEPARTURES.a + WALL_THICK, DRAW.floor - 3, 26);
-        ribs(DEPARTURES.a + WALL_THICK, 26, DEPARTURES.floor - 3, 44);
+    private double[][] profile;
+
+    private void shape() {
+        double[][] p = {{TIP, 6}, {96, 15}, {118, 12}, {150, 19}, {172, 14}, {214, 23}, {244, 40}, {FLOOR_1 - 3, 54},
+                {272, 61}, {285, 56}, {299, 65}, {314, 72}, {327, 68}, {337, 78}, {FLOOR_3 - 3, 97}, {372, 107},
+                {408, 99}, {428, 96}, {DECK - 4, 103}, {DECK, 106}};
+        for (int i = 1; i < p.length - 2; i++) p[i][1] += span(-1, 3);
+        profile = p;
     }
 
-    /** Waisted and finned: widest at {@code mid}, drawn out to a point above and below. */
+    private double radius(int y) {
+        double[][] p = profile;
+        int i = 0;
+        while (i < p.length - 2 && y > p[i + 1][0]) i++;
+        double t = Math.max(0, Math.min(1, (y - p[i][0]) / (p[i + 1][0] - p[i][0])));
+        double a = p[Math.max(0, i - 1)][1], b = p[i][1], c = p[i + 1][1], d = p[Math.min(p.length - 1, i + 2)][1];
+        double r = b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+        // never thinner than what is inside it
+        double need = 12;
+        if (y >= FLOOR_1 - 3) need = DEPARTURES.a + WALL_THICK;
+        if (y >= FLOOR_2 - 3) need = DRAW.a + WALL_THICK;
+        if (y >= FLOOR_3 - 3) need = CONFESSION.a + WALL_THICK;
+        return Math.max(r, need);
+    }
+
+    private void body() {
+        int ribs = 24, course = 21 + rng.nextInt(6);
+        for (int y = TIP; y <= DECK; y++) {
+            double r = radius(y);
+            int n = (int) r + 4, u = Math.floorMod(y - TIP, course);
+            for (int x = -n; x <= n; x++)
+                for (int z = -n; z <= n; z++) {
+                    double h = Math.hypot(x, z);
+                    if (h > r + 3.2) continue;
+                    int count = r < 30 ? ribs / 3 : ribs;
+                    double turn = Math.atan2(z, x) * count / (2 * Math.PI) + count;
+                    double off = Math.abs(turn - Math.round(turn)) * 2 * Math.PI * Math.max(h, 1) / count;      // blocks from a rib
+                    double bay = Math.PI * r / count;                                                         // half a bay
+                    boolean rib = off < 1.3;
+                    if (h <= r - 1.5) blk(x, y, z, HULL);
+                    else if (h <= r) {
+                        // a pointed light between each pair of ribs
+                        double wide = Math.min(bay - 2.5, Math.max(0, (course - 3 - u) * 0.45));
+                        boolean light = u >= 3 && bay - off < wide;
+                        boolean lit = light && u % 6 == 4 && bay - off < 1 && ((y - TIP) / course + (int) turn) % 3 != 0;
+                        blk(x, y, z, rib ? TRIM : lit ? WARM : light ? RECESS : u == 0 ? TRIM : TILE);
+                    } else if (rib && h <= r + (u > course * 2 / 3 ? 2 : 3)) blk(x, y, z, h <= r + 2 ? TRIM : WALL);
+                    else if (u == 0 && h <= r + 1.2) blk(x, y, z, TRIM);
+                    else if (u == 1 && h <= r + 1.2) blk(x, y, z, SLAB_LOW);
+                }
+        }
+        // a fringe hangs from the lip of each swelling
+        for (int lip : new int[]{FLOOR_1 - 3, FLOOR_2 - 3, FLOOR_3 - 3}) {
+            double r = radius(lip);
+            for (int k = 0; k < 96; k++) {
+                double a = k * Math.PI / 48;
+                int x = (int) Math.round((r + (k % 4 == 0 ? 1 : 0)) * Math.cos(a)), z = (int) Math.round((r + (k % 4 == 0 ? 1 : 0)) * Math.sin(a));
+                int drop = k % 4 == 0 ? 16 + rng.nextInt(12) : k % 2 == 0 ? 8 + rng.nextInt(5) : 3 + rng.nextInt(3);
+                for (int d = 1; d <= drop; d++) {
+                    blk(x, lip - d, z, d < drop * 0.4 ? TRIM : d < drop - 1 ? WALL : ROD);
+                    if (k % 4 == 0 && d < drop * 0.4) blk((int) Math.round((r - 0.5) * Math.cos(a)), lip - d, (int) Math.round((r - 0.5) * Math.sin(a)), TILE);
+                }
+            }
+        }
+        // eight slender towers stand off the greatest swelling, running past the deck and below the lip
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4 + Math.PI / 8;
+            int x = (int) Math.round(114 * Math.cos(a)), z = (int) Math.round(114 * Math.sin(a));
+            spindle(x, z, DECK + 24 + rng.nextInt(18), 396, FLOOR_3 - 40 - rng.nextInt(24), 8);
+        }
+        // great ribs spring from the bowl, stand clear of the belly and come home to the deck
+        for (int k = 0; k < 8; k++) {
+            if (k == 2) continue;                       // the window's bearing
+            double a = k * Math.PI / 4;
+            int from = FLOOR_2 - 30 - (k % 2) * 16;
+            int px = 0, py = 0, pz = 0;
+            for (int i = 0; i <= 240; i++) {
+                double t = i / 240.0, y = from + (DECK - from) * t;
+                double r = radius((int) y) - 1 + (k % 2 == 0 ? 17 : 11) * Math.pow(Math.sin(Math.PI * t), 0.8);
+                int x = (int) Math.round(r * Math.cos(a)), z = (int) Math.round(r * Math.sin(a)), yy = (int) Math.round(y);
+                if (i > 0 && x == px && yy == py && z == pz) continue;
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dz = -1; dz <= 1; dz++) blk(x + dx, yy, z + dz, dx == 0 || dz == 0 ? TRIM : WALL);
+                if (i % 30 == 15) for (double q = radius(yy) - 1; q < r; q += 0.5)      // ties back to the wall
+                    blk((int) Math.round(q * Math.cos(a)), yy, (int) Math.round(q * Math.sin(a)), TRIM);
+                px = x; py = yy; pz = z;
+            }
+        }
+        // and a crown of curled petals round the deck
+        for (int k = 0; k < 32; k++)
+            curl(0, 0, k * Math.PI / 16 + Math.PI / 32, 106, k % 2 == 0 ? 20 + rng.nextInt(7) : 9, k % 2 == 0 ? 10 : 5);
+    }
+
+    /** A slender turned tower that swells and waists, ribbed with eight fins and needled at both ends. */
     private void spindle(int cx, int cz, int top, int mid, int bottom, int r) {
         for (int y = bottom; y <= top; y++) {
             double d = y >= mid ? (y - mid) / (double) (top - mid + 1) : (mid - y) / (double) (mid - bottom + 1);
@@ -840,67 +580,67 @@ public final class StationGen {
         }
     }
 
-    /** Curved ribs from the rim of one drum down and in to the wall of the narrower one below it. */
-    private void ribs(int from, int to, int y, int drop) {
-        for (int k = 0; k < 16; k++) {
-            double a = k * Math.PI / 8, cos = Math.cos(a), sin = Math.sin(a);
-            double stretch = 1 / Math.max(Math.abs(cos), Math.abs(sin));
-            stretch = Math.min(stretch, 1.25);
-            int px = 0, py = 0, pz = 0;
-            for (int i = 0; i <= 80; i++) {
-                double t = i / 80.0, r = (to + (from - 1 - to) * Math.cos(t * Math.PI / 2)) * stretch;
-                int x = (int) Math.round(r * cos), z = (int) Math.round(r * sin), yy = y - (int) Math.round(drop * Math.sin(t * Math.PI / 2));
-                if (i == 0) { px = x; py = y; pz = z; }
-                // one face at a time
-                while (px != x || py != yy || pz != z) {
-                    if (py != yy) py += Integer.signum(yy - py);
-                    else if (px != x) px += Integer.signum(x - px);
-                    else pz += Integer.signum(z - pz);
-                    for (int w = 0; w <= (t < 0.5 ? 2 : 1); w++) blk(px, py - w, pz, w == 0 ? TRIM : TILE);
-                }
-                if (i % 16 == 8)
-                    for (int d = 3; d <= 9; d++) blk(px, py - d, pz, d < 6 ? WALL : d < 9 ? TILE : ROD);
+    /** A rib that leaves the deck's level at radius {@code from}, rises, leans out and curls over. */
+    private void curl(int cx, int cz, double a, double from, int height, double out) {
+        int x = (int) Math.round(from * Math.cos(a)), y = DECK, z = (int) Math.round(from * Math.sin(a));
+        blk(cx + x, y, cz + z, TRIM);
+        for (int i = 1; i <= 52; i++) {
+            double t = Math.min(1, i / 40.0), over = Math.max(0, i - 40) / 12.0;
+            double r = from + out * t * t + 2.5 * over, up = height * t * (1.7 - 0.7 * t) - 4 * over * over;
+            int tx = (int) Math.round(r * Math.cos(a)), tz = (int) Math.round(r * Math.sin(a)), ty = DECK + (int) Math.round(up);
+            // one face at a time, so that no block hangs by a corner
+            while (x != tx || y != ty || z != tz) {
+                if (y != ty) y += Integer.signum(ty - y);
+                else if (x != tx) x += Integer.signum(tx - x);
+                else z += Integer.signum(tz - z);
+                blk(cx + x, y, cz + z, t < 0.75 ? TRIM : WALL);
             }
         }
+        blk(cx + x, y - 1, cz + z, LANTERN);
     }
 
-    /**
-     * The outside of a drum: ribs and pointed blind lights between string courses, a stepped cornice, and a fringe
-     * of hanging blades under its lower lip, so that no face is flat and no edge is a straight line.
-     */
-    private void facade(int a, int diag, int foot, int head) {
-        int bay = 8 + rng.nextInt(3), course = 22 + rng.nextInt(8);
-        for (int x = -a - 1; x <= a + 1; x++)
-            for (int z = -a - 1; z <= a + 1; z++) {
-                if (!inside(x, z, a, diag)) continue;
-                for (int[] s : SIDES) {
-                    if (inside(x + s[0], z + s[1], a, diag)) continue;
-                    int along = s[0] != 0 ? z : x, k = Math.floorMod(along, bay);
-                    boolean rib = k == 0, shaft = k == 1 || k == bay - 1;
-                    for (int y = foot; y <= head; y++) {
-                        int u = Math.floorMod(y - foot, course);
-                        int half = bay / 2 - 1, point = course - 4 - Math.abs(k - bay / 2) * 2;
-                        if (rib) {
-                            blk(x + s[0], y, z + s[1], TRIM);
-                            blk(x + 2 * s[0], y, z + 2 * s[1], u > course * 2 / 3 ? WALL : TRIM);
-                        } else if (shaft) blk(x + s[0], y, z + s[1], WALL);
-                        else if (u >= 3 && u <= point && half > 0) blk(x, y, z, Math.abs(k - bay / 2) == 0 && u % 7 == 3 ? WARM : RECESS);
-                        else if (u == point + 1) blk(x + s[0], y, z + s[1], UNDER_E + (s[0] > 0 ? 2 : s[0] < 0 ? 0 : s[1] > 0 ? 3 : 1));
-                        if (u == 0) {
-                            blk(x + s[0], y, z + s[1], TRIM);
-                            blk(x + s[0], y + 1, z + s[1], SLAB_LOW);
-                        }
-                    }
-                    for (int k2 = 0; k2 < 4; k2++)          // the cornice steps out
-                        for (int o = 1; o <= k2 / 2 + 2; o++) blk(x + o * s[0], head - 3 + k2, z + o * s[1], k2 == 3 ? TRIM : BRICK);
-                    // the fringe
-                    int drop = rib ? 14 + rng.nextInt(12) : shaft ? 7 + rng.nextInt(6) : Math.max(1, 5 - Math.abs(k - bay / 2) * 2);
-                    for (int d = 1; d <= drop; d++)
-                        blk(x + (rib ? s[0] : 0), foot - d, z + (rib ? s[1] : 0), d < drop * 0.45 ? TRIM : d < drop - 1 ? WALL : ROD);
-                    if (rib) blk(x, foot - 1, z, TILE);
-                }
+    /** The last vent comes out through an open flower: eight tall ribs curling back, the ways off between. */
+    private void flower(int cx, int cz) {
+        for (int k = 0; k < 8; k++) curl(cx, cz, Math.PI / 8 + k * Math.PI / 4, 6.4, k % 2 == 0 ? 15 : 11, 6);
+    }
+
+    /** Where a shape is laid on a curved wall: {@code u} out from the axis, {@code v} along the arc. */
+    private interface Curved { void at(int x, int z, int u, int v); }
+
+    /** Every cell of the ring u0..u1 within halfV of the bearing {@code centre} (degrees, clockwise from east). */
+    private void wrap(double centre, double reference, int halfV, int u0, int u1, Curved paint) {
+        double mid = Math.toRadians(centre);
+        for (int x = -u1 - 1; x <= u1 + 1; x++)
+            for (int z = -u1 - 1; z <= u1 + 1; z++) {
+                int u = (int) Math.round(Math.hypot(x, z));
+                if (u < u0 || u > u1) continue;
+                double turn = Math.atan2(z, x) - mid;
+                turn -= 2 * Math.PI * Math.round(turn / (2 * Math.PI));
+                int v = (int) Math.round(turn * reference);
+                if (Math.abs(v) <= halfV) paint.at(x, z, u, v);
             }
     }
+
+    // ---- the three halls ------------------------------------------------------------------------------------
+
+    /*
+     * One plan, three sizes. Each hall is a great eight-sided room inside a drum of its own, its floor laid out
+     * around the axis. From the bottom: the departures, where the old world left; the draw, where it took its
+     * power; the confession, with the whole story round the walls under one vault. You cross each hall to reach
+     * the next vent. x east, z south.
+     */
+    private static final int FLOOR_1 = GALLERY + 216, FLOOR_2 = FLOOR_1 + 40, FLOOR_3 = FLOOR_2 + 48;
+    /** A round hall of radius {@code a}; the roof slab starts at {@code top + 1}. */
+    private record Room(int floor, int top, int a) {
+        boolean in(int x, int z) { return x * x + z * z <= a * a + a; }
+        /** 0 on the axis, 1 on the wall. */
+        double out(int x, int z) { return Math.hypot(x, z) / a; }
+    }
+    private static final Room DEPARTURES = new Room(FLOOR_1, FLOOR_1 + 35, 48);
+    private static final Room DRAW = new Room(FLOOR_2, FLOOR_2 + 43, 58);
+    private static final Room CONFESSION = new Room(FLOOR_3, DECK - 4, 90);
+    private static final Room[] ROOMS = {DEPARTURES, DRAW, CONFESSION};
+    private static final int WALL_THICK = 5, VENT_R = 5;
 
     private void interior() {
         for (Room r : ROOMS)
@@ -1011,12 +751,10 @@ public final class StationGen {
                 }
             }
         arcade(r, spring);
-        int cut = r.diag - r.a;
-        for (int sx = -1; sx <= 1; sx += 2)
-            for (int sz = -1; sz <= 1; sz += 2) {
-                cluster(sx * (r.a - 2), sz * (cut - 1), r.floor, spring);
-                cluster(sx * (cut - 1), sz * (r.a - 2), r.floor, spring);
-            }
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4 + Math.PI / 8;
+            cluster((int) Math.round((r.a - 3) * Math.cos(a)), (int) Math.round((r.a - 3) * Math.sin(a)), r.floor, spring);
+        }
     }
 
     /**
@@ -1030,7 +768,7 @@ public final class StationGen {
                 if (!r.in(x, z)) continue;
                 for (int[] s : SIDES) {
                     if (r.in(x + s[0], z + s[1])) continue;
-                    int k = Math.floorMod(s[0] != 0 ? z : x, bay), mid = Math.abs(k - bay / 2);
+                    int k = Math.floorMod((int) Math.round(Math.atan2(z, x) * r.a), bay), mid = Math.abs(k - bay / 2);
                     for (int y = r.floor + 3; y < spring - 1; y++) {
                         int u = y - r.floor;
                         blk(x + s[0], y, z + s[1], u % 7 == 0 ? TRIM : u % 7 == 1 ? RECESS : u / 7 % 2 == 0 ? BRICK : TILE);
@@ -1072,56 +810,62 @@ public final class StationGen {
     private void chandelier(int x, int y, int z, int radius, int top) {
         int k = y + 1;
         while (k <= top && at(x, k, z) == AIR) blk(x, k++, z, CHAIN);
-        blk(x, y, z, TRIM);
-        for (int i = -radius; i <= radius; i++) {
-            blk(x + i, y, z, TRIM);
-            blk(x, y, z + i, TRIM);
-        }
-        for (int dx = -radius; dx <= radius; dx++)
-            for (int dz = -radius; dz <= radius; dz++) {
-                if (Math.abs(Math.hypot(dx, dz) - radius) >= 0.7) continue;
-                blk(x + dx, y, z + dz, TRIM);
-                if (Math.floorMod(dx * 3 + dz, 3) == 0) {
-                    blk(x + dx, y - 1, z + dz, LANTERN);
-                    blk(x + dx, y + 1, z + dz, ROD);
+        // a great hoop, and a small one hung inside it, held by six curved arms
+        for (int dx = -radius - 1; dx <= radius + 1; dx++)
+            for (int dz = -radius - 1; dz <= radius + 1; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (Math.abs(d - radius) < 0.55) {
+                    blk(x + dx, y, z + dz, TRIM);
+                    if (Math.floorMod(dx * 3 + dz, 3) == 0) {
+                        blk(x + dx, y - 1, z + dz, LANTERN);
+                        blk(x + dx, y + 1, z + dz, ROD);
+                    }
                 }
+                if (Math.abs(d - radius * 0.45) < 0.55) blk(x + dx, y + 2, z + dz, TRIM);
             }
+        for (int arm = 0; arm < 6; arm++) {
+            double a = arm * Math.PI / 3 + 0.3;
+            for (double q = 0; q <= radius; q += 0.5)
+                blk(x + (int) Math.round(q * Math.cos(a + q * 0.12)), y + (q < radius * 0.5 ? 2 : q < radius * 0.75 ? 1 : 0),
+                        z + (int) Math.round(q * Math.sin(a + q * 0.12)), WALL);
+        }
     }
 
     /**
-     * A pointed blind arch sunk into the wall on face {@code side}, centred v along it: {@code half} wide each
-     * way, {@code tall} high, {@code deep} into the drum, framed in two orders.
+     * A pointed blind arch sunk into the wall at bearing {@code at}: {@code half} wide each way, {@code tall}
+     * high, {@code deep} into the drum, framed in two orders and curved with the wall.
      */
-    private void archway(Room r, int side, int v, int half, int tall, int deep, int back) {
+    private void archway(Room r, double at, int half, int tall, int deep, int back) {
         int point = (int) (half * 1.6);
-        for (int w = -half - 2; w <= half + 2; w++)
-            for (int k = 1; k <= tall + 2; k++) {
+        wrap(at, r.a, half + 2, r.a - 1, r.a + deep, (x, z, u, w) -> {
+            for (int k = 0; k <= tall + 2; k++) {
+                if (k == 0) {
+                    if (u == r.a && Math.abs(w) <= half) blk(x, r.floor, z, TRIM);
+                    continue;
+                }
                 double lim = k <= tall - point ? half : half * Math.sqrt(Math.max(0, 1 - Math.pow((k - tall + point) / (double) point, 1.7)));
                 boolean open = Math.abs(w) <= lim && k <= tall;
                 boolean frame = !open && Math.abs(w) <= lim + 2 && (k <= tall + 1 || Math.abs(w) <= 1);
-                if (open) {
-                    for (int u = r.a + 1; u < r.a + deep; u++) face(side, u, r.floor + k, v + w, AIR);
-                    face(side, r.a + deep, r.floor + k, v + w, back);
-                } else if (frame) {
-                    face(side, r.a, r.floor + k, v + w, TRIM);
-                    face(side, r.a - 1, r.floor + k, v + w, Math.abs(w) > lim + 1 || k > tall ? WALL : TRIM);
-                }
+                if (open && u > r.a) blk(x, r.floor + k, z, u == r.a + deep ? back : AIR);
+                else if (frame && u == r.a) blk(x, r.floor + k, z, TRIM);
+                else if (frame && u == r.a - 1) blk(x, r.floor + k, z, Math.abs(w) > lim + 1 || k > tall ? WALL : TRIM);
             }
-        for (int w = -half; w <= half; w++) face(side, r.a, r.floor, v + w, TRIM);
+        });
     }
 
     /** Where the old world left: ranks of benches facing the axis, their baggage, and seven sealed berths. */
     private void departures(Room r) {
         int spring = r.floor + 22;
         shell(r, spring, 16);
-        for (int side = 0; side < 4; side++)
-            for (int v = -16; v <= 16; v += 32 / (side == 3 ? 1 : 2)) {      // the north wall keeps to the flanks
-                if (side == 3 && Math.abs(v) < 8) continue;
-                archway(r, side, v, 5, 17, 5, RECESS);
-                for (int k = 1; k <= 11; k++)
-                    for (int w = -3; w <= 3; w += 2) face(side, r.a + 3, r.floor + k, v + w, BARS);
-                face(side, r.a + 4, r.floor + 13, v, COLD);
-            }
+        for (int k = 0; k < 8; k++) {
+            double at = k * 45;
+            if (k == 6) continue;                    // north: where the next vent stands
+            archway(r, at, 5, 17, 5, RECESS);
+            wrap(at, r.a, 4, r.a + 3, r.a + 4, (x, z, u, v) -> {
+                if (u == r.a + 3 && Math.floorMod(v, 2) == 1) for (int y = 1; y <= 11; y++) blk(x, r.floor + y, z, BARS);
+                if (u == r.a + 4 && v == 0) blk(x, r.floor + 13, z, COLD);
+            });
+        }
         for (int x = -40; x <= 40; x++)
             for (int z = -40; z <= 40; z++) {
                 double d = Math.hypot(x, z), deg = Math.toDegrees(Math.atan2(z, x));
@@ -1207,15 +951,15 @@ public final class StationGen {
         // great wheels on the four walls
         for (int side = 0; side < 4; side++) {
             int cy = r.floor + 16;
-            for (int v = -13; v <= 13; v++)
+            wrap(side * 90, r.a, 13, r.a, r.a + 2, (x, z, u, v) -> {
                 for (int dy = -13; dy <= 13; dy++) {
                     double d = Math.hypot(v, dy), turn = Math.atan2(dy, v) * 8 / (2 * Math.PI) + 8, off = Math.abs(turn - Math.round(turn)) * 2 * Math.PI * d / 8;
-                    if (d <= 12.5) {
-                        face(side, r.a + 1, cy + dy, v, AIR);
-                        face(side, r.a + 2, cy + dy, v, RECESS);
-                        face(side, r.a, cy + dy, v, d > 11 ? TRIM : d > 9.5 ? COG : off < 0.8 || Math.abs(d - 4) < 0.6 ? TILE : d < 2 ? WARM : AIR);
-                    }
+                    if (d > 12.5) continue;
+                    if (u == r.a + 2) blk(x, cy + dy, z, RECESS);
+                    else if (u == r.a + 1) blk(x, cy + dy, z, AIR);
+                    else blk(x, cy + dy, z, d > 11 ? TRIM : d > 9.5 ? COG : off < 0.8 || Math.abs(d - 4) < 0.6 ? TILE : d < 2 ? WARM : AIR);
                 }
+            });
         }
         for (int k = 0; k < 4; k++) {
             double a = Math.PI / 2 * k + Math.PI / 4;
@@ -1241,12 +985,8 @@ public final class StationGen {
     private void confession(Room r) {
         int spring = r.floor + 66;
         shell(r, spring, 24);
-        int[] sides = {2, 2, 3, 3, 0, 0};           // west, north, east: clockwise from beside the window
-        int[] along = {36, -36, -36, 36, -36, 36};
-        for (int i = 0; i < 6; i++) mural(r, sides[i], along[i], i);
-        // shafts between the bays, up into the vault
-        for (int side : new int[]{0, 2, 3})
-            for (int v : new int[]{-72, 0, 72}) cluster(SIDES[side][0] * (r.a - 2) - v * SIDES[side][1], SIDES[side][1] * (r.a - 2) + v * SIDES[side][0], r.floor, spring);
+        double[] bearings = {135, 180, 225, 315, 0, 45};          // clockwise from beside the window
+        for (int i = 0; i < 6; i++) mural(r, bearings[i], i);
         // the dais and the clamp: two broken jaws of a ring that once closed on something vast
         for (int x = -20; x <= 20; x++)
             for (int z = -20; z <= 20; z++) {
@@ -1255,91 +995,101 @@ public final class StationGen {
                 if (d <= 15) blk(x, r.floor + 2, z, d > 13.5 ? SLAB_LOW : Math.abs(d - 9) < 0.6 ? TRIM : RECESS);
             }
         for (int s = -1; s <= 1; s += 2)
-            for (int i = 0; i <= 60; i++) {
-                double t = i / 60.0 * Math.PI * 0.8, x = s * (3 + 9 * Math.sin(t)), y = r.floor + 4 + 12 * (1 - Math.cos(t)) * 0.95;
-                int thick = i > 52 ? 0 : i < 20 ? 2 : 1;
-                for (int a = -thick; a <= thick; a++)
-                    for (int b = -thick; b <= thick; b++)
-                        blk((int) Math.round(x) + a, (int) Math.round(y) + (b > 0 ? 1 : 0), b, i % 12 < 2 ? RECESS : TRIM);
-                if (i % 12 == 6) for (int k = 1; k <= 3; k++) blk((int) Math.round(x - s * k), (int) Math.round(y), 0, WALL);
+            for (int i = 0; i <= 90; i++) {
+                double t = i / 90.0, turn = t * Math.PI * 0.85;
+                double x = s * (3 + 11 * Math.sin(turn)), y = r.floor + 4 + 13 * (1 - Math.cos(turn)) * 0.9;
+                double thick = 2.7 * (1 - t) + 0.2;
+                for (int a = -3; a <= 3; a++)
+                    for (int b = -3; b <= 3; b++)
+                        for (int c = -3; c <= 3; c++)
+                            if (a * a + b * b + c * c <= thick * thick)
+                                blk((int) Math.round(x) + a, (int) Math.round(y) + b, c, i % 18 < 3 ? RECESS : TRIM);
             }
         for (int s = -1; s <= 1; s += 2) {
-            put(s * 3, s * 3, r.floor + 3, r.floor + 4, -2, 2, BRICK);
+            disc(r.floor + 3, 5, TRIM);
             int x = s * 12;
             for (int y = r.floor + 17; y <= r.top && at(x, y, 0) != TRIM; y++) blk(x, y, 0, CHAIN);
         }
-        // either side of the window, two orders of tall arches, so that wall is as worked as the rest
-        for (int v : new int[]{-62, -48, 48, 62}) archway(r, GREAT, v, 5, Math.abs(v) > 50 ? 44 : 56, 4, RECESS);
+        archway(r, 270, 14, 58, 4, RECESS);               // behind the clamp, the one bay with no story
         greatWindow(r);
         for (int k = 0; k < 8; k++) {
             double a = Math.PI / 4 * k;
             chandelier((int) Math.round(46 * Math.cos(a)), r.floor + 60, (int) Math.round(46 * Math.sin(a)), 5, r.top);
         }
-        for (int x = -54; x <= 54; x += 18)
-            for (int z = -54; z <= 54; z += 18)
+        for (int ring = 1; ring <= 2; ring++)
+            for (int k = 0; k < 8 * ring; k++) {
+                double a = Math.PI / 4 / ring * (k + 0.5);
+                int x = (int) Math.round(30 * ring * Math.cos(a)), z = (int) Math.round(30 * ring * Math.sin(a));
                 for (int y : new int[]{8, 30, 56}) if (at(x, r.floor + y, z) == AIR) blk(x, r.floor + y, z, LAMP);
+            }
     }
 
-    /** One carving in its bay: the niche, the pointed frame above it, a sill below, and light from one end. */
-    private void mural(Room r, int side, int v, int scene) {
+    /** One carving in its bay, curved with the wall: the niche, the pointed frame, a sill, and raking light. */
+    private void mural(Room r, double bearing, int scene) {
         int base = r.floor + 9, half = MURAL_W / 2;
-        for (int w = -half - 3; w <= half + 3; w++) {
+        // the baked carving faces south; turn its shapes to face the middle from this bearing
+        int rot = (Math.floorMod((int) Math.round(bearing / 90), 4) + 1) % 4;
+        int[][][] carved = new int[MURAL_W][MURAL_H][8];
+        if (MURALS != null)
+            for (int[] c : MURALS[scene]) {
+                int m = c[3] == 43 ? MURAL_GOLD : MURAL + c[3];
+                if (c[3] >= 3 && c[3] < 43) m = MURAL + 3 + Math.floorMod((c[3] - 3) / 10 + rot, 4) * 10 + (c[3] - 3) % 10;
+                if (c[0] < MURAL_W && c[1] < MURAL_H && c[2] < 8) carved[c[0]][c[1]][c[2]] = m;
+            }
+        wrap(bearing, r.a, half + 3, r.a - 5, r.a + 3, (x, z, u, w) -> {
             double edge = Math.abs(w) / (double) (half + 1);
             int arch = base + MURAL_H + 1 + (int) Math.round(7 * Math.pow(Math.max(0, 1 - Math.pow(edge, 2)), 0.8));
             for (int y = base - 2; y <= base + MURAL_H + 11; y++) {
                 boolean open = Math.abs(w) <= half && y >= base && y < base + MURAL_H;
                 if (open) {
-                    face(side, r.a, y, v + w, AIR);
-                    face(side, r.a + 1, y, v + w, AIR);
-                    face(side, r.a + 2, y, v + w, AIR);
-                    face(side, r.a + 3, y, v + w, RECESS);
-                } else if (Math.abs(w) <= half + 3 && y <= arch) {
+                    int depth = r.a + 2 - u;
+                    int m = depth >= 0 && depth < 8 ? carved[w + half][y - base][depth] : 0;
+                    if (u >= r.a && u <= r.a + 2) blk(x, y, z, m != 0 ? m : AIR);
+                    else if (u == r.a + 3) blk(x, y, z, RECESS);
+                    else if (m != 0) blk(x, y, z, m);
+                } else if (Math.abs(w) <= half + 3 && y <= arch && (u == r.a || u == r.a - 1)) {
                     boolean rim = Math.abs(w) > half || y < base || y >= arch - 1;
-                    face(side, r.a, y, v + w, rim ? TRIM : y % 4 == 0 ? BRICK : TILE);
-                    if (rim && (Math.abs(w) > half + 1 || y == arch || y == base - 1)) face(side, r.a - 1, y, v + w, Math.abs(w) > half + 1 ? WALL : SLAB_HIGH);
+                    if (u == r.a) blk(x, y, z, rim ? TRIM : y % 4 == 0 ? BRICK : TILE);
+                    else if (rim && (Math.abs(w) > half + 1 || y == arch || y == base - 1)) blk(x, y, z, Math.abs(w) > half + 1 ? WALL : SLAB_HIGH);
                 }
             }
-        }
-        // the baked carving faces south; turn its shapes to face into the hall from this wall
-        int rot = side == 0 ? 1 : side == 2 ? 3 : 0;
-        if (MURALS != null)
-            for (int[] c : MURALS[scene]) {
-                int m = c[3] == 43 ? MURAL_GOLD : MURAL + c[3];
-                if (c[3] >= 3 && c[3] < 43) m = MURAL + 3 + Math.floorMod((c[3] - 3) / 10 + rot, 4) * 10 + (c[3] - 3) % 10;
-                face(side, r.a + 2 - c[2], base + c[1], v + c[0] - half, m);
-            }
-        for (int y = base + 2; y < base + MURAL_H; y += 8) {
-            face(side, r.a - 7, y, v - half + 2, LAMP);
-            face(side, r.a - 7, y, v - 6, LAMP);
-            if (y % 16 < 8) face(side, r.a - 7, y, v + half - 12, LAMP);
-        }
+        });
+        wrap(bearing, r.a, half, r.a - 7, r.a - 7, (x, z, u, v) -> {
+            if (v != -half + 2 && v != -6 && v != half - 12) return;
+            for (int y = base + 2; y < base + MURAL_H; y += 8) if (v != half - 12 || y % 16 < 8) blk(x, y, z, LAMP);
+        });
     }
 
-    /** The one great wheel in the south wall, seen from the whole hall with the Earth behind it. */
+    /** The one great wheel in the south wall, curved with it, seen from the whole hall. */
     private void greatWindow(Room r) {
-        int radius = 34, y = r.floor + 42, t = r.a, out = r.a + WALL_THICK + 1;
+        int radius = 34, y = r.floor + 42, t = r.a;
         int spokes = new int[]{12, 16}[rng.nextInt(2)];
-        for (int v = -radius - 4; v <= radius + 4; v++)
+        int far = 114;
+        wrap(90, r.a, radius + 4, t, far, (x, z, u, v) -> {
             for (int dy = -radius - 4; dy <= radius + 4; dy++) {
                 double d = Math.hypot(v, dy);
                 if (d > radius + 3.5) continue;
-                for (int u = t; u <= out + 4; u++) face(GREAT, u, y + dy, v, AIR);
+                int m = AIR;
                 if (d >= radius - 1) {
                     int step = d < radius + 0.5 ? 2 : d < radius + 2 ? 1 : 0;
-                    for (int u = t + 2 - step; u <= out - 2 + step; u++) face(GREAT, u, y + dy, v, step == 2 ? TRIM : TILE);
-                    continue;
+                    int skin = (int) radius(y + dy);
+                    if (u >= t + 2 - step && u <= skin - 1 + step) m = step == 2 ? TRIM : TILE;
+                    if (step == 2 && u == t && Math.floorMod((int) Math.round(Math.atan2(dy, v) * radius / 4), 2) == 0) m = LAMP;
+                } else {
+                    double a = Math.atan2(dy, v), turn = a * spokes / (2 * Math.PI);
+                    double off = Math.abs(turn - Math.round(turn)) * 2 * Math.PI * d / spokes;
+                    double petalAt = (Math.round(turn - 0.5) + 0.5) * 2 * Math.PI / spokes;
+                    double petal = Math.hypot(v - radius * 0.78 * Math.cos(petalAt), dy - radius * 0.78 * Math.sin(petalAt));
+                    int face = (int) radius(y + dy) - 2;
+                    boolean front = u == face;
+                    if (Math.abs(petal - radius * 0.13) < 0.7) { if (front) m = TRIM; }
+                    else if (Math.abs(d - radius * 0.56) < 1.0 || Math.abs(d - radius * 0.24) < 1.0) { if (front) m = TILE; if (u == face + 1) m = TRIM; }
+                    else if (off < 0.6 && d > radius * 0.1) { if (front) m = d >= radius * 0.64 ? TRIM : WALL; }
+                    else if (d <= radius * 0.1 && front) m = COLD;
                 }
-                double a = Math.atan2(dy, v), turn = a * spokes / (2 * Math.PI);
-                double off = Math.abs(turn - Math.round(turn)) * 2 * Math.PI * d / spokes;
-                double petalAt = (Math.round(a * spokes / (2 * Math.PI) - 0.5) + 0.5) * 2 * Math.PI / spokes;
-                double petal = Math.hypot(v - radius * 0.78 * Math.cos(petalAt), dy - radius * 0.78 * Math.sin(petalAt));
-                if (Math.abs(petal - radius * 0.13) < 0.7) face(GREAT, out - 2, y + dy, v, TRIM);
-                else if (Math.abs(d - radius * 0.56) < 1.0 || Math.abs(d - radius * 0.24) < 1.0) {
-                    face(GREAT, out - 1, y + dy, v, TRIM);
-                    face(GREAT, out - 2, y + dy, v, TILE);
-                } else if (off < 0.6 && d > radius * 0.1) face(GREAT, out - 2, y + dy, v, d >= radius * 0.64 ? TRIM : WALL);
-                else if (d <= radius * 0.1) face(GREAT, out - 2, y + dy, v, COLD);
+                blk(x, y + dy, z, m);
             }
+        });
     }
 
     private static final int MURAL_HEIGHT = 56, MURAL_W = 65, MURAL_H = 49;
