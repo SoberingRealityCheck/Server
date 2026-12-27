@@ -890,3 +890,17 @@ boreal_larch:
   minecraft:jungle_leaves: {early_wet: "#558b3c", mid_wet: "#50863a", late_wet: "#50863a", early_dry: "#53873a", mid_dry: "#8c9448", late_dry: "#a09a62"}
   minecraft:acacia_leaves: {early_wet: "#89b148", mid_wet: "#6e8f3f", late_wet: "#6e8f3f", early_dry: "#859241", mid_dry: "#a09058", late_dry: "#b09a74"}
   minecraft:oak_leaves: {early_wet: "#80b040", mid_wet: "#5e8c34", late_wet: "#5e8c34", early_dry: "#8a9434", mid_dry: "#a89858", late_dry: "#b09a74"}
+
+333:  # Boreal transition: gold birch and aspen, a little red maple, black-green conifers
+  regime: temperate
+  grass: {mid_spring: "#8a9a50", mid_summer: "#78983e", mid_autumn: "#b09440", mid_winter: "#989068"}
+  minecraft:birch_leaves: {mid_spring: "#8e8e70", late_spring: "#8e8e70", early_summer: "#a8d070", mid_summer: "#6e9a44", early_autumn: "#c8c038", mid_autumn: "#ffe44a", late_autumn: "#ffe44a", mid_winter: bare}
+  minecraft:jungle_leaves: {mid_spring: "#928a72", late_spring: "#928a72", early_summer: "#a6d05c", mid_summer: "#5c9838", early_autumn: "#dca02c", mid_autumn: "#f49a1e", late_autumn: "#f49a1e", mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#33503a"}
+
+373:  # Eastern boreal: dark spruce and fir with gold birches
+  regime: temperate
+  grass: {mid_spring: "#8a9452", mid_summer: "#728e40", mid_autumn: "#aa8a42", mid_winter: "#928c6a"}
+  minecraft:birch_leaves: {mid_spring: "#8e8e70", late_spring: "#8e8e70", early_summer: "#a8d070", mid_summer: "#6e9a44", early_autumn: "#c8c038", mid_autumn: "#ffe44a", late_autumn: "#ffe44a", mid_winter: bare}
+  minecraft:spruce_leaves: {all: "#2f4a38"}
+
