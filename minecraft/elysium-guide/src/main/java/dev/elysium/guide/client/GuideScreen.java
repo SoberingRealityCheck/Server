@@ -187,6 +187,9 @@ final class GuideScreen extends Screen {
             if ((study.parts() & part) == 0) continue;
             for (String icon : study.icons(part)) {
                 hint(g, icon, margin + 1, row, 16, (have & part) != 0 ? INK : 0x5580684a);
+                // An earned one says what it stands for; a faint one keeps that to itself.
+                if ((have & part) != 0 && mx >= margin && mx < margin + 18 && my >= row && my < row + 16)
+                    g.setTooltipForNextFrame(font, Component.translatable("elysium_guide.hint." + icon), mx, my);
                 row += 17;
             }
         }

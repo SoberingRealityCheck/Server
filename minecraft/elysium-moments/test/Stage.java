@@ -133,6 +133,15 @@ public class Stage implements ClientModInitializer {
                 } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
             });
             case "ride" -> ride = rest.equals("off") ? null : new Vec3(Double.parseDouble(a[0]), Double.parseDouble(a[1]), Double.parseDouble(a[2]));     // ride DX DY DZ|off: stay there beside the watched one
+            case "hover" -> {                                          // hover X Y: the mouse, in pixels of the window
+                try {
+                    for (int i = 0; i < 2; i++) {
+                        var f = mc.mouseHandler.getClass().getDeclaredField(i == 0 ? "xpos" : "ypos");
+                        f.setAccessible(true);
+                        f.setDouble(mc.mouseHandler, Double.parseDouble(a[i]));
+                    }
+                } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            }
             case "scope" -> { use = rest.equals("on"); mc.player.getInventory().setSelectedSlot(0); }
             case "count" -> {
                 int n = 0; double y = 0;
