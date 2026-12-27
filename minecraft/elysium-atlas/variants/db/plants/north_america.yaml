@@ -1063,7 +1063,7 @@ tall_hickory:
   leaf_note: Compound leaves, clear gold in autumn.
   range: Upland oak woods across the eastern half.
   look: Straight narrow hickory with its crown held high.
-  render: 'tree("oak_log", "oak_leaves", straight(9, 3, 2), blob(2, 4, 0))'
+  render: 'tree("oak_log", "birch_leaves", straight(9, 3, 2), blob(2, 4, 0))'
   sapling: oak_sapling
 
 # Central prairies (388, 392, 395, 387)
