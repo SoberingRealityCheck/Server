@@ -14,7 +14,7 @@
  "wet": {
   "distance": 35,
   "rise": 6,
-  "blocks": ["minecraft:podzol", "minecraft:moss_block", "minecraft:gravel"],
+  "blocks": ["minecraft:podzol", "minecraft:moss_block", "minecraft:moss_block"],
   "trees": 1.2,
   "shrubs": 1.0
  },

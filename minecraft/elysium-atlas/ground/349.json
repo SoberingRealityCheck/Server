@@ -63,12 +63,13 @@
   "distance": 35,
   "rise": 5,
   "blocks": [
+   "minecraft:moss_block",
    "minecraft:podzol",
    "minecraft:moss_block",
-   "minecraft:gravel"
+   "minecraft:grass_block"
   ],
   "trees": 1.2,
-  "shrubs": 1.0
+  "shrubs": 1.6
  },
  "facing": {
   "min_slope": 10,
