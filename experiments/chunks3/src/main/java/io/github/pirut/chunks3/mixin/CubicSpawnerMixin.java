@@ -26,6 +26,8 @@ abstract class CubicSpawnerMixin {
         if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return;
         info.cancel();
         BlockPos pos = cubes.spawnCandidate(chunk.getPos(), level.getRandom());
-        if (pos != null) NaturalSpawner.spawnCategoryForPosition(category, level, chunk, pos, filter, callback);
+        // Vanilla gives up on a place inside solid blocks, but looks for them in the carrier chunk, which has none. Without
+        // this every place under the ground went through three rounds of choosing a creature: half the server's tick at night.
+        if (pos != null && !level.getBlockState(pos).isRedstoneConductor(level, pos)) NaturalSpawner.spawnCategoryForPosition(category, level, chunk, pos, filter, callback);
     }
 }

@@ -166,7 +166,7 @@ public final class FarTest extends SurvivalTest {
             log("     a tick takes " + on(() -> server.getAverageTickTimeNanos() / 1_000_000) + " ms with everyone apart, the slowest took " + slowest / 1_000_000 + " ms");
             timeBiomes();
             // Once the land in sight is made, what is left is what the server pays for good. Making land ahead of time saves only the rest.
-            for (int minute = 1; minute <= 4; minute++) {
+            for (int minute = 1; minute <= Integer.getInteger("earthtest.far.minutes", 4); minute++) {
                 ticks(1200);
                 log("     " + minute + " min later a tick takes " + on(() -> server.getAverageTickTimeNanos() / 1_000_000) + " ms");
             }
