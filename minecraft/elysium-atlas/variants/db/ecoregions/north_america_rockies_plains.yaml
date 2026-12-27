@@ -115,7 +115,7 @@
   terrain: {roughness: 1.3}
   ground_surface:
     geology: "Stagnant-ice moraine."
-    soil: {coarse_dirt: few, mud: few}
+    soil: {coarse_dirt: few}
   micro: {ponds: 0.05, reeds: 0.05, boulders: 0.001}
   pond_radius: [4, 10]
   pond_shape: soft

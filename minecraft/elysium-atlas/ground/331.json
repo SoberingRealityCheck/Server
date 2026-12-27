@@ -1,0 +1,48 @@
+{
+ "name": "Appalachian-Blue Ridge forests",
+ "rock": [
+  45,
+  60
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 220,
+  "joint": 50,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:andesite"
+  ]
+ },
+ "scree": [
+  40,
+  48
+ ],
+ "scree_blocks": [
+  "minecraft:coarse_dirt",
+  "minecraft:gravel"
+ ],
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.1,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 0.9,
+   "shrubs": 1.1
+  }
+ },
+ "bald": {
+  "above": 1600,
+  "max_slope": 24,
+  "share": 0.3,
+  "size": 420,
+  "trees": 0.03,
+  "shrubs": 0.5,
+  "blocks": [
+   "minecraft:grass_block"
+  ]
+ },
+ "sources": [],
+ "guesses": "grassy balds (Roan Highlands) as patches on gentle ground above 1600 m; share and size estimated"
+}

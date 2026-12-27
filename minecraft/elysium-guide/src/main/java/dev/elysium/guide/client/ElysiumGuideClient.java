@@ -45,7 +45,11 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        GuidebookItem.open = () -> Minecraft.getInstance().setScreenAndShow(new GuideScreen());
+        GuidebookItem.open = () -> {
+            if (ClientPlayNetworking.canSend(Net.Read.TYPE)) ClientPlayNetworking.send(new Net.Read());
+            Minecraft.getInstance().setScreenAndShow(new GuideScreen());
+        };
+        ClientPlayNetworking.registerGlobalReceiver(Net.Pages.TYPE, (p, ctx) -> WorkshopSpread.pages = p.pages());
         ClientPlayNetworking.registerGlobalReceiver(Net.Focus.TYPE, (p, ctx) -> focus = p);
         ClientPlayNetworking.registerGlobalReceiver(Net.Captured.TYPE, (p, ctx) -> {
             newRecord = p.isNew();
@@ -64,7 +68,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Net.Here.TYPE, (p, ctx) -> { here = p.eco(); waited = 0; });
         ClientPlayNetworking.registerGlobalReceiver(Net.Welcome.TYPE, (p, ctx) -> Titles.arrived(p.place()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            release(); here = 0; Titles.forget();
+            release(); here = 0; Titles.forget(); WorkshopSpread.forget();
             if (hidden) { client.gui.hud.toggle(); hidden = false; } doneFor = 0;
             focus = Net.Focus.NONE;
         });

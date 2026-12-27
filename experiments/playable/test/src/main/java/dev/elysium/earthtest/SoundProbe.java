@@ -47,14 +47,15 @@ public final class SoundProbe implements ClientModInitializer {
 
     private static String ambience() {
         try {
-            Object handler = field(Class.forName("team.creative.ambientsounds.AmbientSounds"), "TICK_HANDLER"), place = field(handler, "environment"), ground = field(place, "terrain");
+            Object handler = field(Class.forName("team.creative.ambientsounds.AmbientSounds"), "TICK_HANDLER"), place = field(handler, "environment"), ground = field(place, "terrain"), pocket = field(ground, "airPocket");
             List<String> active = new ArrayList<>();
             for (Object region : (List<?>) field(field(handler, "engine"), "activeRegions")) {
                 List<String> heard = new ArrayList<>();
                 for (Object sound : (List<?>) field(region, "playing")) heard.add(field(sound, "name").toString());
                 active.add(field(region, "name") + (heard.isEmpty() ? "" : heard.toString()));
             }
-            return "ground at " + field(ground, "averageHeight") + ", player " + field(place, "relativeHeight") + " above, temperature " + field(place, "temperature") + ", regions " + active;
+            return "ground at " + field(ground, "averageHeight") + ", player " + field(place, "relativeHeight") + " above, temperature " + field(place, "temperature") + ", hour " + field(place, "dayTimeHour") + ", rain " + field(place, "raining")
+                    + ", air " + field(pocket, "air") + ", sky " + field(pocket, "sky") + ", daylight " + field(pocket, "averageSkyLight") + ", features " + field(pocket, "features") + ", regions " + active;
         } catch (ReflectiveOperationException | RuntimeException broken) { return "no ambience: " + broken; }
     }
 }

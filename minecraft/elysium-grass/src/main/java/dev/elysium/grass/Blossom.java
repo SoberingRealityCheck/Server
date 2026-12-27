@@ -100,7 +100,7 @@ final class Blossom extends WrapperBlockStateModel {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse(name)).defaultBlockState();
     }
 
-    private static int times(int a, int b) {
+    static int times(int a, int b) {
         int out = a & 0xFF000000;
         for (int s = 0; s < 24; s += 8) out |= ((a >> s & 255) * (b >> s & 255) + 127) / 255 << s;
         return out;
