@@ -1,5 +1,8 @@
 package dev.elysium.grass;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
@@ -8,6 +11,7 @@ import net.fabricmc.fabric.api.blockgetter.v2.FabricBlockGetter;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.client.renderer.v1.model.FabricBlockStateModel;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -18,6 +22,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
@@ -96,7 +101,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int x = pos.getX(), z = pos.getZ();
         Region region = region(level, pos);
         if (region.cover() <= 0F) { // forest floor and desert keep the plain block
-            super.emitQuads(out, level, pos, state, random, cull);
+            plain(out, level, pos, state, random, cull, tint);
             return;
         }
         Meadow m = Meadow.at(x, z, tint, region);
@@ -118,10 +123,12 @@ final class GrassModel extends WrapperBlockStateModel {
         out.popTransform();
         int straw = shade(tint, GROUND * m.light() * Meadow.lerp(1F, 0.55F, m.cover() * near), 0.18F * m.bleach(), m.dry(), 0F);
         int ground = frost(m, 1F, straw);
-        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F);
-        // the snow texture is plain white, so it can take the straw's colour where the snow thins out
-        for (int v = 0; v < 4; v++) out.color(v, white == null ? straw : mix(mix(straw, 0xFF000000, 1F - THATCH), 0xFFFFFFFF, corner(white, out.x(v), out.z(v))));
-        out.materialBake(white == null ? thatch : snow, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+        if (white != null) {
+            cover(out, white, mix(straw, 0xFF000000, 1F - THATCH));
+        } else {
+            out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F).color(straw, straw, straw, straw);
+            out.materialBake(thatch, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+        }
 
         if (ElysiumGrass.settings.steps) {
             for (Direction side : Direction.Plane.HORIZONTAL) hang(out, level, pos, side, tint, m, near, ground);
@@ -148,7 +155,57 @@ final class GrassModel extends WrapperBlockStateModel {
         for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, stalks);
     }
 
-    /** The tint that gives a vanilla block top the colour of a whole field of this biome's grass, seen from afar. */
+    /** The block without tall grass on it. Ecliptic Seasons' own snow does not reach a wrapped block, so it is drawn here as well. */
+    private void plain(QuadEmitter out, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cull, int tint) {
+        float[] white = white(level, state, pos);
+        if (white == null) {
+            super.emitQuads(out, level, pos, state, random, cull);
+            return;
+        }
+        out.pushTransform(quad -> quad.cullFace() != Direction.UP);
+        if (white[0] + white[1] + white[2] + white[3] > 2F) {
+            BlockState snowy = state.setValue(BlockStateProperties.SNOWY, true);
+            ((FabricBlockStateModel) Bloom.model(snowy)).emitQuads(out, level, pos, snowy, random, cull);
+        } else {
+            super.emitQuads(out, level, pos, state, random, cull);
+        }
+        out.popTransform();
+        cover(out, white, shade(tint, 147F / 255F / vanillaTop(), 0F, 0F, 0F));
+    }
+
+    /** The top of the block under snow. The snow texture is plain white, so it can take the ground's colour where the snow thins out. */
+    private void cover(QuadEmitter out, float[] white, int ground) {
+        out.square(Direction.UP, 0F, 0F, 1F, 1F, 0F);
+        for (int v = 0; v < 4; v++) out.color(v, mix(ground, 0xFFFFFFFF, corner(white, out.x(v), out.z(v))));
+        out.materialBake(snow, MutableQuadView.BAKE_LOCK_UV).tintIndex(-1).cullFace(Direction.UP).emit();
+    }
+
+    /** The mean grey of the vanilla block top over that of the one in use, or 0 until it is asked for. */
+    private static volatile float vanilla;
+
+    /** Asks for the block top's brightness anew: the resource packs may have changed. */
+    static void forgetTop() { vanilla = 0F; }
+
+    /** Near ground is drawn with our own texture, which stands for vanilla's block top, but far land with the pack's own (Matcha's is brighter). */
+    private static float vanillaTop() {
+        float known = vanilla;
+        if (known != 0F) return known;
+        known = 1F;
+        var file = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace("textures/block/grass_block_top.png"));
+        if (file.isPresent()) try (InputStream in = file.get().open(); NativeImage top = NativeImage.read(in)) {
+            long sum = 0;
+            for (int y = 0; y < top.getHeight(); y++) for (int x = 0; x < top.getWidth(); x++) {
+                int c = top.getPixel(x, y);
+                sum += (c >> 16 & 255) + (c >> 8 & 255) + (c & 255);
+            }
+            known = Math.clamp(147F * 3F * top.getWidth() * top.getHeight() / Math.max(1, sum), 0.5F, 2F);
+        } catch (IOException e) {
+            ElysiumGrass.LOG.warn("The grass block's texture could not be read; far fields may differ in brightness", e);
+        }
+        return vanilla = known;
+    }
+
+    /** The tint that gives the block top in use the colour of a whole field of this biome's grass, seen from afar. */
     static int farTint(BlockState state, Holder<Biome> biome, int tint) {
         if (!ElysiumGrass.settings.grows() || !state.is(Blocks.GRASS_BLOCK) || state.getValue(BlockStateProperties.SNOWY)) return tint;
         Region region = biome.unwrapKey().map(k -> Region.of(k.identifier())).orElse(Region.PLAIN);
@@ -156,7 +213,7 @@ final class GrassModel extends WrapperBlockStateModel {
         int r = 0, g = 0, b = 0;
         for (int i = 0; i < 64; i++) { // the average over a few of the field's sweeps
             Meadow m = Meadow.at((i & 7) * 23, (i >> 3) * 23, tint, region);
-            int one = shade(tint, m.light(), 0.18F * m.bleach(), m.dry(), 0F);
+            int one = shade(tint, m.light() * vanillaTop(), 0.18F * m.bleach(), m.dry(), 0F);
             r += one >> 16 & 255;
             g += one >> 8 & 255;
             b += one & 255;

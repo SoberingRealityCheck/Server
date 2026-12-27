@@ -333,12 +333,17 @@ public final class ServerCubeWorld extends CubeWorld {
         for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) loadNow(cx + dx, cy + dy, cz + dz);
     }
 
-    /** Asks the workers for the cubes around a block without waiting; true once they are all loaded. */
+    /** Cubes {@link #readyAround} asked for, and the tick until which they stay though nobody is near them yet. */
+    private final it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap expected = new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap();
+    private static final int EXPECTED_TICKS = 200;
+
+    /** Asks the workers for the cubes around a block without waiting; true once they are all loaded. They stay for ten seconds after the last call. */
     public boolean readyAround(BlockPos pos) {
         int cx = pos.getX() >> 4, cy = pos.getY() >> 4, cz = pos.getZ() >> 4;
         boolean ready = true;
         for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
             long key = CubeKey.pack(cx + dx, cy + dy, cz + dz);
+            expected.put(key, ticks + EXPECTED_TICKS);
             if (cubes.containsKey(key)) continue;
             ready = false;
             request(key, true);
@@ -890,7 +895,8 @@ public final class ServerCubeWorld extends CubeWorld {
 
     private void unload(int h, int v) {
         List<Cube> drop = new ArrayList<>();
-        for (Cube cube : cubes.values()) if (!watched(cube.key, h, v, cube.edited)) drop.add(cube);
+        expected.values().removeIf((long until) -> until < ticks);
+        for (Cube cube : cubes.values()) if (!expected.containsKey(cube.key) && !watched(cube.key, h, v, cube.edited)) drop.add(cube);
         if (drop.isEmpty()) return;
         for (Cube cube : drop) {
             store(cube);

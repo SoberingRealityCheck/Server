@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.zip.GZIPInputStream;
@@ -27,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -168,7 +170,7 @@ public final class EarthGates implements Built, Gates.World {
 
     /** The gate of a square of the country, if it has one. */
     private List<Placed> square(int i, int j) {
-        return squares.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+        return Squares.of(squares, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x47415445L));
             // Keeping off the square's edges keeps neighbours apart.
             int x0 = i * APART + CLOSE / 2, z0 = j * APART + CLOSE / 2, size = APART - CLOSE;
@@ -334,16 +336,27 @@ public final class EarthGates implements Built, Gates.World {
         return p == null || p.hall == null ? null : p.hall.tear();
     }
 
+    /** Where travellers step out, being worked out: it reads maps, which may first have to come over the network. */
+    private final ConcurrentHashMap<Gates.Gate, CompletableFuture<GateHall>> ahead = new ConcurrentHashMap<>();
+
     @Override public Vec3 arrival(ServerLevel level, Gates.Gate gate) {
-        Placed p = placed(gate);
-        if (p == null || !(CubicLevel.of(level) instanceof ServerCubeWorld cubes) || !CubicPortals.ready(cubes, gate.x(), gate.z())) return null;
-        GateHall hall = hall(p);
+        if (!(CubicLevel.of(level) instanceof ServerCubeWorld cubes)) return null;
+        CompletableFuture<GateHall> asked = ahead.computeIfAbsent(gate, key -> CompletableFuture.supplyAsync(() -> {
+            Placed p = placed(gate);
+            if (p == null || !CubicPortals.ready(cubes, gate.x(), gate.z())) return null;
+            GateHall hall = hall(p);
+            return CubicPortals.ready(cubes, hall.exit().getX(), hall.exit().getZ()) ? hall : null;
+        }, Util.ioPool()));
+        if (!asked.isDone()) return null;
+        GateHall hall = asked.isCompletedExceptionally() ? null : asked.join();
+        if (hall == null) {
+            ahead.remove(gate, asked);
+            return null;
+        }
         BlockPos feet = hall.exit();
-        if (!CubicPortals.ready(cubes, feet.getX(), feet.getZ())) return null;
-        cubes.loadAround(feet);
-        if (!cubes.isLoaded(feet)) return null;
-        BlockPos tear = hall.tear();
-        if (!level.getBlockState(tear).is(dev.elysium.atlas.gate.TearBlock.TEAR)) cubes.loadAround(tear);
+        // Every one of them is asked for before any is waited on.
+        if (!(cubes.readyAround(feet) & cubes.readyAround(hall.tear()) & cubes.chunkLoaded(feet.getX(), feet.getZ()))) return null;
+        ahead.remove(gate, asked);
         return Vec3.atBottomCenterOf(feet);
     }
 

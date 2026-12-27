@@ -359,20 +359,20 @@ only on macOS and have nothing to do with emissive light:
 
 ### seasonal-spawns/
 
-A small server-side mod. Animals (land, insects, bats, fish and other
+A small mod, in every copy of the pack so that single-player follows the same rules. Animals (land, insects, bats, fish and other
 water animals, not monsters) spawn at different rates by season and by
 biome, from plain text rule files. A second setting gives each
 player a cap on how many land animals their area holds, by biome and
 season (`capacity.rules`). Needs Ecliptic Seasons for the calendar and works
-with Respawning Animals.
+with Respawning Animals. Land animals come as rare, dense herds (`density.properties`).
 
 - Source and docs: `seasonal-spawns/`. Start with its `README.md`.
-- The rules you edit: `server-overrides/config/elysium-seasonal-spawns/*.rules`.
+- The rules you edit: `overrides/config/elysium-seasonal-spawns/*.rules`.
   Every rule has a reason, a confidence label and sources.
 - Why each animal has its numbers, with real range and seasonal
   behaviour: `seasonal-spawns/ANIMALS.md`.
-- The built jar is checked in at `server-overrides/mods/elysium-seasonal-spawns.jar`
-  so only the server gets it. `build.py` does not build it. Rebuild with
+- The built jar is checked in at `overrides/mods/elysium-seasonal-spawns.jar`
+  so servers and players both get it. `build.py` does not build it. Rebuild with
   `seasonal-spawns/build.sh` (plain javac, needs Java 25). Changing a
   `.rules` file does not need a rebuild.
 - Check the rules without a game: `seasonal-spawns/build.sh test` prints
@@ -577,9 +577,9 @@ and re-importing. In exchange, deploys never wait on Modrinth's modpack
 review queue, and the server installs from a local file rather than
 depending on an external service at boot.
 
-Distant Horizons, JEI, and Jade are marked `both` because they genuinely
-need a copy on each side -- the server generates LOD data, stores
-recipes, and supplies block metadata; the client renders it.
+Distant Horizons and JEI are marked `both` because they genuinely
+need a copy on each side -- the server generates LOD data and stores
+recipes; the client renders them.
 
 ## Changing the pack
 

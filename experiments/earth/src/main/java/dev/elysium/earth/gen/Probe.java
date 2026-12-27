@@ -15,13 +15,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * -Delysium.earth.probe=x,z[;x,z...]: on the first tick, generates a 6 x 6 patch of cube columns at each place from the
+ * -Delysium.earth.probe=x,z[;x,z...]: on the first tick, generates a patch of cube columns, 6 x 6 or -Delysium.earth.probe.size, at each place from the
  * tree tops to 400 blocks down, prints what it is made of by depth and how long that and the far view take, and stops.
  */
 public final class Probe implements ModInitializer {
     @Override public void onInitialize() {
-        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map");
-        if (at == null && survey == null && map == null) return;
+        String at = System.getProperty("elysium.earth.probe"), survey = System.getProperty("elysium.earth.survey"), map = System.getProperty("elysium.earth.map"), floating = System.getProperty("elysium.earth.floating");
+        if (at == null && survey == null && map == null && floating == null) return;
         boolean[] done = new boolean[1];
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (done[0]) return;
@@ -29,6 +29,7 @@ public final class Probe implements ModInitializer {
             try {
                 if (map != null) Survey.maps(server, map);
                 if (survey != null) Survey.run(server, survey);
+                if (floating != null) Floating.run(server, floating);
                 if (at != null) for (String place : at.split(";")) for (int pass = 0; pass < 2; pass++) probe(server, place, pass);
             } catch (RuntimeException | java.io.IOException failure) {
                 failure.printStackTrace();
@@ -40,7 +41,7 @@ public final class Probe implements ModInitializer {
     private static void probe(MinecraftServer server, String place, int pass) {
         String[] p = place.split(",");
         // The second pass, on fresh ground beside the first, times warm code.
-        int x = Integer.parseInt(p[0]) + pass * 512, z = Integer.parseInt(p[1]), n = 6;
+        int x = Integer.parseInt(p[0]) + pass * 512, z = Integer.parseInt(p[1]), n = Integer.getInteger("elysium.earth.probe.size", 6);
         for (ServerLevel level : server.getAllLevels()) {
             if (!(CubicLevel.of(level) instanceof ServerCubeWorld world) || !(world.generator() instanceof EarthGenerator)) continue;
             CubeGenerator gen = world.generator();

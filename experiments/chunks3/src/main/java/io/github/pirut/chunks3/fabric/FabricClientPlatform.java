@@ -98,4 +98,5 @@ public final class FabricClientPlatform implements ClientPlatform {
     }
 
     @Override public NativeImage originalImage(SpriteContents contents) { return ((SpriteContentsAccess) contents).chunks3$originalImage(); }
+    @Override public NativeImage[] mipImages(SpriteContents contents) { return ((SpriteContentsAccess) contents).chunks3$byMipLevel(); }
 }

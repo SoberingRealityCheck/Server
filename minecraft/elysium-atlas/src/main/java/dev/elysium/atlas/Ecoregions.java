@@ -29,6 +29,12 @@ public final class Ecoregions {
         return db;
     }
 
+    /** A region's plain name, such as "Yellowstone" for 367, or null. */
+    public static String name(int id) {
+        JsonObject e = db().getAsJsonObject(Integer.toString(id));
+        return e == null ? null : e.get("name").getAsString();
+    }
+
     /** A one-paragraph description of a region unit ("eco:689", or a split unit such as "eco:689:western_alps"), or null. */
     public static String describe(String unit) {
         if (unit == null || !unit.startsWith("eco:")) return null;

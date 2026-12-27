@@ -35,6 +35,7 @@ public final class ElysiumGrass implements ClientModInitializer {
     @SuppressWarnings("unchecked")
     public void onInitializeClient() {
         settings = Settings.load();
+        ModelLoadingPlugin.register(plugin -> GrassModel.forgetTop());
         ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
             if (Sway.moves(context.state())) return new Sway(model, context.state(), frosted(context), tall(context));
             if (Blossom.is(context.state())) return new Blossom(model);
@@ -55,6 +56,8 @@ public final class ElysiumGrass implements ClientModInitializer {
             settings.save();
             c.getSource().getClient().levelExtractor.allChanged();
             Rings.redraw();
+            // the 1:1 world works out its far land's colours afresh
+            if (FabricLoader.getInstance().getObjectShare().get("elysium:far_colours") instanceof Runnable far) far.run();
             c.getSource().sendFeedback(Component.literal(settings.on ? "Tall grass is on" : "Tall grass is off"));
             return 1;
         })));

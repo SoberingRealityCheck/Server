@@ -88,7 +88,10 @@ public final class TearBlock extends Block implements Portal {
     // Travel -------------------------------------------------------------------------------------
 
     @Override protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean intersects) {
-        if (state.getValue(OPEN) && entity.canUsePortal(false)) entity.setAsInsidePortal(this, pos);
+        if (!state.getValue(OPEN) || !entity.canUsePortal(false)) return;
+        entity.setAsInsidePortal(this, pos);
+        // The far side is got ready while the traveller is still on the way through.
+        if (level instanceof ServerLevel server && entity instanceof ServerPlayer && !entity.isOnPortalCooldown() && entity.tickCount % 5 == 0) arrival(server, pos);
     }
 
     @Override public int getPortalTransitionTime(ServerLevel level, Entity entity) {
@@ -97,16 +100,25 @@ public final class TearBlock extends Block implements Portal {
 
     @Override public Transition getLocalTransition() { return Transition.CONFUSION; }
 
-    @Override public TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
-        Gates.World world = Gates.world();
+    private static ServerLevel farSide(ServerLevel level) {
+        return level.getServer().getLevel(level.dimension() != Level.NETHER ? Level.NETHER : Level.OVERWORLD);
+    }
+
+    /** Where this tear leads, or null while the land there isn't ready, which this asks for. */
+    private static Vec3 arrival(ServerLevel level, BlockPos pos) {
         Gates.Gate gate = Gates.of(level, pos);
-        if (gate == null) return null;
-        boolean down = level.dimension() != Level.NETHER;
-        ServerLevel to = level.getServer().getLevel(down ? Level.NETHER : Level.OVERWORLD);
-        if (to == null) return null;
-        Vec3 at = down ? Gates.haltArrival(to, gate) : world.arrival(to, gate);
+        ServerLevel to = farSide(level);
+        if (gate == null || to == null) return null;
+        return to.dimension() == Level.NETHER ? Gates.haltArrival(to, gate) : Gates.world().arrival(to, gate);
+    }
+
+    @Override public TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
+        ServerLevel to = farSide(level);
+        Vec3 at = arrival(level, pos);
         if (at == null) {
-            if (entity instanceof ServerPlayer player) player.sendOverlayMessage(Component.translatable("block.elysium_atlas.tear.far"));
+            // Asked again on the next tick: the game starts a cooldown before it asks, which would keep a waiting traveller out.
+            entity.setPortalCooldown(0);
+            if (entity instanceof ServerPlayer player && player.tickCount % 20 == 0) player.sendOverlayMessage(Component.translatable("block.elysium_atlas.tear.far"));
             return null;
         }
         return new TeleportTransition(to, at, Vec3.ZERO, entity.getYRot(), entity.getXRot(),

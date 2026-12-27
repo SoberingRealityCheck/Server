@@ -2,11 +2,14 @@ package dev.elysium.guide;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -22,6 +25,8 @@ public final class Recorder {
     private static final class Watch {
         Spyglass.Sighting target;
         int held, lost, eco, stayed, sent = -1;
+        String place = "";
+        int placed;
         boolean done, shown;
     }
 
@@ -50,6 +55,21 @@ public final class Recorder {
             w.sent = eco;
             send(player, new Net.Here(eco));
         }
+        welcome(player, w, Regions.place(player.level(), player.blockPosition(), eco));
+    }
+
+    /** Announces a place the first time this player ever settles in it. */
+    private static void welcome(ServerPlayer player, Watch w, String place) {
+        if (!place.equals(w.place)) { w.place = place; w.placed = 0; }
+        w.placed += 10;
+        if (place.isEmpty() || w.placed < SETTLE || !ServerPlayNetworking.canSend(player, Net.Welcome.TYPE)) return;
+        AttachmentTarget keeper = (AttachmentTarget) player;
+        List<String> known = keeper.getAttachedOrElse(ElysiumGuide.WELCOMED, List.of());
+        if (known.contains(place)) return;
+        List<String> now = new ArrayList<>(known);
+        now.add(place);
+        keeper.setAttached(ElysiumGuide.WELCOMED, List.copyOf(now));
+        send(player, new Net.Welcome(Identifier.parse(place)));
     }
 
     /** The animal this player has just finished observing and still has in view, for advancements. */
