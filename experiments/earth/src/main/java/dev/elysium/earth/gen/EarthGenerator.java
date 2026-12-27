@@ -115,6 +115,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthGates gates;
     private final EarthCourts courts;
     private final EarthWorkshops workshops;
+    private final EarthCastles castles;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -146,6 +147,9 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         workshops = new EarthWorkshops(land, noise, roads, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
                 this::clearOfAll, seed);
         add(workshops);
+        castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
+                (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
+        add(castles);
     }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
@@ -168,6 +172,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     public EarthGates gates() { return gates; }
 
     EarthCourts courts() { return courts; }
+    EarthCastles castles() { return castles; }
     EarthSites sites() { return sites; }
     OldRoads roads() { return roads; }
 
@@ -335,7 +340,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (voxel <= 2) height += lumps(answered, x, z) * Math.clamp((bank - 3) / 8, 0, 1);
         if (voxel <= 2 && bank > 6) height = Math.max(height, tors.top(cx, cz));
         if (voxel <= 4) height = graded(answered, x, z, height, bank);
-        height = workshops.level(x, z, courts.level(x, z, gates.level(x, z, sites.level(x, z, height))));
+        height = castles.level(x, z, workshops.level(x, z, courts.level(x, z, gates.level(x, z, sites.level(x, z, height)))));
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !gates.dug(x, z) && !courts.dug(x, z)) y = Math.max(y, (int) Math.round(near));
@@ -589,9 +594,11 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         trees *= gates.trees(x, z);
         BlockState court = courts.ground(x, z, top);
         if (court != null) { top = court; if (voxel == 1) under = court.is(Blocks.MOSS_BLOCK) ? subsoil : court; }
-        trees *= courts.trees(x, z) * workshops.trees(x, z);
+        trees *= courts.trees(x, z) * workshops.trees(x, z) * castles.trees(x, z);
         BlockState yard = workshops.ground(x, z);
         if (yard != null) top = yard;
+        BlockState keep = castles.ground(x, z);
+        if (keep != null) { top = keep; if (voxel == 1) under = keep; }
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 
@@ -606,7 +613,8 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (deep) return true;
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
-                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60);
+                && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60)
+                && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
     }
 
     /** Only under the great cities. */

@@ -1,0 +1,26 @@
+[02:57:20] [main/INFO]: [STDOUT]: seed 3 cannot reach roof wall walk
+[02:57:21] [main/INFO]: [STDOUT]: seed 6 cannot reach roof wall walk
+[02:57:21] [main/INFO]: [STDOUT]: seed 7 cannot reach wall walk
+[02:57:22] [main/INFO]: [STDOUT]: seed 8 cannot reach wall walk
+[02:57:22] [main/INFO]: [STDOUT]: seed 10 cannot reach roof
+[02:57:22] [main/INFO]: [STDOUT]: seed 12 cannot reach roof
+[02:57:23] [main/INFO]: [STDOUT]: seed 13 cannot reach wall walk
+[02:57:24] [main/INFO]: [STDOUT]: seed 20 cannot reach wall walk
+[02:57:25] [main/INFO]: [STDOUT]: seed 22 cannot reach wall walk
+[02:57:25] [main/INFO]: [STDOUT]: seed 23 cannot reach wall walk
+[02:57:25] [main/INFO]: [STDOUT]: seed 26 cannot reach roof
+[02:57:26] [main/INFO]: [STDOUT]: seed 28 cannot reach wall walk
+[02:57:26] [main/INFO]: [STDOUT]: seed 29 cannot reach roof
+[02:57:26] [main/INFO]: [STDOUT]: seed 31 cannot reach wall walk
+[02:57:27] [main/INFO]: [STDOUT]: seed 34 cannot reach wall walk
+[02:57:28] [main/INFO]: [STDOUT]: seed 37 cannot reach roof
+[02:57:28] [main/INFO]: [STDOUT]: seed 38 cannot reach roof
+[02:57:28] [main/INFO]: [STDOUT]: seed 39 cannot reach wall walk
+[02:57:28] [main/INFO]: [STDOUT]: seed 40 cannot reach roof
+[02:57:28] [main/INFO]: [STDOUT]: gate: 40 of 40
+[02:57:28] [main/INFO]: [STDOUT]: hall: 40 of 40
+[02:57:28] [main/INFO]: [STDOUT]: second: 40 of 40
+[02:57:28] [main/INFO]: [STDOUT]: third: 40 of 40
+[02:57:28] [main/INFO]: [STDOUT]: roof: 31 of 40
+[02:57:28] [main/INFO]: [STDOUT]: crypt: 40 of 40
+[02:57:28] [main/INFO]: [STDOUT]: wall walk: 28 of 40
