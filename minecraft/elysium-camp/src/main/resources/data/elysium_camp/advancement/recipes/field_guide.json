@@ -1,0 +1,9 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_feather": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:feather"}]}},
+		"has_book": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:book"}]}}
+	},
+	"requirements": [["has_feather", "has_book"]],
+	"rewards": {"recipes": ["elysium_guide:guidebook"]}
+}

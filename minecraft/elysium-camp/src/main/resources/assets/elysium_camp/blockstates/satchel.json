@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "elysium_camp:block/satchel"
+  },
+  "facing=east": {
+   "model": "elysium_camp:block/satchel",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "elysium_camp:block/satchel",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "elysium_camp:block/satchel",
+   "y": 270
+  }
+ }
+}

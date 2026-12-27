@@ -364,6 +364,18 @@ mods:
       and farmsteads. Both sides, so singleplayer worlds
       generate them too.
 
+  - name: "Wool Stairs & Slabs"
+    file: "woolshapes-0.1.2+26.2.jar"
+    url: "https://cdn.modrinth.com/data/LlZCx0v3/versions/NZxslRlz/woolshapes-0.1.2%2B26.2.jar"
+    sha512: "27a77bcf98c627378f15d0d2b1052cade65b9f1665cd9b198ef73d18c12133d47bb07451fff2b8f209c39284288a5c0e7e7b4f4597f5927a2acd6c4e5b2864d7"
+    env: both
+    reason: >-
+      26.3's sixteen wool stairs and slabs on 26.2, under their real vanilla
+      ids, so the tent at the surveyor's camp (elysium-camp) and anything
+      players build with them carries over to 26.3 without the mod. All
+      rights reserved; downloaded from Modrinth, not redistributed. Drop it
+      when the pack moves to 26.3.
+
   - name: "Still Mossy"
     file: "still-mossy-1.0.jar"
     url: "https://cdn.modrinth.com/data/PQBS0BWT/versions/ploHCj24/still-mossy-1.0.jar"
