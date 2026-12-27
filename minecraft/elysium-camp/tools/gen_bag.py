@@ -65,29 +65,44 @@ draw("block/sleeping_bag_straw.png", straw)
 draw("block/sleeping_bag_pillow.png", pillow)
 
 
-# The item: the bag rolled up on its side, two straps round it and the grass lining showing in the coil at its end.
-def rolled(x, y):
-    """(what, brightness) of the roll at a pixel: 'leather', 'strap', 'straw', 'edge' or None."""
-    cx, cy = 11.0, 8.0
-    r = math.hypot((x - cx) / 0.62, y - cy)
-    if r <= 5.6:                                            # the near end, a coil
-        if r > 4.6:
-            return "leather", 0.72
-        return ("leather", 0.6) if 1.7 < r <= 2.9 else ("straw", 1.08 if y < cy else 0.88)
-    if 1 <= x < cx and abs(y - cy) <= 5.4 and not (x == 1 and abs(y - cy) > 4):
-        light = 1.0 - 0.42 * ((y - cy + 5) / 10) - (0.12 if y == 3 else 0)
-        return ("strap" if x in (3, 7) else "leather"), light
+# The item: the bag rolled into a bundle, seen from one end, where the leather and its grass lining wind inwards, and tied
+# with two cords. L leather, S straw; the roll runs up and away to the right from this end.
+COIL = ("..LLLLL..",
+        ".LSSSSSL.",
+        "LSLLLLLSL",
+        "LSLSSSLSL",
+        "LSLSLSLSL",
+        "LSLSLLLSL",
+        "LSLSSSSSL",
+        ".LLSSSSL.",
+        "..LLLLL..")
+END = (0, 6)                                                # where the coil's corner sits
+LONG = 6                                                    # how far the roll runs back, a pixel up for each across
+CORDS = (2, 5)
+
+
+def bundle(x, y):
+    """(what, brightness) of the bundle at a pixel, or None."""
+    for back in range(LONG + 1):
+        cx, cy = x - END[0] - back, y - END[1] + back
+        if not (0 <= cx < 9 and 0 <= cy < 9) or COIL[cy][cx] == ".":
+            continue
+        if back == 0:
+            return ("straw", 1.05 - 0.03 * cy) if COIL[cy][cx] == "S" else ("leather", 0.62)
+        round_ = (cx + cy) / 16                             # 0 on the lit upper side, 1 underneath
+        return ("cord" if back in CORDS else "leather"), (1.02 - 0.55 * round_) * (0.86 if back - 1 in CORDS else 1)
     return None
 
 
-def outlined(x, y):
-    """The dark line one pixel inside the shape's edge, on its lower side."""
-    return rolled(x, y) and (y == 15 or not rolled(x, y + 1))
+def rim(x, y):
+    """Darker along the lower and right edge, as the game's own items are."""
+    return 0.66 if not bundle(x + 1, y) or not bundle(x, y + 1) else 1
 
 
-draw("item/sleeping_bag.png", lambda x, y: (lambda p: p and p[0] == "leather" and grey(250 * p[1] * (0.62 if outlined(x, y) else 1)))(rolled(x, y)))
+CORD = (206, 184, 132)
+draw("item/sleeping_bag.png", lambda x, y: (lambda p: p and p[0] == "leather" and grey(252 * p[1] * rim(x, y)))(bundle(x, y)))
 draw("item/sleeping_bag_overlay.png", lambda x, y: (lambda p: p and p[0] != "leather" and tuple(
-    v * p[1] * (0.62 if outlined(x, y) else 1) for v in ((196, 176, 120) if p[0] == "strap" and y == 7 else (84, 56, 36) if p[0] == "strap" else STRAW[(x * 3 + y) % 4])))(rolled(x, y)))
+    v * p[1] * rim(x, y) for v in (CORD if p[0] == "cord" else STRAW[(x + 2 * y) % 2])))(bundle(x, y)))
 
 
 # ---- models, head to the north
