@@ -30,8 +30,7 @@ import net.minecraft.world.phys.Vec3;
 public final class PassageTest extends SurvivalTest {
     private ServerPlayer watcher;
     private EmbeddedChannel eyes;
-    private int seen;       // the entity the watcher is asked about, and whether they see it
-    private boolean sees;
+    private final Set<Integer> known = java.util.concurrent.ConcurrentHashMap.newKeySet();   // what the watcher sees
 
     @Override public void onInitialize() {
         if (System.getProperty("earthtest") == null || !Boolean.getBoolean("earthtest.passage")) return;
@@ -51,29 +50,50 @@ public final class PassageTest extends SurvivalTest {
 
     @Override void answer(Object sent) {
         if (player == watcher) {
-            if (sent instanceof ClientboundAddEntityPacket add && add.getId() == seen) sees = true;
-            if (sent instanceof ClientboundRemoveEntitiesPacket gone && gone.getEntityIds().contains(seen)) sees = false;
+            if (sent instanceof ClientboundAddEntityPacket add) known.add(add.getId());
+            if (sent instanceof ClientboundRemoveEntitiesPacket gone) known.removeAll(gone.getEntityIds());
         }
         super.answer(sent);
     }
 
+    private boolean sees() { return on(() -> known.contains(player.getId())); }
     private boolean kept() { return on(() -> Passage.holds(player)); }
     private double from(Vec3 place) { return on(() -> player.position().distanceTo(place)); }
     private ServerLevel nether() { return server.getLevel(Level.NETHER); }
     private Passage.Way never() { return () -> Passage.Look.LATER; }
 
+    /** Tells what the server waits for, whenever a tick is long. */
+    private void stalls() {
+        Thread at = on(Thread::currentThread);
+        Thread look = new Thread(() -> {
+            long last = -1, since = 0;
+            while (true) {
+                try { Thread.sleep(100); } catch (InterruptedException stop) { return; }
+                if (tick != last) { last = tick; since = System.currentTimeMillis(); }
+                else if (System.currentTimeMillis() - since > 700) {
+                    StringBuilder stack = new StringBuilder("a long tick:");
+                    for (StackTraceElement e : at.getStackTrace()) stack.append("\n      ").append(e);
+                    System.out.println(stack);
+                    since = System.currentTimeMillis();
+                }
+            }
+        }, "stalls");
+        look.setDaemon(true);
+        look.start();
+    }
+
     private void passages() {
+        stalls();
         watcher = join("Watcher");
         eyes = wire;
         player = join("Traveller");
         run("gamemode survival");
         run("time set midnight");
-        on(() -> { seen = player.getId(); return null; });
         BlockPos spawn = on(() -> level().getRespawnData().pos());
         until(400, () -> cubes().readyAround(player.blockPosition()));
         ticks(40);
         Vec3 home = on(player::position);
-        check("the watcher sees the traveller", until(200, () -> sees), home);
+        check("the watcher sees the traveller", until(200, () -> sees()), home);
 
         section("far /tp to unmade land", () -> {
             Zombie zombie = on(() -> {
@@ -93,7 +113,7 @@ public final class PassageTest extends SurvivalTest {
             check("cannot be hurt", !on(() -> player.hurtServer(level(), level().damageSources().lava(), 5)) && on(player::getHealth) == health, health);
             ticks(10);
             check("the zombie gives up", !kept() || on(() -> zombie.getTarget() == null), on(() -> String.valueOf(zombie.getTarget())));
-            check("nobody sees them", !sees, "");
+            check("nobody sees them", !sees(), "");
             check("still where they were, moving or not", kept() && from(home) < 0.5, from(home));
             on(() -> { player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(home.add(3, 0, 0), true, false)); return null; });
             check("cannot walk off", from(home) < 0.5, from(home));
@@ -108,7 +128,7 @@ public final class PassageTest extends SurvivalTest {
         section("back to made land at once", () -> {
             on(() -> player.teleportTo(level(), home.x, home.y, home.z, Set.of(), 0, 0, true));
             check("back", until(600, () -> player.position().distanceTo(home) < 2 && !Passage.holds(player)), from(home));
-            check("the watcher sees them again", until(200, () -> sees), "");
+            check("the watcher sees them again", until(200, () -> sees()), "");
             on(() -> player.teleportTo(level(), home.x + 3, home.y + 1, home.z, Set.of(), 0, 0, true));
             check("a short hop is not kept", !kept() && from(home) > 2, from(home));
         });
@@ -117,10 +137,10 @@ public final class PassageTest extends SurvivalTest {
             Vec3 here = on(player::position);
             on(() -> Passage.hold(player, nether(), never()));
             ticks(10);
-            check("kept", kept() && !sees, sees);
+            check("kept", kept() && !sees(), sees());
             on(() -> { player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(new PassagePayloads.TurnBack())); return null; });
             check("let go where they were", until(100, () -> !Passage.holds(player)) && from(here) < 3, from(here));
-            check("in sight and mortal again", until(100, () -> sees && !player.isInvulnerableTo(level(), level().damageSources().lava())), sees);
+            check("in sight and mortal again", until(100, () -> sees() && !player.isInvulnerableTo(level(), level().damageSources().lava())), sees());
         });
 
         section("a place that never comes", () -> {

@@ -641,7 +641,7 @@ terrain, over the lava sea, under a sky made of blocks (`nether/AlphaIslands`, `
 ## Bonfires (0.27.0)
 
 Offering a lit campfire one item of the tag `elysium_atlas:kindling` (Matcha's Estus Ash, `minecraft:glowstone_dust`)
-turns it into `elysium_atlas:kindled_campfire`: the same campfire with a gold flame, whose gold dust drifts towards the
+turns it into `elysium_atlas:kindled_campfire`: the same campfire with a taller flame that glows gold under Illuminate, whose gold dust drifts towards the
 nearest gate nobody has woken. Nothing in the game says so.
 
 - `bonfire/Bonfire.java` has the offering (`kindle`, the one place to add an anchor later) and the lean, sixteen ways,
@@ -662,7 +662,7 @@ nearest gate nobody has woken. Nothing in the game says so.
 - `bonfire/Ships.java`: no bonfire aboard a Create Aeronautics ship; one built into a ship becomes a plain campfire.
 - `tools/estus_items.py` draws the three Estus items and the two bones (pack `elysium-estus`).
 - Putting the fire out and lighting it again keeps it kindled. Breaking it gives back a plain campfire.
-- `tools/gold_flame.py CLIENT.jar` makes the textures from vanilla's.
+- `tools/gold_flame.py CLIENT.jar` makes the taller model and the ember sprite. Flame and log textures are vanilla's.
 - Illuminate lists the block beside `campfire` in `block.properties`.
 - Test: `experiments/playable/run.py` with `-Dearthtest.bonfire=true`.
 
@@ -671,4 +671,4 @@ nearest gate nobody has woken. Nothing in the game says so.
 `client/FlameLight.java` finds the torches, lanterns, candles, campfires and fires near the camera (cubic world
 included) and hands their places and flicker to any shader program declaring `elysiumFlames`; Illuminate's
 `lib/light/flicker.glsl` reads them. Firelight does the same for the game's own shaders, but cannot see the cubic
-world or reach a shader pack's lighting. Bonfires hold still on purpose.
+world or reach a shader pack's lighting. Bonfires flicker like any campfire.

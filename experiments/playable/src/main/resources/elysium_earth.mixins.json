@@ -6,6 +6,6 @@
   "mixins": ["BiomeHeightMixin", "InitialSpawnMixin", "RegionRainMixin", "SpawnFinderMixin", "WorkerDismountMixin",
     "passage.ConnectionMixin", "passage.EndPortalMixin", "passage.MountMixin", "passage.MountTickMixin", "passage.SightMapMixin", "passage.SightMixin",
     "passage.TravellerMixin", "passage.UntouchableMixin"],
-  "client": ["client.LoadedMixin", "client.LoadingAccess"],
+  "client": ["NewWorldMixin", "OpenWorldMixin", "client.LoadedMixin", "client.LoadingAccess"],
   "injectors": { "defaultRequire": 1 }
 }
