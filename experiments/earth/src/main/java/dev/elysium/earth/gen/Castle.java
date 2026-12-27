@@ -23,29 +23,21 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * ribbed with buttresses and crowned with stone claws, with a vaulted hall on every floor, a crypt beneath, and a
  * stair that winds up inside its wall. A roofless hall stands in the ward.
  *
- * <p>The stone is the climate's. About the great tower it has gone black, and the black has crept out along the walls.
+ * <p>The stone is the climate's. Gloom, 0 to 1, says what became of the place. Where it is high the stone about the great
+ * tower has gone black, the black has crept out along the walls, and the dead keep the halls. Where it is low the castle was
+ * only left: the stone has kept its colour, ivy hangs from the walls, and trees have grown up in the ward.
  * The seed draws every size and number, which towers have broken and how, and where the wall was breached.
  */
-final class Castle {
+final class Castle extends Ruin {
     /** Blocks from the middle that anything built or cleared can reach. */
     static final int WIDE = 150;
     private static final int CLEARING = 22, WALL = 2;
-    private static final BlockState SOOT = Blocks.COARSE_DIRT.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(), GLASS = Blocks.TINTED_GLASS.defaultBlockState(),
+    private static final BlockState SOOT = Blocks.COARSE_DIRT.defaultBlockState(), GRAVEL = Blocks.GRAVEL.defaultBlockState(), GLASS = Blocks.TINTED_GLASS.defaultBlockState(), PANE = named("light_gray_stained_glass"),
             ROOF = Blocks.DEEPSLATE_TILES.defaultBlockState(), ROOF_WORN = Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(), GILT = Blocks.GILDED_BLACKSTONE.defaultBlockState(),
             BARK = Blocks.DARK_OAK_WOOD.defaultBlockState(), BARS = Blocks.IRON_BARS.defaultBlockState(),
-            CARPET = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("black_carpet")).defaultBlockState();
-    /** What the black makes of stone, from walling to trim. */
-    private static final BlockState[] BLACK = {Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()};
-    private static final BlockState BLACK_WORN = Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState(), BLACK_RUBBLE = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), BLACK_TRIM = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-
+            CARPET = named("black_carpet"), MOSS = named("moss_carpet");
     private record Tower(double x, double z, double radius, int foot, int walk, int top, boolean roofed, double loss, double lean) {}
 
-    final int x, z, base;
-    private final long seed;
-    private final Noise noise;
-    private final Decay decay;
-    private final DoubleBinaryOperator land;
-    private final GateHall.Stone stone;
     /** Corners of the curtain wall, and the height of the walk at each. */
     private final double[][] corners;
     private final int[] walks;
@@ -67,15 +59,14 @@ final class Castle {
     private final double breach, gap;
     /** The roofless hall: middle, half length and half width, whether it lies along x, and its floor; null where the ward has no room. */
     private final int[] hall;
-    private volatile Masonry made;
 
-    /** @param land height of the natural ground */
-    Castle(int x, int z, long seed, Noise noise, Decay decay, DoubleBinaryOperator land) {
-        this.x = x; this.z = z; this.seed = seed; this.noise = noise; this.decay = decay; this.land = remembered(x, z, land); land = this.land;
-        base = (int) Math.round(land.applyAsDouble(x, z));
+    /** @param gloom from faded and overgrown, 0, to black and lost, 1
+     *  @param land height of the natural ground */
+    Castle(int x, int z, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        super(x, z, WIDE, seed, gloom, noise, decay, land);
+        land = this.land;
         RandomSource r = RandomSource.create(seed);
-        GateHall.Stone[] of = GateHall.stones(decay);
-        stone = of[r.nextInt(of.length)];
+        r.nextInt(3);
         int n = 6 + r.nextInt(4);
         double turn = r.nextDouble() * 2 * Math.PI, widest = 66 + 22 * r.nextDouble(), brink = 11 + 8 * r.nextDouble();
         double[] a = new double[n], far = new double[n];
@@ -122,7 +113,7 @@ final class Castle {
         lost = shape.nextInt(3) == 0 ? 10 + 18 * shape.nextDouble() : 0;
         lean = shape.nextDouble() * 2 * Math.PI;
         int head = shape.nextInt(5);
-        clawed = head < 3; lit = head != 2;
+        clawed = gloom > 0.4 && head < 3; lit = !clawed || head != 2;
 
         walks = new int[n];
         for (int i = 0; i < n; i++) walks[i] = (int) Math.round(Math.max(ward(corners[i][0], corners[i][1]), land.applyAsDouble(corners[i][0], corners[i][1]))) + 14 + r.nextInt(5);
@@ -134,21 +125,6 @@ final class Castle {
         breach = 0.35 + 0.3 * r.nextDouble();
         gap = 5 + 5 * r.nextDouble();
         hall = hall(r);
-    }
-
-    /** The natural ground, asked for once at each column: rules here come back to it many times over. */
-    private static DoubleBinaryOperator remembered(int x, int z, DoubleBinaryOperator land) {
-        int reach = WIDE + 80, side = 2 * reach + 1;
-        var known = new java.util.concurrent.atomic.AtomicLongArray(side * side);
-        return (px, pz) -> {
-            int bx = (int) Math.floor(px), bz = (int) Math.floor(pz), i = bx - x + reach, j = bz - z + reach;
-            if (i < 0 || j < 0 || i >= side || j >= side) return land.applyAsDouble(px, pz);
-            long bits = known.get(j * side + i);
-            if (bits != 0) return Double.longBitsToDouble(~bits);
-            double height = land.applyAsDouble(bx + 0.5, bz + 0.5);
-            known.set(j * side + i, ~Double.doubleToRawLongBits(height));
-            return height;
-        };
     }
 
     // Plan ---------------------------------------------------------------------------------------
@@ -207,7 +183,7 @@ final class Castle {
     }
 
     /** The ground once built on, at a column whose natural height is given. */
-    double ground(int px, int pz, double natural) {
+    @Override double ground(int px, int pz, double natural) {
         double cx = px + 0.5, cz = pz + 0.5, in = edge(cx, cz);
         if (in > 0) {
             if (inHall(cx, cz, 3)) return hall[5];
@@ -242,67 +218,56 @@ final class Castle {
     }
 
     /** What the ground is made of, or null where the region's own soil stays. */
-    BlockState cover(int px, int pz) {
+    @Override BlockState cover(int px, int pz) {
         double cx = px + 0.5, cz = pz + 0.5, in = edge(cx, cz), mix = 0.5 * noise.even(px, pz, 6, 402) + 0.5 * noise.hash(px, pz, 403);
         if (rubble(cx, cz) > 0.8) return mix < 0.4 ? wall(px, base, pz, 0) : mix < 0.7 ? GRAVEL : worn(px, base, pz);
         double way = lane(cx, cz), ahead = (cx - gateX) * Math.cos(out) + (cz - gateZ) * Math.sin(out);
         if (way < 3.4 && ahead < road.length && (in > 0 || ahead > 0)) return mix < 0.62 ? (mix < 0.3 ? GRAVEL : paving(px, pz)) : null;
-        if (in > 0) return inHall(cx, cz, 0) ? mix < 0.75 ? paving(px, pz) : null : mix < 0.16 ? GRAVEL : mix < 0.62 ? SOOT : mix < 0.7 ? paving(px, pz) : null;
+        if (in > 0) return inHall(cx, cz, 0) ? mix < 0.75 ? paving(px, pz) : null : mix < 0.05 + 0.1 * gloom ? GRAVEL : mix < 0.05 + 0.62 * gloom ? SOOT : mix > 0.92 ? paving(px, pz) : null;
         // The black has got into the soil for a little way outside too.
-        return in > -14 && mix < 0.5 + in / 28 ? SOOT : null;
+        return in > -14 && mix < gloom * (0.5 + in / 28) ? SOOT : null;
     }
-
-    private BlockState paving(int px, int pz) { return noise.hash(px, pz, 404) < 0.5 ? stone.rubble() : stone.worn(); }
 
     /** The share of the region's own trees that stand here. */
-    double trees(int px, int pz) {
+    @Override double trees(int px, int pz) {
         double in = edge(px + 0.5, pz + 0.5);
-        return in > -CLEARING ? 0 : Math.min(1, (-in - CLEARING) / 24);
+        // The road stays open, and leaves a view of the gate.
+        double way = lane(px + 0.5, pz + 0.5), ahead = (px - gateX) * Math.cos(out) + (pz - gateZ) * Math.sin(out);
+        double open = ahead > 0 && ahead < road.length + 8 ? Math.clamp((way - 5 - 0.12 * ahead) / 6, 0, 1) : 1;
+        // Where nothing dark holds the ward, the wood has come in.
+        if (in > 12 && gloom < 0.5) return toKeep(px, pz) > keep + 14 && !inHall(px, pz, 8) && way > 9 ? 0.55 * (1 - 2 * gloom) : 0;
+        return in > -CLEARING ? 0 : open * Math.min(1, (-in - CLEARING) / 24);
     }
 
-    boolean covers(int px, int pz) { return edge(px + 0.5, pz + 0.5) > -4; }
+    @Override boolean covers(int px, int pz) { return edge(px + 0.5, pz + 0.5) > -4; }
 
     /** What it is like, for those who picture it. */
-    String plan() {
-        return "corners " + corners.length + " keep " + (int) keep + " floors " + java.util.Arrays.toString(floors) + " ribs " + ribs + " crown " + crown + " gate " + (int) gateX + " " + threshold + " " + (int) gateZ
+    @Override String plan() {
+        return "gloom " + (int) (100 * gloom) + " corners " + corners.length + " keep " + (int) keep + " floors " + java.util.Arrays.toString(floors) + " ribs " + ribs + " crown " + crown + " gate " + (int) gateX + " " + threshold + " " + (int) gateZ
                 + " looking " + (int) Math.toDegrees(out) + " tower " + (int) keepX + " " + (int) keepZ + (breached >= 0 ? " breached" : "") + (hall == null ? "" : " hall " + java.util.Arrays.toString(hall))
                 + " stone " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(stone.wall()[0].getBlock()).getPath();
     }
 
     // Stone --------------------------------------------------------------------------------------
 
-    /** Whether the black has a stone: always at the great tower, then in tongues that reach less and less far. */
-    private boolean black(int px, int y, int pz) {
+    /** Whether the black has a stone: at the great tower first, then in tongues that reach less and less far. */
+    @Override protected boolean black(int px, int y, int pz) {
         double d = toKeep(px + 0.5, pz + 0.5) - keep;
-        if (d < 7) return true;
-        return noise.even(px + pz * 0.6, y * 0.55 + pz * 0.8, 13, 405) > 0.12 + d / 52 + 0.12 * noise.hash(px * 7 + y, pz, 406);
+        return noise.even(px + pz * 0.6, y * 0.55 + pz * 0.8, 13, 405) > 1.4 * (1 - gloom) * (1 - gloom) - 0.12 + Math.max(0, d - 5) / (12 + 48 * gloom) + 0.12 * noise.hash(px * 7 + y, pz, 406);
     }
-
-    private BlockState wall(int px, int y, int pz, int salt) {
-        boolean black = black(px, y, pz);
-        double streak = noise.hash(px * 3 + salt, pz, 407), speck = noise.hash(px * 17 + y, pz * 5 + y, 408);
-        if (streak < 0.13 && noise.hash(px * 31 + y / 5, pz, 409) < 0.6 || speck < 0.05) return black ? BLACK_WORN : stone.worn();
-        if (speck > 0.96) return black ? BLACK_RUBBLE : stone.rubble();
-        // Blackstone lies in courses among the deepslate, not in specks.
-        return black ? BLACK[noise.even(px + pz, y * 2.5, 9, 421) > 0.8 ? 2 : 0] : stone.wall()[(int) (speck * 97) % stone.wall().length];
-    }
-    private BlockState worn(int px, int y, int pz) { return black(px, y, pz) ? BLACK_RUBBLE : stone.rubble(); }
-    private BlockState trim(int px, int y, int pz) { return black(px, y, pz) ? BLACK_TRIM : stone.trim(); }
 
     /** Dressed stone on the great tower, which has kept some of its first colour. */
-    private BlockState tracery(int px, int y, int pz) { return noise.even(px + pz * 0.5, y + pz * 0.5, 17, 422) > 0.42 + 0.004 * (y - base) ? stone.trim() : BLACK_TRIM; }
+    private BlockState tracery(int px, int y, int pz) { return noise.even(px + pz * 0.5, y + pz * 0.5, 17, 422) > 0.42 + 0.004 * (y - base) ? stone.trim() : trim(px, y, pz); }
+
+    /** Leaded glass, much of it gone, so that day falls into the halls in shafts. The black has kept its panes, and made them dark. */
+    private BlockState pane(int px, int y, int pz) {
+        if (noise.even(px + pz, y * 0.8, 6, 425) < 0.5 - 0.2 * gloom) return AIR;
+        return noise.even(px - pz, y * 0.5, 14, 426) < 0.75 * gloom ? GLASS : PANE;
+    }
 
     // Building -----------------------------------------------------------------------------------
 
-    Masonry blocks() {
-        Masonry known = made;
-        if (known != null) return known;
-        synchronized (this) { return made != null ? made : (made = build()); }
-    }
-
-    private int dug(int px, int pz) { return (int) ground(px, pz, land.applyAsDouble(px + 0.5, pz + 0.5)); }
-
-    private Masonry build() {
+    @Override protected Masonry build() {
         RandomSource r = RandomSource.create(seed ^ 0x43415354L);
         Masonry pile = new Masonry(base);
         for (int i = 0; i < corners.length; i++) curtain(pile, i);
@@ -317,6 +282,7 @@ final class Castle {
         if (hall != null) nave(pile, r);
         greatTower(pile, r);
         deadTrees(pile, r);
+        ivy(pile, r);
         return pile.finish(this::dug);
     }
 
@@ -422,8 +388,6 @@ final class Castle {
         return false;
     }
 
-    private BlockState slab(int px, int y, int pz) { return (black(px, y, pz) ? Blocks.DEEPSLATE_BRICK_SLAB : Blocks.STONE_BRICK_SLAB).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM); }
-
     /** Two towers and a deep pointed arch between them, its portcullis half down. */
     private void gatehouse(Masonry pile, RandomSource r) {
         double c = Math.cos(out), s = Math.sin(out), radius = 6 + r.nextDouble();
@@ -527,7 +491,7 @@ final class Castle {
                         if (between < width && up < head && d > body - 0.6) state = AIR;
                         else if (between < width && up < head && d > body - 1.6) state = tracery(px, y, pz);
                         if (between < width - 0.9 && up < head - 1 && d > body - 1.6 && !(d <= body - 0.6 && mullion)) state = AIR;
-                        else if (between < width - 0.9 && up < head - 1 && d > body - 2.5 && d <= body - 1.6) state = noise.hash(px * 3 + y, pz, 417) < 0.86 ? GLASS : AIR;
+                        else if (between < width - 0.9 && up < head - 1 && d > body - 2.5 && d <= body - 1.6) state = pane(px, y, pz);
                     }
                     state = inside(px, y, pz, k, d, a, state, hollow, mid, turn, door, pitch, first, deep);
                     // The great door, in four orders.
@@ -541,7 +505,7 @@ final class Castle {
                     double t = k - roof;
                     // A walk round the head on corbels, with spikes for a parapet.
                     double head = keep - 1.6;
-                    if (t <= 4 && d <= head + 0.6 * t && d > head - 0.7) state = t == 4 ? BLACK_TRIM : wall(px, y, pz, 5);
+                    if (t <= 4 && d <= head + 0.6 * t && d > head - 0.7) state = t == 4 ? trim(px, y, pz) : wall(px, y, pz, 5);
                     if (t > 4 && t <= 9 && d > head + 1.2 && d <= head + 2.6) {
                         double tooth = Math.abs(slot * 3 - Math.round(slot * 3)) / 3 * pitch * d;
                         if (t == 5 || tooth < 1.5 - (t - 6) * 0.4) state = wall(px, y, pz, 5);
@@ -550,8 +514,8 @@ final class Castle {
                     if (lit && d <= lantern && t <= spire - 9) {
                         double pier = Math.abs(slot * 1 - Math.round(slot)) * pitch * d;
                         boolean solid = t <= 3 || t > spire - 12 || pier < 0.95;
-                        if (d > lantern - 1.7 && solid) state = t == 3 || t == spire - 12 ? BLACK_TRIM : wall(px, y, pz, 5);
-                        else if (t <= 1) state = BLACK_TRIM;
+                        if (d > lantern - 1.7 && solid) state = t == 3 || t == spire - 12 ? trim(px, y, pz) : wall(px, y, pz, 5);
+                        else if (t <= 1) state = trim(px, y, pz);
                     }
                     double cap = (lantern + 0.6) * (1 - (t - spire + 9) / 22.0);
                     if (lit && t > spire - 9 && d <= cap && (d > cap - 1.4 || cap < 2)) state = ROOF;
@@ -571,7 +535,7 @@ final class Castle {
             if (d < hollow - 0.4 && k < high) return AIR;
             return stairs(px, y, pz, k, d, a, state, hollow, mid, door + Math.PI, -1, -deep, 0, turn);
         }
-        if (k == -deep && d < hollow + 1) return d < hollow - 3 && Math.floor(d) % 3 == 0 ? BLACK_TRIM : wall(px, y, pz, 6);
+        if (k == -deep && d < hollow + 1) return d < hollow - 3 && Math.floor(d) % 3 == 0 ? trim(px, y, pz) : wall(px, y, pz, 6);
         if (k <= -deep) return state;
         int storey = k <= floors[1] ? 0 : k <= floors[2] ? 1 : 2;
         int up = k - floors[storey], tall = floors[storey + 1] - floors[storey];
@@ -581,10 +545,10 @@ final class Castle {
             double vault = tall - 3 - Math.min(9, tall * 0.42) * Math.pow(d / hollow, 2.6);
             boolean rib = aside < 0.8 && (d > hollow - 1.3 || up > vault - 1.6);
             if (up <= vault && !rib) state = AIR;
-            else state = rib ? BLACK_TRIM : wall(px, y, pz, 6);
+            else state = rib ? trim(px, y, pz) : wall(px, y, pz, 6);
             // A gallery halfway up the great hall.
             if (storey == 0 && d > hollow - 3.2 && Math.abs(up - tall / 2) <= 1 && up <= vault) {
-                if (up == tall / 2 - 1) state = BLACK_TRIM;
+                if (up == tall / 2 - 1) state = trim(px, y, pz);
                 else if (d <= hollow - 2.2 && up == tall / 2 && noise.hash(px, pz, 419) < 0.8) state = wall(px, y, pz, 6);
             }
         }
@@ -658,43 +622,28 @@ final class Castle {
             double dx = px + 0.5 - keepX, dz = pz + 0.5 - keepZ, u = dx * c + dz * s, w = Math.abs(-dx * s + dz * c), d = Math.hypot(dx, dz);
             if (d > hollow - 1.4) continue;
             double q = Math.hypot(dx - c * (hollow - 6), dz - s * (hollow - 6));
-            for (int k = 1; k <= 2; k++) if (q < 5.2 - 1.6 * k) pile.put(px, base + k, pz, BLACK_TRIM);
+            for (int k = 1; k <= 2; k++) if (q < 5.2 - 1.6 * k) pile.put(px, base + k, pz, trim(px, base + k, pz));
             // The throne's back, taller than anyone who sat in it.
             double seat = u - (hollow - 5.4);
-            if (seat >= 0 && seat < 1 && w < 2) for (int k = 3; k <= 11 - (int) (w * 2.5); k++) pile.put(px, base + k, pz, w < 0.5 && k > 7 ? GILT : BLACK_TRIM);
-            if (seat >= -1 && seat < 0 && w < 0.8) pile.put(px, base + 3, pz, BLACK_TRIM);
+            if (seat >= 0 && seat < 1 && w < 2) for (int k = 3; k <= 11 - (int) (w * 2.5); k++) pile.put(px, base + k, pz, w < 0.5 && k > 7 ? GILT : trim(px, base + k, pz));
+            if (seat >= -1 && seat < 0 && w < 0.8) pile.put(px, base + 3, pz, trim(px, base + 3, pz));
             // Bones of a carpet from the door.
-            if (w < 1.5 && u < hollow - 9 && noise.hash(px, pz, 420) < 0.5) pile.put(px, base + 1, pz, CARPET);
+            if (w < 1.5 && u < hollow - 9 && noise.hash(px, pz, 420) < 0.5) pile.put(px, base + 1, pz, gloom > 0.4 ? CARPET : MOSS);
         }
         BlockState cold = Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false);
         for (int side = -1; side <= 1; side += 2) pile.put((int) Math.floor(keepX - s * side * hollow * 0.55), base + 1, (int) Math.floor(keepZ + c * side * hollow * 0.55), cold);
         chest(pile, r, (int) Math.floor(keepX), base - deep + 1, (int) Math.floor(keepZ), "hoard");
         chest(pile, r, (int) Math.floor(keepX + 3), base + floors[2] + 1, (int) Math.floor(keepZ), "store");
-        dead(pile, r, (int) Math.floor(keepX), base + 1, (int) Math.floor(keepZ), "zombie");
-        dead(pile, r, (int) Math.floor(keepX), base + floors[1] + 1, (int) Math.floor(keepZ), "skeleton");
+        // The dead keep the halls where it is dark; a castle that only faded has them in the crypt alone.
+        if (gloom > 0.3) dead(pile, r, (int) Math.floor(keepX), base + 1, (int) Math.floor(keepZ), "zombie");
+        if (gloom > 0.5) dead(pile, r, (int) Math.floor(keepX), base + floors[1] + 1, (int) Math.floor(keepZ), "skeleton");
         dead(pile, r, (int) Math.floor(keepX - 3), base - deep + 1, (int) Math.floor(keepZ), r.nextBoolean() ? "zombie" : "skeleton");
-        if (hall != null) dead(pile, r, hall[0], hall[5] + 1, hall[1], "zombie");
-    }
-
-    private void chest(Masonry pile, RandomSource r, int px, int y, int pz, String table) {
-        pile.put(px, y, pz, Blocks.CHEST.defaultBlockState());
-        CompoundTag tag = new CompoundTag();
-        tag.putString("id", "minecraft:chest");
-        tag.putString("LootTable", "elysium_atlas:chests/court/" + table);
-        tag.putLong("LootTableSeed", r.nextLong());
-        pile.tag(px, y, pz, tag);
-    }
-
-    private void dead(Masonry pile, RandomSource r, int px, int y, int pz, String mob) {
-        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + r.nextInt(4), 2 + r.nextInt(2), "elysium_atlas:spawners/gate");
-        tag.putString("id", "minecraft:trial_spawner");
-        pile.put(px, y, pz, Blocks.TRIAL_SPAWNER.defaultBlockState());
-        pile.tag(px, y, pz, tag);
+        if (hall != null && gloom > 0.6) dead(pile, r, hall[0], hall[5] + 1, hall[1], "zombie");
     }
 
     /** Bare trees in the ward and before the walls. */
     private void deadTrees(Masonry pile, RandomSource r) {
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < (int) (40 * gloom - 8); i++) {
             double a = r.nextDouble() * 2 * Math.PI, d = 20 + 75 * r.nextDouble();
             int px = (int) (x + d * Math.cos(a)), pz = (int) (z + d * Math.sin(a));
             double in = edge(px, pz);
@@ -731,9 +680,5 @@ final class Castle {
 
     // Into the world -----------------------------------------------------------------------------
 
-    int roof(int px, int pz) { return blocks().roof(px, pz); }
-    /** The highest it may reach, known without building it. */
-    int summit() { return base + floors[3] + 60; }
-    void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities) { blocks().place(section, cx, cy, cz, blockEntities); }
-    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) { blocks().far(level, x0, y0, z0, height, out); }
+    @Override int summit() { return base + floors[3] + 60; }
 }

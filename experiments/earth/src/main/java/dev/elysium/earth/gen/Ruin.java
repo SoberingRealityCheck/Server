@@ -1,0 +1,151 @@
+package dev.elysium.earth.gen;
+
+import dev.elysium.earth.town.Decay;
+import io.github.pirut.chunks3.gen.Built;
+import java.util.List;
+import java.util.function.DoubleBinaryOperator;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+
+/** One large ruin of the after age: what it does to the ground, what is built, and the stone it is built of. */
+abstract class Ruin {
+    /** What the black makes of stone, from walling to trim. */
+    protected static final BlockState[] BLACK = {Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()};
+    protected static final BlockState BLACK_WORN = Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState(), BLACK_RUBBLE = Blocks.COBBLED_DEEPSLATE.defaultBlockState(), BLACK_TRIM = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+
+
+    /** How far from the middle anything built or cleared can reach. */
+    final int wide;
+    final int x, z, base;
+    /** What became of the place: faded and overgrown, 0, to black and lost, 1. */
+    final double gloom;
+    protected final long seed;
+    protected final Noise noise;
+    protected final Decay decay;
+    /** Height of the natural ground. */
+    protected final DoubleBinaryOperator land;
+    protected final GateHall.Stone stone;
+    private volatile Masonry made;
+
+    Ruin(int x, int z, int wide, long seed, double gloom, Noise noise, Decay decay, DoubleBinaryOperator land) {
+        this.x = x; this.z = z; this.wide = wide; this.seed = seed; this.gloom = gloom; this.noise = noise; this.decay = decay;
+        this.land = remembered(x, z, wide + 80, land);
+        base = (int) Math.round(this.land.applyAsDouble(x, z));
+        GateHall.Stone[] of = GateHall.stones(decay);
+        stone = of[RandomSource.create(seed).nextInt(of.length)];
+    }
+
+    /** The ground once built on, at a column whose natural height is given. */
+    abstract double ground(int px, int pz, double natural);
+    /** What the ground is made of, or null where the region's own soil stays. */
+    abstract BlockState cover(int px, int pz);
+    /** The share of the region's own trees that stand here. */
+    abstract double trees(int px, int pz);
+    abstract boolean covers(int px, int pz);
+    /** The highest it may reach, known without building it. */
+    abstract int summit();
+    /** What it is like, for those who picture it. */
+    abstract String plan();
+    protected abstract Masonry build();
+    /** Whether the black has a stone. */
+    protected abstract boolean black(int px, int y, int pz);
+
+    protected static BlockState named(String name) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name)).defaultBlockState();
+    }
+
+    /** The natural ground, asked for once at each column: rules here come back to it many times over. */
+    protected static DoubleBinaryOperator remembered(int x, int z, int reach, DoubleBinaryOperator land) {
+        int side = 2 * reach + 1;
+        var known = new java.util.concurrent.atomic.AtomicLongArray(side * side);
+        return (px, pz) -> {
+            int bx = (int) Math.floor(px), bz = (int) Math.floor(pz), i = bx - x + reach, j = bz - z + reach;
+            if (i < 0 || j < 0 || i >= side || j >= side) return land.applyAsDouble(px, pz);
+            long bits = known.get(j * side + i);
+            if (bits != 0) return Double.longBitsToDouble(~bits);
+            double height = land.applyAsDouble(bx + 0.5, bz + 0.5);
+            known.set(j * side + i, ~Double.doubleToRawLongBits(height));
+            return height;
+        };
+    }
+
+    Masonry blocks() {
+        Masonry known = made;
+        if (known != null) return known;
+        synchronized (this) { return made != null ? made : (made = build()); }
+    }
+
+    protected int dug(int px, int pz) { return (int) ground(px, pz, land.applyAsDouble(px + 0.5, pz + 0.5)); }
+
+    // Stone --------------------------------------------------------------------------------------
+
+    protected BlockState wall(int px, int y, int pz, int salt) {
+        boolean black = black(px, y, pz);
+        double streak = noise.hash(px * 3 + salt, pz, 407), speck = noise.hash(px * 17 + y, pz * 5 + y, 408);
+        if (streak < 0.13 && noise.hash(px * 31 + y / 5, pz, 409) < 0.6 || speck < 0.05) return black ? BLACK_WORN : stone.worn();
+        if (speck > 0.96) return black ? BLACK_RUBBLE : stone.rubble();
+        // Blackstone lies in courses among the deepslate, not in specks.
+        return black ? BLACK[noise.even(px + pz, y * 2.5, 9, 421) > 0.8 ? 2 : 0] : stone.wall()[(int) (speck * 97) % stone.wall().length];
+    }
+    protected BlockState worn(int px, int y, int pz) { return black(px, y, pz) ? BLACK_RUBBLE : stone.rubble(); }
+    protected BlockState trim(int px, int y, int pz) { return black(px, y, pz) ? BLACK_TRIM : stone.trim(); }
+
+    protected BlockState paving(int px, int pz) { return noise.hash(px, pz, 404) < 0.5 ? stone.rubble() : stone.worn(); }
+
+    protected BlockState slab(int px, int y, int pz) { return (black(px, y, pz) ? Blocks.DEEPSLATE_BRICK_SLAB : Blocks.STONE_BRICK_SLAB).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM); }
+
+    /** Ivy down the walls and over their heads, as much as the climate allows and the dark has left. */
+    protected void ivy(Masonry pile, RandomSource r) {
+        double share = (1 - gloom) * Math.clamp(0.35 + decay.climbers() * 0.5 + decay.green() * 0.4 - 0.8 * decay.dust(), 0, 1);
+        if (share < 0.08) return;
+        List<int[]> edges = new java.util.ArrayList<>();
+        pile.each((px, y, pz, state) -> {
+            if (!state.isSolidRender() || pile.solid(px, y + 1, pz) || y < base - 30 || noise.even(px + pz * 0.3, pz + y * 0.4, 12, 427) > 0.6 * share || state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.CRACKED_DEEPSLATE_TILES) || black(px, y, pz)) return;
+            for (Direction to : Direction.Plane.HORIZONTAL) if (!pile.solid(px + to.getStepX(), y, pz + to.getStepZ())) edges.add(new int[]{px, y, pz, to.get3DDataValue()});
+        });
+        edges.sort(java.util.Comparator.<int[]>comparingInt(e -> e[0]).thenComparingInt(e -> e[1]).thenComparingInt(e -> e[2]).thenComparingInt(e -> e[3]));
+        BlockState leaf = (decay.climbers() > 0.4 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES).defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+        for (int[] e : edges) {
+            if (r.nextDouble() > 0.75) continue;
+            Direction to = Direction.from3DDataValue(e[3]);
+            int px = e[0] + to.getStepX(), pz = e[2] + to.getStepZ(), length = 3 + r.nextInt(6) + (r.nextInt(4) == 0 ? r.nextInt(16) : 0);
+            BlockState vine = Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(to.getOpposite()), true);
+            // A thick head of leaves where it has climbed over.
+            boolean thick = r.nextInt(3) == 0;
+            for (int k = 0; k < length; k++) {
+                int y = e[1] - k;
+                BlockState there = pile.get(px, y, pz);
+                if (there != null && !there.isAir() || y <= dug(px, pz) || !pile.solid(e[0], y, e[2])) break;
+                pile.put(px, y, pz, thick && k < 1 + length / 4 ? leaf : vine);
+            }
+        }
+    }
+
+    protected void chest(Masonry pile, RandomSource r, int px, int y, int pz, String table) {
+        pile.put(px, y, pz, Blocks.CHEST.defaultBlockState());
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:chest");
+        tag.putString("LootTable", "elysium_atlas:chests/court/" + table);
+        tag.putLong("LootTableSeed", r.nextLong());
+        pile.tag(px, y, pz, tag);
+    }
+
+    protected void dead(Masonry pile, RandomSource r, int px, int y, int pz, String mob) {
+        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + r.nextInt(4), 2 + r.nextInt(2), "elysium_atlas:spawners/gate");
+        tag.putString("id", "minecraft:trial_spawner");
+        pile.put(px, y, pz, Blocks.TRIAL_SPAWNER.defaultBlockState());
+        pile.tag(px, y, pz, tag);
+    }
+
+    // Into the world -----------------------------------------------------------------------------
+
+    int roof(int px, int pz) { return blocks().roof(px, pz); }
+    void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities) { blocks().place(section, cx, cy, cz, blockEntities); }
+    void far(int level, int x0, int y0, int z0, int height, Built.Voxels out) { blocks().far(level, x0, y0, z0, height, out); }
+}

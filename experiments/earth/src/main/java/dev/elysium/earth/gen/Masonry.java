@@ -31,6 +31,15 @@ final class Masonry {
     void put(int x, int y, int z, BlockState state) { at.put(BlockPos.asLong(x, y - base, z), state); }
     BlockState get(int x, int y, int z) { return at.get(BlockPos.asLong(x, y - base, z)); }
 
+    boolean solid(int x, int y, int z) { BlockState state = get(x, y, z); return state != null && state.isSolidRender(); }
+
+    interface Each { void at(int x, int y, int z, BlockState state); }
+
+    /** Every block put so far, in no order. Nothing may be put while it runs. */
+    void each(Each each) {
+        for (var e : at.long2ObjectEntrySet()) each.at(BlockPos.getX(e.getLongKey()), BlockPos.getY(e.getLongKey()) + base, BlockPos.getZ(e.getLongKey()), e.getValue());
+    }
+
     /** What a block keeps beside its state: a chest's loot, a spawner's wave. */
     void tag(int x, int y, int z, CompoundTag tag) {
         tag.putInt("x", x); tag.putInt("y", y); tag.putInt("z", z);

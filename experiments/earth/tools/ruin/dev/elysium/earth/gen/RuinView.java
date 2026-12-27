@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Pictures of castles without the game, on a made-up hill, in some seconds:
- *   RuinView OUT.png COLUMNS VIEWS seed:lon:lat...
+ * Pictures of castles and halls (-Dkind=hall) without the game, on a made-up hill, in some seconds:
+ *   RuinView OUT.png COLUMNS VIEWS seed:lon:lat[:gloom]...
  * VIEWS is a list of out,up,turn,pitch[,slice]: blocks from the middle, blocks over the summit, degrees about it and down.
  * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
  */
@@ -36,7 +36,12 @@ final class RuinView {
             Noise noise = new Noise(seed);
             DoubleBinaryOperator land = hill(noise);
             long start = System.nanoTime();
-            Castle castle = new Castle(0, 0, seed * 0x9E3779B97F4A7C15L, noise, decay, land);
+            double gloom = at.length > 3 ? Double.parseDouble(at[3]) : EarthCastles.gloom(seed);
+            long own = seed * 0x9E3779B97F4A7C15L;
+            Ruin castle = switch (System.getProperty("kind", "castle")) {
+                case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, land = swells(noise));
+                default -> new Castle(0, 0, own, gloom, noise, decay, land);
+            };
             var cubes = castle.blocks().cubes();
             System.out.println(seed + " " + castle.plan() + " blocks " + cubes.values().stream().mapToInt(List::size).sum() + " in " + (System.nanoTime() - start) / 1000000 + " ms");
             int[] cells = fill(castle, cubes.values(), land, decay);
@@ -51,6 +56,9 @@ final class RuinView {
         ImageIO.write(sheet, "png", new java.io.File(a[0]));
     }
 
+    /** Easy ground. */
+    static DoubleBinaryOperator swells(Noise noise) { return (x, z) -> 5 * noise.at(x, z, 90, 5) + 1.5 * noise.at(x, z, 26, 6); }
+
     /** A hill with a flat top, broader one way than the other, falling faster on some sides. */
     static DoubleBinaryOperator hill(Noise noise) {
         double wide = 58 + 26 * noise.hash(1, 0, 1), steep = 16 + 26 * noise.hash(2, 0, 1), way = Math.PI * noise.hash(3, 0, 1), high = 28 + 24 * noise.hash(4, 0, 1);
@@ -61,7 +69,7 @@ final class RuinView {
         };
     }
 
-    static int[] fill(Castle castle, java.util.Collection<List<GateHall.Block>> cubes, DoubleBinaryOperator land, Decay decay) {
+    static int[] fill(Ruin castle, java.util.Collection<List<GateHall.Block>> cubes, DoubleBinaryOperator land, Decay decay) {
         int side = 2 * REACH, b = castle.base;
         int[] cells = new int[side * side * (DEEP + TALL)];
         BlockState top = (decay.dust() > 0.45 ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();

@@ -21,7 +21,7 @@ final class CastleWalk {
         for (int seed = from; seed <= to; seed++) {
             Noise noise = new Noise(seed);
             var land = RuinView.hill(noise);
-            Castle c = new Castle(0, 0, seed * 0x9E3779B97F4A7C15L, noise, Decay.at(-106 + seed % 30, 36 + seed % 9), land);
+            Castle c = new Castle(0, 0, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed), noise, Decay.at(-106 + seed % 30, 36 + seed % 9), land);
             BitSet solid = new BitSet(SIDE * SIDE * (DEEP + TALL));
             for (int z = -REACH; z < REACH; z++) for (int x = -REACH; x < REACH; x++) for (int y = -DEEP, h = (int) c.ground(x, z, land.applyAsDouble(x + 0.5, z + 0.5)) - c.base; y <= h && y < TALL; y++) solid.set(at(x, y, z));
             for (var cube : c.blocks().cubes().values()) for (var b : cube) {

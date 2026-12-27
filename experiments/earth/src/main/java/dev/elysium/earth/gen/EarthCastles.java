@@ -28,7 +28,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 final class EarthCastles implements Built {
     private static final JsonObject DATA = read();
     private static final int APART = DATA.get("apart").getAsInt();
-    private static final double SHARE = DATA.get("share").getAsDouble(), STRONG = DATA.get("strong").getAsDouble();
+    private static final double SHARE = DATA.get("share").getAsDouble(), STRONG = DATA.get("strong").getAsDouble(),
+            FADED = DATA.getAsJsonArray("gloom").get(0).getAsDouble(), BLACK = DATA.getAsJsonArray("gloom").get(1).getAsDouble();
     /** The widest a castle gets; and tiles of this level tell how strong a place is. */
     private static final int GROUND = Castle.WIDE, COARSE = 2, ROUGH = 3, TRIES = 160;
     /** The far view draws a castle this far out: a landmark, meant to be seen from the next ridge and beyond. */
@@ -90,8 +91,11 @@ final class EarthCastles implements Built {
         return steep > 24 ? -1 : fall + 0.8 * Math.min(worst, 20) - 0.7 * steep;
     }
 
+    /** How dark a castle has gone, of any seed. */
+    static double gloom(long seed) { return FADED + (BLACK - FADED) * RandomSource.create(seed ^ 0x474C4F4FL).nextDouble(); }
+
     private Castle raise(int x, int z, long seed) {
-        Castle castle = new Castle(x, z, seed, noise, climate.apply(x, z), (px, pz) -> {
+        Castle castle = new Castle(x, z, seed, gloom(seed), noise, climate.apply(x, z), (px, pz) -> {
             Land.Sample s = samples.get();
             land.at(1, px, pz, s);
             return s.ground;
