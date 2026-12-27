@@ -1,8 +1,10 @@
 # Surveyor's camp
 
 A new player starts with empty hands. A small abandoned camp stands beside the world's spawn point, and the Lootr barrel
-in its tent gives an Atlas and a Field Guide. Each player gets their own, so a late arrival does not find it empty.
-Both items can be crafted again later (book + compass, book + feather). Nothing in game explains any of it.
+in its tent holds what an
+Atlas and a Field Guide are made of: two books, a compass and a feather. Each player gets their own, so a late arrival
+does not find it empty. Players craft both themselves (book + compass, book + feather).
+Vanilla recipe discovery shows both recipes once the ingredients are picked up. Nothing in game explains any of it.
 
 - **Where** (`Camp.choose`): the flattest, most open site 8 to 26 blocks from the spawn point that can be seen from it.
 - **What** (`Camp.pitch`): a ridge tent, wall tent or lean-to of wool stairs, each tall enough to walk into; canvas and bedroll colours, patches,
