@@ -767,7 +767,7 @@
   tree_cover: 0.56
   tree_density: 1.2
   # moraine hills: second-growth oak wood around the old field oaks, meadows, pitch pine on the sand
-  trees: {red_oak: 2, white_oak: 1.5, wolf_white_oak: 0.5, mockernut_hickory: 1.2, red_maple: 1.5, pitch_pine: 1.2, eastern_dogwood: 1}
+  trees: {red_oak: 2, white_oak: 1.5, wolf_white_oak: 0.5, mockernut_hickory: 1.2, red_maple: 2.4, pitch_pine: 1.2, eastern_dogwood: 1}
   ground: {leaf_litter: 2, lowbush_blueberry: 1, pennsylvania_sedge: 1, little_bluestem: 2}
   ground_density: 2   # knee-high old-field grass
   flowers: {canada_goldenrod: 2, new_england_aster: 1.2, wild_columbine: 0.3, common_eastern_firefly_bush: 0.4}

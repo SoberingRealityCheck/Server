@@ -1,0 +1,117 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 2,
+    "max": 4
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:bone",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 5
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:arrow",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_nugget",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 14
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:treasure/mournful_clay_statue",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:goat_horn",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:equipment/steel/sword",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:equipment/steel/helmet",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:equipment/steel/chestplate",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:equipment/steel/boots",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:equipment/steel/axe",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 6
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "matcha:treasure/crystal_heart",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 7
+    }
+   ]
+  }
+ ]
+}

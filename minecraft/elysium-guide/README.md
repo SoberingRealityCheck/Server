@@ -3,6 +3,9 @@
 The Field Guide: a book (craft: book + feather) that fills in as you play.
 
 - **Ecoregions:** standing in one for 5 seconds opens its chapter.
+- **Titles:** the first time a player ever settles in an ecoregion (or a Nether biome), its name comes up on screen, once.
+  The server keeps the list with the player (`elysium_guide:welcomed`). Liminalia draws the title: `client/Titles.java` and
+  the `Title*Mixin`s replace its own per-biome timing, and our words for the dimensions are in the lang file.
 - **Plants and animals:** hold a spyglass on one for 1.5 seconds to record it. A species recorded once counts in every
   chapter that lists it. Unrecorded species are never named; each list shows a count such as 2/4.
 - **Aiming** is forgiving: an animal counts within about 2 degrees of the crosshair beyond its own size, a plant if any
@@ -13,6 +16,25 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
 - **Pictures:** field photographs taken on the player's own computer, saved in `<game dir>/elysium-guide/`. On another
   computer the records are there but the photos are not until you look again.
 - Records are saved with the player on the server and survive death. Recording does not require carrying the book.
+
+## The workshop chapter
+
+Recipes the vanilla recipe book has no page for: Create's machines and the smithing table.
+
+- **A machine's page** opens when the player rests their eyes on it for half a second (12 blocks, 64 through a spyglass,
+  nothing in the way) or holds it as an item. **A smithing template's page** opens when they first hold the template.
+  Most of Matcha's upgrades need no template: those are on the smithing table's page.
+- **A recipe is listed** once the player has held something for every ingredient, and only the alternatives they have
+  held are named. A step-by-step assembly also needs every machine in it to be known. A fluid counts as held in a bucket
+  or bottle, or once a listed recipe makes it.
+- Recipes are read from the running server's files (`Workshop.java`), so datapacks that change Create or Matcha need
+  nothing here, and Create is not a dependency.
+- `src/main/resources/elysium_guide/workshop.json` names the machines, in the book's order, and which recipe types each
+  does. The words are in the lang file: `text.<page>` for a machine, `kind.<type>` for a heading. To add a machine, add
+  both. Shafts, belts, depots, basins and casings open nothing on purpose.
+- What a player has held and seen is saved with them on the server. The client asks for the pages when the book opens.
+
+Left out: brewing in a basin, copying and dyeing, which Create does in code, without a recipe file that says what goes in.
 
 ## Adding content
 

@@ -44,7 +44,7 @@ final class GateHall {
             HEARTH = Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
 
     /** What a sanctuary is built of: the walling, what it wears to, its dressed and carved stone, and its timber. */
-    private record Stone(BlockState[] wall, BlockState worn, BlockState rubble, BlockState trim, BlockState carved, BlockState beam) {
+    record Stone(BlockState[] wall, BlockState worn, BlockState rubble, BlockState trim, BlockState carved, BlockState beam) {
         static Stone of(String wall, String worn, String rubble, String trim, String carved, String beam) {
             return new Stone(java.util.Arrays.stream(wall.split(" ")).map(GateHall::named).toArray(BlockState[]::new), named(worn), named(rubble), named(trim), named(carved), named(beam));
         }
@@ -58,6 +58,9 @@ final class GateHall {
             FAIR = {Stone.of("stone_bricks stone_bricks stone", "cracked_stone_bricks", "cobblestone", "polished_andesite", "chiseled_stone_bricks", "dark_oak_log"),
             Stone.of("polished_diorite calcite diorite", "diorite", "diorite", "smooth_stone", "chiseled_stone_bricks", "spruce_log"),
             Stone.of("tuff_bricks polished_tuff tuff_bricks", "tuff", "cobblestone", "polished_tuff", "chiseled_tuff_bricks", "spruce_log")};
+
+    /** The stones a climate builds with. */
+    static Stone[] stones(Decay decay) { return decay.dust() > 0.45 ? DRY : decay.green() > 0.6 ? WET : FAIR; }
 
     private static BlockState named(String name) {
         return BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(name)).orElseThrow(() -> new IllegalStateException("no block " + name)).defaultBlockState();
@@ -98,7 +101,7 @@ final class GateHall {
         for (int i = 0; i < ramps.length; i++) ramps[i] = first + 2 * Math.PI * (i + (i == 0 && road != null ? 0 : 0.5 * (r.nextDouble() - 0.5))) / ramps.length;
         axis = r.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
         tear = new BlockPos(x, base - depth + 1, z);
-        Stone[] of = decay.dust() > 0.45 ? DRY : decay.green() > 0.6 ? WET : FAIR;
+        Stone[] of = stones(decay);
         stone = of[r.nextInt(of.length)];
         corners = r.nextInt(5) < 2 ? 0 : 5 + r.nextInt(4);
         cornerTurn = r.nextDouble() * 2 * Math.PI;

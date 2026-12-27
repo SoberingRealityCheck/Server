@@ -21,6 +21,8 @@ public interface Ground {
     double latitude(int x, int z);
     /** -1 on a rise, +1 in a hollow. */
     double shelter(int x, int z);
+    /** The ecoregion on the map here, 0 at sea or while the land is still on its way. */
+    default int ecoregion(int x, int z) { return 0; }
 
     ConcurrentHashMap<Level, Ground> LEVELS = new ConcurrentHashMap<>();
 

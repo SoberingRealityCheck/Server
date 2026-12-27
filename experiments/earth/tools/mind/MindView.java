@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Pictures of a buried computer without the game, in a few seconds, lit flat so that its shape shows:
  *   MindView SEED OUT.png x y z yaw pitch [fov]     (x, z from the middle; y above the chamber floor)
+ *   MindView check N                                (seeds 1 to N: anything left floating, or out of reach on foot)
+ *   MindView SEED floating                          (what the plan leaves hanging on nothing, before it is swept)
  *   MindView SEED - plan Y OUT.png                  (one level seen from above)
  */
 public final class MindView {
@@ -31,7 +33,7 @@ public final class MindView {
     }
 
     /** Walks everywhere one can on foot from the chamber's floor, and says which rooms and caches were never reached. */
-    private static void walk(Mind mind) {
+    private static void walk(Mind mind, String name) {
         java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>();
         java.util.Set<Long> seen = new java.util.HashSet<>();
         int r = mind.reach();
@@ -54,18 +56,18 @@ public final class MindView {
                 if (clear && seen.add(key(x, p[1], z))) open.add(new int[] {x, p[1], z});
             }
         }
-        System.out.println("places one can stand: " + seen.size() + ", highest " + seen.stream().mapToLong(k -> (k >> 40) - 100).max().orElse(0));
+        System.out.println(name + "places one can stand: " + seen.size() + ", highest " + seen.stream().mapToLong(k -> (k >> 40) - 100).max().orElse(0));
         for (String room : mind.rooms()) {
             String[] s = room.split(" ");
             int x = Integer.parseInt(s[1]), z = Integer.parseInt(s[2]), n = 0;
             for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) if (seen.contains(key(x + dx, 1, z + dz))) n++;
-            if (n < 40) System.out.println("NOT REACHED " + room + " " + n);
+            if (n < 40) System.out.println(name + "NOT REACHED " + room + " " + n);
         }
         for (Mind.Cache c : mind.caches()) {
             boolean got = false;
             for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 2; dy++) got |= seen.contains(key(c.x() + dx, c.y() + dy, c.z() + dz));
             if (!got) {
-                System.out.println("CACHE NOT REACHED " + c);
+                System.out.println(name + "CACHE NOT REACHED " + c);
                 for (int z = c.z() - 9; z <= c.z() + 9; z++) {
                     StringBuilder row = new StringBuilder("  z " + z + " ");
                     for (int x = c.x() - 14; x <= c.x() + 14; x++) row.append(seen.contains(key(x, c.y(), z)) ? 'o' : passes(mind, x, c.y(), z) ? '.' : '#');
@@ -91,10 +93,38 @@ public final class MindView {
     public static void main(String[] a) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+        if (a[0].equals("check")) {
+            // Every seed named (or 1 to N): what still floats once swept, and what cannot be walked to.
+            long[] seeds = a.length == 2 ? java.util.stream.LongStream.rangeClosed(1, Long.parseLong(a[1])).toArray() : java.util.Arrays.stream(a).skip(1).mapToLong(Long::parseLong).toArray();
+            java.util.Arrays.stream(seeds).parallel().forEach(s -> {
+                Mind m = new Mind(s, 120);
+                for (var g : m.left()) System.out.println(s + " FLOATS " + g.size() + " " + m.at(g.getFirst()[0], g.getFirst()[1], g.getFirst()[2]) + " " + java.util.Arrays.toString(g.getFirst()));
+                walk(m, s + " ");
+            });
+            return;
+        }
         long seed = Long.parseLong(a[0]);
         Mind mind = new Mind(seed, 120);
         if (a[1].equals("rooms")) { mind.rooms().forEach(System.out::println); return; }
-        if (a[1].equals("walk")) { walk(mind); return; }
+        if (a[1].equals("walk")) { walk(mind, ""); return; }
+        if (a[1].equals("floating")) {
+            long t = System.nanoTime();
+            var groups = mind.floating();
+            java.util.Map<String, int[]> kinds = new java.util.TreeMap<>();
+            for (var g : groups) {
+                java.util.Set<String> names = new java.util.TreeSet<>();
+                for (int[] p : g) names.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mind.planned(p[0], p[1], p[2]).getBlock()).getPath());
+                int[] p = g.getFirst();
+                String room = "chamber";
+                for (String r : mind.rooms()) { String[] f = r.split(" "); if (Math.abs(p[0] - Integer.parseInt(f[1])) <= 12 && Math.abs(p[2] - Integer.parseInt(f[2])) <= 12) room = f[0]; }
+                int[] n = kinds.computeIfAbsent(room + " " + names, k -> new int[] {0, 0, p[0], p[1], p[2]});
+                n[0]++; n[1] += g.size();
+            }
+            kinds.forEach((k, n) -> System.out.println("FLOAT " + k + " | groups " + n[0] + " blocks " + n[1] + " at " + n[2] + " " + n[3] + " " + n[4]));
+            for (var g : mind.left()) { int[] p = g.getFirst(); System.out.println("LEFT " + g.size() + " " + mind.at(p[0], p[1], p[2]) + " at " + p[0] + " " + p[1] + " " + p[2]); }
+            System.out.println("TOOK " + (System.nanoTime() - t) / 1000000 + " ms");
+            return;
+        }
         if (a[1].equals("slice")) {
             for (int x = Integer.parseInt(a[2]); x <= Integer.parseInt(a[3]); x++) {
                 StringBuilder col = new StringBuilder(x + ":");

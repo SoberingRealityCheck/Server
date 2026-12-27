@@ -1,0 +1,63 @@
+{
+ "name": "Alaska Peninsula Taiga",
+ "scree": [
+  33,
+  41
+ ],
+ "rock": [
+  41,
+  52
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 260,
+  "joint": 40,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:andesite"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:andesite"
+ ],
+ "wet": {
+  "distance": 20,
+  "rise": 2,
+  "blocks": [
+   "minecraft:moss_block",
+   "minecraft:grass_block",
+   "minecraft:mud"
+  ],
+  "trees": 0.5,
+  "shrubs": 1.4
+ },
+ "bald": {
+  "above": -500,
+  "max_slope": 35,
+  "share": 0.14,
+  "size": 45,
+  "trees": 0.1,
+  "shrubs": 0.5,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:andesite",
+   "minecraft:moss_block",
+   "minecraft:andesite",
+   "minecraft:stone"
+  ]
+ },
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.15,
+   "shrubs": 0.8
+  },
+  "south": {
+   "trees": 0.75,
+   "shrubs": 1.3
+  }
+ },
+ "guesses": "copied from 379's rules; tree spacing judged against photos",
+ "trees_per_chunk": 2.2
+}

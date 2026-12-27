@@ -57,6 +57,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerRO;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -107,6 +109,7 @@ public final class CubeRenderer {
         final CubeBuffer[] buffers = new CubeBuffer[CubeMesher.LAYERS.size()];
         double distance;
         boolean leaves, farLeaves;
+        List<TextureAtlasSprite> moving = MovingTextures.NONE;
         Mesh(long key) {
             this.key = key; x = CubeKey.x(key) << 4; y = CubeKey.y(key) << 4; z = CubeKey.z(key) << 4;
             box = new AABB(x, y, z, x + 16, y + 16, z + 16);
@@ -355,7 +358,7 @@ public final class CubeRenderer {
             }
             catch (Throwable failure) {
                 Cubic.LOGGER.error("Cube mesh build failed for {}", CubeKey.toString(key), failure);
-                built.add(new CubeMesher.Built(key, -1, List.of(), null, false, false));
+                built.add(new CubeMesher.Built(key, -1, List.of(), null, false, false, MovingTextures.NONE));
             }
         });
     }
@@ -378,6 +381,7 @@ public final class CubeRenderer {
             if (mesh == null) { mesh = new Mesh(result.key()); meshes.put(result.key(), mesh); }
             mesh.leaves = result.leaves();
             mesh.farLeaves = result.farLeaves();
+            mesh.moving = result.moving();
             boolean[] present = new boolean[mesh.buffers.length];
             for (CubeMesher.Layer layer : result.layers()) {
                 CubeBuffer buffer = mesh.buffers[layer.index()];
@@ -418,7 +422,11 @@ public final class CubeRenderer {
         for (Mesh mesh : meshes.values()) see(mesh, frustum, position);
         for (Mesh mesh : retiring.values()) see(mesh, frustum, position);
         visible.sort(Comparator.comparingDouble(mesh -> mesh.distance));
+        for (Mesh mesh : visible) MovingTextures.show(mesh.moving);
+        MovingTextures.show(MovingTextures.of(FAR_WATER)); // far terrain draws it whether or not a cube does
     }
+
+    private static final List<BlockState> FAR_WATER = List.of(Blocks.WATER.defaultBlockState());
 
     /** The pack's block ids the current meshes are made with; null without a shader pack. */
     private Object2IntMap<BlockState> shaderIds;

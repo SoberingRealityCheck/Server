@@ -1,5 +1,6 @@
 package dev.elysium.earth.compat;
 
+import net.fabricmc.loader.api.FabricLoader;
 import com.teamtea.eclipticseasons.client.util.ClientCon;
 import com.teamtea.eclipticseasons.common.core.biome.WeatherManager;
 import java.lang.ref.WeakReference;
@@ -26,6 +27,9 @@ public final class SeasonView {
     private static int wait;
 
     private SeasonView() {}
+
+    // For mods that change how land looks for another reason than the season, such as /grass.
+    static { FabricLoader.getInstance().getObjectShare().put("elysium:far_colours", (Runnable) () -> { shown = 0; wait = 0; }); }
 
     public static void seen(Holder<Biome> biome) { SEEN.add(biome); }
     public static void looks(Looks table) { looks = new WeakReference<>(table); SEEN.clear(); }

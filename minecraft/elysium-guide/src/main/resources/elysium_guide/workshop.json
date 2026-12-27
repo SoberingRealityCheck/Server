@@ -1,0 +1,23 @@
+{
+  "pages": [
+    {"id": "hand", "types": ["create:item_application", "create:sandpaper_polishing"]},
+    {"id": "millstone", "block": "create:millstone", "types": ["create:milling"]},
+    {"id": "press", "block": "create:mechanical_press", "types": ["create:pressing", "create:compacting"]},
+    {"id": "mixer", "block": "create:mechanical_mixer", "types": ["create:mixing"]},
+    {"id": "saw", "block": "create:mechanical_saw", "types": ["create:cutting"]},
+    {"id": "fan", "block": "create:encased_fan", "types": ["create:splashing", "create:haunting"]},
+    {"id": "crusher", "block": "create:crushing_wheel", "types": ["create:crushing"]},
+    {"id": "deployer", "block": "create:deployer", "types": ["create:deploying"]},
+    {"id": "spout", "block": "create:spout", "types": ["create:filling"]},
+    {"id": "drain", "block": "create:item_drain", "types": ["create:emptying"]},
+    {"id": "crafter", "block": "create:mechanical_crafter", "types": ["create:mechanical_crafting"]},
+    {"id": "smithing", "block": "minecraft:smithing_table", "types": ["minecraft:smithing_transform", "minecraft:smithing_trim"]}
+  ],
+  "tools": {"create:sandpaper_polishing": "#create:sandpaper"},
+  "containers": {
+    "create:milk": ["minecraft:milk_bucket"],
+    "create:honey": ["create:honey_bucket", "minecraft:honey_bottle"],
+    "create:tea": ["create:builders_tea"],
+    "minecraft:water": ["minecraft:water_bucket", "minecraft:potion#minecraft:water"]
+  }
+}

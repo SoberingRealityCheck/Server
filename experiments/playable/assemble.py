@@ -11,7 +11,9 @@ Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Mods that mine
 linked from its cache; others go to OUT/cache.
 Build ../chunks3 and this folder first (build.py in each).
 """
-import argparse, concurrent.futures, json, os, pathlib, shutil, subprocess, zipfile
+import argparse, concurrent.futures, hashlib, json, os, pathlib, shutil, subprocess, sys, zipfile
+
+import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 # Not in the 1:1 pack: Distant Horizons and its add-ons (Chunks3 draws the far terrain, and they crashed Clay's Mac with
@@ -56,6 +58,14 @@ cache.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(pack) as z:
     z.extractall(raw)
 files = [f for f in json.loads((raw / "modrinth.index.json").read_text())["files"] if wanted(f["path"])]
+# Mods that pack.yaml has gained since the pack file was built.
+known = {pathlib.Path(f["path"]).name for f in files}
+for mod in yaml.safe_load((REPO / "minecraft/pack.yaml").read_text())["mods"]:
+    if mod["file"] not in known and wanted(mod["file"]):
+        print("not in the pack file, added:", mod["file"])
+        other = {"client": "server", "server": "client"}.get(mod["env"])
+        files.append({"path": "mods/" + mod["file"], "hashes": {"sha512": mod["sha512"]}, "downloads": [mod["url"]],
+                      "env": {other: "unsupported"} if other else {}})
 
 
 SIDES = ("client",) if a.client_only else ("server", "client")
@@ -70,13 +80,21 @@ def link(source, target):
         shutil.copy(source, target)
 
 
+def intact(file, f):
+    if "fileSize" in f:
+        return file.is_file() and file.stat().st_size == f["fileSize"]
+    return file.is_file() and hashlib.sha512(file.read_bytes()).hexdigest() == f["hashes"]["sha512"]
+
+
 def fetch(f):
     built = REPO / "minecraft/.cache" / f["hashes"]["sha512"][:16] / pathlib.Path(f["path"]).name
-    if built.is_file() and built.stat().st_size == f["fileSize"]:
+    if intact(built, f):
         return built
     target = cache / pathlib.Path(f["path"]).name
-    if not target.exists() or target.stat().st_size != f["fileSize"]:
+    if not intact(target, f):
         subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), f["downloads"][0]], check=True)
+        if not intact(target, f):
+            sys.exit(f"{target.name} is not the file the pack names")
     return target
 
 
@@ -164,5 +182,10 @@ if a.shader:
     (packs / f"{a.shader.name}.txt").write_text("ILL_WORLD_METRES_PER_BLOCK=1\nILL_EARTH_FRAME=0\n")
     iris = out / "client/files/config/iris.properties"
     iris.write_text("".join(f"shaderPack={a.shader.name}\n" if l.startswith("shaderPack=") else l + "\n" for l in iris.read_text().splitlines()))
+# Wind grows with height, by a scale made for mountains 384 blocks high: here it would blow at full strength everywhere inland.
+wind = out / "client/files/config/livingwind-clientedition-wind-fabric.json"
+settings = json.loads(wind.read_text())
+settings.update({"altitude.minimumY": 500, "altitude.maximumY": 4000})
+wind.write_text(json.dumps(settings, indent=2) + "\n")
 for side in SIDES:
     print(side, len(list((out / side / "mods").glob("*.jar"))), "mods")
