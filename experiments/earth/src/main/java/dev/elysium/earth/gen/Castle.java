@@ -492,6 +492,8 @@ final class Castle extends Ruin {
                         else if (between < width && up < head && d > body - 1.6) state = tracery(px, y, pz);
                         if (between < width - 0.9 && up < head - 1 && d > body - 1.6 && !(d <= body - 0.6 && mullion)) state = AIR;
                         else if (between < width - 0.9 && up < head - 1 && d > body - 2.5 && d <= body - 1.6) state = pane(px, y, pz);
+                        // On through the thickness of the wall, where the stair does not pass, or no day would reach the hall.
+                        else if (between < width - 0.9 && up < head - 1 && d <= body - 2.5 && d > hollow - 0.5) state = AIR;
                     }
                     state = inside(px, y, pz, k, d, a, state, hollow, mid, turn, door, pitch, first, deep);
                     // The great door, in four orders.
