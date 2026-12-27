@@ -1,6 +1,5 @@
 package elysium.seasonalspawns;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +8,7 @@ import java.util.Properties;
 /**
  * How crowded the peaceful creatures are. No Minecraft in here.
  *
- * Two levers, both from density.properties:
+ * Land animals follow Herds, from the same file. The rest have two levers in density.properties:
  *
  *   - scale: multiplies the per-player cap of a mob category.
  *   - patches: the world is cut into irregular patches. Each patch is either quiet
@@ -40,12 +39,19 @@ public final class Density {
     private final Range minutes;
     private final Range group;
     private final Map<String, Category> categories;
+    private final Herds herds;
 
-    private Density(int spacing, Range minutes, Range group, Map<String, Category> categories) {
+    private Density(int spacing, Range minutes, Range group, Map<String, Category> categories, Herds herds) {
         this.spacing = spacing;
         this.minutes = minutes;
         this.group = group;
         this.categories = categories;
+        this.herds = herds;
+    }
+
+    /** How land animals are met, or null when the file has no herd settings. */
+    public Herds herds() {
+        return herds;
     }
 
     /** The settings for a category by the game's name for it, such as "creature". */
@@ -61,14 +67,20 @@ public final class Density {
      * irregular shapes and sizes, and no visible grid.
      */
     public Patch patch(long seed, String category, int x, int z, long gameTime) {
-        long salt = mix(seed ^ category.hashCode());
+        long best = nearest(mix(seed ^ category.hashCode()), x, z, spacing);
+        long stretch = stretch(best, minutes, gameTime);
+        return new Patch(unit(stretch, 5) < category(category).quiet(), group.pick(unit(stretch, 6)));
+    }
+
+    /** The key of the patch that holds a block: the nearest of one jittered point per grid square. */
+    static long nearest(long salt, int x, int z, int spacing) {
         int gx = Math.floorDiv(x, spacing);
         int gz = Math.floorDiv(z, spacing);
         long best = 0;
         double bestDistance = Double.MAX_VALUE;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                long cell = mix(salt ^ mix((((long) (gx + dx)) << 32) ^ ((gz + dz) & 0xffffffffL)));
+                long cell = cell(salt, gx + dx, gz + dz);
                 double px = (gx + dx + unit(cell, 1)) * spacing;
                 double pz = (gz + dz + unit(cell, 2)) * spacing;
                 double distance = (px - x) * (px - x) + (pz - z) * (pz - z);
@@ -78,19 +90,27 @@ public final class Density {
                 }
             }
         }
-        long period = (long) minutes.pick(unit(best, 3)) * TICKS_PER_MINUTE;
-        long offset = (long) (unit(best, 4) * period); // patches do not all change at once
-        long stretch = mix(best ^ Math.floorDiv(gameTime + offset, period));
-        return new Patch(unit(stretch, 5) < category(category).quiet(), group.pick(unit(stretch, 6)));
+        return best;
+    }
+
+    static long cell(long salt, int gx, int gz) {
+        return mix(salt ^ mix((((long) gx) << 32) ^ (gz & 0xffffffffL)));
+    }
+
+    /** A key that stays the same for a while and then changes, not at the same moment for all cells. */
+    static long stretch(long cell, Range minutes, long gameTime) {
+        long period = (long) minutes.pick(unit(cell, 3)) * TICKS_PER_MINUTE;
+        long offset = (long) (unit(cell, 4) * period);
+        return mix(cell ^ Math.floorDiv(gameTime + offset, period));
     }
 
     /** A number in [0, 1) that depends on the key and on which draw this is. */
-    private static double unit(long key, int draw) {
+    static double unit(long key, int draw) {
         return (mix(key + draw * 0x9E3779B97F4A7C15L) >>> 11) * 0x1.0p-53;
     }
 
     /** SplitMix64's finisher. Scrambles a key well. */
-    private static long mix(long v) {
+    static long mix(long v) {
         v = (v ^ (v >>> 30)) * 0xBF58476D1CE4E5B9L;
         v = (v ^ (v >>> 27)) * 0x94D049BB133111EBL;
         return v ^ (v >>> 31);
@@ -102,70 +122,20 @@ public final class Density {
 
     /** Reads density.properties. Every mistake is collected; density is null if there is one. */
     public static Result parse(Properties file) {
-        List<String> errors = new ArrayList<>();
-        int spacing = whole(file, "patch.blocks", errors);
-        Range minutes = range(file, "patch.minutes", errors);
-        Range group = range(file, "group.max", errors);
+        Settings settings = new Settings(file);
+        int spacing = settings.whole("patch.blocks");
+        Range minutes = settings.range("patch.minutes");
+        Range group = settings.range("group.max");
+        Herds herds = Herds.parse(settings, minutes);
         Map<String, Category> categories = new HashMap<>();
-        for (String key : file.stringPropertyNames()) {
-            if (key.endsWith(".scale")) {
-                String name = key.substring(0, key.length() - ".scale".length());
-                categories.put(name, new Category(
-                        share(file, name + ".scale", errors), share(file, name + ".quiet", errors)));
-            } else if (key.endsWith(".quiet")) {
-                String name = key.substring(0, key.length() - ".quiet".length());
-                if (file.getProperty(name + ".scale") == null) {
-                    errors.add(key + " has no " + name + ".scale beside it");
-                }
-            } else if (!key.equals("patch.blocks") && !key.equals("patch.minutes") && !key.equals("group.max")) {
-                errors.add("unknown setting " + key);
-            }
+        for (String name : settings.namesEnding(".scale")) {
+            categories.put(name, new Category(settings.share(name + ".scale"), settings.share(name + ".quiet")));
         }
         if (!categories.containsKey(DEFAULT)) {
-            errors.add("default.scale and default.quiet are needed");
+            settings.wrong("default.scale and default.quiet are needed");
         }
-        Density density = errors.isEmpty() ? new Density(spacing, minutes, group, categories) : null;
-        return new Result(density, errors);
-    }
-
-    private static int whole(Properties file, String key, List<String> errors) {
-        try {
-            int value = Integer.parseInt(file.getProperty(key, "").strip());
-            if (value >= 1) {
-                return value;
-            }
-        } catch (NumberFormatException e) {
-            // reported below
-        }
-        errors.add(key + " must be a whole number, 1 or more");
-        return 1;
-    }
-
-    private static Range range(Properties file, String key, List<String> errors) {
-        String[] parts = file.getProperty(key, "").strip().split("-");
-        try {
-            int min = Integer.parseInt(parts[0].strip());
-            int max = Integer.parseInt(parts[parts.length - 1].strip());
-            if (parts.length <= 2 && min >= 1 && max >= min) {
-                return new Range(min, max);
-            }
-        } catch (NumberFormatException e) {
-            // reported below
-        }
-        errors.add(key + " must be a range like 2-4");
-        return new Range(1, 1);
-    }
-
-    private static double share(Properties file, String key, List<String> errors) {
-        try {
-            double value = Double.parseDouble(file.getProperty(key, "").strip());
-            if (value >= 0 && value <= 1) {
-                return value;
-            }
-        } catch (NumberFormatException e) {
-            // reported below
-        }
-        errors.add(key + " must be a number from 0 to 1");
-        return 1;
+        settings.unused();
+        List<String> errors = settings.errors();
+        return new Result(errors.isEmpty() ? new Density(spacing, minutes, group, categories, herds) : null, errors);
     }
 }

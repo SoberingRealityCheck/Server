@@ -1,7 +1,7 @@
 # Animals: where they live, and why each rule says what it says
 
 This is the long version of the `why` lines in
-`server-overrides/config/elysium-seasonal-spawns/*.rules`. The rules are
+`overrides/config/elysium-seasonal-spawns/*.rules`. The rules are
 what the game runs. This page is what to read when you want to change
 one.
 
