@@ -248,7 +248,8 @@ final class Searchlight {
         Quaternionf turn = new Quaternionf(camera.orientation);
         // Illuminate lights whatever is inside a volume we mark out; without it, the block faces are redrawn
         boolean spot = ShaderShadows.spotlights();
-        if (spot) out.submitCustomGeometry(pose, BEAM, (p, v) -> volume(f, origin, eye, turn, p, v));
+        // after every body: players are drawn late, and must be there to be lit
+        if (spot) out.order(100).submitCustomGeometry(pose, BEAM, (p, v) -> volume(f, origin, eye, turn, p, v));
         else if (!f.patch.isEmpty()) out.submitCustomGeometry(pose, SPOT, (p, v) -> patch(f, origin, eye, p, v));
         out.submitCustomGeometry(pose, BEAM, (p, v) -> beam(f, origin, eye, !spot, p, v));
     }
