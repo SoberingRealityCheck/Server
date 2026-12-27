@@ -552,10 +552,10 @@ boreal_larch:
   grass:        {mid_wet: "#8cac50", mid_dry: "#b8a870"}
 432:  # Meseta Central
   regime: warm
-  grass:        {mid_spring: "#aca874", mid_summer: "#849c46", late_summer: "#7c9a40", early_autumn: "#8a9c48", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
+  grass:        {mid_spring: "#b0a874", late_spring: "#b4a872", mid_summer: "#849c46", late_summer: "#7c9a40", early_autumn: "#8a9c48", mid_autumn: "#b4a470", mid_winter: "#b8a880"}
 427:  # Central Mexican matorral: a shade greener in the rains
   regime: warm
-  grass:        {mid_spring: "#aaa66c", mid_summer: "#749c3c", late_summer: "#6e9838", early_autumn: "#829a40", mid_autumn: "#aca060", mid_winter: "#b6a478"}
+  grass:        {mid_spring: "#b0a46c", late_spring: "#b4a46a", mid_summer: "#749c3c", late_summer: "#6e9838", early_autumn: "#829a40", mid_autumn: "#aca060", mid_winter: "#b6a478"}
 436:  # Tamaulipan matorral
   regime: warm
   grass:        {mid_spring: "#989a68", mid_summer: "#769044", late_summer: "#708c40", early_autumn: "#7e9044", mid_autumn: "#9c9664", mid_winter: "#aea078"}
