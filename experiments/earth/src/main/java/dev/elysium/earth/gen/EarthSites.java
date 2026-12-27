@@ -29,6 +29,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -45,6 +46,8 @@ final class EarthSites implements Built, Sites.World {
     private static final double SHARE = 0.6;
     /** Over how many blocks a levelled pad runs out into the land. */
     private static final int SKIRT = 36;
+    /** How far down a piece of wreck past the pad is built up from the land. */
+    private static final int FOOTING = 12;
     /** Pixels of this tile level tell how high a site stands: coarse, so that a far view needs no fine tiles for it. */
     private static final int COARSE = 2;
     private static final String SHIP_LOOT = "elysium_atlas:chests/ship";
@@ -64,8 +67,8 @@ final class EarthSites implements Built, Sites.World {
             var anchor = about.getAsJsonArray("anchor");
             sx = size.get(0).getAsInt(); sy = size.get(1).getAsInt(); sz = size.get(2).getAsInt();
             ax = anchor.get(0).getAsInt(); ay = anchor.get(1).getAsInt(); az = anchor.get(2).getAsInt();
-            // A station's box is mostly its four high arms, so its pad is smaller than the box.
-            pad = template.equals(Sites.STATION) ? 44 : Math.min(sx, sz) / 2;
+            // A station's own ground runs into the corners of its box; the longer ships overhang their pads.
+            pad = template.equals(Sites.STATION) ? 62 : Math.min(sx, sz) / 2;
         }
         /** Blocks from the middle that it can reach, whichever way it is turned. */
         int reach() { return Math.max(Math.max(ax, sx - ax), Math.max(az, sz - az)); }
@@ -79,7 +82,7 @@ final class EarthSites implements Built, Sites.World {
     }
 
     /** A template as an array of block states in [x][y][z] order, 65535 where it leaves the world alone. */
-    private record Shape(int sx, int sy, int sz, BlockState[] states, char[] data, short[] roof, Map<Integer, CompoundTag> tags) {
+    private record Shape(int sx, int sy, int sz, BlockState[] states, char[] data, short[] roof, short[] foot, Map<Integer, CompoundTag> tags) {
         BlockState at(int x, int y, int z) {
             if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) return null;
             char i = data[(x * sy + y) * sz + z];
@@ -167,6 +170,13 @@ final class EarthSites implements Built, Sites.World {
 
     @Override public List<Sites.Spot> spots() { return spots; }
 
+    /** What stands within so many blocks, by the name of its template, for checks. */
+    Map<String, int[]> about(int x, int z, int reach) {
+        Map<String, int[]> found = new java.util.TreeMap<>();
+        for (Placed p : near(x - reach, z - reach, x + reach, z + reach, 0)) found.putIfAbsent(p.template, new int[]{p.x, p.z, p.reach()});
+        return found;
+    }
+
     @Override public List<Sites.Site> stations() {
         return fixed.stream().filter(p -> p.template.equals(Sites.STATION) && p.base != null).map(EarthSites::site).toList();
     }
@@ -179,7 +189,7 @@ final class EarthSites implements Built, Sites.World {
 
     /** Ground height at a column once pads are levelled: even under a site, easing out into the land around. */
     double level(int x, int z, double height) {
-        for (Placed p : near(x, z, x, z, SKIRT)) {
+        for (Placed p : near(x, z, x, z, SKIRT + 8)) {
             double d = Math.hypot(x - p.x, z - p.z) - p.pad;
             if (d >= SKIRT) continue;
             double t = Math.clamp(d / SKIRT, 0, 1);
@@ -228,18 +238,52 @@ final class EarthSites implements Built, Sites.World {
                     b.getCompound("nbt").ifPresent(t -> tags.put(k, t));
                 }
             }
+            states = mend(name, sx, sy, sz, states, data);
             boolean[] opaque = new boolean[states.length];
             for (int i = 0; i < opaque.length; i++) opaque[i] = !states[i].propagatesSkylightDown() || states[i].getLightDampening() > 0;
-            short[] roof = new short[sx * sz];
+            short[] roof = new short[sx * sz], foot = new short[sx * sz];
             for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
                 int y = sy - 1;
                 while (y >= 0) { char i = data[(x * sy + y) * sz + z]; if (i != 65535 && opaque[i]) break; y--; }
                 roof[x * sz + z] = (short) y;
+                int f = 0, high = templates.getAsJsonObject(name).getAsJsonArray("anchor").get(1).getAsInt() + 1;
+                while (f <= high) { char i = data[(x * sy + f) * sz + z]; if (i != 65535 && !states[i].isAir()) break; f++; }
+                foot[x * sz + z] = (short) (f <= high && states[data[(x * sy + f) * sz + z]].isSolidRender() ? f : -1);
             }
-            return new Shape(sx, sy, sz, states, data, roof, tags);
+            return new Shape(sx, sy, sz, states, data, roof, foot, tags);
         } catch (IOException e) {
             throw new UncheckedIOException("site " + name, e);
         }
+    }
+
+    /** Joins or takes away what hangs loose in a template; what it leaves alone above its ground is taken for air. */
+    private BlockState[] mend(String name, int sx, int sy, int sz, BlockState[] states, char[] data) {
+        // Weightless rock is what the null ship is about.
+        if (name.equals("ship_4_null")) return states;
+        List<BlockState> palette = new ArrayList<>(Arrays.asList(states));
+        int ground = templates.getAsJsonObject(name).getAsJsonArray("anchor").get(1).getAsInt();
+        boolean climbed = name.equals(Sites.STATION);
+        int n = Mend.all(0, 0, 0, sx - 1, sy - 1, sz - 1, climbed ? 0 : 3, climbed ? 12 : 3, s -> s.is(Blocks.LIGHT), (x, y, z) -> {
+            if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) return y <= ground ? null : Blocks.AIR.defaultBlockState();
+            char i = data[(x * sy + y) * sz + z];
+            return i != 65535 ? palette.get(i) : y <= ground ? null : Blocks.AIR.defaultBlockState();
+        }, (x, y, z, state) -> {
+            int i = palette.indexOf(state);
+            if (i < 0) { i = palette.size(); palette.add(state); }
+            data[(x * sy + y) * sz + z] = (char) i;
+        });
+        // Sand and gravel over a hollow would fall at the first touch: the undermost turns to stone.
+        for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) for (int y = 1; y < sy; y++) {
+            int k = (x * sy + y) * sz + z;
+            char i = data[k], under = data[k - sz];
+            if (i == 65535 || !(palette.get(i).getBlock() instanceof FallingBlock) || (under == 65535 ? y <= ground : !palette.get(under).isAir())) continue;
+            BlockState firm = palette.get(i).is(Blocks.SAND) ? Blocks.SANDSTONE.defaultBlockState() : palette.get(i).is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
+            int f = palette.indexOf(firm);
+            if (f < 0) { f = palette.size(); palette.add(firm); }
+            data[k] = (char) f;
+        }
+        System.out.println("[earth] site " + name + ": " + n + " blocks changed to hold or clear loose ones");
+        return palette.toArray(BlockState[]::new);
     }
 
     @Override public int skyTop(int x, int z) {
@@ -263,11 +307,16 @@ final class EarthSites implements Built, Sites.World {
         int x0 = cx << 4, y0 = cy << 4, z0 = cz << 4;
         for (Placed p : near(x0, z0, x0 + 15, z0 + 15, 0)) {
             int bottom = base(p) - p.ay;
-            if (y0 + 15 < bottom || y0 >= bottom + p.sy) continue;
+            if (y0 + 15 < bottom - FOOTING || y0 >= bottom + p.sy) continue;
             Shape s = shape(p.template);
             for (int z = z0; z < z0 + 16; z++) for (int x = x0; x < x0 + 16; x++) {
                 int u = p.u(x - p.x, z - p.z), w = p.w(x - p.x, z - p.z);
                 if (u < 0 || w < 0 || u >= s.sx || w >= s.sz) continue;
+                int foot = s.foot[u * s.sz + w];
+                // Past its level pad the land may fall away, and what lies on the ground there gets a footing.
+                if (foot >= 0 && Math.hypot(x - p.x, z - p.z) > p.pad)
+                    for (int y = Math.max(y0, bottom + foot - FOOTING); y < Math.min(y0 + 16, bottom + foot); y++)
+                        if (!section.getBlockState(x & 15, y & 15, z & 15).isSolidRender()) section.setBlockState(x & 15, y & 15, z & 15, s.at(u, foot, w).rotate(p.turn), false);
                 for (int y = Math.max(y0, bottom); y < Math.min(y0 + 16, bottom + s.sy); y++) {
                     BlockState state = s.at(u, y - bottom, w);
                     if (state == null) continue;

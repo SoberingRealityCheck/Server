@@ -37,6 +37,7 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
         CreekSounds.register();
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.GateSky.Payload.TYPE, (p, ctx) -> GateStains.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(GateStains::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(FlameLight::tick);
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, (p, ctx) -> KeySignals.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(KeySignals::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { CreekFlow.forgetReceived(); GateStains.forget(); KeySignals.forget(); });

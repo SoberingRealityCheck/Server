@@ -5,9 +5,11 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +26,7 @@ public final class ElysiumGuide implements ModInitializer {
     public static AttachmentType<Progress> PROGRESS;
     /** The places each player has been told the name of, kept with the player on the server. */
     static AttachmentType<List<String>> WELCOMED;
+    static AttachmentType<Learned> LEARNED;
 
     @Override
     public void onInitialize() {
@@ -33,12 +36,22 @@ public final class ElysiumGuide implements ModInitializer {
         PROGRESS = AttachmentRegistry.create(id("progress"), b -> b.persistent(Progress.CODEC).copyOnDeath()
                 .initializer(Progress::fresh).syncWith(Progress.STREAM, AttachmentSyncPredicate.targetOnly()));
         WELCOMED = AttachmentRegistry.create(id("welcomed"), b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+        LEARNED = AttachmentRegistry.create(id("learned"), b -> b.persistent(Learned.CODEC).copyOnDeath());
+        PayloadTypeRegistry.clientboundPlay().registerLarge(Net.Pages.TYPE, Net.Pages.CODEC, 8 << 20);
+        PayloadTypeRegistry.serverboundPlay().register(Net.Read.TYPE, Net.Read.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Focus.TYPE, Net.Focus.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Captured.TYPE, Net.Captured.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Here.TYPE, Net.Here.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Net.Welcome.TYPE, Net.Welcome.CODEC);
         ServerTickEvents.END_SERVER_TICK.register(Recorder::tick);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Recorder.forget(handler.getPlayer()));
+        ServerTickEvents.END_SERVER_TICK.register(Apprentice::tick);
+        ServerLifecycleEvents.SERVER_STARTED.register(Workshop::load);
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> { Workshop.load(server); Apprentice.reload(); });
+        ServerPlayNetworking.registerGlobalReceiver(Net.Read.TYPE, (p, ctx) -> Apprentice.read(ctx.player()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            Recorder.forget(handler.getPlayer());
+            Apprentice.forget(handler.getPlayer());
+        });
         LOG.info("guidebook: {} chapters, {} animal skins", Guide.CHAPTERS.size(), Guide.SKINS.size());
     }
 

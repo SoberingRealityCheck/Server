@@ -147,6 +147,13 @@ for side in SIDES:
     for jar in ours(side):
         (mods / jar.name).unlink(missing_ok=True)
         shutil.copy(jar, mods / jar.name)
+    # Mods of nothing but data and assets, which the pack zips up from their folders.
+    for source in (REPO / "minecraft/local-mods").iterdir():
+        if json.loads((source / "fabric.mod.json").read_text()).get("environment", "*") in ("*", side) and wanted(f"{source.name}.jar"):
+            with zipfile.ZipFile(mods / f"{source.name}.jar", "w", zipfile.ZIP_DEFLATED) as jar:
+                for file in sorted(source.rglob("*")):
+                    if file.is_file():
+                        jar.write(file, file.relative_to(source))
     for jar in world:
         if jar.exists():
             shutil.copy(jar, mods / jar.name)

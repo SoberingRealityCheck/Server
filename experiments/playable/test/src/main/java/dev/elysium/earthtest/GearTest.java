@@ -48,14 +48,14 @@ import net.minecraft.world.phys.Vec3;
  * Tries the pack's gear, machines and creatures at the Earth's real heights: -Dgeartest=true with the usual play and
  * reload boots, and the whole pack's mods. -Dearthtest.only picks sections as for {@link SurvivalTest}.
  */
-public final class GearTest extends SurvivalTest {
+public class GearTest extends SurvivalTest {
     @Override boolean wanted() { return Boolean.getBoolean("geartest"); }
 
     private int hand;
 
     private static Item item(String id) { return BuiltInRegistries.ITEM.getValue(Identifier.parse(id)); }
     private static Block block(String id) { return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id)); }
-    private static String id(Block block) { return BuiltInRegistries.BLOCK.getKey(block).toString(); }
+    static String id(Block block) { return BuiltInRegistries.BLOCK.getKey(block).toString(); }
     private static String id(Entity entity) { return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(); }
     private void hold(String item) { run("item replace entity @s weapon.mainhand with " + item); }
 
@@ -65,7 +65,7 @@ public final class GearTest extends SurvivalTest {
     }
 
     /** Uses the held item on top of a block. */
-    private void useOn(BlockPos floor) {
+    void useOn(BlockPos floor) {
         on(() -> { player.connection.handleUseItemOn(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false), ++hand)); return null; });
     }
@@ -92,7 +92,7 @@ public final class GearTest extends SurvivalTest {
                 + ", player at " + on(player::blockPosition) + " chunks waiting " + on(() -> level().getChunkSource().getPendingTasksCount()));
     }
 
-    private BlockPos ground(int x, int z) {
+    BlockPos ground(int x, int z) {
         int y = Math.max(cubes().generator().surfaceY(x, z), cubes().generator().waterY(x, z));
         return new BlockPos(x, y + 1, z);
     }

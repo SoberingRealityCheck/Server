@@ -28,9 +28,10 @@ final class Finds {
 
     private final Towns towns;
     private final Ruins ruins;
+    private final Held held;
     private final Noise noise;
 
-    Finds(Towns towns, Ruins ruins, Noise noise) { this.towns = towns; this.ruins = ruins; this.noise = noise; }
+    Finds(Towns towns, Ruins ruins, Held held, Noise noise) { this.towns = towns; this.ruins = ruins; this.held = held; this.noise = noise; }
 
     /** What there is in a block of 2,048 m. */
     Found in(TownFiles.Block block, int bx, int bz) {
@@ -98,8 +99,7 @@ final class Finds {
         for (int n = 0; n < w * w; n++) {
             int x = b.coreX - reach + n % w, z = b.coreZ - reach + n / w;
             if (x < t.x0 || z < t.z0 || x >= t.x0 + Tile.SIZE || z >= t.z0 + Tile.SIZE) { cells[n] = null; continue; }
-            Arrays.fill(cells[n], null);
-            ruins.column(t, x, z, y0, cells[n]);
+            held.column(x, y0, z, cells[n]);
             // Where the town builds nothing, up to the ground is earth and above it air.
             for (int y = 0, ground = ruins.ground(x, z); y < 16 && y0 + y <= ground; y++) if (cells[n][y] == null) cells[n][y] = EARTH;
         }

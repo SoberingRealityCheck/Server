@@ -248,11 +248,17 @@ final class GateHall {
         heart(pile, r);
         hearths(pile, r);
         guards(r);
+        int high = base;
+        for (long key : pile.at.keySet()) high = Math.max(high, base + BlockPos.getY(key));
+        Mend.all(x - WIDE - 4, base - depth - 1, z - WIDE - 4, x + WIDE + 4, high, z + WIDE + 4, 2, 3, s -> s.is(TearBlock.TEAR), (px, py, pz) -> {
+            BlockState state = pile.at.get(BlockPos.asLong(px, py - base, pz));
+            return state != null ? state : py <= (distance(px, pz) < LAND ? dug(px, pz) : base) ? null : AIR;
+        }, pile::put);
 
         Map<Long, List<Block>> made = new java.util.HashMap<>();
         Long2IntOpenHashMap top = new Long2IntOpenHashMap();
         top.defaultReturnValue(Built.NOTHING);
-        int high = base;
+        high = base;
         for (var e : pile.at.long2ObjectEntrySet()) {
             BlockPos p = BlockPos.of(e.getLongKey()).above(base);
             BlockState state = e.getValue();
