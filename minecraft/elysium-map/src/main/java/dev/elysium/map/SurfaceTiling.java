@@ -275,7 +275,6 @@ public final class SurfaceTiling {
 		if (known != null) return known;
 		if (!city.contains(key)) return null;
 		Chunk chunk = chunks.get(key);
-		if (chunk.guess) return new long[4]; // Nothing built is known here
 		int street = Integer.MAX_VALUE; // the lowest ground close by, so hills don't count as buildings
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
@@ -472,11 +471,11 @@ public final class SurfaceTiling {
 		}
 		Identifier biomeId = registry.getKey(biomes.byId(best));
 		short[] roofs = null;
-		if (biomeId != null && biomeId.getNamespace().equals("elysium_atlas") && CITY.contains(biomeId.getPath())) {
+		// A city nobody has been to is land like any other.
+		if (!guess && biomeId != null && biomeId.getNamespace().equals("elysium_atlas") && CITY.contains(biomeId.getPath())) {
 			roofs = new short[256]; // z * 16 + x
 			for (int i = 0; i < 256; i++) {
-				// A guessed chunk counts as city, but its hills are not buildings.
-				boolean dry = !guess && surface.exists().get(i) && surface.waterDepths()[i] == 0;
+				boolean dry = surface.exists().get(i) && surface.waterDepths()[i] == 0;
 				if (dry) {
 					BlockState block = blocks.byId(surface.blocks()[i]).defaultBlockState();
 					dry = !block.is(BlockTags.LEAVES) && !block.is(BlockTags.LOGS); // park trees are not buildings

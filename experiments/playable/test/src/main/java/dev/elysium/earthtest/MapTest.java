@@ -176,6 +176,12 @@ public final class MapTest implements ModInitializer {
         return spell(chunk, palette::byId);
     }
 
+    /** Server thread. The structures starting about here that are on the player's map. */
+    private List<String> visited(BlockPos start) {
+        ChunkPos at = ChunkPos.containing(start);
+        return SurveyorExploration.of(tester.player).starts().row(Level.OVERWORLD).entrySet().stream().filter(e -> !e.getKey().identifier().getPath().contains("underground") && e.getValue().longStream().mapToObj(ChunkPos::unpack).anyMatch(p -> p.getChessboardDistance(at) < 12)).map(e -> e.getKey().identifier().toString()).toList();
+    }
+
     /** Server thread. The top block of a column and the water over it, read block by block; null if a cube is missing. */
     private Object[] truth(int x, int z) {
         int water = 0;
@@ -384,6 +390,30 @@ public final class MapTest implements ModInitializer {
             host.until(200, () -> host.cubes().cube(CubeKey.ofBlock(x, y + 7, z)) == null);
             settle();
             host.check("an edit made just before leaving is kept", host.on(() -> stored(pos).y[i]) == y + 7, host.on(() -> stored(pos).y[i] + " " + stored(pos).block[i]));
+        });
+
+        host.section("places", () -> {
+            // A structure: surveyed from a distance it is on no map, and once it is loaded and seen it is.
+            var gen = host.on(() -> host.cubes().generator());
+            var kinds = host.on(() -> host.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE));
+            BlockPos found = null;
+            for (int radius = 100; found == null && radius <= 400; radius += 50) { // land still being fetched is passed over
+                int reach = radius;
+                found = dev.elysium.earth.Land.await(gen, () -> gen.locate(s -> s.step() == net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES
+                        && !kinds.getKey(s).getPath().contains("underground"), home.getX(), home.getZ(), reach));
+                if (found == null) host.ticks(40);
+            }
+            BlockPos place = found;
+            host.check("a structure somewhere about", place != null, place);
+            int x = place.getX(), z = place.getZ();
+            go(x - 450, ground(x - 450, z) + 2, z);
+            host.ticks(100);
+            host.on(() -> { tester.player.snapTo(tester.player.getX(), tester.player.getY(), tester.player.getZ(), -90, 0); return null; });
+            host.until(1200, () -> stored(ChunkPos.containing(place)) != null);
+            host.ticks(40);
+            host.check("surveyed but not visited, it is not marked", host.on(() -> stored(ChunkPos.containing(place)).guess && visited(place).isEmpty()), place);
+            go(x, ground(x, z) + 2, z);
+            host.check("visited, it is", host.until(200, () -> !visited(place).isEmpty()), host.on(() -> visited(place)));
         });
 
         host.section("a second player", () -> {

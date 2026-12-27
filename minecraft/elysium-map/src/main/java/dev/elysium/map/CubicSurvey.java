@@ -34,6 +34,9 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -41,6 +44,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -288,6 +293,45 @@ public final class CubicSurvey {
 		for (StructureStart start : level.structureManager().startsForStructure(pos, structure -> true)) {
 			if (start.isValid() && start.getChunkPos().equals(pos) && !structures.contains(level, start)) structures.put(level, start);
 		}
+	}
+
+	/** Rounds in which the chunks about a player are gone through for structures. */
+	private static final int ROUNDS = 8;
+
+	/**
+	 * Puts what stands about a player on their map: surface structures of which some piece is loaded. Buried ones are left
+	 * for whoever goes in or looks at them, as {@link Surveyor#checkStructureExploration} finds; a few that data packs file
+	 * under surface structures come along, and the sketch leaves those out by name.
+	 */
+	public static void visit(ServerLevel level, ServerPlayer player) {
+		WorldSummary summary = WorldSummary.of(level);
+		if (summary == null || summary.terrain() == null || summary.structures() == null) return;
+		SurveyorExploration exploration = SurveyorExploration.of(player);
+		Registry<Structure> kinds = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		ChunkPos centre = player.chunkPosition();
+		int reach = Math.min(Cubic.MAX_HORIZONTAL_RADIUS, level.getServer().getPlayerList().getViewDistance());
+		int round = (int) (level.getGameTime() / 8 % ROUNDS);
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
+				if (dx * dx + dz * dz > reach * reach || Math.floorMod(dx + 3 * dz, ROUNDS) != round) continue;
+				ChunkPos pos = new ChunkPos(centre.x() + dx, centre.z() + dz);
+				if (!seen(summary.terrain(), pos)) continue;
+				for (StructureStart start : level.structureManager().startsForStructure(pos, s -> s.step() == GenerationStep.Decoration.SURFACE_STRUCTURES)) {
+					ResourceKey<Structure> key = kinds.getResourceKey(start.getStructure()).orElseThrow();
+					if (!start.isValid() || exploration.exploredStructure(level.dimension(), key, start.getChunkPos())) continue;
+					if (start.getPieces().stream().noneMatch(piece -> pos.equals(ChunkPos.containing(piece.getBoundingBox().getCenter())))) continue;
+					if (!summary.structures().contains(level, start)) summary.structures().put(level, start);
+					exploration.addStructure(level.dimension(), key, start.getChunkPos());
+				}
+			}
+		}
+	}
+
+	/** Whether a chunk's blocks have been read, not only surveyed. */
+	private static boolean seen(WorldTerrain terrain, ChunkPos pos) {
+		if (!terrain.getRegion(RegionPos.of(pos)).prepare().isDone()) return false;
+		ChunkSummary known = terrain.get(pos);
+		return known != null && !known.mayBeGuess();
 	}
 
 	// ---- telling players

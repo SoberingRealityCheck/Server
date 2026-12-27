@@ -33,8 +33,11 @@ What `dev/elysium/map` adds:
   tile the names are written on the map. Names are read from the biomes' translations.
 - `FarSurvey` samples ground and water every 4 blocks, so rivers show on land nobody has loaded.
 - `AtlasItem`: the atlas.
-- Marks from `elysium_atlas` (`MapMarks` there): woken gates and warp towers. They show whether or not the land under them is
-  explored; that mod only sends what everyone may know. The sketch draws them itself (`SketchPainter`, `GATE` and
+- Nothing built shows before somebody has been close enough to load it: surface structures once a piece is loaded near the
+  player (`CubicSurvey.visit`), buried ones once entered or looked at, cities chunk by chunk (surveyed chunks of a city
+  biome are drawn as plain land).
+- Marks from `elysium_atlas` (`MapMarks` there): woken gates, their halts in the Nether and warp towers, each once somebody
+  has loaded it. From then on everyone's map has it. The sketch draws them itself (`SketchPainter`, `GATE` and
   `TOWER`); the Nether uses that mod's textures, made from the same strokes by `tools/Marks.java`.
 - `BiomeLooks`: a regional biome draws like its parent (`assets/elysium_map/biome_looks.json`). The parents come from
   `elysium_atlas`; the map works without it.
@@ -60,7 +63,7 @@ Chunks3 keeps a tall world's blocks in 16-block cubes, so its chunks look empty 
 - Columns wait in a queue: 20 ticks after a cube arrives, 40 after an edit, and about 1 ms of recording a tick.
 - Cubes load about 96 blocks above and below a player. Ground further down keeps its far survey until they come closer.
 - `FarSurvey` takes heights from the world's generator. `SketchPainter` and `SurfaceTiling` have a `tall` mode with wider contours.
-- Structure marks are coded but untested here: the Teton world has none.
+- Structure marks are checked by `MapTest` (`places`): none from 450 blocks away, there once visited.
 - `VistaSurvey` sketches what a player can see from where they stand, out to `sightRadius` km (Surveyor config, default 60),
   in cells of 128 blocks (`Vista`). Within 6 km everything is drawn; beyond, only land in line of sight (`Sightline`), so
   climbing reveals country. Read from the generator's far levels (`CubeGenerator.glimpse`), never generated. Shared by all
