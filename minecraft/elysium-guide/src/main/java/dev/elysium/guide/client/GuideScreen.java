@@ -94,7 +94,7 @@ final class GuideScreen extends Screen {
     private void contents(GuiGraphicsExtractor g, Progress p, int left, int right, int top, int mx, int my) {
         g.text(font, Component.translatable("item.elysium_guide.guidebook"), left, top, INK, false);
         g.fill(left, top + 11, left + TEXT, top + 12, SOFT);
-        wrapped(g, Component.translatable("elysium_guide.intro"), left, top + 18, SOFT, 14);
+        wrapped(g, Component.translatable("elysium_guide.intro", ElysiumGuideClient.PHOTO.getTranslatedKeyMessage()), left, top + 18, SOFT, 14);
         if (!WorkshopSpread.pages.isEmpty()) {
             link(g, Component.translatable("elysium_guide.workshop.link", WorkshopSpread.pages.size()).getString(), left, top + 168, mx, my,
                     () -> { chapter = WORKSHOP; WorkshopSpread.top(); });

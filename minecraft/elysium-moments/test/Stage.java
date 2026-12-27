@@ -156,7 +156,7 @@ public class Stage implements ClientModInitializer {
                     }
                 } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
             }
-            case "click" -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(0));     // the attack key, once
+            case "click" -> net.minecraft.client.KeyMapping.click(net.minecraft.client.KeyMapping.get("key.elysium_guide.photo").getDefaultKey());     // the photo key, once
             case "scope" -> { use = rest.equals("on"); mc.player.getInventory().setSelectedSlot(0); }
             case "count" -> {
                 int n = 0; double y = 0;
