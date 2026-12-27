@@ -3,6 +3,7 @@
 use crate::heights::{FEATHER, Heights, Window};
 use crate::rise::{NEVER, Rise};
 use crate::water::{EVEN, LOWEST, SPREAD, Water};
+use crate::wet::Wet;
 use std::io::Write;
 
 const SIZE: usize = 512;
@@ -16,11 +17,12 @@ pub struct Maker {
     pub heights: Heights,
     water: Water,
     rise: Rise,
+    wet: Wet,
 }
 
 impl Maker {
     pub fn new(heights: Heights) -> Maker {
-        Maker { heights, water: Water::new(), rise: Rise::new() }
+        Maker { heights, water: Water::new(), rise: Rise::new(), wet: Wet::new() }
     }
 
     pub fn tile(&self, level: u8, tx: i32, tz: i32) -> Result<Vec<u8>, String> {
@@ -71,8 +73,18 @@ impl Maker {
             raw.extend((0..r.len()).map(|i| r[i].wrapping_sub(before(r, i).unwrap_or(0))));
         }
 
+        // What is wet only at times, one byte each, stored in the same way.
+        let land: Vec<i16> = ground.heights.iter().map(|&h| step(h)).collect();
+        let surface: Vec<Option<i16>> = water.iter().map(|&h| (!h.is_nan()).then(|| step(h))).collect();
+        let wetness = self.wet.over(&self.heights, &w, scale, &land, &surface)?;
+        let wetness: Vec<u8> = (0..SIZE * SIZE).map(|i| wetness[inner(i)]).collect();
+        let at_times = wetness.iter().any(|&b| b != 0);
+        if at_times {
+            raw.extend((0..wetness.len()).map(|i| wetness[i].wrapping_sub(before(&wetness, i).unwrap_or(0))));
+        }
+
         let mut out = Vec::from(*b"ELT1");
-        out.extend([level, wet as u8 | (washes as u8) << 1 | (rise.is_some() as u8) << 2, 0, 0]);
+        out.extend([level, wet as u8 | (washes as u8) << 1 | (rise.is_some() as u8) << 2 | (at_times as u8) << 3, 0, 0]);
         out.extend(tx.to_le_bytes());
         out.extend(tz.to_le_bytes());
         out.extend(scale.to_le_bytes());

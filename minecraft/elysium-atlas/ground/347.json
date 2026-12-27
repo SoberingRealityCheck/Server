@@ -1,0 +1,38 @@
+{
+ "name": "Atlantic coastal pine barrens",
+ "trees_per_chunk": 1.6,
+ "rock": [
+  50,
+  65
+ ],
+ "rocks": {
+  "layout": "patches",
+  "size": 200,
+  "joint": 40,
+  "blocks": [
+   "minecraft:sandstone",
+   "minecraft:sand"
+  ]
+ },
+ "scree": [
+  42,
+  50
+ ],
+ "scree_blocks": [
+  "minecraft:sand",
+  "minecraft:coarse_dirt"
+ ],
+ "facing": {
+  "min_slope": 9,
+  "north": {
+   "trees": 1.1,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 0.9,
+   "shrubs": 1.1
+  }
+ },
+ "sources": [],
+ "guesses": "tree spacing estimated from the open pitch pine plains of New Jersey and Cape Cod"
+}

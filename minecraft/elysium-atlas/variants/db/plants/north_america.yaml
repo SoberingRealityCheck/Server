@@ -956,7 +956,7 @@ bajada_creosote:   # creosote that also stands on sandy desert soil, where an oa
   latin: Larrea tridentata
   form: shrub
   evergreen: true
-  leaf: "#77864a"
+  leaf: "#94a052"
   leaf_note: Small resinous olive leaves, held all year.
   look: Evenly spaced waist-high shrubs on bare ground.
   render: 'tree("oak_log", "oak_leaves", straight(1, 0, 0), bushf(1, 1, 0))'

@@ -22,11 +22,12 @@ public final class SnowLine {
     /** Blocks the line falls for each degree further north, and the highest it is moved to. */
     private static final double HOME = 43.7, PER_DEGREE = 110, CEILING = 5300;
     /**
-     * The lowest the line is moved to at each solar term, from 0 (early February). Arctic lowland, such as Resolute, is
-     * under snow from early October to early June, patchy in late June and bare in July and August.
+     * The lowest the line is moved to at each solar term, from 0 (early February). The fall per degree is too steep for
+     * the far north in summer, when the Brooks Range is bare to its ridges, so from late June to August the line stays
+     * high. Arctic lowland, such as Resolute, is under snow from early October to early June.
      */
-    private static final int[] FLOOR = {-200, -200, -200, -200, -200, -200, -200, -200, -20, 100, 300, 450,
-            450, 450, 150, -20, -200, -200, -200, -200, -200, -200, -200, -200};
+    private static final int[] FLOOR = {-200, -200, -200, -200, -200, -200, -200, -200, -20, 1500, 1700, 1900,
+            1900, 1900, 1200, 400, -200, -200, -200, -200, -200, -200, -200, -200};
     /** Blocks along the side of a square that shares one latitude. */
     private static final int SQUARE = 9;
     /** Blocks the edge wanders up and down, so it is no contour line. */
@@ -90,6 +91,12 @@ public final class SnowLine {
         if (line == NONE || pos.getY() < line - EDGE) return false;
         if (pos.getY() > line + EDGE) return true;
         return pos.getY() > line + EDGE * (0.75 * wander(pos.getX(), pos.getZ(), PATCH) + 0.25 * wander(pos.getX(), pos.getZ(), RIM));
+    }
+
+    /** The part of the ground under snow by height alone, 0 to 100: none well below the line, half at it. */
+    public static float share(BlockPos pos, boolean isServer) {
+        int line = get(isServer, pos.getX(), pos.getZ());
+        return line == NONE ? 0 : Mth.clamp(50 + 50F * (pos.getY() - line) / EDGE, 0, 100);
     }
 
     /** Smooth noise from -1 to 1. One value a block made a checkerboard of flat ground near the line. */

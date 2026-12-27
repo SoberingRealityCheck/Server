@@ -39,7 +39,7 @@
   name: Pacific Coast Forest
   resolve: "Central Pacific Northwest coastal forests"
   tree_cover: 0.88
-  trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 0.8, red_alder: 1.5}
+  trees: {western_hemlock: 3, sitka_spruce: 3, western_red_cedar: 2, coast_douglas_fir: 2, bigleaf_maple: 1.2, red_alder: 1.5}
   shrubs: {vine_maple: 1}
   shrub_density: 0.35
   ground: {sword_fern: 4, forest_mosses: 2.5, salal: 1.5, red_huckleberry: 0.6, bluejoint: 0.3}
@@ -48,7 +48,7 @@
   flowers: {skunk_cabbage: 0.6, fireweed: 0.3}
   niches:
     sitka_spruce: {elevation: [0, 500]}
-    bigleaf_maple: {elevation: [60, 500]}
+    bigleaf_maple: {elevation: [160, 600]}
     red_alder: {water: riparian}
   # Grass: lush wet clearings and headlands.
   grass: {cover: [0.12, 0.30], height: [0.42, 0.70], lean: [0.14, 0.32], straw: [0.08, 0.22], seed_heads: [0.08, 0.20], patchy: [0.25, 0.50]}

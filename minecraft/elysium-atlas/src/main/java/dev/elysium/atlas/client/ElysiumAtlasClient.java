@@ -1,5 +1,9 @@
 package dev.elysium.atlas.client;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.core.Holder;
+import java.util.function.BiFunction;
 import dev.elysium.atlas.CreekFlow;
 import dev.elysium.atlas.CreekFlowPayload;
 import dev.elysium.atlas.RegionRain;
@@ -26,11 +30,14 @@ import net.minecraft.resources.Identifier;
 public final class ElysiumAtlasClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        // for elysium_grass and elysium_earth, which draw leafless crowns as twigs
+        FabricLoader.getInstance().getObjectShare().put("elysium_atlas:bare", (BiFunction<BlockState, Holder<Biome>, Float>) SeasonPalettes::bare);
         ClientPlayNetworking.registerGlobalReceiver(CreekFlowPayload.TYPE,
                 (p, ctx) -> CreekFlow.receive(p.chunkX(), p.chunkZ(), p.headings()));
         CreekSounds.register();
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.GateSky.Payload.TYPE, (p, ctx) -> GateStains.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(GateStains::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(FlameLight::tick);
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, (p, ctx) -> KeySignals.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(KeySignals::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { CreekFlow.forgetReceived(); GateStains.forget(); KeySignals.forget(); });
