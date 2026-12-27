@@ -45,7 +45,9 @@ public final class LiftVent extends BaseEntityBlock {
     public static final String FOE = "elysium_station_foe";
     private static final MapCodec<LiftVent> CODEC = simpleCodec(LiftVent::new);
     /** How far from the spire's axis a floor reaches. */
-    private static final int REACH = 50;
+    private static final int REACH = 90;
+    /** The vent's updraught fills its whole dais, this far each way from the vent block. */
+    private static final double DAIS = 5;
 
     public LiftVent(Properties p) {
         super(p);
@@ -71,13 +73,12 @@ public final class LiftVent extends BaseEntityBlock {
         double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
         if (level.isClientSide()) {
             RandomSource r = level.getRandom();
-            for (int i = 0; i < 3; i++)
-                level.addParticle(ParticleTypes.CLOUD, x + r.nextGaussian() * 0.5, pos.getY() + 1 + r.nextDouble() * 3,
-                        z + r.nextGaussian() * 0.5, 0, 0.5 + r.nextDouble() * 0.4, 0);
+            for (int i = 0; i < 9; i++)
+                level.addParticle(ParticleTypes.CLOUD, x + (r.nextDouble() * 2 - 1) * (DAIS - 1), pos.getY() + 1 + r.nextDouble() * 3,
+                        z + (r.nextDouble() * 2 - 1) * (DAIS - 1), 0, 0.5 + r.nextDouble() * 0.4, 0);
         } else if (level.getGameTime() % 160 == 0)
             level.playSound(null, pos, SlagBlocks.VENT_BLOW, SoundSource.BLOCKS, 0.6f, 0.8f);
-        AABB column = new AABB(pos.getX() - 0.75, pos.getY() + 1, pos.getZ() - 0.75,
-                pos.getX() + 1.75, pos.getY() + 1 + rise, pos.getZ() + 1.75);
+        AABB column = new AABB(x - DAIS, pos.getY() + 1, z - DAIS, x + DAIS, pos.getY() + 1 + rise, z + DAIS);
         for (Entity e : level.getEntities((Entity) null, column, e -> !e.isSpectator() && !e.entityTags().contains(FOE))) {
             e.fallDistance = 0;                                   // the column always breaks a fall
             if (e.isSteppingCarefully()) continue;
@@ -134,7 +135,7 @@ public final class LiftVent extends BaseEntityBlock {
                     List.<EntityType<? extends Mob>>of(EntityTypes.SKELETON, EntityTypes.SPIDER),
                     List.<EntityType<? extends Mob>>of(EntityTypes.ZOMBIE, EntityTypes.HUSK))
                     .get(Math.floorMod(pos.getY() * 31 + (int) level.getSeed(), 4));
-            int wanted = 4 + r.nextInt(4) + 2 * (players.size() - 1);
+            int wanted = 7 + r.nextInt(5) + 2 * (players.size() - 1);
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int tries = 0; tries < 4000 && foes.size() < wanted; tries++) {
                 p.set(r.nextInt(2 * REACH) - REACH, pos.getY() + 1, r.nextInt(2 * REACH) - REACH);
