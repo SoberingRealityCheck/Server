@@ -70,7 +70,10 @@ final class DeepMinds implements Built {
         if ((cy << 4) + 15 < p.floor - 6 || !p.mind.touches((cx << 4) - p.x, (cz << 4) - p.z, (cx << 4) + 15 - p.x, (cz << 4) + 15 - p.z)) return;
         for (int j = 0; j < 16; j++) for (int k = 0; k < 16; k++) for (int i = 0; i < 16; i++) {
             BlockState state = p.mind.at((cx << 4) + i - p.x, (cy << 4) + j - p.floor, (cz << 4) + k - p.z);
-            if (state != null) section.setBlockState(i, j, k, state, false);
+            if (state == null) continue;
+            section.setBlockState(i, j, k, state, false);
+            CompoundTag part = Works.entity(state, (cx << 4) + i, (cy << 4) + j, (cz << 4) + k);
+            if (part != null) blockEntities.add(part);
         }
         if (Greeble.projects()) for (Mind.Projector c : p.mind.projectors()) {
             int x = p.x + c.x(), y = p.floor + c.y(), z = p.z + c.z();

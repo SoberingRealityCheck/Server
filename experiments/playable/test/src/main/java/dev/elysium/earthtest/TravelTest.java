@@ -215,8 +215,10 @@ public final class TravelTest extends SurvivalTest {
             check("awake it leaves the sky", !stained(gates, g), "");
             check("the map has it, above and below", tear.equals(marked(level(), mark(g))) && marked(nether(), mark(g)) != null, marked(level(), mark(g)) + " " + marked(nether(), mark(g)));
             check("the nearest asleep is another now", !g.equals(on(() -> Gates.nearestAsleep(server, g.x(), g.z())).get(30, java.util.concurrent.TimeUnit.SECONDS)), "");
+            worst = 0;
             step(level(), tear);
             check("goes to the Nether", moved(Level.NETHER), on(player::blockPosition));
+            check("the world does not stop for it", worst < 1500, worst + " ms");
             BlockPos there = on(player::blockPosition);
             check("to its own halt", Math.abs(there.getX() - g.haltX()) <= 1 && Math.abs(there.getZ() - g.haltZ()) <= 5, there + " halt " + g);
             check("on its feet", on(() -> !player.isInWall() && nether().getBlockState(there.below()).isSolid()), "");
@@ -251,8 +253,10 @@ public final class TravelTest extends SurvivalTest {
             int ash = offer(nether(), down);
             check("three Estus Ash wake it from below", ash == 3 && !on(() -> asleep(nether(), down)), ash);
             check("the map has it before anyone saw it from above", marked(level(), mark(g)) != null, marked(level(), mark(g)));
+            worst = 0;
             step(nether(), down);
             check("leads out", moved(Level.OVERWORLD), on(player::blockPosition));
+            check("the world does not stop while the land there is made", worst < 1500, worst + " ms");
             ticks(60);
             BlockPos up = on(() -> gates.tear(g));
             check("the tear above is open too, its hearths burning", on(() -> level().getBlockState(up).getOptionalValue(TearBlock.OPEN).orElse(false)) && hearths(level(), up, false) == 0 && hearths(level(), up, true) >= 3, at(up));
@@ -361,6 +365,11 @@ public final class TravelTest extends SurvivalTest {
             }
             check(deep.name() + " has a computer below", plates > 5000 && sculk > 500 && machines >= 2 && ground - highest > 15,
                     plates + " plates, " + sculk + " sculk, " + shriekers + " shriekers, " + chests + " chests, " + machines + " thinking machines, top " + (ground - highest) + " under the lowest ground, " + top);
+        }
+        // Here with every mod's own shapes, which the tool that looks at computers without the game does not have.
+        for (long seed = 1; seed <= 12; seed++) {
+            var left = new dev.elysium.earth.gen.Mind(seed, 120).left();
+            check("nothing floats in computer " + seed, left.isEmpty(), left.size() + " groups" + (left.isEmpty() ? "" : ", one at " + java.util.Arrays.toString(left.getFirst().getFirst())));
         }
     }
 }

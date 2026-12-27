@@ -58,6 +58,8 @@ public final class Towns implements Built {
     private final TileCache<List<Wreck>> wrecks = new TileCache<>(24);
     private final TileCache<Tile> tiles = new TileCache<>(72);
     private final Ruins ruins;
+    private final Held held;
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private final Finds finds;
     private final TileCache<Finds.Found> found = new TileCache<>(64);
 
@@ -67,7 +69,8 @@ public final class Towns implements Built {
         this.seed = seed;
         noise = new Noise(seed ^ 0x544F574EL);
         ruins = new Ruins(this, land, noise);
-        finds = new Finds(this, ruins, noise);
+        held = new Held(this, ruins, land);
+        finds = new Finds(this, ruins, held, noise);
     }
 
     // Where towns are ----------------------------------------------------------------------------
@@ -712,7 +715,7 @@ public final class Towns implements Built {
             for (int y0 = top >> 4 << 4; y0 + 15 > ground && found == NOTHING; y0 -= 16) {
                 Arrays.fill(column, null);
                 ruins.column(t, x, z, y0, column);
-                for (int i = 15; i >= 0 && found == NOTHING; i--) if (y0 + i > ground && column[i] != null && CubeLight.opacity(column[i]) > 0) found = y0 + i;
+                for (int i = 15; i >= 0 && found == NOTHING; i--) if (y0 + i > ground && column[i] != null && CubeLight.opacity(column[i]) > 0 && held.at(x, y0 + i, z) != null) found = y0 + i;
             }
         }
         t.sky.setPlain(at, found);
@@ -731,7 +734,8 @@ public final class Towns implements Built {
                 if (level == 0 && t.under != null && t.under[at] != 0) top = Math.max(top, t.floor[at] + 8);
             }
         }
-        return top;
+        // Two more, for the wild plants that lose their ground to it.
+        return top == NOTHING ? NOTHING : top + 2;
     }
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
@@ -740,8 +744,13 @@ public final class Towns implements Built {
         if (t.level < 0) return;
         BlockState[] column = new BlockState[16];
         for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
-            Arrays.fill(column, null);
-            ruins.column(t, x0 + lx, z0 + lz, y0, column);
+            held.column(x0 + lx, y0, z0 + lz, column);
+            for (int ly = 0; ly < 16; ly++) if (column[ly] == null) {
+                BlockState wild = section.getBlockState(lx, ly, lz);
+                if (wild.isAir() || !Held.plant(wild)) continue;
+                boolean half = ly > 0 && Held.upper(wild) && !section.getBlockState(lx, ly - 1, lz).is(wild.getBlock());
+                if (half || !held.spares(wild, x0 + lx, y0 + ly, z0 + lz)) column[ly] = AIR;
+            }
             int water = land.waterY(x0 + lx, z0 + lz);
             if (water >= y0) soak(column, y0, water, land.surfaceY(x0 + lx, z0 + lz));
             for (int ly = 0; ly < 16; ly++) if (column[ly] != null) section.setBlockState(lx, ly, lz, column[ly], false);
@@ -776,7 +785,7 @@ public final class Towns implements Built {
     /** For checks: sixteen blocks of a column from y0 up, null where the land is left alone. */
     public void look(int x, int y0, int z, BlockState[] out) {
         Tile t = tile(0, x, z);
-        if (t.level >= 0) ruins.column(t, x, z, y0, out);
+        if (t.level >= 0) held.column(x, y0, z, out);
     }
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {

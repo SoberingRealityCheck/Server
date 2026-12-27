@@ -259,9 +259,9 @@ public final class Mind {
             if (oct > radius - 3) for (Wing wing : wings) {
                 Direction w = wing.way;
                 int u = x * w.getStepX() + z * w.getStepZ(), v = -x * w.getStepZ() + z * w.getStepX();
-                if (u <= 0 || Math.abs(v) > 3 || y < 0 || y > 6) continue;
+                if (u <= 0 || Math.abs(v) > Wing.SIDE || y < 0 || y > Wing.HEAD) continue;
                 BlockState way = wing.at(x, y, z);
-                return way != null ? way : y == 0 || Math.abs(v) == 3 || y == 6 ? BLACK : AIR;
+                return way != null ? way : y == 0 || Math.abs(v) == Wing.SIDE || y == Wing.HEAD || Math.abs(v) + y > Wing.SIDE + Wing.HEAD - 4 ? BLACK : AIR;
             }
             return chamber(x, y, z, oct);
         }

@@ -21,10 +21,9 @@ public final class TownView {
     static BlockState LAND;
     static final int GROUND = 0, W = 960, H = 540;
 
-    public static void main(String[] a) throws Exception {
-        net.minecraft.SharedConstants.tryDetectVersion();
-        net.minecraft.server.Bootstrap.bootStrap();
-        Towns towns = new Towns(new TileSource.Folder(Path.of(a[0])), new Towns.Land() {
+    /** The towns of a folder of tiles, standing on flat ground. */
+    static Towns towns(String tiles) {
+        return new Towns(new TileSource.Folder(Path.of(tiles)), new Towns.Land() {
             public double ground(int level, double x, double z) { return GROUND; }
             public double smooth(double x, double z) { return GROUND; }
             public int surfaceY(int x, int z) { return GROUND; }
@@ -38,6 +37,12 @@ public final class TownView {
             }
             public BlockState soil(int level, double x, double z) { return decay(x, z).dust() > 0.45 ? Blocks.SAND.defaultBlockState() : null; }
         }, Long.getLong("seed", 1));
+    }
+
+    public static void main(String[] a) throws Exception {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        Towns towns = towns(a[0]);
         int x0 = Integer.parseInt(a[2]), z0 = Integer.parseInt(a[3]);
         double[] at = dev.elysium.earth.WorldFrame.toLonLat(x0, z0);
         dev.elysium.earth.town.Decay decay = dev.elysium.earth.town.Decay.at(at[0], at[1]);

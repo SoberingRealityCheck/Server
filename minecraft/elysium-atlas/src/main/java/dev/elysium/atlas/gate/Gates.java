@@ -19,8 +19,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -53,7 +55,10 @@ public final class Gates {
         List<Gate> nearStations();
         /** The lowest block of a gate's tear, or null while its land is not known. */
         BlockPos tear(Gate gate);
-        /** Where a traveller steps out beside the tear, with the land there loaded, or null if it can't be had for now. */
+        /**
+         * Where a traveller steps out beside the tear, once the land there is loaded. Until then null, and the land is got
+         * ready in the background: ask again. Never waits, as the server thread asks.
+         */
         Vec3 arrival(ServerLevel level, Gate gate);
     }
 
@@ -235,10 +240,18 @@ public final class Gates {
 
     private static BlockPos haltTear(Gate g) { return new BlockPos(g.haltX, Station.deck(g.haltX, g.haltZ) + 1, g.haltZ); }
 
-    /** Where a traveller comes out in the Nether. The halt is built if the land there was made without it. */
+    /** Where a traveller comes out in the Nether, or null while the land there is being made. The halt is built if that was made without it. */
     static Vec3 haltArrival(ServerLevel nether, Gate g) {
         BlockPos tear = haltTear(g);
-        nether.getChunkAt(tear);
+        // The halt reaches into the chunks about it. Made here, they held the whole server up for seconds.
+        ChunkPos middle = ChunkPos.containing(tear);
+        boolean ready = true;
+        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            ready &= nether.getChunkSource().getChunkNow(middle.x() + dx, middle.z() + dz) != null;
+        if (!ready) {
+            nether.getChunkSource().addTicketWithRadius(TicketType.PORTAL, middle, 2);
+            return null;
+        }
         if (!nether.getBlockState(tear).is(TearBlock.TEAR)) Station.buildHalt(nether, new BlockPos(g.haltX, 0, g.haltZ), true);
         else openAt(nether, tear);
         return new Vec3(g.haltX + 0.5, tear.getY(), g.haltZ + 3.5);

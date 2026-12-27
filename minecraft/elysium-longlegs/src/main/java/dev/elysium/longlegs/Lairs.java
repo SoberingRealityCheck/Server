@@ -43,7 +43,7 @@ final class Lairs {
             if (!level.isLoaded(p)) continue;
             BlockState s = level.getBlockState(p);
             if (s.is(Blocks.SCULK)) sculk++;
-            else if (s.is(Blocks.POLISHED_BLACKSTONE) || s.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || s.is(Blocks.TUFF_BRICKS)) plate++;
+            else if (s.is(Blocks.POLISHED_BLACKSTONE) || s.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || s.is(Blocks.TUFF_BRICKS) || s.is(Blocks.POLISHED_TUFF) || s.is(Blocks.DEEPSLATE_TILES)) plate++;
         }
         return plate >= 3 && sculk >= 3;
     }

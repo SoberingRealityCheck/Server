@@ -6,8 +6,10 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +18,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.VineBlock;
@@ -235,6 +239,7 @@ final class SunkenCourt {
         chambers(pile, RandomSource.create(seed ^ 0x524F4F4DL), tags);
         kept = tags;
         System.out.println("[courts] " + x + " " + z + " rooms " + rooms);
+        mend(pile);
 
         Map<Long, List<GateHall.Block>> made = new HashMap<>();
         Long2IntOpenHashMap top = new Long2IntOpenHashMap();
@@ -252,6 +257,20 @@ final class SunkenCourt {
         roofs = top;
         highest = high;
         return made;
+    }
+
+    /** Joins or clears loose stones. Lamps, plants and anything else not a full block is left as it is. */
+    private void mend(Pile pile) {
+        int[] low = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, high = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (long key : pile.at.keySet()) {
+            int[] p = {BlockPos.getX(key), BlockPos.getY(key) + base, BlockPos.getZ(key)};
+            for (int i = 0; i < 3; i++) { low[i] = Math.min(low[i], p[i]); high[i] = Math.max(high[i], p[i]); }
+        }
+        BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        Mend.all(low[0], low[1], low[2], high[0], high[1], high[2], 3, 3, s -> !s.isSolidRender(), (px, py, pz) -> {
+            BlockState state = pile.get(px, py, pz);
+            return state != null ? state : py <= dug(px, pz) ? null : air;
+        }, pile::put);
     }
 
     private BlockState masonry(RandomSource r) {
@@ -523,108 +542,277 @@ final class SunkenCourt {
         }
     }
 
-    // Hidden rooms -------------------------------------------------------------------------------
+    // Hidden halls -------------------------------------------------------------------------------
 
     private enum Room { STORE, HOARD, TOMB, SHRINE }
 
     /**
-     * A few of the little doors in the terraces go somewhere: a passage under the terrace above to a low room with what
-     * was left there. Which doors, how many and what lies behind them is the seed's to say.
+     * A few of the little doors in the terraces go somewhere: an arched stair down under the terraces to a hall. A shrine
+     * or a hoard lies in a domed rotunda, a tomb or a store in a vaulted nave that ends in an apse. Which doors, how
+     * large, how high and what was left there is the seed's to say.
      */
     private void chambers(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags) {
         rooms.clear();
-        int want = 3 + r.nextInt(3);
+        int want = 2 + r.nextInt(3);
         List<Double> taken = new ArrayList<>();
         boolean hoard = false;
-        for (int tries = 0; tries < 200 && taken.size() < want; tries++) {
+        for (int tries = 0; tries < 120 && taken.size() < want; tries++) {
             double a = r.nextDouble() * 2 * Math.PI;
-            if (taken.stream().anyMatch(t -> Math.abs(Math.atan2(Math.sin(a - t), Math.cos(a - t))) < 0.5)) continue;
-            int step = r.nextInt(terraces - 2);
+            if (taken.stream().anyMatch(t -> Math.abs(Math.atan2(Math.sin(a - t), Math.cos(a - t))) < 0.9)) continue;
+            int step = r.nextInt(3);
             Room kind = Room.values()[r.nextInt(4)];
-            if (kind == Room.HOARD && hoard) kind = Room.STORE;
+            if (kind == Room.HOARD && hoard) kind = Room.SHRINE;
             if (!room(pile, r, tags, a, step, kind)) continue;
             hoard |= kind == Room.HOARD;
             taken.add(a);
         }
     }
 
+    /** One hall and the way to it, measured in blocks along from the doorway (u) and aside (w), from the floor at the door. */
+    private final class Hall {
+        final boolean round;
+        /** How far the floor lies below the door, where the hall begins, and its half width. */
+        final int drop, start, half, length, high, spring, bay;
+        final int columns;
+
+        Hall(boolean round, RandomSource r, int extra) {
+            this.round = round;
+            drop = 4 + r.nextInt(4);
+            start = drop + 4 + extra;
+            half = round ? 9 + r.nextInt(3) : 7 + r.nextInt(2);
+            length = round ? 2 * half : 16 + 4 * r.nextInt(3);
+            high = half + 3 + r.nextInt(3);
+            spring = 5 + r.nextInt(2);
+            bay = 4 + r.nextInt(2);
+            columns = half > 10 ? 10 : 8;
+        }
+
+        /** The floor's height at u: level at the door, a stair, then the hall's. */
+        int floor(int u) { return -Math.clamp(u - 1, 0, drop); }
+
+        /** The last row of the hall, the apse included. */
+        int end() { return start + (round ? 2 * half : length + half); }
+
+        /** Blocks from the hall's middle line or point, or beyond the hall's half width where outside it. */
+        double reach(int u, int w) {
+            if (round) return Math.hypot(u - start - half, w);
+            if (u < start) return 99;
+            return u <= start + length ? Math.abs(w) : Math.hypot(u - start - length, w);
+        }
+
+        /** How many blocks of air stand above the floor, 0 where it is solid. */
+        int air(int u, int w) {
+            int tall = 0;
+            // The way in: an arch three wide, low at the door and rising as the stair takes it under the ground.
+            if (u >= 0 && u <= start + 1 && Math.abs(w) <= 1) tall = Math.min(2 - floor(u), u < 2 ? 2 : w == 0 ? 4 : 3);
+            double d = reach(u, w);
+            if (d <= half + 0.3) {
+                double t = Math.min(1, d / (half + 0.3));
+                int vault = (int) Math.round(round ? spring + (high - spring) * Math.sqrt(1 - t * t) : high - (high - spring) * Math.pow(t, 1.7));
+                if (rib(u, w)) vault--;
+                tall = Math.max(tall, vault);
+            } else if (d <= half + 2.3 && niche(u, w)) tall = Math.max(tall, Math.abs(d - half - 1) < 0.8 ? 4 : 3);
+            return tall;
+        }
+
+        /** Ribs: across the nave at each pair of columns, and down the dome to each of its own. */
+        boolean rib(int u, int w) {
+            if (!round) return u >= start && u <= start + length && Math.floorMod(u - start - 2, bay) == 0;
+            double a = Math.atan2(w, u - start - half), pitch = 2 * Math.PI / columns;
+            double off = Math.abs(a / pitch - 0.5 - Math.round(a / pitch - 0.5)) * pitch;
+            return off * reach(u, w) < 0.6 && reach(u, w) > 1.5;
+        }
+
+        /** A recess in the wall, midway between two columns. */
+        boolean niche(int u, int w) {
+            if (!round) return u > start + 2 && u < start + length && Math.floorMod(u - start - 2 - bay / 2, bay) == 0;
+            double a = Math.atan2(w, u - start - half), pitch = 2 * Math.PI / columns;
+            // Not where the stair comes in.
+            return Math.abs(a) < Math.PI - pitch && Math.abs(a / pitch - Math.round(a / pitch)) * pitch * half < 1.2;
+        }
+
+        /** The middles of the columns. They stand clear of the way in. */
+        List<int[]> posts() {
+            List<int[]> at = new ArrayList<>();
+            if (round) for (int i = 0; i < columns; i++) {
+                double a = (i + 0.5) * 2 * Math.PI / columns;
+                int u = start + half + (int) Math.round((half - 3) * Math.cos(a)), w = (int) Math.round((half - 3) * Math.sin(a));
+                // None before the way in: the hall opens to the one who enters.
+                if (Math.cos(a) > -0.8) at.add(new int[]{u, w});
+            }
+            else for (int u = start + 2; u <= start + length; u += bay) for (int w : new int[]{3 - half, half - 3}) at.add(new int[]{u, w});
+            return at;
+        }
+    }
+
     private boolean room(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags, double a, int step, Room kind) {
-        // Outward along the grid, whichever way is nearest, so that the passage can be walked.
+        // Outward along the grid, whichever way is nearest, so that the stair can be walked.
         Direction in = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? (Math.cos(a) > 0 ? Direction.EAST : Direction.WEST) : Math.sin(a) > 0 ? Direction.SOUTH : Direction.NORTH;
         Direction side = in.getClockWise();
         double at = floorRadius + step * tread - 2.5;
         int px = (int) Math.floor(x + 0.5 + at * Math.cos(a)), pz = (int) Math.floor(z + 0.5 + at * Math.sin(a));
         int low = dug(px, pz), march = 0;
-        while (march < 9 && dug(px, pz) <= low) { px += in.getStepX(); pz += in.getStepZ(); march++; }
+        // In until the face stands across the whole doorway and its arms, where it runs aslant.
+        while (march < 11 && !faced(px, pz, side, low)) { px += in.getStepX(); pz += in.getStepZ(); march++; }
         if (march == 0 || dug(px, pz) - low != riser) return false;
-        int passage = (int) Math.ceil(tread) + r.nextInt(3), half = 2 + r.nextInt(2), length = 5 + r.nextInt(3), high = 3 + r.nextInt(2);
-        // Everything must lie under the ground, off the stairs and short of the columns.
-        for (int i = 0; i <= passage + length; i++) for (int w = -(i < passage ? 1 : half + 1); w <= (i < passage ? 1 : half + 1); w++) {
-            int bx = px + in.getStepX() * i + side.getStepX() * w, bz = pz + in.getStepZ() * i + side.getStepZ() * w;
-            int roof = low + (i < passage ? 3 : high + 1);
-            if (along(bx + 0.5, bz + 0.5) != null || slide(bx + 0.5, bz + 0.5) > 0 || far(bx + 0.5, bz + 0.5) > radius - 2 || dug(bx, bz) < roof) return false;
+        long shape = r.nextLong();
+        boolean round = kind == Room.SHRINE || kind == Room.HOARD;
+        // The nearer the door the better, and as much farther out as it takes to be wholly under the ground.
+        for (int extra = 0; extra <= 2 * (int) tread; extra += 3) {
+            Hall hall = new Hall(round, RandomSource.create(shape), extra);
+            if (!buried(hall, px, low, pz, in)) continue;
+            carve(pile, r, hall, px, low, pz, in);
+            furnish(pile, r, tags, kind, hall, px, low, pz, in);
+            rooms.add(kind + " " + px + " " + (low + 1) + " " + pz + " " + in.getName() + " down " + hall.drop + " hall " + hall.start + " " + hall.half + " " + hall.length + " " + hall.high);
+            return true;
         }
-        for (int i = 0; i <= passage + length; i++) {
-            boolean chamber = i >= passage;
-            int wide = chamber ? half + 1 : 1;
-            for (int w = -wide; w <= wide; w++) {
-                int bx = px + in.getStepX() * i + side.getStepX() * w, bz = pz + in.getStepZ() * i + side.getStepZ() * w;
-                boolean wall = Math.abs(w) == wide || i == passage + length;
-                if (i == passage) wall = Math.abs(w) > 0;
-                int top = chamber ? high : 2;
-                pile.put(bx, low, bz, paving(noise.hash(bx, bz, 350)));
-                // Where the passage opens into the room, the end wall closes all but the way through.
-                for (int y = low + 1; y <= low + top; y++) pile.put(bx, y, bz, wall || i == passage && y > low + 2 ? masonry(r) : AIR);
-                pile.put(bx, low + top + 1, bz, i == passage - 1 || i == 1 ? stone.trim() : masonry(r));
-            }
-        }
-        // The doorway, cut like every other: a slot with an arm to each side.
-        for (int y = low + 1; y <= low + Math.min(3, riser - 1); y++) pile.put(px, y, pz, AIR);
-        for (int w = -1; w <= 1; w += 2) {
-            pile.put(px + side.getStepX() * w, low + 2, pz + side.getStepZ() * w, AIR);
-            pile.put(px + side.getStepX() * w + in.getStepX(), low + 2, pz + side.getStepZ() * w + in.getStepZ(), SHADE);
-        }
-        furnish(pile, r, tags, kind, px, low, pz, in, passage, half, length);
-        rooms.add(kind + " " + px + " " + (low + 1) + " " + pz + " " + in.getName());
+        return false;
+    }
+
+    private boolean faced(int px, int pz, Direction side, int low) {
+        for (int w = -2; w <= 2; w++) if (dug(px + side.getStepX() * w, pz + side.getStepZ() * w) <= low) return false;
         return true;
     }
 
-    private void furnish(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags, Room kind, int px, int low, int pz, Direction in, int passage, int half, int length) {
+    /** Whether all of a hall and the masonry about it lies under the ground, off the stairs and short of the columns. */
+    private boolean buried(Hall hall, int px, int low, int pz, Direction in) {
         Direction side = in.getClockWise();
-        // A block so far into the room from its door, and so far to one side.
-        java.util.function.BiFunction<Integer, Integer, BlockPos> spot = (i, w) -> new BlockPos(px + in.getStepX() * (passage + i) + side.getStepX() * w, low + 1,
-                pz + in.getStepZ() * (passage + i) + side.getStepZ() * w);
-        int back = length - 1, middle = length / 2;
-        switch (kind) {
-            case STORE -> {
-                for (int w = -half; w <= half; w += 2) keep(pile, tags, spot.apply(back, w), Blocks.BARREL.defaultBlockState(), "store", r);
-                candles(pile, r, spot.apply(middle, -half));
+        int wide = hall.half + 3;
+        for (int u = 0; u <= hall.end() + 3; u++) for (int w = -wide; w <= wide; w++) {
+            int tall = 0, air = hall.air(u, w);
+            if (air > 0) tall = air + 1;
+            for (int[] n : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int beside = u + n[0] < 0 ? 0 : hall.air(u + n[0], w + n[1]);
+                if (beside > 0) tall = Math.max(tall, beside + hall.floor(u + n[0]) - hall.floor(u));
             }
-            case HOARD -> {
-                BlockPos p = spot.apply(back, 0);
-                pile.put(p.getX(), p.getY(), p.getZ(), GILT);
-                keep(pile, tags, p.above(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite()), "hoard", r);
-                for (int w = -1; w <= 1; w += 2) candles(pile, r, spot.apply(back, w * half));
-            }
-            case TOMB -> {
-                // Clear of the way in.
-                for (int i = Math.max(2, middle - 1); i <= middle + 1; i++) {
-                    BlockPos p = spot.apply(i, 0);
-                    pile.put(p.getX(), p.getY(), p.getZ(), stone.trim());
-                    pile.put(p.getX(), p.getY() + 1, p.getZ(), slabOf(stone.wall()[0]));
-                }
-                keep(pile, tags, spot.apply(back, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite()), "tomb", r);
-                candles(pile, r, spot.apply(back, -1));
-                candles(pile, r, spot.apply(back, 1));
-            }
-            case SHRINE -> {
-                BlockPos p = spot.apply(back, 0);
-                pile.put(p.getX(), p.getY(), p.getZ(), GILT);
-                pile.put(p.getX(), p.getY() + 1, p.getZ(), Blocks.LANTERN.defaultBlockState());
-                keep(pile, tags, spot.apply(back - 1, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite()), "shrine", r);
-                for (int w = -1; w <= 1; w += 2) candles(pile, r, spot.apply(back, w * (half - 1)));
+            if (tall == 0) continue;
+            int bx = px + in.getStepX() * u + side.getStepX() * w, bz = pz + in.getStepZ() * u + side.getStepZ() * w;
+            if (along(bx + 0.5, bz + 0.5) != null || slide(bx + 0.5, bz + 0.5) > 0 || far(bx + 0.5, bz + 0.5) > radius - 2 || dug(bx, bz) < low + hall.floor(u) + tall) return false;
+        }
+        return true;
+    }
+
+    private void carve(Pile pile, RandomSource r, Hall hall, int px, int low, int pz, Direction in) {
+        Direction side = in.getClockWise();
+        int wide = hall.half + 3;
+        Set<BlockPos> hollow = new LinkedHashSet<>();
+        for (int u = 0; u <= hall.end(); u++) for (int w = -wide; w <= wide; w++)
+            for (int k = 1, air = hall.air(u, w); k <= air; k++) hollow.add(new BlockPos(u, hall.floor(u) + k, w));
+        java.util.function.Function<BlockPos, BlockPos> place = p -> new BlockPos(px + in.getStepX() * p.getX() + side.getStepX() * p.getZ(), low + p.getY(),
+                pz + in.getStepZ() * p.getX() + side.getStepZ() * p.getZ());
+        // The masonry is whatever touches the hollow; before the doorway there is only the open court.
+        for (BlockPos p : hollow) for (Direction d : Direction.values()) {
+            BlockPos n = p.relative(d);
+            if (hollow.contains(n) || n.getX() < 0) continue;
+            BlockPos q = place.apply(n);
+            BlockState state;
+            if (d == Direction.DOWN) state = hall.round && Math.abs(hall.reach(n.getX(), n.getZ()) % 4 - 2) < 0.5 || !hall.round && Math.abs(n.getZ()) == 2 && n.getX() >= hall.start
+                    ? stone.trim() : paving(noise.hash(q.getX(), q.getZ(), 350));
+            else if (hall.rib(n.getX(), n.getZ()) && n.getY() > hall.floor(n.getX()) + hall.spring - 1 || n.getY() == hall.floor(n.getX()) + hall.spring) state = stone.trim();
+            else state = masonry(r);
+            pile.put(q.getX(), q.getY(), q.getZ(), state);
+        }
+        for (BlockPos p : hollow) { BlockPos q = place.apply(p); pile.put(q.getX(), q.getY(), q.getZ(), AIR); }
+        // The stair down, with the doorway's side in the upper step.
+        for (int u = 2; u <= hall.drop + 1; u++) for (int w = -1; w <= 1; w++) {
+            BlockPos q = place.apply(new BlockPos(u, hall.floor(u) + 1, w));
+            pile.put(q.getX(), q.getY(), q.getZ(), stairOf(stone.wall()[0]).setValue(StairBlock.FACING, in.getOpposite()));
+        }
+        // A porch cut back to the doorway, where the face of the terrace runs aslant before it.
+        for (int u = 1; u <= 3; u++) for (int w = -1; w <= 1; w++) {
+            int bx = px - in.getStepX() * u + side.getStepX() * w, bz = pz - in.getStepZ() * u + side.getStepZ() * w;
+            if (dug(bx, bz) <= low) continue;
+            pile.put(bx, low, bz, paving(noise.hash(bx, bz, 351)));
+            for (int y = low + 1; y <= dug(bx, bz); y++) pile.put(bx, y, bz, AIR);
+        }
+        // The doorway, cut like every other: a slot with an arm to each side.
+        for (int y = low + 1; y <= low + Math.min(3, riser - 1); y++) pile.put(px, y, pz, AIR);
+        for (int w = -2; w <= 2; w += 4) {
+            pile.put(px + side.getStepX() * w, low + 2, pz + side.getStepZ() * w, AIR);
+            pile.put(px + side.getStepX() * w + in.getStepX(), low + 2, pz + side.getStepZ() * w + in.getStepZ(), SHADE);
+        }
+        // Columns: a square foot, a shaft cut like a cross, and a head that spreads under the vault.
+        int floor = -hall.drop;
+        for (int[] post : hall.posts()) {
+            int top = floor + hall.air(post[0], post[1]);
+            for (int y = floor + 1; y <= top; y++) for (int du = -1; du <= 1; du++) for (int dw = -1; dw <= 1; dw++) {
+                boolean cap = y == floor + 1 || y == floor + hall.spring || y == floor + hall.spring - 1 && Math.abs(du) + Math.abs(dw) < 2;
+                boolean shaft = Math.abs(du) + Math.abs(dw) < 2 && y < floor + hall.spring || du == 0 && dw == 0;
+                if (!cap && !shaft) continue;
+                BlockPos q = place.apply(new BlockPos(post[0] + du, y, post[1] + dw));
+                pile.put(q.getX(), q.getY(), q.getZ(), cap ? stone.trim() : stone.wall()[0]);
             }
         }
+        // A candle in every niche.
+        for (int u = hall.start; u <= hall.end(); u++) for (int w = -wide; w <= wide; w++) {
+            double d = hall.reach(u, w);
+            if (d > hall.half + 1.3 && d <= hall.half + 2.3 && hall.niche(u, w) && r.nextInt(3) > 0) candles(pile, r, place.apply(new BlockPos(u, floor + 1, w)));
+        }
+        // Lanterns on chains from the crown of the vault.
+        for (int u = hall.start + (hall.round ? hall.half : 2 + hall.bay / 2); u <= hall.start + (hall.round ? hall.half : hall.length); u += 2 * hall.bay) {
+            int top = floor + hall.air(u, 0), at = floor + 5 + r.nextInt(2);
+            for (int y = at; y <= top; y++) {
+                BlockPos q = place.apply(new BlockPos(u, y, 0));
+                pile.put(q.getX(), q.getY(), q.getZ(), y == at ? Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true) : Blocks.IRON_CHAIN.defaultBlockState());
+            }
+        }
+    }
+
+    private void furnish(Pile pile, RandomSource r, Map<Long, List<CompoundTag>> tags, Room kind, Hall hall, int px, int low, int pz, Direction in) {
+        Direction side = in.getClockWise();
+        int floor = low - hall.drop + 1;
+        java.util.function.BiFunction<Integer, Integer, BlockPos> spot = (u, w) -> new BlockPos(px + in.getStepX() * u + side.getStepX() * w, floor,
+                pz + in.getStepZ() * u + side.getStepZ() * w);
+        BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, in.getOpposite());
+        // The heart of the hall: the middle of a rotunda, the apse of a nave.
+        int heart = hall.round ? hall.start + hall.half : hall.start + hall.length + 2;
+        // A dais under it, one half step high.
+        for (int du = -3; du <= 3; du++) for (int w = -3; w <= 3; w++) if (du * du + w * w <= 10) {
+            BlockPos p = spot.apply(heart + du, w);
+            pile.put(p.getX(), p.getY(), p.getZ(), slabOf(stone.wall()[0]));
+        }
+        switch (kind) {
+            case SHRINE, HOARD -> {
+                BlockPos p = spot.apply(heart + 1, 0);
+                pile.put(p.getX(), p.getY(), p.getZ(), GILT);
+                if (kind == Room.SHRINE) pile.put(p.getX(), p.getY() + 1, p.getZ(), Blocks.LANTERN.defaultBlockState());
+                else keep(pile, tags, p.above(), chest, "hoard", r);
+                BlockPos before = spot.apply(heart - 1, 0);
+                pile.put(before.getX(), before.getY(), before.getZ(), stone.trim());
+                if (kind == Room.SHRINE) keep(pile, tags, before.above(), chest, "shrine", r);
+                else candles(pile, r, before.above());
+                for (int w = -2; w <= 2; w += 4) {
+                    BlockPos c = spot.apply(heart + 1, w);
+                    pile.put(c.getX(), c.getY(), c.getZ(), stone.trim());
+                    candles(pile, r, c.above());
+                }
+            }
+            case TOMB -> {
+                for (int u = heart - 2; u <= heart + 1; u++) for (int w = -1; w <= 1; w++) {
+                    BlockPos p = spot.apply(u, w);
+                    pile.put(p.getX(), p.getY(), p.getZ(), w == 0 ? stone.trim() : slabOf(stone.wall()[0]));
+                    if (w == 0) pile.put(p.getX(), p.getY() + 1, p.getZ(), slabOf(stone.wall()[0]));
+                }
+                keep(pile, tags, spot.apply(heart + 3, 0), chest, "tomb", r);
+                for (int w = -2; w <= 2; w += 4) candles(pile, r, spot.apply(heart + 3, w).above());
+            }
+            case STORE -> {
+                // Barrels stacked about the columns and on the dais.
+                for (int[] post : hall.posts()) if (r.nextInt(3) == 0) {
+                    int w = post[1] + (post[1] > 0 ? 2 : -2);
+                    pile.put(spot.apply(post[0], w).getX(), floor, spot.apply(post[0], w).getZ(), Blocks.HAY_BLOCK.defaultBlockState());
+                }
+                for (int w = -2; w <= 2; w += 2) keep(pile, tags, spot.apply(heart + 1, w).above(), Blocks.BARREL.defaultBlockState(), "store", r);
+                for (int w = -2; w <= 2; w += 2) pile.put(spot.apply(heart + 1, w).getX(), floor, spot.apply(heart + 1, w).getZ(), stone.trim());
+            }
+        }
+    }
+
+    private static BlockState stairOf(BlockState full) {
+        var block = full.getBlock();
+        var stair = block == Blocks.SMOOTH_SANDSTONE ? Blocks.SMOOTH_SANDSTONE_STAIRS : block == Blocks.MUD_BRICKS ? Blocks.MUD_BRICK_STAIRS : block == Blocks.TUFF_BRICKS ? Blocks.TUFF_BRICK_STAIRS
+                : block == Blocks.COBBLESTONE ? Blocks.COBBLESTONE_STAIRS : block == Blocks.POLISHED_DIORITE ? Blocks.POLISHED_DIORITE_STAIRS : Blocks.STONE_BRICK_STAIRS;
+        return stair.defaultBlockState();
     }
 
     private void candles(Pile pile, RandomSource r, BlockPos p) {

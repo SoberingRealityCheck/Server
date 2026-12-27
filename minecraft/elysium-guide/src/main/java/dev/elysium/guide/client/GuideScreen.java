@@ -20,21 +20,31 @@ import java.util.Set;
  * what has been recorded there, or shows one species. Nothing undiscovered is named.
  */
 final class GuideScreen extends Screen {
-    private static final int W = 320, H = 224, PAGE = 150, TEXT = 134;
-    private static final int INK = 0xff3a2a1c, SOFT = 0xff80684a, HOVER = 0xff9a4a1c, PAPER = 0xffe8dbb8;
+    private static final int W = 320, H = 224, PAGE = 150;
+    static final int TEXT = 134;
+    static final int INK = 0xff3a2a1c, SOFT = 0xff80684a, HOVER = 0xff9a4a1c;
+    private static final int PAPER = 0xffe8dbb8;
+    private static final int WORKSHOP = -1;
 
-    private record Link(int x, int y, int w, Runnable go) {
-        boolean has(double mx, double my) { return mx >= x && mx < x + w && my >= y - 1 && my < y + 10; }
+    private record Link(int x, int y, int w, int h, Runnable go) {
+        boolean has(double mx, double my) { return mx >= x && mx < x + w && my >= y - 1 && my < y + h; }
     }
 
     // kept between openings, so the book reopens where it was left
-    private static int chapter;           // 0 = contents
+    private static int chapter;           // 0 = contents, WORKSHOP = the workshop
     private static String species;
     private static int scroll, listScroll;
 
     private final List<Link> links = new ArrayList<>();
 
     GuideScreen() { super(Component.translatable("item.elysium_guide.guidebook")); }
+
+    private WorkshopSpread workshop;
+
+    @Override
+    protected void init() { workshop = new WorkshopSpread(this, font); }
+
+    void contentsPage() { chapter = 0; species = null; }
 
     @Override
     public boolean isPauseScreen() { return false; }
@@ -56,7 +66,8 @@ final class GuideScreen extends Screen {
         if (progress == null) return;
         Guide.Chapter c = Guide.CHAPTERS.get(chapter);
         int left = x + 15, right = x + W / 2 + 11, top = y + 14;
-        if (c == null) contents(g, progress, left, right, top, mx, my);
+        if (chapter == WORKSHOP) workshop.draw(g, left, right, top, mx, my);
+        else if (c == null) contents(g, progress, left, right, top, mx, my);
         else spread(g, progress, c, left, right, top, mx, my);
     }
 
@@ -82,6 +93,10 @@ final class GuideScreen extends Screen {
         g.text(font, Component.translatable("item.elysium_guide.guidebook"), left, top, INK, false);
         g.fill(left, top + 11, left + TEXT, top + 12, SOFT);
         wrapped(g, Component.translatable("elysium_guide.intro"), left, top + 18, SOFT, 14);
+        if (!WorkshopSpread.pages.isEmpty()) {
+            link(g, Component.translatable("elysium_guide.workshop.link", WorkshopSpread.pages.size()).getString(), left, top + 168, mx, my,
+                    () -> { chapter = WORKSHOP; WorkshopSpread.top(); });
+        }
 
         List<Guide.Chapter> open = Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco())).toList();
         g.text(font, Component.translatable("elysium_guide.contents", open.size()), right, top, INK, false);
@@ -166,7 +181,7 @@ final class GuideScreen extends Screen {
     }
 
     /** Wrapped text. A passage too long for its space is set smaller, in whole screen pixels where it can be. */
-    private void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int colour, int maxLines) {
+    void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int colour, int maxLines) {
         List<FormattedCharSequence> lines = font.split(text, TEXT);
         float k = 1;
         if (lines.size() > maxLines) {
@@ -181,13 +196,16 @@ final class GuideScreen extends Screen {
         g.pose().popMatrix();
     }
 
-    private void link(GuiGraphicsExtractor g, String label, int x, int y, int mx, int my, Runnable go) {
-        Link l = new Link(x, y, font.width(label), go);
+    void link(GuiGraphicsExtractor g, String label, int x, int y, int mx, int my, Runnable go) {
+        Link l = new Link(x, y, font.width(label), 10, go);
         links.add(l);
         g.text(font, label, x, y, l.has(mx, my) ? HOVER : INK, false);
     }
 
-    private String clip(String s, int w) {
+    /** A clickable patch of the page with nothing drawn on it. */
+    void area(int x, int y, int w, int h, Runnable go) { links.add(new Link(x, y, w, h, go)); }
+
+    String clip(String s, int w) {
         return font.width(s) <= w ? s : font.plainSubstrByWidth(s, w - font.width("…")) + "…";
     }
 
@@ -205,7 +223,8 @@ final class GuideScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double dx, double dy) {
-        if (chapter == 0) scroll -= (int) Math.signum(dy);
+        if (chapter == WORKSHOP) workshop.scrolled(-(int) Math.signum(dy));
+        else if (chapter == 0) scroll -= (int) Math.signum(dy);
         else listScroll -= (int) Math.signum(dy) * 3;
         return true;
     }
