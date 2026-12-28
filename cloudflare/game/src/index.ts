@@ -307,7 +307,10 @@ export class World extends DurableObject<Env> {
 			case "console":
 				return this.console(args.join(" "));
 			case "log":
-				return this.exec(["tail", "-n", args[0] ?? "60", "/run/elysium/server.log"]);
+				// With a pattern, all of this run is searched: only the last 60,000 characters come back.
+				return args[1]
+					? this.exec(["sh", "-c", 'grep -E -e "$1" /run/elysium/server.log | tail -n "$0"', args[0], args[1]])
+					: this.exec(["tail", "-n", args[0] ?? "60", "/run/elysium/server.log"]);
 			case "where": {
 				// Cloudflare names its data centres after airports.
 				const trace = "https://www.cloudflare.com/cdn-cgi/trace";
