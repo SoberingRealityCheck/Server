@@ -69,7 +69,7 @@ public final class ElysiumFlora implements ModInitializer {
             }
         });
 
-        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), redEarth = ground("red_earth", Blocks.COARSE_DIRT, MapColor.TERRACOTTA_ORANGE), redRock = ground("red_rock", Blocks.TERRACOTTA, MapColor.TERRACOTTA_ORANGE),
+        Block sagebrush = shrub("sagebrush"), rabbitbrush = shrub("rabbitbrush"), palmetto = shrub("palmetto"), redEarth = ground("red_earth", Blocks.COARSE_DIRT, MapColor.TERRACOTTA_ORANGE), redRock = ground("red_rock", Blocks.TERRACOTTA, MapColor.TERRACOTTA_ORANGE),
                 desertEarth = ground("desert_earth", Blocks.COARSE_DIRT, MapColor.WOOD), stonyDesert = ground("stony_desert", Blocks.COARSE_DIRT, MapColor.DIRT), saltCrust = ground("salt_crust", Blocks.SAND, MapColor.SAND),
                 weatheredGranite = ground("weathered_granite", Blocks.GRANITE, MapColor.SAND),
                 graniteSand = ground("granite_sand", Blocks.COARSE_DIRT, MapColor.SAND), paleGranite = ground("pale_granite", Blocks.GRANITE, MapColor.SAND);
