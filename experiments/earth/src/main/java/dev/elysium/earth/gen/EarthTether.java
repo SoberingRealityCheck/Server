@@ -37,6 +37,10 @@ final class EarthTether implements Built {
     private final Noise noise;
     private final BiFunction<Integer, Integer, Decay> climate;
     private final long seed;
+    private final EarthSites sites;
+    /** Blocks from the middle of the broken station to the first torn end, and how far any of it reaches. */
+    private static final int STUMP = 250, STATION = 420;
+    private final BrokenStation[] station = new BrokenStation[1];
     private final int[][] course = read();
     private final int first, last;
     private final ConcurrentHashMap<Long, Tether> stretches = new ConcurrentHashMap<>();
@@ -44,7 +48,8 @@ final class EarthTether implements Built {
     private record Region(int i, int j, List<Tether> near) {}
     private final ThreadLocal<Region> region = new ThreadLocal<>();
 
-    EarthTether(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, long seed) {
+    EarthTether(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, EarthSites sites, long seed) {
+        this.sites = sites;
         this.land = land; this.noise = noise; this.climate = climate; this.seed = seed;
         String asked = System.getProperty("elysium.earth.tether", "");
         String[] part = asked.split("-");
@@ -89,6 +94,55 @@ final class EarthTether implements Built {
         });
     }
 
+    /** The broken station's middle: a little way back along the line from its first place. */
+    private int[] stump() {
+        double heading = Math.atan2(course[1][1] - course[0][1], course[1][0] - course[0][0]);
+        return new int[]{(int) (course[0][0] - STUMP * Math.cos(heading)), (int) (course[0][1] - STUMP * Math.sin(heading))};
+    }
+
+    /** The broken station, if any of it may be within a square of columns. It stands where the line begins, and only when that is laid. */
+    private BrokenStation station(int x0, int z0, int x1, int z1) {
+        if (first != 0 || last < 0) return null;
+        int[] at = stump();
+        if (at[0] - STATION > x1 || at[0] + STATION < x0 || at[1] - STATION > z1 || at[1] + STATION < z0) return null;
+        BrokenStation made;
+        synchronized (station) {
+            made = station[0];
+            if (made == null) {
+                int[] size = sites.stationSize();
+                made = station[0] = new BrokenStation(at[0], at[1], HashCommon.mix(seed ^ 0x5354554D50L), sites.station(), size[0], size[1], size[2],
+                        Math.atan2(course[1][1] - course[0][1], course[1][0] - course[0][0]), this::height, climate.apply(at[0], at[1]));
+                System.out.println("[tether] broken station at " + at[0] + " " + made.base + " " + at[1] + ", up to " + made.top() + ", from " + made.west + " " + made.north + " to " + made.east + " " + made.south + ", " + made.blocks() + " blocks");
+            }
+        }
+        return made.near(x0, z0, x1, z1, 110) ? made : null;
+    }
+
+    /** Whether it came down on something that stood at a column and reached up to {@code top}. */
+    boolean hits(double x, double z, double top) {
+        for (Tether t : here((int) Math.floor(x), (int) Math.floor(z))) if (t.hits(x, z, top)) return true;
+        return false;
+    }
+
+    /** How badly it shook what stood near by, 0..1. */
+    double shaken(double x, double z) {
+        double away = 1e9;
+        for (Tether t : here((int) Math.floor(x), (int) Math.floor(z))) away = Math.min(away, t.away((int) x, (int) z));
+        return away > 99 ? 0 : Math.exp(-away * away / (55 * 55));
+    }
+
+    /** Whether it passes within so many blocks. */
+    boolean passes(int x, int z, int reach) {
+        for (Tether t : near(x - reach, z - reach, x + reach, z + reach)) if (t.passes(x, z, reach)) return true;
+        return false;
+    }
+
+    /** Whether paving here went under it or into its trench. */
+    boolean broken(int x, int z) {
+        for (Tether t : here(x, z)) if (t.away(x, z) < 27 + 7 * noise.at(x, z, 13, 7303) + 4 * noise.at(x, z, 4, 7304)) return true;
+        return false;
+    }
+
     /** Blocks from a place to the straight line between two places of the course. */
     private double off(int i, double x, double z) {
         double ax = course[i][0], az = course[i][1], dx = course[i + 1][0] - ax, dz = course[i + 1][1] - az, t = Math.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
@@ -120,12 +174,17 @@ final class EarthTether implements Built {
 
     /** Whether something else built at a place could stand in its way. Asks no map. */
     boolean within(int x, int z, int margin) {
+        if (last < 0) return false;
+        int[] stump = stump();
+        if (first == 0 && Math.hypot(stump[0] - x, stump[1] - z) < STATION + margin) return true;
         for (int i = first; i <= last; i++) if (Math.abs(course[i][0] - x) < STRAY + APART + margin && off(i, x, z) < STRAY + margin) return true;
         return false;
     }
 
     double level(int x, int z, double height) {
         for (Tether t : here(x, z)) height = t.level(x, z, height, noise);
+        BrokenStation s = station(x, z, x, z);
+        if (s != null) height = s.level(x, z, height);
         return height;
     }
 
@@ -133,7 +192,8 @@ final class EarthTether implements Built {
     double trees(int x, int z) {
         double away = 1e9;
         for (Tether t : here(x, z)) away = Math.min(away, t.away(x, z));
-        return away < 21 ? 0 : away < 60 ? 1.5 : 1;
+        BrokenStation s = station(x, z, x, z);
+        return s != null && s.clear(x, z) || away < 21 ? 0 : away < 60 ? 1.5 : 1;
     }
 
     @Override public int skyTop(int x, int z) {
@@ -150,21 +210,29 @@ final class EarthTether implements Built {
                 }
             }
         }
-        return best;
+        BrokenStation s = station(x, z, x, z);
+        return s == null ? best : Math.max(best, s.roof(x, z));
     }
 
     @Override public int top(int x0, int z0, int x1, int z1) {
         int top = NOTHING;
         for (Tether t : over(x0, z0, x1, z1)) top = Math.max(top, t.top(x0, z0, x1, z1));
+        BrokenStation s = station(x0, z0, x1, z1);
+        if (s != null && s.near(x0, z0, x1, z1, 0)) top = Math.max(top, s.top());
         return top;
     }
 
     @Override public boolean covers(int x, int z) {
         for (Tether t : here(x, z)) if (t.away(x, z) < 40) return true;
+        BrokenStation s = station(x, z, x, z);
+        if (s != null) return true;
         return false;
     }
 
     @Override public void place(LevelChunkSection section, int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
+        BrokenStation ruin = station(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15);
+        BlockState[] part = ruin == null ? null : ruin.cube(cx, cy, cz);
+        if (part != null) for (int i = 0; i < 4096; i++) if (part[i] != null) section.setBlockState(i & 15, i >> 8, i >> 4 & 15, part[i], false);
         for (Tether t : over(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15)) {
             BlockState[] cube = t.cube(cx, cy, cz), under = t.cube(cx, cy - 1, cz);
             for (int i = 0; i < 4096; i++) {
@@ -185,6 +253,8 @@ final class EarthTether implements Built {
 
     @Override public void far(int level, int x0, int y0, int z0, int height, Voxels out) {
         int v = 1 << level, wide = 16 * v;
+        BrokenStation ruin = station(x0, z0, x0 + wide - 1, z0 + wide - 1);
+        if (ruin != null && ruin.near(x0, z0, x0 + wide - 1, z0 + wide - 1, 0)) ruin.far(level, x0, y0, z0, height, out);
         for (Tether t : over(x0, z0, x0 + wide - 1, z0 + wide - 1)) {
             if (v > 2) { t.far(v, x0, y0, z0, height, out); continue; }
             int top = t.top(x0, z0, x0 + wide - 1, z0 + wide - 1);

@@ -249,6 +249,19 @@ final class Tether {
         return (mark(cx, cz) * (1 - u) + mark(cx + 1, cz) * u) * (1 - v) + (mark(cx, cz + 1) * (1 - u) + mark(cx + 1, cz + 1) * u) * v;
     }
 
+    /** Whether it came down on something that stood at a column and reached up to {@code top}. */
+    boolean hits(double px, double pz, double top) {
+        if (px < west - 19 || px > east + 19 || pz < north - 19 || pz > south + 19) return false;
+        for (int i : near(px - 19, pz - 19, px + 19, pz + 19))
+            if ((x[i] - px) * (x[i] - px) + (z[i] - pz) * (z[i] - pz) < 19 * 19 && y[i] - 17 < top && whole(i) > 0) return true;
+        return false;
+    }
+
+    /** Whether its middle line passes within so many blocks of a place, give or take a few. */
+    boolean passes(int px, int pz, int reach) {
+        return px > west - reach && px < east + reach && pz > north - reach && pz < south + reach && !near(px - reach, pz - reach, px + reach, pz + reach).isEmpty();
+    }
+
     private float mark(int cx, int cz) {
         int side = TILE / GRAIN, i = Math.floorDiv(cx, side), j = Math.floorDiv(cz, side);
         return Squares.of(scars, key(i, 0, j), k -> scar(i * TILE, j * TILE))[Math.floorMod(cz, side) * side + Math.floorMod(cx, side)];
