@@ -1,0 +1,30 @@
+{
+  "entity.duck.ambient": {
+    "replace": true,
+    "subtitle": "naturalist.subtitles.entity.duck.ambient",
+    "sounds": [
+      {
+        "name": "naturalist:mob/duck/idle1",
+        "volume": 0.5
+      },
+      {
+        "name": "naturalist:mob/duck/idle2",
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.duck.ambient_baby": {
+    "replace": true,
+    "subtitle": "naturalist.subtitles.entity.duck.ambient",
+    "sounds": [
+      {
+        "name": "naturalist:mob/duck/duckling_idle1",
+        "volume": 0.5
+      },
+      {
+        "name": "naturalist:mob/duck/duckling_idle2",
+        "volume": 0.5
+      }
+    ]
+  }
+}
