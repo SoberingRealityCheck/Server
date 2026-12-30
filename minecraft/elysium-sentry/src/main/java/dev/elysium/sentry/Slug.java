@@ -32,7 +32,7 @@ public class Slug extends AbstractArrow {
     private static final float HIT = 0.5f;
     /**
      * Only every fourth round to land does harm, for all four. Armor wears by the hit, however small, so counting each
-     * round would eat a set of iron in half a minute.
+     * round would eat a set of iron in little over a minute.
      */
     private static final int BLOW = 4;
 
