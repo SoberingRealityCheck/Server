@@ -45,25 +45,31 @@ for n, (count, tall, lean, seeds) in enumerate(KINDS):
     save(f"blades_{n}", v, a)
 
 # The wedge: full height at the left edge, SHORT of it at the right, FOOT of the width at the ground. GrassModel has the same two numbers.
-SHORT, FOOT = 0.52, 0.80
+SHORT, FOOT = 0.62, 0.80
 # strands, share of the wedge's height they reach, how far tips lean, share with a seed head
-WEDGES = [(39, (0.55, 1.0), 0.24, 0.0), (36, (0.60, 1.0), 0.34, 0.0), (27, (0.65, 1.0), 0.20, 0.8), (31, (0.55, 1.0), 0.32, 0.45)]
+WEDGES = [(25, (0.50, 1.0), 0.10, 0.0), (22, (0.55, 1.0), 0.14, 0.0), (15, (0.66, 1.0), 0.08, 0.8), (18, (0.50, 1.0), 0.12, 0.45)]
 for n, (count, tall, lean, seeds) in enumerate(WEDGES):
     rng = np.random.default_rng(240 + n)
     v = np.zeros((B, B)); a = np.zeros((B, B), bool)
     roof = lambda x: (1 - (1 - SHORT) * x / (B - 1)) * B - 1.5
-    for at in rng.permutation((np.arange(count) + rng.uniform(0.1, 0.9, count)) / count) - 0.5:
-        x0 = (0.5 + at * FOOT) * (B - 3) + 1; bend = (at * (1 - FOOT) * 0.9 + rng.normal(0, lean / 2) * 0.8) * B
-        shade = rng.uniform(0.50, 1.12); curve = rng.uniform(1.4, 2.6); seeded = rng.random() < seeds
-        h = int(rng.uniform(*tall) * roof(np.clip(x0 + bend, 0, B - 1)))
+    # Neighbours differ in brightness and height, so the strands stay apart when many tufts overlap.
+    shades = 0.50 + 0.62 * ((np.arange(count) * 0.618 + rng.random()) % 1)
+    reach = tall[0] + (tall[1] - tall[0]) * ((np.arange(count) * 0.755 + rng.random()) % 1)
+    reach[1:count // 5] = np.maximum(reach[1:count // 5], rng.uniform(0.9, 1.0, count // 5 - 1))  # tufts keep their full height
+    for i in rng.permutation(count):
+        at = (i + rng.uniform(0.2, 0.8)) / count - 0.5
+        x0 = (0.5 + at * FOOT) * (B - 3) + 1; bend = (at * (1 - FOOT) + rng.normal(0, lean / 2)) * B
+        curve = rng.uniform(1.4, 2.6); seeded = rng.random() < seeds
+        h = int(reach[i] * roof(np.clip(x0 + bend, 0, B - 1)))
         for y in range(h):
             t = y / h
             side = (1 - FOOT) / 2 * (B - y)  # clear at either side of the foot
-            x = int(np.clip(round(x0 + bend * t ** curve), np.ceil(side), np.floor(B - 2 - side)))
-            if y > roof(x + 1):
-                break
-            wide = 2 if t < 0.62 or (seeded and t > 0.80 and (y // 2 + int(x0)) % 2) else 1
-            v[B - 1 - y, x:x + wide] = shade * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
+            x = int(round(x0 + bend * t ** curve))
+            if y > roof(x + 1) or not np.ceil(side) <= x <= np.floor(B - 2 - side):
+                if y: break
+                x = int(np.clip(x, np.ceil(side), np.floor(B - 2 - side)))
+            wide = 2 if t < 0.55 or (seeded and t > 0.80 and (y // 2 + i) % 2) else 1
+            v[B - 1 - y, x:x + wide] = shades[i] * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
     save(f"tuft_{n}", v, a)
 
 # four pixels a stem, so smaller copies of the texture don't mix them

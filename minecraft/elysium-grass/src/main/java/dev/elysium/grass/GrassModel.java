@@ -46,7 +46,7 @@ final class GrassModel extends WrapperBlockStateModel {
     /** How much wider cards are past the first ring. There are that many times fewer. */
     private static final float WIDE = 1.6F;
     /** The outline of the tuft pictures: height at the low end over that at the high end, width of the foot over that of the top. As in tools/blades.py. */
-    private static final float SHORT = 0.52F, FOOT = 0.80F;
+    private static final float SHORT = 0.62F, FOOT = 0.80F;
 
     /** Kept only while the benchmark runs: quads each block has now, blocks built (some more than once), nanoseconds. */
     static volatile boolean counting;
