@@ -740,3 +740,85 @@ zeugites: "A soft, broad-leaved grass in the damp shade of mountain forest."
 "minecraft:bubble_coral_fan": {"name": "Bubble coral fan", "latin": "Plerogyra", "text": "Not a plant. It spreads flat to catch what the current brings."}
 "minecraft:fire_coral_fan": {"name": "Fire coral fan", "latin": "Millepora", "text": "Not a plant. It spreads flat to catch what the current brings, and stings."}
 "minecraft:horn_coral_fan": {"name": "Horn coral fan", "latin": "Rugosa", "text": "Not a plant. It spreads flat to catch what the current brings."}
+"*_sapling": {"name": "", "latin": "", "text": "A young tree. Most never get past this size: something eats them, or the shade does."}
+"*_wall_fan": {"name": "", "latin": "", "text": "Not a plant. Small animals built it flat, to catch what the current brings."}
+"minecraft:dead_*": {"name": "", "latin": "", "text": "The skeleton of a coral, bleached after its animals died."}
+"biomesoplenty:barley": {"name": "Barley", "latin": "Hordeum", "text": "A grass with long, soft bristles, among the first that people ever sowed."}
+"biomesoplenty:blue_hydrangea": {"name": "Hydrangea", "latin": "Hydrangea macrophylla", "text": "Its flowers are blue on sour soil and pink on chalk."}
+"biomesoplenty:burning_blossom": {"name": "Burning blossom", "latin": "", "text": "A flower that is always on fire and never burns down."}
+"biomesoplenty:cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water. One head can hold hundreds of thousands of seeds."}
+"biomesoplenty:clover": {"name": "Clover", "latin": "Trifolium", "text": "It feeds the soil through its roots. Four leaves happen about once in five thousand."}
+"biomesoplenty:endbloom": {"name": "Endbloom", "latin": "", "text": "A pale flower on pale stone, where nothing pollinates it."}
+"biomesoplenty:enderphyte": {"name": "Enderphyte", "latin": "", "text": "A growth of the far dark. It is hard to say which way is up for it."}
+"biomesoplenty:eyebulb": {"name": "Eyebulb", "latin": "", "text": "It looks back."}
+"biomesoplenty:flesh_tendons": {"name": "Flesh tendons", "latin": "", "text": "Red cords that hang from the roof of the hot place. They are warm."}
+"biomesoplenty:flesh_tendons_strand": {"name": "Flesh tendons", "latin": "", "text": "Red cords that hang from the roof of the hot place. They are warm."}
+"biomesoplenty:flower_bud": {"name": "Flower bud", "latin": "", "text": "A bud that has not decided what to be."}
+"biomesoplenty:glowflower": {"name": "Glowflower", "latin": "", "text": "A flower that gives off its own light."}
+"biomesoplenty:glowshroom": {"name": "Glowshroom", "latin": "", "text": "A mushroom that shines in the dark, so that insects carry its spores."}
+"biomesoplenty:glowworm_silk": {"name": "Glowworm silk", "latin": "Arachnocampa", "text": "Sticky threads under a small light. What flies up to the stars stays there."}
+"biomesoplenty:glowworm_silk_strand": {"name": "Glowworm silk", "latin": "Arachnocampa", "text": "Sticky threads under a small light. What flies up to the stars stays there."}
+"biomesoplenty:goldenrod": {"name": "Goldenrod", "latin": "Solidago", "text": "Yellow plumes on tall stems in late summer."}
+"biomesoplenty:huge_lily_pad": {"name": "Giant water lily", "latin": "Victoria", "text": "A leaf wide enough to sit on, held up by ribs and trapped air. The underside is all thorns."}
+"biomesoplenty:waterlily": {"name": "Water lily", "latin": "Nymphaea", "text": "It opens in the morning and closes in the afternoon, for a few days, then sinks."}
+"biomesoplenty:icy_iris": {"name": "Icy iris", "latin": "Iris", "text": "A pale iris of cold ground."}
+"biomesoplenty:lavender": {"name": "Lavender", "latin": "Lavandula", "text": "A grey, scented shrub of dry hills. Bees hardly leave it."}
+"biomesoplenty:tall_lavender": {"name": "Lavender", "latin": "Lavandula", "text": "A grey, scented shrub of dry hills. Bees hardly leave it."}
+"biomesoplenty:white_lavender": {"name": "White lavender", "latin": "Lavandula", "text": "A pale form of a grey, scented shrub of dry hills."}
+"biomesoplenty:tall_white_lavender": {"name": "White lavender", "latin": "Lavandula", "text": "A pale form of a grey, scented shrub of dry hills."}
+"biomesoplenty:lumaloop": {"name": "Lumaloop", "latin": "", "text": "A glowing vine that bends back into itself."}
+"biomesoplenty:lumaloop_plant": {"name": "Lumaloop", "latin": "", "text": "A glowing vine that bends back into itself."}
+"biomesoplenty:marigold": {"name": "Marigold", "latin": "Tagetes", "text": "Orange flowers with a sharp smell that many insects avoid."}
+"biomesoplenty:orange_cosmos": {"name": "Orange cosmos", "latin": "Cosmos sulphureus", "text": "Orange, ragged-edged flowers on thin stems."}
+"biomesoplenty:origin_dandelion": {"name": "Origin dandelion", "latin": "Taraxacum", "text": "A dandelion as it was at the very beginning."}
+"biomesoplenty:origin_rose": {"name": "Origin rose", "latin": "Rosa", "text": "A rose as it was at the very beginning."}
+"biomesoplenty:pink_daffodil": {"name": "Pink daffodil", "latin": "Narcissus", "text": "A trumpet flower from a bulb. It marks where a garden was."}
+"biomesoplenty:pink_hibiscus": {"name": "Pink hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"biomesoplenty:purple_wildflowers": {"name": "Purple wildflowers", "latin": "", "text": "A low mix of small flowers, whatever the soil had waiting in it."}
+"biomesoplenty:reed": {"name": "Reed", "latin": "Phragmites", "text": "A tall grass standing in shallow water. It cleans the water it stands in."}
+"biomesoplenty:sea_oats": {"name": "Sea oats", "latin": "Uniola paniculata", "text": "Tall grass of the first dune, with flat, drooping, golden heads. Its roots hold the sand."}
+"biomesoplenty:dune_grass": {"name": "Dune grass", "latin": "Ammophila", "text": "Buried by sand, it grows up through it, and so the dune gets higher."}
+"biomesoplenty:spanish_moss": {"name": "Spanish moss", "latin": "Tillandsia usneoides", "text": "Not a moss, but a cousin of the pineapple. It lives on air and rain, and takes nothing from the tree."}
+"biomesoplenty:spanish_moss_plant": {"name": "Spanish moss", "latin": "Tillandsia usneoides", "text": "Not a moss, but a cousin of the pineapple. It lives on air and rain, and takes nothing from the tree."}
+"biomesoplenty:tiny_cactus": {"name": "Tiny cactus", "latin": "Cactaceae", "text": "A cactus no bigger than a thumb."}
+"biomesoplenty:toadstool": {"name": "Toadstool", "latin": "", "text": "The fruit of something much larger that lives in the soil."}
+"biomesoplenty:tundra_shrub": {"name": "Tundra shrub", "latin": "", "text": "A shrub that stays below the wind and turns red in autumn."}
+"biomesoplenty:violet": {"name": "Violet", "latin": "Viola", "text": "Small and low. It makes some flowers underground that never open."}
+"biomesoplenty:white_petals": {"name": "White petals", "latin": "", "text": "Fallen blossom that has taken to the ground."}
+"biomesoplenty:willow_vine": {"name": "Willow vine", "latin": "Salix", "text": "The hanging ends of a willow, nearly to the water."}
+"biomesoplenty:wilted_lily": {"name": "Wilted lily", "latin": "Lilium", "text": "A lily that is over, and still standing."}
+"friendsandfoes:buttercup": {"name": "Buttercup", "latin": "Ranunculus", "text": "Glossy yellow cups. They follow the sun, and grazing animals leave them alone."}
+"terrestria:agave": {"name": "Agave", "latin": "Agave", "text": "A toothed rosette. It grows for years, flowers once and dies."}
+"terrestria:aloe_vera": {"name": "Aloe", "latin": "Aloe vera", "text": "Thick leaves full of clear gel, to last through a dry year."}
+"terrestria:cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water."}
+"terrestria:tall_cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water."}
+"terrestria:monsteras": {"name": "Monstera", "latin": "Monstera deliciosa", "text": "A climbing vine with split and holed leaves. The young plant first grows towards the dark, to find a trunk."}
+"terrestria:tiny_cactus": {"name": "Tiny cactus", "latin": "Cactaceae", "text": "A cactus no bigger than a thumb."}
+"wilderwild:algae": {"name": "Algae", "latin": "", "text": "A green skin on still water. In a warm week it can cover a whole pond."}
+"wilderwild:baobab_nut": {"name": "Baobab nut", "latin": "Adansonia", "text": "A young baobab. The grown tree can hold a small pond in its trunk."}
+"wilderwild:carnation": {"name": "Carnation", "latin": "Dianthus caryophyllus", "text": "Fringed petals with a smell of cloves."}
+"wilderwild:cattail": {"name": "Cattail", "latin": "Typha latifolia", "text": "Brown velvet heads over long flat leaves, at the edge of still water. One head can hold hundreds of thousands of seeds."}
+"wilderwild:clovers": {"name": "Clover", "latin": "Trifolium", "text": "It feeds the soil through its roots. Four leaves happen about once in five thousand."}
+"wilderwild:datura": {"name": "Datura", "latin": "Datura", "text": "Large trumpets that open at dusk, for moths. All of it is poisonous."}
+"wilderwild:flowering_lily_pad": {"name": "Water lily", "latin": "Nymphaea", "text": "It opens in the morning and closes in the afternoon, for a few days, then sinks."}
+"wilderwild:frozen_bush": {"name": "Frozen bush", "latin": "", "text": "A bush in a coat of ice. The buds inside are only waiting."}
+"wilderwild:frozen_fern": {"name": "Frozen fern", "latin": "Polypodiopsida", "text": "A fern in a coat of ice."}
+"wilderwild:frozen_large_fern": {"name": "Frozen fern", "latin": "Polypodiopsida", "text": "A tall fern in a coat of ice."}
+"wilderwild:lantanas": {"name": "Lantana", "latin": "Lantana", "text": "Flower heads of several colours at once. Each small flower changes colour after it has been visited."}
+"wilderwild:milkweed": {"name": "Milkweed", "latin": "Asclepias", "text": "Its white sap is poison. Monarch caterpillars eat nothing else, and become poison too."}
+"wilderwild:mycelium_growth": {"name": "Mycelium growth", "latin": "", "text": "Fine threads standing up out of a fungus as large as the field."}
+"wilderwild:pale_mushroom": {"name": "Pale mushroom", "latin": "", "text": "A colourless mushroom of the pale woods."}
+"wilderwild:pasqueflower": {"name": "Pasqueflower", "latin": "Pulsatilla", "text": "Purple cups wrapped in silky fur, often coming up through the last snow."}
+"wilderwild:phlox": {"name": "Phlox", "latin": "Phlox", "text": "Low cushions of small, flat flowers in spring."}
+"wilderwild:pink_hibiscus": {"name": "Pink hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:purple_hibiscus": {"name": "Purple hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:red_hibiscus": {"name": "Red hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:white_hibiscus": {"name": "White hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:yellow_hibiscus": {"name": "Yellow hibiscus", "latin": "Hibiscus", "text": "Each wide flower lasts for about a day."}
+"wilderwild:plankton": {"name": "Plankton", "latin": "", "text": "Too small to see one by one. Half the air came from it."}
+"wilderwild:sea_anemone": {"name": "Sea anemone", "latin": "Actiniaria", "text": "An animal that looks like a flower. It stings, and can walk, very slowly."}
+"wilderwild:sea_whip": {"name": "Sea whip", "latin": "Gorgonacea", "text": "A soft coral, like a bundle of canes bending in the current."}
+"wilderwild:seeding_dandelion": {"name": "Dandelion clock", "latin": "Taraxacum officinale", "text": "A globe of seeds, each with its own parachute. One breath and it is gone."}
+"wilderwild:shrub": {"name": "Shrub", "latin": "", "text": "A dry, tough shrub of hot country."}
+"wilderwild:tube_worms": {"name": "Tube worms", "latin": "Riftia", "text": "Worms in tubes beside hot vents. They have no mouth, and live on bacteria inside them."}
+"wilderwild:tumbleweed_plant": {"name": "Tumbleweed", "latin": "Salsola tragus", "text": "A round, prickly bush, still rooted. When it dries, it breaks off and rolls away."}

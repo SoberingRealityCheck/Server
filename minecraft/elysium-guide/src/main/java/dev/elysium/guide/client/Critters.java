@@ -108,7 +108,11 @@ final class Critters {
         return f;
     }
 
-    private static Vec3 middle(Particle p) { return p.getBoundingBox().getCenter(); }
+    /** They are drawn around their position, which is the foot of their box. */
+    private static Vec3 middle(Particle p) {
+        AABB b = p.getBoundingBox();
+        return new Vec3((b.minX + b.maxX) / 2, b.minY, (b.minZ + b.maxZ) / 2);
+    }
 
     private static float size(Particle p) {
         AABB b = p.getBoundingBox();

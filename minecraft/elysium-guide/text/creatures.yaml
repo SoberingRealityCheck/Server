@@ -724,6 +724,21 @@
   text: "This one follows you."
   hint: "It is made of the same stuff that mends it."
   trick: "Carbon fibre repairs it."
+"elysium_robots:walker":
+  name: "Armoured walker"
+  text: "A heavy machine that still walks its round at the foot of the tall ruins."
+  hint: "All its armour is in front, and it never learned to look up."
+  trick: "Get behind it or drop onto its back, where blows count double. Step aside when it rams, and it stuns itself on the wall."
+"elysium_robots:sentinel":
+  name: "Fixed sentinel"
+  text: "It sits on high ledges and never moves. It sees a very long way."
+  hint: "It gets hot."
+  trick: "Get out of its sight before it fires. Afterwards it opens to cool for about four seconds, and hits count double."
+"elysium_robots:mite":
+  name: "Repair mite"
+  text: "A small machine that means no harm. It looks for whatever is broken."
+  hint: "It works for anyone who has a little copper."
+  trick: "Give it a copper ingot. For ten minutes it follows you and mends what you wear."
 "elysium_atlas:star_bird":
   name: "Star bird"
   text: "A pale shape among the lights of the great caverns. It never seems to land."
@@ -1273,8 +1288,20 @@ unseen:
   - friendsandfoes:player_illusion
   - minecraft:armor_stand
   - minecraft:mannequin
-  - minecraft:short_grass
-  - minecraft:tall_grass
-  - minecraft:short_dry_grass
-  - minecraft:tall_dry_grass
-  - minecraft:leaf_litter
+  - "*leaf_litter"
+  - "*_frond_litter"
+  - "*_froglight_goop"
+  - "*_froglight_goop_body"
+  - "*hanging_cobweb*"
+  - "*:dead_grass"
+  - "*:high_grass"
+  - "*:high_grass_plant"
+  - "*short_grass"
+  - "*tall_grass"
+  - "*_dry_grass"
+  - biomesoplenty:desert_grass
+  - biomesoplenty:sprout
+  - biomesoplenty:watergrass
+  - biomesoplenty:dead_sapling
+  - biomesoplenty:orpiment_cluster
+  - eclipticseasons:snowy_vine

@@ -91,7 +91,7 @@ public final class Audit {
             Entity e = null;
             try {
                 e = type.create(level, EntitySpawnReason.COMMAND);
-                if (!(e instanceof Mob mob) || Guide.UNSEEN.contains(id)) continue;
+                if (!(e instanceof Mob mob) || Guide.unseen(id)) continue;
                 n++;
                 mob.setNoAi(true);
                 e.setPos(at.getX() + 0.5, player.getEyeY() - e.getBbHeight() / 2, at.getZ() + e.getBbWidth() / 2);
@@ -166,7 +166,7 @@ public final class Audit {
             List<String> wood = new ArrayList<>(s.wood()), leaves = new ArrayList<>(s.leaves()), blocks = new ArrayList<>(s.blocks());
             if (!leaves.isEmpty() || !wood.isEmpty()) {
                 for (int i = 0; i < leaves.size(); i++) sample.put(at.offset(i, 0, 0), leaves.get(i));
-                for (int i = 0; i < wood.size(); i++) sample.put(at.offset(i, -1, 0), wood.get(i));
+                for (int i = 0; i < wood.size(); i++) sample.put(at.offset(i, leaves.isEmpty() ? 0 : -1, 0), wood.get(i));
             } else for (int i = 0; i < blocks.size(); i++) sample.put(at.offset(i, 0, 0), blocks.get(i));
             sample.forEach((p, b) -> level.setBlock(p, state(b), 2 | 16));
             for (int i = 0; i < plants.size() && !known.containsKey(s.id()); i++) {

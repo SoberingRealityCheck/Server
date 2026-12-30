@@ -60,19 +60,36 @@ public final class Guide {
     static final Map<String, Secret> SECRETS = new HashMap<>();
     /** The creatures' entries as they were read, for {@link Study}. */
     static JsonObject creatures = new JsonObject();
-    /** Entities and blocks that are not worth a page: parts of other creatures, plain grass. */
-    static final Set<String> UNSEEN = new HashSet<>();
+    private static final Set<String> UNSEEN = new HashSet<>();
 
     /** The chapter for whatever was seen where no other chapter reaches: at sea, or in another dimension. */
     public static final int ELSEWHERE = -2;
 
-    /** A creature's or plant block's own page, or null. */
-    static Species general(String id) { return GENERAL.get(id); }
+    /** A creature's or plant block's own page, or null. A page's id can have a "*" for a whole kind, such as every sapling. */
+    static Species general(String id) {
+        Species s = GENERAL.get(id);
+        if (s != null || !id.contains(":")) return s;
+        for (Species kind : KINDS)
+            if (like(id, kind.id())) return new Species(id, kind.name(), kind.latin(), kind.text(), null, Set.of(), Set.of(), Set.of(id), 0);
+        return null;
+    }
+
+    private static final List<Species> KINDS = new ArrayList<>();
+    private static final Map<String, Boolean> PASSED_OVER = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Whether an entity or block is not worth a page: a part of another creature, plain grass. */
+    static boolean unseen(String id) {
+        return PASSED_OVER.computeIfAbsent(id, k -> UNSEEN.stream().anyMatch(u -> like(k, u)));
+    }
+
+    private static boolean like(String id, String kind) {
+        return kind.contains("*") ? id.matches(kind.replace("*", ".*")) : id.equals(kind);
+    }
 
     /** What a recorded species' page says in a region: the region's own words first, then the general ones. Null if nobody wrote any. */
     public static Species page(String id, int eco) {
         Species s = byId(CHAPTERS.get(eco), id);
-        if (s == null) s = GENERAL.get(id);
+        if (s == null) s = general(id);
         if (s == null) for (Chapter c : CHAPTERS.values()) if ((s = byId(c, id)) != null) break;
         return s;
     }
@@ -108,7 +125,7 @@ public final class Guide {
 
     /** The page of a plant block that is none of the region's species, blank if nobody wrote one. */
     static Species plant(String block) {
-        Species s = GENERAL.get(block);
+        Species s = general(block);
         return s != null ? s : new Species(block, "", "", "", null, Set.of(), Set.of(), Set.of(block), 0);
     }
 
@@ -130,6 +147,7 @@ public final class Guide {
             for (Map.Entry<String, JsonElement> e : book.getAsJsonObject("plants").entrySet()) {
                 JsonObject s = e.getValue().getAsJsonObject();
                 GENERAL.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(s, "text"), null, Set.of(), Set.of(), Set.of(e.getKey()), 0));
+                if (e.getKey().contains("*")) KINDS.add(GENERAL.remove(e.getKey()));
             }
             UNSEEN.addAll(set(book, "unseen"));
             for (Map.Entry<String, JsonElement> e : regions.entrySet()) {

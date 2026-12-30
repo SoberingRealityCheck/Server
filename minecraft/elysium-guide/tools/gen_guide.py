@@ -8,7 +8,7 @@ plant needs an entry in the atlas plant database, an animal is an entity id.
   text/<eco>.yaml         a region's own page: its text, and words of its own for some species
   text/regions.yaml       regions with a text but no page
   text/plants.yaml        what the book says of a plant wherever a region's page says nothing, and of plant blocks
-                          that are no region's species, such as crops
+                          that are no region's species, such as crops, by block id; "*" stands for anything
   text/plant_uses.yaml    optional: a sentence added to a plant's text
   text/creatures.yaml     every creature: text, study, a hint, and the trick the hint is about
   text/animal_skins.yaml  regional skins
@@ -121,9 +121,13 @@ def template_blocks(flora, feature_id):
     return out
 
 
+# Blocks our trees still call by an old name, which the game turns into the new one.
+RENAMED = {"biomesoplenty:yellow_autumn_leaves": "biomesoplenty:yellow_maple_leaves"}
+
+
 def is_wood(b): return b.endswith(("_log", "_wood", "_stem")) or ":thin_" in b
-def is_leaf(b): return b.endswith("_leaves")
-def full(b): return b if ":" in b else "minecraft:" + b
+def is_leaf(b): return b.endswith(("_leaves", "_fronds"))
+def full(b): return RENAMED.get(b, b) if ":" in b else "minecraft:" + b
 
 
 def signature(plant, flora):
@@ -136,6 +140,7 @@ def signature(plant, flora):
         blocks = set(names(f["config"]["trunk_provider"])) | set(names(f["config"]["foliage_provider"]))
     else:
         blocks = set(names(f))
+    blocks = {full(b) for b in blocks}
     wood, leaves = sorted(b for b in blocks if is_wood(b)), sorted(b for b in blocks if is_leaf(b))
     if wood or leaves: return {"wood": wood, "leaves": leaves}
     return {"blocks": sorted(blocks)}
@@ -263,11 +268,11 @@ def main():
     for c in creatures.values():
         for key, v in c.items():
             if isinstance(v, str): c[key] = flat(v)
-    blocks = {k: {"name": v["name"], "latin": v.get("latin", ""), "text": flat(v["text"])} for k, v in words.items() if ":" in k}
+    blocks = {k: {"name": v["name"], "latin": v.get("latin", ""), "text": flat(v["text"])} for k, v in words.items() if isinstance(v, dict)}
     book = {"regions": regions, "skins": skins, "creatures": creatures, "plants": blocks, "unseen": unseen}
     with open(OUT, "w") as fh: json.dump(book, fh, indent=1, ensure_ascii=False)
     print(f"{len(regions)} chapters, {sum(len(r['species']) for r in regions.values())} species entries -> {OUT}")
-    unused = sorted(k for k in words if ":" not in k and k not in plants)
+    unused = sorted(k for k in words if isinstance(words[k], str) and k not in plants)
     if unused: print("text for plants the database lacks:", ", ".join(unused))
     if skipped: print("not in the plant database yet (left out):", ", ".join(skipped))
     if nameless: print("NO CHAPTER:", ", ".join(f"{e} {built[e].get('name', '')}" for e in nameless))

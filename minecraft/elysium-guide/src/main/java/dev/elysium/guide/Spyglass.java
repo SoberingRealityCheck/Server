@@ -104,7 +104,7 @@ public final class Spyglass {
         if (!e.isAlive() || e.isSpectator() || e.isInvisible()) return false;
         if (Study.alias(e.getType()) != null) return true;
         String type = type(e);
-        return !Guide.UNSEEN.contains(type) && (e instanceof Mob || Guide.general(type) != null || Guide.listsEntity(type));
+        return !Guide.unseen(type) && (e instanceof Mob || Guide.general(type) != null || Guide.listsEntity(type));
     }
 
     private static boolean visible(Level level, Vec3 from, Entity e) {
@@ -246,7 +246,7 @@ public final class Spyglass {
         String target = id(level, pos);
         if (chapter == null || !chapter.plantBlocks().contains(target)) {
             // None of the region's species, but a plant all the same: a crop, a flower somebody planted, a water weed.
-            if (!wild(level.getBlockState(pos).getBlock()) || Guide.UNSEEN.contains(target) || !search.seen.add(pos)) return false;
+            if (!wild(level.getBlockState(pos).getBlock()) || Guide.unseen(target) || !search.seen.add(pos)) return false;
             Guide.Species s = Guide.plant(target);
             double score = 0.5 + score(search, s, ring, depth);
             if (search.best == null || score < search.best.score()) search.best = new Found(s, eco, pos, score);
@@ -265,7 +265,7 @@ public final class Spyglass {
                         target + (pos.getX() >> 2) + "," + (pos.getY() >> 2) + "," + (pos.getZ() >> 2), k -> around(level, pos, target));
                 boolean wood = s.wood().stream().anyMatch(around::contains);
                 boolean leaves = s.leaves().stream().anyMatch(around::contains);
-                strength = wood && leaves ? 3 : leaves ? 2 : 0;          // bare wood is a fence post or a house
+                strength = wood && leaves ? 3 : leaves ? 2 : s.leaves().isEmpty() ? 1 : 0;      // bare wood is a fence post or a house, or a dead tree
             } else continue;
             if (strength == 0) continue;
             matched = true;
@@ -303,7 +303,7 @@ public final class Spyglass {
 
     /** The blocks near the one in view. A tall tree's bare trunk can be far below its crown, so wood looks higher. */
     private static Set<String> around(Level level, BlockPos pos, String target) {
-        int up = target.endsWith("_leaves") ? 6 : 24;
+        int up = target.endsWith("_leaves") || target.endsWith("_fronds") ? 6 : 24;
         Set<String> out = new HashSet<>();
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -6, -3), pos.offset(3, up, 3)))
             if (level.isLoaded(p)) out.add(id(level, p));
