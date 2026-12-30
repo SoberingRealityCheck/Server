@@ -14,11 +14,12 @@
     uv run publish.py address NAME                   serve the page at this hostname
 
 "pack" refuses unless the game server is running the world named by --version, so
-the page always matches the server. --world NAME checks for another world name, and
+the page always matches the server. A pack signed for updates (friend_pack.py --sign) also
+puts its files there one by one, for installed packs to update from; only new ones are sent. --world NAME checks for another world name, and
 --any-world skips the check. A new password also ends every link already given out.
 Uses the same key as job.py.
 """
-import argparse, getpass, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid
+import argparse, base64, getpass, gzip, hashlib, json, os, re, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid, zipfile
 from pathlib import Path
 
 from game import call as game
@@ -55,6 +56,52 @@ def put(acct: str, key: str, data: bytes) -> None:
             time.sleep(wait)
 
 
+def stored(acct: str) -> set[str]:
+    """What the bucket holds under files/."""
+    found, cursor = set(), ""
+    while True:
+        req = urllib.request.Request(f"{API}/accounts/{acct}/r2/buckets/{BUCKET}/objects?prefix=files/&per_page=1000{cursor}", headers={"Authorization": f"Bearer {TOKEN}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            page = json.load(r)
+        found |= {o["key"].removeprefix("files/") for o in page["result"]}
+        info = page.get("result_info") or {}
+        if not info.get("is_truncated"):
+            return found
+        cursor = "&cursor=" + urllib.parse.quote(info["cursor"])
+
+
+def update(acct: str, path: Path) -> dict | None:
+    """Puts the pack's own files up one by one. None for a pack without a signed list."""
+    lists = "overrides/config/elysium-update/"
+    with zipfile.ZipFile(path) as z:
+        if lists + "list.json" not in z.namelist():
+            print("This pack has no signed list, so installed packs can't update to it", file=sys.stderr)
+            return None
+        body = z.read(lists + "list.json")
+        made = json.loads(body)
+        packed = gzip.compress(body, 9, mtime=0)
+        name = hashlib.sha256(packed).hexdigest()
+        files = {name: len(packed)}
+        there, sent = stored(acct), 0
+        if name not in there:
+            put(acct, f"files/{name}", packed)
+        for f in made["files"]:
+            if f.get("url") or f.get("inline") is not None:
+                continue
+            files[f["sha256"]] = f["size"]
+            if f["sha256"] in there:
+                continue
+            data = z.read("overrides/" + f["path"])
+            if hashlib.sha256(data).hexdigest() != f["sha256"]:
+                raise SystemExit(f"{f['path']} isn't the file its list names")
+            put(acct, f"files/{f['sha256']}", data)
+            there.add(f["sha256"])
+            sent += len(data)
+        secret(acct, "UPDATE_KEY", json.loads(z.read(lists + "page.json"))["key"])
+        print(f"{len(files)} files for updates, {sent / 1e6:.0f} MB of them new", file=sys.stderr)
+        return {"serial": made["serial"], "list": name, "signature": base64.b64encode(z.read(lists + "list.sig")).decode(), "files": files}
+
+
 def publish(acct: str, path: Path, version: str, world: str | None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", version):
         raise SystemExit("A version is letters, digits, dots, dashes and underscores")
@@ -62,6 +109,7 @@ def publish(acct: str, path: Path, version: str, world: str | None) -> dict:
         live = game(acct, "status", []).get("world")
         if live != world:
             raise SystemExit(f"The server runs {live}, not {world}. Deploy the server first, or see --help.")
+    files = update(acct, path)
     upload, whole, size, pieces = uuid.uuid4().hex[:12], hashlib.sha256(), 0, 0
     with path.open("rb") as f:
         while data := f.read(PIECE):
@@ -71,7 +119,8 @@ def publish(acct: str, path: Path, version: str, world: str | None) -> dict:
             pieces += 1
             print(f"{size / 1e6:.0f} MB sent", file=sys.stderr, flush=True)
     return admin(acct, {"op": "publish", "upload": upload, "pieces": pieces, "version": version, "world": world or "",
-                        "file": f"elysium-{version}.mrpack", "size": size, "sha256": whole.hexdigest()})
+                        "file": f"elysium-{version}.mrpack", "size": size, "sha256": whole.hexdigest(),
+                        **({"update": files} if files else {})})
 
 
 def secret(acct: str, name: str, value: str) -> None:

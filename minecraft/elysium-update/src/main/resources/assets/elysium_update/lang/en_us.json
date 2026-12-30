@@ -1,0 +1,23 @@
+{
+  "elysium_update.title": "Elysium update",
+  "elysium_update.button.none": "",
+  "elysium_update.button.found": "Elysium update available",
+  "elysium_update.button.loading": "Downloading the update",
+  "elysium_update.button.waiting": "Quit to install the update",
+  "elysium_update.button.stuck": "The update didn't install",
+  "elysium_update.found": "Version %s is out. The download is %s.",
+  "elysium_update.keeps": "Your settings, keybinds, maps and screenshots stay as they are.",
+  "elysium_update.launcher": "This one needs a new version of Minecraft or Fabric, so it can't install itself. Get the full pack from the pack page.",
+  "elysium_update.loading": "Downloaded %s of %s",
+  "elysium_update.waiting": "The update is downloaded. It goes in when you quit the game. Then press Play again in your launcher.",
+  "elysium_update.stuck": "The update couldn't be installed, and your pack is as it was. Try again, or get the full pack from the pack page.",
+  "elysium_update.problem": "That didn't work: %s",
+  "elysium_update.get": "Download",
+  "elysium_update.later": "Later",
+  "elysium_update.stop": "Stop",
+  "elysium_update.quit": "Quit and install",
+  "elysium_update.back": "Back",
+  "elysium_update.again": "Try again",
+  "elysium_update.looking": "Looking for a newer pack.",
+  "elysium_update.kick.update": "Your Elysium pack is out of date. The server is on %s.\n\nPress \"Elysium update available\" at the top right."
+}

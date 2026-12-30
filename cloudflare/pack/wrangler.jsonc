@@ -24,7 +24,9 @@
 		{ "name": "elysium-game-admin", "binding": "GAME", "class_name": "Admin", "script_name": "elysium-game" }
 	],
 	// A first, approximate brake in front of the exact counts in Gate.
-	"ratelimits": [{ "name": "BRAKE", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } }],
+	"ratelimits": [{ "name": "BRAKE", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } },
+		// An update fetches the changed parts of a jar one by one.
+		{ "name": "UPDATES", "namespace_id": "7302", "simple": { "limit": 240, "period": 60 } }],
 	"vars": {
 		// Whole packs per UTC day, for everyone together. It holds even if the password leaks.
 		"PACKS_PER_DAY": "25",
@@ -38,6 +40,7 @@
 		"REQUESTS_PER_ADDRESS": "10",
 		"MOST_WAITING": "100"
 	}
-	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests) and
+	// Secrets: PASSWORD (what friends type), OWNER_PASSWORD (opens /requests), UPDATE_KEY
+	// (in every pack since updates; publish.py pack sets it from the pack it publishes) and
 	// LINK_KEY (random, signs the links).
 }

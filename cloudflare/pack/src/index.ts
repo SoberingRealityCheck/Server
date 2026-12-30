@@ -5,6 +5,8 @@
  *           -> POST /unlock  the password; answers with a signed link
  *           -> GET /get/...  the file, streamed from a private R2 bucket
  *           -> POST /ask     a request to join the server
+ *   game    -> GET /update/head, /update/file/SHA256   what an installed pack needs to update
+ *                            itself (minecraft/elysium-update); the key is in every pack
  *   owner   -> /requests     lists the requests; Approve puts the name on the game
  *                            server's allowlist through elysium-game-admin
  *   publish.py -> Cloudflare API -> Admin (Workflow) -> R2 and Gate
@@ -35,6 +37,18 @@ interface Pack {
 	sha256: string;
 	etag: string;
 	published: string;
+	/** For packs that update themselves. */
+	update?: Update;
+}
+
+interface Update {
+	serial: number;
+	/** SHA-256 of the packed list of files, which is one of the files below. */
+	list: string;
+	/** Of the unpacked list, made with a key that isn't on Cloudflare. */
+	signature: string;
+	/** Files Modrinth doesn't have, SHA-256 to size, each at files/SHA-256 in the bucket. */
+	files: Record<string, number>;
 }
 
 type Grant = { ok: true; pack: Pack } | { ok: false; why: "gone" | "address" | "everyone" };
@@ -105,9 +119,20 @@ export class Gate extends DurableObject<Env> {
 		return this.packs().find((p) => p.sha256 === sha256) ?? null;
 	}
 
-	/** Takes bytes off today's allowance before they are sent. */
-	spend(who: string, sha256: string, bytes: number): Grant {
-		const pack = this.find(sha256);
+	/** What an installed pack compares itself with. */
+	head(): { serial: number; version: string; list: string; signature: string } | null {
+		const pack = this.packs()[0];
+		return pack?.update ? { serial: pack.update.serial, version: pack.version, list: pack.update.list, signature: pack.update.signature } : null;
+	}
+
+	/** Size of a file for updates, or null. The release before stays, so running updates can finish. */
+	part(sha256: string): number | null {
+		return this.packs().map((p) => p.update?.files[sha256]).find((size) => size !== undefined) ?? null;
+	}
+
+	/** Takes bytes off today's allowance before they are sent. Without a pack's hash they count as parts of the current one. */
+	spend(who: string, sha256: string | null, bytes: number): Grant {
+		const pack = sha256 ? this.find(sha256) : this.packs()[0];
 		if (!pack) return { ok: false, why: "gone" };
 		const day = this.today();
 		const share = Math.max(bytes, Math.min(LEAST, pack.size)) / pack.size;
@@ -200,7 +225,8 @@ export class Gate extends DurableObject<Env> {
 		const requests = Object.fromEntries(
 			this.ctx.storage.sql.exec<{ answer: string; n: number }>("SELECT answer, COUNT(*) AS n FROM person GROUP BY answer").toArray().map((row) => [row.answer, row.n]),
 		);
-		return { packs: this.packs(), requests, packsSentToday: Number(this.count(day, "sent").toFixed(2)), wrongPasswordsToday: wrong };
+		const packs = this.packs().map(({ update, ...pack }) => ({ ...pack, release: update?.serial ?? null }));
+		return { packs, requests, packsSentToday: Number(this.count(day, "sent").toFixed(2)), wrongPasswordsToday: wrong };
 	}
 }
 
@@ -304,7 +330,7 @@ function parse(body: string): Record<string, string | undefined> {
 }
 
 /** The part of the file asked for, or null if there is no such part. */
-function wanted(request: Request, pack: Pack): { start: number; end: number; partial: boolean } | null {
+function wanted(request: Request, pack: { size: number; etag: string }): { start: number; end: number; partial: boolean } | null {
 	const whole = { start: 0, end: pack.size - 1, partial: false };
 	const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
 	const ifRange = request.headers.get("if-range");
@@ -323,6 +349,8 @@ export default class extends WorkerEntrypoint<Env> {
 			return Response.redirect(url.href, 301);
 		}
 		const read = request.method === "GET" || request.method === "HEAD";
+		const update = /^\/update\/(?:(head)|file\/([0-9a-f]{64}))$/.exec(url.pathname);
+		if (update && request.method === "GET") return this.update(request, update[2] ?? null);
 		const file = read && Object.hasOwn(PAGE, url.pathname) ? PAGE[url.pathname] : undefined;
 		if (file) {
 			const cache = file[0].startsWith("image/") ? "public, max-age=86400" : "public, max-age=300";
@@ -453,6 +481,26 @@ export default class extends WorkerEntrypoint<Env> {
 		return json({ people: await gate(this.env).people() });
 	}
 
+	/** For the updater in the game. Its key only opens these two addresses; what it fetches is checked against a signature there. */
+	private async update(request: Request, sha256: string | null): Promise<Response> {
+		const who = address(request);
+		if (!(await this.env.UPDATES.limit({ key: who })).success) return plain("Too many requests", 429, { "retry-after": "60" });
+		const given = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
+		if (!this.env.UPDATE_KEY || !this.env.LINK_KEY || !(await same(this.env, given, this.env.UPDATE_KEY))) return plain("Not allowed", 403);
+		if (!sha256) return json((await gate(this.env).head()) ?? {});
+		const size = await gate(this.env).part(sha256);
+		if (size === null) return plain("Not found", 404);
+		const part = wanted(request, { size, etag: `"${sha256}"` });
+		if (!part) return plain("No such part of the file", 416, { "content-range": `bytes */${size}` });
+		const length = part.end - part.start + 1;
+		if (!(await gate(this.env).spend(who, null, length)).ok) return plain("Today's download limit is reached", 429);
+		const object = await this.env.PACKS.get(`files/${sha256}`, { range: { offset: part.start, length } });
+		if (!object) return plain("The file is missing", 500);
+		const headers = new Headers({ ...PRIVATE, "content-type": "application/octet-stream", "content-length": String(length), "accept-ranges": "bytes" });
+		if (part.partial) headers.set("content-range", `bytes ${part.start}-${part.end}/${size}`);
+		return new Response(object.body.pipeThrough(new FixedLengthStream(length)), { status: part.partial ? 206 : 200, headers });
+	}
+
 	private async send(request: Request, link: RegExpExecArray, who: string): Promise<Response> {
 		const [, until = "", sha256 = "", signature = ""] = link;
 		if (!(await same(this.env, signature, hex(await sign(this.env, `get ${until} ${sha256}`))))) return plain("This link isn't valid. Open the page again for a new one.", 403);
@@ -491,7 +539,7 @@ type Order =
 	| { op: "status" }
 	| { op: "allow" }
 	| { op: "withdraw" }
-	| { op: "publish"; upload: string; pieces: number; version: string; world: string; file: string; size: number; sha256: string };
+	| { op: "publish"; upload: string; pieces: number; version: string; world: string; file: string; size: number; sha256: string; update?: Update };
 
 /** What publish.py asks for. The API takes at most 300 MB at once, so a pack arrives in pieces. */
 export class Admin extends WorkflowEntrypoint<Env, Order> {
@@ -511,7 +559,7 @@ export class Admin extends WorkflowEntrypoint<Env, Order> {
 						parts.push(await joined.uploadPart(i + 1, object.body));
 					}
 					const made = await joined.complete(parts);
-					return { version: order.version, world: order.world, file: order.file, key, size: made.size, sha256: order.sha256, etag: made.httpEtag, published: new Date().toISOString() };
+					return { version: order.version, world: order.world, file: order.file, key, size: made.size, sha256: order.sha256, etag: made.httpEtag, published: new Date().toISOString(), update: order.update };
 				} catch (e) {
 					await joined.abort().catch(() => {});
 					throw e;
@@ -524,8 +572,13 @@ export class Admin extends WorkflowEntrypoint<Env, Order> {
 				const found = hex(await digest.digest);
 				if (found !== order.sha256 || pack.size !== order.size) throw new Error(`the stored file is not the one sent: ${found}`);
 			});
+			await step.do("check the files for updates", async () => {
+				for (const [sha256, size] of Object.entries(order.update?.files ?? {})) {
+					if ((await bucket.head(`files/${sha256}`))?.size !== size) throw new Error(`files/${sha256} is missing or has the wrong size`);
+				}
+			});
 			await step.do("make current", async () => {
-				const keep = (await gate(this.env).publish(pack)).map((p) => p.key);
+				const keep = (await gate(this.env).publish(pack)).flatMap((p) => [p.key, ...Object.keys(p.update?.files ?? {}).map((f) => `files/${f}`)]);
 				await this.clear(keep);
 			});
 		}
