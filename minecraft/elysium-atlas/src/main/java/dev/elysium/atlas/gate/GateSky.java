@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -22,6 +23,8 @@ public final class GateSky {
     /** Blocks from which the stain can be seen, and how far a player moves before they are told afresh. */
     public static final int SEEN = 80_000;
     private static final int AFRESH = 2_000, MOST = 8;
+    /** Within this the stain rises from the tear itself. A hall can stand some 400 blocks from its gate's place, which shows only from close by. */
+    private static final int EXACT = 12_000;
 
     /** @param look a number of the gate's own from 0 to 1, so that no two stains are alike */
     public record Stain(int x, int y, int z, float look) {}
@@ -77,6 +80,12 @@ public final class GateSky {
         int reach = SEEN + AFRESH;
         return new Payload(world.about(x - reach, z - reach, x + reach, z + reach).stream().filter(g -> !Gates.isAwake(g))
                 .sorted(Comparator.comparingDouble(g -> Math.hypot((double) g.x() - x, (double) g.z() - z))).limit(MOST)
-                .map(g -> new Stain(g.x(), world.height(g), g.z(), (Long.hashCode(g.key() * 0x9E3779B97F4A7C15L) & 0xFFFF) / 65535F)).toList());
+                .map(g -> stain(world, g, Math.hypot((double) g.x() - x, (double) g.z() - z) < EXACT)).toList());
+    }
+
+    private static Stain stain(Gates.World world, Gates.Gate g, boolean exact) {
+        float look = (Long.hashCode(g.key() * 0x9E3779B97F4A7C15L) & 0xFFFF) / 65535F;
+        BlockPos tear = exact ? world.findTear(g) : null;
+        return tear == null ? new Stain(g.x(), world.height(g), g.z(), look) : new Stain(tear.getX(), tear.getY(), tear.getZ(), look);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "pack": {
+    "description": "Elysium: one recipe per canvas size",
+    "min_format": 88,
+    "max_format": 107.1
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "^xercapaint$",
+        "path": "^recipe/(?!(canvas_cloning|palette_filling|item_easel|item_palette|item_canvas|item_canvas_long|item_canvas_tall|item_canvas_large|item_canvas_3x2_from_w111_h11|item_canvas_2x3_from_w11_h111|item_canvas_3x3_from_w111_h111|item_canvas_4x2_from_w22_h2|item_canvas_2x4_from_w2_h22|item_canvas_4x3_from_w22_h3|item_canvas_3x4_from_w3_h22|item_canvas_4x4_from_w22_h22)\\.json$)"
+      },
+      {
+        "namespace": "^xercapaint$",
+        "path": "^advancement/recipe/"
+      }
+    ]
+  }
+}
