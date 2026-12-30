@@ -1,7 +1,7 @@
 # Animals: where they live, and why each rule says what it says
 
 This is the long version of the `why` lines in
-`server-overrides/config/elysium-seasonal-spawns/*.rules`. The rules are
+`overrides/config/elysium-seasonal-spawns/*.rules`. The rules are
 what the game runs. This page is what to read when you want to change
 one.
 
@@ -286,7 +286,10 @@ the continent. They crowd the waterholes.
 - **Confidence.** reasoned. The one page I found (a news story about
   one tortoise) gives no timings and does not back the numbers.
 
-### Capybara (`ambient_creatures:capybara`)
+### Capybara (`naturalist:capybara`)
+
+The Ambient Creatures capybara (`ambient_creatures:capybara`), which the lines below
+describe, is switched off.
 
 - **In the pack.** Swamp, mangrove swamp, jungle, sparse jungle, bamboo
   jungle, river and savanna. Savanna has the heaviest weight (30).

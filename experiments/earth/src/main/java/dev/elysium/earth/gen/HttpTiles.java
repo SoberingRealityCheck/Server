@@ -87,6 +87,12 @@ final class HttpTiles implements TileSource {
         }
     }
 
+    /** As last heard from the service, which may be out of reach just now; the tiles kept here are of that version then. */
+    @Override public String edition() {
+        try { return "map " + Files.readString(folder.root().resolve("version")).strip(); }
+        catch (IOException none) { return ""; }
+    }
+
     @Override public byte[] read(int level, int tx, int tz) throws IOException {
         byte[] file = get(level, tx, tz, ".elt");
         // Whoever walks here needs what lies around it next.
@@ -142,7 +148,7 @@ final class HttpTiles implements TileSource {
             }));
         }
         try {
-            return DataWaits.get(known, io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS);
+            return DataWaits.get(known, Patience.left(PATIENCE_MS), TimeUnit.MILLISECONDS);
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("town file " + name + " is still on its way", late);
         } catch (InterruptedException stopped) {
@@ -155,7 +161,7 @@ final class HttpTiles implements TileSource {
         byte[] file = folder.file(level, tx, tz, type);
         if (file != null) return file;
         try {
-            return DataWaits.get(want(level, tx, tz, type, 0), io.github.pirut.chunks3.gen.Search.left(PATIENCE_MS), TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
+            return DataWaits.get(want(level, tx, tz, type, 0), Patience.left(PATIENCE_MS), TimeUnit.MILLISECONDS) ? folder.file(level, tx, tz, type) : null;
         } catch (TimeoutException | ExecutionException late) {
             throw new Missing("tile " + name(level, tx, tz, type) + " is still on its way", late);
         } catch (InterruptedException stopped) {

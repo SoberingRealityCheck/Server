@@ -1,7 +1,9 @@
 package dev.elysium.guide.client;
 
 import dev.elysium.guide.Guide;
+import dev.elysium.guide.ElysiumGuide;
 import dev.elysium.guide.Progress;
+import dev.elysium.guide.Study;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -92,7 +94,7 @@ final class GuideScreen extends Screen {
     private void contents(GuiGraphicsExtractor g, Progress p, int left, int right, int top, int mx, int my) {
         g.text(font, Component.translatable("item.elysium_guide.guidebook"), left, top, INK, false);
         g.fill(left, top + 11, left + TEXT, top + 12, SOFT);
-        wrapped(g, Component.translatable("elysium_guide.intro"), left, top + 18, SOFT, 14);
+        wrapped(g, Component.translatable("elysium_guide.intro", ElysiumGuideClient.PHOTO.getTranslatedKeyMessage()), left, top + 18, SOFT, 14);
         if (!WorkshopSpread.pages.isEmpty()) {
             link(g, Component.translatable("elysium_guide.workshop.link", WorkshopSpread.pages.size()).getString(), left, top + 168, mx, my,
                     () -> { chapter = WORKSHOP; WorkshopSpread.top(); });
@@ -154,7 +156,7 @@ final class GuideScreen extends Screen {
                 g.fill(x, ly + 9, x + TEXT, ly + 10, SOFT);
             } else if (row.species() != null) {
                 String id = row.species().id();
-                link(g, clip(row.species().name(), TEXT - 6), x + 6, ly, mx, my, () -> species = id);
+                link(g, clip(row.species().name(), TEXT - 6), x + 6, ly, mx, my, () -> { species = id; });
             }
         }
         if (listScroll + fit < rows.size()) g.text(font, "▼", x + TEXT - 6, y + 192, SOFT, false);
@@ -164,8 +166,33 @@ final class GuideScreen extends Screen {
         link(g, "‹ " + Component.translatable("elysium_guide.list").getString(), x, y + 192, mx, my, () -> species = null);
         g.text(font, clip(s.name(), TEXT), x, y, INK, false);
         wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
-        photo(g, p, s.id(), x + 27, y + 24, 80, 80);
-        wrapped(g, Component.literal(s.text()), x, y + 111, INK, 9);
+        photo(g, p, s.id(), x + (s.animal() ? 17 : 27), y + 24, s.animal() ? 84 : 80, s.animal() ? 84 : 80);
+        if (s.animal()) hints(g, p, s, x + TEXT - 17, y + 22, mx, my);
+        wrapped(g, Component.literal(Study.of(s).bio(s.text(), p.parts(s.id()))), x, y + 114, INK, 8);
+    }
+
+    /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
+    private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
+        Study study = Study.of(s);
+        for (int part : new int[]{Study.WHERE, Study.WHEN, Study.DOING}) {
+            if ((study.parts() & part) == 0) continue;
+            boolean have = (p.parts(s.id()) & part) != 0;
+            for (String icon : study.icons(part)) {
+                hint(g, icon, x, y, 16, have ? INK : 0x5580684a);
+                // An earned one says what it stands for; a faint one keeps that to itself.
+                if (have && mx >= x && mx < x + 18 && my >= y && my < y + 16)
+                    g.setTooltipForNextFrame(font, Component.translatable("elysium_guide.hint." + icon), mx, my);
+                y += 20;
+            }
+        }
+    }
+
+    private static final Identifier HINTS = ElysiumGuide.id("textures/gui/hints.png");
+
+    /** One of the small margin drawings, in any colour. */
+    static void hint(GuiGraphicsExtractor g, String icon, int x, int y, int size, int colour) {
+        int i = Study.ICONS.indexOf(icon);
+        if (i >= 0) g.blit(RenderPipelines.GUI_TEXTURED, HINTS, x, y, i * size, 0, size, size, size * Study.ICONS.size(), size, colour);
     }
 
     private void photo(GuiGraphicsExtractor g, Progress p, String key, int x, int y, int w, int h) {

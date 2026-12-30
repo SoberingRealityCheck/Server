@@ -23,8 +23,12 @@ public class TextBookmarkButton extends BookmarkButton {
 	@Override
 	public void renderTooltip(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick, boolean mouseOver) {
 		boolean isExtended = mouseOver || isSelected();
-		int centerOffsetX = (SHORT_WIDTH - font.width(label)) / 2;
-		context.text(font, label, getGuiX() + centerOffsetX + (isExtended ? 3 : 0), getGuiY() + 5, 0xFF000000, false);
+		float scale = Math.min(1, (SHORT_WIDTH - 2F) / font.width(label)); // "512m" is wider than the tab
+		context.pose().pushMatrix();
+		context.pose().translate(getGuiX() + (SHORT_WIDTH - font.width(label) * scale) / 2 + (isExtended ? 3 : 0), getGuiY() + 9 - 4 * scale);
+		context.pose().scale(scale, scale);
+		context.text(font, label, 0, 0, 0xFF000000, false);
+		context.pose().popMatrix();
 		if (!label.getString().equals("1c")) super.renderTooltip(context, mouseX, mouseY, partialTick, mouseOver);
 	}
 }

@@ -1,0 +1,55 @@
+package io.github.mortuusars.envelope.client.gui.screen;
+
+import io.github.mortuusars.envelope.Config;
+import io.github.mortuusars.envelope.Envelope;
+import io.github.mortuusars.mortaar.client.Minecrft;
+import io.github.mortuusars.envelope.world.mail.address.AllAddresses;
+import io.github.mortuusars.envelope.network.packet.serverbound.ServerboundMailboxAddressTagApplyPacket;
+import io.github.mortuusars.envelope.world.item.AddressTagItem;
+import io.github.mortuusars.envelope.world.mail.address.type.BlockAddress;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
+
+public class MailboxChangeAddressScreen extends AbstractMailboxAddressScreen {
+    protected final BlockPos pos;
+    protected final BlockState state;
+    protected final BlockEntity blockEntity;
+
+    public MailboxChangeAddressScreen(InteractionHand hand, AllAddresses knownAddresses,
+                                      BlockPos pos, BlockAddress existingAddress,
+                                      Component title) {
+        super(hand, knownAddresses, Optional.ofNullable(existingAddress), title);
+        this.pos = pos;
+        this.state = player.level().getBlockState(pos);
+        this.blockEntity = player.level().getBlockEntity(pos);
+    }
+
+    @Override
+    protected ItemStack getTargetPreview() {
+        return new ItemStack(state.getBlock().asItem());
+    }
+
+    @Override
+    protected void onConfirm() {
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Envelope.SoundEvents.UI_WRITE.get(), 1f));
+        if (Config.Server.MAILBOX_ADDRESS_EXPERIENCE_LEVELS_COST.get() > 0) {
+            player.level().playSound(player, pos, Envelope.SoundEvents.MAILBOX_CONNECT.get(), SoundSource.BLOCKS);
+        }
+        new ServerboundMailboxAddressTagApplyPacket(hand, getCurrentAddressId().trim(), pos).sendToServer();
+    }
+
+    @Override
+    protected boolean stillValid() {
+        return player.getItemInHand(hand).getItem() instanceof AddressTagItem
+              && Container.stillValidBlockEntity(blockEntity, player);
+    }
+}

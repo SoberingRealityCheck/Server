@@ -1,6 +1,5 @@
 package dev.elysium.atlas.client;
 
-import dev.elysium.atlas.bonfire.KindledCampfireBlock;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,7 +22,7 @@ import org.lwjgl.opengl.GL20;
 /**
  * Tells the shader pack where the nearby flames are and how bright each is this moment, so their light can flicker.
  * The blocks are asked of the level one by one, which also finds those in the cubic world. A program that declares
- * {@code elysiumFlames} gets them when it is bound; Illuminate does. A bonfire's Estus holds still and is left out.
+ * {@code elysiumFlames} gets them when it is bound; Illuminate does. A bonfire is a campfire and flickers like one.
  *
  * The rhythms, strengths and packing follow Firelight 1.0.4 by comedy01 (MIT, github.com/comedy01/Firelight), which
  * does this for the game's own shaders and is the reference for how it should look.
@@ -89,7 +88,7 @@ public final class FlameLight {
 
     private static Kind kind(BlockState state) {
         var block = state.getBlock();
-        if (block instanceof RedstoneTorchBlock || block instanceof RedstoneWallTorchBlock || block instanceof KindledCampfireBlock) return null;
+        if (block instanceof RedstoneTorchBlock || block instanceof RedstoneWallTorchBlock) return null;
         if (state.is(Blocks.SOUL_TORCH) || state.is(Blocks.SOUL_WALL_TORCH) || state.is(Blocks.SOUL_LANTERN)
                 || state.is(Blocks.SOUL_CAMPFIRE) || state.is(Blocks.SOUL_FIRE)) return Kind.SOUL;
         if (block instanceof CampfireBlock) return Kind.CAMPFIRE;

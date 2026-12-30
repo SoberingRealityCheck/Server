@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "never": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "minecraft:flour_from_acorns",
+      "minecraft:roasted_pinyon_nuts",
+      "minecraft:roasted_pinyon_nuts_from_campfire",
+      "minecraft:prickly_pear_jelly",
+      "minecraft:flour_from_cattails",
+      "minecraft:bark_tea"
+    ]
+  }
+}

@@ -46,6 +46,23 @@ public interface CubeGenerator {
     default void attach(ServerLevel level) {}
     /** Generated ground height (top solid block) for a column. */
     int surfaceY(int x, int z);
+    /** What this generator is made of beyond the mods installed, such as the version of its map: another answer means the same place may come out different. */
+    default String edition() { return ""; }
+    /** Hands over the notes on land already visited, which the generator must keep to. Called once, before {@link #attach}. */
+    default void remember(Explored explored) {}
+    /** A height, by cube Y, above which a cube column holds nothing generated. May be too high, never too low. */
+    default int highestCube(int cubeX, int cubeZ) {
+        int high = Integer.MIN_VALUE;
+        for (int i = 0; i < 256; i++) high = Math.max(high, skyTopY((cubeX << 4) + (i & 15), (cubeZ << 4) + (i >> 4)));
+        return high >> 4;
+    }
+    /**
+     * What stands on the ground of a cube column and reaches past it, such as a ruin: for each, the cube columns it covers and
+     * its lowest and highest cube Y. Whoever sees one end should find the rest unchanged later. Slow; call off-thread.
+     */
+    default List<Whole> wholes(int cubeX, int cubeZ) { return List.of(); }
+    /** Something built, by the {@link io.github.pirut.chunks3.CubeKey#column} of each cube column it covers. */
+    record Whole(it.unimi.dsi.fastutil.longs.LongList columns, int low, int high) {}
     /**
      * Lowest generated ground of a 16 by 16 cube column, for telling which cubes lie buried under it. Slow the first
      * time for a column; call off-thread.
@@ -65,6 +82,23 @@ public interface CubeGenerator {
      * worker threads.
      */
     void farColumn(int level, int columnX, int columnZ, FarColumn out);
+    /** One point of distant land: its ground, the top water block over it (or {@link Integer#MIN_VALUE}) and its biome (null when not asked for). */
+    record Glimpse(int ground, int water, @javax.annotation.Nullable net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome) {}
+    /**
+     * What a far level shows at a point, for maps of land nobody has been to. As cheap as the far view, and from the same
+     * data; the biome costs several times the height. Null where the generator can't say. Any thread; fails like {@link #farColumn}.
+     */
+    default @javax.annotation.Nullable Glimpse glimpse(int level, int x, int z, boolean biome) { return null; }
+
+    /** Top of the ground floor of the building on a column, or {@link Integer#MIN_VALUE} where none was generated. For maps. */
+    default int buildingFloor(int x, int z) { return Integer.MIN_VALUE; }
+    /** Something large that was built, for maps: what it is ({@code castle}, {@code village}, ...) and a block on the ground in its middle. */
+    record Place(String kind, net.minecraft.core.BlockPos at) {}
+    /**
+     * The places whose middle is in a rectangle of blocks, corners included. The server thread asks, about every half second
+     * for each player: must not wait, and leaves out what is not worked out yet.
+     */
+    default List<Place> places(int x0, int z0, int x1, int z1) { return List.of(); }
 
     /** Top block of the sea: players arrive on ground above it. */
     int seaLevel();

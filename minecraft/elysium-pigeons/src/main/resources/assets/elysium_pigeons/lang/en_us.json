@@ -1,5 +1,8 @@
 {
   "entity.elysium_pigeons.pigeon": "Pigeon",
   "subtitles.elysium_pigeons.coo": "Pigeon coos",
-  "subtitles.elysium_pigeons.flap": "Wings flap"
+  "subtitles.elysium_pigeons.flap": "Wings flap",
+  "subtitles.elysium_pigeons.eat": "Pigeon eats",
+  "subtitles.elysium_pigeons.hurt": "Pigeon hurts",
+  "subtitles.elysium_pigeons.death": "Pigeon dies"
 }

@@ -163,19 +163,20 @@ export class World extends DurableObject<Env> {
 
 	/**
 	 * Thins out old saves: every save of the last 24 hours, then one a day for 30
-	 * days. Then deletes chunks that no kept save uses. Runs only while asleep,
+	 * days, and those marked with "game.py keep" for good. Then deletes chunks that no kept save uses. Runs only while asleep,
 	 * when nothing is uploading.
 	 */
 	private async tidy(): Promise<void> {
 		const all = [...(await this.saves())].reverse(); // newest first
 		const latest = await this.get<Save | null>("latest", null);
+		const pinned = new Set(await this.get<string[]>("pinned", []));
 		const days = new Set<string>();
 		const keep: Save[] = [];
 		const drop: [string, Save][] = [];
 		for (const [id, s] of all) {
 			const age = Date.now() - s.at;
 			const day = new Date(s.at).toISOString().slice(0, 10);
-			const wanted = s.key === latest?.key || age < 24 * HOUR || (age < 30 * 24 * HOUR && !days.has(day));
+			const wanted = pinned.has(s.key) || s.key === latest?.key || age < 24 * HOUR || (age < 30 * 24 * HOUR && !days.has(day));
 			if (wanted) {
 				days.add(day);
 				keep.push(s);
@@ -279,6 +280,8 @@ export class World extends DurableObject<Env> {
 					running: this.container.running,
 					run: await this.get("run", 0),
 					world: this.env.WORLD_NAME,
+					// Set by game.py when it deploys, so it can tell when this version answers.
+					build: (this.env as Env & { BUILD?: string }).BUILD ?? null,
 					hoursThisMonth: Number((await this.get(`hours:${month()}`, 0)).toFixed(2)),
 					allowed: await this.get("allowed", []),
 					latest: await this.get("latest", null),
@@ -304,7 +307,10 @@ export class World extends DurableObject<Env> {
 			case "console":
 				return this.console(args.join(" "));
 			case "log":
-				return this.exec(["tail", "-n", args[0] ?? "60", "/run/elysium/server.log"]);
+				// With a pattern, all of this run is searched: only the last 60,000 characters come back.
+				return args[1]
+					? this.exec(["sh", "-c", 'grep -E -e "$1" /run/elysium/server.log | tail -n "$0"', args[0], args[1]])
+					: this.exec(["tail", "-n", args[0] ?? "60", "/run/elysium/server.log"]);
 			case "where": {
 				// Cloudflare names its data centres after airports.
 				const trace = "https://www.cloudflare.com/cdn-cgi/trace";
@@ -317,6 +323,17 @@ export class World extends DurableObject<Env> {
 			}
 			case "saves":
 				return [...(await this.saves()).values()].reverse();
+			case "keep": {
+				if (![...(await this.saves()).values()].some((s) => s.key === args[0])) throw new Error("No such save");
+				const pinned = [...new Set([...(await this.get<string[]>("pinned", [])), args[0]])];
+				await this.ctx.storage.put("pinned", pinned);
+				return pinned;
+			}
+			case "crashes": {
+				if (args[0]) return (await (await this.env.SAVES.get(inWorld(this.env, args[0])))?.text())?.slice(0, 900_000) ?? "No such report";
+				const page = await this.env.SAVES.list({ prefix: inWorld(this.env, "crashes/") });
+				return page.objects.map((o) => o.key.slice(inWorld(this.env, "").length)).reverse();
+			}
 			case "rollback": {
 				if (this.container.running) throw new Error("Put the server to sleep first");
 				const save = [...(await this.saves()).values()].find((s) => s.key === args[0]);
@@ -361,6 +378,11 @@ export class Saves extends WorkerEntrypoint<Env, { run: number }> {
 		}
 		if (route === "GET blobs" && /^[0-9a-f]{64}$/.test(id)) return found(await this.env.SAVES.get(inWorld(this.env, blobKey(id))));
 		if (route === "GET manifests" && /^[\w.-]+$/.test(id)) return found(await this.env.SAVES.get(inWorld(this.env, `manifests/${id}`)));
+		if (route === "PUT crashes" && (id === "crashed" || id === "hung")) {
+			const key = `crashes/${new Date().toISOString().replace(/[:.]/g, "-")}-run${run}-${id}.txt`;
+			await this.env.SAVES.put(inWorld(this.env, key), await request.arrayBuffer());
+			return new Response(key);
+		}
 		if (route === "POST commit") {
 			const { reason, files } = await request.json<Manifest & { reason: string }>();
 			const key = `manifests/${new Date().toISOString().replace(/[:.]/g, "-")}-run${run}.json`;

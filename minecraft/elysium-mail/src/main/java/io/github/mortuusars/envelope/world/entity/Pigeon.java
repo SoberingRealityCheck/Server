@@ -1,0 +1,889 @@
+package io.github.mortuusars.envelope.world.entity;
+
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.feline.Ocelot;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import io.github.mortuusars.envelope.util.compat.Nbt;
+import com.mojang.logging.LogUtils;
+import io.github.mortuusars.envelope.Config;
+import io.github.mortuusars.envelope.Envelope;
+import io.github.mortuusars.envelope.world.Position;
+import io.github.mortuusars.envelope.world.block.occupiable.Occupiable;
+import io.github.mortuusars.envelope.world.entity.ai.MailboxHandler;
+import io.github.mortuusars.envelope.world.entity.ai.PigeonholeHandler;
+import io.github.mortuusars.envelope.world.entity.ai.goal.*;
+import io.github.mortuusars.envelope.world.entity.ai.goal.courier.DeliverMailGoal;
+import io.github.mortuusars.envelope.world.entity.ai.goal.courier.GoToMailboxGoal;
+import io.github.mortuusars.envelope.world.entity.ai.goal.courier.LocateMailboxGoal;
+import io.github.mortuusars.envelope.world.entity.ai.goal.courier.StartDeliveryFromMailboxGoal;
+import io.github.mortuusars.envelope.world.entity.ai.goal.pigeon.*;
+import io.github.mortuusars.envelope.world.entity.spawning.SpawnableEntityData;
+import io.github.mortuusars.envelope.world.mail.delivery.*;
+import io.github.mortuusars.mortaar.bugger.Bugger;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.animal.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+import java.util.*;
+import java.util.function.Predicate;
+
+public class Pigeon extends Animal implements PhysicalCourier {
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final List<String> IGNORED_TAGS = Arrays.asList(
+          "Air",
+          "ArmorDropChances",
+          "ArmorItems",
+          "Brain",
+          "CanPickUpLoot",
+          "DeathTime",
+          "FallDistance",
+          "FallFlying",
+          "Fire",
+          "HandDropChances",
+          "HandItems",
+          "drop_chances",
+          "equipment",
+          "fall_distance",
+          "HurtByTimestamp",
+          "HurtTime",
+          "LeftHanded",
+          "Motion",
+          "NoGravity",
+          "OnGround",
+          "PortalCooldown",
+          "Pos",
+          "Rotation",
+          "SleepingX",
+          "SleepingY",
+          "SleepingZ",
+          "Passengers",
+          "UUID",
+          "leash",
+          "Sitting",
+          "Delivery"
+    );
+
+    public static final Predicate<LivingEntity> AVOID_SELECTOR = entity -> {
+        if (entity instanceof Cat) return Config.Server.PIGEON_HUNTED_BY_CAT.get();
+        if (entity instanceof Ocelot) return Config.Server.PIGEON_HUNTED_BY_OCELOT.get();
+        if (entity instanceof Fox) return Config.Server.PIGEON_HUNTED_BY_FOX.get();
+        return false;
+    };
+
+    public static final Predicate<ItemEntity> SEARCHED_FOOD_ITEMS_PREDICATE = item ->
+          item.isAlive() && !item.hasPickUpDelay() && item.getItem().is(Envelope.Tags.Items.PIGEON_FOOD);
+
+    public static final Predicate<Mob> FOLLOW_PREDICATE = mob -> Config.Server.PIGEON_EATS_SEEDS.get()
+          && Config.Server.VILLAGER_FEEDING_PIGEONS.get()
+          && mob instanceof Villager villager
+          && (!Config.Server.VILLAGER_FEEDING_PIGEONS_NITWIT_ONLY.get()
+          || villager.getVillagerData().profession().is(VillagerProfession.NITWIT))
+          && mob.getRandom().nextInt(60) == 0;
+
+    private static final EntityDataAccessor<Holder<PigeonVariant>> DATA_VARIANT = SynchedEntityData.defineId(Pigeon.class, Envelope.EntityDataSerializers.PIGEON_VARIANT.get());
+    private static final EntityDataAccessor<Boolean> DATA_DELIVERING = SynchedEntityData.defineId(Pigeon.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_MAIL = SynchedEntityData.defineId(Pigeon.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SERVICE = SynchedEntityData.defineId(Pigeon.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_TIRED_TICKS = SynchedEntityData.defineId(Pigeon.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_EATING_TICKS = SynchedEntityData.defineId(Pigeon.class, EntityDataSerializers.INT);
+
+    public float flap;
+    public float flapSpeed;
+    public float oFlapSpeed;
+    public float oFlap;
+    protected float flapping = 1.0F;
+    protected float nextFlap = 1.0F;
+
+    protected PigeonholeHandler pigeonholeHandler = new PigeonholeHandler();
+    protected MailboxHandler mailboxHandler = new MailboxHandler();
+
+    protected PigeonWanderGoal wanderGoal;
+    protected PigeonAvoidEntityGoal<Animal> avoidEntityGoal;
+
+    protected @Nullable Delivery delivery;
+    protected @Nullable CourierOrigin origin;
+    protected int timeInUltraWarmDimension;
+
+    public Pigeon(EntityType<? extends Pigeon> entityType, Level level) {
+        super(entityType, level);
+        moveControl = new FlyingMoveControl(this, 10, false);
+        setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+        setPathfindingMalus(PathType.FIRE, -1.0F);
+        setCanPickUpLoot(true);
+    }
+
+    // -- Spawn
+
+    public static boolean checkSpawnRules(EntityType<Pigeon> pigeon, LevelAccessor level,
+                                          EntitySpawnReason spawnType, BlockPos pos, RandomSource random) {
+        return level.getBlockState(pos.below()).is(Envelope.Tags.Blocks.PIGEONS_SPAWNABLE_ON)
+              && isBrightEnoughToSpawn(level, pos);
+    }
+
+    public static Pigeon createService(ServerLevel level) {
+        Pigeon pigeon = Objects.requireNonNull(Envelope.EntityTypes.PIGEON.get().create(level, EntitySpawnReason.EVENT),
+              "Failed to create an entity. This should not happen.");
+        pigeon.setVariant(PigeonVariant.getRandomServiceVariant(level.registryAccess(), level.getRandom()));
+        pigeon.setOrigin(CourierOrigin.service());
+        return pigeon;
+    }
+
+    public static void trySpawnGhost(ServerLevel level, ZombieVillager zombieVillager) {
+        RandomSource random = level.getRandom();
+        if (random.nextDouble() >= Config.Server.PIGEON_GHOST_CHANCE.get()
+              || level.isBrightOutside()
+              || level.getMoonBrightness(zombieVillager.blockPosition()) <= 0.9F) {
+            return;
+        }
+
+        int x = (4 + random.nextInt(8)) * (random.nextBoolean() ? -1 : 1);
+        int y = (4 + random.nextInt(8)) * (random.nextBoolean() ? -1 : 1);
+        BlockPos spawnPos = zombieVillager.blockPosition().offset(x, 0, y);
+        spawnPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, spawnPos);
+
+        if (level.isLoaded(spawnPos)
+              && Math.abs(zombieVillager.getBlockY() - spawnPos.getY()) <= 16 // Not too far
+              && SpawnPlacements.isSpawnPositionOk(Envelope.EntityTypes.PIGEON.get(), level, spawnPos)
+              && Envelope.EntityTypes.PIGEON.get().spawn(level, spawnPos, EntitySpawnReason.REINFORCEMENT) instanceof Pigeon pigeon) {
+            PigeonVariant.get(level.registryAccess(), PigeonVariant.GHOST)
+                  .ifPresent(pigeon::setVariant);
+            Vec3 pos = pigeon.position();
+            for (ServerPlayer player : level.players()) {
+                level.sendParticles(player, new DustParticleOptions(0x4eff63, 2f),
+                      true, true, pos.x(), pos.y() + 0.25f, pos.z(), 10, 0.5, 0.5, 0.5, 0);
+            }
+            LOGGER.debug("Spawned ghost pigeon at [{}]", spawnPos);
+        }
+    }
+
+    @Override
+    public @NotNull SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                                 EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        setVariant(PigeonVariant.getRandomSpawnVariant(level.registryAccess(), level.getRandom(), level.getBiome(blockPosition())));
+        getPigeonholeHandler().setRandomWantCooldownUpToDefault(level.getRandom());
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Animal.createAnimalAttributes()
+              .add(Attributes.MAX_HEALTH, 8.0)
+              .add(Attributes.FLYING_SPEED, 1F)
+              .add(Attributes.MOVEMENT_SPEED, 0.2F)
+              .add(Attributes.ATTACK_DAMAGE, 3.0);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VARIANT, PigeonVariant.withFallback(registryAccess(), Optional.empty()));
+        builder.define(DATA_DELIVERING, false);
+        builder.define(DATA_SERVICE, false);
+        builder.define(DATA_HAS_MAIL, false);
+        builder.define(DATA_TIRED_TICKS, 0);
+        builder.define(DATA_EATING_TICKS, 0);
+    }
+
+    // -- Variant
+
+    public @NotNull Holder<PigeonVariant> getVariant() {
+        return entityData.get(DATA_VARIANT);
+    }
+
+    public void setVariant(Holder<PigeonVariant> variant) {
+        entityData.set(DATA_VARIANT, variant);
+    }
+
+    // -- AI
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new DeliverMailGoal(this));
+        goalSelector.addGoal(1, avoidEntityGoal = new PigeonAvoidEntityGoal<>(this, Animal.class,
+              5, 0.5, 0.6, AVOID_SELECTOR));
+        goalSelector.addGoal(2, new PigeonPanicGoal(this, 3.5));
+        goalSelector.addGoal(2, new PigeonEnterPigeonholeGoal(this));
+        goalSelector.addGoal(3, new StartDeliveryFromMailboxGoal(this));
+        goalSelector.addGoal(4, new BreedGoal(this, 1.0));
+        goalSelector.addGoal(5, new TemptGoal(this, 1.25, itemStack -> itemStack.is(Envelope.Tags.Items.PIGEON_FOOD), false));
+        goalSelector.addGoal(6, new FollowParentGoal(this, 1.25));
+        goalSelector.addGoal(7, new PigeonLocatePigeonholeGoal(this));
+        goalSelector.addGoal(7, new PigeonGoToPigeonholeGoal(this));
+        goalSelector.addGoal(7, new LocateMailboxGoal(this, 32, 0.05f));
+        goalSelector.addGoal(7, new PigeonSitGoal(this));
+        goalSelector.addGoal(8, new GoToMailboxGoal(this));
+        goalSelector.addGoal(9, new PigeonSearchForFoodGoal(this));
+        goalSelector.addGoal(9, new FollowSpecificMobGoal(this, FOLLOW_PREDICATE, 0.5, 3, 8));
+        goalSelector.addGoal(10, wanderGoal = new PigeonWanderGoal(this, 0.5));
+        goalSelector.addGoal(11, new FloatGoal(this));
+        goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(13, new LookAtPlayerGoal(this, Villager.class, 8.0F, 0.01F));
+    }
+
+    @Override
+    protected @NotNull FlyingPathNavigation createNavigation(Level level) {
+        FlyingPathNavigation navigation = new PigeonFlyingPathNavigation(this, level);
+        navigation.setCanOpenDoors(false);
+        navigation.setCanFloat(true);
+        navigation.getNodeEvaluator().setCanPassDoors(true);
+        return navigation;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        this.calculateFlapping();
+
+        if (getVariant().is(PigeonVariant.GHOST) && level().getRandom().nextInt(10) == 0) {
+            level().addParticle(new DustParticleOptions(0x4eff63, 1f),
+                  position().x + getRandom().nextFloat() * 0.6f - 0.3f,
+                  position().y + getRandom().nextFloat() * 0.6f - 0.1f,
+                  position().z + getRandom().nextFloat() * 0.6f - 0.3f, 0, 0, 0);
+        }
+
+        if (isNoAi()) {
+            return;
+        }
+
+        getPigeonholeHandler().tick(this, level());
+        getMailboxHandler().tick(this, level());
+
+        if (getTiredTicks() > 0) {
+            setTiredTicks(getTiredTicks() - 1);
+
+            if (level().getRandom().nextInt(32) == 0) {
+                level().addParticle(ParticleTypes.SMOKE,
+                      position().x + getRandom().nextFloat() * 0.25f,
+                      position().y + getRandom().nextFloat() * 0.25f,
+                      position().z + getRandom().nextFloat() * 0.25f, 0, 0, 0);
+            }
+        }
+
+        if (isSitting() && getNavigation().isInProgress()) {
+            setSitting(false);
+        }
+
+        ItemStack mainHandItem = getMainHandItem();
+        if (isFood(mainHandItem)) {
+            setEatingTicks(getEatingTicks() + 1);
+
+            if (getEatingTicks() == 5) {
+                if (level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(mainHandItem)),
+                          position().x, position().y + 0.3, position().z, 5, 0.25, 0.25, 0.25, 0);
+                }
+                playSound(getEatingSound(mainHandItem), 0.5f, getRandom().nextFloat() * 0.2f + 0.9f);
+            }
+
+            if (getEatingTicks() >= 10) {
+                setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                setEatingTicks(0);
+            }
+        } else if (getEatingTicks() > 10) {
+            setEatingTicks(0);
+        }
+
+        if (Config.Server.PIGEON_CONVERT_INTO_CHARRED.get() && level() instanceof ServerLevel serverLevel) {
+            if (canConvert()) {
+                timeInUltraWarmDimension++;
+            } else {
+                timeInUltraWarmDimension = 0;
+            }
+
+            if (timeInUltraWarmDimension > Config.Server.PIGEON_CONVERT_INTO_CHARRED_TICKS.get() && !isDeadOrDying()) {
+                convert(serverLevel);
+            }
+        }
+    }
+
+    public boolean canConvert() {
+        return level().environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, position()) && !isNoAi();
+    }
+
+    protected void convert(ServerLevel serverLevel) {
+        ItemStack carriedMail = getCurrentDelivery().map(Delivery::getMail).orElse(ItemStack.EMPTY);
+        @Nullable CharredPigeon charredPigeon = convertTo(Envelope.EntityTypes.CHARRED_PIGEON.get(), ConversionParams.single(this, true, true), converted -> {});
+        if (charredPigeon != null) {
+            charredPigeon.setCarriedMail(carriedMail);
+            charredPigeon.setDeltaMovement(getDeltaMovement());
+            charredPigeon.setXRot(getXRot());
+            charredPigeon.setYHeadRot(getYHeadRot());
+            charredPigeon.setYRot(getYRot());
+            if (getNavigation().getTargetPos() != null) {
+                charredPigeon.getNavigation().moveTo(charredPigeon.getNavigation().createPath(getNavigation().getTargetPos(), 1), 1);
+            }
+
+            serverLevel.playSound(null, charredPigeon, Envelope.SoundEvents.IGNITE.get(), SoundSource.NEUTRAL, 0.6f, 1);
+            serverLevel.sendParticles(ParticleTypes.FLAME, position().x, position().y + 0.2, position().z, 15, 0.4, 0.4, 0.4, 0);
+            serverLevel.sendParticles(ParticleTypes.LAVA, position().x, position().y + 0.2, position().z, 6, 0.4, 0.4, 0.4, 0);
+        }
+    }
+
+    @Override
+    public void checkDespawn() {
+        // This method seems to be called every tick, even if entity is not in ticking range
+        // It's a good place to check if courier should be transitioned to background
+        if (level() instanceof ServerLevel level && !isNoAi() && isDelivering() && !Position.isInSimulationDistance(level, this)) {
+            transitionToBackground(level);
+            return;
+        }
+
+        super.checkDespawn();
+    }
+
+    @Override
+    public boolean isPersistenceRequired() {
+        // Not sure if this changes much, but just to make sure.
+        return super.isPersistenceRequired() || isDelivering() || getPigeonholeHandler().getHomePos() != null;
+    }
+
+    protected void calculateFlapping() {
+        this.oFlap = this.flap;
+        this.oFlapSpeed = this.flapSpeed;
+        this.flapSpeed = this.flapSpeed + (float) (!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
+        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
+        if (!this.onGround() && this.flapping < 1.0F) {
+            this.flapping = 1.0F;
+        }
+
+        this.flapping *= 0.9F;
+        Vec3 vec3 = this.getDeltaMovement();
+        if (!this.onGround() && vec3.y < 0.0) {
+            float descendRate = getDescendRate();
+            this.setDeltaMovement(vec3.multiply(1, descendRate, 1));
+        }
+
+        this.flap = this.flap + this.flapping * 2.0F;
+    }
+
+    protected float getDescendRate() {
+        if (delivery != null) {
+            if (delivery.getPhase().isDescending()) return 0.9f;
+            if (delivery.getPhase().isAscending()) return 0.5f;
+        }
+        return 0.75f;
+    }
+
+    @Override
+    public boolean wantsToPickUp(ServerLevel level, ItemStack stack) {
+        return canHoldItem(stack);
+    }
+
+    @Override
+    public boolean canHoldItem(ItemStack stack) {
+        return Config.Server.PIGEON_EATS_SEEDS.get()
+              && onGround()
+              && getMainHandItem().isEmpty()
+              && isFood(stack)
+              && getEatingTicks() <= 0;
+    }
+
+    @Override
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
+        if (getRandom().nextInt(10) != 0) {
+            return;
+        }
+        ItemStack item = itemEntity.getItem();
+        if (itemEntity.onGround() && distanceTo(itemEntity) < 1 && canHoldItem(item)) {
+            if (item.getCount() > 1) {
+                spawnAtLocation(level, item.split(item.getCount() - 1));
+            }
+
+            onItemPickup(itemEntity);
+            setItemSlot(EquipmentSlot.MAINHAND, item.split(1));
+            take(itemEntity, item.getCount());
+            itemEntity.discard();
+            setEatingTicks(0);
+        }
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && (origin == null || !origin.isService());
+    }
+
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
+        super.dropAllDeathLoot(level, damageSource);
+        getCurrentDelivery().ifPresent(delivery -> diedWhileDelivering(level, damageSource, delivery));
+    }
+
+    // -- Properties
+
+    public boolean isSitting() {
+        return getPose() == Pose.SITTING;
+    }
+
+    public void setSitting(boolean sitting) {
+        setPose(sitting ? Pose.SITTING : Pose.STANDING);
+    }
+
+    @Override
+    public boolean isDelivering() {
+        return entityData.get(DATA_DELIVERING);
+    }
+
+    public void setDelivering(boolean delivering) {
+        entityData.set(DATA_DELIVERING, delivering);
+    }
+
+    public boolean hasMail() {
+        return entityData.get(DATA_HAS_MAIL);
+    }
+
+    public void setHasMail(boolean hasMail) {
+        entityData.set(DATA_HAS_MAIL, hasMail);
+    }
+
+    public boolean isService() {
+        return entityData.get(DATA_SERVICE);
+    }
+
+    public void setService(boolean service) {
+        entityData.set(DATA_SERVICE, service);
+    }
+
+    public boolean isTired() {
+        return getTiredTicks() > 0;
+    }
+
+    public int getTiredTicks() {
+        return entityData.get(DATA_TIRED_TICKS);
+    }
+
+    public void setTiredTicks(int ticks) {
+        if (ticks <= 0 && getTiredTicks() > 0 && level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                  position().x, position().y + getBoundingBox().getYsize() / 2f, position().z,
+                  7, 0.25, 0.25, 0.25, 0);
+        }
+
+        entityData.set(DATA_TIRED_TICKS, ticks);
+    }
+
+    public int getEatingTicks() {
+        return entityData.get(DATA_EATING_TICKS);
+    }
+
+    public void setEatingTicks(int ticks) {
+        entityData.set(DATA_EATING_TICKS, ticks);
+    }
+
+    public boolean hasMailmanHat() {
+        return isService();
+    }
+
+    @Nullable
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        @Nullable Pigeon offspring = Envelope.EntityTypes.PIGEON.get().create(level, EntitySpawnReason.EVENT);
+        if (offspring != null && otherParent instanceof Pigeon otherPigeon) {
+            Holder<PigeonVariant> variant = getRandom().nextBoolean() ? this.getVariant() : otherPigeon.getVariant();
+            if (!variant.value().inheritable()) {
+                variant = PigeonVariant.withFallback(registryAccess(), PigeonVariant.getRandomVariant(registryAccess(), getRandom(),
+                      PigeonVariant::inheritable, v -> v.weights().common()));
+            }
+            offspring.setVariant(variant);
+        }
+        return offspring;
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return stack.is(Envelope.Tags.Items.PIGEON_FOOD);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+        if (isDeadOrDying()) return false;
+
+        if (getRandom().nextDouble() < Config.Server.DELIVERY_COURIER_DAMAGE_EVASION_CHANCE.get()
+              && !source.is(Envelope.Tags.DamageTypes.BYPASSES_COURIER_DELIVERY_EVASION)) {
+
+            if (level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.POOF, position().x, position().y, position().z, 3, 0.3, 0.3, 0.3, 0);
+                level.playSound(null, this, Envelope.SoundEvents.COURIER_EVADE.get(), SoundSource.NEUTRAL, 1,
+                      getRandom().nextFloat() * 0.1f + 0.95f);
+            }
+
+            return false;
+        }
+
+        return super.hurtServer(serverLevel, source, amount);
+    }
+
+    @Override
+    protected boolean isFlapping() {
+        return flyDist > nextFlap;
+    }
+
+    @Override
+    protected void onFlap() {
+        playSound(Envelope.SoundEvents.PIGEON_FLY.get(), 0.15F, 1.0F);
+        nextFlap = flyDist + flapSpeed / 2.0F;
+    }
+
+    public boolean isFlying() {
+        return !this.onGround() && !isPassenger();
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
+    @Override
+    protected float getFlyingSpeed() {
+        // Some mods seem to request speed on the client, and it crashes if not accounted for
+        if (avoidEntityGoal == null) {
+            return 0.0275f;
+        }
+
+        if (isPanicking() || avoidEntityGoal.isAvoiding()) return 0.030f;
+        if (isTired()) return 0.0175f;
+        return 0.0275f;
+    }
+
+    @Override
+    public @NotNull Vec3 getLeashOffset() {
+        return new Vec3(0.0, getEyeHeight() * 0.65F, getBbWidth() * 0.4F);
+    }
+
+    public PigeonWanderGoal getWanderGoal() {
+        return wanderGoal;
+    }
+
+    // -- Pigeonhole
+
+    public @NotNull PigeonholeHandler getPigeonholeHandler() {
+        return pigeonholeHandler;
+    }
+
+    public void setPigeonholeHandler(PigeonholeHandler handler) {
+        this.pigeonholeHandler = handler;
+    }
+
+    public void releasedFromPigeonhole(BlockPos pos, BlockState state, Occupiable.ReleaseReason releaseReason) {
+        if (releaseReason == Occupiable.ReleaseReason.EMERGENCY) {
+            getPigeonholeHandler().setEnterCooldown(200);
+        } else {
+            getPigeonholeHandler().setTargetPos(pos);
+            getPigeonholeHandler().setHomePos(pos);
+            getPigeonholeHandler().setDefaultWantCooldown();
+
+            if (isTired()) {
+                setTiredTicks(0);
+                if (level() instanceof ServerLevel level) {
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, position().x, position().y, position().z, 5, 0.25, 0.25, 0.25, 0);
+                }
+            }
+        }
+
+        getPigeonholeHandler().setTicksSinceLastRest(0);
+
+        // Immediately going for mailbox after release looks weird
+        getMailboxHandler().setLocateCooldown(level().getRandom().nextInt(20, MailboxHandler.DEFAULT_LOCATE_COOLDOWN));
+
+        // Force wandering immediately, instead of standing (or falling) in front of the Pigeonhole
+        // - looks especially stupid if there's an emergency
+        wanderGoal.trigger();
+    }
+
+    // -- Mailbox
+
+    public MailboxHandler getMailboxHandler() {
+        return mailboxHandler;
+    }
+
+    public void setMailboxHandler(MailboxHandler mailboxHandler) {
+        this.mailboxHandler = mailboxHandler;
+    }
+
+    // -- Sound
+
+    @Nullable
+    @Override
+    public SoundEvent getAmbientSound() {
+        return Envelope.SoundEvents.PIGEON_AMBIENT.get();
+    }
+
+    public @NotNull SoundEvent getEatingSound(ItemStack stack) {
+        return Envelope.SoundEvents.PIGEON_EAT.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return Envelope.SoundEvents.PIGEON_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return Envelope.SoundEvents.PIGEON_DEATH.get();
+    }
+
+    /**
+     * Overwritten to use entity instead of entity position.
+     * This properly updates sound position for longer sounds and stops ambient sounds when entity dies.
+     * I think that might be a bug that Mojang doesn't use entity overload, but maybe it's for some optimization, idk.
+     */
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        if (!isSilent()) {
+            level().playSound(null, this, sound, getSoundSource(), volume, pitch);
+        }
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        playSound(Envelope.SoundEvents.PIGEON_STEP.get(), 0.15F, 1.0F);
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return getPitch(random) + (isBaby() ? 0.3f : 0);
+    }
+
+    public static float getPitch(RandomSource random) {
+        return (random.nextFloat() - random.nextFloat()) * 0.1F + 1.0F;
+    }
+
+    @Override
+    public @NotNull SoundSource getSoundSource() {
+        return SoundSource.NEUTRAL;
+    }
+
+    // -- Interaction
+
+    @Override
+    public boolean isPushable() {
+        return true;
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!(entity instanceof Player)) {
+            super.doPush(entity);
+        }
+    }
+
+    @Override
+    public @NotNull InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player.getItemInHand(hand).is(Items.DEBUG_STICK)) {
+            setNoAi(!isNoAi());
+            player.sendOverlayMessage(Component.literal("Set NoAI of " + getName().getString() + " to: " + isNoAi()));
+            return InteractionResult.SUCCESS;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    // -- Courier
+
+    @Override
+    public CourierProperties getCourierProperties() {
+        return new CourierProperties(Config.Server.PIGEON_DELIVERY_TRAVEL_SPEED.get());
+    }
+
+    @Override
+    public boolean canStartDelivery() {
+        return !isLeashed() && !isTired() && level().isBrightOutside() && !level().isRaining() && !level().isThundering();
+    }
+
+    @Override
+    public Optional<Delivery> getCurrentDelivery() {
+        return Optional.ofNullable(delivery);
+    }
+
+    @Override
+    public void setDelivery(@Nullable Delivery delivery) {
+        if (delivery == null && this.delivery == null) {
+            return;
+        }
+        this.delivery = delivery;
+        onDeliveryChanged();
+    }
+
+    @Override
+    public void startDelivery(Delivery delivery) {
+        PhysicalCourier.super.startDelivery(delivery);
+        if (origin == null) {
+            origin = CourierOrigin.regular(blockPosition());
+        }
+    }
+
+    @Override
+    public void onDeliveryChanged() {
+        if (!level().isClientSide()) {
+            setDelivering(getCurrentDelivery().isPresent());
+            setHasMail(delivery != null && !delivery.getMail().isEmpty());
+        }
+    }
+
+    @Override
+    public @NotNull CourierOrigin getCourierOrigin() {
+        if (origin == null) {
+            LOGGER.warn("Origin of a Pigeon was not set properly. Current position will be used as origin instead.");
+            origin = CourierOrigin.regular(blockPosition());
+        }
+        return origin;
+    }
+
+    public void setOrigin(@Nullable CourierOrigin origin) {
+        this.origin = origin;
+        setService(origin != null && origin.isService());
+    }
+
+    @Override
+    public SpawnableEntityData toSpawnableCourierData() {
+        return SpawnableEntityData.of(this, IGNORED_TAGS);
+    }
+
+    @Override
+    public void endDelivery(ServerLevel level, Delivery delivery) {
+        if (!delivery.getMail().isEmpty()) {
+            spawnAtLocation(level, delivery.getMail().copy());
+            Pigeon.LOGGER.info("{} has dropped undelivered mail on the ground.", getName().getString());
+            delivery.setMail(ItemStack.EMPTY);
+        }
+
+        setDelivery(null);
+
+        if (getCourierOrigin().isService()) {
+            //TODO: Go back to ascend pos and then vanish
+            // (though this might not be necessary as service courier endpoint is not a mailbox, unless spawned manually)
+            onVanished(level);
+            discard();
+        } else {
+            setOrigin(null);
+            getPigeonholeHandler().setTargetPos(getPigeonholeHandler().getHomePos());
+            // Prevent Pigeon entering Pigeonhole immediately:
+            getPigeonholeHandler().setWantCooldown(20);
+            setTiredTicks(Config.Server.PIGEON_DELIVERY_TIRED_TICKS.get());
+            playAmbientSound();
+        }
+    }
+
+    // -- Save / Load
+
+    @Override
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        CompoundTag tag = new CompoundTag();
+        tag.put("PigeonholeHandler", PigeonholeHandler.CODEC.encode(getPigeonholeHandler(), NbtOps.INSTANCE, new CompoundTag()).getOrThrow());
+        tag.put("MailboxHandler", MailboxHandler.CODEC.encode(getMailboxHandler(), NbtOps.INSTANCE, new CompoundTag()).getOrThrow());
+        getVariant()
+              .unwrapKey()
+              .ifPresent(key -> tag.putString("Variant", key.identifier().toString()));
+        if (isSitting()) tag.putBoolean("Sitting", true);
+        if (getTiredTicks() > 0) tag.putInt("TiredTicks", getTiredTicks());
+        if (getEatingTicks() > 0) tag.putInt("EatingTicks", getEatingTicks());
+
+        if (timeInUltraWarmDimension > 0) tag.putInt("TimeInUltraWarmDimension", timeInUltraWarmDimension);
+
+        if (delivery != null) {
+            Delivery.CODEC.encodeStart(registryAccess().createSerializationContext(NbtOps.INSTANCE), delivery)
+                  .resultOrPartial(LOGGER::error)
+                  .ifPresent(value -> tag.put("Delivery", value));
+        }
+
+        if (origin != null) {
+            CourierOrigin.CODEC.encodeStart(NbtOps.INSTANCE, origin)
+                  .resultOrPartial(LOGGER::error)
+                  .ifPresent(value -> tag.put("Origin", value));
+        }
+        Nbt.write(output, tag);
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        CompoundTag tag = Nbt.read(input);
+
+        PigeonholeHandler.CODEC.parse(NbtOps.INSTANCE, tag.getCompoundOrEmpty("PigeonholeHandler"))
+              .resultOrPartial(e -> LOGGER.error("Cannot parse PigeonholeHandler from tag '{}': {}", tag.getCompoundOrEmpty("PigeonholeHandler"), e))
+              .ifPresent(this::setPigeonholeHandler);
+        MailboxHandler.CODEC.parse(NbtOps.INSTANCE, tag.getCompoundOrEmpty("MailboxHandler"))
+              .resultOrPartial(e -> LOGGER.error("Cannot parse MailboxHandler from tag '{}': {}", tag.getCompoundOrEmpty("MailboxHandler"), e))
+              .ifPresent(this::setMailboxHandler);
+
+        String variant = tag.getInt("Variant").isPresent()
+              ? PigeonVariant.fromLegacyId(tag.getIntOr("Variant", 0))
+              : tag.getStringOr("Variant", "");
+
+        Optional.ofNullable(Identifier.tryParse(variant))
+              .map(key -> ResourceKey.create(Envelope.Registries.PIGEON_VARIANT, key))
+              .flatMap(key -> registryAccess().lookupOrThrow(Envelope.Registries.PIGEON_VARIANT)
+                    .get(key))
+              .ifPresent(variantHolder -> setVariant(variantHolder));
+
+        setSitting(tag.getBooleanOr("Sitting", false));
+        setTiredTicks(tag.getIntOr("TiredTicks", 0));
+        setEatingTicks(tag.getIntOr("EatingTicks", 0));
+
+        timeInUltraWarmDimension = tag.getIntOr("TimeInUltraWarmDimension", 0);
+
+        if (tag.contains("Delivery")) {
+            setDelivery(Delivery.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.getCompoundOrEmpty("Delivery"))
+                  .resultOrPartial(e -> LOGGER.error("Cannot parse Delivery from tag '{}': {}", tag.getCompoundOrEmpty("Delivery"), e))
+                  .orElse(null)
+            );
+        }
+
+        if (tag.contains("Origin")) {
+            setOrigin(CourierOrigin.CODEC.parse(NbtOps.INSTANCE, tag.getCompoundOrEmpty("Origin"))
+                  .resultOrPartial(e -> LOGGER.error("Cannot parse CourierOrigin from tag '{}': {}", tag.getCompoundOrEmpty("Origin"), e))
+                  .orElse(null));
+        }
+
+        setDelivering(delivery != null);
+        setHasMail(delivery != null && !delivery.getMail().isEmpty());
+    }
+}

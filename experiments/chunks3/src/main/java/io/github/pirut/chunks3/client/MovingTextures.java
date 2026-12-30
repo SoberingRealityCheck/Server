@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * chunk sections report, and it draws none here, so flames stood still. Each cube remembers its moving textures and
  * reports them in every frame it is drawn. Without Sodium the game moves every texture and there is nothing to do.
  */
-final class MovingTextures {
+public final class MovingTextures {
     private static final boolean SODIUM = Loader.INSTANCE.hasClass("net.caffeinemc.mods.sodium.api.texture.SpriteUtil");
     static final List<TextureAtlasSprite> NONE = List.of();
     private static final Direction[] SIDES = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
@@ -57,6 +57,9 @@ final class MovingTextures {
     static void show(List<TextureAtlasSprite> sprites) {
         for (int i = 0; i < sprites.size(); i++) SpriteUtil.INSTANCE.markSpriteActive(sprites.get(i));
     }
+
+    /** The same for a block drawn some other way, such as across a screen. */
+    public static void show(BlockState state) { show(of(List.of(state))); }
 
     private static List<TextureAtlasSprite> find(BlockState state, BlockStateModelSet models) {
         Set<TextureAtlasSprite> found = new LinkedHashSet<>();

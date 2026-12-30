@@ -38,6 +38,11 @@ species:
     title: Lizard
     text: >-
       Warms itself on bare caliche and darts into cracks.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      Tan and white, with black horns that carry a single prong. Its eyes sit far back on the head and take in most of the horizon.
 departures:
-  - Pronghorn, prairie dog and burrowing owl are on the wishlist.
+  - Prairie dog and burrowing owl are on the wishlist.
   - The rabbit is vanilla's, not a jackrabbit.

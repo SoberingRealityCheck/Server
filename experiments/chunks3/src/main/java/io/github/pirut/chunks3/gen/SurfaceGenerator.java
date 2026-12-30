@@ -1,5 +1,6 @@
 package io.github.pirut.chunks3.gen;
 
+import io.github.pirut.chunks3.CubeKey;
 import io.github.pirut.chunks3.mc.Mc;
 import io.github.pirut.chunks3.mc.Nbt;
 import io.github.pirut.chunks3.far.Far;
@@ -103,19 +104,77 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         return sum / norm;
     }
 
+    // Land visited before ------------------------------------------------------------------------
+
+    @Nullable private volatile Explored explored;
+    /** This generator's land as it would be had nobody been anywhere yet. */
+    private final Explored.Land raw = new Explored.Land() {
+        @Override public void at(int level, int x, int z, int[] out) { if (level == 0) ground(x, z, out); else farGround(level, x, z, out); }
+        @Override public int sea() { return seaLevel(); }
+    };
+
+    @Override public final void remember(Explored explored) { this.explored = explored; }
+
+    /** {@link #ground} as it is in this world: kept to where land was visited before, and bent to meet that nearby. */
+    private void survey(int x, int z, int[] out) {
+        ground(x, z, out);
+        Explored old = explored;
+        if (old != null) old.shape(raw, 0, x, z, out);
+    }
+
+    /** Whether a cube column was visited under another edition, so that all that stood in it is in the save. */
+    private boolean old(int cx, int cz) { return explored != null && explored.foreign(cx, cz); }
+
+    @Override public final int highestCube(int cx, int cz) {
+        Column col = column(cx, cz);
+        int x0 = cx << 4, z0 = cz << 4;
+        int top = Math.max(col.maxWater, col.max + Math.max(vegetation.tallest(x0, z0, x0 + 15, z0 + 15, col.max), features != null ? FeaturePlants.TALLEST : 0));
+        VanillaStructures structures = vanilla;
+        if (structures != null) top = Math.max(top, structures.top(cx, cz));
+        for (Built b : built) top = Math.max(top, b.top(x0, z0, x0 + 15, z0 + 15));
+        return top >> 4;
+    }
+
+    /** Cube columns covered by something built that is still seen as one thing; a town is not. */
+    private static final int WHOLE = 64;
+
+    @Override public final List<Whole> wholes(int cx, int cz) {
+        List<Whole> found = new ArrayList<>();
+        VanillaStructures structures = vanilla;
+        if (structures != null) found.addAll(structures.wholes(cx, cz));
+        for (Built b : built) {
+            if (b.farthest() < 0 || !stands(b, cx, cz)) continue;
+            it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet covered = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
+            java.util.ArrayDeque<long[]> next = new java.util.ArrayDeque<>(List.of(new long[]{cx, cz}));
+            covered.add(CubeKey.column(cx, cz));
+            while (!next.isEmpty() && covered.size() <= WHOLE) {
+                long[] at = next.remove();
+                for (int side = 0; side < 4; side++) {
+                    int x = (int) at[0] + (side == 0 ? 1 : side == 1 ? -1 : 0), z = (int) at[1] + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                    if (stands(b, x, z) && covered.add(CubeKey.column(x, z))) next.add(new long[]{x, z});
+                }
+            }
+            if (covered.size() <= WHOLE) found.add(new Whole(new it.unimi.dsi.fastutil.longs.LongArrayList(covered), Integer.MAX_VALUE, Integer.MIN_VALUE));
+        }
+        return found;
+    }
+    private static boolean stands(Built b, int cx, int cz) { return b.top(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15) != Built.NOTHING; }
+
     // What stands in the land --------------------------------------------------------------------
 
     private final List<Built> built = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** Adds something that stands in the land. Call before any cube is made; what is added later is written over the rest. */
     public final void add(Built what) { built.add(what); }
 
-    private int builtTop(int x0, int z0, int x1, int z1) {
+    private int builtTop(int level, int x0, int z0, int x1, int z1) {
         int top = Built.NOTHING;
-        for (Built b : built) top = Math.max(top, b.top(x0, z0, x1, z1));
+        for (Built b : built) if (level <= b.farthest()) top = Math.max(top, b.top(x0, z0, x1, z1));
         return top;
     }
 
     @Override public int skyTopY(int x, int z) {
+        Explored.Note note = explored == null ? null : explored.note(x >> 4, z >> 4);
+        if (note != null) return note.sky()[(z & 15) << 4 | x & 15];
         int top = surfaceY(x, z);
         for (Built b : built) top = Math.max(top, b.skyTop(x, z));
         return top;
@@ -134,6 +193,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
 
     /** The same for a far level's voxel centre; levels with big voxels may use coarser, cheaper data. */
     protected Surface farSurface(int level, int x, int z, int ground, int water, int slope) { return surface(x, z, ground, water, slope); }
+
+    @Override public Glimpse glimpse(int level, int x, int z, boolean biome) {
+        int[] at = new int[2];
+        farGround(level, x, z, at);
+        return new Glimpse(at[0], at[1], biome ? farSurface(level, x, z, at[0], at[1], 0).biome() : null);
+    }
 
     /** Columns at most two above this level keep caves well under the ground, so seabeds and shores hold their water. */
     protected abstract int shoreLevel();
@@ -233,7 +298,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         int[] h = new int[18 * 18], w = new int[18 * 18], sample = new int[2];
         int x0 = cx << 4, z0 = cz << 4;
         for (int dz = -1; dz <= 16; dz++) for (int dx = -1; dx <= 16; dx++) {
-            ground(x0 + dx, z0 + dz, sample);
+            survey(x0 + dx, z0 + dz, sample);
             h[(dz + 1) * 18 + dx + 1] = sample[0];
             w[(dz + 1) * 18 + dx + 1] = sample[1];
         }
@@ -284,7 +349,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         long packed = known.get(i);
         if (packed != UNKNOWN) return packed;
         int[] sample = new int[2];
-        ground(x, z, sample);
+        survey(x, z, sample);
         packed = (long) sample[0] << 32 | sample[1] & 0xFFFFFFFFL;
         known.set(i, packed);
         return packed;
@@ -337,8 +402,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         out.packet = null;
         int v = 1 << level, width = 16 * v, x0 = columnX * width, z0 = columnZ * width, half = v >> 1;
         int[] ground = new int[18 * 18], water = new int[18 * 18], sample = new int[2];
+        Explored old = explored;
         for (int j = 0; j < 18; j++) for (int i = 0; i < 18; i++) {
-            farGround(level, x0 + (i - 1) * v + half, z0 + (j - 1) * v + half, sample);
+            int gx = x0 + (i - 1) * v + half, gz = z0 + (j - 1) * v + half;
+            farGround(level, gx, gz, sample);
+            if (old != null) old.shape(raw, level, gx, gz, sample);
             // Far below a water surface nothing shows, so deep seabeds are raised to save sections.
             int floor = sample[1] == DRY ? Integer.MIN_VALUE : sample[1] - width;
             ground[j * 18 + i] = Math.max(sample[0], floor);
@@ -386,7 +454,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         if (giants) max += Sequoia.TALLEST + 1;
         else if (v <= 4) max += vegetation.tallest(x0, z0, x0 + width - 1, z0 + width - 1, max) + 1;
         else if (v == 8) max += v;
-        int buildings = builtTop(x0, z0, x0 + width - 1, z0 + width - 1);
+        int buildings = builtTop(level, x0, z0, x0 + width - 1, z0 + width - 1);
         max = Math.max(max, buildings);
         int bottom = (min - v) >> (level + 4), highest = max >> (level + 4);
         // Columns taller than the section budget keep their top, where the view is.
@@ -469,7 +537,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             Built.Voxels voxels = (vx, vy, vz, state) -> {
                 if (vx >= 0 && vz >= 0 && vx < 16 && vz < 16 && vy >= 0 && vy < sections * 16) stack[vy >> 4].setBlockState(vx, vy & 15, vz, state, false);
             };
-            for (Built b : built) b.far(level, x0, base, z0, sections * 16, voxels);
+            for (Built b : built) if (level <= b.farthest()) b.far(level, x0, base, z0, sections * 16, voxels);
         }
         if (v <= 4 || giants) farTrees(level, x0, z0, bottom, stack, v > 4);
         for (LevelChunkSection section : stack) {
@@ -492,7 +560,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         }
         if (h < y0) return ceiling == Integer.MAX_VALUE ? AIR : WATER;
         if (h < y0 + v || y0 + v == ceiling) return top;
-        return h < y0 + 2 * v || y0 + 2 * v == ceiling ? under : STONE;
+        // Real ground has a few blocks of soil, which show in steps and banks where a voxel is one block.
+        return h < y0 + Math.max(2 * v, 4) || y0 + 2 * v == ceiling ? under : STONE;
     }
 
     /**
@@ -518,7 +587,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     }
 
     /**
-     * Rasterises the real trees into voxels of 2 or 4 blocks, or only the sequoias into wider
+     * Rasterises the real trees into voxels of 1, 2 or 4 blocks, or only the sequoias into wider
      * ones: a voxel turns to leaves or log once a quarter of it is (an eighth for sequoias, whose
      * crowns are looser than a voxel that wide).
      */
@@ -536,6 +605,8 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (block instanceof LeavesBlock || block instanceof HugeMushroomBlock) { leafCount[i]++; leafKind[i] = state; }
             else if (block instanceof RotatedPillarBlock && block != Blocks.MUDDY_MANGROVE_ROOTS) { logCount[i]++; logKind[i] = state; }
             else if (block == Blocks.SNOW) snowCount[i]++;
+            // Trunks and branches thinner than a block, from other mods: a voxel of one block can show them, where a wider one would be mostly air.
+            else if (v == 1 && bulky(state)) { logCount[i]++; logKind[i] = state; }
         };
         vegetation.trees(x0, baseY, z0, x0 + width - 1, baseY + height * v - 1, z0 + width - 1, giantsOnly, sink);
         int quarter = Math.max(1, v * v * v / (giantsOnly ? 8 : 4));
@@ -544,7 +615,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             int vx = i & 15, vz = i >> 4 & 15, vy = i >> 8;
             LevelChunkSection section = stack[vy >> 4];
             if (!section.getBlockState(vx, vy & 15, vz).isAir()) continue;
-            BlockState state = leafCount[i] >= quarter ? leafKind[i] : crownAt(leafKind, i, vx, vz);
+            BlockState state = leafCount[i] >= quarter ? leafKind[i] : v == 1 ? null : crownAt(leafKind, i, vx, vz);
             if (state == null) state = logKind[i];
             // Crowns' top leaves under snow that covers a quarter of the voxel, lying in it or just above, show white;
             // the leaves below them stay green, as the trees' sides do nearer.
@@ -554,6 +625,12 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             if (state == leafKind[i] && !covered && snow > 0 && snow * 4 >= v * v) state = SNOW_BLOCK;
             if (state != null) section.setBlockState(vx, vy & 15, vz, state, false);
         }
+    }
+
+    /** Whether a block fills enough of its place to stand for it: a thin log, but no vine or carpet. */
+    private static boolean bulky(BlockState state) {
+        var shape = state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO);
+        return !shape.isEmpty() && shape.bounds().getYsize() >= 0.25;
     }
 
     /**
@@ -639,9 +716,13 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         return copy;
     }
 
+    private static boolean above(Column col, int cy) { return cy << 4 > Math.max(col.max, col.maxWater); }
+
     /** A cube with all that is built and grows in it, each written over the last. */
     private LevelChunkSection draw(int cx, int cy, int cz, List<CompoundTag> blockEntities, List<CompoundTag> entities) {
         LevelChunkSection section = terrain(cx, cy, cz, blockEntities, entities);
+        // Over ground visited before stands what is in the save, and nothing that came later.
+        if (old(cx, cz) && above(column(cx, cz), cy)) return section;
         Vegetation.bees(section, cx << 4, cy << 4, cz << 4, blockEntities);
         VanillaStructures structures = vanilla;
         if (structures != null) {
@@ -722,7 +803,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
             int x = from.getX() + at.getX() * step, z = from.getZ() + at.getZ() * step;
             Holder<Biome> top;
             try {
-                ground(x, z, sample);
+                survey(x, z, sample);
                 top = coverAt(x, z, sample[0], sample[1]).biome();
             } catch (RuntimeException failure) {
                 if (missingData(failure)) continue;
@@ -758,11 +839,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
      */
     @Override public Holder<Biome> biome(int x, int y, int z) {
         int[] sample = new int[2];
-        ground(x + 1, z, sample); int east = sample[0];
-        ground(x - 1, z, sample); int west = sample[0];
-        ground(x, z + 1, sample); int south = sample[0];
-        ground(x, z - 1, sample); int north = sample[0];
-        ground(x, z, sample);
+        survey(x + 1, z, sample); int east = sample[0];
+        survey(x - 1, z, sample); int west = sample[0];
+        survey(x, z + 1, sample); int south = sample[0];
+        survey(x, z - 1, sample); int north = sample[0];
+        survey(x, z, sample);
         int cy = y >> 4;
         if ((cy << 4) + 15 < Math.min(Math.min(east, west), Math.min(Math.min(south, north), sample[0])) - 6) {
             Holder<Biome> cave = below.biome(below.kind(x >> 4, cy, z >> 4));
@@ -781,6 +862,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         @Override public boolean missingData(Throwable failure) { return SurfaceGenerator.this.missingData(failure); }
         @Override public boolean builtOver(int x, int z) { for (Built b : built) if (b.covers(x, z)) return true; return false; }
         @Override public boolean cleared(int x, int z) { return SurfaceGenerator.this.cleared(x, z); }
+        @Override public boolean old(int cx, int cz) { return SurfaceGenerator.this.old(cx, cz); }
         @Override public int ground(int x, int z) { return surfaceY(x, z); }
         @Override public int water(int x, int z) { return waterY(x, z); }
         @Override public Holder<Biome> biome(int x, int y, int z) { return biomeAt(x, y, z); }
@@ -829,6 +911,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
                 caveBiome != null ? Mc.biomes(biomeIds, caveBiome) : biomes(col, fallback));
         // Empty sky cubes: nothing generated, not even trees, above the tallest possible tree.
         if (y0 > Math.max(col.max + Math.max(vegetation.tallest(x0, z0, x0 + 15, z0 + 15, col.max), features != null ? FeaturePlants.TALLEST : 0), col.maxWater)) { section.recalcBlockCounts(); return section; }
+        if (old(cx, cz) && above(col, cy)) { section.recalcBlockCounts(); return section; }
         double[] caveField = y0 > col.max ? null : below.caveField(x0, y0, z0);
         int[] floor = new int[256], roof = new int[256];
         boolean ownRock = ownRock();

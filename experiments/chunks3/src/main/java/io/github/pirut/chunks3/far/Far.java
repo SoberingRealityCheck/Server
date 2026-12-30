@@ -22,7 +22,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * stands lower than the column's top.
  */
 public final class Far {
-    public static final int MIN_LEVEL = 1, MAX_LEVEL = 8, SIZE = 16;
+    /** Level 0 has voxels of one block. Only a zoomed view draws it; the levels round the player start at {@link #RING_LEVEL}. */
+    public static final int MIN_LEVEL = 0, MAX_LEVEL = 8, SIZE = 16;
+    /** The finest level kept round the player, next to the real blocks. */
+    public static final int RING_LEVEL = 1;
     /** The detail when nothing sets it: about 94 km. */
     public static final int DEFAULT_DETAIL = 11;
     /** Most detail the normal settings reach, in {@link #hole} columns: 24 is about 201 km. */
@@ -127,7 +130,7 @@ public final class Far {
     }
 
     /** Every column kept around a block position, coarsest first, including the middles finer levels replace. */
-    public static void around(int bx, int bz, LongConsumer out) { around(bx, bz, MIN_LEVEL, out); }
+    public static void around(int bx, int bz, LongConsumer out) { around(bx, bz, RING_LEVEL, out); }
 
     /** The same down to level {@code finest} only, as for a player too high or fast for the finer ones to matter or keep up. */
     public static void around(int bx, int bz, int finest, LongConsumer out) { around(bx, bz, finest, Far.hole, out); }
@@ -182,7 +185,7 @@ public final class Far {
     private static int hole(int level, int hole) { return level == MAX_LEVEL ? Math.min(hole, OUTER - 1) : hole; }
 
     /** True for the middle columns of a level around a position, which the next finer level draws instead. */
-    public static boolean refined(int level, int x, int z, int bx, int bz) { return refined(level, x, z, bx, bz, MIN_LEVEL); }
+    public static boolean refined(int level, int x, int z, int bx, int bz) { return refined(level, x, z, bx, bz, RING_LEVEL); }
 
     /** The same when level {@code finest} is the finest one drawn. */
     public static boolean refined(int level, int x, int z, int bx, int bz, int finest) {

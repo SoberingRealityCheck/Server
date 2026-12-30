@@ -68,6 +68,9 @@ final class Spyglass {
         if (seenAnimal != null && off == 0) return seenAnimal;
         Sighting plant = plant(player, progress, from, aim, held);
         if (seenAnimal == null) return plant;
+        // Someone still studying this animal is not looking at the bush in front of it.
+        if (held != null && held.entity() >= 0 && held.species().id().equals(seenAnimal.species().id())
+                && (Study.of(seenAnimal.species()).parts() & ~progress.parts(seenAnimal.species().id())) != 0) return seenAnimal;
         // A plant squarely under the crosshair that is still unrecorded beats an animal already recorded off to one side.
         if (plant != null && progress.species().containsKey(seenAnimal.species().id())
                 && !progress.species().containsKey(plant.species().id())) return plant;
@@ -76,7 +79,9 @@ final class Spyglass {
 
     /** Animals of any mod: anything alive that is not a monster, plus whatever a chapter lists. */
     private static boolean wildlife(Entity e) {
-        if (!(e instanceof LivingEntity) || !e.isAlive() || e.isSpectator() || e.isInvisible()) return false;
+        if (!e.isAlive() || e.isSpectator() || e.isInvisible()) return false;
+        if (Study.alias(e.getType()) != null) return true;
+        if (!(e instanceof LivingEntity)) return false;
         MobCategory category = e.getType().getCategory();
         // Some fish count as monsters to the spawner.
         return category != MobCategory.MONSTER && category != MobCategory.MISC || e instanceof Animal || e instanceof WaterAnimal
@@ -103,16 +108,26 @@ final class Spyglass {
         float distance = (float) player.getEyePosition().distanceTo(box.getCenter());
         int eco = Regions.at(level, e.getX(), e.getZ());
         if (eco == 0) eco = Regions.at(level, player.getX(), player.getZ());
-        String type = type(e), skin = Guide.SKINS.get(variant(e));
+        Study.Alias alias = Study.alias(e.getType());
+        String type = alias == null ? type(e) : alias.entity(), skin = skin(e);
 
-        Guide.Species s = Guide.find(Guide.CHAPTERS.get(eco), skin, type);           // the region's page first
+        Guide.Species s = skin == null ? null : Guide.find(Guide.CHAPTERS.get(eco), skin, null);
+        if (s == null && skin != null)                                              // a stray from another region is still itself
+            for (Guide.Chapter c : Guide.CHAPTERS.values()) if ((s = Guide.find(c, skin, null)) != null) break;
+        if (s == null) s = Guide.find(Guide.CHAPTERS.get(eco), null, type);         // the region's own page for the type first
         if (s == null)
             for (Guide.Chapter c : Guide.CHAPTERS.values()) if ((s = Guide.find(c, skin, type)) != null) break;
         if (s == null) s = Guide.unlisted(type);                                    // no page: still worth recording
         return new Sighting(s, eco, distance, extent, e.getId(), box.getCenter(), (float) size / 2);
     }
 
-    private static String type(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
+    /** The species id of the regional skin an animal wears, or null. */
+    static String skin(Entity e) {
+        Study.Alias alias = Study.alias(e.getType());
+        return alias == null ? Guide.SKINS.get(variant(e)) : alias.species();
+    }
+
+    static String type(Entity e) { return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(); }
 
     /** The regional skin an animal wears: Naturalist's variant name, or the vanilla variant of cows, pigs and wolves. */
     private static String variant(Entity e) {

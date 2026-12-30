@@ -26,6 +26,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,12 +36,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The part that touches the game. It stays thin on purpose. Every
@@ -53,6 +55,7 @@ import java.util.TreeMap;
  *   3. allows() asks Ecliptic Seasons for the season, works out which biome
  *      groups the spot is in, asks Rules for a chance, and rolls.
  *   4. A failed roll cancels that one spawn. Nothing else changes.
+ *   5. Land animals (not birds) go by HerdSpawns instead: rare, but in herds.
  *
  * Hack: this only filters picks the game already made. It cannot add an
  * animal, and it cannot push a chance above the pack's normal. To get
@@ -67,10 +70,12 @@ public final class SeasonalSpawns implements ModInitializer {
     private static volatile Rules rules = Rules.EMPTY;
     /** Null when there is no density.properties. Then nothing is thinned. */
     private static volatile Density density;
+    /** On while a command samples the mix of a biome, which herds would hide. */
+    private static boolean sampling;
 
-    // Server thread only. Both are cleared on every reload.
-    private static final Map<Identifier, Set<String>> GROUPS_OF_BIOME = new HashMap<>();
-    private static final Map<EntityType<?>, String> ID_OF_TYPE = new IdentityHashMap<>();
+    // World generation threads read these too. Both are cleared on every reload.
+    private static final Map<Identifier, Set<String>> GROUPS_OF_BIOME = new ConcurrentHashMap<>();
+    private static final Map<EntityType<?>, String> ID_OF_TYPE = new ConcurrentHashMap<>();
     /** animal id -> {allowed, vetoed}. For /seasonalspawns stats. */
     private static final Map<String, long[]> STATS = new TreeMap<>();
 
@@ -86,6 +91,7 @@ public final class SeasonalSpawns implements ModInitializer {
             reload();
             CapacityTable.rebuild(server, rules);
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> HerdSpawns.forget());
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> registerCommands(dispatcher));
     }
 
@@ -160,7 +166,7 @@ public final class SeasonalSpawns implements ModInitializer {
         if (patch != null && patch.quiet()) {
             return false;
         }
-        double chance = chanceAt(level, pos, type) * weightFactorAt(level, pos, type, category);
+        double chance = chanceAt(level, level.getBiome(pos), type) * weightFactorAt(level, pos, type, category);
         if (chance >= 1.0) {
             return true;
         }
@@ -182,6 +188,12 @@ public final class SeasonalSpawns implements ModInitializer {
         return thinned ? density : null;
     }
 
+    /** How land animals are met in this level, or null when the plain rules apply to them. */
+    static Herds herdsFor(ServerLevel level) {
+        Density current = densityFor(level, MobCategory.CREATURE);
+        return current == null || sampling ? null : current.herds();
+    }
+
     private static Density.Patch patchAt(ServerLevel level, BlockPos pos, MobCategory category) {
         Density current = densityFor(level, category);
         return current == null ? null
@@ -189,19 +201,49 @@ public final class SeasonalSpawns implements ModInitializer {
     }
 
     /** Called by NaturalSpawnerMixin. The listed group size, cut to what this patch allows. */
-    public static int groupSize(ServerLevel level, BlockPos pos, MobCategory category, int listed) {
+    public static int groupSize(ServerLevel level, BlockPos pos, SpawnerData animal, MobCategory category, int listed) {
+        Herds herds = category == MobCategory.CREATURE ? herdsFor(level) : null;
+        if (herds != null && herds.covers(idOf(animal.type()))) {
+            return Math.max(1, HerdSpawns.missing(level, herds, pos));
+        }
         Density.Patch patch = patchAt(level, pos, category);
         return patch == null ? listed : Math.min(listed, patch.groupLimit());
     }
 
     /**
-     * Called by NaturalSpawnerMixin for the animals the game places as it creates a chunk.
-     * They never pass through the spawn tick, so the patches have to be applied here too.
-     * A quiet patch places nothing. Runs on world generation threads; Density has no state.
+     * Called by NaturalSpawnerMixin with what the game picked at random for this spot. The answer
+     * is what may spawn, if anything.
      */
-    public static float generationChance(ServerLevel level, ChunkPos chunk, float listed) {
+    public static Optional<SpawnerData> pick(ServerLevel level, BlockPos pos, MobCategory category, SpawnerData picked,
+                                             RandomSource random) {
+        Herds herds = category == MobCategory.CREATURE ? herdsFor(level) : null;
+        if (herds != null && herds.covers(idOf(picked.type()))) {
+            return HerdSpawns.pick(level, herds, pos, picked);
+        }
+        return allows(level, pos, picked.type(), category, random) ? Optional.of(picked) : Optional.empty();
+    }
+
+    /**
+     * Called by NaturalSpawnerMixin when a new chunk places its first animals: the chance that it
+     * places a group, asked again after each one. Runs on world generation threads.
+     */
+    public static float generationChance(ServerLevel level, Holder<Biome> biome, ChunkPos chunk, float listed) {
+        Herds herds = herdsFor(level);
+        if (herds != null && HerdSpawns.owed(level, herds, biome, chunk)) {
+            return 1;
+        }
         Density.Patch patch = patchAt(level, chunk.getMiddleBlockPosition(0), MobCategory.CREATURE);
         return patch != null && patch.quiet() ? 0 : listed;
+    }
+
+    /** Called by NaturalSpawnerMixin. How many animals a new chunk places in one go. */
+    public static int generatedGroup(ServerLevel level, Holder<Biome> biome, ChunkPos chunk, SpawnerData animal, int listed) {
+        Herds herds = herdsFor(level);
+        if (herds != null && herds.covers(idOf(animal.type()))) {
+            return HerdSpawns.missing(level, herds, biome, chunk);
+        }
+        Density.Patch patch = patchAt(level, chunk.getMiddleBlockPosition(0), MobCategory.CREATURE);
+        return patch == null ? listed : Math.min(listed, patch.groupLimit());
     }
 
     /**
@@ -261,15 +303,19 @@ public final class SeasonalSpawns implements ModInitializer {
     }
 
     /** 1.0 when no rule applies, or when the dimension has no seasons. */
-    static double chanceAt(ServerLevel level, BlockPos pos, EntityType<?> type) {
+    static double chanceAt(ServerLevel level, Holder<Biome> biome, EntityType<?> type) {
         Rules current = rules;
         String id = idOf(type);
         if (current.sectionOf(id) == null || !Seasons.hasSeasons(level)) {
             return 1.0;
         }
-        Holder<Biome> biome = level.getBiome(pos);
         boolean tropical = Seasons.usesTropicalSeasons(biome);
         return current.chance(id, groupsOf(biome), tropical, Seasons.phase(level, tropical));
+    }
+
+    /** The weight an animal has in a biome right now: as listed, held to its cap, times its season's chance. */
+    static double weightNow(ServerLevel level, Holder<Biome> biome, EntityType<?> type, int listed) {
+        return listed * rules.weightFactor(idOf(type), listed) * chanceAt(level, biome, type);
     }
 
     static String idOfType(EntityType<?> type) {
@@ -375,6 +421,7 @@ public final class SeasonalSpawns implements ModInitializer {
             out.add("  (none. Every animal is at 1.00 here)");
         }
         out.addAll(capHere(source, level, pos));
+        out.add(HerdSpawns.nearest(level, pos));
         return out;
     }
 
@@ -438,11 +485,13 @@ public final class SeasonalSpawns implements ModInitializer {
         ServerLevel level = source.getLevel();
         BlockPos pos = BlockPos.containing(source.getPosition());
         Map<String, Integer> seen = new TreeMap<>();
+        sampling = true;
         for (int i = 0; i < count; i++) {
             var picked = NaturalSpawnerAccessor.elysium$pick(level, level.structureManager(),
                     level.getChunkSource().getGenerator(), category, level.getRandom(), pos);
             seen.merge(picked.map(p -> idOf(p.type())).orElse("(nothing: vetoed, or no animals here)"), 1, Integer::sum);
         }
+        sampling = false;
         List<String> out = new java.util.ArrayList<>();
         out.add(count + " " + category.getName() + " picks at " + pos.toShortString() + ":");
         seen.entrySet().stream()

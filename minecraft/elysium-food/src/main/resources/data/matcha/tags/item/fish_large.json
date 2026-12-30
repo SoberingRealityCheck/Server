@@ -1,0 +1,19 @@
+{
+  "values": [
+    {"id": "sealife:bass", "required": false},
+    {"id": "sealife:bowfin", "required": false},
+    {"id": "sealife:carp", "required": false},
+    {"id": "sealife:catfish", "required": false},
+    {"id": "sealife:chub", "required": false},
+    {"id": "sealife:lamprey", "required": false},
+    {"id": "sealife:manta_ray", "required": false},
+    {"id": "sealife:northern_pike", "required": false},
+    {"id": "sealife:perch", "required": false},
+    {"id": "sealife:pickerel", "required": false},
+    {"id": "sealife:silver_stripe_blaasop", "required": false},
+    {"id": "sealife:stingray", "required": false},
+    {"id": "sealife:tuna", "required": false},
+    {"id": "sealife:walleye", "required": false},
+    {"id": "sealife:whitemargin_stargazer", "required": false}
+  ]
+}

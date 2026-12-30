@@ -23,4 +23,9 @@ species:
   minecraft:cow:
     title: Cattle
     text: Range cattle left over from the ranches, now running free.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      It sheds the outer sheath of its horns every year, which no other horned animal does.
 departures: []

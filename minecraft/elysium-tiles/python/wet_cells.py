@@ -34,8 +34,8 @@ import shapely
 import shapely.geometry
 
 import abroad_cells
-from abroad_cells import SQUARE, ZOOMS, save
-from water_cells import REGIONS, cut, encode_rings, list_watersheds, project, read_layers, simplify
+from abroad_cells import SQUARE, UNSURE, ZOOMS, save
+from water_cells import LAKE, MARGIN, REGIONS, cut, encode_rings, list_watersheds, project, read_layers, simplify
 
 POND, MARSH, FLOODED = 1, 2, 3
 US_KINDS = {39001: POND, 39005: POND, 39006: POND, 43614: POND, 36100: POND, 46600: MARSH, 46601: MARSH, 46602: MARSH}
@@ -60,27 +60,52 @@ def start(path):
 def cells_from(shapes, kinds):
     """Cut shapes (in blocks) into cells, in the form that abroad_cells.make_packs joins."""
     cells = collections.defaultdict(list)
+    shapes, kinds = np.array(shapes, dtype=object), np.array(kinds, np.uint8)
     sizes = shapely.area(shapes)
-    for shape, kind, size in zip(shapes, kinds, sizes):
-        shore = shore_points(shape) if kind == POND else np.empty((0, 2), "<i4")
-        for zoom, (width, _, tolerance) in ZOOMS.items():
-            if size < SMALLEST[zoom]:
-                continue
-            simple = simplify(shape, tolerance)
-            for cell, piece in cut(simple, width, simple.bounds):
+    simple = (shapely.get_type_id(shapes) == 3) & (shapely.get_num_interior_rings(shapes) == 0)
+    shores = shore_points(shapes)
+    for zoom, (width, _, tolerance) in ZOOMS.items():
+        large = sizes >= SMALLEST[zoom]
+        # Nearly all are small and lie in one cell. Those are done together, which is ten times as fast.
+        bounds = shapely.bounds(shapes)
+        low, high = (bounds[:, :2] - MARGIN) // width, (bounds[:, 2:] + MARGIN) // width
+        at_once = large & simple & (low == high).all(axis=1)
+        chosen = np.flatnonzero(at_once)
+        for i, rings in zip(chosen, encode_together(shapely.simplify(shapes[chosen], tolerance))):
+            if rings:
+                shore = shores[i].tobytes() if kinds[i] == POND else b""
+                head = struct.pack("<BBH", kinds[i], len(shore) // 8, 1)
+                cells[zoom, int(low[i, 0]), int(low[i, 1])].append(head + shore + rings)
+        for i in np.flatnonzero(large & ~at_once):
+            shape = simplify(shapes[i], tolerance)
+            shore = shores[i].tobytes() if kinds[i] == POND else b""
+            for cell, piece in cut(shape, width, shape.bounds):
                 count, rings = encode_rings(piece)
                 if count:
-                    head = struct.pack("<BBH", kind, len(shore), count)
-                    cells[zoom, *cell].append(head + shore.tobytes() + rings)
+                    cells[zoom, *cell].append(struct.pack("<BBH", kinds[i], len(shore) // 8, count) + shore + rings)
     return {cell: (len(pieces), gzip.compress(b"".join(pieces), 1)) for cell, pieces in cells.items()}
 
 
-def shore_points(shape):
-    """Points at even steps along the outer shore, as quarter blocks."""
-    largest = max(shapely.get_parts(shape), key=lambda part: part.area)
-    ring = shapely.get_exterior_ring(largest)
+def encode_together(polygons):
+    """What encode_rings gives for each of these polygons without holes, or None for one that is too small to draw."""
+    points, owner = shapely.get_coordinates(polygons, return_index=True)
+    points = np.rint(points * 4).astype("<i4")
+    # Drop each ring's first point, which its last one repeats, and points that did not move.
+    keep = np.r_[False, (owner[1:] == owner[:-1]) & (points[1:] != points[:-1]).any(axis=1)] if len(owner) else []
+    points, owner = points[keep], owner[keep]
+    ends = np.searchsorted(owner, np.arange(len(polygons) + 1))
+    data = points.tobytes()
+    return [struct.pack("<I", b - a) + data[8 * a:8 * b] if b - a >= 3 else None for a, b in zip(ends[:-1], ends[1:])]
+
+
+def shore_points(shapes):
+    """Points at even steps along the outer shore of each shape, as quarter blocks."""
+    shapes = shapes.copy()
+    for i in np.flatnonzero(shapely.get_type_id(shapes) != 3):
+        shapes[i] = max(shapely.get_parts(shapes[i]), key=lambda part: part.area)
     steps = (np.arange(SHORE_POINTS) + 0.5) / SHORE_POINTS
-    return np.rint(shapely.get_coordinates(shapely.line_interpolate_point(ring, steps, normalized=True)) * 4).astype("<i4")
+    points = shapely.line_interpolate_point(shapely.get_exterior_ring(shapes)[:, None], steps[None], normalized=True)
+    return np.rint(shapely.get_coordinates(points) * 4).astype("<i4").reshape(-1, SHORE_POINTS, 2)
 
 
 def us(code, out):
@@ -182,42 +207,59 @@ def satellite(column, row, out):
     found = shapely.transform(np.array(found, dtype=object), project)
     kinds = np.where(abroad_cells.in_us(shapely.point_on_surface(found)), FLOODED, POND)
     keep = (kinds == POND) | (shapely.area(found) >= 10_000)  # small patches say nothing about a marsh
-    found = np.array([soften(shape) for shape in found[keep]], dtype=object)
+    if not keep.any():
+        return save(path, {})
+    found = soften(found[keep])
     save(path, cells_from(found, kinds[keep].tolist()))
 
 
-def soften(shape):
+def soften(shapes):
     """Turn the steps of square pixels into a shore: join the middles of the edges, then drop the points in line."""
-    def ring(line):
-        points = shapely.get_coordinates(line)[:-1]
-        corners = shapely.get_coordinates(shapely.segmentize(shapely.linearrings(points), 32))[:-1]
-        return (corners + np.roll(corners, -1, axis=0)) / 2
-    rings = [ring(line) for line in shapely.get_rings(shape)]
-    holes = [shapely.linearrings(points) for points in rings[1:] if len(points) > 4]
-    soft = shapely.simplify(shapely.polygons(shapely.linearrings(rings[0]), holes or None), 2)
-    return soft if soft.is_valid else shapely.make_valid(soft, method="structure")
+    rings, owner = shapely.get_rings(shapes, return_index=True)
+    points, ring = shapely.get_coordinates(shapely.segmentize(rings, 32), return_index=True)
+    # The last point of a ring is the first one again, so the middles close the ring if the first one is added at the end.
+    same = ring[1:] == ring[:-1]
+    middles, ring = ((points[1:] + points[:-1]) / 2)[same], ring[1:][same]
+    begin = np.flatnonzero(np.r_[True, ring[1:] != ring[:-1]])
+    end = np.r_[begin[1:], len(ring)]
+    middles, ring = np.insert(middles, end, middles[begin], axis=0), np.insert(ring, end, ring[begin])
+    rings = shapely.linearrings(middles, indices=ring)
+    soft = shapely.simplify(shapely.polygons(rings, indices=owner), 2)
+    broken = ~shapely.is_valid(soft)
+    soft[broken] = shapely.make_valid(soft[broken], method="structure")
+    return soft
 
 
 def share_of_missing(out, data):
     """Compare two sizes of pond in every cell. See the top of this file."""
     larger, smaller = collections.Counter(), collections.Counter()
-    for folder in ("water/0", "abroad/0", "wet/0"):
-        for pack in sorted((pathlib.Path(data if folder != "wet/0" else out) / folder).glob("*.wpk")):
-            for cell, kind, x, z, size in small_shapes(pack.read_bytes()):
-                if folder == "wet/0" and kind != POND or folder != "wet/0" and kind in (2, 3):
-                    continue
-                (larger if size >= 2000 else smaller)[cell] += size
+    todo = [pack for folder in (f"{data}/water/0", f"{data}/abroad/0", f"{out}/wet/0")
+            for pack in sorted(pathlib.Path(folder).glob("*.wpk"))]
+    with futures.ProcessPoolExecutor(4) as pool:
+        for one, two in pool.map(measure, todo, chunksize=4):
+            larger.update(one)
+            smaller.update(two)
     cells = np.array(list(larger))
-    low, high = cells.min(axis=0) - 2, cells.max(axis=0) + 3
+    low, high = cells.min(axis=0) - 12, cells.max(axis=0) + 13
     grid = np.zeros((high - low)[::-1])
     for (cx, cz), size in larger.items():
         grid[cz - low[1], cx - low[0]] = max(size - smaller[cx, cz], 0) / 8192 ** 2
     from scipy import ndimage
-    grid = ndimage.uniform_filter(grid, 3)
+    grid = ndimage.gaussian_filter(grid, 3)  # the maps are more complete on one side of some borders: no edge there
     stored = np.clip(np.rint(grid * 400), 0, 252).astype(np.uint8)
     with open(f"{out}/wet/share.bin", "wb") as file:
         file.write(gzip.compress(b"WSH1" + struct.pack("<iiII", *low.tolist(), *(high - low).tolist()) + stored.tobytes(), 9))
     print("cells with missing ponds:", int((stored > 0).sum()), "largest share:", grid.max())
+
+
+def measure(path):
+    """Square metres of ponds of 0.2 to 2 ha and of 0.02 to 0.2 ha per cell, in one pack of any of the three maps."""
+    larger, smaller = collections.Counter(), collections.Counter()
+    at_times = path.parent.parent.name == "wet"
+    for cell, kind, x, z, size in small_shapes(path.read_bytes()):
+        if kind == POND if at_times else kind in (LAKE, UNSURE):
+            (larger if size >= 2000 else smaller)[cell] += size
+    return larger, smaller
 
 
 def small_shapes(pack):

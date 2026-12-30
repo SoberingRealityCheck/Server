@@ -7,6 +7,7 @@ import io.github.pirut.chunks3.util.NamedThreads;
 import io.github.pirut.chunks3.util.TickShare;
 import io.github.pirut.chunks3.far.FarServer;
 import io.github.pirut.chunks3.gen.CubeGenerator;
+import io.github.pirut.chunks3.gen.Explored;
 import io.github.pirut.chunks3.net.CubePayloads;
 import io.github.pirut.chunks3.net.Throttle;
 import io.github.pirut.chunks3.platform.Platform;
@@ -72,6 +73,8 @@ public final class ServerCubeWorld extends CubeWorld {
     private final ServerLevel server;
     private final CubeGenerator generator;
     private final CubeStorage storage;
+    /** The shape of the land visited so far, which later versions of the generator keep to. */
+    private final Explored explored;
     private final CubeCodec codec;
     private final ExecutorService workers;
     /** Work for {@link #workers}: cubes something waits for go before everything else, the rest in the order asked for. */
@@ -173,6 +176,14 @@ public final class ServerCubeWorld extends CubeWorld {
         super(level);
         this.server = level;
         this.generator = generator;
+        java.nio.file.Path folder = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT));
+        this.storage = new CubeStorage(folder.resolve("cubes"));
+        try { this.explored = new Explored(folder.resolve("explored"), Edition.of(level.getServer(), generator)); }
+        // Going on without the notes would build today's land over what players know, so better not to start.
+        catch (IOException failure) { throw new java.io.UncheckedIOException("Could not read the notes on explored land", failure); }
+        this.unfinishedFile = folder.resolve("explored").resolve("unfinished.bin");
+        readUnfinished();
+        generator.remember(explored);
         generator.attach(level);
         this.codec = new CubeCodec(level.registryAccess().lookupOrThrow(Registries.BIOME));
         lows.defaultReturnValue(UNKNOWN_LOW);
@@ -180,10 +191,8 @@ public final class ServerCubeWorld extends CubeWorld {
         this.standIn = CubeCodec.sectionBytes(new LevelChunkSection(
                 Mc.states(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()),
                 Mc.biomes(biomes.asHolderIdMap(), biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS))));
-        this.storage = new CubeStorage(DimensionType.getStorageFolder(level.dimension(),
-                level.getServer().getWorldPath(LevelResource.ROOT)).resolve("cubes"));
         storage.onProblem(problem -> problemNotes.add(problemNote(problem)));
-        this.far = new FarServer(generator, storage, codec, level.registryAccess().lookupOrThrow(Registries.BIOME));
+        this.far = new FarServer(generator, storage, codec, explored, level.registryAccess().lookupOrThrow(Registries.BIOME));
         int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 2));
         this.workers = new java.util.concurrent.ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS,
                 new java.util.concurrent.PriorityBlockingQueue<>(), NamedThreads.numbered("Cube worker", THREADS, Thread.NORM_PRIORITY - 1));
@@ -301,6 +310,7 @@ public final class ServerCubeWorld extends CubeWorld {
             CompoundTag saved = storage.read(key);
             if (saved != null) {
                 CubeCodec.Decoded decoded = codec.read(saved);
+                noteSaved(x, y, z);
                 return new Ready(key, x, y, z, decoded.section(), decoded.blockEntities(), CubeCodec.tags(saved, CubeCodec.ENTITIES), true,
                         !Nbt.getBoolean(saved, CubeCodec.UNTOUCHED), Nbt.getBoolean(saved, CubeCodec.UNPOPULATED), false, null, openFaces(decoded.section()));
             }
@@ -311,11 +321,23 @@ public final class ServerCubeWorld extends CubeWorld {
             List<CompoundTag> blockEntities = new ArrayList<>(), entities = new ArrayList<>();
             LevelChunkSection section = generator.generate(x, y, z, blockEntities, entities);
             int[] band = surfaceBand(x, z);
-            boolean surface = band[0] + SAVED_BELOW == y;
-            return new Ready(key, x, y, z, section, blockEntities, entities, false, false, surface, y >= band[0] && y <= band[1], null, openFaces(section));
+            boolean keep = y >= band[0] && y <= band[1] && !(section.hasOnlyAir() && y > band[2]);
+            if (keep) note(x, z, true);
+            return new Ready(key, x, y, z, section, blockEntities, entities, false, false, y == band[2], keep, null, openFaces(section));
         } catch (RuntimeException failure) {
             return new Ready(key, x, y, z, null, List.of(), List.of(), false, false, false, false, failure, 0);
         }
+    }
+
+    /** Any thread; for checks. A cube as a visit would find it, from the save or else the generator, without loading it. */
+    public LevelChunkSection peek(int x, int y, int z) throws IOException {
+        CompoundTag saved = storage.read(CubeKey.pack(x, y, z));
+        return saved != null ? codec.read(saved).section() : generator.generate(x, y, z);
+    }
+
+    /** Any thread; for checks. The cube Ys saved in a cube column, lowest first. */
+    public int[] savedIn(int cubeX, int cubeZ) throws IOException {
+        return storage.savedIn(cubeX, cubeX, cubeZ, cubeZ).longStream().mapToInt(CubeKey::y).sorted().toArray();
     }
 
     /** Synchronous load for places that must exist this tick, such as an arrival point. */
@@ -395,11 +417,130 @@ public final class ServerCubeWorld extends CubeWorld {
     private static final int SAVED_BELOW = 1;
     private int pregenerated;
 
-    /** Any thread; reads map data. The lowest and highest cube Y of a cube column that are saved as generated. */
+    /**
+     * Any thread; reads map data. The lowest and highest cube Y of a cube column that are saved as generated, from under
+     * its lowest ground to its highest treetop, and the cube its middle's ground is in. Empty ones over that are not saved.
+     */
     private int[] surfaceBand(int cubeX, int cubeZ) {
-        int x = (cubeX << 4) + 8, z = (cubeZ << 4) + 8;
-        int ground = generator.surfaceY(x, z) >> 4;
-        return new int[]{ground - SAVED_BELOW, Math.max(ground + 1, generator.skyTopY(x, z) >> 4)};
+        int ground = generator.surfaceY((cubeX << 4) + 8, (cubeZ << 4) + 8) >> 4;
+        return new int[]{Math.min(ground, generator.lowestGround(cubeX, cubeZ) >> 4) - SAVED_BELOW, Math.max(ground + 1, generator.highestCube(cubeX, cubeZ)), ground};
+    }
+
+    // Explored land ------------------------------------------------------------------------------
+
+    /** Visited cube columns whose tallest trees and half-seen ruins are still to be saved, once players have moved on. */
+    private final ConcurrentLinkedQueue<Long> unfinished = new ConcurrentLinkedQueue<>();
+    private final java.nio.file.Path unfinishedFile;
+    private final AtomicInteger finishing = new AtomicInteger();
+    private static final int MAX_FINISHING = 4, FINISHED_PER_LOOK = 64;
+    /** The most cube columns a ruin covers for its unseen end to be saved with the seen one. */
+    private static final int MOST_WHOLE = 256;
+
+    /** Any thread. Notes the shape of a cube column the first time any of it is made to be saved. */
+    private boolean note(int cubeX, int cubeZ, boolean finish) {
+        if (explored.noted(cubeX, cubeZ)) return false;
+        int[] ground = new int[256], water = new int[256], sky = new int[256];
+        for (int i = 0; i < 256; i++) {
+            int x = (cubeX << 4) + (i & 15), z = (cubeZ << 4) + (i >> 4);
+            ground[i] = generator.surfaceY(x, z);
+            water[i] = generator.waterY(x, z);
+            sky[i] = generator.skyTopY(x, z);
+        }
+        if (!explored.add(cubeX, cubeZ, ground, water, sky)) return false;
+        if (finish) unfinished.add(CubeKey.column(cubeX, cubeZ));
+        return true;
+    }
+
+    /**
+     * Any thread. Notes a column whose ground is in the save without a note: from before there were notes, or from just before
+     * a crash. If its land has changed by now it is noted as it comes today, which is no worse than no note.
+     */
+    private void noteSaved(int cubeX, int cubeY, int cubeZ) {
+        if (explored.noted(cubeX, cubeZ)) return;
+        try {
+            int[] band = surfaceBand(cubeX, cubeZ);
+            if (cubeY >= band[0] && cubeY <= band[1]) note(cubeX, cubeZ, true);
+        } catch (RuntimeException failure) {
+            // The cube is there all the same; the note waits for the next visit.
+            if (!generator.missingData(failure)) throw failure;
+        }
+    }
+
+    /** Server thread, now and then: has workers finish columns that nobody is near any more, while they have nothing better to do. */
+    private void finishExplored(int h) {
+        if (!pending.isEmpty()) return;
+        for (int i = 0; i < FINISHED_PER_LOOK && finishing.get() < MAX_FINISHING; i++) {
+            Long column = unfinished.poll();
+            if (column == null) return;
+            if (columnWatched(column, h)) { unfinished.add(column); continue; }
+            finishing.incrementAndGet();
+            work(false, () -> {
+                try { finish(CubeKey.columnX(column), CubeKey.columnZ(column)); }
+                catch (RuntimeException failure) {
+                    if (generator.missingData(failure)) unfinished.add(column);
+                    else Cubic.LOGGER.error("Could not save the rest of what stands in cube column {}, {}", CubeKey.columnX(column), CubeKey.columnZ(column), failure);
+                } finally { finishing.decrementAndGet(); }
+            });
+        }
+    }
+
+    /** Any thread; blocks on map data. Saves what of a visited column was out of the player's reach, and the rest of any ruin that ends in it. */
+    private void finish(int cubeX, int cubeZ) {
+        pregenerate(cubeX, cubeZ);
+        // What an earlier edition left half seen is not there to be finished.
+        if (explored.foreign(cubeX, cubeZ)) return;
+        for (CubeGenerator.Whole whole : generator.wholes(cubeX, cubeZ)) {
+            if (whole.columns().size() > MOST_WHOLE) continue;
+            for (long column : whole.columns()) {
+                int x = CubeKey.columnX(column), z = CubeKey.columnZ(column);
+                if (explored.foreign(x, z)) continue;
+                boolean fresh = note(x, z, false);
+                if (fresh || x == cubeX && z == cubeZ) pregenerate(x, z, whole.low(), whole.high());
+            }
+        }
+    }
+
+    /** Any thread but the server's; for checks. Finishes every visited column now, as would happen once players have left. */
+    public void finishAll() {
+        for (Long column; (column = unfinished.poll()) != null; ) finish(CubeKey.columnX(column), CubeKey.columnZ(column));
+    }
+
+    private void readUnfinished() {
+        try {
+            if (!java.nio.file.Files.exists(unfinishedFile)) return;
+            java.nio.LongBuffer columns = java.nio.ByteBuffer.wrap(java.nio.file.Files.readAllBytes(unfinishedFile)).asLongBuffer();
+            while (columns.hasRemaining()) unfinished.add(columns.get());
+        } catch (IOException failure) { Cubic.LOGGER.error("Could not read {}", unfinishedFile, failure); }
+    }
+
+    /** {@code all} also writes which columns are still to be finished, which is no loss if a little out of date. */
+    private void flushExplored(boolean all) {
+        synchronized (explored) { try {
+            explored.flush();
+            if (!all) return;
+            Long[] columns = unfinished.toArray(new Long[0]);
+            java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(columns.length * Long.BYTES);
+            for (Long column : columns) bytes.putLong(column);
+            java.nio.file.Files.write(unfinishedFile, bytes.array());
+        } catch (IOException failure) { Cubic.LOGGER.error("Could not write the notes on explored land", failure); } }
+    }
+
+    /** Cubes about a player whose caves and pits are kept as they saw them, and how many ticks between looks. */
+    private static final int SEEN = 2, SEEN_TICKS = 20;
+
+    /** Keeps the caves and hollows players walk through, which a later edition would dig elsewhere. */
+    private void keepSeen() {
+        for (Watcher watcher : watchers.values()) {
+            if (Cubic.inTransit(watcher.player) || watcher.player.isSpectator()) continue;
+            int cx = watcher.player.getBlockX() >> 4, cy = watcher.player.getBlockY() >> 4, cz = watcher.player.getBlockZ() >> 4;
+            for (int dy = -SEEN; dy <= SEEN; dy++) for (int dz = -SEEN; dz <= SEEN; dz++) for (int dx = -SEEN; dx <= SEEN; dx++) {
+                Cube cube = cubes.get(CubeKey.pack(cx + dx, cy + dy, cz + dz));
+                // Only what was made since it loaded: a cube from the save or in the ground band is stored already.
+                if (cube == null || cube.kept || cube.isEmpty() || !cube.hollow) continue;
+                cube.kept = true;
+                cube.markUnsaved();
+            }
+        }
     }
 
     /**
@@ -407,9 +548,15 @@ public final class ServerCubeWorld extends CubeWorld {
      * save ({@link #surfaceBand}), for pre-generation mods such as Chunky. Cubes already saved are
      * kept; the store happens on the server thread.
      */
-    public void pregenerate(int cubeX, int cubeZ) {
+    public void pregenerate(int cubeX, int cubeZ) { pregenerate(cubeX, cubeZ, Integer.MAX_VALUE, Integer.MIN_VALUE); }
+
+    /** The same, and the cubes from {@code low} to {@code high} too. */
+    private void pregenerate(int cubeX, int cubeZ, int low, int high) {
         if (closed) return;
+        note(cubeX, cubeZ, true);
         int[] band = surfaceBand(cubeX, cubeZ);
+        band[0] = Math.min(band[0], low);
+        band[1] = Math.max(band[1], high);
         LongArrayList keys = new LongArrayList();
         List<CompoundTag> tags = new ArrayList<>();
         for (int y = band[0]; y <= band[1]; y++) {
@@ -418,8 +565,9 @@ public final class ServerCubeWorld extends CubeWorld {
             catch (IOException failure) { continue; }
             List<CompoundTag> blockEntities = new ArrayList<>(), entities = new ArrayList<>();
             LevelChunkSection section = generator.generate(cubeX, y, cubeZ, blockEntities, entities);
+            if (section.hasOnlyAir() && y > band[2]) continue;
             CompoundTag tag = codec.writeGenerated(cubeX, y, cubeZ, section, blockEntities);
-            if (y == band[0] + SAVED_BELOW) tag.putBoolean(CubeCodec.UNPOPULATED, true);
+            if (y == band[2]) tag.putBoolean(CubeCodec.UNPOPULATED, true);
             if (!entities.isEmpty()) {
                 net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
                 list.addAll(entities);
@@ -435,7 +583,8 @@ public final class ServerCubeWorld extends CubeWorld {
                 long key = keys.getLong(i);
                 // A cube loaded meanwhile is saved from its own state when it unloads.
                 if (cubes.containsKey(key)) continue;
-                try { storage.put(key, tags.get(i)); }
+                // One saved meanwhile may have been changed by play.
+                try { if (storage.read(key) == null) storage.put(key, tags.get(i)); }
                 catch (IOException failure) { Cubic.LOGGER.error("Could not store cube {}", CubeKey.toString(key), failure); }
             }
             // Written as it goes, so a long run does not hold every region in memory until the next save.
@@ -468,6 +617,8 @@ public final class ServerCubeWorld extends CubeWorld {
         cube.modified = true;
         cube.dirty = !result.saved && result.kept;
         cube.edited = result.edited;
+        cube.kept = result.saved || result.kept;
+        cube.hollow = result.open != 0;
         if (result.surface) unpopulated.add(result.key);
         if (!result.entities.isEmpty()) unplacedEntities.put(result.key, result.entities);
         for (CompoundTag tag : result.blockEntities) {
@@ -600,7 +751,10 @@ public final class ServerCubeWorld extends CubeWorld {
         far.tick(server.players());
         lightCubes();
         if (ticks % 20 == 0) populate();
+        if (ticks % SEEN_TICKS == 0) keepSeen();
         if (ticks % 40 == 0) unloadUnwatched(h + 2, v + 2);
+        if (ticks % 40 == 20) finishExplored(h + 4);
+        if (ticks % 1200 == 0) work(true, () -> flushExplored(true));
         randomTicks(v);
     }
 
@@ -908,6 +1062,8 @@ public final class ServerCubeWorld extends CubeWorld {
         lows.long2IntEntrySet().removeIf(entry -> !columnWatched(entry.getLongKey(), h * 3));
         kept.removeIf(key -> !lows.containsKey(CubeKey.column(CubeKey.x(key), CubeKey.z(key))) && !lowsPending.contains(CubeKey.column(CubeKey.x(key), CubeKey.z(key))));
         opened.removeIf(key -> !lows.containsKey(CubeKey.column(CubeKey.x(key), CubeKey.z(key))));
+        // The notes go first: ground saved without one would not be kept to.
+        work(true, () -> flushExplored(false));
         long start = System.nanoTime();
         storage.flushLater();
         Timings.CUBE_FLUSH.since(start);
@@ -1141,6 +1297,7 @@ public final class ServerCubeWorld extends CubeWorld {
 
     public void save() {
         for (Cube cube : cubes.values()) store(cube);
+        flushExplored(true);
         flushStorage();
         far.flush();
     }
@@ -1148,6 +1305,7 @@ public final class ServerCubeWorld extends CubeWorld {
     public void close() {
         if (closed) return;
         for (Cube cube : cubes.values()) store(cube, true);
+        flushExplored(true);
         try { storage.close(); }
         catch (IOException failure) { Cubic.LOGGER.error("Could not write cube regions", failure); }
         closed = true;

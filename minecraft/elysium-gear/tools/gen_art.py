@@ -118,3 +118,8 @@ for name in ("glider_gui", "glider_3d"):
     path = ASSETS / f"models/item/carbon_{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
+
+# the grappling hook's cursor dot; the game inverts whatever is behind it, like its own crosshair
+dot = ASSETS / "textures/gui/sprites/hud/aim_dot.png"
+dot.parent.mkdir(parents=True, exist_ok=True)
+Image.new("RGBA", (3, 3), (255, 255, 255, 255)).save(dot)

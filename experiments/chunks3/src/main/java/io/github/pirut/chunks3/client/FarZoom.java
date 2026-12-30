@@ -69,22 +69,23 @@ final class FarZoom {
 
     /** The same view counting at most {@code steps} of its zoom (see {@link #steps}). */
     FarZoom limited(int steps) {
-        return steps >= zoomSteps ? this : new FarZoom(steps, x, y, z, height, yaw, pitch, spreadSteps, zoomSteps);
+        return steps >= zoomSteps ? this : new FarZoom(steps, x, y, z, height, yaw, pitch, spreadSteps, viewSteps);
     }
 
     /**
      * The zoomed view, or null unzoomed. {@code zoom} is how much narrower the view is than the game's
      * field of view, {@code spread} the tangent of the angle from the look to the view's corners at
-     * that field of view; {@code yaw} and {@code pitch} in degrees as the game has them. The previous
+     * that field of view; {@code yaw} and {@code pitch} in degrees as the game has them. {@code extra} half steps
+     * of two are counted on top of the zoom, for land finer than it looks unzoomed: two are a whole level. The previous
      * one comes back while nothing has changed past its rounding.
      */
     @Nullable static FarZoom at(double zoom, double spread, double x, double y, double z, double height, float yaw, float pitch,
-            @Nullable FarZoom previous) {
+            int extra, @Nullable FarZoom previous) {
         if (!(zoom >= MIN)) return null;
         int zoomSteps = (int) Math.floor(2 * Math.log(Math.min(zoom, MAX)) / Math.log(2));
         int spreadSteps = (int) Math.ceil(spread * 100);
         double step = step(Math.atan(spreadSteps / 100.0 / Math.pow(2, zoomSteps / 2.0)));
-        FarZoom zoomed = new FarZoom(zoomSteps, round(x), round(y), round(z), round(Math.max(0, height)),
+        FarZoom zoomed = new FarZoom(zoomSteps + extra, round(x), round(y), round(z), round(Math.max(0, height)),
                 (int) Math.round(Math.toRadians(yaw) / step), (int) Math.round(Math.toRadians(pitch) / step), spreadSteps, zoomSteps);
         return zoomed.equals(previous) ? previous : zoomed;
     }

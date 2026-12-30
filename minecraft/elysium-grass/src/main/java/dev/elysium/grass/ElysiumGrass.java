@@ -44,12 +44,12 @@ public final class ElysiumGrass implements ClientModInitializer {
                 for (int i = 0; i < fans.length; i++) fans[i] = sprite(context, "twigs_" + i);
                 return new Twigs(model, context.state(), fans);
             }
-            if (Moss.is(context.state())) return new Moss(model, context.state(), snow(context));
+            if (Moss.is(context.state())) return new Moss(model, context.state(), vanilla(context, "snow"));
             if (settings.density <= 0F || !context.state().is(Blocks.GRASS_BLOCK) || context.state().getValue(BlockStateProperties.SNOWY)) return model;
             Material.Baked[] blades = new Material.Baked[4];
             for (int i = 0; i < blades.length; i++) blades[i] = sprite(context, "blades_" + i);
-            return new GrassModel(model, blades, sprite(context, "hanging"), sprite(context, "thatch"), sprite(context, "stems"),
-                    snow(context));
+            return new GrassModel(model, blades, sprite(context, "thatch"), sprite(context, "stems"),
+                    vanilla(context, "snow"), vanilla(context, "grass_block_snow"));
         }));
         ClientCommandRegistrationCallback.EVENT.register((commands, context) -> commands.register(ClientCommands.literal("grass").executes(c -> {
             settings.on = !settings.on;
@@ -73,6 +73,8 @@ public final class ElysiumGrass implements ClientModInitializer {
         FabricLoader.getInstance().getObjectShare().put("chunks3:far_state", (BiFunction<BlockState, Holder<Biome>, BlockState>) Blossom::far);
         // and whether a crown is bare here now, or in leaf and so drawn as usual
         FabricLoader.getInstance().getObjectShare().put("chunks3:near_model", (BiFunction<BlockStateModel, Holder<Biome>, BlockStateModel>) Twigs::near);
+        // and how much of the sky is seen through it
+        FabricLoader.getInstance().getObjectShare().put("chunks3:sky_through", (BiFunction<BlockState, Holder<Biome>, Float>) Twigs::bare);
         // Tufts belong to the grass block, and cast no shadow under Illuminate. Chunks3 then need not draw them for one.
         FabricLoader.getInstance().getObjectShare().put("chunks3:no_shadow", (Predicate<BlockState>) state -> !settings.shadows && state.is(Blocks.GRASS_BLOCK));
         if (settings.density > 0F) ClientTickEvents.END_CLIENT_TICK.register(Rings::tick);
@@ -93,8 +95,8 @@ public final class ElysiumGrass implements ClientModInitializer {
         return all.toArray(Material.Baked[]::new);
     }
 
-    private static Material.Baked snow(ModelModifier.AfterBakeBlock.Context context) {
-        return context.baker().materials().get(new Material(Identifier.withDefaultNamespace("block/snow")), () -> "elysium_grass");
+    private static Material.Baked vanilla(ModelModifier.AfterBakeBlock.Context context, String name) {
+        return context.baker().materials().get(new Material(Identifier.withDefaultNamespace("block/" + name)), () -> "elysium_grass");
     }
 
     private static Material.Baked sprite(ModelModifier.AfterBakeBlock.Context context, String name) {

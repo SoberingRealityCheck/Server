@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "dev.elysium.earth.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["BiomeHeightMixin", "InitialSpawnMixin", "RegionRainMixin", "SpawnFinderMixin", "WorkerDismountMixin"],
+  "mixins": ["BiomeHeightMixin", "InitialSpawnMixin", "LateLandChunkMixin", "LateLandEntityMixin", "LateLandPlayerMixin", "LateLandServerMixin", "RegionRainMixin", "RespawnFinderMixin", "SpawnFinderMixin", "WorkerDismountMixin",
+    "passage.ConnectionMixin", "passage.EndPortalMixin", "passage.MountMixin", "passage.MountTickMixin", "passage.SightMapMixin", "passage.SightMixin",
+    "passage.TravellerMixin", "passage.UntouchableMixin"],
+  "client": ["NewWorldMixin", "OpenWorldMixin", "client.LoadedMixin", "client.LoadingAccess"],
   "injectors": { "defaultRequire": 1 }
 }

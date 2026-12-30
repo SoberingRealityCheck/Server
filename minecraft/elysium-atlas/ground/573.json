@@ -1,0 +1,39 @@
+{
+ "name": "Miskito Pine Savanna",
+ "scree": [
+  33,
+  41
+ ],
+ "rock": [
+  41,
+  52
+ ],
+ "trees_per_chunk": 1.2,
+ "rocks": {
+  "layout": "patches",
+  "size": 120,
+  "joint": 20,
+  "blocks": [
+   "minecraft:stone",
+   "minecraft:granite"
+  ]
+ },
+ "scree_blocks": [
+  "minecraft:gravel",
+  "minecraft:coarse_dirt",
+  "minecraft:clay"
+ ],
+ "facing": {
+  "min_slope": 12,
+  "north": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  },
+  "south": {
+   "trees": 1.0,
+   "shrubs": 1.0
+  }
+ },
+ "sources": [],
+ "guesses": "Open wet pine savanna; same tree spacing as the Belizean savanna (564)."
+}

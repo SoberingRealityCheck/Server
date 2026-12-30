@@ -137,7 +137,7 @@ final class EarthSites implements Built, Sites.World {
     }
 
     private Placed[] ships(int i, int j) {
-        return scattered.computeIfAbsent((long) i << 32 | j & 0xFFFFFFFFL, key -> {
+        return Squares.of(scattered, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
             RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x53484950));
             if (r.nextDouble() >= SHARE) return new Placed[0];
             int x = i * SCATTER + 1000 + r.nextInt(SCATTER - 2000), z = j * SCATTER + 1000 + r.nextInt(SCATTER - 2000);

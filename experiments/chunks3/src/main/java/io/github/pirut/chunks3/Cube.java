@@ -20,6 +20,10 @@ public final class Cube {
      * marked so in the save, so far terrain need not read them and a later version could remake them.
      */
     volatile boolean edited;
+    /** In the save or bound for it, so not in need of {@link ServerCubeWorld}'s keeping what players saw underground. */
+    boolean kept;
+    /** Open to the side, above or below when it was loaded, as rock is not. */
+    boolean hollow;
     /** Changed since the last save. */
     volatile boolean dirty;
     /** Blocks changed since the last save, so far terrain showing this cube must be remade. */

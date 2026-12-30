@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#elysium_forage:cattails",
+    "#elysium_forage:cattails",
+    "#elysium_forage:cattails"
+  ],
+  "result": {
+    "id": "minecraft:enderman_spawn_egg",
+    "count": 1,
+    "components": {
+      "!minecraft:entity_data": {},
+      "minecraft:custom_data": {
+        "version": 1
+      }
+    }
+  }
+}

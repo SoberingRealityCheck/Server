@@ -260,11 +260,17 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_map.jar (both sides).
   # It replaces Ultimate Map Atlases.
 
+  # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
+  # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
+  # elysium-mail/ and shipped as overrides/mods/elysium_mail.jar (both sides).
+  # Its mod id is still `envelope`. It needs Forge Config API Port.
+
   # Elysium Pigeons is NOT listed here either. It is our own mod (rare
-  # rooftop pigeons in the ruined cities), built from elysium-pigeons/ and
-  # shipped as overrides/mods/elysium_pigeons.jar (both sides: it adds an
-  # entity). It compiles against the Birds and Flocks jar, so rebuild and
-  # retest it when that mod is bumped.
+  # rooftop pigeons in the ruined cities, with the look of Envelope's), built
+  # from elysium-pigeons/ and shipped as overrides/mods/elysium_pigeons.jar
+  # (both sides: it adds an entity). It needs Elysium Mail, and compiles
+  # against the Birds and Flocks jar, so rebuild and retest it when that mod
+  # is bumped.
 
   # Elysium Soundscape is NOT listed here either. It is our own client mod
   # (ruin creaks, echoes and dust, sand gusts), built by elysium-soundscape/build.sh
@@ -295,6 +301,18 @@ mods:
   # Elysium Creative Tab is NOT listed here either. It is our own mod (one
   # creative tab holding every elysium* item), built by elysium-tab/build.sh
   # and shipped as overrides/mods/elysium_tab.jar (both sides).
+
+  # Elysium Moments is NOT listed here either. It is our own mod (rare scenes: a
+  # bugling elk stag, a pronghorn herd, sandhill cranes on the Rio Grande), built
+  # by elysium-moments/build.sh and shipped as overrides/mods/elysium_moments.jar
+  # (both sides: it adds entities). It needs Elysium Guide.
+  # Animals that teach the use of wild plants are our own mod, built by
+  # elysium-forage/build.sh and shipped as overrides/mods/elysium_forage.jar. It
+  # needs the Field Guide and the atlas mod.
+
+  # Elysium Food is NOT listed here either. It is our own mod (other mods' foods
+  # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
+  # overrides/mods/elysium_food.jar (both sides: item components have to match).
 
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
@@ -882,10 +900,10 @@ mods:
       47 real animals (bears, deer, snakes, sharks, big cats and more).
       Spawns by biome tag, and its own tags already list Terralith
       biomes. Adds real entities, so both sides.
-      Mobs that overlap other mods are switched off in
-      server-overrides/config/naturalist-server.properties: dragonfly
-      and snail (Critters and Companions), capybara (Ambient
-      Creatures), crab (Friends & Foes).
+      Its dragonfly is switched off in
+      overrides/config/naturalist-server.properties, in favour of
+      Critters and Companions'. The snail overlaps too, but regional
+      animal lists name Naturalist's.
 
   - name: "Friends & Foes"
     file: "friendsandfoes-fabric-5.0.9+mc26.2.jar"

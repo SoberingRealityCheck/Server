@@ -27,3 +27,8 @@ species:
   "minecraft:rabbit":
     title: Cottontail
     text: A small rabbit with a white puff of a tail that hides in brush.
+  "elysium_moments:pronghorn":
+    title: Pronghorn
+    latin: Antilocapra americana
+    text: >-
+      It eats sagebrush and wildflowers that cattle leave alone.

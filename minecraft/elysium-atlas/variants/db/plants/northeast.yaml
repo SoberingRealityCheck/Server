@@ -112,3 +112,29 @@ bunchberry:
   range: Floor of the spruce-fir and northern hardwood forests.
   render: 'flowers("azure_bluet")'
   stand_in: Azure bluet for the white bracts.
+
+eastern_black_spruce:
+  name: Black spruce
+  latin: Picea mariana
+  form: tree
+  niche: {water: wet}
+  leaf: "#3a5a3e"
+  leaf_note: Short dull dark blue-green needles.
+  range: Bogs and thin soils across Atlantic Canada and the eastern boreal forest.
+  look: Thin ragged spire with a dense club at the top.
+  render: 'ref("elysium_flora:black_spruce")'
+  crown_area: 20
+  sapling: spruce_sapling
+
+eastern_balsam_fir:
+  name: Balsam fir
+  latin: Abies balsamea
+  form: tree
+  leaf: "#2f5a3a"
+  leaf_note: Flat dark green needles, silver below; fragrant.
+  range: Atlantic Canada and the eastern boreal forest.
+  look: Narrow dense spire with branches to the ground.
+  render: 'ref("elysium_flora:rocky_subalpine_fir")'
+  crown_area: 25
+  sapling: spruce_sapling
+

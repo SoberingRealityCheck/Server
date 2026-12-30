@@ -13,8 +13,6 @@ final class Settings {
     float density = 1.0F;
     /** Blocks from the camera at which the last tufts are gone. */
     int distance = 96;
-    /** Let grass hang over the open sides of grass blocks, so steps read as slopes. */
-    boolean steps = true;
     /** Fewer, wider tufts beyond a third of the distance. */
     boolean wideFar = true;
     /** Thin tufts out as one over the distance. Off: the older, slower fall. */

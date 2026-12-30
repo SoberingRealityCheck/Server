@@ -6,7 +6,13 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "elysium_map:atlas"
+     "name": "minecraft:book",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": 2
+      }
+     ]
     }
    ]
   },
@@ -15,7 +21,40 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "elysium_guide:guidebook"
+     "name": "minecraft:compass"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:feather"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:copper_ingot",
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:glass"
     }
    ]
   }

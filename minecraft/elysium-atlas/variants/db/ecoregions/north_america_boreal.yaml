@@ -103,11 +103,11 @@
   name: Eastern Boreal Forest
   resolve: "Eastern Canadian forests"
   tree_cover: 0.75
-  trees: {balsam_fir: 4, black_spruce: 2, white_spruce: 2, paper_birch: 2}
+  trees: {eastern_balsam_fir: 4, eastern_black_spruce: 2, white_spruce: 2, paper_birch: 2}
   ground: {forest_mosses: 2, bluejoint: 1, lowbush_blueberry: 1}
   flowers: {fireweed: 0.3}
   niches:
-    black_spruce: {water: any}
+    eastern_black_spruce: {water: any}
   ground_surface:
     geology: "Shield granite and anorthosite."
     rock: [granite, diorite]

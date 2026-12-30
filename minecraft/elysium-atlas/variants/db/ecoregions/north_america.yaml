@@ -396,7 +396,8 @@
     top: "elysium_flora:desert_earth"   # pale tan gravel between the shrubs, as in photos; coarse dirt read dark brown
     subsoil: dripstone_block
   micro: {boulders: 0.006, trails: 0.004}
-  fauna:
+  fauna:   # boar stands in for the javelina (wishlist)
+    - {type: naturalist:boar, weight: 4, group: [2, 5]}
     - {type: naturalist:vulture, weight: 3, group: [1, 3]}
     - {type: naturalist:snake, weight: 4, group: [1, 1]}
     - {type: naturalist:lizard, weight: 6, group: [1, 2]}
