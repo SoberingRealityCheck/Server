@@ -60,7 +60,12 @@ final class NearShaders {
     }
 
     /** A block-format quad mesh in Iris's terrain format, in memory the caller frees. */
-    static ByteBuffer extend(ByteBuffer block, int vertices, IntArrayList spans) { return Iris261.extend(block, vertices, spans); }
+    static ByteBuffer extend(ByteBuffer block, int vertices, IntArrayList spans) { return Iris261.extend(block, vertices, spans, null); }
+
+    /** The same, with the quads put in the order of {@code groups}, which this fills in. */
+    static ByteBuffer extend(ByteBuffer block, int vertices, IntArrayList spans, @Nullable FaceGroups groups) {
+        return Iris261.extend(block, vertices, spans, groups);
+    }
 
     private static final class Iris261 {
         private static final Object2IntMap<BlockState> NO_IDS = new Object2IntOpenHashMap<>();
@@ -78,7 +83,7 @@ final class NearShaders {
         static Frustum shadowFrustum() { return net.irisshaders.iris.shadows.ShadowRenderer.FRUSTUM; }
         static Matrix4f shadowModelView() { return net.irisshaders.iris.shadows.ShadowRenderer.MODELVIEW; }
 
-        static ByteBuffer extend(ByteBuffer block, int vertices, IntArrayList spans) {
+        static ByteBuffer extend(ByteBuffer block, int vertices, IntArrayList spans, @Nullable FaceGroups groups) {
             var from = com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK;
             var to = net.irisshaders.iris.vertices.IrisVertexFormats.TERRAIN;
             int small = from.getVertexSize(), wide = to.getVertexSize();
@@ -89,10 +94,13 @@ final class NearShaders {
             float[] x = new float[4], y = new float[4], z = new float[4], u = new float[4], v = new float[4];
             Vector3f normal = new Vector3f();
             int span = 0, casts = 0, rest = casting(spans);
+            byte[] sections = groups == null ? null : sections(source, small, vertices, spans, groups);
+            int[] next = groups == null ? null : groups.starts();
             for (int quad = 0; quad < vertices; quad += 4) {
                 while (quad >= spans.getInt(span)) span += SPAN;
                 int id = spans.getInt(span + 1), type = spans.getInt(span + 2), at = spans.getInt(span + 3), to4;
-                if ((at & NO_SHADOW) == 0) { to4 = casts; casts += 4; } else { to4 = rest; rest += 4; }
+                if (sections != null) to4 = 4 * next[sections[quad / 4]]++;
+                else if ((at & NO_SHADOW) == 0) { to4 = casts; casts += 4; } else { to4 = rest; rest += 4; }
                 for (int i = 0; i < 4; i++) {
                     long p = source + (long) (quad + i) * small;
                     x[i] = MemoryUtil.memGetFloat(p);
@@ -123,6 +131,30 @@ final class NearShaders {
                 }
             }
             return out;
+        }
+
+        /** Counts each quad in its group, and returns which section each is in. */
+        private static byte[] sections(long source, int size, int vertices, IntArrayList spans, FaceGroups groups) {
+            byte[] sections = new byte[vertices / 4];
+            float[] x = new float[4], y = new float[4], z = new float[4];
+            Vector3f normal = new Vector3f();
+            int span = 0;
+            for (int quad = 0; quad < vertices; quad += 4) {
+                while (quad >= spans.getInt(span)) span += SPAN;
+                for (int i = 0; i < 4; i++) {
+                    long p = source + (long) (quad + i) * size;
+                    x[i] = MemoryUtil.memGetFloat(p);
+                    y[i] = MemoryUtil.memGetFloat(p + 4);
+                    z[i] = MemoryUtil.memGetFloat(p + 8);
+                }
+                net.irisshaders.iris.vertices.NormalHelper.computeFaceNormalManual(normal,
+                        x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2], x[3], y[3], z[3]);
+                int side = FaceGroups.side(x, y, z, normal.x, normal.y, normal.z);
+                boolean casts = (spans.getInt(span + 3) & NO_SHADOW) == 0;
+                groups.add(side, casts, side < 2 ? x[0] : side < 4 ? y[0] : z[0]);
+                sections[quad / 4] = (byte) FaceGroups.section(side, casts);
+            }
+            return sections;
         }
 
         private static int offset(com.mojang.blaze3d.vertex.VertexFormat format, String name) {
