@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draw the Engineering Table and write its data files into ../src/main/resources. Needs Pillow."""
-import json, pathlib, random
+import json, math, pathlib, random
 from PIL import Image
 
 RES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
@@ -35,56 +35,122 @@ def box(im, colour, x0, y0, x1, y1):
     dots(im, colour, *((x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)))
 
 
-def bound(im):
-    """A steel top edge and copper brackets, on every side."""
-    box(im, STEEL[2], 0, 0, 15, 0); box(im, STEEL[1], 0, 1, 15, 1); box(im, STEEL[0], 0, 2, 15, 2)
-    for x, inner in ((0, 1), (15, 14)):
-        box(im, COPPER[1], x, 3, x, 15); dots(im, COPPER[3], (x, 5), (x, 13))
-        dots(im, COPPER[2], (inner, 3), (inner, 15)); dots(im, COPPER[0], (inner, 4), (inner, 14))
+def grained(rng, tones):
+    """A plain material: short streaks along x, so any box can take its faces from any part of it."""
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        x = 0
+        while x < 16:
+            tone, run = rng.choice(tones), rng.randrange(2, 6)
+            for i in range(x, min(16, x + run)): im.putpixel((i, y), (*tone, 255))
+            x += run
+    return im
 
 
 def top(rng):
     im = planks(rng)
-    box(im, STEEL[1], 0, 0, 15, 0); box(im, STEEL[1], 0, 0, 0, 15); box(im, STEEL[0], 0, 15, 15, 15); box(im, STEEL[0], 15, 0, 15, 15)
+    for x0, y0, x1, y1 in ((0, 0, 15, 0), (0, 15, 15, 15), (0, 0, 0, 15), (15, 0, 15, 15)): box(im, STEEL[2], x0, y0, x1, y1)
     for x in (0, 15):
         for y in (0, 15): dots(im, COPPER[2], (x, y))
     dots(im, COPPER[1], (1, 0), (0, 1), (14, 0), (15, 1), (0, 14), (1, 15), (15, 14), (14, 15))
-    # A blueprint of a cogwheel, a corner curling up, with a steel rule beside it.
-    box(im, BLUE[1], 2, 2, 11, 11); box(im, BLUE[0], 2, 12, 11, 12)
-    for i in (4, 9): box(im, (56, 88, 138), i, 2, i, 11); box(im, (56, 88, 138), 2, i, 11, i)
-    dots(im, BLUE[3], (6, 4), (7, 4), (5, 5), (8, 5), (4, 6), (9, 6), (4, 7), (9, 7), (5, 8), (8, 8), (6, 9), (7, 9))
-    dots(im, BLUE[2], (6, 3), (7, 3), (3, 6), (3, 7), (10, 6), (10, 7), (6, 10), (7, 10), (4, 4), (9, 4), (4, 9), (9, 9), (6, 6), (7, 7))
-    dots(im, BLUE[3], (11, 2), (10, 2), (11, 3))
-    box(im, STEEL[3], 13, 3, 13, 12); dots(im, STEEL[1], *((13, y) for y in range(4, 13, 2)))
-    dots(im, COPPER[3], (3, 13), (4, 13), (5, 13), (6, 13)); dots(im, STEEL[3], (7, 13))
     return im
 
 
-def front(rng):
-    im = planks(rng); bound(im)
-    for y in (5, 10):      # two drawers
-        box(im, WOOD[0], 3, y, 12, y + 3); box(im, WOOD[3], 4, y, 11, y + 2); box(im, WOOD[2], 4, y + 1, 11, y + 2)
-        dots(im, COPPER[3], (7, y + 1)); dots(im, COPPER[1], (8, y + 1))
+def edge(rng):
+    """The table top's rim, two pixels high at the top of the picture: steel with a copper corner at each end."""
+    im = Image.new("RGBA", (16, 16), (*STEEL[1], 255))
+    box(im, STEEL[3], 0, 0, 15, 0); box(im, STEEL[1], 0, 1, 15, 1)
+    for x in (0, 1, 14, 15): dots(im, COPPER[2], (x, 0)); dots(im, COPPER[1], (x, 1))
+    for x in (4, 8, 11): dots(im, STEEL[0], (x, 1))
     return im
 
 
-def side(rng):
-    im = planks(rng); bound(im)
-    # A wrench and a pair of dividers on nails.
-    dots(im, STEEL[3], (3, 5), (5, 5), (3, 6), (5, 6), (4, 7)); dots(im, STEEL[2], (4, 8), (4, 9), (4, 10)); dots(im, COPPER[2], (4, 11), (4, 12)); dots(im, STEEL[0], (5, 8), (5, 9), (5, 10))
-    dots(im, COPPER[3], (10, 5)); dots(im, STEEL[3], (10, 6), (9, 7), (11, 7), (9, 8), (11, 8), (8, 9), (12, 9), (8, 10), (12, 10), (8, 11), (12, 11)); dots(im, STEEL[1], (10, 9), (9, 10), (11, 10))
+def drawers(rng):
+    """Two drawer fronts, 6 wide and 6 high, in the top left corner."""
+    im = grained(rng, WOOD[:2])
+    for y in (0, 3): box(im, WOOD[0], 0, y, 5, y + 2); box(im, WOOD[3], 0, y, 5, y); box(im, WOOD[2], 0, y + 1, 5, y + 1)
     return im
+
+
+def blueprint(rng):
+    """Twice as fine as the rest: a cogwheel in plan and from the side, with measurements. 20 by 16 is used."""
+    im = Image.new("RGBA", (32, 32), (*BLUE[1], 255))
+    for i in range(1, 20, 3): box(im, (56, 88, 138), i, 0, i, 15)
+    for i in range(1, 16, 3): box(im, (56, 88, 138), 0, i, 19, i)
+    cx, cy = 6.5, 7.5
+    for x in range(14):
+        for y in range(16):
+            r = math.hypot(x - cx, y - cy); tooth = math.cos(8 * math.atan2(y - cy, x - cx)) > 0
+            if 3.9 <= r < (5.9 if tooth else 4.8): dots(im, BLUE[3], (x, y))
+            elif 1 <= r < 2: dots(im, BLUE[2], (x, y))
+    box(im, BLUE[3], 15, 2, 17, 2); box(im, BLUE[3], 15, 9, 17, 9); box(im, BLUE[3], 15, 2, 15, 9); box(im, BLUE[3], 17, 2, 17, 9); box(im, BLUE[2], 14, 5, 18, 6)
+    dots(im, BLUE[2], (14, 12), (15, 12), (16, 12), (17, 12), (18, 12), (14, 14), (15, 14), (17, 14))
+    return im
+
+
+def paper(rng):
+    """Rolled-up plans: blue outside, pale at the ends."""
+    im = grained(rng, [BLUE[0], BLUE[1]]); box(im, BLUE[3], 0, 12, 15, 15); dots(im, BLUE[1], (1, 13)); return im
+
+
+TEXTURES = {"top": top, "edge": edge, "drawers": drawers, "blueprint": blueprint, "paper": paper,
+            "wood": lambda rng: grained(rng, WOOD[1:]), "dark": lambda rng: grained(rng, WOOD[:2]),
+            "steel": lambda rng: grained(rng, STEEL[1:3]), "bright": lambda rng: grained(rng, STEEL[2:]), "copper": lambda rng: grained(rng, COPPER[1:3])}
+
+
+def part(frm, to, texture, turn=None, **faces):
+    """One box. Faces take the piece of the texture as big as themselves; faces=(texture, uv) overrides one, None drops it."""
+    (x0, y0, z0), (x1, y1, z1) = frm, to
+    w, h, d = x1 - x0, y1 - y0, z1 - z0
+    size = {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}
+    out = {}
+    for n, (face, (u, v)) in enumerate(size.items()):
+        if faces.get(face, 0) is None: continue
+        name, uv = faces.get(face) or (texture, None)
+        at = [(n * 5) % max(1, 17 - math.ceil(u)), (n * 3) % max(1, 17 - math.ceil(v))]
+        out[face] = {"uv": uv or [*at, at[0] + u, at[1] + v], "texture": "#" + name}
+    e = {"from": list(frm), "to": list(to), "faces": out}
+    if turn: e["rotation"] = {"origin": turn[0], "axis": turn[1], "angle": turn[2]}
+    return e
+
+
+def model():
+    """A drafting bench seen from its front, which is north."""
+    rim = ("edge", [0, 0, 16, 2])
+    parts = [part((0, 10, 0), (16, 12, 16), "wood", north=rim, south=rim, east=rim, west=rim, up=("top", [0, 0, 16, 16]))]
+    for x in (1, 12):
+        for z in (1, 12):
+            parts += [part((x, 1, z), (x + 3, 10, z + 3), "dark", up=None), part((x - .5, 0, z - .5), (x + 3.5, 1.5, z + 3.5), "copper")]
+    # Under it: drawers on the right as you stand before it (west), a shelf with rolled plans on the left.
+    parts += [part((2, 4, 1.5), (8, 10, 14), "dark", up=None, north=("drawers", [0, 0, 6, 6])),
+              part((4, 8, 1), (6, 8.6, 1.5), "copper"), part((4, 5, 1), (6, 5.6, 1.5), "copper"),
+              part((8, 2.5, 2), (14, 3.5, 14), "wood"), part((4, 2.5, 7), (8, 3.5, 9), "steel")]
+    for x, y, z in ((8.5, 3.5, 3), (10.6, 3.5, 4), (12, 3.5, 2.5), (9.6, 5.4, 3.4)):
+        end = ("paper", [0, 12, 2, 14])
+        parts.append(part((x, y, z), (x + 1.9, y + 1.9, z + 9), "paper", north=end, south=end))
+    # The drawing board leans back; everything on it leans with it.
+    lean = ((0, 12, 6), "x", -22.5)
+    parts += [part((5.5, 12, 6), (15.5, 13, 14), "wood", lean, up=("blueprint", [10, 8, 0, 0])),
+              part((5.5, 13, 5.6), (15.5, 13.6, 6.2), "copper", lean),
+              part((8.6, 13, 6.2), (9.4, 13.3, 13.6), "bright", lean), part((6, 13, 12.6), (12, 13.3, 13.4), "bright", lean),
+              part((6.5, 12, 11.5), (7.5, 14.2, 12.5), "steel"), part((13.5, 12, 11.5), (14.5, 14.2, 12.5), "steel")]
+    # A vise on the front corner, its screw sticking out past the edge.
+    parts += [part((1, 12, 1), (4, 12.8, 5), "steel"), part((1, 12.8, 1), (4, 15, 2.2), "bright"), part((1, 12.8, 3.4), (4, 15, 5), "steel"),
+              part((2.1, 13.3, -1.2), (2.9, 14.1, 3.4), "copper"), part((.8, 13.4, -1), (4.2, 14, -.4), "bright")]
+    # A cogwheel lying behind it: three bars make six teeth.
+    for i, angle in enumerate((0, 60, 120)):      # a hair apart in height, or their tops would flicker
+        parts.append(part((.4, 12, 10), (5, 12.9 + i * .03, 11.6), "copper", ((2.7, 12, 10.8), "y", angle)))
+    parts += [part((1.2, 12, 9.3), (4.2, 13.1, 12.3), "copper"), part((2.2, 13, 10.3), (3.2, 14, 11.3), "steel")]
+    return {"parent": "minecraft:block/block", "textures": {"particle": f"{NS}:block/engineering_table_wood", **{t: f"{NS}:block/engineering_table_{t}" for t in TEXTURES}}, "elements": parts}
 
 
 def main():
     folder = RES / f"assets/{NS}/textures/block"; folder.mkdir(parents=True, exist_ok=True)
-    for name, draw in (("top", top), ("front", front), ("side", side)):
-        draw(random.Random(name)).save(folder / f"engineering_table_{name}.png")
-    face = lambda n: f"{NS}:block/engineering_table_{n}"
-    write(f"assets/{NS}/models/block/engineering_table.json", {"parent": "minecraft:block/cube", "textures": {
-        "particle": face("front"), "up": face("top"), "down": "minecraft:block/spruce_planks",
-        "north": face("front"), "south": face("front"), "east": face("side"), "west": face("side")}})
-    write(f"assets/{NS}/blockstates/engineering_table.json", {"variants": {"": {"model": f"{NS}:block/engineering_table"}}})
+    for old in folder.glob("engineering_table_*.png"): old.unlink()
+    for name, draw in TEXTURES.items(): draw(random.Random(name)).save(folder / f"engineering_table_{name}.png")
+    write(f"assets/{NS}/models/block/engineering_table.json", model())
+    write(f"assets/{NS}/blockstates/engineering_table.json", {"variants": {
+        f"facing={way}": {"model": f"{NS}:block/engineering_table", **({"y": y} if y else {})} for way, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
     write(f"assets/{NS}/items/engineering_table.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/engineering_table"}})
     write(f"assets/{NS}/lang/en_us.json", {
         f"block.{NS}.engineering_table": "Engineering Table", f"container.{NS}.engineering": "Engineering",
