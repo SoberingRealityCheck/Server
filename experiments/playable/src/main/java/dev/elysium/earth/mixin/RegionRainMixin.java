@@ -17,7 +17,6 @@ abstract class RegionRainMixin {
     @Inject(method = "regionAt", at = @At("HEAD"), cancellable = true)
     private static void elysium$byBiome(Level level, BlockPos pos, CallbackInfoReturnable<Integer> info) {
         if (level.dimension() != Level.OVERWORLD || !(CubicLevel.of(level) instanceof CubeWorld cubes)) return;
-        int region = RainRegion.at(level, cubes, pos);
-        info.setReturnValue(region == RainRegion.NONE ? RegionRain.NOWHERE : region);
+        info.setReturnValue(RainRegion.at(level, cubes, pos)); // NONE, -1, has the sea's weather
     }
 }

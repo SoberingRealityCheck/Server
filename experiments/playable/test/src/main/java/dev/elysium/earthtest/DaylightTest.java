@@ -15,7 +15,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * -Dearthtest.daylight=true: undead that burn in daylight do so in the open, whether they were there at dawn or arrive by day,
  * and none come out
- * under the open sky by day. A thunderstorm changes that only in the regions it reaches, with rain or, in dry country, with dust.
+ * under the open sky by day. A thunderstorm changes that only in the regions it reaches, with rain or, in dry country, with dust,
+ * and only when the storm is a bad one.
  */
 public final class DaylightTest extends SurvivalTest {
     @Override boolean wanted() { return Boolean.getBoolean("earthtest.daylight"); }
@@ -36,7 +37,10 @@ public final class DaylightTest extends SurvivalTest {
         });
         placed("noon in the dust", false);
         natural("noon in the dust", false);
-        // The start is dry country: whenever a storm brings it no rain, it brings dust. The Tetons' ground never blows.
+        section("a light dust storm", () -> storm(Sky.DUST, false));
+        placed("noon in light dust", true);
+        natural("noon in light dust", true);
+        // The Tetons' ground never blows.
         section("off to Jenny Lake", () -> {
             run("weather clear 1d");
             run("tp @s -850990 2300 -460600");
@@ -66,24 +70,33 @@ public final class DaylightTest extends SurvivalTest {
         natural("clear noon", true);
     }
 
-    private enum Sky { CLEAR, RAIN, DUST }
+    private enum Sky { CLEAR, RAIN, DUST, DRY }
 
-    private Sky here() { return RegionRain.reaches(level(), player.blockPosition()) ? Sky.RAIN : RegionRain.dust(level(), player.blockPosition()) > 0 ? Sky.DUST : Sky.CLEAR; }
+    private Sky here() { return switch (RegionRain.at(level(), player.blockPosition())) {
+        case RAIN, THUNDER -> Sky.RAIN;
+        case DUST -> Sky.DUST;
+        case DRY_THUNDER -> Sky.DRY;
+        case CLEAR -> Sky.CLEAR;
+    }; }
 
     /** Thunder over the whole world, at a time when this region gets the sky wanted. */
-    private void storm(Sky wanted) {
+    private void storm(Sky wanted) { storm(wanted, true); }
+
+    /** The command for thunder makes every storm a bad one; in plain rain a region's own draw says which are. */
+    private void storm(Sky wanted, boolean bad) {
         run("time set noon");
-        run("weather thunder 1d");
-        until(600, () -> level().isThundering());
+        run("weather clear 1d");
+        run("weather " + (bad ? "thunder" : "rain") + " 1d");
+        until(600, () -> level().isRaining() && level().isThundering() == bad);
         boolean found = on(() -> {
             for (int i = 0; i < 400; i++) {
-                if (here() == wanted) return true;
+                if (here() == wanted && (bad || !RegionRain.severeAt(level(), player.blockPosition()))) return true;
                 server.getWorldData().overworldData().setGameTime(level().getGameTime() + 24000);
             }
             return false;
         });
         ticks(20);
-        check("a thunderstorm that is " + wanted + " in the region", found && on(() -> level().isThundering() && here() == wanted), on(() -> "darkened by " + level().getSkyDarken() + ", dust " + RegionRain.dust(level(), player.blockPosition())));
+        check("a thunderstorm that is " + wanted + " in the region", found && on(() -> level().isThundering() == bad && here() == wanted), on(() -> "darkened by " + level().getSkyDarken() + ", dust " + RegionRain.dust(level(), player.blockPosition())));
     }
 
     /** How many of the spots around are in the storm. */

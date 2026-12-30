@@ -38,7 +38,7 @@ public final class SeasonsCamera implements ClientModInitializer {
     private static final Time[] USUAL = {new Time("spring", SolarTerm.GRAIN_RAIN, 0), new Time("summer", SolarTerm.GREATER_HEAT, 0),
             new Time("autumn", SolarTerm.COLD_DEW, 0), new Time("first_snow", SolarTerm.LIGHT_SNOW, 40), new Time("winter", SolarTerm.LESSER_COLD, 100), new Time("thaw", SolarTerm.GRAIN_RAIN, 0)};
     private static final Time[] TIMES = times();
-    /** {@code -Dearthtest.sky=dust}: a thunderstorm over the world at a time when it brings the view that; or rain, or clear. */
+    /** {@code -Dearthtest.sky=dust}: weather over the world at a time when it brings the view that; or rain, storm, bad_storm, dry, clear. */
     private static final String SKY = System.getProperty("earthtest.sky", "");
     /** The least ticks a view is given, and the longest wait for it to stop changing. */
     private static final int LEAST = SKY.isEmpty() ? 260 : 600, LONGEST = Integer.getInteger("earthtest.wait", 3600);
@@ -123,16 +123,14 @@ public final class SeasonsCamera implements ClientModInitializer {
     }
 
     private static void storm(ServerLevel level, BlockPos at) {
-        command((IntegratedServer) level.getServer(), "weather thunder 1000000");
-        level.setThunderLevel(1);
+        command((IntegratedServer) level.getServer(), "weather rain 1000000");
         level.setRainLevel(1);
         // The game tells players only about changes made by its own tick.
         var players = level.getServer().getPlayerList();
         players.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0));
         players.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 1));
-        players.broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, 1));
-        for (int i = 0; i < 400; i++) {
-            String here = RegionRain.reaches(level, at) ? "rain" : RegionRain.dust(level, at) > 0 ? "dust" : "clear";
+        for (int i = 0; i < 4000; i++) {
+            String here = switch (RegionRain.at(level, at)) { case RAIN -> "rain"; case THUNDER -> RegionRain.severeAt(level, at) ? "bad_storm" : "storm"; case DUST -> "dust"; case DRY_THUNDER -> "dry"; case CLEAR -> "clear"; };
             if (here.equals(SKY)) break;
             level.getServer().getWorldData().overworldData().setGameTime(level.getGameTime() + 24000);
         }

@@ -21,23 +21,34 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Regional rain. Ecliptic Seasons runs one rain timer for the whole overworld, so this decides which regions take
- * part in each rain: in a day-long window a region is wet or dry, wet with the chance its climate gives that month
- * (bake/region_rain.py, the same climate map as the Illuminate sky, so the two agree). Both sides work it out from
+ * Regional weather. The overworld has one clock for wet and dry spells (WeatherClockMixin), so this decides what each
+ * region gets of a wet spell: rain or snow, a thunderstorm, a dust storm, a thunderstorm whose rain never lands, or
+ * nothing. A region draws again every quarter of an hour, at its own moment, with the odds its climate gives that month
+ * (bake/region_weather.py, the same climate map as the Illuminate sky, so the two agree). Both sides work it out from
  * the synced game time and the position, so players agree without any packets. Only in atlas worlds, known by their
  * variant biomes (elysium:eco/ID/...).
- *
- * A dry region that sits out a thunderstorm gets its wind instead: a dust storm, see {@link #dust}.
  */
 public final class RegionRain {
-    private static final long WINDOW = 24000;
+    public enum Kind {
+        CLEAR, RAIN, THUNDER, DUST, DRY_THUNDER;
+
+        public boolean stormy() { return this == THUNDER || this == DUST || this == DRY_THUNDER; }
+        public boolean lightning() { return this == THUNDER || this == DRY_THUNDER; }
+        public boolean wet() { return this == RAIN || this == THUNDER; }
+    }
+
+    private static final long WINDOW = 18000;
     private static final double WORLD_METRES_PER_BLOCK = 15;
-    /** By ecoregion id, January first. */
-    private static final Map<Integer, float[]> TABLE = load("region_rain.json");
-    /** How readily a region's ground blows, 0 to 1, by ecoregion id, January first. Regions that never do are left out. */
-    private static final Map<Integer, float[]> DUST = load("region_dust.json");
-    /** Weaker storms than this don't rise at all, so whatever a storm brings out can be seen to have a storm around it. */
+
+    /** A region's chances by month, January first; see bake/region_weather.py. */
+    private record Odds(float[] rain, float[] thunder, float[] dust, float[] dry, float[] blows) {}
+
+    /** By ecoregion id; -1 for the sea and land without a region. */
+    private static final Map<Integer, Odds> ODDS = load();
+    /** Weaker dust than this can't be seen to be a storm. */
     private static final float FAINTEST = 0.35f;
+    /** The share of storms that are bad ones. */
+    private static final float SEVERE = 0.25f;
     /** What {@link #regionAt} answers where the regions don't apply. */
     public static final int NOWHERE = Integer.MIN_VALUE;
     private static final Grid GRID = Grid.load();
@@ -45,8 +56,8 @@ public final class RegionRain {
 
     private static final Method SOLAR_TERM = findSolarTerm();
 
-    /** Client only: how much of the world's rain falls where the player stands, eased so borders fade. */
-    public static volatile float localShare = 1f;
+    /** Client only: how much of the world's rain and of a thunderstorm's dark the player's place gets, eased so borders fade. */
+    public static volatile float localShare = 1f, localThunder = 1f;
 
     private RegionRain() {}
 
@@ -56,34 +67,73 @@ public final class RegionRain {
         return region == NOWHERE || takesPart(level, region);
     }
 
+    /** The weather at a position now. */
+    public static Kind at(Level level, BlockPos pos) {
+        if (!rains(level)) return Kind.CLEAR;
+        int region = regionAt(level, pos);
+        if (region == NOWHERE) return thunders(level) ? Kind.THUNDER : Kind.RAIN;
+        return draw(level, region);
+    }
+
+    /** What a region gets of the world's wet spell in this window, whether or not there is one. */
+    public static Kind draw(Level level, int region) {
+        Odds odds = odds(region);
+        float term = month(level);
+        float left = roll(region, window(level, region));
+        if ((left -= at(odds.rain, term)) < 0) {
+            // "/weather thunder" makes a thunderstorm of any rain.
+            return thunders(level) || roll(region ^ 0x7A5, window(level, region)) < at(odds.thunder, term) ? Kind.THUNDER : Kind.RAIN;
+        }
+        if ((left -= at(odds.dust, term)) < 0) return Kind.DUST;
+        return left - at(odds.dry, term) < 0 ? Kind.DRY_THUNDER : Kind.CLEAR;
+    }
+
+    /**
+     * Whether a region's storm is one of the bad ones, near black, whose dark brings monsters out by day as the game's
+     * thunderstorms do. The others only look and sound the part: some places have a storm every summer day.
+     */
+    public static boolean severe(Level level, int region) {
+        return thunders(level) || roll(region ^ 0x5E7E, window(level, region)) < SEVERE;
+    }
+
+    /** Whether a bad storm is over a position, see {@link #severe}. */
+    public static boolean severeAt(Level level, BlockPos pos) {
+        return at(level, pos).stormy() && severe(level, regionAt(level, pos));
+    }
+
+    /** How hard the weather comes down where it is of a kind, 0 to 1: from a drizzle under a pale sky to a downpour. */
+    public static float strength(Level level, int region, Kind kind) {
+        return switch (kind) {
+            case CLEAR -> 0;
+            case RAIN -> region == NOWHERE ? 1 : 0.35f + 0.65f * roll(~region, window(level, region));
+            case DRY_THUNDER -> 0.6f;
+            case THUNDER -> severe(level, region) ? 1 : 0.6f + 0.3f * roll(~region, window(level, region));
+            case DUST -> 1;
+        };
+    }
+
     /** The ecoregion whose weather a position has; {@link #NOWHERE} where rain is left as the game has it. */
     public static int regionAt(Level level, BlockPos pos) {
         if (!level.dimension().equals(Level.OVERWORLD) || !isAtlas(level, pos)) return NOWHERE;
         return GRID.at(pos.getX(), pos.getZ());
     }
 
-    /**
-     * How strong a dust storm blows here, 0 for none: dry country that a thunderstorm brings no rain. The strength is
-     * drawn for each region and window. The sky darkens and monsters come out as in any thunderstorm.
-     */
+    /** How strong a dust storm blows here, 0 for none. The strength is drawn for each region and window. */
     public static float dust(Level level, BlockPos pos) {
-        if (!thunders(level)) return 0;
+        if (!rains(level)) return 0;
         int region = regionAt(level, pos);
-        return region == NOWHERE || takesPart(level, region) ? 0 : dustStorm(level, region);
-    }
-
-    private static float dustStorm(Level level, int region) {
-        float strength = dustiness(level, region) * (0.6f + 0.4f * roll(~region, level.getGameTime() / WINDOW));
-        return strength < FAINTEST ? 0 : strength;
+        if (region == NOWHERE || draw(level, region) != Kind.DUST) return 0;
+        float roll = roll(~region, window(level, region));
+        return Math.max(FAINTEST, dustiness(level, region) * (severe(level, region) ? 0.85f + 0.15f * roll : 0.45f + 0.35f * roll));
     }
 
     /** How readily the ground of an ecoregion blows at this time of year, 0 to 1. */
-    public static float dustiness(Level level, int region) {
-        float[] months = DUST.get(region);
-        return months == null ? 0 : atTerm(months, solarTerm(level));
-    }
+    public static float dustiness(Level level, int region) { return at(odds(region).blows, month(level)); }
 
-    /** A thunderstorm over the world, whether or not it reaches the player: isThundering answers for the player's region. */
+    /** A wet spell over the world, whether or not it reaches the player: isRaining answers for the player's region. */
+    private static boolean rains(Level level) { return ((WorldWeather) level).elysium$rain() > 0.2f; }
+
+    /** Only by command: the clock leaves thunder to the regions. */
     private static boolean thunders(Level level) {
         WorldWeather weather = (WorldWeather) level;
         return weather.elysium$thunder() * weather.elysium$rain() > 0.9f;
@@ -95,12 +145,17 @@ public final class RegionRain {
         float elysium$thunder();
     }
 
-    /** Whether an ecoregion is taking part in rain during this window; true for regions with no data. */
-    public static boolean takesPart(Level level, int region) {
-        float[] months = TABLE.get(region);
-        if (months == null) return true;
-        float share = atTerm(months, solarTerm(level));
-        return roll(region, level.getGameTime() / WINDOW) < share;
+    /** Whether an ecoregion gets rain or snow during this window. */
+    public static boolean takesPart(Level level, int region) { return draw(level, region).wet(); }
+
+    private static Odds odds(int region) {
+        Odds own = ODDS.get(region);
+        return own != null ? own : ODDS.get(-1);
+    }
+
+    /** Regions draw at moments of their own, so that the weather doesn't turn everywhere at once. */
+    private static long window(Level level, int region) {
+        return Math.floorDiv(level.getGameTime() + (long) (WINDOW * roll(region, -1)), WINDOW);
     }
 
     /** Remembered once any position asked about had a variant biome. */
@@ -158,13 +213,21 @@ public final class RegionRain {
         }
     }
 
-    /** @param solarTerm 0 = beginning of spring (early February), two per month; 24 = none */
-    private static float atTerm(float[] months, int solarTerm) {
-        if (solarTerm < 0 || solarTerm > 23) return 1f;
-        // Middle of the term in months from 1 January, then between the two nearest mid-month values.
-        float at = (1.15f + solarTerm * 0.5f + 0.25f - 0.5f) % 12f;
-        int m = (int) at;
-        float t = at - m;
+    /** The time of year in months from the middle of January, -1 without seasons. */
+    private static float month(Level level) {
+        int term = solarTerm(level); // 0 = beginning of spring (early February), two per month; 24 = none
+        return term < 0 || term > 23 ? -1 : (1.15f + term * 0.5f + 0.25f - 0.5f) % 12f;
+    }
+
+    /** Between the two nearest months; the year's mean without seasons. */
+    private static float at(float[] months, float month) {
+        if (month < 0) {
+            float sum = 0;
+            for (float one : months) sum += one;
+            return sum / 12;
+        }
+        int m = (int) month;
+        float t = month - m;
         return months[m % 12] * (1 - t) + months[(m + 1) % 12] * t;
     }
 
@@ -176,20 +239,25 @@ public final class RegionRain {
         return ((z ^ (z >>> 31)) >>> 40) * 0x1p-24f;
     }
 
-    private static Map<Integer, float[]> load(String table) {
-        Map<Integer, float[]> out = new HashMap<>();
-        try (InputStream in = RegionRain.class.getResourceAsStream("/elysium_atlas/" + table)) {
-            if (in == null) return out;
+    private static Map<Integer, Odds> load() {
+        Map<Integer, Odds> out = new HashMap<>();
+        try (InputStream in = RegionRain.class.getResourceAsStream("/elysium_atlas/region_weather.json")) {
+            if (in == null) throw new IllegalStateException("region_weather.json is missing");
             JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             for (Map.Entry<String, JsonElement> e : root.entrySet()) {
-                JsonArray a = e.getValue().getAsJsonArray();
-                float[] months = new float[12];
-                for (int i = 0; i < 12; i++) months[i] = a.get(i).getAsFloat();
-                out.put(Integer.parseInt(e.getKey()), months);
+                JsonObject o = e.getValue().getAsJsonObject();
+                out.put(Integer.parseInt(e.getKey()), new Odds(months(o, "rain"), months(o, "thunder"), months(o, "dust"), months(o, "dry"), months(o, "blows")));
             }
         } catch (IOException e) {
-            throw new IllegalStateException(table, e);
+            throw new IllegalStateException("region_weather.json", e);
         }
         return out;
+    }
+
+    private static float[] months(JsonObject region, String list) {
+        float[] months = new float[12];
+        JsonArray given = region.getAsJsonArray(list);
+        for (int i = 0; given != null && i < 12; i++) months[i] = given.get(i).getAsFloat();
+        return months;
     }
 }
