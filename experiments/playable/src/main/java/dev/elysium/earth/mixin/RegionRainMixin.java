@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** The atlas finds a place's region on its map of 15 m a block. Here the biomes say which it is, see {@link RainRegion}. */
 @Mixin(value = RegionRain.class, remap = false)
 abstract class RegionRainMixin {
-    @Inject(method = "reaches", at = @At("HEAD"), cancellable = true)
-    private static void elysium$byBiome(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> info) {
+    @Inject(method = "regionAt", at = @At("HEAD"), cancellable = true)
+    private static void elysium$byBiome(Level level, BlockPos pos, CallbackInfoReturnable<Integer> info) {
         if (level.dimension() != Level.OVERWORLD || !(CubicLevel.of(level) instanceof CubeWorld cubes)) return;
         int region = RainRegion.at(level, cubes, pos);
-        info.setReturnValue(region == RainRegion.NONE || RegionRain.takesPart(level, region));
+        info.setReturnValue(region == RainRegion.NONE ? RegionRain.NOWHERE : region);
     }
 }

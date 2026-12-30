@@ -10,7 +10,7 @@ import net.minecraft.world.entity.monster.Monster;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A thunderstorm lets monsters out by day only in the regions it reaches. */
+/** A thunderstorm lets monsters out by day only in the regions it reaches, with rain or with dust. */
 @Mixin(Monster.class)
 abstract class DrySkySpawnMixin {
     @WrapOperation(method = "isDarkEnoughToSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;isThundering()Z"))

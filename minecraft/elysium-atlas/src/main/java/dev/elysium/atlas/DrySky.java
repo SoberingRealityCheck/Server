@@ -10,7 +10,7 @@ import net.minecraft.world.level.LightLayer;
 
 /**
  * Daylight where a region sits out the world's rain. The game darkens the whole overworld in a storm, so monsters came
- * out at noon and didn't burn under a clear regional sky. Server thread only, like the light it corrects.
+ * out at noon and didn't burn under a clear regional sky. A dust storm is no clear sky: it is dark and they are out. Server thread only, like the light it corrects.
  */
 public final class DrySky {
     /** True while a level's attributes are built without the weather's. */
@@ -28,9 +28,9 @@ public final class DrySky {
         finally { leaveOutWeather = false; }
     }
 
-    /** Whether the storm over the world leaves this spot dry. */
+    /** Whether the storm over the world leaves this spot a clear sky: neither its rain nor a dust storm. */
     public static boolean over(ServerLevel level, BlockPos pos) {
-        return level.isRaining() && !RegionRain.reaches(level, pos);
+        return level.isRaining() && !RegionRain.reaches(level, pos) && RegionRain.dust(level, pos) == 0;
     }
 
     /** How bright a spot is, given how bright it is under the world's weather. */

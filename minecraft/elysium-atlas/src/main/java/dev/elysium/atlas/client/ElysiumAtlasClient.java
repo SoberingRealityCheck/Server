@@ -41,15 +41,7 @@ public final class ElysiumAtlasClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.elysium.atlas.gate.KeySignal.Payload.TYPE, (p, ctx) -> KeySignals.receive(p));
         ClientTickEvents.END_CLIENT_TICK.register(KeySignals::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> { CreekFlow.forgetReceived(); GateStains.forget(); KeySignals.forget(); });
-        // ease toward this region's share of the rain over about five seconds
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.level == null || client.player == null) {
-                RegionRain.localShare = 1f;
-                return;
-            }
-            float target = RegionRain.reaches(client.level, client.player.blockPosition()) ? 1f : 0f;
-            RegionRain.localShare += Math.clamp(target - RegionRain.localShare, -0.01f, 0.01f);
-        });
+        ClientTickEvents.END_CLIENT_TICK.register(DustStorm::tick);
         // vanilla water's own textures, tinted by the biome, so it moves and reflects like any other water
         FluidRenderingRegistry.register(Lethe.SOURCE, Lethe.FLOWING, new FluidModel.Unbaked(
                 new Material(Identifier.withDefaultNamespace("block/water_still")),
