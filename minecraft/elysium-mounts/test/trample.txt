@@ -6,10 +6,11 @@ do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~70 minecraft:grass_block
 do execute as @a at @s run tp @s ~ ~31 ~ 0 10
 wait 10
 do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
-do execute at @p run summon elysium_mounts:elk ~ ~ ~1 {Rotation:[0f,0f],Bull:1b,Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.19}]}
+do execute at @p run summon elysium_mounts:elk ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Bull:1b,Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.19}]}
 do execute at @p run summon minecraft:husk ~0.3 ~ ~22 {NoAI:1b,Tags:["dummy"],attributes:[{id:"minecraft:max_health",base:60}],Health:60f}
 do execute at @p run summon minecraft:cow ~-0.3 ~ ~26 {NoAI:1b,Tags:["dummy"]}
 wait 20
+do data merge entity @e[type=elysium_mounts:elk,limit=1,sort=nearest] {NoAI:0b}
 do ride @p mount @e[type=elysium_mounts:elk,limit=1,sort=nearest]
 wait 40
 turn 0 10
@@ -41,9 +42,10 @@ wait 5
 do kill @e[type=!player,type=!marker]
 do execute as @p at @e[tag=start,limit=1] run tp @s ~ ~ ~ 0 10
 wait 10
-do execute at @p run summon minecraft:horse ~ ~ ~1 {Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225}]}
+do execute at @p run summon minecraft:horse ~ ~ ~1 {NoAI:1b,Rotation:[0f,0f],Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225}]}
 do execute at @p run summon minecraft:husk ~0.3 ~ ~22 {NoAI:1b,Tags:["dummy"],attributes:[{id:"minecraft:max_health",base:60}],Health:60f}
 wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
 do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
 wait 40
 turn 0 10

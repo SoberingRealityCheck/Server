@@ -17,7 +17,7 @@ public final class Check {
         var near = p.getBoundingBox().inflate(80);
         AbstractHorse h = level.getEntitiesOfClass(AbstractHorse.class, near, AbstractHorse::isTamed).stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
         switch (what) {
-            case "monsters": return level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof net.minecraft.world.entity.monster.zombie.Husk).stream().map(e -> e.getType() + " " + e.getHealth() + String.format(" at %.1f, rider at %.1f", e.getZ(), p.getZ())).toList().toString();
+            case "monsters": return level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof net.minecraft.world.entity.monster.zombie.Husk).stream().map(e -> e.getType() + " " + e.getHealth() + String.format(" at %.1f %.1f, rider at %.1f %.1f", e.getX(), e.getZ(), p.getX(), p.getZ())).toList().toString();
             case "far": return h == null ? "no mount" : String.format("%.1f blocks away", h.distanceTo(p));
             case "save": {                               // a full bag, written out and read back into a second animal
                 SlotAccess slot = h.getSlot(500 + 8);
