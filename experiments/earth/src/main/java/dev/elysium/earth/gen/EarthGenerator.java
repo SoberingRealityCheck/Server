@@ -122,6 +122,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthNether nether = new EarthNether();
     private final EarthGates gates;
     private final EarthCourts courts;
+    private final EarthTether tether;
     private final EarthWorkshops workshops;
     private final EarthCastles castles;
     private final DeepCities deepCities;
@@ -150,6 +151,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         add(new DeepMinds(deepCities, noise, this::surfaceY));
         gates = new EarthGates(land, noise, roads, nether, () -> towns, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, sites.spots(), arrival(), seed);
         add(gates);
+        tether = new EarthTether(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, seed);
         courts = new EarthCourts(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay,
                 this::free, seed);
         add(courts);
@@ -159,19 +161,20 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
                 (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
         add(castles);
+        add(tether);
     }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
     private boolean free(int x, int z, int reach) {
         for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.4) return false;
-        return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !openSea(x, z);
+        return roads.nearest(x, z, reach + 40) == null && !sites.within(x, z, reach + 100) && gates.about(x - 1500, z - 1500, x + 1500, z + 1500).isEmpty() && !tether.within(x, z, reach) && !openSea(x, z);
     }
 
     /** Whether a workshop or a castle may stand here: out of the towns, off the highways, and in no court, gate or site. */
     private boolean clearOfAll(int x, int z, int reach) {
         for (int k = 0; k < 9; k++) if (towns.inside(x + (k % 3 - 1) * reach, z + (k / 3 - 1) * reach) > 0.15) return false;
         return roads.nearest(x, z, reach + 12) == null && !sites.within(x, z, reach + 100) && !courts.within(x, z, reach + 40)
-                && gates.about(x - 900, z - 900, x + 900, z + 900).isEmpty() && !openSea(x, z);
+                && gates.about(x - 900, z - 900, x + 900, z + 900).isEmpty() && !tether.within(x, z, reach) && !openSea(x, z);
     }
 
     /** Where the workshops of the after age stand. */
@@ -375,6 +378,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (courtsShow(voxel)) height = courts.level(x, z, height);
         if (workshopsShow(voxel)) height = workshops.level(x, z, height);
         if (EarthCastles.shows(scale(voxel))) height = castles.level(EarthCastles.close(scale(voxel)), x, z, height);
+        if (voxel <= 8) height = tether.level(x, z, height);
         int y = (int) Math.round(height);
         // Banks stand at least as high as their water.
         if (!Double.isNaN(near) && bank < 1.6 * (1 << 2 * answered) && !dug) y = Math.max(y, (int) Math.round(near));
@@ -625,6 +629,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         BlockState town = towns.cover(x, z, voxel, false);
         if (town != null) { top = town; if (voxel == 1 && !town.is(Blocks.GRASS_BLOCK)) under = GRAVEL; }
         if (sites.clear(x, z)) trees = 0;
+        if (voxel <= 8) trees *= tether.trees(x, z);
         // Dead ground lies around a highway, not over it.
         BlockState dead = road != null && road.top() != null && !gates.dug(x, z) ? null : gates.ground(x, z, top);
         if (dead != null) { top = dead; if (voxel == 1) under = dead.is(Blocks.COARSE_DIRT) ? subsoil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(); }
@@ -653,7 +658,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         String name = set.getRegisteredName();
         return noise.hash(chunkX, chunkZ, 70 + (name.hashCode() & 0xFFFFF)) < kept(name) && !sites.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 150)
                 && !courts.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !workshops.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 60)
-                && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40);
+                && !castles.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 40) && !tether.within((chunkX << 4) + 8, (chunkZ << 4) + 8, 0);
     }
 
     /** Only under the great cities. */
