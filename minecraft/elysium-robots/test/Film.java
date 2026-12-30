@@ -48,6 +48,7 @@ public class Film implements ClientModInitializer {
     private void tick(Minecraft mc) {
         if (!asked && mc.gui.screen() instanceof TitleScreen title) {
             asked = true;
+            if (Boolean.getBoolean("arena.new")) return;       // the practice ground makes its own world
             var settings = new LevelSettings("film", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel("film", settings, new WorldOptions(7, false, false), l -> l.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), title);
             return;
@@ -102,6 +103,11 @@ public class Film implements ClientModInitializer {
             }
             case "shot" -> Screenshot.grab(mc.gameDirectory, rest + ".png", mc.gameRenderer.mainRenderTarget(), 1, m -> {});
             case "reel" -> { reel = a[0]; frames = Integer.parseInt(a[1]); every = Integer.parseInt(a[2]); taken = 0; }     // reel NAME COUNT EVERY: one picture each EVERY ticks
+            case "press" -> {                                                                    // press X Y Z: the button there, as a player would
+                BlockPos b = new BlockPos(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]));
+                mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(b), net.minecraft.core.Direction.UP, b, false));
+            }
+            case "where" -> log("at " + mc.player.position() + " health " + mc.player.getHealth() + " " + mc.gameMode.getPlayerMode() + ", carrying " + mc.player.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).count());
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }
             case "tell" -> server.execute(() -> cast.forEach((n, m) -> log(n + " at " + m.position() + " health " + m.getHealth() + (m instanceof Machine k ? " act " + k.act() : ""))));

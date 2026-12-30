@@ -23,3 +23,6 @@ Nothing here spawns on Peaceful, and machines leave peaceful animals alone.
 Both sides need the jar. `build.sh` builds it, `test/run.py` fights it out on a server without players (15 s),
 `test/film.py SCRIPT OUT` photographs it in the real client (a minute). Placement in a real city: `experiments/playable`
 with `-Dearthtest.town=X,Z -Dearthtest.only=ground`. `/summon elysium_robots:walker`, `sentinel`, `mite`.
+
+To fight them without the 1:1 world: `test/arena` is a practice ground, a flat world with a button for each fight (`build.sh`; never part of
+the pack). `film.py test/arena.film OUT --arena JAR` checks it.
