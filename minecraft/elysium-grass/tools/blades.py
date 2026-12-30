@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Draw the grey grass textures. The game colours them by region (see GrassModel).
 
-blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads.
+blades_0, 1: green strands. blades_2, 3: dry stalks with seed heads. They fill a whole square, two thirds of it clear.
+tuft_0 to 3: the same kinds, drawn inside a wedge that GrassModel cuts out of the square, so less clear picture is drawn.
 stems: solid, one blade a column, for the nearest grass (green left, dry right).
 thatch: matted grass seen from above.
 Each one's solid pixels average 214, which GrassModel.GROUND relies on.
@@ -42,6 +43,28 @@ for n, (count, tall, lean, seeds) in enumerate(KINDS):
             wide = 2 if t < 0.55 or (seeded and t > 0.80 and (y // 2 + int(x0)) % 2) else 1
             v[B - 1 - y, x:x + wide] = shade * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
     save(f"blades_{n}", v, a)
+
+# The wedge: full height at the left edge, SHORT of it at the right, FOOT of the width at the ground. GrassModel has the same two numbers.
+SHORT, FOOT = 0.52, 0.80
+# strands, share of the wedge's height they reach, how far tips lean, share with a seed head
+WEDGES = [(39, (0.55, 1.0), 0.24, 0.0), (36, (0.60, 1.0), 0.34, 0.0), (27, (0.65, 1.0), 0.20, 0.8), (31, (0.55, 1.0), 0.32, 0.45)]
+for n, (count, tall, lean, seeds) in enumerate(WEDGES):
+    rng = np.random.default_rng(240 + n)
+    v = np.zeros((B, B)); a = np.zeros((B, B), bool)
+    roof = lambda x: (1 - (1 - SHORT) * x / (B - 1)) * B - 1.5
+    for at in rng.permutation((np.arange(count) + rng.uniform(0.1, 0.9, count)) / count) - 0.5:
+        x0 = (0.5 + at * FOOT) * (B - 3) + 1; bend = (at * (1 - FOOT) * 0.9 + rng.normal(0, lean / 2) * 0.8) * B
+        shade = rng.uniform(0.50, 1.12); curve = rng.uniform(1.4, 2.6); seeded = rng.random() < seeds
+        h = int(rng.uniform(*tall) * roof(np.clip(x0 + bend, 0, B - 1)))
+        for y in range(h):
+            t = y / h
+            side = (1 - FOOT) / 2 * (B - y)  # clear at either side of the foot
+            x = int(np.clip(round(x0 + bend * t ** curve), np.ceil(side), np.floor(B - 2 - side)))
+            if y > roof(x + 1):
+                break
+            wide = 2 if t < 0.62 or (seeded and t > 0.80 and (y // 2 + int(x0)) % 2) else 1
+            v[B - 1 - y, x:x + wide] = shade * (0.85 + 0.2 * t); a[B - 1 - y, x:x + wide] = True
+    save(f"tuft_{n}", v, a)
 
 # four pixels a stem, so smaller copies of the texture don't mix them
 rng = np.random.default_rng(45)

@@ -45,6 +45,8 @@ final class GrassModel extends WrapperBlockStateModel {
 
     /** How much wider cards are past the first ring. There are that many times fewer. */
     private static final float WIDE = 1.6F;
+    /** The outline of the tuft pictures: height at the low end over that at the high end, width of the foot over that of the top. As in tools/blades.py. */
+    private static final float SHORT = 0.52F, FOOT = 0.80F;
 
     /** Kept only while the benchmark runs: quads each block has now, blocks built (some more than once), nanoseconds. */
     static volatile boolean counting;
@@ -52,15 +54,16 @@ final class GrassModel extends WrapperBlockStateModel {
     static final LongAdder BLOCKS = new LongAdder(), NANOS = new LongAdder();
     private static final ThreadLocal<int[]> COUNT = ThreadLocal.withInitial(() -> new int[1]);
 
-    private final Material.Baked[] blades;
+    private final Material.Baked[] blades, tufts;
     private final Material.Baked thatch;
     private final Material.Baked stems;
     private final Material.Baked snow;
     private final Material.Baked snowySide;
 
-    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked thatch, Material.Baked stems, Material.Baked snow, Material.Baked snowySide) {
+    GrassModel(BlockStateModel wrapped, Material.Baked[] blades, Material.Baked[] tufts, Material.Baked thatch, Material.Baked stems, Material.Baked snow, Material.Baked snowySide) {
         super(wrapped);
         this.blades = blades;
+        this.tufts = tufts;
         this.thatch = thatch;
         this.stems = stems;
         this.snow = snow;
@@ -140,21 +143,22 @@ final class GrassModel extends WrapperBlockStateModel {
         if (!bunch && !over.isAir() && !over.canBeReplaced()) keep *= BESIDE_FLOWER;
         int light = light(level, above);
         // Beside the camera, solid blades: the graphics chip skips what is hidden behind them.
+        float cut = ring == 0 ? 0F : ElysiumGrass.settings.raise * m.cover() * m.cover();
         int stalks = ring == 0 ? ElysiumGrass.settings.stems : 0;
         int most = (int) Math.ceil(m.cards());
         for (int i = 0; i < most; i++) {
             // the last card is there by chance; far away, each drops out at its own distance
             if (Meadow.hash(x, z, 100 + i) >= (m.cards() - i) || Meadow.hash(x, z, 200 + i) >= keep) continue;
-            card(out, m, x, z, i, light, tint, near, wide, stalks);
+            card(out, m, x, z, i, light, tint, near, wide, cut, stalks);
         }
         if (bunch) {
             // a grass plant: a few cards standing above the rest
             Meadow plant = m.taller(over.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) ? 1.7F : 1.25F);
             for (int i = 0; i < 3; i++) {
-                if (i == 0 || Meadow.hash(x, z, 290 + i) < keep) card(out, plant, x, z, 80 + i, light, tint, near, wide, stalks);
+                if (i == 0 || Meadow.hash(x, z, 290 + i) < keep) card(out, plant, x, z, 80 + i, light, tint, near, wide, cut, stalks);
             }
         }
-        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, stalks);
+        for (int i = 0; keep > 1F && i < (int) (most * (keep - 1F)); i++) card(out, m, x, z, 50 + i, light, tint, 1F, wide, cut, stalks);
     }
 
     /** The block without tall grass on it. Ecliptic Seasons' own snow does not reach a wrapped block, so it is drawn here as well. */
@@ -262,7 +266,7 @@ final class GrassModel extends WrapperBlockStateModel {
         return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, air), level.getBrightness(LightLayer.SKY, air));
     }
 
-    private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide, int stalks) {
+    private void card(QuadEmitter out, Meadow m, int x, int z, int i, int light, int tint, float near, float wide, float cut, int stalks) {
         float a = Meadow.hash(x, z, 300 + i) * (float) Math.PI;
         // Stay off the block's axes, so the shader can tell a blade from a block face.
         float off = a % (float) (Math.PI / 2);
@@ -287,14 +291,21 @@ final class GrassModel extends WrapperBlockStateModel {
             stand(out, x, z, i, stalks, cx, cz, dx, dz, lx, lz, h, dead, light, foot, top);
             return;
         }
-        int tip = Sway.mark(top, h); // the feet stay put
-        Material.Baked blade = blades[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
+        boolean trim = ElysiumGrass.settings.trim;
+        if (trim && Meadow.hash(x, z, 1100 + i) < 0.5F) { // the high end to the other side
+            dx = -dx;
+            dz = -dz;
+        }
+        // Drawn from u 0 at the high end to 1 at the low end. The picture is flat on the card, so cutting corners off doesn't bend it.
+        float low = trim ? SHORT : 1F, foothold = trim ? Meadow.lerp(FOOT, 1F, cut) : 1F, in = 0.5F * (1F - foothold);
+        int high = Sway.mark(top, h), lower = Sway.mark(mix(foot, top, low), h * low), ground = Sway.mark(mix(foot, top, cut), h * cut);
+        Material.Baked blade = (trim ? tufts : blades)[(dead ? 2 : 0) + (Meadow.hash(x, z, 1080 + i) < 0.5F ? 0 : 1)];
         for (int side = 0; side < 2; side++) { // both sides, since block faces are drawn from the front only
-            float s = side == 0 ? 1F : -1F;
-            out.pos(0, cx - dx * s + lx, 1F + h, cz - dz * s + lz).uv(0, 0F, 0F).color(0, tip);
-            out.pos(1, cx - dx * s, 1F, cz - dz * s).uv(1, 0F, 1F).color(1, foot);
-            out.pos(2, cx + dx * s, 1F, cz + dz * s).uv(2, 1F, 1F).color(2, foot);
-            out.pos(3, cx + dx * s + lx, 1F + h, cz + dz * s + lz).uv(3, 1F, 0F).color(3, tip);
+            int a0 = side == 0 ? 0 : 3, a1 = side == 0 ? 1 : 2, a2 = side == 0 ? 2 : 1, a3 = side == 0 ? 3 : 0;
+            out.pos(a0, cx - dx + lx, 1F + h, cz - dz + lz).uv(a0, 0F, 0F).color(a0, high);
+            out.pos(a1, cx - dx * foothold + lx * cut, 1F + h * cut, cz - dz * foothold + lz * cut).uv(a1, in, 1F - cut).color(a1, ground);
+            out.pos(a2, cx + dx * foothold + lx * cut, 1F + h * cut, cz + dz * foothold + lz * cut).uv(a2, 1F - in, 1F - cut).color(a2, ground);
+            out.pos(a3, cx + dx + lx * low, 1F + h * low, cz + dz + lz * low).uv(a3, 1F, 1F - low).color(a3, lower);
             for (int v = 0; v < 4; v++) out.lightmap(v, light).normal(v, 0F, 1F, 0F);
             finish(out, blade);
         }
