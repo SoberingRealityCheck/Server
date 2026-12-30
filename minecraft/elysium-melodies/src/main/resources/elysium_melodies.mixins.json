@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.melodies.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["NoteThreadMixin"],
+  "injectors": {"defaultRequire": 1}
+}

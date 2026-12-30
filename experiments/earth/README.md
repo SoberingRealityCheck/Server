@@ -75,7 +75,7 @@ within 2.6 km, which have lasted better the nearer they come and carry a thin li
 pieces; ribs 62 to 125 blocks high in dead ground reaching some 380 blocks every way; and a stain in the sky from up to 80 km
 while nobody has woken the gate; then it clears for everyone and `MapMarks` puts the gate on the shared map
 (`GateSky` in the atlas mod sends each player the sleeping gates about them, `GateStains` hands the nearest four to Iris as uniforms
-`elysium_gate_0`..`3` and `elysium_gate_looks`, Illuminate draws it). `Gates.nearestAsleep` answers which gate is nearest that
+`elysium_gate_0`..`3` and `elysium_gate_looks`, Illuminate draws it, narrowing to smoke over the tear itself within some 3 km). `Gates.nearestAsleep` answers which gate is nearest that
 nobody has woken.
 
 Test, on a dedicated server with the pack: `experiments/playable/run.py` with `-Dearthtest.travel=PLACES.json`

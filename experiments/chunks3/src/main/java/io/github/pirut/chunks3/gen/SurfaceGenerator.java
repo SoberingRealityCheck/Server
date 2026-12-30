@@ -113,7 +113,11 @@ public abstract class SurfaceGenerator implements CubeGenerator {
         @Override public int sea() { return seaLevel(); }
     };
 
-    @Override public final void remember(Explored explored) { this.explored = explored; }
+    @Override public final void remember(Explored explored) {
+        this.explored = explored;
+        columns.clear();
+        bases.clear();
+    }
 
     /** {@link #ground} as it is in this world: kept to where land was visited before, and bent to meet that nearby. */
     private void survey(int x, int z, int[] out) {

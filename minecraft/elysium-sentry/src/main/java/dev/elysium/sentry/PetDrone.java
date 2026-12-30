@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,18 +33,24 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /**
- * A salvaged drone that works for one player. It hangs near their shoulder, takes potshots at hostile mobs they
- * fight, and can't be lost: shot down or left behind, it goes back to being an item in their inventory.
+ * A salvaged drone that works for one player. It hangs near their shoulder and fires on hostile mobs that fight them.
+ * The item in its owner's inventory is the real thing and holds its health; this is only that item in the air. It is
+ * never saved, and goes when the item does, so it can be neither lost nor doubled.
  */
 public class PetDrone extends PathfinderMob {
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(PetDrone.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(PetDrone.class, EntityDataSerializers.INT);
-    private static final float DAMAGE = 2, SPEED = 2.2f;
-    private static final double RANGE = 16;
+    /** Health each round takes. They come in short bursts of BURST to twice that, less one. */
+    private static final float DAMAGE = 2.5f, SPEED = 2.6f;
+    private static final int BURST = 3;
+    private static final double RANGE = 20;
+    /** Ticks without its item before it goes: long enough to move the item about in a menu. */
+    private static final int ADRIFT = 30;
 
-    private UUID owner;
+    private UUID owner, link;
+    private LivingEntity foe;
     private double bearing, out = 1.6, height = 2.0;
-    private int shift, reload;
+    private int shift, reload, rounds, adrift;
 
     public PetDrone(EntityType<? extends PetDrone> type, Level level) {
         super(type, level);
@@ -55,13 +62,18 @@ public class PetDrone extends PathfinderMob {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.ARMOR, 4);
     }
 
-    void claim(Player player, int look, float healthShare) {
+    void claim(Player player, UUID item, int look, float healthShare) {
         owner = player.getUUID();
+        link = item;
         entityData.set(LOOK, look);
         setHealth(Math.max(1, getMaxHealth() * healthShare));
     }
 
     public UUID ownerId() { return owner; }
+    /** Which item it came out of; null for one saved before the item stayed with its owner. */
+    UUID link() { return link; }
+
+    @Override public boolean shouldBeSaved() { return link == null && super.shouldBeSaved(); }
     public int look() { return entityData.get(LOOK); }
     public int aimId() { return entityData.get(TARGET); }
 
@@ -76,34 +88,61 @@ public class PetDrone extends PathfinderMob {
     protected void customServerAiStep(ServerLevel level) {
         if (owner == null) return;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
-        if (player == null) {                                  // owner offline: wait where it is
+        if (player == null) {
+            if (link != null) discard();                       // its item left with its owner, and brings it back
             setDeltaMovement(getDeltaMovement().scale(0.8));
             return;
         }
         if (player.level() != level) return;                   // recall() brings it to them
+        if (link == null) {
+            pack(player, false);
+            return;
+        }
+        ItemStack item = PetDroneItem.find(player, link);
+        if (!item.isEmpty()) {
+            adrift = 0;
+            PetDroneItem.wear(item, getHealth() / getMaxHealth());
+        } else if (++adrift > ADRIFT) {
+            vanish();
+            return;
+        }
         follow(player);
-        LivingEntity target = pick(player);
+        // looking round for whoever is after its owner is dear, so not every tick
+        if (tickCount % 5 == 0) foe = pick(player);
+        else if (!fair(foe)) foe = null;
+        LivingEntity target = foe;
         entityData.set(TARGET, target == null ? -1 : target.getId());
         if (reload > 0) reload--;
-        Vec3 look = target != null ? target.position() : player.position().add(player.getLookAngle().scale(6));
+        Vec3 look = target != null ? target.position() : mending(player) ? player.position()
+                : player.position().add(player.getLookAngle().scale(6));
         float yaw = (float) Math.toDegrees(Math.atan2(getX() - look.x, look.z - getZ()));
         setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), yaw, 9));
         yBodyRot = yHeadRot = getYRot();
-        if (target != null && reload == 0) {
-            fire(level, target);
-            reload = 25 + random.nextInt(16);
-        }
+        if (target == null) rounds = 0;
+        else if (rounds > 0) {
+            if (tickCount % 2 == 0) {
+                fire(level, target);
+                if (--rounds == 0) reload = 18 + random.nextInt(16);
+            }
+        } else if (reload == 0) rounds = BURST + random.nextInt(BURST);
     }
 
     /**
-     * Run from the server tick, so it still happens once this drone's chunk stops ticking: an owner who respawned or
-     * teleported far off gets it back as an item instead of leaving it behind.
+     * Run from the server tick, so it still happens once this drone's chunk stops ticking: when an owner has teleported
+     * far off or changed worlds it goes, and its item sends it out again beside them.
      */
     void recall() {
         if (owner == null || isRemoved()) return;
         ServerPlayer player = ((ServerLevel) level()).getServer().getPlayerList().getPlayer(owner);
-        if (player != null && player.isAlive() && (player.level() != level() || distanceToSqr(player) > 64 * 64))
-            pack(player, false);
+        if (player == null ? link != null : player.level() != level() || distanceToSqr(player) > 64 * 64) {
+            if (link != null) discard();
+            else if (player.isAlive()) pack(player, false);
+        }
+    }
+
+    private boolean mending(Player player) {
+        return getHealth() < getMaxHealth()
+                && (player.getMainHandItem().is(ElysiumSentry.REPAIR) || player.getOffhandItem().is(ElysiumSentry.REPAIR));
     }
 
     private void follow(Player player) {
@@ -121,6 +160,13 @@ public class PetDrone extends PathfinderMob {
             out = 1.4 + random.nextDouble() * 1.2;
             height = 1.7 + random.nextDouble() * 0.9;
         }
+        // hurt, and its owner is holding out something to mend it with: come round to where they can reach it
+        if (mending(player)) {
+            bearing = Math.toRadians(player.getYRot() + 90);
+            out = 1.8;
+            height = 1.3;
+            shift = Math.min(shift, 10);
+        }
         Vec3 gap = home.add(Math.cos(bearing) * out, height, Math.sin(bearing) * out).subtract(position());
         double cruise = Math.min(0.8, gap.length() * 0.18);
         setDeltaMovement(gap.length() < 0.2 ? getDeltaMovement().scale(0.7)
@@ -128,13 +174,21 @@ public class PetDrone extends PathfinderMob {
         noPhysics = !level().noCollision(this);                // wedged in terrain: slip through it to its owner
     }
 
-    /** Only hostile mobs, and only ones in a fight with the owner. Never players, pets or animals. */
+    private boolean fair(LivingEntity who) {
+        return who != null && who.isAlive() && who instanceof Enemy && !Drone.isMachineFriend(who)
+                && who.distanceToSqr(this) < RANGE * RANGE && hasLineOfSight(who);
+    }
+
+    /**
+     * Only hostile mobs, and only ones in a fight with the owner: who hit them, who they hit, then the nearest that is
+     * after them. Never players, pets or animals.
+     */
     private LivingEntity pick(Player owner) {
         for (LivingEntity who : new LivingEntity[] {owner.getLastHurtByMob(), owner.getLastHurtMob()}) {
-            if (who != null && who.isAlive() && who instanceof Enemy && !Drone.isMachineFriend(who)
-                    && who.distanceToSqr(this) < RANGE * RANGE && hasLineOfSight(who)) return who;
+            if (fair(who)) return who;
         }
-        return null;
+        return level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(RANGE), m -> m.getTarget() == owner && fair(m))
+                .stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
     }
 
     private void fire(ServerLevel level, LivingEntity target) {
@@ -149,8 +203,19 @@ public class PetDrone extends PathfinderMob {
         playSound(ElysiumSentry.FIRE, 0.4f, 1.6f + random.nextFloat() * 0.2f);
     }
 
-    /** Back into an item, in the owner's inventory if there is room. A dropped one never despawns. */
-    void pack(ServerPlayer player, boolean downed) {
+    /** Called back, or its item is gone. */
+    void vanish() {
+        if (level() instanceof ServerLevel level)
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.2, getZ(), 10, 0.15, 0.1, 0.15, 0.25);
+        playSound(ElysiumSentry.LOST, 0.8f, 1.5f);
+        discard();
+    }
+
+    /**
+     * One from before its item stayed in the inventory: turn it into that item, with its owner if there is room.
+     * A dropped one never despawns.
+     */
+    private void pack(ServerPlayer player, boolean downed) {
         ItemStack stack = PetDroneItem.pack(this, downed);
         if (player == null || !player.getInventory().add(stack)) {
             ItemEntity drop = new ItemEntity(level(), getX(), getY(), getZ(), stack);
@@ -175,7 +240,10 @@ public class PetDrone extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
         if (player.isShiftKeyDown() && held.isEmpty()) {
-            if (player instanceof ServerPlayer server) pack(server, false);
+            if (player instanceof ServerPlayer server) {
+                PetDroneItem.setOut(PetDroneItem.find(server, link), false);
+                vanish();
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
@@ -190,7 +258,13 @@ public class PetDrone extends PathfinderMob {
             playSound(ElysiumSentry.DEATH, 1f, 1.5f);
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
             if (player != null) player.sendOverlayMessage(Component.translatable("message.elysium_sentry.pet_downed"));
-            pack(player, true);
+            ItemStack item = player == null ? ItemStack.EMPTY : PetDroneItem.find(player, link);
+            if (link == null) pack(player, true);
+            else {
+                PetDroneItem.wear(item, 0);
+                PetDroneItem.setOut(item, false);
+                discard();
+            }
             return true;
         }
         return super.hurtServer(level, source, amount);
