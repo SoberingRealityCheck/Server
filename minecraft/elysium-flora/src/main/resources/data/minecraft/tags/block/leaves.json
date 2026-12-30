@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "elysium_flora:maple_leaves"
+    "elysium_flora:maple_leaves",
+    "elysium_flora:red_maple_leaves"
   ]
 }
