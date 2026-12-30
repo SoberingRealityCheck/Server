@@ -43,7 +43,7 @@ chokecherry:
   leaf_note: Dark green oval leaves, yellow to red in autumn.
   range: Coulees, fence lines and aspen edges across the northern plains.
   look: Tall thicket with hanging white flower spikes, then dark fruit.
-  render: 'tree("oak_log", "dark_oak_leaves", straight(2, 1, 0), bushf(2, 2, 1))'
+  render: 'tree("cherry_log", "dark_oak_leaves", straight(2, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
 
 silverberry:

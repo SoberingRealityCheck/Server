@@ -11,7 +11,6 @@ northern_red_maple:
   render: 'ref("elysium_flora:northern_red_maple")'
   crown_area: 103
   sapling: oak_sapling
-  stand_in: Elysium model, oak wood, dark oak leaves so it can turn apart from sugar maple.
 
 northern_paper_birch:
   name: Paper birch
@@ -64,7 +63,6 @@ atlantic_white_cedar:
   render: 'ref("elysium_flora:atlantic_white_cedar")'
   crown_area: 15
   sapling: spruce_sapling
-  stand_in: Elysium model, spruce wood, Wilder Wild cypress leaves.
 
 bear_oak:
   name: Bear oak

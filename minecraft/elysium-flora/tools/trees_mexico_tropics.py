@@ -79,7 +79,7 @@ def ceiba(form, seed):
 def mahogany(form, seed):
     """Swietenia macrophylla. A tall, straight, red-brown bole with short plank buttresses; steep limbs open high up into a
     rounded, somewhat ragged dome that stands over the canopy."""
-    t = Tree("minecraft:mangrove_log", "elysium_flora:thin_mangrove_log", "minecraft:oak_leaves", seed); r = t.rng
+    t = Tree("biomesoplenty:mahogany_log", "elysium_flora:thin_mahogany_log", "biomesoplenty:mahogany_leaves", seed); r = t.rng
     H, base, R = {"young": (15, 8, 3.4), "mature": (27, 17, 6.5), "old": (31, 19, 8.4)}[form]; H += int(r.integers(-1, 2))
     column(t, base + 1, {"young": 0, "mature": 1, "old": 1.5}[form])
     if form != "young": buttresses(t, 4, 3.0 if form == "mature" else 4.2, 4 if form == "mature" else 6)
@@ -196,7 +196,7 @@ def logwood(form, seed):
 def black_mangrove(form, seed):
     """Avicennia germinans. A dark short trunk and rounded grey-green crown, ringed by the pencil roots that stick up out
     of the mud."""
-    t = Tree("minecraft:dark_oak_log", "elysium_flora:thin_dark_oak_log", "minecraft:mangrove_leaves", seed); r = t.rng
+    t = Tree("minecraft:mangrove_log", "elysium_flora:thin_mangrove_log", "minecraft:mangrove_leaves", seed); r = t.rng
     H, fork, R, pegs = {"young": (6, 2, 2.4, 3), "mature": (10, 3, 4.4, 5), "old": (13, 4, 5.6, 7)}[form]; H += int(r.integers(-1, 2))
     column(t, fork + 1, 1 if form == "old" else 0)
     n = {"young": 3, "mature": 5, "old": 7}[form]; a0 = r.uniform(0, 6.28)
@@ -217,7 +217,7 @@ def black_mangrove(form, seed):
 # ---- palms ---------------------------------------------------------------------------------------------------------
 def royal_palm(form, seed):
     """Roystonea regia. A smooth pale column, a little swollen at the middle, a green crownshaft and long arching fronds."""
-    t = Tree("minecraft:stripped_birch_log", "elysium_flora:thin_birch_log", "minecraft:jungle_leaves", seed); r = t.rng
+    t = Tree("biomesoplenty:palm_log", "elysium_flora:thin_palm_log", "biomesoplenty:palm_leaves", seed); r = t.rng
     H = {"young": 9, "mature": 19, "old": 24}[form] + int(r.integers(-1, 2))
     column(t, H, 0)
     if form != "young":
@@ -238,7 +238,7 @@ def royal_palm(form, seed):
 def cohune_palm(form, seed):
     """Attalea cohune, corozo. A thick rough trunk, short for its size, under enormous feather fronds that rise nearly
     upright and bend over at the tips: a fountain."""
-    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    t = Tree("biomesoplenty:palm_log", "elysium_flora:thin_palm_log", "biomesoplenty:palm_leaves", seed); r = t.rng
     H = {"young": 2, "mature": 7, "old": 10}[form] + int(r.integers(0, 2))
     column(t, H, 0 if form == "young" else 1); wood(t, (0, H, 0))
     L = 4 if form == "young" else 5
@@ -255,7 +255,7 @@ def cohune_palm(form, seed):
 
 def chit_palm(form, seed):
     """Thrinax radiata. A slender understory fan palm with a small round head."""
-    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    t = Tree("biomesoplenty:palm_log", "elysium_flora:thin_palm_log", "biomesoplenty:palm_leaves", seed); r = t.rng
     H = {"young": 2, "mature": 5, "old": 8}[form] + int(r.integers(0, 2))
     t.path((0, 0, 0), (0, H - 1, 0), "thin" if form == "young" else "log")
     for i, (dx, dz) in enumerate(STEPS):
@@ -268,7 +268,7 @@ def chit_palm(form, seed):
 def tasiste_palm(form, seed):
     """Acoelorraphe wrightii. A tight thicket of thin stems of different heights, each with a small fan head: the tasistal
     of the flooded savannas."""
-    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    t = Tree("biomesoplenty:palm_log", "elysium_flora:thin_palm_log", "biomesoplenty:palm_leaves", seed); r = t.rng
     H, n = {"young": (4, 3), "mature": (7, 6), "old": (9, 8)}[form]; a0 = r.uniform(0, 6.28)
     wood(t, (0, 0, 0))
     for i in range(n):
@@ -282,7 +282,7 @@ def tasiste_palm(form, seed):
 
 def xate_palm(form, seed):
     """Chamaedorea elegans, xate. A knee-to-head-high palm of the forest floor: thin green canes and a few soft fronds."""
-    t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "minecraft:jungle_leaves", seed); r = t.rng
+    t = Tree("biomesoplenty:palm_log", "elysium_flora:thin_palm_log", "biomesoplenty:palm_leaves", seed); r = t.rng
     H = {"young": 1, "mature": 2, "old": 3}[form]
     t.path((0, 0, 0), (0, H - 1, 0), "thin")
     k = int(r.integers(0, 2))
