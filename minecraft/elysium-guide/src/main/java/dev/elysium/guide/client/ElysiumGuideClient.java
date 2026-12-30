@@ -241,7 +241,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     /** The margin drawings of the parts just learned. */
     private static List<String> icons(String species, int parts) {
         Guide.Species s = Guide.page(species, 0);
-        return s == null ? List.of() : java.util.stream.IntStream.of(Study.WHERE, Study.WHEN, Study.DOING).filter(b -> (parts & b) != 0).boxed()
+        return s == null ? List.of() : Study.order(Study.of(s)).stream().filter(b -> (parts & b) != 0)
                 .flatMap(b -> Study.of(s).icons(b).stream()).toList();
     }
 
