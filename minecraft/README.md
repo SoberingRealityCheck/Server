@@ -462,6 +462,18 @@ is an editor for them. `STAR_SEED` in `config.glsl` sets everyone's sky.
 
 `server-overrides/` works the same way but only the server gets it.
 
+**elysium-river-birds** (`client-overrides/global_packs/required_resources/`)
+replaces two of World Alive's bird files and the volume of Naturalist's duck.
+World Alive draws its birds on the player's side, about 50 at once
+(`maxBirds`), so none of the spawn rules on the server reach them. It lists
+seagulls for every river, and where nothing else lives, as in dry country,
+ducks and gulls fill all 50 places. Ours keep gulls to beaches and salt
+water, make ducks occasional small groups (`spawnChance`, `maxCount`), and
+make calls rarer (`songChance`, a chance each tick) and quieter. `soundRange`
+does nothing in 26.2: the game takes the reach, 16 blocks, from
+`sounds.json`. A file replaces the mod's whole file, so compare them when
+World Alive is updated.
+
 ### Structure rarity
 
 Distant Horizons shows a village from kilometres away, so surface structures
