@@ -22,5 +22,6 @@ The pet drone uses these materials and lives in `elysium-sentry`.
 - The stashes come from `elysium-atlas`: this mod only adds items to its `old_world_*` tags.
 - Knobs: `GrapplingHookItem.RANGE`/`COOLDOWN`, the movement numbers at the top of `client/Reel.java`, `Enchantments.RECHARGE`/`BOLT_SPEED`, stun
   length in `Enchantments.stun`, drop chance in `ElysiumGear`, recipes in `tools/gen_data.py`.
-- `tools/gen_data.py` writes recipes, enchantments, tags and names; `tools/gen_art.py GLIDER_JAR` draws textures.
+- `tools/gen_data.py` writes recipes, enchantments, tags and names; `tools/gen_art.py GLIDER_JAR` draws the rope and worn glider;
+  `../tools/item_sprites.py` draws the inventory icons.
 - Build with `build.sh`.
