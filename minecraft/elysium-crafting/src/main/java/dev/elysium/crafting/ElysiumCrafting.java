@@ -37,7 +37,7 @@ public final class ElysiumCrafting implements ModInitializer {
     @Override public void onInitialize() {
         ResourceKey<Block> block = ResourceKey.create(Registries.BLOCK, id("engineering_table"));
         ResourceKey<Item> item = ResourceKey.create(Registries.ITEM, id("engineering_table"));
-        TABLE = Registry.register(BuiltInRegistries.BLOCK, block, new EngineeringTable(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).setId(block)));
+        TABLE = Registry.register(BuiltInRegistries.BLOCK, block, new EngineeringTable(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).noOcclusion().setId(block)));
         TABLE_ITEM = Registry.register(BuiltInRegistries.ITEM, item, new BlockItem(TABLE, new Item.Properties().setId(item).useBlockDescriptionPrefix()));
         Registry.register(BuiltInRegistries.MENU, id("engineering"), MENU);
         TABS.forEach((name, category) -> Registry.register(BuiltInRegistries.RECIPE_BOOK_CATEGORY, id(name), category));
