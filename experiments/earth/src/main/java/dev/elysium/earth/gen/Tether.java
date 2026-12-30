@@ -30,12 +30,12 @@ final class Tether {
     private static final int SCAR = 100, LOW = 24;
     /** The straight lead at both ends, where neighbours meet. */
     private static final int LEAD = 170;
-    private static final int CELL = 32, TILE = 64, GRAIN = 4, KEPT = 3000;
+    private static final int CELL = 32, TILE = 64, GRAIN = 4, KEPT = 2500;
 
     private static BlockState block(String name) { return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)).defaultBlockState(); }
     private static final BlockState[] HULL = {block("deepslate_tiles"), block("polished_deepslate"), block("cracked_deepslate_tiles"), block("deepslate_bricks")};
-    private static final BlockState BAND = block("polished_blackstone_bricks"), CORE = block("polished_basalt"), SKIN = block("smooth_basalt"), SKIN_WORN = block("tuff"),
-            JAW = block("tuff_bricks"), JAW_EDGE = block("polished_tuff"), RUST = block("brown_terracotta"), RUST_PALE = block("granite"),
+    private static final BlockState BAND = block("polished_blackstone"), CORE = block("polished_basalt"), SKIN = block("smooth_basalt"), SKIN_WORN = block("tuff"),
+            JAW = block("polished_blackstone_bricks"), JAW_EDGE = block("polished_tuff"), RUST = block("brown_terracotta"), RUST_PALE = block("granite"),
             MOSS = Blocks.MOSS_BLOCK.defaultBlockState(), TURF = Blocks.GRASS_BLOCK.defaultBlockState(), DIRT = Blocks.COARSE_DIRT.defaultBlockState(),
             GRASS = Blocks.SHORT_GRASS.defaultBlockState(), FERN = Blocks.FERN.defaultBlockState(), DEAD_BUSH = Blocks.DEAD_BUSH.defaultBlockState(), CARPET = Blocks.MOSS_CARPET.defaultBlockState();
 
@@ -58,7 +58,9 @@ final class Tether {
     final double west, north, east, south;
     private final ConcurrentHashMap<Long, IntArrayList> cells = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, float[]> scars = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Long, BlockState[]> cubes = new ConcurrentHashMap<>();
+    private record Cube(Tether of, long at) {}
+    /** Cubes made lately, of all stretches together: some 40 MB at the most. */
+    private static final ConcurrentHashMap<Cube, BlockState[]> CUBES = new ConcurrentHashMap<>();
     private static final BlockState[] EMPTY = new BlockState[0];
 
     /** Where two stretches meet: position, height of the middle line, direction in radians from east towards south. */
@@ -71,8 +73,8 @@ final class Tether {
         salt = (int) (seed ^ seed >>> 32);
         RandomSource r = RandomSource.create(seed);
         double chord = Math.hypot(b.x - a.x, b.z - a.z), heading = Math.atan2(b.z - a.z, b.x - a.x);
-        // Runs, and loops between them: none to three.
-        int loops = (int) Math.clamp(3.2 * slack + 1.5 * (r.nextDouble() - 0.5), 0, 3);
+        // Runs, and loops between them: often none, two where it is slack, seldom three.
+        int loops = (int) Math.clamp(2.7 * slack - 0.75 + r.nextDouble(), 0, 3);
         double spare = chord - 2 * 340;
         double[] share = new double[loops + 1];
         double sum = 0;
@@ -136,7 +138,7 @@ final class Tether {
             tears--;
         }
         IntArrayList rings = new IntArrayList();
-        for (int at = 60 + r.nextInt(110); at < n - 40; at += 165 + r.nextInt(80)) if (whole(at) > 24 && bend(at) < 0.3) rings.add(at);
+        for (int at = 60 + r.nextInt(110); at < n - 40; at += 165 + r.nextInt(80)) if (whole(at) > 24 && bend(at) < 0.2) rings.add(at);
         clamps = rings.toIntArray();
         plain = new boolean[n];
         for (int i = 0; i < n; i++) {
@@ -313,7 +315,7 @@ final class Tether {
                 // The strand comes apart into its wires, each of its own length.
                 double open = Math.max(0, 1 - left / 16);
                 for (int w = 0; w < 7; w++) {
-                    double wa = w * Math.PI / 3 + turned, out = w == 0 ? 0 : 3.3 + 2.6 * open * hash(k * 7 + w, torn, 13), thin = 2.15 - 0.5 * Math.min(1, open);
+                    double wa = w * Math.PI / 3 + turned, out = w == 0 ? 0 : 3.3 + 2.6 * open * hash(k * 7 + w, torn, 13), thin = 2.15 - 0.3 * Math.min(1, open);
                     if (left > -13 * hash(k * 7 + w, torn, 14) && Math.hypot(u - cu - out * Math.cos(wa), v - cv - out * Math.sin(wa)) < thin) found = w == 0 ? HEART : STRAND;
                 }
                 continue;
@@ -334,10 +336,10 @@ final class Tether {
             if (along > 9) continue;
             double sector = (a + Math.PI) / (2 * Math.PI) * 6 + hash(c, 0, 21), across = Math.abs(sector - Math.floor(sector) - 0.5);
             int jaw = Math.floorMod((int) Math.floor(sector), 6);
-            // The ring itself, and six jaws on it, some of them gone.
+            // The ring itself, and six jaws on it, some of them gone. Their tips are blunt, so that no block of one stands alone.
             if (along < 2.6 && q > 14.4 && q < 17.6) found = EDGE;
             if (hash(jaw, c, 22) > 0.24 && across < 0.45) {
-                double tall = 17.5 + 12 * Math.max(0, 1 - Math.pow(across * 2.1, 1.4)) * (1 - 0.75 * along / 9);
+                double tall = 17.5 + Math.min(10, 12 * Math.max(0, 1 - Math.pow(across * 2.1, 1.4))) * (1 - 0.75 * Math.max(0, along - 1.5) / 7.5);
                 if (q > 14.5 && q < tall) found = across > 0.33 || along > 7 ? EDGE : CLAW;
             }
         }
@@ -346,8 +348,8 @@ final class Tether {
 
     private BlockState state(int part, int px, int py, int pz) {
         double wear = 0.65 * noise(px, py, pz, 17) + 0.35 * noise(px, py, pz, 6), grain = hash(px, py ^ 0x5555, pz);
-        double rusty = 0.71 - 0.1 * decay.salt() + 0.03 * decay.dust();
-        if ((part == STRAND || part == SHEET || part == HOOP) && wear > rusty) return wear > rusty + 0.07 && grain < 0.6 ? RUST_PALE : RUST;
+        double rusty = 0.74 - 0.12 * decay.salt() + 0.03 * decay.dust();
+        if ((part == STRAND || part == SHEET || part == HOOP) && wear > rusty) return wear > rusty + 0.07 && grain < 0.3 ? RUST_PALE : RUST;
         return switch (part) {
             case HOOP -> BAND;
             case HEART -> CORE;
@@ -358,39 +360,39 @@ final class Tether {
         };
     }
 
-    private static final int UP = 13, WIDE = 18;
+    private static final int UP = 13, WIDE = 20;
 
     /** The blocks of a cube, by {@code (y * 16 + z) * 16 + x}, null where there is nothing of it; empty for none at all. */
     BlockState[] cube(int cx, int cy, int cz) {
-        long key = key(cx, cy, cz);
-        BlockState[] made = cubes.get(key);
+        Cube key = new Cube(this, key(cx, cy, cz));
+        BlockState[] made = CUBES.get(key);
         if (made != null) return made;
         made = make(cx << 4, cy << 4, cz << 4);
-        if (cubes.size() > KEPT) cubes.clear();
-        cubes.put(key, made);
+        if (CUBES.size() > KEPT) CUBES.clear();
+        CUBES.put(key, made);
         return made;
     }
 
     private BlockState[] make(int x0, int y0, int z0) {
-        IntArrayList close = near(x0 - REACH - 2, z0 - REACH - 2, x0 + 18 + REACH, z0 + 18 + REACH);
+        IntArrayList close = near(x0 - REACH - 4, z0 - REACH - 4, x0 + 20 + REACH, z0 + 20 + REACH);
         boolean[] on = new boolean[x.length];
         int least = x.length, most = -1;
         for (int i : close) {
-            double reach = REACH + 2;
+            double reach = REACH + 3;
             if (x[i] < x0 - 1 - reach || x[i] > x0 + 17 + reach || z[i] < z0 - 1 - reach || z[i] > z0 + 17 + reach || y[i] < y0 - 1 - reach || y[i] > y0 + 16 + UP + reach) continue;
             on[i] = true; least = Math.min(least, i); most = Math.max(most, i);
         }
         if (most < 0) return EMPTY;
-        // One layer under the cube and one over it; more where creepers may hang down into it.
+        // Two layers about the cube on every side; more over it where creepers may hang down into it.
         boolean creepers = decay.climbers() > 0.3;
-        int high = 18 + (creepers ? UP : 0);
+        int high = WIDE + (creepers ? UP : 0);
         byte[] parts = new byte[WIDE * WIDE * high];
         for (int from = least; from <= most; from++) {
             if (!on[from]) continue;
             int to = from;
             // In short pieces, as a tight bend can pass a cube twice in one run.
             while (to + 1 <= most && on[to + 1] && to - from < 60) to++;
-            trace(parts, x0 - 1, y0 - 1, z0 - 1, high, from, to);
+            trace(parts, x0 - 2, y0 - 2, z0 - 2, high, from, to);
             from = to;
         }
         BlockState[] out = new BlockState[4096];
@@ -398,11 +400,10 @@ final class Tether {
         double green = decay.green(), damp = Math.max(decay.moss(), decay.roots());
         boolean mossy = damp > 0.3;
         for (int py = 0; py < 16; py++) for (int pz = 0; pz < 16; pz++) for (int px = 0; px < 16; px++) {
-            int at = ((py + 1) * WIDE + pz + 1) * WIDE + px + 1, bx = x0 + px, by = y0 + py, bz = z0 + pz, over = at + WIDE * WIDE;
+            int at = ((py + 2) * WIDE + pz + 2) * WIDE + px + 2, bx = x0 + px, by = y0 + py, bz = z0 + pz, over = at + WIDE * WIDE;
             BlockState state = null;
             if (parts[at] != NONE) {
-                // A wire's last crumb, touching nothing.
-                if (parts[at + 1] == NONE && parts[at - 1] == NONE && parts[at + WIDE] == NONE && parts[at - WIDE] == NONE && parts[over] == NONE && parts[at - WIDE * WIDE] == NONE) continue;
+                if (crumb(parts, at)) continue;
                 state = state(parts[at], bx, by, bz);
                 if (parts[over] == NONE) { BlockState soil = soil(bx, by, bz, green, mossy); if (soil != null) state = soil; }
             } else if (creepers && hash(bx, 77, bz) < 0.4) {
@@ -413,10 +414,20 @@ final class Tether {
         return any ? out : EMPTY;
     }
 
+    /** Whether a block touches nothing, or only one that touches nothing else: a splinter of a wire's end. Both of a pair find the same. */
+    private static boolean crumb(byte[] parts, int at) {
+        int[] steps = {1, -1, WIDE, -WIDE, WIDE * WIDE, -WIDE * WIDE};
+        int other = -1, more = 0;
+        for (int s : steps) if (parts[at + s] != NONE) { if (other >= 0) return false; other = at + s; }
+        if (other < 0) return true;
+        for (int s : steps) if (other + s != at && parts[other + s] != NONE) more++;
+        return more == 0;
+    }
+
     /** Soil and what grows on it, on what faces up and has kept some. */
     private BlockState soil(int px, int py, int pz, double green, boolean mossy) {
         double lies = 0.7 * noise(px, py, pz, 21) + 0.3 * noise(px, py, pz, 5);
-        if (lies < 0.6 - 0.22 * green) return null;
+        if (lies < 0.66 - 0.24 * green) return null;
         return mossy ? MOSS : lies > 0.62 && green > 0.35 ? TURF : DIRT;
     }
 
