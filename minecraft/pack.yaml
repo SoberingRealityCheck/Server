@@ -323,6 +323,10 @@ mods:
   # walls of the rock, earth, slag and wood our mods add), built by
   # elysium-shapes/build.sh and shipped as overrides/mods/elysium_shapes.jar (both sides).
 
+  # Elysium Fences is NOT listed here either. It is our own mod (lets Diagonal Fences
+  # work beside Wilder Wild, and keeps its fences if that mod goes), built by
+  # elysium-fences/build.sh and shipped as overrides/mods/elysium_fences.jar (both sides).
+
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
@@ -1209,6 +1213,19 @@ mods:
       (2026-12-30). z-music keeps only its folk and classical tunes, and
       config/immersive_melodies.json keeps instruments out of monsters' hands.
 
+  - name: "Diagonal Fences"
+    file: "DiagonalFences-v26.2.0-mc26.2.x-Fabric.jar"
+    url: "https://cdn.modrinth.com/data/IKARgflD/versions/XxnvsgPA/DiagonalFences-v26.2.0-mc26.2.x-Fabric.jar"
+    sha512: "1c56bfcb82da74d3bdb48b2074db39e06e62be6500a01f2989692ea18c87058c165a4efa7603cf115eeeb01a2ffdc71c70040697cba7fe922d64e99cae5331a1"
+    env: both
+    reason: >-
+      Fences join diagonally, all 41 kinds in the pack. Clay's ask (2026-12-30).
+      Needs Puzzles Lib, Forge Config API Port and our elysium_fences. Fences
+      already standing stay as they are; sneak and use one with an empty hand
+      to switch it. Placed fences are saved as the mod's own blocks
+      (diagonalfences:minecraft/oak_fence): if it is ever taken out, keep
+      elysium_fences, which turns them into ordinary fences. Without both they
+      load as air.
 
 
 # Shader packs are GLSL for the player's GPU, so they are always

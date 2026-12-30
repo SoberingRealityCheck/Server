@@ -291,6 +291,17 @@ What else we change in the two cozy mods (Joy of Painting, Immersive Melodies):
   the rule for canvas recipes also removed the instruments. Each has a file under `data/`, because Global Packs skips a
   datapack without that folder in single player.
 
+### elysium-fences/
+
+A small partner to Diagonal Fences (both sides):
+
+- Diagonal Fences only accepts fences with vanilla's five properties. Wilder Wild adds a sixth to every fence, the snow round
+  the post, so on its own the mod does nothing in our pack and says nothing about it. A mixin leaves that property out of the count.
+- The diagonal fences don't carry the snow property. That keeps them to 21,000 block states instead of 189,000.
+- With Diagonal Fences gone, saved diagonal fences load as the ordinary fence of the same wood. Never take both out at once.
+
+`build.sh` writes `overrides/mods/elysium_fences.jar`. `test/run.sh` checks standing fences, new ones and the removal.
+
 ### elysium-soundscape/
 
 Our own client mod for the small sounds between the big ones. Nothing in the
