@@ -38,7 +38,8 @@ public class Stage implements ClientModInitializer {
     private long until, since;
     private boolean asked, use;
     private Entity watched;
-    private Vec3 ride;
+    private Vec3 ride, rode;
+    private long rodeAt;
 
     @Override
     public void onInitializeClient() {
@@ -223,6 +224,22 @@ public class Stage implements ClientModInitializer {
             case "right" -> log("right " + mc.player.getMainHandItem() + ": " + mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));     // right-clicks the air
             case "place" -> {                                          // right-clicks the block under the crosshair with what is in hand
                 if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) log("place " + mc.player.getMainHandItem() + ": " + mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+            }
+            case "key" -> {                                            // key NAME on|off|tap: as if pressed (names as in options.txt: key.forward)
+                var k = net.minecraft.client.KeyMapping.get(a[0]);
+                if (a[1].equals("tap")) net.minecraft.client.KeyMapping.click(k.getDefaultKey());
+                else k.setDown(a[1].equals("on"));
+            }
+            case "view" -> mc.options.setCameraType(rest.equals("back") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : rest.equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+            case "turn" -> { mc.player.setYRot(Float.parseFloat(a[0])); mc.player.setXRot(Float.parseFloat(a[1])); }
+            case "mode" -> server.execute(() -> command(server, "gamemode " + rest + " @a"));
+            case "mount" -> {                                          // what the player rides and how fast it has gone since the last time
+                Entity v = mc.player.getVehicle();
+                if (v == null) { log("riding nothing"); return true; }
+                if (rode != null && mc.player.tickCount > rodeAt) log(String.format("riding %s %s: %.1f blocks/s, climbed %.1f, heading %.0f, looking %.0f, health %.0f %s", BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()), rest,
+                        v.position().subtract(rode).horizontalDistance() * 20 / (mc.player.tickCount - rodeAt), v.getY() - rode.y, net.minecraft.util.Mth.wrapDegrees(v.getYRot()), net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot()), ((net.minecraft.world.entity.LivingEntity) v).getHealth(), v.blockPosition().toShortString()));
+                rode = v.position();
+                rodeAt = mc.player.tickCount;                       // the client moves a mount, and falls behind the server on a slow computer
             }
             case "shut" -> mc.setScreenAndShow(null);
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));

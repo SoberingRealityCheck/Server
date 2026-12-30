@@ -1,0 +1,107 @@
+package dev.elysium.mounts;
+
+import dev.elysium.guide.Study;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.component.DataComponents;
+
+import java.util.UUID;
+
+/** Horses for a world at true scale: how they are ridden (client/Rider), what they carry and wear, and the elk as a mount. */
+public final class ElysiumMounts implements ModInitializer {
+    public static final String ID = "elysium_mounts";
+    /** What an old or new road is made of, for a mount left to find its own way. */
+    public static final TagKey<Block> ROAD = TagKey.create(Registries.BLOCK, id("road"));
+    public static final TagKey<Item> ELK_FOOD = TagKey.create(Registries.ITEM, id("elk_food"));
+    public static final ResourceKey<DamageType> TRAMPLE = ResourceKey.create(Registries.DAMAGE_TYPE, id("trample"));
+
+    /** On a mount: it has saddlebags. The bags and what is in them are saved by AbstractHorseMixin. */
+    public static AttachmentType<Boolean> BAGS;
+    /** On a player: the mount they last rode, which is the one a whistle calls. */
+    public static AttachmentType<UUID> LAST;
+    public static EntityType<Elk> ELK;
+    public static Item SADDLEBAGS, IRON_SHOES, ADAMANT_SHOES;
+
+    /** The player whistled. */
+    public record Whistle() implements CustomPacketPayload {
+        public static final Type<Whistle> TYPE = new Type<>(id("whistle"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Whistle> CODEC = StreamCodec.unit(new Whistle());
+        @Override public Type<Whistle> type() { return TYPE; }
+    }
+
+    public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
+
+    public static boolean hasBags(AbstractHorse mount) { return BAGS != null && Boolean.TRUE.equals(((AttachmentTarget) mount).getAttached(BAGS)); }
+
+    private static Item item(String name, java.util.function.Function<Item.Properties, Item> make, Item.Properties p) {
+        var key = ResourceKey.create(Registries.ITEM, id(name));
+        return Registry.register(BuiltInRegistries.ITEM, key, make.apply(p.setId(key)));
+    }
+
+    /** Worn on the feet, put on with a click and taken off with shears, all by the game's own rules for equipment. */
+    private static Item shoes(String name, double speed, double fall) {
+        var by = ItemAttributeModifiers.builder().add(Attributes.MOVEMENT_SPEED,
+                new AttributeModifier(id("horseshoes.speed"), speed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.FEET);
+        if (fall > 0) by.add(Attributes.SAFE_FALL_DISTANCE, new AttributeModifier(id("horseshoes.fall"), fall, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.FEET);
+        return item(name, Item::new, new Item.Properties().stacksTo(1).attributes(by.build()).component(DataComponents.EQUIPPABLE,
+                Equippable.builder(EquipmentSlot.FEET).setAllowedEntities(EntityTypes.HORSE, EntityTypes.DONKEY, EntityTypes.MULE)
+                        .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON).setEquipOnInteract(true).setCanBeSheared(true).setDamageOnHurt(false).build()));
+    }
+
+    @Override
+    public void onInitialize() {
+        BAGS = AttachmentRegistry.create(id("bags"), b -> b.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+        LAST = AttachmentRegistry.create(id("last_mount"), b -> b.persistent(UUIDUtil.CODEC).copyOnDeath());
+
+        var key = ResourceKey.create(Registries.ENTITY_TYPE, id("elk"));
+        ELK = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(Elk::new, MobCategory.CREATURE)
+                .sized(1.3f, 1.9f).eyeHeight(1.85f).passengerAttachments(1.72f).clientTrackingRange(10).build(key));
+        FabricDefaultAttributeRegistry.register(ELK, Elk.attributes());
+        Study.alias(ELK, "elysium_fauna:deer/elk", "naturalist:deer");
+
+        SADDLEBAGS = item("saddlebags", Item::new, new Item.Properties().stacksTo(16));
+        IRON_SHOES = shoes("iron_horseshoes", 0.08, 0);
+        ADAMANT_SHOES = shoes("adamant_horseshoes", 0.16, 4);
+
+        PayloadTypeRegistry.serverboundPlay().register(Whistle.TYPE, Whistle.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Whistle.TYPE, (w, ctx) -> Company.whistle(ctx.player()));
+        ServerTickEvents.END_SERVER_TICK.register(Company::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> Company.clear());
+        // Elk that were made before this mod, or by another one, are Naturalist's deer painted as elk.
+        ServerEntityEvents.ENTITY_LOAD.register(Elk::replace);
+    }
+}

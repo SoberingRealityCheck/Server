@@ -1,0 +1,17 @@
+{
+  "entity.elysium_mounts.elk": "Elk",
+  "key.category.elysium_mounts.riding": "Riding",
+  "key.elysium_mounts.reins": "Loosen or take the reins",
+  "key.elysium_mounts.whistle": "Whistle for your mount",
+  "elysium_mounts.keys": "%s: gallop    %s: let it find its own way",
+  "elysium_mounts.reins_loose": "Reins loose",
+  "elysium_mounts.reins_taken": "Reins taken up",
+  "elysium_mounts.reins_stopped": "It will not go on by itself",
+  "elysium_mounts.no_answer": "Nothing answers",
+  "elysium_mounts.cannot_come": "It cannot find a way to you",
+  "death.attack.elysium_mounts.trample": "%1$s was trampled by %2$s",
+  "death.attack.elysium_mounts.trample.player": "%1$s was trampled by %2$s",
+  "item.elysium_mounts.saddlebags": "Saddlebags",
+  "item.elysium_mounts.iron_horseshoes": "Iron Horseshoes",
+  "item.elysium_mounts.adamant_horseshoes": "Adamant Horseshoes"
+}

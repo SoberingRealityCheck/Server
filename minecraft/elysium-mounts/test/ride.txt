@@ -1,0 +1,58 @@
+# The horse: gear, gallop, loose reins, looking about, stopping at an edge. Played by ../../elysium-moments/test/run.py.
+go -548023 434667 1 0 10
+do time set 24000
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~110 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+do execute at @p run fill ~-1 ~ ~60 ~1 ~5 ~60 minecraft:oak_log
+wait 20
+do execute at @p run summon minecraft:horse ~ ~ ~3 {Tame:1b,NoAI:1b,Rotation:[90f,0f],Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:max_health",base:26}]}
+do give @a elysium_mounts:saddlebags
+do give @a elysium_mounts:iron_horseshoes
+wait 30
+watch minecraft:horse
+slot 0
+wait 5
+use
+wait 10
+slot 1
+wait 5
+use
+wait 20
+shot bags
+watch none
+slot 5
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+hud on
+turn 0 10
+mount
+key key.forward on
+wait 40
+mount trot
+key key.sprint on
+wait 2
+key key.sprint off
+wait 40
+mount gallop
+shot gallop-first
+key key.elysium_mounts.reins tap
+key key.forward off
+wait 5
+mount
+wait 20
+turn 60 5
+wait 10
+view back
+shot loose-looking-aside
+wait 60
+mount loose
+wait 60
+mount edge
+wait 60
+mount edge
+wait 60
+mount edge
+shot at-the-edge
+do execute as @e[type=minecraft:horse,limit=1,sort=nearest] run data get entity @s ElysiumBags
+do execute as @e[type=minecraft:horse,limit=1,sort=nearest] run attribute @s minecraft:movement_speed get

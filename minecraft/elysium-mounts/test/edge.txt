@@ -1,0 +1,43 @@
+# Loose reins on a platform with drops all round: the horse must never leave it (y 2028).
+go -548023 434667 1 0 10
+do time set 24000
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~70 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 20
+do execute at @p run summon minecraft:horse ~ ~ ~3 {Tame:1b,NoAI:1b,Rotation:[90f,0f],Variant:3,equipment:{saddle:{id:"minecraft:saddle"}},attributes:[{id:"minecraft:movement_speed",base:0.225},{id:"minecraft:max_health",base:26}]}
+wait 20
+do data merge entity @e[type=minecraft:horse,limit=1,sort=nearest] {NoAI:0b}
+do ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+hud on
+turn 0 10
+mount
+key key.forward on
+wait 40
+mount trot
+key key.sprint on
+wait 2
+key key.sprint off
+wait 40
+mount gallop
+shot gallop-first
+key key.elysium_mounts.reins tap
+key key.forward off
+wait 5
+mount
+wait 20
+turn 60 5
+wait 10
+view back
+shot loose-looking-aside
+wait 60
+mount loose
+wait 60
+mount edge
+wait 60
+mount edge
+wait 60
+mount edge
+shot at-the-edge
+do execute as @e[type=minecraft:horse,limit=1,sort=nearest] run data get entity @s ElysiumBags
+do execute as @e[type=minecraft:horse,limit=1,sort=nearest] run attribute @s minecraft:movement_speed get
