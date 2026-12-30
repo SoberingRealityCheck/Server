@@ -740,7 +740,7 @@ jack_pine:
   leaf: "#6a8a48"
   leaf_note: Short twisted yellow-green needles in twos.
   range: Sandy and rocky ground of the Canadian Shield, after fire.
-  render: 'tree("spruce_log", "spruce_leaves", straight(7, 3, 0), blob(2, 3, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(7, 3, 0), blob(2, 3, 0))'
   sapling: spruce_sapling
 
 tamarack:
@@ -790,7 +790,6 @@ sugar_maple:
   render: 'ref("elysium_flora:sugar_maple")'
   crown_area: 136
   sapling: oak_sapling
-  stand_in: Elysium model, oak wood, jungle leaves.
 
 red_maple:
   name: Red maple
@@ -800,7 +799,7 @@ red_maple:
   leaf_note: Three-lobed light green leaves with red stalks; red in autumn.
   autumn: "#c8302a"
   range: Wet to dry ground across the whole East.
-  render: 'tree("oak_log", "jungle_leaves", straight(6, 3, 0), blob(2, 3, 0))'
+  render: 'tree("wilderwild:maple_log", "elysium_flora:maple_leaves", straight(6, 3, 0), blob(2, 3, 0))'
   sapling: oak_sapling
 
 american_beech:
@@ -917,7 +916,7 @@ red_pine:
   leaf: "#3e6a38"
   leaf_note: Long dark green needles in twos.
   range: Sandy plains of the Great Lakes.
-  render: 'tree("spruce_log", "spruce_leaves", straight(10, 3, 0), blob(2, 3, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(10, 3, 0), blob(2, 3, 0))'
   sapling: spruce_sapling
 
 pitch_pine:
@@ -931,7 +930,6 @@ pitch_pine:
   render: 'ref("elysium_flora:pitch_pine")'
   crown_area: 46
   sapling: spruce_sapling
-  stand_in: Elysium model, spruce wood and leaves.
 
 northern_white_cedar:
   name: Northern white cedar
@@ -1016,7 +1014,7 @@ booth_willow:
   autumn: "#c4a030"
   range: Wet valley floors and stream banks of the northern Rockies.
   look: Low dense thickets beside water.
-  render: 'tree("mangrove_log", "mangrove_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
+  render: 'tree("biomesoplenty:willow_log", "biomesoplenty:willow_leaves", straight(1, 1, 0), bushf(2, 2, 1))'
   sapling: oak_sapling
   niche: {water: riparian}
 
@@ -1155,9 +1153,8 @@ vine_maple:
   leaf: "#74a640"
   leaf_note: Thin light green round leaves under the conifers; scarlet in autumn.
   range: Shady forest understory west of the Cascade crest.
-  render: 'tree("oak_log", "acacia_leaves", forking(2, 1, 0), blob(2, 2, 0))'
+  render: 'tree("wilderwild:maple_log", "elysium_flora:maple_leaves", forking(2, 1, 0), blob(2, 2, 0))'
   sapling: oak_sapling
-  stand_in: Low acacia-leaved bush.
 
 pacific_rhododendron:
   name: Pacific rhododendron

@@ -235,7 +235,7 @@ black_pine:
   leaf_note: Long stiff very dark green needles.
   range: Dinaric, Pindus, Pyrenean and Iberian limestone.
   look: Dark umbrella crown.
-  render: 'tree("dark_oak_log", "spruce_leaves", straight(7, 3, 0), blob(2, 3, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(7, 3, 0), blob(2, 3, 0))'
   sapling: spruce_sapling
 
 maritime_pine:
@@ -246,7 +246,7 @@ maritime_pine:
   leaf_note: Long stout grey-green needles.
   range: Landes, Atlantic Iberia.
   look: Tall bare trunk.
-  render: 'tree("spruce_log", "spruce_leaves", straight(9, 3, 0), blob(2, 2, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(9, 3, 0), blob(2, 2, 0))'
   sapling: spruce_sapling
 
 aleppo_pine:
@@ -257,7 +257,7 @@ aleppo_pine:
   leaf_note: Thin sparse light yellow-green needles; the crown looks pale and airy.
   range: Hot Mediterranean coasts and the Iberian southeast.
   look: Leaning, open pine.
-  render: 'tree("spruce_log", "oak_leaves", forking(4, 2, 1), blob(2, 2, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", forking(4, 2, 1), blob(2, 2, 0))'
   sapling: spruce_sapling
 
 umbrella_pine:
@@ -268,8 +268,7 @@ umbrella_pine:
   leaf_note: Stiff deep green needles.
   range: Mediterranean coasts and Iberian sands.
   look: Flat dark parasol on a bare trunk.
-  render: 'tree("dark_oak_log", "acacia_leaves", straight(6, 2, 0), acaciaf(3))'
-  stand_in: Acacia leaves, so the parasol is a block of its own.
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(6, 2, 0), acaciaf(3))'
   sapling: spruce_sapling
 
 italian_cypress:
@@ -292,7 +291,7 @@ mountain_pine:
   leaf_note: Dense bright to dark green needles.
   range: Above the Alpine and Carpathian treeline.
   look: Creeping krummholz.
-  render: 'tree("spruce_log", "spruce_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
+  render: 'tree("biomesoplenty:pine_log", "biomesoplenty:pine_leaves", straight(1, 0, 0), bushf(2, 1, 0))'
   sapling: spruce_sapling
 
 common_juniper:
@@ -302,7 +301,7 @@ common_juniper:
   leaf: glaucous_blue_green
   leaf_note: Sharp needles with a white band, grey-blue-green overall.
   range: Heaths, dry pastures, mountains.
-  render: 'tree("spruce_log", "spruce_leaves", straight(1, 0, 0), bushf(1, 2, 1))'
+  render: 'tree("wilderwild:cypress_log", "wilderwild:cypress_leaves", straight(1, 0, 0), bushf(1, 2, 1))'
   sapling: spruce_sapling
 
 # ---------------------------------------------------------------- Mediterranean evergreens
@@ -722,7 +721,7 @@ spanish_juniper:
   leaf_note: Dark grey-green scale leaves.
   range: Stony high plateaus (parameras) of central Spain, the Atlas.
   look: Squat dark cone, often broader than tall.
-  render: 'tree("spruce_log", "spruce_leaves", straight(2, 1, 0), blob(2, 3, 0))'
+  render: 'tree("wilderwild:cypress_log", "wilderwild:cypress_leaves", straight(2, 1, 0), blob(2, 3, 0))'
   sapling: spruce_sapling
 
 retama:

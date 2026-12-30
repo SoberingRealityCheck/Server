@@ -1,7 +1,7 @@
 """Write elysium_flora's generated resources: blockstates, models, item definitions, lang, loot tables,
 recipes, tags and the test tree features. Run from anywhere; it writes into ../src/main/resources.
 
-Everything for a wood comes from its vanilla log: textures are the log's own side and top (cropped by UV),
+Everything for a wood comes from its full log, vanilla's or a flora mod's: textures are the log's own side and top (cropped by UV),
 so resource packs that retexture logs also retexture thin logs. Edit this script, not the JSON it writes.
 
     python3 tools/gen_assets.py
@@ -21,6 +21,11 @@ RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 WOODS = [("oak", "oak_planks"), ("spruce", "spruce_planks"), ("birch", "birch_planks"),
          ("jungle", "jungle_planks"), ("acacia", "acacia_planks"), ("dark_oak", "dark_oak_planks"),
          ("mangrove", "mangrove_planks"), ("cherry", "cherry_planks")]
+
+# The same for woods of the flora mods, by mod: ElysiumFlora.MOD_WOODS. The blocks exist only where that mod is loaded, so all
+# their data asks for it.
+MOD_WOODS = {"biomesoplenty": ["pine", "fir", "willow", "mahogany", "palm", "dead"], "wilderwild": ["maple", "cypress"],
+             "terrestria": ["redwood", "hemlock", "yucca_palm"]}
 
 DIRS = ["north", "south", "east", "west", "up", "down"]
 OPP = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
@@ -89,11 +94,15 @@ def blockstate(name):
     return {"multipart": parts}
 
 
-def thin_log(log, planks, lang):
+def needs(mod, obj):
+    return obj if mod == "minecraft" else {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [mod]}], **obj}
+
+
+def thin_log(log, planks, lang, mod="minecraft"):
     name = f"thin_{log}"
     # Acacia is the grey twig on beeches; its orange end grain shows as bright dots in a crown, so it ends in bark.
     end = log if log == "acacia_log" else f"{log}_top"
-    tex = {"side": f"minecraft:block/{log}", "end": f"minecraft:block/{end}"}
+    tex = {"side": f"{mod}:block/{log}", "end": f"{mod}:block/{end}"}
     for d in DIRS:
         write(f"assets/{NS}/models/block/{name}_arm_{d}.json",
               {"parent": f"{NS}:block/template_thin_log_arm_{d}", "textures": tex})
@@ -107,23 +116,23 @@ def thin_log(log, planks, lang):
           {"model": {"type": "minecraft:model", "model": f"{NS}:block/{name}_item"}})
     lang[f"block.{NS}.{name}"] = "Thin " + log.replace("_", " ").title()
 
-    write(f"data/{NS}/loot_table/blocks/{name}.json", {
+    write(f"data/{NS}/loot_table/blocks/{name}.json", needs(mod, {
         "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",
         "pools": [{"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
-                   "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]}]})
+                   "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]}]}))
 
-    # 1:1 both ways. A lone log already makes planks, so the swap takes two stacked (fits the 2x2 grid).
-    write(f"data/{NS}/recipe/{name}_from_{log}.json", {
+    # 1:1 both ways, side by side: one alone makes planks, and Matcha turns two stacked logs into sticks.
+    write(f"data/{NS}/recipe/{name}_from_{log}.json", needs(mod, {
         "type": "minecraft:crafting_shaped", "category": "building", "group": "thin_logs",
-        "key": {"#": f"minecraft:{log}"}, "pattern": ["#", "#"], "result": {"id": f"{NS}:{name}", "count": 2}})
-    write(f"data/{NS}/recipe/{log}_from_{name}.json", {
+        "key": {"#": f"{mod}:{log}"}, "pattern": ["##"], "result": {"id": f"{NS}:{name}", "count": 2}}))
+    write(f"data/{NS}/recipe/{log}_from_{name}.json", needs(mod, {
         "type": "minecraft:crafting_shaped", "category": "building", "group": "thin_logs",
-        "key": {"#": f"{NS}:{name}"}, "pattern": ["#", "#"], "result": {"id": f"minecraft:{log}", "count": 2}})
+        "key": {"#": f"{NS}:{name}"}, "pattern": ["##"], "result": {"id": f"{mod}:{log}", "count": 2}}))
     # Same planks as a full log.
-    write(f"data/{NS}/recipe/{planks}_from_{name}.json", {
+    write(f"data/{NS}/recipe/{planks}_from_{name}.json", needs(mod, {
         "type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
-        "ingredients": [f"{NS}:{name}"], "result": {"id": f"minecraft:{planks}", "count": 4}})
-    return f"{NS}:{name}"
+        "ingredients": [f"{NS}:{name}"], "result": {"id": f"{mod}:{planks}", "count": 4}}))
+    return f"{NS}:{name}" if mod == "minecraft" else {"id": f"{NS}:{name}", "required": False}
 
 
 def tags(ids):
@@ -133,6 +142,48 @@ def tags(ids):
         # Item #logs and #logs_that_burn: fuel and charcoal. Not #oak_logs etc., which would add a planks recipe.
         write(f"data/minecraft/tags/item/{t}.json", {"replace": False, "values": ids})
     write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": ids})
+
+
+# --- maple leaves ----------------------------------------------------------------------------------
+def maple_texture(seed):
+    """Small five-pointed maple leaves lying over one another, sky between them. Grey: the atlas tints it by region and season, and
+    its mean is that of vanilla's oak leaves, so maples are as bright as oaks under the same colour."""
+    rng = random.Random(seed)
+    shape = ["..#..", "#.#.#", ".###.", "#####", "..#.."]
+    img = [[None] * 16 for _ in range(16)]
+    for shade in [.58] * 6 + [.8] * 4 + [1.0] * 4 + [1.25] * 3:                # deep leaves first, sunlit ones on top
+        ox, oy, turn = rng.randrange(16), rng.randrange(16), rng.randrange(4)
+        for y in range(5):
+            for x in range(5):
+                a, b = x, y
+                for _ in range(turn): a, b = b, 4 - a
+                if shape[b][a] == "#": img[(oy + y) % 16][(ox + x) % 16] = shade * (.8 if a == 2 and b > 1 else 1) * rng.uniform(.95, 1.05)
+    lit = [v for row in img for v in row if v is not None]; k = .566 * 255 / (sum(lit) / len(lit))
+    return [[(0, 0, 0, 0) if v is None else (min(255, round(v * k)),) * 3 + (255,) for v in row] for row in img]
+
+
+def maple_leaves(lang):
+    """Maple leaves that take a colour. Both flora mods' maples are red, orange or yellow all year."""
+    name = "maple_leaves"
+    png(f"assets/{NS}/textures/block/{name}.png", maple_texture(5))
+    write(f"assets/{NS}/models/block/{name}.json", {"parent": "minecraft:block/leaves", "textures": {"all": f"{NS}:block/{name}"}})
+    write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": {"model": f"{NS}:block/{name}"}}})
+    write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{name}",
+                                                       "tints": [{"type": "minecraft:constant", "value": 0x5E8A3A - (1 << 24)}]}})
+    lang[f"block.{NS}.{name}"] = "Maple Leaves"
+    whole = {"condition": "minecraft:any_of", "terms": [
+        {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
+        {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}
+    by_fortune = lambda chances: {"condition": "minecraft:table_bonus", "enchantment": "minecraft:fortune", "chances": chances}
+    broken = {"condition": "minecraft:inverted", "term": whole}
+    write(f"data/{NS}/loot_table/blocks/{name}.json", needs("wilderwild", {"type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}", "pools": [
+        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [whole], "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]},
+        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [broken, {"condition": "minecraft:survives_explosion"}, by_fortune([.05, .0625, .083333336, .1])],
+         "entries": [{"type": "minecraft:item", "name": f"wilderwild:{c}_maple_sapling"} for c in ("red", "orange", "yellow")]},
+        {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [broken, by_fortune([.02, .022222223, .025, .033333335, .1])],
+         "entries": [{"type": "minecraft:item", "name": "minecraft:stick", "functions": [
+             {"function": "minecraft:set_count", "add": False, "count": {"type": "minecraft:uniform", "min": 1.0, "max": 2.0}}, {"function": "minecraft:explosion_decay"}]}]}]}))
+    for kind in ("block", "item"): write(f"data/minecraft/tags/{kind}/leaves.json", {"replace": False, "values": [f"{NS}:{name}"]})
 
 
 # --- sagebrush ----------------------------------------------------------------------------------
@@ -600,6 +651,11 @@ def main():
     for wood, planks in WOODS:
         for log in (f"{wood}_log", f"stripped_{wood}_log"):
             ids.append(thin_log(log, planks, lang))
+    for mod, woods in MOD_WOODS.items():
+        for wood in woods:
+            for log in (f"{wood}_log", f"stripped_{wood}_log"):
+                ids.append(thin_log(log, f"{wood}_planks", lang, mod))
+    maple_leaves(lang)
     tags(ids)
     for name, texture, tint in (("sagebrush", sage_texture, None), ("rabbitbrush", rabbit_texture, 0xA2B45C)):
         shrub(name, texture, tint)
