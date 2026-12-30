@@ -119,6 +119,7 @@ class Tree:
             tone = {"tone": str(self.tone[p])} if p in self.tone else {}
             return self.alt.get(p, self.blocks_of["leaf"]), {"distance": str(self.dist[p]), "persistent": "false", "waterlogged": "false", **tone}
         if k == "carpet": return "minecraft:moss_carpet", {}
+        if k == "frond": return "elysium_flora:palmetto", {}
         if k == "moss": return "biomesoplenty:spanish_moss", {}
         joined = {}
         for name, d in DIRS.items():
@@ -127,7 +128,7 @@ class Tree:
         return DEAD if k == "dead" else self.blocks_of["thin"], {**joined, "waterlogged": "false"}
 
     def stats(self):
-        V = self.vox; crown = {(p[0], p[2]) for p, k in V.items() if k == "leaf"}
+        V = self.vox; crown = {(p[0], p[2]) for p, k in V.items() if k in ("leaf", "frond")}
         xs, ys, zs = zip(*V)
         return {"height": max(ys) + 1, "width": max(max(xs) - min(xs), max(zs) - min(zs)) + 1, "leaves": sum(k == "leaf" for k in V.values()),
                 "wood": sum(k in WOOD for k in V.values()), "crown_area": len(crown), "clear_trunk": min((p[1] for p, k in V.items() if k == "leaf"), default=0)}
@@ -713,19 +714,15 @@ def ghost_cypress(form, seed):
 
 
 def saw_palmetto(form, seed):
-    """Serenoa repens. A low clump of stiff fan leaves on creeping stems: no wood shows, and there is sky between fans."""
+    """Serenoa repens. A thicket of stiff fans from creeping stems: each block is one clump of fan leaves (elysium_flora:palmetto),
+    so there is no wood, no cube and sky between the fans. Young is a single clump, old a ragged patch."""
     t = Tree("minecraft:jungle_log", "elysium_flora:thin_jungle_log", "biomesoplenty:palm_leaves", seed); r = t.rng
-    n = {"young": 2, "mature": 3, "old": 5}[form]; a0 = r.uniform(0, 6.28)
-    t.log((0, 0, 0)); t.mark_bark((0, 0, 0))
-    def put(p):
-        if p not in t.vox: t.vox[p] = "leaf"
-    put((0, 1, 0))                                                # whole blocks read as hedge: keep the clump small and ragged
-    for i in range(n):
-        a = a0 + i * 2 * math.pi / n + r.uniform(-.4, .4)
-        x, z = round(math.cos(a) * 1.3), round(math.sin(a) * 1.3)
-        if x and z: put((x, 0, 0))                                # face-joined steps, or the leaves would decay
-        if x or z: put((x, 0, z))
-        if r.random() < .35: put((x, 1, z))
+    n = {"young": 2, "mature": 5, "old": 9}[form]
+    ring = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (2, 0), (0, 2), (-2, 0), (0, -2)]
+    t.vox[(0, 0, 0)] = "frond"
+    for i in r.choice(len(ring), size=n - 1, replace=False):
+        x, z = ring[int(i)]
+        t.vox[(x, 0, z)] = "frond"
     return t.finish()
 
 

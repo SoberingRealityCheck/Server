@@ -182,6 +182,59 @@ def rabbit_texture(seed):
     return img
 
 
+def palmetto_texture(seed):
+    """One saw palmetto fan: a bare stalk, then stiff blades spreading from its tip with sky between them."""
+    rng = random.Random(seed * 13)
+    img = [[(0, 0, 0, 0)] * 32 for _ in range(32)]
+    green = [(68, 92, 52, 255), (90, 118, 66, 255), (115, 143, 82, 255), (143, 164, 98, 255)]
+    dry = (168, 148, 92, 255)
+    def put(x, y, c):
+        if 0 <= round(x) < 32 and 0 <= round(y) < 32: img[round(y)][round(x)] = c
+    hub = 20 + rng.randint(-1, 1)
+    for y in range(hub, 32):
+        put(15, y, (104, 112, 62, 255)); put(16, y, (128, 134, 76, 255))
+    blades = 13
+    for i in range(blades):
+        a = math.radians(-105 + 210 * i / (blades - 1) + rng.uniform(-5, 5))
+        length = rng.uniform(14, 19) - 3 * abs(a) / 1.9
+        shade, old = rng.randint(1, 2), rng.random() < .12
+        for k in range(int(length * 2)):
+            t = k / (length * 2)
+            x = 15.5 + math.sin(a) * length * t
+            y = hub - math.cos(a) * length * t + 2.5 * t * t * abs(math.sin(a))      # the side blades sag
+            c = dry if old and t > .55 else green[min(3, max(0, shade + (1 if t > .7 else -1 if t < .3 else 0)))]
+            put(x, y, c)
+            if .12 < t < .68: put(x + math.cos(a), y + math.sin(a), green[shade - 1])   # blades are widest in the middle
+    return img
+
+
+def palmetto():
+    """A clump of fans leaning outward from one foot, about two blocks across: planes that reach past their own block."""
+    def fan(a, b, faces, axis=None, angle=0, origin=(8, 0, 8)):
+        e = {"from": a, "to": b, "shade": False, "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#fan"} for f in faces}}
+        if axis: e["rotation"] = {"origin": list(origin), "axis": axis, "angle": angle}
+        return e
+    ns, we = ("north", "south"), ("west", "east")
+    layouts = [
+        [fan([-6, 0, 6], [18, 22, 6], ns, "x", -22.5), fan([0, 0, 11], [22, 19, 11], ns, "x", 45), fan([5, 0, -3], [5, 20, 19], we, "z", 22.5),
+         fan([12, 0, -4], [12, 17, 16], we, "z", -45), fan([-3, 0, 8], [19, 24, 8], ns, "y", 45)],
+        [fan([-3, 0, 4], [21, 18, 4], ns, "x", -45), fan([-5, 0, 10], [17, 23, 10], ns, "x", 22.5), fan([4, 0, -2], [4, 18, 18], we, "z", 45),
+         fan([11, 0, -2], [11, 22, 20], we, "z", -22.5), fan([-2, 0, 8], [18, 21, 8], ns, "y", -45)],
+    ]
+    for elements in layouts:                    # waist to chest high over the tall grass; the game allows -16 to 32
+        for e in elements:
+            for end in ("from", "to"):
+                x, y, z = e[end]
+                e[end] = [round(max(-16, min(32, 8 + (x - 8) * 1.4)), 2), round(min(32, y * 1.35), 2), round(max(-16, min(32, 8 + (z - 8) * 1.4)), 2)]
+    variants = []
+    for i, elements in enumerate(layouts):
+        png(f"assets/{NS}/textures/block/palmetto_{i}.png", palmetto_texture(i + 1))
+        write(f"assets/{NS}/models/block/palmetto_{i}.json", {"ambientocclusion": False,
+              "textures": {"fan": f"{NS}:block/palmetto_{i}", "particle": f"{NS}:block/palmetto_{i}"}, "elements": elements})
+        variants += [{"model": f"{NS}:block/palmetto_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+    write(f"assets/{NS}/blockstates/palmetto.json", {"variants": {"": variants}})
+
+
 def red_earth_texture(seed):
     """Fine orange-red desert soil: soft wrapping mottles, a little grit, a few pale and dark crumbs."""
     rng = random.Random(seed)
@@ -551,6 +604,9 @@ def main():
     for name, texture, tint in (("sagebrush", sage_texture, None), ("rabbitbrush", rabbit_texture, 0xA2B45C)):
         shrub(name, texture, tint)
         lang[f"block.{NS}.{name}"] = name.title()
+    shrub("palmetto", palmetto_texture)     # item and drops; its own wider model follows
+    palmetto()
+    lang[f"block.{NS}.palmetto"] = "Palmetto"
     ground("red_earth", red_earth_texture, 31, 2, ("dirt", "mineable/shovel"))       # dirt: trees and dry plants grow on it
     ground("red_rock", red_rock_texture, 51, 3, ("mineable/pickaxe",))
     ground("desert_earth", desert_earth_texture, 71, 3, ("dirt", "sand", "mineable/shovel"))       # sand: cacti stand on it
@@ -564,7 +620,7 @@ def main():
     lang[f"block.{NS}.desert_earth"] = "Desert Earth"; lang[f"block.{NS}.salt_crust"] = "Salt Crust"
     lang[f"block.{NS}.stony_desert"] = "Stony Desert"
     lang[f"block.{NS}.red_earth"] = "Red Earth"; lang[f"block.{NS}.red_rock"] = "Red Rock"
-    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush"]})
+    write("data/minecraft/tags/block/replaceable_by_trees.json", {"replace": False, "values": [f"{NS}:sagebrush", f"{NS}:rabbitbrush", f"{NS}:palmetto"]})
     write(f"assets/{NS}/lang/en_us.json", dict(sorted(lang.items())))
     for name, feature in TREES.items():
         write(f"data/{NS}/worldgen/configured_feature/{name}.json", feature)
