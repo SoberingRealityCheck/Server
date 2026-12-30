@@ -71,6 +71,7 @@ final class Joins {
     private static void audit(ServerCubeWorld world, EarthGenerator gen, Path out) throws IOException {
         var visited = world.explored().visited();
         around(gen, visited, out.resolveSibling("around.txt"));
+        kept(gen, visited);
         gen.remember(null);
         var done = new java.util.concurrent.atomic.AtomicInteger();
         long start = System.nanoTime();
@@ -90,6 +91,30 @@ final class Joins {
         });
         Files.write(out, lines);
         System.out.printf("[earth] joins: audited %d columns%n", visited.size());
+    }
+
+    /** Whether the generator keeps to the notes, and the steps between neighbouring blocks across the edge of visited land. */
+    private static void kept(EarthGenerator gen, java.util.List<io.github.pirut.chunks3.gen.Explored.Visited> visited) {
+        java.util.Set<Long> known = new java.util.HashSet<>();
+        for (var v : visited) known.add((long) v.x() << 32 | v.z() & 0xFFFFFFFFL);
+        java.util.concurrent.ConcurrentLinkedQueue<int[]> found = new java.util.concurrent.ConcurrentLinkedQueue<>();
+        long off = visited.parallelStream().filter(v -> {
+            int x0 = v.x() << 4, z0 = v.z() << 4;
+            for (int side = 0; side < 4; side++) {
+                int dx = side == 0 ? 1 : side == 1 ? -1 : 0, dz = side == 2 ? 1 : side == 3 ? -1 : 0;
+                if (known.contains((long) (v.x() + dx) << 32 | v.z() + dz & 0xFFFFFFFFL)) continue;
+                for (int i = 0; i < 16; i++) {
+                    int x = x0 + (dx > 0 ? 15 : dx < 0 ? 0 : i), z = z0 + (dz > 0 ? 15 : dz < 0 ? 0 : i);
+                    found.add(new int[]{Math.abs(gen.surfaceY(x + dx, z + dz) - gen.surfaceY(x, z)), Math.abs(gen.surfaceY(x - dx, z - dz) - gen.surfaceY(x, z))});
+                }
+            }
+            for (int i = 0; i < 256; i++) if (gen.surfaceY(x0 + (i & 15), z0 + (i >> 4)) != v.ground()[i] || gen.waterY(x0 + (i & 15), z0 + (i >> 4)) != v.water()[i]) return true;
+            return false;
+        }).count();
+        int[] across = found.stream().mapToInt(s -> s[0]).sorted().toArray(), inside = found.stream().mapToInt(s -> s[1]).sorted().toArray();
+        int n = across.length;
+        System.out.printf("[earth] joins: %d of %d visited columns not kept as noted; steps across their edge up to %d, 99 in 100 up to %d (just inside: %d and %d)%n",
+                off, visited.size(), across[n - 1], across[n * 99 / 100], inside[n - 1], inside[n * 99 / 100]);
     }
 
     /** Cubes round visited land that {@link #around} makes: as far as new land leans. */
