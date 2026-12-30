@@ -32,20 +32,45 @@ hostile mobs. Needed on client and server. Built jar: `../overrides/mods/elysium
 - Head direction on the client is `yHeadRot` and `xRot` (anything that shines from the eye reads those).
 - Feedback: embers close on the eye while it charges, rounds crack as they pass you, hits throw sparks, under
   half health it smokes, and a kill drops it tumbling for a second before it pops.
-- One drone costs a standing, unarmoured player about 12 health in 20 s, or 8 if they keep moving.
 
 ## Pet drone
 
-Crafted from 4 carbon fiber, 3 thinking machines (both from `elysium-gear`) and a redstone block. Use it on a block
-to deploy; one per player. It hovers by your shoulder and fires one weak round (2 damage) every 1.25-2 s at a
-hostile mob that is fighting you. Right-click with carbon fiber to patch it; sneak right-click with an empty hand to
-pack it away. A lethal hit turns it back into a downed item in your inventory: repair it on an anvil with carbon
-fiber. Knobs: `PetDrone.DAMAGE`, `PetDrone.RANGE`, health in `PetDrone.attributes`.
+Crafted from 4 carbon fiber, 3 thinking machines (both from `elysium-gear`), a redstone block and a spyglass for its
+eye. The recipe shows in the book once you have held a thinking machine.
+
+- Use the item to send the drone out, use it again to call it back. The item stays in the inventory and its damage bar
+  is the drone's health. One drone per player.
+- The item is the real thing and the drone is never saved (`PetDrone.shouldBeSaved`), so it can be neither lost nor
+  doubled. While the item is marked as out, it sends its drone out again beside its owner after a gate, a long teleport,
+  a respawn or a new visit. Put the item away or hand it on and the drone goes within two seconds. One left in a world
+  by the first version turns back into its item.
+- It fires bursts of 3-5 rounds, 2.5 damage each, with about 1-2 s between bursts, at whoever hit its owner, whoever
+  its owner hit, or the nearest hostile mob after its owner. About 5-6 health a second against a zombie or skeleton.
+  Its rounds don't use up the half second of immunity, so they never blunt its owner's blows. The damage is dealt in its
+  owner's name: they get the experience and drops, and the mob goes for them, not for a drone it can't reach.
+- Hold carbon fiber while it is hurt and it comes round in front of you to be mended: right-click it (8 health each).
+- A lethal hit knocks it out: repair the item on an anvil with carbon fiber.
+- Knobs: `PetDrone.DAMAGE`, `BURST`, `RANGE`, the reload in `customServerAiStep`, health in `PetDrone.attributes`.
+
+## Night and damage
+
 - At night each drone has a faint searchlight that points where its head looks (`client/Searchlight.java`, client
   only). It fades in at dusk and out at dawn and differs per drone in width, warmth and flicker. Under Illuminate
   0.6.10 or later it is a real spotlight: players, mobs and blocks inside the cone are lit. Walls only block what is
   visible on screen. With other shaders or none, only the block faces it hits are redrawn lit.
-- One drone costs a standing, unarmoured player about 12 health in 20 s, or 9 if they keep moving.
+- A round is worth 0.5 health (`Slug.HIT`), but only every fourth to land does harm, for all four (`Slug.BLOW`), so
+  armor wears by a quarter of the hits. Health lost in 20 s at normal difficulty, standing still (measured with Matcha):
+
+  | Armor | One drone | Two drones |
+  |---|---|---|
+  | none | 68 | 95 |
+  | none, strafing | 40 | 48 |
+  | iron | 20 | 59 |
+  | diamond | 11 | 29 |
+  | netherite, Protection I | 10 | 23 |
+  | netherite, Protection IV | 4 | 9 |
+
+  Single runs, so give or take a third. Unarmored and still, 20 health lasts about 5 s from the first hit.
 
 `tools/gen_model.py` writes the model and textures (`--preview out.png` draws eight variants).
 `tools/gen_sounds.py PACK_DIR` rebuilds the sounds, several takes per event from seeded ranges (`--seed` for a new

@@ -32,6 +32,15 @@ public final class ElysiumSentry implements ModInitializer {
             HURT = sound("hurt"), DEATH = sound("death"),
             ALERT = sound("alert"), LOST = sound("lost"), THRUST = sound("thrust");
 
+    /** Every pet drone in the air, in any dimension. Server thread only. */
+    private static final java.util.Set<PetDrone> PETS = new java.util.HashSet<>();
+
+    /** The one drone a player has out, or null. */
+    static PetDrone petOf(net.minecraft.world.entity.player.Player owner) {
+        for (PetDrone d : PETS) if (!d.isRemoved() && owner.getUUID().equals(d.ownerId())) return d;
+        return null;
+    }
+
     public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
     private static SoundEvent sound(String name) {
@@ -58,10 +67,9 @@ public final class ElysiumSentry implements ModInitializer {
                 .setId(key).durability(PetDroneItem.DURABILITY).repairable(REPAIR).fireResistant()
                 .rarity(net.minecraft.world.item.Rarity.EPIC)));
         ServerTickEvents.END_LEVEL_TICK.register(Posts::tick);
-        var pets = new java.util.HashSet<PetDrone>();
-        ServerEntityEvents.ENTITY_LOAD.register((e, level) -> { if (e instanceof PetDrone d) pets.add(d); });
-        ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> { if (e instanceof PetDrone d) pets.remove(d); });
-        ServerTickEvents.END_SERVER_TICK.register(server -> java.util.List.copyOf(pets).forEach(PetDrone::recall));
+        ServerEntityEvents.ENTITY_LOAD.register((e, level) -> { if (e instanceof PetDrone d) PETS.add(d); });
+        ServerEntityEvents.ENTITY_UNLOAD.register((e, level) -> { if (e instanceof PetDrone d) PETS.remove(d); });
+        ServerTickEvents.END_SERVER_TICK.register(server -> java.util.List.copyOf(PETS).forEach(PetDrone::recall));
 
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("sentry")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
