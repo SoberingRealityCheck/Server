@@ -6,8 +6,7 @@
     "#": "minecraft:stripped_acacia_log"
   },
   "pattern": [
-    "#",
-    "#"
+    "##"
   ],
   "result": {
     "id": "elysium_flora:thin_stripped_acacia_log",

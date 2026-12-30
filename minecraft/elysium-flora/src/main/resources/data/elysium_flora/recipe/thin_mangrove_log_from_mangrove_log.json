@@ -6,8 +6,7 @@
     "#": "minecraft:mangrove_log"
   },
   "pattern": [
-    "#",
-    "#"
+    "##"
   ],
   "result": {
     "id": "elysium_flora:thin_mangrove_log",

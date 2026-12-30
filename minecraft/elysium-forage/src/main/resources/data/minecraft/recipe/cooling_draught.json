@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "elysium_forage:cooling_pulp",
+    "elysium_forage:cooling_pulp",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:cooling_draught",
+    "count": 1
+  }
+}

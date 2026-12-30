@@ -6,8 +6,7 @@
     "#": "minecraft:birch_log"
   },
   "pattern": [
-    "#",
-    "#"
+    "##"
   ],
   "result": {
     "id": "elysium_flora:thin_birch_log",

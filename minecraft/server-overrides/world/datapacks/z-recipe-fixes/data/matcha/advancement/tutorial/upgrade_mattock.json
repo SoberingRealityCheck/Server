@@ -1,0 +1,94 @@
+{
+  "parent": "matcha:tutorial/obtain_smithing_upgrade",
+  "criteria": {
+    "steel_dolabra": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/steel_dolabra"
+      }
+    },
+    "steel_mattock": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/steel_mattock"
+      }
+    },
+    "shakudo_dolabra": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/shakudo_dolabra"
+      }
+    },
+    "shakudo_mattock": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/shakudo_mattock"
+      }
+    },
+    "hepatizon_dolabra": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/hepatizon_dolabra"
+      }
+    },
+    "hepatizon_mattock": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/hepatizon_mattock"
+      }
+    },
+    "electrum_mattock": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/electrum_mattock"
+      }
+    },
+    "electrum_dolabra": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "matcha:smithing/electrum_dolabra"
+      }
+    }
+  },
+  "display": {
+    "description": [
+      {
+        "text": "\ue00f\ue00f ",
+        "color": "#ac7b5c"
+      },
+      {
+        "translate": "adv.kleispack.upgrade_mattock.desc",
+        "color": "gray"
+      }
+    ],
+    "icon": {
+      "components": {
+        "minecraft:item_model": "matcha:steel_dolabra"
+      },
+      "count": 1,
+      "id": "minecraft:wooden_axe"
+    },
+    "title": {
+      "translate": "adv.kleispack.upgrade_mattock"
+    },
+    "frame": "goal",
+    "hidden": false
+  },
+  "requirements": [
+    [
+      "shakudo_mattock",
+      "shakudo_dolabra",
+      "hepatizon_dolabra",
+      "hepatizon_mattock",
+      "steel_dolabra",
+      "steel_mattock",
+      "electrum_dolabra",
+      "electrum_mattock"
+    ]
+  ],
+  "rewards": {
+    "loot": [
+      "matcha:advancement/obol_1"
+    ]
+  }
+}

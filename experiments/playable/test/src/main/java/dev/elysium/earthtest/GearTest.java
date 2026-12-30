@@ -346,7 +346,7 @@ public class GearTest extends SurvivalTest {
         run("kill @e[type=!player]");
         goTo(top);
         hold("elysium_sentry:pet_drone");
-        useOn(top.offset(2, -1, 0));
+        use(0, 0);
         ticks(5);
         List<Mob> pets = about(Mob.class, 32, m -> id(m).equals("elysium_sentry:pet_drone"));
         check("the pet drone comes out", pets.size() == 1, pets.size());

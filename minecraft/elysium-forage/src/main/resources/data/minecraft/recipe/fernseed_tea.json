@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "elysium_forage:fern_spores",
+    "elysium_forage:fern_spores",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:fernseed_tea",
+    "count": 1
+  }
+}
