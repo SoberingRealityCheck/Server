@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_melodies",
+  "version": "${version}",
+  "name": "Elysium Melodies",
+  "description": "Client only. Lets the game close normally after an Immersive Melodies tune has played.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [{"config": "elysium_melodies.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "immersive_melodies": "*"}
+}

@@ -1183,6 +1183,29 @@ mods:
       player; blocks at rest cost almost nothing. Client only. All
       rights reserved: linked, not bundled. New (Dec 2026): trial.
 
+  - name: "Joy of Painting"
+    file: "xercapaint-26.2-2.0.0.jar"
+    url: "https://cdn.modrinth.com/data/YOs4tZea/versions/TojEIf4u/xercapaint-26.2-2.0.0.jar"
+    sha512: "aad00b3fe60b27644d1bdc52e94f5911a52ada7ca384a3887fd68b9dbf039b711fe2c44517c88ce7f6cd4457e3e520946b94ffdfea68d5c18c37618afc772e0c"
+    env: both
+    reason: >-
+      Paint your own pictures: a paper canvas on an easel, colors mixed on a
+      palette from any dye. Clay's pick (2026-12-30). Most of its 178 recipes
+      are ways to join canvases; the datapack z-painting keeps one per size and
+      drops the glass canvases. Paintings live in its own items and entities,
+      so removing it erases them.
+
+  - name: "Immersive Melodies"
+    file: "immersive_melodies-fabric-0.8.6+26.2.jar"
+    url: "https://cdn.modrinth.com/data/TaSmHw8V/versions/MYd4zRPP/immersive_melodies-fabric-0.8.6%2B26.2.jar"
+    sha512: "82da7c75be40677aebb7e3db493a5c72dda3f8479ed57206312a5416e85799c0e1ec6ad4f4220b40b1b07c774c26f8cf1f1c272df8c8ff44464f8c1297949be9"
+    env: both
+    reason: >-
+      Instruments that play tunes, by hand or from MIDI files. Clay's pick
+      (2026-12-30). z-music keeps only its folk and classical tunes, and
+      config/immersive_melodies.json keeps instruments out of monsters' hands.
+
+
 
 # Shader packs are GLSL for the player's GPU, so they are always
 # client-only -- the server has no renderer. Iris (in `mods` above)

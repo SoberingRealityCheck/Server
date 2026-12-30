@@ -275,6 +275,22 @@ with no setting to turn on. A resource pack would be a toggle to find.
 Untested in game. The river volume and region are guesses. So is the empty
 `rain` rule. If rain still doubles up, the override is not winning.
 
+### elysium-melodies/
+
+A client fix for Immersive Melodies: once a tune had played, quitting hung for about 18 seconds and wrote a crash report,
+because the thread that times the notes never ended. Remove it together with that mod. `build.sh` writes
+`client-overrides/mods/elysium_melodies.jar`.
+
+What else we change in the two cozy mods (Joy of Painting, Immersive Melodies):
+
+- World datapack `z-painting` keeps 16 of the painting mod's recipes, one per canvas size, and hides the other ways to join
+  canvases and all glass canvases.
+- World datapack `z-music` keeps 20 folk and classical tunes. Players can still upload their own MIDI files.
+- `overrides/config/immersive_melodies.json` stops monsters from carrying instruments.
+- They are two datapacks on purpose. A pack's `filter` applies every path rule to every namespace it names, so in one pack
+  the rule for canvas recipes also removed the instruments. Each has a file under `data/`, because Global Packs skips a
+  datapack without that folder in single player.
+
 ### elysium-soundscape/
 
 Our own client mod for the small sounds between the big ones. Nothing in the
