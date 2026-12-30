@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "elysium_radio:blocks/rusted_antenna_mast",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "elysium_radio:rusted_antenna_mast"
+        }
+      ]
+    }
+  ]
+}

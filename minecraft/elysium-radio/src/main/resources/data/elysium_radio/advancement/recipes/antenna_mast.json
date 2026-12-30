@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_electron_tube": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create:electron_tube"
+          }
+        ]
+      }
+    },
+    "has_transmitter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "elysium_radio:transmitter"
+          }
+        ]
+      }
+    },
+    "has_rusted_antenna_mast": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "elysium_radio:rusted_antenna_mast"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_electron_tube",
+      "has_transmitter",
+      "has_rusted_antenna_mast"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "elysium_radio:antenna_mast"
+    ]
+  }
+}
