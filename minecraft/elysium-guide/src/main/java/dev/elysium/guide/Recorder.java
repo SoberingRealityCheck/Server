@@ -23,6 +23,7 @@ public final class Recorder {
     private static final int SETTLE = 100; // ticks in a region before it counts, so borders do not flicker
 
     private static final int WATCH = 40;   // ticks of further watching for each other part of a study
+    private static final int GLIMPSE = 6;  // ticks a report of a drawn bird stays good
 
     private static final class Watch {
         Spyglass.Sighting target;
@@ -30,11 +31,20 @@ public final class Recorder {
         String place = "";
         int placed;
         boolean done, shown;
+        Net.Glimpse glimpse;
+        int glimpsed;
     }
 
     private static final Map<UUID, Watch> WATCHES = new HashMap<>();
 
     static void forget(ServerPlayer player) { WATCHES.remove(player.getUUID()); }
+
+    /** The player's own game says a bird or insect that only it draws is in the glass. */
+    static void glimpse(ServerPlayer player, Net.Glimpse p) {
+        Watch w = WATCHES.computeIfAbsent(player.getUUID(), u -> new Watch());
+        w.glimpse = p;
+        w.glimpsed = player.tickCount;
+    }
 
     static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -91,7 +101,7 @@ public final class Recorder {
         }
         if (player.tickCount % STEP != 0) return;
         Progress progress = ((AttachmentTarget) player).getAttachedOrCreate(ElysiumGuide.PROGRESS);
-        Spyglass.Sighting seen = Spyglass.look(player, progress, w.target);
+        Spyglass.Sighting seen = Spyglass.look(player, progress, w.target, player.tickCount - w.glimpsed <= GLIMPSE ? w.glimpse : null);
         if (seen != null && w.target != null && seen.species().id().equals(w.target.species().id())) {
             w.target = seen;
             w.lost = 0;

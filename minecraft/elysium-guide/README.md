@@ -11,7 +11,14 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
 - **Aiming** is forgiving: an animal counts within about 2 degrees of the crosshair beyond its own size, a plant if any
   of a bundle of rays passes through it. Grass, flowers and leaves are looked through; solid blocks hide things.
   Brackets mark what is being observed. A slip off the target, or lowering the glass for a moment, keeps the progress.
-- **Any animal of any mod** can be recorded. One with no page is listed under "Also seen" where it was first observed.
+- **Any creature of any mod** can be recorded, monsters too, and so can any plant block that is no region's species: crops,
+  garden flowers, water weeds, corals. They are listed under "Also seen" where they were first observed, or in the chapter
+  "Elsewhere" for the sea, the End and other places without one. `unseen` in `text/creatures.yaml` names what is passed over.
+- **World Alive's flat birds**, butterflies, cicadas, moths and geckos are particles that only the player's own game draws.
+  `client/Critters.java` finds the one in the glass and tells the server, which checks that it could be there. World Alive
+  has no interface for this, so it is read by name; if that fails, one warning is logged and the birds are passed over.
+- **Hints:** below the text, a creature's page may have one line in soft italics that points at an item to give it. It never says what
+  to do or what happens then; that is for the player to find out. Item names have to be the pack's, since Matcha renames many.
 - Vanilla "observe X" advancements also accept an animal observed this way.
 - **Pictures:** with the spyglass up, the photo key (Enter; Controls, under "Field Guide") photographs what is being observed: an animal as the ring shows it (or
   whole, if it is too near to fit), a plant framed whole. A new picture replaces the old one, and an animal's page keeps an empty frame until the first. A
@@ -46,14 +53,22 @@ Left out: brewing in a basin, copying and dyeing, which Create does in code, wit
 
 ## Adding content
 
-Chapters come from `text/<ecoregion id>.yaml`. Plants must be in `elysium-atlas/variants/db/plants`; animals are
+Chapters come from `text/<ecoregion id>.yaml`, or for a region without a page yet, from `text/regions.yaml`. A chapter
+lists the species its page names and then every other plant the database grows there, with its words from
+`text/plants.yaml`. Creatures have a page each in `text/creatures.yaml`, for wherever a region's page says nothing of them.
+
+Plants must be in `elysium-atlas/variants/db/plants`; animals are
 entity ids. `elysium_fauna`'s regional skins replace the plain animal automatically, with `text/animal_skins.yaml`
 where the region's page does not describe them. Then:
 
     python3 tools/gen_guide.py   # --sync first copies new pages from the project folder
     ./build.sh                   # needs Java 25 and MC_CP, see the script
 
-The generator lists species it left out because the plant database does not have them yet.
+The generator exits with an error if a plant that grows in North America has no text or an ecoregion no chapter.
+`python3 tools/check_creatures.py <mods folder> <client jar>` does the same for creatures: run it after adding a mod.
+`test/Audit.java` puts every creature, plant block and plant of a region in front of the spyglass in the running game.
+
+The generator also lists species it left out because the plant database does not have them yet.
 `--also <branch>` adds plants from region work that is not merged yet (the committed data includes PRs 73, 78 and
 79 that way). Text was checked against web sources, mostly search summaries: see `sources/`.
 

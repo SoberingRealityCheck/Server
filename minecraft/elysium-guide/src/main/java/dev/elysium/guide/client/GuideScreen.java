@@ -15,7 +15,6 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
  * The open book: a contents spread, then one spread per ecoregion. The left page is the land; the right page lists
@@ -66,20 +65,29 @@ final class GuideScreen extends Screen {
 
         Progress progress = ElysiumGuideClient.progress();
         if (progress == null) return;
-        Guide.Chapter c = Guide.CHAPTERS.get(chapter);
+        Guide.Chapter c = chapter == Guide.ELSEWHERE ? elsewhere() : Guide.CHAPTERS.get(chapter);
         int left = x + 15, right = x + W / 2 + 11, top = y + 14;
         if (chapter == WORKSHOP) workshop.draw(g, left, right, top, mx, my);
         else if (c == null) contents(g, progress, left, right, top, mx, my);
         else spread(g, progress, c, left, right, top, mx, my);
     }
 
-    /** Animals observed in this region that it has no page for. */
+    /** Not a region: whatever was recorded where no chapter reaches, such as at sea or in another dimension. */
+    private static Guide.Chapter elsewhere() {
+        return new Guide.Chapter(Guide.ELSEWHERE, Component.translatable("elysium_guide.elsewhere").getString(),
+                Component.translatable("elysium_guide.elsewhere.text").getString(), List.of());
+    }
+
+    /** Animals and plants recorded in this region that are not on its own list. */
     private static List<Guide.Species> sightings(Progress p, Guide.Chapter c) {
         List<Guide.Species> out = new ArrayList<>();
         p.species().forEach((id, eco) -> {
-            if (eco == c.eco() && id.contains(":") && !Guide.listed(id))
-                out.add(new Guide.Species(id, ElysiumGuideClient.name(id).getString(), "", "", id, Set.of(), Set.of(), Set.of(), 0));
+            boolean here = c.eco() == Guide.ELSEWHERE ? !Guide.CHAPTERS.containsKey(eco) : eco == c.eco();
+            if (!here || c.species().stream().anyMatch(s -> s.id().equals(id))) return;
+            Guide.Species s = Guide.page(id, eco);
+            out.add(s != null ? s : Guide.blank(id, ElysiumGuideClient.name(id).getString()));
         });
+        out.sort(java.util.Comparator.comparing(Guide.Species::name));
         return out;
     }
 
@@ -100,7 +108,9 @@ final class GuideScreen extends Screen {
                     () -> { chapter = WORKSHOP; WorkshopSpread.top(); });
         }
 
-        List<Guide.Chapter> open = Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco())).toList();
+        List<Guide.Chapter> open = new ArrayList<>(Guide.CHAPTERS.values().stream().filter(c -> p.regions().contains(c.eco())).toList());
+        Guide.Chapter elsewhere = elsewhere();
+        if (!sightings(p, elsewhere).isEmpty()) open.add(elsewhere);
         g.text(font, Component.translatable("elysium_guide.contents", open.size()), right, top, INK, false);
         g.fill(right, top + 11, right + TEXT, top + 12, SOFT);
         int rows = 17;
@@ -108,7 +118,7 @@ final class GuideScreen extends Screen {
         for (int i = 0; i < rows && i + scroll < open.size(); i++) {
             Guide.Chapter c = open.get(i + scroll);
             int n = found(p, c, false) + found(p, c, true), of = c.species().size(), ly = top + 17 + i * 11;
-            String count = n + "/" + of;
+            String count = c == elsewhere ? "" + sightings(p, c).size() : n + "/" + of;
             link(g, clip(c.title(), TEXT - font.width(count) - 4), right, ly, mx, my, () -> { chapter = c.eco(); species = null; listScroll = 0; });
             g.text(font, count, right + TEXT - font.width(count), ly, SOFT, false);
         }
@@ -119,8 +129,8 @@ final class GuideScreen extends Screen {
                 () -> { chapter = 0; species = null; });
         g.text(font, clip(c.title(), TEXT), left, top, INK, false);
         g.fill(left, top + 11, left + TEXT, top + 12, SOFT);
-        photo(g, p, "region_" + c.eco(), left + 3, top + 17, 128, 64);
-        wrapped(g, Component.literal(c.text()), left, top + 88, INK, 11);
+        if (c.eco() != Guide.ELSEWHERE) photo(g, p, "region_" + c.eco(), left + 3, top + 17, 128, 64);
+        wrapped(g, Component.literal(c.text()), left, top + (c.eco() == Guide.ELSEWHERE ? 18 : 88), INK, 11);
 
         Guide.Species shown = java.util.stream.Stream.concat(c.species().stream(), sightings(p, c).stream())
                 .filter(s -> s.id().equals(species) && p.species().containsKey(s.id())).findFirst().orElse(null);
@@ -166,7 +176,10 @@ final class GuideScreen extends Screen {
         link(g, "‹ " + Component.translatable("elysium_guide.list").getString(), x, y + 192, mx, my, () -> species = null);
         g.text(font, clip(s.name(), TEXT), x, y, INK, false);
         wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
-        Component bio = Component.literal(Study.of(s).bio(s.text(), p.parts(s.id())));
+        Study study = Study.of(s);
+        var bio = Component.literal(study.bio(s.text(), p.parts(s.id())));
+        if (!study.hint().isEmpty())
+            bio.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
         // A page with much learned gives up some of the photograph for its words.
         int over = Math.min(32, Math.max(0, (int) Math.ceil(font.split(bio, (int) (TEXT / small())).size() * 9 * small()) - 72));
         int size = (s.animal() ? 84 : 80) - over;
