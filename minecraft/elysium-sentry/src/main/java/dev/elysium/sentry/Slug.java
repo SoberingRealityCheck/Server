@@ -23,13 +23,18 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A laser bolt: a vanilla arrow flying flat that vanishes on whatever it hits, so walls stop it and shields block it.
- * Its damage type has no knockback and every round counts, ignoring the usual half second of immunity.
+ * Its damage type has no knockback and ignores the usual half second of immunity.
  */
 public class Slug extends AbstractArrow {
     private static final ResourceKey<DamageType> DAMAGE =
             ResourceKey.create(Registries.DAMAGE_TYPE, ElysiumSentry.id("slug"));
-    /** Forty-odd to a burst and the spray misses with many: caught in the open, about two hearts. */
-    private static final float HIT = 0.11f;
+    /** Health a guard's round is worth: a whole burst leaves someone unarmored who stands still in the open dead or nearly so. */
+    private static final float HIT = 0.5f;
+    /**
+     * Only every fourth round to land does harm, for all four. Armor wears by the hit, however small, so counting each
+     * round would eat a set of iron in little over a minute.
+     */
+    private static final int BLOW = 4;
 
     /** Client only: set once it has hit something, so it is not drawn stuck there until the server removes it. */
     private boolean spent;
@@ -91,14 +96,25 @@ public class Slug extends AbstractArrow {
     protected void onHitEntity(EntityHitResult hit) {
         if (!(level() instanceof ServerLevel level)) return;
         Entity e = hit.getEntity();
-        if (friendly > 0) {          // an ordinary hit, credited to the drone, with the usual half second of immunity
-            e.hurtServer(level, new DamageSource(type(level), this, getOwner()), friendly);
+        if (friendly > 0) {
+            // neither stopped by the half second of immunity nor using it up, or it would blunt its owner's own blows
+            int immune = e.invulnerableTime;
+            e.invulnerableTime = 0;
+            // dealt in its owner's name: the kill, its experience and its drops are theirs, and the mob goes for them.
+            // Blamed on the drone, a mob would stand under it for good, looking up
+            Entity by = getOwner();
+            if (by instanceof PetDrone pet && pet.ownerId() != null && level.getPlayerByUUID(pet.ownerId()) instanceof Player owner)
+                by = owner;
+            e.hurtServer(level, new DamageSource(type(level), this, by), friendly);
+            e.invulnerableTime = immune;
             sparks(level, hit.getLocation());
             discard();
             return;
         }
-        e.invulnerableTime = 0;
-        e.hurtServer(level, new DamageSource(type(level), this, getOwner()), HIT);
+        if (!(getOwner() instanceof Drone gun) || gun.landed(BLOW)) {
+            e.invulnerableTime = 0;
+            e.hurtServer(level, new DamageSource(type(level), this, getOwner()), HIT * BLOW);
+        }
         if (!(e instanceof Player)) sparks(level, hit.getLocation());    // on a player they would fill the screen
         discard();
     }

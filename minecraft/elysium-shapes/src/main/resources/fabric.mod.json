@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_shapes",
+  "version": "${version}",
+  "name": "Elysium Shapes",
+  "description": "Stairs, slabs and walls of the rock, earth, slag and wood that Elysium's own mods add.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.shapes.ElysiumShapes"],
+    "client": ["dev.elysium.shapes.client.ShapeTints"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "fabric-api": "*",
+    "elysium_flora": "*",
+    "elysium_atlas": "*"
+  }
+}

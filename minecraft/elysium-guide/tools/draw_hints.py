@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources/assets/elysium_guide/textures/gui/hints.png")
 ORDER = ["woods", "edge", "open", "water", "rock", "ridge", "dry", "snow", "dawn", "day", "dusk", "night",
-         "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark", "coin"]
+         "spring", "summer", "autumn", "winter", "acorn", "cone", "pear", "cattail", "bark", "coin",
+         "tea", "berry", "sage", "root", "agave", "spores"]
 CELL, K = 64, 6
 
 
@@ -127,6 +128,37 @@ def draw(name):
         p.arc(16, 16, 10.5, 0, 360, 1.8, 10.5); p.arc(16, 16, 8, 0, 360, 1, 8)
         p.line([(16, 10), (12.5, 16), (16, 22), (19.5, 16), (16, 10)], 1.4)
         for x, y in ((27.5, 5.5), (30, 10)): p.line([(x - 1.5, y), (x + 1.5, y)], 1); p.line([(x, y - 1.5), (x, y + 1.5)], 1)
+    elif name == "tea":
+        p.line([(6, 28), (13, 20), (24, 7)], 1.4)
+        for x, y, a in ((13, 20, -95), (13, 20, 12), (18, 14, -110), (18, 14, 20), (23, 8, -52)):
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); n = (-s, c)
+            for k in (-1, 1): p.line([(x, y), (x + 4 * c + 2.3 * k * n[0], y + 4 * s + 2.3 * k * n[1]), (x + 9 * c, y + 9 * s)], 1.3)
+    elif name == "berry":
+        for x, y, r in ((11, 20, 5), (21, 21, 5.4), (16, 12, 4.6)):
+            p.arc(x, y, r, 0, 360, 1.6); p.line([(x - 1.3, y + 1.5), (x, y + 0.2), (x + 1.3, y + 1.5)], 1)
+        p.line([(16, 7.4), (18, 3)], 1.4); p.line([(18, 3.5), (23, 3), (27, 7), (22, 8), (18, 3.5)], 1.3)
+    elif name == "sage":
+        p.line([(16, 29), (16, 6)], 1.5)
+        for y in (25, 20, 15, 10):
+            for k in (-1, 1):
+                w = 4 + (y - 6) * 0.28
+                p.line([(16, y), (16 + k * w * 0.6, y - 4.6), (16 + k * w, y - 5)], 2)
+        p.line([(16, 7), (16, 3)], 2.2)
+    elif name == "root":
+        for k in (-1, 1): p.line([(16, 9), (16 + k * 4.5, 13), (16 + k * 3.4, 20), (16 + k * 1.2, 26), (16.5, 30)], 1.6)
+        for x, y, dx in ((12.3, 17, -5), (19.6, 19, 5), (13.5, 23, -4)): p.line([(x, y), (x + dx, y + 3)], 1.1)
+        for a in (-150, -115, -90, -62, -30): p.line([(16, 9), (16 + 8 * math.cos(math.radians(a)), 9 + 7 * math.sin(math.radians(a)))], 1.4)
+    elif name == "agave":
+        for a, n in ((-172, 11), (-150, 14), (-122, 17), (-90, 20), (-58, 17), (-30, 14), (-8, 11)):
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+            for k in (-1, 1): p.line([(16 - 1.6 * k * s, 26 + 1.6 * k * c), (16 + n * 0.5 * c - 1.8 * k * s, 26 + n * 0.5 * s + 1.8 * k * c), (16 + n * c, 26 + n * s)], 1.2)
+        ground(28, 6, 26)
+    elif name == "spores":
+        p.line([(9, 29), (13, 20), (18, 11), (25, 4)], 1.5)
+        for i in range(7):
+            t = i / 7; x, y, w = 11 + 13 * t, 25 - 20 * t, 8.5 * (1 - t) + 1.5
+            p.line([(x, y), (x - w * 0.8, y - w * 0.55)], 1.5); p.line([(x, y), (x + w * 0.85, y + w * 0.35)], 1.5)
+        for x, y in ((22, 25), (25, 21), (27, 27), (18, 29)): p.arc(x, y, 0.5, 0, 360, 1.1)
     return p.im.filter(ImageFilter.GaussianBlur(1.6)).resize((CELL, CELL), Image.LANCZOS)
 
 
