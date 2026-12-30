@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "elysium_radio",
+  "version": "0.1.0",
+  "name": "Elysium Radio",
+  "description": "Walkie-talkies for voice chat, and shaft-driven antenna towers that carry them past the horizon.",
+  "authors": ["Elysium pack"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.elysium.radio.ElysiumRadio"],
+    "client": ["dev.elysium.radio.client.ElysiumRadioClient"],
+    "voicechat": ["dev.elysium.radio.voice.RadioVoice"]
+  },
+  "mixins": [{"config": "elysium_radio.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "~26.2", "fabric-api": "*", "create": "*"},
+  "recommends": {"voicechat": "*", "chunks3": "*"}
+}

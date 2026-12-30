@@ -123,7 +123,7 @@ public abstract class SurfaceGenerator implements CubeGenerator {
     }
 
     /** Whether a cube column was visited under another edition, so that all that stood in it is in the save. */
-    private boolean old(int cx, int cz) { return explored != null && explored.foreign(cx, cz); }
+    protected final boolean old(int cx, int cz) { return explored != null && explored.foreign(cx, cz); }
 
     @Override public final int highestCube(int cx, int cz) {
         Column col = column(cx, cz);

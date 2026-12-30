@@ -5,7 +5,7 @@ usage: assemble.py PACK.mrpack OUT [--shader ILLUMINATE.zip] [--client-mod JAR .
 --shader      an Illuminate newer than the pack's, set up for 1 m a block (0.7.21 or later)
 --client-mod  mods to add on the client only, such as minecraft/client-overrides/mods/elysium_grass.jar from its branch
 --sounds      the machine creatures' sounds from minecraft/tools/machine_sounds.py (holds game audio: never in the repository)
---create      adds Create, the airships and their Matcha metals; without it the pack has none of them. A world made with it
+--create      adds Create, the airships, their Matcha metals and our own mods built on Create (minecraft/create-mods); without it the pack has none of them. A world made with it
               needs it from then on. DIR holds the files of CREATE below; the art is private, so none are in this repository
 Writes OUT/server/{mods,files,packs} and OUT/client/{mods,files}. Mods that minecraft/build.py has downloaded already are
 linked from its cache; others go to OUT/cache.
@@ -144,7 +144,7 @@ def ours(side):
 world = [REPO / "experiments" / j for j in ("chunks3/.build/chunks3.jar", "playable/.build/earthgen.jar", "playable/.build/elysium_earth.jar")]
 for side in SIDES:
     mods = out / side / "mods"
-    for jar in ours(side):
+    for jar in [*ours(side), *(sorted((REPO / "minecraft/create-mods").glob("*.jar")) if a.create else ())]:
         (mods / jar.name).unlink(missing_ok=True)
         shutil.copy(jar, mods / jar.name)
     # Mods of nothing but data and assets, which the pack zips up from their folders.
