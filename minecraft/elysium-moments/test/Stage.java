@@ -193,9 +193,10 @@ public class Stage implements ClientModInitializer {
                 var found = server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, server.overworld());
                 log("craft " + rest + " = " + found.map(r -> r.value().assemble(grid) + " by " + r.id().identifier() + ", leaves " + r.value().getRemainingItems(grid).stream().filter(i -> !i.isEmpty()).toList()).orElse("nothing"));
             });
-            case "eat" -> server.execute(() -> {                       // eat ITEM: what is left and what it does
+            case "eat" -> server.execute(() -> {                       // eat ITEM: what is left and what it does to a poisoned player
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
                 sp.removeAllEffects();
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 999));
                 var left = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(rest))).finishUsingItem(server.overworld(), sp);
                 log("eat " + rest + ": left " + left + ", " + sp.getActiveEffects());
             });
@@ -257,6 +258,7 @@ public class Stage implements ClientModInitializer {
             case "place" -> {                                          // right-clicks the block under the crosshair with what is in hand
                 if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) log("place " + mc.player.getMainHandItem() + ": " + mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
             }
+            case "bag" -> mc.setScreenAndShow(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case "shut" -> mc.setScreenAndShow(null);
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }

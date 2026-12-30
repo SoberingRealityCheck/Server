@@ -166,17 +166,27 @@ final class GuideScreen extends Screen {
         link(g, "‹ " + Component.translatable("elysium_guide.list").getString(), x, y + 192, mx, my, () -> species = null);
         g.text(font, clip(s.name(), TEXT), x, y, INK, false);
         wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
-        photo(g, p, s.id(), x + (s.animal() ? 17 : 27), y + 24, s.animal() ? 84 : 80, s.animal() ? 84 : 80);
-        if (s.animal()) hints(g, p, s, x + TEXT - 17, y + 22, mx, my);
-        wrapped(g, Component.literal(Study.of(s).bio(s.text(), p.parts(s.id()))), x, y + 114, INK, 8);
+        Component bio = Component.literal(Study.of(s).bio(s.text(), p.parts(s.id())));
+        // A page with much learned gives up some of the photograph for its words.
+        int over = Math.min(32, Math.max(0, (int) Math.ceil(font.split(bio, (int) (TEXT / small())).size() * 9 * small()) - 76));
+        int size = (s.animal() ? 84 : 80) - over;
+        photo(g, p, s.id(), x + (s.animal() ? 17 : 27) + over / 2, y + 24, size, size);
+        if (s.animal()) hints(g, p, s, x, y + 22, size + 8, mx, my);
+        wrapped(g, bio, x, y + 114 - over, INK, 8 + over / 9);
     }
 
     /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
-    private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
+    private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int tall, int mx, int my) {
         Study study = Study.of(s);
         List<Integer> parts = Study.order(study).stream().filter(part -> part >= Study.ALSO ? (p.parts(s.id()) & part) != 0 : (study.parts() & part) != 0).toList();
-        // Beside the photograph there is room for five at the usual distance.
-        int step = Math.min(20, 92 / Math.max(1, parts.stream().mapToInt(part -> study.icons(part).size()).sum()));
+        // The other plants it feeds on stand on the left of the photograph.
+        column(g, p, s, parts.stream().filter(part -> part < Study.ALSO).toList(), x + TEXT - 17, y, tall, mx, my);
+        column(g, p, s, parts.stream().filter(part -> part >= Study.ALSO).toList(), x - 2, y, tall, mx, my);
+    }
+
+    private void column(GuiGraphicsExtractor g, Progress p, Guide.Species s, List<Integer> parts, int x, int y, int tall, int mx, int my) {
+        Study study = Study.of(s);
+        int step = Math.min(20, tall / Math.max(1, parts.stream().mapToInt(part -> study.icons(part).size()).sum()));
         for (int part : parts) {
             boolean have = (p.parts(s.id()) & part) != 0;
             for (String icon : study.icons(part)) {
@@ -209,13 +219,18 @@ final class GuideScreen extends Screen {
         }
     }
 
+    /** The smaller size of text, in whole screen pixels where it can be. */
+    private float small() {
+        int scale = minecraft.getWindow().getGuiScale();
+        return Math.max(0.66f, (scale - 1f) / scale);
+    }
+
     /** Wrapped text. A passage too long for its space is set smaller, in whole screen pixels where it can be. */
     void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int colour, int maxLines) {
         List<FormattedCharSequence> lines = font.split(text, TEXT);
         float k = 1;
         if (lines.size() > maxLines) {
-            int scale = minecraft.getWindow().getGuiScale();
-            k = Math.max(0.66f, (scale - 1f) / scale);
+            k = small();
             lines = font.split(text, (int) (TEXT / k));
         }
         g.pose().pushMatrix();
