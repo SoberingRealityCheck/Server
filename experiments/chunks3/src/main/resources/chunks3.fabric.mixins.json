@@ -14,7 +14,7 @@
     "ClientLevelLoadMixin",
     "ClientRespawnMixin",
     "CubicOpenWorldMixin",
-    "DebugScreenMixin",
+    "DebugScreenEntriesMixin",
     "MinecraftHooksMixin",
     "SpriteContentsAccess"
   ],
