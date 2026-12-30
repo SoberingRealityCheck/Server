@@ -35,7 +35,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static Net.Focus focus = Net.Focus.NONE;
     private static String doneName = "";
     private static List<String> earned = List.of();
-    private static boolean newRecord, told;
+    private static boolean newRecord;
     private static final double CROP = 0.56;          // share of screen height inside the spyglass ring
     private static final int SETTLE = 10, FRAMES = 3; // ticks for the zoom to finish, then frames to draw it
     private static int doneFor, shoot = -1;
@@ -78,7 +78,6 @@ public final class ElysiumGuideClient implements ClientModInitializer {
                 frame(p.distance(), p.extent());
             }
             doneName = p.species();
-            told = (p.earned() & Study.TRICK) != 0;
             earned = p.earned() == 0 ? List.of() : icons(p.species(), p.earned());
             doneFor = SHOW_DONE;
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
@@ -226,7 +225,6 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         if (doneFor > 0 && !doneName.isEmpty()) {
             String key = newRecord ? "elysium_guide.recorded" : "elysium_guide.known";
             g.centeredText(mc.font, Component.translatable(key, name(doneName)), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
-            if (told) g.centeredText(mc.font, Component.translatable("elysium_guide.told"), cx, y + 11, 0xffffe29a);
             for (int i = 0; i < earned.size(); i++) GuideScreen.hint(g, earned.get(i), cx - earned.size() * 9 + i * 18 + 1, y - 19, 16, 0xffffe29a);
         } else if (scoping && !focus.species().isEmpty()) {
             Component label = focus.known() ? name(focus.species())

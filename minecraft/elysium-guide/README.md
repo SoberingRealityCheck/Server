@@ -17,8 +17,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
 - **World Alive's flat birds**, butterflies, cicadas, moths and geckos are particles that only the player's own game draws.
   `client/Critters.java` finds the one in the glass and tells the server, which checks that it could be there. World Alive
   has no interface for this, so it is read by name; if that fails, one warning is logged and the birds are passed over.
-- **What a creature is good for:** its page first gives a hint in soft italics. After 10 seconds of watching at one go, once
-  something else about it is known too (20 seconds if nothing is), the page says it outright (`Study.TRICK`).
+- **Hints:** below the text, a creature's page may have one line in soft italics that points at an item to give it. It never says what
+  to do or what happens then; that is for the player to find out. Item names have to be the pack's, since Matcha renames many.
 - Vanilla "observe X" advancements also accept an animal observed this way.
 - **Pictures:** with the spyglass up, the photo key (Enter; Controls, under "Field Guide") photographs what is being observed: an animal as the ring shows it (or
   whole, if it is too near to fit), a plant framed whole. A new picture replaces the old one, and an animal's page keeps an empty frame until the first. A

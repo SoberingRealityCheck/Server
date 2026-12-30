@@ -10,7 +10,7 @@ plant needs an entry in the atlas plant database, an animal is an entity id.
   text/plants.yaml        what the book says of a plant wherever a region's page says nothing, and of plant blocks
                           that are no region's species, such as crops, by block id; "*" stands for anything
   text/plant_uses.yaml    optional: a sentence added to a plant's text
-  text/creatures.yaml     every creature: text, study, a hint, and the trick the hint is about
+  text/creatures.yaml     every creature: text, study, and a hint at an item it takes an interest in
   text/animal_skins.yaml  regional skins
 
 It stops if a plant that grows in North America has no text, or a region no chapter. tools/check_creatures.py does
@@ -266,6 +266,7 @@ def main():
     creatures = text_file("creatures.yaml")
     unseen = creatures.pop("unseen", [])
     for c in creatures.values():
+        c.pop("item", None)  # for tools/check_creatures.py --names
         for key, v in c.items():
             if isinstance(v, str): c[key] = flat(v)
     blocks = {k: {"name": v["name"], "latin": v.get("latin", ""), "text": flat(v["text"])} for k, v in words.items() if isinstance(v, dict)}

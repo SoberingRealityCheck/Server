@@ -2,6 +2,7 @@
 """Lists the creatures of the pack that text/creatures.yaml has no page for, and exits 1 if there are any.
 
   python3 tools/check_creatures.py JAR_OR_FOLDER...      the pack's mod jars, and the Minecraft client jar
+  python3 tools/check_creatures.py --names LANG_SOURCE...  every hint, with what the pack calls the items it means
 
 Reads each jar's English names for entity types, and World Alive's species files. Run it after adding or updating a mod.
 """
@@ -29,10 +30,40 @@ def creatures(jar):
             if m: yield f"{m[1]}:{m[2]}"
 
 
+def names(sources):
+    """Names from jars and resource packs; a later source renames an earlier one, so give Matcha's resource pack last."""
+    out, first = {}, {}
+    for source in sources:
+        with zipfile.ZipFile(source) as z:
+            for name in z.namelist():
+                m = re.fullmatch(r"assets/[^/]+/lang/en_us\.json", name)
+                if not m: continue
+                try: lang = json.loads(z.read(name))
+                except ValueError: continue
+                for key, text in lang.items():
+                    m = re.fullmatch(r"(?:item|block)\.([a-z0-9_]+)\.([a-z0-9_]+)", key)
+                    if m: first.setdefault(f"{m[1]}:{m[2]}", text); out[f"{m[1]}:{m[2]}"] = text
+    return out, first
+
+
+def hints(book, sources):
+    now, was = names(sources)
+    unknown = 0
+    for id, page in book.items():
+        if not isinstance(page, dict) or "hint" not in page: continue
+        items = [i if ":" in i else "minecraft:" + i for i in page.get("item", [])]
+        unknown += sum(i not in now for i in items)
+        called = [f"{now.get(i, '??? ' + i)}" + (f" (was {was[i]})" if i in now and now[i] != was[i] else "") for i in items]
+        print(f"{id}: {page['hint']}  [{', '.join(called) or 'anything'}]")
+    return unknown
+
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     with open(os.path.join(TEXT, "creatures.yaml")) as fh: book = yaml.safe_load(fh)
     unseen = book.pop("unseen")
+    if sys.argv[1] == "--names":
+        sys.exit(bool(hints(book, [j for a in sys.argv[2:] for j in (sorted(glob.glob(os.path.join(a, "*.jar"))) if os.path.isdir(a) else [a])])))
     jars = [j for a in sys.argv[1:] for j in (glob.glob(os.path.join(a, "*.jar")) if os.path.isdir(a) else [a])]
     found = {c: os.path.basename(j) for j in jars for c in creatures(j)}
     missing = sorted(c for c in found if c not in book and not any(fnmatch.fnmatchcase(c, u) for u in unseen))

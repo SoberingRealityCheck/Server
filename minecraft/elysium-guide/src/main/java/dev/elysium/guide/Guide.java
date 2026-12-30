@@ -49,15 +49,13 @@ public final class Guide {
         }
     }
 
-    /** What an animal hints at to someone who has seen it, and what it turns out to do for someone who keeps watching. */
-    record Secret(String hint, String trick) {}
-
     /**
      * Pages that belong to no region: one for each creature, by entity id, for wherever a chapter doesn't describe it, and one
      * for a plant block that is no region's species, such as a crop, by block id.
      */
     private static final Map<String, Species> GENERAL = new HashMap<>();
-    static final Map<String, Secret> SECRETS = new HashMap<>();
+    /** By entity id, a line that points at an item the creature takes an interest in, and says no more than that. */
+    static final Map<String, String> SECRETS = new HashMap<>();
     /** The creatures' entries as they were read, for {@link Study}. */
     static JsonObject creatures = new JsonObject();
     private static final Set<String> UNSEEN = new HashSet<>();
@@ -142,7 +140,7 @@ public final class Guide {
             for (Map.Entry<String, JsonElement> e : creatures.entrySet()) {
                 JsonObject s = e.getValue().getAsJsonObject();
                 GENERAL.put(e.getKey(), new Species(e.getKey(), str(s, "name"), str(s, "latin"), str(s, "text"), e.getKey(), Set.of(), Set.of(), Set.of(), 0));
-                if (s.has("trick")) SECRETS.put(e.getKey(), new Secret(str(s, "hint"), str(s, "trick")));
+                if (s.has("hint")) SECRETS.put(e.getKey(), str(s, "hint"));
             }
             for (Map.Entry<String, JsonElement> e : book.getAsJsonObject("plants").entrySet()) {
                 JsonObject s = e.getValue().getAsJsonObject();

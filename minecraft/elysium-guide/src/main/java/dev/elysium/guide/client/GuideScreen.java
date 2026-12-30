@@ -180,7 +180,7 @@ final class GuideScreen extends Screen {
         if (s.animal()) hints(g, p, s, x + TEXT - 17, y + 22, mx, my);
         Study study = Study.of(s);
         var text = Component.literal(study.bio(s.text(), p.parts(s.id())));
-        if (!study.hint().isEmpty() && (p.parts(s.id()) & Study.TRICK) == 0)
+        if (!study.hint().isEmpty())
             text.append(Component.literal(" " + study.hint()).withStyle(st -> st.withItalic(true).withColor(SOFT & 0xffffff)));
         wrapped(g, text, x, y + 114, INK, 8);
     }

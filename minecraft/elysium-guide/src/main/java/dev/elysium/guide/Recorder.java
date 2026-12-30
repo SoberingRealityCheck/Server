@@ -23,7 +23,6 @@ public final class Recorder {
     private static final int SETTLE = 100; // ticks in a region before it counts, so borders do not flicker
 
     private static final int WATCH = 40;   // ticks of further watching for each other part of a study
-    private static final int PATIENCE = 200; // ticks of watching at one go before an animal gives away its trick
     private static final int GLIMPSE = 6;  // ticks a report of a drawn bird stays good
 
     private static final class Watch {
@@ -142,9 +141,6 @@ public final class Recorder {
         if (w.studied % WATCH == 0)
             for (int part : new int[]{Study.DOING, Study.WHERE, Study.WHEN})
                 if (earned == 0 && (missing & part) != 0 && study.shows(part, e)) earned = part;
-        int known = progress.parts(seen.species().id());
-        if (earned == 0 && (missing & Study.TRICK) != 0 && w.studied >= PATIENCE
-                && (known != 0 || study.parts() == Study.TRICK || w.studied >= 2 * PATIENCE)) earned = Study.TRICK;
         if (earned == 0) return;
         ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withParts(seen.species().id(), earned));
         Study.learned(player, study, earned);
