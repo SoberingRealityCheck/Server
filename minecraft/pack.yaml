@@ -314,6 +314,10 @@ mods:
   # heal the way Matcha's do), built by elysium-food/build.sh and shipped as
   # overrides/mods/elysium_food.jar (both sides: item components have to match).
 
+  # Elysium Shapes is NOT listed here either. It is our own mod (stairs, slabs and
+  # walls of the rock, earth, slag and wood our mods add), built by
+  # elysium-shapes/build.sh and shipped as overrides/mods/elysium_shapes.jar (both sides).
+
   # Elysium Fauna is NOT listed here either. It is our own data-only mod
   # (regional animal skins for Naturalist), built by elysium-fauna/build.py
   # and shipped as overrides/mods/elysium_fauna.jar (both sides).
