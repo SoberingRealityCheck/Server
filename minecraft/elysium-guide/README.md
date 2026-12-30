@@ -21,7 +21,8 @@ The Field Guide: a book (craft: book + feather) that fills in as you play.
   place, when it is about once seen at that hour and season. `studies.json` has the conditions and the sentences. Small
   drawings beside the photograph are faint for what is still missing. The last part is watching the
   animal feed on its plant, which `../elysium-forage` supplies through `Study.feeds` and `Study.onLearned`.
-  Plants under `also` are extras: a sentence and a drawing once seen, never counted as missing.
+  Plants under `also` are extras: a sentence and a drawing once seen, never counted as missing. The sentence says what the
+  animal eats, and stops short of what a player can make of it.
 - Records are saved with the player on the server and survive death. Recording does not require carrying the book.
 
 ## The workshop chapter
