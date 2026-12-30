@@ -41,7 +41,7 @@ With Create, washing an acorn in a fan's stream gives flour half the time.
 | Tea leaves | fireweed, yaupon, Mormon tea | 2 and a water bottle: Trail Tea, Speed 3:00 | deer, elk |
 | Aromatic sprig | sagebrush, lavender | 2: Sage Tea, 2 hearts and an end to harmful effects | rabbit |
 | Medicine root | coneflower, balsamroot | 1: Root Tea, Resistance 2:00 | elk, rabbit |
-| Wild berries | huckleberry, serviceberry | half a heart raw; 3: Berry Tea, Night Vision 3:00 | bears, fox |
+| Wild berries | huckleberry, bilberry | half a heart raw; 3: Berry Tea, Night Vision 3:00 | bears, fox |
 | Cooling pulp | agave, yucca, aloe, mallow | 2: Cooling Draught, Fire Resistance 1:30 | javelina, hog, goat |
 | Fern spores | ferns | 2: Fernseed Tea, Invisibility 1:00 | turkey |
 | Hollow reed | reeds, and canes near water | breathed through: Water Breathing 0:45 | nobody: it is used as it is |

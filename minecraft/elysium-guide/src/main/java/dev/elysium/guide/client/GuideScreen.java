@@ -168,11 +168,11 @@ final class GuideScreen extends Screen {
         wrapped(g, Component.literal(s.latin()).withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 10, SOFT, 1);
         Component bio = Component.literal(Study.of(s).bio(s.text(), p.parts(s.id())));
         // A page with much learned gives up some of the photograph for its words.
-        int over = Math.min(32, Math.max(0, (int) Math.ceil(font.split(bio, (int) (TEXT / small())).size() * 9 * small()) - 76));
+        int over = Math.min(32, Math.max(0, (int) Math.ceil(font.split(bio, (int) (TEXT / small())).size() * 9 * small()) - 72));
         int size = (s.animal() ? 84 : 80) - over;
         photo(g, p, s.id(), x + (s.animal() ? 17 : 27) + over / 2, y + 24, size, size);
         if (s.animal()) hints(g, p, s, x, y + 22, size + 8, mx, my);
-        wrapped(g, bio, x, y + 114 - over, INK, 8 + over / 9);
+        wrapped(g, bio, x, y + 114 - over, INK, 8 + (over + 8) / 9);
     }
 
     /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
