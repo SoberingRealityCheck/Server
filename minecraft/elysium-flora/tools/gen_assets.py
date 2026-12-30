@@ -162,15 +162,14 @@ def maple_texture(seed):
     return [[(0, 0, 0, 0) if v is None else (min(255, round(v * k)),) * 3 + (255,) for v in row] for row in img]
 
 
-def maple_leaves(lang):
-    """Maple leaves that take a colour. Both flora mods' maples are red, orange or yellow all year."""
-    name = "maple_leaves"
-    png(f"assets/{NS}/textures/block/{name}.png", maple_texture(5))
+def maple_leaves(name, seed, lang):
+    """Maple leaves that take a colour; red maples have their own, to turn red beside sugar maples' gold. Both flora mods' maples are red, orange or yellow all year."""
+    png(f"assets/{NS}/textures/block/{name}.png", maple_texture(seed))
     write(f"assets/{NS}/models/block/{name}.json", {"parent": "minecraft:block/leaves", "textures": {"all": f"{NS}:block/{name}"}})
     write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": {"model": f"{NS}:block/{name}"}}})
     write(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{name}",
                                                        "tints": [{"type": "minecraft:constant", "value": 0x5E8A3A - (1 << 24)}]}})
-    lang[f"block.{NS}.{name}"] = "Maple Leaves"
+    lang[f"block.{NS}.{name}"] = name.replace("_", " ").title()
     whole = {"condition": "minecraft:any_of", "terms": [
         {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}},
         {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}
@@ -183,7 +182,6 @@ def maple_leaves(lang):
         {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [broken, by_fortune([.02, .022222223, .025, .033333335, .1])],
          "entries": [{"type": "minecraft:item", "name": "minecraft:stick", "functions": [
              {"function": "minecraft:set_count", "add": False, "count": {"type": "minecraft:uniform", "min": 1.0, "max": 2.0}}, {"function": "minecraft:explosion_decay"}]}]}]}))
-    for kind in ("block", "item"): write(f"data/minecraft/tags/{kind}/leaves.json", {"replace": False, "values": [f"{NS}:{name}"]})
 
 
 # --- sagebrush ----------------------------------------------------------------------------------
@@ -655,7 +653,9 @@ def main():
         for wood in woods:
             for log in (f"{wood}_log", f"stripped_{wood}_log"):
                 ids.append(thin_log(log, f"{wood}_planks", lang, mod))
-    maple_leaves(lang)
+    maples = {"maple_leaves": 5, "red_maple_leaves": 2}
+    for name, seed in maples.items(): maple_leaves(name, seed, lang)
+    for kind in ("block", "item"): write(f"data/minecraft/tags/{kind}/leaves.json", {"replace": False, "values": [f"{NS}:{name}" for name in maples]})
     tags(ids)
     for name, texture, tint in (("sagebrush", sage_texture, None), ("rabbitbrush", rabbit_texture, 0xA2B45C)):
         shrub(name, texture, tint)

@@ -799,7 +799,7 @@ red_maple:
   leaf_note: Three-lobed light green leaves with red stalks; red in autumn.
   autumn: "#c8302a"
   range: Wet to dry ground across the whole East.
-  render: 'tree("wilderwild:maple_log", "elysium_flora:maple_leaves", straight(6, 3, 0), blob(2, 3, 0))'
+  render: 'tree("wilderwild:maple_log", "elysium_flora:red_maple_leaves", straight(6, 3, 0), blob(2, 3, 0))'
   sapling: oak_sapling
 
 american_beech:

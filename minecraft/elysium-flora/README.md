@@ -10,7 +10,7 @@ Status (2026-11-05): leaf tones compile and run on a headless 26.2 server; all 9
 
 The same for the flora mods' natural woods (22 blocks), each only where its mod is loaded: pine, fir, willow, mahogany, palm and dead wood of Biomes O' Plenty, maple and cypress of Wilder Wild, redwood, hemlock and yucca palm of Terrestria. To add one: `MOD_WOODS` in `ElysiumFlora.java` and in `tools/gen_assets.py`.
 
-`elysium_flora:maple_leaves`: maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
+`elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
 
 - 6 px core with arms to any of the six faces. A face joins another thin log or any `#minecraft:logs` block. On placement it also joins the clicked face if that is sturdy, and the bottom joins sturdy ground.
 - 128 states per block (6 faces x waterlogged), about 2k in total. No block entity, no ticking.
