@@ -20,16 +20,16 @@ import java.util.function.Predicate;
  * What there is to learn about one animal after the first sighting: found where it belongs, at its own hour or season, and,
  * for some, seen doing the thing that teaches the player something. From studies.json, by species id or else by entity id.
  */
-public record Study(List<String> where, List<String> hours, List<String> seasons, String doing, Map<Integer, String> bio) {
+public record Study(List<String> where, List<String> hours, List<String> seasons, String doing, Map<Integer, String> bio, String hint) {
     /** The parts beyond the sighting itself, as bits of {@link Progress#parts}. */
     public static final int WHERE = 1, WHEN = 2, DOING = 4;
     /** Margin drawings in the order of textures/gui/hints.png (tools/draw_hints.py). */
     public static final List<String> ICONS = List.of("woods", "edge", "open", "water", "rock", "ridge", "dry", "snow",
             "dawn", "day", "dusk", "night", "spring", "summer", "autumn", "winter",
             "acorn", "cone", "pear", "cattail", "bark", "coin");
-    private static final Study NONE = new Study(List.of(), List.of(), List.of(), "", Map.of());
+    private static final Study NONE = new Study(List.of(), List.of(), List.of(), "", Map.of(), "");
 
-    private static final Map<String, Study> BOOK = new HashMap<>();
+    private static final Map<String, Study> BOOK = new HashMap<>(), PAGES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<EntityType<?>, Predicate<Entity>> ACTS = new HashMap<>();
     /** How the guide should read an entity that stands for a species under another name. */
     record Alias(String species, String entity) {}
@@ -54,21 +54,31 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
 
     static void load() {
         try (var in = new InputStreamReader(Study.class.getResourceAsStream("/elysium_guide/studies.json"), StandardCharsets.UTF_8)) {
-            for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) {
-                JsonObject o = e.getValue().getAsJsonObject();
-                Map<Integer, String> bio = new HashMap<>();
-                JsonObject words = o.getAsJsonObject("bio");
-                for (var part : Map.of("where", WHERE, "when", WHEN, "doing", DOING).entrySet())
-                    if (words != null && words.has(part.getKey())) bio.put(part.getValue(), words.get(part.getKey()).getAsString());
-                Study s = new Study(list(o, "where"), list(o, "hours"), list(o, "seasons"),
-                        o.has("doing") ? o.get("doing").getAsString() : "", Map.copyOf(bio));
-                for (List<String> icons : List.of(s.where, s.hours, s.seasons, s.doing.isEmpty() ? List.<String>of() : List.of(s.doing)))
-                    if (!ICONS.containsAll(icons)) throw new IllegalStateException(e.getKey() + ": unknown word in " + icons);
-                BOOK.put(e.getKey(), s);
-            }
+            read(JsonParser.parseReader(in).getAsJsonObject());
+            read(Guide.creatures);
         } catch (Exception e) {
-            throw new IllegalStateException("elysium_guide: cannot read studies.json", e);
+            throw new IllegalStateException("elysium_guide: cannot read the animals' studies", e);
         }
+    }
+
+    private static void read(JsonObject all) {
+        for (Map.Entry<String, JsonElement> e : all.entrySet()) {
+            if (BOOK.containsKey(e.getKey())) continue;          // studies.json comes first
+            JsonObject o = e.getValue().getAsJsonObject();
+            Map<Integer, String> bio = new HashMap<>();
+            JsonObject words = o.getAsJsonObject("bio");
+            for (var part : Map.of("where", WHERE, "when", WHEN, "doing", DOING).entrySet())
+                if (words != null && words.has(part.getKey())) bio.put(part.getValue(), words.get(part.getKey()).getAsString());
+            Study s = new Study(list(o, "where"), list(o, "hours"), list(o, "seasons"),
+                    o.has("doing") ? o.get("doing").getAsString() : "", Map.copyOf(bio), "");
+            for (List<String> icons : List.of(s.where, s.hours, s.seasons, s.doing.isEmpty() ? List.<String>of() : List.of(s.doing)))
+                if (!ICONS.containsAll(icons)) throw new IllegalStateException(e.getKey() + ": unknown word in " + icons);
+            BOOK.put(e.getKey(), s);
+        }
+    }
+
+    private Study with(String hint) {
+        return hint == null ? this : new Study(where, hours, seasons, doing, bio, hint);
     }
 
     private static List<String> list(JsonObject o, String key) {
@@ -78,8 +88,13 @@ public record Study(List<String> where, List<String> hours, List<String> seasons
     }
 
     public static Study of(Guide.Species s) {
-        Study own = BOOK.get(s.id());
-        return own != null ? own : s.entity() == null ? NONE : BOOK.getOrDefault(s.entity(), NONE);
+        if (s.entity() == null) return NONE;
+        return PAGES.computeIfAbsent(s.id(), id -> {
+            Study own = BOOK.get(id);
+            if (own == null) own = BOOK.getOrDefault(s.entity(), NONE);
+            String secret = Guide.SECRETS.get(id);
+            return own.with(secret != null ? secret : Guide.SECRETS.get(s.entity()));
+        });
     }
 
     /** What there is to learn from this very animal, by its regional skin first. */
