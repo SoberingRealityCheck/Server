@@ -1,0 +1,2 @@
+This pack only hides tunes (see pack.mcmeta). Global Packs skips a datapack that has no data folder, so this file keeps one.
+Kept apart from z-painting: the game applies every path rule of a pack to all the namespaces it names.

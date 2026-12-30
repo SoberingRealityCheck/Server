@@ -1,0 +1,58 @@
+{
+  "spritePrefix": "seagull",
+  "flyingFrames": 2,
+  "quadSize": 0.4,
+  "flockGroup": "seagull",
+  "canPerch": true,
+  "biomeList": {
+    "isWhitelist": true,
+    "entries": [
+      "#c:is_beach",
+      "#c:is_ocean",
+      "minecraft:beach",
+      "minecraft:snowy_beach",
+      "minecraft:stony_shore"
+    ]
+  },
+  "blockList": {
+    "isWhitelist": true,
+    "entries": [
+      "minecraft:sand",
+      "minecraft:gravel",
+      "minecraft:water"
+    ]
+  },
+  "weight": 10,
+  "dayOnly": true,
+  "reactionDistance": 8,
+  "reactionSpeed": 20,
+  "despawnDistance": 128,
+  "blockAvoidanceDistance": 8,
+  "blockAvoidanceFactor": 0.1,
+  "separationDistance": 2,
+  "separation": 0.01,
+  "flockRange": 20,
+  "alignment": 0.05,
+  "cohesion": 0.001,
+  "maxSpeed": 1.2,
+  "minSpeed": 0.4,
+  "flyingTime": 400,
+  "perchedTime": 400,
+  "perchHeightOffset": 0.4,
+  "landingResponsiveness": 0.01,
+  "flightHeightLimit": 15,
+  "flightHeightLimitFactor": 0.005,
+  "flightRandomness": 0.03,
+  "minGroupSize": 2,
+  "maxGroupSize": 6,
+  "songSound": "worldalive:bird.seagull.song",
+  "songWhileFlying": true,
+  "spawnChance": 0.01,
+  "maxCount": 12,
+  "songVolume": 0.45,
+  "songChance": 0.001,
+  "callCap": 1,
+  "soundRange": 150,
+  "startledVolume": 0.4,
+  "flapVolume": 0.35
+}
