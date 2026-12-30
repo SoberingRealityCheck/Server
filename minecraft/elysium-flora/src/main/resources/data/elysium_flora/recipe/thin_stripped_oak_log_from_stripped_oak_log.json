@@ -6,8 +6,7 @@
     "#": "minecraft:stripped_oak_log"
   },
   "pattern": [
-    "#",
-    "#"
+    "##"
   ],
   "result": {
     "id": "elysium_flora:thin_stripped_oak_log",

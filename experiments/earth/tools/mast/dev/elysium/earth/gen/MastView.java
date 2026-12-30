@@ -30,7 +30,10 @@ final class MastView {
             String[] at = a[i].split(":");
             long seed = Long.parseLong(at[0]);
             Noise noise = new Noise(seed);
-            var land = RuinView.swells(noise);
+            // -Dsteep=0.8: a mountainside instead of swells, as steep as that.
+            double steep = Double.parseDouble(System.getProperty("steep", "0"));
+            var swells = RuinView.swells(noise);
+            java.util.function.DoubleBinaryOperator land = (x, z) -> swells.applyAsDouble(x, z) + steep * x;
             OldTower[] own = new OldTower[1];
             OldTower tower = own[0] = new OldTower(0, 0, (int) Math.round(land.applyAsDouble(0, 0)), seed * 0x9E3779B97F4A7C15L, noise, Decay.at(Double.parseDouble(at[1]), Double.parseDouble(at[2])),
                     (x, z) -> (int) own[0].ground(x, z, land.applyAsDouble(x + 0.5, z + 0.5)));
