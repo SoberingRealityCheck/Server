@@ -233,7 +233,12 @@ final class BrokenStation {
         return both == 1 || height == Double.NEGATIVE_INFINITY ? both < 1 ? height : own : height + (own - height) * both;
     }
 
-    boolean clear(int px, int pz) { return tops.containsKey(BlockPos.asLong(px, 0, pz)) || Math.hypot(px - x, pz - z) < 40; }
+    /** How thick the woods stand, 1 as elsewhere. Its fall broke them, and little has come back on the packed ground: it can be seen whole from the edge. */
+    double trees(int px, int pz) {
+        double c = Math.cos(fall), t = Math.sin(fall), dx = px - fallX, dz = pz - fallZ, along = dx * c + dz * t, over = Math.max(0, Math.max(-along, along - length - 24));
+        double out = Math.min(Math.hypot(px - x, pz - z) - 58, Math.hypot(over, dz * c - dx * t) - 50) + 34 * (noise(px, 0, pz, 26) - 0.5);
+        return tops.containsKey(BlockPos.asLong(px, 0, pz)) || out < 0 ? 0 : out < 55 ? 0.08 + 0.5 * out / 55 : 1;
+    }
 
     // Far off -------------------------------------------------------------------------------------
 

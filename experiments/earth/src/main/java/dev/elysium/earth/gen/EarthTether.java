@@ -193,7 +193,8 @@ final class EarthTether implements Built {
         double away = 1e9;
         for (Tether t : here(x, z)) away = Math.min(away, t.away(x, z));
         BrokenStation s = station(x, z, x, z);
-        return s != null && s.clear(x, z) || away < 21 ? 0 : away < 60 ? 1.5 : 1;
+        double near = away < 21 ? 0 : away < 60 ? 1.5 : 1;
+        return s == null ? near : Math.min(near, s.trees(x, z));
     }
 
     @Override public int skyTop(int x, int z) {
