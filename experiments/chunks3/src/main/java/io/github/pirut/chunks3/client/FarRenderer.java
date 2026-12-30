@@ -46,6 +46,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL15C;
 
 /**
  * Draws the voxel pyramid beyond the streamed cubes, the way Voxy does: columns of voxel
@@ -364,6 +365,8 @@ public final class FarRenderer {
         /** Received since the last mask, which works its cubes out whole rather than from what changed (see {@link FarRenderer#maskChanges}). */
         boolean unmasked;
         @Nullable FarGpu.Allocation faces;
+        /** How high its ground blocks sight (see {@link FarHorizon#blocks}), as its faces were meshed. */
+        @Nullable float[] blocks;
         @Nullable FarWaterBuffers.Mesh water;
         /** Water walls by side (north, south, west, east), drawn where that side's column is not. */
         @Nullable FarWaterBuffers.Mesh[] waterWalls = new FarWaterBuffers.Mesh[4];
@@ -1414,7 +1417,7 @@ public final class FarRenderer {
             catch (Throwable failure) {
                 PerfFailures.record(PerfFailures.Stage.FAR_MESH,failure);
                 Cubic.LOGGER.error("Far column mesh failed", failure);
-                built.add(new FarMesher.Built(job.key(), -job.version(), new int[0], new int[FarMesher.GROUPS], null, null, new FarMesher.Part[4]));
+                built.add(new FarMesher.Built(job.key(), -job.version(), new int[0], new int[FarMesher.GROUPS], null, null, new FarMesher.Part[4], null));
             }
         });
     }
@@ -1451,6 +1454,7 @@ public final class FarRenderer {
                 column.bytes = result.bytes();
                 gpu.free(column.faces);
                 column.faces = gpu.upload(result.quads(), result.counts(), result.grid());
+                column.blocks = result.blocks();
                 column.meshedCubes = column.buildingCubes;
                 column.water = waterBuffers.upload(column.water, result.water());
                 column.wallSides = 0;
@@ -1622,6 +1626,7 @@ public final class FarRenderer {
             try { drawEach(gpu, farDraws, again, far, position, setting); }
             finally { FarGpuTimers.end(timer, gpu.ranges, -1); }
             drawCount.submitted(ranges + gpu.ranges);
+            if (CHECK_HORIZON) checkHidden(gpu, modelView, projection, position, shade);
         }
         if (patch != null) FarLod.endDraw();
         Gl.invalidate();
@@ -2322,11 +2327,91 @@ public final class FarRenderer {
             int at = order.index(i), index = keptDrawn[at];
             shownDrawn[i] = index;
             shownDistance[i] = order.value(at);
-            shownGroups[i] = faceGroups(index, info(index), position);
+            info(index);
         }
+        int looked = kept;
+        if (FarHorizon.ON && kept > 0 && !underGround(position)) kept = dropHidden(kept, position);
+        hiddenCount = looked - kept;
+        // The ones left out too, when they are checked (see checkHidden).
+        for (int i = 0; i < (CHECK_HORIZON ? looked : kept); i++) shownGroups[i] = faceGroups(shownDrawn[i], drawnInfo[shownDrawn[i]], position);
         shown = kept;
         if (FAST_WATER) pickWater();
     }
+
+    /** Whether the camera is under the ground, by the finest far column meshed where it is; also when there is none to tell. */
+    private boolean underGround(Vec3 position) {
+        int bx = (int) Math.floor(position.x), bz = (int) Math.floor(position.z);
+        for (int level = 1; level <= Far.MAX_LEVEL; level++) {
+            Column column = held(level, Far.column(bx, level), Far.column(bz, level));
+            if (column == null || column.blocks == null) continue;
+            double width = Far.width(level);
+            return FarHorizon.under(column.blocks, (position.x - column.x0) / width, (position.z - column.z0) / width, position.y);
+        }
+        return true;
+    }
+
+    /** Takes the columns wholly behind nearer ground out of the {@code count} in view; returns how many are left. */
+    private int dropHidden(int count, Vec3 position) {
+        if (hidden.length < count) hidden = new boolean[Math.max(count, hidden.length * 2)];
+        if (horizon.hide(behind, count, position.x, position.y, position.z, hidden) == 0) return count;
+        int kept = 0;
+        if (CHECK_HORIZON) left.clear();
+        for (int i = 0; i < count; i++) {
+            if (hidden[i]) {
+                if (CHECK_HORIZON) left.add(shownDrawn[i]);
+                continue;
+            }
+            shownDrawn[kept] = shownDrawn[i];
+            shownDistance[kept++] = shownDistance[i];
+        }
+        for (int i = 0; i < left.size(); i++) shownDrawn[kept + i] = left.getInt(i);
+        return kept;
+    }
+
+    /**
+     * Whether to count what the columns left out would have shown (-Dchunks3.far.checkHorizon=true):
+     * after the rest is drawn they are drawn against its depth, changing nothing, and the pixels
+     * that pass are logged. It waits for the GPU, so it is for tests only.
+     */
+    private static final boolean CHECK_HORIZON = Boolean.getBoolean("chunks3.far.checkHorizon");
+    private final IntArrayList left = new IntArrayList();
+    private int hiddenCount, checkQuery, checkedView;
+
+    private void checkHidden(FarGpu gpu, Matrix4f modelView, Matrix4f projection, Vec3 position, float[] shade) {
+        if (checkedView == viewSerial || hiddenCount == 0 || !gpu.begin(modelView, projection, position, shade, false)) return;
+        checkedView = viewSerial;
+        IntArrayList columns = new IntArrayList();
+        for (int i = 0; i < hiddenCount; i++) columns.add(shown + i);
+        if (checkQuery == 0) checkQuery = GL15C.glGenQueries();
+        GL11C.glColorMask(false, false, false, false);
+        GL11C.glDepthMask(false);
+        GL15C.glBeginQuery(GL15C.GL_SAMPLES_PASSED, checkQuery);
+        drawEach(gpu, columns, position);
+        GL15C.glEndQuery(GL15C.GL_SAMPLES_PASSED);
+        GL11C.glDepthMask(true);
+        GL11C.glColorMask(true, true, true, true);
+        Cubic.LOGGER.info("far horizon: {} of {} columns left out, {} pixels of them would show", hiddenCount, shown + hiddenCount,
+                GL15C.glGetQueryObjecti(checkQuery, GL15C.GL_QUERY_RESULT));
+    }
+
+    private final FarHorizon horizon = new FarHorizon();
+    private boolean[] hidden = new boolean[4096];
+    private final FarHorizon.Columns behind = new FarHorizon.Columns() {
+        @Override public int box(int i) { return shownDrawn[i] * 6; }
+        @Override public double[] boxes() { return drawnBoxes; }
+        @Override public double distance(int i) { return shownDistance[i]; }
+        @Override public double top(int i) { return drawnTop[shownDrawn[i]]; }
+        // A column still fading in or out is see-through in places.
+        @Override public float[] blocks(int i) { return (drawnInfo[shownDrawn[i]] & FADES) == FarGpu.NO_FADE ? drawnBlocks[shownDrawn[i]] : null; }
+        @Override public boolean swapping(int i) {
+            if ((drawnInfo[shownDrawn[i]] & FADES) == FarGpu.NO_FADE) return false;
+            Column column = shownColumn(i);
+            return column.stamp != 0 && (FarGpu.now() - column.stamp & 0x7FFFFFF) <= fadeLength.ticks(column.fadeLevel) + 2;
+        }
+    };
+    /** Each drawn column's highest voxel's top and how high its ground blocks sight, noted with its info (see {@link #info}). */
+    private int[] drawnTop = new int[4096];
+    private float[][] drawnBlocks = new float[4096][];
 
     /** The columns in view, nearest first; their places in {@link #drawn}, distances squared and face groups; and how many there are. */
     private int[] shownDrawn = new int[4096], shownGroups = new int[4096];
@@ -2393,6 +2478,8 @@ public final class FarRenderer {
         Column column = drawn.get(index);
         int info = column.fade;
         FarGpu.Allocation faces = column.faces;
+        drawnTop[index] = column.top;
+        drawnBlocks[index] = faces == null ? null : column.blocks;
         if (faces != null) {
             info |= FACES | (faces.smooth() ? SMOOTH : 0);
             drawnArena[index] = faces.arena();
@@ -2441,6 +2528,8 @@ public final class FarRenderer {
             drawnInfo = java.util.Arrays.copyOf(drawnInfo, size);
             drawnArena = java.util.Arrays.copyOf(drawnArena, size);
             drawnStart = java.util.Arrays.copyOf(drawnStart, size);
+            drawnTop = java.util.Arrays.copyOf(drawnTop, size);
+            drawnBlocks = java.util.Arrays.copyOf(drawnBlocks, size);
             drawnCounts = java.util.Arrays.copyOf(drawnCounts, size * FarMesher.GROUPS);
         }
         if (walkOrder.length < count) walkOrder = java.util.Arrays.copyOf(walkOrder, Math.max(count, walkOrder.length * 2));

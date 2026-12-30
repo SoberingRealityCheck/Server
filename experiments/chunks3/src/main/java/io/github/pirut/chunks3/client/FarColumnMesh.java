@@ -156,7 +156,7 @@ final class FarColumnMesh {
         Part waterPart = part(water, waterMemory);
         Part[] wallParts = new Part[4];
         for (int wall = 0; wall < 4; wall++) wallParts[wall] = part(waterWalls[wall], wallMemory[wall]);
-        return new Built(job.key(), job.version(), quads, counts, grid, waterPart, wallParts);
+        return new Built(job.key(), job.version(), quads, counts, grid, waterPart, wallParts, FarHorizon.blocks(this));
     }
 
     @Nullable private static Part part(@Nullable BufferBuilder builder, @Nullable ByteBufferBuilder memory) {
