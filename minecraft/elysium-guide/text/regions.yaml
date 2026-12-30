@@ -1,0 +1,350 @@
+# Regions a player can walk to that have no page of their own yet, by ecoregion id. The text is written from general knowledge
+# and the plant database's notes, and still needs a source check. Give a region its own text/<eco>.yaml to replace its entry.
+325:
+  id: 325
+  title: "Bermuda Cedar Hills"
+  text: "Low hills of pale shell limestone far out in the ocean, under blue-green cedar and palmetto. No other land is near."
+345:
+  id: 345
+  title: "Rocky Mountain Foothills"
+  text: "Long ridges of sandstone and shale step up to the mountains. Lodgepole pine and aspen cover them, and spruce and fir take over higher up."
+350:
+  id: 350
+  title: "Interior Ranges"
+  text: "Steep granite ranges between deep, narrow lakes. The valleys are dry pine and Douglas fir, and the snowy heights hold spruce and fir."
+355:
+  id: 355
+  title: "Fraser Plateau"
+  text: "A high plateau of old lava, with open Douglas fir and lodgepole pine. Grassland fills the warm river valleys that cut through it."
+360:
+  id: 360
+  title: "Rainforest Fjords"
+  text: "Sitka spruce and western hemlock run from the tide line up to bare rock and ice. It rains most days, and moss covers what falls."
+365:
+  id: 365
+  title: "Haida Gwaii"
+  text: "Islands of very large spruce, hemlock and cedar on a stormy coast. Deep moss covers the ground, the stones and the trunks."
+369:
+  id: 369
+  title: "Volcano Peninsula"
+  text: "Grassy slopes climb from the sea to a chain of volcanoes. White spruce and birch stand only in the sheltered places."
+370:
+  id: 370
+  title: "Shield Forest"
+  text: "Bare granite ridges, dark lakes and black spruce, repeated for hundreds of miles. Jack pine holds the rock, and fir and birch take the deeper soil."
+371:
+  id: 371
+  title: "Cook Inlet"
+  text: "Spruce, birch and aspen on gravel left by glaciers, around a long arm of the sea with very high tides."
+372:
+  id: 372
+  title: "Copper Basin"
+  text: "A lake once filled this basin behind a wall of ice. Thin black spruce now leans on its frozen silt, with great white volcanoes to the east."
+373:
+  id: 373
+  title: "Laurentian Forest"
+  text: "Fir and spruce over old worn mountains, with paper birch on the slopes. Fast rivers cut through on their way to the gulf."
+374:
+  id: 374
+  title: "Labrador Woods"
+  text: "Black spruce stands well apart, with pale lichen covering the ground between. The plateau is strewn with boulders and lakes."
+375:
+  id: 375
+  title: "Yukon Flats"
+  text: "Wide rivers wander over frozen ground. Small black spruce grows on the wet flats, and tall white spruce and birch on the drier banks."
+376:
+  id: 376
+  title: "Boreal Plains"
+  text: "Aspen and white spruce mixed together over gently rolling clay. Black spruce fills every wet hollow."
+378:
+  id: 378
+  title: "Slave Lake Woods"
+  text: "Flat limestone country of white spruce and aspen, running north to a very deep lake."
+379:
+  id: 379
+  title: "Last Trees"
+  text: "The forest thins as it goes north. Small spruce and tamarack stand far apart in lichen, along winding ridges of sand left by the ice."
+380:
+  id: 380
+  title: "Northern Cordillera"
+  text: "Range behind range of folded mountains. White spruce and fir fill the valleys, and low willow and birch cover everything above."
+381:
+  id: 381
+  title: "Mackenzie Lowlands"
+  text: "A broad plain of spruce and bog along one of the longest rivers on the continent. The ground stays frozen a little way down."
+382:
+  id: 382
+  title: "Hudson Bay Lowlands"
+  text: "Peat as far as anyone can see, wet and flat. Black spruce and tamarack stand on low islands in it. The land is still rising from the sea."
+383:
+  id: 383
+  title: "Watson Highlands"
+  text: "Rounded plateaus of low shrubs, with spruce in the valleys between. The winters are among the coldest on the continent."
+400:
+  id: 400
+  title: "Piedmont Woods"
+  text: "Rolling red clay between the mountains and the coastal plain. Pine takes old fields first, and oak and hickory slowly replace it."
+404:
+  id: 404
+  title: "Ahklun Mountains"
+  text: "Low, steep, treeless mountains with long lakes in the valleys, all shaped by ice. Willow and alder grow along the streams."
+405:
+  id: 405
+  title: "Alaska Range"
+  text: "The highest mountains on the continent, mostly ice and bare rock. Tundra holds the lower slopes, with a few spruce in the valleys."
+406:
+  id: 406
+  title: "Aleutian Islands"
+  text: "A chain of volcanoes standing in a cold, windy sea. No trees grow here, only deep grass and low heath."
+407:
+  id: 407
+  title: "Arctic Coastal Plain"
+  text: "Flat, wet and treeless. Thousands of shallow lakes lie on the frozen ground, most of them pointing the same way."
+408:
+  id: 408
+  title: "Arctic Foothills"
+  text: "Rolling hills of cottongrass tussocks and dwarf birch. In late summer whole slopes turn red."
+409:
+  id: 409
+  title: "Bering Lowlands"
+  text: "A great delta of ponds, channels and sedge. The ground cracks in the cold and splits into many-sided plates."
+410:
+  id: 410
+  title: "Bering Uplands"
+  text: "Rolling treeless hills of tussocks, with old volcanic rock showing through. Land once ran from here to another continent."
+411:
+  id: 411
+  title: "Brooks Range"
+  text: "Bare grey mountains at the northern end of the great western chain. The valleys are sedge and willow, and the slopes are loose stone."
+412:
+  id: 412
+  title: "High Arctic"
+  text: "A desert of cold gravel. Poppies and scattered sedge grow where a little water collects, and the sun stays up all summer."
+413:
+  id: 413
+  title: "Low Arctic"
+  text: "Dwarf birch and sedge between bare rock and countless lakes. Lichen covers the ridges."
+414:
+  id: 414
+  title: "Middle Arctic"
+  text: "Low sedge and willow, no higher than a boot. Frost has sorted the stones into rings and stripes."
+415:
+  id: 415
+  title: "Baffin Highlands"
+  text: "A bare granite plateau cut by fjords with walls a mile high. Saxifrage and sedge grow in the cracks."
+416:
+  id: 416
+  title: "Yukon Heights"
+  text: "Open ridges of low shrubs above valleys lined with spruce. Much of this land was never under the ice."
+417:
+  id: 417
+  title: "Greenland Coast"
+  text: "A strip of rock and tundra between the ice sheet and the sea. Willow grows waist high at the sheltered heads of the fjords."
+418:
+  id: 418
+  title: "North Greenland"
+  text: "Bare gneiss and gravel at the top of the world. Little snow falls, and poppies and saxifrage live on what melts."
+419:
+  id: 419
+  title: "Ogilvie Mountains"
+  text: "Jagged limestone peaks and long scree slopes above narrow valleys of spruce."
+420:
+  id: 420
+  title: "Coast Icefields"
+  text: "Ice fills the high valleys and only the peaks stand clear of it. Rainforest waits below, at the heads of the fjords."
+421:
+  id: 421
+  title: "Torngat Mountains"
+  text: "Bare mountains of some of the oldest rock on Earth, rising straight from the fjords. Low tundra covers the valley floors."
+449:
+  id: 449
+  title: "Far Coral Islands"
+  text: "Small islands far out in the western Caribbean, ringed by reef. Coconut palms and sea grape line the shore around a dry wood."
+450:
+  id: 450
+  title: "Mosquitia Rainforest"
+  text: "Tall, unbroken rainforest between low hills and the sea. Palms fill the wet ground beneath the largest trees."
+451:
+  id: 451
+  title: "Quetzal Cloud Forest"
+  text: "Forest islands on the tops of volcanoes and old ridges, wet with cloud nearly every afternoon. Oak, pine and fir carry gardens on their branches."
+452:
+  id: 452
+  title: "Lacandon Ridges"
+  text: "Steep limestone ridges soaked with rain. Sweetgum and oak drip with ferns, and black soil gathers in the hollows."
+453:
+  id: 453
+  title: "Chimalapas Heights"
+  text: "White pine on old granite ridges, standing above miles of rainforest."
+454:
+  id: 454
+  title: "Darien Rainforest"
+  text: "Forest without roads, between two continents. Grey-trunked cuipo trees stand high above the rest, and the plains flood for months."
+458:
+  id: 458
+  title: "Half-Bare Forest"
+  text: "Tall forest between the dry north and the wet south. Half of its trees drop their leaves from January to April."
+459:
+  id: 459
+  title: "Cuban Mountain Forest"
+  text: "Rounded limestone hills in the west and high ranges in the east. Royal palms stand over the slopes, and tree ferns grow in the cloud."
+461:
+  id: 461
+  title: "Darien Heights"
+  text: "Steep peaks dripping with moss at the edge of the southern continent. Many southern trees grow no further north."
+468:
+  id: 468
+  title: "Hispaniolan Rainforest"
+  text: "Royal palms below, thick stands of slim mountain palms above, and magnolias where the cloud sits. Pines take the last ridges."
+470:
+  id: 470
+  title: "Tortuguero Rainforest"
+  text: "A flat black-soiled plain where it rains all year. Palms walk on stilt roots under the big trees, and a palm swamp lies behind the beach."
+471:
+  id: 471
+  title: "Osa Rainforest"
+  text: "Some of the tallest forest on this coast, on deep red ridges beside the sea. Flocks of scarlet macaws cross it morning and evening."
+472:
+  id: 472
+  title: "Jamaican Rainforest"
+  text: "Hundreds of steep white limestone knolls, with red earth in the pits between. Cloud forest covers the blue mountains to the east."
+475:
+  id: 475
+  title: "Leeward Peaks"
+  text: "Steep volcanic cones, each its own island. Palms and tree ferns wrap the sides, and dwarfed, dripping wood covers the tops."
+487:
+  id: 487
+  title: "Sierra Norte Cloud Forest"
+  text: "The wettest mountains in this part of the continent. Moss covers every trunk and stone, and some of the trees grow almost nowhere else."
+495:
+  id: 495
+  title: "Puerto Rican Rainforest"
+  text: "White-barked trees on the lower slopes, older and more twisted ones above, and palms on every wet bank. Streams run over round boulders."
+501:
+  id: 501
+  title: "Los Tuxtlas"
+  text: "A cluster of volcanoes alone on the gulf shore. Rainforest grows at their feet, and cloud forest around the craters."
+502:
+  id: 502
+  title: "Soconusco Slopes"
+  text: "Mountains that catch the rain off the western ocean. Tall forest climbs from the foothills into the clouds."
+506:
+  id: 506
+  title: "Talamanca Cloud Forest"
+  text: "Enormous oaks hung with moss along a high spine of land. On the summits the trees stop, and low bamboo takes over."
+510:
+  id: 510
+  title: "Trinidad Rainforest"
+  text: "A piece of the southern continent, cut off by a rising sea. Huge trees stand in crowds of one kind over cocorite palms."
+515:
+  id: 515
+  title: "Hidalgo Cloud Forest"
+  text: "Sweetgum, oak and hornbeam in the fog that comes up from the gulf. Trees of the north grow here beside tree ferns."
+517:
+  id: 517
+  title: "Windward Rainforest"
+  text: "Giants with walls for roots, over broad-leaved balisier and tree ferns. The soil is dark volcanic ash, and hot springs come through in places."
+527:
+  id: 527
+  title: "Guanacaste Dry Forest"
+  text: "Bare branches full of flowers in the dry months, and deep green as soon as it rains. Volcanoes stand along the horizon."
+530:
+  id: 530
+  title: "Royal Palm Savanna"
+  text: "Royal palms over open grass and red earth. A few broad shade trees and patches of dry wood break it up."
+532:
+  id: 532
+  title: "Hispaniolan Thorn Valleys"
+  text: "Hot valleys that the mountains keep dry. Thorn trees and tall, branching cacti grow on pale marl and gravel."
+533:
+  id: 533
+  title: "Socorro"
+  text: "A lone volcano in the western ocean. Silver-leaved scrub covers the black lava, and small woods grow up in the cloud."
+535:
+  id: 535
+  title: "Hellshire Hills"
+  text: "Thickets crowded onto sharp white limestone. The trees root in holes full of red earth."
+537:
+  id: 537
+  title: "Leeward Dry Woods"
+  text: "The dry sides of the islands. Pink-flowering cedars and peeling red trunks stand among rocks and squat, red-capped cacti."
+541:
+  id: 541
+  title: "Dry Arc"
+  text: "Savanna and small woods in the lee of the mountains, around a warm gulf. Now and then a giant swollen-trunked cuipo stands over them."
+543:
+  id: 543
+  title: "Guanica Dry Forest"
+  text: "Short, dense woods on cream-coloured limestone above the sea. Some of the small trees are centuries old."
+548:
+  id: 548
+  title: "Bocas Dry Woods"
+  text: "Steep, dry slopes above the sea. At the end of the dry season the poui trees turn gold for a few days, with no leaves at all."
+552:
+  id: 552
+  title: "Bahamian Pineyards"
+  text: "Open pine over bracken and silver palms, on flat white limestone full of holes. Dense dark woods stand in it like islands."
+554:
+  id: 554
+  title: "Cuban Pine Forest"
+  text: "Pines on white sand in the west, and other pines on dark red earth in the east. The red soil is so full of metal that many of its plants grow nowhere else."
+555:
+  id: 555
+  title: "Hispaniolan Pine Forest"
+  text: "Tall open pines over straw-coloured grass on the highest mountains in the islands. It freezes here on winter nights."
+564:
+  id: 564
+  title: "Belize Pine Savanna"
+  text: "Bright grassland on white sand, with tall pines and dark groves of oak. Fire keeps it open."
+568:
+  id: 568
+  title: "Clipperton"
+  text: "A thin ring of white coral rubble around a still lagoon, far from any other land. Crabs and seabirds have it to themselves."
+573:
+  id: 573
+  title: "Miskito Pine Savanna"
+  text: "Tall pines, wide apart, over soaked plains of quartz gravel. No pines grow wild further south in these lowlands."
+579:
+  id: 579
+  title: "Zapata Swamp"
+  text: "Sawgrass to the horizon, with low islands of trees and clumps of palm. The water stands on flat white limestone."
+580:
+  id: 580
+  title: "Enriquillo"
+  text: "A salt lake lying below the level of the sea. Around it are pale flats, freshwater springs, thorn trees and shells of an old coral reef."
+599:
+  id: 599
+  title: "Wind Islands"
+  text: "Dry coral islands in a wind that never turns. The trees lean one way, and giant cacti stand over grey scrub."
+600:
+  id: 600
+  title: "Cuban Cactus Coast"
+  text: "Old reefs raised out of the sea like a flight of steps. Cacti as big as trees grow in the jagged stone."
+605:
+  id: 605
+  title: "Motagua Valley"
+  text: "The driest valley in this part of the world, with cloud forest in sight above it. Cactus and thorn trees stand in dust and river gravel."
+614:
+  id: 614
+  title: "Northern Lagoons"
+  text: "Low mangroves around quiet lagoons on a dry coast. Behind them the mud dries white with salt."
+617:
+  id: 617
+  title: "Southern Tidal Forest"
+  text: "Mangroves as tall as an inland forest, standing in deep mud. Rivers and tides trade places through them twice a day."
+623:
+  id: 623
+  title: "Hawaiian Rainforest"
+  text: "Grey-green ohia over tall tree ferns, on ground that was once lava. Koa grows higher up, and hala near the sea."
+636:
+  id: 636
+  title: "Hawaiian Dry Forest"
+  text: "Orange-barked wiliwili and dark lama between black flows of lava and tawny grass."
+639:
+  id: 639
+  title: "High Lava Slopes"
+  text: "Black and rust-red cinder above the clouds. Silverswords and low tufts of shrub are all that grows on it."
+640:
+  id: 640
+  title: "Leeward Slopes"
+  text: "Golden grass and low shrubs over worn red earth on the dry side of the islands, with naupaka along the beach."
