@@ -408,6 +408,16 @@ tree decorators for thin-trunk trees. Client + server.
 - Rebuild with `elysium-flora/build.sh` (plain javac, needs Java 25). Writes `overrides/mods/elysium_flora.jar`.
   Not built yet: see its README.
 
+### elysium-crafting/
+
+The Engineering Table (Create's recipes, out of the crafting table) and a recipe book that offers the variants you can make.
+Client + server.
+
+- Source, how a mod adds its recipes, and the build: `elysium-crafting/README.md`. Writes `overrides/mods/elysium_crafting.jar`.
+- `tools/recipe_check.py MODS_DIR PACKS_DIR` lists crafting recipes that hide each other. The `z-recipe-fixes` world datapack holds
+  our fixes for other people's: 4 recipes that were hidden, 65 slab recipes that were there twice, Matcha's fried egg, and
+  Matcha's "Three in One?" advancement.
+
 ### elysium-mail/
 
 Mail by pigeon: our port of Envelope (GPL-3.0) to 26.2 and the 1:1 world. Mod id `envelope`. Client + server.

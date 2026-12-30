@@ -1,0 +1,27 @@
+{
+  "pack": {
+    "description": "Elysium: recipes that got in each other's way",
+    "min_format": 88,
+    "max_format": 107.1
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "^minecraft$",
+        "path": "^recipe/uncraft_(acacia|andesite|bamboo_mosaic|birch|blackstone|brick|cherry|cinnabar|cinnabar_brick|cobblestone|crimson|cut_copper|cut_red_sandstone|cut_sandstone|dark_oak|dark_prismarine|deepslate_brick|deepslate_tile|diorite|end_stone_brick|exposed_cut_copper|granite|jungle|mangrove|mossy_cobblestone|mossy_stone_brick|mud_brick|nether_brick|oak|oxidized_cut_copper|pale_oak|polished_andesite|polished_blackstone|polished_blackstone_brick|polished_cinnabar|polished_deepslate|polished_diorite|polished_granite|polished_sulfur|polished_tuff|prismarine|prismarine_brick|purpur|quartz|red_nether_brick|red_sandstone|resin_brick|sandstone|smooth_quartz|smooth_red_sandstone|smooth_sandstone|smooth_stone|spruce|stone|stone_brick|sulfur|sulfur_brick|tuff|tuff_brick|warped|waxed_cut_copper|waxed_exposed_cut_copper|waxed_oxidized_cut_copper|waxed_weathered_cut_copper|weathered_cut_copper)_slab\\.json$"
+      },
+      {
+        "namespace": "^wilderwild$",
+        "path": "^recipe/chiseled_mud_bricks\\.json$"
+      },
+      {
+        "namespace": "^naturalist$",
+        "path": "^recipe/cooked_egg\\.json$"
+      },
+      {
+        "namespace": "^naturalist$",
+        "path": "^recipe/cooked_egg_from_campfire_cooking\\.json$"
+      }
+    ]
+  }
+}
