@@ -53,6 +53,11 @@ for name in TEMPLATES.values():
         for face in e["faces"].values():
             face["tintindex"] = 0
     write(f"assets/{NS}/models/block/tinted_{name}.json", t)
+# A bottom slab shows the lower half of the side picture. Where the side has an edge along its top, show the upper half.
+capped = vanilla("assets/minecraft/models/block/slab.json")
+for side in ("north", "south", "west", "east"):
+    capped["elements"][0]["faces"][side]["uv"] = [0, 0, 16, 8]
+write(f"assets/{NS}/models/block/capped_slab.json", capped)
 STAIRS = vanilla("assets/minecraft/blockstates/cobblestone_stairs.json")
 WALL = vanilla("assets/minecraft/blockstates/cobblestone_wall.json")
 
@@ -107,6 +112,8 @@ def cut(base, shape, family):
     def models(part, template):
         for suffix, _, faces, tinted in looks:
             parent = f"{NS}:block/tinted_{template}" if tinted else f"minecraft:block/{template}"
+            if template == "slab" and faces["side"] != faces["top"]:
+                parent = f"{NS}:block/capped_slab"
             write(f"assets/{NS}/models/block/{path}_{part}{suffix}.json", {"parent": parent, "textures": faces})
 
     icon = f"{NS}:block/{name}{looks[0][0]}"
