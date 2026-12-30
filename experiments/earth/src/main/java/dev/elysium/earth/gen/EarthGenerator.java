@@ -124,6 +124,7 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
     private final EarthCourts courts;
     private final EarthWorkshops workshops;
     private final EarthCastles castles;
+    private final EarthPower power;
     private final DeepCities deepCities;
     private final Towns towns;
     private final TownLand townLand;
@@ -159,7 +160,33 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         castles = new EarthCastles(land, noise, (x, z) -> corner(Math.floorDiv(x + PLACE / 2, PLACE), Math.floorDiv(z + PLACE / 2, PLACE)).decay, this::clearOfAll,
                 (x, z, reach) -> clearOfAll(x, z, reach) && workshops.about(x - reach - 100, z - reach - 100, x + reach + 100, z + reach + 100).isEmpty(), seed);
         add(castles);
+        power = new EarthPower(new PowerLand(), noise);
+        add(power);
     }
+
+    /** What the old world's wind and solar farms ask. They came last, so they give way to all else. */
+    private final class PowerLand implements EarthPower.World {
+        @Override public int surface(int x, int z) { return surfaceY(x, z); }
+        @Override public double land(int level, double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(level, x, z, s);
+            return s.ground;
+        }
+        @Override public double water(int level, double x, double z) {
+            Land.Sample s = samples.get();
+            land.at(level, x, z, s);
+            return s.water;
+        }
+        @Override public Decay decay(int x, int z) { return townLand.decay(x, z); }
+        @Override public boolean free(int x, int z) { return towns.inside(x, z) < 0.8 && !sites.within(x, z, 60); }
+        @Override public boolean clear(int x, int z) {
+            return roads.nearest(x, z, 14) == null && !gates.dug(x, z) && !courts.within(x, z, 10) && !workshops.within(x, z, 30) && !castles.within(x, z, 14);
+        }
+        @Override public boolean older(int x, int z, int reach) { return EarthGenerator.this.older("power", x, z, reach); }
+    }
+
+    /** The old world's wind and solar farms. */
+    public EarthPower power() { return power; }
 
     /** Whether no town, highway, gate or site has a claim on the ground within so many blocks: what a sunken court asks. */
     private boolean free(int x, int z, int reach) {
@@ -645,6 +672,12 @@ public final class EarthGenerator extends SurfaceGenerator implements Ground {
         if (yard != null) top = yard;
         BlockState keep = EarthCastles.shows(scale(voxel)) ? castles.ground(EarthCastles.close(scale(voxel)), x, z) : null;
         if (keep != null) { top = keep; if (voxel == 1) under = keep; }
+        if (voxel <= 16 && town == null && power.field(x, z)) {
+            // The ground was levelled and kept bare for so long that few trees have come up.
+            trees *= 0.3;
+            BlockState panels = power.cover(voxel, x, z), gravel = panels == null && keep == null && road == null ? power.way(x, z) : null;
+            if (panels != null) top = panels; else if (gravel != null) top = gravel;
+        }
         return new Surface(pick.biome(), top, under, (int) Math.round(100 * Math.min(3, trees)), 0, 0, 0, 0, false);
     }
 

@@ -21,19 +21,19 @@ import net.minecraft.world.level.block.state.BlockState;
  * Times the arrival at each of its ruins against open country, opens every chest and barrel by hand, and fights one trial
  * spawner of each ruin until it pays out. -Dearthtest.hall=x,z does the same for the hall in a held tower.
  */
-public final class DomainTest extends GearTest {
+public class DomainTest extends GearTest {
     private static final String HALL = System.getProperty("earthtest.hall"), PLACE = System.getProperty("earthtest.domain", HALL);
     /** How far a domain reaches from its castle. */
     private static final int AFIELD = 1200;
 
     @Override boolean wanted() { return PLACE != null; }
 
-    private record Find(EarthCastles.Spot ruin, String kind, String table) {}
+    record Find(EarthCastles.Spot ruin, String kind, String table) {}
 
-    private final Map<BlockPos, Find> boxes = new LinkedHashMap<>(), spawners = new LinkedHashMap<>();
+    final Map<BlockPos, Find> boxes = new LinkedHashMap<>(), spawners = new LinkedHashMap<>();
 
     /** Milliseconds until the cubes round a place are there, and the longest tick meanwhile. */
-    private long[] arrive(BlockPos pos) {
+    long[] arrive(BlockPos pos) {
         worst = 0;
         long start = System.nanoTime();
         on(() -> player.teleportTo(level(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), 0, 0, true));
@@ -42,7 +42,7 @@ public final class DomainTest extends GearTest {
     }
 
     /** Notes the boxes and trial spawners of a ruin that are loaded now. */
-    private void look(EarthCastles.Spot ruin) {
+    void look(EarthCastles.Spot ruin) {
         on(() -> {
             cubes().cubes().forEach(cube -> cube.blockEntities().forEach((pos, entity) -> {
                 if (Math.abs(pos.getX() - ruin.x()) > ruin.wide() || Math.abs(pos.getZ() - ruin.z()) > ruin.wide()) return;
@@ -56,7 +56,7 @@ public final class DomainTest extends GearTest {
         });
     }
 
-    private void open(BlockPos box, Map<String, int[]> kinds) {
+    void open(BlockPos box, Map<String, int[]> kinds) {
         goTo(box);
         until(400, () -> cubes().readyAround(box) && level().isPositionEntityTicking(box));
         Find found = boxes.get(box);
@@ -111,7 +111,7 @@ public final class DomainTest extends GearTest {
     }
 
     /** Faces a player could see in the 128 blocks about a place, which is what drawing it costs, in thousands. */
-    private long faces(BlockPos middle) {
+    long faces(BlockPos middle) {
         BlockPos stop = middle.above(30);
         arrive(stop);
         until(600, () -> { for (int k = 0; k < 9; k++) if (!cubes().readyAround(middle.offset(56 * (k % 3 - 1), 0, 56 * (k / 3 - 1)))) return false; return true; });

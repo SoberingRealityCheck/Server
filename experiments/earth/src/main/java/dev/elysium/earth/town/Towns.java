@@ -258,7 +258,7 @@ public final class Towns implements Built {
             if (!highest) continue;
             boolean struck = false, fallen = false;
             for (Wreck w : wrecks) if (w.is(b)) fallen = true; else if (w.swept()) for (Wreck.Length l : w.lengths) struck |= Math.hypot(l.endX - b.cx, l.endZ - b.cz) < b.long_ / 2 + 30 || Math.hypot((l.endX + l.hx) / 2 - b.cx, (l.endZ + l.hz) / 2 - b.cz) < b.long_ / 2 + 30;
-            if (!struck && !land.older("holds", b.cx, b.cz, (int) (b.long_ / 2 + (fallen ? b.height : 24)))) { b.decay = land.decay(b.cx, b.cz); holds.add(b); }
+            if (!struck && !land.older("holds", b.cx, b.cz, (int) (b.long_ / 2 + (fallen ? b.height : 400)))) { b.decay = land.decay(b.cx, b.cz); holds.add(b); }
         }
         return holds;
     }

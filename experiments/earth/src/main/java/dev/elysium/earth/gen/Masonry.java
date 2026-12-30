@@ -85,7 +85,7 @@ final class Masonry {
     }
 
     /** Takes away what no chain of blocks joins to the ground: ivy and steps whose wall has gone, and crumbs they touched. */
-    private void sweep(IntBinaryOperator land) {
+    void sweep(IntBinaryOperator land) {
         var left = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
         var queue = new it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue();
         for (var e : at.long2ObjectEntrySet()) {

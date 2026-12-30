@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * With a slice, everything nearer than that many blocks from the middle is cut away, to look inside.
  */
 final class RuinView {
-    static final int W = Integer.getInteger("w", 640), H = Integer.getInteger("h", W * 3 / 4), REACH = 170, DEEP = 70, TALL = 170;
+    static final int W = Integer.getInteger("w", 640), H = Integer.getInteger("h", W * 3 / 4), REACH = Integer.getInteger("reach", 170), DEEP = 70, TALL = Integer.getInteger("tall", 170);
 
     public static void main(String[] a) throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
