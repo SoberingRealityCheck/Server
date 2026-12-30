@@ -23,8 +23,10 @@ final class Finds {
     record Stash(BlockPos at, BlockState box, String table, long seed) {}
     /** A building with guards: the middle of its foot, how far out they circle and how high it stands. */
     record Guarded(BlockPos foot, int radius, int height) {}
-    record Found(List<Stash> stashes, List<Guarded> guarded) {}
-    static final Found NONE = new Found(List.of(), List.of());
+    /** What lies in a held tower: a chest or a spawner. */
+    record Kept(BlockPos at, BlockState state, CompoundTag tag) {}
+    record Found(List<Stash> stashes, List<Guarded> guarded, List<Kept> kept) {}
+    static final Found NONE = new Found(List.of(), List.of(), List.of());
 
     private final Towns towns;
     private final Ruins ruins;
@@ -62,10 +64,78 @@ final class Finds {
             if (tall[q] != null && noise.hash(i, j, 122) < 0.4) {
                 Tile t = towns.tile(0, tall[q][0], tall[q][1]);
                 Building b = t.building(t.at(tall[q][0], tall[q][1]));
-                if (b != null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
+                if (b != null && b.whole.hold == null && b.stump == 0) guarded.add(new Guarded(new BlockPos((int) b.cx, b.base, (int) b.cz), (int) (b.whole.long_ / 2) + 12, (int) Math.min(190, b.whole.height)));
             }
         }
-        return new Found(List.copyOf(stashes), List.copyOf(guarded));
+        List<Kept> kept = new ArrayList<>();
+        for (Building h : towns.heldNear(x0, z0, TownFiles.BLOCK)) hall(h, Math.floorDiv((int) h.cx, TownFiles.BLOCK) == bx && Math.floorDiv((int) h.cz, TownFiles.BLOCK) == bz, kept);
+        // A hall may lie across the edge of the square: each square keeps what stands in it.
+        kept.removeIf(k -> Math.floorDiv(k.at.getX(), TownFiles.BLOCK) != bx || Math.floorDiv(k.at.getZ(), TownFiles.BLOCK) != bz);
+        return new Found(List.copyOf(stashes), List.copyOf(guarded), List.copyOf(kept));
+    }
+
+    /** By the hearth an offering, up in the gallery a store, the hoard in the cellar; and the dead, the more the darker it is. */
+    private void hall(Building tower, boolean tell, List<Kept> kept) {
+        int x = (int) tower.cx, z = (int) tower.cz;
+        Tile t = towns.tile(0, x, z);
+        Building b = t.level < 0 ? null : t.building(t.at(x, z));
+        if (b == null || b.whole.hold == null) return;
+        b = b.whole;
+        Hold h = b.hold;
+        double g = h.gloom(), back = (h.round - h.nave - (h.mid() - h.halfP)) / 2;
+        int cellar = b.base - b.cellars * b.storey;
+        chest(h.at(h.round - 1.5, 0), b.base + 1, "shrine", b, 1, kept);
+        // Behind the round end, or where that leaves no room somewhere along the gallery.
+        if (!chest(h.at(h.mid() - h.halfP + Math.max(3.5, back), h.nave * 0.6), b.base + h.gallery + 1, "store", b, 2, kept))
+            for (int n = 0; n < 12 && !chest(h.at(h.round + n / 2 * b.bay, (n % 2 * 2 - 1) * (h.nave + h.halfQ) / 2), b.base + h.gallery + 1, "store", b, 2, kept); n++);
+        if (b.cellars > 0) chest(h.at(h.round, 1), cellar + 1, "hoard", b, 3, kept);
+        if (b.cellars > 0) dead(h.at(h.round + 6, 0), cellar + 1, b.roll(231) < 0.5 ? "zombie" : "skeleton", b, 4, kept);
+        if (g > 0.35) dead(h.at(h.mid() + 3, 0), b.base + 1, "zombie", b, 5, kept);
+        if (g > 0.6) dead(h.at(h.mid(), h.nave + 4), b.base + h.gallery + 1, "skeleton", b, 6, kept);
+        if (!tell) return;
+        StringBuilder all = new StringBuilder("[halls] " + (int) b.cx + " " + b.base + " " + (int) b.cz + String.format(java.util.Locale.ROOT, " in a tower of %.0f m, gloom %.2f", b.height, g));
+        for (Kept k : kept) all.append(", ").append(k.tag.getStringOr("id", "")).append(' ').append(k.at.toShortString());
+        System.out.println(all);
+    }
+
+    private boolean chest(int[] at, int y, String table, Building b, int salt, List<Kept> kept) {
+        BlockPos p = spot(at, y, b);
+        if (p == null) return false;
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:chest");
+        tag.putString("LootTable", "elysium_atlas:chests/court/" + table);
+        tag.putLong("LootTableSeed", (long) (noise.hash(b.key, salt, 134) * (1L << 53)));
+        keep(p, Palette.block("chest"), tag, kept);
+        return true;
+    }
+
+    private void dead(int[] at, int y, String mob, Building b, int salt, List<Kept> kept) {
+        BlockPos p = spot(at, y, b);
+        if (p == null) return;
+        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(mob, 4 + (int) (4 * noise.hash(b.key, salt, 135)), 2 + (int) (2 * noise.hash(b.key, salt, 136)), "elysium_atlas:spawners/gate");
+        tag.putString("id", "minecraft:trial_spawner");
+        keep(p, Palette.block("trial_spawner"), tag, kept);
+    }
+
+    private static void keep(BlockPos p, BlockState state, CompoundTag tag, List<Kept> kept) {
+        tag.putInt("x", p.getX()); tag.putInt("y", p.getY()); tag.putInt("z", p.getZ());
+        for (Kept k : kept) if (k.at.equals(p)) return;
+        kept.add(new Kept(p, state, tag));
+    }
+
+    /** The nearest place to one in a building, up to some blocks off and a few higher, with a floor under it and room over it. */
+    private BlockPos spot(int[] at, int y, Building b) {
+        BlockState[] c = new BlockState[16];
+        for (int d = 0; d <= 5; d++) for (int dz = -d; dz <= d; dz++) for (int dx = -d; dx <= d; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
+            int x = at[0] + dx, z = at[1] + dz;
+            Tile t = towns.tile(0, x, z);
+            Building there = t.level < 0 ? null : t.building(t.at(x, z));
+            if (there == null || there.whole.key != b.key) continue;
+            held.column(x, y - 1, z, c);
+            for (int up = 0; up < 5; up++) if (solid(c[up]) && clear(c[up + 1]) && clear(c[up + 2])) return new BlockPos(x, y + up, z);
+        }
+        return null;
     }
 
     private Stash stash(int mx, int mz, long i, long j) {

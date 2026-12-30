@@ -19,10 +19,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * A fallen domain on a server: -Dearthtest.domain=x,z names its castle (-Delysium.earth.castles=x,z,seed puts one there).
  * Times the arrival at each of its ruins against open country, opens every chest and barrel by hand, and fights one trial
- * spawner of each ruin until it pays out.
+ * spawner of each ruin until it pays out. -Dearthtest.hall=x,z does the same for the hall in a held tower.
  */
 public final class DomainTest extends GearTest {
-    private static final String PLACE = System.getProperty("earthtest.domain");
+    private static final String HALL = System.getProperty("earthtest.hall"), PLACE = System.getProperty("earthtest.domain", HALL);
     /** How far a domain reaches from its castle. */
     private static final int AFIELD = 1200;
 
@@ -137,9 +137,13 @@ public final class DomainTest extends GearTest {
         player = join("Tester");
         run("gamemode spectator");
         run("difficulty normal");
-        List<EarthCastles.Spot> domain = on(() -> ((EarthGenerator) cubes().generator()).castles().spots(x, z, AFIELD));
+        List<EarthCastles.Spot> domain = on(() -> {
+            EarthGenerator land = (EarthGenerator) cubes().generator();
+            int[] hall = HALL == null ? null : land.towns().hall(x, z);
+            return HALL == null ? land.castles().spots(x, z, AFIELD) : hall == null ? List.of() : List.of(new EarthCastles.Spot("Hall", hall[0], hall[1], hall[2], hall[3]));
+        });
         section("the domain is there", () -> {
-            check("it has a castle", domain.stream().anyMatch(r -> r.kind().equals("Castle")), domain);
+            check("it has a castle or a hall", domain.stream().anyMatch(r -> r.kind().equals(HALL == null ? "Castle" : "Hall")), domain);
             List<long[]> plain = new ArrayList<>();
             for (int[] by : new int[][]{{-3000, 0}, {3000, 0}, {0, -3000}, {0, 3000}}) plain.add(arrive(ground(x + by[0], z + by[1])));
             log("   open country: ms until there, longest tick " + plain.stream().map(java.util.Arrays::toString).toList());
@@ -153,6 +157,11 @@ public final class DomainTest extends GearTest {
                     ticks(4);
                     look(ruin);
                 }
+            }
+            if (HALL != null) for (EarthCastles.Spot hall : domain) for (BlockPos it : on(() -> ((EarthGenerator) cubes().generator()).towns().kept(hall.x(), hall.z()))) {
+                arrive(it.above(2));
+                look(hall);
+                check("what was kept is there", boxes.containsKey(it) || spawners.containsKey(it), it.toShortString() + " " + on(() -> level().getBlockState(it) + " " + level().getBlockEntity(it)));
             }
             for (EarthCastles.Spot ruin : domain)
                 log("   " + ruin.kind() + ": " + boxes.values().stream().filter(f -> f.ruin == ruin).count() + " boxes, " + spawners.values().stream().filter(f -> f.ruin == ruin).count() + " spawners");

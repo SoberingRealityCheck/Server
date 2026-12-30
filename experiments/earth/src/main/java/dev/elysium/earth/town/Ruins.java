@@ -64,6 +64,7 @@ final class Ruins {
         else if (t.edge != null && t.edge[at] != -128) {
             Building n = t.buildings[t.near[at] - 1];
             top = n.base + 9;
+            if (n.whole.hold != null && t.edge[at] >= -8) top = Math.max(top, n.base + n.whole.hold.high + 5);
             // Creepers reach out one block from a wall.
             if (t.edge[at] >= -3) top = Math.max(top, n.base + 3 + (int) n.height + 6);
         }
@@ -182,6 +183,30 @@ final class Ruins {
         return !same(t, col + dx, row + dz, b) || !same(t, col - dx, row - dz, b);
     }
 
+    /** The column of a held tower's hall. */
+    private Hold.Column hold(Tile t, int at, Building b, int x, int z, double u, double v, boolean post) {
+        double in = t.edge == null ? 9 : t.edge[at] / 2.0;
+        return b.whole.hold.new Column(x, z, u, v, in, b.storeys * b.storey, in < 3 ? facing(t, at, b, u, v, 4) : 0, post);
+    }
+
+    /** Which way the nearest outer wall faces, within some blocks: 1 along u, 2 along v, 3 at a corner, 0 where there is none. */
+    private static int facing(Tile t, int at, Building b, double u, double v, int reach) {
+        Building w = b.whole;
+        // Square buildings go by their box. The outline of one that stands at an angle goes in steps, and each would pass for a corner.
+        if (w.area > 0.8 * w.alongU * w.alongV) {
+            double toU = w.alongU / 2 - Math.abs(u - w.midU), toV = w.alongV / 2 - Math.abs(v - w.midV);
+            if (Math.min(toU, toV) <= reach) return Math.max(toU, toV) <= 3 ? 3 : toU <= toV ? 1 : 2;
+        }
+        int col = at % Tile.SIZE, row = at / Tile.SIZE, du = reach + 1, dv = reach + 1;
+        boolean is = same(t, col, row, b);
+        for (int d = reach; d > 0; d--) {
+            int ux = (int) Math.round(d * b.cos), uz = (int) Math.round(d * b.sin);
+            if (same(t, col + ux, row + uz, b) != is || same(t, col - ux, row - uz, b) != is) du = d;
+            if (same(t, col - uz, row + ux, b) != is || same(t, col + uz, row - ux, b) != is) dv = d;
+        }
+        return du > reach && dv > reach ? 0 : du <= dv ? 1 : 2;
+    }
+
     private void frame(Tile t, int at, Building b, int x, int z, int y0, int wide, BlockState[] out) {
         Palette p = b.palette;
         double px = x + 0.5, pz = z + 0.5, u = b.u(px, pz), v = b.v(px, pz), line = Math.max(b.line, wide) / 2;
@@ -210,6 +235,11 @@ final class Ruins {
         boolean lift = w.storeys >= 10 && w.coreRoom >= 6 && b.storeys > 1 && sx >= 0 && sx <= 3 && sz >= -3 && sz <= -1;
         if (lift) coreTop = Math.max(1, (int) (w.storeys * (1 - 0.6 * w.slump)) - 1);
         if (lift) coreTop = Math.min(coreTop, Math.max(1, b.post((int) Math.rint(b.u(w.coreX, w.coreZ) / b.bay), (int) Math.rint(b.v(w.coreX, w.coreZ) / b.bay))));
+        Hold hold = w.hold;
+        if (hold != null) lift = false;
+        Hold.Column hall = hold == null || y0 > b.base + hold.high || y0 + 15 < b.base ? null : hold(t, at, b, x, z, u, v, onU && onV);
+        // In the hall the stairs climb inside a turret, with doors on the floor, the gallery and the roof.
+        boolean turret = hall != null && !core && w.coreRoom >= 4 && sx >= -1 && sx <= s + 2 && sz >= -1 && sz <= 4;
         boolean wet = w.cellars > 0 && land.waterY(x, z) != Integer.MIN_VALUE;
         int cellars = wet ? 0 : w.cellars;
         double damp = noise.even(x, z, 13, 30), mound = b.slumped ? mound(b, x, z) : 0;
@@ -228,6 +258,18 @@ final class Ruins {
             }
             if (r < 0) { out[n] = cellar(b, rim, onU && onV, x, y, z, r, m, s, cellars, damp); continue; }
             if (b.slumped && r > 0 && r <= mound) { out[n] = r > mound - 1 && noise.even(x, z, 6, 32) < b.growth ? green(b.decay, b.flora, noise.hash(x, z, 33)) : debris(b, x, r, z); continue; }
+            if (hall != null && r <= hall.top) {
+                if (r == 0) { out[n] = hall.floor(y); continue; }
+                boolean way = (sx == -1 || sx == s + 2) && sz >= 1 && sz <= 2 && m >= 1 && m <= 3 && (k == 0 || k == hold.gallery / s);
+                if (turret && r < hall.top) { out[n] = way ? AIR : hold.wall(x, y, z); continue; }
+                // A way in and out of the turret past any pillar.
+                if (r < hall.top && w.coreRoom >= 4 && (sx >= -4 && sx < -1 || sx > s + 2 && sx <= s + 5) && sz >= 1 && sz <= 2 && m >= 1 && m <= 3 && (k == 0 || k == hold.gallery / s) && hall.in >= 2.6) continue;
+                BlockState is = r > open && !rim ? hold.wall(x, y, z) : hall.at(r, y, b);
+                out[n] = is.isAir() ? null : is;
+                continue;
+            }
+            // The first floors over the hall stand open to the battlement.
+            boolean loggia = hold != null && k < hold.storeys + 2;
             if (r == 0) { out[n] = rim || post ? p.trim() : groundFloor(b, x, z, i, j, cellars > 0); continue; }
             if (post && r <= postTop * s) { out[n] = rim && !p.curtain() ? wall(p, x, y, z, b) : beam(b, x, y, z); continue; }
             if (m == 0) {
@@ -247,7 +289,7 @@ final class Ruins {
             }
             // Trees seed themselves on tropical roofs.
             if (b.decay.roots() > 0.1 && bayTop < k + 1 && bayTop >= k && m <= 3 && noise.even(x, z, 7, 172) < (0.42 - 0.1 * m) * b.decay.roots()) { BlockState leaf = b.flora.leaf(b); out[n] = leaf == null ? CROWN : leaf; continue; }
-            if (r > open) {
+            if (r > open && !loggia) {
                 BlockState skin = facade(b, x, y, z, k, m, panel, side, inPanel, Math.max(bayTop, lineTop), wide);
                 if (skin != null) { out[n] = skin; continue; }
             }
@@ -284,14 +326,17 @@ final class Ruins {
             boolean east = Math.floorMod(f, 2) == 0;
             int lane = east ? 1 : 2, j = east ? sx : s + 1 - sx;
             if (sz != lane || r != f * s + j) continue;
-            if (noise.hash(w.key + 5L * f, sx, 41) < 0.10 * w.wear) return AIR;
+            if (!upkeep(w, k) && noise.hash(w.key + 5L * f, sx, 41) < 0.10 * w.wear) return AIR;
             return Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, east ? Direction.EAST : Direction.WEST);
         }
         return AIR;
     }
 
+    /** Whether a storey's stairs were mended by those who held the tower: from the cellar to the battlement they are whole. */
+    private static boolean upkeep(Building w, int k) { return w.hold != null && k <= w.hold.storeys + 1; }
+
     /** Whether a stretch of the stairs' walls has fallen in. */
-    private boolean gone(Building w, int sx, int sz, int k) { return k >= 0 && noise.hash(w.key + sx / 2, 7L * k + sz, 39) < 0.12 * (1 + w.wear); }
+    private boolean gone(Building w, int sx, int sz, int k) { return k >= 0 && !upkeep(w, k) && noise.hash(w.key + sx / 2, 7L * k + sz, 39) < 0.12 * (1 + w.wear); }
 
     private BlockState cellar(Building b, boolean rim, boolean post, int x, int y, int z, int r, int m, int s, int cellars, double damp) {
         if (rim || r <= -cellars * s - 1) return r < -cellars * s - 1 ? null : noise.hash(x, 31L * y + z, 42) < 0.2 ? CRACKED : damp < 0.32 * Math.max(b.decay.moss(), 0.7 * b.decay.plants()) ? MOSSY_BRICK : BRICK;
@@ -299,7 +344,7 @@ final class Ruins {
         if (post) return BRICK;
         // Water stands in some of the lowest floors.
         if (b.whole.roll(44) < 0.24 * (1 - b.decay.dust()) && r == -cellars * s + 1) return WATER;
-        if (m == 0) return noise.even(x, z + r, 7, 45) < 0.2 ? AIR : SMOOTH;
+        if (m == 0) return b.whole.hold == null && noise.even(x, z + r, 7, 45) < 0.2 ? AIR : SMOOTH;
         return r == -cellars * s + 1 && noise.hash(x, z, 46) < 0.05 ? COBBLE : AIR;
     }
 
@@ -455,6 +500,20 @@ final class Ruins {
                 int ground = land.surfaceY(x, z);
                 if (Math.abs(ground - b.base) <= 4 && land.waterY(x, z) == Integer.MIN_VALUE)
                     for (int y = ground + 1; y <= ground + Math.min(b.slumped ? 7 : 4, Math.round(h)); y++) if (y >= y0 && y < y0 + 16) out[y - y0] = debris(b, x, y, z);
+            }
+        }
+        if (b.whole.hold != null && away <= 4 && b.state == Building.State.FRAME) {
+            Hold hold = b.whole.hold;
+            double u = b.u(x + 0.5, z + 0.5), v = b.v(x + 0.5, z + 0.5);
+            int facing = facing(t, at, b, u, v, 4), roof = b.storeys * b.storey, ground = y0 <= b.base + 8 ? land.surfaceY(x, z) : Integer.MIN_VALUE, bare = b.storeys;
+            boolean alongV = facing == 1;
+            double run = alongV ? v : u;
+            if (away < 1.1 && facing != 3) bare = b.post(alongV ? (int) Math.rint(u / b.bay) : (int) Math.floor(u / b.bay), alongV ? (int) Math.floor(v / b.bay) : (int) Math.rint(v / b.bay));
+            for (int n = 0; n < 16; n++) {
+                int y = y0 + n, r = y - b.base;
+                if (y <= ground || out[n] != null && !out[n].isAir()) continue;
+                BlockState is = r <= hold.high + 3 ? hold.outside(x, y, z, r, away, run, roof, facing, u, v) : away < 1.1 && facing != 3 ? hold.banner(r, run, alongV ? u > 0 ? 1 : 2 : v > 0 ? 3 : 4, bare - 1) : null;
+                if (is != null) out[n] = is;
             }
         }
         // Creepers hang on the outer wall where plants grow well: vines, whole walls of leaves, roots in the tropics.
@@ -784,6 +843,7 @@ final class Ruins {
                 int gy = Math.floorDiv(y0, v) + vy;
                 double q = noise.hash(b.key + gx * 31L, 57L * gz + gy, 110), r = (vy + 0.5) * v + y0 - b.base, up = Math.min(1, r / tall), thin = 0.3 * b.wear + 0.5 * up * up;
                 BlockState s;
+                if (b.whole.hold != null && r <= b.whole.hold.high) { s = b.whole.hold.afar((int) x, (int) (r + b.base), (int) z, (int) r, along); out.set(vx, vy, vz, s == null ? SHADE : s); continue; }
                 if (!frame) s = q < 0.12 ? null : q > 0.8 ? p.worn() : p.wall()[0];
                 else if (r < Math.min(sideX, sideZ)) s = q < 0.15 + thin ? null : SHADE;
                 else {
