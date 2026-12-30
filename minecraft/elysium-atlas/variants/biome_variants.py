@@ -60,6 +60,10 @@ PLANT_DB = db.plants()
 PLANTS = {k: (e["kind"], e["feature"], e.get("sapling"), e.get("look", e["name"])) for k, e in db.plants().items()}
 
 
+# Leaf blocks a species' tree used to place. Land made then still holds them, so its regions keep tinting them.
+OLD_LEAVES = {"saw_palmetto": {"biomesoplenty:palm_leaves"}}
+
+
 def leaf_blocks(src):
     """plant id -> the leaf blocks its tree feature places (following references into vanilla and mod features)."""
     memo = {}
@@ -90,7 +94,7 @@ def leaf_blocks(src):
             if kind == "ref": ref(feat, set(), out)
             elif kind == "tree": walk(feat, set(), out)
             elif kind == "ground": walk(feat, set(), out); out = {n for n in out if db.TINTED_BLOCK.fullmatch(n)}
-            memo[pid] = out
+            memo[pid] = out | OLD_LEAVES.get(pid, set())
         return memo[pid]
     return of
 
