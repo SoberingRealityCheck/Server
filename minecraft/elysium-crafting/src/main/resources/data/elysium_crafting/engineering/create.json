@@ -1,0 +1,40 @@
+{
+  "machines": [
+    "create:crafting/kinetics/",
+    "create:white_sail",
+    "create:crafting/schematics/",
+    "create:crafting/curiosities/",
+    "create:crafting/appliances/",
+    "simulated:",
+    "offroad:"
+  ],
+  "logistics": [
+    "create:crafting/logistics/",
+    "create:crafting/kinetics/filter",
+    "create:crafting/kinetics/package_filter",
+    "create:crafting/kinetics/attribute_filter",
+    "create:crafting/appliances/filter_clear",
+    "create:crafting/appliances/package_filter_clear",
+    "create:crafting/appliances/attribute_filter_clear"
+  ],
+  "building": [
+    "create:",
+    "create:crafting/copper/",
+    "create:crafting/palettes/"
+  ],
+  "airships": [
+    "aeronautics:"
+  ],
+  "parts": [
+    "create:crafting/materials/"
+  ],
+  "crafting": [
+    "create:crafting/appliances/book",
+    "create:crafting/appliances/dough",
+    "create:crafting/appliances/item_frame",
+    "create:crafting/appliances/name_tag",
+    "create:crafting/appliances/slime_ball",
+    "create:crafting/curiosities/cake",
+    "create:crafting/curiosities/minecart_coupling"
+  ]
+}

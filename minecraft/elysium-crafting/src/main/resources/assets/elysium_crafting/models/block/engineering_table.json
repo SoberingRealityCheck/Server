@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "elysium_crafting:block/engineering_table_front",
+    "up": "elysium_crafting:block/engineering_table_top",
+    "down": "minecraft:block/spruce_planks",
+    "north": "elysium_crafting:block/engineering_table_front",
+    "south": "elysium_crafting:block/engineering_table_front",
+    "east": "elysium_crafting:block/engineering_table_side",
+    "west": "elysium_crafting:block/engineering_table_side"
+  }
+}

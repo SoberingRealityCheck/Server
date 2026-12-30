@@ -134,6 +134,9 @@ if "server" in SIDES:
     # Voice chat opens its own UDP port; -1 shares the game's number, so two test servers can run at once.
     (out / "server/files/config/voicechat").mkdir(parents=True, exist_ok=True)
     (out / "server/files/config/voicechat/voicechat-server.properties").write_text("port=-1\n")
+# Our own datapacks as this checkout has them: the pack file only has those it was built with.
+for packs in [out / side / kind for side, kind in (("server", "packs"), ("client", "files/global_packs/required_data")) if side in SIDES]:
+    shutil.copytree(REPO / "minecraft/server-overrides/world/datapacks", packs, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".gitkeep"))
 # Our own mods as this checkout has them, which may be newer than the pack's, and the 1:1 world itself. The atlas mod holds
 # the generator's plants and rules, so clients need it too.
 def ours(side):

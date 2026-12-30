@@ -260,6 +260,11 @@ mods:
   # build.sh and shipped as overrides/mods/elysium_map.jar (both sides).
   # It replaces Ultimate Map Atlases.
 
+  # Elysium Crafting is NOT listed here either. It is our own mod (the
+  # Engineering Table for Create's recipes, and a recipe book that offers
+  # what you can make), built from elysium-crafting/ and shipped as
+  # overrides/mods/elysium_crafting.jar (both sides).
+
   # Elysium Mail is NOT listed here either. It is our 26.2 port of Envelope
   # (GPL-3.0; mailboxes, letters, parcels, pigeons that carry them), built from
   # elysium-mail/ and shipped as overrides/mods/elysium_mail.jar (both sides).

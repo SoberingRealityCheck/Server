@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.elysium.crafting.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["CraftingMenuMixin", "RecipeManagerMixin", "RecipesAccessor"],
+  "injectors": {"defaultRequire": 1}
+}
