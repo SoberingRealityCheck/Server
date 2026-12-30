@@ -21,11 +21,11 @@ Recipes, 1:1 both ways:
 
 | In | Out |
 |---|---|
-| 2 logs stacked | 2 thin logs |
-| 2 thin logs stacked | 2 logs |
+| 2 logs side by side | 2 thin logs |
+| 2 thin logs side by side | 2 logs |
 | 1 thin log | 4 planks |
 
-Thin logs are not in `#oak_logs` etc., so those recipes don't double up. A lone log already makes planks, so the swap takes two stacked. Fits the 2x2 grid.
+Thin logs are not in `#oak_logs` etc., so those recipes don't double up. A lone log already makes planks, and Matcha turns two stacked logs into sticks, so the swap takes two side by side. Fits the 2x2 grid.
 
 ## Tree pieces
 

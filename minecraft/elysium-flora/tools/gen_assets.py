@@ -121,13 +121,13 @@ def thin_log(log, planks, lang, mod="minecraft"):
         "pools": [{"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
                    "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}]}]}))
 
-    # 1:1 both ways. A lone log already makes planks, so the swap takes two stacked (fits the 2x2 grid).
+    # 1:1 both ways, side by side: one alone makes planks, and Matcha turns two stacked logs into sticks.
     write(f"data/{NS}/recipe/{name}_from_{log}.json", needs(mod, {
         "type": "minecraft:crafting_shaped", "category": "building", "group": "thin_logs",
-        "key": {"#": f"{mod}:{log}"}, "pattern": ["#", "#"], "result": {"id": f"{NS}:{name}", "count": 2}}))
+        "key": {"#": f"{mod}:{log}"}, "pattern": ["##"], "result": {"id": f"{NS}:{name}", "count": 2}}))
     write(f"data/{NS}/recipe/{log}_from_{name}.json", needs(mod, {
         "type": "minecraft:crafting_shaped", "category": "building", "group": "thin_logs",
-        "key": {"#": f"{NS}:{name}"}, "pattern": ["#", "#"], "result": {"id": f"{mod}:{log}", "count": 2}}))
+        "key": {"#": f"{NS}:{name}"}, "pattern": ["##"], "result": {"id": f"{mod}:{log}", "count": 2}}))
     # Same planks as a full log.
     write(f"data/{NS}/recipe/{planks}_from_{name}.json", needs(mod, {
         "type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
