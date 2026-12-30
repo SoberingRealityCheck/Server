@@ -90,7 +90,7 @@ public final class ElysiumFlora implements ModInitializer {
             ThinLogBlock.STRIPPED.put(thin, thinStripped);
             made.add(new Block[]{made.getLast()[2], thin, thinStripped}); // after the wood before it: this tab lacks the mod's own log
         }
-        Block mapleLeaves = mapleLeaves();
+        Block mapleLeaves = mapleLeaves("maple_leaves"), redMapleLeaves = mapleLeaves("red_maple_leaves");
         CreativeModeTabEvents.modifyOutputEvent(
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("building_blocks"))).register(content -> {
             for (Block[] m : made) {
@@ -105,7 +105,7 @@ public final class ElysiumFlora implements ModInitializer {
                 graniteSand = ground("granite_sand", Blocks.COARSE_DIRT, MapColor.SAND), paleGranite = ground("pale_granite", Blocks.GRANITE, MapColor.SAND);
         CreativeModeTabEvents.modifyOutputEvent(
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("natural_blocks"))).register(content -> {
-            content.insertAfter(Blocks.CHERRY_LEAVES, mapleLeaves);
+            content.insertAfter(Blocks.CHERRY_LEAVES, mapleLeaves, redMapleLeaves);
             content.accept(sagebrush);
             content.accept(rabbitbrush);
             content.insertAfter(Blocks.COARSE_DIRT, redEarth);
@@ -130,8 +130,8 @@ public final class ElysiumFlora implements ModInitializer {
     }
 
     /** Maple leaves the atlas can tint, green in summer; falling leaves take the same tint. The flora mods' maples are red, orange or yellow all year. */
-    private static Block mapleLeaves() {
-        Identifier id = id("maple_leaves");
+    private static Block mapleLeaves(String name) {
+        Identifier id = id(name);
         Block block = Registry.register(BuiltInRegistries.BLOCK, id, new TintedParticleLeavesBlock(0.01F,
                 BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).setId(ResourceKey.create(Registries.BLOCK, id))));
         Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,

@@ -16,7 +16,7 @@ cypress:  {genera: [Taxodium, Cupressus, Hesperocyparis, Chamaecyparis, Juniperu
            leaves: ["wilderwild:cypress_leaves", "biomesoplenty:cypress_leaves", "terrestria:cypress_leaves"]}
 oak:      {genera: [Quercus], log: "minecraft:oak_log", logs: ["minecraft:dark_oak_log"], leaves: ["minecraft:oak_leaves", "minecraft:dark_oak_leaves"]}
 birch:    {genera: [Betula], log: "minecraft:birch_log", leaves: ["minecraft:birch_leaves"]}
-maple:    {genera: [Acer], log: "wilderwild:maple_log", leaves: ["elysium_flora:maple_leaves"]}
+maple:    {genera: [Acer], log: "wilderwild:maple_log", leaves: ["elysium_flora:maple_leaves", "elysium_flora:red_maple_leaves"]}
 willow:   {genera: [Salix], log: "biomesoplenty:willow_log", leaves: ["biomesoplenty:willow_leaves"]}
 # cherry leaves are pink all year: wild cherries keep a green leaf (Japan's cherries are pink by Clay's choice)
 cherry:   {genera: [Prunus], log: "minecraft:cherry_log"}

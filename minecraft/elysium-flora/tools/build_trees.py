@@ -1289,7 +1289,7 @@ def snag(t, keep=.04):
 def northern_red_maple(form, seed):
     """Acer rubrum. A short bole that splits into several steep stems under a narrow, dense crown. Its own leaf block,
     so it can turn scarlet beside an orange sugar maple."""
-    t = Tree("wilderwild:maple_log", "elysium_flora:thin_maple_log", "elysium_flora:maple_leaves", seed); r = t.rng
+    t = Tree("wilderwild:maple_log", "elysium_flora:thin_maple_log", "elysium_flora:red_maple_leaves", seed); r = t.rng
     H, fork, R = {"young": (10, 3, 2.4), "mature": (19, 5, 4.4), "old": (22, 6, 5.6)}[form]
     H += int(r.integers(-1, 2)); trunk(t, fork + 1, thick=4 if form == "old" else 0)
     n = {"young": 3, "mature": 5, "old": 6}[form]; a0 = r.uniform(0, 6.28)
