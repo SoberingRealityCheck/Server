@@ -35,7 +35,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     private static Net.Focus focus = Net.Focus.NONE;
     private static String doneName = "";
     private static List<String> earned = List.of();
-    private static boolean newRecord;
+    private static boolean newRecord, told;
     private static final double CROP = 0.56;          // share of screen height inside the spyglass ring
     private static final int SETTLE = 10, FRAMES = 3; // ticks for the zoom to finish, then frames to draw it
     private static int doneFor, shoot = -1;
@@ -70,7 +70,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
             newRecord = p.isNew();
             Progress progress = progress();
             boolean missing = progress != null && !java.nio.file.Files.exists(Photos.file(progress.id(), p.species()));
-            if (p.entity() < 0 && (p.isNew() || missing) && shoot < 0) {      // plants hold still for it; an animal's picture is the player's to take
+            if (p.entity() == -1 && (p.isNew() || missing) && shoot < 0) {      // plants hold still for it; an animal's picture is the player's to take
                 ringed = false;
                 shootKey = p.species();
                 shootEntity = p.entity();
@@ -78,6 +78,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
                 frame(p.distance(), p.extent());
             }
             doneName = p.species();
+            told = (p.earned() & Study.TRICK) != 0;
             earned = p.earned() == 0 ? List.of() : icons(p.species(), p.earned());
             doneFor = SHOW_DONE;
             ctx.player().playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.6f);
@@ -91,6 +92,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         });
         ClientTickEvents.START_CLIENT_TICK.register(ElysiumGuideClient::snap);
         ClientTickEvents.END_CLIENT_TICK.register(ElysiumGuideClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(Critters::tick);
         HudElementRegistry.addLast(ElysiumGuide.id("record"), (g, delta) -> hud(g, delta.getGameTimeDeltaPartialTick(false)));
     }
 
@@ -108,15 +110,15 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         shootKey = focus.species();
         shootEntity = focus.entity();
         shootPoint = focus.point();
-        float distance = (float) mc.player.getEyePosition().distanceTo(where(shootEntity, shootPoint, 1)), extent = focus.size() * 3.6f + 0.5f;
+        float distance = (float) mc.player.getEyePosition().distanceTo(where(shootKey, shootEntity, shootPoint, 1)), extent = focus.size() * 3.6f + 0.5f;
         double ring = Math.tan(Math.toRadians(mc.options.fov().get()) * SCOPE / 2) * CROP;
-        ringed = focus.entity() >= 0 && extent / 2 / Math.max(1, distance) < ring;     // too near to fit: widen the view instead
+        ringed = focus.entity() != -1 && extent / 2 / Math.max(1, distance) < ring;     // too near to fit: widen the view instead
         if (ringed) {
             Shutter.zoom = SCOPE;                                 // the spyglass's own, held should the player lower it now
             if (!mc.gui.hud.isHidden()) { mc.gui.hud.toggle(); Shutter.hid = true; }
             shoot = 1;
         } else {
-            frame(distance, shootEntity >= 0 ? extent : Math.max(2.5f, focus.size() * 5));
+            frame(distance, shootEntity != -1 ? extent : Math.max(2.5f, focus.size() * 5));
         }
         mc.player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1, 1.9f);
         flash = FLASH;
@@ -150,7 +152,11 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     }
 
     /** The middle of an entity as drawn this frame, else the point the server sent. */
-    private static Vec3 where(int entity, Vec3 point, float partial) {
+    private static Vec3 where(String species, int entity, Vec3 point, float partial) {
+        if (entity < -1) {                                        // only drawn here, not an entity
+            Vec3 now = Critters.at(species);
+            return now == null ? point : now;
+        }
         Entity e = entity < 0 ? null : Minecraft.getInstance().level.getEntity(entity);
         return e == null ? point : e.getPosition(partial).add(0, e.getBbHeight() / 2, 0);
     }
@@ -158,7 +164,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
     /** Takes the photograph around the subject, as large a share of the screen as it now fills. */
     private static void photograph(Progress progress) {
         if (ringed) { Photos.take(progress.id(), shootKey, CROP, 0, 0.5, 192, 192); return; }
-        double[] at = project(where(shootEntity, shootPoint, 1), 1);
+        double[] at = project(where(shootKey, shootEntity, shootPoint, 1), 1);
         double crop = at == null ? CROP : Math.max(0.15, Math.min(0.95, shootHalf / at[3]));
         double x = at == null ? 0 : at[0], y = at == null ? 0 : at[1];
         Photos.take(progress.id(), shootKey, crop, x, 0.5 + y, 192, 192);
@@ -220,6 +226,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         if (doneFor > 0 && !doneName.isEmpty()) {
             String key = newRecord ? "elysium_guide.recorded" : "elysium_guide.known";
             g.centeredText(mc.font, Component.translatable(key, name(doneName)), cx, y, newRecord ? 0xffffe29a : 0xffd8d8d8);
+            if (told) g.centeredText(mc.font, Component.translatable("elysium_guide.told"), cx, y + 11, 0xffffe29a);
             for (int i = 0; i < earned.size(); i++) GuideScreen.hint(g, earned.get(i), cx - earned.size() * 9 + i * 18 + 1, y - 19, 16, 0xffffe29a);
         } else if (scoping && !focus.species().isEmpty()) {
             Component label = focus.known() ? name(focus.species())
@@ -235,17 +242,14 @@ public final class ElysiumGuideClient implements ClientModInitializer {
 
     /** The margin drawings of the parts just learned. */
     private static List<String> icons(String species, int parts) {
-        for (Guide.Chapter c : Guide.CHAPTERS.values())
-            for (Guide.Species s : c.species())
-                if (s.id().equals(species))
-                    return java.util.stream.IntStream.of(Study.WHERE, Study.WHEN, Study.DOING).filter(b -> (parts & b) != 0).boxed()
-                            .flatMap(b -> Study.of(s).icons(b).stream()).toList();
-        return List.of();
+        Guide.Species s = Guide.page(species, 0);
+        return s == null ? List.of() : java.util.stream.IntStream.of(Study.WHERE, Study.WHEN, Study.DOING).filter(b -> (parts & b) != 0).boxed()
+                .flatMap(b -> Study.of(s).icons(b).stream()).toList();
     }
 
     /** Corner brackets around whatever is being observed. */
     private static void marker(GuiGraphicsExtractor g, float partial, int colour) {
-        double[] at = project(where(focus.entity(), focus.point(), partial), partial);
+        double[] at = project(where(focus.species(), focus.entity(), focus.point(), partial), partial);
         if (at == null) return;
         int h = g.guiHeight();
         int x = (int) (g.guiWidth() / 2.0 + at[0] * h), y = (int) (h / 2.0 + at[1] * h);
@@ -260,11 +264,14 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         }
     }
 
-    /** A species' name: its page's, or for an animal without one, the game's name for it. */
+    /** A species' name: its page's, or without one, the game's name for the animal or plant block. */
     static Component name(String id) {
-        for (Guide.Chapter c : Guide.CHAPTERS.values())
-            for (Guide.Species s : c.species()) if (s.id().equals(id)) return Component.literal(s.name());
-        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id));
+        Guide.Species s = Guide.page(id, 0);
+        if (s != null && !s.name().isEmpty()) return Component.literal(s.name());
+        Identifier key = Identifier.parse(id);
+        var block = BuiltInRegistries.BLOCK.getOptional(key);
+        if (block.isPresent()) return block.get().getName();
+        var type = BuiltInRegistries.ENTITY_TYPE.getOptional(key);
         return type.map(t -> t.getDescription()).orElse(Component.literal(id));
     }
 }

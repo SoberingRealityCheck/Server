@@ -1,0 +1,1280 @@
+# Every creature in the pack, by entity id, or World Alive's species id for the birds and insects it only draws on screen.
+#   text    what the page says from the first sighting on
+#   hint    shown in soft italics until the trick is learned: cryptic, but enough to try something
+#   trick   what the creature does for a player, or how to deal with it, told outright after watching it for a while
+#   where, hours, seasons, bio   as in studies.json, which comes first where it has the same id
+# A region's own page or a regional skin gives its own text instead, and keeps the hint and trick from here.
+# Tricks were checked against the mods' code (December 2026); natural history is from general knowledge.
+# tools/check_creatures.py lists creatures of the pack that are missing here.
+
+# Naturalist
+"naturalist:alligator":
+  name: "Alligator"
+  latin: "Alligator mississippiensis"
+  text: "It lies still at the edge of the water with only its eyes and nostrils showing. Its kind has hardly changed since before the birds."
+  hint: "What it drops on the bank, it has plenty more of."
+  trick: "Its teeth fall out and grow back all its life. One turns up when it dies, too."
+"naturalist:anglerfish":
+  name: "Anglerfish"
+  latin: "Lophiiformes"
+  text: "A deep-water fish with a light on a rod above its mouth. The light belongs to bacteria that live in it."
+  hint: "It fishes with something other than bait."
+  trick: "Its lure is full of glowstone dust."
+"naturalist:ant":
+  name: "Ant"
+  latin: "Formicidae"
+  text: "One of a great many. It leaves a trail of scent, and the others follow it."
+  hint: "Its strength comes from sweet things."
+  trick: "Sugar heals it. A capture net lifts it without harm."
+"naturalist:bass":
+  name: "Bass"
+  latin: "Micropterus"
+  text: "A big-mouthed hunter of lakes and slow rivers. The male guards the eggs."
+"naturalist:bear":
+  name: "Bear"
+  latin: "Ursus"
+  text: "It eats nearly everything: roots, berries, fish and carrion. In winter it lives on its fat."
+  hint: "A young one remembers who fed it."
+  trick: "A cub may take to someone who gives it salmon, honeycomb or sweet berries, about one time in three. Shears take loose fur from a tame one."
+"naturalist:black_bear":
+  name: "Black bear"
+  latin: "Ursus americanus"
+  text: "A shy bear of the woods and a very good climber. Despite the name it can be brown or cinnamon."
+  hint: "A young one remembers who fed it."
+  trick: "A cub may take to someone who gives it salmon, honeycomb or sweet berries, about one time in three. Shears take loose fur from a tame one."
+"naturalist:bird":
+  name: "Songbird"
+  latin: "Passeriformes"
+  text: "A small bird with a clear song. Each male keeps to its own patch and sings from the edge of it."
+  hint: "Something small on your head can weigh less than nothing."
+  trick: "Seeds win it over. It will ride on your head, and while it does you fall slowly."
+"naturalist:blobfish":
+  name: "Blobfish"
+  latin: "Psychrolutes"
+  text: "A soft fish of the deep sea. Far down, where it lives, the pressure gives it a proper shape."
+"naturalist:boar":
+  name: "Boar"
+  latin: "Sus scrofa"
+  text: "It ploughs the ground with its snout for roots and grubs. A sow with young is best left alone."
+"naturalist:butterfly":
+  name: "Butterfly"
+  latin: "Lepidoptera"
+  text: "It tastes with its feet and drinks through a coiled tongue."
+  hint: "Watch what happens to the field it leaves."
+  trick: "It carries pollen, and crops it visits grow faster. A capture net holds it unharmed."
+"naturalist:capybara":
+  name: "Capybara"
+  latin: "Hydrochoerus hydrochaeris"
+  text: "The largest of the rodents. It rests in water by day, and other animals like to sit on it."
+  hint: "It is calm, but not to every fruit."
+  trick: "Melon wins it over."
+"naturalist:caterpillar":
+  name: "Caterpillar"
+  latin: "Lepidoptera"
+  text: "It does nothing but eat, and grows out of its skin several times."
+  hint: "It is looking for a tree to stop on."
+  trick: "On a log it hangs up and makes a chrysalis, and a butterfly comes out. A capture net will move it to a better garden."
+"naturalist:catfish":
+  name: "Catfish"
+  latin: "Siluriformes"
+  text: "A bottom fish that tastes with its whole skin. Its whiskers find food in water too muddy for eyes."
+"naturalist:clam":
+  name: "Clam"
+  latin: "Bivalvia"
+  text: "It sits half buried and filters the water. It shuts at a touch."
+  hint: "Wait until it opens. It keeps what it is given."
+  trick: "When open it will hold one thing you put in it. About one in twenty is already keeping something of its own."
+"naturalist:crab":
+  name: "Crab"
+  latin: "Brachyura"
+  text: "It walks sideways because its knees bend that way. It threatens first and fights second."
+  hint: "It collects tools, and it knows what they are for."
+  trick: "A tropical fish tames it. It then picks up a weapon or tool lying near it and uses it."
+"naturalist:deer":
+  name: "Deer"
+  latin: "Cervidae"
+  text: "It stands dead still, looks, and then is gone."
+  hint: "What it grows each year, it leaves behind each winter."
+  trick: "Its antler, brewed in an awkward potion, lets you run through forest as it does."
+"naturalist:desert_scorpion":
+  name: "Desert scorpion"
+  latin: "Scorpiones"
+  text: "It hides from the heat all day under stones. In moonlight it glows a faint blue-green."
+  hint: "The cure is kept beside the poison."
+  trick: "Its poison gland is what antivenom is made from."
+"naturalist:jungle_scorpion":
+  name: "Jungle scorpion"
+  latin: "Scorpiones"
+  text: "A large, dark scorpion of wet forest. It feels its prey through its feet."
+  hint: "The cure is kept beside the poison."
+  trick: "Its poison gland is what antivenom is made from."
+"naturalist:dragonfly":
+  name: "Dragonfly"
+  latin: "Odonata"
+  text: "It spends years under water and a few weeks in the air. It catches nearly everything it chases."
+  hint: "Ask what the frog leaves behind. And do not give it fruit from another world."
+  trick: "When a frog eats one, coloured glass is left, in the dragonfly's own colour. Chorus fruit makes it breathe out a cloud like a dragon's."
+"naturalist:duck":
+  name: "Duck"
+  latin: "Anas"
+  text: "It dabbles with its tail in the air. Its feathers stay dry even under water."
+  hint: "The first one to feed it is its mother."
+  trick: "A duckling follows for good if it is given raw fish. Grown up, it lays eggs. A bucket carries a duckling."
+"naturalist:elephant":
+  name: "Elephant"
+  latin: "Elephantidae"
+  text: "The largest animal on land. It hears through its feet, and it remembers water holes for decades."
+  hint: "It carries a great deal, and it fears something very small."
+  trick: "It takes a saddle and a chest. Bees will make it run."
+"naturalist:firefly":
+  name: "Firefly"
+  latin: "Lampyridae"
+  text: "Not a fly but a beetle. Every kind has its own pattern of flashes."
+  hint: "Its light can be put on the tip of something."
+  trick: "It leaves glow goop, which turns arrows into spectral ones. Cooked glow berries make the same goop."
+"naturalist:giant_isopod":
+  name: "Giant isopod"
+  latin: "Bathynomus"
+  text: "A sea cousin of the woodlouse, as long as an arm. It can go for years without a meal."
+"naturalist:giraffe":
+  name: "Giraffe"
+  latin: "Giraffa"
+  text: "It sleeps only minutes at a time. Its heart must push blood up a neck as long as a person."
+  hint: "From up there, everything is in reach."
+  trick: "It lets itself be ridden, and likes apples and hay."
+"naturalist:great_white_shark":
+  name: "Great white shark"
+  latin: "Carcharodon carcharias"
+  text: "It comes from below. It can feel the heartbeat of a hidden animal through the water."
+  hint: "Its teeth are always on the way out."
+  trick: "It grows thousands of teeth in its life, and leaves one when it dies."
+"naturalist:hedgehog":
+  name: "Hedgehog"
+  latin: "Erinaceinae"
+  text: "It rolls into a ball of several thousand spines, and trusts in that completely."
+  hint: "It opens for the right berry."
+  trick: "Sweet berries or glow berries tame it. A capture net can carry a tame one."
+"naturalist:hippo":
+  name: "Hippo"
+  latin: "Hippopotamus amphibius"
+  text: "It looks slow and is not. It cannot swim, and walks along the river bed."
+  hint: "It tolerates swimmers better than boats."
+  trick: "It attacks boats. It loves melon, and will crack a whole one."
+"naturalist:jellyfish":
+  name: "Jellyfish"
+  latin: "Scyphozoa"
+  text: "It has no brain, heart or bones, and has been drifting about since before there were fish."
+  hint: "Even a dead one stings. What is left is useful."
+  trick: "Swim wide of it. It leaves balls of slime."
+"naturalist:komodo_dragon":
+  name: "Komodo dragon"
+  latin: "Varanus komodoensis"
+  text: "The largest lizard. It bites once, then follows for as long as it takes."
+  hint: "The bite is only the start."
+  trick: "Its bite is poisonous, so carry milk or antivenom."
+"naturalist:lion":
+  name: "Lion"
+  latin: "Panthera leo"
+  text: "It sleeps for most of the day. The females do most of the hunting, together."
+  hint: "Nobody tames the grown one."
+  trick: "A cub can be won with raw meat. A grown lion cannot."
+"naturalist:lizard":
+  name: "Lizard"
+  latin: "Lacertilia"
+  text: "It basks to warm its blood, then slips into a crack."
+  hint: "It will give up a part of itself, and does not mind."
+  trick: "It drops its tail to get away, and grows another. A spider eye tames it, about one time in three."
+"naturalist:mammoth":
+  name: "Mammoth"
+  latin: "Mammuthus"
+  text: "A cousin of the elephant under a coat of hair as long as an arm. The last of them were gone for thousands of years."
+  hint: "Its warmth outlasts it."
+  trick: "It gives a great deal of thick fur, fat and meat."
+"naturalist:mole":
+  name: "Mole"
+  latin: "Talpidae"
+  text: "It swims through soil with hands like spades, and can hardly see."
+  hint: "It works for the smallest wages."
+  trick: "Give it a spider eye and it digs. It brings things up."
+"naturalist:ostrich":
+  name: "Ostrich"
+  latin: "Struthio camelus"
+  text: "The largest bird and the fastest thing on two legs. It does not hide its head in the sand."
+  hint: "It could outrun a horse, if you could stay on."
+  trick: "It takes a saddle."
+"naturalist:piranha":
+  name: "Piranha"
+  latin: "Pygocentrus"
+  text: "It is mostly a scavenger, and nervous. Blood in the water changes that."
+"naturalist:rat":
+  name: "Rat"
+  latin: "Rattus"
+  text: "Clever, clean, and good at living beside people. It outlasted most of them."
+  hint: "A thief that has been fed becomes a farmhand."
+  trick: "Bread tames it, about seven times in ten. A tame rat harvests ripe crops into a container you show it."
+"naturalist:ray":
+  name: "Ray"
+  latin: "Batoidea"
+  text: "It flies through the water and hides under sand with only its eyes out."
+  hint: "Shuffle your feet in the shallows."
+  trick: "The spine on its tail is poisonous, but it strikes only when crowded."
+"naturalist:rhino":
+  name: "Rhino"
+  latin: "Rhinocerotidae"
+  text: "It sees badly and charges first. Its horn is made of the same stuff as hair."
+  hint: "It does not care for a certain hat."
+  trick: "It charges anyone who wears a carved pumpkin."
+"naturalist:snail":
+  name: "Snail"
+  latin: "Gastropoda"
+  text: "It makes its own road and carries its own house. In dry weather it seals the door."
+  hint: "It can be carried off, house and all."
+  trick: "A capture net picks it up. It leaves a shell and slime."
+"naturalist:snake":
+  name: "Snake"
+  latin: "Serpentes"
+  text: "It smells with its tongue and hears through its jaw."
+  hint: "A handful of the right meat, and it looks at you differently."
+  trick: "A spider eye or rabbit tames it, about one time in two. Wild ones may be venomous."
+"naturalist:starfish":
+  name: "Starfish"
+  latin: "Asteroidea"
+  text: "It has no brain and an eye at the end of every arm. A lost arm grows back."
+"naturalist:tiger":
+  name: "Tiger"
+  latin: "Panthera tigris"
+  text: "It hunts alone and likes to swim. No two have the same stripes."
+  hint: "Nobody tames the grown one."
+  trick: "A cub can be won with raw meat. A grown tiger cannot."
+"naturalist:tortoise":
+  name: "Tortoise"
+  latin: "Testudinidae"
+  text: "It is in no hurry. It may be older than the road you are on."
+  hint: "It walks a long way for something green."
+  trick: "Dandelion, bamboo, cactus or a brown mushroom tames it."
+"naturalist:turkey":
+  name: "Turkey"
+  latin: "Meleagris gallopavo"
+  text: "It walks by day and flies up to roost in trees at night."
+"naturalist:vulture":
+  name: "Vulture"
+  latin: "Cathartidae"
+  text: "It rides warm air for hours without a wingbeat. It cleans up what others leave."
+  hint: "It wants what you would never eat."
+  trick: "It takes rotten flesh. Where many of them circle, something has died."
+"naturalist:whale":
+  name: "Whale"
+  latin: "Cetacea"
+  text: "It breathes air and lives where there is none. Its song carries for hundreds of miles."
+  hint: "It takes help when it is hurt."
+  trick: "Fish heals a wounded one."
+"naturalist:zebra":
+  name: "Zebra"
+  latin: "Equus quagga"
+  text: "Its stripes confuse biting flies. Every one is different."
+
+# Critters and Companions
+"crittersandcompanions:otter":
+  name: "Otter"
+  latin: "Lontra canadensis"
+  text: "It hunts fish along rivers and dens in the bank. It plays more than it needs to."
+  hint: "It has clever hands and likes what is shut. You may not have to open it yourself."
+  trick: "Give it a clam. It cracks the shell, and sometimes there is a pearl for you. A pearl and popped chorus fruit make an ender pearl, and four make a necklace for swimmers."
+"crittersandcompanions:jumping_spider":
+  name: "Jumping spider"
+  latin: "Salticidae"
+  text: "It makes no web to catch things. It looks at you with four large eyes, and jumps."
+  hint: "Bring it the wing of something faster."
+  trick: "A dragonfly wing tames it, and it fights beside you. Its silk makes string, a lead and a grappling hook."
+"crittersandcompanions:koi_fish":
+  name: "Koi"
+  latin: "Cyprinus rubrofuscus"
+  text: "A carp bred for its colours. Some have outlived the people who bred them."
+"crittersandcompanions:dragonfly":
+  name: "Dragonfly"
+  latin: "Odonata"
+  text: "It spends years under water and a few weeks in the air. It catches nearly everything it chases."
+  hint: "It can wear armour. First it must like you, and it likes eyes."
+  trick: "A spider eye tames it, about one time in ten. It then fights for you, and wears armour made for it in iron, gold or diamond."
+"crittersandcompanions:sea_bunny":
+  name: "Sea bunny"
+  latin: "Jorunna parva"
+  text: "A sea slug that looks like a small white rabbit. What look like ears are its nose."
+  hint: "It leaves something on everything it touches."
+  trick: "Hold a glass bottle to it and it fills with slime. The slime makes slime balls and blocks."
+"crittersandcompanions:shima_enaga":
+  name: "Shima enaga"
+  latin: "Aegithalos caudatus"
+  text: "A ball of white down with a long tail. In the cold they sleep in a row, pressed together."
+  hint: "It is light enough to stay for a few seeds."
+  trick: "Seeds tame it."
+"crittersandcompanions:ferret":
+  name: "Ferret"
+  latin: "Mustela furo"
+  text: "It sleeps for most of the day, then moves like water. It steals small things and hides them."
+  hint: "It knows where things are buried, and works for meat."
+  trick: "Raw rabbit tames it, about one time in ten. After that, give it rabbit on soft ground and it digs up something: string, bone, a nugget, or once in a long while something far better."
+"crittersandcompanions:dumbo_octopus":
+  name: "Dumbo octopus"
+  latin: "Grimpoteuthis"
+  text: "It flies through deep water on two fins like ears."
+  hint: "It notices when someone runs out of air."
+  trick: "If you are drowning near it, it blows bubbles of air to you. A bucket carries it."
+"crittersandcompanions:red_panda":
+  name: "Red panda"
+  latin: "Ailurus fulgens"
+  text: "It lives in trees and wraps itself in its own tail to sleep."
+  hint: "It is not here only for the bamboo."
+  trick: "Sweet berries tame it. Bamboo makes it breed."
+"crittersandcompanions:leaf_insect":
+  name: "Leaf insect"
+  latin: "Phylliidae"
+  text: "It is a leaf until it walks. It even rocks a little, as if in wind."
+"crittersandcompanions:ladybug":
+  name: "Ladybug"
+  latin: "Coccinellidae"
+  text: "It tastes so bad that it can afford to be red. One can eat fifty aphids in a day."
+  hint: "The animals around it look healthier."
+  trick: "It heals animals near it. A mushroom tames it."
+"crittersandcompanions:roly_poly":
+  name: "Roly poly"
+  latin: "Armadillidium"
+  text: "Not an insect but a crab that came ashore. It still breathes with gills."
+  hint: "It is stronger than it looks, and has a flat back."
+  trick: "A mushroom tames it. Give it a chest and it carries it. Sneak and use it to look inside."
+"crittersandcompanions:snail":
+  name: "Snail"
+  latin: "Gastropoda"
+  text: "It makes its own road and carries its own house. In dry weather it seals the door."
+  hint: "What it leaves behind is tougher than it is."
+  trick: "A leaf tames it. Hold a glass bottle to it for its slime. Brewed in an awkward potion, the slime makes you resist harm."
+"crittersandcompanions:stag_beetle":
+  name: "Stag beetle"
+  latin: "Lucanidae"
+  text: "The big jaws are for wrestling other males. It lives for years as a grub in dead wood, and for one summer with wings."
+  hint: "It likes to fight, and could be on your side."
+  trick: "Berries tame it, and it fights beside you."
+"crittersandcompanions:stick_bug":
+  name: "Stick bug"
+  latin: "Phasmatodea"
+  text: "It is a stick until it walks. Many are females that need no male."
+  hint: "Offer it what it is hiding in."
+  trick: "Leaves tame it."
+"crittersandcompanions:weevil":
+  name: "Weevil"
+  latin: "Curculio"
+  text: "Its long snout is a drill. It lays its egg inside a nut."
+  hint: "It has a favourite nut, and a good aim."
+  trick: "An acorn tames it, and it shoots at what attacks you."
+
+# Ambient Creatures
+"ambient_creatures:capybara":
+  name: "Capybara"
+  latin: "Hydrochoerus hydrochaeris"
+  text: "The largest of the rodents. It rests in water by day, and other animals like to sit on it."
+  hint: "It is calm, but not to every fruit."
+  trick: "A slice of melon may win it over."
+"ambient_creatures:penguin":
+  name: "Penguin"
+  latin: "Spheniscidae"
+  text: "It flies, but only under water."
+"ambient_creatures:raccoon":
+  name: "Raccoon"
+  latin: "Procyon lotor"
+  text: "It feels its food under water with its hands, and sees more with them than with its eyes."
+  hint: "It went through your things, so you know what it likes."
+  trick: "It follows bread, eggs, fruit and fish, and two that are fed will breed."
+
+# Sea Life
+"sealife:anchovy":
+  name: "Anchovy"
+  latin: "Engraulidae"
+  text: "A small silver fish that moves in shoals of thousands and turns as one."
+"sealife:angelfish":
+  name: "Angelfish"
+  latin: "Pterophyllum"
+  text: "Thin as a plate, to slip between water plants."
+"sealife:anglerfish":
+  name: "Anglerfish"
+  latin: "Lophiiformes"
+  text: "A deep-water fish with a light on a rod above its mouth. The light belongs to bacteria that live in it."
+  hint: "It fishes with something other than bait."
+  trick: "Its lure can hold glowstone dust."
+"sealife:bass":
+  name: "Bass"
+  latin: "Micropterus"
+  text: "A big-mouthed hunter of lakes and slow rivers. The male guards the eggs."
+"sealife:blue_tang":
+  name: "Blue tang"
+  latin: "Paracanthurus hepatus"
+  text: "A reef fish with a folded blade on each side of its tail."
+  hint: "Its colour comes off."
+  trick: "It can be a source of blue dye."
+"sealife:bowfin":
+  name: "Bowfin"
+  latin: "Amia calva"
+  text: "The last of a very old family. It can gulp air when the water goes bad."
+"sealife:butterflyfish":
+  name: "Butterflyfish"
+  latin: "Chaetodontidae"
+  text: "A false eye near its tail makes hunters strike the wrong end. Pairs stay together for years."
+"sealife:carp":
+  name: "Carp"
+  latin: "Cyprinus carpio"
+  text: "A heavy, whiskered fish that stirs up the bottom. It can live for decades."
+"sealife:catfish":
+  name: "Catfish"
+  latin: "Siluriformes"
+  text: "A bottom fish that tastes with its whole skin. Its whiskers find food in water too muddy for eyes."
+"sealife:chub":
+  name: "Chub"
+  latin: "Squalius"
+  text: "A common river fish that eats whatever falls in."
+"sealife:damselfish":
+  name: "Damselfish"
+  latin: "Pomacentridae"
+  text: "It keeps a small garden of algae on the reef, and drives off anything that comes near."
+"sealife:electric_ray":
+  name: "Electric ray"
+  latin: "Torpediniformes"
+  text: "It stuns its prey with a shock from two organs behind its eyes."
+  hint: "It keeps its charge even afterwards."
+  trick: "It can hold redstone."
+"sealife:goldfish":
+  name: "Goldfish"
+  latin: "Carassius auratus"
+  text: "A carp bred for its colour a thousand years before anyone here was born. Let loose, it grows large and brown."
+  hint: "It is not only named for its colour."
+  trick: "It sometimes holds a nugget of gold."
+"sealife:koi":
+  name: "Koi"
+  latin: "Cyprinus rubrofuscus"
+  text: "A carp bred for its colours. Some have outlived the people who bred them."
+"sealife:lamprey":
+  name: "Lamprey"
+  latin: "Petromyzontiformes"
+  text: "It has no jaws, only a ring of teeth. It is older than nearly every other fish."
+"sealife:lungfish":
+  name: "Lungfish"
+  latin: "Dipnoi"
+  text: "It breathes air. When its pond dries out, it sleeps in the mud until the rain, for years if it must."
+"sealife:manta_ray":
+  name: "Manta ray"
+  latin: "Mobula birostris"
+  text: "As wide as a small house, and it eats only what is too small to see. It has the largest brain of any fish."
+"sealife:minnow":
+  name: "Minnow"
+  latin: "Phoxinus"
+  text: "Small, quick, and food for nearly everything. When one is hurt, a scent from its skin warns the rest."
+"sealife:neon_tetra":
+  name: "Neon tetra"
+  latin: "Paracheirodon innesi"
+  text: "Its blue stripe is not a colour but a trick of light. It fades at night."
+"sealife:northern_pike":
+  name: "Northern pike"
+  latin: "Esox lucius"
+  text: "It hangs still among weeds, then crosses several lengths of itself in an instant."
+"sealife:perch":
+  name: "Perch"
+  latin: "Perca"
+  text: "A striped fish of lakes, with a spiny fin that makes it hard to swallow."
+"sealife:pickerel":
+  name: "Pickerel"
+  latin: "Esox niger"
+  text: "A smaller cousin of the pike, with a pattern like a chain along its side."
+"sealife:piranha":
+  name: "Piranha"
+  latin: "Pygocentrus"
+  text: "It is mostly a scavenger, and nervous. Blood in the water changes that."
+"sealife:pupfish":
+  name: "Pupfish"
+  latin: "Cyprinodon"
+  text: "A tiny fish of desert springs, left behind when the great lakes dried. Some kinds live in a single pool."
+"sealife:sardine":
+  name: "Sardine"
+  latin: "Sardina"
+  text: "A small silver fish of huge shoals. Whole coasts lived on it."
+"sealife:siamese_fighting_fish":
+  name: "Siamese fighting fish"
+  latin: "Betta splendens"
+  text: "It breathes air at the surface. The male builds a nest of bubbles and guards it."
+"sealife:silver_stripe_blaasop":
+  name: "Silver stripe blaasop"
+  latin: "Lagocephalus sceleratus"
+  text: "A pufferfish. It swells when it is frightened, and its flesh is deadly."
+"sealife:stingray":
+  name: "Stingray"
+  latin: "Dasyatidae"
+  text: "It hides under sand with only its eyes out."
+  hint: "Shuffle your feet in the shallows."
+  trick: "The spine on its tail is poisonous, but it strikes only when crowded."
+"sealife:trout":
+  name: "Trout"
+  latin: "Salmonidae"
+  text: "It holds in cold, clear, fast water with its nose to the current. Where it lives, the water is clean."
+"sealife:tuna":
+  name: "Tuna"
+  latin: "Thunnus"
+  text: "It never stops swimming, or it would suffocate. It is warm-blooded, and crosses whole oceans."
+"sealife:walleye":
+  name: "Walleye"
+  latin: "Sander vitreus"
+  text: "Its eyes shine in the dark. It hunts at dusk and in rough water, when other fish can't see."
+"sealife:whitemargin_stargazer":
+  name: "Whitemargin stargazer"
+  latin: "Uranoscopus sulphureus"
+  text: "It buries itself with its eyes and mouth facing up, and waits. It can give a shock."
+
+# Friends and Foes
+"friendsandfoes:barnacle":
+  name: "Barnacle"
+  latin: "Cirripedia"
+  text: "Grown far past its proper size, it clings to deep places and pulls swimmers down."
+  hint: "It takes a very long bite to hold a grip like that."
+  trick: "Its tooth can be made into a trident."
+"friendsandfoes:crab":
+  name: "Crab"
+  latin: "Brachyura"
+  text: "It climbs walls and digs in the sand. It taps its claws when it is content."
+  hint: "It can hold on to things that are far away."
+  trick: "Its claw, brewed in a potion, lets you reach further."
+"friendsandfoes:glare":
+  name: "Glare"
+  text: "A leafy thing of lush caves. It does not like the dark at all."
+  hint: "It grumbles where you should put a torch."
+  trick: "Glow berries tame it. It then shows you spots dark enough for monsters."
+"friendsandfoes:iceologer":
+  name: "Iceologer"
+  text: "A grey figure in the cold mountains that drops ice on whoever comes near."
+  hint: "Watch the air above you, not the hands."
+  trick: "Keep moving sideways and the ice misses. It carries a totem that freezes."
+"friendsandfoes:illusioner":
+  name: "Illusioner"
+  text: "A grey archer that is suddenly several archers."
+  hint: "Only one of them bleeds."
+  trick: "Hit the copies and they burst. It carries a totem that does the same for you."
+"minecraft:illusioner":
+  name: "Illusioner"
+  text: "A grey archer that is suddenly several archers."
+  hint: "Only one of them bleeds."
+  trick: "Strike the real one. The rest are only pictures of it."
+"friendsandfoes:penguin":
+  name: "Penguin"
+  latin: "Spheniscidae"
+  text: "It flies, but only under water."
+  hint: "It crosses water better than your boat does."
+  trick: "Its feather, brewed in a potion, makes boats glide faster."
+"friendsandfoes:moobloom":
+  name: "Moobloom"
+  text: "A cow with flowers growing on its back. They follow it like bees."
+  hint: "Bring it an empty bowl, or another flower."
+  trick: "A bowl fills with suspicious stew. A different flower changes what grows on it. Shears take the flowers."
+"friendsandfoes:rascal":
+  name: "Rascal"
+  text: "It lives in old mine shafts, giggles, and hides."
+  hint: "It only wants to play. Three times."
+  trick: "Find it three times and it gives you a reward. Don't hit it."
+"friendsandfoes:mauler":
+  name: "Mauler"
+  text: "A pair of jaws in the sand of the badlands."
+  hint: "Feed it something you regret enchanting."
+  trick: "Sneak and give it enchanted books or gear, and it stores what they were worth. Glass bottles draw it out as experience."
+"friendsandfoes:tuff_golem":
+  name: "Tuff golem"
+  text: "It stands so still that you might take it for part of the wall. A cloth covers its lap."
+  hint: "It has empty hands, and patience."
+  trick: "Give it something and it holds it up for show. Dye colours its cloth, and wax keeps it in place."
+"friendsandfoes:wildfire":
+  name: "Wildfire"
+  text: "A greater blaze, behind spinning shields."
+  hint: "The shields come first."
+  trick: "Break its shields before you can hurt it. Pieces of its crown make a helmet that fire respects."
+"friendsandfoes:copper_golem":
+  name: "Copper golem"
+  text: "A small copper figure that presses buttons for no reason. It slows down as it turns green."
+  hint: "It is only slow because it is old."
+  trick: "An axe scrapes the green off and it is quick again. Honeycomb keeps it that way."
+
+# Birds and Flocks
+"birdsandflocks:grove_finch":
+  name: "Grove finch"
+  text: "A small seed-eater of woods and hedges. They feed in flocks and leave all at once."
+"birdsandflocks:azure_swift":
+  name: "Azure swift"
+  text: "It eats, drinks and sleeps in the air, and may not land for months."
+"birdsandflocks:dusk_owl":
+  name: "Dusk owl"
+  text: "Its feathers are fringed, so its wings make no sound. It can hear a mouse under snow."
+"birdsandflocks:verdant_parakeet":
+  name: "Verdant parakeet"
+  text: "A loud green flock that crosses the trees at dawn and comes back at dusk."
+"birdsandflocks:cloud_dove":
+  name: "Cloud dove"
+  text: "It drinks without lifting its head, which few birds can do. It feeds its young on milk of its own."
+"birdsandflocks:sable_raven":
+  name: "Sable raven"
+  latin: "Corvus corax"
+  text: "One of the cleverest birds. It plays in the wind, remembers faces, and pairs for life."
+  hint: "It likes what shines, and it is honest."
+  trick: "Throw it an Obol, or hold one out. It takes the coin and comes back with something it has found."
+"birdsandflocks:marsh_heron":
+  name: "Marsh heron"
+  text: "It stands in the shallows like a post. Then the neck goes out, and there is a fish."
+"birdsandflocks:dune_hoopoe":
+  name: "Dune hoopoe"
+  text: "It raises its crest when it lands. The nest smells terrible, on purpose."
+"birdsandflocks:frost_puffin":
+  name: "Frost puffin"
+  text: "Its wings suit water better than air. It can carry a dozen fish crosswise in its beak."
+"birdsandflocks:river_mallard":
+  name: "River mallard"
+  latin: "Anas platyrhynchos"
+  text: "It sleeps with one eye open and half its brain awake, if it is at the edge of the group."
+"birdsandflocks:glacier_penguin":
+  name: "Glacier penguin"
+  text: "It flies, but only under water."
+"birdsandflocks:shore_gull":
+  name: "Shore gull"
+  text: "It can drink salt water. It stamps on wet ground to bring up worms."
+
+# Wilder Wild
+"wilderwild:crab":
+  name: "Crab"
+  latin: "Brachyura"
+  text: "It walks sideways and buries itself when something heavy comes."
+  hint: "It feels your steps through the sand."
+  trick: "Sneak and it won't hide. Its claw helps you reach further. A bucket carries it."
+"wilderwild:firefly":
+  name: "Firefly"
+  latin: "Lampyridae"
+  text: "Not a fly but a beetle. Every kind has its own pattern of flashes."
+  hint: "A lamp you don't have to light. It can even match the curtains."
+  trick: "A glass bottle holds one, and it still shines. Dye changes its colour."
+"wilderwild:butterfly":
+  name: "Butterfly"
+  latin: "Lepidoptera"
+  text: "It tastes with its feet and drinks through a coiled tongue."
+  hint: "It will fit in something clear."
+  trick: "A glass bottle holds one unharmed."
+"wilderwild:jellyfish":
+  name: "Jellyfish"
+  latin: "Scyphozoa"
+  text: "It has no brain, heart or bones, and has been drifting about since before there were fish."
+  hint: "Its sting has a colour, and holds light and water."
+  trick: "Its stinging cells make a clear, coloured block that you can swim through. A water bucket carries a live one."
+"wilderwild:ostrich":
+  name: "Ostrich"
+  latin: "Struthio camelus"
+  text: "The largest bird and the fastest thing on two legs. It does not hide its head in the sand."
+  hint: "It could outrun a horse. It likes dry shrubs."
+  trick: "Feed it shrubs until it trusts you, then ride it. It can strike with its beak as you go."
+"wilderwild:zombie_ostrich":
+  name: "Zombie ostrich"
+  text: "It still runs. Nothing is chasing it."
+"wilderwild:penguin":
+  name: "Penguin"
+  latin: "Spheniscidae"
+  text: "It flies, but only under water."
+  hint: "It follows ink."
+  trick: "It takes ink sacs, and two that are fed will breed. It can speed a boat along."
+"wilderwild:scorched":
+  name: "Scorched"
+  text: "A spider that lives at the edge of lava, and is quicker in it."
+  hint: "Fire makes it faster. It has an eye for that."
+  trick: "Don't use fire on it. Its eye goes into potions."
+"wilderwild:moobloom":
+  name: "Moobloom"
+  text: "A cow with flowers growing on its back."
+  hint: "It could use a trim."
+  trick: "Shears take the flowers."
+"wilderwild:tumbleweed":
+  name: "Tumbleweed"
+  latin: "Salsola tragus"
+  text: "Dead, dry, and still travelling. It drops its seeds as it goes."
+  hint: "It picks things up along the way."
+  trick: "It can carry a lost item inside. Break it to see."
+
+# ours
+"elysium_moments:pronghorn":
+  name: "Pronghorn"
+  latin: "Antilocapra americana"
+  text: "The fastest runner on the continent. It learned to outrun hunters that no longer exist."
+"elysium_moments:crane":
+  name: "Sandhill crane"
+  latin: "Antigone canadensis"
+  text: "Tall and grey with a red crown. It crosses the continent twice a year, calling the whole way."
+"elysium_pigeons:pigeon":
+  name: "Pigeon"
+  latin: "Columba livia"
+  text: "It once lived on sea cliffs, then on ledges in cities. The cities emptied, and it stayed."
+  hint: "It always knows the way home. Walk softly."
+  trick: "Sneak up and feed it seeds. One in four stays with you, and will carry your letters."
+"elysium_longlegs:longlegs":
+  name: "Sculk longlegs"
+  text: "A knot of dark growth on too many legs. It has no eyes."
+  hint: "It leans in to listen. Be somewhere else, quietly."
+  trick: "It is blind and hears your steps. When it draws back to strike, walk away softly and it hits nothing."
+"elysium_sentry:drone":
+  name: "Drone"
+  text: "It circles the tall buildings. At night a thin light points where it looks."
+  hint: "It can only shoot what it can see."
+  trick: "Put a wall between you and it, and wait for it to pass."
+"elysium_sentry:pet_drone":
+  name: "Pet drone"
+  text: "This one follows you."
+  hint: "It is made of the same stuff that mends it."
+  trick: "Carbon fibre repairs it."
+"elysium_atlas:star_bird":
+  name: "Star bird"
+  text: "A pale shape among the lights of the great caverns. It never seems to land."
+
+# World Alive
+"worldalive:barn_owl":
+  name: "Barn owl"
+  latin: "Tyto alba"
+  text: "A pale, heart-shaped face that catches sound like a dish. It hunts in the dark by hearing alone."
+"worldalive:blue_tit":
+  name: "Blue tit"
+  latin: "Cyanistes caeruleus"
+  text: "Tiny, blue and yellow, and often upside down. It needs hundreds of caterpillars a day for its young."
+"worldalive:crow":
+  name: "Crow"
+  latin: "Corvus brachyrhynchos"
+  text: "It makes tools, holds grudges and tells its children about them."
+"worldalive:flamingo":
+  name: "Flamingo"
+  latin: "Phoenicopterus ruber"
+  text: "It eats with its head upside down. The pink comes from its food."
+"worldalive:japanese_snow_fairy":
+  name: "Long-tailed tit"
+  latin: "Aegithalos caudatus"
+  text: "A ball of white down with a long tail. In the cold they sleep in a row, pressed together."
+"worldalive:magpie":
+  name: "Magpie"
+  latin: "Pica hudsonia"
+  text: "It knows itself in a mirror. It builds a domed nest with a roof of thorns."
+"worldalive:mallard_duck":
+  name: "Mallard duck"
+  latin: "Anas platyrhynchos"
+  text: "It dabbles with its tail in the air. Only the female quacks."
+"worldalive:parakeet":
+  name: "Parakeet"
+  latin: "Psittacara"
+  text: "A loud flock of long-tailed parrots that all talk at once."
+"worldalive:red_cardinal":
+  name: "Northern cardinal"
+  latin: "Cardinalis cardinalis"
+  text: "The male is red all year and stands out in snow. The female sings too, which is rare."
+"worldalive:robin":
+  name: "Robin"
+  latin: "Turdus migratorius"
+  text: "It runs, stops, and tilts its head to see the worm. It is one of the first to sing in the morning."
+"worldalive:seagull":
+  name: "Seagull"
+  latin: "Larus"
+  text: "It drops shells on rocks to open them, and steals from anyone who looks away."
+"worldalive:toco_toucan":
+  name: "Toco toucan"
+  latin: "Ramphastos toco"
+  text: "Its bill is huge and weighs almost nothing. It lets out heat through it."
+"worldalive:turkey_vulture":
+  name: "Turkey vulture"
+  latin: "Cathartes aura"
+  text: "It holds its wings in a shallow V and rocks in the wind. It can smell a carcass a mile away."
+"worldalive:bloomwing":
+  name: "Bloomwing"
+  text: "A soft-coloured butterfly, hard to tell from a petal until it moves."
+"worldalive:blue_morpho":
+  name: "Blue morpho"
+  latin: "Morpho"
+  text: "Brilliant blue above and dull brown beneath, so in flight it seems to flash on and off."
+"worldalive:flaming_cresent":
+  name: "Flaming crescent"
+  text: "A small orange butterfly of hot, open ground."
+"worldalive:monarch":
+  name: "Monarch"
+  latin: "Danaus plexippus"
+  text: "It flies thousands of miles to a forest it has never seen. Its great-grandparents left from there."
+"worldalive:painted_lady":
+  name: "Painted lady"
+  latin: "Vanessa cardui"
+  text: "It lives on nearly every continent. In some years they pass in millions."
+"worldalive:warping_cresent":
+  name: "Warping crescent"
+  text: "A blue-green butterfly that seems to change place between wingbeats."
+"worldalive:cicada":
+  name: "Cicada"
+  latin: "Cicadidae"
+  text: "It spends years underground for a few loud weeks in the trees. Some kinds come up only every seventeen years."
+"worldalive:moth":
+  name: "Moth"
+  text: "It steers by distant lights, and nearer ones confuse it."
+"worldalive:green_gecko":
+  name: "Green gecko"
+  latin: "Gekkonidae"
+  text: "It walks on walls with millions of tiny hairs on its toes. It has no eyelids and licks its eyes clean."
+"worldalive:med_house_gecko":
+  name: "House gecko"
+  latin: "Hemidactylus turcicus"
+  text: "A small, pale gecko that hunts insects around lights and warm walls. It squeaks."
+"worldalive:spider":
+  name: "Spider"
+  text: "A small spider going about its business. There is usually one within a few steps of you."
+
+# the game's own animals
+"minecraft:allay":
+  name: "Allay"
+  text: "A small blue spirit that hums when it hears music. It wants to be useful."
+  hint: "Show it one, and it finds the rest."
+  trick: "Give it an item, and it collects more of the same and brings them to you, or to a note block that plays."
+"minecraft:armadillo":
+  name: "Armadillo"
+  latin: "Dasypodidae"
+  text: "It rolls up at the sight of anyone running. It digs for insects in loose, dry soil."
+  hint: "It has loose plates. Be gentle, as you would with dust."
+  trick: "A brush takes a scute from it without harm. Six make armour for a wolf."
+"minecraft:axolotl":
+  name: "Axolotl"
+  latin: "Ambystoma mexicanum"
+  text: "A salamander that never grows up. It can grow back a leg, or part of its brain."
+  hint: "Fight beside it, not near it."
+  trick: "Tropical fish win it. It hunts drowned and guardians, and if you kill what it is fighting, it helps you heal."
+"minecraft:bat":
+  name: "Bat"
+  latin: "Chiroptera"
+  text: "The only mammal that truly flies. It sees with sound."
+"minecraft:bee":
+  name: "Bee"
+  latin: "Apis mellifera"
+  text: "It tells the others where the flowers are by dancing. A sting is the last thing it does."
+  hint: "Smoke makes it sleepy."
+  trick: "Light a campfire under the nest, and you can take honey or comb without a fight. Crops grow faster along its way."
+"minecraft:camel":
+  name: "Camel"
+  latin: "Camelus dromedarius"
+  text: "It can lose a third of its water and walk on. The hump is fat, not water."
+  hint: "There is room for two, higher than a zombie can reach."
+  trick: "It carries two people, and it can dash across a gap."
+"minecraft:cat":
+  name: "Cat"
+  latin: "Felis catus"
+  text: "It chose to live with people, and never quite belonged to them."
+  hint: "Things that hiss or fly at night will not come near it."
+  trick: "Raw cod or salmon tames a stray, if you hold still. Creepers and phantoms keep away from it."
+"minecraft:chicken":
+  name: "Chicken"
+  latin: "Gallus gallus domesticus"
+  text: "A bird of the forest floor. It is the nearest thing to a small dinosaur."
+"minecraft:cod":
+  name: "Cod"
+  latin: "Gadus morhua"
+  text: "A cold-water fish. The shoals were once so thick that they slowed ships."
+"minecraft:cow":
+  name: "Cow"
+  latin: "Bos taurus"
+  text: "It has one stomach in four rooms. It finds its way by smell, and has best friends."
+  hint: "It has the cure for nearly everything."
+  trick: "A bucket of its milk clears every effect you are under, good or bad."
+"minecraft:dolphin":
+  name: "Dolphin"
+  latin: "Delphinidae"
+  text: "It sleeps with half its brain at a time, and calls the others by name."
+  hint: "It knows where the ships went down. It can be asked."
+  trick: "Give it raw fish, and it leads you to a wreck or ruin. Swim beside it and you are faster."
+"minecraft:donkey":
+  name: "Donkey"
+  latin: "Equus asinus"
+  text: "Careful, not stubborn. It remembers a path for decades."
+  hint: "It carries more than you do."
+  trick: "Once it trusts you, it takes a saddle and a chest."
+"minecraft:mule":
+  name: "Mule"
+  text: "Half horse, half donkey, and the better part of each. It has no young of its own."
+  hint: "It carries more than you do."
+  trick: "It takes a saddle and a chest."
+"minecraft:fox":
+  name: "Fox"
+  latin: "Vulpes vulpes"
+  text: "It hears a mouse under snow, and jumps so as to land on it from above."
+  hint: "Its trust can't be bought, but its child's can."
+  trick: "Feed two foxes berries. Their cub trusts you, and will fight for you. A fox uses what it holds in its mouth."
+"minecraft:frog":
+  name: "Frog"
+  latin: "Anura"
+  text: "It drinks through its skin and swallows with its eyes."
+  hint: "What it eats decides what it leaves."
+  trick: "If it eats a small magma cube, it leaves a glowing froglight. The colour depends on where the frog grew up."
+"minecraft:tadpole":
+  name: "Tadpole"
+  latin: "Anura"
+  text: "It breathes water now. In a few days it will not."
+  hint: "Where it grows up matters."
+  trick: "A bucket carries it. Whether it grows up somewhere warm, mild or cold decides which frog it becomes."
+"minecraft:glow_squid":
+  name: "Glow squid"
+  latin: "Teuthida"
+  text: "It shines in the deep dark, and goes out when it is hurt."
+  hint: "Its ink writes in the dark."
+  trick: "Glow ink makes signs and frames shine."
+"minecraft:goat":
+  name: "Goat"
+  latin: "Oreamnos americanus"
+  text: "It stands on ledges as wide as its foot. It pushes others off them, for fun."
+  hint: "It is stronger than its horns. Stand in front of something hard, then don't."
+  trick: "Let it charge you and step aside. If it hits a log, stone or ore, a horn breaks off that you can blow."
+"minecraft:happy_ghast":
+  name: "Happy ghast"
+  text: "A ghast that has had enough water. It hums, and has nothing against you."
+  hint: "It was found dry, in the hot place."
+  trick: "A dried ghast set in water turns into a small one, and snowballs help it grow. Put a harness on it, and up to four can fly."
+"minecraft:horse":
+  name: "Horse"
+  latin: "Equus ferus caballus"
+  text: "It sleeps standing. It can feel a fly land on it, and your mood through the saddle."
+  hint: "No two run the same, and a gold treat runs in the family."
+  trick: "Climb on until it stops throwing you off, then saddle it. Golden apples or carrots make a pair breed, and the foal can be better than both."
+"minecraft:llama":
+  name: "Llama"
+  latin: "Lama glama"
+  text: "It hums when it worries and spits when it is annoyed."
+  hint: "Lead one and you lead them all."
+  trick: "It carries a chest. Put a lead on one, and the others follow in a line."
+"minecraft:trader_llama":
+  name: "Trader llama"
+  latin: "Lama glama"
+  text: "It belongs to someone, and it has walked a long way."
+"minecraft:mooshroom":
+  name: "Mooshroom"
+  text: "A cow and a fungus that share one body. Neither seems to mind."
+  hint: "Bring it an empty bowl."
+  trick: "A bowl fills with mushroom stew. If a brown one has eaten a flower, the stew has the flower's effect."
+"minecraft:nautilus":
+  name: "Nautilus"
+  latin: "Nautilus"
+  text: "It moves by jets of water, and rises and sinks by filling the rooms of its shell. Its kind is older than fish."
+  hint: "It could lend you its breath."
+  trick: "Pufferfish tames it. With a saddle you can ride it, and while you do, your air does not run out."
+"minecraft:ocelot":
+  name: "Ocelot"
+  latin: "Leopardus pardalis"
+  text: "A spotted cat of the forest, seen mostly as a tail."
+  hint: "It comes only to those who don't move."
+  trick: "Hold raw fish and stand still. Once it trusts you it will not flee, and creepers stay away from it."
+"minecraft:panda":
+  name: "Panda"
+  latin: "Ailuropoda melanoleuca"
+  text: "It is a bear that eats grass, for most of the day. Each one has its own character."
+  hint: "A small one, a sneeze, something sticky."
+  trick: "When a baby sneezes, it can leave a slime ball. It breeds only where there is enough bamboo around it."
+"minecraft:parrot":
+  name: "Parrot"
+  latin: "Psittaciformes"
+  text: "It speaks without vocal cords, and can live for sixty years. It dances if there is music."
+  hint: "It repeats what it hears. Listen to it in the dark."
+  trick: "Seeds tame it, and it rides on your shoulder. It copies the sounds of monsters nearby. Cookies kill it."
+"minecraft:pig":
+  name: "Pig"
+  latin: "Sus scrofa domesticus"
+  text: "Cleverer than most dogs. It rolls in mud because it can't sweat."
+  hint: "It will go wherever the carrot goes."
+  trick: "Put a saddle on it and hold a carrot on a stick."
+"minecraft:polar_bear":
+  name: "Polar bear"
+  latin: "Ursus maritimus"
+  text: "Its fur is clear and its skin is black. It walks and swims for days between meals."
+"minecraft:pufferfish":
+  name: "Pufferfish"
+  latin: "Tetraodontidae"
+  text: "It swells into a spiny ball when it is frightened. Nearly every part of it is poison."
+  hint: "It keeps your breath, if you are careful with it."
+  trick: "Brewed in an awkward potion, it lets you breathe under water."
+"minecraft:rabbit":
+  name: "Rabbit"
+  latin: "Leporidae"
+  text: "It freezes first and runs second. It drums with its feet to warn the others."
+"minecraft:salmon":
+  name: "Salmon"
+  latin: "Salmo salar"
+  text: "It smells its way home from the ocean to the stream where it hatched."
+"minecraft:sheep":
+  name: "Sheep"
+  latin: "Ovis aries"
+  text: "It knows dozens of faces for years. Its fleece never stops growing."
+  hint: "Colour it before you cut it."
+  trick: "Dye a sheep, and its wool grows back in that colour for good."
+"minecraft:sniffer":
+  name: "Sniffer"
+  text: "A great, mossy, six-legged beast that had vanished from the world. It walks with its nose to the ground."
+  hint: "It can smell what grew here long before you."
+  trick: "It digs up seeds of plants that no longer exist. Torchflower seeds make it breed."
+"minecraft:squid":
+  name: "Squid"
+  latin: "Teuthida"
+  text: "It has three hearts and blue blood, and thinks partly with its arms."
+"minecraft:strider":
+  name: "Strider"
+  text: "It walks on lava as if on a road. Away from the heat it turns purple and shivers."
+  hint: "It goes where you point the fungus."
+  trick: "Saddle it, hold a warped fungus on a stick, and ride across lava."
+"minecraft:tropical_fish":
+  name: "Tropical fish"
+  text: "Reef fish of more patterns than anyone has counted."
+"minecraft:turtle":
+  name: "Turtle"
+  latin: "Cheloniidae"
+  text: "It crosses oceans and comes back to lay eggs on the beach where it hatched."
+  hint: "It leaves something of itself when it grows up."
+  trick: "Guard the eggs. Each hatchling drops a scute when it grows up. Five make a shell that holds air."
+"minecraft:wolf":
+  name: "Wolf"
+  latin: "Canis lupus"
+  text: "A pack is a family. It howls to find the others, and to say whose land this is."
+  hint: "It works for bones. A brave one could wear a plate or two."
+  trick: "Bones tame it. It attacks what you attack, and wears armour made of armadillo scutes. Skeletons run from it."
+"minecraft:copper_golem":
+  name: "Copper golem"
+  text: "A small copper figure that carries things about. It turns green with age, until one day it stops."
+  hint: "It can't bear an untidy chest."
+  trick: "It takes things out of a copper chest and sorts them into other chests that already hold the same."
+"minecraft:iron_golem":
+  name: "Iron golem"
+  text: "It guards people who may not even remember building it. Sometimes it gives a child a flower."
+  hint: "It cracks before it breaks."
+  trick: "An iron ingot mends it."
+"minecraft:snow_golem":
+  name: "Snow golem"
+  text: "A snowman that has opinions about monsters."
+  hint: "It leaves its road behind it."
+  trick: "It lays snow wherever it walks in cold country, more than you could ever dig."
+"minecraft:villager":
+  name: "Villager"
+  text: "Someone who stayed."
+  hint: "A tool on the ground can change a life."
+  trick: "A job block near one without work gives it a trade. It sells for less to those who have helped it."
+"minecraft:wandering_trader":
+  name: "Wandering trader"
+  text: "It appears, sells things from far away, and leaves. At night it drinks something and can't be seen."
+"minecraft:sulfur_cube":
+  name: "Sulfur cube"
+  text: "A yellow, bubbling cube from sulfur caves. It means no harm."
+  hint: "It swallows more than food. After that, blows only move it."
+  trick: "Give it a block, and it swallows it and can be knocked about like a ball. Shears take the block out again. A bucket carries a small one."
+
+# the game's own monsters
+"minecraft:blaze":
+  name: "Blaze"
+  text: "Smoke and spinning rods around a head. It guards old roads in the hot place."
+  hint: "It has never seen winter."
+  trick: "Snowballs hurt it. Its rods fuel every brewing stand."
+"minecraft:bogged":
+  name: "Bogged"
+  text: "An archer that lay in the swamp until mushrooms grew on it."
+  hint: "It has a harvest on its head."
+  trick: "Its arrows are poisoned. Shears take the mushrooms off it."
+"minecraft:parched":
+  name: "Parched"
+  text: "An archer that the desert dried out."
+"minecraft:breeze":
+  name: "Breeze"
+  text: "Wind with a face. It leaps, and never stands where you aimed."
+  hint: "Arrows turn back from it. Walk up."
+  trick: "It throws projectiles back, so get close. Its rods make wind charges and a heavy mace."
+"minecraft:camel_husk":
+  name: "Camel husk"
+  text: "A camel that went on walking."
+"minecraft:cave_spider":
+  name: "Cave spider"
+  text: "A small, blue spider, small enough for any gap."
+  hint: "It is not the bite that kills."
+  trick: "Its bite is poisonous. Milk clears it, and shears cut its webs."
+"minecraft:creaking":
+  name: "Creaking"
+  text: "A thing of pale wood that moves only when you look away."
+  hint: "You are cutting the wrong tree."
+  trick: "Hitting it does nothing. Find the heart in a pale oak nearby and break that. The heart gives resin too."
+"minecraft:creeper":
+  name: "Creeper"
+  text: "Quiet, green, and in a hurry to meet you."
+  hint: "It hates one animal. And it can be shot by the wrong friend."
+  trick: "Cats keep it away. If a skeleton's arrow kills it, it drops a music disc."
+"minecraft:drowned":
+  name: "Drowned"
+  text: "It went into the water and did not come out the same."
+  hint: "Some still carry what they fished with."
+  trick: "A few hold a trident and may drop it. Some carry a clam or a shell in the other hand."
+"minecraft:elder_guardian":
+  name: "Elder guardian"
+  text: "The oldest eye in the sea temple. It makes your hands heavy from far away."
+  hint: "There are three."
+  trick: "While one lives, you dig slowly. Milk clears it for a while. Each one leaves a sponge."
+"minecraft:guardian":
+  name: "Guardian"
+  text: "A spiny fish with one eye. The eye is the weapon."
+  hint: "Break its stare."
+  trick: "Put a pillar between you before its beam is ready, and it has to start again."
+"minecraft:ender_dragon":
+  name: "Ender dragon"
+  text: "There is one."
+  hint: "It is mended from the towers."
+  trick: "Break the crystals on the towers first. Beds are not for sleeping there."
+"minecraft:enderman":
+  name: "Enderman"
+  text: "Very tall and very shy. It moves blocks about, as if something had been here."
+  hint: "It is rude to stare. It hates rain."
+  trick: "Don't look at its face, unless you wear a carved pumpkin. Water makes it leave."
+"minecraft:endermite":
+  name: "Endermite"
+  text: "A small thing that sometimes falls out when you travel badly."
+  hint: "The tall ones hate it."
+  trick: "Endermen drop everything to attack it."
+"minecraft:evoker":
+  name: "Evoker"
+  text: "A grey figure that calls up teeth and small, winged things."
+  hint: "It holds on to life a little too tightly."
+  trick: "It drops a totem that saves you once from death. Reach it before it calls more."
+"minecraft:ghast":
+  name: "Ghast"
+  text: "A pale, weeping thing as big as a house. It sounds like a cat in the distance."
+  hint: "Send it back."
+  trick: "Hit its fireball and it flies back. Its tears go into brewing."
+"minecraft:hoglin":
+  name: "Hoglin"
+  text: "A tusked beast of the red forest, and the only good meat for miles."
+  hint: "There is a mushroom it can't stand."
+  trick: "It keeps away from warped fungus. Plant some around your camp."
+"minecraft:zoglin":
+  name: "Zoglin"
+  text: "A hoglin that came to the wrong world. It attacks everything."
+"minecraft:husk":
+  name: "Husk"
+  text: "The desert dried it before it could rot. It walks in full sun."
+  hint: "It has forgotten what water is."
+  trick: "In deep water it turns into a common zombie, and that one into a drowned."
+"minecraft:magma_cube":
+  name: "Magma cube"
+  text: "A cube of cooling rock with a hot middle. Cut it and there are more."
+  hint: "Small ones are a frog's favourite."
+  trick: "Its cream protects from fire when brewed. Lead a small one to a frog for a froglight."
+"minecraft:phantom":
+  name: "Phantom"
+  text: "A ragged thing with wings that comes for people who don't sleep."
+  hint: "It can't bear a purr."
+  trick: "Cats drive it off. Its membrane mends worn wings and slows a fall when brewed."
+"minecraft:piglin":
+  name: "Piglin"
+  text: "It has a village, a hunt, children and a love of gold."
+  hint: "Wear something that shines, and pay fairly."
+  trick: "It leaves you alone if you wear gold. Throw it a gold ingot, and it throws something back. Don't open its chests."
+"minecraft:piglin_brute":
+  name: "Piglin brute"
+  text: "It guards the treasure, and no gold will change its mind."
+"minecraft:zombified_piglin":
+  name: "Zombified piglin"
+  text: "A piglin that came through the wrong door. It wants nothing, until you hit one."
+  hint: "They all remember."
+  trick: "Leave them alone and they leave you alone. Hit one and every one nearby comes."
+"minecraft:pillager":
+  name: "Pillager"
+  text: "A grey figure with a crossbow, a long way from home."
+  hint: "The one with the flag carries bad news."
+  trick: "The captain leaves an ominous bottle. Drink it, and trouble follows you to the next village."
+"minecraft:ravager":
+  name: "Ravager"
+  text: "A beast in harness. It goes through crops, leaves and doors."
+  hint: "It needs a moment after it hits a shield."
+  trick: "Block its charge with a shield, and it is sometimes stunned. Strike then."
+"minecraft:vindicator":
+  name: "Vindicator"
+  text: "A grey figure with an axe and no patience."
+"minecraft:vex":
+  name: "Vex"
+  text: "A small, winged spite. Walls mean nothing to it."
+  hint: "It won't last."
+  trick: "It fades by itself after a while. Go for whoever called it."
+"minecraft:witch":
+  name: "Witch"
+  text: "It lives alone by the swamp and drinks what it brews."
+  hint: "It throws only what it can reach you with."
+  trick: "Fight it from further away than it can throw. It hardly feels magic."
+"minecraft:shulker":
+  name: "Shulker"
+  text: "It looks like part of the wall, until it opens."
+  hint: "Being lifted is not always bad."
+  trick: "Its shots make you float. Its two shells make a box that keeps its contents when you pick it up."
+"minecraft:silverfish":
+  name: "Silverfish"
+  text: "A pale insect inside old stone. Break one stone and the others hear."
+  hint: "Leave no survivor to tell."
+  trick: "Hurt it and it wakes the rest in the stones nearby. Kill it in one blow."
+"minecraft:skeleton":
+  name: "Skeleton"
+  text: "Somebody's bones, with somebody's bow."
+  hint: "Dogs know what it is made of."
+  trick: "It runs from wolves. Go around corners, and it has to come to you."
+"minecraft:stray":
+  name: "Stray"
+  text: "A skeleton in rags from the snow. Its arrows make you slow."
+"minecraft:wither_skeleton":
+  name: "Wither skeleton"
+  text: "Tall, black, and armed with stone. It guards the same roads as the blaze."
+  hint: "Three of its heads are too many."
+  trick: "Its touch withers you, and it can't pass under a gap two blocks high. Now and then it drops its skull."
+"minecraft:wither":
+  name: "Wither"
+  text: "Someone made this on purpose."
+  hint: "It breaks what it can see."
+  trick: "Fight it deep underground. When half gone it shrugs off arrows. It leaves a star."
+"minecraft:slime":
+  name: "Slime"
+  text: "A cube of something green that lives in swamps and deep down. It follows the moon."
+  hint: "Look at how full the moon is."
+  trick: "It is most common in swamps at full moon. Slime balls make leads and sticky pistons."
+"minecraft:spider":
+  name: "Spider"
+  text: "In daylight it has nothing against you. In the dark it does."
+  hint: "It climbs, but it can't get past an overhang."
+  trick: "It climbs any wall without a lip. By day it leaves you alone, unless you hit it."
+"minecraft:warden":
+  name: "Warden"
+  text: "It has no eyes, and hears your heart."
+  hint: "You are not supposed to win."
+  trick: "Sneak, and throw something to make a noise elsewhere. It leaves if it hears nothing for a minute."
+"minecraft:zombie":
+  name: "Zombie"
+  text: "Somebody went on walking."
+  hint: "The doors are not as strong as you think, but the sun is on your side."
+  trick: "Daylight burns it. It breaks turtle eggs, and can call others when it is hurt."
+"minecraft:zombie_villager":
+  name: "Zombie villager"
+  text: "It still wears the clothes of its trade."
+  hint: "It might not be too late."
+  trick: "Throw a potion of weakness at it and give it a golden apple. After a few minutes it is a villager again, and grateful."
+"minecraft:zombie_horse":
+  name: "Zombie horse"
+  text: "A horse that went on running."
+"minecraft:skeleton_horse":
+  name: "Skeleton horse"
+  text: "Bones that remember being a horse. Lightning brings them."
+  hint: "It is not alone, and not afraid of deep water."
+  trick: "It may be a trap with four riders. The horse itself can be saddled, and walks on the bottom of rivers."
+"minecraft:zombie_nautilus":
+  name: "Zombie nautilus"
+  text: "An empty-eyed shell in deep water, often with a rider."
+"minecraft:giant":
+  name: "Giant"
+  text: "A zombie the size of a house. It doesn't seem to know what to do about it."
+
+# Not worth a page: parts of other creatures, stand-ins, and the grass that is everywhere.
+unseen:
+  - naturalist:carried_food
+  - naturalist:dirt_trail
+  - naturalist:lizard_tail
+  - friendsandfoes:ice_chunk
+  - friendsandfoes:player_illusion
+  - minecraft:armor_stand
+  - minecraft:mannequin
+  - minecraft:short_grass
+  - minecraft:tall_grass
+  - minecraft:short_dry_grass
+  - minecraft:tall_dry_grass
+  - minecraft:leaf_litter
