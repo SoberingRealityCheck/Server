@@ -238,7 +238,7 @@ public final class ElysiumGuideClient implements ClientModInitializer {
         for (Guide.Chapter c : Guide.CHAPTERS.values())
             for (Guide.Species s : c.species())
                 if (s.id().equals(species))
-                    return java.util.stream.IntStream.of(Study.WHERE, Study.WHEN, Study.DOING).filter(b -> (parts & b) != 0).boxed()
+                    return Study.order(Study.of(s)).stream().filter(b -> (parts & b) != 0)
                             .flatMap(b -> Study.of(s).icons(b).stream()).toList();
         return List.of();
     }

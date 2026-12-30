@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "elysium_forage:aromatic_sprig",
+    "elysium_forage:aromatic_sprig",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "elysium_forage:sage_tea",
+    "count": 1
+  }
+}

@@ -123,14 +123,14 @@ public final class Recorder {
     private static void study(ServerPlayer player, Watch w, Spyglass.Sighting seen, Progress progress) {
         if (seen.entity() < 0) return;
         Study study = Study.of(seen.species());
-        int missing = study.parts() & ~progress.parts(seen.species().id());
+        int have = progress.parts(seen.species().id());
         w.studied += STEP;
-        Entity e = missing == 0 ? null : player.level().getEntity(seen.entity());
-        if (e == null) return;
+        Entity e = player.level().getEntity(seen.entity());
+        if (e == null || w.studied % WATCH != 0) return;
         int earned = 0;
-        if (w.studied % WATCH == 0)
-            for (int part : new int[]{Study.DOING, Study.WHERE, Study.WHEN})
-                if (earned == 0 && (missing & part) != 0 && study.shows(part, e)) earned = part;
+        // What it is doing first: that may be over in a moment.
+        for (int part : Study.order(study).reversed())
+            if (earned == 0 && (part >= Study.ALSO || (study.parts() & part) != 0) && (have & part) == 0 && study.shows(part, e)) earned = part;
         if (earned == 0) return;
         ((AttachmentTarget) player).setAttached(ElysiumGuide.PROGRESS, progress.withParts(seen.species().id(), earned));
         Study.learned(player, study, earned);

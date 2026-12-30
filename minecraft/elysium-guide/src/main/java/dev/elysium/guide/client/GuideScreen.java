@@ -174,15 +174,17 @@ final class GuideScreen extends Screen {
     /** Small drawings beside the photograph: faint for a part of the bio still to be found out, dark for one already there. */
     private void hints(GuiGraphicsExtractor g, Progress p, Guide.Species s, int x, int y, int mx, int my) {
         Study study = Study.of(s);
-        for (int part : new int[]{Study.WHERE, Study.WHEN, Study.DOING}) {
-            if ((study.parts() & part) == 0) continue;
+        List<Integer> parts = Study.order(study).stream().filter(part -> part >= Study.ALSO ? (p.parts(s.id()) & part) != 0 : (study.parts() & part) != 0).toList();
+        // Beside the photograph there is room for five at the usual distance.
+        int step = Math.min(20, 92 / Math.max(1, parts.stream().mapToInt(part -> study.icons(part).size()).sum()));
+        for (int part : parts) {
             boolean have = (p.parts(s.id()) & part) != 0;
             for (String icon : study.icons(part)) {
                 hint(g, icon, x, y, 16, have ? INK : 0x5580684a);
                 // An earned one says what it stands for; a faint one keeps that to itself.
-                if (have && mx >= x && mx < x + 18 && my >= y && my < y + 16)
+                if (have && mx >= x && mx < x + 18 && my >= y && my < y + Math.min(16, step))
                     g.setTooltipForNextFrame(font, Component.translatable("elysium_guide.hint." + icon), mx, my);
-                y += 20;
+                y += step;
             }
         }
     }
