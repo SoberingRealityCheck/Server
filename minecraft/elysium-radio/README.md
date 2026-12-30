@@ -16,7 +16,9 @@ Create; `experiments/playable/assemble.py --create` puts them in both sides of t
 - Towers whose circles meet pass voices on, as one chain. They work while nobody is near them. One dimension only.
 - Voices get noisier toward the edge. Players within 24 blocks hear each other by ear, not over the radio.
 - Old towers have a rusted mast with gaps and a transmitter with burnt tubes. Mend them with mast segments, an electrum tube
-  and a shaft that turns. They are placed by `experiments/earth` (`EarthMasts`, `OldTower`), only on land nobody has visited.
+  and a shaft that turns. They are rare: on
+  great peaks and cliff edges, at least 100 km apart. `experiments/earth` (`EarthMasts`, `OldTower`) places them, only on land
+  nobody has visited.
 - Numbers are at the top of `Signal`. `tools/gen_assets.py` writes textures, models, recipes, loot and names.
 - `data/elysium_radio/engineering/radio.json` puts the recipes at the Engineering Table when `elysium-crafting` is in the pack.
 

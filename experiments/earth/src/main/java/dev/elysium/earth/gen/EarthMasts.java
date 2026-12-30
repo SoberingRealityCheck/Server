@@ -10,7 +10,9 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.IntBinaryOperator;
@@ -21,8 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
- * Where the {@link OldTower}s of a world are: on the highest ground about, as radio towers have always been, so whoever wants
- * one looks for the hill it must be on (data/masts.json). Without the walkie-talkie mod there are none.
+ * Where the {@link OldTower}s of a world are: few, and on the peaks and cliff edges that command the land, as radio towers
+ * have always been, so whoever wants one looks for the mountain it must be on. The places come from a survey of the whole
+ * continent (data/summits.tsv); the world's seed picks among them (data/masts.json). Without the walkie-talkie mod there are none.
  *
  * <p>None stands where players had been before there were towers: land that was visited stays as it was.
  *
@@ -31,10 +34,12 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 public final class EarthMasts implements Built {
     private static final JsonObject DATA = read();
     private static final int APART = DATA.get("apart").getAsInt();
-    private static final double SHARE = DATA.get("share").getAsDouble(), FLAT = DATA.get("flat").getAsDouble();
-    /** The tile levels to find a hill on and to judge its top by; the last far level towers are drawn at. */
-    static final int ROUGH = 3, COARSE = 1;
-    private static final int TRIES = 14, CLOSER = 6, REGION = 512, FARTHEST = 3;
+    private static final double UNEVEN = DATA.get("uneven").getAsDouble();
+    /** The tile level to judge a summit by; the last far level towers are drawn at. */
+    static final int COARSE = 1;
+    private static final int REGION = 512, FARTHEST = 3;
+    /** Spots tried on a summit, and how far from its top the last of them is. */
+    private static final int SPOTS = 48, STRAY = (int) (18 * Math.sqrt(SPOTS)) + 1;
     /** Blocks from a castle within which its village, fields and lanes may lie. */
     private static final int DOMAIN = 1200;
 
@@ -44,6 +49,22 @@ public final class EarthMasts implements Built {
         } catch (IOException broken) {
             throw new UncheckedIOException(broken);
         }
+    }
+    /** A commanding place: how much land it commands decides how likely a tower is. */
+    private record Summit(int x, int z, int commands) {}
+    private static final List<Summit> SUMMITS = survey();
+    private static List<Summit> survey() {
+        List<Summit> all = new ArrayList<>();
+        try (var in = new java.io.BufferedReader(new InputStreamReader(EarthMasts.class.getResourceAsStream("/elysium_earth/summits.tsv"), StandardCharsets.UTF_8))) {
+            for (String line; (line = in.readLine()) != null; ) {
+                if (line.startsWith("#")) continue;
+                String[] w = line.split("\t");
+                all.add(new Summit(Integer.parseInt(w[0]), Integer.parseInt(w[1]), Integer.parseInt(w[3])));
+            }
+        } catch (IOException broken) {
+            throw new UncheckedIOException(broken);
+        }
+        return List.copyOf(all);
     }
     static int most(String of) { return DATA.getAsJsonArray(of).get(1).getAsInt(); }
     static int least(String of) { return DATA.getAsJsonArray(of).get(0).getAsInt(); }
@@ -60,7 +81,9 @@ public final class EarthMasts implements Built {
     private final long seed;
     private final List<String[]> wanted = new ArrayList<>();
     private volatile List<OldTower> asked;
-    private final ConcurrentHashMap<Long, List<OldTower>> squares = new ConcurrentHashMap<>();
+    /** The summits that have a tower, by the square of APART blocks they are in, and the towers by summit once asked for. */
+    private final Map<Long, List<Summit>> chosen;
+    private final ConcurrentHashMap<Long, List<OldTower>> towers = new ConcurrentHashMap<>();
     private final ThreadLocal<Land.Sample> samples = ThreadLocal.withInitial(Land.Sample::new);
     private record Region(int i, int j, List<OldTower> towers) {}
     private final ThreadLocal<Region> last = new ThreadLocal<>();
@@ -69,34 +92,49 @@ public final class EarthMasts implements Built {
     EarthMasts(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, EarthCourts.Free free, Visited visited, IntBinaryOperator surface, long seed) {
         this.land = land; this.noise = noise; this.climate = climate; this.free = free; this.visited = visited; this.surface = surface; this.seed = seed;
         for (String one : System.getProperty("elysium.earth.masts", "").split(";")) if (!one.isBlank()) wanted.add(one.trim().split(","));
+        chosen = radio ? choose(seed) : Map.of();
     }
 
-    /** How far a place stands over the land for two kilometres about it, on the whole; far below zero in water. */
-    private double stands(int level, int x, int z) {
-        Land.Sample s = samples.get();
-        land.at(level, x, z, s);
-        if (!Double.isNaN(s.water)) return -1e6;
-        double top = s.ground, about = 0;
-        for (int k = 0; k < 12; k++) {
-            double a = k * Math.PI / 6, d = k % 2 == 0 ? 900 : 2100;
-            land.at(ROUGH, x + d * Math.cos(a), z + d * Math.sin(a), s);
-            about += Math.max(s.ground, Double.isNaN(s.water) ? -1e6 : s.water) / 12;
+    private static long square(long x, long z) { return Math.floorDiv(x, (long) APART) << 32 | Math.floorDiv(z, (long) APART) & 0xFFFFFFFFL; }
+
+    /**
+     * Each summit draws a number, better ones a higher one on the whole, and has a tower if none within APART blocks drew
+     * higher. So every seed has its own towers, never two close together, and no summit needs to know of far ones.
+     */
+    private static Map<Long, List<Summit>> choose(long seed) {
+        Map<Long, List<Summit>> chosen = new HashMap<>();
+        Map<Long, List<Summit>> all = new HashMap<>();
+        Map<Summit, Double> drew = new HashMap<>();
+        for (Summit s : SUMMITS) {
+            all.computeIfAbsent(square(s.x, s.z), k -> new ArrayList<>()).add(s);
+            drew.put(s, Math.sqrt(s.commands) * (0.6 + 0.4 * random(seed, s).nextDouble()));
         }
-        return top - about;
+        for (Summit s : SUMMITS) {
+            boolean first = true;
+            for (int k = 0; k < 9 && first; k++) for (Summit o : all.getOrDefault(square(s.x + (k % 3 - 1L) * APART, s.z + (k / 3 - 1L) * APART), List.of()))
+                if (o != s && Math.hypot(o.x - (double) s.x, o.z - (double) s.z) < APART && drew.get(o) >= drew.get(s)) { first = false; break; }
+            if (first) chosen.computeIfAbsent(square(s.x, s.z), k -> new ArrayList<>()).add(s);
+        }
+        return chosen;
     }
+    /** The summits a seed gives towers, for maps (tools/mast). */
+    static List<BlockPos> chosen(long seed) { return choose(seed).values().stream().flatMap(List::stream).map(s -> new BlockPos(s.x, s.commands, s.z)).toList(); }
 
-    /** The middle height of the ground under a tower's legs, or null where it is too steep or wet. */
+    private static RandomSource random(long seed, Summit s) { return RandomSource.create(HashCommon.mix(HashCommon.mix((long) s.x << 32 | s.z & 0xFFFFFFFFL) + HashCommon.mix(seed + 0x4D415354L))); }
+
+    /** The height to build at on a spot, or null where it is wet or too steep. */
     private Integer lie(int x, int z) {
         Land.Sample s = samples.get();
         double[] h = new double[17];
         for (int k = 0; k < h.length; k++) {
-            double a = k * Math.PI / 4, d = k == 16 ? 0 : k < 8 ? 6 : 12;
+            double a = k * Math.PI / 4, d = k == 16 ? 0 : k < 8 ? 5 : 10;
             land.at(COARSE, x + d * Math.cos(a), z + d * Math.sin(a), s);
             if (!Double.isNaN(s.water) || s.bank < 8) return null;
             h[k] = s.ground;
         }
         java.util.Arrays.sort(h);
-        return h[15] - h[1] > FLAT || h[0] < land.sea + 4 ? null : (int) Math.round(h[8]);
+        // On its upper ground: legs reach down a slope, and little of a crag is cut away.
+        return h[15] - h[1] > UNEVEN || h[0] < land.sea + 4 ? null : (int) Math.round(h[11]);
     }
 
     private boolean touched(int x, int z) {
@@ -105,40 +143,22 @@ public final class EarthMasts implements Built {
         return false;
     }
 
-    private List<OldTower> square(int i, int j) {
-        return Squares.of(squares, (long) i << 32 | j & 0xFFFFFFFFL, key -> {
-            RandomSource r = RandomSource.create(seed ^ HashCommon.mix(key * 0x9E3779B97F4A7C15L + 0x4D415354L));
-            if (r.nextDouble() >= SHARE) return List.of();
-            int margin = APART / 8, size = APART - 2 * margin;
-            List<double[]> hills = new ArrayList<>();
-            for (int n = 0; n < TRIES; n++) {
-                int x = i * APART + margin + r.nextInt(size), z = j * APART + margin + r.nextInt(size);
-                double best = stands(ROUGH, x, z);
-                // Uphill on the coarse map, which costs few tiles.
-                for (int step = 1024; step >= 64; step /= 2) for (int k = 0; k < 8; k++) {
-                    int nx = x + (int) (step * Math.cos(k * Math.PI / 4)), nz = z + (int) (step * Math.sin(k * Math.PI / 4));
-                    double there = stands(ROUGH, nx, nz);
-                    if (there > best) { best = there; x = nx; z = nz; }
-                }
-                if (best > -1e5) hills.add(new double[]{best, x, z});
+    /** The tower of a chosen summit, on the highest spot of it with room for the legs. */
+    private List<OldTower> tower(Summit s) {
+        return Squares.of(towers, (long) s.x << 32 | s.z & 0xFFFFFFFFL, key -> {
+            RandomSource r = random(seed, s);
+            r.nextDouble();
+            List<int[]> spots = new ArrayList<>();
+            for (int n = 0; n < SPOTS; n++) {
+                double a = n * 2.399963, d = 18 * Math.sqrt(n);
+                int x = (int) (s.x + d * Math.cos(a)), z = (int) (s.z + d * Math.sin(a));
+                Integer base = lie(x, z);
+                if (base != null) spots.add(new int[]{x, z, base});
             }
-            hills.sort((a, b) -> Double.compare(b[0], a[0]));
-            long own = r.nextLong();
-            for (double[] hill : hills.subList(0, Math.min(CLOSER, hills.size()))) {
-                // The highest spot by its top with room for the legs.
-                int[] at = null;
-                double best = -1e9;
-                for (int n = 0; n < 48; n++) {
-                    double a = n * 2.399963, d = 26 * Math.sqrt(n);
-                    int x = (int) (hill[1] + d * Math.cos(a)), z = (int) (hill[2] + d * Math.sin(a));
-                    Integer base = lie(x, z);
-                    if (base != null && base > best) { best = base; at = new int[]{x, z, base}; }
-                }
-                if (at == null || !free.at(at[0], at[1], DOMAIN)) continue;
-                // Not moved to the next hill: a later edition, for which this one is visited land, must not raise a second.
-                return touched(at[0], at[1]) ? List.of() : List.of(raise(at[0], at[1], at[2], own));
-            }
-            return List.of();
+            if (spots.isEmpty()) return List.of();
+            int[] at = java.util.Collections.max(spots, java.util.Comparator.comparingInt(c -> c[2]));
+            // Not moved to another summit: a later edition, for which this one is visited land, must not raise a second.
+            return !free.at(at[0], at[1], DOMAIN) || touched(at[0], at[1]) ? List.of() : List.of(raise(at[0], at[1], at[2], r.nextLong()));
         });
     }
 
@@ -156,9 +176,9 @@ public final class EarthMasts implements Built {
             List<OldTower> made = new ArrayList<>();
             for (String[] w : wanted) {
                 int x = Integer.parseInt(w[0]), z = Integer.parseInt(w[1]);
-                Land.Sample at = samples.get();
-                land.at(COARSE, x, z, at);
-                made.add(raise(x, z, (int) Math.round(at.ground), Long.parseLong(w[2]) * 0x9E3779B97F4A7C15L));
+                Integer base = lie(x, z);
+                if (base == null) { System.out.println("[masts] no room at " + x + " " + z); continue; }
+                made.add(raise(x, z, base, Long.parseLong(w[2]) * 0x9E3779B97F4A7C15L));
             }
             return asked = List.copyOf(made);
         }
@@ -168,9 +188,12 @@ public final class EarthMasts implements Built {
         if (!radio) return List.of();
         List<OldTower> found = null;
         for (OldTower c : asked()) if (by(c, x0, z0, x1, z1, margin)) (found == null ? found = new ArrayList<>(1) : found).add(c);
-        for (long j = Math.floorDiv(z0 - margin, APART); j <= Math.floorDiv(z1 + margin, APART); j++)
-            for (long i = Math.floorDiv(x0 - margin, APART); i <= Math.floorDiv(x1 + margin, APART); i++)
-                for (OldTower c : square((int) i, (int) j)) if (by(c, x0, z0, x1, z1, margin)) (found == null ? found = new ArrayList<>(1) : found).add(c);
+        int w = margin + STRAY;
+        for (long j = Math.floorDiv(z0 - w, (long) APART); j <= Math.floorDiv(z1 + w, (long) APART); j++)
+            for (long i = Math.floorDiv(x0 - w, (long) APART); i <= Math.floorDiv(x1 + w, (long) APART); i++)
+                for (Summit s : chosen.getOrDefault(i << 32 | j & 0xFFFFFFFFL, List.of()))
+                    if (s.x - w <= x1 && s.x + w >= x0 && s.z - w <= z1 && s.z + w >= z0)
+                        for (OldTower c : tower(s)) if (by(c, x0, z0, x1, z1, margin)) (found == null ? found = new ArrayList<>(1) : found).add(c);
         return found == null ? List.of() : found;
     }
     private static boolean by(OldTower c, long x0, long z0, long x1, long z1, int w) { return c.x - w <= x1 && c.x + w >= x0 && c.z - w <= z1 && c.z + w >= z0; }

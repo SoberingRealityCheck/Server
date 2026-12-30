@@ -97,7 +97,13 @@ final class OldTower {
 
     private double out(int px, int pz) { return Math.hypot(px - x, pz - z); }
 
+    /** Cut level into higher ground. Lower ground is only filled about the hut: beyond it the legs reach down. */
     double ground(int px, int pz, double natural) {
+        if (natural < base) {
+            // Steps up to the door, then a crag that meets any slope long before the tower's square ends.
+            double d = out(px, pz) - HUT - 2.5;
+            return Math.max(natural, base - Math.max(0, d) - 5 * Math.max(0, d - 3.5) - 1.5 * noise.even(px, pz, 5, 440) * Math.max(0, d - 3.5));
+        }
         double t = (out(px, pz) - foot - 2) / SKIRT;
         if (t >= 1) return natural;
         t = Math.max(0, t);
@@ -166,12 +172,13 @@ final class OldTower {
         if (known != null) return known;
         // What lies about follows the land, whose map may not be here yet: asked for before the lock is taken.
         List<int[]> fallen = fallen();
-        synchronized (this) { return cubes != null ? cubes : (cubes = build(fallen)); }
+        int[] feet = feet();
+        synchronized (this) { return cubes != null ? cubes : (cubes = build(fallen, feet)); }
     }
 
-    private Map<Long, List<Thing>> build(List<int[]> fallen) {
+    private Map<Long, List<Thing>> build(List<int[]> fallen, int[] feet) {
         Pile pile = new Pile();
-        frame(pile);
+        frame(pile, feet);
         dishes(pile);
         pile.at.values().removeIf(t -> broken(t.x - x, t.y - base, t.z - z));
         hut(pile);
@@ -194,11 +201,22 @@ final class OldTower {
         return made;
     }
 
-    private void frame(Pile p) {
+    /** How far below the hut's floor the ground under each leg is. */
+    private int[] feet() {
+        int[] feet = new int[legs];
+        for (int n = 0; n < legs; n++) {
+            double[] at = leg(n, 0);
+            feet[n] = Math.min(0, surface.applyAsInt(x + (int) Math.round(at[0]), z + (int) Math.round(at[2])) - base);
+        }
+        return feet;
+    }
+
+    private void frame(Pile p, int[] feet) {
         for (int n = 0; n < legs; n++) {
             double[] at = leg(n, 0);
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (dx * dx + dz * dz < 5)
-                for (int h = -4; h <= (dx * dx + dz * dz < 2 ? 1 : 0); h++) p.put((int) Math.round(at[0]) + dx, h, (int) Math.round(at[2]) + dz, noise.hash(x + dx + 9L * n, z + dz + h, 436) < 0.3 ? WORN : CONCRETE);
+                for (int h = feet[n] - 4; h <= feet[n] + (dx * dx + dz * dz < 2 ? 1 : 0); h++) p.put((int) Math.round(at[0]) + dx, h, (int) Math.round(at[2]) + dz, noise.hash(x + dx + 9L * n, z + dz + h, 436) < 0.3 ? WORN : CONCRETE);
+            p.line(new double[]{at[0], feet[n], at[2]}, at, true, 0);
             for (int h = 0; h < frame; h += 2) p.line(leg(n, h), leg(n, Math.min(frame, h + 2)), true, 0);
         }
         List<Integer> rings = new ArrayList<>();
@@ -297,7 +315,7 @@ final class OldTower {
         String along = door.getAxis().getName();
         for (int n = 1; n <= out + 1; n++) {
             boolean wall = n == HUT;
-            if (n == out - 1 || n == out + 1) for (int h = -2; h < SET; h++) p.put(bx * n, h, bz * n, h == 1 && n > out ? WORN : CONCRETE);
+            if (n == out - 1 || n == out + 1) for (int h = -7; h < SET; h++) p.put(bx * n, h, bz * n, h == 1 && n > out ? WORN : CONCRETE);
             // The flywheel ran in a pit.
             if (n == lost && !wall) { p.put(bx * n, SET, bz * n, AIR); continue; }
             p.put(bx * n, SET, bz * n, Works.part(wall ? "andesite_encased_shaft" : n == out ? "flywheel" : "shaft", BARS, "axis", along));
