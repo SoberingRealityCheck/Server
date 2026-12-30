@@ -48,8 +48,10 @@ public final class SeasonsCamera implements ClientModInitializer {
 
     private final File out = new File(System.getProperty("earthtest.look", "."));
     private int step = -1, ticks, still;
-    private boolean making = Boolean.getBoolean("earthtest.make");
+    private boolean done, making = Boolean.getBoolean("earthtest.make");
     private String last = "";
+    /** Pictures are written on another thread; the game may only stop when the last one is. */
+    private volatile boolean saved = true;
 
     private static Time[] times() {
         String text = System.getProperty("earthtest.times", "");
@@ -67,6 +69,10 @@ public final class SeasonsCamera implements ClientModInitializer {
     }
 
     private void tick(Minecraft game) {
+        if (step >= VIEWS.length * TIMES.length) {
+            if (saved && !done) { done = true; SurvivalTest.log("RESULT PASS"); game.stop(); }
+            return;
+        }
         if (making && game.gui.screen() instanceof TitleScreen title) {
             making = false;
             PlayCamera.make(game, title, "earth");
@@ -96,7 +102,8 @@ public final class SeasonsCamera implements ClientModInitializer {
         last = now;
         if (ticks < LEAST || still < 40 && ticks < LONGEST) return;
         String name = VIEWS[step / TIMES.length].name + "_" + step % TIMES.length + "_" + TIMES[step % TIMES.length].name;
-        Screenshot.grab(out, name + ".png", game.gameRenderer.mainRenderTarget(), 1, saved -> {});
+        saved = false;
+        Screenshot.grab(out, name + ".png", game.gameRenderer.mainRenderTarget(), 1, said -> saved = true);
         SurvivalTest.log("shot " + name + " after " + ticks + " ticks, " + now + ", snow line " + SnowLine.get(false, game.player.getBlockX(), game.player.getBlockZ())
                 + ", " + game.level.getBiome(game.player.blockPosition()).unwrapKey().map(k -> k.identifier().toString()).orElse("?") + " at " + game.player.blockPosition().toShortString());
         next(game, server);
@@ -104,7 +111,7 @@ public final class SeasonsCamera implements ClientModInitializer {
 
     private void next(Minecraft game, IntegratedServer server) {
         ticks = still = 0;
-        if (++step >= VIEWS.length * TIMES.length) { SurvivalTest.log("RESULT PASS"); game.stop(); return; }
+        if (++step >= VIEWS.length * TIMES.length) return;
         View view = VIEWS[step / TIMES.length];
         Time time = TIMES[step % TIMES.length];
         command(server, "time set " + HOURS[step % TIMES.length % HOURS.length]);
