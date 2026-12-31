@@ -25,9 +25,6 @@ public final class ArmorDraw {
     /** Where the tails are sewn on, in pixels below the neck. */
     private static final float BELT = 11.5F;
 
-    /** From there to the hinge of the hem. */
-    private static final float KNEE = 6;
-
     private ArmorDraw() {}
 
     /** True if the piece has a shape of ours and was drawn. */
@@ -58,39 +55,18 @@ public final class ArmorDraw {
             case LARM -> on.leftArm.translateAndRotate(stack);
             case RLEG -> on.rightLeg.translateAndRotate(stack);
             case LLEG -> on.leftLeg.translateAndRotate(stack);
-            default -> skirt(stack, part, on, state);
+            default -> tail(stack, part, on, state);
         }
     }
 
     /** Loose cloth from the belt: ahead of the front leg, behind the back one, always a little in the air. */
-    private static void skirt(PoseStack stack, Part part, HumanoidModel<?> on, HumanoidRenderState state) {
+    private static void tail(PoseStack stack, Part part, HumanoidModel<?> on, HumanoidRenderState state) {
         on.body.translateAndRotate(stack);
         stack.translate(0, BELT / 16, 0);
         float a = on.rightLeg.xRot - on.body.xRot, b = on.leftLeg.xRot - on.body.xRot;
         float going = Math.min(1, state.walkAnimationSpeed), t = state.ageInTicks * 0.09F, air = 0.02F + 0.04F * going;
         float front = Math.min(0, Math.min(a, b)) - air * (1 + Mth.sin(t)), back = Math.max(0, Math.max(a, b)) + 0.12F * going + air * (1 + Mth.sin(t + 2));
-        stack.mulPose(Axis.XP.rotation(switch (part) {
-            case TAILF, HEMF -> front;
-            case SIDEF2 -> front * 0.66F;
-            case SIDEF1 -> front * 0.33F;
-            case SIDEB1 -> back * 0.33F;
-            case SIDEB2 -> back * 0.66F;
-            default -> back;
-        }));
-        if (part == Part.HEMF) {                                              // a hem lags behind its tail
-            stack.translate(0, KNEE / 16, -3.6F / 16);
-            stack.mulPose(Axis.XP.rotation(-air * (1.2F + Mth.sin(t - 1.2F))));
-        } else if (part == Part.HEMB) {
-            stack.translate(0, KNEE / 16, 3.3F / 16);
-            stack.mulPose(Axis.XP.rotation(0.2F * going + air * (1 + Mth.sin(t + 0.8F))));
-        }
-    }
-
-    /** How far the legs swing in what is worn on them. */
-    public static float stride(ItemStack legs) {
-        Equippable worn = legs.get(DataComponents.EQUIPPABLE);
-        Shape shape = worn == null || worn.assetId().isEmpty() ? null : ArmorModels.of(worn.assetId().get().identifier());
-        return shape == null ? 1 : shape.stride();
+        stack.mulPose(Axis.XP.rotation(part == Part.TAILF ? front : back));
     }
 
     private static void draw(PoseStack stack, SubmitNodeCollector out, int order, RenderType type, float[] f, int light) {

@@ -27,15 +27,13 @@ import net.minecraft.world.item.equipment.trim.ArmorTrim;
 
 /** The armor shapes, by the id of the equipment asset they replace, and their textures in any dye and trim. */
 public final class ArmorModels {
-    /** What a shape hangs from. The two tails hang from the belt and follow the legs; a hem hangs from its tail.
-     * The sides of a long skirt go part of the way with them. */
-    public enum Part { HEAD, BODY, RARM, LARM, RLEG, LLEG, TAILF, TAILB, HEMF, HEMB, SIDEF2, SIDEF1, SIDEB1, SIDEB2 }
+    /** What a shape hangs from. The two tails hang from the belt and follow the legs. */
+    public enum Part { HEAD, BODY, RARM, LARM, RLEG, LLEG, TAILF, TAILB }
 
     /** Each face: four corners of x, y, z (pixels from the part's joint), u, v (0..1), then the normal. */
     public static final int FACE = 23;
 
-    /** Stride: how far the legs swing in it, 1 as usual. */
-    public record Shape(Identifier id, float stride, Map<EquipmentSlot, Map<Part, float[]>> pieces) {}
+    public record Shape(Identifier id, Map<EquipmentSlot, Map<Part, float[]>> pieces) {}
 
     /** A worn look: dye -1 is the designed cloth, trim "" is none. */
     private record Dyed(Identifier shape, int color, String trim, int stitch) {}
@@ -100,7 +98,7 @@ public final class ArmorModels {
             }
             pieces.put(EquipmentSlot.byName(piece.getKey()), parts);
         }
-        return new Shape(ElysiumArmor.id(name), root.get("stride").getAsFloat(), pieces);
+        return new Shape(ElysiumArmor.id(name), pieces);
     }
 
     /** The texture of a set as designed. */

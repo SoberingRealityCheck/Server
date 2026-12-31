@@ -5,7 +5,7 @@ import fig
 from tk import pose
 from fig import Fig
 from PIL import Image
-MC={'head':(0,24,0),'body':(0,24,0),'rarm':(-5,22,0),'larm':(5,22,0),'rleg':(-1.9,12,0),'lleg':(1.9,12,0),'tailf':(0,12.5,0),'tailb':(0,12.5,0),'hemf':(0,6.5,3.6),'hemb':(0,6.5,-3.3),**{'side'+k:(0,12.5,0) for k in('f2','f1','b1','b2')}}
+MC={'head':(0,24,0),'body':(0,24,0),'rarm':(-5,22,0),'larm':(5,22,0),'rleg':(-1.9,12,0),'lleg':(1.9,12,0),'tailf':(0,12.5,0),'tailb':(0,12.5,0)}
 NAME={'H':'head','C':'chest','L':'legs','B':'feet'}
 def quads(fn):
     pose({});out=[];o=Fig.box
@@ -82,6 +82,6 @@ def export(name,fn,dye,D,band={}):
         P.setdefault(NAME[own],{}).setdefault(part,[]).append([round(float(f),3)+0 for f in row])
     os.makedirs(D+'/models/armor',exist_ok=True);os.makedirs(D+'/textures/armor',exist_ok=True)
     s=',\n'.join(f' "{p}": {{\n'+',\n'.join(f'  "{q}": [\n   '+',\n   '.join(json.dumps(r,separators=(',',':')) for r in rs)+']' for q,rs in d.items())+'}' for p,d in P.items())
-    open(f'{D}/models/armor/{name}.json','w').write(f'{{"size": [{W},{H}],\n"stride": {getattr(fn,"stride",1)},\n"pieces": {{\n{s}}}}}\n')
+    open(f'{D}/models/armor/{name}.json','w').write(f'{{"size": [{W},{H}],\n"pieces": {{\n{s}}}}}\n')
     Image.fromarray(im).save(f'{D}/textures/armor/{name}.png');Image.fromarray(cl).save(f'{D}/textures/armor/{name}_cloth.png')
     print(name,len(Q),'quads',W,H,{NAME[s]:sum(int((l[...,2]>0).sum()) for (o,*_),k in zip(Q,order) if o==s for l in[cells[k][1]]) for s in 'HCLB'},'dyeable,',{NAME[s]:sum(int((l[...,1]>0).sum()) for (o,*_),k in zip(Q,order) if o==s for l in[cells[k][1]]) for s in 'HCLB'},'trim pixels')
