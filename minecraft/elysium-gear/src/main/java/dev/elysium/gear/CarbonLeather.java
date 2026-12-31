@@ -138,6 +138,7 @@ public final class CarbonLeather {
     private static void dust(ServerLevel level, Player p, Direction side, int count) {
         BlockState wall = level.getBlockState(at(p, side));
         if (!wall.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wall),
-                p.getX() + side.getStepX() * 0.3, p.getY() + 0.5, p.getZ() + side.getStepZ() * 0.3, count, 0.12, 0.3, 0.12, 0.05);
+                p.getX() + side.getStepX() * 0.2, p.getY() + 0.5, p.getZ() + side.getStepZ() * 0.2, count,
+                side.getStepX() == 0 ? 0.12 : 0.02, 0.3, side.getStepZ() == 0 ? 0.12 : 0.02, 0.05);      // in front of the wall: inside it they'd be black
     }
 }

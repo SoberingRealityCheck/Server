@@ -24,7 +24,7 @@ safer falls, 800 uses, repaired with carbon fiber. Sturdy Leather can't be upgra
 | Trousers | 4 | wade and swim faster (as Depth Strider II) |
 | Boots | 2 | wallrun: sprint beside a wall in the air, holding forward and the left or right key into it; let go and you drop off. About 17 blocks at 10 blocks a second (sprint-jumping is 7), rising a little and then sinking, over one-block windows; only a kick or footing gives a fresh run. A jump off a run throws you onward, about 16 blocks a second at first. Jump in the air by a wall: kick off it, about 1.6 blocks up. Never the same wall twice in a row, so an alley can be climbed and a lone wall can't. Not after falling about 12 blocks: grip first |
 
-`client/Lean.java` tips the runner's body away from the wall. Their own first-person view tips 5 degrees on a slow, even swing (a quick tilt was disorienting; the game's Damage Tilt setting scales it) and widens a little (FOV Effects scales that), so you can tell you're on the wall.
+`client/Lean.java` tips the runner's body away from the wall. `RunPoseMixin` puts the near hand up on the wall and steps the feet along it; armor and cloaks follow. Their own first-person view tips 5 degrees on a slow, even swing (a quick tilt was disorienting; the game's Damage Tilt setting scales it) and widens a little (FOV Effects scales that), so you can tell you're on the wall.
 
 Knobs: `LEATHER` in `tools/gen_data.py`; the numbers at the top of `client/Walls.java`; `CarbonLeather.java` is the server's side.
 `elysium-armor` draws it worn (`tools/v13.py`); without that mod it looks like plain leather.

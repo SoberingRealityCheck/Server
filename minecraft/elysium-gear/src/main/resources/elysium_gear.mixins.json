@@ -3,6 +3,6 @@
   "package": "dev.elysium.gear.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["ArrowAccessor", "FloatCounterAccessor", "StunMixin", "SmithingMixin"],
-  "client": ["KickMixin", "LeanCameraMixin", "WideViewMixin", "LeanBodyMixin"],
+  "client": ["KickMixin", "LeanCameraMixin", "WideViewMixin", "LeanBodyMixin", "RunPoseMixin"],
   "injectors": {"defaultRequire": 1}
 }
