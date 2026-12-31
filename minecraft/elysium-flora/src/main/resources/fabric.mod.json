@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "dev.elysium.flora.ElysiumFlora"
+    ],
+    "client": [
+      "dev.elysium.flora.FloraClient"
     ]
   },
   "mixins": [

@@ -188,13 +188,12 @@ def maple_leaves(name, seed, lang):
 
 # --- sagebrush ----------------------------------------------------------------------------------
 def png(path, pixels):
-    """A square RGBA PNG from rows of (r, g, b, a), with the standard library only."""
+    """An RGBA PNG from rows of (r, g, b, a), with the standard library only."""
     def chunk(tag, data): return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
-    n = len(pixels)
     raw = b"".join(b"\x00" + bytes(c for px in row for c in px) for row in pixels)
     p = RES / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0))
+    p.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", len(pixels[0]), len(pixels), 8, 6, 0, 0, 0))
                   + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 

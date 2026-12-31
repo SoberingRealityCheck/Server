@@ -21,7 +21,7 @@ Style: vanilla's. Few close tones, soft clusters, one simple shape a block; the 
 - **Elm** (joinery of Shanxi and Beijing): bark in crossing ridges, chestnut wood; a paper-backed lattice; a worn red door, shutter and balustrade of straight bars.
 - **Beech** (carved chests of the Carpathians): smooth pewter bark, rosy wood; stained boards, door and shutter with a cut diamond; a woven wattle fence.
 
-Trapdoors are drawn from one quarter (`mirrored`), so they match whichever side they hinge on and in pairs. Not made yet: signs, shelf, boats.
+Trapdoors are drawn from one quarter (`mirrored`), so they match whichever side they hinge on and in pairs. Signs, shelves and boats are vanilla birch's, recolored as the build runs (`own_woods.recolored`); the shelf takes the color of the door.
 
 `elysium_flora:maple_leaves` and `red_maple_leaves` (for *Acer rubrum*, so it can turn red beside gold sugar maples): maple leaves the atlas can color by region and season. Both mods' own maple leaves are red, orange or yellow all year. They drop Wilder Wild's maple saplings.
 

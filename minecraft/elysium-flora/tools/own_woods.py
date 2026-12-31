@@ -15,20 +15,19 @@ NS = "elysium_flora"
 RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 JAR = os.environ.get("MC_CLIENT_JAR", "/opt/mc/minecraft-client.jar")
 LIKE = "birch"
-LATER = re.compile(r"sign|shelf|boat")          # not made yet
 
 # wood: its pictures; the green its leaves have in the inventory; bark variants for each face (picture, weight); thin bark
 # variants; a decorative second set of planks; the tree a sapling grows into (Java).
-WOODS = {"aspen": {"art": wood_art.aspen, "leaf": 0x86AC45, "second": "latillas",
+WOODS = {"aspen": {"art": wood_art.aspen, "keys": (wood_art.WOOD, wood_art.BARK, wood_art.BLUE), "leaf": 0x86AC45, "second": "latillas",
                    "bark": ["aspen_log", "aspen_log_eye", "aspen_log_brow"],
                    "thin": [("aspen_thin", 6), ("aspen_thin_eye", 2), ("aspen_thin_brow", 3)], "fence": "poles"},
-         "larch": {"art": wood_art.larch, "leaf": 0x9CBB55, "second": "fretwork",
+         "larch": {"art": wood_art.larch, "keys": (wood_art.LWOOD, wood_art.LBARK, wood_art.LACE), "leaf": 0x9CBB55, "second": "fretwork",
                    "bark": ["larch_log", "larch_log_flake", "larch_log_plate"],
                    "thin": [("larch_thin", 5), ("larch_thin_flake", 3), ("larch_thin_plate", 3)], "fence": "pickets"},
-         "elm": {"art": wood_art.elm, "leaf": 0x5E9440, "second": "lattice",
+         "elm": {"art": wood_art.elm, "keys": (wood_art.EWOOD, wood_art.EBARK, wood_art.LACQ), "leaf": 0x5E9440, "second": "lattice",
                  "bark": ["elm_log", "elm_log_deep", "elm_log_moss"],
                  "thin": [("elm_thin", 5), ("elm_thin_deep", 4), ("elm_thin_moss", 1)], "fence": "fret"},
-         "beech": {"art": wood_art.beech, "leaf": 0x6BA545, "second": "carving",
+         "beech": {"art": wood_art.beech, "keys": (wood_art.CWOOD, wood_art.CBARK, wood_art.STAIN), "leaf": 0x6BA545, "second": "carving",
                    "bark": ["beech_log", "beech_log_fold", "beech_log_lichen"],
                    "thin": [("beech_thin", 5), ("beech_thin_fold", 2), ("beech_thin_lichen", 2)], "fence": "wattle"}}
 
@@ -59,20 +58,54 @@ def copied(wood, lang):
     z = zipfile.ZipFile(JAR); names = z.namelist(); blocks = set()
     part = re.compile(rf"(^|_|/)(stripped_|potted_)?{LIKE}_")
     for n in names:
-        if not n.endswith(".json") or LATER.search(n) or not part.search(n): continue
+        if not n.endswith(".json") or not part.search(n): continue
         if not re.match(r"assets/minecraft/(blockstates|models|items)/|data/minecraft/(loot_table/blocks|recipe|advancement/recipes)/", n): continue
         if "/block/" + LIKE + "_leaves" in n or "/items/" + LIKE + "_leaves" in n: continue
         out = n.replace("/minecraft/", f"/{NS}/", 1).replace(LIKE + "_", wood + "_")
         write(out, json.loads(renamed(z.read(n).decode(), wood)))
         if "/blockstates/" in n: blocks.add(Path(out).stem)
+        elif "/items/" in n and "boat" in n: lang[f"item.{NS}.{Path(out).stem}"] = lang[f"entity.{NS}.{Path(out).stem}"] = {"boat": "Boat", "chest_boat": "Boat with Chest"}[Path(out).stem.split("_", 1)[1]].replace("Boat", wood.title() + " Boat")
     for n in names:
-        if not re.match(r"data/minecraft/tags/(block|item)/.*json$", n): continue
-        mine = [v for v in json.loads(z.read(n))["values"] if isinstance(v, str) and re.search(rf"[:_]{LIKE}_", v) and not LATER.search(v)]
+        if not re.match(r"data/minecraft/tags/(block|item|entity_type)/.*json$", n): continue
+        mine = [v for v in json.loads(z.read(n))["values"] if isinstance(v, str) and re.search(rf"[:_]{LIKE}_", v)]
         if not mine: continue
         if f"/{LIKE}_logs.json" in n: write(n.replace("/minecraft/", f"/{NS}/", 1).replace(LIKE, wood), {"replace": False, "values": [renamed(f'"{v}"', wood).strip('"') for v in mine]})
         else: add_tag(n, [renamed(f'"{v}"', wood).strip('"') for v in mine])
     for b in blocks: lang[f"block.{NS}.{b}"] = b.replace("_", " ").title()
     return blocks
+
+
+RECOLOR = ("entity/boat", "entity/chest_boat", "gui/signs", "gui/hanging_signs", "block/{}_sign", "block/{}_hanging_sign", "block/{}_shelf",
+           "item/{}_sign", "item/{}_hanging_sign", "item/{}_boat", "item/{}_chest_boat")
+
+
+def recolored(wood, w):
+    """Signs, shelves and boats: birch's shapes in our colors. Birch's yellows become our wood by brightness, the whites of its post our
+    bark, and the hollows of the shelf the wood's paint; iron, chests and writing stay as they are."""
+    import io
+    from PIL import Image
+    z = zipfile.ZipFile(JAR); bright = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]
+    ramps = [sorted({wood_art.rgba(v)[:3] for t, v in key.items() if t in use}, key=bright) for key, use in zip(w["keys"], ("habcdx", "habcdmk", "dGg" if "g" in w["keys"][2] else "abcd"))]
+    def on(ramp, share):
+        """A ramp's color at a share of the way from its darkest to its lightest; below that, darker still."""
+        if share < 0: return tuple(round(v * max(.4, 1 + share)) for v in ramp[0])
+        return ramp[min(len(ramp) - 1, round(share * (len(ramp) - 1)))]
+    for path in RECOLOR:
+        path = path if "{}" in path else path + "/{}"
+        im = Image.open(io.BytesIO(z.read(f"assets/minecraft/textures/{path.format(LIKE)}.png"))).convert("RGBA")
+        rows = []
+        for y in range(im.height):
+            rows.append([])
+            for x in range(im.width):
+                r, g, b, a = im.getpixel((x, y)); l = bright((r, g, b)); hi, lo = max(r, g, b), min(r, g, b); sat = (hi - lo) / hi if hi else 0
+                c = (r, g, b)
+                if a and not ("chest_boat/" in path and y >= 59):
+                    if r >= g > b and .15 <= sat < .6 and (g - b) / (hi - lo) > .5 and l > 48:      # birch wood
+                        c = on(ramps[2], (l - 105) / 45) if "shelf" in path and l < 152 else on(ramps[0], (l - 136) / 66)
+                    elif sat < .15 and "sign" in path and "hanging" not in path: c = on(ramps[1], (l - 50) / 200)
+                rows[-1].append((*c, a))
+        from gen_assets import png
+        png(f"assets/{NS}/textures/{path.format(wood)}.png", rows)
 
 
 def bark(wood, w):
@@ -196,7 +229,7 @@ def generate(lang):
         for y in range(16):
             for x in range(8): item[y][x + 4] = both[y * 2 + (1 if y in (0, 15) else 0)][min(15, x * 2 + (1 if x > 3 else 0))]
         picture(f"assets/{NS}/textures/item/{wood}_door.png", item)
-        bark(wood, w); thin(wood, w, lang)
+        recolored(wood, w); bark(wood, w); thin(wood, w, lang)
         if w["fence"] == "poles": pole_fence(wood)
         else: fences(wood, w["fence"])
         leaf = f"{wood}_leaves"
