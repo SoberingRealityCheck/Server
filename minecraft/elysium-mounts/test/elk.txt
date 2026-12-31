@@ -1,0 +1,85 @@
+# The elk: fed by hand until it can be saddled, then up two-block steps, over a fence and through monsters.
+go -548023 434667 1 -60 10
+do time set 24000
+do execute at @p run fill ~-15 ~30 ~-4 ~15 ~30 ~50 minecraft:grass_block
+do execute as @a at @s run tp @s ~ ~31 ~ 0 10
+wait 20
+do execute at @p run summon minecraft:marker ~ ~ ~ {Tags:["start"]}
+mode survival
+do execute at @p run summon elysium_mounts:elk ~ ~ ~3 {Rotation:[90f,0f],Bull:1b,attributes:[{id:"minecraft:movement_speed",base:0.19}]}
+do execute at @p run summon elysium_mounts:elk ~4 ~ ~5 {Bull:0b}
+do execute at @p run summon naturalist:deer ~-4 ~ ~6 {Variant:"elysium_fauna:elk/353"}
+do give @a minecraft:hay_block 20
+do give @a minecraft:saddle
+do give @a elysium_mounts:saddlebags
+slot 0
+wait 60
+count elysium_mounts:elk
+count naturalist:deer
+watch elysium_mounts:elk
+wait 10
+shot elk-wild
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+do ride @p dismount
+wait 10
+slot 1
+wait 5
+use
+wait 8
+slot 2
+wait 5
+use
+wait 10
+shot elk-saddled
+watch none
+slot 5
+do execute at @e[tag=start] run fill ~-3 ~ ~8 ~3 ~1 ~40 minecraft:stone
+do execute at @e[tag=start] run fill ~-3 ~2 ~12 ~3 ~3 ~40 minecraft:stone
+do execute at @e[tag=start] run fill ~-3 ~4 ~16 ~3 ~5 ~40 minecraft:stone
+do execute at @e[tag=start] run fill ~-3 ~6 ~22 ~3 ~6 ~22 minecraft:oak_fence
+do execute at @e[tag=start] run summon minecraft:husk ~ ~6 ~29 {NoAI:1b}
+do execute at @e[tag=start] run summon minecraft:husk ~1 ~6 ~32 {NoAI:1b}
+do execute at @e[tag=start] run tp @e[type=elysium_mounts:elk,limit=1,sort=nearest] ~ ~ ~1
+wait 20
+do difficulty normal
+do kill @e[type=elysium_mounts:elk,nbt=!{Tame:1b}]
+do ride @p mount @e[type=elysium_mounts:elk,limit=1,sort=nearest]
+wait 20
+turn 0 5
+view back
+wait 10
+mount
+shot elk-below-steps
+key key.forward on
+wait 30
+shot elk-on-steps
+wait 10
+mount steps
+key key.sprint on
+wait 2
+key key.sprint off
+wait 22
+shot elk-trample
+mount trample
+wait 10
+key key.forward off
+count minecraft:husk
+wait 20
+shot elk-end
+do execute as @e[type=minecraft:husk] run data get entity @s Health
+mount end
+wait 40
+mount past the fence

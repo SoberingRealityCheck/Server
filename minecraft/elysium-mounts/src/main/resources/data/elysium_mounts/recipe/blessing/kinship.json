@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AHA",
+    "WBW",
+    " H "
+  ],
+  "key": {
+    "A": "minecraft:apple",
+    "H": "minecraft:hay_block",
+    "W": "minecraft:wheat",
+    "B": "minecraft:enchanted_book"
+  },
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "elysium_mounts:kinship": 1
+      },
+      "minecraft:item_name": {
+        "translate": "item.kleispack.blessing"
+      },
+      "minecraft:lore": [
+        {
+          "translate": "item.elysium_mounts.blessing.epona",
+          "color": "dark_gray",
+          "italic": false
+        }
+      ],
+      "minecraft:item_model": "elysium_mounts:blessing_epona"
+    }
+  }
+}

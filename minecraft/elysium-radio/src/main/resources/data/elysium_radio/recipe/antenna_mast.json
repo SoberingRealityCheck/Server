@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "create:iron_sheet",
+    "H": "create:shaft"
+  },
+  "pattern": [
+    "S S",
+    "SHS",
+    "S S"
+  ],
+  "result": {
+    "id": "elysium_radio:antenna_mast",
+    "count": 8
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "about": "Old radio towers with a mast of elysium_radio's in the middle (EarthMasts.java, OldTower.java). They stand on the commanding summits and cliff edges in summits.tsv, never within 'apart' blocks of each other: the world's seed picks, and favours what commands the most land. 'uneven' is how far the ground may stray under the legs. high is blocks from foot to tip. lost is how many segments of the mast are gone.",
+  "apart": 100000,
+  "uneven": 18,
+  "high": [44, 112],
+  "lost": [2, 5]
+}
