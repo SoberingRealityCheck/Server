@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.LevelResource;
  * something only people use and the generator has nothing of the kind, somebody lived. All logs near it in land that play
  * changed count as placed, also those that stand where a tree's own would, since a build may use them. Until this is done no tree
  * falls. A file in the world's folder, build_sites.json, may name more places: {"sites": [{"box": [x, y, z, x, y, z]}]}, low corner
- * first (experiments/earth/tools/audit.py --changes writes it with the generator that made the land). If it fails, for want of map tiles say, the next start tries again.
+ * first (experiments/earth/tools/sites.py writes it, from audit.py --changes with the generator that made the land). If it fails, for want of map tiles say, the next start tries again.
  */
 public final class OldLogs {
     private static final int THREADS = Math.max(2, Runtime.getRuntime().availableProcessors() / 2), MOST_TRIES = 300;

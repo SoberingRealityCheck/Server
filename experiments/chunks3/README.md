@@ -47,7 +47,7 @@ would come out differently inside visited land (which stays as saved) and up to 
 
 When trees change their wood, those cut by the edge of visited land would come out in two woods. `retree.py` in the same folder
 gives the trees of visited land the new wood too, block for block, on a stopped world's files: run `audit.py --changes` on one copy of
-the save with the live build and with the new one, `retree.py plan`, then `retree.py apply` on the newest save. What players placed, cut or
+the save with the live build and with the new one, `sites.py` if a list of builds is needed, `retree.py plan`, then `retree.py apply` on the newest save. What players placed, cut or
 planted is left alone, and `--undo` turns the trees back on any later save. `sites.py` lists where players have built. `remake.py`
 forgets visited land outside a list of columns, so that all of it is made again; that loses its animals and dropped items.
 
