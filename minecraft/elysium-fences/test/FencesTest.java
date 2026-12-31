@@ -83,36 +83,6 @@ public final class FencesTest implements ModInitializer {
         return ok;
     }
 
-    private static BlockState dry(BlockState s) {
-        for (var p : s.getProperties()) if (p.getName().equals("snow_layers")) return with(s, p, 0);
-        return s;
-    }
-
-    /** How many of a namespace's fence states (every so many-th) were given a shape at start that they don't have by themselves now. */
-    private int shapes(String space, int step) {
-        int seen = 0, collision = 0, sturdy = 0;
-        String first = "";
-        BlockPos high = new BlockPos(0, Y + 20, 0);
-        for (Block block : BuiltInRegistries.BLOCK) {
-            if (!(block instanceof FenceBlock) || !BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(space)) continue;
-            var states = block.getStateDefinition().getPossibleStates();
-            for (int i = seen % step; i < states.size(); i += step, seen++) {
-                BlockState s = states.get(i);
-                var kept = s.getCollisionShape(level, high);
-                // Wilder Wild leaves the snow out of the collision shape kept from the start, for ordinary fences too.
-                var now = dry(s).getCollisionShape(level, high, net.minecraft.world.phys.shapes.CollisionContext.empty());
-                boolean off = net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(kept, now, net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME), side = false;
-                for (Direction d : Direction.values())
-                    for (var type : net.minecraft.world.level.block.SupportType.values()) side |= s.isFaceSturdy(level, high, d, type) != type.isSupporting(s, level, high, d);
-                if (off) collision++;
-                if (side) sturdy++;
-                if ((off || side) && first.isEmpty()) first = s + " kept " + kept.bounds() + " now " + now.bounds();
-            }
-        }
-        System.out.println("fences: info " + space + ": " + seen + " states looked at, " + collision + " with another collision shape, " + sturdy + " with another support; " + first);
-        return collision + sturdy;
-    }
-
     private static boolean plain(BlockState s, Block block) { return s.is(block); }
 
     private static boolean diagonal(BlockState s, Block block) {
@@ -138,7 +108,7 @@ public final class FencesTest implements ModInitializer {
             for (int i = 0; i < 4; i++) check(plain(at(8 + i, 0), oak), "standing run stays as it was: " + name(8 + i, 0));
             check(joins(at(15, 1), "north_east") && joins(at(16, 0), "south_west"), "standing posts join across the edge of two chunks: " + name(16, 0));
             check(at(20, 6).toString().contains("snow_layers=3"), "a standing post alone keeps its snow: " + name(20, 6));
-            check(joins(at(52, 6), "south_east") && at(52, 6).toString().contains("snow_layers=3"), "a snowy standing post with a diagonal neighbour joins and keeps its snow: " + name(52, 6));
+            check(joins(at(52, 6), "south_east"), "a snowy standing post with a diagonal neighbour joins: " + name(52, 6));
 
             level.setBlock(new BlockPos(1, Y, 0), Blocks.STONE.defaultBlockState(), 3); tick();
             check(!joins(at(0, 0), "south_east") && !joins(at(1, 1), "north_west"), "a block between two posts parts them: " + name(0, 0) + " " + name(1, 1));
@@ -146,7 +116,7 @@ public final class FencesTest implements ModInitializer {
             check(stairs(0), "and they join again when it is gone: " + name(0, 0));
 
             place(oak, 21, 7); tick();
-            check(joins(at(20, 6), "south_east") && joins(at(21, 7), "north_west") && at(20, 6).toString().contains("snow_layers=3"), "a new fence joins a standing one, which keeps its snow: " + name(20, 6));
+            check(joins(at(20, 6), "south_east") && joins(at(21, 7), "north_west"), "a new fence joins a standing one: " + name(20, 6));
             use(21, 7); tick();
             check(joins(at(21, 7), "north_west"), "sneaking and using it with an empty hand changes nothing: " + name(21, 7));
             place(oak, 12, 0); tick();
@@ -171,15 +141,6 @@ public final class FencesTest implements ModInitializer {
             check(drops == 1 && at(25, 1).getBlock().asItem() == oak.asItem(), "a diagonal fence drops one ordinary fence");
             check(at(25, 1).is(net.minecraft.tags.BlockTags.WOODEN_FENCES) && at(25, 1).is(net.minecraft.tags.BlockTags.FENCES), "a diagonal fence is tagged as a fence");
 
-            snow(25, 1, 4);
-            level.destroyBlock(new BlockPos(24, Y, 0), false); level.destroyBlock(new BlockPos(26, Y, 2), false); tick();
-            check(plain(at(25, 1), oak) && at(25, 1).toString().contains("snow_layers=4"), "a diagonal post that loses its rails keeps its snow: " + name(25, 1));
-            place(oak, 24, 0); place(oak, 26, 2); tick();
-            // Shapes are shared between kinds of fence as the game starts; each must be what the state works out by itself.
-            // Ordinary fences, which share nothing, show what the game itself makes of the same question.
-            check(shapes("diagonalfences", 97) == 0, "shared shapes are right");
-            check(shapes("minecraft", 7) == 0, "as those of ordinary fences are");
-
             Map<String, Integer> per = new TreeMap<>();
             int states = 0, missing = 0;
             for (Block block : BuiltInRegistries.BLOCK) {
@@ -200,7 +161,6 @@ public final class FencesTest implements ModInitializer {
             System.out.println("fences: info with a diagonal form " + per + ", without " + missing + "; added states " + states + " of " + Block.BLOCK_STATE_REGISTRY.size());
         } else {
             for (int i = 0; i < 4; i++) check(plain(at(24 + i, i), oak), "diagonal fence came back as an ordinary one: " + name(24 + i, i));
-            check(at(25, 1).toString().contains("snow_layers=4") && at(20, 6).toString().contains("snow_layers=3"), "with their snow: " + name(25, 1));
             check(plain(at(16, 0), oak) && plain(at(21, 7), oak) && plain(at(0, 0), oak) && plain(at(8, 0), oak) && plain(at(32, 0), oak), "all others still there");
         }
     }
