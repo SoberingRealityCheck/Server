@@ -75,6 +75,8 @@ public final class CapitalTest extends GearTest {
         boolean lives = Set.of("WagonCity", "HearthCity", "TwinCity").contains(kind);
         Set<BlockPos> beds = new HashSet<>(), bells = new HashSet<>();
         for (int i = -far; i <= far; i++) for (int k = -far; k <= far; k++) {
+            // A city is round: its corners are only land.
+            if (city && Math.hypot(i, k) > 7.6) continue;
             BlockPos at = middle.offset(48 * i, 20, 48 * k);
             goTo(at);
             ticks(5);
@@ -113,6 +115,7 @@ public final class CapitalTest extends GearTest {
                 Set<UUID> seen = round == 0 ? met : left;
                 Map<String, Integer> count = round == 0 ? before : after;
                 for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) {
+                    if (Math.hypot(i, k) > 4.6) continue;
                     goTo(middle.offset(75 * i, 25, 75 * k));
                     ticks(round == 0 ? 40 : 15);
                     on(() -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(60, 60, 60))) if (seen.add(m.getUUID())) {
