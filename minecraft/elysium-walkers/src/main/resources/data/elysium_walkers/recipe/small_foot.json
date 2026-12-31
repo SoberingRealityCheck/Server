@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": "minecraft:resin_brick",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "C",
+    "S"
+  ],
+  "result": {
+    "id": "elysium_walkers:small_foot",
+    "count": 2
+  }
+}

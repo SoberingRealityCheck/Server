@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "L": "minecraft:lever",
+    "C": "minecraft:copper_ingot",
+    "W": "#minecraft:wool",
+    "R": "minecraft:redstone",
+    "S": "minecraft:resin_brick"
+  },
+  "pattern": [
+    "LCL",
+    "WRW",
+    "SSS"
+  ],
+  "result": {
+    "id": "elysium_walkers:pilot_controls",
+    "count": 1
+  }
+}
