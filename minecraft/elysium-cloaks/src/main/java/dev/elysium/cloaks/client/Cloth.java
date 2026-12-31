@@ -18,7 +18,8 @@ final class Cloth {
     private static final float[] LIGHT = {0.95F, 0.8F, 0.6F};
 
     final Cut cut;
-    final int weave;
+    /** So that two people side by side do not flutter in step. */
+    private final int beat;
     final Shape shape;
     final boolean armored, hoodUp, helmet;
     private final int n;
@@ -36,13 +37,13 @@ final class Cloth {
     private double phase;
     private boolean settled;
 
-    Cloth(Cut cut, int weave, boolean armored, boolean hoodUp, boolean helmet) {
+    Cloth(Cut cut, int beat, boolean armored, boolean hoodUp, boolean helmet) {
         this.cut = cut;
-        this.weave = weave;
+        this.beat = beat;
         this.armored = armored;
         this.hoodUp = hoodUp;
         this.helmet = helmet;
-        shape = new Shape(cut, weave, armored, hoodUp, helmet);
+        shape = new Shape(cut, armored, hoodUp, helmet);
         n = shape.points;
         strip = new Shape.Strip[n];
         row = new int[n];
@@ -136,7 +137,7 @@ final class Cloth {
                 float c = strip[i].column * 0.45F;
                 float vx = (x[i] - ox[i]) * drag, vy = (y[i] - oy[i]) * drag, vz = (z[i] - oz[i]) * drag;
                 double ph = phase - r * 0.75 + c * 0.35;
-                float gust = speed * (0.30F * (float) Math.sin(ph) + 0.16F * (float) Math.sin(ph * 2.3 + c * 1.1 + weave % 7));
+                float gust = speed * (0.30F * (float) Math.sin(ph) + 0.16F * (float) Math.sin(ph * 2.3 + c * 1.1 + beat % 7));
                 float lift = speed * 0.22F * (float) Math.sin(ph * 1.4 + c * 0.9);
                 float swell = 1 + 0.25F * (float) Math.sin(ph * 0.37);
                 float ax = (air.x * swell + sideX * gust) * Body.PX - vx / dt, ay = (air.y + lift) * Body.PX - vy / dt,

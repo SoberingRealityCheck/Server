@@ -2,20 +2,17 @@ package dev.elysium.cloaks.client;
 
 import dev.elysium.cloaks.Cut;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 /**
- * Paints the cloth of one piece from its weave number, one dot to a model pixel, as skins and armour have. The dye is faded
- * by sun and washing. Cloaks have sewn patches and a running stitch, as old Japanese work clothes do; serapes the banded
- * stripes and diamonds of the upper Rio Grande; capes a stepped border. Folds are shaded in five steps as Matcha shades its
- * armour, and hems are torn dot by dot.
+ * Paints the cloth of one piece, one dot to a model pixel, as skins and armour have. The dye is faded by sun and washing, and
+ * picks the pattern: all over a serape, along the hem of a cape, and in quiet thread near the hem of a cloak, which is patched
+ * as well. Folds are shaded in five steps as Matcha shades its armour, and hems are torn dot by dot, the same on every piece.
  */
 final class Weave {
-    /** Undyed cream, charcoal, madder, indigo, weld, walnut, moss, turquoise: all old. */
-    private static final int[] NATURAL = {0xCFC4AB, 0x453C38, 0x8A5444, 0x4C5C6C, 0xAE8F55, 0x67503F, 0x6A7059, 0x64877F};
-    private static final int CREAM = NATURAL[0];
+    private static final int CREAM = Pattern.Old.CREAM;
+
+    private static final int[] SEED = {320, 137, 503};
 
     final int width = 64, height;
     /** Where each strip, panel and the clasp lie: row in the high half, column in the low. */
@@ -23,7 +20,9 @@ final class Weave {
     final int clasp;
     final int[] argb;
     private final int dye;
-    private final Random rng;
+    private final Pattern pattern;
+    /** Wear, not chance: started afresh for every part, so a cut always looks the same, with armour or without. */
+    private Random rng;
     private int shelf, along, tall;
 
     Weave(Cloth cloth, int color, int[] wool) {
@@ -36,29 +35,18 @@ final class Weave {
         clasp = place(4, 4);
         height = shelf + tall;
         argb = new int[width * height];
-        rng = new Random(cloth.weave * 31337L + 17);
-        // everything random that the whole piece shares comes first, so that armour and hood don't change it
-        float a = rng.nextFloat() * 9, b = rng.nextFloat() * 9, tight = 0.8F + rng.nextFloat() * 0.3F;
-        int[][] bands = cloth.cut == Cut.SERAPE ? bands() : null;
-        int line = NATURAL[rng.nextInt(3) == 0 ? 0 : 2 + rng.nextInt(6)], gap = rng.nextInt(7);
-        if (distance(line, dye) < 60) line = CREAM;
+        pattern = Pattern.of(color, cloth.cut.undyed);
+        int seed = SEED[cloth.cut.ordinal()];
+        rng = new Random(seed);
+        float a = rng.nextFloat() * 9, b = rng.nextFloat() * 9, tight = 0.95F;
         for (int i = 0; i < strips.length; i++) {
             Shape.Strip s = shape.strips.get(i);
             Area t = new Area(strips[i], s.width, s.dots());
+            rng = new Random(seed * 31L + i);
             for (int y = 0; y < t.h; y++) {
-                for (int x = 0; x < t.w; x++) {
-                    int over = x + s.column, up = hem(s, x) - 1 - y, c = dye;
-                    if (bands != null && y < bands.length) {
-                        int d = Math.abs(Math.floorMod(over, 6) - 3);
-                        c = bands[y][d] < 0 ? dye : bands[y][d];
-                    } else if (cloth.cut == Cut.CAPE && t.h > 8) {
-                        // a worn border that follows the hem
-                        if ((up == 5 || up == 4) && (over + y) % 7 != gap) c = line;
-                    }
-                    t.set(x, y, c);
-                }
+                for (int x = 0; x < t.w; x++) t.set(x, y, thread(cloth.cut, s, x, y));
             }
-            if (cloth.cut != Cut.SERAPE && t.h > 15 && t.w > 4 && rng.nextInt(cloth.cut == Cut.CLOAK ? 3 : 4) == 0) patch(t);
+            if (cloth.cut == Cut.CLOAK && i == 0 && t.h > 15) patch(t);
             for (int y = 0; y < t.h; y++) {
                 for (int x = 0; x < t.w; x++) {
                     int over = x + s.column;
@@ -69,9 +57,12 @@ final class Weave {
             }
             if (cloth.cut == Cut.SERAPE) fringe(s, t);
             else tear(s, t);
-            if (t.h > 10 && rng.nextInt(4) == 0) t.cut(1 + rng.nextInt(t.w - 2), 4 + rng.nextInt(t.h / 2));
+            if (cloth.cut != Cut.SERAPE && t.h > 10 && rng.nextInt(4) == 0) t.cut(1 + rng.nextInt(t.w - 2), 4 + rng.nextInt(t.h / 2));
         }
-        for (int i = 0; i < panels.length; i++) paint(shape.panels.get(i), new Area(panels[i], shape.panels.get(i).w, shape.panels.get(i).h));
+        for (int i = 0; i < panels.length; i++) {
+            rng = new Random(seed * 37L + i);
+            paint(shape.panels.get(i), new Area(panels[i], shape.panels.get(i).w, shape.panels.get(i).h));
+        }
         for (int i = 0; i < argb.length; i++) {
             if (argb[i] >>> 24 == 0) continue;
             // the grain of the game's wool, and threads bleached here and there
@@ -115,32 +106,28 @@ final class Weave {
 
     // --- what is woven in ---
 
-    /** Rows of a serape from the shoulder down; each has a colour for every distance from the middle of a diamond, or -1 for the dye. */
-    private int[][] bands() {
-        int[][] rows = new int[24][4];
-        for (int[] r : rows) java.util.Arrays.fill(r, -1);
-        List<Integer> pool = new ArrayList<>();
-        for (int c : NATURAL) if (distance(c, dye) > 40) pool.add(c);
-        int one = pool.remove(rng.nextInt(pool.size())), two = pool.remove(rng.nextInt(pool.size()));
-        int y = 2 + rng.nextInt(3), diamonds = rng.nextInt(2);
-        for (int band = 0; y < rows.length - 5; band++) {
-            if (band == diamonds) {
-                for (int i = 0; i < 5; i++) for (int d = 0; d < 4; d++) rows[y + i][d] = i == 0 || i == 4 ? one : d + Math.abs(i - 2) <= 1 ? two : -1;
-                y += 5;
-            } else {
-                int wide = 1 + rng.nextInt(2), c = rng.nextBoolean() ? one : two;
-                for (int i = 0; i < wide; i++) java.util.Arrays.fill(rows[y + i], c);
-                y += wide;
-            }
-            y += 2 + rng.nextInt(3);
+    private int thread(Cut cut, Shape.Strip s, int x, int y) {
+        int over = x + s.column;
+        char c;
+        if (cut == Cut.SERAPE) c = pattern.blanket(over, y);
+        else {
+            // figures stand upright and step down with the hem
+            int wide = pattern.wide(), middle = x - Math.floorMod(over, wide) + wide / 2;
+            int foot = Math.round(s.from + (s.to - s.from) * (middle + 0.5F) / s.width) - 6;
+            if (s.dots() < 9) return dye;
+            c = pattern.figure(over, y - foot + pattern.tall());
         }
-        return rows;
+        if (c == '.') return dye;
+        int thread = c == 'a' ? pattern.a : pattern.b;
+        // never lost against the dye
+        if (distance(thread, dye) < 45) thread = distance(CREAM, dye) < 90 ? Pattern.Old.CHARCOAL : CREAM;
+        return cut == Cut.CLOAK ? mix(dye, thread, 0.6F) : thread;
     }
 
     /** A scrap sewn on. */
     private void patch(Area t) {
         int w = 4, h = 4 + rng.nextInt(2), x0 = rng.nextInt(t.w - w + 1), y0 = 4 + rng.nextInt(t.h - h - 10);
-        int cloth = rng.nextBoolean() ? scale(dye, 0.78F) : mix(NATURAL[2 + rng.nextInt(6)], dye, 0.35F);
+        int cloth = mix(pattern.b, dye, 0.35F);
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 boolean rim = x == 0 || y == 0 || x == w - 1 || y == h - 1;

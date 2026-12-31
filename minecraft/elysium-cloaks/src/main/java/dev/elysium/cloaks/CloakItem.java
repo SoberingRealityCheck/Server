@@ -3,10 +3,7 @@ package dev.elysium.cloaks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -39,9 +36,6 @@ public final class CloakItem extends Item {
 
     public int color(ItemStack stack) { return DyedItemColor.getOrDefault(stack, cut.undyed) & 0xFFFFFF; }
 
-    /** Pieces from the creative menu, which have no weave of their own yet, take one from their colour. */
-    public static int weave(ItemStack stack) { return stack.getOrDefault(ElysiumCloaks.WEAVE, 0); }
-
     public static boolean hoodUp(ItemStack stack) { return cut(stack) == Cut.CLOAK && !stack.getOrDefault(ElysiumCloaks.HOOD_DOWN, false); }
 
     /** Right-clicking a cloak in an inventory, worn or not, with nothing on the cursor lowers or raises its hood. */
@@ -53,10 +47,5 @@ public final class CloakItem extends Item {
         player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 1.2F);
         slot.setChanged();
         return true;
-    }
-
-    @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity holder, EquipmentSlot slot) {
-        if (!stack.has(ElysiumCloaks.WEAVE)) stack.set(ElysiumCloaks.WEAVE, 1 + level.getRandom().nextInt(1 << 20));
     }
 }

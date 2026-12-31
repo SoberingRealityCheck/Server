@@ -20,8 +20,6 @@ import java.util.Map;
 public final class ElysiumCloaks implements ModInitializer {
     public static final String ID = "elysium_cloaks";
     public static final Map<Cut, CloakItem> ITEMS = new EnumMap<>(Cut.class);
-    /** Drawn once for each piece made: its hem, patches and stripes follow from it, so no two are quite alike. */
-    public static DataComponentType<Integer> WEAVE;
 
     /** On a cloak whose hood its wearer has lowered. */
     public static DataComponentType<Boolean> HOOD_DOWN;
@@ -30,8 +28,6 @@ public final class ElysiumCloaks implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        WEAVE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("weave"), DataComponentType.<Integer>builder()
-                .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
         HOOD_DOWN = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("hood_down"), DataComponentType.<Boolean>builder()
                 .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
         for (Cut cut : Cut.values()) {

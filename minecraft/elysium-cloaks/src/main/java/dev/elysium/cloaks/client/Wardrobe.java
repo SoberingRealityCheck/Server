@@ -63,10 +63,9 @@ public final class Wardrobe {
             entry.cloth = null;
             return;
         }
-        int weave = CloakItem.weave(back);
-        if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.weave != weave || entry.cloth.armored != armored || entry.cloth.helmet != helmet
+        if (entry.cloth == null || entry.cloth.cut != cut || entry.cloth.armored != armored || entry.cloth.helmet != helmet
                 || entry.cloth.hoodUp != CloakItem.hoodUp(back)) {
-            entry.cloth = new Cloth(cut, weave, armored, CloakItem.hoodUp(back), helmet);
+            entry.cloth = new Cloth(cut, who.getId(), armored, CloakItem.hoodUp(back), helmet);
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameRenderer.mainCamera().position().distanceToSqr(who.position()) < FAR * FAR) entry.cloth.tick(entry.body);

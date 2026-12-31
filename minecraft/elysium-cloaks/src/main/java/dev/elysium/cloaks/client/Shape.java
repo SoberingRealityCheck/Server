@@ -6,12 +6,11 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
  * How a piece is cut, in the way the game builds its own creatures: flat panels and boxes, tilted and overlapped, never bent.
  * What hangs is strips, each a few panels hinged end to end; the rest is stiff. Lengths are model pixels in the torso's frame
- * (see Body), and in the head's for a raised hood. Every piece is cut a little differently, by its weave number.
+ * (see Body), and in the head's for a raised hood. There is one cut of each piece.
  */
 final class Shape {
     /** Room left for armour: ours is made to stay within it, so none of it has to hide. */
@@ -42,50 +41,46 @@ final class Shape {
     }
 
     final Cut cut;
-    final int side;
+    /** The side a piece hangs lower on: the left (-1 would be the right), so that the right arm is free. */
+    static final int side = 1;
     final List<Strip> strips = new ArrayList<>();
     final List<Panel> panels = new ArrayList<>();
     /** Every hinge of every strip, one after another; the first of each strip is held. */
     int points;
     private final float grow;
 
-    /** Which side a piece hangs lower on: 1 is the left. */
-    static int side(int weave) { return (weave * 0x9E3779B9 >>> 31) == 0 ? 1 : -1; }
-
-    Shape(Cut cut, int weave, boolean armored, boolean hoodUp, boolean helmet) {
+    Shape(Cut cut, boolean armored, boolean hoodUp, boolean helmet) {
         this.cut = cut;
-        side = side(weave);
         grow = armored ? ARMOR : 0;
-        Random rng = new Random(weave * 7919L + cut.ordinal());
         switch (cut) {
-            case CAPE -> cape(rng);
-            case CLOAK -> cloak(rng, hoodUp, helmet);
-            case SERAPE -> serape(rng);
+            case CAPE -> cape();
+            case CLOAK -> cloak(hoodUp, helmet);
+            case SERAPE -> serape();
         }
     }
 
     // --- the three pieces ---
 
     /** A torn length of cloth thrown over one shoulder, long on that side and climbing away on the other, under a wound scarf. */
-    private void cape(Random rng) {
-        float back = 3.2F + grow, slant = 0.75F + rng.nextFloat() * 0.3F, long_ = 14.5F + rng.nextFloat() * 2;
+    private void cape() {
+        float back = back(), slant = 0.9F, long_ = 15.5F;
         row(new float[]{5.9F, 0, -4.4F}, new int[]{7, 6, 4}, back, 1, long_, slant);
         yoke(side, 9.3F + grow, back);
-        beside(side, 6 + rng.nextInt(3), 8 + rng.nextInt(4));
-        row(new float[]{6.9F}, new int[]{5}, front(), -1, 1 + rng.nextInt(2), 0.8F);
-        scarf(rng, 4.5F);
+        beside(side, 7, 10);
+        row(new float[]{6.9F}, new int[]{5}, front(), -1, 2, 0.8F);
+        scarf(4.5F);
     }
 
     /**
      * One cloth from the hood down: over one shoulder, slanting across the chest to the belt, and long behind. The other
      * shoulder and arm are free.
      */
-    private void cloak(Random rng, boolean hoodUp, boolean helmet) {
-        float edge = 3.4F + grow, g = grow * 0.7F;
-        row(new float[]{6.1F, 0, -4.6F}, new int[]{7, 7, 4}, edge, 1, 15 + rng.nextFloat() * 1.5F, 0.55F + rng.nextFloat() * 0.25F);
-        row(new float[]{6.2F, 0, -3.9F}, new int[]{7, 7, 3}, front(), -1, 8 + rng.nextFloat(), 0.8F + rng.nextFloat() * 0.2F);
+    private void cloak(boolean hoodUp, boolean helmet) {
+        float edge = back(), g = grow * 0.7F;
+        row(new float[]{6.1F, 0, -4.6F}, new int[]{7, 7, 4}, edge, 1, 15.8F, 0.7F);
+        row(new float[]{6.2F, 0, -3.9F}, new int[]{7, 7, 3}, front(), -1, 8.5F, 0.9F);
         yoke(side, 9.3F + grow, edge);
-        beside(side, 11 + rng.nextInt(2), 14 + rng.nextInt(3));
+        beside(side, 11, 15);
         // the free shoulder: only the edge of the cloth, lying close to the neck
         yoke(-side, 5.6F, edge);
         // folds round the neck, tilted towards the covered shoulder, that join the hood to the rest
@@ -101,14 +96,14 @@ final class Shape {
     }
 
     /** A blanket worn turned: low on one side, before and behind, and slipped off the other shoulder. */
-    private void serape(Random rng) {
-        float edge = 3.3F + grow;
-        row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, front(), -1, 11 + rng.nextFloat() * 2, 0.45F + rng.nextFloat() * 0.3F);
-        row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, edge, 1, 12 + rng.nextFloat() * 2, 0.3F + rng.nextFloat() * 0.3F);
+    private void serape() {
+        float edge = back();
+        row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, front(), -1, 12, 0.6F);
+        row(new float[]{6.2F, 0, -5}, new int[]{7, 7, 5}, edge, 1, 13, 0.45F);
         yoke(side, 9.3F + grow, edge);
         yoke(-side, 7.2F, edge);
-        beside(side, 12 + rng.nextInt(3), 12 + rng.nextInt(3));
-        scarf(rng, 4.5F);
+        beside(side, 13, 13);
+        scarf(4.5F);
     }
 
     // --- parts ---
@@ -120,6 +115,9 @@ final class Shape {
 
     /** Armour is deepest at the chest, so there is more room there. */
     private float front() { return grow > 0 ? 4.8F : 3.3F; }
+
+    /** Behind, a collar or a short mantle may stand out a little. */
+    private float back() { return grow > 0 ? 5.1F : 3.3F; }
 
     /** Strips side by side, given towards the low side. Their hem is one line: so long at the middle, and so much longer each pixel. */
     private void row(float[] at, int[] wide, float z, int out, float middle, float slant) {
@@ -151,8 +149,8 @@ final class Shape {
     }
 
     /** Cloth wound twice round the neck, each turn tilted its own way, and the corner of it hanging in front. */
-    private void scarf(Random rng, float corner) {
-        float g = grow * 0.8F, tilt = 0.08F + rng.nextFloat() * 0.06F;
+    private void scarf(float corner) {
+        float g = grow * 0.8F, tilt = 0.11F;
         box(0, 0.3F - g, 0.1F, 11 + 2 * g, 3, 9 + 2 * g, 0.1F, 0, side * tilt, Panel.Kind.ROLL);
         box(side * 0.2F, -1.1F - g, 0.2F, 10 + 2 * g, 2, 9 + g, 0.05F, 0, -side * tilt * 0.8F, Panel.Kind.ROLL);
         // a square turned on its corner

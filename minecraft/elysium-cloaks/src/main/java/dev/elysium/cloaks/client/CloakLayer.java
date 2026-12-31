@@ -29,7 +29,7 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** How dark its inside is. */
     private static final int LINING = 0xFFB4ACA8;
     private static final int KEPT = 64;
-    private record Key(Cut cut, int weave, int color, boolean hoodUp, boolean helmet, boolean armored) {}
+    private record Key(Cut cut, int color, boolean hoodUp, boolean helmet, boolean armored) {}
 
     private record Painted(Identifier id, int width, int height, int[] strips, int[] panels, int clasp) {}
 
@@ -82,13 +82,13 @@ final class CloakLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     private static Painted painted(Cloth cloth, int color) {
-        Key key = new Key(cloth.cut, cloth.weave, color, cloth.hoodUp, cloth.helmet, cloth.armored);
+        Key key = new Key(cloth.cut, color, cloth.hoodUp, cloth.helmet, cloth.armored);
         Painted have = PAINTED.get(key);
         if (have != null) return have;
         Weave w = new Weave(cloth, color, wool());
         NativeImage image = new NativeImage(w.width, w.height, false);
         for (int y = 0; y < w.height; y++) for (int x = 0; x < w.width; x++) image.setPixel(x, y, w.argb[y * w.width + x]);
-        Identifier id = ElysiumCloaks.id("woven/" + cloth.cut.id + "_" + Integer.toHexString(cloth.weave) + "_" + Integer.toHexString(color) + (cloth.hoodUp ? "_up" : "") + (cloth.helmet ? "_helmet" : "") + (cloth.armored ? "_armor" : ""));
+        Identifier id = ElysiumCloaks.id("woven/" + cloth.cut.id + "_" + Integer.toHexString(color) + (cloth.hoodUp ? "_up" : "") + (cloth.helmet ? "_helmet" : "") + (cloth.armored ? "_armor" : ""));
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
         Painted p = new Painted(id, w.width, w.height, w.strips, w.panels, w.clasp);
         PAINTED.put(key, p);
