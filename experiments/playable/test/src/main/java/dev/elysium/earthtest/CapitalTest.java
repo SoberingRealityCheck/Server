@@ -83,7 +83,7 @@ public final class CapitalTest extends GearTest {
             check("a find of " + b.table() + " lies there", on(() -> id(level().getBlockState(at).getBlock())).contains("suspicious_gravel"), at.toShortString() + " " + on(() -> level().getBlockState(at)));
         }
         // Where nothing lives that carries a rider, as in the lowlands about Kigume, nobody rides.
-        if (!kind.equals("FlowerCity") && !kind.equals("TwinCity")) section("the riders", () -> {
+        if (!Set.of("FlowerCity", "TwinCity", "HearthCity").contains(kind)) section("the riders", () -> {
             Set<String> who = new HashSet<>();
             goTo(middle.above(40));
             boolean there = until(400, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(reach))) if (m.getVehicle() != null) who.add(worn(m) + " at " + m.blockPosition().subtract(middle).toShortString()); return !who.isEmpty(); });
@@ -107,14 +107,14 @@ public final class CapitalTest extends GearTest {
             check("wardens stand in the court", !inward.isEmpty(), inward);
             check("a pack animal is on the road", !load.isEmpty(), load);
         });
+        if (kind.equals("FlowerCity") || kind.equals("HearthCity")) section("the leash", () -> {
+            goTo(middle.above(12));
+            Set<String> led = new HashSet<>();
+            boolean there = until(600, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(130, 50, 130)))
+                if (m.isLeashed()) led.add(kind(m) + " led by " + (m.getLeashHolder() instanceof Mob h ? worn(h) : "nobody") + " at " + m.blockPosition().subtract(middle).toShortString()); return led.stream().anyMatch(l -> l.startsWith("minecraft:armadillo led by minecraft")); });
+            check("someone leads an animal", there, led);
+        });
         if (Set.of("FlowerCity", "TwinCity", "FanCity").contains(kind)) {
-            if (kind.equals("FlowerCity")) section("the wrangler", () -> {
-                goTo(middle.above(12));
-                Set<String> led = new HashSet<>();
-                boolean there = until(600, () -> { for (Mob m : level().getEntitiesOfClass(Mob.class, new AABB(middle).inflate(130, 50, 130)))
-                    if (m.isLeashed()) led.add(kind(m) + " led by " + (m.getLeashHolder() instanceof Mob h ? worn(h) : "nobody") + " at " + m.blockPosition().subtract(middle).toShortString()); return led.stream().anyMatch(l -> l.startsWith("minecraft:armadillo led by minecraft")); });
-                check("someone walks an armadillo", there, led);
-            });
             section("the water", () -> {
                 // Whatever was going to run has done so after a minute.
                 Set<BlockPos> running = new HashSet<>();

@@ -74,6 +74,8 @@ Ruin c = RuinView.made(seed, seed * 0x9E3779B97F4A7C15L, EarthCastles.gloom(seed
                 tally[1]++;
                 if (got) tally[0]++; else {
                     lost.append(' ').append(spot.getKey());
+                    // And from above, about it: how high one gets there, in letters.
+                    if (Boolean.getBoolean("map")) for (int k = -26; k <= 26; k++) { StringBuilder row = new StringBuilder("map "); for (int i = -26; i <= 26; i++) { int top = -99; for (int y = s[1] - c.base + 3; y > s[1] - c.base - 24 && top < -90; y--) if (Math.abs(s[0] + i) < REACH && Math.abs(s[2] + k) < REACH && y > -DEEP && seen.get(at(s[0] + i, y, s[2] + k))) top = y; row.append(top < -90 ? '.' : (char) ('a' + Math.floorMod(top, 26))); } System.out.println(row); }
                     // How far up from it one does get, for finding what is in the way.
                     if (Boolean.getBoolean("name")) for (int y = s[1] - c.base + 2; y > s[1] - c.base - 24; y--) { int n = 0; for (int i = -9; i <= 9; i++) for (int k = -9; k <= 9; k++) if (Math.hypot(i, k) < 9 && y > -DEEP && seen.get(at(s[0] + i, y, s[2] + k))) n++; System.out.println("reached to " + (y + c.base - s[1]) + ": " + n); }
                     // And in cuts through it, toward the middle and across: # solid, . where one gets to.
