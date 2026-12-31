@@ -52,7 +52,8 @@ final class Finds {
             // Tall buildings are likelier, but any may hold one.
             double score = Math.pow(noise.hash(x, z, 120), 1 / (1 + Math.min(1600, o.height[i]) / 160.0));
             if (score > best[q]) { best[q] = score; pick[q] = new int[]{x, z}; }
-            double cellar = noise.hash(x, z, 134);
+            // Only what stands over 16 m is sure to have a cellar.
+            double cellar = Math.pow(noise.hash(x, z, 134), 1 / (1 + Math.min(400, o.height[i]) / 40.0));
             if (cellar > deepest[q]) { deepest[q] = cellar; low[q] = new int[]{x, z}; }
             if (o.height[i] >= 550 && o.height[i] > tallest[q]) { tallest[q] = o.height[i]; tall[q] = new int[]{x, z}; }
         }
