@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "elysium_flora:block/stripped_beech_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "elysium_flora:block/stripped_beech_log"
+    },
+    "axis=z": {
+      "model": "elysium_flora:block/stripped_beech_log_horizontal",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "elysium_mounts:iron_horseshoes",
+    "minecraft:netherite_ingot"
+  ],
+  "result": {
+    "id": "elysium_mounts:adamant_horseshoes"
+  }
+}

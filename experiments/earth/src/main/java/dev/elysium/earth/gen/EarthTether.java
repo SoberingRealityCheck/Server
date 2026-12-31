@@ -22,7 +22,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
  * Albuquerque to the Gulf (bake/bake_tether.py). The course is laid beforehand, a place every 2400 blocks; each stretch
  * between two places is a {@link Tether}, made from the world's seed when someone comes near.
  *
- * <p>It is not in the world yet. -Delysium.earth.tether=all lays all of it, =300-303 only these stretches, torn at both ends.
+ * <p>None lies where players had been before there was a tether. -Delysium.earth.tether=none leaves it out, =300-303 lays only these stretches, torn at both ends.
  */
 final class EarthTether implements Built {
     /** The tiles its lie is read from: 16 m, so that near and far agree and a far view fetches nothing fine. */
@@ -38,6 +38,10 @@ final class EarthTether implements Built {
     private final BiFunction<Integer, Integer, Decay> climate;
     private final long seed;
     private final EarthSites sites;
+    /** Whether players had been within so many blocks of a place before there was a tether. */
+    interface Visited { boolean at(int x, int z, int reach); }
+    private final Visited visited;
+    private final ConcurrentHashMap<Long, Boolean> laid = new ConcurrentHashMap<>();
     /** Blocks from the middle of the broken station to the first torn end, and how far any of it reaches. */
     private static final int STUMP = 250, STATION = 420;
     private final BrokenStation[] station = new BrokenStation[1];
@@ -48,13 +52,14 @@ final class EarthTether implements Built {
     private record Region(int i, int j, List<Tether> near) {}
     private final ThreadLocal<Region> region = new ThreadLocal<>();
 
-    EarthTether(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, EarthSites sites, long seed) {
-        this.sites = sites;
+    EarthTether(Land land, Noise noise, BiFunction<Integer, Integer, Decay> climate, EarthSites sites, Visited visited, long seed) {
+        this.sites = sites; this.visited = visited;
         this.land = land; this.noise = noise; this.climate = climate; this.seed = seed;
-        String asked = System.getProperty("elysium.earth.tether", "");
+        String asked = System.getProperty("elysium.earth.tether", "all");
         String[] part = asked.split("-");
-        first = asked.isBlank() ? 0 : asked.equals("all") ? 0 : Integer.parseInt(part[0]);
-        last = asked.isBlank() ? -1 : asked.equals("all") ? course.length - 2 : Math.min(course.length - 2, Integer.parseInt(part[part.length - 1]));
+        boolean all = asked.equals("all"), none = asked.equals("none");
+        first = all || none ? 0 : Integer.parseInt(part[0]);
+        last = none ? -1 : all ? course.length - 2 : Math.min(course.length - 2, Integer.parseInt(part[part.length - 1]));
     }
 
     private static int[][] read() {
@@ -82,11 +87,20 @@ final class EarthTether implements Built {
         return new Tether.End(course[i][0], sum / 25 + 4.5, course[i][1], heading, torn);
     }
 
+    /** Whether a stretch lies there: not where land was visited before there was a tether, which stays as it was. The next ones end torn. */
+    private boolean laid(int i) {
+        return i >= first && i <= last && Squares.of(laid, i, k -> {
+            int[] a = course[i], b = course[i + 1];
+            for (int n = 0; n <= 4; n++) if (visited.at(a[0] + (b[0] - a[0]) * n / 4, a[1] + (b[1] - a[1]) * n / 4, STRAY + 100)) return false;
+            return true;
+        });
+    }
+
     Tether stretch(int i) {
         return Squares.of(stretches, i, k -> {
             // Slack changes over some tens of kilometres.
             double slack = noise.even(i * (double) APART, 0, 30_000, 7302);
-            Tether made = new Tether(end(i, i == first), end(i + 1, i == last), slack, HashCommon.mix(seed ^ (i + 1) * 0x9E3779B97F4A7C15L), this::height, climate.apply(course[i][0], course[i][1]));
+            Tether made = new Tether(end(i, !laid(i - 1)), end(i + 1, !laid(i + 1)), slack, HashCommon.mix(seed ^ (i + 1) * 0x9E3779B97F4A7C15L), this::height, climate.apply(course[i][0], course[i][1]));
             System.out.println("[tether] " + i + " slack " + Math.round(100 * slack) + "% from " + course[i][0] + " " + course[i][1] + ", " + made.x.length + " long, arches "
                     + made.arches.stream().map(a -> (int) made.x[a.at()] + " " + (int) made.y[a.at()] + " " + (int) made.z[a.at()] + " high " + (int) a.height()).toList()
                     + ", breaks " + made.breaks.stream().map(b -> { int at = (int) Math.clamp(b.at(), 0, made.x.length - 1); return (int) made.x[at] + " " + (int) made.y[at] + " " + (int) made.z[at]; }).toList());
@@ -100,11 +114,15 @@ final class EarthTether implements Built {
         return new int[]{(int) (course[0][0] - STUMP * Math.cos(heading)), (int) (course[0][1] - STUMP * Math.sin(heading))};
     }
 
+    /** Whether the station stands: under the same rule as {@link #laid}. */
+    private boolean stands(int[] at) { return Squares.of(laid, -1, k -> !visited.at(at[0], at[1], STATION + 100)); }
+
     /** The broken station, if any of it may be within a square of columns. It stands where the line begins, and only when that is laid. */
     private BrokenStation station(int x0, int z0, int x1, int z1) {
         if (first != 0 || last < 0) return null;
         int[] at = stump();
         if (at[0] - STATION > x1 || at[0] + STATION < x0 || at[1] - STATION > z1 || at[1] + STATION < z0) return null;
+        if (!stands(at)) return null;
         BrokenStation made;
         synchronized (station) {
             made = station[0];
@@ -154,7 +172,7 @@ final class EarthTether implements Built {
         double mx = (x0 + (double) x1) / 2, mz = (z0 + (double) z1) / 2, reach = STRAY + Math.hypot(x1 - x0, z1 - z0) / 2;
         for (int i = first; i <= last; i++) {
             // The course runs east: most of it is ruled out at a glance.
-            if (course[i + 1][0] < x0 - STRAY - APART || course[i][0] > x1 + STRAY + APART || off(i, mx, mz) > reach) continue;
+            if (course[i + 1][0] < x0 - STRAY - APART || course[i][0] > x1 + STRAY + APART || off(i, mx, mz) > reach || !laid(i)) continue;
             if (found.isEmpty()) found = new ArrayList<>(2);
             found.add(stretch(i));
         }
@@ -176,8 +194,8 @@ final class EarthTether implements Built {
     boolean within(int x, int z, int margin) {
         if (last < 0) return false;
         int[] stump = stump();
-        if (first == 0 && Math.hypot(stump[0] - x, stump[1] - z) < STATION + margin) return true;
-        for (int i = first; i <= last; i++) if (Math.abs(course[i][0] - x) < STRAY + APART + margin && off(i, x, z) < STRAY + margin) return true;
+        if (first == 0 && stands(stump) && Math.hypot(stump[0] - x, stump[1] - z) < STATION + margin) return true;
+        for (int i = first; i <= last; i++) if (Math.abs(course[i][0] - x) < STRAY + APART + margin && off(i, x, z) < STRAY + margin && laid(i)) return true;
         return false;
     }
 

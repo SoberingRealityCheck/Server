@@ -38,7 +38,8 @@ public class Stage implements ClientModInitializer {
     private long until, since;
     private boolean asked, use;
     private Entity watched;
-    private Vec3 ride;
+    private Vec3 ride, rode;
+    private long rodeAt;
 
     @Override
     public void onInitializeClient() {
@@ -178,7 +179,8 @@ public class Stage implements ClientModInitializer {
             case "recipes" -> server.execute(() -> {                   // recipes: which of the forage recipes exist, and which the player's book shows
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
                 StringBuilder out = new StringBuilder(rest + " recipes");
-                for (String id : List.of("flour_from_acorns", "roasted_pinyon_nuts", "roasted_pinyon_nuts_from_campfire", "prickly_pear_jelly", "flour_from_cattails", "bark_tea")) {
+                for (String id : List.of("flour_from_acorns", "roasted_pinyon_nuts", "roasted_pinyon_nuts_from_campfire", "prickly_pear_jelly", "flour_from_cattails", "bark_tea",
+                        "trail_tea", "sage_tea", "root_tea", "berry_tea", "cooling_draught", "fernseed_tea")) {
                     var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.withDefaultNamespace(id));
                     out.append(" ").append(id).append(server.getRecipeManager().byKey(key).isEmpty() ? "=MISSING" : sp.getRecipeBook().contains(key) ? "=shown" : "=hidden");
                 }
@@ -192,9 +194,10 @@ public class Stage implements ClientModInitializer {
                 var found = server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, server.overworld());
                 log("craft " + rest + " = " + found.map(r -> r.value().assemble(grid) + " by " + r.id().identifier() + ", leaves " + r.value().getRemainingItems(grid).stream().filter(i -> !i.isEmpty()).toList()).orElse("nothing"));
             });
-            case "eat" -> server.execute(() -> {                       // eat ITEM: what is left and what it does
+            case "eat" -> server.execute(() -> {                       // eat ITEM: what is left and what it does to a poisoned player
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
                 sp.removeAllEffects();
+                sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 999));
                 var left = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(rest))).finishUsingItem(server.overworld(), sp);
                 log("eat " + rest + ": left " + left + ", " + sp.getActiveEffects());
             });
@@ -205,6 +208,38 @@ public class Stage implements ClientModInitializer {
                 for (int i = 0; i < Integer.parseInt(a[1]); i++)
                     for (var d : net.minecraft.world.level.block.Block.getDrops(state, server.overworld(), sp.blockPosition(), null)) sum.merge(d.getItem().toString(), d.getCount(), Integer::sum);
                 log("drops " + rest + " at " + sp.blockPosition().toShortString() + ": " + sum);
+            });
+            case "cut" -> server.execute(() -> {                       // cut BLOCK TOOL|hand|silk N [lower|upper] [wet]: a survival player breaks N of them
+                ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
+                var level = server.overworld();
+                var held = sp.getMainHandItem().copy();
+                var tool = a[1].equals("hand") ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(
+                        BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(a[1].equals("silk") ? "minecraft:iron_pickaxe" : a[1])));
+                if (a[1].equals("silk")) tool.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                        .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+                var state = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(a[0])).defaultBlockState();
+                var half = net.minecraft.world.level.block.DoublePlantBlock.HALF;
+                boolean tall = state.hasProperty(half), wet = rest.endsWith("wet");
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                var sum = new java.util.TreeMap<String, Integer>();
+                sp.setGameMode(GameType.SURVIVAL);
+                for (int i = 0; i < Integer.parseInt(a[2]); i++) {
+                    var ground = sp.blockPosition().offset(i % 12 - 6, 8, i / 12 % 12 - 6);
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool.copy());
+                    level.setBlock(ground, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 18);
+                    if (wet) level.setBlock(ground.below(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 18);
+                    level.setBlock(ground.above(), state, 18);
+                    if (tall) level.setBlock(ground.above(2), state.setValue(half, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 18);
+                    sp.gameMode.destroyBlock(ground.above(rest.contains("upper") ? 2 : 1));
+                    for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(ground).inflate(3))) {
+                        sum.merge(e.getItem().getHoverName().getString() + " (" + e.getItem().getItem() + ")", e.getItem().getCount(), Integer::sum);
+                        e.discard();
+                    }
+                    for (int y = 2; y >= -1; y--) level.setBlock(ground.above(y), air, 18);
+                }
+                sp.setGameMode(GameType.CREATIVE);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+                log("cut " + rest + ": " + sum);
             });
             case "toss" -> server.execute(() -> {                      // toss ITEM N: throws it down, as with the drop key
                 ServerPlayer sp = server.getPlayerList().getPlayers().getFirst();
@@ -224,6 +259,23 @@ public class Stage implements ClientModInitializer {
             case "place" -> {                                          // right-clicks the block under the crosshair with what is in hand
                 if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) log("place " + mc.player.getMainHandItem() + ": " + mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
             }
+            case "key" -> {                                            // key NAME on|off|tap: as if pressed (names as in options.txt: key.forward)
+                var k = net.minecraft.client.KeyMapping.get(a[0]);
+                if (a[1].equals("tap")) net.minecraft.client.KeyMapping.click(k.getDefaultKey());
+                else k.setDown(a[1].equals("on"));
+            }
+            case "view" -> mc.options.setCameraType(rest.equals("back") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : rest.equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+            case "turn" -> { mc.player.setYRot(Float.parseFloat(a[0])); mc.player.setXRot(Float.parseFloat(a[1])); }
+            case "mode" -> server.execute(() -> command(server, "gamemode " + rest + " @a"));
+            case "mount" -> {                                          // what the player rides and how fast it has gone since the last time
+                Entity v = mc.player.getVehicle();
+                if (v == null) { log("riding nothing"); return true; }
+                if (rode != null && mc.player.tickCount > rodeAt) log(String.format("riding %s %s: %.1f blocks/s, climbed %.1f, heading %.0f, looking %.0f, health %.0f %s", BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()), rest,
+                        v.position().subtract(rode).horizontalDistance() * 20 / (mc.player.tickCount - rodeAt), v.getY() - rode.y, net.minecraft.util.Mth.wrapDegrees(v.getYRot()), net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot()), ((net.minecraft.world.entity.LivingEntity) v).getHealth(), v.blockPosition().toShortString()));
+                rode = v.position();
+                rodeAt = mc.player.tickCount;                       // the client moves a mount, and falls behind the server on a slow computer
+            }
+            case "bag" -> mc.setScreenAndShow(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case "shut" -> mc.setScreenAndShow(null);
             case "fov" -> mc.options.fov().set(Integer.parseInt(rest));
             case "hud" -> { if (mc.gui.hud.isHidden() != rest.equals("off")) mc.gui.hud.toggle(); }

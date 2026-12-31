@@ -15,7 +15,7 @@ final class TetherLay {
         System.setProperty("elysium.earth.tether", a[2] + "-" + a[3]);
         long seed = net.minecraft.world.level.levelgen.WorldOptions.parseSeed(a[1]).orElseThrow();
         Land land = new Land(new TileSource.Folder(Path.of(a[0])), 12, seed, (x, z) -> 0.5);
-        EarthTether tether = new EarthTether(land, new Noise(seed), (x, z) -> { double[] at = WorldFrame.toLonLat(x, z); return Decay.at(at[0], at[1]); }, new EarthSites(land, net.minecraft.core.registries.BuiltInRegistries.BLOCK, seed), seed);
+        EarthTether tether = new EarthTether(land, new Noise(seed), (x, z) -> { double[] at = WorldFrame.toLonLat(x, z); return Decay.at(at[0], at[1]); }, new EarthSites(land, net.minecraft.core.registries.BuiltInRegistries.BLOCK, seed), (x, z, reach) -> false, seed);
         if (a[2].equals("0")) tether.skyTop(-744060 - 250, 468586);
         for (int i = Integer.parseInt(a[2]); i <= Integer.parseInt(a[3]); i++) {
             Tether t = tether.stretch(i);

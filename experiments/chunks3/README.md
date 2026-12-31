@@ -40,6 +40,11 @@ a player saw one end of, are saved whole once players have left.
 
 Check it with `experiments/earth/tools/joins.py` (raised, lowered and slightly different maps).
 
+Before a release that changes the generator, plants, structures or the map, run `experiments/earth/tools/audit.py` on a copy of
+the live save, once with the live build and once with the new one (`--before`). It takes about eight minutes a run and says what
+would come out differently inside visited land (which stays as saved) and up to 192 blocks beside it. "Not kept as noted" must be 0,
+"tops not in the save" near 0. In a cloud thread, `cloudflare/earth/nearby.py` stands in for the tile service.
+
 Not to be changed in a world meant to last: its seed, the map projection and Y scale, the sea level (`sea_level.txt`), and
 the names of blocks and biomes, as saved cubes lose what they can't find. Not covered: the Nether, a river that moves
 sideways (it ends in a bank), towns, sunken courts, gates and workshops whose place or height changes near visited land,

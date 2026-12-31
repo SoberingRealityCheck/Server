@@ -222,14 +222,16 @@ def blossom(eid, eco):
     """For each blossom block in the region's trees, the leaf beside it that tells the tree, and when that tree blooms."""
     with open(os.path.join(seasons.SD, "tree_bloom.yaml"), encoding="utf-8") as f: trees = seasons.yaml.load(f, Loader=seasons._Strict)
     if bad := set(trees) - set(db.plants()): raise SystemExit(f"tree_bloom.yaml: unknown plant: {', '.join(sorted(bad))}")
-    if len({(t["block"], t["leaf"]) for t in trees.values()}) != len(trees): raise SystemExit("tree_bloom.yaml: two trees share block and leaf")
-    here, out = {p for part in eco.values() if isinstance(part, dict) for p in part}, {}
+    here, out, seen = {p for part in eco.values() if isinstance(part, dict) for p in part}, {}, {}
     for p, t in sorted(trees.items()):
         if p not in here: continue
-        tree = out.setdefault(t["block"], {})[t["leaf"]] = {"months": shifted(t["months"], seasons.classes(eid)[0])}
+        seen.setdefault(t["block"], []).append(p)
+        tree = {"months": shifted(t["months"], seasons.classes(eid)[0])}
         if "show" in t: tree |= {"show": t["show"], "tint": int(t["tint"][1:], 16)}
+        for leaf in (t["leaf"], t.get("was")):
+            if leaf: out.setdefault(t["block"], {})[leaf] = tree
     # far land is not told which leaf is beside a blossom
-    if shared := [b for b, leaves in out.items() if len(leaves) > 1]: raise SystemExit(f"{eid} {eco['name']}: two trees bloom with {', '.join(shared)}")
+    if shared := [b for b, own in seen.items() if len(own) > 1]: raise SystemExit(f"{eid} {eco['name']}: two trees bloom with {', '.join(shared)}")
     return out
 
 

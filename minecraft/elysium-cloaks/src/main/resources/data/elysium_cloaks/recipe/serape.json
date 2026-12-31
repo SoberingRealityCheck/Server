@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:glowstone_dust",
+    "E": "minecraft:blaze_rod",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "WWW",
+    "AEA",
+    "WWW"
+  ],
+  "result": {
+    "id": "elysium_cloaks:serape"
+  }
+}

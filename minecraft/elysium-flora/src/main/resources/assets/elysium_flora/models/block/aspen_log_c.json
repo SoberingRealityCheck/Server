@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "elysium_flora:block/aspen_log",
+    "east": "elysium_flora:block/aspen_log",
+    "south": "elysium_flora:block/aspen_log_brow",
+    "west": "elysium_flora:block/aspen_log",
+    "particle": "elysium_flora:block/aspen_log",
+    "up": "elysium_flora:block/aspen_log_top",
+    "down": "elysium_flora:block/aspen_log_top"
+  }
+}

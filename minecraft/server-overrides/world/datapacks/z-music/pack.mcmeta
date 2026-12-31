@@ -1,0 +1,15 @@
+{
+  "pack": {
+    "description": "Elysium: folk and classical tunes only",
+    "min_format": 88,
+    "max_format": 107.1
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "^immersive_melodies$",
+        "path": "^melody/(?!(1st_turks_march|a_hunting_we_will_go|allewander|ally_croker|branda_schottisch|chinder_vo_jaun|chuchirast|clog_waltz|cooleys|drunken_sailor|elise_polka|en_alte_plaffeyer|gallopede|hopser_walzer|les_180_pucelles|mondscheinsonate|mountain_king|row_row_row_your_boat|the_whistler|wet_hands)\\.midi$)"
+      }
+    ]
+  }
+}

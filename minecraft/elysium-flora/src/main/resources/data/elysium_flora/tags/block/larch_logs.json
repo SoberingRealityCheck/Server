@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:larch_log",
+    "elysium_flora:larch_wood",
+    "elysium_flora:stripped_larch_log",
+    "elysium_flora:stripped_larch_wood"
+  ]
+}

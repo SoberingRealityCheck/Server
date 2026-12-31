@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "elysium_flora:elm_planks"
+  ],
+  "result": {
+    "id": "elysium_flora:elm_button"
+  }
+}

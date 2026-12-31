@@ -7910,6 +7910,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -7964,6 +7970,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -8019,6 +8031,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -8076,6 +8094,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -8134,6 +8158,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -8195,6 +8225,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -8256,6 +8292,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -12074,6 +12116,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12143,6 +12191,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12212,6 +12266,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12278,6 +12338,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12342,6 +12408,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12406,6 +12478,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12475,6 +12553,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12544,6 +12628,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12613,6 +12703,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12682,6 +12778,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -12749,6 +12851,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -12816,6 +12924,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -12883,6 +12997,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -12947,6 +13067,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -13009,6 +13135,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -13076,6 +13208,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -13143,6 +13281,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -13210,6 +13354,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -13277,6 +13427,12 @@
      "weight": 1,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -15001,6 +15157,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15051,6 +15219,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15101,6 +15281,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15151,6 +15343,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15199,6 +15403,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15251,6 +15467,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15301,6 +15529,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15351,6 +15591,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15405,6 +15657,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15453,6 +15717,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15504,6 +15780,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15555,6 +15843,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15604,6 +15904,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15653,6 +15965,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15701,6 +16025,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15753,6 +16089,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15800,6 +16148,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15847,6 +16207,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15898,6 +16270,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -15957,6 +16341,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16004,6 +16400,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16056,6 +16464,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16115,6 +16535,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16170,6 +16602,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16229,6 +16673,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16288,6 +16744,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16344,6 +16812,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16403,6 +16883,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16458,6 +16950,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -16513,6 +17017,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -17001,6 +17517,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17062,6 +17584,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17117,6 +17645,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17175,6 +17709,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17231,6 +17771,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17287,6 +17833,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17340,6 +17892,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17395,6 +17953,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17447,6 +18011,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17500,6 +18070,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17555,6 +18131,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17613,6 +18195,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17674,6 +18262,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17726,6 +18320,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17781,6 +18381,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17842,6 +18448,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17897,6 +18509,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -17953,6 +18571,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18010,6 +18634,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18063,6 +18693,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18115,6 +18751,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18176,6 +18818,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18237,6 +18885,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18298,6 +18952,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18359,6 +19019,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18420,6 +19086,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18481,6 +19153,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18542,6 +19220,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18603,6 +19287,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18664,6 +19354,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18725,6 +19421,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18786,6 +19488,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18847,6 +19555,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18908,6 +19622,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -18969,6 +19689,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19030,6 +19756,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19091,6 +19823,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19152,6 +19890,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19213,6 +19957,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19274,6 +20024,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19335,6 +20091,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19396,6 +20158,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19457,6 +20225,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19518,6 +20292,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19579,6 +20359,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19640,6 +20426,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19701,6 +20493,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19762,6 +20560,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19823,6 +20627,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19884,6 +20694,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -19945,6 +20761,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20006,6 +20828,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20067,6 +20895,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20128,6 +20962,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20189,6 +21029,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20250,6 +21096,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20311,6 +21163,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20372,6 +21230,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20433,6 +21297,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20494,6 +21364,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20555,6 +21431,12 @@
      "weight": 2,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20613,6 +21495,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20676,6 +21564,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20734,6 +21628,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20792,6 +21692,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20855,6 +21761,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20911,6 +21823,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -20970,6 +21888,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21027,6 +21951,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21086,6 +22016,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21138,6 +22074,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21194,6 +22136,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21251,6 +22199,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21310,6 +22264,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21368,6 +22328,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21422,6 +22388,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21479,6 +22451,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21536,6 +22514,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21599,6 +22583,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21658,6 +22648,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21714,6 +22710,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21777,6 +22779,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21840,6 +22848,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21903,6 +22917,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -21966,6 +22986,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22029,6 +23055,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22092,6 +23124,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22155,6 +23193,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22218,6 +23262,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22281,6 +23331,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22344,6 +23400,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22407,6 +23469,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22470,6 +23538,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22533,6 +23607,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22596,6 +23676,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22659,6 +23745,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22722,6 +23814,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22785,6 +23883,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22848,6 +23952,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22911,6 +24021,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -22974,6 +24090,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23037,6 +24159,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23100,6 +24228,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23163,6 +24297,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23226,6 +24366,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23289,6 +24435,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23352,6 +24504,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23415,6 +24573,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23478,6 +24642,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23541,6 +24711,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23604,6 +24780,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23875,6 +25057,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23933,6 +25121,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -23988,6 +25182,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24045,6 +25245,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24101,6 +25307,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24157,6 +25369,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24213,6 +25431,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24275,6 +25499,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24337,6 +25567,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24399,6 +25635,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24461,6 +25703,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24523,6 +25771,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24585,6 +25839,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24647,6 +25907,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24709,6 +25975,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24771,6 +26043,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24833,6 +26111,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24895,6 +26179,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -24957,6 +26247,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25019,6 +26315,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25081,6 +26383,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25143,6 +26451,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25205,6 +26519,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25267,6 +26587,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25329,6 +26655,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25391,6 +26723,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25453,6 +26791,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25515,6 +26859,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25577,6 +26927,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25639,6 +26995,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25701,6 +27063,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25763,6 +27131,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25825,6 +27199,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25887,6 +27267,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -25949,6 +27335,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26011,6 +27403,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26073,6 +27471,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26135,6 +27539,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26197,6 +27607,12 @@
      "weight": 3,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26255,6 +27671,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26311,6 +27733,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26370,6 +27798,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26430,6 +27864,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26487,6 +27927,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26544,6 +27990,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26602,6 +28054,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26665,6 +28123,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26721,6 +28185,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26778,6 +28248,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26841,6 +28317,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26898,6 +28380,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -26961,6 +28449,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27024,6 +28518,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27087,6 +28587,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27150,6 +28656,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27213,6 +28725,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27276,6 +28794,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27339,6 +28863,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27402,6 +28932,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27465,6 +29001,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27528,6 +29070,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27591,6 +29139,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27654,6 +29208,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27717,6 +29277,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27780,6 +29346,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27843,6 +29415,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27906,6 +29484,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -27969,6 +29553,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28032,6 +29622,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28095,6 +29691,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28158,6 +29760,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28221,6 +29829,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28284,6 +29898,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28347,6 +29967,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28410,6 +30036,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28473,6 +30105,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28536,6 +30174,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28599,6 +30243,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28662,6 +30312,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28725,6 +30381,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28788,6 +30450,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28851,6 +30519,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28914,6 +30588,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -28977,6 +30657,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -29040,6 +30726,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -29103,6 +30795,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -29155,6 +30853,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29209,6 +30919,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29266,6 +30988,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29320,6 +31054,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29372,6 +31118,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29421,6 +31179,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29473,6 +31243,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29522,6 +31304,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29573,6 +31367,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29626,6 +31432,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29681,6 +31499,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29732,6 +31562,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29784,6 +31626,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29837,6 +31691,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29889,6 +31755,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29940,6 +31818,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -29988,6 +31878,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30037,6 +31939,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30089,6 +32003,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30145,6 +32071,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30195,6 +32133,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30255,6 +32205,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30304,6 +32266,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30353,6 +32327,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30403,6 +32389,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30463,6 +32461,18 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -30520,6 +32530,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30579,6 +32595,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30635,6 +32657,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30692,6 +32720,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30754,6 +32788,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30808,6 +32848,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30861,6 +32907,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30917,6 +32969,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -30973,6 +33031,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31029,6 +33093,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31084,6 +33154,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31140,6 +33216,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31197,6 +33279,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31253,6 +33341,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31315,6 +33409,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31371,6 +33471,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31429,6 +33535,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31487,6 +33599,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31542,6 +33660,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31596,6 +33720,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31658,6 +33788,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31720,6 +33856,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31782,6 +33924,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31844,6 +33992,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31906,6 +34060,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -31968,6 +34128,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32030,6 +34196,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32092,6 +34264,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32154,6 +34332,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32216,6 +34400,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32278,6 +34468,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32340,6 +34536,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32402,6 +34604,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32464,6 +34672,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32526,6 +34740,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32588,6 +34808,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32650,6 +34876,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32712,6 +34944,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32774,6 +35012,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32836,6 +35080,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32898,6 +35148,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -32960,6 +35216,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33022,6 +35284,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33084,6 +35352,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33146,6 +35420,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33208,6 +35488,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33270,6 +35556,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33332,6 +35624,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33394,6 +35692,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33456,6 +35760,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33518,6 +35828,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33580,6 +35896,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33642,6 +35964,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33704,6 +36032,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33766,6 +36100,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33828,6 +36168,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33890,6 +36236,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -33952,6 +36304,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34014,6 +36372,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34076,6 +36440,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34138,6 +36508,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34200,6 +36576,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34262,6 +36644,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34324,6 +36712,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34386,6 +36780,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34448,6 +36848,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34510,6 +36916,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34572,6 +36984,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34634,6 +37052,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34696,6 +37120,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34758,6 +37188,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -34820,6 +37256,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -35267,6 +37709,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35329,6 +37783,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35391,6 +37857,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35446,6 +37924,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35504,6 +37994,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35566,6 +38068,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35628,6 +38142,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35690,6 +38216,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35752,6 +38290,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35814,6 +38364,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35876,6 +38438,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -35938,6 +38512,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36000,6 +38586,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36062,6 +38660,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36124,6 +38734,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36186,6 +38808,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36248,6 +38882,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36310,6 +38956,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36372,6 +39030,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36434,6 +39104,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36496,6 +39178,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36558,6 +39252,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36620,6 +39326,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36682,6 +39400,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -36741,6 +39471,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -36797,6 +39533,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -36857,6 +39599,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -36915,6 +39663,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -36972,6 +39726,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37030,6 +39790,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37093,6 +39859,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37149,6 +39921,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37212,6 +39990,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37275,6 +40059,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37338,6 +40128,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37401,6 +40197,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37464,6 +40266,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37527,6 +40335,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37590,6 +40404,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37653,6 +40473,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37716,6 +40542,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37779,6 +40611,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37842,6 +40680,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37905,6 +40749,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -37968,6 +40818,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38031,6 +40887,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38094,6 +40956,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38157,6 +41025,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38220,6 +41094,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38283,6 +41163,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38346,6 +41232,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38409,6 +41301,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38472,6 +41370,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38535,6 +41439,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38598,6 +41508,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38661,6 +41577,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38724,6 +41646,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38787,6 +41715,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38850,6 +41784,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38913,6 +41853,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -38976,6 +41922,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39039,6 +41991,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39102,6 +42060,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39165,6 +42129,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39228,6 +42198,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39291,6 +42267,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39354,6 +42336,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39417,6 +42405,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39475,6 +42469,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39538,6 +42538,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39601,6 +42607,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39664,6 +42676,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39722,6 +42740,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39779,6 +42803,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39835,6 +42865,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39892,6 +42928,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -39951,6 +42993,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40009,6 +43057,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40069,6 +43123,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40128,6 +43188,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40185,6 +43251,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40248,6 +43320,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40311,6 +43389,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40374,6 +43458,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40437,6 +43527,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40500,6 +43596,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40563,6 +43665,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40626,6 +43734,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40689,6 +43803,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40752,6 +43872,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40815,6 +43941,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40878,6 +44010,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -40941,6 +44079,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41004,6 +44148,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41067,6 +44217,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41130,6 +44286,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41193,6 +44355,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41256,6 +44424,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41319,6 +44493,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41382,6 +44562,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41445,6 +44631,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41508,6 +44700,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41571,6 +44769,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41634,6 +44838,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41697,6 +44907,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41760,6 +44976,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41815,6 +45037,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41877,6 +45105,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41936,6 +45170,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -41992,6 +45232,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42054,6 +45300,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42116,6 +45368,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42178,6 +45436,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42240,6 +45504,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42302,6 +45572,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42364,6 +45640,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42714,6 +45996,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42771,6 +46059,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42829,6 +46123,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42882,6 +46182,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42938,6 +46244,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -42999,6 +46311,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43061,6 +46379,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43120,6 +46444,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43177,6 +46507,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43237,6 +46573,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43293,6 +46635,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43349,6 +46697,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43407,6 +46761,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43462,6 +46822,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43519,6 +46885,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43573,6 +46945,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43632,6 +47010,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -43685,6 +47069,12 @@
      "weight": 2,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -53767,7 +57157,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -53788,6 +57178,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -53829,7 +57225,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -53850,6 +57246,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -53882,7 +57284,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -53903,6 +57305,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -53940,7 +57348,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -53961,6 +57369,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54002,7 +57416,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54023,6 +57437,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54064,7 +57484,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54085,6 +57505,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54120,7 +57546,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54141,6 +57567,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54177,7 +57609,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54198,6 +57630,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54233,7 +57671,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54254,6 +57692,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54290,7 +57734,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54311,6 +57755,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54350,7 +57800,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54371,6 +57821,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54412,7 +57868,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54433,6 +57889,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54465,7 +57927,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54486,6 +57948,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54522,7 +57990,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54543,6 +58011,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54580,7 +58054,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54601,6 +58075,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54633,7 +58113,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54654,6 +58134,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54694,7 +58180,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54715,6 +58201,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54746,7 +58238,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54767,6 +58259,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54803,7 +58301,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54824,6 +58322,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54856,7 +58360,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54877,6 +58381,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54917,7 +58427,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54938,6 +58448,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -54970,7 +58486,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -54991,6 +58507,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55027,7 +58549,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -55048,6 +58570,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55081,7 +58609,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -55102,6 +58630,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55139,7 +58673,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -55160,6 +58694,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55200,7 +58740,7 @@
    "fauna": [
     {
      "type": "naturalist:deer",
-     "weight": 10,
+     "weight": 5,
      "min": 3,
      "max": 7
     },
@@ -55221,6 +58761,12 @@
      "weight": 1,
      "min": 2,
      "max": 4
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 6,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55281,6 +58827,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55338,6 +58890,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55395,6 +58953,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55457,6 +59021,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55514,6 +59084,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55567,6 +59143,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55623,6 +59205,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55688,6 +59276,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55747,6 +59341,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55804,6 +59404,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55860,6 +59466,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55925,6 +59537,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -55990,6 +59608,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56053,6 +59677,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56106,6 +59736,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56162,6 +59798,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56220,6 +59862,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56273,6 +59921,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56338,6 +59992,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56395,6 +60055,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56460,6 +60126,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56520,6 +60192,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56585,6 +60263,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56650,6 +60334,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -56706,6 +60396,12 @@
      "weight": 4,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 4,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61006,6 +64702,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61078,6 +64780,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61146,6 +64854,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61212,6 +64926,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61280,6 +65000,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61350,6 +65076,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61422,6 +65154,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61489,6 +65227,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -61554,6 +65298,12 @@
      "weight": 5,
      "min": 1,
      "max": 3
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 2,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -64228,6 +67978,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64287,6 +68043,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64340,6 +68102,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64399,6 +68167,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64458,6 +68232,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64517,6 +68297,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64576,6 +68362,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64635,6 +68427,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64694,6 +68492,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64759,6 +68563,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64824,6 +68640,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64884,6 +68712,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -64949,6 +68789,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65013,6 +68865,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65071,6 +68935,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65136,6 +69012,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65194,6 +69082,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65259,6 +69159,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65324,6 +69236,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65387,6 +69311,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65452,6 +69388,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65517,6 +69465,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65578,6 +69538,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65643,6 +69615,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65708,6 +69692,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65767,6 +69763,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65832,6 +69840,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65893,6 +69913,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -65954,6 +69986,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66013,6 +70057,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66078,6 +70134,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66137,6 +70205,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66194,6 +70274,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66259,6 +70351,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66319,6 +70423,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66379,6 +70495,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66444,6 +70572,18 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66794,6 +70934,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66834,6 +70980,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66874,6 +71026,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66915,6 +71073,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66955,6 +71119,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -66997,6 +71167,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -67044,6 +71220,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -67091,6 +71273,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -67134,6 +71322,12 @@
      "weight": 1,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72248,6 +76442,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72300,6 +76500,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72351,6 +76557,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72409,6 +76621,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72464,6 +76682,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72517,6 +76741,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72566,6 +76796,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72619,6 +76855,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72670,6 +76912,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -72722,6 +76970,12 @@
      "weight": 3,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -85776,6 +90030,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -85833,6 +90093,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -85890,6 +90156,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -85947,6 +90219,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86004,6 +90282,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86061,6 +90345,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86118,6 +90408,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86175,6 +90471,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86225,6 +90527,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86283,6 +90591,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86342,6 +90656,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86398,6 +90718,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86456,6 +90782,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86511,6 +90843,12 @@
      "weight": 6,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -86570,6 +90908,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -86631,6 +90987,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -86690,6 +91064,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -86749,6 +91141,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -86810,6 +91220,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -86871,6 +91299,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -86934,6 +91380,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87000,6 +91464,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87061,6 +91543,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87126,6 +91626,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87190,6 +91708,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87248,6 +91784,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87309,6 +91863,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87370,6 +91942,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87432,6 +92022,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87493,6 +92101,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87555,6 +92181,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87617,6 +92261,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87677,6 +92339,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87735,6 +92415,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87795,6 +92493,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87861,6 +92577,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87927,6 +92661,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -87993,6 +92745,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88059,6 +92829,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88125,6 +92913,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88191,6 +92997,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88257,6 +93081,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88323,6 +93165,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88389,6 +93249,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88455,6 +93333,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88521,6 +93417,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 2,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88588,6 +93502,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88655,6 +93587,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88715,6 +93665,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88774,6 +93742,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88841,6 +93827,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88896,6 +93900,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -88955,6 +93977,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89022,6 +94062,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89089,6 +94147,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89151,6 +94227,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89211,6 +94305,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89273,6 +94385,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89340,6 +94470,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89407,6 +94555,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89472,6 +94638,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89539,6 +94723,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89602,6 +94804,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89666,6 +94886,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89733,6 +94971,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89795,6 +95051,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89857,6 +95131,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89918,6 +95210,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -89985,6 +95295,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90052,6 +95380,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90119,6 +95465,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90186,6 +95550,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90253,6 +95635,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90320,6 +95720,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90387,6 +95805,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -90454,6 +95890,24 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 1,
+     "min": 3,
+     "max": 6
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 1,
+     "min": 2,
+     "max": 4
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 3,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -92989,6 +98443,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93049,6 +98509,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93114,6 +98580,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93179,6 +98651,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93244,6 +98722,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93309,6 +98793,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93374,6 +98864,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93439,6 +98935,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93504,6 +99006,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93569,6 +99077,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93632,6 +99146,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93697,6 +99217,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93762,6 +99288,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93827,6 +99359,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93892,6 +99430,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -93957,6 +99501,12 @@
      "weight": 1,
      "min": 2,
      "max": 3
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 3,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -94021,6 +99571,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94078,6 +99634,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94142,6 +99704,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94206,6 +99774,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94262,6 +99836,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94322,6 +99902,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94386,6 +99972,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94446,6 +100038,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94510,6 +100108,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94574,6 +100178,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94636,6 +100246,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94696,6 +100312,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94755,6 +100377,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94814,6 +100442,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94872,6 +100506,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94936,6 +100576,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -94995,6 +100641,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95054,6 +100706,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95118,6 +100776,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95182,6 +100846,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95246,6 +100916,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95310,6 +100986,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95374,6 +101056,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95438,6 +101126,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95502,6 +101196,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95566,6 +101266,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95630,6 +101336,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95694,6 +101406,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95758,6 +101476,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95822,6 +101546,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95886,6 +101616,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -95950,6 +101686,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96014,6 +101756,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96078,6 +101826,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96142,6 +101896,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96206,6 +101966,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96270,6 +102036,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96334,6 +102106,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96398,6 +102176,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96462,6 +102246,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96526,6 +102316,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96590,6 +102386,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96654,6 +102456,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96718,6 +102526,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96782,6 +102596,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96846,6 +102666,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96910,6 +102736,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -96974,6 +102806,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97038,6 +102876,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97102,6 +102946,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97166,6 +103016,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97230,6 +103086,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97294,6 +103156,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97358,6 +103226,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97422,6 +103296,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97486,6 +103366,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97550,6 +103436,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97614,6 +103506,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97678,6 +103576,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97742,6 +103646,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97806,6 +103716,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97870,6 +103786,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97934,6 +103856,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -97998,6 +103926,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -98062,6 +103996,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -98126,6 +104066,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -98190,6 +104136,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -98254,6 +104206,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -98318,6 +104276,12 @@
      "weight": 2,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 1,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -98384,6 +104348,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98450,6 +104420,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98516,6 +104492,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98582,6 +104564,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98648,6 +104636,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98714,6 +104708,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98780,6 +104780,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98846,6 +104852,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98912,6 +104924,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -98978,6 +104996,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99044,6 +105068,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99110,6 +105140,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99176,6 +105212,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99242,6 +105284,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99308,6 +105356,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99374,6 +105428,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99440,6 +105500,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99506,6 +105572,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -99572,6 +105644,12 @@
      "weight": 4,
      "min": 1,
      "max": 2
+    },
+    {
+     "type": "minecraft:donkey",
+     "weight": 2,
+     "min": 2,
+     "max": 4
     }
    ]
   },
@@ -101009,6 +107087,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101050,6 +107134,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101091,6 +107181,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101134,6 +107230,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101175,6 +107277,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101218,6 +107326,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101266,6 +107380,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101314,6 +107434,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101362,6 +107488,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101410,6 +107542,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101458,6 +107596,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101499,6 +107643,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -101541,6 +107691,12 @@
      "weight": 2,
      "min": 1,
      "max": 1
+    },
+    {
+     "type": "minecraft:horse",
+     "weight": 4,
+     "min": 3,
+     "max": 7
     }
    ]
   },
@@ -241069,6 +247225,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241131,6 +247293,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241184,6 +247352,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241242,6 +247416,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241299,6 +247479,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241358,6 +247544,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241414,6 +247606,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241471,6 +247669,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241527,6 +247731,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241584,6 +247794,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241644,6 +247860,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241703,6 +247925,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241756,6 +247984,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241813,6 +248047,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241871,6 +248111,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241924,6 +248170,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -241985,6 +248237,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242037,6 +248295,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242094,6 +248358,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242147,6 +248417,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242202,6 +248478,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242255,6 +248537,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242312,6 +248600,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242366,6 +248660,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242424,6 +248724,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242479,6 +248785,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242541,6 +248853,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242603,6 +248921,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242665,6 +248989,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },
@@ -242727,6 +249057,12 @@
      "weight": 3,
      "min": 3,
      "max": 5
+    },
+    {
+     "type": "elysium_mounts:elk",
+     "weight": 3,
+     "min": 3,
+     "max": 6
     }
    ]
   },

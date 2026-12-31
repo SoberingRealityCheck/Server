@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "wilderwild"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "thin_logs",
+  "key": {
+    "#": "elysium_flora:thin_cypress_log"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "wilderwild:cypress_log",
+    "count": 2
+  }
+}

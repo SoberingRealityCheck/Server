@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "elysium_flora:block/beech_log_top",
+    "side": "elysium_flora:block/beech_log"
+  }
+}

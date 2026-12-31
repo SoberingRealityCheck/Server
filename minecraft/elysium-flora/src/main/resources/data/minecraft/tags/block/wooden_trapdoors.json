@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elysium_flora:aspen_trapdoor",
+    "elysium_flora:larch_trapdoor",
+    "elysium_flora:elm_trapdoor",
+    "elysium_flora:beech_trapdoor"
+  ]
+}
