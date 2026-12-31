@@ -1,7 +1,7 @@
 """python3 weapons.py <assets/elysium_armor> [sheet.png]: swords, tools and spears in the metal and cloth of each armor set.
 Rules: every kind of tool has one outline, the game's own, so it is known at a glance; a metal shows in its colours, grip and binding.
 A blade runs light to dark across its width with no dots; each part has its own dark rim, darkest at the lower right; a grip is one cloth
-with at most one band. Digits are the set's metal, 0 dark to 7 light, the ramp its armor uses. Written to items/worn/, which replaces an
+with at most one band, and a loose ribbon in the armor's cloth is tied under the head of a tool or spear and at a sword's pommel. Digits are the set's metal, 0 dark to 7 light, the ramp its armor uses. Written to items/worn/, which replaces an
 icon by the name of its item model. Spears keep the game's hand model: point at the top left, full length."""
 import sys,os,json
 from PIL import Image
@@ -67,6 +67,36 @@ def handle(p,s,lo,cloth,wood,cap=2):
     if 'band' in s:p.part(lambda d,q:abs(q)<=1 and b-1<=d<=e,lambda d,q:s['band'][0][s['band'][1]],(s['band'][0][2],s['band'][0][1]))
     p.part(lambda d,q:abs(q)<=1 and a<=d<=b,lambda d,q:c[5 if (d//2)%2 else 4],(c[2],c[1]))
     p.part(lambda d,q:abs(q)<=1 and lo<=d<=a,lambda d,q:m[6],(m[2],m[1]));p.im.putpixel((p.ax-p.n+1,p.n-2),m[5]+(255,))
+# loose cloth: one ribbon per kind of item, the same for every metal, tied at the same spot. 5 lit, 4 plain, 2 and 1 its shaded edge
+TAIL={'tool':"""
+52.
+542
+.52
+.4.""",'sword':"""
+52..
+.542
+..52
+...4""",'spear':"""
+542.
+2542
+.542
+.52.
+.4..""",'spear_in_hand':"""
+542..
+542..
+2542.
+.2542
+..542
+..542
+.542.
+.52..
+.4..."""}
+def ribbon(p,s,t,x,y):
+    """Behind whatever is already drawn, so it never breaks the outline of the head or the handle."""
+    a=s['tie']
+    for j,l in enumerate(TAIL[t].split('\n')[1:]):
+        for i,c in enumerate(l):
+            if c!='.' and x+i<p.n and y+j<p.n and not p.im.getpixel((x+i,y+j))[3]:p.im.putpixel((x+i,y+j),a[int(c)]+(255,))
 def tip(top,wide):return lambda d,q:abs(q)<=wide and d+abs(q)<=top
 def sword(k):
     s=SETS[k];p=Pic();m=s['metal'];r=rims(s);c=s['cloth'];t=s.get('tone',(7,5,4))
@@ -116,6 +146,7 @@ def sword(k):
     p.part(lambda d,q:abs(q)<=1 and -13<=d<=-6,lambda d,q:c[5 if (d//2)%2 else 4],(c[2],c[1]))
     p.part(lambda d,q:abs(q)<=1 and d<=-13,lambda d,q:m[t[1]],r);p.im.putpixel((0,14),m[5]+(255,))
     p.part(up(guard),up(gc),(BONE[1],BONE[0]) if k=='iron' else (SNOW[1],SNOW[0]) if k=='diamond' else (VER[1],VER[0]) if k=='copper' else r)
+    ribbon(p,s,'sword',2,13)
     return p.im
 def spear(k,n=16):
     s=SETS[k];p=Pic(n);m=s['metal'];T=n-1;t=s.get('tone',(7,5,4));L=10 if n==16 else 14
@@ -133,6 +164,7 @@ def spear(k,n=16):
     if k in('shakudo','electrum'):                          # a crossbar
         p.part(lambda d,q:abs(q)<=4 and b<=d<=b+2,lambda d,q:m[t[0] if q<0 else t[1]],rims(s))
     a=s['tie'];p.part(lambda d,q:abs(q)<=2 and b-3<=d<=b,lambda d,q:a[5 if q<1 else 4],(a[2],a[1]))
+    ribbon(p,s,*(('spear',10,7) if n==16 else ('spear_in_hand',22,10)))
     return p.im if n==16 else p.im.transpose(Image.FLIP_LEFT_RIGHT)
 # heads: 'y' 'z' 'x' the wood's dark, light, darkest
 HEAD={'axe':"""
@@ -170,6 +202,7 @@ HEAD={'axe':"""
 def tool(k,t):
     s=SETS[k];p=Pic(16,16);m=s['metal'];w=s['wood'];wd=s.get('wd',0);T=s.get('tone',(7,5,4))
     handle(p,s,-14,5,11-(2 if 'band' in s else 0)-(3 if t=='shovel' else 0))
+    a=s['tie'];p.part(lambda d,q:abs(q)<=1 and -3<=d<=0,lambda d,q:a[5 if (d//2)%2 else 4],(a[2],a[1]));ribbon(p,s,'tool',8,9)
     if t=='shovel':
         col=metal(s)
         if k=='golden':col=lambda d,q:SOOT[1] if abs(q)<=1 and 4<d<11 else m[6 if q<0 else 4]
