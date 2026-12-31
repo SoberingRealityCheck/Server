@@ -44,6 +44,7 @@ final class TwinCity extends City {
         reachOut(146, a -> half * Math.abs(Math.cos(a - way)) + Math.sqrt(wide * wide - Math.pow(half * Math.sin(a - way), 2)));
         streets();
         walls(r);
+        market((px, pz) -> u(px, pz) < -14 && !garden(px, pz), new String[]{"green", "white", "red", "cyan", "yellow"}, new String[]{"taiga", "taiga", "snow", "plains"}, named("spruce_fence"));
         plots(r);
         gardens();
         life(r);
@@ -183,6 +184,7 @@ final class TwinCity extends City {
         // The other half has the same houses, as far as they are left; near the seam they were being raised again.
         for (int n = 0; n < 900; n++) beside(r, 1, r.nextInt(5), "footing", 5 + 1.6 * r.nextDouble(), 4.6 + r.nextDouble(), r.nextDouble());
         for (Lot o : lots) {
+            if (sold(o)) continue;
             boolean frame = o.of().equals("footing") && u(o.x(), o.z()) < 34 + 26 * o.whole();
             double wide = 1.45 * Math.max(o.a(), o.b()) + 2;
             part(frame ? "frame" : o.of(), o.x(), o.z(), wide, o.floor() + (o.of().equals("shingle loft") ? 26 : 19), w -> { if (o.of().equals("footing")) footing(w, o, frame); else house(w, o); });

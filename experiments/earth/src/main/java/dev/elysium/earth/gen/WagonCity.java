@@ -171,6 +171,7 @@ final class WagonCity extends City {
             for (double t = 0; t < 6.28; t += 0.3) clear &= way(p[0] + (wide + 2) * Math.cos(t), p[1] + (wide + 2) * Math.sin(t)) > 1;
             if (clear) pens.add(new double[]{p[0], p[1], wide, pens.size()});
         }
+        market((px, pz) -> true, Umrith.PAINT, new String[]{"plains", "plains", "savanna", "desert"}, named("oak_fence"));
         String[] works = {"judge's wagon", "wheelwright", "harness maker", "smith", "kitchen wagon", "grain wagon", "song wagon", "kitchen wagon"};
         // Each family draws up round a fire of its own; whoever has a trade keeps it at the same fire.
         int kin = 22 + r.nextInt(5), trade = 0;
@@ -194,6 +195,7 @@ final class WagonCity extends City {
             part("fire", c[0], c[1], 8, floor(c[0], c[1]) + 12, w -> hearth(w, c));
         }
         for (Lot o : lots) {
+            if (sold(o)) continue;
             part(o.of(), o.x(), o.z(), 1.2 * o.reach() + 3, o.floor() + 16, w -> { if (o.of().equals("tent")) tent(w, o); else wagon(w, o); });
             if (!o.of().equals("home") && o.whole() > 0.3) marks.putIfAbsent(o.of(), new int[]{(int) Math.floor(o.x()), o.floor() + 3, (int) Math.floor(o.z())});
         }

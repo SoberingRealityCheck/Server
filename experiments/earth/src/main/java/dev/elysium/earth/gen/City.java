@@ -27,7 +27,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 abstract class City extends Ruin {
     static final int WIDE = 350;
     private static final int ROUND = 180, CELL = 5;
-    protected static final BlockState AIR = Masonry.AIR, PLANK = named("oak_planks"), BEAM = named("stripped_oak_log"), DIRT = Blocks.COARSE_DIRT.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(),
+    protected static final BlockState AIR = Masonry.AIR, PLANK = named("oak_planks"), BEAM = named("stripped_oak_log"), HAY = Blocks.HAY_BLOCK.defaultBlockState(), DIRT = Blocks.COARSE_DIRT.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(),
             BARREL = Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
 
     /** One thing built: made when first asked for. */
@@ -208,6 +208,90 @@ abstract class City extends Ruin {
         if ((x1 >> CELL) - (x0 >> CELL) > 12) { for (Part p : parts) if (p.x - p.reach <= x1 && p.x + p.reach >= x0 && p.z - p.reach <= z1 && p.z + p.reach >= z0) all.add(p); return all; }
         for (int cx = x0 >> CELL; cx <= x1 >> CELL; cx++) for (int cz = z0 >> CELL; cz <= z1 >> CELL; cz++) all.addAll(partsBy.getOrDefault(key(cx, cz), List.of()));
         return all;
+    }
+
+    // A market, where people still live ------------------------------------------------------------
+
+    /** Whether something is a part of the market, which is built with it and not as a house. */
+    protected static boolean sold(Lot o) { return o.of().equals("stall") || o.of().equals("bell"); }
+    /**
+     * Stalls under bright cloth along the street where most find room, about the bell all go to once a day.
+     * @param where which ground it may take  @param cloth the names of the dyes  @param from the peoples who come  @param post what holds up the cloth
+     */
+    protected void market(java.util.function.BiPredicate<Double, Double> where, String[] cloth, String[] from, BlockState post) {
+        RandomSource r = RandomSource.create(seed ^ 0x4D41524B4554L);
+        double[] best = null;
+        int most = 0;
+        for (int n = 0; n < 900; n++) {
+            double[] c = at(r.nextDouble() * 2 * Math.PI, 60 + r.nextDouble() * 150);
+            if (way(c[0], c[1]) > -0.8 || in(c[0], c[1]) < 26 || !where.test(c[0], c[1])) continue;
+            int room = 0;
+            for (int k = 0; k < 40; k++) {
+                double t = k * 2.4, d = 4 + 20 * Math.sqrt(k / 40.0), px = c[0] + d * Math.cos(t), pz = c[1] + d * Math.sin(t), off = way(px, pz);
+                if (off > 1.5 && off < 6 && where.test(px, pz) && open(px, pz) && level(px, pz, floor(px, pz), 1.6)) room++;
+            }
+            if (room > most) { most = room; best = c; }
+        }
+        if (best == null) return;
+        double[] c = best;
+        int stalls = 0, want = 6 + r.nextInt(4);
+        boolean bell = false;
+        for (int n = 0; n < 1500 && stalls < want; n++) {
+            double t = r.nextDouble() * 2 * Math.PI, d = bell ? 4 + 26 * Math.sqrt(r.nextDouble()) : 9 * r.nextDouble(), px = c[0] + d * Math.cos(t), pz = c[1] + d * Math.sin(t);
+            if (!where.test(px, pz)) continue;
+            // Its front is to the street.
+            double gx = way(px + 1.5, pz) - way(px - 1.5, pz), gz = way(px, pz + 1.5) - way(px, pz - 1.5), off = way(px, pz);
+            if (off < 1 || off > (bell ? 5.5 : 4) || Math.hypot(gx, gz) < 1) continue;
+            double door = Math.atan2(-gz, -gx);
+            if (settle(bell ? new Lot("stall", px, pz, floor(px, pz), 2.8 + 0.9 * r.nextDouble(), 2.1, door + Math.PI / 2, door, 1) : new Lot("bell", px, pz, floor(px, pz), 1.4, 1.4, door + Math.PI / 2, door, 1), 1.2, 12)) { if (bell) stalls++; else bell = true; }
+            else if (!bell && n > 700) break;
+        }
+        for (Lot o : lots) if (o.of().equals("stall")) part("stall", o.x(), o.z(), o.reach() + 3, o.floor() + 9, w -> stall(w, o, cloth, from, post));
+        else if (o.of().equals("bell")) { marks.put("market", new int[]{(int) Math.floor(o.x() + 3 * Math.cos(o.door())), o.floor() + 1, (int) Math.floor(o.z() + 3 * Math.sin(o.door()))});
+            part("bell", o.x(), o.z(), 5, o.floor() + 9, w -> {
+            int px = (int) Math.floor(o.x()), pz = (int) Math.floor(o.z()), f = o.floor();
+            for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) if (i == 0 || k == 0) for (int y = Math.min(dug(px + i, pz + k), f); y <= f + (i == 0 && k == 0 ? 1 : 0); y++) w.pile().put(px + i, y, pz + k, i == 0 && k == 0 && y == f + 1 ? band() : wall(px + i, y, pz + k));
+            w.pile().put(px, f + 2, pz, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.fromYRot(Math.toDegrees(o.door()) - 90)));
+        }); }
+        // Some who are only looking.
+        for (int n = 0, put = 0; n < 200 && put < 7; n++) {
+            double[] p = {c[0] + 9 * r.nextGaussian(), c[1] + 9 * r.nextGaussian()};
+            if (way(p[0], p[1]) > -0.7) continue;
+            int which = put++;
+            part("animal", p[0], p[1], 2, floor(p[0], p[1]) + 5, w -> { int px = (int) Math.floor(p[0]), pz = (int) Math.floor(p[1]); w.pile().live(px, dug(px, pz) + 1, pz, which == 0 ? being("iron_golem", w.r()) : Folk.villager(w.r(), from[w.r().nextInt(from.length)], "none", w.r().nextInt(4) == 0)); });
+        }
+    }
+    private static final String[] TRADES = {"farmer", "fisherman", "shepherd", "leatherworker", "butcher", "mason", "cartographer", "fletcher"};
+    private void stall(Work w, Lot o, String[] cloth, String[] from, BlockState post) {
+        RandomSource r = w.r();
+        int f = o.floor(), one = r.nextInt(cloth.length), other = (one + 1 + r.nextInt(cloth.length - 1)) % cloth.length, reach = (int) o.reach() + 2;
+        double sag = 0.4 * r.nextDouble();
+        for (int px = (int) o.x() - reach; px <= o.x() + reach; px++) for (int pz = (int) o.z() - reach; pz <= o.z() + reach; pz++) {
+            double u = o.along(px + 0.5, pz + 0.5), t = (px + 0.5 - o.x()) * Math.cos(o.door()) + (pz + 0.5 - o.z()) * Math.sin(o.door());
+            if (Math.abs(u) > o.a() + 0.2 || Math.abs(t) > o.b() + 0.2) continue;
+            // It slopes to the street, in stripes.
+            BlockState on = named(cloth[Math.floorMod((int) Math.floor(u / 1.3 + 40), 2) == 0 ? one : other] + "_wool");
+            if (t < sag) w.pile().put(px, f + 4, pz, on);
+            if (t > sag - 1.1) w.pile().put(px, f + 3, pz, on);
+        }
+        for (int i = -1; i <= 1; i += 2) for (int k = -1; k <= 1; k += 2) {
+            int[] p = spot(o, i * (o.a() - 0.4), k * (o.b() - 0.4));
+            for (int y = Math.min(dug(p[0], p[1]), f) + 1; y <= f + 4; y++) { BlockState there = w.pile().get(p[0], y, p[1]); if (there != null && !there.isAir()) break; w.pile().put(p[0], y, p[1], post); }
+        }
+        String work = TRADES[r.nextInt(TRADES.length)];
+        BlockState[] goods = switch (work) {
+            case "farmer" -> new BlockState[]{HAY, named("pumpkin"), named("composter"), named("melon")};
+            case "shepherd" -> new BlockState[]{named(cloth[one] + "_wool"), named("loom"), named(cloth[other] + "_wool")};
+            case "mason" -> new BlockState[]{named("stonecutter"), named("bricks"), named("polished_andesite")};
+            case "cartographer" -> new BlockState[]{named("cartography_table"), named("bookshelf"), PLANK};
+            case "fletcher" -> new BlockState[]{named("fletching_table"), PLANK, HAY};
+            case "butcher" -> new BlockState[]{named("smoker"), PLANK, HAY};
+            default -> new BlockState[]{BARREL, PLANK, named("cauldron")};
+        };
+        double front = Math.cos(o.turn() + Math.PI / 2 - o.door()) > 0 ? 1 : -1;
+        for (double u = -o.a() + 1.4; u <= o.a() - 1.4; u++) set(w, spot(o, u, 0.9 * front), f + 1, goods[r.nextInt(goods.length)]);
+        int[] p = spot(o, 0, -0.7 * front);
+        if (free(w, p, f + 1)) w.pile().live(p[0], f + 1, p[1], Folk.villager(r, from[r.nextInt(from.length)], work, false));
     }
 
     // What all of them build -----------------------------------------------------------------------

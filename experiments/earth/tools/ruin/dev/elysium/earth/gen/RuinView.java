@@ -43,6 +43,9 @@ final class RuinView {
             var cubes = castle.blocks().cubes();
             System.out.println(seed + " " + castle.plan() + " blocks " + cubes.values().stream().mapToInt(List::size).sum() + " in " + (System.nanoTime() - start) / 1000000 + " ms");
             int[] cells = fill(castle, cubes.values(), land, decay);
+            // -Dat=market: looks at a place one can walk to, by its name.
+            int[] at0 = castle.landmarks().get(System.getProperty("at", ""));
+            AT = at0 == null ? new double[3] : new double[]{at0[0] - castle.x, at0[1] - castle.base, at0[2] - castle.z};
             for (String view : views) {
                 double[] v = java.util.Arrays.stream(view.split(",")).mapToDouble(Double::parseDouble).toArray();
                 g.drawImage(view(cells, castle.base, v), W * (n % columns), H * (n / columns), null);
@@ -153,9 +156,10 @@ final class RuinView {
         return cells;
     }
 
+    private static double[] AT = new double[3];
     static BufferedImage view(int[] cells, int base, double[] v) {
         double turn = Math.toRadians(v[2]), pitch = -Math.toRadians(v[3]), yaw = turn + Math.PI, tan = 0.75;
-        double ox = v[0] * Math.cos(turn), oy = v[1], oz = v[0] * Math.sin(turn), slice = v.length > 4 ? v[4] : 1e9;
+        double ox = AT[0] + v[0] * Math.cos(turn), oy = AT[1] + v[1], oz = AT[2] + v[0] * Math.sin(turn), slice = v.length > 4 ? v[4] : 1e9;
         double fx = Math.cos(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = Math.sin(yaw) * Math.cos(pitch), rx = -Math.sin(yaw), rz = Math.cos(yaw);
         double ux = -Math.cos(yaw) * Math.sin(pitch), uy = Math.cos(pitch), uz = -Math.sin(yaw) * Math.sin(pitch);
         BufferedImage image = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);

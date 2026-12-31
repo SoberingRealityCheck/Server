@@ -58,6 +58,7 @@ final class HearthCity extends City {
         streets();
         walls(r);
         lanes();
+        market((px, pz) -> parts.stream().noneMatch(p -> p.what.equals("roofed lane") && Math.hypot(p.x - px, p.z - pz) < 11), new String[]{"red", "white", "yellow", "orange", "light_blue"}, FROM, FENCE);
         plots(r);
         yards(r);
         fields();
@@ -219,6 +220,7 @@ final class HearthCity extends City {
         }
         for (int n = 0; n < 2600; n++) beside(r, r.nextInt(6), "home", 5.4 + 2.2 * r.nextDouble(), 4.2 + 1.1 * r.nextDouble(), 1);
         for (Lot o : lots) {
+            if (sold(o)) continue;
             part(o.of(), o.x(), o.z(), 1.2 * o.reach() + 4, o.floor() + 24, w -> house(w, o));
             if (!o.of().equals("home")) marks.putIfAbsent(o.of(), new int[]{(int) Math.floor(o.x() + (o.b() + 1.5) * Math.cos(o.door())), o.floor() + 1, (int) Math.floor(o.z() + (o.b() + 1.5) * Math.sin(o.door()))});
         }
