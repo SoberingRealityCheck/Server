@@ -1,7 +1,12 @@
-# Elysium Robots, the next five (drafts)
+# Elysium Robots, five more
 
-Rough playable versions of five more old world machines, to be tried in the robot practice ground. **Not in the pack**: `build.sh` writes
-where it is told to, never into `overrides/mods`, and nothing here places a machine in a world. Needs `elysium_robots` (same package and assets).
+Five more old world machines, for the open country of the 1:1 world. Needs `elysium_robots` (same package and assets).
+
+`Homes` places them. The generator's `Haunts` (`experiments/earth`) names the places and the world seed picks a share of them: half the radio masts
+(climber), one in five 2 km squares with deep water (dredger) or with a green in a ruined town (gardener), three in ten unheld overpasses with 7.5
+blocks of room (lineman), about one in eight 4 km squares with a wide flat plain (colossus). None within 600 blocks of the arrival place, none on land
+people knew before (`since.txt` kind `machines`). Each is placed once; a cleared home stays empty for half an hour of play.
+`-Delysium.earth.machines=0` leaves them out, other numbers multiply the shares. Test: `run.py` with `-Dearthtest.homes=x,z,reach[,kind];...`.
 
 | Machine | What it does | How it is beaten or used |
 |---|---|---|

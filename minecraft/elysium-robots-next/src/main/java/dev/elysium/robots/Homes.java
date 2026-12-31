@@ -63,14 +63,19 @@ final class Homes {
         long[] slots = kept.slots.get(h.at.asLong());
         if (slots != null && slots[0] > level.getGameTime()) return;
         // The colossus shows from ground that is loaded, long before anything moves there.
-        if (h.kind.equals("plain") ? !level.isLoaded(h.at) : !level.isPositionEntityTicking(h.at)) return;
+        if (h.kind.equals("plain") ? !level.isLoaded(h.at) : !Garrison.ready(level, h.at) || !Garrison.ready(level, h.at.below(8)) || h.kind.equals("mast") && !level.isLoaded(h.at.above(40))) return;
         Random r = new Random(level.getSeed() ^ h.at.asLong() * 31 + (slots == null ? 0 : slots[0]));
         BlockPos at = spot(level, h);
         Machine m = at == null ? null : type.create(level, EntitySpawnReason.STRUCTURE);
         if (slots == null) kept.slots.put(h.at.asLong(), slots = new long[1]);
         kept.setDirty();
         slots[0] = level.getGameTime() + Garrison.REPLACE;          // where there is no room, look again much later
-        if (m == null) { LOG.info("no room for a {} at {}", BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), h.at.toShortString()); return; }
+        if (m == null) {
+            StringBuilder column = new StringBuilder();          // to see why, from the log alone
+            for (int up = 4; up >= -8; up--) column.append(' ').append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(h.at.above(up)).getBlock()).getPath());
+            LOG.info("no room for a {} at {}, from above:{}", BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), h.at.toShortString(), column);
+            return;
+        }
         m.guard(h.at, 0, r.nextInt());
         m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, r.nextFloat() * 360, 0);
         if (h.kind.equals("green")) plant(level, at, r);

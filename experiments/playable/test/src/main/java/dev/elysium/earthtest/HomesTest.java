@@ -19,11 +19,13 @@ import net.minecraft.world.phys.AABB;
  * Homes of the machines that live out in the country: -Dearthtest.homes=x,z,reach[,kind];... counts the places of each kind
  * within reach blocks and goes to the nearest one of each. Its machine must come, once, and live there; a restart (run.py
  * --boots reload) must neither lose nor double it. With -Dearthtest.homes.none=true, for land people had seen before the
- * machines came: the same places must have none.
+ * machines came: the same places must have none. Make that land first with -Dearthtest.homes.first=x,y,z;... and other mods.
  */
 public final class HomesTest extends SurvivalTest {
     private static final String PLACES = System.getProperty("earthtest.homes");
     private static final boolean NONE = Boolean.getBoolean("earthtest.homes.none");
+    /** x,y,z;... : only go there, before the machines come (run it with -Delysium.earth.machines=0). */
+    private static final String FIRST = System.getProperty("earthtest.homes.first");
     private static final Path NOTES = Path.of("homes.txt");
     private static final Map<String, String> LIVES = Map.of("mast", "climber", "water", "dredger", "green", "gardener", "bridge", "lineman", "plain", "colossus");
 
@@ -80,6 +82,15 @@ public final class HomesTest extends SurvivalTest {
 
     @Override void play() {
         section("spawn", this::enter);
+        if (FIRST != null) {
+            for (String place : FIRST.split(";")) section("somebody is at " + place, () -> {
+                String[] w = place.split(",");
+                visit(new BlockPos(Integer.parseInt(w[0]), Integer.parseInt(w[1]), Integer.parseInt(w[2])));
+                ticks(100);
+            });
+            section("kept", () -> { run("save-all flush"); ticks(60); });
+            return;
+        }
         List<String> notes = new ArrayList<>();
         for (String place : PLACES.split(";")) {
             String[] w = place.split(",");
@@ -106,6 +117,7 @@ public final class HomesTest extends SurvivalTest {
     }
 
     @Override void reload() {
+        if (NONE) { play(); return; }
         section("after a restart", () -> {
             enter();
             for (String n : Files.readAllLines(NOTES)) {

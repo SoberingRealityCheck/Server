@@ -33,8 +33,9 @@ public final class Haunts {
     }
 
     private static final int BLOCK = 2048, PLAIN = 4096;
-    /** Shares: of the masts, of the squares of country with deep water, of the squares of town with a green, of the bridges high enough, of the squares with a plain. */
-    private static final double MASTS = 0.5, WATERS = 0.35, GREENS = 0.35, BRIDGES = 0.3, PLAINS = 0.3;
+    /** Shares: of the masts, of the squares of country with deep water, of the squares of town with a green, of the bridges high enough, of the squares with a plain. -Delysium.earth.machines multiplies them all: 0 for none. */
+    private static final double MORE = Double.parseDouble(System.getProperty("elysium.earth.machines", "1")),
+            MASTS = 0.5 * MORE, WATERS = 0.2 * MORE, GREENS = 0.2 * MORE, BRIDGES = 0.3 * MORE, PLAINS = 0.12 * MORE;
     /** Blocks about the place where players start that stay free of all this. */
     private static final int START = 600;
     /** Water: how deep in the middle, and how far from any bank. Plains: the most the ground may rise and fall. */
@@ -68,7 +69,7 @@ public final class Haunts {
         green(i, j, all);
         for (Overpass o : crossings.crossings(x0, z0, x1, z1)) {
             if (o.held || o.x < x0 || o.x > x1 || o.z < z0 || o.z > z1 || noise.hash(o.x, o.z, 481) >= BRIDGES) continue;
-            int[] under = o.shelter(10);
+            int[] under = o.shelter(7.5);
             if (under != null) all.add(new Haunt("bridge", under[0], under[1], under[2]));
         }
         plain(Math.floorDiv(x0, PLAIN), Math.floorDiv(z0, PLAIN), i, j, all);
