@@ -15,7 +15,7 @@ public final class SketchPainter {
 	public static final short NO_GROUND = Short.MIN_VALUE;
 
 	/** A drawing that can be scribbled for a plant. */
-	public enum Glyph { BROADLEAF, CONIFER, SPREAD, PALM, CACTUS, YUCCA, SNAG, SHRUB }
+	public enum Glyph { BROADLEAF, CONIFER, SPREAD, PALM, CACTUS, YUCCA, SNAG, SHRUB, FUNGUS, MUSHROOM, ROOT, STAR, FOLD, STRATA, COLUMNS, BONES, CRYSTAL }
 
 	/** The dressing of open ground. */
 	public enum Ground { TUFTS, DOTS, REEDS }
@@ -35,7 +35,7 @@ public final class SketchPainter {
 	}
 
 	/** Structures the map marks. */
-	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, BATTLEFIELD, VILLAGE, HALL, CASTLE, STATION, GATE, TOWER }
+	public enum Sign { RUIN, HOUSES, TENT, SHIP, TEMPLE, BATTLEFIELD, VILLAGE, HALL, CASTLE, FORTRESS, BASTION, STATION, GATE, TOWER }
 
 	/** A marked place, at a block position. */
 	public record Mark(int x, int z, Sign sign) {
@@ -44,9 +44,16 @@ public final class SketchPainter {
 	/**
 	 * One chunk. trees is the share of it seen to be under trees, or -1 where nobody has looked. built has a bit per column
 	 * inside a building, as water does, and roof is the height of the tallest; city is for worlds that draw buildings elsewhere.
+	 * In the Nether water has the columns of ground, and line those of the frozen line.
 	 */
-	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof) {
+	public record Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof, long @Nullable [] line) {
+		public Patch(short[] height, long @Nullable [] water, float trees, Growth growth, boolean city, long @Nullable [] built, int roof) {
+			this(height, water, trees, growth, city, built, roof, null);
+		}
 	}
+
+	/** Which land a page shows. TALL is for land at its true height, thousands of blocks high. */
+	public enum Page { LAND, TALL, NETHER }
 
 	/** Land seen from far away, in coarse cells. Distances in blocks; spacing is how far apart the asker's samples are. */
 	public interface Far {
@@ -65,13 +72,16 @@ public final class SketchPainter {
 
 		float water(double x, double z, double spacing);
 
+		/** The frozen line of the Nether, 0 to 1. */
+		default float line(double x, double z, double spacing) { return 0; }
+
 		float seen(double x, double z);
 
 		@Nullable Growth growth(double x, double z);
 	}
 
 	/** Samples this far apart are read from the distant land even where someone has walked: it is averaged, a chunk is not. */
-	private static final int FAR_SPACING = 64;
+	private static final int FAR_SPACING = 64, NETHER_FAR_SPACING = 17;
 	/** Below this scale single trees are gone. */
 	private static final double SMALL = 0.125;
 
@@ -80,7 +90,7 @@ public final class SketchPainter {
 
 	/** Water share above which a pixel is inked as water. Under half, so a thin stream holds together. */
 	private static final float WET = 0.3f;
-	private static final int EMBER = 0xC07A1C, BEAM = 0x2F6690, RUBBER = -1, LINE = 0x2E2420, SHADE = 0x3C322E, WATER = 0x463E3E;
+	private static final int EMBER = 0xC07A1C, BEAM = 0x2F6690, LAVA = 0xA63F1B, ICE = 0x3E6C8E, RUBBER = -1, LINE = 0x2E2420, SHADE = 0x3C322E, WATER = 0x463E3E;
 	/** Paper left around the square for warps, smudges and the blur of the explored edge. */
 	private static final int MARGIN = 48, MASK_CELL = 8, PAD = 8;
 
@@ -89,15 +99,20 @@ public final class SketchPainter {
 	/** Structure marks are drawn larger than trees. */
 	private static final double SIGN = 1.8;
 	private static final float BOLD = 1.5f;
+	private static final int BODY = 5;
+	/** How dark the banks of a thread of a river are, beside a coast. */
+	private static final float THREAD = 0.3f;
 
 	private final BiFunction<Integer, Integer, Patch> land; // by chunk position, null where unexplored
 	private final Far far;
 	private final double scale;
 	private final long originX, originZ;
 	private final int size;
-	private final boolean tall;
+	private final boolean tall, nether;
+	private final int farSpacing;
 
 	private final Grid heights, broad, water;
+	private final @Nullable Grid line, body; // the Nether only
 	private final @Nullable Grid built; // null without buildings, and where they are too small to draw
 	private final float[] maskNodes;
 	private final long maskX, maskZ;
@@ -106,10 +121,12 @@ public final class SketchPainter {
 	private boolean rubbing;
 	private float pen = 1;
 
-	private SketchPainter(BiFunction<Integer, Integer, Patch> land, Far far, double scale, long originX, long originZ, int size, boolean tall) {
+	private SketchPainter(BiFunction<Integer, Integer, Patch> land, Far far, double scale, long originX, long originZ, int size, Page page) {
 		this.land = land;
 		this.far = far;
-		this.tall = tall;
+		tall = page == Page.TALL;
+		nether = page == Page.NETHER;
+		farSpacing = nether ? NETHER_FAR_SPACING : FAR_SPACING;
 		this.scale = scale;
 		this.originX = originX;
 		this.originZ = originZ;
@@ -118,6 +135,8 @@ public final class SketchPainter {
 		broad = new Grid(heights.values.clone(), heights.first, heights.firstX, heights.firstZ, heights.spacing, heights.width, heights.depth);
 		for (int pass = 0; pass < 12; pass++) blur(broad.values, broad.width); // the lie of a whole hillside
 		water = waterGrid(Math.max(1, (int) Math.round(1 / scale)));
+		line = nether ? lineGrid(Math.max(1, (int) Math.round(1 / scale))) : null;
+		body = nether ? bodyGrid() : null;
 		built = scale < SMALL ? null : builtGrid(Math.max(1, (int) Math.round(1 / scale)));
 		maskX = Math.floorDiv(originX - MARGIN, MASK_CELL);
 		maskZ = Math.floorDiv(originZ - MARGIN, MASK_CELL);
@@ -127,10 +146,10 @@ public final class SketchPainter {
 
 	/**
 	 * Paints the square whose top left is at pixel (originX, originZ) of the world, as straight-alpha ARGB rows.
-	 * {@code tall} is for land at its true height, thousands of blocks high. Returns null if nothing there has been explored.
+	 * Returns null if nothing there has been explored.
 	 */
-	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Far far, Iterable<Mark> marks, double scale, long originX, long originZ, int size, boolean tall) {
-		SketchPainter painter = new SketchPainter(land, far, scale, originX, originZ, size, tall);
+	public static int @Nullable [] paint(BiFunction<Integer, Integer, Patch> land, Far far, Iterable<Mark> marks, double scale, long originX, long originZ, int size, Page page) {
+		SketchPainter painter = new SketchPainter(land, far, scale, originX, originZ, size, page);
 		for (float node : painter.maskNodes) {
 			if (node > 0) return painter.paint(marks);
 		}
@@ -140,12 +159,12 @@ public final class SketchPainter {
 		return null;
 	}
 
-	/** One mark alone on nothing, for maps that are not sketched. */
+	/** One mark alone on nothing, for maps that are not sketched. Each keeps the wobble it had before the Nether's two were listed. */
 	public static int[] drawing(Sign sign, int size, double scale) {
-		SketchPainter painter = new SketchPainter((x, z) -> null, Far.NONE, 1, 0, 0, size, true);
+		SketchPainter painter = new SketchPainter((x, z) -> null, Far.NONE, 1, 0, 0, size, Page.TALL);
 		float[] page = new float[size * size * 4];
 		painter.pen = (float) Math.sqrt(scale);
-		painter.sign(page, sign, size / 2.0, size * 0.58, SIGN * scale, random(sign.ordinal(), 7));
+		painter.sign(page, sign, size / 2.0, size * 0.58, SIGN * scale, random(sign.compareTo(Sign.STATION) < 0 ? sign.ordinal() : sign.ordinal() - 2, 7));
 		return painter.argb(page);
 	}
 
@@ -182,7 +201,7 @@ public final class SketchPainter {
 				int x = (int) (2 + (grid.firstX + i) * spacing), z = (int) (2 + (grid.firstZ + j) * spacing);
 				Patch patch = land.apply(x >> 4, z >> 4);
 				short y = patch == null ? NO_GROUND : patch.height[((x & 15) >> 2) * 4 + ((z & 15) >> 2)];
-				float seen = y == NO_GROUND || spacing >= FAR_SPACING ? far.height(x, z, spacing) : Float.NaN;
+				float seen = y == NO_GROUND || spacing >= farSpacing ? far.height(x, z, spacing) : Float.NaN;
 				values[j * width + i] = !Float.isNaN(seen) ? seen : y == NO_GROUND ? Float.NaN : y;
 			}
 		}
@@ -227,8 +246,10 @@ public final class SketchPainter {
 				int x = (int) ((grid.firstX + i) * spacing), z = (int) ((grid.firstZ + j) * spacing);
 				Patch patch = land.apply((x + spacing / 2) >> 4, (z + spacing / 2) >> 4);
 				double midX = x + spacing / 2.0, midZ = z + spacing / 2.0;
-				if (patch == null || spacing >= FAR_SPACING && far.seen(midX, midZ) > 0) {
-					grid.values[j * grid.width + i] = Math.min(1, far.water(midX, midZ, spacing));
+				if (patch == null || spacing >= farSpacing && far.seen(midX, midZ) > 0) {
+					// The Nether's unknown stays unknown: taken for lava, it would draw a coast where the exploring stopped.
+					float water = nether && far.seen(midX, midZ) <= 0 ? Float.NaN : far.water(midX, midZ, spacing);
+					grid.values[j * grid.width + i] = Math.min(1, water);
 					continue;
 				}
 				if (patch.water == null) continue;
@@ -251,7 +272,59 @@ public final class SketchPainter {
 				grid.values[j * grid.width + i] = spacing > 2 ? Math.min(1, wet * 2.5f) : wet;
 			}
 		}
+		if (nether) {
+			spread(grid.values, grid.width, grid.width);
+			for (int i = 0; i < grid.values.length; i++) if (Float.isNaN(grid.values[i])) grid.values[i] = 0;
+		}
 		if (spacing <= 2) blur(grid.values, grid.width); // joins water columns that only touch at corners
+		return grid;
+	}
+
+	/**
+	 * How much ground lies about each place of the water grid: about a half on a real coast, little beside a thread of a river.
+	 * Null close in, where every bank is a coast.
+	 */
+	private @Nullable Grid bodyGrid() {
+		if (water.spacing < 4) return null;
+		float[] values = new float[water.values.length];
+		for (int i = 0; i < values.length; i++) values[i] = water.values[i] > WET ? 1 : 0;
+		for (int pass = 0; pass < 3; pass++) {
+			box(values, water.width, water.depth, 1, water.width);
+			box(values, water.depth, water.width, water.width, 1);
+		}
+		return new Grid(values, water.first, water.firstX, water.firstZ, water.spacing, water.width, water.depth);
+	}
+
+	/** Averages each value with the BODY on either side of it in its row. The ends of a row count as going on. */
+	private static void box(float[] values, int length, int rows, int step, int next) {
+		float[] row = new float[length];
+		for (int j = 0; j < rows; j++) {
+			for (int i = 0; i < length; i++) row[i] = values[j * next + i * step];
+			for (int i = 0; i < length; i++) {
+				float sum = 0;
+				for (int k = -BODY; k <= BODY; k++) sum += row[Math.max(0, Math.min(length - 1, i + k))];
+				values[j * next + i * step] = sum / (2 * BODY + 1);
+			}
+		}
+	}
+
+	/** Where the frozen line runs. */
+	private Grid lineGrid(int spacing) {
+		Grid grid = grid(spacing, spacing / 2.0);
+		for (int j = 0; j < grid.depth; j++) {
+			for (int i = 0; i < grid.width; i++) {
+				int x = (int) ((grid.firstX + i) * spacing), z = (int) ((grid.firstZ + j) * spacing);
+				if (spacing >= 8) {
+					grid.values[j * grid.width + i] = far.line(x + spacing / 2.0, z + spacing / 2.0, spacing);
+					continue;
+				}
+				Patch patch = land.apply(x >> 4, z >> 4);
+				if (patch == null || patch.line == null) continue;
+				int bit = ((z + spacing / 2) & 15) * 16 + ((x + spacing / 2) & 15);
+				grid.values[j * grid.width + i] = patch.line[bit >> 6] >> (bit & 63) & 1;
+			}
+		}
+		if (spacing <= 4) for (int pass = 0; pass < 3; pass++) blur(grid.values, grid.width);
 		return grid;
 	}
 
@@ -403,6 +476,8 @@ public final class SketchPainter {
 		blur(shore, side);
 		blur(shore, side);
 
+		if (nether) return netherPage(mask, wet, shore, side, marks);
+
 		int interval = interval();
 		float steep = interval / 6f;
 		float[] lines = new float[side * side];
@@ -458,6 +533,53 @@ public final class SketchPainter {
 			}
 		}
 		if (built != null) buildings(page, mask, side);
+		scribbles(page);
+		marks(page, marks);
+		return argb(page);
+	}
+
+	/**
+	 * The Nether: red chalk for the lava, a little pencil dust for the ground, and between them the coast in the ink and hand of the
+	 * overworld's own shores. The shapes are the overworld's, and nothing on the page is louder than they are.
+	 */
+	private int[] netherPage(float[] mask, float[] wet, float[] shore, int side, Iterable<Mark> marks) {
+		float[] near = new float[side * side], ice = new float[side * side];
+		for (int j = 0; j < side; j++) {
+			for (int i = 0; i < side; i++) {
+				int n = j * side + i;
+				near[n] = shore[n];
+				double u = originX + i - PAD + 0.5, v = originZ + j - PAD + 0.5;
+				ice[n] = line.at((u + noise(u, v, 23, 1) * 4.5 + noise(u, v, 6, 2) * 1.6) / scale, (v + noise(u, v, 23, 3) * 4.5 + noise(u, v, 6, 4) * 1.6) / scale);
+			}
+		}
+		for (int pass = 0; pass < 6; pass++) blur(near, side); // reaches a few pixels out over the lava
+		float[] page = new float[size * size * 4];
+		for (int j = 0; j < size; j++) {
+			for (int i = 0; i < size; i++) {
+				int n = (j + PAD) * side + i + PAD, p = j * size + i;
+				float m = mask[n];
+				if (m <= 0) continue;
+				double u = originX + i + 0.5, v = originZ + j + 0.5;
+				double grain = noise(u, v, 1.6, 7) * 0.5 + noise(u, v, 4, 8) * 0.5;
+				if (wet[n] <= WET) {
+					// Chalk rubbed in flat, long strokes over it, and pressed harder along the shore
+					float stroke = clamp((Math.sin((v + u * 0.22 + noise(u, v, 38, 111) * 9) * Math.PI / 3.8) - 0.1) * 1.5) * clamp(0.7 + 0.9 * noise(u, v, 26, 112));
+					float edge = clamp(near[n] * 2.4);
+					ink(page, p, LAVA, (float) ((0.27 + 0.2 * stroke + 0.34 * edge) * (0.85 + 0.5 * grain) + 0.05 * noise(u, v, 60, 113)) * m);
+				} else {
+					// A little pencil dust, so that ground someone has seen is told from paper nobody has drawn on
+					ink(page, p, SHADE, (float) (0.10 + 0.05 * grain + 0.04 * noise(u, v, 60, 114)) * m);
+				}
+				float sx = (shore[n + 1] - shore[n - 1]) / 2, sz = (shore[n + side] - shore[n - side]) / 2;
+				float coast = body == null ? 1 : clamp((body.at(u / scale, v / scale) - 0.2) * 6);
+				ink(page, p, LINE, clamp(Math.sqrt(sx * sx + sz * sz) * 6) * clamp(0.9 + 0.4 * grain) * (THREAD + (1 - THREAD) * coast) * m);
+				if (ice[n] > 0.02f) {
+					// The one fast road: cold blue, pale in the middle, with a firm edge
+					float in = clamp((ice[n] - 0.3f) * 4), rim = in * (1 - in) * 4;
+					ink(page, p, ICE, (float) ((0.62 * in + 0.35 * rim) * clamp(0.85 + 0.5 * grain)) * m);
+				}
+			}
+		}
 		scribbles(page);
 		marks(page, marks);
 		return argb(page);
@@ -519,7 +641,7 @@ public final class SketchPainter {
 			for (long cx = Math.floorDiv(originX, SCRIBBLE) - 1; cx <= Math.floorDiv(originX + size, SCRIBBLE) + 1; cx++) {
 				if (tall && scale < 0.5 && peak(page, cx, cz)) continue;
 				if (detail > 0) scribble(page, cx, cz, detail);
-				if (scale < SMALL) skyline(page, cx, cz);
+				if (scale < SMALL || nether) skyline(page, cx, cz);
 			}
 		}
 	}
@@ -541,15 +663,22 @@ public final class SketchPainter {
 		return false;
 	}
 
+	/** Clear of the coast, the Nether's biomes are drawn on ground, and these three on lava too: they rise out of it, and can be walked on. */
+	private static boolean footing(Growth growth, float ground) {
+		if (ground >= 0.9f) return true;
+		Glyph glyph = growth.trees == null ? null : growth.trees.glyphs[0];
+		return ground < 0.1f && (glyph == Glyph.FOLD || glyph == Glyph.STRATA || glyph == Glyph.BROADLEAF);
+	}
+
 	private void scribble(float[] page, long cx, long cz, double detail) {
 		java.util.Random random = random(cx, cz);
 		double u = (cx + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.15 + 0.7 * random.nextDouble()) * SCRIBBLE;
 		Patch patch = patchAt(u, v);
 		Growth growth = patch != null ? patch.growth : far.growth(u / scale, v / scale);
-		if (growth == null || patch != null && (patch.city || built != null && builtNear(u, v)) || water.at(u / scale, v / scale) > 0.15f) return;
+		if (growth == null || patch != null && (patch.city || built != null && builtNear(u, v)) || (nether ? !footing(growth, water.at(u / scale, v / scale)) || line.at(u / scale, v / scale) > 0.05f : water.at(u / scale, v / scale) > 0.15f)) return;
 		float m = mask(u, v);
 		if (m < 0.6f) return;
-		m *= 0.88f;
+		m *= nether ? 0.55f : 0.88f; // the Nether's biomes are a tangle, and stay behind its coasts
 		// Seen trees where someone has been, the region's usual cover where not. Woods clump, with glades between.
 		float cover = patch != null && patch.trees >= 0 ? Math.min(1, patch.trees * 1.4f) : growth.cover;
 		double chance = cover < 0.03 ? 0 : cover + noise(u, v, 90, 71) * 0.4;
@@ -687,11 +816,66 @@ public final class SketchPainter {
 				path(page, u, v, s, 0.55f, 0.85f * m, random, -0.4, 1, -5, -3, -5, -6);
 				path(page, u, v, s, 0.55f, 0.85f * m, random, 0, -3, 4.5, -7);
 			}
+			case FUNGUS -> {
+				path(page, u, v, s, 0.8f, 0.9f * m, random, 0, 7, 0, -2);
+				path(page, u, v, s, 0.65f, 0.9f * m, random, -5, 0, -5, -3, -2.5, -3, -2.5, -7, 2.5, -7, 2.5, -4, 5, -4, 5, 0, -5, 0);
+			}
+			case MUSHROOM -> {
+				path(page, u, v, s, 0.7f, 0.9f * m, random, -1, 7, -0.6, -1);
+				path(page, u, v, s, 0.7f, 0.9f * m, random, 1.4, 7, 1, -1);
+				path(page, u, v, s, 0.65f, 0.9f * m, random, -8, -1, -6, -5, -2, -7, 2, -7, 6, -5, 8, -1, -8, -1);
+			}
+			case ROOT -> {
+				path(page, u, v, s, 0.9f, 0.9f * m, random, -9, 6, -6, 0, -2, -4, 3, -4, 7, 0, 9, 6);
+				path(page, u, v, s, 0.6f, 0.85f * m, random, -6.5, 6, -4, 1, -1, -1.4, 2.4, -1.4, 5, 1.4, 6.4, 6);
+				path(page, u, v, s, 0.5f, 0.8f * m, random, -2, -4, -4, -7, -7, -8);
+			}
+			case STAR -> {
+				path(page, u, v, s, 0.55f, 0.95f * m, random, 0, -5, 0, 5);
+				path(page, u, v, s, 0.55f, 0.95f * m, random, -4, 0, 4, 0);
+				path(page, u, v, s, 0.45f, 0.7f * m, random, 7, 5, 7.6, 5.4);
+				path(page, u, v, s, 0.45f, 0.7f * m, random, -7, -5, -6.4, -5);
+			}
+			case FOLD -> {
+				path(page, u, v, s, 0.75f, 0.9f * m, random, -8, 5, -3, -5, 1, -6, 3, -3, 1, 2);
+				for (int i = 0; i < 3; i++) path(page, u, v, s, 0.5f, 0.75f * m, random, -6 + i * 2, 0.5 - i * 2.8, -8 + i * 2, -1.5 - i * 2.8);
+				path(page, u, v, s, 0.5f, 0.7f * m, random, 3, 5, 8, 4);
+			}
+			case STRATA -> {
+				path(page, u, v, s, 0.75f, 0.9f * m, random, -4, -5, 3, -5, 4, -1.6, 6, -1.6, 7, 1.8, 9, 1.8);
+				path(page, u, v, s, 0.5f, 0.75f * m, random, -6, -1.4, 3, -1.8);
+				path(page, u, v, s, 0.5f, 0.75f * m, random, -8, 2, 6, 1.8);
+				path(page, u, v, s, 0.5f, 0.75f * m, random, -9, 5, 8, 5);
+			}
+			case COLUMNS -> {
+				for (int i = 0; i < 3; i++) {
+					double left = -6 + i * 4, top = -3 - 5 * random.nextDouble();
+					path(page, u, v, s, 0.6f, 0.9f * m, random, left, 6, left, top, left + 3, top + 0.6, left + 3, 6);
+				}
+			}
+			case BONES -> {
+				for (int i = 0; i < 3; i++) path(page, u, v, s, 0.65f, 0.9f * m, random, -5 + i * 4, 6, -6 + i * 4, 0, -4 + i * 4, -4, -1 + i * 4, -5);
+			}
+			case CRYSTAL -> {
+				path(page, u, v, s, 0.65f, 0.9f * m, random, -3, 6, -4, -2, -1.6, -8, 1, -2, 0.4, 6);
+				path(page, u, v, s, 0.55f, 0.85f * m, random, 1, 2, 5, -3, 5.4, 1, 1.6, 6);
+			}
 			case SHRUB -> {
 				path(page, u, v, s, 0.55f, 0.8f * m, random, -6, 4, -5, 0, -2, 1, -1, -3, 2, 0, 5, -1, 6, 4);
 				path(page, u, v, s, 0.5f, 0.6f * m, random, -4, 4, 4, 4);
 			}
 		}
+	}
+
+	/** Whether a cell of the paper gets a city's drawing: some of its middle is city, and explored. */
+	private boolean cityIn(long cx, long cz) {
+		java.util.Random random = random(cx, cz);
+		double u = (cx + 0.3 + 0.4 * random.nextDouble()) * SCRIBBLE, v = (cz + 0.3 + 0.4 * random.nextDouble()) * SCRIBBLE;
+		for (int n = 0; n < 9; n++) {
+			Patch patch = patchAt(u + (n % 3 - 1) * 7, v + (n / 3 - 1) * 7);
+			if (patch != null && patch.city) return mask(u, v) >= 0.3f;
+		}
+		return false;
 	}
 
 	/** Far out, a city is a knot of broken towers, and a town of low roofs a few gables. */
@@ -710,6 +894,19 @@ public final class SketchPainter {
 			}
 		}
 		if (found == 0 || mask(u, v) < 0.3f) return;
+		if (nether) {
+			// One in three, or a great city would hide the coast it hangs over; but a small one keeps the one it has
+			long third = Math.floorMod(cx + cz, 3);
+			if (third != 0 && cityIn(cx + (third == 1 ? -1 : 1), cz)) return;
+			// Hung from the roof: a broken beam with towers under it
+			double hang = 0.8 + 0.3 * random.nextDouble();
+			path(page, u, v, hang, 0.75f, 0.95f, random, -9, -6, -3, -6.6, 4, -5.8, 9, -6.4);
+			for (int tower = -1; tower <= 1; tower++) {
+				double left = tower * 6 - 2.2, low = 1 + random.nextDouble() * 8;
+				path(page, u, v, hang, 0.6f, 0.95f, random, left, -6, left, low, left + 2, low - 2, left + 4.4, low + 1.4, left + 4.4, -6);
+			}
+			return;
+		}
 		if (height < 14) {
 			for (int house = 0; house < Math.min(3, 1 + found / 3); house++) {
 				double left = (house - 1) * 7 + random.nextDouble() * 2, foot = 5 - (house & 1) * 5 + jit(random), wide = 5 + random.nextDouble() * 1.5, eaves = foot - 3.5;
@@ -799,6 +996,22 @@ public final class SketchPainter {
 				for (int k = 0; k < 4; k++) path(page, u, v, size, 0.5f * BOLD, 0.65f, random, 2.4 + k * 0.6, -2.4 + k * 1.8, 4 + k * 0.2, -0.2 + k * 1.4);
 				for (int k = 0; k < 5; k++) path(page, u, v, size, 0.5f * BOLD, 0.7f, random, -13 + k * 6 + jit(random), 8.4 + jit(random) * 0.4, -14 + k * 6.4, 11.4);
 				path(page, u, v, size, 0.8f * BOLD, 0.95f, random, -14.5, 8.2, -7, 6.4, 0, 5.6, 7, 6.4, 14.5, 8.4);
+			}
+			case FORTRESS -> {
+				// Two piers and the covered bridge they carry, broken off at one end
+				path(page, u, v, size, 1.1f * BOLD, 1, random, -12, -3, -12, -9, -8, -9, -8, -6, 9, -6, 9, -4, 12, -3.4);
+				path(page, u, v, size, 1.0f * BOLD, 1, random, -12, -3, 10.4, -2.4);
+				path(page, u, v, size, 1.1f * BOLD, 1, random, -8, -2.8, -7.6, 9);
+				path(page, u, v, size, 1.1f * BOLD, 1, random, -4.4, -2.8, -4.8, 9);
+				path(page, u, v, size, 1.1f * BOLD, 1, random, 3, -2.6, 3.4, 9);
+				path(page, u, v, size, 1.1f * BOLD, 1, random, 6.6, -2.6, 6.2, 9);
+			}
+			case BASTION -> {
+				// A squat stepped block with a gap in its wall
+				path(page, u, v, size, 1.2f * BOLD, 1, random, -11, 8, -11, -2, -7, -2, -7, -8, -1, -8, -1, -5, 3, -5);
+				path(page, u, v, size, 1.2f * BOLD, 1, random, 6, -1, 11, -1, 11, 8, 4, 8);
+				path(page, u, v, size, 1.0f * BOLD, 1, random, -11, 8, -1, 8, -1, 3, 2, 3);
+				path(page, u, v, size, 0.6f * BOLD, 0.8f, random, -8, 2, -5, 2);
 			}
 			case VILLAGE -> {
 				// Two roofs, one down to its rafters, inside a ring wall with a gap
