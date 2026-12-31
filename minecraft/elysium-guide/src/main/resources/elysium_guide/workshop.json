@@ -11,7 +11,11 @@
     {"id": "spout", "block": "create:spout", "types": ["create:filling"]},
     {"id": "drain", "block": "create:item_drain", "types": ["create:emptying"]},
     {"id": "crafter", "block": "create:mechanical_crafter", "types": ["create:mechanical_crafting"]},
-    {"id": "smithing", "block": "minecraft:smithing_table", "types": ["minecraft:smithing_transform", "minecraft:smithing_trim"]}
+    {"id": "smithing", "block": "minecraft:smithing_table", "types": ["minecraft:smithing_transform", "minecraft:smithing_trim"]},
+    {"id": "bench", "block": "elysium_crafting:engineering_table", "types": ["elysium_crafting:machines", "elysium_crafting:logistics", "elysium_crafting:building", "elysium_crafting:parts", "elysium_crafting:gadgets"]},
+    {"id": "aviation", "block": "elysium_crafting:aviation_station", "types": ["elysium_crafting:airships", "elysium_crafting:flight"]},
+    {"id": "mechs", "block": "elysium_crafting:mech_workshop", "types": ["elysium_crafting:mechs", "elysium_crafting:mech_gear", "elysium_crafting:vehicles"]},
+    {"id": "mail", "block": "envelope:mailbox", "types": ["envelope:mailing", "envelope:mail_service", "envelope:automated_supply_service"]}
   ],
   "tools": {"create:sandpaper_polishing": "#create:sandpaper"},
   "containers": {

@@ -21,15 +21,22 @@ all can be changed in Key Binds. No power is needed.
 - **Walking on**: leave the seat with the walk key held and it keeps going until someone sits down, or takes the remote.
 - **Remote Controller**: use it on the Pilot Controls of a standing walker, then in the air to switch it on and off. Reaches 64 blocks; you stand still meanwhile.
 
+Every part has its scene in Create's Ponder (hover it and hold the Ponder key), 11 in all, and the index has a "Walkers" group.
+
 ## Code
 `Blueprint` finds the parts, `ConnectorEntity` joints them, `Gait` walks, `Limb` bends a leg. `Gait.steer` drives from code.
 The body is pushed only as far as the feet that carry it could push it without tipping, plus 30% that no footing gives, so it stays up: with the weight behind
 a foot it slows, past it it runs on. Before a leg lifts, the weight goes over the others; it rises over a standing leg and dips when a foot lands.
 Legs take turns in 1, 2 or 3 groups. One leg hops. No legs: an arm with an elbow reaches out, grips and drags the body. A walker on its side for a second is raised again.
+`Rig` is the puppet of the Ponder scenes: it reads the build on the stage with `Blueprint` and bends its legs with `Limb`, but without physics.
+The scenes and their words are in `client/ponder`; they load only when Create is there.
 A foot that finds no land in reach on a steep way down goes as far as there is footing. The more legs, the harder the body is held level.
 
 ## Building and testing
 `build.sh` writes `../create-mods/elysium_walkers.jar` (it needs Sable, so it ships only with Create). `tools/gen_assets.py` draws the art and writes the recipes.
+It compiles against Create Fly too (`CREATE`), for the Ponder scenes. `tools/gen_ponder.py` writes the builds they show.
+- `MAIN=Pages FILM="-Dpages.step=24 -Dpages.items=leg_joint,small_foot" test/film.py OUT JAR SABLE_JAR CREATE_JAR`: plays the scenes of those items in the real
+  client to their end, a picture every 24 ticks. After changing their words run it for all items with `pages.step=10000`, then `test/words.py OUT`: it fails while `en_us.json` differs.
 - `test/run.py JAR SABLE_JAR`: flat, hills, stairs, cliff, rough land, falls, redstone lines. `SAVE=1` restarts in mid-stride.
 - `TEST=Hands test/run.py ...`: limbs by hand, poses, parking; `SAVE=1` restarts while parked with the arm posed.
 - `TEST=Weight`: rise, sway, starts, stops and foot slide in numbers. `TEST=Menagerie`: the odd bodies of `Zoo.java` (hopper, arms, turret, insect, random balls of legs, one arm).

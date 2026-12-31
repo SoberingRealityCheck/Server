@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "stationtest",
+  "version": "0.1.0",
+  "name": "Elysium station fight test",
+  "environment": "*",
+  "entrypoints": { "main": ["StationFightTest"] },
+  "depends": { "elysium_atlas": "*" }
+}

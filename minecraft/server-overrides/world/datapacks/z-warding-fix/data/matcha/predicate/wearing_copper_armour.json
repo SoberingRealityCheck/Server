@@ -1,0 +1,76 @@
+{
+	"condition": "minecraft:all_of",
+	"terms": [
+		{
+			"condition": "minecraft:inverted",
+			"term": {
+				"condition": "minecraft:entity_properties",
+				"entity": "this",
+				"predicate": {
+					"minecraft:entity_type": ["minecraft:player", "minecraft:armor_stand"]
+				}
+			}
+		},
+		{
+			"condition": "minecraft:any_of",
+			"terms": [
+				{
+					"condition": "minecraft:entity_properties",
+					"entity": "this",
+					"predicate": {
+						"minecraft:equipment": {
+							"chest": {
+								"items": "minecraft:copper_chestplate",
+								"components": {
+									"minecraft:item_model": "minecraft:copper_chestplate"
+								}
+							}
+						}
+					}
+				},
+				{
+					"condition": "minecraft:entity_properties",
+					"entity": "this",
+					"predicate": {
+						"minecraft:equipment": {
+							"head": {
+								"items": "minecraft:copper_helmet",
+								"components": {
+									"minecraft:item_model": "minecraft:copper_helmet"
+								}
+							}
+						}
+					}
+				},
+				{
+					"condition": "minecraft:entity_properties",
+					"entity": "this",
+					"predicate": {
+						"minecraft:equipment": {
+							"legs": {
+								"items": "minecraft:copper_leggings",
+								"components": {
+									"minecraft:item_model": "minecraft:copper_leggings"
+								}
+							}
+						}
+					}
+				},
+				{
+					"condition": "minecraft:entity_properties",
+					"entity": "this",
+					"predicate": {
+						"minecraft:equipment": {
+							"feet": {
+								"items": "minecraft:copper_boots",
+								"components": {
+									"minecraft:item_model": "minecraft:copper_boots"
+								}
+							}
+						}
+					}
+				}
+			]
+		}
+	]
+}

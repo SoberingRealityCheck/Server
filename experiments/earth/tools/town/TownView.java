@@ -58,6 +58,13 @@ public final class TownView {
     }
     static int surface(Towns t, int x, int z) { int f = t == null ? Towns.NOTHING : t.floor(x, z); return f != Towns.NOTHING ? f : (int) Math.floor(height(x + 0.5, z + 0.5)); }
     static Towns made;
+    /** -Dvisited=FILE: cube columns, "x z" a line, that people had been in before there was any new kind of thing. */
+    static final java.util.Set<Long> VISITED = new java.util.HashSet<>();
+    static {
+        if (System.getProperty("visited") != null) try {
+            for (String line : java.nio.file.Files.readAllLines(Path.of(System.getProperty("visited")))) { String[] w = line.split(" "); VISITED.add(Long.parseLong(w[0]) << 32 | Integer.parseInt(w[1]) & 0xFFFFFFFFL); }
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+    }
 
     /** The towns of a folder of tiles, standing on flat ground. */
     static Towns towns(String tiles) {
@@ -72,6 +79,10 @@ public final class TownView {
             public double smooth(double x, double z) { return height(x, z); }
             public int surfaceY(int x, int z) { return surface(made, x, z); }
             public int waterY(int x, int z) { int tide = Integer.getInteger("tide", Integer.MIN_VALUE); return (heights != null || land != null) && surface(made, x, z) >= tide ? Integer.MIN_VALUE : tide; }
+            public boolean older(String kind, double x, double z, int reach) {
+                for (int cz = (int) z - reach >> 4; cz <= (int) z + reach >> 4; cz++) for (int cx = (int) x - reach >> 4; cx <= (int) x + reach >> 4; cx++) if (VISITED.contains((long) cx << 32 | cz & 0xFFFFFFFFL)) return true;
+                return false;
+            }
             public boolean wet(double x, double z) { return Boolean.getBoolean("wet"); }
             public int tide(double x, double z) { return Integer.getInteger("tide", Integer.MIN_VALUE); }
             public dev.elysium.earth.town.Decay decay(double x, double z) { double[] at = dev.elysium.earth.WorldFrame.toLonLat(x, z); return dev.elysium.earth.town.Decay.at(at[0], at[1]); }
