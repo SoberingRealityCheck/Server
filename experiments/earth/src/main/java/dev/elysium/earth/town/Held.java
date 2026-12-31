@@ -23,11 +23,17 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
  * ground nor anything larger by a face have come down, and plants go with what they stood on.
  *
  * Whether a piece hangs depends on the whole piece alone, never on which cube asks, so neighbouring cubes agree.
+ *
+ * Until the kind "high crumbs" nothing above {@link #HIGH} was ever taken away. What people had seen there stays.
  */
 final class Held {
     /** Anything larger stands by itself: following it further would cost more than it finds. */
     private static final int MOST = 1200;
     private static final int KEPT = 1024;
+    /** The highest y a packed position holds. */
+    private static final int HIGH = 2047;
+    /** Within this of land people had seen, high crumbs stay: a stash or a find is placed by what is up to 28 blocks round it. */
+    private static final int SEEN = 32;
     /** Down first: most things stand on something. */
     private static final Direction[] SIDES = Direction.values();
     private static final byte STANDS = 1, HANGS = 2;
@@ -115,33 +121,46 @@ final class Held {
     private boolean follow(Cube c, int x, int y, int z) {
         LongArrayList piece = new LongArrayList();
         LongOpenHashSet seen = new LongOpenHashSet();
-        long first = BlockPos.asLong(x, y, z);
+        // Heights are packed from y0 up: a packed one ends at 2047, and a piece of MOST blocks reaches no further than that from where it starts.
+        int y0 = y, high = y;
+        long first = BlockPos.asLong(x, 0, z);
         piece.add(first);
         seen.add(first);
         boolean stands = false;
         for (int n = 0; n < piece.size() && !stands; n++) {
             long at = piece.getLong(n);
             for (Direction d : SIDES) {
-                int px = BlockPos.getX(at) + d.getStepX(), py = BlockPos.getY(at) + d.getStepY(), pz = BlockPos.getZ(at) + d.getStepZ();
+                int px = BlockPos.getX(at) + d.getStepX(), py = y0 + BlockPos.getY(at) + d.getStepY(), pz = BlockPos.getZ(at) + d.getStepZ();
                 if (c.cx != px >> 4 || c.cy != py >> 4 || c.cz != pz >> 4) c = cube(px >> 4, py >> 4, pz >> 4);
                 int i = in(px, py, pz);
                 BlockState s = c.blocks == null ? null : c.blocks[i];
                 if (s != null && c.known[i] == STANDS) { stands = true; break; }
                 if (s == null) { if (py <= land.surfaceY(px, pz)) { stands = true; break; } continue; }
                 if (!solid(s)) continue;
-                long next = BlockPos.asLong(px, py, pz);
-                if (seen.add(next)) piece.add(next);
+                long next = BlockPos.asLong(px, py - y0, pz);
+                if (seen.add(next)) { piece.add(next); high = Math.max(high, py); }
             }
             stands |= piece.size() > MOST;
         }
+        if (!stands && high > HIGH) stands = known(piece);
         byte found = stands ? STANDS : HANGS;
         for (int n = 0; n < piece.size(); n++) {
             long at = piece.getLong(n);
-            int px = BlockPos.getX(at), py = BlockPos.getY(at), pz = BlockPos.getZ(at);
+            int px = BlockPos.getX(at), py = y0 + BlockPos.getY(at), pz = BlockPos.getZ(at);
             if (c.cx != px >> 4 || c.cy != py >> 4 || c.cz != pz >> 4) c = cube(px >> 4, py >> 4, pz >> 4);
             if (c.known != null) c.known[in(px, py, pz)] = found;
         }
         return stands;
+    }
+
+    /** Whether people had been by a high piece while it still hung there. */
+    private boolean known(LongArrayList piece) {
+        LongOpenHashSet asked = new LongOpenHashSet();
+        for (int n = 0; n < piece.size(); n++) {
+            int x = BlockPos.getX(piece.getLong(n)) >> 4, z = BlockPos.getZ(piece.getLong(n)) >> 4;
+            if (asked.add(BlockPos.asLong(x, 0, z)) && land.older("high crumbs", (x << 4) + 8, (z << 4) + 8, SEEN + 8)) return true;
+        }
+        return false;
     }
 
     private boolean firm(int x, int y, int z, Direction side) {
