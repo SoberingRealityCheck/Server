@@ -40,6 +40,9 @@ public final class EarthPower implements Built {
         boolean free(int x, int z);
         boolean clear(int x, int z);
         boolean older(int x, int z, int reach);
+        /** Whose land it is, and who else laid claim to it, where that is to be seen. */
+        Kingdom whose(int x, int z);
+        Kingdom rival(int x, int z);
         /** Whether nothing of the after age stands there. */
         boolean unbuilt(int x, int z);
     }

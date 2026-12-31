@@ -72,9 +72,8 @@ final class Guards {
         return a;
     }
 
-    static void spawner(Masonry pile, int[] at, int y, int all, int atOnce, String kind, List<Post> posts) {
-        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(kind, all, atOnce, "elysium_atlas:spawners/gate");
-        tag.putString("id", "minecraft:trial_spawner");
+    /** Has a trial spawner send these in place of its own. */
+    static void send(CompoundTag tag, List<Post> posts) {
         ListTag choices = new ListTag();
         for (Post p : posts) {
             CompoundTag choice = new CompoundTag(), data = new CompoundTag();
@@ -84,6 +83,12 @@ final class Guards {
             choices.add(choice);
         }
         for (String config : new String[]{"normal_config", "ominous_config"}) tag.getCompoundOrEmpty(config).put("spawn_potentials", choices.copy());
+    }
+
+    static void spawner(Masonry pile, int[] at, int y, int all, int atOnce, String kind, List<Post> posts) {
+        CompoundTag tag = dev.elysium.atlas.site.StationSpawners.tag(kind, all, atOnce, "elysium_atlas:spawners/gate");
+        tag.putString("id", "minecraft:trial_spawner");
+        send(tag, posts);
         pile.put(at[0], y, at[1], Blocks.TRIAL_SPAWNER.defaultBlockState());
         pile.tag(at[0], y, at[1], tag);
     }

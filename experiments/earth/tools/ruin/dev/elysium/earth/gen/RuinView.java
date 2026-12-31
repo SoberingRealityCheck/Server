@@ -56,6 +56,10 @@ final class RuinView {
 
     /** A ruin of the kind asked for, on ground such as it would pick. */
     static Ruin made(long seed, long own, double gloom, Noise noise, Decay decay) {
+        // -Dkingdom=almenar: built, flagged and guarded by one.
+        return plain(seed, own, gloom, noise, decay).of(Kingdom.named(System.getProperty("kingdom", "")), Kingdom.named("umrith"));
+    }
+    private static Ruin plain(long seed, long own, double gloom, Noise noise, Decay decay) {
         return switch (System.getProperty("kind", "castle")) {
             case "hall" -> new GrandHall(0, 0, own, gloom, noise, decay, swells(noise));
             case "battle" -> new Battlefield(0, 0, seed, own, gloom, noise, decay, swells(noise));

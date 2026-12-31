@@ -50,6 +50,8 @@ public final class Towns implements Built {
         default double dark(double x, double z) { return 0; }
         /** Whether players had been within some metres of a place before this world had a kind of thing, which then keeps out. */
         default boolean older(String kind, double x, double z, int reach) { return false; }
+        /** Whose land it is, for those who held towers in it; or null. */
+        default dev.elysium.earth.gen.Kingdom whose(double x, double z) { return null; }
     }
 
     private static final int SIZE = Tile.SIZE, M = 12;
@@ -280,7 +282,7 @@ public final class Towns implements Built {
         if (b.height < Hold.LEAST - 1) return;
         for (Building h : fates((int) b.cx, (int) b.cz).holds) if (Math.abs(b.height - h.height) < 0.2 && Math.abs(b.cx - h.cx) < 3 && Math.abs(b.cz - h.cz) < 3) {
             b.decay = h.decay;
-            b.held(new Hold(b, noise, () -> land.dark(h.cx, h.cz)));
+            b.held(new Hold(b, noise, () -> land.dark(h.cx, h.cz), land.whose(h.cx, h.cz)));
         }
     }
 

@@ -17,7 +17,7 @@ import net.minecraft.util.RandomSource;
  * One of the after age's kingdoms: the stone it built with, its flag, and who of its people still stand guard. Whose land a place
  * is in is read from a coarse map (data/kingdoms.gz), and the edges of its cells are frayed so that no border runs straight.
  */
-final class Kingdom {
+public final class Kingdom {
     private static final int CELL = 8000, WEST = -4_400_000, NORTH = -4_000_000, COLUMNS = 1125, ROWS = 1000;
     private static final byte[] MAP = map();
     private static final List<Kingdom> ALL = read();
@@ -88,10 +88,20 @@ final class Kingdom {
         return one;
     }
 
+    private List<Guards.Post> posts(boolean archers) { return List.of(new Guards.Post(who("fighter"), archers ? 2 : 5), new Guards.Post(who("archer"), archers ? 5 : 2), new Guards.Post(who("captain"), 1)); }
+    /** Has a trial spawner send its guards. */
+    public void send(CompoundTag spawner, boolean archers) { Guards.send(spawner, posts(archers)); }
+    /** One of its stones, drawn by a number from 0 to 1: the walling; then worn, trim and rubble. */
+    public net.minecraft.world.level.block.state.BlockState[][] stone(double roll) {
+        GateHall.Stone s = stones[(int) (roll * stones.length)];
+        return new net.minecraft.world.level.block.state.BlockState[][]{s.wall(), {s.worn(), s.trim(), s.rubble()}};
+    }
+    /** The color of its cloth. */
+    public String cloth() { return colors.banner(); }
+
     /** Its guards in place of the nameless dead. @param archers whether most of them shoot */
     void guards(Masonry pile, RandomSource r, int x, int y, int z, boolean archers) {
         int all = 4 + r.nextInt(4), atOnce = 2 + r.nextInt(2);
-        List<Guards.Post> posts = List.of(new Guards.Post(who("fighter"), archers ? 2 : 5), new Guards.Post(who("archer"), archers ? 5 : 2), new Guards.Post(who("captain"), 1));
-        Guards.spawner(pile, new int[]{x, z}, y, all, atOnce, data.getAsJsonObject("fighter").get("kind").getAsString(), posts);
+        Guards.spawner(pile, new int[]{x, z}, y, all, atOnce, data.getAsJsonObject("fighter").get("kind").getAsString(), posts(archers));
     }
 }
